@@ -17,7 +17,7 @@ import {
 import { PanelGroup, PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 import { getSectionTypeIcon } from "@/components/editor/panels/sectionTypeIcon";
 import { getSectionTileClass } from "@/components/editor/panels/sectionVisual";
-import { SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
+import { sectionTypesByCategory } from "@/constants/section-types";
 import { sectionTypeSummary } from "@/lib/editor/panel-summaries";
 import { i18nextEditor } from "@/i18n/i18n";
 import type { LucideIcon } from "lucide-react";
@@ -32,6 +32,7 @@ export function buildTypeLayoutGroup({
   allowedLayouts,
   handleTypeSelect,
   upSection,
+  appMode,
 }: {
   section: Section;
   isEmpty: boolean;
@@ -40,6 +41,8 @@ export function buildTypeLayoutGroup({
   allowedLayouts: readonly SectionLayout[];
   handleTypeSelect: (next: SectionType) => void;
   upSection: (updates: Partial<Omit<Section, "type" | "id">>) => void;
+  /** App-mode pages also offer the festival-app section types. */
+  appMode: boolean;
 }) {
   return (
     <PanelGroup key="type-layout" title={i18nextEditor.t("Type & layout")} summary={sectionTypeSummary(section)}>
@@ -58,7 +61,7 @@ export function buildTypeLayoutGroup({
             {/* i18n: category + st.label are dynamic option labels sourced from
                 @/constants/section-types (out of this migration's scope) — see the
                 Phase 2 report for the literal strings to register centrally. */}
-            {Object.entries(SECTION_TYPES_BY_CATEGORY).map(([category, types]) => (
+            {Object.entries(sectionTypesByCategory(appMode)).map(([category, types]) => (
               <SelectGroup key={category}>
                 <SelectLabel className="text-[10px] uppercase tracking-wide">{i18nextEditor.t(category)}</SelectLabel>
                 {types.map((st) => {

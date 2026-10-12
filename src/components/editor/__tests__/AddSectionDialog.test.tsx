@@ -99,4 +99,22 @@ describe("AddSectionDialog", () => {
       expect(screen.getByText(about!.description)).toBeInTheDocument();
     });
   });
+
+  describe("app mode", () => {
+    const FESTIVAL_DESCRIPTIONS = [
+      "Festival timetable by day and room",
+      "Team cards from your schedule",
+      "Sessions picked from your schedule",
+    ];
+
+    it("hides the festival-app types on a regular site", () => {
+      renderDialog();
+      for (const text of FESTIVAL_DESCRIPTIONS) expect(screen.queryByText(text)).not.toBeInTheDocument();
+    });
+
+    it("offers them on an app-mode site", () => {
+      render(<AddSectionDialog open appMode onAdd={vi.fn()} onOpenChange={vi.fn()} />);
+      for (const text of FESTIVAL_DESCRIPTIONS) expect(screen.getByText(text)).toBeInTheDocument();
+    });
+  });
 });

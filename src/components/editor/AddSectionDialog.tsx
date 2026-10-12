@@ -1,7 +1,7 @@
 /**
  * @file AddSectionDialog.tsx
  * @description Section-type picker dialog — every section type grouped by its
- * real category, each tile carrying the type's own lucide icon, with a
+ * real category (festival-app types only in app mode), each tile carrying the type's own lucide icon, with a
  * type-to-filter field pinned at the top. Shared by the sidebar "Add Section"
  * button (SectionsPanel) and the inter-section "+" gaps in the live preview.
  */
@@ -15,7 +15,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ChromeSearchField } from "@/components/editor/shared/ChromeSearchField";
-import { SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
+import { sectionTypesByCategory } from "@/constants/section-types";
 import { getSectionTypeIcon } from "@/components/editor/panels/sectionTypeIcon";
 import { getSectionTileClass } from "@/components/editor/panels/sectionVisual";
 import { cn } from "@/lib/utils";
@@ -25,10 +25,13 @@ export function AddSectionDialog({
   open,
   onOpenChange,
   onAdd,
+  appMode = false,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onAdd: (type: SectionType) => void;
+  /** App-mode pages also offer the festival-app section types. */
+  appMode?: boolean;
 }) {
   const { t } = useTranslation("editor");
   const [query, setQuery] = useState("");
@@ -37,7 +40,7 @@ export function AddSectionDialog({
   // Filter within each category, then drop empty categories.
   const groups = useMemo(
     () =>
-      Object.entries(SECTION_TYPES_BY_CATEGORY)
+      Object.entries(sectionTypesByCategory(appMode))
         .map(
           ([category, types]) =>
             [
@@ -51,7 +54,7 @@ export function AddSectionDialog({
             ] as const,
         )
         .filter(([, types]) => types.length > 0),
-    [q],
+    [q, appMode],
   );
 
   const close = (v: boolean) => {

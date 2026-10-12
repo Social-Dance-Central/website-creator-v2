@@ -6,7 +6,7 @@
   "path": "src/constants/section-types.ts",
   "purpose": "Define the canonical section-type registry (enum, config list, category map) that drives renderer↔editor dispatch and the Add Section dialog.",
   "confidence": "verified",
-  "reviewed_hash": "a1d510b93a0a",
+  "reviewed_hash": "45f523d11e25",
   "symbols": {
     "SECTION_CATEGORY": {
       "purpose": "Const-enum of the six section categories (content/media/venue/commerce/embed/layout).",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/section-types.ts" language="ts" blast_radius="high" current_hash="a1d510b93a0a" review_status="verified">
+<file_context path="src/constants/section-types.ts" language="ts" blast_radius="high" current_hash="45f523d11e25" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,7 +48,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-(none detected)
+- [fn] sectionTypesByCategory (exported) — The types the add/change-section pickers offer, grouped by category. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -61,6 +61,8 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
+- <- src/components/editor/panels/sections/type-layout-group.tsx::buildTypeLayoutGroup (calls, medium)
 - <- src/components/editor/AddSectionDialog.tsx (imports, medium)
 - <- src/components/editor/panels/sections/type-layout-group.tsx (imports, medium)
 - <- src/components/editor/panels/sectionTypeIcon.ts (imports, medium)
@@ -90,6 +92,7 @@
 - `SECTION_TYPES_BY_CATEGORY` is computed at module load time; its keys are the string values of `SECTION_CATEGORY`, not the enum keys.
 - The `"hero"` type is categorized as `"layout"` and must not produce a second `<h1>` (uses synthetic Page + `titleAs` prop in its renderer).
 - A type marked `deprecated: true` stays in `SECTION_TYPES` so existing sections keep rendering and editing, but is filtered out of `SECTION_TYPES_BY_CATEGORY` so it cannot be newly created.
+- `appModeOnly` types (schedule, teams, session_list) are offered by the pickers only on app-mode pages: pickers must call `sectionTypesByCategory(appMode)`; `SECTION_TYPES_BY_CATEGORY` is the regular-site set. Existing sections of those types still render/edit if app mode is turned off.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

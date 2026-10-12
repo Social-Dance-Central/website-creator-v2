@@ -66,6 +66,12 @@ export interface SectionTypeConfig {
    * we no longer want users to create.
    */
   deprecated?: boolean;
+  /**
+   * When true, the type is offered by the add/change-section pickers only on pages in
+   * app mode (festival-app features such as the schedule). Existing sections of the type
+   * keep rendering and editing if app mode is later turned off.
+   */
+  appModeOnly?: boolean;
 }
 
 /**
@@ -99,24 +105,34 @@ export const SECTION_TYPES = [
   { value: "shortcode", label: "Shortcode", icon: "Brackets", description: "Embed shortcodes", category: "embed" },
   { value: "hero", label: "Hero", icon: "Presentation", description: "Hero banner (no extra H1)", category: "layout" },
   { value: "empty", label: "Empty Card", icon: "SquareDashed", description: "Blank borderless spacer for alignment", category: "layout" },
-  { value: "schedule", label: "Schedule", icon: "CalendarDays", description: "Festival timetable by day and room", category: "content" },
-  { value: "teams", label: "Teams", icon: "Shield", description: "Team cards from your schedule", category: "content" },
-  { value: "session_list", label: "Session list", icon: "ListChecks", description: "Sessions picked from your schedule", category: "content" },
+  { value: "schedule", label: "Schedule", icon: "CalendarDays", description: "Festival timetable by day and room", category: "content", appModeOnly: true },
+  { value: "teams", label: "Teams", icon: "Shield", description: "Team cards from your schedule", category: "content", appModeOnly: true },
+  { value: "session_list", label: "Session list", icon: "ListChecks", description: "Sessions picked from your schedule", category: "content", appModeOnly: true },
   // section-scaffold:type-config
 ] as const satisfies readonly SectionTypeConfig[];
 
 /**
  * Widened view of {@link SECTION_TYPES}. The `as const` literal type above drops the
- * *optional* fields nobody currently sets (`deprecated`), so read those through this
+ * *optional* fields not every entry sets (`deprecated`, `appModeOnly`), so read those through this
  * alias; read `SECTION_TYPES` when you need the literal `value`/`icon` unions.
  */
 export const SECTION_TYPE_CONFIGS: readonly SectionTypeConfig[] = SECTION_TYPES;
 
-// Drives the add/change-section pickers. Deprecated types are filtered out here so they
-// can no longer be created, while remaining present in SECTION_TYPES for existing sections.
-export const SECTION_TYPES_BY_CATEGORY: Record<string, SectionTypeConfig[]> = SECTION_TYPE_CONFIGS.filter((s) => !s.deprecated).reduce<Record<string, SectionTypeConfig[]>>((acc, s) => {
-  const key = s.category;
-  if (!acc[key]) acc[key] = [];
-  acc[key].push(s);
-  return acc;
-}, {});
+/**
+ * The types the add/change-section pickers offer, grouped by category. Deprecated types
+ * are never offered (they stay in SECTION_TYPES for existing sections); app-mode-only
+ * types (festival features) are offered only when the page is in app mode.
+ */
+export function sectionTypesByCategory(appMode: boolean): Record<string, SectionTypeConfig[]> {
+  return SECTION_TYPE_CONFIGS
+    .filter((s) => !s.deprecated && (appMode || !s.appModeOnly))
+    .reduce<Record<string, SectionTypeConfig[]>>((acc, s) => {
+      const key = s.category;
+      if (!acc[key]) acc[key] = [];
+      acc[key].push(s);
+      return acc;
+    }, {});
+}
+
+/** Picker groups for a regular (non-app-mode) site. */
+export const SECTION_TYPES_BY_CATEGORY: Record<string, SectionTypeConfig[]> = sectionTypesByCategory(false);

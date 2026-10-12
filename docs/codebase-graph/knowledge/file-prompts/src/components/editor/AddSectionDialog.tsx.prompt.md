@@ -6,7 +6,7 @@
   "path": "src/components/editor/AddSectionDialog.tsx",
   "purpose": "Render a grouped section-type picker dialog used by both the sidebar and the preview's inter-section '+' gaps.",
   "confidence": "verified",
-  "reviewed_hash": "c21494fc8bcd",
+  "reviewed_hash": "16366d753990",
   "symbols": {
     "AddSectionDialog": {
       "purpose": "Dialog component listing all section types from SECTION_TYPES_BY_CATEGORY; calls onAdd(type) and closes on selection.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/AddSectionDialog.tsx" language="tsx" blast_radius="medium" current_hash="c21494fc8bcd" review_status="verified">
+<file_context path="src/components/editor/AddSectionDialog.tsx" language="tsx" blast_radius="medium" current_hash="16366d753990" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,6 +41,7 @@
 - -> src/components/ui/dialog.tsx::DialogContent (calls, medium)
 - -> src/components/ui/dialog.tsx::DialogHeader (calls, medium)
 - -> src/components/ui/dialog.tsx::DialogTitle (calls, medium)
+- -> src/constants/section-types.ts::sectionTypesByCategory (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/editor/panels/sectionTypeIcon.ts (imports, medium)
 - -> src/components/editor/panels/sectionVisual.ts (imports, medium)
@@ -72,6 +73,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Dialog auto-closes after a selection (onOpenChange(false) called in onClick); callers must not re-open it from within onAdd.
 - Section type list is derived entirely from SECTION_TYPES_BY_CATEGORY; adding a new section type only requires updating that constant — no changes needed here.
+- Pass `appMode` (page.app_mode) from every caller (SectionsPanel, EditorLayout's preview gaps); without it festival-app types are hidden.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

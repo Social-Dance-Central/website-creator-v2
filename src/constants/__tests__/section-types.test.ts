@@ -6,7 +6,7 @@
  * filtered out of SECTION_TYPES_BY_CATEGORY (so the pickers no longer offer it).
  */
 import { describe, it, expect } from "vitest";
-import { SECTION_TYPES, SECTION_TYPE_CONFIGS, SECTION_TYPES_BY_CATEGORY } from "../section-types";
+import { SECTION_TYPES, SECTION_TYPE_CONFIGS, SECTION_TYPES_BY_CATEGORY, sectionTypesByCategory } from "../section-types";
 
 const pickerValues = Object.values(SECTION_TYPES_BY_CATEGORY)
   .flat()
@@ -29,5 +29,28 @@ describe("section-types deprecation", () => {
     for (const value of deprecated) {
       expect(pickerValues).not.toContain(value);
     }
+  });
+});
+
+describe("section-types app-mode-only types", () => {
+  const FESTIVAL = ["schedule", "teams", "session_list"];
+  const values = (appMode: boolean) => Object.values(sectionTypesByCategory(appMode)).flat().map((s) => s.value as string);
+
+  it("marks the festival-app types app-mode-only", () => {
+    expect(SECTION_TYPE_CONFIGS.filter((s) => s.appModeOnly).map((s) => s.value).sort()).toEqual([...FESTIVAL].sort());
+  });
+
+  it("offers them only on app-mode pages", () => {
+    for (const type of FESTIVAL) {
+      expect(values(false)).not.toContain(type);
+      expect(values(true)).toContain(type);
+      expect(pickerValues as string[]).not.toContain(type);
+    }
+  });
+
+  it("keeps every other type in both modes, and never offers deprecated types", () => {
+    const regular = values(false);
+    expect(values(true).filter((v) => !FESTIVAL.includes(v))).toEqual(regular);
+    for (const s of SECTION_TYPE_CONFIGS.filter((c) => c.deprecated)) expect(values(true)).not.toContain(s.value);
   });
 });
