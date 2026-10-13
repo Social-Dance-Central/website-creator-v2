@@ -26,7 +26,7 @@
   "No opening hours added yet.": "No opening hours added yet.",
   "Opening hours": "Opening hours",
   "Opens": "Opens",
-  "Optional. Decimal degrees. Both are needed for the map location to be published.": "Optional. Decimal degrees. Both are needed for the map location to be published.",
+  "Optional, for search engines only (structured data): adds the exact coordinates to the address above, which stays as is. Decimal degrees, e.g. 39.8628 / -4.0273; both are needed.": "Optional, for search engines only (structured data): adds the exact coordinates to the address above, which stays as is. Decimal degrees, e.g. 39.8628 / -4.0273; both are needed.",
   "Phone conversion label": "Phone conversion label",
   "Published to search engines as structured data. Add one row per group of days that share the same hours.": "Published to search engines as structured data. Add one row per group of days that share the same hours.",
   "Sat": "Sat",

@@ -307,7 +307,7 @@ export function FooterInfoEditor({ page, updatePage, hideHeading = false }: Foot
           </FieldRow>
         </div>
         <p className="-mt-2 text-[length:var(--chrome-help-size)] text-chrome-ink-3">
-          {t("Optional. Decimal degrees. Both are needed for the map location to be published.")}
+          {t("Optional, for search engines only (structured data): adds the exact coordinates to the address above, which stays as is. Decimal degrees, e.g. 39.8628 / -4.0273; both are needed.")}
         </p>
 
         <OpeningHoursField page={page} updatePage={updatePage} />

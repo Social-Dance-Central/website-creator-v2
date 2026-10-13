@@ -26,7 +26,7 @@
   "No opening hours added yet.": "Aún no hay horarios añadidos.",
   "Opening hours": "Horario de apertura",
   "Opens": "Abre",
-  "Optional. Decimal degrees. Both are needed for the map location to be published.": "Opcional. Grados decimales. Se necesitan ambas para publicar la ubicación en el mapa.",
+  "Optional, for search engines only (structured data): adds the exact coordinates to the address above, which stays as is. Decimal degrees, e.g. 39.8628 / -4.0273; both are needed.": "Opcional, solo para buscadores (datos estructurados): añade las coordenadas exactas a la dirección de arriba, que no cambia. Grados decimales, p. ej. 39.8628 / -4.0273; hacen falta las dos.",
   "Phone conversion label": "Etiqueta de conversión de llamada",
   "Published to search engines as structured data. Add one row per group of days that share the same hours.": "Se publica a los buscadores como datos estructurados. Añade una fila por cada grupo de días con el mismo horario.",
   "Sat": "S",
