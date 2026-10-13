@@ -9,7 +9,7 @@
 import type React from "react";
 import { CtaButtonView } from "@/components/public/shared/CtaButton";
 import { useCtaAnchorProps } from "@/lib/public/cta-link";
-import { trackGoogleEvent } from "@/lib/google-tags";
+import { track } from "@/lib/public/analytics";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
@@ -41,7 +41,7 @@ export function BlogPostCta({ post, page }: BlogPostCtaProps) {
   const trackedAnchor = {
     ...anchor,
     onClick: (e: React.MouseEvent) => {
-      trackGoogleEvent("cta_click", { link_type: "blog_post", post_slug: post.slug });
+      track({ name: "cta_click", source: "blog_post", postSlug: post.slug });
       anchor.onClick?.(e);
     },
   };

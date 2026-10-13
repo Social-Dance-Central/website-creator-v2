@@ -437,6 +437,30 @@ describe("AdvancedPanel", () => {
       expect(screen.getByLabelText("Phone conversion label")).toBeInTheDocument();
     });
 
+    it("shows GA4 lead event name fields (defaults as placeholders) once a GA4 id is set", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(
+        makePage({ cookie_consent_enabled: true, google_tags_enabled: true, ga4_measurement_id: "G-1" }),
+        updatePage,
+      );
+      await openGroup("Google tags");
+      const lead = await screen.findByLabelText("Lead event (every contact)");
+      expect(lead).toHaveAttribute("placeholder", "generate_lead");
+      expect(screen.getByLabelText("WhatsApp lead event")).toHaveAttribute("placeholder", "generate_lead_whatsapp");
+      expect(screen.getByLabelText("Phone lead event")).toHaveAttribute("placeholder", "generate_lead_phone");
+      await user.type(lead, "g");
+      expect(updatePage).toHaveBeenCalledWith({ ga4_lead_event: "g" });
+    });
+
+    it("flags an invalid GA4 event name", async () => {
+      renderPanel(
+        makePage({ cookie_consent_enabled: true, google_tags_enabled: true, ga4_measurement_id: "G-1", ga4_lead_event: "1 bad" }),
+      );
+      await openGroup("Google tags");
+      expect(await screen.findByText(/start with a letter/)).toBeInTheDocument();
+    });
+
     it("writes the phone conversion label to its own field", async () => {
       const user = userEvent.setup();
       const updatePage = vi.fn();

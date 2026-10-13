@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/tracking-settings-groups.tsx",
   "purpose": "Compose cookie consent and tracker settings groups with their shared consent dependency.",
   "confidence": "verified",
-  "reviewed_hash": "4275930d10e7",
+  "reviewed_hash": "0f276e38b6f1",
   "symbols": {
     "buildTrackingSettingsGroups": {
       "purpose": "Build direct PanelGroup elements for cookie consent, PostHog, Meta Pixel and Google tags with immutable page updates.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/tracking-settings-groups.tsx" language="tsx" blast_radius="medium" current_hash="4275930d10e7" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/tracking-settings-groups.tsx" language="tsx" blast_radius="medium" current_hash="0f276e38b6f1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,6 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] ga4LeadEventLabel — Literal t() calls (not a variable) so the i18n extractor sees each label. [docstring]
 - [fn] buildTrackingSettingsGroups (exported) — Build direct PanelGroup elements for cookie consent, PostHog, Meta Pixel and Google tags with immutable page updates. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -47,6 +48,7 @@
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/editor/panel-summaries.ts (imports, medium)
+- -> src/lib/google-tags.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

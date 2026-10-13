@@ -263,6 +263,12 @@ export const pageSchema = z.object({
   google_ads_id: z.string().optional(), // "AW-XXXXXXXXX"
   google_ads_conversion_label: z.string().optional(), // WhatsApp label: "AW-XXXX/<label>"
   google_ads_phone_conversion_label: z.string().optional(), // phone (tel:) label
+  // Per-site GA4 lead event names (blank = defaults in DEFAULT_GA4_LEAD_EVENTS,
+  // src/lib/google-tags.ts): general lead (every contact click + form submit) and the
+  // per-channel WhatsApp / phone leads. Lets a client keep its GA4 key-event names.
+  ga4_lead_event: z.string().optional(),
+  ga4_lead_whatsapp_event: z.string().optional(),
+  ga4_lead_phone_event: z.string().optional(),
 
   // Content
   sections: z.array(sectionSchema).optional(),

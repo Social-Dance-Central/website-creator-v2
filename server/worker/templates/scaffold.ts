@@ -583,6 +583,17 @@ function generateGoogleTagsSnippet(pageData: Record<string, unknown>): string {
   const adsId = sanitizeGoogleAdsId(toStr(pageData.google_ads_id));
   const label = sanitizeConversionLabel(toStr(pageData.google_ads_conversion_label));
   const phoneLabel = sanitizeConversionLabel(toStr(pageData.google_ads_phone_conversion_label));
+  // Per-site GA4 lead event names: only valid overrides are emitted (GA4 rule: starts with a
+  // letter; letters, digits, underscores; ≤ 40 chars) — anything else keeps the runtime default.
+  const leadEvents: Record<string, string> = {};
+  for (const [key, field] of [
+    ["lead", "ga4_lead_event"],
+    ["lead_whatsapp", "ga4_lead_whatsapp_event"],
+    ["lead_phone", "ga4_lead_phone_event"],
+  ] as const) {
+    const name = toStr(pageData[field]).trim();
+    if (/^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(name)) leadEvents[key] = name;
+  }
   if (!enabled || !cookieBannerEnabled || (!ga4Id && !adsId)) return "";
 
   const markers = [
@@ -590,6 +601,7 @@ function generateGoogleTagsSnippet(pageData: Record<string, unknown>): string {
     adsId ? `window.__googleAdsId='${adsId}';` : "",
     adsId && label ? `window.__googleAdsConversionLabel='${label}';` : "",
     adsId && phoneLabel ? `window.__googleAdsPhoneConversionLabel='${phoneLabel}';` : "",
+    ga4Id && Object.keys(leadEvents).length > 0 ? `window.__ga4LeadEvents=${JSON.stringify(leadEvents)};` : "",
   ].join("");
 
   return `

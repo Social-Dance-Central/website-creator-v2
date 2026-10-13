@@ -11,6 +11,7 @@ import {
   getGa4Id,
   getGoogleAdsId,
   getGoogleAdsConversionLabel,
+  getGa4LeadEventName,
   isGoogleTagsConfigured,
   getGtag,
   applyGoogleTagsConsent,
@@ -25,6 +26,7 @@ type TagsWindow = {
   __googleAdsId?: string;
   __googleAdsConversionLabel?: string;
   __googleAdsPhoneConversionLabel?: string;
+  __ga4LeadEvents?: Record<string, string>;
   __googleTagsLoaded?: boolean;
   __ga4Configured?: boolean;
   __googleAdsConfigured?: boolean;
@@ -66,6 +68,7 @@ afterEach(() => {
   delete win.__googleAdsId;
   delete win.__googleAdsConversionLabel;
   delete win.__googleAdsPhoneConversionLabel;
+  delete win.__ga4LeadEvents;
   delete win.__googleTagsLoaded;
   delete win.__ga4Configured;
   delete win.__googleAdsConfigured;
@@ -93,6 +96,19 @@ describe("google-tags — configuration", () => {
     expect(getGoogleAdsConversionLabel()).toBe("waLABEL");
     expect(getGoogleAdsConversionLabel("whatsapp")).toBe("waLABEL");
     expect(getGoogleAdsConversionLabel("phone")).toBe("telLABEL");
+  });
+
+  it("GA4 lead event names default when the site sets none", () => {
+    expect(getGa4LeadEventName("lead")).toBe("generate_lead");
+    expect(getGa4LeadEventName("lead_whatsapp")).toBe("generate_lead_whatsapp");
+    expect(getGa4LeadEventName("lead_phone")).toBe("generate_lead_phone");
+  });
+
+  it("GA4 lead event names use the site's valid overrides only", () => {
+    w().__ga4LeadEvents = { lead: "generar_lead", lead_phone: "1-bad name" };
+    expect(getGa4LeadEventName("lead")).toBe("generar_lead");
+    expect(getGa4LeadEventName("lead_whatsapp")).toBe("generate_lead_whatsapp");
+    expect(getGa4LeadEventName("lead_phone")).toBe("generate_lead_phone");
   });
 
   it("reports configured with only an Ads id", () => {

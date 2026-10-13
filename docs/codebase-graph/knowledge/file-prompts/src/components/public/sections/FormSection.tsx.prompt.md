@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/FormSection.tsx",
   "purpose": "Submit public form values by saved page and section identity.",
   "confidence": "verified",
-  "reviewed_hash": "de5858943bec",
+  "reviewed_hash": "44ccce2170bc",
   "symbols": {
     "cls": {
       "purpose": "Joins truthy class strings into a single className string.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" blast_radius="medium" current_hash="de5858943bec" review_status="verified">
+<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" blast_radius="medium" current_hash="44ccce2170bc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,8 +50,7 @@
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
-- -> src/lib/google-tags.ts::trackGoogleEvent (calls, medium)
-- -> src/lib/meta-pixel.ts::trackMetaPixelEvent (calls, medium)
+- -> src/lib/public/analytics.ts::track (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/checkbox.tsx (imports, medium)
@@ -59,8 +58,7 @@
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
-- -> src/lib/google-tags.ts (imports, medium)
-- -> src/lib/meta-pixel.ts (imports, medium)
+- -> src/lib/public/analytics.ts (imports, medium)
 - -> src/lib/public/section-items.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

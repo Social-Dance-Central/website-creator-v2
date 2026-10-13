@@ -1,13 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
 import { BlogPostContent } from "@/components/public/blog/BlogPostContent";
-import { trackGoogleEvent } from "@/lib/google-tags";
+import { track } from "@/lib/public/analytics";
 import type { BlogPost, Page } from "@/types";
 
-vi.mock("@/lib/google-tags", () => ({
-  trackGoogleEvent: vi.fn(),
-  trackGoogleAdsConversion: vi.fn(),
-}));
+vi.mock("@/lib/public/analytics", () => ({ track: vi.fn() }));
 
 function makePost(overrides: Partial<BlogPost> = {}): BlogPost {
   return {
@@ -24,9 +21,9 @@ const COLORS = {};
 const fmt = () => "";
 
 describe("BlogPostContent — end-of-article CTA", () => {
-  beforeEach(() => { vi.mocked(trackGoogleEvent).mockClear(); });
+  beforeEach(() => { vi.mocked(track).mockClear(); });
 
-  it("renders the CTA button linking to the configured URL and reports cta_click", () => {
+  it("renders the CTA button linking to the configured URL and reports a cta_click event", () => {
     const { getByRole } = render(
       <BlogPostContent
         post={makePost({ cta_enabled: true, cta_text: "Quiero saber más", cta_url: "/clinica-ando-online/" })}
@@ -38,9 +35,10 @@ describe("BlogPostContent — end-of-article CTA", () => {
     const link = getByRole("link", { name: "Quiero saber más" });
     expect(link.getAttribute("href")).toBe("/clinica-ando-online/");
     fireEvent.click(link);
-    expect(trackGoogleEvent).toHaveBeenCalledWith("cta_click", {
-      link_type: "blog_post",
-      post_slug: "suelo-pelvico-entrenamiento-online-desde-casa",
+    expect(track).toHaveBeenCalledWith({
+      name: "cta_click",
+      source: "blog_post",
+      postSlug: "suelo-pelvico-entrenamiento-online-desde-casa",
     });
   });
 

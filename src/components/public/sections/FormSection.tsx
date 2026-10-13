@@ -13,8 +13,7 @@ import {
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
-import { trackMetaPixelEvent } from "@/lib/meta-pixel";
-import { trackGoogleEvent } from "@/lib/google-tags";
+import { track } from "@/lib/public/analytics";
 import { DEFAULT_SPAM_PROTECTION } from "@/lib/public/section-items";
 import type { FormField, SpamProtection } from "@/types";
 
@@ -117,11 +116,8 @@ export default function FormSection({
         setErrors({ _form: "Submission failed. Please try again." });
       } else {
         setIsSubmitted(true);
-        // Report a successful submit as a lead. Each call no-ops unless the relevant tag is loaded
-        // (⇒ consent granted on the published site). No Google Ads conversion: the Ads labels are
-        // per contact channel (WhatsApp / phone), and a form submit is neither.
-        trackMetaPixelEvent("Lead");
-        trackGoogleEvent("generate_lead");
+        // Report a successful submit as a lead (consent-gated, preview-safe — see analytics.ts).
+        track({ name: "form_submit" });
       }
     } catch {
       setErrors({ _form: "Network error. Please try again." });

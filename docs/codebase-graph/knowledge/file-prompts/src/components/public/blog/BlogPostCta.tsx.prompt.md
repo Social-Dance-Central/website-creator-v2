@@ -6,7 +6,7 @@
   "path": "src/components/public/blog/BlogPostCta.tsx",
   "purpose": "Optional end-of-article blog CTA button (cta_enabled switch + cta_text + cta_url) rendered with the shared CtaButtonView and page button styles; resolves the destination via the CTA anchor and reports GA4 cta_click (link_type blog_post).",
   "confidence": "heuristic",
-  "reviewed_hash": "a2273106c864",
+  "reviewed_hash": "5b201c248fdd",
   "symbols": {
     "BlogPostCta": {
       "purpose": "Render the post's CTA button only when cta_enabled is on and text + URL are set, styled like section buttons, tracking cta_click on click.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/blog/BlogPostCta.tsx" language="tsx" blast_radius="medium" current_hash="a2273106c864" review_status="verified">
+<file_context path="src/components/public/blog/BlogPostCta.tsx" language="tsx" blast_radius="medium" current_hash="5b201c248fdd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,14 +38,14 @@
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/hooks/public/use-public-styles.ts::usePublicStyles (calls, medium)
 - -> src/hooks/public/use-style-settings.ts::useStyleSettings (calls, medium)
-- -> src/lib/google-tags.ts::trackGoogleEvent (calls, medium)
+- -> src/lib/public/analytics.ts::track (calls, medium)
 - -> src/lib/public/cta-link.ts (calls, medium)
 - -> src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
 - -> src/components/public/shared/CtaButton.tsx (imports, medium)
 - -> src/hooks/public/use-effective-colors.ts (imports, medium)
 - -> src/hooks/public/use-public-styles.ts (imports, medium)
 - -> src/hooks/public/use-style-settings.ts (imports, medium)
-- -> src/lib/google-tags.ts (imports, medium)
+- -> src/lib/public/analytics.ts (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

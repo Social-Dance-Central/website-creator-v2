@@ -33,6 +33,8 @@ interface GoogleTagsWindow {
   __googleAdsId?: string;
   __googleAdsConversionLabel?: string;
   __googleAdsPhoneConversionLabel?: string;
+  /** Per-site GA4 lead event names (only the keys the site overrides). */
+  __ga4LeadEvents?: Partial<Record<Ga4LeadEventKey, string>>;
   __googleTagsLoaded?: boolean;
   __ga4Configured?: boolean;
   __googleAdsConfigured?: boolean;
@@ -45,6 +47,23 @@ type ConsentState = "granted" | "denied";
 
 /** A contact channel that carries its own Google Ads conversion action. */
 export type AdsConversionChannel = "whatsapp" | "phone";
+
+/** The GA4 lead events whose names a site can override (Advanced → Google tags). */
+export type Ga4LeadEventKey = "lead" | "lead_whatsapp" | "lead_phone";
+
+/**
+ * Default GA4 lead event names: `generate_lead` is GA4's recommended lead event; the
+ * per-channel ones add the contact channel. A site whose GA4 property uses other key events
+ * (e.g. a Spanish `generar_lead`) overrides them in its settings instead of in code.
+ */
+export const DEFAULT_GA4_LEAD_EVENTS: Readonly<Record<Ga4LeadEventKey, string>> = {
+  lead: "generate_lead",
+  lead_whatsapp: "generate_lead_whatsapp",
+  lead_phone: "generate_lead_phone",
+};
+
+/** GA4 event-name rule: starts with a letter; letters, digits, underscores; max 40 chars. */
+export const GA4_EVENT_NAME_RE = /^[A-Za-z][A-Za-z0-9_]{0,39}$/;
 
 function googleWindow(): GoogleTagsWindow | undefined {
   if (typeof window === "undefined") return undefined;
@@ -69,6 +88,12 @@ export function getGoogleAdsConversionLabel(
 ): string | undefined {
   const w = googleWindow();
   return channel === "phone" ? w?.__googleAdsPhoneConversionLabel : w?.__googleAdsConversionLabel;
+}
+
+/** The site's GA4 name for a lead event, falling back to the default when unset/invalid. */
+export function getGa4LeadEventName(key: Ga4LeadEventKey): string {
+  const custom = googleWindow()?.__ga4LeadEvents?.[key];
+  return typeof custom === "string" && GA4_EVENT_NAME_RE.test(custom) ? custom : DEFAULT_GA4_LEAD_EVENTS[key];
 }
 
 /** True when the exported page advertises at least one Google id (⇒ Google tags enabled). */

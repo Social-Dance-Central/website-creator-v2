@@ -1213,6 +1213,15 @@ describe("generateIndexHtml", () => {
       expect(html).not.toContain("__googleAdsConversionLabel");
     });
 
+    it("injects only valid per-site GA4 lead event names, and only with a GA4 id", () => {
+      const named = { ...enabled, ga4_lead_event: "generar_lead", ga4_lead_whatsapp_event: "bad name';alert(1)//", ga4_lead_phone_event: "" };
+      const html = generateIndexHtml(named);
+      expect(html).toContain('window.__ga4LeadEvents={"lead":"generar_lead"};');
+      expect(html).not.toContain("alert");
+      expect(generateIndexHtml(enabled)).not.toContain("__ga4LeadEvents");
+      expect(generateIndexHtml({ ...named, ga4_measurement_id: "" })).not.toContain("__ga4LeadEvents");
+    });
+
     it("injects the phone conversion label (sanitized) only alongside an Ads id", () => {
       const withPhone = { ...enabled, google_ads_phone_conversion_label: "pbMx<CK>Spz_g-1" };
       expect(generateIndexHtml(withPhone)).toContain("window.__googleAdsPhoneConversionLabel='pbMxCKSpz_g-1'");

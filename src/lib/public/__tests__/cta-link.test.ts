@@ -5,17 +5,11 @@ import {
   resolveInheritedCta,
   ctaResolutionSections,
 } from "@/lib/public/cta-link";
-import { trackGoogleEvent, trackGoogleAdsConversion } from "@/lib/google-tags";
-import { trackMetaPixelEvent } from "@/lib/meta-pixel";
+import { track } from "@/lib/public/analytics";
 import type { Page, Section } from "@/types";
 
-vi.mock("@/lib/google-tags", () => ({
-  trackGoogleEvent: vi.fn(),
-  trackGoogleAdsConversion: vi.fn(),
-}));
-vi.mock("@/lib/meta-pixel", () => ({
-  trackMetaPixelEvent: vi.fn(),
-}));
+// Click handlers report platform events; the vendor mapping is tested in analytics.test.ts.
+vi.mock("@/lib/public/analytics", () => ({ track: vi.fn() }));
 
 const inlineSection = { id: "abc", navigation_mode: "menu" } as unknown as Section;
 const pageSection = {
@@ -355,7 +349,7 @@ describe("buildCtaAnchorProps", () => {
   });
 });
 
-describe("buildCtaAnchorProps — cta_click link_type + Ads conversion", () => {
+describe("buildCtaAnchorProps — reported platform events", () => {
   const doc = document;
   const fire = (type: string | undefined, target: string, extra: Record<string, unknown> = {}) => {
     const props = buildCtaAnchorProps(type, target, {
@@ -372,78 +366,54 @@ describe("buildCtaAnchorProps — cta_click link_type + Ads conversion", () => {
   };
 
   beforeEach(() => {
-    vi.mocked(trackGoogleEvent).mockClear();
-    vi.mocked(trackGoogleAdsConversion).mockClear();
-    vi.mocked(trackMetaPixelEvent).mockClear();
+    vi.mocked(track).mockClear();
   });
 
-  it("reports a tel: link as a PHONE lead (generate_lead_phone + generar_lead + phone Ads label + Meta Contact)", () => {
+  it("reports a tel: link as a phone contact_click", () => {
     fire("url", "tel:+34123456789");
-    expect(trackGoogleEvent).toHaveBeenCalledWith("generate_lead_phone");
-    expect(trackGoogleEvent).toHaveBeenCalledWith("generar_lead");
-    expect(trackGoogleEvent).not.toHaveBeenCalledWith("cta_click", expect.anything());
-    expect(trackGoogleAdsConversion).toHaveBeenCalledTimes(1);
-    expect(trackGoogleAdsConversion).toHaveBeenCalledWith("phone");
-    expect(trackMetaPixelEvent).toHaveBeenCalledWith("Contact");
+    expect(track).toHaveBeenCalledTimes(1);
+    expect(track).toHaveBeenCalledWith({ name: "contact_click", channel: "phone" });
   });
 
   it("a mailto: link fires NOTHING (email is not a measured contact channel)", () => {
     fire("url", "mailto:hola@example.com");
-    expect(trackGoogleEvent).not.toHaveBeenCalled();
-    expect(trackGoogleAdsConversion).not.toHaveBeenCalled();
-    expect(trackMetaPixelEvent).not.toHaveBeenCalled();
+    expect(track).not.toHaveBeenCalled();
   });
 
-  it("reports a whatsapp-type link as a WhatsApp lead (generate_lead_whatsapp + generar_lead + WhatsApp Ads label + Meta Lead)", () => {
+  it("reports a whatsapp-type link as a whatsapp contact_click", () => {
     fire("whatsapp", "+1 (234) 567-890");
-    expect(trackMetaPixelEvent).toHaveBeenCalledWith("Lead");
-    expect(trackGoogleEvent).toHaveBeenCalledWith("generate_lead_whatsapp");
-    expect(trackGoogleEvent).toHaveBeenCalledWith("generar_lead");
-    expect(trackGoogleEvent).not.toHaveBeenCalledWith("cta_click", expect.anything());
-    expect(trackMetaPixelEvent).not.toHaveBeenCalledWith("Contact");
-    expect(trackGoogleAdsConversion).toHaveBeenCalledTimes(1);
-    expect(trackGoogleAdsConversion).toHaveBeenCalledWith("whatsapp");
+    expect(track).toHaveBeenCalledTimes(1);
+    expect(track).toHaveBeenCalledWith({ name: "contact_click", channel: "whatsapp" });
   });
 
-  it("reports a wa.me url typed as a plain url as a WhatsApp lead too (derived from href)", () => {
+  it("reports a wa.me url typed as a plain url as a whatsapp contact_click too (derived from href)", () => {
     fire("url", "https://wa.me/1234567890");
-    expect(trackMetaPixelEvent).toHaveBeenCalledWith("Lead");
-    expect(trackGoogleEvent).toHaveBeenCalledWith("generate_lead_whatsapp");
-    expect(trackMetaPixelEvent).not.toHaveBeenCalledWith("Contact");
-    expect(trackGoogleAdsConversion).toHaveBeenCalledWith("whatsapp");
+    expect(track).toHaveBeenCalledWith({ name: "contact_click", channel: "whatsapp" });
   });
 
-  it("reports a genuinely external url as a cta_click soft touch with NO Ads conversion", () => {
+  it("reports a genuinely external url as an outbound_click", () => {
     fire("url", "https://other-domain.example/x");
-    expect(trackGoogleEvent).toHaveBeenCalledWith("cta_click", { link_type: "external" });
-    expect(trackGoogleEvent).not.toHaveBeenCalledWith("generar_lead");
-    expect(trackMetaPixelEvent).toHaveBeenCalledWith("Contact");
-    expect(trackGoogleAdsConversion).not.toHaveBeenCalled();
+    expect(track).toHaveBeenCalledTimes(1);
+    expect(track).toHaveBeenCalledWith({ name: "outbound_click" });
   });
 
   it("an internal-page click fires NOTHING (no cta_click, no Ads conversion, no Meta Contact)", () => {
     const siteNavigate = vi.fn();
     fire("url", "/about", { siteNavigate });
-    expect(trackGoogleEvent).not.toHaveBeenCalled();
-    expect(trackGoogleAdsConversion).not.toHaveBeenCalled();
-    expect(trackMetaPixelEvent).not.toHaveBeenCalled();
+    expect(track).not.toHaveBeenCalled();
     expect(siteNavigate).toHaveBeenCalledWith("/about");
   });
 
   it("an in-page scroll click fires NOTHING (no cta_click, no Ads conversion, no Meta Contact)", () => {
     fire("scroll-to-section", "abc", { sections: [inlineSection], siteNavigate: vi.fn() });
-    expect(trackGoogleEvent).not.toHaveBeenCalled();
-    expect(trackGoogleAdsConversion).not.toHaveBeenCalled();
-    expect(trackMetaPixelEvent).not.toHaveBeenCalled();
+    expect(track).not.toHaveBeenCalled();
   });
 
   it("a same-origin absolute url intercepted as internal nav fires NOTHING", () => {
     const siteNavigate = vi.fn();
     const href = `${window.location.origin}/somewhere-else`;
     fire("url", href, { siteNavigate });
-    expect(trackGoogleEvent).not.toHaveBeenCalled();
-    expect(trackGoogleAdsConversion).not.toHaveBeenCalled();
-    expect(trackMetaPixelEvent).not.toHaveBeenCalled();
+    expect(track).not.toHaveBeenCalled();
     expect(siteNavigate).toHaveBeenCalledWith("/somewhere-else");
   });
 });

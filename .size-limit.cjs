@@ -6,7 +6,9 @@ module.exports = [
     gzip: true,
     // The 1 KB default-budget revision covers bounded auth/export safety code;
     // the enabled build separately accounts for the Yjs/Hocuspocus runtime.
-    limit: collaborationBuild ? "785 KB" : "751 KB",
+    // +1 KB (enabled build, 2026-10-13): main had drifted to within ~0.3 KB of the cap;
+    // the analytics track() bus + per-site GA4 event-name settings (#560) tipped it over.
+    limit: collaborationBuild ? "786 KB" : "751 KB",
   },
   {
     path: "dist/assets/*.css",
