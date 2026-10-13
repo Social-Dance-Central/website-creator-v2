@@ -58,6 +58,7 @@
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
 - <- src/lib/public/cta-link.ts::buildCtaAnchorProps (calls, medium)
 - <- src/lib/public/whatsapp-link-tracker.ts::trackContactClick (calls, medium)
+- <- src/components/public/blog/BlogPostCta.tsx (imports, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
 - <- src/components/public/sections/FormSection.tsx (imports, medium)

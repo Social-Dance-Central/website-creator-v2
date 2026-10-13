@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "29a1245cdc3d",
+  "reviewed_hash": "c5a13c147abf",
   "symbols": {
     "SectionPagePreview": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="29a1245cdc3d" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="c5a13c147abf" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -75,9 +75,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - -> src/components/public/FloatingCTA.tsx (imports, medium)
 - -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
 - -> src/components/public/PageChrome.tsx (imports, medium)
-- -> src/components/public/section-render-content.tsx (imports, medium)
-- -> src/components/shared/SafeHtml.tsx (imports, medium)
-- …and 17 more — query the graph parts for the full list
+- …and 20 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

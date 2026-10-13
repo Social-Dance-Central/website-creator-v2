@@ -52,6 +52,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/blog/BlogPostContent.tsx::BlogPostContent (calls, medium)
 - <- src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
 - <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)
 - <- src/components/public/hero/HeroMediaCard.tsx::HeroMediaCard (calls, medium)
@@ -67,6 +68,7 @@
 - <- src/lib/public/page-h1.ts::nonEmpty (calls, medium)
 - <- src/lib/public/schema-org.ts::buildSchemaOrgSchemas (calls, medium)
 - <- src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
+- <- src/components/public/blog/BlogPostContent.tsx (imports, medium)
 - <- src/components/public/CardGridRow.tsx (imports, medium)
 - <- src/components/public/FooterSection.tsx (imports, medium)
 - <- src/components/public/hero/HeroMediaCard.tsx (imports, medium)
