@@ -36,6 +36,7 @@ import {
   Image as ImageIcon,
   Tags,
   Search,
+  MousePointerClick,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -82,6 +83,9 @@ function emptyForm() {
     seo_title: "" as string | null,
     seo_description: "" as string | null,
     focus_keyword: "" as string | null,
+    cta_enabled: false,
+    cta_text: "",
+    cta_url: "",
   };
 }
 
@@ -101,6 +105,9 @@ function postToForm(post: BlogPost): FormData {
     seo_title: post.seo_title ?? "",
     seo_description: post.seo_description ?? "",
     focus_keyword: post.focus_keyword ?? "",
+    cta_enabled: post.cta_enabled === true,
+    cta_text: post.cta_text ?? "",
+    cta_url: post.cta_url ?? "",
   };
 }
 
@@ -154,6 +161,8 @@ function BlogPostDetail({
       .filter(Boolean);
 
     const now = new Date().toISOString();
+    const ctaText = form.cta_text.trim();
+    const ctaUrl = form.cta_url.trim();
     const post: BlogPost = {
       id: initialPost?.id ?? crypto.randomUUID(),
       page_id: pageId,
@@ -172,6 +181,11 @@ function BlogPostDetail({
       seo_title: form.seo_title || null,
       seo_description: form.seo_description || null,
       focus_keyword: form.focus_keyword || null,
+      // Only sent once used, so saving a post never depends on the CTA columns existing.
+      ...(form.cta_enabled || ctaText || ctaUrl || initialPost?.cta_enabled != null ||
+        initialPost?.cta_text != null || initialPost?.cta_url != null
+        ? { cta_enabled: form.cta_enabled, cta_text: ctaText || null, cta_url: ctaUrl || null }
+        : {}),
     };
 
     setSaving(true);
@@ -205,6 +219,7 @@ function BlogPostDetail({
     // TODO(i18n): plural — pluralize() concatenates a raw English noun.
     pluralize(tagsList.length, "tag", { zero: t("None") });
   const seoSummary = form.seo_title || form.seo_description || form.focus_keyword ? t("Set") : t("Off");
+  const ctaSummary = form.cta_enabled ? form.cta_text.trim() || t("On") : t("Off");
 
   return (
     <div className="flex flex-col">
@@ -336,6 +351,41 @@ function BlogPostDetail({
                 placeholder={t("news, updates, events")}
                 className="h-9"
               />
+            </div>
+          </PanelGroup>
+
+          <PanelGroup
+            title={t("Call to action")}
+            summary={ctaSummary}
+            icon={MousePointerClick}
+            toggle={{
+              checked: form.cta_enabled,
+              onChange: (v) => { set("cta_enabled", v); },
+              label: t("Show call-to-action button"),
+            }}
+          >
+            <div>
+              <PanelFieldLabel>{t("Button text")}</PanelFieldLabel>
+              <Input
+                value={form.cta_text}
+                onChange={(e) => { set("cta_text", e.target.value); }}
+                placeholder={t("e.g., I want to know more")}
+                aria-label={t("Button text")}
+                className="h-9"
+              />
+            </div>
+            <div>
+              <PanelFieldLabel>{t("Button link")}</PanelFieldLabel>
+              <Input
+                value={form.cta_url}
+                onChange={(e) => { set("cta_url", e.target.value); }}
+                placeholder={t("/page-slug or https://…")}
+                aria-label={t("Button link")}
+                className="h-9"
+              />
+              <p className="mt-1 text-[11px] text-chrome-ink-3">
+                {t("Shown as a button at the end of the post, styled like the site's buttons.")}
+              </p>
             </div>
           </PanelGroup>
 

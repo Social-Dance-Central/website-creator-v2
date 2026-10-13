@@ -6,7 +6,7 @@
   "path": "src/lib/public/navbar-config.ts",
   "purpose": "Maps a page's flat nav_* personalization fields into the resolved NavbarStyleProps consumed by NavigationHeader; single home for the navbar defaults shared across the three mount sites.",
   "confidence": "verified",
-  "reviewed_hash": "f7316b90ab95",
+  "reviewed_hash": "e77c17162787",
   "symbols": {
     "buildNavbarProps": {
       "purpose": "Resolve nav_* fields (enums→px/weight, blank→unset, nav_layout→navLayout defaulting to \"left\") into NavbarStyleProps; accepts a nullable page and returns the pre-personalization defaults.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/navbar-config.ts" language="ts" blast_radius="medium" current_hash="f7316b90ab95" review_status="verified">
+<file_context path="src/lib/public/navbar-config.ts" language="ts" blast_radius="medium" current_hash="e77c17162787" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

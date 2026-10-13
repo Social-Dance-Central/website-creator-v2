@@ -10,6 +10,7 @@ import { NonRetryableJobError, isNonRetryableJobError, userFacingJobError } from
 import { generateWebapp } from "../services/webapp-generator.js";
 import { getLocalSinkDir, writeGeneratedFilesToLocalDir } from "../services/local-fs-sink.js";
 import { handlePushToGitHub } from "./push-to-github.js";
+import { publishedBlogRowsNewestFirst } from "../../shared/blog-order.js";
 import type { ExportFile } from "../services/export-file.js";
 import {
   rpcResponseToAppPage,
@@ -167,7 +168,9 @@ export async function handleGenerateExport(
       .select("*").eq("page_id", pageId).abortSignal(AbortSignal.timeout(DATA_PLANE_TIMEOUT_MS));
     if (blogError) throw new Error("Could not load blog posts");
     const allBlogData = blogRows as Array<Record<string, unknown>>;
-    const blogData = allBlogData.filter((post) => post.published === true);
+    // Only published posts reach the public site, newest first (the listing, routes,
+    // sitemap and llms.txt all follow this order).
+    const blogData = publishedBlogRowsNewestFirst(allBlogData);
 
     // 5. Create a temp export directory for media files
     mkdirSync(exportDir, { recursive: true });

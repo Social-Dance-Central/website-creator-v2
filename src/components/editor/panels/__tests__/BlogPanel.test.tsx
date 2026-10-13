@@ -235,6 +235,47 @@ describe("BlogPanel", () => {
     });
   });
 
+  describe("call to action", () => {
+    it("saves the CTA switch + fields", async () => {
+      mockFetchBlogPosts.mockResolvedValue([makePost({ published: true, published_at: "2026-01-01T00:00:00Z" })]);
+      mockSaveBlogPost.mockResolvedValue(true);
+      const user = userEvent.setup();
+      render(<BlogPanel pageId="page-1" />);
+      await user.click(await screen.findByText("Hello World"));
+
+      await user.click(screen.getByText("Call to action"));
+      await user.click(screen.getByRole("switch", { name: "Show call-to-action button" }));
+      await user.type(screen.getByLabelText("Button text"), "Quiero saber más");
+      await user.type(screen.getByLabelText("Button link"), "/clinica-ando-online/");
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      await waitFor(() => {
+        expect(mockSaveBlogPost).toHaveBeenCalledWith(expect.objectContaining({
+          published: true,
+          published_at: "2026-01-01T00:00:00Z",
+          cta_enabled: true,
+          cta_text: "Quiero saber más",
+          cta_url: "/clinica-ando-online/",
+        }));
+      });
+    });
+
+    it("keeps the first publish date and omits unused CTA fields", async () => {
+      mockFetchBlogPosts.mockResolvedValue([makePost({ published: true, published_at: "2026-01-01T00:00:00Z" })]);
+      mockSaveBlogPost.mockResolvedValue(true);
+      const user = userEvent.setup();
+      render(<BlogPanel pageId="page-1" />);
+      await user.click(await screen.findByText("Hello World"));
+      await user.click(screen.getByRole("button", { name: "Save" }));
+      await waitFor(() => { expect(mockSaveBlogPost).toHaveBeenCalled(); });
+      const saved = mockSaveBlogPost.mock.calls[0]?.[0] as Record<string, unknown>;
+      expect(saved.published_at).toBe("2026-01-01T00:00:00Z");
+      expect("cta_enabled" in saved).toBe(false);
+      expect("cta_text" in saved).toBe(false);
+      expect("cta_url" in saved).toBe(false);
+    });
+  });
+
   describe("delete post", () => {
     it("shows a delete confirmation dialog when Delete is chosen from the row menu", async () => {
       mockFetchBlogPosts.mockResolvedValue([makePost({ title: "My Post" })]);

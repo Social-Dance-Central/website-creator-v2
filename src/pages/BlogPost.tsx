@@ -19,6 +19,7 @@ import { BlogPostContent } from "@/components/public/blog/BlogPostContent";
 import { CookieConsent } from "@/components/public/CookieConsent";
 import { CookieBanner } from "@/components/public/CookieBanner";
 import { normalizeButtonStyle } from "@/schemas/button";
+import { formatBlogDate } from "@/lib/public/blog-posts";
 
 interface BlogPostProps {
   page?: Page;
@@ -95,18 +96,11 @@ const BlogPost = ({
     }
   }, [slug, isPreview]);
 
-  const formatDate = (dateString: string | null) => {
-    if (!dateString) return "";
-    // Pin to UTC: export prerenders in the build host's timezone while the visitor's browser
-    // hydrates in its own, so a date-only/near-midnight published_at must format identically
-    // in both places or React 19 flags a hydration text mismatch.
-    return new Date(dateString).toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-      timeZone: "UTC",
-    });
-  };
+  // Site language, UTC-pinned (prerender/hydration parity) — see blog-posts.ts.
+  // `page` is either the adapted Page (preview prop: default_language) or the raw
+  // pages_v2 row fetched above (default_locale) — accept both.
+  const siteLanguage = page?.default_language ?? (page as { default_locale?: string } | null)?.default_locale;
+  const formatDate = (dateString: string | null) => formatBlogDate(dateString, siteLanguage);
 
   const bgColor = page?.color_background || hslToCSS(SDC_DEFAULTS.colors.background);
   const textColor = page?.color_text || hslToCSS(SDC_DEFAULTS.colors.text);
@@ -185,6 +179,7 @@ const BlogPost = ({
         post={post}
         effectiveColors={effectiveColors}
         formatDate={formatDate}
+        page={page ?? undefined}
       />
 
       {page != null && page.show_bottom_cta !== false && page.bottom_cta_all_pages && (page.bottom_cta_label ?? page.main_cta_label) && (

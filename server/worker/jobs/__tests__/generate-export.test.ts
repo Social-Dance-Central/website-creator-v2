@@ -460,6 +460,20 @@ describe("handleGenerateExport: success with target_repo", () => {
 });
 
 describe("handleGenerateExport: blog posts fetched and passed to webapp", () => {
+  it("passes only published posts, newest first by published_at", async () => {
+    const older = { id: "a", slug: "older", published: true, published_at: "2026-05-25T00:00:00Z", created_at: "2026-05-25T00:00:00Z" };
+    const newest = { id: "b", slug: "newest", published: true, published_at: "2026-09-26T00:00:00Z", created_at: "2023-01-01T00:00:00Z" };
+    const undated = { id: "c", slug: "undated", published: true, published_at: null, created_at: "2026-10-01T00:00:00Z" };
+    const draft = { id: "d", slug: "draft", published: false, published_at: null, created_at: "2026-10-02T00:00:00Z" };
+    createClientMock.mockReturnValue(makeDefaultSupabase({ blogRows: [older, undated, draft, newest] }));
+    generateWebappMock.mockResolvedValue(makeWebappResult());
+
+    await handleGenerateExport("job-blog-order");
+
+    const blogData = (generateWebappMock.mock.calls[0]?.[0] as { blogData: Array<{ slug: string }> }).blogData;
+    expect(blogData.map((p) => p.slug)).toEqual(["newest", "older", "undated"]);
+  });
+
   it("publishes only public posts to the site while preserving every post in full-page.json", async () => {
     const published = { id: "bp-1", slug: "post-1", published: true, page_id: "page-1" };
     const draft = { id: "bp-2", slug: "draft-1", published: false, page_id: "page-1" };

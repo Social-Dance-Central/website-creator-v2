@@ -493,6 +493,18 @@ describe("Static page templates", () => {
     expect(SECTION_PAGE).toContain("SectionPagePreview");
   });
 
+  it("blog templates list live posts newest first, localise dates and thread navbar personalisation", () => {
+    expect(BLOG_PAGE).toContain("publishedBlogPostsNewestFirst(blogPosts)");
+    expect(BLOG_PAGE).not.toContain('toLocaleDateString("en-US"');
+    expect(BLOG_POST_PAGE).not.toContain('toLocaleDateString("en-US"');
+    for (const tpl of [BLOG_PAGE, BLOG_POST_PAGE]) {
+      expect(tpl).toContain("formatBlogDate(dateString, (pageData as any).default_language");
+      expect(tpl).toContain("{...buildNavbarProps(pageData as any)}");
+    }
+    // The post page hands the page to BlogPostContent so the optional CTA button renders.
+    expect(BLOG_POST_PAGE).toContain("page={pageData as any}");
+  });
+
   it("BLOG_PAGE imports BlogIndexContent", () => {
     expect(BLOG_PAGE).toContain("BlogIndexContent");
   });
@@ -589,6 +601,19 @@ describe("generateSitemapXml", () => {
     const xml = generateSitemapXml(pageData, []);
     expect(xml).toContain("https://example.com/about");
     expect(xml).not.toContain("ads-landing");
+  });
+
+  it("adds <lastmod> (updated_at) to blog posts and keeps the given (newest-first) order", () => {
+    const xml = generateSitemapXml({ canonical_url: "https://example.com" }, [
+      { slug: "newer", published: true, updated_at: "2026-10-13T08:00:00+02:00" },
+      { slug: "older", published: true, updated_at: "bogus" },
+    ])!;
+    expect(xml).toContain(
+      "<loc>https://example.com/blog/newer</loc>\n    <lastmod>2026-10-13T06:00:00.000Z</lastmod>",
+    );
+    expect(xml.indexOf("/blog/newer")).toBeLessThan(xml.indexOf("/blog/older"));
+    // Unparseable timestamp → no lastmod (never an invalid one).
+    expect(xml).toContain("<loc>https://example.com/blog/older</loc>\n    <priority>");
   });
 
   it("adds blog index and individual post URLs", () => {

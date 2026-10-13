@@ -6,7 +6,7 @@
   "path": "src/pages/Blog.tsx",
   "purpose": "Load the full adapted page and articles, rendering its editable blog landing or the native index with visible load errors.",
   "confidence": "verified",
-  "reviewed_hash": "abd3122bab9d",
+  "reviewed_hash": "a7ff08a7c1d2",
   "symbols": {
     "Blog": {
       "purpose": "React page component that fetches page theming + published posts and renders the blog index with nav and cookie consent.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Blog.tsx" language="tsx" blast_radius="medium" current_hash="abd3122bab9d" review_status="verified">
+<file_context path="src/pages/Blog.tsx" language="tsx" blast_radius="medium" current_hash="a7ff08a7c1d2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,6 +45,8 @@ Fetches the first row of pages_v2 (.limit(1)) solely for theming/nav/SEO data; t
 - -> src/hooks/public/use-document-head.ts::useDocumentHead (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/lib/public/blog-posts.ts::formatBlogDate (calls, medium)
+- -> src/lib/public/blog-posts.ts::publishedBlogPostsNewestFirst (calls, medium)
 - -> src/lib/public/branding-defaults.ts::hslToCSS (calls, medium)
 - -> src/lib/public/navbar-config.ts::buildNavbarProps (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
@@ -60,6 +62,7 @@ Fetches the first row of pages_v2 (.limit(1)) solely for theming/nav/SEO data; t
 - -> src/hooks/public/use-document-head.ts (imports, medium)
 - -> src/hooks/public/use-effective-colors.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
+- -> src/lib/public/blog-posts.ts (imports, medium)
 - -> src/lib/public/branding-defaults.ts (imports, medium)
 - -> src/lib/public/navbar-config.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
@@ -87,7 +90,6 @@ Fetches the first row of pages_v2 (.limit(1)) solely for theming/nav/SEO data; t
 <!-- SEMANTIC:BEGIN invariants -->
 - Load the selected pages_v2 ID through fetchPage to include sections and page settings; fetch articles alongside it. Render a visible authored /blog anchor through SectionPagePreview inside BlogPostsProvider. Disable the native head hook in that branch. Preserve the native index without a custom landing, reject load failures visibly, and cancel state updates after unmount.
 - Theme colors are derived twice: once via flat color_* field access (for NavigationHeader/BlogIndexContent props) and once via useEffectiveColors (for CookieConsent). The effectiveColors object passed to BlogIndexContent is a partial plain object, not the full EffectiveColors shape from the hook.
-- formatDate always uses "en-US" locale regardless of page language — locale-aware date formatting is not implemented here.
 - cookie_consent_enabled defaults to true (hidden only when explicitly false).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
@@ -95,7 +97,7 @@ Fetches the first row of pages_v2 (.limit(1)) solely for theming/nav/SEO data; t
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Lines 83-91: partial effectiveColors object — passed to BlogIndexContent without using useEffectiveColors; if BlogIndexContent reads keys not in this subset (e.g. heading, nav), it gets undefined.
-- Line 66-73: formatDate hardcodes "en-US" locale — will format dates incorrectly for non-English pages.
+- Dates format via formatBlogDate in the page's default_language (UTC-pinned); posts are publishedBlogPostsNewestFirst (published_at DESC NULLS LAST).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

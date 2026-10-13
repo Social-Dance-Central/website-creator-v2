@@ -52,6 +52,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/blog/BlogPostCta.tsx::BlogPostCta (calls, medium)
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
@@ -111,6 +112,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/blog/__tests__/BlogPostCta.test.tsx
 - src/lib/__tests__/google-tags.test.ts
 - src/lib/public/__tests__/cta-link.test.ts
 - src/lib/public/__tests__/whatsapp-link-tracker.test.ts

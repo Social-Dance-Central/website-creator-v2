@@ -55,6 +55,8 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - -> src/hooks/public/use-style-settings.ts::useStyleSettings (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
+- -> src/lib/public/blog-posts.ts::formatBlogDate (calls, medium)
+- -> src/lib/public/blog-posts.ts::publishedBlogPostsNewestFirst (calls, medium)
 - -> src/lib/public/cta-props.ts::buildBottomCtaProps (calls, medium)
 - -> src/lib/public/cta-props.ts::buildFloatingCtaProps (calls, medium)
 - -> src/lib/public/page-h1.ts::pageHasVisibleH1 (calls, medium)

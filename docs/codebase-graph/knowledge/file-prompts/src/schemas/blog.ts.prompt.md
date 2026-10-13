@@ -6,7 +6,7 @@
   "path": "src/schemas/blog.ts",
   "purpose": "Define the Zod validation schema for blog post records fetched from Supabase.",
   "confidence": "verified",
-  "reviewed_hash": "dc8c89991763",
+  "reviewed_hash": "975d7c854e78",
   "symbols": {
     "blogPostSchema": {
       "purpose": "Zod object schema for a blog post; fields cover identity (id, page_id, slug), content (title, content, excerpt, featured_image), authorship (author, tags, published, published_at), timestamps, and optional SEO overrides (seo_title, seo_description, focus_keyword).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/blog.ts" language="ts" blast_radius="medium" current_hash="dc8c89991763" review_status="verified">
+<file_context path="src/schemas/blog.ts" language="ts" blast_radius="medium" current_hash="975d7c854e78" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

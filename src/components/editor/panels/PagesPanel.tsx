@@ -148,6 +148,12 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
               className="mb-2 h-9"
             />
           )}
+          <ChromeSwitchRow
+            label={t("Show parent page in dropdowns")}
+            help={t("Each dropdown menu lists its parent page as the first option.")}
+            checked={page.nav_dropdown_parent_link === true}
+            onChange={(v) => { storeApi.getState().updatePage({ nav_dropdown_parent_link: v }); }}
+          />
         </div>
       </div>
 

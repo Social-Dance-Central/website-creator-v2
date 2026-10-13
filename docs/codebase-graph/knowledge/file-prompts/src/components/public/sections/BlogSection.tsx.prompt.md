@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/BlogSection.tsx",
   "purpose": "Render published site articles in editable grid, list or featured layouts with working article links and post limits.",
   "confidence": "verified",
-  "reviewed_hash": "5bb629263796",
+  "reviewed_hash": "046748f42edd",
   "symbols": {
     "BlogCard": {
       "purpose": "verified",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/BlogSection.tsx" language="tsx" blast_radius="medium" current_hash="5bb629263796" review_status="verified">
+<file_context path="src/components/public/sections/BlogSection.tsx" language="tsx" blast_radius="medium" current_hash="046748f42edd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -51,9 +51,13 @@ Posts come from BlogPostsContext (published site articles), with section.content
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/blog/BlogPostsContext.tsx::useBlogPosts (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/ui/card.tsx::Card (calls, medium)
+- -> src/lib/public/blog-posts.ts::formatBlogDate (calls, medium)
 - -> src/components/public/blog/BlogPostsContext.tsx (imports, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/ui/card.tsx (imports, medium)
+- -> src/lib/public/blog-posts.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -67,13 +71,14 @@ Posts come from BlogPostsContext (published site articles), with section.content
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 - shares_data_with -> src/components/public/blog/BlogPostsContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- BlogPostsContext supplies real articles in editor previews and exports. A supplied empty array overrides stale inline posts. Without a provider, legacy content.posts remains supported. Only published site articles render, newest publication first; postCount defaults to 6 and clamps to 1–50. Featured layout styles the first three and retains remaining selected posts. Cards link to /blog/:slug; View All links to /blog. Preview card clicks remain intercepted.
+- BlogPostsContext supplies real articles in editor previews and exports. A supplied empty array overrides stale inline posts. Without a provider, legacy content.posts remains supported. Only published site articles render, newest publication first (published_at DESC NULLS LAST, then created_at); dates use the site language (PublicLanguageContext) pinned to UTC; postCount defaults to 6 and clamps to 1–50. Featured layout styles the first three and retains remaining selected posts. Cards link to /blog/:slug; View All links to /blog. Preview card clicks remain intercepted.
 - Consumes content fields from section.content: `title` (string), `blogLayout` ("grid"|"list"|"featured"), `showViewAll` (boolean, default true), `posts` (BlogPost[]).
 - Paired editor: `BlogSectionEditor` (per `SECTION_EDITORS` in src/components/editor/section-editors/SectionEditorRegistry.tsx).
 - No rich-text rendering — post title/excerpt are plain strings; SafeHtml/RichTextContent are not used.

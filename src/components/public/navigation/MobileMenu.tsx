@@ -51,7 +51,8 @@ export function MobileMenu({
 
     if (hasChildren) {
       // The label navigates to the item's own destination; a separate chevron
-      // button toggles the child accordion (no duplicate "self link").
+      // button toggles the child accordion (a duplicate "self link" is only added
+      // when the site opts in — navDropdownParentLink in NavigationHeader).
       const labelClassName =
         "flex-1 text-left py-3 hover:bg-white/10 transition-colors font-medium";
       const labelStyle = {

@@ -576,6 +576,8 @@ export async function fetchBlogPosts(pageId: string): Promise<BlogPost[]> {
     .from("blog_posts")
     .select("*")
     .eq("page_id", pageId)
+    // Canonical listing order (blog-posts.ts): newest published first, undated last.
+    .order("published_at", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false });
 
   if (response.error) {

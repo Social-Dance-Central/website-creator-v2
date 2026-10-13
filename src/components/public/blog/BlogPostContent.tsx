@@ -1,15 +1,17 @@
 /**
  * @file BlogPostContent.tsx
  * @description Full blog post article renderer.
- * Uses SafeHtml for markdown-rendered content.
+ * Body = HTML from the editor's RichTextEditor (passed through SafeHtml's sanitizer) or legacy
+ * markdown/plain text (upgraded via richTextHtml) — never escaped as literal tags.
  */
 
 import { Badge } from "@/components/ui/badge";
 import { Calendar, User } from "lucide-react";
 import { SafeHtml } from "@/components/shared/SafeHtml";
-import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
+import { richTextHtml } from "@/lib/public/rich-text";
 import { withAlpha } from "@/lib/colors";
-import type { BlogPost } from "@/types";
+import { BlogPostCta } from "@/components/public/blog/BlogPostCta";
+import type { BlogPost, Page } from "@/types";
 
 export interface BlogPostContentColors {
   background?: string;
@@ -22,9 +24,12 @@ interface BlogPostContentProps {
   post: BlogPost;
   effectiveColors: BlogPostContentColors;
   formatDate: (dateString: string | null) => string;
+  /** The site page — enables the optional end-of-article CTA button (`cta_text`/`cta_url`),
+   *  styled like the section buttons. Omit to render the article alone. */
+  page?: Partial<Page>;
 }
 
-export function BlogPostContent({ post, effectiveColors, formatDate }: BlogPostContentProps) {
+export function BlogPostContent({ post, effectiveColors, formatDate, page }: BlogPostContentProps) {
   return (
     <article className="container mx-auto px-4 py-12 max-w-3xl">
       {post.featured_image && (
@@ -84,10 +89,12 @@ export function BlogPostContent({ post, effectiveColors, formatDate }: BlogPostC
       </div>
 
       <SafeHtml
-        html={parseSimpleMarkdown(post.content)}
+        html={richTextHtml(post.content)}
         mode="permissive"
         className="rich-text prose prose-lg max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current"
       />
+
+      {page && <BlogPostCta post={post} page={page} />}
     </article>
   );
 }
