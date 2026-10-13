@@ -123,7 +123,10 @@ describe("editor crash recovery", () => {
     const store = renderEditor();
     editAndCrash(store);
     const reload = mockReload();
-    const storage = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    // Spy on the prototype of the storage object the code actually uses — NOT the global
+    // `Storage`: on Node >= 25 that global is Node's own Web Storage class, not jsdom's, so
+    // spying on it would silently not affect window.localStorage and the failure path would not run.
+    const storage = vi.spyOn(Object.getPrototypeOf(window.localStorage) as Storage, "setItem").mockImplementation(() => {
       throw new DOMException("Storage full", "QuotaExceededError");
     });
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
