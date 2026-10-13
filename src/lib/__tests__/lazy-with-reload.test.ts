@@ -84,7 +84,10 @@ describe("reloadForFreshChunks / withChunkReload", () => {
   });
 
   it("fails closed (no reload) when sessionStorage is unavailable", () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    // Spy on the prototype of the storage object the code actually uses — NOT the global
+    // `Storage`: on Node >= 25 that global is Node's own Web Storage class, not jsdom's, so
+    // spying on it would silently not affect window.sessionStorage and the failure path would not run.
+    vi.spyOn(Object.getPrototypeOf(window.sessionStorage) as Storage, "getItem").mockImplementation(() => {
       throw new Error("storage disabled");
     });
     expect(reloadForFreshChunks()).toBe(false);

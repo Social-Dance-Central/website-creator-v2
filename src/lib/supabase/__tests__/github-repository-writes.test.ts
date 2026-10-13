@@ -194,7 +194,10 @@ describe("protected GitHub repository write queue", () => {
   });
 
   it("reports when browser storage cannot durably stage the draft", () => {
-    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    // Spy on the prototype of the storage object the code actually uses — NOT the global
+    // `Storage`: on Node >= 25 that global is Node's own Web Storage class, not jsdom's, so
+    // spying on it would silently not affect window.localStorage and the failure path would not run.
+    const setItem = vi.spyOn(Object.getPrototypeOf(window.localStorage) as Storage, "setItem").mockImplementation(() => {
       throw new DOMException("quota", "QuotaExceededError");
     });
     expect(stagePageGithubRepository(userId, "storage-disabled", "owner/draft")).toBe(false);
