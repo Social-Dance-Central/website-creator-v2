@@ -11,6 +11,7 @@
 import type { Section, Page, EffectiveColors, StyleSettings } from "@/types";
 import { toCSS } from "@/lib/colors";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
+import { hasPlainText } from "@/lib/public/rich-text";
 import { getTitleSizeClasses } from "@/lib/public/title-heading";
 import { getAlignmentClasses } from "@/lib/public/alignment-classes";
 import { SafeHtml } from "@/components/shared/SafeHtml";
@@ -103,12 +104,14 @@ export function SectionBlock({
       >
         {!isEmpty && (
           <>
-            {/* Only render the heading when it carries text, or when it is the
-                hidden (sr-only) SEO heading. An empty *visible* heading still
-                had `mb-6`, and an empty block self-collapses its top+bottom
-                margins into one 24px margin that escapes upward through a
-                `pt-0` (flush) section — leaving a gap under the navbar. */}
-            {(section.label.trim() || section.show_title === false) && (
+            {/* Only render the heading when it carries text (markup-only counts as
+                empty). A hidden-but-non-empty title keeps its sr-only SEO heading,
+                but an EMPTY one is never emitted — audit tools flag `<h2></h2>`
+                even when it is visually hidden. An empty *visible* heading also had
+                `mb-6`, and an empty block self-collapses its top+bottom margins
+                into one 24px margin that escapes upward through a `pt-0` (flush)
+                section — leaving a gap under the navbar. */}
+            {hasPlainText(section.label) && (
               <SafeHtml
                 as={section.title_heading_level ?? "h2"}
                 html={parseSimpleMarkdown(section.label)}

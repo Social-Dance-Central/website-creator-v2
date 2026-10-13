@@ -904,6 +904,51 @@ export const BUSINESS_TYPE_TO_SCHEMA: Record<string, string> = {
 /** Selector values that represent an Event, not a business. */
 export const EVENT_BUSINESS_TYPES = new Set(["dance_event"]);
 
+// Geo + opening-hours helpers. Duplicated from src/lib/public/schema-org.ts (worker tsc
+// can't import from src/); behaviour must stay identical — see schema-org.test.ts and
+// json-ld-field-parity.test.ts.
+const OPENING_HOURS_DAYS = [
+  "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
+] as const;
+const OPENING_HOURS_TIME = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+
+/** Parse a string/number coordinate within +-limit to a finite number, else null (mirror of schema-org.ts parseCoordinate). */
+function parseCoordinate(value: unknown, limit: number): number | null {
+  const n =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim() !== ""
+        ? Number(value.trim().replace(",", "."))
+        : Number.NaN;
+  return Number.isFinite(n) && Math.abs(n) <= limit ? n : null;
+}
+
+/** schema.org GeoCoordinates, only when BOTH coordinates are valid (mirror of schema-org.ts buildGeo). */
+function buildGeo(latitude: unknown, longitude: unknown): Record<string, unknown> | null {
+  const lat = parseCoordinate(latitude, 90);
+  const lng = parseCoordinate(longitude, 180);
+  if (lat === null || lng === null) return null;
+  return { "@type": "GeoCoordinates", latitude: lat, longitude: lng };
+}
+
+/** OpeningHoursSpecification[] from valid business_opening_hours rows, null when none survive (mirror of schema-org.ts buildOpeningHours). */
+function buildOpeningHours(rows: unknown): Array<Record<string, unknown>> | null {
+  if (!Array.isArray(rows)) return null;
+  const specs: Array<Record<string, unknown>> = [];
+  for (const row of rows as unknown[]) {
+    if (typeof row !== "object" || row === null) continue;
+    const { days, opens, closes } = row as { days?: unknown; opens?: unknown; closes?: unknown };
+    if (typeof opens !== "string" || !OPENING_HOURS_TIME.test(opens)) continue;
+    if (typeof closes !== "string" || !OPENING_HOURS_TIME.test(closes)) continue;
+    const validDays = OPENING_HOURS_DAYS.filter(
+      (d) => Array.isArray(days) && (days as unknown[]).includes(d),
+    );
+    if (validDays.length === 0) continue;
+    specs.push({ "@type": "OpeningHoursSpecification", dayOfWeek: validDays, opens, closes });
+  }
+  return specs.length > 0 ? specs : null;
+}
+
 function generateJsonLdSchemas(pageData: Record<string, unknown>): string {
   const schemas: Array<Record<string, unknown>> = [];
 
@@ -958,6 +1003,11 @@ function generateJsonLdSchemas(pageData: Record<string, unknown>): string {
     if (pageData.business_email) orgSchema.email = pageData.business_email;
     if (pageData.business_phone) orgSchema.telephone = pageData.business_phone;
     if (postalAddress) orgSchema.address = postalAddress;
+    // Geo + opening hours: business (non-event) block only — mirrors schema-org.ts.
+    const geo = isEvent ? null : buildGeo(pageData.business_latitude, pageData.business_longitude);
+    if (geo) orgSchema.geo = geo;
+    const openingHours = isEvent ? null : buildOpeningHours(pageData.business_opening_hours);
+    if (openingHours) orgSchema.openingHoursSpecification = openingHours;
     // Tolerant social_links → sameAs (mirrors schema-org.ts): exported page JSON is
     // never Zod-parsed, so drop non-array / non-object / url-less entries.
     const rawSocialLinks: unknown = pageData.social_links;
@@ -1025,7 +1075,7 @@ function generateCrawlerFallback(pageData: Record<string, unknown>): string {
     <noscript>
       <main role="main" aria-label="Page content">
         <header>
-          <h1>${title}</h1>
+          <p><strong>${title}</strong></p>
           ${tagline ? `<p>${tagline}</p>` : ""}
         </header>
         <nav aria-label="Site navigation">

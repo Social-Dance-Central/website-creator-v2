@@ -877,6 +877,70 @@ describe("generateIndexHtml", () => {
     expect(html).toContain("Tango Festival");
   });
 
+  it("noscript fallback carries NO <h1> (the real page owns the single H1)", () => {
+    const html = generateIndexHtml({ title: "Tango Festival", tagline: "Dance all night" });
+    const noscript = /<noscript>([\s\S]*?)<\/noscript>/.exec(html)?.[1] ?? "";
+    expect(noscript).toContain("Tango Festival");
+    expect(noscript).toContain("Dance all night");
+    expect(noscript).not.toMatch(/<h[1-6]\b/i);
+    // The title is still shown, as a non-heading element.
+    expect(noscript).toContain("<p><strong>Tango Festival</strong></p>");
+    // And nothing outside <noscript> in the shell is an h1 either.
+    expect(html.replace(/<noscript>[\s\S]*?<\/noscript>/g, "")).not.toMatch(/<h1\b/i);
+  });
+
+  describe("business JSON-LD geo + opening hours", () => {
+    const orgOf = (extra: Record<string, unknown>) => {
+      const html = generateIndexHtml({ title: "Clinica", business_name: "Clinica Ando", business_type: "medical", ...extra });
+      const document = new JSDOM(html).window.document;
+      const schemas = JSON.parse(document.querySelector('[data-schema-org="true"]')?.textContent ?? "[]") as Record<string, unknown>[];
+      return schemas.find((s) => s["@type"] === "MedicalBusiness");
+    };
+
+    it("emits geo only when both coordinates are valid, mirroring schema-org.ts", () => {
+      expect(orgOf({ business_latitude: "38.8403", business_longitude: -0.1252 })?.geo).toEqual({
+        "@type": "GeoCoordinates",
+        latitude: 38.8403,
+        longitude: -0.1252,
+      });
+      expect(orgOf({ business_latitude: "38.8403" })).not.toHaveProperty("geo");
+      expect(orgOf({ business_latitude: "95", business_longitude: "1" })).not.toHaveProperty("geo");
+      expect(orgOf({ business_latitude: "x", business_longitude: "1" })).not.toHaveProperty("geo");
+    });
+
+    it("emits openingHoursSpecification for valid rows only", () => {
+      const org = orgOf({
+        business_opening_hours: [
+          { days: ["Tuesday", "Monday"], opens: "09:00", closes: "13:00" },
+          { days: ["Monday"], opens: "9:00", closes: "13:00" },
+          { days: [], opens: "09:00", closes: "13:00" },
+        ],
+      });
+      expect(org?.openingHoursSpecification).toEqual([
+        {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: ["Monday", "Tuesday"],
+          opens: "09:00",
+          closes: "13:00",
+        },
+      ]);
+      expect(orgOf({ business_opening_hours: [] })).not.toHaveProperty("openingHoursSpecification");
+    });
+
+    it("does not emit geo/hours for an event business type", () => {
+      const html = generateIndexHtml({
+        business_name: "Fest",
+        business_type: "dance_event",
+        start_date: "2026-09-01",
+        business_latitude: "1",
+        business_longitude: "1",
+        business_opening_hours: [{ days: ["Monday"], opens: "09:00", closes: "10:00" }],
+      });
+      expect(html).not.toContain("GeoCoordinates");
+      expect(html).not.toContain("OpeningHoursSpecification");
+    });
+  });
+
   it("generates JSON-LD WebSite schema", () => {
     const html = generateIndexHtml({ title: "Salsa Studio" });
     expect(html).toContain('"@type":"WebSite"');

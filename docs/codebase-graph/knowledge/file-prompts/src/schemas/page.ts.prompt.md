@@ -6,7 +6,7 @@
   "path": "src/schemas/page.ts",
   "purpose": "Validate editor pages including persisted revision, plus a lenient load-time variant that tolerates degraded sections and translations without blocking the page.",
   "confidence": "verified",
-  "reviewed_hash": "4f138c9a7bdf",
+  "reviewed_hash": "a17d01c25ea3",
   "symbols": {
     "pageSchema": {
       "purpose": "Comprehensive Zod object schema for a page; groups: identity (id, owner_id, slug, title, tagline, location_text, start/end_date, status, attributes), branding (logo, favicon, banner, hero_image/video, hero_layout, hero_height, show_hero_*, hero_blur, hero_overlay_opacity, hero_shadow_*, hero_title/tagline/info_color), colors (all color_* fields from COLOR_TOKENS registry), typography (font_heading, font_body), animation/effects (animation_style/speed, cta/floating/bottom/section_animation_type, card_*, gradient_direction, button_style/gradient_start/end), main CTA (main_cta_label/target/type), secondary CTA (secondary_cta_label/target/type, show_hero_buttons), bottom CTA (show_bottom_cta, bottom_cta_*, bottom_cta_bg_*), floating CTA (show_floating_cta, floating_cta_*), footer/business (business_name/tagline/description/email/phone/address/website, show_footer_branding), SEO (seo_title/description/keywords/image, logo_alt, robots_index/follow, focus_keyword, canonical_url, og_*, twitter_card_type), privacy (cookie_consent_enabled), content (sections array, social_links, footer_links), metadata (page_views, created_at, updated_at), multi-language (translations record, default_language, enabled_languages, language_switcher_*), GitHub (github_repo_name).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/page.ts" language="ts" blast_radius="medium" current_hash="4f138c9a7bdf" review_status="verified">
+<file_context path="src/schemas/page.ts" language="ts" blast_radius="medium" current_hash="a17d01c25ea3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -58,6 +58,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Business JSON-LD geo/hours: `business_latitude` / `business_longitude` are `string | number` (editor stores raw text; schema-org.ts emits `geo` only when both parse to finite in-range numbers) and `business_opening_hours` is an array of `openingHoursRowSchema` rows (`{ id?, days: string[], opens, closes }`, passthrough). All three are registered in `SETTINGS_JSONB_FIELDS`; deliberately loose because exported sites render stored JSON raw and the builder validates/skips bad rows.
 Keep revision (`version`) optional for legacy input, but save operations (`savePage`) require a persisted baseline revision. `pageSchema` itself carries NO load-diagnostics fields (the old `loadWarning`/`recoveryData` fields were removed — D4): a degraded load is non-blocking, never refuses saving/publishing, and is surfaced only as transient UI state (`loadDiagnostics` in `editor-store.ts`), never persisted onto the Page.
 pageSchema is the single source of truth for the Page type in src/types/index.ts. Color fields (color_*) are generated programmatically from COLOR_TOKENS in server/shared/color-tokens.ts — never hardcode them; add new color tokens there and they flow here automatically. The colorFields cast preserves precise `color_*` key names on the inferred type rather than collapsing to an index signature. cookie_consent_enabled defaults to shown when absent (only explicit false hides the banner). hero_layout enum values must stay in sync with HeroSection layout renderers. `lenientPageSchema` is a load-time-recovery variant of pageSchema used ONLY by `fetchPage`'s lenient pass: `sections` accept `quarantinedSectionSchema.or(sectionSchema).or(unknownSectionSchema)` (quarantine listed FIRST so a `__quarantined`-flagged section keeps its flag+raw payload rather than being re-matched by a looser later member), and `translations` are loosened to `z.record(z.unknown())` (D3) so one malformed translation override can never null the whole page — it round-trips verbatim on the next save. Keep it in sync with pageSchema (extend, don't fork).
 Footbar (`footer_*`, ~24 optional fields: background type/gradient/image+focal+overlay, spacing/width, layout/alignment, heading/body size, link style, social icon shape, top-border/bottom-divider toggles) is additive personalization for the public footer; `footer_bg_focal` reuses the shared `focalPointSchema`. It mirrors `color_footer`/`color_footer_text` rather than owning new color fields. A new `footer_*` field must be added to BOTH this schema AND `SETTINGS_JSONB_FIELDS` in `server/shared/page-adapter.ts` or it silently fails to round-trip through `pages_v2.settings` jsonb.

@@ -6,10 +6,22 @@
   "path": "src/lib/public/section-navigation.ts",
   "purpose": "Provide a single goToSection entry-point handling page-mode routing, same-page scrolling, and cross-route hash navigation for CTAs and nav menus.",
   "confidence": "verified",
-  "reviewed_hash": "8734218f1586",
+  "reviewed_hash": "0d815b1e8729",
   "symbols": {
     "goToSection": {
       "purpose": "Resolve a section target and navigate or scroll appropriately across page-mode, in-page, and cross-route cases.",
+      "confidence": "verified"
+    },
+    "mainPageSections": {
+      "purpose": "The sections the home page renders (shown, not metadata, not page-mode, hidden only when located on main), sorted by sort_order — shared by PublicLanding's render loop and sectionsForRoute.",
+      "confidence": "verified"
+    },
+    "sectionsForRoute": {
+      "purpose": "All sections that render on a route (slug null = home; else the anchor unless it is a metadata node, then its children; unknown slug = []) — the input to the per-route FAQPage JSON-LD.",
+      "confidence": "verified"
+    },
+    "subPageChildSections": {
+      "purpose": "The shown hidden children (hidden_location parent + hidden_parent_id) of a sub-page anchor, sorted — shared by SectionPagePreview and sectionsForRoute.",
       "confidence": "verified"
     }
   },
@@ -19,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/section-navigation.ts" language="ts" blast_radius="high" current_hash="8734218f1586" review_status="verified">
+<file_context path="src/lib/public/section-navigation.ts" language="ts" blast_radius="high" current_hash="0d815b1e8729" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -31,6 +43,9 @@ Centralises navigation logic that previously diverged across NavigationHeader, C
 <!-- AUTO:BEGIN owns -->
 - [fn] sectionRoute (exported) — Resolve which page a section renders on, given the full sections array. [docstring]
 - [fn] findSubPageSection (exported) — The section that anchors the sub-page at `slug` — the inverse of {@link sectionRoute}. [docstring]
+- [fn] mainPageSections (exported) — The sections the home page renders (shown, not metadata, not page-mode, hidden only when located on main), sorted by sort_order — shared by PublicLanding's render loop and sectionsForRoute. [verified]
+- [fn] subPageChildSections (exported) — The shown hidden children (hidden_location parent + hidden_parent_id) of a sub-page anchor, sorted — shared by SectionPagePreview and sectionsForRoute. [verified]
+- [fn] sectionsForRoute (exported) — All sections that render on a route (slug null = home; else the anchor unless it is a metadata node, then its children; unknown slug = []) — the input to the per-route FAQPage JSON-LD. [verified]
 - [fn] sectionHref (exported) — Build the published href for scrolling to a section (page-aware, deep-linkable). [docstring]
 - [fn] goToSection (exported) — Resolve a section target and navigate or scroll appropriately across page-mode, in-page, and cross-route cases. [verified]
 <!-- AUTO:END owns -->
@@ -47,17 +62,21 @@ Centralises navigation logic that previously diverged across NavigationHeader, C
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/navigation/MobileMenu.tsx::MobileMenu (calls, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
+- <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
 - <- src/lib/public/cta-link.ts::buildCtaAnchorProps (calls, medium)
 - <- src/lib/public/cta-link.ts::interceptSameOriginClick (calls, medium)
 - <- src/lib/public/cta-link.ts::resolveCtaLink (calls, medium)
+- <- src/lib/public/route-head.ts::buildRouteHead (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/public/navigation/MobileMenu.tsx (imports, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx (imports, medium)
+- <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/hooks/public/use-cta-handlers.ts (imports, medium)
 - <- src/lib/public/cta-link.ts (imports, medium)
+- <- src/lib/public/route-head.ts (imports, medium)
 - <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -72,6 +91,7 @@ Centralises navigation logic that previously diverged across NavigationHeader, C
 <!-- SEMANTIC:BEGIN invariants -->
 - `findSubPageSection(sections, slug)` is the single definition of "this slug has a sub-page" (a shown section claiming the slug as a `page`-mode section, or hidden with `hidden_location === "page"`). `SectionPagePreview` uses it to pick the anchor and the hosted `/:slug` route uses it to decide a hard 404 — they must never diverge, or the route renders a shell for a page that does not exist.
 
+- `mainPageSections` / `subPageChildSections` / `sectionsForRoute` are the single definition of "which sections render on this route". `PublicLanding` (render loop + `useSchemaOrg`), `SectionPagePreview` (anchor + children + `useSchemaOrg`) and `route-head.ts` (build-time per-route JSON-LD) all go through them, so the baked FAQPage and the hydrated one are built from the same list (no hydration mismatch). Change a route's membership rule HERE, never in a caller.
 - Section element IDs in the DOM must follow the pattern `section-<sectionId>` for goToSection to locate them.
 - Page-mode sections (navigation_mode === "page") are navigated to via `/<page_slug>`, never scrolled.
 - Cross-route home-page sections are navigated via `/#section-<id>` and finished by use-hash-scroll on mount.
@@ -91,6 +111,7 @@ Centralises navigation logic that previously diverged across NavigationHeader, C
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/lib/public/__tests__/route-head.test.ts
 - src/lib/public/__tests__/section-navigation.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

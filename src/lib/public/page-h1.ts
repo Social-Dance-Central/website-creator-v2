@@ -21,9 +21,12 @@
 import type { Section } from "@/types";
 import { isSpacerSection } from "@/lib/section-layout-matrix";
 import { readBool, readStr, sectionFields } from "./section-fields";
+import { hasPlainText } from "./rich-text";
 
 function nonEmpty(text: string | undefined | null): boolean {
-  return typeof text === "string" && text.trim() !== "";
+  // Markup-only text ("<p></p>", "&nbsp;") is empty: the title renderers (SectionBlock /
+  // CardGridRow) emit no heading for it, so it must not count as a visible H1 either.
+  return hasPlainText(text);
 }
 
 /**

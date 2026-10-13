@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { sectionSchema, unknownSectionSchema, quarantinedSectionSchema } from "./section";
-import { socialLinkSchema, footerLinkSchema, focalPointSchema } from "./common";
+import { socialLinkSchema, footerLinkSchema, focalPointSchema, openingHoursRowSchema } from "./common";
 import { translationSchema } from "./translation";
 import { COLOR_TOKENS } from "@shared/color-tokens";
 
@@ -166,6 +166,19 @@ export const pageSchema = z.object({
   business_region: z.string().optional(),
   business_postal_code: z.string().optional(),
   business_country: z.string().optional(),
+  /**
+   * Business coordinates for the JSON-LD `geo` (GeoCoordinates) block. Stored as the
+   * editor's raw text (or a number from imports); `schema-org.ts` emits `geo` only when
+   * both parse to finite numbers in range (lat ±90, lng ±180).
+   */
+  business_latitude: z.union([z.string(), z.number()]).optional(),
+  business_longitude: z.union([z.string(), z.number()]).optional(),
+  /**
+   * Weekly opening hours for the JSON-LD `openingHoursSpecification`. One row = a set
+   * of weekdays sharing the same `opens`/`closes` (24h "HH:MM"). Invalid rows are
+   * skipped at emit time, not rejected here (exported sites render stored JSON raw).
+   */
+  business_opening_hours: z.array(openingHoursRowSchema).optional(),
   /** When false, hides the "Powered by Social Dance Central" footer badge. Defaults to shown. */
   show_footer_branding: z.boolean().optional(),
   /** Explicit footer text color. When unset, footer text auto-contrasts against the footer background. */

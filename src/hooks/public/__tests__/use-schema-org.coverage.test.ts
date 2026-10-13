@@ -51,7 +51,7 @@ describe("useSchemaOrg — FAQPage schema", () => {
       ],
     });
 
-    renderHook(() => { useSchemaOrg({ page }); });
+    renderHook(() => { useSchemaOrg({ page, routeSections: page.sections }); });
 
     const schemas = readSchemas();
     const faq = schemas.find((s) => s["@type"] === "FAQPage");
@@ -75,7 +75,7 @@ describe("useSchemaOrg — FAQPage schema", () => {
       ],
     });
 
-    renderHook(() => { useSchemaOrg({ page }); });
+    renderHook(() => { useSchemaOrg({ page, routeSections: page.sections }); });
 
     const schemas = readSchemas();
     expect(schemas.find((s) => s["@type"] === "FAQPage")).toBeUndefined();
@@ -88,7 +88,7 @@ describe("useSchemaOrg — FAQPage schema", () => {
       ],
     });
 
-    renderHook(() => { useSchemaOrg({ page }); });
+    renderHook(() => { useSchemaOrg({ page, routeSections: page.sections }); });
 
     const schemas = readSchemas();
     expect(schemas.find((s) => s["@type"] === "FAQPage")).toBeUndefined();
@@ -108,7 +108,7 @@ describe("useSchemaOrg — FAQPage schema", () => {
       ],
     });
 
-    renderHook(() => { useSchemaOrg({ page }); });
+    renderHook(() => { useSchemaOrg({ page, routeSections: page.sections }); });
 
     const schemas = readSchemas();
     const faq = schemas.find((s) => s["@type"] === "FAQPage");
@@ -134,7 +134,7 @@ describe("useSchemaOrg — FAQPage schema", () => {
       ],
     });
 
-    renderHook(() => { useSchemaOrg({ page }); });
+    renderHook(() => { useSchemaOrg({ page, routeSections: page.sections }); });
 
     const schemas = readSchemas();
     const faq = schemas.find((s) => s["@type"] === "FAQPage");
@@ -142,6 +142,36 @@ describe("useSchemaOrg — FAQPage schema", () => {
     const mainEntity = faq!.mainEntity as Array<Record<string, unknown>>;
     expect(mainEntity).toHaveLength(1);
     expect(mainEntity[0]!.name).toBe("Valid Q");
+  });
+
+  it("builds the FAQPage from routeSections only, never from the whole document", () => {
+    const docFaq = {
+      id: "doc-faq",
+      type: "info",
+      show: true,
+      content: { items: [{ title: "Home Q", content: "Home A" }] },
+    } as unknown as Section;
+    const subFaq = {
+      id: "sub-faq",
+      type: "info",
+      show: true,
+      content: { items: [{ title: "Sub Q", content: "Sub A" }] },
+    } as unknown as Section;
+    const page = basePage({ sections: [docFaq, subFaq] });
+
+    // Route without its own info section: no FAQPage, even though the document has two.
+    const { unmount } = renderHook(() => { useSchemaOrg({ page, routeSections: [] }); });
+    expect(readSchemas().find((s) => s["@type"] === "FAQPage")).toBeUndefined();
+    unmount();
+
+    // Omitted routeSections behaves the same (no whole-document fallback).
+    const second = renderHook(() => { useSchemaOrg({ page }); });
+    expect(readSchemas().find((s) => s["@type"] === "FAQPage")).toBeUndefined();
+    second.unmount();
+
+    renderHook(() => { useSchemaOrg({ page, routeSections: [subFaq] }); });
+    const faq = readSchemas().find((s) => s["@type"] === "FAQPage");
+    expect((faq!.mainEntity as Array<Record<string, unknown>>).map((q) => q.name)).toEqual(["Sub Q"]);
   });
 
   it("does NOT inject FAQPage when the info section is hidden (show=false)", () => {
@@ -158,7 +188,7 @@ describe("useSchemaOrg — FAQPage schema", () => {
       ],
     });
 
-    renderHook(() => { useSchemaOrg({ page }); });
+    renderHook(() => { useSchemaOrg({ page, routeSections: page.sections }); });
 
     const schemas = readSchemas();
     expect(schemas.find((s) => s["@type"] === "FAQPage")).toBeUndefined();
@@ -225,7 +255,7 @@ describe("useSchemaOrg — HTML entity stripping in FAQ titles", () => {
       ],
     });
 
-    renderHook(() => { useSchemaOrg({ page }); });
+    renderHook(() => { useSchemaOrg({ page, routeSections: page.sections }); });
 
     const schemas = readSchemas();
     const faq = schemas.find((s) => s["@type"] === "FAQPage");

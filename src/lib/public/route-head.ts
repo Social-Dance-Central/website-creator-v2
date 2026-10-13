@@ -22,6 +22,7 @@ import { buildBlogPostSchema } from "@/lib/public/blog-post-schema";
 import { normalizeSiteBaseUrl } from "@/lib/public/normalize-site-base-url";
 import { isAdvancedSeoEnabled, subPageHeadFields } from "@/lib/public/subpage-head";
 import { buildSchemaOrgSchemas } from "@/lib/public/schema-org";
+import { sectionsForRoute } from "@/lib/public/section-navigation";
 
 export interface HeadModel {
   /** `<html lang>` for the route (always the page default at prerender time). */
@@ -90,13 +91,20 @@ export function buildRouteHead(route: string, page: Page, blogPosts: BlogPost[])
     currentLanguage,
   } satisfies Partial<HeadModel>;
 
-  const schemas = buildSchemaOrgSchemas({
-    page,
-    logo,
-    currentLanguage,
-    enabledLanguages,
-    origin: base,
-  });
+  // JSON-LD is route-scoped: the FAQPage block is built only from the visible info
+  // sections that render on THIS route (`routeSections`), so a sub-page never inherits
+  // the home page's FAQ and a route without info sections emits none. Blog routes pass
+  // `[]` (no FAQPage). Must match what PublicLanding / SectionPagePreview pass to
+  // useSchemaOrg on hydration.
+  const schemasFor = (routeSections: Section[]) =>
+    buildSchemaOrgSchemas({
+      page,
+      sections: routeSections,
+      logo,
+      currentLanguage,
+      enabledLanguages,
+      origin: base,
+    });
 
   // ── Blog post: /blog/<slug> ──────────────────────────────────────────────────
   if (route.startsWith("/blog/")) {
@@ -112,7 +120,7 @@ export function buildRouteHead(route: string, page: Page, blogPosts: BlogPost[])
       ogImage: post?.featured_image || undefined,
       ogImageAlt: post?.featured_image_alt || undefined,
       canonicalUrl: post ? joinCanonical(base, `/blog/${post.slug}`) : undefined,
-      schemas,
+      schemas: schemasFor([]),
       blogPostSchema: post ? buildBlogPostSchema(post, base) : undefined,
     };
   }
@@ -131,7 +139,7 @@ export function buildRouteHead(route: string, page: Page, blogPosts: BlogPost[])
       ogImage: toStr(page.seo_image) || undefined,
       ogImageAlt: toStr(page.og_image_alt) || undefined,
       canonicalUrl: joinCanonical(base, "/blog"),
-      schemas,
+      schemas: schemasFor([]),
     };
   }
 
@@ -158,7 +166,7 @@ export function buildRouteHead(route: string, page: Page, blogPosts: BlogPost[])
         ? mainSectionContent.canonical_url.trim()
         : joinCanonical(base, `/${slug}`),
       robotsIndex: subPageNoindex ? false : baseModel.robotsIndex,
-      schemas,
+      schemas: schemasFor(sectionsForRoute(page.sections ?? [], slug)),
     };
   }
 
@@ -176,6 +184,6 @@ export function buildRouteHead(route: string, page: Page, blogPosts: BlogPost[])
     ogImage: toStr(page.seo_image) || undefined,
     ogImageAlt: toStr(page.og_image_alt) || undefined,
     canonicalUrl: joinCanonical(base, "/"),
-    schemas,
+    schemas: schemasFor(sectionsForRoute(page.sections ?? [], null)),
   };
 }

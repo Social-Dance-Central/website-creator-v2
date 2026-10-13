@@ -128,3 +128,28 @@ describe("lenientPageSchema", () => {
     expect(result.success).toBe(false);
   });
 });
+
+describe("pageSchema — business geo + opening hours", () => {
+  it("accepts string or numeric coordinates and opening-hours rows (with passthrough keys)", () => {
+    const result = pageSchema.parse(
+      minimalPage({
+        business_latitude: "38.8403",
+        business_longitude: -0.1252,
+        business_opening_hours: [
+          { id: "r1", days: ["Monday", "Friday"], opens: "09:00", closes: "13:00", extra: 1 },
+        ],
+      }),
+    );
+    expect(result.business_latitude).toBe("38.8403");
+    expect(result.business_longitude).toBe(-0.1252);
+    expect(result.business_opening_hours).toEqual([
+      { id: "r1", days: ["Monday", "Friday"], opens: "09:00", closes: "13:00", extra: 1 },
+    ]);
+  });
+
+  it("rejects a malformed opening-hours row shape (missing times)", () => {
+    expect(
+      pageSchema.safeParse(minimalPage({ business_opening_hours: [{ days: ["Monday"] }] })).success,
+    ).toBe(false);
+  });
+});

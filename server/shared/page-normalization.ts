@@ -27,7 +27,7 @@ const ITEM_ARRAY_KEYS = new Set([
   // Session list section entries
   "entries",
 ]);
-const PAGE_ITEM_ARRAY_KEYS = new Set(["social_links", "footer_links"]);
+const PAGE_ITEM_ARRAY_KEYS = new Set(["social_links", "footer_links", "business_opening_hours"]);
 const SECTION_LAYOUTS = new Set<string>(SECTION_LAYOUT_VALUES);
 const OPTIONAL_ENUMS: ReadonlyArray<readonly [string, ReadonlySet<unknown>]> = [
   ["card_style", new Set(["default", "borderless"])],

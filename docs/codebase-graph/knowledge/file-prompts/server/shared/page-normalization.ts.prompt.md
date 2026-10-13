@@ -6,7 +6,7 @@
   "path": "server/shared/page-normalization.ts",
   "purpose": "Dependency-free, isomorphic Page normalization shared by both editor stores and initial collaboration hydration.",
   "confidence": "verified",
-  "reviewed_hash": "13aa4aef7727",
+  "reviewed_hash": "a92f0c88c32f",
   "symbols": {
     "isLegacyAnchor": {
       "purpose": "Identify pre-page-node sections whose navigation fields represent a standalone page anchor.",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-normalization.ts" language="ts" blast_radius="medium" current_hash="13aa4aef7727" review_status="verified">
+<file_context path="server/shared/page-normalization.ts" language="ts" blast_radius="medium" current_hash="a92f0c88c32f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -103,6 +103,7 @@ Provides the one load-time migration path used in both feature-flag modes. It ha
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `PAGE_ITEM_ARRAY_KEYS` (page-level arrays that get stable UUID ids backfilled) is `social_links`, `footer_links` and `business_opening_hours`, so opening-hours rows have stable React/dnd keys without callers minting ids.
 - Normalization is idempotent by reference: an already-normalized page and sections retain their identities, while only changed levels are copied.
 - Malformed or base-enum-invalid sections are never discarded; quarantine retains the exact raw payload under `__rawSection` while supplying the same safe layout and minimum fields as the flag-off Zod recovery path.
 - Legacy page-anchor migration runs before content item-ID backfill and remaps both parent and hidden-parent references to the generated metadata node IDs.

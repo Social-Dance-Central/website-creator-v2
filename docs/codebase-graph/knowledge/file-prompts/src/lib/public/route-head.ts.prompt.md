@@ -6,10 +6,10 @@
   "path": "src/lib/public/route-head.ts",
   "purpose": "Build per-route export SEO, giving editable blog landings the same metadata precedence as other pages.",
   "confidence": "verified",
-  "reviewed_hash": "0690bac49b65",
+  "reviewed_hash": "b9462983aeb7",
   "symbols": {
     "buildRouteHead": {
-      "purpose": "Branch on the route to build the HeadModel: reuses subPageHeadFields/isAdvancedSeoEnabled for sub-pages, buildSchemaOrgSchemas for JSON-LD, normalizeSiteBaseUrl for the canonical base, and a BlogPosting builder for blog posts.",
+      "purpose": "Branch on the route to build the HeadModel: reuses subPageHeadFields/isAdvancedSeoEnabled for sub-pages, buildSchemaOrgSchemas for JSON-LD (fed the route's own sections so the FAQPage is per-route), normalizeSiteBaseUrl for the canonical base, and a BlogPosting builder for blog posts.",
       "confidence": "verified"
     },
     "HeadModel": {
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/route-head.ts" language="ts" blast_radius="medium" current_hash="0690bac49b65" review_status="verified">
+<file_context path="src/lib/public/route-head.ts" language="ts" blast_radius="medium" current_hash="b9462983aeb7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,7 +39,7 @@
 - [fn] resolveLanguages — enabled/default languages via the same pure derivation as `usePublicLanguage`. [docstring]
 - [fn] findMainSection — The sub-page's "main" section — same filter as SectionPage / SectionPagePreview. [docstring]
 - [fn] joinCanonical — Append a route path to an already normalized site base, leaving canonical undefined when the base is absent. [verified]
-- [fn] buildRouteHead (exported) — Branch on the route to build the HeadModel: reuses subPageHeadFields/isAdvancedSeoEnabled for sub-pages, buildSchemaOrgSchemas for JSON-LD, normalizeSiteBaseUrl for the canonical base, and a BlogPosting builder for blog posts. [verified]
+- [fn] buildRouteHead (exported) — Branch on the route to build the HeadModel: reuses subPageHeadFields/isAdvancedSeoEnabled for sub-pages, buildSchemaOrgSchemas for JSON-LD (fed the route's own sections so the FAQPage is per-route), normalizeSiteBaseUrl for the canonical base, and a BlogPosting builder for blog posts. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -50,6 +50,7 @@
 - -> src/lib/public/coerce.ts::toStr (calls, medium)
 - -> src/lib/public/normalize-site-base-url.ts::normalizeSiteBaseUrl (calls, medium)
 - -> src/lib/public/schema-org.ts::buildSchemaOrgSchemas (calls, medium)
+- -> src/lib/public/section-navigation.ts::sectionsForRoute (calls, medium)
 - -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
 - -> src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
 - -> src/lib/public/blog-post-schema.ts (imports, medium)
@@ -58,6 +59,7 @@
 - -> src/lib/public/coerce.ts (imports, medium)
 - -> src/lib/public/normalize-site-base-url.ts (imports, medium)
 - -> src/lib/public/schema-org.ts (imports, medium)
+- -> src/lib/public/section-navigation.ts (imports, medium)
 - -> src/lib/public/subpage-head.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -91,6 +93,10 @@
   is left undefined and head-serialize falls back to the shell's runtime dynamic-url script.
 - JSON-LD is produced by the shared `buildSchemaOrgSchemas` (drift gate: the home baked
   JSON-LD must equal that builder's output).
+- JSON-LD is ROUTE-SCOPED: each branch passes the sections rendered on that route
+  (`sectionsForRoute(page.sections, slug|null)`; blog index / blog posts pass `[]`), so the
+  FAQPage holds only that route's visible `info` items and is omitted when there are none. These
+  must equal what `PublicLanding` / `SectionPagePreview` hand to `useSchemaOrg` on hydration.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

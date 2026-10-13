@@ -342,3 +342,21 @@ describe("SectionPagePreview — sr-only fallback h1 gating (no double h1)", () 
     expect(fallbackPresent(container)).toBe(true);
   });
 });
+
+describe("SectionPagePreview — empty metadata label", () => {
+  it("emits no (empty) fallback <h1> when the page node has no label text", () => {
+    const node = makeSection({
+      id: "blank",
+      type: "metadata",
+      label: "<p></p>",
+      navigation_mode: "hidden",
+      hidden_location: "page",
+      page_slug: "blank",
+      sort_order: 0,
+      content: {},
+    });
+    const page = { ...MINIMAL_PAGE, sections: [node] } as unknown as Page;
+    const { container } = wrap(<SectionPagePreview page={page} slug="blank" />);
+    expect(container.querySelector("h1")).toBeNull();
+  });
+});

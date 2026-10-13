@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ToggleChip.tsx",
   "purpose": "Accessible binary on/off chip for the editor sidebar (hero display toggles etc.) — signals state via a check icon + fill/outline + aria-pressed, never colour alone (WCAG 1.4.1). Chrome-only tokens.",
   "confidence": "heuristic",
-  "reviewed_hash": "eed16309bf9d",
+  "reviewed_hash": "fc63faafe42b",
   "symbols": {
     "ToggleChip": {
       "purpose": "Render a binary setting button with a check icon, visible selected styling and aria-pressed state.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ToggleChip.tsx" language="tsx" blast_radius="medium" current_hash="eed16309bf9d" review_status="verified">
+<file_context path="src/components/editor/shared/ToggleChip.tsx" language="tsx" blast_radius="medium" current_hash="fc63faafe42b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,8 +43,10 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/ContentPanel.tsx::DisplayChips (calls, medium)
+- <- src/components/editor/panels/FooterInfoEditor.tsx::OpeningHoursField (calls, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
+- <- src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -57,6 +59,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Optional `ariaLabel` is the accessible name (and `title` tooltip) for chips whose visible `label` is abbreviated (FooterInfoEditor's weekday initials, e.g. "L" -> "Lunes"). Without it the visible label is the name and no `title` is set.
 - Shared kit: a small binary on/off chip for the sidebar (hero display toggles, and any chip-set of booleans). Reuse this before hand-rolling a toggle chip. See docs/editor-chrome-design-system.md.
 - State is signalled by THREE cues, never colour alone (WCAG 1.4.1): a leading check icon when on, a solid-accent fill vs a transparent outline, AND `aria-pressed`. Chrome-only tokens.
 <!-- SEMANTIC:END invariants -->

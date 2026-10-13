@@ -104,3 +104,12 @@ describe("pageHasVisibleH1", () => {
     expect(pageHasVisibleH1([])).toBe(false);
   });
 });
+
+describe("pageHasVisibleH1 — markup-only titles match the title renderers", () => {
+  it("treats a markup-only h1 label as empty (SectionBlock/CardGridRow render no heading for it)", () => {
+    for (const label of ["<p></p>", "<p>&nbsp;</p>", " <br> "]) {
+      expect(pageHasVisibleH1([section({ title_heading_level: "h1", label })])).toBe(false);
+    }
+    expect(pageHasVisibleH1([section({ title_heading_level: "h1", label: "<p>Real</p>" })])).toBe(true);
+  });
+});

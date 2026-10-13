@@ -7,6 +7,7 @@
 
 import { useState } from "react";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
+import { hasPlainText } from "@/lib/public/rich-text";
 import { getTitleSizeClasses } from "@/lib/public/title-heading";
 import { getAlignmentClasses } from "@/lib/public/alignment-classes";
 import { SafeHtml } from "@/components/shared/SafeHtml";
@@ -209,16 +210,20 @@ export function CardGridRow({
             >
               {!isEmpty && (
                 <>
-                  <SafeHtml
-                    as={section.title_heading_level ?? "h2"}
-                    html={parseSimpleMarkdown(section.label)}
-                    className={`${getTitleSizeClasses(section.title_heading_level, "card")} font-bold ${section.show_subtitle !== false && section.description ? "mb-2" : "mb-4"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_title === false ? "sr-only" : ""}`}
-                    style={{
-                      animationDelay: "0s",
-                      fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
-                      color: toCSS(section.title_color || colors.heading),
-                    }}
-                  />
+                  {/* Skip the heading entirely when its text is empty (an empty
+                      `<h2>` is flagged by audit tools even when sr-only). */}
+                  {hasPlainText(section.label) && (
+                    <SafeHtml
+                      as={section.title_heading_level ?? "h2"}
+                      html={parseSimpleMarkdown(section.label)}
+                      className={`${getTitleSizeClasses(section.title_heading_level, "card")} font-bold ${section.show_subtitle !== false && section.description ? "mb-2" : "mb-4"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_title === false ? "sr-only" : ""}`}
+                      style={{
+                        animationDelay: "0s",
+                        fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
+                        color: toCSS(section.title_color || colors.heading),
+                      }}
+                    />
+                  )}
                   {section.description && (
                     <RichTextContent
                       html={section.description}

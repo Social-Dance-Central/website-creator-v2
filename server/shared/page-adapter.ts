@@ -214,7 +214,7 @@ export const SETTINGS_JSONB_FIELDS = [
   "footer_social_icon_shape", "footer_show_top_border", "footer_show_bottom_divider",
   // Local-SEO structured data (JSON-LD LocalBusiness).
   "business_type", "business_locality", "business_region", "business_postal_code",
-  "business_country",
+  "business_country", "business_latitude", "business_longitude", "business_opening_hours",
   "enabled_languages", "enable_language_picker",
   "language_switcher_position", "language_switcher_style",
   "language_switcher_text_color", "language_switcher_bg_color",

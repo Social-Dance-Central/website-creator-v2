@@ -8,12 +8,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { Clock } from "lucide-react";
+import { FieldRow, fieldLabelClass } from "@/components/editor/shared/FieldRow";
+import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
+import { ToggleChip } from "@/components/editor/shared/ToggleChip";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
-import { BUSINESS_TYPE_OPTIONS } from "@/lib/public/schema-org";
+import {
+  BUSINESS_TYPE_OPTIONS,
+  OPENING_HOURS_DAYS,
+  parseCoordinate,
+} from "@/lib/public/schema-org";
 import { useTranslation } from "react-i18next";
-import type { Page, Translation } from "@/types";
+import type { OpeningHoursRow, Page, Translation } from "@/types";
 import type { UpdatePage } from "@/store";
 
 interface FooterInfoEditorProps {
@@ -22,6 +29,127 @@ interface FooterInfoEditorProps {
   /** Hide the internal "Footer Information" heading + Card box (used when embedded
    * in a PanelGroup, which supplies its own title). Default false keeps standalone use. */
   hideHeading?: boolean;
+}
+
+/** A non-blank coordinate that does not parse to a finite number within ±limit. */
+function isCoordinateInvalid(value: unknown, limit: number): boolean {
+  const raw = typeof value === "number" ? String(value) : typeof value === "string" ? value.trim() : "";
+  return raw !== "" && parseCoordinate(value, limit) === null;
+}
+
+type OpeningDay = (typeof OPENING_HOURS_DAYS)[number];
+
+/**
+ * Per-day short label (Spanish shows L M X J V S D) and full name (accessible name).
+ * Literal `t()` calls so the i18n extractor sees every key.
+ */
+function useDayLabels(): Record<OpeningDay, { short: string; full: string }> {
+  const { t } = useTranslation("editor");
+  return {
+    Monday: { short: t("Mon"), full: t("Monday") },
+    Tuesday: { short: t("Tue"), full: t("Tuesday") },
+    Wednesday: { short: t("Wed"), full: t("Wednesday") },
+    Thursday: { short: t("Thu"), full: t("Thursday") },
+    Friday: { short: t("Fri"), full: t("Friday") },
+    Saturday: { short: t("Sat"), full: t("Saturday") },
+    Sunday: { short: t("Sun"), full: t("Sunday") },
+  };
+}
+
+/** Compact list of opening-hours rows (weekday toggles + opens/closes), published as JSON-LD. */
+function OpeningHoursField({ page, updatePage }: { page: Page; updatePage: UpdatePage }) {
+  const { t } = useTranslation("editor");
+  const dayLabels = useDayLabels();
+  const rows: OpeningHoursRow[] = page.business_opening_hours ?? [];
+
+  // Read-modify-write against the LIVE page (see setT): `page` is a render snapshot.
+  const mutate = (fn: (current: OpeningHoursRow[]) => OpeningHoursRow[]) => {
+    updatePage((live) => ({ business_opening_hours: fn(live.business_opening_hours ?? []) }));
+  };
+  const patchRow = (index: number, patch: Partial<OpeningHoursRow>) => {
+    mutate((current) => current.map((r, i) => (i === index ? { ...r, ...patch } : r)));
+  };
+  const toggleDay = (index: number, day: string) => {
+    mutate((current) =>
+      current.map((r, i) => {
+        if (i !== index) return r;
+        const days = r.days.includes(day) ? r.days.filter((d) => d !== day) : [...r.days, day];
+        return { ...r, days };
+      }),
+    );
+  };
+
+  return (
+    <div role="group" aria-labelledby="business_opening_hours_label" className="flex flex-col gap-[var(--chrome-label-gap)]">
+      <span id="business_opening_hours_label" className={fieldLabelClass}>{t("Opening hours")}</span>
+      <div>
+        <ChromeItemList
+          items={rows}
+          getKey={(row, i) => row.id ?? String(i)}
+          reorderable={false}
+          onAdd={() => {
+            mutate((current) => [
+              ...current,
+              {
+                id: crypto.randomUUID(),
+                days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+                opens: "09:00",
+                closes: "18:00",
+              },
+            ]);
+          }}
+          addLabel={t("Add hours")}
+          emptyLabel={t("No opening hours added yet.")}
+          renderItem={(row, index) => ({
+            icon: <Clock />,
+            label: t("Hours {{n}}", { n: index + 1 }),
+            onDelete: () => { mutate((current) => current.filter((_, i) => i !== index)); },
+            name: (
+              <span className="truncate text-[12.5px] font-semibold text-chrome-ink-2">
+                {t("Hours {{n}}", { n: index + 1 })}
+              </span>
+            ),
+            control: (
+              <div className="space-y-2">
+                <div role="group" aria-label={t("Hours {{n}} days", { n: index + 1 })} className="flex flex-wrap gap-1">
+                  {OPENING_HOURS_DAYS.map((day) => (
+                    <ToggleChip
+                      key={day}
+                      label={dayLabels[day].short}
+                      ariaLabel={dayLabels[day].full}
+                      checked={row.days.includes(day)}
+                      onChange={() => { toggleDay(index, day); }}
+                    />
+                  ))}
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <FieldRow label={t("Opens")} htmlFor={`business_hours_${String(index)}_opens`}>
+                    <Input
+                      id={`business_hours_${String(index)}_opens`}
+                      type="time"
+                      value={row.opens}
+                      onChange={(e) => { patchRow(index, { opens: e.target.value }); }}
+                    />
+                  </FieldRow>
+                  <FieldRow label={t("Closes")} htmlFor={`business_hours_${String(index)}_closes`}>
+                    <Input
+                      id={`business_hours_${String(index)}_closes`}
+                      type="time"
+                      value={row.closes}
+                      onChange={(e) => { patchRow(index, { closes: e.target.value }); }}
+                    />
+                  </FieldRow>
+                </div>
+              </div>
+            ),
+          })}
+        />
+      </div>
+      <p className="text-[length:var(--chrome-help-size)] text-chrome-ink-3">
+        {t("Published to search engines as structured data. Add one row per group of days that share the same hours.")}
+      </p>
+    </div>
+  );
 }
 
 export function FooterInfoEditor({ page, updatePage, hideHeading = false }: FooterInfoEditorProps) {
@@ -141,6 +269,48 @@ export function FooterInfoEditor({ page, updatePage, hideHeading = false }: Foot
             />
           </FieldRow>
         </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <FieldRow
+            label={t("Latitude")}
+            htmlFor="business_latitude"
+            error={
+              isCoordinateInvalid(page.business_latitude, 90)
+                ? t("Enter a number between -90 and 90")
+                : undefined
+            }
+          >
+            <Input
+              id="business_latitude"
+              inputMode="decimal"
+              value={String(page.business_latitude ?? "")}
+              onChange={(e) => { updatePage({ business_latitude: e.target.value || undefined }); }}
+              placeholder="40.4168"
+            />
+          </FieldRow>
+          <FieldRow
+            label={t("Longitude")}
+            htmlFor="business_longitude"
+            error={
+              isCoordinateInvalid(page.business_longitude, 180)
+                ? t("Enter a number between -180 and 180")
+                : undefined
+            }
+          >
+            <Input
+              id="business_longitude"
+              inputMode="decimal"
+              value={String(page.business_longitude ?? "")}
+              onChange={(e) => { updatePage({ business_longitude: e.target.value || undefined }); }}
+              placeholder="-3.7038"
+            />
+          </FieldRow>
+        </div>
+        <p className="-mt-2 text-[length:var(--chrome-help-size)] text-chrome-ink-3">
+          {t("Optional, for search engines only (structured data): adds the exact coordinates to the address above, which stays as is. Decimal degrees, e.g. 39.8628 / -4.0273; both are needed.")}
+        </p>
+
+        <OpeningHoursField page={page} updatePage={updatePage} />
 
         <FieldRow label={t("Email")} htmlFor="business_email">
           <Input

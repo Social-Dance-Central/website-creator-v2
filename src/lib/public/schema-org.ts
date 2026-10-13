@@ -26,28 +26,34 @@ function stripHtmlTags(html: string): string {
   return text.replace(/\s+/g, " ").trim();
 }
 
-/** Build a FAQPage schema from the first visible info section, or null if none. */
+/**
+ * Build a FAQPage schema from the visible `info` sections of ONE route, or null when
+ * the route has none (or none yields a valid Q&A). Items from several info sections
+ * are concatenated in the order given. Callers pass the sections that render on the
+ * route (see `sectionsForRoute` in section-navigation.ts) — never the whole document,
+ * or every route would emit the first info section's FAQ.
+ */
 function buildFaqSchema(sections: Section[]): Record<string, unknown> | null {
-  const infoSection = sections.find((s) => s.show && s.type === "info");
-  if (!infoSection) return null;
-
-  // `sectionFields` + `readArr` check the key against `infoContentSchema` at compile time
-  // and the value at runtime (an exported site renders its stored JSON raw, so the
-  // declared type is not a guarantee). `toFaqItems` then drops entries whose title or
-  // content is not a string — exactly what the per-item guards here used to do.
-  const rawItems = readArr(sectionFields(infoSection, "info"), "items");
-  if (!rawItems || rawItems.length === 0) return null;
-
-  const mainEntity = toFaqItems(rawItems).flatMap((item) => {
-    const question = stripHtmlTags(item.title);
-    const answer = stripHtmlTags(item.content);
-    if (!question || !answer) return [];
-    return [{
-      "@type": "Question",
-      name: question,
-      acceptedAnswer: { "@type": "Answer", text: answer },
-    }];
-  });
+  const mainEntity = sections
+    .filter((s) => s.show && s.type === "info")
+    .flatMap((infoSection) => {
+      // `sectionFields` + `readArr` check the key against `infoContentSchema` at compile time
+      // and the value at runtime (an exported site renders its stored JSON raw, so the
+      // declared type is not a guarantee). `toFaqItems` then drops entries whose title or
+      // content is not a string — exactly what the per-item guards here used to do.
+      const rawItems = readArr(sectionFields(infoSection, "info"), "items");
+      if (!rawItems || rawItems.length === 0) return [];
+      return toFaqItems(rawItems).flatMap((item) => {
+        const question = stripHtmlTags(item.title);
+        const answer = stripHtmlTags(item.content);
+        if (!question || !answer) return [];
+        return [{
+          "@type": "Question",
+          name: question,
+          acceptedAnswer: { "@type": "Answer", text: answer },
+        }];
+      });
+    });
 
   if (mainEntity.length === 0) return null;
 
@@ -56,6 +62,69 @@ function buildFaqSchema(sections: Section[]): Record<string, unknown> | null {
     "@type": "FAQPage",
     mainEntity,
   };
+}
+
+/** Weekday names accepted by `business_opening_hours` (schema.org `DayOfWeek`), Monday-first. */
+export const OPENING_HOURS_DAYS = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+] as const;
+
+const OPENING_HOURS_TIME = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+
+/**
+ * Parse a coordinate (string from the editor or number from an import) in [-limit, limit];
+ * null when blank, non-numeric or out of range. Shared with the editor for inline validation.
+ */
+export function parseCoordinate(value: unknown, limit: number): number | null {
+  const n =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim() !== ""
+        ? Number(value.trim().replace(",", "."))
+        : Number.NaN;
+  return Number.isFinite(n) && Math.abs(n) <= limit ? n : null;
+}
+
+/** schema.org `GeoCoordinates`, only when BOTH coordinates are valid. */
+function buildGeo(latitude: unknown, longitude: unknown): Record<string, unknown> | null {
+  const lat = parseCoordinate(latitude, 90);
+  const lng = parseCoordinate(longitude, 180);
+  if (lat === null || lng === null) return null;
+  return { "@type": "GeoCoordinates", latitude: lat, longitude: lng };
+}
+
+/**
+ * `OpeningHoursSpecification[]` from `business_opening_hours` rows. Tolerant like the
+ * rest of this module (exported sites render stored JSON raw): non-array input, non-object
+ * rows, rows without a valid weekday, or without valid "HH:MM" opens/closes are skipped.
+ * Returns null when no row survives.
+ */
+function buildOpeningHours(rows: unknown): Record<string, unknown>[] | null {
+  if (!Array.isArray(rows)) return null;
+  const specs: Record<string, unknown>[] = [];
+  for (const row of rows as unknown[]) {
+    if (typeof row !== "object" || row === null) continue;
+    const { days, opens, closes } = row as { days?: unknown; opens?: unknown; closes?: unknown };
+    if (typeof opens !== "string" || !OPENING_HOURS_TIME.test(opens)) continue;
+    if (typeof closes !== "string" || !OPENING_HOURS_TIME.test(closes)) continue;
+    const validDays = OPENING_HOURS_DAYS.filter(
+      (d) => Array.isArray(days) && (days as unknown[]).includes(d),
+    );
+    if (validDays.length === 0) continue;
+    specs.push({
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: validDays,
+      opens,
+      closes,
+    });
+  }
+  return specs.length > 0 ? specs : null;
 }
 
 /**
@@ -100,6 +169,13 @@ export const EVENT_BUSINESS_TYPES: ReadonlySet<string> = new Set(
 
 export interface SchemaOrgArgs {
   page: Page;
+  /**
+   * The sections rendered on THIS route (home: the main-page sections; sub-page: its
+   * anchor + hidden children; see `sectionsForRoute`). The FAQPage block is built only
+   * from the visible `info` sections in this list. Omitted or empty → no FAQPage, which
+   * is what blog routes pass.
+   */
+  sections?: Section[];
   logo?: string;
   currentLanguage?: string;
   enabledLanguages?: string[];
@@ -109,11 +185,13 @@ export interface SchemaOrgArgs {
 
 /**
  * Build the Schema.org JSON-LD payload: an Organization block (only when a business
- * name is present), a WebSite block (always), and a FAQPage block (from the first
- * visible info section). Mirrors the v1 editor's field-presence conditions exactly.
+ * name is present), a WebSite block (always), and a FAQPage block (from the visible
+ * info sections of the route's `sections`). Mirrors the v1 editor's field-presence
+ * conditions exactly.
  */
 export function buildSchemaOrgSchemas({
   page,
+  sections,
   logo,
   currentLanguage,
   enabledLanguages,
@@ -170,6 +248,17 @@ export function buildSchemaOrgSchemas({
     }
     if (postalAddress) {
       orgSchema.address = postalAddress;
+    }
+    // Geo + opening hours describe the physical business, so they live on this
+    // LocalBusiness block only — skipped for event business types (their org block is
+    // a plain Organization and the event carries its own location).
+    const geo = isEvent ? null : buildGeo(page.business_latitude, page.business_longitude);
+    if (geo) {
+      orgSchema.geo = geo;
+    }
+    const openingHours = isEvent ? null : buildOpeningHours(page.business_opening_hours);
+    if (openingHours) {
+      orgSchema.openingHoursSpecification = openingHours;
     }
 
     // Tolerant like section-items.ts: exported sites render page JSON raw (never
@@ -254,8 +343,8 @@ export function buildSchemaOrgSchemas({
 
   schemas.push(websiteSchema);
 
-  // FAQPage schema — built from the first visible info section's items.
-  const faqSchema = buildFaqSchema(page.sections ?? []);
+  // FAQPage schema — built from the visible info sections of THIS route only.
+  const faqSchema = buildFaqSchema(sections ?? []);
   if (faqSchema !== null) {
     schemas.push(faqSchema);
   }

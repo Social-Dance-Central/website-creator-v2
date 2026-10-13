@@ -6,7 +6,7 @@
   "path": "src/schemas/common.ts",
   "purpose": "Export the shared, passthrough Zod item sub-schemas and alignment enums reused by page.ts, section-content.ts, and the types barrel.",
   "confidence": "verified",
-  "reviewed_hash": "0b1f0a0f6bfb",
+  "reviewed_hash": "5d2c5c790c44",
   "symbols": {
     "alignmentSchema": {
       "purpose": "Optional enum (left|center|right) used on most section content schemas.",
@@ -75,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/common.ts" language="ts" blast_radius="medium" current_hash="0b1f0a0f6bfb" review_status="verified">
+<file_context path="src/schemas/common.ts" language="ts" blast_radius="medium" current_hash="5d2c5c790c44" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -112,6 +112,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `openingHoursRowSchema` (`{ id?, days: string[], opens, closes }`, passthrough) is one business opening-hours row for the JSON-LD `OpeningHoursSpecification`; intentionally loose strings (validated + skipped at emit time in schema-org.ts), used only by `pageSchema.business_opening_hours`.
 All sub-schemas here are the source of truth for the corresponding types inferred in src/types/index.ts (the src/schemas/index.ts barrel was deleted as dead code — import the concrete module).
 
 EVERY item object schema in this file is `.passthrough()` and must stay that way. These objects live inside section `content` jsonb and are read DEFENSIVELY downstream (renderers coerce via `str()`, editors patch key-by-key), so an unknown key is harmless — but STRIPPING one is real data loss: `fetchPage` (src/lib/supabase/queries.ts) feeds the PARSED page into the editor store, so anything zod drops is gone from the next save, while the export worker (which never parses) keeps it. That asymmetry is exactly how per-button `animate` / `ctaAnimate` silently reset on reload before they were declared here.

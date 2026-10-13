@@ -6,10 +6,10 @@
   "path": "src/hooks/public/use-schema-org.ts",
   "purpose": "Injects and maintains a single JSON-LD <script> tag with Organization, WebSite, and optional FAQPage schemas derived from page fields.",
   "confidence": "verified",
-  "reviewed_hash": "2dc887c80f36",
+  "reviewed_hash": "6d736449bf8a",
   "symbols": {
     "useSchemaOrg": {
-      "purpose": "effect hook: builds the JSON-LD payload via the shared buildSchemaOrgSchemas (@/lib/public/schema-org) — Organization (only when business_name present), WebSite (always), FAQPage (when an info section exists) — passing window.location.origin; upserts a single [data-schema-org='true'] script; skipped when enabled=false or page=null; script removed on cleanup",
+      "purpose": "effect hook: builds the JSON-LD payload via the shared buildSchemaOrgSchemas (@/lib/public/schema-org) — Organization (only when business_name present), WebSite (always), FAQPage (from the visible info sections in the `routeSections` the caller passes — none passed = no FAQPage) — passing window.location.origin; upserts a single [data-schema-org='true'] script; skipped when enabled=false or page=null; script removed on cleanup",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-schema-org.ts" language="ts" blast_radius="medium" current_hash="2dc887c80f36" review_status="verified">
+<file_context path="src/hooks/public/use-schema-org.ts" language="ts" blast_radius="medium" current_hash="6d736449bf8a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useSchemaOrg (exported) — effect hook: builds the JSON-LD payload via the shared buildSchemaOrgSchemas (@/lib/public/schema-org) — Organization (only when business_name present), WebSite (always), FAQPage (when an info section exists) — passing window.location.origin; upserts a single [data-schema-org='true'] script; skipped when enabled=false or page=null; script removed on cleanup [verified]
+- [fn] useSchemaOrg (exported) — effect hook: builds the JSON-LD payload via the shared buildSchemaOrgSchemas (@/lib/public/schema-org) — Organization (only when business_name present), WebSite (always), FAQPage (from the visible info sections in the `routeSections` the caller passes — none passed = no FAQPage) — passing window.location.origin; upserts a single [data-schema-org='true'] script; skipped when enabled=false or page=null; script removed on cleanup [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,18 +58,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-The JSON-LD payload itself is built by the SHARED, pure `buildSchemaOrgSchemas` (`@/lib/public/schema-org`) — this hook only owns the DOM upsert. Keep the client hook and the export prerender (`route-head.ts`) both calling that builder so the live and exported JSON-LD never drift (a parity test asserts this). Single [data-schema-org="true"] script tag is upserted (found-then-update, else create) — concurrent callers or re-renders never produce duplicate tags. Cleanup removes the script on unmount/effect re-run. Emission order/field rules live in schema-org.ts: Organization (if business_name) → WebSite (always, seo_title/seo_description with toPlainText fallback) → FAQPage (first visible info section with items). `origin` is passed as window.location.origin. enabled=false (editor preview) skips injection entirely without unmounting the hook.
+The JSON-LD payload itself is built by the SHARED, pure `buildSchemaOrgSchemas` (`@/lib/public/schema-org`) — this hook only owns the DOM upsert. Keep the client hook and the export prerender (`route-head.ts`) both calling that builder so the live and exported JSON-LD never drift (a parity test asserts this). Single [data-schema-org="true"] script tag is upserted (found-then-update, else create) — concurrent callers or re-renders never produce duplicate tags. Cleanup removes the script on unmount/effect re-run. Emission order/field rules live in schema-org.ts: Organization (if business_name) → WebSite (always, seo_title/seo_description with toPlainText fallback) → FAQPage (visible info sections of the route only). Callers MUST pass `routeSections` — the sections rendered on the current route (`PublicLanding` passes the home sections, `SectionPagePreview` the anchor + hidden children; same list `route-head.ts` bakes at build time via `sectionsForRoute`). Omitted/empty → no FAQPage; there is deliberately no whole-document fallback (that was the "same FAQ on every page" bug). `routeSections` is in the effect deps, so callers must memoize it. `origin` is passed as window.location.origin. enabled=false (editor preview) skips injection entirely without unmounting the hook.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-The schema-building details (stripHtmlTags regex-based entity decoding, first-info-section-only FAQ) now live in `@/lib/public/schema-org` — see that file's prompt. origin is computed from window.location.origin — returns "" in non-browser environments (this hook only runs on the published client, so that is fine; the SSR prerender passes the normalized canonical base instead).
+The schema-building details (stripHtmlTags regex-based entity decoding, route-scoped FAQ) now live in `@/lib/public/schema-org` — see that file's prompt. origin is computed from window.location.origin — returns "" in non-browser environments (this hook only runs on the published client, so that is fine; the SSR prerender passes the normalized canonical base instead).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/PublicLanding.test.tsx
 - src/hooks/public/__tests__/use-schema-org.coverage.test.ts
 - src/hooks/public/__tests__/use-schema-org.test.ts
 <!-- AUTO:END test-files -->

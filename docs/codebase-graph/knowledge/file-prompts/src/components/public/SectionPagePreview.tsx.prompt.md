@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "9695f0db4f19",
+  "reviewed_hash": "29a1245cdc3d",
   "symbols": {
     "SectionPagePreview": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="9695f0db4f19" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="29a1245cdc3d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -58,7 +58,9 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - -> src/lib/public/cta-props.ts::buildBottomCtaProps (calls, medium)
 - -> src/lib/public/cta-props.ts::buildFloatingCtaProps (calls, medium)
 - -> src/lib/public/page-h1.ts::pageHasVisibleH1 (calls, medium)
+- -> src/lib/public/rich-text.ts::hasPlainText (calls, medium)
 - -> src/lib/public/section-navigation.ts::findSubPageSection (calls, medium)
+- -> src/lib/public/section-navigation.ts::subPageChildSections (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
 - -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
 - -> src/lib/public/subpage-head.ts::resolveSubPageCanonical (calls, medium)
@@ -73,9 +75,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - -> src/components/public/PageChrome.tsx (imports, medium)
 - -> src/components/public/section-render-content.tsx (imports, medium)
 - -> src/components/shared/SafeHtml.tsx (imports, medium)
-- -> src/hooks/public/use-cta-handlers.ts (imports, medium)
-- -> src/hooks/public/use-document-head.ts (imports, medium)
-- …and 14 more — query the graph parts for the full list
+- …and 17 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -100,7 +100,8 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - `mainSection` is resolved by the shared `findSubPageSection` (src/lib/public/section-navigation.ts): a shown section whose `page_slug === slug` and which is either `navigation_mode === "page"` or hidden with `hidden_location === "page"`. If not found, renders a "Section not found" error div instead of crashing. The hosted route uses the same helper to decide its 404.
-- `childSections` are sections with `navigation_mode === "hidden"`, `hidden_location === "parent"`, and `hidden_parent_id === mainSection.id`. They are rendered after `mainSection` in sort order, effectively as sub-content of the page.
+- `childSections` come from the shared `subPageChildSections` (section-navigation.ts): sections with `navigation_mode === "hidden"`, `hidden_location === "parent"`, and `hidden_parent_id === mainSection.id`. They are rendered after `mainSection` in sort order, effectively as sub-content of the page. `routeSections` (= `childSections`, preceded by `mainSection` unless it is a metadata node) is both the render list and the `routeSections` handed to `useSchemaOrg`, so this route's FAQPage JSON-LD holds only the visible `info` items that render here (matches `route-head.ts` → `sectionsForRoute`).
+- The sr-only fallback `<h1>` for a metadata anchor is skipped when its label has no text (`hasPlainText`) — an empty `<h1>` is never emitted.
 - Editor-only: new sections inserted via `AddSectionGap` on a sub-page automatically receive `childOverrides` (`navigation_mode: "hidden"`, `hidden_location: "parent"`, `hidden_parent_id: mainSection.id`) so they are anchored to the correct parent and do not leak to the main landing page.
 - BottomCTA / FloatingCTA DISPLAY props come from `buildBottomCtaProps` / `buildFloatingCtaProps` (src/lib/public/cta-props.ts) — identical to PublicLanding's. Only the VISIBILITY gate differs: sub-pages additionally require `page.bottom_cta_all_pages` / `page.floating_cta_all_pages`. Never re-inline a prop bag here (that is how the blue→purple CTA gradient drift happened); the three-shell parity test (`__tests__/cta-parity.test.tsx`) enforces it.
 - `buildThemeVars` is applied by the shared `PageChrome`, so the home and sub-page shells cannot drift on CSS custom properties.

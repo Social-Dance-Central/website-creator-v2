@@ -6,14 +6,22 @@
   "path": "src/lib/public/schema-org.ts",
   "purpose": "Pure shared builders for the public site's Schema.org JSON-LD (Organization/LocalBusiness subtype + WebSite + FAQPage + a DanceEvent for event business types) and the Open Graph locale map, extracted from use-schema-org.ts / use-document-head.ts so the static-export prerender (route-head/head-serialize) and the client hooks emit byte-identical output.",
   "confidence": "verified",
-  "reviewed_hash": "bb59145bf89d",
+  "reviewed_hash": "6975945734f9",
   "symbols": {
     "buildSchemaOrgSchemas": {
-      "purpose": "Build the JSON-LD array: Organization (only when business_name is set; its @type upgrades to a LocalBusiness subtype from page.business_type via BUSINESS_TYPE_TO_SCHEMA, with a PostalAddress from the free-text + structured address fields), WebSite (always, with inLanguage/availableLanguage for multi-language), FAQPage (from the first visible info section), and a DanceEvent (when business_type is an event type in EVENT_BUSINESS_TYPES and start_date is set, populated from the hero dates/location). Takes an explicit `origin` for the url fields.",
+      "purpose": "Build the JSON-LD array: Organization (only when business_name is set; its @type upgrades to a LocalBusiness subtype from page.business_type via BUSINESS_TYPE_TO_SCHEMA, with a PostalAddress from the free-text + structured address fields), WebSite (always, with inLanguage/availableLanguage for multi-language), FAQPage (from the visible info sections of the `sections` arg = the sections rendered on ONE route; none passed = no FAQPage), and a DanceEvent (when business_type is an event type in EVENT_BUSINESS_TYPES and start_date is set, populated from the hero dates/location). The business (non-event) Organization block also gets `geo` (GeoCoordinates, only when business_latitude AND business_longitude are finite and in range) and `openingHoursSpecification` (from valid business_opening_hours rows). Takes an explicit `origin` for the url fields.",
       "confidence": "verified"
     },
     "getOgLocale": {
       "purpose": "Map a language code to its Open Graph locale (en -> en_US, …), falling back to `${lang}_${LANG}`.",
+      "confidence": "verified"
+    },
+    "OPENING_HOURS_DAYS": {
+      "purpose": "Monday-first list of the schema.org weekday names accepted in business_opening_hours rows (also drives the editor's day toggles).",
+      "confidence": "verified"
+    },
+    "parseCoordinate": {
+      "purpose": "Parse a string/number coordinate within +-limit to a finite number, else null; exported so the editor validates inline with the same rule the builder applies.",
       "confidence": "verified"
     }
   },
@@ -23,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schema-org.ts" language="ts" blast_radius="high" current_hash="bb59145bf89d" review_status="verified">
+<file_context path="src/lib/public/schema-org.ts" language="ts" blast_radius="high" current_hash="6975945734f9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,8 +41,11 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] stripHtmlTags — Strip HTML tags and decode common entities for JSON-LD text content. [docstring]
-- [fn] buildFaqSchema — Build a FAQPage schema from the first visible info section, or null if none. [docstring]
-- [fn] buildSchemaOrgSchemas (exported) — Build the JSON-LD array: Organization (only when business_name is set; its @type upgrades to a LocalBusiness subtype from page.business_type via BUSINESS_TYPE_TO_SCHEMA, with a PostalAddress from the free-text + structured address fields), WebSite (always, with inLanguage/availableLanguage for multi-language), FAQPage (from the first visible info section), and a DanceEvent (when business_type is an event type in EVENT_BUSINESS_TYPES and start_date is set, populated from the hero dates/location). Takes an explicit `origin` for the url fields. [verified]
+- [fn] buildFaqSchema — Build a FAQPage schema from the visible `info` sections of ONE route, or null when the route has none (or none yields a valid Q&A). [docstring]
+- [fn] parseCoordinate (exported) — Parse a string/number coordinate within +-limit to a finite number, else null; exported so the editor validates inline with the same rule the builder applies. [verified]
+- [fn] buildGeo — schema.org `GeoCoordinates`, only when BOTH coordinates are valid. [docstring]
+- [fn] buildOpeningHours — `OpeningHoursSpecification[]` from `business_opening_hours` rows. [docstring]
+- [fn] buildSchemaOrgSchemas (exported) — Build the JSON-LD array: Organization (only when business_name is set; its @type upgrades to a LocalBusiness subtype from page.business_type via BUSINESS_TYPE_TO_SCHEMA, with a PostalAddress from the free-text + structured address fields), WebSite (always, with inLanguage/availableLanguage for multi-language), FAQPage (from the visible info sections of the `sections` arg = the sections rendered on ONE route; none passed = no FAQPage), and a DanceEvent (when business_type is an event type in EVENT_BUSINESS_TYPES and start_date is set, populated from the hero dates/location). The business (non-event) Organization block also gets `geo` (GeoCoordinates, only when business_latitude AND business_longitude are finite and in range) and `openingHoursSpecification` (from valid business_opening_hours rows). Takes an explicit `origin` for the url fields. [verified]
 - [fn] getOgLocale (exported) — Map a language code to its Open Graph locale (en -> en_US, …), falling back to `${lang}_${LANG}`. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -55,6 +66,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/FooterInfoEditor.tsx::isCoordinateInvalid (calls, medium)
 - <- src/hooks/public/use-document-head.ts::useDocumentHead (calls, medium)
 - <- src/hooks/public/use-schema-org.ts::useSchemaOrg (calls, medium)
 - <- src/lib/public/head-serialize.ts::serializeHead (calls, medium)
@@ -79,6 +91,8 @@
   client `useSchemaOrg` hook and the export prerender (`route-head.ts`) MUST call
   `buildSchemaOrgSchemas`; the `export-route-parity`-style test asserts the baked home
   JSON-LD equals this builder's output, so keep the two callers passing the same args.
+- FAQPage is ROUTE-SCOPED: `buildSchemaOrgSchemas({ sections })` takes the sections that render on one route (`sectionsForRoute` / `mainPageSections` in section-navigation.ts — callers: route-head.ts at build time, `useSchemaOrg` from PublicLanding / SectionPagePreview on hydration) and concatenates the items of every visible `info` section in it. It must never read `page.sections` (that made every route emit the first FAQ of the whole document); omitted/empty `sections` → no FAQPage, which is also what blog routes get. The CSR-shell mirror in scaffold.ts emits no FAQPage at all.
+- `geo` and `openingHoursSpecification` are emitted only on the business (non-event) Organization/LocalBusiness block: `geo` needs BOTH `business_latitude`/`business_longitude` to parse (string or number, lat +-90, lng +-180, decimal comma tolerated); hours rows `{ days, opens, closes }` need >= 1 known weekday and "HH:MM" 24h times, invalid rows are skipped (exported sites render stored JSON raw). Do NOT add `aggregateRating` / `hasOfferCatalog` (Google: self-serving reviews are ineligible, marked-up ratings must be visible on the page). scaffold.ts duplicates `parseCoordinate`/`buildGeo`/`buildOpeningHours` (worker tsc can't import from `src/`); json-ld-field-parity.test.ts enforces the `page.<field>` reads match.
 - The FAQ payload reads the info section's `items` through `sectionFields`/`readArr` (key checked against `infoContentSchema` at compile time, value checked at runtime) and the shared `toFaqItems` normalizer, so it keeps exactly the old drop rule: an entry needs a string title AND a string content, and empty-after-stripping entries are skipped.
 - Field-presence conditions mirror the v1 editor exactly (Organization only when
   `business_name` is present, WebSite always). `origin` is injected by the caller
@@ -102,6 +116,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/lib/public/__tests__/head-serialize.test.ts
+- src/lib/public/__tests__/route-head.test.ts
 - src/lib/public/__tests__/schema-org.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

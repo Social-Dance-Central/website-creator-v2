@@ -221,22 +221,175 @@ describe("buildSchemaOrgSchemas", () => {
     ]);
   });
 
-  it("builds a FAQPage schema from the first visible info section", () => {
-    const sections = [
-      {
-        id: "s1",
-        type: "info",
-        show: true,
-        content: { items: [{ title: "Q?", content: "<p>A!</p>" }] },
-      },
-    ] as unknown as Section[];
-    const schemas = buildSchemaOrgSchemas({
-      page: basePage({ sections }),
-      origin: "https://example.com",
+  describe("route-scoped FAQPage", () => {
+    const info = (id: string, items: Array<{ title: unknown; content: unknown }>, show = true) =>
+      ({ id, type: "info", show, content: { items } }) as unknown as Section;
+    const faqOf = (sections: Section[] | undefined, page = basePage()) =>
+      buildSchemaOrgSchemas({ page, sections, origin: "https://example.com" }).find(
+        (s) => s["@type"] === "FAQPage",
+      );
+
+    it("builds a FAQPage from the visible info section of the route", () => {
+      const faq = faqOf([info("s1", [{ title: "Q?", content: "<p>A!</p>" }])]);
+      expect(faq).toBeDefined();
+      expect(faq?.mainEntity).toEqual([
+        { "@type": "Question", name: "Q?", acceptedAnswer: { "@type": "Answer", text: "A!" } },
+      ]);
     });
-    const faq = schemas.find((s) => s["@type"] === "FAQPage");
-    expect(faq).toBeDefined();
-    expect((faq?.mainEntity as unknown[]).length).toBe(1);
+
+    it("emits NO FAQPage when the route has no sections (or none are passed)", () => {
+      expect(faqOf([])).toBeUndefined();
+      expect(faqOf(undefined)).toBeUndefined();
+    });
+
+    it("ignores the whole-document page.sections: only the route's sections count", () => {
+      const docInfo = info("home-faq", [{ title: "Home Q", content: "Home A" }]);
+      // Sub-page route passes its own sections (no info) → no FAQ even though the
+      // document contains an info section elsewhere.
+      expect(faqOf([], basePage({ sections: [docInfo] }))).toBeUndefined();
+      // And the sub-page's own FAQ is used, not the document's first one.
+      const faq = faqOf(
+        [info("sub-faq", [{ title: "Sub Q", content: "Sub A" }])],
+        basePage({ sections: [docInfo] }),
+      );
+      expect((faq?.mainEntity as Array<{ name: string }>).map((q) => q.name)).toEqual(["Sub Q"]);
+    });
+
+    it("concatenates items from several visible info sections, skipping hidden and non-info ones", () => {
+      const faq = faqOf([
+        info("a", [{ title: "Q1", content: "A1" }]),
+        info("hidden", [{ title: "Hidden", content: "Hidden" }], false),
+        { id: "t", type: "text", show: true, content: {} } as unknown as Section,
+        info("b", [{ title: "Q2", content: "A2" }, { title: 5, content: "bad" }]),
+      ]);
+      expect((faq?.mainEntity as Array<{ name: string }>).map((q) => q.name)).toEqual(["Q1", "Q2"]);
+    });
+
+    it("emits no FAQPage when no info item yields a valid question and answer", () => {
+      expect(faqOf([info("a", [{ title: "<p></p>", content: "A" }])])).toBeUndefined();
+    });
+  });
+
+  describe("geo + opening hours (business block only)", () => {
+    const biz = (overrides: Partial<Page> = {}) =>
+      buildSchemaOrgSchemas({
+        page: basePage({ business_name: "Clinica", business_type: "medical", ...overrides }),
+        origin: "https://example.com",
+      }).find((s) => s["@type"] === "MedicalBusiness");
+
+    it("emits GeoCoordinates when both coordinates are valid (numbers or strings)", () => {
+      expect(biz({ business_latitude: "38.8403", business_longitude: -0.1252 })?.geo).toEqual({
+        "@type": "GeoCoordinates",
+        latitude: 38.8403,
+        longitude: -0.1252,
+      });
+    });
+
+    it("accepts a decimal comma and surrounding whitespace", () => {
+      expect(biz({ business_latitude: " 38,8403 ", business_longitude: "-0,1252" })?.geo).toMatchObject({
+        latitude: 38.8403,
+        longitude: -0.1252,
+      });
+    });
+
+    it.each([
+      ["only latitude", { business_latitude: "38.8" }],
+      ["only longitude", { business_longitude: "1.5" }],
+      ["blank strings", { business_latitude: "", business_longitude: "  " }],
+      ["non-numeric", { business_latitude: "abc", business_longitude: "1" }],
+      ["latitude out of range", { business_latitude: "91", business_longitude: "1" }],
+      ["longitude out of range", { business_latitude: "10", business_longitude: "-181" }],
+      ["Infinity", { business_latitude: Number.POSITIVE_INFINITY, business_longitude: 1 }],
+      ["NaN", { business_latitude: Number.NaN, business_longitude: 1 }],
+    ] as Array<[string, Partial<Page>]>)("omits geo for %s", (_name, overrides) => {
+      expect(biz(overrides)).toBeDefined();
+      expect(biz(overrides)).not.toHaveProperty("geo");
+    });
+
+    it("accepts the range boundaries", () => {
+      expect(biz({ business_latitude: 90, business_longitude: -180 })?.geo).toMatchObject({
+        latitude: 90,
+        longitude: -180,
+      });
+    });
+
+    it("emits one OpeningHoursSpecification per valid row, Monday-first", () => {
+      const spec = biz({
+        business_opening_hours: [
+          { days: ["Friday", "Monday", "Tuesday"], opens: "09:00", closes: "13:30" },
+          { days: ["Saturday"], opens: "10:00", closes: "14:00" },
+        ],
+      })?.openingHoursSpecification;
+      expect(spec).toEqual([
+        {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: ["Monday", "Tuesday", "Friday"],
+          opens: "09:00",
+          closes: "13:30",
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: ["Saturday"],
+          opens: "10:00",
+          closes: "14:00",
+        },
+      ]);
+    });
+
+    it("skips invalid rows and unknown day names; omits the key when nothing survives", () => {
+      const spec = biz({
+        business_opening_hours: [
+          { days: ["Monday"], opens: "9:00", closes: "13:00" }, // not zero-padded
+          { days: ["Monday"], opens: "09:00", closes: "24:00" }, // out of range
+          { days: ["Monday"], opens: "09:00", closes: "13:60" },
+          { days: [], opens: "09:00", closes: "13:00" }, // no days
+          { days: ["Lunes", "Funday"], opens: "09:00", closes: "13:00" }, // unknown days
+          { days: ["Sunday", "Funday"], opens: "00:00", closes: "23:59" }, // kept, Funday dropped
+          null as unknown as never,
+        ],
+      })?.openingHoursSpecification;
+      expect(spec).toEqual([
+        {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: ["Sunday"],
+          opens: "00:00",
+          closes: "23:59",
+        },
+      ]);
+      expect(
+        biz({ business_opening_hours: [{ days: [], opens: "x", closes: "y" }] }),
+      ).not.toHaveProperty("openingHoursSpecification");
+    });
+
+    it("tolerates a non-array business_opening_hours (raw exported JSON)", () => {
+      const org = biz({ business_opening_hours: "Mon-Fri" as unknown as never });
+      expect(org).toBeDefined();
+      expect(org).not.toHaveProperty("openingHoursSpecification");
+    });
+
+    it("never emits geo/hours on event business types (org block or DanceEvent)", () => {
+      const schemas = buildSchemaOrgSchemas({
+        page: basePage({
+          business_name: "Fest",
+          business_type: "dance_event",
+          start_date: "2026-10-01",
+          business_latitude: "10",
+          business_longitude: "10",
+          business_opening_hours: [{ days: ["Monday"], opens: "09:00", closes: "10:00" }],
+        }),
+        origin: "https://example.com",
+      });
+      for (const s of schemas) {
+        expect(s).not.toHaveProperty("geo");
+        expect(s).not.toHaveProperty("openingHoursSpecification");
+      }
+    });
+
+    it("never emits aggregateRating or hasOfferCatalog", () => {
+      const org = biz({ business_latitude: "1", business_longitude: "1" });
+      expect(org).not.toHaveProperty("aggregateRating");
+      expect(org).not.toHaveProperty("hasOfferCatalog");
+    });
   });
 });
 

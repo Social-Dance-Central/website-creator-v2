@@ -236,3 +236,16 @@ export const focalPointSchema = z
     y: z.number().min(0).max(1),
   })
   .optional();
+
+/**
+ * One row of the business opening hours (JSON-LD `OpeningHoursSpecification`): a set
+ * of weekday names (`Monday`…`Sunday`) sharing the same 24h "HH:MM" `opens`/`closes`.
+ * Deliberately loose (`string`s): exported sites render stored JSON raw, and the
+ * schema.org builder validates + skips malformed rows instead of failing the page parse.
+ */
+export const openingHoursRowSchema = z.object({
+  id: z.string().optional(),
+  days: z.array(z.string()),
+  opens: z.string(),
+  closes: z.string(),
+}).passthrough();

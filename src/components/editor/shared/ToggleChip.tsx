@@ -11,16 +11,20 @@ import { cn } from "@/lib/utils";
 
 export interface ToggleChipProps {
   label: string;
+  /** Accessible name when the visible `label` is abbreviated (e.g. a weekday initial). */
+  ariaLabel?: string;
   checked: boolean;
   onChange: () => void;
   className?: string;
 }
 
-export function ToggleChip({ label, checked, onChange, className }: ToggleChipProps) {
+export function ToggleChip({ label, ariaLabel, checked, onChange, className }: ToggleChipProps) {
   return (
     <button
       type="button"
       aria-pressed={checked}
+      aria-label={ariaLabel}
+      title={ariaLabel}
       onClick={onChange}
       className={cn(
         "inline-flex items-center gap-1 rounded-chrome-sm border px-2 py-1 text-[11.5px] font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-chrome-ring",
