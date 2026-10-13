@@ -158,7 +158,6 @@
   "Adjust the dark overlay to improve text readability over the image": "Adjust the dark overlay to improve text readability over the image",
   "Adjust the dark overlay to improve text readability over the video": "Adjust the dark overlay to improve text readability over the video",
   "Admin": "Admin",
-  "Ads conversion label": "Ads conversion label",
   "Advanced": "Advanced",
   "Advanced SEO": "Advanced SEO",
   "Align center": "Align center",
@@ -760,7 +759,12 @@
   "Keywords": "Keywords",
   "L": "L",
   "Label": "Label",
+<<<<<<< HEAD
   "Label under the icon. Keep it to 12 characters.": "Label under the icon. Keep it to 12 characters.",
+=======
+  "Label of the phone-call conversion action (the part after the slash in “AW-XXXX/label”). Fires on every phone (tel:) click.": "Label of the phone-call conversion action (the part after the slash in “AW-XXXX/label”). Fires on every phone (tel:) click.",
+  "Label of the WhatsApp conversion action (the part after the slash in “AW-XXXX/label”). Fires on every WhatsApp click.": "Label of the WhatsApp conversion action (the part after the slash in “AW-XXXX/label”). Fires on every WhatsApp click.",
+>>>>>>> 244cd9a2 (feat(tracking): per-channel GA4 lead events + WhatsApp/phone Ads conversion labels)
   "Language added": "Language added",
   "Language removed": "Language removed",
   "Language Switcher": "Language Switcher",
@@ -820,11 +824,16 @@
   "Logo alt text": "Logo alt text",
   "Logo centered, links split": "Logo centered, links split",
   "Logo has alt text": "Logo has alt text",
+<<<<<<< HEAD
   "Logo left, links centered": "Logo left, links centered",
   "Logo left, links right": "Logo left, links right",
   "Logo set": "Logo set",
   "Logo size": "Logo size",
   "Logo stacked on top of links": "Logo stacked on top of links",
+=======
+  "Logo set": "Logo set",
+  "Logo size": "Logo size",
+>>>>>>> 244cd9a2 (feat(tracking): per-channel GA4 lead events + WhatsApp/phone Ads conversion labels)
   "Long Text": "Long Text",
   "Loose": "Loose",
   "Low": "Low",
@@ -1068,6 +1077,7 @@
   "Personalise": "Personalise",
   "phc_...": "phc_...",
   "Phone": "Phone",
+  "Phone conversion label": "Phone conversion label",
   "Physiotherapy": "Physiotherapy",
   "Pick a session": "Pick a session",
   "Pinned to the bottom of the schedule.": "Pinned to the bottom of the schedule.",
@@ -1402,7 +1412,6 @@
   "The email must belong to a registered user.": "The email must belong to a registered user.",
   "The email must belong to a registered user. The current owner loses access once the page is transferred.": "The email must belong to a registered user. The current owner loses access once the page is transferred.",
   "The GitHub repository where your site will be published": "The GitHub repository where your site will be published",
-  "The label from your conversion action (the part after the slash in “AW-XXXX/label”). One conversion fires on booking / WhatsApp clicks and form submits.": "The label from your conversion action (the part after the slash in “AW-XXXX/label”). One conversion fires on booking / WhatsApp clicks and form submits.",
   "The main keyword you want this post to rank for": "The main keyword you want this post to rank for",
   "The page will be removed. You can undo with Ctrl+Z.": "The page will be removed. You can undo with Ctrl+Z.",
   "The thin reading-progress line along the bottom of the navbar.": "The thin reading-progress line along the bottom of the navbar.",
@@ -1512,6 +1521,7 @@
   "We couldn't upload your file. Please try again.": "We couldn't upload your file. Please try again.",
   "Website": "Website",
   "WhatsApp": "WhatsApp",
+  "WhatsApp conversion label": "WhatsApp conversion label",
   "Wide": "Wide",
   "Widget alignment": "Widget alignment",
   "Widget Alignment": "Widget Alignment",

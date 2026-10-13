@@ -10,6 +10,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import {
   getGa4Id,
   getGoogleAdsId,
+  getGoogleAdsConversionLabel,
   isGoogleTagsConfigured,
   getGtag,
   applyGoogleTagsConsent,
@@ -23,6 +24,7 @@ type TagsWindow = {
   __ga4Id?: string;
   __googleAdsId?: string;
   __googleAdsConversionLabel?: string;
+  __googleAdsPhoneConversionLabel?: string;
   __googleTagsLoaded?: boolean;
   __ga4Configured?: boolean;
   __googleAdsConfigured?: boolean;
@@ -63,6 +65,7 @@ afterEach(() => {
   delete win.__ga4Id;
   delete win.__googleAdsId;
   delete win.__googleAdsConversionLabel;
+  delete win.__googleAdsPhoneConversionLabel;
   delete win.__googleTagsLoaded;
   delete win.__ga4Configured;
   delete win.__googleAdsConfigured;
@@ -82,6 +85,14 @@ describe("google-tags — configuration", () => {
     w().__ga4Id = "G-ABC123";
     expect(getGa4Id()).toBe("G-ABC123");
     expect(isGoogleTagsConfigured()).toBe(true);
+  });
+
+  it("reads the WhatsApp (default) and phone conversion labels separately", () => {
+    w().__googleAdsConversionLabel = "waLABEL";
+    w().__googleAdsPhoneConversionLabel = "telLABEL";
+    expect(getGoogleAdsConversionLabel()).toBe("waLABEL");
+    expect(getGoogleAdsConversionLabel("whatsapp")).toBe("waLABEL");
+    expect(getGoogleAdsConversionLabel("phone")).toBe("telLABEL");
   });
 
   it("reports configured with only an Ads id", () => {
@@ -273,7 +284,7 @@ describe("google-tags — trackGoogleEvent", () => {
 describe("google-tags — trackGoogleAdsConversion", () => {
   it("no-ops when gtag has not loaded", () => {
     expect(() => {
-      trackGoogleAdsConversion();
+      trackGoogleAdsConversion("whatsapp");
     }).not.toThrow();
   });
 
@@ -282,7 +293,7 @@ describe("google-tags — trackGoogleAdsConversion", () => {
     setConsent(true);
     applyGoogleTagsConsent();
 
-    trackGoogleAdsConversion();
+    trackGoogleAdsConversion("whatsapp");
     const conv = calls().find((args) => args[0] === "event" && args[1] === "conversion");
     expect(conv).toBeUndefined();
   });
@@ -294,7 +305,7 @@ describe("google-tags — trackGoogleAdsConversion", () => {
     setConsent(false, true);
     applyGoogleTagsConsent();
 
-    trackGoogleAdsConversion();
+    trackGoogleAdsConversion("whatsapp");
     const conv = calls().find((args) => args[0] === "event" && args[1] === "conversion");
     expect(conv).toBeUndefined();
   });
@@ -305,9 +316,35 @@ describe("google-tags — trackGoogleAdsConversion", () => {
     setConsent(true);
     applyGoogleTagsConsent();
 
-    trackGoogleAdsConversion();
+    trackGoogleAdsConversion("whatsapp");
     const conv = calls().find((args) => args[0] === "event" && args[1] === "conversion");
     expect(conv).toBeDefined();
     expect((conv![2] as { send_to?: string }).send_to).toBe("AW-987/abcDEF");
+  });
+
+  it("sends each channel's own label (WhatsApp vs phone)", () => {
+    w().__googleAdsId = "AW-987";
+    w().__googleAdsConversionLabel = "waLABEL";
+    w().__googleAdsPhoneConversionLabel = "telLABEL";
+    setConsent(true);
+    applyGoogleTagsConsent();
+
+    trackGoogleAdsConversion("whatsapp");
+    trackGoogleAdsConversion("phone");
+    const sendTo = calls()
+      .filter((args) => args[0] === "event" && args[1] === "conversion")
+      .map((args) => (args[2] as { send_to?: string }).send_to);
+    expect(sendTo).toEqual(["AW-987/waLABEL", "AW-987/telLABEL"]);
+  });
+
+  it("a phone click never borrows the WhatsApp label when no phone label is set", () => {
+    w().__googleAdsId = "AW-987";
+    w().__googleAdsConversionLabel = "waLABEL";
+    setConsent(true);
+    applyGoogleTagsConsent();
+
+    trackGoogleAdsConversion("phone");
+    const conv = calls().find((args) => args[0] === "event" && args[1] === "conversion");
+    expect(conv).toBeUndefined();
   });
 });

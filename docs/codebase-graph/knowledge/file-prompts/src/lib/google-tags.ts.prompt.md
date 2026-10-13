@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/google-tags.ts",
-  "purpose": "Consent-gated runtime for Google tags (GA4 + Google Ads) on the exported site: loads gtag.js directly (no GTM) with Consent Mode v2, configs GA4 on analytics consent and Google Ads on marketing consent, and fires GA4 events + a single Ads conversion.",
+  "purpose": "Consent-gated runtime for Google tags (GA4 + Google Ads) on the exported site: loads gtag.js directly (no GTM) with Consent Mode v2, configs GA4 on analytics consent and Google Ads on marketing consent, and fires GA4 events + per-channel (WhatsApp / phone) Ads conversions.",
   "confidence": "heuristic",
-  "reviewed_hash": "7f8e401711f4",
+  "reviewed_hash": "78aa44c951ff",
   "symbols": {
     "googleWindow": {
       "purpose": "Return the browser window with the local Google-tags shape, or undefined during server rendering.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/google-tags.ts" language="ts" blast_radius="high" current_hash="7f8e401711f4" review_status="verified">
+<file_context path="src/lib/google-tags.ts" language="ts" blast_radius="high" current_hash="78aa44c951ff" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -31,14 +31,14 @@
 - [fn] googleWindow — Return the browser window with the local Google-tags shape, or undefined during server rendering. [verified]
 - [fn] getGa4Id (exported) — The configured GA4 measurement id (`G-…`), injected into the exported `<head>`. [docstring]
 - [fn] getGoogleAdsId (exported) — The configured Google Ads id (`AW-…`), injected into the exported `<head>`. [docstring]
-- [fn] getGoogleAdsConversionLabel (exported) — The configured Google Ads conversion label (the `<label>` in `AW-XXXX/<label>`). [docstring]
+- [fn] getGoogleAdsConversionLabel (exported) — The configured Google Ads conversion label (the `<label>` in `AW-XXXX/<label>`) for a contact channel. [docstring]
 - [fn] isGoogleTagsConfigured (exported) — True when the exported page advertises at least one Google id (⇒ Google tags enabled). [docstring]
 - [fn] getGtag (exported) — Returns the `gtag` global once the library has actually loaded (⇒ consent granted), else undefined. [docstring]
 - [fn] consentSignals — Consent Mode v2 signals for the visitor's analytics / marketing decision. [docstring]
 - [fn] loadGoogleTags — Defines the `gtag` queue, queues Consent Mode defaults (all denied) + the current decision, and injects `gtag.js` for the first id the visitor consented to. [docstring]
 - [fn] applyGoogleTagsConsent (exported) — Reconcile the Google tags with the visitor's stored decision. [docstring]
 - [fn] trackGoogleEvent (exported) — Send a GA4 event (e.g. [docstring]
-- [fn] trackGoogleAdsConversion (exported) — Fire the (single, shared) Google Ads conversion — `gtag('event', 'conversion', { send_to })`. [docstring]
+- [fn] trackGoogleAdsConversion (exported) — Fire the Google Ads conversion for a contact channel — `gtag('event', 'conversion', { send_to: 'AW-XXXX/<channel label>' })`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -56,7 +56,7 @@
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
 - <- src/lib/public/cta-link.ts::buildCtaAnchorProps (calls, medium)
-- <- src/lib/public/whatsapp-link-tracker.ts::initWhatsappLinkTracking (calls, medium)
+- <- src/lib/public/whatsapp-link-tracker.ts::trackContactClick (calls, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
 - <- src/components/public/sections/FormSection.tsx (imports, medium)
@@ -88,8 +88,10 @@
   effect here is export-only.
 - Uses gtag.js directly from `https://www.googletagmanager.com/gtag/js` — this is the direct tag,
   NOT a GTM container (`gtm.js`). Do not switch to GTM.
-- `trackGoogleAdsConversion()` fires the single shared conversion (`send_to = AW-XXXX/<label>`) and
-  no-ops unless Ads is `config`ed (marketing consent) AND both an Ads id and a label are present.
+- `trackGoogleAdsConversion(channel)` fires that channel's conversion (`send_to = AW-XXXX/<label>`):
+  `whatsapp` ← `__googleAdsConversionLabel` (the historical single label), `phone` ←
+  `__googleAdsPhoneConversionLabel`. It no-ops unless Ads is `config`ed (marketing consent) AND the
+  Ads id + THAT channel's label are present — a phone click never borrows the WhatsApp label.
 - `loadGoogleTags` is idempotent via `window.__googleTagsLoaded`; `trackGoogleEvent` /
   `trackGoogleAdsConversion` no-op until gtag has loaded (so pre-consent clicks never leak).
 <!-- SEMANTIC:END invariants -->

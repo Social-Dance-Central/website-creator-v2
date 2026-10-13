@@ -1124,6 +1124,15 @@ describe("generateIndexHtml", () => {
       expect(html).not.toContain("__googleAdsConversionLabel");
     });
 
+    it("injects the phone conversion label (sanitized) only alongside an Ads id", () => {
+      const withPhone = { ...enabled, google_ads_phone_conversion_label: "pbMx<CK>Spz_g-1" };
+      expect(generateIndexHtml(withPhone)).toContain("window.__googleAdsPhoneConversionLabel='pbMxCKSpz_g-1'");
+      expect(generateIndexHtml(enabled)).not.toContain("__googleAdsPhoneConversionLabel");
+      expect(generateIndexHtml({ ...withPhone, google_ads_id: "" })).not.toContain(
+        "__googleAdsPhoneConversionLabel",
+      );
+    });
+
     it("omits all markers when Google tags are disabled", () => {
       const html = generateIndexHtml({ ...enabled, google_tags_enabled: false });
       expect(html).not.toContain("__ga4Id");

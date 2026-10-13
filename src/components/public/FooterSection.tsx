@@ -74,11 +74,13 @@ export function FooterSection({
     primary: effectiveColorPrimary,
   });
 
-  // Make the footer phone a WhatsApp click-to-chat link, reusing the CTA anchor
-  // so it inherits the exact Meta Pixel ("Contact") + Google (cta_click / Ads
-  // conversion) tracking that CTA buttons fire. Returns null when the number has
-  // no digits (falls back to plain text below); tracking is consent-gated and a
-  // no-op in the editor preview.
+  // The footer phone is two contact links, both reusing the CTA anchor so they fire
+  // the exact contact tracking CTA buttons do (trackContactClick): the number itself
+  // is a click-to-call `tel:` link, and an icon next to it opens WhatsApp. Each is
+  // null when the number has no digits (falls back to plain text below); tracking is
+  // consent-gated and a no-op in the editor preview.
+  const phoneDialable = (page.business_phone ?? "").replace(/[^\d+]/g, "");
+  const phoneAnchor = useCtaAnchorProps("url", /\d/.test(phoneDialable) ? `tel:${phoneDialable}` : null);
   const whatsappAnchor = useCtaAnchorProps("whatsapp", page.business_phone);
 
   // Copyright year: seed from `new Date()` at render (matches build/prerender
@@ -152,14 +154,27 @@ export function FooterSection({
             {page.business_address && <p>{page.business_address}</p>}
             {page.business_email && <p>{page.business_email}</p>}
             {page.business_phone &&
-              (whatsappAnchor ? (
-                <a
-                  {...whatsappAnchor}
-                  className={linkClass}
-                  style={{ color: footerLinkColor }}
-                >
-                  {page.business_phone}
-                </a>
+              (phoneAnchor ? (
+                <p>
+                  <a
+                    {...phoneAnchor}
+                    className={linkClass}
+                    style={{ color: footerLinkColor }}
+                  >
+                    {page.business_phone}
+                  </a>
+                  {whatsappAnchor && (
+                    <a
+                      {...whatsappAnchor}
+                      aria-label="WhatsApp"
+                      title="WhatsApp"
+                      className={`${linkClass} ml-2 inline-flex align-middle`}
+                      style={{ color: footerLinkColor }}
+                    >
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  )}
+                </p>
               ) : (
                 <p>{page.business_phone}</p>
               ))}

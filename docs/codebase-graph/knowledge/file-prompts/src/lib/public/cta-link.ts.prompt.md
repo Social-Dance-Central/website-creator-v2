@@ -6,7 +6,7 @@
   "path": "src/lib/public/cta-link.ts",
   "purpose": "Resolve CTA/nav action types and targets into real <a href> anchor props, intercepting clicks in the editor preview.",
   "confidence": "verified",
-  "reviewed_hash": "bf0af446f4c0",
+  "reviewed_hash": "f1e930bb78b2",
   "symbols": {
     "buildCtaAnchorProps": {
       "purpose": "Pure function building spreadable <a> props; intercepts scroll/internal-page clicks inside the editor preview.",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/cta-link.ts" language="ts" blast_radius="high" current_hash="bf0af446f4c0" review_status="verified">
+<file_context path="src/lib/public/cta-link.ts" language="ts" blast_radius="high" current_hash="f1e930bb78b2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -74,7 +74,6 @@
 - -> src/components/public/PreviewNavContext.tsx::usePreviewNav (calls, medium)
 - -> src/components/public/SiteBaseUrlContext.tsx::useSiteBaseUrl (calls, medium)
 - -> src/components/public/SiteNavigateContext.tsx::useSiteNavigate (calls, medium)
-- -> src/lib/google-tags.ts::trackGoogleAdsConversion (calls, medium)
 - -> src/lib/google-tags.ts::trackGoogleEvent (calls, medium)
 - -> src/lib/meta-pixel.ts::trackMetaPixelEvent (calls, medium)
 - -> src/lib/public/page-url.ts::sectionOwnsPageUrl (calls, medium)
@@ -83,6 +82,7 @@
 - -> src/lib/public/url-utils.ts::internalPathSlug (calls, medium)
 - -> src/lib/public/url-utils.ts::normalizeUrl (calls, medium)
 - -> src/lib/public/url-utils.ts::sameSiteRelativeTarget (calls, medium)
+- -> src/lib/public/whatsapp-link-tracker.ts::trackContactClick (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
 - -> src/components/public/PreviewNavContext.tsx (imports, medium)
 - -> src/components/public/SiteBaseUrlContext.tsx (imports, medium)
@@ -92,6 +92,7 @@
 - -> src/lib/public/page-url.ts (imports, medium)
 - -> src/lib/public/section-navigation.ts (imports, medium)
 - -> src/lib/public/url-utils.ts (imports, medium)
+- -> src/lib/public/whatsapp-link-tracker.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -151,8 +152,8 @@
 - buildCtaAnchorProps is pure (no hooks) — safe to call inside .map() loops; useCtaAnchorProps is the hook convenience wrapper.
 - Same-site absolute URLs: a "url"-type target that is an absolute URL on the site's OWN origin is relativized instead of opening in a new tab. The origin comes from `siteBaseUrl` (the site's `canonical_url`, threaded in via SiteBaseUrlContext → useCtaAnchorProps). A `#section-<id>` fragment matching a known section becomes kind:"scroll"; anything else becomes kind:"internal-page" (same tab). resolveCtaLink must stay pure (no window) so SSR/prerender and hydration agree — it relies ONLY on siteBaseUrl, never window.location.
 - Published-site runtime fallback: when canonical_url is unset, siteBaseUrl is null so the link is still resolved as external at render time; buildCtaAnchorProps' published-branch onClick (interceptSameOriginClick) checks window.location at CLICK time and downgrades a same-origin external link to same-tab nav / in-page scroll. It no-ops on modified/non-left clicks (cmd/ctrl/shift/alt/middle) so those still open a new tab. Editor-preview same-site detection needs canonical_url (the preview's browser origin isn't the site's).
-- Published-site analytics gating (buildCtaAnchorProps onClick): ONLY real contact/outbound clicks are reported — an "external"-kind link that is NOT intercepted as same-origin fires Meta "Contact" + GA4 `cta_click` + a Google Ads conversion. Same-site navigation fires NOTHING (no Meta, no cta_click, no conversion): internal-page links, in-page scroll, and an "external" link that interceptSameOriginClick downgrades to same-origin nav are all treated as pure navigation, to keep conversion data clean.
-- GA4 `cta_click.link_type` is derived from the RESOLVED href (via externalLinkType), not the raw action type: `tel:` → "phone", `mailto:` → "email", `wa.me`/`api.whatsapp.com` (or whatsapp type) → "whatsapp", else "external". So a wa.me link typed as a plain "url" still reports as "whatsapp".
+- Published-site analytics gating (buildCtaAnchorProps onClick): ONLY real contact/outbound clicks are reported, for an "external"-kind link that is NOT intercepted as same-origin. WhatsApp and phone (`tel:`) are leads via `trackContactClick` (whatsapp-link-tracker.ts): GA4 `generate_lead_whatsapp` / `generate_lead_phone` + general `generar_lead`, the channel's own Ads conversion label, Meta "Lead" / "Contact". Email (`mailto:`) fires NOTHING (sites only measure WhatsApp + phone). Generic external links fire Meta "Contact" + GA4 `cta_click` and NO Ads conversion. Same-site navigation fires NOTHING (no Meta, no cta_click, no conversion): internal-page links, in-page scroll, and an "external" link that interceptSameOriginClick downgrades to same-origin nav are all treated as pure navigation, to keep conversion data clean.
+- The contact channel (externalLinkType) is derived from the RESOLVED href, not the raw action type: `tel:` → "phone", `mailto:` → "email", `wa.me`/`api.whatsapp.com` (or whatsapp type) → "whatsapp", else "external". So a wa.me link typed as a plain "url" still reports as "whatsapp".
 - Client-side (no-reload) navigation on the published site: `siteNavigate` (react-router's navigate, from [[SiteNavigateContext]] via useCtaAnchorProps) is threaded into ctx. When present, the published-branch onClick upgrades an unmodified left-click on an internal-page/scroll/same-origin link to `e.preventDefault()` + client-side navigate (scroll links route through goToSection with `navigate`), eliminating the full-reload white-flash. The native `<a href>` stays as the no-JS/cmd-click/crawler fallback; modified/middle clicks are never intercepted. `siteNavigate` is null in preview/editor/tests → native behavior, unchanged.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

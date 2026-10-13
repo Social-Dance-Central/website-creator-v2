@@ -180,7 +180,6 @@
   "Adjust the dark overlay to improve text readability over the image": "Ajusta la superposición oscura para mejorar la legibilidad del texto sobre la imagen",
   "Adjust the dark overlay to improve text readability over the video": "Ajusta la superposición oscura para mejorar la legibilidad del texto sobre el vídeo",
   "Admin": "Administración",
-  "Ads conversion label": "Etiqueta de conversión de Ads",
   "Advanced": "Avanzado",
   "Advanced SEO": "SEO avanzado",
   "Align center": "Alinear al centro",
@@ -783,7 +782,12 @@
   "Keywords": "Palabras clave",
   "L": "L",
   "Label": "Etiqueta",
+<<<<<<< HEAD
   "Label under the icon. Keep it to 12 characters.": "Texto bajo el icono. Máximo 12 caracteres.",
+=======
+  "Label of the phone-call conversion action (the part after the slash in “AW-XXXX/label”). Fires on every phone (tel:) click.": "Etiqueta de la acción de conversión de llamada (la parte después de la barra en “AW-XXXX/label”). Se envía con cada clic en un teléfono (tel:).",
+  "Label of the WhatsApp conversion action (the part after the slash in “AW-XXXX/label”). Fires on every WhatsApp click.": "Etiqueta de la acción de conversión de WhatsApp (la parte después de la barra en “AW-XXXX/label”). Se envía con cada clic a WhatsApp.",
+>>>>>>> 244cd9a2 (feat(tracking): per-channel GA4 lead events + WhatsApp/phone Ads conversion labels)
   "Language added": "Idioma añadido",
   "Language removed": "Idioma eliminado",
   "Language Switcher": "Selector de idioma",
@@ -843,11 +847,16 @@
   "Logo alt text": "Texto alternativo del logotipo",
   "Logo centered, links split": "Logo centrado, enlaces a ambos lados",
   "Logo has alt text": "El logotipo tiene texto alternativo",
+<<<<<<< HEAD
   "Logo left, links centered": "Logo a la izquierda, enlaces centrados",
   "Logo left, links right": "Logo a la izquierda, enlaces a la derecha",
   "Logo set": "Logotipo establecido",
   "Logo size": "Tamaño del logotipo",
   "Logo stacked on top of links": "Logo encima de los enlaces",
+=======
+  "Logo set": "Logotipo establecido",
+  "Logo size": "Tamaño del logotipo",
+>>>>>>> 244cd9a2 (feat(tracking): per-channel GA4 lead events + WhatsApp/phone Ads conversion labels)
   "Long Text": "Texto largo",
   "Loose": "Amplio",
   "Low": "Bajo",
@@ -1091,6 +1100,7 @@
   "Personalise": "Personalizar",
   "phc_...": "phc_...",
   "Phone": "Teléfono",
+  "Phone conversion label": "Etiqueta de conversión de llamada",
   "Physiotherapy": "Fisioterapia",
   "Pick a session": "Elige una sesión",
   "Pinned to the bottom of the schedule.": "Fijada en la parte inferior del horario.",
@@ -1428,7 +1438,6 @@
   "The email must belong to a registered user.": "El correo electrónico debe pertenecer a un usuario registrado.",
   "The email must belong to a registered user. The current owner loses access once the page is transferred.": "El correo debe pertenecer a un usuario registrado. El propietario actual perderá el acceso en cuanto se transfiera la página.",
   "The GitHub repository where your site will be published": "El repositorio de GitHub donde se publicará tu sitio",
-  "The label from your conversion action (the part after the slash in “AW-XXXX/label”). One conversion fires on booking / WhatsApp clicks and form submits.": "La etiqueta de tu acción de conversión (la parte después de la barra en “AW-XXXX/label”). Se registra una conversión con los clics en reservas / WhatsApp y los envíos de formularios.",
   "The main keyword you want this post to rank for": "La palabra clave principal por la que quieres que posicione esta entrada",
   "The page will be removed. You can undo with Ctrl+Z.": "Se eliminará la página. Puedes deshacerlo con Ctrl+Z.",
   "The thin reading-progress line along the bottom of the navbar.": "La fina línea de progreso de lectura a lo largo de la parte inferior de la barra de navegación.",
@@ -1539,6 +1548,7 @@
   "We couldn't upload your file. Please try again.": "No pudimos subir tu archivo. Inténtalo de nuevo.",
   "Website": "Sitio web",
   "WhatsApp": "WhatsApp",
+  "WhatsApp conversion label": "Etiqueta de conversión de WhatsApp",
   "Wide": "Ancho",
   "Widget alignment": "Alineación del widget",
   "Widget Alignment": "Alineación del widget",

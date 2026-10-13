@@ -14,7 +14,8 @@
  * `ad_personalization` ← marketing). Every later decision change sends another `consent update`.
  *
  * The exported `<head>` only advertises the configured ids via `window.__ga4Id`,
- * `window.__googleAdsId`, and `window.__googleAdsConversionLabel`; the actual `gtag.js` load +
+ * `window.__googleAdsId`, `window.__googleAdsConversionLabel` (WhatsApp) and
+ * `window.__googleAdsPhoneConversionLabel` (phone); the actual `gtag.js` load +
  * `config` happens here in `applyGoogleTagsConsent()` (on mount for a returning consented visitor,
  * or right after they decide). All of this is a no-op in the editor preview, where no ids are
  * injected.
@@ -31,6 +32,7 @@ interface GoogleTagsWindow {
   __ga4Id?: string;
   __googleAdsId?: string;
   __googleAdsConversionLabel?: string;
+  __googleAdsPhoneConversionLabel?: string;
   __googleTagsLoaded?: boolean;
   __ga4Configured?: boolean;
   __googleAdsConfigured?: boolean;
@@ -40,6 +42,9 @@ interface GoogleTagsWindow {
 const GTAG_SRC = "https://www.googletagmanager.com/gtag/js";
 
 type ConsentState = "granted" | "denied";
+
+/** A contact channel that carries its own Google Ads conversion action. */
+export type AdsConversionChannel = "whatsapp" | "phone";
 
 function googleWindow(): GoogleTagsWindow | undefined {
   if (typeof window === "undefined") return undefined;
@@ -57,9 +62,13 @@ export function getGoogleAdsId(): string | undefined {
   return googleWindow()?.__googleAdsId;
 }
 
-/** The configured Google Ads conversion label (the `<label>` in `AW-XXXX/<label>`). */
-export function getGoogleAdsConversionLabel(): string | undefined {
-  return googleWindow()?.__googleAdsConversionLabel;
+/** The configured Google Ads conversion label (the `<label>` in `AW-XXXX/<label>`) for a contact
+ *  channel. The historical single label (`google_ads_conversion_label`) is the WhatsApp one. */
+export function getGoogleAdsConversionLabel(
+  channel: AdsConversionChannel = "whatsapp",
+): string | undefined {
+  const w = googleWindow();
+  return channel === "phone" ? w?.__googleAdsPhoneConversionLabel : w?.__googleAdsConversionLabel;
 }
 
 /** True when the exported page advertises at least one Google id (⇒ Google tags enabled). */
@@ -168,15 +177,20 @@ export function trackGoogleEvent(name: string, params?: Record<string, unknown>)
 }
 
 /**
- * Fire the (single, shared) Google Ads conversion — `gtag('event', 'conversion', { send_to })`.
- * No-op unless Google Ads has been `config`ed (⇒ marketing consent) AND a conversion label is
- * configured, so a GA4-only site / analytics-only visitor never emits an Ads hit.
+ * Fire the Google Ads conversion for a contact channel —
+ * `gtag('event', 'conversion', { send_to: 'AW-XXXX/<channel label>' })`. No-op unless Google Ads
+ * has been `config`ed (⇒ marketing consent) AND that channel's label is configured, so a GA4-only
+ * site / analytics-only visitor never emits an Ads hit and a phone click never borrows the
+ * WhatsApp label.
  */
-export function trackGoogleAdsConversion(params?: Record<string, unknown>): void {
+export function trackGoogleAdsConversion(
+  channel: AdsConversionChannel,
+  params?: Record<string, unknown>,
+): void {
   const gtag = getGtag();
   if (!gtag || !googleWindow()?.__googleAdsConfigured) return;
   const adsId = getGoogleAdsId();
-  const label = getGoogleAdsConversionLabel();
+  const label = getGoogleAdsConversionLabel(channel);
   if (!adsId || !label) return;
   gtag("event", "conversion", { send_to: `${adsId}/${label}`, ...params });
 }

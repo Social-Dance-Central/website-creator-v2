@@ -427,12 +427,26 @@ describe("AdvancedPanel", () => {
       );
     });
 
-    it("shows the conversion-label input only once an Ads id is set", async () => {
+    it("shows the WhatsApp + phone conversion-label inputs only once an Ads id is set", async () => {
       renderPanel(
         makePage({ cookie_consent_enabled: true, google_tags_enabled: true, google_ads_id: "AW-1" }),
       );
       await openGroup("Google tags");
-      expect(await screen.findByPlaceholderText("abcDEFGhiJ")).toBeInTheDocument();
+      expect(await screen.findAllByPlaceholderText("abcDEFGhiJ")).toHaveLength(2);
+      expect(screen.getByLabelText("WhatsApp conversion label")).toBeInTheDocument();
+      expect(screen.getByLabelText("Phone conversion label")).toBeInTheDocument();
+    });
+
+    it("writes the phone conversion label to its own field", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(
+        makePage({ cookie_consent_enabled: true, google_tags_enabled: true, google_ads_id: "AW-1" }),
+        updatePage,
+      );
+      await openGroup("Google tags");
+      await user.type(await screen.findByLabelText("Phone conversion label"), "p");
+      expect(updatePage).toHaveBeenCalledWith({ google_ads_phone_conversion_label: "p" });
     });
 
     it("coerces google_tags_enabled off when the cookie banner is disabled", async () => {

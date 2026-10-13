@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/public/__tests__/whatsapp-link-tracker.test.ts",
-  "purpose": "Verifies initWhatsappLinkTracking's delegated click listener: fires Meta \"Lead\" + GA4 `generate_lead` + the Google Ads conversion for a hand-written `wa.me` anchor (including clicks on a child element inside it), skips platform CTA anchors marked `data-sdc-cta` to avoid double-counting, and ignores non-whatsapp links.",
+  "purpose": "Verifies initWhatsappLinkTracking's delegated click listener: a hand-written `wa.me` anchor (incl. a click on a child element) fires Meta \"Lead\" + GA4 `generate_lead_whatsapp` + `generar_lead` + the WhatsApp Ads conversion; a hand-written `tel:` anchor fires Meta \"Contact\" + `generate_lead_phone` + `generar_lead` + the phone Ads conversion; `mailto:` and other links are ignored; platform CTA anchors marked `data-sdc-cta` are skipped to avoid double-counting.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

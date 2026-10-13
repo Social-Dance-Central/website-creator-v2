@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/lib/public/whatsapp-link-tracker.ts",
-  "purpose": "Global, consent-safe click tracker that reports hand-written `wa.me` links (typed into rich-text bodies, which render as plain DOM anchors with no React onClick) as WhatsApp leads, firing the same Meta \"Lead\" + GA4 `generate_lead` + Google Ads conversion the platform WhatsApp CTA buttons fire. Platform CTA anchors carry `data-sdc-cta` and are skipped to avoid double-counting.",
+  "purpose": "Consent-safe contact-click tracking. `trackContactClick(channel)` is the single reporter for WhatsApp / phone leads (Meta \"Lead\" / \"Contact\", GA4 `generate_lead_whatsapp` / `generate_lead_phone` + general `generar_lead`, and the channel's own Google Ads conversion label), shared by platform CTA anchors (cta-link.ts) and a global delegated listener that reports hand-written `wa.me` / `tel:` links in rich-text bodies. Platform CTA anchors carry `data-sdc-cta` and are skipped by the listener to avoid double-counting.",
   "confidence": "verified",
-  "reviewed_hash": "5cd30dd299b0",
+  "reviewed_hash": "556cf21c0b8a",
   "symbols": {
     "initWhatsappLinkTracking": {
-      "purpose": "Idempotently install a single delegated `document` click listener that, on a click over an `a[href*=\"wa.me\"]` anchor not marked `data-sdc-cta`, fires Meta \"Lead\" + GA4 `generate_lead` + the Google Ads conversion. No-op when already installed or when `document` is undefined; every tag call no-ops until marketing consent loads the tag.",
+      "purpose": "Idempotently install a single delegated `document` click listener that, on a click over an `a[href*=\"wa.me\"]` or `a[href^=\"tel:\"]` anchor not marked `data-sdc-cta`, calls trackContactClick(\"whatsapp\" | \"phone\"). No-op when already installed or when `document` is undefined; every tag call no-ops until consent loads the tag.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/whatsapp-link-tracker.ts" language="ts" blast_radius="medium" current_hash="5cd30dd299b0" review_status="verified">
+<file_context path="src/lib/public/whatsapp-link-tracker.ts" language="ts" blast_radius="medium" current_hash="556cf21c0b8a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] initWhatsappLinkTracking (exported) — Idempotently install a single delegated `document` click listener that, on a click over an `a[href*="wa.me"]` anchor not marked `data-sdc-cta`, fires Meta "Lead" + GA4 `generate_lead` + the Google Ads conversion. No-op when already installed or when `document` is undefined; every tag call no-ops until marketing consent loads the tag. [verified]
+- [fn] trackContactClick (exported) — Report one click on a contact channel: the Meta Pixel event, the channel's GA4 key event (`generate_lead_whatsapp` / `generate_lead_phone`) plus the general `generar_lead`, and the channel's own Google Ads conversion … [docstring]
+- [fn] initWhatsappLinkTracking (exported) — Idempotently install a single delegated `document` click listener that, on a click over an `a[href*="wa.me"]` or `a[href^="tel:"]` anchor not marked `data-sdc-cta`, calls trackContactClick("whatsapp" | "phone"). No-op when already installed or when `document` is undefined; every tag call no-ops until consent loads the tag. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -46,7 +47,9 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
+- <- src/lib/public/cta-link.ts::buildCtaAnchorProps (calls, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
+- <- src/lib/public/cta-link.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/__tests__/google-tags.test.ts",
-  "purpose": "Verify google-tags configuration detection, consent-gated idempotent GA4/Ads loading, and trackGoogleEvent/trackGoogleAdsConversion no-op and send behaviour.",
+  "purpose": "Verify google-tags configuration detection, per-category consent-gated idempotent GA4/Ads loading with Consent Mode v2 and `arguments`-object dataLayer entries, and trackGoogleEvent / per-channel (WhatsApp / phone) trackGoogleAdsConversion no-op and send behaviour.",
   "confidence": "inferred",
   "symbols": {},
   "edges_extra": [],
