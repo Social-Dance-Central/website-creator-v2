@@ -458,7 +458,7 @@ describe("AdvancedPanel", () => {
         makePage({ cookie_consent_enabled: true, google_tags_enabled: true, ga4_measurement_id: "G-1", ga4_lead_event: "1 bad" }),
       );
       await openGroup("Google tags");
-      expect(await screen.findByText(/starting with a letter/)).toBeInTheDocument();
+      expect(await screen.findByText(/start with a letter/)).toBeInTheDocument();
     });
 
     it("writes the phone conversion label to its own field", async () => {

@@ -211,10 +211,10 @@ export function buildTrackingSettingsGroups(page: Page, updatePage: (updates: Pa
                   label={ga4LeadEventLabel(key)}
                   htmlFor={field}
                   error={invalid
-                    ? i18nextEditor.t("Use letters, digits and underscores, starting with a letter (max 40). The default name is used until it's valid.")
+                    ? i18nextEditor.t("Letters, digits, _ ; start with a letter (max 40).")
                     : undefined}
                   help={i === 0
-                    ? i18nextEditor.t("GA4 event names sent on WhatsApp / phone clicks and form submits. Leave blank to use the default shown; set them to match the key events in your GA4 property.")
+                    ? i18nextEditor.t("GA4 event names for contact clicks and forms. Blank = default.")
                     : undefined}
                 >
                   <Input
