@@ -321,3 +321,46 @@ describe("BlogSection — order + language", () => {
     expect(getByText(/26 sept 2026/)).toBeInTheDocument();
   });
 });
+
+describe("BlogSection — heading + UI strings", () => {
+  it("renders no heading at all when the title is deliberately blank", () => {
+    const { container } = render(
+      <BlogPostsProvider value={[makePost()]}>
+        <BlogSection section={makeSection({ title: "" })} pageId="p" />
+      </BlogPostsProvider>,
+    );
+    expect(container.querySelector("h2")).toBeNull();
+  });
+
+  it("translates the default title and the View All link to the site language", () => {
+    const { getByText, getByRole } = render(
+      <PublicLanguageProvider value="es">
+        <BlogPostsProvider value={[makePost()]}>
+          <BlogSection section={makeSection()} pageId="p" />
+        </BlogPostsProvider>
+      </PublicLanguageProvider>,
+    );
+    expect(getByRole("heading", { level: 2 }).textContent).toBe("Últimas entradas");
+    expect(getByText("Ver todo")).toBeInTheDocument();
+  });
+
+  it("translates the empty state", () => {
+    const { getByText } = render(
+      <PublicLanguageProvider value="es">
+        <BlogPostsProvider value={[]}>
+          <BlogSection section={makeSection()} pageId="p" />
+        </BlogPostsProvider>
+      </PublicLanguageProvider>,
+    );
+    expect(getByText("Todavía no hay entradas publicadas.")).toBeInTheDocument();
+  });
+
+  it("keeps a custom title as written", () => {
+    const { getByRole } = render(
+      <BlogPostsProvider value={[makePost()]}>
+        <BlogSection section={makeSection({ title: "Del blog" })} pageId="p" />
+      </BlogPostsProvider>,
+    );
+    expect(getByRole("heading", { level: 2 }).textContent).toBe("Del blog");
+  });
+});

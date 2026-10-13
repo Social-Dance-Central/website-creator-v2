@@ -31,7 +31,10 @@ export type UiStringKey =
   | "cookieMarketingDesc"
   | "cookieCancel"
   | "cookieSave"
-  | "cookiePolicy";
+  | "cookiePolicy"
+  | "blogLatestPosts"
+  | "blogViewAll"
+  | "blogNoPosts";
 
 /** English is always present and acts as the fallback for every key. */
 type LangTable = { en: string } & Record<string, string>;
@@ -367,6 +370,37 @@ const UI_STRINGS: Record<UiStringKey, LangTable> = {
     it: "Informativa sulla privacy",
     pt: "Política de privacidade",
     nl: "Privacybeleid",
+  },
+  // Blog section (BlogSection.tsx): default title, "view all" link, empty state.
+  blogLatestPosts: {
+    en: "Latest Posts",
+    es: "Últimas entradas",
+    ca: "Darreres entrades",
+    fr: "Derniers articles",
+    de: "Neueste Beiträge",
+    it: "Ultimi articoli",
+    pt: "Últimas publicações",
+    nl: "Nieuwste berichten",
+  },
+  blogViewAll: {
+    en: "View All",
+    es: "Ver todo",
+    ca: "Veure-ho tot",
+    fr: "Tout voir",
+    de: "Alle ansehen",
+    it: "Vedi tutto",
+    pt: "Ver tudo",
+    nl: "Alles bekijken",
+  },
+  blogNoPosts: {
+    en: "No posts published yet.",
+    es: "Todavía no hay entradas publicadas.",
+    ca: "Encara no hi ha entrades publicades.",
+    fr: "Aucun article publié pour le moment.",
+    de: "Noch keine Beiträge veröffentlicht.",
+    it: "Nessun articolo pubblicato per ora.",
+    pt: "Ainda não há publicações.",
+    nl: "Nog geen berichten gepubliceerd.",
   },
 };
 
