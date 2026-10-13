@@ -572,7 +572,8 @@ function sanitizeConversionLabel(label: string): string {
  * Consent-first: this uses gtag.js **directly** (not GTM) but does NOT load it here. It only
  * advertises the ids via `window.__ga4Id` / `window.__googleAdsId` /
  * `window.__googleAdsConversionLabel`; `src/lib/google-tags.ts` (`applyGoogleTagsConsent`) loads
- * gtag.js + fires `config` only once the visitor grants marketing consent.
+ * gtag.js + fires `config` only once the visitor grants the matching consent (GA4 ← analytics,
+ * Google Ads ← marketing), with Consent Mode v2 default/update signals.
  */
 function generateGoogleTagsSnippet(pageData: Record<string, unknown>): string {
   const enabled = pageData.google_tags_enabled === true;

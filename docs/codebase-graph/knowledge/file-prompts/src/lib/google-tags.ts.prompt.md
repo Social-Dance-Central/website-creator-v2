@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/google-tags.ts",
-  "purpose": "Consent-gated runtime for Google tags (GA4 + Google Ads) on the exported site: loads gtag.js directly (no GTM) and fires GA4 events + a single Ads conversion only after marketing consent.",
+  "purpose": "Consent-gated runtime for Google tags (GA4 + Google Ads) on the exported site: loads gtag.js directly (no GTM) with Consent Mode v2, configs GA4 on analytics consent and Google Ads on marketing consent, and fires GA4 events + a single Ads conversion.",
   "confidence": "heuristic",
-  "reviewed_hash": "d3fe55502fe5",
+  "reviewed_hash": "7f8e401711f4",
   "symbols": {
     "googleWindow": {
       "purpose": "Return the browser window with the local Google-tags shape, or undefined during server rendering.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/google-tags.ts" language="ts" blast_radius="high" current_hash="d3fe55502fe5" review_status="verified">
+<file_context path="src/lib/google-tags.ts" language="ts" blast_radius="high" current_hash="7f8e401711f4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,7 +34,8 @@
 - [fn] getGoogleAdsConversionLabel (exported) — The configured Google Ads conversion label (the `<label>` in `AW-XXXX/<label>`). [docstring]
 - [fn] isGoogleTagsConfigured (exported) — True when the exported page advertises at least one Google id (⇒ Google tags enabled). [docstring]
 - [fn] getGtag (exported) — Returns the `gtag` global once the library has actually loaded (⇒ consent granted), else undefined. [docstring]
-- [fn] loadGoogleTags — Injects `gtag.js` for the primary id (GA4 if present, else Google Ads), defines the `gtag` queue, and `config`s GA4 and/or Google Ads. [docstring]
+- [fn] consentSignals — Consent Mode v2 signals for the visitor's analytics / marketing decision. [docstring]
+- [fn] loadGoogleTags — Defines the `gtag` queue, queues Consent Mode defaults (all denied) + the current decision, and injects `gtag.js` for the first id the visitor consented to. [docstring]
 - [fn] applyGoogleTagsConsent (exported) — Reconcile the Google tags with the visitor's stored decision. [docstring]
 - [fn] trackGoogleEvent (exported) — Send a GA4 event (e.g. [docstring]
 - [fn] trackGoogleAdsConversion (exported) — Fire the (single, shared) Google Ads conversion — `gtag('event', 'conversion', { send_to })`. [docstring]
@@ -72,9 +73,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Consent-first, mirroring `src/lib/meta-pixel.ts`: gtag.js is NEVER loaded and NO request is made
-  until `getCookiePreferences()?.marketing === true`. Gating on `marketing` (not `analytics`) keeps
-  it identical to the Meta Pixel — a single gtag.js load serves both GA4 and Google Ads.
+- Consent-first, per category: gtag.js is NEVER loaded and NO request is made until the visitor
+  grants a category a configured tag needs — GA4 ← `analytics`, Google Ads ← `marketing`. A single
+  gtag.js load serves both; each id is `config`ed only once its category is granted
+  (`__ga4Configured` / `__googleAdsConfigured`).
+- The `gtag` stub MUST be a plain `function` that pushes `arguments` (Google's snippet). gtag.js
+  ignores dataLayer entries that are arrays, so a rest-param `(...args) => push(args)` silently
+  drops js/config/every event (this shipped broken from #288 until the fix).
+- Consent Mode v2 (basic): `consent default` (all denied) then `consent update` (stored choice) are
+  queued before any `config`; later decision changes send another `consent update`.
 - Ids are read from `window.__ga4Id` / `window.__googleAdsId` / `window.__googleAdsConversionLabel`,
   which are injected into the exported `<head>` ONLY (see `generateGoogleTagsSnippet` in
   `server/worker/templates/scaffold.ts`). They are undefined in the editor preview, so every side
@@ -82,7 +89,7 @@
 - Uses gtag.js directly from `https://www.googletagmanager.com/gtag/js` — this is the direct tag,
   NOT a GTM container (`gtm.js`). Do not switch to GTM.
 - `trackGoogleAdsConversion()` fires the single shared conversion (`send_to = AW-XXXX/<label>`) and
-  no-ops unless BOTH an Ads id and a label are present, so a GA4-only site never emits a broken hit.
+  no-ops unless Ads is `config`ed (marketing consent) AND both an Ads id and a label are present.
 - `loadGoogleTags` is idempotent via `window.__googleTagsLoaded`; `trackGoogleEvent` /
   `trackGoogleAdsConversion` no-op until gtag has loaded (so pre-consent clicks never leak).
 <!-- SEMANTIC:END invariants -->
@@ -91,7 +98,8 @@
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - gtag.js has no reliable post-hoc "revoke" like fbq. The guarantee here is "never load without
-  consent" — do NOT add a load path that bypasses the `marketing === true` check.
+  consent" — do NOT add a load path that bypasses the per-category consent check. A revocation
+  after load only sends a denied `consent update`; the tag is not loaded on the next page view.
 - Keep this file export-safe: only import from export-collected modules (currently
   `@/lib/cookie-consent`). It ships via `EXPORT_MANIFEST.rootLibFiles` in
   `server/worker/services/file-collector.ts` — a new editor-only import (supabase/zustand/store)
@@ -106,9 +114,10 @@
 - src/lib/public/__tests__/whatsapp-link-tracker.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-`npx vitest run src/lib/__tests__/google-tags.test.ts` — covers: no load pre-consent, load + GA4/Ads
-`config` after marketing granted, idempotent load, event no-op until loaded, and conversion `send_to`
-only when Ads id + label are set. Head-injection is covered in `scaffold.test.ts` (Google tags block).
+`npx vitest run src/lib/__tests__/google-tags.test.ts` — covers: no load pre-consent, per-category
+GA4/Ads `config`, `arguments`-object dataLayer entries, Consent Mode default/update ordering, later
+grant/revocation updates, idempotent load, event no-op until loaded, and conversion `send_to` only
+with marketing consent + Ads id + label. Head-injection is covered in `scaffold.test.ts` (Google tags block).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

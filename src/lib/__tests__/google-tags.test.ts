@@ -1,8 +1,10 @@
 /**
  * google-tags.ts tests — consent-gated Google tags (GA4 + Google Ads) runtime.
- * Verifies gtag.js never loads or sends without a configured id + marketing consent, that loading
- * is idempotent, that GA4 + Ads are configured, and that the single Ads conversion only fires when
- * both an Ads id and a conversion label are present.
+ * Verifies gtag.js never loads or sends without a configured id + the matching consent (GA4 ←
+ * analytics, Ads ← marketing), that every dataLayer entry is a real `arguments` object (gtag.js
+ * ignores arrays), that Consent Mode v2 default/update signals are queued before any `config`,
+ * that loading is idempotent, and that the single Ads conversion only fires when Ads is configured
+ * (marketing consent) with both an Ads id and a conversion label.
  */
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import {
@@ -22,22 +24,32 @@ type TagsWindow = {
   __googleAdsId?: string;
   __googleAdsConversionLabel?: string;
   __googleTagsLoaded?: boolean;
+  __ga4Configured?: boolean;
+  __googleAdsConfigured?: boolean;
 };
 
 function w(): TagsWindow {
   return window as unknown as TagsWindow;
 }
 
-function setConsent(marketing: boolean, analytics = false) {
+function setConsent(marketing: boolean, analytics = marketing) {
   localStorage.setItem(
     "cookie_preferences",
     JSON.stringify({ essential: true, analytics, marketing, savedAt: "x" }),
   );
 }
 
-/** The args arrays queued through the gtag stub (each dataLayer entry is a call's args). */
+/** The `arguments` objects queued through the gtag stub (each dataLayer entry is a call's args). */
 function calls(): unknown[][] {
-  return (w().dataLayer ?? []) as unknown[][];
+  return ((w().dataLayer ?? []) as ArrayLike<unknown>[]).map((args) => Array.from(args));
+}
+
+function configTargets(): unknown[] {
+  return calls().filter((args) => args[0] === "config").map((args) => args[1]);
+}
+
+function consentCalls(): unknown[][] {
+  return calls().filter((args) => args[0] === "consent");
 }
 
 beforeEach(() => {
@@ -52,6 +64,11 @@ afterEach(() => {
   delete win.__googleAdsId;
   delete win.__googleAdsConversionLabel;
   delete win.__googleTagsLoaded;
+  delete win.__ga4Configured;
+  delete win.__googleAdsConfigured;
+  document.head.querySelectorAll("script[src*='googletagmanager.com/gtag/js']").forEach((el) => {
+    el.remove();
+  });
 });
 
 describe("google-tags — configuration", () => {
@@ -82,7 +99,7 @@ describe("google-tags — applyGoogleTagsConsent", () => {
     expect(w().__googleTagsLoaded).toBeUndefined();
   });
 
-  it("does not load without marketing consent", () => {
+  it("does not load without consent", () => {
     w().__ga4Id = "G-ABC123";
     applyGoogleTagsConsent(); // no prefs saved yet
     expect(w().__googleTagsLoaded).toBeUndefined();
@@ -93,10 +110,24 @@ describe("google-tags — applyGoogleTagsConsent", () => {
     expect(w().gtag).toBeUndefined();
   });
 
-  it("loads and configs GA4 + Ads once marketing consent is granted", () => {
+  it("does not load GA4-only tags with marketing consent alone", () => {
+    w().__ga4Id = "G-ABC123";
+    setConsent(true, false);
+    applyGoogleTagsConsent();
+    expect(w().__googleTagsLoaded).toBeUndefined();
+  });
+
+  it("does not load Ads-only tags with analytics consent alone", () => {
+    w().__googleAdsId = "AW-987";
+    setConsent(false, true);
+    applyGoogleTagsConsent();
+    expect(w().__googleTagsLoaded).toBeUndefined();
+  });
+
+  it("loads and configs GA4 + Ads once both consents are granted", () => {
     w().__ga4Id = "G-ABC123";
     w().__googleAdsId = "AW-987";
-    setConsent(true);
+    setConsent(true, true);
     applyGoogleTagsConsent();
 
     expect(w().__googleTagsLoaded).toBe(true);
@@ -104,9 +135,109 @@ describe("google-tags — applyGoogleTagsConsent", () => {
     // js + config(GA4) + config(Ads) were queued through the stub.
     const commands = calls().map((args) => args[0]);
     expect(commands).toContain("js");
-    const configTargets = calls().filter((args) => args[0] === "config").map((args) => args[1]);
-    expect(configTargets).toContain("G-ABC123");
-    expect(configTargets).toContain("AW-987");
+    expect(configTargets()).toEqual(["G-ABC123", "AW-987"]);
+    const script = document.head.querySelector<HTMLScriptElement>("script[src*='gtag/js']");
+    expect(script?.src).toContain("id=G-ABC123");
+  });
+
+  it("queues real `arguments` objects, not arrays (gtag.js ignores arrays)", () => {
+    w().__ga4Id = "G-ABC123";
+    setConsent(false, true);
+    applyGoogleTagsConsent();
+
+    const entries = w().dataLayer ?? [];
+    expect(entries.length).toBeGreaterThan(0);
+    for (const entry of entries) {
+      expect(Array.isArray(entry)).toBe(false);
+      expect(Object.prototype.toString.call(entry)).toBe("[object Arguments]");
+    }
+  });
+
+  it("queues Consent Mode v2 default (all denied) then the visitor's update before any config", () => {
+    w().__ga4Id = "G-ABC123";
+    w().__googleAdsId = "AW-987";
+    setConsent(false, true);
+    applyGoogleTagsConsent();
+
+    const all = calls();
+    expect(all[0]).toEqual([
+      "consent",
+      "default",
+      {
+        analytics_storage: "denied",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      },
+    ]);
+    expect(all[1]).toEqual([
+      "consent",
+      "update",
+      {
+        analytics_storage: "granted",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      },
+    ]);
+    const firstConfig = all.findIndex((args) => args[0] === "config");
+    expect(firstConfig).toBeGreaterThan(1);
+  });
+
+  it("analytics-only consent configs GA4 but not Ads", () => {
+    w().__ga4Id = "G-ABC123";
+    w().__googleAdsId = "AW-987";
+    setConsent(false, true);
+    applyGoogleTagsConsent();
+    expect(configTargets()).toEqual(["G-ABC123"]);
+  });
+
+  it("marketing-only consent configs Ads but not GA4, loading gtag.js for the Ads id", () => {
+    w().__ga4Id = "G-ABC123";
+    w().__googleAdsId = "AW-987";
+    setConsent(true, false);
+    applyGoogleTagsConsent();
+    expect(configTargets()).toEqual(["AW-987"]);
+    const script = document.head.querySelector<HTMLScriptElement>("script[src*='gtag/js']");
+    expect(script?.src).toContain("id=AW-987");
+  });
+
+  it("a later grant sends a consent update and configs the newly allowed tag once", () => {
+    w().__ga4Id = "G-ABC123";
+    w().__googleAdsId = "AW-987";
+    setConsent(false, true);
+    applyGoogleTagsConsent();
+
+    setConsent(true, true);
+    applyGoogleTagsConsent();
+    applyGoogleTagsConsent();
+
+    expect(configTargets()).toEqual(["G-ABC123", "AW-987"]);
+    const lastUpdate = consentCalls().at(-1);
+    expect(lastUpdate?.[2]).toEqual({
+      analytics_storage: "granted",
+      ad_storage: "granted",
+      ad_user_data: "granted",
+      ad_personalization: "granted",
+    });
+    expect(document.head.querySelectorAll("script[src*='gtag/js']")).toHaveLength(1);
+  });
+
+  it("a revocation after load sends a denied consent update", () => {
+    w().__ga4Id = "G-ABC123";
+    setConsent(true, true);
+    applyGoogleTagsConsent();
+
+    setConsent(false, false);
+    applyGoogleTagsConsent();
+    const lastUpdate = consentCalls().at(-1);
+    expect(lastUpdate?.[1]).toBe("update");
+    expect(lastUpdate?.[2]).toEqual({
+      analytics_storage: "denied",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
   });
 
   it("is idempotent — a second apply does not re-load", () => {
@@ -149,6 +280,18 @@ describe("google-tags — trackGoogleAdsConversion", () => {
   it("no-ops when GA4-only (no Ads id or label)", () => {
     w().__ga4Id = "G-ABC123";
     setConsent(true);
+    applyGoogleTagsConsent();
+
+    trackGoogleAdsConversion();
+    const conv = calls().find((args) => args[0] === "event" && args[1] === "conversion");
+    expect(conv).toBeUndefined();
+  });
+
+  it("no-ops without marketing consent even when Ads id + label are configured", () => {
+    w().__ga4Id = "G-ABC123";
+    w().__googleAdsId = "AW-987";
+    w().__googleAdsConversionLabel = "abcDEF";
+    setConsent(false, true);
     applyGoogleTagsConsent();
 
     trackGoogleAdsConversion();
