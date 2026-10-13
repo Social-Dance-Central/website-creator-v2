@@ -17,13 +17,8 @@
       "scopes": [
         "src/components/public/"
       ],
-<<<<<<< HEAD
       "node_count": 285,
-      "edge_count": 1007
-=======
-      "node_count": 256,
-      "edge_count": 886
->>>>>>> 244cd9a2 (feat(tracking): per-channel GA4 lead events + WhatsApp/phone Ads conversion labels)
+      "edge_count": 1006
     },
     {
       "file": "graph.part-03.json",
@@ -48,13 +43,8 @@
       "scopes": [
         "src/"
       ],
-<<<<<<< HEAD
-      "node_count": 689,
-      "edge_count": 648
-=======
-      "node_count": 642,
-      "edge_count": 636
->>>>>>> 244cd9a2 (feat(tracking): per-channel GA4 lead events + WhatsApp/phone Ads conversion labels)
+      "node_count": 691,
+      "edge_count": 649
     },
     {
       "file": "graph.part-06.json",
@@ -78,21 +68,12 @@
     "nodes_by_type": {
       "api_endpoint": 18,
       "class": 9,
-<<<<<<< HEAD
       "file": 928,
-      "function": 1461
+      "function": 1463
     },
     "edges_by_relationship": {
-      "calls": 2446,
-      "imports": 2815,
-=======
-      "file": 889,
-      "function": 1381
-    },
-    "edges_by_relationship": {
-      "calls": 2292,
-      "imports": 2656,
->>>>>>> 244cd9a2 (feat(tracking): per-channel GA4 lead events + WhatsApp/phone Ads conversion labels)
+      "calls": 2445,
+      "imports": 2816,
       "instantiates": 2,
       "shares_data_with": 115
     },

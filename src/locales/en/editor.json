@@ -9,6 +9,10 @@
   "- Without nav link": "- Without nav link",
   "\"{{fileName}}\" will overwrite this page's settings, hero, theme and typography, and replace all {{sectionCount}} section(s). The page URL slug is kept. {{blogCount}} blog post(s) will be imported and saved immediately (same-slug posts overwritten). You can undo section changes with Ctrl+Z; page settings/sections aren't saved until you click Save.": "\"{{fileName}}\" will overwrite this page's settings, hero, theme and typography, and replace all {{sectionCount}} section(s). The page URL slug is kept. {{blogCount}} blog post(s) will be imported and saved immediately (same-slug posts overwritten). You can undo section changes with Ctrl+Z; page settings/sections aren't saved until you click Save.",
   "\"{{fileName}}\" will overwrite this page's settings, hero, theme and typography, and replace all {{sectionCount}} section(s). The page URL slug is kept. You can undo section changes with Ctrl+Z; page settings/sections aren't saved until you click Save.": "\"{{fileName}}\" will overwrite this page's settings, hero, theme and typography, and replace all {{sectionCount}} section(s). The page URL slug is kept. You can undo section changes with Ctrl+Z; page settings/sections aren't saved until you click Save.",
+  "Label of the phone-call conversion action (the part after the slash in “AW-XXXX/label”). Fires on every phone (tel:) click.": "Label of the phone-call conversion action (the part after the slash in “AW-XXXX/label”). Fires on every phone (tel:) click.",
+  "Label of the WhatsApp conversion action (the part after the slash in “AW-XXXX/label”). Fires on every WhatsApp click.": "Label of the WhatsApp conversion action (the part after the slash in “AW-XXXX/label”). Fires on every WhatsApp click.",
+  "Phone conversion label": "Phone conversion label",
+  "WhatsApp conversion label": "WhatsApp conversion label",
   "“{{name}}” will be removed. You can undo with Ctrl+Z.": "“{{name}}” will be removed. You can undo with Ctrl+Z.",
   "(+{{n}} more)": "(+{{n}} more)",
   "{{base}} · {{blur}}px blur": "{{base}} · {{blur}}px blur",
@@ -759,12 +763,7 @@
   "Keywords": "Keywords",
   "L": "L",
   "Label": "Label",
-<<<<<<< HEAD
   "Label under the icon. Keep it to 12 characters.": "Label under the icon. Keep it to 12 characters.",
-=======
-  "Label of the phone-call conversion action (the part after the slash in “AW-XXXX/label”). Fires on every phone (tel:) click.": "Label of the phone-call conversion action (the part after the slash in “AW-XXXX/label”). Fires on every phone (tel:) click.",
-  "Label of the WhatsApp conversion action (the part after the slash in “AW-XXXX/label”). Fires on every WhatsApp click.": "Label of the WhatsApp conversion action (the part after the slash in “AW-XXXX/label”). Fires on every WhatsApp click.",
->>>>>>> 244cd9a2 (feat(tracking): per-channel GA4 lead events + WhatsApp/phone Ads conversion labels)
   "Language added": "Language added",
   "Language removed": "Language removed",
   "Language Switcher": "Language Switcher",
@@ -824,16 +823,11 @@
   "Logo alt text": "Logo alt text",
   "Logo centered, links split": "Logo centered, links split",
   "Logo has alt text": "Logo has alt text",
-<<<<<<< HEAD
   "Logo left, links centered": "Logo left, links centered",
   "Logo left, links right": "Logo left, links right",
   "Logo set": "Logo set",
   "Logo size": "Logo size",
   "Logo stacked on top of links": "Logo stacked on top of links",
-=======
-  "Logo set": "Logo set",
-  "Logo size": "Logo size",
->>>>>>> 244cd9a2 (feat(tracking): per-channel GA4 lead events + WhatsApp/phone Ads conversion labels)
   "Long Text": "Long Text",
   "Loose": "Loose",
   "Low": "Low",
@@ -1077,7 +1071,6 @@
   "Personalise": "Personalise",
   "phc_...": "phc_...",
   "Phone": "Phone",
-  "Phone conversion label": "Phone conversion label",
   "Physiotherapy": "Physiotherapy",
   "Pick a session": "Pick a session",
   "Pinned to the bottom of the schedule.": "Pinned to the bottom of the schedule.",
@@ -1521,7 +1514,6 @@
   "We couldn't upload your file. Please try again.": "We couldn't upload your file. Please try again.",
   "Website": "Website",
   "WhatsApp": "WhatsApp",
-  "WhatsApp conversion label": "WhatsApp conversion label",
   "Wide": "Wide",
   "Widget alignment": "Widget alignment",
   "Widget Alignment": "Widget Alignment",

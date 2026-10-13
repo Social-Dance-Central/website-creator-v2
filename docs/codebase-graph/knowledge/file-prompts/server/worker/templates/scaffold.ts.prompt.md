@@ -6,11 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-<<<<<<< HEAD
-  "reviewed_hash": "0ad5e31bdc42",
-=======
-  "reviewed_hash": "b67a76e67e1e",
->>>>>>> 244cd9a2 (feat(tracking): per-channel GA4 lead events + WhatsApp/phone Ads conversion labels)
+  "reviewed_hash": "27fdbd5a5dc6",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -147,11 +143,7 @@
 ```
 <!-- META:END -->
 
-<<<<<<< HEAD
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="0ad5e31bdc42" review_status="verified">
-=======
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="b67a76e67e1e" review_status="verified">
->>>>>>> 244cd9a2 (feat(tracking): per-channel GA4 lead events + WhatsApp/phone Ads conversion labels)
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="27fdbd5a5dc6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

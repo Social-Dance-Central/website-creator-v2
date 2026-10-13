@@ -6,11 +6,7 @@
   "path": "src/components/public/FooterSection.tsx",
   "purpose": "Render the page footer with business info, social links, internal/external footer links, optional language switcher slot, and a conditional 'Powered by' branding bar.",
   "confidence": "verified",
-<<<<<<< HEAD
-  "reviewed_hash": "604689896e74",
-=======
-  "reviewed_hash": "270ab1f11204",
->>>>>>> 244cd9a2 (feat(tracking): per-channel GA4 lead events + WhatsApp/phone Ads conversion labels)
+  "reviewed_hash": "1d8f68b2bc53",
   "symbols": {
     "FooterSection": {
       "purpose": "verified",
@@ -23,11 +19,7 @@
 ```
 <!-- META:END -->
 
-<<<<<<< HEAD
-<file_context path="src/components/public/FooterSection.tsx" language="tsx" blast_radius="medium" current_hash="604689896e74" review_status="verified">
-=======
-<file_context path="src/components/public/FooterSection.tsx" language="tsx" blast_radius="medium" current_hash="270ab1f11204" review_status="verified">
->>>>>>> 244cd9a2 (feat(tracking): per-channel GA4 lead events + WhatsApp/phone Ads conversion labels)
+<file_context path="src/components/public/FooterSection.tsx" language="tsx" blast_radius="medium" current_hash="1d8f68b2bc53" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -90,7 +82,7 @@
 - `show_footer_branding !== false` (i.e. `undefined` or `true`) shows the "Powered by Social Dance Central" bar. Only an explicit `false` hides it.
 - The `languageSwitcher` prop is an optional `React.ReactNode` slot rendered above the bottom bar; it is used by `SectionPage` to inject an inline language switcher when `language_switcher_position === "footer"`. Callers that do not need it simply omit the prop.
 - Internal footer links (`type === "internal"`) render as native `<a href="/${target}">` but intercept clicks in preview mode via `onPreviewNavigate`. External links always open in a new tab with `rel="noopener noreferrer"`.
-- `business_phone` renders as TWO contact links, both via `useCtaAnchorProps` (from `src/lib/public/cta-link.ts`): the number itself is a click-to-call `tel:<+digits>` link (`useCtaAnchorProps("url", "tel:…")` → phone lead), and a `MessageCircle` icon next to it (aria-label "WhatsApp") is `useCtaAnchorProps("whatsapp", page.business_phone)` → `https://wa.me/<digits>` (WhatsApp lead). Both inherit the CTA anchor's per-channel tracking (trackContactClick; consent-gated, no-op in preview). With no digits it falls back to plain `<p>` text. Do not re-implement the tel:/wa.me URLs or the tracking here — reuse the CTA anchor so footer and CTA buttons can't drift.
+- `business_phone` renders as TWO contact links, both via `useCtaAnchorProps` (from `src/lib/public/cta-link.ts`): the number itself is a click-to-call `tel:<+digits>` link (`useCtaAnchorProps("url", "tel:…")` → phone lead), and the shared WhatsApp social icon (`getSocialIcon("whatsapp")`, aria-label "WhatsApp") next to it is `useCtaAnchorProps("whatsapp", page.business_phone)` → `https://wa.me/<digits>` (WhatsApp lead). Both inherit the CTA anchor's per-channel tracking (trackContactClick; consent-gated, no-op in preview). With no digits it falls back to plain `<p>` text. Do not re-implement the tel:/wa.me URLs or the tracking here — reuse the CTA anchor so footer and CTA buttons can't drift.
 - Footer text colors (heading/body/link/icon/iconBg) come from `resolveFooterTextColors` in
   `src/lib/public/color-contrast.ts` (`page.color_footer_text` override → else auto-contrast vs the
   footer background → else theme token). This helper is SHARED with `CookieBanner`; keep the logic in

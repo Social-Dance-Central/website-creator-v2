@@ -9,6 +9,10 @@
   "- Without nav link": "- Sin enlace de navegación",
   "\"{{fileName}}\" will overwrite this page's settings, hero, theme and typography, and replace all {{sectionCount}} section(s). The page URL slug is kept. {{blogCount}} blog post(s) will be imported and saved immediately (same-slug posts overwritten). You can undo section changes with Ctrl+Z; page settings/sections aren't saved until you click Save.": "«{{fileName}}» sobrescribirá los ajustes, el hero, el tema y la tipografía de esta página, y reemplazará las {{sectionCount}} sección(es). Se conserva el slug de la URL de la página. Se importarán y guardarán de inmediato {{blogCount}} entrada(s) de blog (las entradas con el mismo slug se sobrescribirán). Puedes deshacer los cambios de sección con Ctrl+Z; los ajustes/secciones de la página no se guardan hasta que hagas clic en Guardar.",
   "\"{{fileName}}\" will overwrite this page's settings, hero, theme and typography, and replace all {{sectionCount}} section(s). The page URL slug is kept. You can undo section changes with Ctrl+Z; page settings/sections aren't saved until you click Save.": "«{{fileName}}» sobrescribirá los ajustes, el hero, el tema y la tipografía de esta página, y reemplazará las {{sectionCount}} sección(es). Se conserva el slug de la URL de la página. Puedes deshacer los cambios de sección con Ctrl+Z; los ajustes/secciones de la página no se guardan hasta que pulses Guardar.",
+  "Label of the phone-call conversion action (the part after the slash in “AW-XXXX/label”). Fires on every phone (tel:) click.": "Etiqueta de la acción de conversión de llamada (la parte después de la barra en “AW-XXXX/label”). Se envía con cada clic en un teléfono (tel:).",
+  "Label of the WhatsApp conversion action (the part after the slash in “AW-XXXX/label”). Fires on every WhatsApp click.": "Etiqueta de la acción de conversión de WhatsApp (la parte después de la barra en “AW-XXXX/label”). Se envía con cada clic a WhatsApp.",
+  "Phone conversion label": "Etiqueta de conversión de llamada",
+  "WhatsApp conversion label": "Etiqueta de conversión de WhatsApp",
   "“{{name}}” will be removed. You can undo with Ctrl+Z.": "Se eliminará “{{name}}”. Puedes deshacerlo con Ctrl+Z.",
   "(+{{n}} more)": "(+{{n}} más)",
   "{{base}} · {{blur}}px blur": "{{base}} · desenfoque de {{blur}}px",
@@ -782,12 +786,7 @@
   "Keywords": "Palabras clave",
   "L": "L",
   "Label": "Etiqueta",
-<<<<<<< HEAD
   "Label under the icon. Keep it to 12 characters.": "Texto bajo el icono. Máximo 12 caracteres.",
-=======
-  "Label of the phone-call conversion action (the part after the slash in “AW-XXXX/label”). Fires on every phone (tel:) click.": "Etiqueta de la acción de conversión de llamada (la parte después de la barra en “AW-XXXX/label”). Se envía con cada clic en un teléfono (tel:).",
-  "Label of the WhatsApp conversion action (the part after the slash in “AW-XXXX/label”). Fires on every WhatsApp click.": "Etiqueta de la acción de conversión de WhatsApp (la parte después de la barra en “AW-XXXX/label”). Se envía con cada clic a WhatsApp.",
->>>>>>> 244cd9a2 (feat(tracking): per-channel GA4 lead events + WhatsApp/phone Ads conversion labels)
   "Language added": "Idioma añadido",
   "Language removed": "Idioma eliminado",
   "Language Switcher": "Selector de idioma",
@@ -847,16 +846,11 @@
   "Logo alt text": "Texto alternativo del logotipo",
   "Logo centered, links split": "Logo centrado, enlaces a ambos lados",
   "Logo has alt text": "El logotipo tiene texto alternativo",
-<<<<<<< HEAD
   "Logo left, links centered": "Logo a la izquierda, enlaces centrados",
   "Logo left, links right": "Logo a la izquierda, enlaces a la derecha",
   "Logo set": "Logotipo establecido",
   "Logo size": "Tamaño del logotipo",
   "Logo stacked on top of links": "Logo encima de los enlaces",
-=======
-  "Logo set": "Logotipo establecido",
-  "Logo size": "Tamaño del logotipo",
->>>>>>> 244cd9a2 (feat(tracking): per-channel GA4 lead events + WhatsApp/phone Ads conversion labels)
   "Long Text": "Texto largo",
   "Loose": "Amplio",
   "Low": "Bajo",
@@ -1100,7 +1094,6 @@
   "Personalise": "Personalizar",
   "phc_...": "phc_...",
   "Phone": "Teléfono",
-  "Phone conversion label": "Etiqueta de conversión de llamada",
   "Physiotherapy": "Fisioterapia",
   "Pick a session": "Elige una sesión",
   "Pinned to the bottom of the schedule.": "Fijada en la parte inferior del horario.",
@@ -1548,7 +1541,6 @@
   "We couldn't upload your file. Please try again.": "No pudimos subir tu archivo. Inténtalo de nuevo.",
   "Website": "Sitio web",
   "WhatsApp": "WhatsApp",
-  "WhatsApp conversion label": "Etiqueta de conversión de WhatsApp",
   "Wide": "Ancho",
   "Widget alignment": "Alineación del widget",
   "Widget Alignment": "Alineación del widget",

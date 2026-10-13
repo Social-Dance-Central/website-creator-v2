@@ -171,7 +171,7 @@ export function FooterSection({
                       className={`${linkClass} ml-2 inline-flex align-middle`}
                       style={{ color: footerLinkColor }}
                     >
-                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                      <span aria-hidden="true">{getSocialIcon("whatsapp")}</span>
                     </a>
                   )}
                 </p>

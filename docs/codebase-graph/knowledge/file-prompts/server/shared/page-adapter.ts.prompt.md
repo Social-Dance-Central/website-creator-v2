@@ -6,11 +6,7 @@
   "path": "server/shared/page-adapter.ts",
   "purpose": "Adapt database page snapshots and own the browser/worker-shared serializer for the Admin full-page import envelope.",
   "confidence": "verified",
-<<<<<<< HEAD
-  "reviewed_hash": "412333716ec8",
-=======
-  "reviewed_hash": "30b8533351fe",
->>>>>>> 244cd9a2 (feat(tracking): per-channel GA4 lead events + WhatsApp/phone Ads conversion labels)
+  "reviewed_hash": "514a3a125648",
   "symbols": {
     "DbSection": {
       "purpose": "Raw DB section row shape as returned by Supabase.",
@@ -63,11 +59,7 @@
 ```
 <!-- META:END -->
 
-<<<<<<< HEAD
-<file_context path="server/shared/page-adapter.ts" language="ts" blast_radius="high" current_hash="412333716ec8" review_status="verified">
-=======
-<file_context path="server/shared/page-adapter.ts" language="ts" blast_radius="high" current_hash="30b8533351fe" review_status="verified">
->>>>>>> 244cd9a2 (feat(tracking): per-channel GA4 lead events + WhatsApp/phone Ads conversion labels)
+<file_context path="server/shared/page-adapter.ts" language="ts" blast_radius="high" current_hash="514a3a125648" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
