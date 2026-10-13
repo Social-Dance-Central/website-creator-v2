@@ -18,7 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/public/blog/BlogPostContent.tsx
-- src/lib/google-tags.ts
+- src/lib/public/analytics.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>

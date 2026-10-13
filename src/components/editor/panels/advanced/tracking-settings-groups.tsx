@@ -7,7 +7,27 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { consentDependentSummary } from "@/lib/editor/panel-summaries";
 import { i18nextEditor } from "@/i18n/i18n";
+import { DEFAULT_GA4_LEAD_EVENTS, GA4_EVENT_NAME_RE, type Ga4LeadEventKey } from "@/lib/google-tags";
 import type { Page } from "@/types";
+
+/** Editable GA4 lead event names (Google tags group); blank = the default name. */
+const GA4_LEAD_EVENT_FIELDS: ReadonlyArray<{
+  key: Ga4LeadEventKey;
+  field: "ga4_lead_event" | "ga4_lead_whatsapp_event" | "ga4_lead_phone_event";
+}> = [
+  { key: "lead", field: "ga4_lead_event" },
+  { key: "lead_whatsapp", field: "ga4_lead_whatsapp_event" },
+  { key: "lead_phone", field: "ga4_lead_phone_event" },
+];
+
+/** Literal t() calls (not a variable) so the i18n extractor sees each label. */
+function ga4LeadEventLabel(key: Ga4LeadEventKey): string {
+  switch (key) {
+    case "lead": return i18nextEditor.t("Lead event (every contact)");
+    case "lead_whatsapp": return i18nextEditor.t("WhatsApp lead event");
+    case "lead_phone": return i18nextEditor.t("Phone lead event");
+  }
+}
 
 /** Keep tracker toggles and the cookie-banner dependency together. No state or effects. */
 export function buildTrackingSettingsGroups(page: Page, updatePage: (updates: Partial<Page>) => void) {
@@ -181,6 +201,33 @@ export function buildTrackingSettingsGroups(page: Page, updatePage: (updates: Pa
               placeholder={i18nextEditor.t("G-XXXXXXXXXX")}
             />
           </FieldRow>
+          {(page.ga4_measurement_id ?? "").trim() !== "" &&
+            GA4_LEAD_EVENT_FIELDS.map(({ key, field }, i) => {
+              const value = page[field] ?? "";
+              const invalid = value.trim() !== "" && !GA4_EVENT_NAME_RE.test(value.trim());
+              return (
+                <FieldRow
+                  key={field}
+                  label={ga4LeadEventLabel(key)}
+                  htmlFor={field}
+                  error={invalid
+                    ? i18nextEditor.t("Use letters, digits and underscores, starting with a letter (max 40). The default name is used until it's valid.")
+                    : undefined}
+                  help={i === 0
+                    ? i18nextEditor.t("GA4 event names sent on WhatsApp / phone clicks and form submits. Leave blank to use the default shown; set them to match the key events in your GA4 property.")
+                    : undefined}
+                >
+                  <Input
+                    id={field}
+                    value={value}
+                    onChange={(e) => {
+                      updatePage({ [field]: e.target.value });
+                    }}
+                    placeholder={DEFAULT_GA4_LEAD_EVENTS[key]}
+                  />
+                </FieldRow>
+              );
+            })}
           <FieldRow label={i18nextEditor.t("Google Ads ID (optional)")} htmlFor="google_ads_id">
             <Input
               id="google_ads_id"

@@ -546,12 +546,14 @@ describe("rpcResponseToAppPage", () => {
     inner["google_ads_id"] = "AW-987654";
     inner["google_ads_conversion_label"] = "abcDEF";
     inner["google_ads_phone_conversion_label"] = "telXYZ";
+    inner["ga4_lead_event"] = "generar_lead";
     const page = rpcResponseToAppPage(base);
     expect(page.google_tags_enabled).toBe(true);
     expect(page.ga4_measurement_id).toBe("G-ABC123");
     expect(page.google_ads_id).toBe("AW-987654");
     expect(page.google_ads_conversion_label).toBe("abcDEF");
     expect(page.google_ads_phone_conversion_label).toBe("telXYZ");
+    expect(page.ga4_lead_event).toBe("generar_lead");
   });
 
   it("handles empty sections array", () => {
@@ -665,6 +667,7 @@ describe("appPageToDbWrites", () => {
       google_ads_id: "AW-987654",
       google_ads_conversion_label: "abcDEF",
       google_ads_phone_conversion_label: "telXYZ",
+      ga4_lead_event: "generar_lead",
     };
     const { settings } = appPageToDbWrites(appPage);
     const inner = settings["settings"] as Record<string, unknown>;
@@ -673,6 +676,7 @@ describe("appPageToDbWrites", () => {
     expect(inner["google_ads_id"]).toBe("AW-987654");
     expect(inner["google_ads_conversion_label"]).toBe("abcDEF");
     expect(inner["google_ads_phone_conversion_label"]).toBe("telXYZ");
+    expect(inner["ga4_lead_event"]).toBe("generar_lead");
   });
 
   it("maps sections through appSectionToDb", () => {

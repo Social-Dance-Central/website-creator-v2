@@ -24,9 +24,7 @@ import { usePreviewNav, type PreviewNavigate } from "@/components/public/Preview
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { useSiteBaseUrl } from "@/components/public/SiteBaseUrlContext";
 import { useSiteNavigate, type SiteNavigate } from "@/components/public/SiteNavigateContext";
-import { trackMetaPixelEvent } from "@/lib/meta-pixel";
-import { trackGoogleEvent } from "@/lib/google-tags";
-import { trackContactClick } from "./whatsapp-link-tracker";
+import { track } from "./analytics";
 
 /** Extract the section id from a `#section-<id>` fragment, else `null`. */
 function sectionIdFromHash(hash: string): string | null {
@@ -293,12 +291,11 @@ export function buildCtaAnchorProps(
     // the analytics/ads tags. The native `<a href>` stays as the no-JS / cmd-click /
     // crawler fallback; every tag call is a no-op unless that tag is loaded
     // (⇒ marketing consent granted).
-    // Only clicks that lead OUT are reported. The contact channels — WhatsApp and phone
-    // (tel:) — are leads via trackContactClick: GA4 `generate_lead_whatsapp` /
-    // `generate_lead_phone` + the general `generar_lead`, the channel's own Google Ads
-    // conversion label, and Meta "Lead" (WhatsApp) / "Contact" (phone). Email (mailto:)
-    // is not a contact channel the sites measure, so it fires nothing. Generic external
-    // links stay soft touches — Meta "Contact" + GA4 `cta_click`, no Ads conversion.
+    // Only clicks that lead OUT are reported, as platform events via track()
+    // (analytics.ts maps them to GA4 / Google Ads / Meta): WhatsApp and phone (tel:) are
+    // `contact_click` leads; a generic external link is an `outbound_click` soft touch
+    // (never an Ads conversion). Email (mailto:) is not a contact channel the sites
+    // measure, so it fires nothing.
     // Same-site navigation (internal-page links, in-page scroll, and an "external" link
     // intercepted as same-origin) is pure navigation and fires nothing, to keep
     // Meta/Google conversion data clean.
@@ -319,11 +316,9 @@ export function buildCtaAnchorProps(
         if (!intercepted) {
           const linkType = externalLinkType(type, link.href);
           if (linkType === "whatsapp" || linkType === "phone") {
-            trackContactClick(linkType);
+            track({ name: "contact_click", channel: linkType });
           } else if (linkType === "external") {
-            // Generic outbound link: a soft "Contact" touch, never an Ads conversion.
-            trackMetaPixelEvent("Contact");
-            trackGoogleEvent("cta_click", { link_type: linkType });
+            track({ name: "outbound_click" });
           }
           // linkType === "email": deliberately not measured.
         }

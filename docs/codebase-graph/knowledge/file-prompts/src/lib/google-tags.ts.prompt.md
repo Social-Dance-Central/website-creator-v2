@@ -6,7 +6,7 @@
   "path": "src/lib/google-tags.ts",
   "purpose": "Consent-gated runtime for Google tags (GA4 + Google Ads) on the exported site: loads gtag.js directly (no GTM) with Consent Mode v2, configs GA4 on analytics consent and Google Ads on marketing consent, and fires GA4 events + per-channel (WhatsApp / phone) Ads conversions.",
   "confidence": "heuristic",
-  "reviewed_hash": "78aa44c951ff",
+  "reviewed_hash": "df38889cd677",
   "symbols": {
     "googleWindow": {
       "purpose": "Return the browser window with the local Google-tags shape, or undefined during server rendering.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/google-tags.ts" language="ts" blast_radius="high" current_hash="78aa44c951ff" review_status="verified">
+<file_context path="src/lib/google-tags.ts" language="ts" blast_radius="medium" current_hash="df38889cd677" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,6 +32,7 @@
 - [fn] getGa4Id (exported) — The configured GA4 measurement id (`G-…`), injected into the exported `<head>`. [docstring]
 - [fn] getGoogleAdsId (exported) — The configured Google Ads id (`AW-…`), injected into the exported `<head>`. [docstring]
 - [fn] getGoogleAdsConversionLabel (exported) — The configured Google Ads conversion label (the `<label>` in `AW-XXXX/<label>`) for a contact channel. [docstring]
+- [fn] getGa4LeadEventName (exported) — The site's GA4 name for a lead event, falling back to the default when unset/invalid. [docstring]
 - [fn] isGoogleTagsConfigured (exported) — True when the exported page advertises at least one Google id (⇒ Google tags enabled). [docstring]
 - [fn] getGtag (exported) — Returns the `gtag` global once the library has actually loaded (⇒ consent granted), else undefined. [docstring]
 - [fn] consentSignals — Consent Mode v2 signals for the visitor's analytics / marketing decision. [docstring]
@@ -52,18 +53,13 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/blog/BlogPostCta.tsx::BlogPostCta (calls, medium)
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
-- <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
-- <- src/lib/public/cta-link.ts::buildCtaAnchorProps (calls, medium)
-- <- src/lib/public/whatsapp-link-tracker.ts::trackContactClick (calls, medium)
-- <- src/components/public/blog/BlogPostCta.tsx (imports, medium)
+- <- src/lib/public/analytics.ts (calls, medium)
+- <- src/components/editor/panels/advanced/tracking-settings-groups.tsx (imports, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
-- <- src/components/public/sections/FormSection.tsx (imports, medium)
-- <- src/lib/public/cta-link.ts (imports, medium)
-- <- src/lib/public/whatsapp-link-tracker.ts (imports, medium)
+- <- src/lib/public/analytics.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -89,7 +85,12 @@
   `server/worker/templates/scaffold.ts`). They are undefined in the editor preview, so every side
   effect here is export-only.
 - Uses gtag.js directly from `https://www.googletagmanager.com/gtag/js` — this is the direct tag,
-  NOT a GTM container (`gtm.js`). Do not switch to GTM.
+  NOT a GTM container (`gtm.js`). NEVER add GTM or any tag-manager mode: owner decision (2026-10-13)
+  — it lets third parties inject arbitrary JS into client sites outside code review, CSP and consent.
+- GA4 lead event names are per site: `getGa4LeadEventName(key)` reads `window.__ga4LeadEvents`
+  (emitted by the scaffold only for valid overrides of settings ga4_lead_event /
+  ga4_lead_whatsapp_event / ga4_lead_phone_event) and falls back to DEFAULT_GA4_LEAD_EVENTS.
+  Callers should go through src/lib/public/analytics.ts track(), not call trackGoogleEvent directly.
 - `trackGoogleAdsConversion(channel)` fires that channel's conversion (`send_to = AW-XXXX/<label>`):
   `whatsapp` ← `__googleAdsConversionLabel` (the historical single label), `phone` ←
   `__googleAdsPhoneConversionLabel`. It no-ops unless Ads is `config`ed (marketing consent) AND the
@@ -113,10 +114,8 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/components/public/blog/__tests__/BlogPostCta.test.tsx
 - src/lib/__tests__/google-tags.test.ts
-- src/lib/public/__tests__/cta-link.test.ts
-- src/lib/public/__tests__/whatsapp-link-tracker.test.ts
+- src/lib/public/__tests__/analytics.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 `npx vitest run src/lib/__tests__/google-tags.test.ts` — covers: no load pre-consent, per-category

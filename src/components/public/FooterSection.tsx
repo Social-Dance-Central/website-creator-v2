@@ -75,7 +75,7 @@ export function FooterSection({
   });
 
   // The footer phone is two contact links, both reusing the CTA anchor so they fire
-  // the exact contact tracking CTA buttons do (trackContactClick): the number itself
+  // the exact contact tracking CTA buttons do (track contact_click): the number itself
   // is a click-to-call `tel:` link, and an icon next to it opens WhatsApp. Each is
   // null when the number has no digits (falls back to plain text below); tracking is
   // consent-gated and a no-op in the editor preview.

@@ -17,8 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
-- src/lib/google-tags.ts
-- src/lib/meta-pixel.ts
+- src/lib/public/analytics.ts
 - src/lib/public/cta-link.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
