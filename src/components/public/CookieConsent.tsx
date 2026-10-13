@@ -91,7 +91,7 @@ export function CookieConsent({
     applyPosthogConsent();
     // Drive the Meta Pixel: marketing on → load + track; off → stay off / revoke.
     applyMetaPixelConsent();
-    // Drive Google tags (GA4 + Ads): marketing on → load gtag.js + config; off → stay off.
+    // Drive Google tags: analytics → GA4, marketing → Ads (load once + config + consent update).
     applyGoogleTagsConsent();
     setIsOpen(false);
   };

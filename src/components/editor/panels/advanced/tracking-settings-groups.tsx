@@ -192,20 +192,36 @@ export function buildTrackingSettingsGroups(page: Page, updatePage: (updates: Pa
             />
           </FieldRow>
           {(page.google_ads_id ?? "").trim() !== "" && (
-            <FieldRow
-              label={i18nextEditor.t("Ads conversion label")}
-              htmlFor="google_ads_conversion_label"
-              help={i18nextEditor.t("The label from your conversion action (the part after the slash in “AW-XXXX/label”). One conversion fires on booking / WhatsApp clicks and form submits.")}
-            >
-              <Input
-                id="google_ads_conversion_label"
-                value={page.google_ads_conversion_label ?? ""}
-                onChange={(e) => {
-                  updatePage({ google_ads_conversion_label: e.target.value });
-                }}
-                placeholder={i18nextEditor.t("abcDEFGhiJ")}
-              />
-            </FieldRow>
+            <>
+              <FieldRow
+                label={i18nextEditor.t("WhatsApp conversion label")}
+                htmlFor="google_ads_conversion_label"
+                help={i18nextEditor.t("Label of the WhatsApp conversion action (the part after the slash in “AW-XXXX/label”). Fires on every WhatsApp click.")}
+              >
+                <Input
+                  id="google_ads_conversion_label"
+                  value={page.google_ads_conversion_label ?? ""}
+                  onChange={(e) => {
+                    updatePage({ google_ads_conversion_label: e.target.value });
+                  }}
+                  placeholder={i18nextEditor.t("abcDEFGhiJ")}
+                />
+              </FieldRow>
+              <FieldRow
+                label={i18nextEditor.t("Phone conversion label")}
+                htmlFor="google_ads_phone_conversion_label"
+                help={i18nextEditor.t("Label of the phone-call conversion action (the part after the slash in “AW-XXXX/label”). Fires on every phone (tel:) click.")}
+              >
+                <Input
+                  id="google_ads_phone_conversion_label"
+                  value={page.google_ads_phone_conversion_label ?? ""}
+                  onChange={(e) => {
+                    updatePage({ google_ads_phone_conversion_label: e.target.value });
+                  }}
+                  placeholder={i18nextEditor.t("abcDEFGhiJ")}
+                />
+              </FieldRow>
+            </>
           )}
         </PanelGroup>,
 

@@ -3,16 +3,22 @@
  * @description Shared runtime for Google tags — GA4 (Google Analytics 4) + Google Ads — on the
  * exported/published site. Uses `gtag.js` **directly** (NOT Google Tag Manager / a GTM container).
  *
- * Like the Meta Pixel — and unlike PostHog's cookieless default — this is strictly consent-first:
- * no `gtag.js` request is made and no events are sent until the visitor grants **marketing**
- * consent (the banner "Accept all" or the footer "Manage Cookies" dialog). A single `gtag.js`
- * load serves both the GA4 measurement id and the Google Ads id.
+ * Consent-first, per category: no `gtag.js` request is made until the visitor grants a consent
+ * category that a configured tag needs. GA4 is **analytics** (`config` only with analytics
+ * consent); Google Ads is **marketing** (`config` + conversions only with marketing consent). A
+ * single `gtag.js` load serves both ids.
+ *
+ * Google Consent Mode v2 (basic): right after the `gtag` stub is defined — before any `config` —
+ * we queue `consent default` with every signal denied, then `consent update` with the visitor's
+ * stored choice (`analytics_storage` ← analytics; `ad_storage` / `ad_user_data` /
+ * `ad_personalization` ← marketing). Every later decision change sends another `consent update`.
  *
  * The exported `<head>` only advertises the configured ids via `window.__ga4Id`,
- * `window.__googleAdsId`, and `window.__googleAdsConversionLabel`; the actual `gtag.js` load +
- * `config` happens here in `applyGoogleTagsConsent()` the moment marketing consent is present (on
- * mount for a returning consented visitor, or right after they accept). All of this is a no-op in
- * the editor preview, where no ids are injected.
+ * `window.__googleAdsId`, `window.__googleAdsConversionLabel` (WhatsApp) and
+ * `window.__googleAdsPhoneConversionLabel` (phone); the actual `gtag.js` load +
+ * `config` happens here in `applyGoogleTagsConsent()` (on mount for a returning consented visitor,
+ * or right after they decide). All of this is a no-op in the editor preview, where no ids are
+ * injected.
  */
 
 import { getCookiePreferences } from "@/lib/cookie-consent";
@@ -26,11 +32,19 @@ interface GoogleTagsWindow {
   __ga4Id?: string;
   __googleAdsId?: string;
   __googleAdsConversionLabel?: string;
+  __googleAdsPhoneConversionLabel?: string;
   __googleTagsLoaded?: boolean;
+  __ga4Configured?: boolean;
+  __googleAdsConfigured?: boolean;
 }
 
 /** The gtag.js loader source (the direct tag, not a GTM container). */
 const GTAG_SRC = "https://www.googletagmanager.com/gtag/js";
+
+type ConsentState = "granted" | "denied";
+
+/** A contact channel that carries its own Google Ads conversion action. */
+export type AdsConversionChannel = "whatsapp" | "phone";
 
 function googleWindow(): GoogleTagsWindow | undefined {
   if (typeof window === "undefined") return undefined;
@@ -48,9 +62,13 @@ export function getGoogleAdsId(): string | undefined {
   return googleWindow()?.__googleAdsId;
 }
 
-/** The configured Google Ads conversion label (the `<label>` in `AW-XXXX/<label>`). */
-export function getGoogleAdsConversionLabel(): string | undefined {
-  return googleWindow()?.__googleAdsConversionLabel;
+/** The configured Google Ads conversion label (the `<label>` in `AW-XXXX/<label>`) for a contact
+ *  channel. The historical single label (`google_ads_conversion_label`) is the WhatsApp one. */
+export function getGoogleAdsConversionLabel(
+  channel: AdsConversionChannel = "whatsapp",
+): string | undefined {
+  const w = googleWindow();
+  return channel === "phone" ? w?.__googleAdsPhoneConversionLabel : w?.__googleAdsConversionLabel;
 }
 
 /** True when the exported page advertises at least one Google id (⇒ Google tags enabled). */
@@ -64,53 +82,92 @@ export function getGtag(): GtagFn | undefined {
   return w?.__googleTagsLoaded ? w.gtag : undefined;
 }
 
+/** Consent Mode v2 signals for the visitor's analytics / marketing decision. */
+function consentSignals(analytics: boolean, marketing: boolean): Record<string, ConsentState> {
+  const ads: ConsentState = marketing ? "granted" : "denied";
+  return {
+    analytics_storage: analytics ? "granted" : "denied",
+    ad_storage: ads,
+    ad_user_data: ads,
+    ad_personalization: ads,
+  };
+}
+
 /**
- * Injects `gtag.js` for the primary id (GA4 if present, else Google Ads), defines the `gtag`
- * queue, and `config`s GA4 and/or Google Ads. GA4's `config` auto-sends the initial `page_view`.
- * Idempotent via `window.__googleTagsLoaded`. Only called once consent is known.
+ * Defines the `gtag` queue, queues Consent Mode defaults (all denied) + the current decision, and
+ * injects `gtag.js` for the first id the visitor consented to. Does NOT `config` any
+ * id — `applyGoogleTagsConsent` does that per consent category. Idempotent via
+ * `window.__googleTagsLoaded`. Only called once a category a configured tag needs is granted.
  */
-function loadGoogleTags(ga4Id: string | undefined, adsId: string | undefined): void {
+function loadGoogleTags(primaryId: string, analytics: boolean, marketing: boolean): void {
   const w = googleWindow();
   if (!w || w.__googleTagsLoaded) return;
-  const primaryId = ga4Id || adsId;
-  if (!primaryId) return;
 
   const dataLayer = w.dataLayer || (w.dataLayer = []);
-  const gtag: GtagFn = function (...args: unknown[]) {
-    dataLayer.push(args);
-  };
+  // gtag.js only processes dataLayer entries that are the `arguments` object of a gtag call — a
+  // rest-parameter array is silently ignored (no js/config/event ever reaches Google). This must
+  // stay a plain `function` pushing `arguments`, exactly like Google's snippet.
+  const gtag = function () {
+    // eslint-disable-next-line prefer-rest-params
+    dataLayer.push(arguments);
+  } as GtagFn;
   w.gtag = gtag;
   w.__googleTagsLoaded = true;
+
+  gtag("consent", "default", consentSignals(false, false));
+  gtag("consent", "update", consentSignals(analytics, marketing));
+  gtag("js", new Date());
 
   const script = document.createElement("script");
   script.async = true;
   script.src = `${GTAG_SRC}?id=${encodeURIComponent(primaryId)}`;
   document.head.appendChild(script);
-
-  gtag("js", new Date());
-  if (ga4Id) gtag("config", ga4Id);
-  if (adsId) gtag("config", adsId);
 }
 
 /**
  * Reconcile the Google tags with the visitor's stored decision. Called on mount and whenever the
  * choice changes. No-op unless Google tags are configured for this (exported) site.
- *  - marketing granted  → load gtag.js (once) and start GA4 + Ads tracking.
- *  - marketing declined / undecided → never load, so no request is ever made without consent.
- * (gtag.js has no post-hoc "revoke" like fbq; simply not loading it is the strongest guarantee.)
+ *  - analytics granted + GA4 id → load gtag.js (once) and `config` GA4 (auto `page_view`).
+ *  - marketing granted + Ads id → load gtag.js (once) and `config` Google Ads.
+ *  - nothing needed granted / undecided → never load, so no request is made without consent.
+ *  - already loaded → `consent update` with the new decision (gtag.js has no hard "unload"; a
+ *    revocation stops cookies/ad signals now and the tag is not loaded on the next page view).
  */
 export function applyGoogleTagsConsent(): void {
   if (!isGoogleTagsConfigured()) return; // Not the exported site, or Google tags disabled.
+  const w = googleWindow();
+  if (!w) return;
   const prefs = getCookiePreferences();
-  if (prefs?.marketing === true) {
-    loadGoogleTags(getGa4Id(), getGoogleAdsId());
+  const analytics = prefs?.analytics === true;
+  const marketing = prefs?.marketing === true;
+  const ga4Id = getGa4Id();
+  const adsId = getGoogleAdsId();
+  const wantGa4 = Boolean(ga4Id) && analytics;
+  const wantAds = Boolean(adsId) && marketing;
+
+  if (w.__googleTagsLoaded) {
+    getGtag()?.("consent", "update", consentSignals(analytics, marketing));
+  } else {
+    if (!wantGa4 && !wantAds) return;
+    loadGoogleTags((wantGa4 ? ga4Id : adsId) as string, analytics, marketing);
+  }
+
+  const gtag = getGtag();
+  if (!gtag) return;
+  if (wantGa4 && !w.__ga4Configured) {
+    gtag("config", ga4Id);
+    w.__ga4Configured = true;
+  }
+  if (wantAds && !w.__googleAdsConfigured) {
+    gtag("config", adsId);
+    w.__googleAdsConfigured = true;
   }
 }
 
 /**
  * Send a GA4 event (e.g. "generate_lead", "cta_click"). No-op unless gtag has loaded — which only
- * happens on the exported site after marketing consent — so pre-consent and editor-preview clicks
- * never leak an event.
+ * happens on the exported site after consent — so pre-consent and editor-preview clicks never
+ * leak an event.
  */
 export function trackGoogleEvent(name: string, params?: Record<string, unknown>): void {
   const gtag = getGtag();
@@ -120,15 +177,20 @@ export function trackGoogleEvent(name: string, params?: Record<string, unknown>)
 }
 
 /**
- * Fire the (single, shared) Google Ads conversion — `gtag('event', 'conversion', { send_to })`.
- * No-op unless gtag has loaded AND both an Ads id and a conversion label are configured, so a site
- * that only runs GA4 (no Ads label) never emits a broken conversion hit.
+ * Fire the Google Ads conversion for a contact channel —
+ * `gtag('event', 'conversion', { send_to: 'AW-XXXX/<channel label>' })`. No-op unless Google Ads
+ * has been `config`ed (⇒ marketing consent) AND that channel's label is configured, so a GA4-only
+ * site / analytics-only visitor never emits an Ads hit and a phone click never borrows the
+ * WhatsApp label.
  */
-export function trackGoogleAdsConversion(params?: Record<string, unknown>): void {
+export function trackGoogleAdsConversion(
+  channel: AdsConversionChannel,
+  params?: Record<string, unknown>,
+): void {
   const gtag = getGtag();
-  if (!gtag) return;
+  if (!gtag || !googleWindow()?.__googleAdsConfigured) return;
   const adsId = getGoogleAdsId();
-  const label = getGoogleAdsConversionLabel();
+  const label = getGoogleAdsConversionLabel(channel);
   if (!adsId || !label) return;
   gtag("event", "conversion", { send_to: `${adsId}/${label}`, ...params });
 }

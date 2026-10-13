@@ -243,11 +243,13 @@ export const pageSchema = z.object({
 
   // Google tags (GA4 + Google Ads) — admin-only, export-only, gtag.js directly (no GTM). Same
   // consent posture as the Meta Pixel: injected into the published site only, coerced off when
-  // cookie_consent_enabled is false, and loaded only once the visitor grants marketing consent.
+  // cookie_consent_enabled is false, and loaded only once the visitor grants consent (GA4 ←
+  // analytics, Ads ← marketing).
   google_tags_enabled: z.boolean().optional(),
   ga4_measurement_id: z.string().optional(), // "G-XXXXXXXXXX"
   google_ads_id: z.string().optional(), // "AW-XXXXXXXXX"
-  google_ads_conversion_label: z.string().optional(), // label part of "AW-XXXX/<label>"
+  google_ads_conversion_label: z.string().optional(), // WhatsApp label: "AW-XXXX/<label>"
+  google_ads_phone_conversion_label: z.string().optional(), // phone (tel:) label
 
   // Content
   sections: z.array(sectionSchema).optional(),

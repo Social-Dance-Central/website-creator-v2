@@ -377,41 +377,48 @@ describe("buildCtaAnchorProps — cta_click link_type + Ads conversion", () => {
     vi.mocked(trackMetaPixelEvent).mockClear();
   });
 
-  it("reports a tel: link as link_type 'phone' and counts as a conversion + Meta Contact", () => {
+  it("reports a tel: link as a PHONE lead (generate_lead_phone + generar_lead + phone Ads label + Meta Contact)", () => {
     fire("url", "tel:+34123456789");
-    expect(trackGoogleEvent).toHaveBeenCalledWith("cta_click", { link_type: "phone" });
+    expect(trackGoogleEvent).toHaveBeenCalledWith("generate_lead_phone");
+    expect(trackGoogleEvent).toHaveBeenCalledWith("generar_lead");
+    expect(trackGoogleEvent).not.toHaveBeenCalledWith("cta_click", expect.anything());
     expect(trackGoogleAdsConversion).toHaveBeenCalledTimes(1);
+    expect(trackGoogleAdsConversion).toHaveBeenCalledWith("phone");
     expect(trackMetaPixelEvent).toHaveBeenCalledWith("Contact");
   });
 
-  it("reports a mailto: link as link_type 'email' and counts as a conversion + Meta Contact", () => {
+  it("a mailto: link fires NOTHING (email is not a measured contact channel)", () => {
     fire("url", "mailto:hola@example.com");
-    expect(trackGoogleEvent).toHaveBeenCalledWith("cta_click", { link_type: "email" });
-    expect(trackGoogleAdsConversion).toHaveBeenCalledTimes(1);
-    expect(trackMetaPixelEvent).toHaveBeenCalledWith("Contact");
+    expect(trackGoogleEvent).not.toHaveBeenCalled();
+    expect(trackGoogleAdsConversion).not.toHaveBeenCalled();
+    expect(trackMetaPixelEvent).not.toHaveBeenCalled();
   });
 
-  it("reports a whatsapp-type link as a LEAD (Meta Lead + GA4 generate_lead), not a Contact", () => {
+  it("reports a whatsapp-type link as a WhatsApp lead (generate_lead_whatsapp + generar_lead + WhatsApp Ads label + Meta Lead)", () => {
     fire("whatsapp", "+1 (234) 567-890");
     expect(trackMetaPixelEvent).toHaveBeenCalledWith("Lead");
-    expect(trackGoogleEvent).toHaveBeenCalledWith("generate_lead");
+    expect(trackGoogleEvent).toHaveBeenCalledWith("generate_lead_whatsapp");
+    expect(trackGoogleEvent).toHaveBeenCalledWith("generar_lead");
     expect(trackGoogleEvent).not.toHaveBeenCalledWith("cta_click", expect.anything());
     expect(trackMetaPixelEvent).not.toHaveBeenCalledWith("Contact");
     expect(trackGoogleAdsConversion).toHaveBeenCalledTimes(1);
+    expect(trackGoogleAdsConversion).toHaveBeenCalledWith("whatsapp");
   });
 
-  it("reports a wa.me url typed as a plain url as a LEAD too (derived from href)", () => {
+  it("reports a wa.me url typed as a plain url as a WhatsApp lead too (derived from href)", () => {
     fire("url", "https://wa.me/1234567890");
     expect(trackMetaPixelEvent).toHaveBeenCalledWith("Lead");
-    expect(trackGoogleEvent).toHaveBeenCalledWith("generate_lead");
+    expect(trackGoogleEvent).toHaveBeenCalledWith("generate_lead_whatsapp");
     expect(trackMetaPixelEvent).not.toHaveBeenCalledWith("Contact");
-    expect(trackGoogleAdsConversion).toHaveBeenCalledTimes(1);
+    expect(trackGoogleAdsConversion).toHaveBeenCalledWith("whatsapp");
   });
 
-  it("reports a genuinely external url as link_type 'external' and counts as a conversion", () => {
+  it("reports a genuinely external url as a cta_click soft touch with NO Ads conversion", () => {
     fire("url", "https://other-domain.example/x");
     expect(trackGoogleEvent).toHaveBeenCalledWith("cta_click", { link_type: "external" });
-    expect(trackGoogleAdsConversion).toHaveBeenCalledTimes(1);
+    expect(trackGoogleEvent).not.toHaveBeenCalledWith("generar_lead");
+    expect(trackMetaPixelEvent).toHaveBeenCalledWith("Contact");
+    expect(trackGoogleAdsConversion).not.toHaveBeenCalled();
   });
 
   it("an internal-page click fires NOTHING (no cta_click, no Ads conversion, no Meta Contact)", () => {

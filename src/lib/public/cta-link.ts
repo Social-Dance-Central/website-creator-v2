@@ -25,7 +25,8 @@ import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { useSiteBaseUrl } from "@/components/public/SiteBaseUrlContext";
 import { useSiteNavigate, type SiteNavigate } from "@/components/public/SiteNavigateContext";
 import { trackMetaPixelEvent } from "@/lib/meta-pixel";
-import { trackGoogleEvent, trackGoogleAdsConversion } from "@/lib/google-tags";
+import { trackGoogleEvent } from "@/lib/google-tags";
+import { trackContactClick } from "./whatsapp-link-tracker";
 
 /** Extract the section id from a `#section-<id>` fragment, else `null`. */
 function sectionIdFromHash(hash: string): string | null {
@@ -292,13 +293,14 @@ export function buildCtaAnchorProps(
     // the analytics/ads tags. The native `<a href>` stays as the no-JS / cmd-click /
     // crawler fallback; every tag call is a no-op unless that tag is loaded
     // (⇒ marketing consent granted).
-    // Only clicks that lead OUT / to a contact channel are reported, and WhatsApp is
-    // split out as a lead: a WhatsApp click fires Meta "Lead" + GA4 `generate_lead`
-    // (the same events the contact form fires on submit), while phone (tel:), email
-    // (mailto:) and generic external links stay soft touches — Meta "Contact" + GA4
-    // `cta_click`. Both paths fire the same Google Ads conversion. Same-site navigation
-    // (internal-page links, in-page scroll, and an "external" link intercepted as
-    // same-origin) is treated as pure navigation and fires nothing, to keep
+    // Only clicks that lead OUT are reported. The contact channels — WhatsApp and phone
+    // (tel:) — are leads via trackContactClick: GA4 `generate_lead_whatsapp` /
+    // `generate_lead_phone` + the general `generar_lead`, the channel's own Google Ads
+    // conversion label, and Meta "Lead" (WhatsApp) / "Contact" (phone). Email (mailto:)
+    // is not a contact channel the sites measure, so it fires nothing. Generic external
+    // links stay soft touches — Meta "Contact" + GA4 `cta_click`, no Ads conversion.
+    // Same-site navigation (internal-page links, in-page scroll, and an "external" link
+    // intercepted as same-origin) is pure navigation and fires nothing, to keep
     // Meta/Google conversion data clean.
     const siteNavigate = ctx.siteNavigate ?? null;
     // Modified / non-left clicks (cmd/ctrl/shift/alt, middle-click) keep native
@@ -316,16 +318,14 @@ export function buildCtaAnchorProps(
         // fire nothing. Otherwise it's a real contact/outbound click: report it.
         if (!intercepted) {
           const linkType = externalLinkType(type, link.href);
-          if (linkType === "whatsapp") {
-            // WhatsApp is a lead channel — report it like a form submit.
-            trackMetaPixelEvent("Lead");
-            trackGoogleEvent("generate_lead");
-          } else {
-            // phone / email / generic external stay soft "Contact" touches.
+          if (linkType === "whatsapp" || linkType === "phone") {
+            trackContactClick(linkType);
+          } else if (linkType === "external") {
+            // Generic outbound link: a soft "Contact" touch, never an Ads conversion.
             trackMetaPixelEvent("Contact");
             trackGoogleEvent("cta_click", { link_type: linkType });
           }
-          trackGoogleAdsConversion();
+          // linkType === "email": deliberately not measured.
         }
         return;
       }

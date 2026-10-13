@@ -1067,7 +1067,6 @@
   {"source": "src/components/public/sections/FormSection.tsx::FormSection", "target": "src/components/ui/select.tsx::SelectTrigger", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/sections/FormSection.tsx::FormSection", "target": "src/components/ui/select.tsx::SelectValue", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/sections/FormSection.tsx::FormSection", "target": "src/components/ui/textarea.tsx::Textarea", "relationship": "calls", "criticality": "medium"},
-  {"source": "src/components/public/sections/FormSection.tsx::FormSection", "target": "src/lib/google-tags.ts::trackGoogleAdsConversion", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/sections/FormSection.tsx::FormSection", "target": "src/lib/google-tags.ts::trackGoogleEvent", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/sections/FormSection.tsx::FormSection", "target": "src/lib/meta-pixel.ts::trackMetaPixelEvent", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/sections/HeroBlockSection.tsx", "target": "src/components/public/hero/HeroSection.tsx", "relationship": "imports", "criticality": "medium"},

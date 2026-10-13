@@ -571,8 +571,10 @@ function sanitizeConversionLabel(label: string): string {
  *
  * Consent-first: this uses gtag.js **directly** (not GTM) but does NOT load it here. It only
  * advertises the ids via `window.__ga4Id` / `window.__googleAdsId` /
- * `window.__googleAdsConversionLabel`; `src/lib/google-tags.ts` (`applyGoogleTagsConsent`) loads
- * gtag.js + fires `config` only once the visitor grants marketing consent.
+ * `window.__googleAdsConversionLabel` (WhatsApp) / `window.__googleAdsPhoneConversionLabel`;
+ * `src/lib/google-tags.ts` (`applyGoogleTagsConsent`) loads
+ * gtag.js + fires `config` only once the visitor grants the matching consent (GA4 ← analytics,
+ * Google Ads ← marketing), with Consent Mode v2 default/update signals.
  */
 function generateGoogleTagsSnippet(pageData: Record<string, unknown>): string {
   const enabled = pageData.google_tags_enabled === true;
@@ -580,16 +582,18 @@ function generateGoogleTagsSnippet(pageData: Record<string, unknown>): string {
   const ga4Id = sanitizeGa4Id(toStr(pageData.ga4_measurement_id));
   const adsId = sanitizeGoogleAdsId(toStr(pageData.google_ads_id));
   const label = sanitizeConversionLabel(toStr(pageData.google_ads_conversion_label));
+  const phoneLabel = sanitizeConversionLabel(toStr(pageData.google_ads_phone_conversion_label));
   if (!enabled || !cookieBannerEnabled || (!ga4Id && !adsId)) return "";
 
   const markers = [
     ga4Id ? `window.__ga4Id='${ga4Id}';` : "",
     adsId ? `window.__googleAdsId='${adsId}';` : "",
     adsId && label ? `window.__googleAdsConversionLabel='${label}';` : "",
+    adsId && phoneLabel ? `window.__googleAdsPhoneConversionLabel='${phoneLabel}';` : "",
   ].join("");
 
   return `
-    <!-- Google tags GA4 + Ads (gtag.js, loaded only after the visitor grants marketing consent) -->
+    <!-- Google tags GA4 + Ads (gtag.js, loaded only after the visitor grants consent) -->
     <script>${markers}</script>`;
 }
 

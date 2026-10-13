@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/FormSection.tsx",
   "purpose": "Submit public form values by saved page and section identity.",
   "confidence": "verified",
-  "reviewed_hash": "b58434023bff",
+  "reviewed_hash": "de5858943bec",
   "symbols": {
     "cls": {
       "purpose": "Joins truthy class strings into a single className string.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" blast_radius="medium" current_hash="b58434023bff" review_status="verified">
+<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" blast_radius="medium" current_hash="de5858943bec" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,7 +50,6 @@
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
-- -> src/lib/google-tags.ts::trackGoogleAdsConversion (calls, medium)
 - -> src/lib/google-tags.ts::trackGoogleEvent (calls, medium)
 - -> src/lib/meta-pixel.ts::trackMetaPixelEvent (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)

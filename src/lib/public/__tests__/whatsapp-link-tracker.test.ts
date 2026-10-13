@@ -44,11 +44,29 @@ describe("initWhatsappLinkTracking", () => {
     );
   };
 
-  it("fires Lead + generate_lead + Ads conversion for a hand-written wa.me link", () => {
+  it("fires Lead + generate_lead_whatsapp + generar_lead + WhatsApp Ads conversion for a hand-written wa.me link", () => {
     clickHtml('<a href="https://wa.me/34123456789">Escríbenos</a>', "a");
     expect(trackMetaPixelEvent).toHaveBeenCalledWith("Lead");
-    expect(trackGoogleEvent).toHaveBeenCalledWith("generate_lead");
+    expect(trackGoogleEvent).toHaveBeenCalledWith("generate_lead_whatsapp");
+    expect(trackGoogleEvent).toHaveBeenCalledWith("generar_lead");
     expect(trackGoogleAdsConversion).toHaveBeenCalledTimes(1);
+    expect(trackGoogleAdsConversion).toHaveBeenCalledWith("whatsapp");
+  });
+
+  it("fires Contact + generate_lead_phone + generar_lead + phone Ads conversion for a hand-written tel: link", () => {
+    clickHtml('<a href="tel:+34925000000">Llámanos</a>', "a");
+    expect(trackMetaPixelEvent).toHaveBeenCalledWith("Contact");
+    expect(trackGoogleEvent).toHaveBeenCalledWith("generate_lead_phone");
+    expect(trackGoogleEvent).toHaveBeenCalledWith("generar_lead");
+    expect(trackGoogleAdsConversion).toHaveBeenCalledTimes(1);
+    expect(trackGoogleAdsConversion).toHaveBeenCalledWith("phone");
+  });
+
+  it("ignores a hand-written mailto: link (email is not measured)", () => {
+    clickHtml('<a href="mailto:hola@example.com">Correo</a>', "a");
+    expect(trackGoogleEvent).not.toHaveBeenCalled();
+    expect(trackGoogleAdsConversion).not.toHaveBeenCalled();
+    expect(trackMetaPixelEvent).not.toHaveBeenCalled();
   });
 
   it("fires when the click lands on a child element inside the wa.me anchor", () => {
@@ -64,7 +82,13 @@ describe("initWhatsappLinkTracking", () => {
     expect(trackGoogleAdsConversion).not.toHaveBeenCalled();
   });
 
-  it("ignores non-whatsapp links", () => {
+  it("SKIPS platform tel: CTA anchors (data-sdc-cta) too", () => {
+    clickHtml('<a href="tel:+34925000000" data-sdc-cta="">Llamar</a>', "a");
+    expect(trackGoogleEvent).not.toHaveBeenCalled();
+    expect(trackGoogleAdsConversion).not.toHaveBeenCalled();
+  });
+
+  it("ignores non-contact links", () => {
     clickHtml('<a href="https://example.com">Other</a>', "a");
     expect(trackMetaPixelEvent).not.toHaveBeenCalled();
     expect(trackGoogleEvent).not.toHaveBeenCalled();

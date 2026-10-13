@@ -65,6 +65,23 @@ describe("FooterSection — business info", () => {
     expect(getByText("+1 555 000 1234")).toBeTruthy();
   });
 
+  it("renders the phone number as a click-to-call tel: link plus a WhatsApp icon link", () => {
+    const page = makePage({ business_phone: "+34 925 00 00 00" });
+    const { getByRole } = render(<FooterSection page={page} {...BASE_COLORS} />);
+    const call = getByRole("link", { name: "+34 925 00 00 00" });
+    expect(call.getAttribute("href")).toBe("tel:+34925000000");
+    expect(call.getAttribute("target")).toBeNull();
+    const whatsapp = getByRole("link", { name: "WhatsApp" });
+    expect(whatsapp.getAttribute("href")).toBe("https://wa.me/34925000000");
+  });
+
+  it("renders a phone with no digits as plain text (no links)", () => {
+    const page = makePage({ business_phone: "ask at reception" });
+    const { getByText, queryByRole } = render(<FooterSection page={page} {...BASE_COLORS} />);
+    expect(getByText("ask at reception").tagName).toBe("P");
+    expect(queryByRole("link", { name: "WhatsApp" })).toBeNull();
+  });
+
   it("renders business_website as a link with https:// prefix when missing scheme", () => {
     const page = makePage({ business_website: "dance.com" });
     const { getByRole } = render(<FooterSection page={page} {...BASE_COLORS} />);
