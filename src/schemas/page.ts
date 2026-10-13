@@ -307,6 +307,9 @@ export const pageSchema = z.object({
   app_short_name: z.string().optional(),
   app_icon: z.string().optional(),
   app_theme_color: z.string().optional(),
+  // Opt-in: every dropdown also lists its parent page as the FIRST option, under the
+  // parent's own name (visitors rarely click the parent label itself).
+  nav_dropdown_parent_link: z.boolean().optional(),
 
   // Navbar personalisation (Branding → Navbar). All optional; every field has a
   // back-compatible default in buildNavbarProps (src/lib/public/navbar-config.ts)

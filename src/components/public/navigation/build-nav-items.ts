@@ -14,6 +14,8 @@ interface BuildNavItemsOptions {
   showHomeNavLink?: boolean;
   /** Label for the Home item; falls back to "Home" when blank. */
   homeNavLabel?: string;
+  /** List each dropdown's parent (when it has its own destination) as its first option. */
+  dropdownParentLink?: boolean;
 }
 
 /** Build the root nav items (with nested children) from the visible sections. */
@@ -41,7 +43,10 @@ export function buildNavItems(sections: Section[], options: BuildNavItemsOptions
       // Same normalisation as Footer Links (FooterSection): bare domains gain an
       // https:// scheme, and this also neutralises a `javascript:`/`data:` target
       // (it becomes an inert `https://javascript:…` URL rather than executing).
-      const externalUrl = rawUrl.startsWith("http") ? rawUrl : `https://${rawUrl}`;
+      // A site-relative path ("/entrenamiento") stays as-is instead of becoming the
+      // broken "https:///entrenamiento".
+      const isSitePath = rawUrl.startsWith("/") && !rawUrl.startsWith("//");
+      const externalUrl = rawUrl.startsWith("http") || isSitePath ? rawUrl : `https://${rawUrl}`;
       navItemMap.set(section.id, {
         id: section.id,
         label: section.label,
@@ -90,6 +95,32 @@ export function buildNavItems(sections: Section[], options: BuildNavItemsOptions
       rootItems.push(navItem);
     }
   });
+
+  // Optional: list each dropdown's parent as its first option, so a parent page is
+  // reachable from its menu (visitors rarely click the parent label itself). Only
+  // for parents with their own destination — a URL-less page that is merely a
+  // dropdown container (target = its section id) is skipped.
+  if (options.dropdownParentLink) {
+    const addParentLinks = (items: NavItem[]) => {
+      for (const item of items) {
+        if (!item.children || item.children.length === 0) continue;
+        addParentLinks(item.children);
+        const hasDestination =
+          item.type === "external" || item.type === "scroll" ||
+          (item.type === "page" && item.target.startsWith("/"));
+        if (!hasDestination) continue;
+        item.children.unshift({
+          id: `${item.id}__parent`,
+          label: item.label,
+          type: item.type,
+          target: item.target,
+          newTab: item.newTab,
+          children: [],
+        });
+      }
+    };
+    addParentLinks(rootItems);
+  }
 
   // Optional "Home" link: leftmost item, navigates to the main page (same
   // destination as the logo). Rendered via the "home" item type in both the

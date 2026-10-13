@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
 import BlogSection from "../BlogSection";
 import { BlogPostsProvider } from "../../blog/BlogPostsContext";
+import { PublicLanguageProvider } from "../../PublicLanguageContext";
 import type { Section, BlogPost } from "@/types";
 
 // ---------------------------------------------------------------------------
@@ -291,5 +292,32 @@ describe("BlogSection — post navigation", () => {
     const headings = getAllByRole("heading", { level: 3 });
     fireEvent.click(headings[0]!.closest("[class*='overflow-hidden']")!);
     expect(onBlogNavigate).not.toHaveBeenCalled();
+  });
+});
+
+describe("BlogSection — order + language", () => {
+  it("orders by publish date", () => {
+    const posts = [
+      makePost({ id: "a", slug: "older", title: "Older", published_at: "2026-05-25T00:00:00Z" }),
+      makePost({ id: "c", slug: "newer", title: "Newer", published_at: "2026-09-26T00:00:00Z" }),
+    ];
+    const { getAllByRole } = render(
+      <BlogPostsProvider value={posts}>
+        <BlogSection section={makeSection({ blogLayout: "list" })} pageId="p" />
+      </BlogPostsProvider>,
+    );
+    const hrefs = getAllByRole("link").map((a) => a.getAttribute("href"));
+    expect(hrefs.indexOf("/blog/newer")).toBeLessThan(hrefs.indexOf("/blog/older"));
+  });
+
+  it("formats post dates in the site language", () => {
+    const { getByText } = render(
+      <PublicLanguageProvider value="es">
+        <BlogPostsProvider value={[makePost({ published_at: "2026-09-26T00:00:00Z" })]}>
+          <BlogSection section={makeSection({ blogLayout: "list" })} pageId="p" />
+        </BlogPostsProvider>
+      </PublicLanguageProvider>,
+    );
+    expect(getByText(/26 sept 2026/)).toBeInTheDocument();
   });
 });

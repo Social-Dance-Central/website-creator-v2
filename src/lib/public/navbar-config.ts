@@ -60,6 +60,8 @@ export interface NavbarStyleProps {
   navCtaBgColor?: string;
   /** CTA text colour (solid); blank falls back to the nav background colour. */
   navCtaTextColor?: string;
+  /** List each dropdown's parent page (under its own name) as its first option. */
+  navDropdownParentLink?: boolean;
 }
 
 const HEIGHT_PX: Record<string, number> = { compact: 56, normal: 64, tall: 80 };
@@ -105,5 +107,6 @@ export function buildNavbarProps(page: Page | null | undefined): NavbarStyleProp
     navCtaStyle: page?.nav_cta_style === "outline" ? "outline" : "solid",
     navCtaBgColor: nonEmpty(page?.color_nav_cta),
     navCtaTextColor: nonEmpty(page?.color_nav_cta_text),
+    navDropdownParentLink: page?.nav_dropdown_parent_link === true,
   };
 }

@@ -2,6 +2,8 @@ import type { MouseEvent } from "react";
 import { useBlogPosts } from "../blog/BlogPostsContext";
 import { ArrowRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { usePublicLanguageCode } from "../PublicLanguageContext";
+import { compareBlogPostsNewestFirst, formatBlogDate } from "@/lib/public/blog-posts";
 import type { Section, BlogPost } from "@/types";
 
 interface EffectiveColors {
@@ -21,17 +23,9 @@ interface BlogSectionProps {
   onBlogNavigate?: (slug: string) => void;
 }
 
-function formatDate(dateString: string | null | undefined): string {
-  if (!dateString) return "";
-  // Pin to UTC: export prerenders in the build host's timezone while the visitor's browser
-  // hydrates in its own, so a date-only/near-midnight published_at must format identically
-  // in both places or React 19 flags a hydration text mismatch.
-  return new Date(dateString).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+function formatDate(dateString: string | null | undefined, language: string): string {
+  // Site language, UTC-pinned (prerender/hydration parity) — see blog-posts.ts.
+  return formatBlogDate(dateString, language, "short");
 }
 
 interface BlogCardProps {
@@ -43,6 +37,7 @@ interface BlogCardProps {
 }
 
 function BlogCard({ post, effectiveColors, isPreview, featured, onBlogNavigate }: BlogCardProps) {
+  const language = usePublicLanguageCode();
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (isPreview) { event.preventDefault(); return; }
     if (onBlogNavigate && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
@@ -69,7 +64,7 @@ function BlogCard({ post, effectiveColors, isPreview, featured, onBlogNavigate }
         )}
         <div className="p-4 space-y-2">
           <p className="text-xs text-muted-foreground" style={{ color: effectiveColors?.secondaryText }}>
-            {formatDate(post.published_at)} · {post.author}
+            {formatDate(post.published_at, language)} · {post.author}
           </p>
           <h3
             className={`font-semibold leading-tight ${featured ? "text-xl" : "text-base"}`}
@@ -92,6 +87,7 @@ function BlogCard({ post, effectiveColors, isPreview, featured, onBlogNavigate }
 }
 
 function BlogListCard({ post, effectiveColors, isPreview, onBlogNavigate }: BlogCardProps) {
+  const language = usePublicLanguageCode();
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (isPreview) { event.preventDefault(); return; }
     if (onBlogNavigate && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
@@ -119,7 +115,7 @@ function BlogListCard({ post, effectiveColors, isPreview, onBlogNavigate }: Blog
       )}
       <div className="flex-1 min-w-0 space-y-1">
         <p className="text-xs text-muted-foreground" style={{ color: effectiveColors?.secondaryText }}>
-          {formatDate(post.published_at)} · {post.author}
+          {formatDate(post.published_at, language)} · {post.author}
         </p>
         <h3 className="font-semibold text-base leading-tight" style={{ color: effectiveColors?.cardText }}>
           {post.title}
@@ -149,10 +145,11 @@ export default function BlogSection({
   const inlinePosts = Array.isArray(content.posts) ? content.posts as BlogPost[] : [];
   const postCount = typeof content.postCount === "number" && Number.isFinite(content.postCount)
     ? Math.max(1, Math.min(50, Math.floor(content.postCount))) : 6;
+  // Same order as the /blog index (blog-posts.ts): published_at DESC NULLS LAST.
   const posts = (sitePosts === null ? inlinePosts.filter((post) => (post as { published?: boolean }).published !== false)
     : sitePosts.filter((post) => post.published))
     .slice()
-    .sort((a, b) => (b.published_at || b.created_at || "").localeCompare(a.published_at || a.created_at || ""))
+    .sort(compareBlogPostsNewestFirst)
     .slice(0, postCount);
 
   if (posts.length === 0) {

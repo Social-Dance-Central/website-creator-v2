@@ -22,6 +22,7 @@ import { renderSectionContent } from "./section-render-content";
 import { buildSectionBlocks } from "./build-section-blocks";
 import { PageChrome } from "./PageChrome";
 import { BlogIndexContent } from "./blog/BlogIndexContent";
+import { formatBlogDate, publishedBlogPostsNewestFirst } from "@/lib/public/blog-posts";
 import { useBlogPosts } from "./blog/BlogPostsContext";
 import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
@@ -334,11 +335,11 @@ export function SectionPagePreview({
           {elements}
           {slug === "blog" && !hasBlogSection && (
             <BlogIndexContent
-              posts={(blogPosts ?? []).filter((post) => post.published)}
+              posts={publishedBlogPostsNewestFirst(blogPosts ?? [])}
               effectiveColors={{ text: toCSS(colors.text), primary: toCSS(colors.primary),
                 cardBackground: toCSS(colors.cardBg), secondaryText: toCSS(colors.secondaryText),
                 border: toCSS(colors.border) }}
-              formatDate={(date) => date ? new Date(date).toLocaleDateString(currentLanguage) : ""}
+              formatDate={(date) => formatBlogDate(date, currentLanguage)}
               showHeading={false}
               isPreview={isPreview}
               onPostClick={onBlogNavigate}

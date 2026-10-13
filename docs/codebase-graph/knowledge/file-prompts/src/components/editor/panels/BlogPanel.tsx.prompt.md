@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/BlogPanel.tsx",
   "purpose": "Manage blog articles and explain how to configure the editable blog homepage through Pages and Sections.",
   "confidence": "verified",
-  "reviewed_hash": "9419fc6b5972",
+  "reviewed_hash": "6fbe6a8f0628",
   "symbols": {
     "BlogPanel": {
       "purpose": "Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" blast_radius="medium" current_hash="9419fc6b5972" review_status="verified">
+<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" blast_radius="medium" current_hash="6fbe6a8f0628" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -122,7 +122,7 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 <!-- SEMANTIC:BEGIN invariants -->
 - The list view explains the Pages → blog URL → Advanced SEO and Sections workflow and provides a Go to Pages action. This navigation changes only UI state, never creates or deletes page content.
 Fetch posts through auth/page-scoped server state. Surface load failures with retry. Successful save, publish and delete invalidate cached data while updating the local list.
-Does not write to the EditorStore or Page record. Blog post data flows exclusively through `src/lib/supabase/queries.ts` (`fetchBlogPosts`, `saveBlogPost`, `deleteBlogPost`). The `published_at` field is set to the current ISO timestamp on publish and to `null` on unpublish (line 52–53). On successful save, the local `posts` list is updated optimistically without re-fetching from Supabase.
+Does not write to the EditorStore or Page record. Blog post data flows exclusively through `src/lib/supabase/queries.ts` (`fetchBlogPosts`, `saveBlogPost`, `deleteBlogPost`). The `published_at` field is set to the current ISO timestamp on first publish (kept on later saves) and to `null` on unpublish; there is no publish-date picker / scheduling. `cta_enabled`/`cta_text`/`cta_url` (Call to action group; header switch = cta_enabled, like the Google tags group) are only sent once used, so saving never depends on those columns existing. On successful save, the local `posts` list is updated optimistically without re-fetching from Supabase.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

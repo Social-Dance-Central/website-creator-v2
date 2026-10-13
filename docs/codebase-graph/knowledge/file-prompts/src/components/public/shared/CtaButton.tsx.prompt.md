@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/shared/CtaButton.tsx" language="tsx" blast_radius="medium" current_hash="4690a4aca2c3" review_status="verified">
+<file_context path="src/components/public/shared/CtaButton.tsx" language="tsx" blast_radius="high" current_hash="4690a4aca2c3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,10 +47,12 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/AppMenu.tsx::AppMenu (calls, medium)
+- <- src/components/public/blog/BlogPostCta.tsx::BlogPostCta (calls, medium)
 - <- src/components/public/sections/ButtonSection.tsx::ButtonSection (calls, medium)
 - <- src/components/public/sections/LinksSection.tsx::LinksSection (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
 - <- src/components/public/AppMenu.tsx (imports, medium)
+- <- src/components/public/blog/BlogPostCta.tsx (imports, medium)
 - <- src/components/public/sections/ButtonSection.tsx (imports, medium)
 - <- src/components/public/sections/LinksSection.tsx (imports, medium)
 - <- src/components/public/sections/PricingSection.tsx (imports, medium)

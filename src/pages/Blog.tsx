@@ -12,6 +12,7 @@ import { toCSS } from "@/lib/colors";
 import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
 import { buildNavbarProps } from "@/lib/public/navbar-config";
 import { BlogIndexContent } from "@/components/public/blog/BlogIndexContent";
+import { formatBlogDate, publishedBlogPostsNewestFirst } from "@/lib/public/blog-posts";
 import { CookieConsent } from "@/components/public/CookieConsent";
 import { CookieBanner } from "@/components/public/CookieBanner";
 
@@ -42,7 +43,7 @@ const Blog = () => {
         const [loadedPage, loadedPosts] = await Promise.all([fetchPage(row.id), fetchBlogPosts(row.id)]);
         if (!cancelled) {
           setPage(loadedPage);
-          setPosts(loadedPosts.filter((post) => post.published));
+          setPosts(publishedBlogPostsNewestFirst(loadedPosts));
         }
       } catch {
         if (!cancelled) setError("Could not load the blog. Please refresh to try again.");
@@ -54,14 +55,8 @@ const Blog = () => {
     return () => { cancelled = true; };
   }, []);
 
-  const formatDate = (dateString: string | null) => {
-    if (!dateString) return "";
-    return new Date(dateString).toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    });
-  };
+  // Site language, UTC-pinned (prerender/hydration parity) — see blog-posts.ts.
+  const formatDate = (dateString: string | null) => formatBlogDate(dateString, page?.default_language);
 
   const bgColor = page?.color_background || hslToCSS(SDC_DEFAULTS.colors.background);
   const textColor = page?.color_text || hslToCSS(SDC_DEFAULTS.colors.text);

@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanguageContext.tsx" language="tsx" blast_radius="medium" current_hash="700921dec1a4" review_status="verified">
+<file_context path="src/components/public/PublicLanguageContext.tsx" language="tsx" blast_radius="high" current_hash="700921dec1a4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,10 +44,13 @@
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
+- <- src/components/public/sections/BlogSection.tsx::BlogCard (calls, medium)
+- <- src/components/public/sections/BlogSection.tsx::BlogListCard (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
 - <- src/components/public/PageChrome.tsx (imports, medium)
+- <- src/components/public/sections/BlogSection.tsx (imports, medium)
 - <- src/components/public/sections/PricingSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -58,6 +61,7 @@
 - shares_data_with <- src/components/public/CookieBanner.tsx (medium)
 - shares_data_with <- src/components/public/CookieConsent.tsx (medium)
 - shares_data_with <- src/components/public/PageChrome.tsx (medium)
+- shares_data_with <- src/components/public/sections/BlogSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/PricingSection.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
@@ -80,6 +84,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/sections/__tests__/BlogSection.test.tsx
 - src/components/public/sections/__tests__/PricingSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

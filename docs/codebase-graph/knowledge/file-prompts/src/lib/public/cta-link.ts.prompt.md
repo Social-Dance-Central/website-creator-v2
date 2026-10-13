@@ -101,6 +101,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/AppMenu.tsx::AppMenu (calls, medium)
+- <- src/components/public/blog/BlogPostCta.tsx::BlogPostCta (calls, medium)
 - <- src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
 - <- src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
 - <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)
@@ -115,6 +116,7 @@
 - <- src/lib/public/cta-props.ts::buildFloatingCtaProps (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
 - <- src/components/public/AppMenu.tsx (imports, medium)
+- <- src/components/public/blog/BlogPostCta.tsx (imports, medium)
 - <- src/components/public/BottomCTA.tsx (imports, medium)
 - <- src/components/public/FloatingCTA.tsx (imports, medium)
 - <- src/components/public/FooterSection.tsx (imports, medium)

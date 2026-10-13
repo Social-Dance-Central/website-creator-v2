@@ -110,3 +110,17 @@ describe("BlogPost page — with page prop (preview mode)", () => {
     expect(title).toBeTruthy();
   });
 });
+
+describe("BlogPost page — language", () => {
+  beforeEach(() => { vi.clearAllMocks(); });
+
+  it("formats the date in the raw pages_v2 row's default_locale", async () => {
+    mockFrom.mockImplementation((table: string) => makeChainable(
+      table === "pages_v2"
+        ? { data: { id: "page-1", default_locale: "es" }, error: null }
+        : { data: { ...FAKE_POST, published_at: "2026-09-26T00:00:00Z" }, error: null },
+    ));
+    const { findByText } = wrapWithSlug("test-blog-post");
+    expect(await findByText("26 de septiembre de 2026")).toBeTruthy();
+  });
+});

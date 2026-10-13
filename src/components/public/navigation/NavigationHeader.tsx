@@ -143,6 +143,7 @@ export function NavigationHeader({
   navCtaStyle = "solid",
   navCtaBgColor,
   navCtaTextColor,
+  navDropdownParentLink = false,
 }: NavigationHeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -191,8 +192,12 @@ export function NavigationHeader({
 
   // Build navigation tree from sections (pure — shared with the app-mode menu)
   const navItems = useMemo<NavItem[]>(
-    () => buildNavItems(sections, { showHomeNavLink, homeNavLabel }),
-    [sections, showHomeNavLink, homeNavLabel],
+    () => buildNavItems(sections, {
+      showHomeNavLink,
+      homeNavLabel,
+      dropdownParentLink: navDropdownParentLink,
+    }),
+    [sections, showHomeNavLink, homeNavLabel, navDropdownParentLink],
   );
 
   useEffect(() => {
@@ -307,7 +312,8 @@ export function NavigationHeader({
       );
 
       // The trigger navigates to the item's own destination on click, while
-      // hover reveals the dropdown of children (no duplicate "self link").
+      // hover reveals the dropdown of children (a duplicate "self link" is only
+      // added when the site opts in — navDropdownParentLink, see buildNavItems).
       const trigger =
         item.type === "external" ? (
           <a

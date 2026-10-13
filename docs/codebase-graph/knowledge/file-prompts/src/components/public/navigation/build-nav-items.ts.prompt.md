@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/build-nav-items.ts",
   "purpose": "Pure builder for the public navigation tree from sections (shared by NavigationHeader and the app-mode AppMenu), plus the depth-first flattening used by the app menu.",
   "confidence": "verified",
-  "reviewed_hash": "5e0ba821ca6e",
+  "reviewed_hash": "86a780aacf21",
   "symbols": {
     "buildAppMenuItems": {
       "purpose": "Flatten nav items depth-first to routable pages + external links, dropping scroll, Home and slug-less submenu parents.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/build-nav-items.ts" language="ts" blast_radius="medium" current_hash="5e0ba821ca6e" review_status="verified">
+<file_context path="src/components/public/navigation/build-nav-items.ts" language="ts" blast_radius="medium" current_hash="86a780aacf21" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -67,7 +67,8 @@ Extracted from NavigationHeader's inline useMemo so the navbar and the app-mode 
 <!-- SEMANTIC:BEGIN invariants -->
 - Pure and export-safe (no React, store or DOM).
 - Drafts: a page without page_slug is dropped unless it has submenu/page children, in which case it stays as a dropdown parent whose target is its section id (not a /slug route).
-- External URLs are normalised to https:// exactly like FooterSection.
+- External URLs are normalised to https:// exactly like FooterSection, EXCEPT a site-relative path ("/entrenamiento", not "//…"), which is kept as-is.
+- `dropdownParentLink` (page setting nav_dropdown_parent_link, via buildNavbarProps → NavigationHeader) prepends each dropdown's parent as its first child (id `<id>__parent`, under the parent's own label — no custom text by design) — only for parents with their own destination (external, scroll, or a page whose target starts with '/'). AppMenu calls buildNavItems without it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

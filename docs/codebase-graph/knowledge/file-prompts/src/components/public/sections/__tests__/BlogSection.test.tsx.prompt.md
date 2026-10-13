@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/public/blog/BlogPostsContext.tsx
+- src/components/public/PublicLanguageContext.tsx
 - src/components/public/sections/BlogSection.tsx
 - src/types/index.ts
 <!-- AUTO:END covers -->

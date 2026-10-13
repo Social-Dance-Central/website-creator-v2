@@ -703,6 +703,13 @@ function faviconMimeType(faviconPath: string): string {
 
 // ── Sitemap & robots.txt ──────────────────────────────────────────────────────
 
+/** W3C datetime (ISO 8601, UTC) for a sitemap <lastmod>, or undefined when unparseable. */
+function sitemapLastmod(value: unknown): string | undefined {
+  if (typeof value !== "string" || value === "") return undefined;
+  const t = Date.parse(value);
+  return Number.isNaN(t) ? undefined : new Date(t).toISOString();
+}
+
 export function generateSitemapXml(
   pageData: Record<string, unknown>,
   blogData: Array<Record<string, unknown>>,
@@ -735,7 +742,7 @@ export function generateSitemapXml(
     return emptyUrlset;
   }
 
-  const urls: Array<{ loc: string; priority: string }> = [];
+  const urls: Array<{ loc: string; priority: string; lastmod?: string }> = [];
 
   urls.push({ loc: domain, priority: "1.0" });
 
@@ -755,14 +762,16 @@ export function generateSitemapXml(
       urls.push({ loc: `${domain}/blog`, priority: "0.7" });
     }
 
+    // blogData arrives published-only and newest first (generate-export.ts), so posts are
+    // listed in the same order as the /blog index; lastmod = the post's updated_at.
     for (const post of publishedPosts) {
-      urls.push({ loc: `${domain}/blog/${post.slug as string}`, priority: "0.6" });
+      urls.push({ loc: `${domain}/blog/${post.slug as string}`, priority: "0.6", lastmod: sitemapLastmod(post.updated_at) });
     }
   }
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url>\n    <loc>${escapeHtml(u.loc)}</loc>\n    <priority>${u.priority}</priority>\n  </url>`).join("\n")}
+${urls.map((u) => `  <url>\n    <loc>${escapeHtml(u.loc)}</loc>\n${u.lastmod ? `    <lastmod>${u.lastmod}</lastmod>\n` : ""}    <priority>${u.priority}</priority>\n  </url>`).join("\n")}
 </urlset>
 `;
 }
@@ -1478,6 +1487,8 @@ export const BLOG_PAGE = `import { SectionPagePreview } from "@/components/publi
 import { pageData } from "@/data/pageData";
 import { blogPosts } from "@/data/blogData";
 import { BlogIndexContent } from "@/components/public/blog/BlogIndexContent";
+import { buildNavbarProps } from "@/lib/public/navbar-config";
+import { formatBlogDate, publishedBlogPostsNewestFirst } from "@/lib/public/blog-posts";
 import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
 import { FooterSection } from "@/components/public/FooterSection";
 import { CookieConsent } from "@/components/public/CookieConsent";
@@ -1510,12 +1521,9 @@ function DefaultBlog() {
     fontBody: styles.fontBody,
   });
 
-  const formatDate = (dateString: string | null) => {
-    if (!dateString) return "";
-    return new Date(dateString).toLocaleDateString("en-US", {
-      month: "long", day: "numeric", year: "numeric"
-    });
-  };
+  // Site language, UTC-pinned (prerender/hydration parity) — see blog-posts.ts.
+  const formatDate = (dateString: string | null) =>
+    formatBlogDate(dateString, (pageData as any).default_language || "en");
 
   return (
     <div style={{ backgroundColor: colors.background, minHeight: "100vh" }}>
@@ -1526,10 +1534,11 @@ function DefaultBlog() {
         backgroundColor={colors.background}
         textColor={colors.text}
         primaryColor={colors.primary}
+        {...buildNavbarProps(pageData as any)}
       />
       <main className="pt-16">
         <BlogIndexContent
-          posts={blogPosts.filter(p => p.published)}
+          posts={publishedBlogPostsNewestFirst(blogPosts)}
           effectiveColors={{
             text: colors.text,
             primary: colors.primary,
@@ -1578,6 +1587,8 @@ import { useParams } from "react-router";
 import { pageData } from "@/data/pageData";
 import { blogPosts } from "@/data/blogData";
 import { BlogPostContent } from "@/components/public/blog/BlogPostContent";
+import { buildNavbarProps } from "@/lib/public/navbar-config";
+import { formatBlogDate } from "@/lib/public/blog-posts";
 import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
 import { FooterSection } from "@/components/public/FooterSection";
 import { CookieConsent } from "@/components/public/CookieConsent";
@@ -1612,12 +1623,9 @@ export default function BlogPost() {
     fontBody: styles.fontBody,
   });
 
-  const formatDate = (dateString: string | null) => {
-    if (!dateString) return "";
-    return new Date(dateString).toLocaleDateString("en-US", {
-      month: "long", day: "numeric", year: "numeric"
-    });
-  };
+  // Site language, UTC-pinned (prerender/hydration parity) — see blog-posts.ts.
+  const formatDate = (dateString: string | null) =>
+    formatBlogDate(dateString, (pageData as any).default_language || "en");
 
   useEffect(() => {
     if (!post) return;
@@ -1651,6 +1659,7 @@ export default function BlogPost() {
         backgroundColor={colors.background}
         textColor={colors.text}
         primaryColor={colors.primary}
+        {...buildNavbarProps(pageData as any)}
       />
       <main className="pt-16">
         <BlogPostContent
@@ -1662,6 +1671,7 @@ export default function BlogPost() {
             secondaryText: colors.secondaryText,
           }}
           formatDate={formatDate}
+          page={pageData as any}
         />
       </main>
       {(pageData as any).show_bottom_cta !== false && (pageData as any).bottom_cta_all_pages && ((pageData as any).bottom_cta_label || (pageData as any).main_cta_label) && (

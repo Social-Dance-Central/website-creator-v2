@@ -80,7 +80,7 @@
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SessionDetail.tsx (imports, medium)
 - <- src/components/editor/panels/sections/background-group.tsx (imports, medium)
-- …and 128 more — query the graph parts for the full list
+- …and 129 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -162,12 +162,14 @@
 - src/components/public/__tests__/cta-hero-parity.test.tsx
 - src/components/public/__tests__/cta-parity.test.tsx
 - src/components/public/blog/__tests__/BlogPostCard.test.tsx
+- src/components/public/blog/__tests__/BlogPostCta.test.tsx
 - src/components/public/hero/__tests__/hero-cta-page-link.test.tsx
 - src/components/public/hero/__tests__/hero-logo.test.tsx
 - src/components/public/hero/__tests__/hero-mobile-image.test.tsx
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.coverage.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.draft-page.test.tsx
+- src/components/public/navigation/__tests__/NavigationHeader.dropdown-parent.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.extra.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.gaps.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.personalization.test.tsx

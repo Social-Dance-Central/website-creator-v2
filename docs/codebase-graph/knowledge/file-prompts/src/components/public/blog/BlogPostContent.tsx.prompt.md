@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/blog/BlogPostContent.tsx",
-  "purpose": "Render a full blog post article with featured image, metadata, tags, and SafeHtml-rendered markdown body.",
+  "purpose": "Render a full blog post article with featured image, metadata, tags, the SafeHtml-rendered body (editor HTML or legacy markdown via richTextHtml) and the optional end-of-article CTA.",
   "confidence": "verified",
-  "reviewed_hash": "ddcc005373f1",
+  "reviewed_hash": "abb7b985e64d",
   "symbols": {
     "BlogPostContent": {
       "purpose": "verified",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/blog/BlogPostContent.tsx" language="tsx" blast_radius="medium" current_hash="ddcc005373f1" review_status="verified">
+<file_context path="src/components/public/blog/BlogPostContent.tsx" language="tsx" blast_radius="medium" current_hash="abb7b985e64d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,14 +38,16 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/blog/BlogPostCta.tsx::BlogPostCta (calls, medium)
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/components/ui/badge.tsx::Badge (calls, medium)
 - -> src/lib/colors.ts::withAlpha (calls, medium)
-- -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
+- -> src/lib/public/rich-text.ts::richTextHtml (calls, medium)
+- -> src/components/public/blog/BlogPostCta.tsx (imports, medium)
 - -> src/components/shared/SafeHtml.tsx (imports, medium)
 - -> src/components/ui/badge.tsx (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
-- -> src/lib/public/simple-markdown.ts (imports, medium)
+- -> src/lib/public/rich-text.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -66,7 +68,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Content is always passed through `parseSimpleMarkdown` → `SafeHtml` in `"permissive"` mode with `className="rich-text"` — the `.rich-text` class in `index.css` restores list markers and whitespace preservation stripped by Tailwind v4 Preflight.
+- Content is passed through `richTextHtml` (HTML from the BlogPanel RichTextEditor passes through; legacy markdown/plain is upgraded via parseSimpleMarkdown — NEVER parseSimpleMarkdown alone, which escapes editor HTML into literal `<p>` tags) → `SafeHtml` in `"permissive"` mode with `className="rich-text"` — the `.rich-text` class in `index.css` restores list markers and whitespace preservation stripped by Tailwind v4 Preflight.
 - All color theming is injected via `BlogPostContentColors` inline styles; no hardcoded color tokens.
 - Tags render without a cap (unlike BlogPostCard which caps at 3).
 <!-- SEMANTIC:END invariants -->
@@ -74,16 +76,16 @@
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Line 86: `SafeHtml` must keep `mode="permissive"` and `className="rich-text"` — removing `rich-text` strips list markers/whitespace; downgrading to `"strict"` mode would strip block-level HTML produced by `parseSimpleMarkdown`.
+- Line 86: `SafeHtml` must keep `mode="permissive"` and `className="rich-text"` — removing `rich-text` strips list markers/whitespace; downgrading to `"strict"` mode would strip block-level HTML from the editor.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/blog/__tests__/BlogPostCta.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-- No dedicated test file. Exercise via BlogPost page manually — verify markdown lists, bold, italic, and code blocks render correctly.
+- Covered by src/components/public/blog/__tests__/BlogPostCta.test.tsx (CTA + editor-HTML vs legacy-markdown body).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

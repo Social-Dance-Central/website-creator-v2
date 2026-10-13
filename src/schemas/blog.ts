@@ -20,4 +20,8 @@ export const blogPostSchema = z.object({
   seo_title: z.string().nullable().optional(),
   seo_description: z.string().nullable().optional(),
   focus_keyword: z.string().nullable().optional(),
+  // Optional end-of-article call to action: on/off switch + button label + destination.
+  cta_enabled: z.boolean().nullable().optional(),
+  cta_text: z.string().nullable().optional(),
+  cta_url: z.string().nullable().optional(),
 });

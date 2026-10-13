@@ -96,7 +96,9 @@ const upsert = vi.fn();
 const eqBlogDelete = vi.fn();
 const deleteBlog = vi.fn(() => ({ eq: eqBlogDelete }));
 const orderBlog = vi.fn();
-const eqBlogPageId = vi.fn(() => ({ order: orderBlog }));
+// fetchBlogPosts orders twice: published_at DESC NULLS LAST, then created_at DESC.
+const orderBlogPublishedAt = vi.fn(() => ({ order: orderBlog }));
+const eqBlogPageId = vi.fn(() => ({ order: orderBlogPublishedAt }));
 const selectBlog = vi.fn(() => ({ eq: eqBlogPageId }));
 const single = vi.fn();
 const selectInserted = vi.fn(() => ({ single }));
@@ -553,6 +555,8 @@ describe("fetchBlogPosts", () => {
 
     expect(from).toHaveBeenCalledWith("blog_posts");
     expect(eqBlogPageId).toHaveBeenCalledWith("page_id", "p1");
+    expect(orderBlogPublishedAt).toHaveBeenCalledWith("published_at", { ascending: false, nullsFirst: false });
+    expect(orderBlog).toHaveBeenCalledWith("created_at", { ascending: false });
     expect(posts).toHaveLength(1);
     expect(posts[0]).toMatchObject({ id: "bp1", title: "Hello World" });
   });

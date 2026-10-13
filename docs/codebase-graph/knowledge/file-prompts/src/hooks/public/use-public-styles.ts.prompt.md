@@ -49,6 +49,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/ButtonEffectsEditor.tsx::getButtonPreviewStyle (calls, medium)
 - <- src/components/public/AppMenu.tsx::AppMenu (calls, medium)
+- <- src/components/public/blog/BlogPostCta.tsx::BlogPostCta (calls, medium)
 - <- src/components/public/BottomCTA.tsx::getButtonStyle (calls, medium)
 - <- src/components/public/FloatingCTA.tsx::getButtonStyle (calls, medium)
 - <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
@@ -60,6 +61,7 @@
 - <- src/lib/public/footer-style.ts::getFooterBackgroundStyle (calls, medium)
 - <- src/components/editor/panels/ButtonEffectsEditor.tsx (imports, medium)
 - <- src/components/public/AppMenu.tsx (imports, medium)
+- <- src/components/public/blog/BlogPostCta.tsx (imports, medium)
 - <- src/components/public/BottomCTA.tsx (imports, medium)
 - <- src/components/public/FloatingCTA.tsx (imports, medium)
 - <- src/components/public/hero/HeroSection.tsx (imports, medium)

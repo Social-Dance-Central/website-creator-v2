@@ -112,11 +112,13 @@ INSERT INTO public.page_translations(page_id, locale, hero_content, meta_title, 
 
 INSERT INTO public.blog_posts(
   page_id, slug, title, content, excerpt, featured_image, featured_image_alt,
-  author, seo_title, seo_description, focus_keyword, published, published_at, tags
+  author, seo_title, seo_description, focus_keyword, published, published_at, tags,
+  cta_enabled, cta_text, cta_url
 ) VALUES (
   '60000000-0000-4000-8000-000000000001', 'post-1', 'Post Title', 'Body', 'Excerpt',
   'https://ex.test/feat.png', 'feat alt', 'Author', 'SEO Title', 'SEO Desc',
-  'keyword', true, now(), ARRAY['tag-a','tag-b']
+  'keyword', true, now(), ARRAY['tag-a','tag-b'],
+  true, 'Quiero saber más', '/contacto/'
 );
 
 -- (a) NON-ADMIN caller -> 42501 (insufficient_privilege).

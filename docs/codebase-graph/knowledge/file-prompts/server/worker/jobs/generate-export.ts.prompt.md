@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/generate-export.ts",
   "purpose": "Generate authorized site artifacts and publish an Admin-import-compatible full-page recovery JSON alongside GitHub site files.",
   "confidence": "verified",
-  "reviewed_hash": "259d8b4fdb37",
+  "reviewed_hash": "270096278d2e",
   "symbols": {
     "getSupabaseServiceClient": {
       "purpose": "Return a Supabase service-role client from env; throws if not configured",
@@ -36,7 +36,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-export.ts" language="ts" blast_radius="high" current_hash="259d8b4fdb37" review_status="verified">
+<file_context path="server/worker/jobs/generate-export.ts" language="ts" blast_radius="high" current_hash="270096278d2e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,6 +55,7 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/page-adapter.ts::rpcResponseToAppPage (calls, high)
 - -> server/shared/page-adapter.ts::serializeFullPageExport (calls, high)
+- -> server/shared/blog-order.ts::publishedBlogRowsNewestFirst (calls, medium)
 - -> server/shared/job-errors.ts::isNonRetryableJobError (calls, medium)
 - -> server/shared/job-errors.ts::userFacingJobError (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
@@ -63,6 +64,7 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 - -> server/worker/services/local-fs-sink.ts::getLocalSinkDir (calls, medium)
 - -> server/worker/services/local-fs-sink.ts::writeGeneratedFilesToLocalDir (calls, medium)
 - -> server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
+- -> server/shared/blog-order.ts (imports, medium)
 - -> server/shared/github-repository.ts (imports, medium)
 - -> server/shared/job-errors.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
@@ -103,7 +105,7 @@ Reauthorize the queued page/user pair before reading. A failed blog read aborts 
 - Media DiskFiles are read into memory (base64) INSIDE the try, before `finally` removes the temp dir; reading them after cleanup would fail.
 - Text files carry InMemoryFile's `"utf8"` tag; the push payload maps it to ExportFile's `"utf-8"` (dash) — the two encoding unions differ.
 - `supabaseAnonKey` (VITE_SUPABASE_PUBLISHABLE_KEY) is embedded in the exported site; the service-role key MUST NOT be passed to generateWebapp.
-- Blog posts are fetched once after the RPC. Only published rows feed the public webapp, while a repository publish writes all rows, including drafts, into root `full-page.json` using the same serializer as the Admin download/import flow.
+- Blog posts are fetched once after the RPC. Only published rows feed the public webapp, sorted published_at DESC NULLS LAST then created_at DESC via server/shared/blog-order.ts (listing, routes, sitemap and llms.txt follow this order); published_at does NOT gate visibility (no scheduling). A repository publish writes all rows, including drafts, into root `full-page.json` using the same serializer as the Admin download/import flow.
 - `full-page.json` is added only to repository-bound push files. Generate-only exports (no target repo) retain the public-site file set and do not acquire draft blog content.
 - Parse any queued target_repo using the shared repository-name schema, then compare it to fullPage.page.github_repo_name BEFORE adapting/generating. The shared adapter's settings JSONB fallback is not trusted. Null target_repo produces a generate-only export (terminal at `generated`); legacy JSONB-only targets require admin configuration.
 - Every Supabase call chains `.abortSignal(AbortSignal.timeout(...))` so a stalled data-plane call cannot hang forever (otherwise pg-boss's 3600s `expireInSeconds` would eventually dispatch a second concurrent `generate-export` for the same jobId). The small calls (job-row fetch, `user_can_edit_page`, blog_posts select) use `DATA_PLANE_TIMEOUT_MS` (30s), mirroring `server/collab/document-persistence.ts`/`projection.ts`. The heavier full-page assembly `get_full_page_service` uses `PAGE_ASSEMBLY_TIMEOUT_MS` (90s) because export is a background job; the RPC itself carries a server-side `statement_timeout` of 85s (migration `20260929000000_full_page_service_skip_blog.sql`) — just under the client ceiling — so a slow assembly returns a clean server error rather than orphaning a DB query. A timeout throws a plain `Error`/`AbortError`, NOT a `NonRetryableJobError`, so `isNonRetryableJobError` returns false and the catch block treats it as transient — status goes back to `queued` and pg-boss retries, rather than dead-lettering on a slow-but-recoverable DB.
