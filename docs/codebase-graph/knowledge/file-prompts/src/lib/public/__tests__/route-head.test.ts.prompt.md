@@ -18,6 +18,8 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/lib/public/route-head.ts
+- src/lib/public/schema-org.ts
+- src/lib/public/section-navigation.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>

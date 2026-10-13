@@ -30,6 +30,7 @@ import { SafeHtml } from "@/components/shared/SafeHtml";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { pageHasVisibleH1 } from "@/lib/public/page-h1";
 import { isHeroEffectivelyVisible } from "@/lib/public/hero-visibility";
+import { mainPageSections } from "@/lib/public/section-navigation";
 import type { Page, Section } from "@/types";
 
 
@@ -93,13 +94,6 @@ export function PublicLanding({
     },
   });
 
-  useSchemaOrg({
-    page,
-    logo: colors.logo,
-    currentLanguage,
-    enabledLanguages,
-    enabled: !isPreview,
-  });
   const styleSettings = useStyleSettings(page ?? {});
   // Load brand fonts on the main page. The prerendered home shell bakes only the
   // Google Fonts preconnect (scaffold.ts) and PublicLanding — unlike the sub-page
@@ -142,24 +136,20 @@ export function PublicLanding({
     [page],
   );
 
-  const sortedSections = useMemo(
-    () =>
-      sections
-        .filter((s) => {
-          // Page nodes are structural-only and render nothing on the main page.
-          // They must stay in `allVisibleSections` (the nav source) but never
-          // reach the render loop or the hero here.
-          if (s.type === "metadata") return false;
-          if (!s.show) return false;
-          if (s.navigation_mode === "page") return false;
-          if (s.navigation_mode === "hidden") {
-            return !s.hidden_location || s.hidden_location === "main";
-          }
-          return true;
-        })
-        .sort((a, b) => a.sort_order - b.sort_order),
-    [sections],
-  );
+  // Page nodes are structural-only and render nothing on the main page. They stay in
+  // `allVisibleSections` (the nav source) but never reach the render loop or the hero.
+  const sortedSections = useMemo(() => mainPageSections(sections), [sections]);
+
+  // Structured data for the HOME route: the FAQPage block is built from the sections
+  // this page renders (`sortedSections`), matching the baked head in route-head.ts.
+  useSchemaOrg({
+    page,
+    routeSections: sortedSections,
+    logo: colors.logo,
+    currentLanguage,
+    enabledLanguages,
+    enabled: !isPreview,
+  });
 
   const allVisibleSections = useMemo(
     () => sections.filter((s) => s.show).sort((a, b) => a.sort_order - b.sort_order),

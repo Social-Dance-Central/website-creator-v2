@@ -7,6 +7,7 @@
 import { useMemo, useCallback } from "react";
 import { toCSS } from "@/lib/colors";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
+import { hasPlainText } from "@/lib/public/rich-text";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
@@ -26,7 +27,7 @@ import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { buildBottomCtaProps, buildFloatingCtaProps } from "@/lib/public/cta-props";
-import { findSubPageSection } from "@/lib/public/section-navigation";
+import { findSubPageSection, subPageChildSections } from "@/lib/public/section-navigation";
 import { pageHasVisibleH1 } from "@/lib/public/page-h1";
 import { resolveAppConfig } from "@/lib/public/app-config";
 import { AppPageTitle } from "./AppPageTitle";
@@ -127,18 +128,17 @@ export function SectionPagePreview({
 
   const mainSection = useMemo(() => findSubPageSection(sections, slug), [sections, slug]);
 
-  const childSections = useMemo(() => {
+  const childSections = useMemo(
+    () => (mainSection ? subPageChildSections(sections, mainSection) : []),
+    [sections, mainSection],
+  );
+
+  // Sections this sub-page renders (the anchor unless it is a structural metadata
+  // node, then its hidden children) — also the source of the route's FAQPage JSON-LD.
+  const routeSections = useMemo(() => {
     if (!mainSection) return [];
-    return sections
-      .filter(
-        (s) =>
-          s.show &&
-          s.navigation_mode === "hidden" &&
-          s.hidden_location === "parent" &&
-          s.hidden_parent_id === mainSection.id,
-      )
-      .sort((a, b) => a.sort_order - b.sort_order);
-  }, [sections, mainSection]);
+    return mainSection.type === "metadata" ? childSections : [mainSection, ...childSections];
+  }, [mainSection, childSections]);
 
   // Per-sub-page SEO <head>. This is what gives each exported sub-page its own
   // title / description (the exported SPA renders this component, which is the only
@@ -180,6 +180,7 @@ export function SectionPagePreview({
   // route renders this component, so without it a sub-page would ship no JSON-LD.
   useSchemaOrg({
     page,
+    routeSections,
     logo: colors.logo,
     currentLanguage,
     enabledLanguages,
@@ -253,7 +254,7 @@ export function SectionPagePreview({
   const showFloatingCta = floatingOverride
     ? floatingOverride.floating_cta_show !== false && Boolean(floatingCtaProps.label)
     : Boolean(page.show_floating_cta && page.floating_cta_all_pages && floatingCtaProps.label);
-  const allSections = anchorIsMetadata ? [...childSections] : [mainSection, ...childSections];
+  const allSections = routeSections;
   // Existing Blog pages get the native listing until an editor adds a Blog section.
   // A deliberately hidden Blog section also suppresses the automatic listing.
   const hasBlogSection = mainSection.type === "blog" || sections.some((s) =>
@@ -314,7 +315,7 @@ export function SectionPagePreview({
               skipped when a content section below already renders a visible <h1>
               (title heading level "h1"), so the page never ends up with two H1s — while a
               page with no visible H1 still keeps this one canonical heading. */}
-          {anchorIsMetadata && !pageHasVisibleH1(allSections) && (
+          {anchorIsMetadata && !pageHasVisibleH1(allSections) && hasPlainText(mainSection.label) && (
             app.enabled && nodeContent?.show_page_title !== false ? (
               <AppPageTitle
                 title={mainSection.label}

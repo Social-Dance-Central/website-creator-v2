@@ -84,6 +84,58 @@ export function findSubPageSection(
   );
 }
 
+/**
+ * The sections the HOME page renders: shown, not a structural `metadata` page node,
+ * not a "page"-mode section (own route), and hidden sections only when they are
+ * located on the main page. Sorted by `sort_order`. Single source of truth shared
+ * by `PublicLanding` (render loop) and the per-route JSON-LD (`sectionsForRoute`).
+ */
+export function mainPageSections(sections: Section[]): Section[] {
+  return sections
+    .filter((s) => {
+      if (s.type === "metadata") return false;
+      if (!s.show) return false;
+      if (s.navigation_mode === "page") return false;
+      if (s.navigation_mode === "hidden") {
+        return !s.hidden_location || s.hidden_location === "main";
+      }
+      return true;
+    })
+    .sort((a, b) => a.sort_order - b.sort_order);
+}
+
+/**
+ * The shown hidden-children hanging off a sub-page's anchor section
+ * (`hidden_location === "parent"` + `hidden_parent_id === anchor.id`), sorted by
+ * `sort_order`. Shared by `SectionPagePreview` and `sectionsForRoute`.
+ */
+export function subPageChildSections(sections: Section[], anchor: Section): Section[] {
+  return sections
+    .filter(
+      (s) =>
+        s.show &&
+        s.navigation_mode === "hidden" &&
+        s.hidden_location === "parent" &&
+        s.hidden_parent_id === anchor.id,
+    )
+    .sort((a, b) => a.sort_order - b.sort_order);
+}
+
+/**
+ * Every section that renders on a route: `slug === null` is the home page,
+ * otherwise the sub-page at `slug` (its anchor — unless it is a structural
+ * `metadata` page node that renders nothing — followed by its hidden children).
+ * Unknown slug → `[]`. Mirrors exactly what `PublicLanding` / `SectionPagePreview`
+ * mount, so per-route SEO (FAQPage JSON-LD) agrees with the rendered DOM.
+ */
+export function sectionsForRoute(sections: Section[], slug: string | null): Section[] {
+  if (slug === null) return mainPageSections(sections);
+  const anchor = findSubPageSection(sections, slug);
+  if (!anchor) return [];
+  const children = subPageChildSections(sections, anchor);
+  return anchor.type === "metadata" ? children : [anchor, ...children];
+}
+
 /** Build the published href for scrolling to a section (page-aware, deep-linkable). */
 export function sectionHref(sectionId: string, sections: Section[]): string {
   const { slug } = sectionRoute(sectionId, sections);

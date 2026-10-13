@@ -303,3 +303,34 @@ describe("CardGridRow — renderSection cardColumns arg", () => {
     );
   });
 });
+
+// ---------------------------------------------------------------------------
+// Tests — empty titles render no heading element
+// ---------------------------------------------------------------------------
+describe("CardGridRow — empty title renders no heading", () => {
+  it.each([
+    ["empty string", ""],
+    ["whitespace", "   "],
+    ["markup only", "<p></p>"],
+  ])("emits no heading for %s, visible or hidden", (_name, label) => {
+    for (const show_title of [true, false]) {
+      const { container, unmount } = render(
+        <CardGridRow {...DEFAULT_PROPS} sections={[makeSection("s1", { label, show_title })]} />,
+      );
+      expect(container.querySelector("h1, h2, h3")).toBeNull();
+      expect(container.querySelector(".sr-only")).toBeNull();
+      // The card content still renders.
+      expect(container.querySelector('[data-testid="content-s1"]')).not.toBeNull();
+      unmount();
+    }
+  });
+
+  it("keeps the sr-only heading for a hidden-but-non-empty title", () => {
+    const { container } = render(
+      <CardGridRow {...DEFAULT_PROPS} sections={[makeSection("s1", { label: "Hidden", show_title: false })]} />,
+    );
+    const heading = container.querySelector("h2");
+    expect(heading?.className).toContain("sr-only");
+    expect(heading?.textContent).toBe("Hidden");
+  });
+});

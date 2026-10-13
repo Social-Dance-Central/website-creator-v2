@@ -6,14 +6,14 @@
   "path": "src/lib/public/page-h1.ts",
   "purpose": "Decide whether a set of rendered sections already produces a visible, non-empty <h1>, so a metadata-anchored sub-page can drop its sr-only canonical-heading fallback and avoid two H1s. Conservative by design: hidden or empty-label headings never count.",
   "confidence": "verified",
-  "reviewed_hash": "3a14da1d4d2a",
+  "reviewed_hash": "f81e9a78cd32",
   "symbols": {
     "heroTitleIsVisibleH1": {
       "purpose": "True when a hero section's own title (from its content bag) is a shown, non-empty h1 (title_heading_level h1, show_hero_title !== false, content title non-empty).",
       "confidence": "verified"
     },
     "nonEmpty": {
-      "purpose": "Guard: true only when a value is a string with non-whitespace content (rejects empty/whitespace labels that would emit an empty <h1>).",
+      "purpose": "Guard: true only when a value still has text after markup is stripped (hasPlainText) — rejects empty, whitespace and markup-only labels, matching the title renderers that emit no heading for them.",
       "confidence": "verified"
     },
     "pageHasVisibleH1": {
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/page-h1.ts" language="ts" blast_radius="medium" current_hash="3a14da1d4d2a" review_status="verified">
+<file_context path="src/lib/public/page-h1.ts" language="ts" blast_radius="medium" current_hash="f81e9a78cd32" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,7 +44,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] nonEmpty — Guard: true only when a value is a string with non-whitespace content (rejects empty/whitespace labels that would emit an empty <h1>). [verified]
+- [fn] nonEmpty — Guard: true only when a value still has text after markup is stripped (hasPlainText) — rejects empty, whitespace and markup-only labels, matching the title renderers that emit no heading for them. [verified]
 - [fn] standardTitleIsVisibleH1 — True when a non-spacer, non-metadata section's title header is a shown, non-empty h1 (title_heading_level h1, show_title !== false, label non-empty). [verified]
 - [fn] heroTitleIsVisibleH1 — True when a hero section's own title (from its content bag) is a shown, non-empty h1 (title_heading_level h1, show_hero_title !== false, content title non-empty). [verified]
 - [fn] sectionHasVisibleH1 — True when a single section renders a visible, non-empty <h1> via either its standard title header or (for hero sections) its own hero title. [verified]
@@ -54,10 +54,12 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/rich-text.ts::hasPlainText (calls, medium)
 - -> src/lib/public/section-fields.ts::readBool (calls, medium)
 - -> src/lib/public/section-fields.ts::readStr (calls, medium)
 - -> src/lib/public/section-fields.ts::sectionFields (calls, medium)
 - -> src/lib/section-layout-matrix.ts::isSpacerSection (calls, medium)
+- -> src/lib/public/rich-text.ts (imports, medium)
 - -> src/lib/public/section-fields.ts (imports, medium)
 - -> src/lib/section-layout-matrix.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -82,6 +84,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- "Empty" here is `hasPlainText` from rich-text.ts — the same predicate `SectionBlock` / `CardGridRow` use to skip a section-title heading entirely. If one side changes, change both via that shared predicate, or a heading the renderers skip would still suppress the sr-only fallback `<h1>` (zero H1s).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

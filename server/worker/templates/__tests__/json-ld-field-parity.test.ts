@@ -69,15 +69,15 @@ const exportFields = fieldAccesses(exportBody, "pageData");
 
 /**
  * Fields the live builder reads via `page.<field>` that `generateJsonLdSchemas`
- * has no equivalent for. Tracked gap (audit finding M4): `sections` drives
- * `buildFaqSchema`'s FAQPage block, which the export mirror never emits. Real
- * per-route output for every prerendered route is unaffected — the export
- * build splices in the SHARED, authoritative `buildRouteHead`/schema-org.ts
- * output via the ROUTE_HEAD marker (see `ENTRY_SERVER_TSX` in scaffold.ts);
- * `generateJsonLdSchemas` only backs the pre-prerender/non-prerendered shell.
- * Remove an entry here only once `generateJsonLdSchemas` is updated to match.
+ * has no equivalent for. Currently empty: the FAQPage block (route-scoped since the
+ * Clínica Ando SEO fix) is driven by the `sections` ARGUMENT of
+ * `buildSchemaOrgSchemas`, not a `page.<field>` read, and the route-agnostic CSR
+ * shell deliberately never emits a FAQPage (it cannot know the route; real per-route
+ * output comes from the SHARED `buildRouteHead`/schema-org.ts via the ROUTE_HEAD
+ * marker — see `ENTRY_SERVER_TSX` in scaffold.ts — and `useSchemaOrg` corrects it on
+ * hydration). Add an entry only with a reason.
  */
-const KNOWN_LIVE_ONLY_FIELDS = new Set<string>(["sections"]);
+const KNOWN_LIVE_ONLY_FIELDS = new Set<string>();
 
 /**
  * Fields `generateJsonLdSchemas` reads via `pageData.<field>` with no matching

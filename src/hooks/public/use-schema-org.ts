@@ -1,9 +1,11 @@
 import { useEffect } from "react";
-import type { Page } from "@/types";
+import type { Page, Section } from "@/types";
 import { buildSchemaOrgSchemas } from "@/lib/public/schema-org";
 
 interface UseSchemaOrgArgs {
   page: Page | null;
+  /** Sections rendered on the current route (drives the route-scoped FAQPage block). */
+  routeSections?: Section[];
   logo?: string;
   currentLanguage?: string;
   enabledLanguages?: string[];
@@ -31,6 +33,7 @@ const SCHEMA_ORG_SELECTOR = '[data-schema-org="true"]';
  */
 export function useSchemaOrg({
   page,
+  routeSections,
   logo,
   currentLanguage,
   enabledLanguages,
@@ -42,6 +45,7 @@ export function useSchemaOrg({
     const origin = typeof window !== "undefined" ? window.location.origin : "";
     const schemas = buildSchemaOrgSchemas({
       page,
+      sections: routeSections,
       logo,
       currentLanguage,
       enabledLanguages,
@@ -63,5 +67,5 @@ export function useSchemaOrg({
     return () => {
       document.querySelector(SCHEMA_ORG_SELECTOR)?.remove();
     };
-  }, [page, logo, currentLanguage, enabledLanguages, enabled]);
+  }, [page, routeSections, logo, currentLanguage, enabledLanguages, enabled]);
 }

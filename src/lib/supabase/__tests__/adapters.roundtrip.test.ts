@@ -320,3 +320,55 @@ describe("item schemas survive the strict page parse", () => {
     expect(parsed.futureField).toBe("keep-me");
   });
 });
+
+// ---------------------------------------------------------------------------
+// Local-SEO structured data: geo + opening hours (real shapes, not sentinels).
+//
+// `business_opening_hours` is an array of row objects (the other registry fields
+// are scalars), so it needs its own real-shape guard: the adapters must copy it
+// verbatim through settings jsonb, and the strict page parse must keep every row
+// key (incl. the stable `id`) on reload.
+// ---------------------------------------------------------------------------
+
+describe("business geo + opening hours survive save → load → pageSchema.parse", () => {
+  const hours = [
+    { id: "h1", days: ["Monday", "Tuesday", "Thursday"], opens: "09:00", closes: "13:30" },
+    { id: "h2", days: ["Saturday"], opens: "10:00", closes: "14:00" },
+  ];
+  const original = {
+    id: "page-1",
+    owner_id: "owner-1",
+    slug: "test-slug",
+    status: "draft",
+    default_language: "en",
+    hero_layout: "centered",
+    social_links: [],
+    sections: [],
+    business_latitude: "38.8403",
+    business_longitude: -0.1252,
+    business_opening_hours: hours,
+  } as unknown as Page;
+
+  const roundTripped = rpcResponseToAppPage(
+    writesToRpc(appPageToDbWrites(original)),
+  ) as unknown as Record<string, unknown>;
+
+  it("is stored in the settings jsonb registry, not dropped", () => {
+    expect(SETTINGS_JSONB_FIELDS).toEqual(
+      expect.arrayContaining(["business_latitude", "business_longitude", "business_opening_hours"]),
+    );
+  });
+
+  it("round-trips the exact values", () => {
+    expect(roundTripped.business_latitude).toBe("38.8403");
+    expect(roundTripped.business_longitude).toBe(-0.1252);
+    expect(roundTripped.business_opening_hours).toEqual(hours);
+  });
+
+  it("keeps every row key through the strict page parse (editor reload path)", () => {
+    const parsed = pageSchema.parse(roundTripped);
+    expect(parsed.business_latitude).toBe("38.8403");
+    expect(parsed.business_longitude).toBe(-0.1252);
+    expect(parsed.business_opening_hours).toEqual(hours);
+  });
+});

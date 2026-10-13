@@ -309,3 +309,70 @@ describe("PublicLanding — CTA visibility", () => {
     expect(getByText(/get tickets/i)).toBeTruthy();
   });
 });
+
+describe("PublicLanding — empty section titles render no heading element", () => {
+  const pageWith = (...sections: Section[]) =>
+    ({ ...MINIMAL_PAGE, sections }) as unknown as Page;
+  const headingsIn = (container: HTMLElement) =>
+    [...container.querySelectorAll("h1, h2, h3")].filter((h) => h.closest("#section-s1"));
+
+  it("emits no heading for an empty label even when the title is hidden (show_title=false)", () => {
+    const { container } = wrap(
+      <PublicLanding page={pageWith(makeSection({ id: "s1", label: "", show_title: false }))} />,
+    );
+    expect(container.querySelector("#section-s1")).not.toBeNull();
+    expect(headingsIn(container)).toHaveLength(0);
+    expect(container.querySelector("h2:empty")).toBeNull();
+  });
+
+  it("treats markup-only and whitespace labels as empty", () => {
+    for (const label of ["   ", "<p></p>", "<p>&nbsp;</p>"]) {
+      const { container, unmount } = wrap(
+        <PublicLanding page={pageWith(makeSection({ id: "s1", label, show_title: false }))} />,
+      );
+      expect(headingsIn(container)).toHaveLength(0);
+      unmount();
+    }
+  });
+
+  it("keeps the sr-only heading for a hidden-but-non-empty title", () => {
+    const { container } = wrap(
+      <PublicLanding page={pageWith(makeSection({ id: "s1", label: "Hidden", show_title: false }))} />,
+    );
+    const headings = headingsIn(container);
+    expect(headings).toHaveLength(1);
+    expect(headings[0]?.className).toContain("sr-only");
+    expect(headings[0]?.textContent).toBe("Hidden");
+  });
+
+  it("renders a normal visible heading for a shown, non-empty title", () => {
+    const { container } = wrap(<PublicLanding page={pageWith(makeSection({ id: "s1", label: "Visible" }))} />);
+    const headings = headingsIn(container);
+    expect(headings).toHaveLength(1);
+    expect(headings[0]?.className).not.toContain("sr-only");
+  });
+
+  it("an empty h1-level title is not a visible H1, so the fallback sr-only H1 is kept", () => {
+    const hiddenHero = {
+      ...MINIMAL_PAGE,
+      show_hero_section: false,
+      sections: [makeSection({ id: "s1", label: "<p></p>", title_heading_level: "h1" })],
+    } as unknown as Page;
+    const { container } = wrap(<PublicLanding page={hiddenHero} />);
+    const h1s = container.querySelectorAll("h1");
+    expect(h1s).toHaveLength(1);
+    expect(h1s[0]?.className).toContain("sr-only");
+    expect(h1s[0]?.textContent).toContain("My Event");
+  });
+});
+
+describe("PublicLanding — route-scoped structured data", () => {
+  it("passes the sections rendered on the home route (not page-mode sub-pages) to useSchemaOrg", async () => {
+    const { useSchemaOrg } = await import("@/hooks/public/use-schema-org");
+    const mocked = vi.mocked(useSchemaOrg);
+    mocked.mockClear();
+    wrap(<PublicLanding page={MINIMAL_PAGE} />);
+    const call = mocked.mock.calls.at(-1)?.[0];
+    expect(call?.routeSections?.map((s) => s.id)).toEqual(["about"]);
+  });
+});

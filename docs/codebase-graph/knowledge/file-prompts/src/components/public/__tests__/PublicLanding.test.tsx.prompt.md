@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/public/PublicLanding.tsx
+- src/hooks/public/use-schema-org.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>

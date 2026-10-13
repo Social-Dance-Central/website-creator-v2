@@ -36,3 +36,13 @@ export function toPlainText(value?: string | null): string {
     .replace(/\s+/g, " ")
     .trim();
 }
+
+/**
+ * True when `value` carries real text once markup (HTML tags, inline markdown,
+ * `&nbsp;`) is stripped. Section-title renderers use this to skip the heading element
+ * entirely instead of emitting an empty `<h2>` (audit tools flag it even when it is
+ * visually hidden), and `pageHasVisibleH1` uses it so both agree on what is "empty".
+ */
+export function hasPlainText(value?: string | null): boolean {
+  return toPlainText(value) !== "";
+}

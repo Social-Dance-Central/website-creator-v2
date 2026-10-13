@@ -1,5 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { goToSection, sectionRoute, sectionHref } from "@/lib/public/section-navigation";
+import {
+  goToSection,
+  sectionRoute,
+  sectionHref,
+  mainPageSections,
+  subPageChildSections,
+  sectionsForRoute,
+} from "@/lib/public/section-navigation";
 import type { Section } from "@/types";
 
 const inlineSection = { id: "abc", navigation_mode: "menu", page_slug: null } as unknown as Section;
@@ -163,5 +170,48 @@ describe("goToSection", () => {
     expect(navigate).not.toHaveBeenCalled();
     expect(scrollIntoView).toHaveBeenCalled();
     expect(replaceState).toHaveBeenCalledWith(null, "", "#section-abc");
+  });
+});
+
+describe("route section helpers", () => {
+  const mk = (o: Record<string, unknown>) => ({ show: true, sort_order: 0, type: "text", ...o }) as unknown as Section;
+  const all = [
+    mk({ id: "z-main", sort_order: 3, navigation_mode: "menu" }),
+    mk({ id: "a-main", sort_order: 1 }),
+    mk({ id: "meta", type: "metadata", sort_order: 2, navigation_mode: "page", page_slug: "about" }),
+    mk({ id: "child-b", sort_order: 6, navigation_mode: "hidden", hidden_location: "parent", hidden_parent_id: "meta" }),
+    mk({ id: "child-a", sort_order: 5, navigation_mode: "hidden", hidden_location: "parent", hidden_parent_id: "meta" }),
+    mk({ id: "child-off", show: false, navigation_mode: "hidden", hidden_location: "parent", hidden_parent_id: "meta" }),
+    mk({ id: "hidden-main", sort_order: 7, navigation_mode: "hidden", hidden_location: "main" }),
+    mk({ id: "hidden-unset", sort_order: 8, navigation_mode: "hidden" }),
+    mk({ id: "off", show: false }),
+    mk({ id: "own-page", navigation_mode: "page", page_slug: "pricing", sort_order: 9 }),
+    mk({ id: "hidden-page", navigation_mode: "hidden", hidden_location: "page", page_slug: "secret", sort_order: 10 }),
+  ];
+  const ids = (list: Section[]) => list.map((s) => s.id);
+
+  it("mainPageSections: shown, non-metadata, non-page sections incl. hidden→main, sorted", () => {
+    expect(ids(mainPageSections(all))).toEqual(["a-main", "z-main", "hidden-main", "hidden-unset"]);
+  });
+
+  it("subPageChildSections: shown hidden children of the anchor, sorted", () => {
+    expect(ids(subPageChildSections(all, all[2] as Section))).toEqual(["child-a", "child-b"]);
+  });
+
+  it("sectionsForRoute(null) is the home page", () => {
+    expect(ids(sectionsForRoute(all, null))).toEqual(ids(mainPageSections(all)));
+  });
+
+  it("sectionsForRoute(slug): a metadata anchor contributes only its children", () => {
+    expect(ids(sectionsForRoute(all, "about"))).toEqual(["child-a", "child-b"]);
+  });
+
+  it("sectionsForRoute(slug): a content anchor renders first, then its children", () => {
+    expect(ids(sectionsForRoute(all, "pricing"))).toEqual(["own-page"]);
+    expect(ids(sectionsForRoute(all, "secret"))).toEqual(["hidden-page"]);
+  });
+
+  it("sectionsForRoute: unknown slug has no sections", () => {
+    expect(sectionsForRoute(all, "nope")).toEqual([]);
   });
 });

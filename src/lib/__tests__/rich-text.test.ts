@@ -1,4 +1,4 @@
-import { richTextHtml, toPlainText } from "@/lib/public/rich-text";
+import { hasPlainText, richTextHtml, toPlainText } from "@/lib/public/rich-text";
 
 describe("richTextHtml", () => {
   it("returns empty string for empty/nullish input", () => {
@@ -44,5 +44,19 @@ describe("toPlainText", () => {
 
   it("decodes common entities and collapses whitespace", () => {
     expect(toPlainText("a &amp; b&nbsp;&nbsp;c")).toBe("a & b c");
+  });
+});
+
+describe("hasPlainText", () => {
+  it("is false for nullish, blank and markup-only values", () => {
+    for (const v of [undefined, null, "", "   ", "<p></p>", "<p> </p>", "<p>&nbsp;</p>", "<br>", "<h2></h2>"]) {
+      expect(hasPlainText(v)).toBe(false);
+    }
+  });
+
+  it("is true when any text survives stripping", () => {
+    for (const v of ["Hello", "<p>Hi</p>", "**bold**", "a", "[link](https://x.test)"]) {
+      expect(hasPlainText(v)).toBe(true);
+    }
   });
 });

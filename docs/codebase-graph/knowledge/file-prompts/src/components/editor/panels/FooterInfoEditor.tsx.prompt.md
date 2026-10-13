@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/FooterInfoEditor.tsx",
   "purpose": "Edit footer business information fields (name, description, address, email, phone, website) with translation-aware writes for the active editor language.",
   "confidence": "verified",
-  "reviewed_hash": "6e39abab0fd3",
+  "reviewed_hash": "7000e5f8bc43",
   "symbols": {
     "FooterInfoEditor": {
       "purpose": "Form editor for footer business fields; translatable fields (business_name, business_description) route through EditorLanguageContext; non-translatable fields (address, email, phone, website) always write to top-level Page",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/FooterInfoEditor.tsx" language="tsx" blast_radius="medium" current_hash="6e39abab0fd3" review_status="verified">
+<file_context path="src/components/editor/panels/FooterInfoEditor.tsx" language="tsx" blast_radius="medium" current_hash="7000e5f8bc43" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,14 +28,19 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] isCoordinateInvalid — A non-blank coordinate that does not parse to a finite number within ±limit. [docstring]
+- [fn] useDayLabels — Per-day short label (Spanish shows L M X J V S D) and full name (accessible name). [docstring]
+- [fn] OpeningHoursField — Compact list of opening-hours rows (weekday toggles + opens/closes), published as JSON-LD. [docstring]
 - [fn] FooterInfoEditor (exported) — Form editor for footer business fields; translatable fields (business_name, business_description) route through EditorLanguageContext; non-translatable fields (address, email, phone, website) always write to top-level Page [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
+- -> src/components/editor/shared/ToggleChip.tsx::ToggleChip (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
@@ -44,8 +49,11 @@
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
+- -> src/lib/public/schema-org.ts::parseCoordinate (calls, medium)
+- -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
+- -> src/components/editor/shared/ToggleChip.tsx (imports, medium)
 - -> src/components/ui/card.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
@@ -73,6 +81,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Local-SEO geo + hours: `business_latitude` / `business_longitude` (raw text; inline error via `parseCoordinate` from schema-org.ts when non-blank and not a finite number within +-90 / +-180) and `business_opening_hours` (internal `OpeningHoursField`: a `ChromeItemList` (not reorderable) of rows = weekday `ToggleChip`s (visible short label, `ariaLabel` = full day name) + `type="time"` Opens/Closes inputs; new row defaults Mon-Fri 09:00-18:00). Rows are written with a LIVE read-modify-write (`updatePage((live) => …)`), not from the render snapshot. Non-translatable, so they bypass `EditorLanguageContext`. schema-org.ts validates again at emit time (invalid rows are skipped, never block saving); the day names (`OPENING_HOURS_DAYS`) are the schema.org English names, the UI labels come from the editor locale.
 - `business_name` and `business_description` are translatable: when `isDefaultLanguage` is true they are written directly to top-level Page fields; when editing a non-default language they are written into `page.translations[langCode]` via `updateTranslation`. The default language's entry is never written to `translations[defaultLanguage]`.
 - Any handler that derives a WHOLE sub-object from the page and writes it back (`translations`, the `sections` array) MUST use the recipe form `updatePage((live) => …)`. The `page` prop is a render snapshot; deriving from it reverts every edit made between that render and the handler firing (C8). The non-default branch here builds `translations` from `updateTranslation(live, …)`.
 - The `updatePage` prop is typed `UpdatePage` (from @/store) so it can carry the recipe form; do not narrow it to `(u: Partial<Page>) => void`.

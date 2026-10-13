@@ -6,8 +6,12 @@
   "path": "src/lib/public/rich-text.ts",
   "purpose": "Provide richTextHtml() and toPlainText() to normalize subtitle/tagline fields that may contain Tiptap HTML or legacy inline markdown.",
   "confidence": "verified",
-  "reviewed_hash": "0d31ac6200d6",
+  "reviewed_hash": "4601d4f687b7",
   "symbols": {
+    "hasPlainText": {
+      "purpose": "True when a value still has text after markup/markdown/&nbsp; stripping; used so section-title renderers skip empty headings and pageHasVisibleH1 agrees with them.",
+      "confidence": "verified"
+    },
     "richTextHtml": {
       "purpose": "Pass HTML values through unchanged; upgrade legacy plain-text/markdown values via parseSimpleMarkdown so bold/italic/links still render.",
       "confidence": "verified"
@@ -23,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/rich-text.ts" language="ts" blast_radius="high" current_hash="0d31ac6200d6" review_status="verified">
+<file_context path="src/lib/public/rich-text.ts" language="ts" blast_radius="high" current_hash="4601d4f687b7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,6 +38,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] richTextHtml (exported) — Pass HTML values through unchanged; upgrade legacy plain-text/markdown values via parseSimpleMarkdown so bold/italic/links still render. [verified]
 - [fn] toPlainText (exported) — Strip HTML tags and inline markdown to plain text for SEO meta, OG tags, schema.org, and alt text; regex-based, no DOM required. [verified]
+- [fn] hasPlainText (exported) — True when a value still has text after markup/markdown/&nbsp; stripping; used so section-title renderers skip empty headings and pageHasVisibleH1 agrees with them. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -47,6 +52,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
 - <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)
 - <- src/components/public/hero/HeroMediaCard.tsx::HeroMediaCard (calls, medium)
 - <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
@@ -54,10 +60,14 @@
 - <- src/components/public/hero/layouts/LeftLayout.tsx::LeftLayout (calls, medium)
 - <- src/components/public/hero/layouts/MinimalLayout.tsx::MinimalLayout (calls, medium)
 - <- src/components/public/hero/layouts/StackedLayout.tsx::StackedLayout (calls, medium)
+- <- src/components/public/SectionBlock.tsx::SectionBlock (calls, medium)
+- <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/components/shared/RichTextContent.tsx::RichTextContent (calls, medium)
 - <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
+- <- src/lib/public/page-h1.ts::nonEmpty (calls, medium)
 - <- src/lib/public/schema-org.ts::buildSchemaOrgSchemas (calls, medium)
 - <- src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
+- <- src/components/public/CardGridRow.tsx (imports, medium)
 - <- src/components/public/FooterSection.tsx (imports, medium)
 - <- src/components/public/hero/HeroMediaCard.tsx (imports, medium)
 - <- src/components/public/hero/HeroSection.tsx (imports, medium)
@@ -65,8 +75,11 @@
 - <- src/components/public/hero/layouts/LeftLayout.tsx (imports, medium)
 - <- src/components/public/hero/layouts/MinimalLayout.tsx (imports, medium)
 - <- src/components/public/hero/layouts/StackedLayout.tsx (imports, medium)
+- <- src/components/public/SectionBlock.tsx (imports, medium)
+- <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/components/shared/RichTextContent.tsx (imports, medium)
 - <- src/lib/public/app-config.ts (imports, medium)
+- <- src/lib/public/page-h1.ts (imports, medium)
 - <- src/lib/public/schema-org.ts (imports, medium)
 - <- src/lib/public/subpage-head.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -84,6 +97,7 @@
 - HTML detection uses HTML_TAG_RE (/<\/?[a-z][\s\S]*>/i); any string with an HTML tag is treated as rich HTML — legacy markdown containing a literal "<" that isn't a tag would be misclassified.
 - toPlainText() is regex-only (no DOM) — safe for static export and SSR; it handles the common HTML entities (&amp; &lt; &gt; &nbsp;) but not the full entity set.
 - toPlainText() is the canonical source for SEO meta/OG/schema.org text — all such fields must route through it to strip markup.
+- hasPlainText() is the single definition of "this title/label is empty": `SectionBlock` and `CardGridRow` render NO heading element when it is false (an empty `<h2>` is flagged by audit tools even when sr-only), the sub-page fallback `<h1>` is gated on it, and `page-h1.ts` uses it so `pageHasVisibleH1` never counts a heading the renderers skip. Change the rule here, not per renderer.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

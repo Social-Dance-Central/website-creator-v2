@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { buildRouteHead } from "@/lib/public/route-head";
+import { buildSchemaOrgSchemas } from "@/lib/public/schema-org";
+import { mainPageSections } from "@/lib/public/section-navigation";
 import type { BlogPost, Page, Section } from "@/types";
 
 function basePage(overrides: Partial<Page> = {}): Page {
@@ -170,5 +172,108 @@ describe("buildRouteHead — languages", () => {
     expect(model.currentLanguage).toBe("es");
     expect(model.lang).toBe("es");
     expect(model.enabledLanguages).toEqual(["es", "en"]);
+  });
+});
+
+describe("buildRouteHead — route-scoped FAQPage JSON-LD", () => {
+  const faq = (id: string, q: string, extra: Record<string, unknown> = {}) =>
+    ({
+      id,
+      type: "info",
+      show: true,
+      label: q,
+      sort_order: 0,
+      content: { items: [{ title: q, content: `${q} answer` }] },
+      ...extra,
+    }) as unknown as Section;
+  const names = (schemas: Array<Record<string, unknown>>) =>
+    (schemas.find((s) => s["@type"] === "FAQPage")?.mainEntity as Array<{ name: string }> | undefined)?.map(
+      (q) => q.name,
+    );
+
+  const sections = [
+    faq("home-faq", "Home Q", { navigation_mode: "menu", sort_order: 1 }),
+    // Page-node (metadata) anchor for /clinica: renders nothing itself, its content hangs off it.
+    {
+      id: "p-clinica",
+      type: "metadata",
+      show: true,
+      label: "Clínica",
+      page_slug: "clinica",
+      navigation_mode: "page",
+      sort_order: 2,
+      content: {},
+    } as unknown as Section,
+    faq("clinica-faq", "Clinica Q", {
+      navigation_mode: "hidden",
+      hidden_location: "parent",
+      hidden_parent_id: "p-clinica",
+      sort_order: 3,
+    }),
+    faq("clinica-faq-2", "Clinica Q2", {
+      navigation_mode: "hidden",
+      hidden_location: "parent",
+      hidden_parent_id: "p-clinica",
+      sort_order: 4,
+    }),
+    {
+      id: "p-contacto",
+      type: "metadata",
+      show: true,
+      label: "Contacto",
+      page_slug: "contacto",
+      navigation_mode: "page",
+      sort_order: 5,
+      content: {},
+    } as unknown as Section,
+    // An info section that is itself a page anchor (not metadata) renders on its own route.
+    faq("faq-page", "Page Q", { page_slug: "faq", navigation_mode: "page", sort_order: 6 }),
+    faq("hidden-faq", "Hidden Q", {
+      show: false,
+      navigation_mode: "hidden",
+      hidden_location: "parent",
+      hidden_parent_id: "p-contacto",
+      sort_order: 7,
+    }),
+  ];
+  const page = basePage({ sections });
+
+  it("home: FAQ from the sections rendered on the main page only", () => {
+    expect(names(buildRouteHead("/", page, []).schemas)).toEqual(["Home Q"]);
+  });
+
+  it("sub-page: its own hidden children, concatenated, never the home FAQ", () => {
+    expect(names(buildRouteHead("/clinica", page, []).schemas)).toEqual(["Clinica Q", "Clinica Q2"]);
+  });
+
+  it("sub-page whose anchor is itself an info section uses that section", () => {
+    expect(names(buildRouteHead("/faq", page, []).schemas)).toEqual(["Page Q"]);
+  });
+
+  it("sub-page without visible info sections emits NO FAQPage (not the document's first)", () => {
+    const { schemas } = buildRouteHead("/contacto", page, []);
+    expect(schemas.some((s) => s["@type"] === "FAQPage")).toBe(false);
+    expect(schemas.some((s) => s["@type"] === "WebSite")).toBe(true);
+  });
+
+  it("unknown slug emits no FAQPage", () => {
+    expect(names(buildRouteHead("/nope", page, []).schemas)).toBeUndefined();
+  });
+
+  it("blog index and blog posts never emit a FAQPage", () => {
+    expect(names(buildRouteHead("/blog", page, []).schemas)).toBeUndefined();
+    expect(names(buildRouteHead("/blog/hello-world", page, [post()]).schemas)).toBeUndefined();
+  });
+
+  it("agrees with the hydration builder args: home sections = mainPageSections", () => {
+    const model = buildRouteHead("/", page, []);
+    const hydrated = buildSchemaOrgSchemas({
+      page,
+      sections: mainPageSections(sections),
+      currentLanguage: "en",
+      enabledLanguages: ["en"],
+      origin: "https://example.com",
+    });
+    expect(names(hydrated)).toEqual(names(model.schemas));
   });
 });

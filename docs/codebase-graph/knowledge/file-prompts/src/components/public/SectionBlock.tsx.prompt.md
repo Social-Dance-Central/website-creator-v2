@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionBlock.tsx",
   "purpose": "Render a full-width section with themed wrapper, title, subtitle and content while keeping spacer sections visually empty.",
   "confidence": "verified",
-  "reviewed_hash": "0155151ba284",
+  "reviewed_hash": "26fed3e3e361",
   "symbols": {
     "SectionBlock": {
       "purpose": "Apply section background/card/spacing settings and shared style getters, then render accessible headings and section content.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionBlock.tsx" language="tsx" blast_radius="medium" current_hash="0155151ba284" review_status="verified">
+<file_context path="src/components/public/SectionBlock.tsx" language="tsx" blast_radius="medium" current_hash="26fed3e3e361" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,6 +42,7 @@
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/public/alignment-classes.ts::getAlignmentClasses (calls, medium)
 - -> src/lib/public/pricing-layout.ts::pricingCardMaxWidthClass (calls, medium)
+- -> src/lib/public/rich-text.ts::hasPlainText (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
 - -> src/lib/public/title-heading.ts::getTitleSizeClasses (calls, medium)
 - -> src/lib/section-layout-matrix.ts::isEmbedSection (calls, medium)
@@ -53,6 +54,7 @@
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/alignment-classes.ts (imports, medium)
 - -> src/lib/public/pricing-layout.ts (imports, medium)
+- -> src/lib/public/rich-text.ts (imports, medium)
 - -> src/lib/public/simple-markdown.ts (imports, medium)
 - -> src/lib/public/title-heading.ts (imports, medium)
 - -> src/lib/section-layout-matrix.ts (imports, medium)
@@ -76,6 +78,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The section title `<h1|h2|h3>` is rendered ONLY when `hasPlainText(section.label)` (markup-stripped text is non-empty). A hidden (`show_title === false`) but non-empty title keeps its `sr-only` heading for SEO/a11y; an EMPTY title never emits a heading element at all (audit tools flag `<h2 class="sr-only"></h2>`; an empty visible heading also self-collapsed its margins into a gap under the navbar). `CardGridRow` applies the same rule and `page-h1.ts` uses the same predicate, so `pageHasVisibleH1` never counts a heading that is not rendered.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
