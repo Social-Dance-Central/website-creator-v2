@@ -4,6 +4,8 @@ import { ArrowRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { usePublicLanguageCode } from "../PublicLanguageContext";
 import { compareBlogPostsNewestFirst, formatBlogDate } from "@/lib/public/blog-posts";
+import { hasPlainText } from "@/lib/public/rich-text";
+import { t } from "@/lib/public/ui-strings";
 import type { Section, BlogPost } from "@/types";
 
 interface EffectiveColors {
@@ -137,7 +139,11 @@ export default function BlogSection({
   onBlogNavigate,
 }: BlogSectionProps) {
   const content = (section as { content?: Record<string, unknown> }).content ?? {};
-  const title = typeof content.title === "string" ? content.title : "Latest Posts";
+  const language = usePublicLanguageCode();
+  // Unset title → translated default; a deliberately blank title → no heading at all
+  // (never an empty <h2>, which SEO audits flag).
+  const title = typeof content.title === "string" ? content.title : t("blogLatestPosts", language);
+  const hasTitle = hasPlainText(title);
   const layout = typeof content.blogLayout === "string" ? content.blogLayout : "grid";
   const showViewAll = content.showViewAll !== false;
 
@@ -155,20 +161,24 @@ export default function BlogSection({
   if (posts.length === 0) {
     return (
       <div className="text-center py-8">
-        <h2 className="text-2xl md:text-3xl font-bold mb-4" style={{ color: effectiveColors?.heading }}>
-          {title}
-        </h2>
-        <p style={{ color: effectiveColors?.secondaryText }}>No posts published yet.</p>
+        {hasTitle && (
+          <h2 className="text-2xl md:text-3xl font-bold mb-4" style={{ color: effectiveColors?.heading }}>
+            {title}
+          </h2>
+        )}
+        <p style={{ color: effectiveColors?.secondaryText }}>{t("blogNoPosts", language)}</p>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl md:text-3xl font-bold" style={{ color: effectiveColors?.heading }}>
-          {title}
-        </h2>
+      <div className={`flex items-center ${hasTitle ? "justify-between" : "justify-end"}`}>
+        {hasTitle && (
+          <h2 className="text-2xl md:text-3xl font-bold" style={{ color: effectiveColors?.heading }}>
+            {title}
+          </h2>
+        )}
         {showViewAll && !isPreview && (
           <a
             href="/blog"
@@ -181,7 +191,7 @@ export default function BlogSection({
               }
             }}
           >
-            View All
+            {t("blogViewAll", language)}
             <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
           </a>
         )}

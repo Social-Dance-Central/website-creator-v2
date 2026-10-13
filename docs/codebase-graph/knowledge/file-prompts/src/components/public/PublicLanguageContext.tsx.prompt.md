@@ -46,6 +46,7 @@
 - <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogCard (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogListCard (calls, medium)
+- <- src/components/public/sections/BlogSection.tsx::BlogSection (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
