@@ -6,7 +6,7 @@
   "path": "src/lib/public/section-spacing.ts",
   "purpose": "Map a section's spacing_to_next field (minimal/default/large) to the top/bottom padding Tailwind classes shared by SectionWrapper and CardGridRow, so the inter-section gap is configurable.",
   "confidence": "verified",
-  "reviewed_hash": "271f98a74fe3",
+  "reviewed_hash": "b7fff44906bd",
   "symbols": {
     "bottomPadClass": {
       "purpose": "Bottom padding class for a section driven by its own spacing_to_next: minimal->pb-0, large->big, else the variant default.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/section-spacing.ts" language="ts" blast_radius="medium" current_hash="271f98a74fe3" review_status="verified">
+<file_context path="src/lib/public/section-spacing.ts" language="ts" blast_radius="medium" current_hash="b7fff44906bd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -88,7 +88,7 @@
   (`max-w-4xl` centered ≈ ~192px/side at 1280px). Never raise "large" past that.
   NOTE: because absence now means "small", callers that let users pick edge-to-edge must
   store the literal "none" (see InsetPicker), not clear the field.
-- `topPadClass(collapseTop, variant, compact)`: `compact` (first BOXED block under the navbar) is `pt-4 sm:pt-6 md:pt-8` for both variants; `collapseTop` wins over it.
+- BOXED blocks (card / card-grid row) never collapse to 0: `topPadClass(collapseTop, variant, compact)` with `compact` → `pt-4 sm:pt-6 md:pt-8`, and `bottomPadClass("minimal", variant, boxed=true)` → `pb-4 sm:pb-6 md:pb-8` (both variants). Only full-bleed blocks go to `pt-0`/`pb-0`. `collapseTop` wins over `compact`.
 - `selfPaddedBottomPadClass` (full-width hero): `pb-0` for unset/default/minimal, the regular "large" gap for "large". Self-padded sections always get `pt-0` from the wrapper.
 - `isSvgDivider` is the single predicate deciding divider placement: wave/slant/curve/triangle have real height and render INSIDE the band; glow/shadow are zero-height seam overlays rendered after it.
 <!-- SEMANTIC:END invariants -->

@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionWrapper.tsx",
   "purpose": "Render each page section's background, card chrome, entrance animation, divider, and preview edit button based on layout type and per-section effect/background config.",
   "confidence": "verified",
-  "reviewed_hash": "7571691b5f57",
+  "reviewed_hash": "c3c3e9a6be67",
   "symbols": {
     "getBackgroundStyle": {
       "purpose": "verified",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" blast_radius="medium" current_hash="7571691b5f57" review_status="verified">
+<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" blast_radius="medium" current_hash="c3c3e9a6be67" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -99,7 +99,7 @@
 - `cardBgMediaEl` (the card-background IMAGE layer, `cardBackgroundType === "image"`) renders — gated `!isBorderless` — in BOTH card branches: the card-grid box AND the non-grid default `layout === "card"` box. It must stay symmetric with `cardVideoEl`, which already rendered in both; a card-background image previously only painted inside a card-grid row and was invisible on a standalone (non-grid) card layout.
 - Vertical padding split (non-grid): the TOP padding is on the `<section>`; the BOTTOM padding is on the inner content container. An SVG divider (`isSvgDivider`: wave/slant/curve/triangle) renders INSIDE the `<section>` after that container (wrapped `relative z-[2]`), so the shape sits flush with the band's bottom edge and cuts into the section's own background. Zero-height `glow`/`shadow` dividers still render AFTER the section (inside an `overflow-hidden` band they would be clipped). Never move SVG dividers back out of the band: as a separate in-flow strip their see-through areas showed the page background — a flat ~64px band that "minimal" spacing could not remove.
 - `selfPadded` (set by SectionBlock for a full-width `hero` with no visible section title): the wrapper adds no top padding, no bottom padding except an explicit "large" (`selfPaddedBottomPadClass`), and no side inset — the hero layout owns its symmetric padding, min-height and container.
-- `compactTop` (first boxed block under the navbar, from buildSectionBlocks) → `topPadClass(collapseTop, "standard", true)`; `collapseTop` wins.
+- `compactTop` (boxed block whose top would collapse — first under the navbar or after a "minimal" block; from buildSectionBlocks) → `topPadClass(collapseTop, "standard", true)`; `collapseTop` wins. A `card` layout (not `flushToNav`) passes `boxed` to `bottomPadClass`, so its own "minimal" keeps a compact bottom inset too.
 - Anchor landing: both section roots use `scroll-mt-[var(--nav-offset,4rem)]` — the real sticky-navbar height published by NavigationHeader (4rem fallback before it measures / in prerendered HTML).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

@@ -15,10 +15,11 @@
  * PURE function (no hooks) that renders shared `public/` components, so it ships
  * to exports via the auto-collector.
  *
- * First block under the navbar (`collapseFirstTop`): a full-bleed band (full-width
- * layout, or any block made `flushToNav`) sits flush with `pt-0`; a BOXED block
- * (single card / card-grid row) gets a compact top inset (`compactTop`) so the
- * card floats just below the navbar instead of touching it.
+ * Collapsed edges (first block under the navbar via `collapseFirstTop`, or either
+ * side of a "minimal" seam): a full-bleed band (full-width layout, or any block
+ * made `flushToNav`) goes to 0; a BOXED block (single card / card-grid row) keeps a
+ * compact inset (`compactTop` / boxed `bottomPadClass`) so a card never touches
+ * the navbar or an adjacent band.
  */
 
 import type { ReactNode } from "react";
@@ -122,18 +123,19 @@ export function buildSectionBlocks(
     // Deliberately narrower than `collapseTop`, which also fires after any
     // "minimal"-spacing section and must keep its padding-only behavior.
     const flushToNav = isFirst && (flushFirstToNav ?? collapseFirstTop) === true;
-    // The first emitted block, when `collapseFirstTop` is set (home page with the
-    // main hero hidden, every sub-page), must not leave an empty band under the
-    // navbar. A full-bleed first block (full-width layout, or made `flushToNav`)
-    // sits flush (`pt-0`); a BOXED one (card / card-grid row keeping its card
-    // chrome) gets a compact top inset instead, since `pt-0` glues the card's
-    // border to the navbar. Any other block collapses only after a
-    // "minimal"-spacing previous block.
-    const boxed = section.layout === "card" || isCardGridLayout(section.layout);
-    const underNav = isFirst && collapseFirstTop === true;
-    const collapseTop =
-      (underNav && (flushToNav || !boxed)) || prevControlling?.spacing_to_next === "minimal";
-    const compactTop = underNav && boxed && !flushToNav;
+    // A block's top collapses when it is the first block under the navbar with
+    // `collapseFirstTop` set (home page with the main hero hidden, every sub-page —
+    // no empty band under the navbar) or when the previous block chose "minimal".
+    // A full-bleed block (full-width layout, or made `flushToNav`) then sits flush
+    // (`pt-0`); a BOXED one (card / card-grid row keeping its card chrome) gets a
+    // compact inset instead, since `pt-0` glues the card's border to the navbar
+    // or to the band above it.
+    const collapses =
+      (isFirst && collapseFirstTop === true) || prevControlling?.spacing_to_next === "minimal";
+    const keepsInset =
+      (section.layout === "card" || isCardGridLayout(section.layout)) && !flushToNav;
+    const collapseTop = collapses && !keepsInset;
+    const compactTop = collapses && keepsInset;
     const cols = getCardGridColumns(section.layout);
     if (cols) {
       const group: Section[] = [section];

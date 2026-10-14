@@ -417,3 +417,49 @@ describe("SectionPagePreview — in-page hero band owns its spacing", () => {
     expect(container.querySelector("#section-hero-band")?.className).toContain("pt-8 sm:pt-12 md:pt-16");
   });
 });
+
+describe("SectionPagePreview — Minimal seams: full-bleed touches, boxed keeps a compact inset", () => {
+  const anchor = makeSection({
+    id: "venue",
+    type: "metadata",
+    label: "Venue",
+    navigation_mode: "hidden",
+    hidden_location: "page",
+    page_slug: "venue",
+    sort_order: 0,
+  });
+  const child = (id: string, sort: number, overrides: Partial<Section>) =>
+    makeSection({
+      id,
+      label: id,
+      navigation_mode: "hidden",
+      hidden_location: "parent",
+      hidden_parent_id: "venue",
+      sort_order: sort,
+      ...overrides,
+    } as Partial<Section> & { id: string });
+
+  it("gives a CARD after a minimal full-width band a compact top (never glued to the band)", () => {
+    const band = child("band", 1, { layout: "full-width", spacing_to_next: "minimal" });
+    const card = child("card", 2, { layout: "card" });
+    const page = { ...MINIMAL_PAGE, sections: [anchor, band, card] } as unknown as Page;
+    const { container } = wrap(<SectionPagePreview page={page} slug="venue" />);
+    expect(container.querySelector("#section-card")?.className).toContain("pt-4 sm:pt-6 md:pt-8");
+  });
+
+  it("collapses a FULL-WIDTH section after a minimal section to pt-0", () => {
+    const band = child("band", 1, { layout: "full-width", spacing_to_next: "minimal" });
+    const band2 = child("band2", 2, { layout: "full-width" });
+    const page = { ...MINIMAL_PAGE, sections: [anchor, band, band2] } as unknown as Page;
+    const { container } = wrap(<SectionPagePreview page={page} slug="venue" />);
+    expect(container.querySelector("#section-band2")?.className).toContain("pt-0");
+  });
+
+  it("keeps a compact bottom inset on a minimal CARD (not pb-0)", () => {
+    const card = child("card", 1, { layout: "card", spacing_to_next: "minimal" });
+    const page = { ...MINIMAL_PAGE, sections: [anchor, card] } as unknown as Page;
+    const { container } = wrap(<SectionPagePreview page={page} slug="venue" />);
+    const inner = container.querySelector("#section-card")?.firstElementChild;
+    expect(inner?.className).toContain("pb-4 sm:pb-6 md:pb-8");
+  });
+});

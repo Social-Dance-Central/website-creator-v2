@@ -50,6 +50,18 @@ describe("topPadClass", () => {
   });
 });
 
+describe("bottomPadClass — boxed (card / card-grid row)", () => {
+  it("keeps a compact inset instead of 0 for minimal, so the card never touches the next band", () => {
+    expect(bottomPadClass("minimal", "standard", true)).toBe("pb-4 sm:pb-6 md:pb-8");
+    expect(bottomPadClass("minimal", "grid", true)).toBe("pb-4 sm:pb-6 md:pb-8");
+  });
+
+  it("leaves default and large unchanged", () => {
+    expect(bottomPadClass(undefined, "standard", true)).toBe(bottomPadClass(undefined));
+    expect(bottomPadClass("large", "grid", true)).toBe(bottomPadClass("large", "grid"));
+  });
+});
+
 describe("selfPaddedBottomPadClass", () => {
   it("adds no wrapper padding for minimal/default (the hero pads itself)", () => {
     expect(selfPaddedBottomPadClass(undefined)).toBe("pb-0");

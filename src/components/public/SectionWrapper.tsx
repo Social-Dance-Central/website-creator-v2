@@ -404,7 +404,9 @@ export function SectionWrapper({
   // than on the <section>. Without a divider the two are visually identical.
   const svgDividerInBand = hasDivider && isSvgDivider(dividerType);
   const topPad = selfPadded ? "pt-0" : topPadClass(collapseTop, "standard", compactTop);
-  const bottomPad = selfPadded ? selfPaddedBottomPadClass(spacingToNext) : bottomPadClass(spacingToNext);
+  const bottomPad = selfPadded
+    ? selfPaddedBottomPadClass(spacingToNext)
+    : bottomPadClass(spacingToNext, "standard", layout === "card" && !flushToNav);
   const groupClass = isPreview && onEditSection ? "group" : "";
 
   if (isCardGridLayout(layout)) {

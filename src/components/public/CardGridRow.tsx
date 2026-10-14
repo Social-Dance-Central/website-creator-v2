@@ -160,7 +160,7 @@ export function CardGridRow({
             overlayOpacity={imageBand.overlay_opacity ?? 50}
           />
         )}
-        <div className={`${flushToNav ? "w-full px-0" : "container mx-auto px-4"} ${topPadClass(collapseTop, "grid", compactTop)} ${bottomPadClass(lastSection?.spacing_to_next, "grid")} relative z-[1]`}>
+        <div className={`${flushToNav ? "w-full px-0" : "container mx-auto px-4"} ${topPadClass(collapseTop, "grid", compactTop)} ${bottomPadClass(lastSection?.spacing_to_next, "grid", !flushToNav)} relative z-[1]`}>
         <div className={`${containerClass} gap-3 sm:gap-4 md:gap-6 ${getContainerMaxWidth(columns)} mx-auto`}>
           {sections.map((section) => {
             const baseSpan = getCardSpan(section.card_span, columns);

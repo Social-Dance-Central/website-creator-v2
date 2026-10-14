@@ -939,7 +939,7 @@
   "Migration failed": "Error en la migración",
   "Minimal": "Minimalista",
   "Minimal (No Media)": "Minimalista (sin contenido multimedia)",
-  "Minimal merges this with the next section; Large adds a big gap.": "Mínimo une esta sección con la siguiente; Grande añade un espacio amplio.",
+  "Minimal: full-width sections touch, cards keep a small gap. Large adds a big gap.": "Mínimo: las secciones a ancho completo se tocan, las tarjetas mantienen un pequeño margen. Grande añade un espacio amplio.",
   "Minimum time (seconds)": "Tiempo mínimo (segundos)",
   "Mobile — click for tablet": "Móvil — haz clic para tablet",
   "Modern": "Moderno",

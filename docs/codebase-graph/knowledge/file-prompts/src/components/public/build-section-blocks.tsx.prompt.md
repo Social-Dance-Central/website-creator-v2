@@ -6,7 +6,7 @@
   "path": "src/components/public/build-section-blocks.tsx",
   "purpose": "Pack ordered public sections into span-aware card rows and full-width blocks with zero-height preview insertion gaps, collapsed minimal spacing and the first-block-under-navbar rule.",
   "confidence": "verified",
-  "reviewed_hash": "33b69d5d09ec",
+  "reviewed_hash": "b4ac01d17548",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/build-section-blocks.tsx" language="tsx" blast_radius="medium" current_hash="33b69d5d09ec" review_status="verified">
+<file_context path="src/components/public/build-section-blocks.tsx" language="tsx" blast_radius="medium" current_hash="b4ac01d17548" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -64,7 +64,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- A block's `collapseTop` (→ `pt-0`, sits flush with what's above) is set when either the previous block chose `spacing_to_next === "minimal"` OR it is the FIRST emitted block, the caller passed `collapseFirstTop: true`, AND that block is full-bleed (full-width layout, or made `flushToNav`). A BOXED first block (`card` / card-grid row) that keeps its card chrome gets `compactTop` (a small `pt-4 sm:pt-6 md:pt-8` inset) instead: `pt-0` glued the card's border to the navbar, while the full default read as an empty band. `PublicLanding` passes `collapseFirstTop: !isHeroEffectivelyVisible(page)` (hidden OR effectively-empty hero). `SectionPagePreview` always passes `collapseFirstTop: true` (sub-pages have no hero, so the first section must not leave an empty top-padding band under the navbar).
+- A block's `collapseTop` (→ `pt-0`, sits flush with what's above) is set when either the previous block chose `spacing_to_next === "minimal"` OR it is the FIRST emitted block, the caller passed `collapseFirstTop: true`, AND that block is full-bleed (full-width layout, or made `flushToNav`). Whenever a top would collapse (first block under the navbar OR after a "minimal" block), a BOXED block (`card` / card-grid row keeping its card chrome) gets `compactTop` (a small `pt-4 sm:pt-6 md:pt-8` inset) instead of `pt-0`: `pt-0` glued the card's border to the navbar or to the band above it, while the full default read as an empty band. Boxed bottoms behave the same (see section-spacing `bottomPadClass(..., boxed)`). `PublicLanding` passes `collapseFirstTop: !isHeroEffectivelyVisible(page)` (hidden OR effectively-empty hero). `SectionPagePreview` always passes `collapseFirstTop: true` (sub-pages have no hero, so the first section must not leave an empty top-padding band under the navbar).
 - `flushToNav` (FIRST block only → full-bleed edge-to-edge, drops card inset/padding/radius as a hero replacement) is decoupled from `collapseTop` via the optional `flushFirstToNav` dep, which DEFAULTS to `collapseFirstTop`. The home page leaves it unset (first section full-bleeds as the hidden-hero replacement); `SectionPagePreview` passes `flushFirstToNav: false` so sub-page first sections collapse their top padding but KEEP their card chrome.
 - The editor-only `AddSectionGap` is pushed after EVERY block in preview (including after "minimal" sections): it is a zero-height overlay, so the preview's vertical spacing equals the published spacing. Never reintroduce an in-flow gap element here.
 <!-- SEMANTIC:END invariants -->

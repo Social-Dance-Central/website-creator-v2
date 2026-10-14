@@ -30,25 +30,35 @@ const DEFAULT_BOTTOM: Record<SpacingVariant, string> = {
   grid: "pb-8 md:pb-12",
 };
 
-/** Bottom padding for this section, driven by its own `spacing_to_next`. */
-export function bottomPadClass(spacing: SpacingToNext, variant: SpacingVariant = "standard"): string {
-  if (spacing === "minimal") return "pb-0";
+/** The compact inset a BOXED block (card / card-grid row) gets where a full-bleed
+ *  block would collapse to 0: a card never touches a band edge or the navbar. */
+const COMPACT_TOP = "pt-4 sm:pt-6 md:pt-8";
+const COMPACT_BOTTOM = "pb-4 sm:pb-6 md:pb-8";
+
+/** Bottom padding for this section, driven by its own `spacing_to_next`.
+ *  `boxed` (card / card-grid row): "minimal" keeps a compact inset instead of 0. */
+export function bottomPadClass(
+  spacing: SpacingToNext,
+  variant: SpacingVariant = "standard",
+  boxed = false,
+): string {
+  if (spacing === "minimal") return boxed ? COMPACT_BOTTOM : "pb-0";
   if (spacing === "large") return "pb-16 sm:pb-24 md:pb-28"; // ~64 → 112px
   return DEFAULT_BOTTOM[variant];
 }
 
 /** Top padding for this section; collapsed to 0 when the PREVIOUS section chose
- *  "minimal" so the two sit flush. `compact` (first BOXED block under the navbar —
- *  a card / card-grid row with no hero above it) is a small inset (~16 → 32px):
- *  the full default read as an empty band under the navbar, but `pt-0` glued the
- *  card's border to the navbar. `collapseTop` wins over `compact`. */
+ *  "minimal" (or it is a full-bleed first block under the navbar) so the two sit
+ *  flush. `compact` is the BOXED equivalent of that collapse (a card / card-grid
+ *  row): a small inset (~16 → 32px) instead of 0, so the card never touches the
+ *  band above it or the navbar. `collapseTop` wins over `compact`. */
 export function topPadClass(
   collapseTop: boolean,
   variant: SpacingVariant = "standard",
   compact = false,
 ): string {
   if (collapseTop) return "pt-0";
-  if (compact) return "pt-4 sm:pt-6 md:pt-8";
+  if (compact) return COMPACT_TOP;
   return DEFAULT_TOP[variant];
 }
 
