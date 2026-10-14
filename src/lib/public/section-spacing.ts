@@ -38,9 +38,42 @@ export function bottomPadClass(spacing: SpacingToNext, variant: SpacingVariant =
 }
 
 /** Top padding for this section; collapsed to 0 when the PREVIOUS section chose
- *  "minimal" so the two sit flush. */
-export function topPadClass(collapseTop: boolean, variant: SpacingVariant = "standard"): string {
-  return collapseTop ? "pt-0" : DEFAULT_TOP[variant];
+ *  "minimal" so the two sit flush. `compact` (first BOXED block under the navbar —
+ *  a card / card-grid row with no hero above it) is a small inset (~16 → 32px):
+ *  the full default read as an empty band under the navbar, but `pt-0` glued the
+ *  card's border to the navbar. `collapseTop` wins over `compact`. */
+export function topPadClass(
+  collapseTop: boolean,
+  variant: SpacingVariant = "standard",
+  compact = false,
+): string {
+  if (collapseTop) return "pt-0";
+  if (compact) return "pt-4 sm:pt-6 md:pt-8";
+  return DEFAULT_TOP[variant];
+}
+
+/**
+ * Bottom padding for a SELF-PADDED section — a full-width in-page hero, whose
+ * content already carries its own symmetric vertical padding and min-height. The
+ * wrapper adds none (stacking both double-padded the band and, with "minimal",
+ * left the hero's content glued to its bottom edge); only an explicit "large"
+ * still opens the big trailing gap. Its top padding is always `pt-0`.
+ */
+export function selfPaddedBottomPadClass(spacing: SpacingToNext): string {
+  return spacing === "large" ? bottomPadClass("large") : "pb-0";
+}
+
+/**
+ * SVG section dividers (`wave`/`slant`/`curve`/`triangle`) have real height
+ * (`h-12 md:h-16`), so renderers draw them INSIDE the section's background band,
+ * flush with its bottom edge — the shape then cuts into the section's own
+ * background. Drawn after the band they were a separate in-flow strip whose
+ * see-through areas showed the page background: a flat ~64px band that "minimal"
+ * spacing could not remove. `glow`/`shadow` are zero-height overlays that straddle
+ * the seam, so they stay after the band (inside it they would be clipped).
+ */
+export function isSvgDivider(type: string | undefined): boolean {
+  return type === "wave" || type === "slant" || type === "curve" || type === "triangle";
 }
 
 export type FullWidthInset = "none" | "small" | "large" | undefined;

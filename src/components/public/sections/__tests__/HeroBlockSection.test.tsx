@@ -198,3 +198,20 @@ describe("hero section schema", () => {
     expect((parsed.content as Record<string, unknown>).hero_layout).toBe("split");
   });
 });
+
+describe("HeroBlockSection — symmetric vertical padding", () => {
+  it.each(["centered", "left", "right", "split", "stacked", "minimal"])(
+    "pads the %s layout equally top and bottom so content is centred in its band",
+    async (hero_layout) => {
+      const { container } = await renderHero({ title: "T", hero_layout });
+      const band = container.querySelector("section");
+      expect(band?.className).toContain("pt-16");
+      expect(band?.className).toContain("pb-16");
+    },
+  );
+
+  it("reserves extra bottom room for the scroll indicator", async () => {
+    const { container } = await renderHero({ title: "T", show_hero_scroll_indicator: true });
+    expect(container.querySelector("section")?.className).toContain("pb-24");
+  });
+});

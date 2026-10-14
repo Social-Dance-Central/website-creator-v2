@@ -28,6 +28,8 @@ export interface SectionBlockProps {
   styleSettings: StyleSettings;
   isPreview: boolean;
   collapseTop?: boolean;
+  /** First boxed (card) block under the navbar: compact top inset. */
+  compactTop?: boolean;
   /** First block with the main hero hidden: render full-bleed & flush under the
    *  navbar (edge-to-edge, no card inset/padding/radius). */
   flushToNav?: boolean;
@@ -46,6 +48,7 @@ export function SectionBlock({
   styleSettings,
   isPreview,
   collapseTop = false,
+  compactTop = false,
   flushToNav = false,
   getBorderRadiusValue,
   getShadowValue,
@@ -56,6 +59,14 @@ export function SectionBlock({
 }: SectionBlockProps) {
   // Spacer card: no title/subtitle/content, always borderless.
   const isEmpty = isSpacerSection(section.type);
+  // A full-width hero band owns its vertical rhythm (symmetric padding + min-height
+  // + its own container), so the wrapper adds no padding/inset on top of it. A
+  // visible section title above the hero keeps the regular wrapper spacing, since
+  // that heading would otherwise touch the band's top and the screen edges.
+  const selfPadded =
+    section.type === "hero" &&
+    section.layout === "full-width" &&
+    !(hasPlainText(section.label) && section.show_title !== false);
   return (
       <SectionWrapper
         id={section.id}
@@ -100,7 +111,9 @@ export function SectionBlock({
         spacingToNext={section.spacing_to_next}
         fullWidthInset={section.full_width_inset}
         collapseTop={collapseTop}
+        compactTop={compactTop}
         flushToNav={flushToNav}
+        selfPadded={selfPadded}
       >
         {!isEmpty && (
           <>

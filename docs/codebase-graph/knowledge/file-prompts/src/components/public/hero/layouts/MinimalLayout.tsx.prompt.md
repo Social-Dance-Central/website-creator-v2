@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/layouts/MinimalLayout.tsx",
   "purpose": "Renders the minimal hero layout using a color-only gradient background (no image/video) with centered title, tagline, and CTAs.",
   "confidence": "verified",
-  "reviewed_hash": "435493b08c79",
+  "reviewed_hash": "0b0fbd922246",
   "symbols": {
     "MinimalLayout": {
       "purpose": "Minimal hero layout: gradient-only background via minimalBackgroundNode (no HeroBackground), centered text, no info line, no media card.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/MinimalLayout.tsx" language="tsx" blast_radius="medium" current_hash="435493b08c79" review_status="verified">
+<file_context path="src/components/public/hero/layouts/MinimalLayout.tsx" language="tsx" blast_radius="medium" current_hash="0b0fbd922246" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -66,6 +66,7 @@
 - `titleAs` (default "h1") passed to `SafeHtml as={titleAs}` — SEO h1 invariant applies; in-page hero callers pass "h2".
 - `showTitle=false` and `showTagline=false` use `sr-only` — same pattern as all other layouts.
 - Uses `minimalBackgroundNode` (gradient from background+primary colors via `getGradientStyle`) instead of HeroBackground, so it never shows a hero image or video.
+- Root `<section>` vertical padding is SYMMETRIC: `pt-16` + `pb-16` (`pb-24` when `scrollNode` reserves room for the indicator). The navbar is sticky/in-flow, so `pt-16` is not a navbar clearance — keep top and bottom equal so `items-center` centres the content in its band (it used to sit 32px low with `pb-0`, and glued to the band bottom when the content outgrew the min-height). Same classes in all six layouts.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

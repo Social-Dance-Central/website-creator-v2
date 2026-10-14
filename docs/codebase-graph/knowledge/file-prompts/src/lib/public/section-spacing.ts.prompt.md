@@ -6,7 +6,7 @@
   "path": "src/lib/public/section-spacing.ts",
   "purpose": "Map a section's spacing_to_next field (minimal/default/large) to the top/bottom padding Tailwind classes shared by SectionWrapper and CardGridRow, so the inter-section gap is configurable.",
   "confidence": "verified",
-  "reviewed_hash": "e4c19e9258e8",
+  "reviewed_hash": "271f98a74fe3",
   "symbols": {
     "bottomPadClass": {
       "purpose": "Bottom padding class for a section driven by its own spacing_to_next: minimal->pb-0, large->big, else the variant default.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/section-spacing.ts" language="ts" blast_radius="medium" current_hash="e4c19e9258e8" review_status="verified">
+<file_context path="src/lib/public/section-spacing.ts" language="ts" blast_radius="medium" current_hash="271f98a74fe3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,6 +42,8 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] bottomPadClass (exported) — Bottom padding class for a section driven by its own spacing_to_next: minimal->pb-0, large->big, else the variant default. [verified]
 - [fn] topPadClass (exported) — Top padding class; pt-0 when the previous section chose minimal (collapseTop) so the two sit flush, else the variant default. [verified]
+- [fn] selfPaddedBottomPadClass (exported) — Bottom padding for a SELF-PADDED section — a full-width in-page hero, whose content already carries its own symmetric vertical padding and min-height. [docstring]
+- [fn] isSvgDivider (exported) — SVG section dividers (`wave`/`slant`/`curve`/`triangle`) have real height (`h-12 md:h-16`), so renderers draw them INSIDE the section's background band, flush with its bottom edge — the shape then cuts into the sectio… [docstring]
 - [fn] fullWidthInsetClass (exported) — Horizontal inset (side margins) for FULL-WIDTH sections only. [docstring]
 <!-- AUTO:END owns -->
 </owns>
@@ -86,6 +88,9 @@
   (`max-w-4xl` centered ≈ ~192px/side at 1280px). Never raise "large" past that.
   NOTE: because absence now means "small", callers that let users pick edge-to-edge must
   store the literal "none" (see InsetPicker), not clear the field.
+- `topPadClass(collapseTop, variant, compact)`: `compact` (first BOXED block under the navbar) is `pt-4 sm:pt-6 md:pt-8` for both variants; `collapseTop` wins over it.
+- `selfPaddedBottomPadClass` (full-width hero): `pb-0` for unset/default/minimal, the regular "large" gap for "large". Self-padded sections always get `pt-0` from the wrapper.
+- `isSvgDivider` is the single predicate deciding divider placement: wave/slant/curve/triangle have real height and render INSIDE the band; glow/shadow are zero-height seam overlays rendered after it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

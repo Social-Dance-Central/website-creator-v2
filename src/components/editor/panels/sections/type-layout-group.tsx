@@ -86,7 +86,9 @@ export function buildTypeLayoutGroup({
         <LayoutPicker section={section} allowedLayouts={allowedLayouts} upSection={upSection} />
       )}
       <SpacingPicker section={section} upSection={upSection} />
-      {section.layout === "full-width" && (
+      {/* A full-width hero carries its own container + padding, so side margins
+          don't apply to it (the renderer ignores them — see SectionBlock). */}
+      {section.layout === "full-width" && section.type !== "hero" && (
         <InsetPicker section={section} upSection={upSection} />
       )}
     </PanelGroup>

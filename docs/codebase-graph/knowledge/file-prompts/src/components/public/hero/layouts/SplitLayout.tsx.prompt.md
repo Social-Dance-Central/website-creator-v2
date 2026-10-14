@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/layouts/SplitLayout.tsx",
   "purpose": "Renders the split (side-by-side text + media) hero layout shell, composing pre-built render nodes passed in as props.",
   "confidence": "verified",
-  "reviewed_hash": "6a37a1a2f238",
+  "reviewed_hash": "dfe710c1f854",
   "symbols": {
     "SplitLayout": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/SplitLayout.tsx" language="tsx" blast_radius="medium" current_hash="6a37a1a2f238" review_status="verified">
+<file_context path="src/components/public/hero/layouts/SplitLayout.tsx" language="tsx" blast_radius="medium" current_hash="dfe710c1f854" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -59,6 +59,7 @@ Pure layout shell: renders a two-column grid (text left, media right) when showM
 - Consumes: heightClass, showMediaCard, hasMedia, backgroundNode, heroLogoNode, textContentNodeLeft, mediaNode, shadowNode, scrollNode — all provided by HeroSection.
 - The two-column grid (lg:grid-cols-2) only renders when both showMediaCard AND hasMedia are true; otherwise a max-w-2xl single column is shown.
 - No rich-text rendering occurs inside this component; that is handled by HeroSection before passing textContentNodeLeft.
+- Root `<section>` vertical padding is SYMMETRIC: `pt-16` + `pb-16` (`pb-24` when `scrollNode` reserves room for the indicator). The navbar is sticky/in-flow, so `pt-16` is not a navbar clearance — keep top and bottom equal so `items-center` centres the content in its band (it used to sit 32px low with `pb-0`, and glued to the band bottom when the content outgrew the min-height). Same classes in all six layouts.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

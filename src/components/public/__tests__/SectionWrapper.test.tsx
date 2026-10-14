@@ -355,4 +355,63 @@ describe("SectionWrapper — divider", () => {
     );
     expect(container.querySelector("svg")).toBeNull();
   });
+
+  it("draws an SVG divider INSIDE the section band, after the padded content", () => {
+    const { container } = render(
+      <SectionWrapper {...DEFAULT_PROPS} layout="full-width" dividerType="curve" spacingToNext="minimal" />,
+    );
+    const section = container.querySelector("section");
+    const svg = container.querySelector("svg");
+    // Inside the <section>, so its see-through areas show the section background —
+    // not a separate page-coloured strip after it that "minimal" can't remove.
+    expect(section?.contains(svg)).toBe(true);
+    expect(section?.nextElementSibling).toBeNull();
+    // The bottom padding sits on the inner container, above the divider, so the
+    // shape is flush with the band's bottom edge.
+    expect(section?.className).not.toMatch(/\bpb-/);
+    expect(section?.firstElementChild?.className).toContain("pb-0");
+  });
+
+  it("keeps zero-height glow/shadow dividers after the section (they straddle the seam)", () => {
+    const { container } = render(
+      <SectionWrapper {...DEFAULT_PROPS} layout="full-width" dividerType="glow" />,
+    );
+    const section = container.querySelector("section");
+    expect(section?.nextElementSibling).not.toBeNull();
+    expect(section?.contains(section.nextElementSibling)).toBe(false);
+  });
+});
+
+describe("SectionWrapper — vertical padding", () => {
+  it("puts the top padding on the section and the bottom padding on the inner container", () => {
+    const { container } = render(<SectionWrapper {...DEFAULT_PROPS} layout="full-width" />);
+    const section = container.querySelector("section");
+    expect(section?.className).toContain("pt-8 sm:pt-12 md:pt-16");
+    expect(section?.firstElementChild?.className).toContain("pb-8 sm:pb-12 md:pb-16");
+  });
+
+  it("uses the compact top inset for a first boxed block under the navbar", () => {
+    const { container } = render(<SectionWrapper {...DEFAULT_PROPS} layout="card" compactTop />);
+    expect(container.querySelector("section")?.className).toContain("pt-4 sm:pt-6 md:pt-8");
+  });
+
+  it("adds no padding or side inset to a self-padded (hero) band", () => {
+    const { container } = render(
+      <SectionWrapper {...DEFAULT_PROPS} layout="full-width" fullWidthInset="large" selfPadded />,
+    );
+    const section = container.querySelector("section");
+    const inner = section?.firstElementChild;
+    expect(section?.className).toContain("pt-0");
+    expect(inner?.className).toContain("pb-0");
+    expect(inner?.className).not.toMatch(/\bpx-/);
+  });
+
+  it("still honours an explicit large gap on a self-padded band", () => {
+    const { container } = render(
+      <SectionWrapper {...DEFAULT_PROPS} layout="full-width" spacingToNext="large" selfPadded />,
+    );
+    expect(container.querySelector("section")?.firstElementChild?.className).toContain(
+      "pb-16 sm:pb-24 md:pb-28",
+    );
+  });
 });

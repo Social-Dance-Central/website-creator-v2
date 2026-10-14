@@ -172,11 +172,19 @@ describe("SectionPagePreview — first section flush under the navbar", () => {
   });
   const subPage = { ...MINIMAL_PAGE, sections: [anchor, child] } as unknown as Page;
 
-  it("collapses the first section's top padding on every sub-page", () => {
+  it("gives a first CARD section a compact top inset — not the full band, not glued to the navbar", () => {
     const { container } = wrap(<SectionPagePreview page={subPage} slug="venue" />);
     const firstSection = container.querySelector("#section-venue-child");
-    expect(firstSection?.className).toContain("pt-0");
-    expect(firstSection?.className).not.toContain("pt-8");
+    expect(firstSection?.className).toContain("pt-4 sm:pt-6 md:pt-8");
+    expect(firstSection?.className).not.toContain("pt-0");
+    expect(firstSection?.className).not.toContain("pt-8 sm:pt-12");
+  });
+
+  it("collapses a first FULL-WIDTH section flush under the navbar", () => {
+    const fullChild = { ...child, layout: "full-width" } as Section;
+    const page = { ...MINIMAL_PAGE, sections: [anchor, fullChild] } as unknown as Page;
+    const { container } = wrap(<SectionPagePreview page={page} slug="venue" />);
+    expect(container.querySelector("#section-venue-child")?.className).toContain("pt-0");
   });
 
   it("keeps the first card section's chrome (not full-bleed — flushToNav did not fire)", () => {
@@ -358,5 +366,54 @@ describe("SectionPagePreview — empty metadata label", () => {
     const page = { ...MINIMAL_PAGE, sections: [node] } as unknown as Page;
     const { container } = wrap(<SectionPagePreview page={page} slug="blank" />);
     expect(container.querySelector("h1")).toBeNull();
+  });
+});
+
+describe("SectionPagePreview — in-page hero band owns its spacing", () => {
+  const anchor = makeSection({
+    id: "venue",
+    type: "metadata",
+    label: "Venue",
+    navigation_mode: "hidden",
+    hidden_location: "page",
+    page_slug: "venue",
+    sort_order: 0,
+  });
+  const intro = makeSection({
+    id: "intro",
+    label: "Intro",
+    layout: "card",
+    navigation_mode: "hidden",
+    hidden_location: "parent",
+    hidden_parent_id: "venue",
+    sort_order: 1,
+  });
+  const hero = (overrides: Partial<Section>) =>
+    makeSection({
+      id: "hero-band",
+      type: "hero",
+      label: "Hero",
+      layout: "full-width",
+      navigation_mode: "hidden",
+      hidden_location: "parent",
+      hidden_parent_id: "venue",
+      sort_order: 2,
+      content: { title: "Dance with us" },
+      ...overrides,
+    } as Partial<Section> & { id: string });
+
+  it("adds no wrapper padding or side inset around a full-width hero with a hidden title", () => {
+    const page = { ...MINIMAL_PAGE, sections: [anchor, intro, hero({ show_title: false })] } as unknown as Page;
+    const { container } = wrap(<SectionPagePreview page={page} slug="venue" />);
+    const band = container.querySelector("#section-hero-band");
+    expect(band?.className).toContain("pt-0");
+    expect(band?.firstElementChild?.className).toContain("pb-0");
+    expect(band?.firstElementChild?.className).not.toMatch(/\bpx-/);
+  });
+
+  it("keeps regular wrapper spacing when the hero's section title is visible", () => {
+    const page = { ...MINIMAL_PAGE, sections: [anchor, intro, hero({ show_title: true })] } as unknown as Page;
+    const { container } = wrap(<SectionPagePreview page={page} slug="venue" />);
+    expect(container.querySelector("#section-hero-band")?.className).toContain("pt-8 sm:pt-12 md:pt-16");
   });
 });

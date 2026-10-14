@@ -158,7 +158,7 @@ describe("SectionPagePreview — AddSectionGap in preview mode", () => {
     expect(queryAllByRole("button", { name: /add section here/i }).length).toBeGreaterThan(0);
   });
 
-  it("suppresses the Add-section gap after a section whose spacing is minimal", () => {
+  it("still offers the Add-section gap after a minimal section (zero-height overlay, no layout cost)", () => {
     const minimalMain = makeSection({
       id: "events",
       label: "Events",
@@ -177,7 +177,22 @@ describe("SectionPagePreview — AddSectionGap in preview mode", () => {
         onPreviewNavigate={vi.fn()}
       />,
     );
-    expect(queryAllByRole("button", { name: /add section here/i }).length).toBe(0);
+    expect(queryAllByRole("button", { name: /add section here/i }).length).toBeGreaterThan(0);
+  });
+
+  it("renders the gap as a zero-height overlay so preview spacing equals the published spacing", () => {
+    const { getAllByRole } = wrap(
+      <SectionPagePreview
+        page={MINIMAL_PAGE}
+        slug="events"
+        isPreview={true}
+        onAddSectionAfter={vi.fn()}
+        onPreviewNavigate={vi.fn()}
+      />,
+    );
+    const gap = getAllByRole("button", { name: /add section here/i })[0]?.parentElement?.parentElement;
+    expect(gap?.className).toContain("h-0");
+    expect(gap?.className).not.toContain("h-12");
   });
 });
 

@@ -45,7 +45,7 @@ export function CenteredLayout({
   showTagline = true,
 }: CenteredLayoutProps) {
   return (
-    <section className={`relative ${heightClass} flex items-center justify-center pt-16 ${scrollNode ? "pb-24" : ""} overflow-hidden`}>
+    <section className={`relative ${heightClass} flex items-center justify-center pt-16 ${scrollNode ? "pb-24" : "pb-16"} overflow-hidden`}>
       {backgroundNode}
 
       <div className="relative z-10 container mx-auto px-6 text-center">

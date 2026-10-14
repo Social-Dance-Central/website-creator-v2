@@ -4,10 +4,10 @@
  * ordered section list into the rendered block sequence: consecutive same-layout
  * card sections are grouped into one {@link CardGridRow} by *span units* (a wide
  * card takes 2 of N slots, break before the row overflows); everything else is a
- * {@link SectionBlock}. In the editor preview each block is followed by an
- * {@link AddSectionGap} "+" (suppressed after a section that chose "minimal"
- * spacing), and a "minimal" trailing gap collapses the next block's top padding
- * (`collapseTop`).
+ * {@link SectionBlock}. In the editor preview each block is followed by a
+ * zero-height {@link AddSectionGap} "+" overlay (it takes no layout space, so the
+ * preview's spacing is byte-for-byte the published spacing), and a "minimal"
+ * trailing gap collapses the next block's top padding (`collapseTop`).
  *
  * This is the single source of the packing algorithm used by PublicLanding (home)
  * and SectionPagePreview (sub-page) — the two byte-identical copies that used to
@@ -15,15 +15,16 @@
  * PURE function (no hooks) that renders shared `public/` components, so it ships
  * to exports via the auto-collector.
  *
- * NOTE: src/pages/SectionPage.tsx deliberately does NOT use this — it keeps its
- * own count-based packer + null-safe render path (its page can be undefined
- * mid-load). Keep the two in sync only where they must be; do not fold SP in.
+ * First block under the navbar (`collapseFirstTop`): a full-bleed band (full-width
+ * layout, or any block made `flushToNav`) sits flush with `pt-0`; a BOXED block
+ * (single card / card-grid row) gets a compact top inset (`compactTop`) so the
+ * card floats just below the navbar instead of touching it.
  */
 
 import type { ReactNode } from "react";
 import type { EffectiveColors, Page, Section, StyleSettings } from "@/types";
 import { toCSS } from "@/lib/colors";
-import { getCardGridColumns, getCardSpan } from "@/lib/section-layout-matrix";
+import { getCardGridColumns, getCardSpan, isCardGridLayout } from "@/lib/section-layout-matrix";
 import { SectionBlock } from "./SectionBlock";
 import { CardGridRow } from "./CardGridRow";
 import { AddSectionGap } from "./AddSectionGap";
@@ -50,7 +51,9 @@ export interface BuildSectionBlocksDeps {
   /** Collapse the FIRST block's top padding so it sits flush with whatever is
    *  above `<main>` (the navbar). Used by the home page when the main hero is
    *  hidden/effectively empty, and by every sub-page, otherwise the first section's
-   *  default top padding reads as an empty band under the navbar. */
+   *  default top padding reads as an empty band under the navbar. Only a full-bleed
+   *  first block goes to `pt-0`: a boxed one (card / card-grid row) that is not made
+   *  `flushToNav` gets a compact inset so the card doesn't touch the navbar. */
   collapseFirstTop?: boolean;
   /** Whether the FIRST block should additionally render full-bleed (edge-to-edge,
    *  no card inset/padding/radius) as a hero replacement. Defaults to
@@ -85,11 +88,11 @@ export function buildSectionBlocks(
 
   const elements: ReactNode[] = [];
 
-  // Editor-only: a "+" gap after each top-level element lets the user insert a
-  // new section at that spot. Suppressed after a "minimal"-spacing section so the
-  // preview reflects the true flush (pb-0 + pt-0) layout, not the fixed gap.
+  // Editor-only: a "+" after each top-level element lets the user insert a new
+  // section at that spot. It is a zero-height overlay on the seam, so it never
+  // changes the spacing the preview shows (incl. after "minimal" sections).
   const pushGap = (controlling: Section) => {
-    if (isPreview && onAddSectionAfter && controlling.spacing_to_next !== "minimal") {
+    if (isPreview && onAddSectionAfter) {
       elements.push(
         <AddSectionGap
           key={`add-gap-${controlling.id}`}
@@ -110,13 +113,7 @@ export function buildSectionBlocks(
       i++;
       continue;
     }
-    // The first emitted block collapses its top padding when `collapseFirstTop`
-    // is set (home page with the main hero hidden), so it sits flush under the
-    // navbar instead of leaving an empty band. Otherwise it collapses only after
-    // a "minimal"-spacing previous block.
-    const collapseTop =
-      (prevControlling === null && collapseFirstTop === true) ||
-      prevControlling?.spacing_to_next === "minimal";
+    const isFirst = prevControlling === null;
     // Stronger signal than `collapseTop`: only the FIRST block, and only when it
     // replaces a hidden main hero. Renders that block full-bleed (edge-to-edge, no
     // card inset/padding/radius) flush under the navbar. Decoupled from
@@ -124,8 +121,19 @@ export function buildSectionBlocks(
     // collapse the top padding WITHOUT stripping the first section's card chrome.
     // Deliberately narrower than `collapseTop`, which also fires after any
     // "minimal"-spacing section and must keep its padding-only behavior.
-    const flushToNav =
-      prevControlling === null && (flushFirstToNav ?? collapseFirstTop) === true;
+    const flushToNav = isFirst && (flushFirstToNav ?? collapseFirstTop) === true;
+    // The first emitted block, when `collapseFirstTop` is set (home page with the
+    // main hero hidden, every sub-page), must not leave an empty band under the
+    // navbar. A full-bleed first block (full-width layout, or made `flushToNav`)
+    // sits flush (`pt-0`); a BOXED one (card / card-grid row keeping its card
+    // chrome) gets a compact top inset instead, since `pt-0` glues the card's
+    // border to the navbar. Any other block collapses only after a
+    // "minimal"-spacing previous block.
+    const boxed = section.layout === "card" || isCardGridLayout(section.layout);
+    const underNav = isFirst && collapseFirstTop === true;
+    const collapseTop =
+      (underNav && (flushToNav || !boxed)) || prevControlling?.spacing_to_next === "minimal";
+    const compactTop = underNav && boxed && !flushToNav;
     const cols = getCardGridColumns(section.layout);
     if (cols) {
       const group: Section[] = [section];
@@ -160,6 +168,7 @@ export function buildSectionBlocks(
           onSectionClick={onSectionClick}
           onCardSpanChange={onCardSpanChange}
           collapseTop={collapseTop}
+          compactTop={compactTop}
           flushToNav={flushToNav}
         />,
       );
@@ -176,6 +185,7 @@ export function buildSectionBlocks(
           styleSettings={styleSettings}
           isPreview={isPreview}
           collapseTop={collapseTop}
+          compactTop={compactTop}
           flushToNav={flushToNav}
           getBorderRadiusValue={getBorderRadiusValue}
           getShadowValue={getShadowValue}

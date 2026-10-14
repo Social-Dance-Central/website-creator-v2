@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/layouts/RightLayout.tsx",
   "purpose": "Renders the right-aligned hero layout: text on the right side, with an optional media card on the left in a two-column grid.",
   "confidence": "verified",
-  "reviewed_hash": "f6291a006201",
+  "reviewed_hash": "802ff05e217a",
   "symbols": {
     "RightLayout": {
       "purpose": "Right-aligned hero layout: text in max-w-2xl ml-auto column, or a two-column grid with media left and text right when showMediaCard && hasMedia.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/RightLayout.tsx" language="tsx" blast_radius="medium" current_hash="f6291a006201" review_status="verified">
+<file_context path="src/components/public/hero/layouts/RightLayout.tsx" language="tsx" blast_radius="medium" current_hash="802ff05e217a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -58,6 +58,7 @@
 - Two rendering modes: (a) when `showMediaCard && hasMedia` → two-column grid (media order-2 lg:order-1 left, text order-1 lg:order-2 right); (b) otherwise → text in `max-w-2xl ml-auto` (right-aligned single column).
 - Unlike CenteredLayout/LeftLayout/MinimalLayout, does NOT re-render title/tagline itself — all text content comes through textContentNodeRight, so `titleAs` is already baked into that pre-built node by HeroSection.
 - heroLogoNode renders outside the media/text grid (above it), which means it always appears full-width regardless of layout mode.
+- Root `<section>` vertical padding is SYMMETRIC: `pt-16` + `pb-16` (`pb-24` when `scrollNode` reserves room for the indicator). The navbar is sticky/in-flow, so `pt-16` is not a navbar clearance — keep top and bottom equal so `items-center` centres the content in its band (it used to sit 32px low with `pb-0`, and glued to the band bottom when the content outgrew the min-height). Same classes in all six layouts.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -43,7 +43,7 @@ export function LeftLayout({
   showTagline = true,
 }: LeftLayoutProps) {
   return (
-    <section className={`relative ${heightClass} flex items-center pt-16 ${scrollNode ? "pb-24" : ""} overflow-hidden`}>
+    <section className={`relative ${heightClass} flex items-center pt-16 ${scrollNode ? "pb-24" : "pb-16"} overflow-hidden`}>
       {backgroundNode}
 
       <div className="relative z-10 container mx-auto px-6">
