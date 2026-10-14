@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/layouts/CenteredLayout.tsx",
   "purpose": "Renders the centered hero layout with title, tagline, info line, and CTAs horizontally centered, plus an optional language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "f32fc88b3e57",
+  "reviewed_hash": "41d8d21925e6",
   "symbols": {
     "CenteredLayout": {
       "purpose": "Centered hero layout: full-width section with all content center-aligned; accepts pre-built backgroundNode, infoNodeCentered, ctaNodeCentered, shadowNode, scrollNode, and an optional languageSwitcherNode.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/CenteredLayout.tsx" language="tsx" blast_radius="medium" current_hash="f32fc88b3e57" review_status="verified">
+<file_context path="src/components/public/hero/layouts/CenteredLayout.tsx" language="tsx" blast_radius="medium" current_hash="41d8d21925e6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -66,6 +66,7 @@
 - `titleAs` (default "h1") is passed to `SafeHtml as={titleAs}` — the SEO h1 invariant is enforced here: callers that want a non-h1 must pass the tag explicitly.
 - `showTitle=false` renders the title as `sr-only` (not omitted), preserving SEO while hiding it visually. Same for `showTagline`.
 - languageSwitcherNode is the only layout that accepts a language switcher slot (other layouts do not have this prop).
+- Root `<section>` vertical padding is SYMMETRIC: `pt-16` + `pb-16` (`pb-24` when `scrollNode` reserves room for the indicator). The navbar is sticky/in-flow, so `pt-16` is not a navbar clearance — keep top and bottom equal so `items-center` centres the content in its band (it used to sit 32px low with `pb-0`, and glued to the band bottom when the content outgrew the min-height). Same classes in all six layouts.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

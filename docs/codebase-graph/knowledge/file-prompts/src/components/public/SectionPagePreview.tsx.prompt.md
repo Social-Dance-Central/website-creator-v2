@@ -111,6 +111,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - Emits Schema.org JSON-LD via `useSchemaOrg` with the same `enabled: !isPreview` guard as PublicLanding — a single `[data-schema-org]` script tag, so it cannot duplicate the one baked at prerender.
 - Calls `useHashScroll(!isPreview && !!mainSection)` so `/slug#section-<id>` deep links (emitted by `section-navigation`) land on the section. Never inside the preview iframe, where `window.location` belongs to the editor.
 - Per-page `hide_nav` / `hide_footer` (campaign landings) come from the `metadata` anchor's `content` bag, honored only when the anchor is a metadata node; they gate the `<NavigationHeader>` / `<FooterSection>` render. PublicLanding is exempt (Main is a virtual node with no metadata section).
+- First block under the navbar: passes `collapseFirstTop: true` + `flushFirstToNav: false`; buildSectionBlocks then gives a full-width first section `pt-0` and a card / card-grid first block a compact top inset (never `pt-0`, which glued the card to the navbar).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

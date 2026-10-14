@@ -286,7 +286,8 @@ export function SectionPagePreview({
     // Sub-pages have no built-in hero, so the first section would otherwise leave
     // an empty top band under the navbar. Collapse that top padding on every
     // sub-page, but keep `flushFirstToNav` false so a card-layout first section
-    // keeps its card chrome (there is no hero for it to replace).
+    // keeps its card chrome (there is no hero for it to replace) — such a boxed
+    // first block gets a compact top inset instead of `pt-0` (buildSectionBlocks).
     collapseFirstTop: true,
     flushFirstToNav: false,
   });

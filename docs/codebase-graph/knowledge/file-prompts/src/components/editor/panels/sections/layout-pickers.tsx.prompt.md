@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/layout-pickers.tsx",
   "purpose": "The layout/spacing/inset visual grid pickers inside DetailView's Type & layout group.",
   "confidence": "verified",
-  "reviewed_hash": "049a6e02b1f4",
+  "reviewed_hash": "67ea187e15de",
   "symbols": {
     "InsetPicker": {
       "purpose": "Visual grid picker for a full-width section's side margins.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/layout-pickers.tsx" language="tsx" blast_radius="medium" current_hash="049a6e02b1f4" review_status="verified">
+<file_context path="src/components/editor/panels/sections/layout-pickers.tsx" language="tsx" blast_radius="medium" current_hash="67ea187e15de" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

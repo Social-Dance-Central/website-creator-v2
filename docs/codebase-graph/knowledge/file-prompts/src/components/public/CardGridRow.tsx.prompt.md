@@ -6,7 +6,7 @@
   "path": "src/components/public/CardGridRow.tsx",
   "purpose": "Render a responsive row of card-layout sections, switching between CSS grid and flex layout based on whether any card uses a wide span, with optional editor resize handles.",
   "confidence": "verified",
-  "reviewed_hash": "a7d605744884",
+  "reviewed_hash": "4f245495fbde",
   "symbols": {
     "CardGridRow": {
       "purpose": "Public component that lays out N card sections in a responsive row and wires CardSpanHandle for editor preview resize.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CardGridRow.tsx" language="tsx" blast_radius="medium" current_hash="a7d605744884" review_status="verified">
+<file_context path="src/components/public/CardGridRow.tsx" language="tsx" blast_radius="medium" current_hash="4f245495fbde" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -51,6 +51,7 @@ Layout strategy: rows with no span-2 cards use the legacy "flex flex-col sm:flex
 - -> src/lib/public/alignment-classes.ts::getAlignmentClasses (calls, medium)
 - -> src/lib/public/rich-text.ts::hasPlainText (calls, medium)
 - -> src/lib/public/section-spacing.ts::bottomPadClass (calls, medium)
+- -> src/lib/public/section-spacing.ts::isSvgDivider (calls, medium)
 - -> src/lib/public/section-spacing.ts::topPadClass (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
 - -> src/lib/public/title-heading.ts::getTitleSizeClasses (calls, medium)
@@ -97,6 +98,7 @@ Layout strategy: rows with no span-2 cards use the legacy "flex flex-col sm:flex
 - effectiveCols passed to renderSection = Math.max(1, Math.round(columns / span)) so a span-2 card in a 4-col row acts like a 2-col card for content layout purposes.
 - Each card's title heading is rendered only when `hasPlainText(section.label)`; a hidden-but-non-empty title keeps its `sr-only` heading, an empty one emits no heading element (same rule as `SectionBlock`; keep `page-h1.ts` consistent via the shared predicate).
 - Shared line background band: the row draws ONE full-bleed background layer behind all cards (an `aria-hidden absolute inset-0` div under a `relative z-[1]` container), sourced from the FIRST non-spacer section's line background (`getBackgroundStyle`, imported from SectionWrapper). This is the shared source of truth the editor's "Background (line)" control also reads/writes via the row's first card, so edits from any card apply to the whole row. No band renders when the first card's `background_type` is default/absent (preserves the pre-band look). Each card's own `card_background_*` is passed through to its SectionWrapper for the card fill.
+- Divider placement: an SVG divider (`isSvgDivider`) renders INSIDE the band (`relative overflow-hidden` div) after the padded container, flush with the band's bottom edge; zero-height `glow`/`shadow` dividers render after the band. `compactTop` (first row under the navbar, no hero) → `topPadClass(collapseTop, "grid", true)`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

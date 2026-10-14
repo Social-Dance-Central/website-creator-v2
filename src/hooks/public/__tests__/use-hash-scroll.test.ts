@@ -91,6 +91,27 @@ describe("useHashScroll", () => {
     document.body.removeChild(div);
   });
 
+  it("offsets the landing by the navbar's published --nav-offset height", () => {
+    window.location.hash = "#section-tall";
+    document.documentElement.style.setProperty("--nav-offset", "185px");
+    const div = document.createElement("div");
+    div.id = "section-tall";
+    div.getBoundingClientRect = vi.fn(() => ({
+      top: 500,
+      left: 0, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0,
+      toJSON: () => ({}),
+    }));
+    document.body.appendChild(div);
+
+    renderHook(() => { useHashScroll(true); });
+    expect(scrollToMock).toHaveBeenCalledWith(
+      expect.objectContaining({ top: 315, behavior: "instant" }),
+    );
+
+    document.body.removeChild(div);
+    document.documentElement.style.removeProperty("--nav-offset");
+  });
+
   it("cleans up event listeners on unmount", () => {
     window.location.hash = "#section-cleanup";
     const removeEventListenerSpy = vi.spyOn(window, "removeEventListener");

@@ -334,3 +334,31 @@ describe("CardGridRow — empty title renders no heading", () => {
     expect(heading?.textContent).toBe("Hidden");
   });
 });
+
+// ---------------------------------------------------------------------------
+// Tests — divider placement + first-row compact inset
+// ---------------------------------------------------------------------------
+describe("CardGridRow — divider placement", () => {
+  it("draws an SVG divider inside the row's band (no separate strip after it)", () => {
+    const sections = [makeSection("s1"), makeSection("s2", { divider_type: "wave" })];
+    const { container } = render(<CardGridRow {...DEFAULT_PROPS} sections={sections} />);
+    const band = container.firstElementChild?.firstElementChild;
+    expect(band?.querySelector("svg")).not.toBeNull();
+    expect(band?.nextElementSibling).toBeNull();
+  });
+
+  it("keeps a zero-height glow divider after the band", () => {
+    const sections = [makeSection("s1"), makeSection("s2", { divider_type: "glow" })];
+    const { container } = render(<CardGridRow {...DEFAULT_PROPS} sections={sections} />);
+    expect(container.firstElementChild?.firstElementChild?.nextElementSibling).not.toBeNull();
+  });
+});
+
+describe("CardGridRow — compact top inset", () => {
+  it("uses the compact inset for the first row under the navbar", () => {
+    const { container } = render(
+      <CardGridRow {...DEFAULT_PROPS} sections={[makeSection("s1")]} compactTop />,
+    );
+    expect(container.querySelector(".container")?.className).toContain("pt-4 sm:pt-6 md:pt-8");
+  });
+});

@@ -7,6 +7,8 @@ import {
   bottomPadClass,
   topPadClass,
   fullWidthInsetClass,
+  selfPaddedBottomPadClass,
+  isSvgDivider,
   type SpacingToNext,
   type FullWidthInset,
 } from "@/lib/public/section-spacing";
@@ -100,11 +102,18 @@ interface SectionWrapperProps {
   /** True when the PREVIOUS section chose "minimal" spacing → collapse this
    *  section's top padding so the two sit flush. */
   collapseTop?: boolean;
+  /** First boxed block under the navbar (no hero above): a compact top inset
+   *  instead of `pt-0`, so the card doesn't touch the navbar. */
+  compactTop?: boolean;
   /** First block with the main hero hidden → render full-bleed & flush under the
    *  navbar: edge-to-edge (no container inset / max-width), no card padding,
    *  border, or radius, so this section acts as the hero replacement. Implies
    *  `collapseTop` (top padding is already zeroed). */
   flushToNav?: boolean;
+  /** The content owns its vertical padding (a full-width in-page hero): the
+   *  wrapper adds no top/bottom padding (bar an explicit "large" trailing gap) and
+   *  no side inset — the hero carries its own symmetric padding and container. */
+  selfPadded?: boolean;
   children: ReactNode;
 }
 
@@ -252,7 +261,9 @@ export function SectionWrapper({
   spacingToNext,
   fullWidthInset,
   collapseTop = false,
+  compactTop = false,
   flushToNav = false,
+  selfPadded = false,
   children,
 }: SectionWrapperProps) {
   const { ref: scrollRef, className: scrollClass } = useScrollReveal({ disabled: isPreview });
@@ -378,6 +389,24 @@ export function SectionWrapper({
 
   const hasImageBg =
     (backgroundType === "image" && !!backgroundImage) || backgroundType === "video";
+
+  const hasDivider = !!dividerType && dividerType !== "none";
+  const dividerEl = hasDivider ? (
+    <SectionDivider
+      type={dividerType}
+      color={dividerColor}
+      intensity={dividerIntensity}
+      layout={layout}
+    />
+  ) : null;
+  // SVG dividers sit INSIDE the band, flush with its bottom edge (see isSvgDivider),
+  // so the bottom padding lives on the inner container (above the divider) rather
+  // than on the <section>. Without a divider the two are visually identical.
+  const svgDividerInBand = hasDivider && isSvgDivider(dividerType);
+  const topPad = selfPadded ? "pt-0" : topPadClass(collapseTop, "standard", compactTop);
+  const bottomPad = selfPadded
+    ? selfPaddedBottomPadClass(spacingToNext)
+    : bottomPadClass(spacingToNext, "standard", layout === "card" && !flushToNav);
   const groupClass = isPreview && onEditSection ? "group" : "";
 
   if (isCardGridLayout(layout)) {
@@ -389,7 +418,7 @@ export function SectionWrapper({
       <div
         ref={scrollRef}
         id={`section-${id}`}
-        className={`relative ${widthClass} scroll-mt-16 ${scrollClass} ${groupClass} ${onClick ? "cursor-pointer" : ""}`}
+        className={`relative ${widthClass} scroll-mt-[var(--nav-offset,4rem)] ${scrollClass} ${groupClass} ${onClick ? "cursor-pointer" : ""}`}
         onClick={onClick}
       >
         <div
@@ -427,7 +456,7 @@ export function SectionWrapper({
       <section
         ref={scrollRef}
         id={`section-${id}`}
-        className={`${topPadClass(collapseTop)} ${bottomPadClass(spacingToNext)} scroll-mt-16 ${scrollClass} ${
+        className={`${topPad} scroll-mt-[var(--nav-offset,4rem)] ${scrollClass} ${
           backgroundType === "video" || hasSectionImageLayer ? "relative overflow-hidden" : ""
         } ${onClick ? "cursor-pointer" : ""}`}
         onClick={onClick}
@@ -436,7 +465,7 @@ export function SectionWrapper({
         {videoEl}
         {sectionBgMediaEl}
         <div
-          className={`${flushToNav ? "w-full" : layout === "card" ? "container mx-auto px-4" : `w-full ${fullWidthInsetClass(fullWidthInset)}`} ${
+          className={`${flushToNav || selfPadded ? "w-full" : layout === "card" ? "container mx-auto px-4" : `w-full ${fullWidthInsetClass(fullWidthInset)}`} ${bottomPad} ${
             backgroundType === "video" || hasSectionImageLayer ? "relative z-[2]" : ""
           }`}
         >
@@ -481,15 +510,9 @@ export function SectionWrapper({
             </div>
           )}
         </div>
+        {svgDividerInBand && <div className="relative z-[2]">{dividerEl}</div>}
       </section>
-      {dividerType && dividerType !== "none" && (
-        <SectionDivider
-          type={dividerType}
-          color={dividerColor}
-          intensity={dividerIntensity}
-          layout={layout}
-        />
-      )}
+      {!svgDividerInBand && dividerEl}
     </>
   );
 }

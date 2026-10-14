@@ -17,7 +17,7 @@ import { BackgroundMedia } from "./BackgroundMedia";
 import { SectionDivider } from "./SectionDivider";
 import { CardSpanHandle } from "./CardSpanHandle";
 import { getCardSpan, isEmbedSection, isSpacerSection } from "@/lib/section-layout-matrix";
-import { bottomPadClass, topPadClass } from "@/lib/public/section-spacing";
+import { bottomPadClass, topPadClass, isSvgDivider } from "@/lib/public/section-spacing";
 import { toCSS } from "@/lib/colors";
 import type { EffectiveColors, Section, SectionLayout } from "@/types";
 
@@ -62,6 +62,8 @@ interface CardGridRowProps {
   /** True when the PREVIOUS block chose "minimal" spacing → collapse this row's
    *  top padding so it sits flush with the section above. */
   collapseTop?: boolean;
+  /** First row under the navbar (no hero above): compact top inset, not `pt-0`. */
+  compactTop?: boolean;
   /** First block with the main hero hidden → drop the row's horizontal inset so
    *  it spans edge-to-edge under the navbar (secondary case; the common single
    *  image is a `card` layout handled by SectionBlock/SectionWrapper). */
@@ -85,6 +87,7 @@ export function CardGridRow({
   onSectionClick,
   onCardSpanChange,
   collapseTop = false,
+  compactTop = false,
   flushToNav = false,
 }: CardGridRowProps) {
   const lastSection = sections[sections.length - 1];
@@ -126,6 +129,18 @@ export function CardGridRow({
         )
       : undefined;
 
+  const dividerType = lastSection?.divider_type;
+  const dividerEl =
+    dividerType && dividerType !== "none" ? (
+      <SectionDivider
+        type={dividerType as "wave" | "slant" | "curve" | "triangle" | "glow" | "shadow"}
+        color={lastSection.divider_color ? toCSS(lastSection.divider_color) : toCSS(colors.background)}
+        intensity={lastSection.divider_intensity}
+        layout={layout}
+      />
+    ) : null;
+  const svgDividerInBand = dividerEl !== null && isSvgDivider(dividerType);
+
   return (
     <div>
       <div className="relative overflow-hidden">
@@ -145,7 +160,7 @@ export function CardGridRow({
             overlayOpacity={imageBand.overlay_opacity ?? 50}
           />
         )}
-        <div className={`${flushToNav ? "w-full px-0" : "container mx-auto px-4"} ${topPadClass(collapseTop, "grid")} ${bottomPadClass(lastSection?.spacing_to_next, "grid")} relative z-[1]`}>
+        <div className={`${flushToNav ? "w-full px-0" : "container mx-auto px-4"} ${topPadClass(collapseTop, "grid", compactTop)} ${bottomPadClass(lastSection?.spacing_to_next, "grid", !flushToNav)} relative z-[1]`}>
         <div className={`${containerClass} gap-3 sm:gap-4 md:gap-6 ${getContainerMaxWidth(columns)} mx-auto`}>
           {sections.map((section) => {
             const baseSpan = getCardSpan(section.card_span, columns);
@@ -244,15 +259,11 @@ export function CardGridRow({
           })}
         </div>
         </div>
+        {/* SVG dividers sit inside the band, flush with its bottom edge (see
+            isSvgDivider) — never as a separate in-flow strip after the row. */}
+        {svgDividerInBand && <div className="relative z-[1]">{dividerEl}</div>}
       </div>
-      {lastSection?.divider_type && lastSection.divider_type !== "none" && (
-        <SectionDivider
-          type={lastSection.divider_type as "wave" | "slant" | "curve" | "triangle" | "glow" | "shadow"}
-          color={lastSection.divider_color ? toCSS(lastSection.divider_color) : toCSS(colors.background)}
-          intensity={lastSection.divider_intensity}
-          layout={layout}
-        />
-      )}
+      {!svgDividerInBand && dividerEl}
     </div>
   );
 }

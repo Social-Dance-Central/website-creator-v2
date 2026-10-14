@@ -916,7 +916,7 @@
   "Migration failed": "Migration failed",
   "Minimal": "Minimal",
   "Minimal (No Media)": "Minimal (No Media)",
-  "Minimal merges this with the next section; Large adds a big gap.": "Minimal merges this with the next section; Large adds a big gap.",
+  "Minimal: full-width sections touch, cards keep a small gap. Large adds a big gap.": "Minimal: full-width sections touch, cards keep a small gap. Large adds a big gap.",
   "Minimum time (seconds)": "Minimum time (seconds)",
   "Mobile — click for tablet": "Mobile — click for tablet",
   "Modern": "Modern",

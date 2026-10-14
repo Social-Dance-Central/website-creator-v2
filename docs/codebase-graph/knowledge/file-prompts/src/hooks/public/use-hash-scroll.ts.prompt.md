@@ -6,10 +6,14 @@
   "path": "src/hooks/public/use-hash-scroll.ts",
   "purpose": "Scrolls to the URL-hash section on initial load, compensating for late layout shifts, and stops once the user scrolls manually.",
   "confidence": "verified",
-  "reviewed_hash": "b47686642c85",
+  "reviewed_hash": "918bdcf272fe",
   "symbols": {
+    "headerOffset": {
+      "purpose": "Landing offset in px: the sticky navbar's published --nav-offset from the document root's computed style, or 64 when unset.",
+      "confidence": "verified"
+    },
     "useHashScroll": {
-      "purpose": "useLayoutEffect hook: reads window.location.hash, scrolls to matching element with 64px header offset, retries up to 30 rAF frames for layout shifts, stops on user wheel/touch/key/pointer or window load",
+      "purpose": "useLayoutEffect hook: reads window.location.hash, scrolls to matching element offset by the navbar's --nav-offset height, retries up to 30 rAF frames for layout shifts, stops on user wheel/touch/key/pointer or window load",
       "confidence": "verified"
     }
   },
@@ -19,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-hash-scroll.ts" language="ts" blast_radius="medium" current_hash="b47686642c85" review_status="verified">
+<file_context path="src/hooks/public/use-hash-scroll.ts" language="ts" blast_radius="medium" current_hash="918bdcf272fe" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +32,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useHashScroll (exported) — useLayoutEffect hook: reads window.location.hash, scrolls to matching element with 64px header offset, retries up to 30 rAF frames for layout shifts, stops on user wheel/touch/key/pointer or window load [verified]
+- [fn] headerOffset — Landing offset in px: the sticky navbar's published --nav-offset from the document root's computed style, or 64 when unset. [verified]
+- [fn] useHashScroll (exported) — useLayoutEffect hook: reads window.location.hash, scrolls to matching element offset by the navbar's --nav-offset height, retries up to 30 rAF frames for layout shifts, stops on user wheel/touch/key/pointer or window load [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -56,7 +61,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-HEADER_OFFSET is hardcoded at 64px (line 5), matching the published nav `h-16` — must stay in sync with nav height. done.current ref prevents re-running after user interaction or after 30 rAF attempts. useLayoutEffect (not useEffect) ensures scroll fires before paint. User-scroll stop events (wheel, touchstart, keydown, pointerdown) are registered with { passive: true, once: true }. window 'load' event triggers one final correction for settled layout.
+The landing offset comes from `headerOffset()` (see the --nav-offset bullet below). done.current ref prevents re-running after user interaction or after 30 rAF attempts. useLayoutEffect (not useEffect) ensures scroll fires before paint. User-scroll stop events (wheel, touchstart, keydown, pointerdown) are registered with { passive: true, once: true }. window 'load' event triggers one final correction for settled layout.
+- The landing offset is the navbar's published `--nav-offset` (read from the document root's computed style), falling back to 64px when unset. Do not hard-code the navbar height.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

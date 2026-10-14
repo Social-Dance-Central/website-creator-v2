@@ -6,7 +6,7 @@
   "path": "src/components/public/AddSectionGap.tsx",
   "purpose": "Render an editor-preview-only hover-reveal '+' button in the gap between sections so the user can insert a new section at that position.",
   "confidence": "verified",
-  "reviewed_hash": "9a42987e2786",
+  "reviewed_hash": "bd613ae58e1f",
   "symbols": {
     "AddSectionGap": {
       "purpose": "Editor-only affordance that fires onClick when the user activates the add-section gap button; renders nothing meaningful outside editor preview context.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AddSectionGap.tsx" language="tsx" blast_radius="medium" current_hash="9a42987e2786" review_status="verified">
+<file_context path="src/components/public/AddSectionGap.tsx" language="tsx" blast_radius="medium" current_hash="bd613ae58e1f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -58,6 +58,7 @@ Lives in the public component tree but is an editor-only affordance. Callers (Pu
 - This is an EDITOR-ONLY affordance rendered inside the public tree during preview — it must render nothing (callers must not mount it) when not in editor preview context; mounting it on a published page would expose editor chrome to visitors.
 - The button's onClick calls e.stopPropagation() before invoking the onClick prop to prevent the click from bubbling to section-level click handlers in the preview.
 - The component has no internal state and no async behavior — it is purely a styled trigger.
+- ZERO-HEIGHT overlay: the outer element is `h-0 pointer-events-none` and only a narrow centred hover strip (`w-56`, `h-8`, straddling the seam) takes pointer events. It must never take layout space — an in-flow strip made every preview gap 48px larger than the published one — and the strip stays narrow so it never covers a section's top-right Edit button.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -118,7 +118,7 @@ export function SpacingPicker({
         })}
       </div>
       <p className="mt-1 text-[10.5px] leading-tight text-chrome-ink-3">
-        {t("Minimal merges this with the next section; Large adds a big gap.")}
+        {t("Minimal: full-width sections touch, cards keep a small gap. Large adds a big gap.")}
       </p>
     </div>
   );

@@ -65,7 +65,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Invalid `type` or `intensity` values are sanitised to `"none"` / `"normal"` with a `logger.warn`; the component never throws. Callers may pass any string without crashing the page.
-- Returns `null` for `type === "none"` (and for unknown types after sanitisation). Callers must handle null output in layout — `SectionWrapper` and `CardGridRow` render this at the section edge.
+- Returns `null` for `type === "none"` (and for unknown types after sanitisation). Callers must handle null output in layout — `SectionWrapper` and `CardGridRow` render this at the section edge: SVG types (in-flow `h-12 md:h-16`) INSIDE the section's background band, flush with its bottom edge; zero-height `glow`/`shadow` types after the band (see `isSvgDivider` in section-spacing.ts).
 - `glow` and `shadow` types are implemented as CSS box-shadow/gradient divs (no SVG). The four SVG types (`wave`, `slant`, `curve`, `triangle`) are rendered as inline SVGs with `preserveAspectRatio="none"` and `-mt-px` to prevent sub-pixel gaps between sections.
 - The `flip` prop applies `rotate(180deg)` transform to the SVG container for use at section tops rather than bottoms. It has no effect on `glow` or `shadow` types.
 - For the `glow` type, `isContained` (true when `layout` is a card-grid layout) adjusts blur, spread, and opacity to avoid the glow bleeding outside a card's border.

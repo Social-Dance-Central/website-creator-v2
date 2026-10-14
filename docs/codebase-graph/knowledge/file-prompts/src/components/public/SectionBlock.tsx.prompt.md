@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionBlock.tsx",
   "purpose": "Render a full-width section with themed wrapper, title, subtitle and content while keeping spacer sections visually empty.",
   "confidence": "verified",
-  "reviewed_hash": "26fed3e3e361",
+  "reviewed_hash": "b7700748cfb2",
   "symbols": {
     "SectionBlock": {
       "purpose": "Apply section background/card/spacing settings and shared style getters, then render accessible headings and section content.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionBlock.tsx" language="tsx" blast_radius="medium" current_hash="26fed3e3e361" review_status="verified">
+<file_context path="src/components/public/SectionBlock.tsx" language="tsx" blast_radius="medium" current_hash="b7700748cfb2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -79,6 +79,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - The section title `<h1|h2|h3>` is rendered ONLY when `hasPlainText(section.label)` (markup-stripped text is non-empty). A hidden (`show_title === false`) but non-empty title keeps its `sr-only` heading for SEO/a11y; an EMPTY title never emits a heading element at all (audit tools flag `<h2 class="sr-only"></h2>`; an empty visible heading also self-collapsed its margins into a gap under the navbar). `CardGridRow` applies the same rule and `page-h1.ts` uses the same predicate, so `pageHasVisibleH1` never counts a heading that is not rendered.
+- A full-width `hero` section whose section title is not visibly rendered (empty label or `show_title === false`) is passed `selfPadded` → SectionWrapper adds no vertical padding/side inset around it (the hero layout pads itself symmetrically). With a VISIBLE section title the hero keeps the regular wrapper spacing so that heading has room. `compactTop` is passed through from buildSectionBlocks.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

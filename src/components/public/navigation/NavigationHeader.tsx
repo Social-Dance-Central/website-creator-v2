@@ -148,6 +148,31 @@ export function NavigationHeader({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const navRef = useRef<HTMLDivElement>(null);
+
+  // Publish the sticky navbar's REAL rendered height as `--nav-offset` on its
+  // document root (the preview iframe's in the editor), so anchor jumps land just
+  // below it for any height/layout (compact/tall/stacked, big logo, mobile bar):
+  // sections use `scroll-margin-top: var(--nav-offset, 4rem)` and useHashScroll
+  // reads it. A non-sticky navbar scrolls away, so it covers nothing → 0.
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const root = el.ownerDocument.documentElement;
+    const apply = () => {
+      const h = navSticky ? Math.round(el.getBoundingClientRect().height) : 0;
+      root.style.setProperty("--nav-offset", `${String(h)}px`);
+    };
+    apply();
+    if (typeof ResizeObserver === "undefined") {
+      return () => { root.style.removeProperty("--nav-offset"); };
+    }
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--nav-offset");
+    };
+  }, [navSticky]);
   // Scopes the optional hover-colour <style> to this navbar's links only.
   const hoverScopeId = useId().replace(/[^a-zA-Z0-9]/g, "");
 

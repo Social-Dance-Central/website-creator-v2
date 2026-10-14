@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/layouts/LeftLayout.tsx",
   "purpose": "Renders the left-aligned hero layout with title and tagline constrained to max-w-2xl on the left side of the viewport.",
   "confidence": "verified",
-  "reviewed_hash": "2c02c6f949af",
+  "reviewed_hash": "06ba3cf0b538",
   "symbols": {
     "LeftLayout": {
       "purpose": "Left-aligned hero layout: content constrained to max-w-2xl left column; accepts pre-built backgroundNode, infoNode, ctaNode, shadowNode, scrollNode.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/LeftLayout.tsx" language="tsx" blast_radius="medium" current_hash="2c02c6f949af" review_status="verified">
+<file_context path="src/components/public/hero/layouts/LeftLayout.tsx" language="tsx" blast_radius="medium" current_hash="06ba3cf0b538" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -66,6 +66,7 @@
 - `titleAs` (default "h1") passed to `SafeHtml as={titleAs}` — SEO h1 invariant preserved; callers pass "h2" for in-page hero use.
 - `showTitle=false` and `showTagline=false` use `sr-only` — same visibility pattern as all other layouts.
 - Content is constrained to `max-w-2xl` left column — no media card slot (use SplitLayout or RightLayout for media+text).
+- Root `<section>` vertical padding is SYMMETRIC: `pt-16` + `pb-16` (`pb-24` when `scrollNode` reserves room for the indicator). The navbar is sticky/in-flow, so `pt-16` is not a navbar clearance — keep top and bottom equal so `items-center` centres the content in its band (it used to sit 32px low with `pb-0`, and glued to the band bottom when the content outgrew the min-height). Same classes in all six layouts.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
