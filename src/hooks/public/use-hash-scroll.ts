@@ -1,8 +1,15 @@
 import { useLayoutEffect, useRef } from "react";
 
-// The published nav is `sticky top-0 ... h-16` (64px). Offset the landing so the
-// target section's heading clears the header instead of tucking under it.
-const HEADER_OFFSET = 64;
+// Offset the landing so the target section's heading clears the sticky header
+// instead of tucking under it. NavigationHeader publishes its real rendered height
+// as `--nav-offset`; fall back to the default 64px bar before it has measured.
+const DEFAULT_HEADER_OFFSET = 64;
+
+function headerOffset(): number {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue("--nav-offset");
+  const px = parseFloat(raw);
+  return Number.isFinite(px) ? px : DEFAULT_HEADER_OFFSET;
+}
 
 /**
  * On a fresh load at `/#section-<id>` (e.g. a nav link to a home-page section
@@ -29,7 +36,7 @@ export function useHashScroll(ready: boolean = true) {
     const scrollToTarget = () => {
       const element = document.getElementById(elementId);
       if (!element) return;
-      const top = element.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
+      const top = element.getBoundingClientRect().top + window.scrollY - headerOffset();
       window.scrollTo({ top: Math.max(top, 0), behavior: "instant" as ScrollBehavior });
     };
 

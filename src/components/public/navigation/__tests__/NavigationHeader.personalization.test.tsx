@@ -166,3 +166,24 @@ describe("buildNavbarProps", () => {
     });
   });
 });
+
+describe("NavigationHeader — --nav-offset (anchor jumps clear the real navbar height)", () => {
+  const navOffset = () => document.documentElement.style.getPropertyValue("--nav-offset");
+
+  it("publishes the sticky navbar's measured height on the document root", () => {
+    const spy = vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
+      height: 185, top: 0, bottom: 185, left: 0, right: 0, width: 0, x: 0, y: 0, toJSON: () => ({}),
+    } as DOMRect);
+    const { unmount } = wrap(<NavigationHeader sections={SECTIONS} navLayout="stacked" />);
+    expect(navOffset()).toBe("185px");
+    unmount();
+    // Removed on unmount so a stale offset never outlives the navbar.
+    expect(navOffset()).toBe("");
+    spy.mockRestore();
+  });
+
+  it("publishes 0 for a non-sticky navbar (it scrolls away, covering nothing)", () => {
+    wrap(<NavigationHeader sections={SECTIONS} navSticky={false} />);
+    expect(navOffset()).toBe("0px");
+  });
+});

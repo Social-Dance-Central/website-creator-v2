@@ -416,7 +416,7 @@ export function SectionWrapper({
       <div
         ref={scrollRef}
         id={`section-${id}`}
-        className={`relative ${widthClass} scroll-mt-16 ${scrollClass} ${groupClass} ${onClick ? "cursor-pointer" : ""}`}
+        className={`relative ${widthClass} scroll-mt-[var(--nav-offset,4rem)] ${scrollClass} ${groupClass} ${onClick ? "cursor-pointer" : ""}`}
         onClick={onClick}
       >
         <div
@@ -454,7 +454,7 @@ export function SectionWrapper({
       <section
         ref={scrollRef}
         id={`section-${id}`}
-        className={`${topPad} scroll-mt-16 ${scrollClass} ${
+        className={`${topPad} scroll-mt-[var(--nav-offset,4rem)] ${scrollClass} ${
           backgroundType === "video" || hasSectionImageLayer ? "relative overflow-hidden" : ""
         } ${onClick ? "cursor-pointer" : ""}`}
         onClick={onClick}
