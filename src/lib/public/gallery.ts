@@ -33,3 +33,32 @@ export function normalizeGalleryImages(images: unknown[]): GalleryImage[] {
     };
   });
 }
+
+/**
+ * Split gallery images into `columns` masonry columns, returning each column's
+ * indices into `images`. Each image goes to the currently shortest column (ties →
+ * leftmost), using its height-per-unit-width from the known dimensions (unknown →
+ * square, which is also what the renderer reserves). `square` forces every item to
+ * 1:1 (cover mode), which degenerates to plain round-robin. Deterministic and
+ * prefix-stable: appending images never moves an already-placed one, so the
+ * progressive window can grow without reshuffling.
+ */
+export function distributeMasonryColumns(
+  images: GalleryImage[],
+  columns: number,
+  square: boolean,
+): number[][] {
+  const count = Math.max(1, columns);
+  const cols: number[][] = Array.from({ length: count }, () => []);
+  const heights: number[] = Array.from({ length: count }, () => 0);
+  images.forEach((image, index) => {
+    let target = 0;
+    for (let c = 1; c < count; c++) {
+      if ((heights[c] ?? 0) < (heights[target] ?? 0)) target = c;
+    }
+    cols[target]?.push(index);
+    const ratio = !square && image.width && image.height ? image.height / image.width : 1;
+    heights[target] = (heights[target] ?? 0) + ratio;
+  });
+  return cols;
+}

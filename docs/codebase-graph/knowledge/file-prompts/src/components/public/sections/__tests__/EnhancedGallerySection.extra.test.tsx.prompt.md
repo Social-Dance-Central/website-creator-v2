@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/public/sections/__tests__/EnhancedGallerySection.extra.test.tsx",
-  "purpose": "Test EnhancedGallerySection extra branches: lightbox keyboard navigation and wrap-around, border/glow props, imageFit=contain, hoverEffect variants, gap/roundness options, cardColumns, captions, and masonry columns.",
+  "purpose": "Test EnhancedGallerySection extra branches: lightbox keyboard navigation and wrap-around, border/glow props, imageFit=contain, hoverEffect variants, gap/roundness options, cardColumns, captions, masonry column count per viewport (wrap regression), and distributeMasonryColumns balancing.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/public/sections/EnhancedGallerySection.tsx
+- src/lib/public/gallery.ts
 <!-- AUTO:END covers -->
 </covers>
 

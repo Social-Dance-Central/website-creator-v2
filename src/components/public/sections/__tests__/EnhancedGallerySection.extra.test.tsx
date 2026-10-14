@@ -3,9 +3,10 @@
  * keyboard navigation, border/glow styles, imageFit=contain, overlayText,
  * hoverEffect variants, gap/roundness options, cardColumns context.
  */
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, expect, beforeAll, afterEach, vi } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
 import EnhancedGallerySection from "../EnhancedGallerySection";
+import { distributeMasonryColumns } from "@/lib/public/gallery";
 
 beforeAll(() => {
   if (!("IntersectionObserver" in globalThis)) {
@@ -221,6 +222,79 @@ describe("EnhancedGallerySection — masonry columns", () => {
       <EnhancedGallerySection images={IMAGES} layout="masonry" columns={3} />,
     );
     expect(getAllByRole("img")).toHaveLength(3);
+  });
+
+  /** Fake a viewport `widthPx` wide for the min-width queries the masonry hook reads. */
+  const stubViewportWidth = (widthPx: number) => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: widthPx >= Number(/min-width:\s*(\d+)px/.exec(query)?.[1] ?? Infinity),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+  };
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  // Regression: 3 column divs in the 2-track sm grid wrapped the 3rd column under
+  // the 1st, leaving an empty band on the right at the end of the gallery.
+  it("renders only as many column divs as the viewport's grid tracks", () => {
+    stubViewportWidth(700); // sm → 2 tracks
+    const { container } = render(
+      <EnhancedGallerySection images={IMAGES} layout="masonry" columns={3} />,
+    );
+    const outer = container.firstElementChild as HTMLElement;
+    expect(outer.children).toHaveLength(2);
+    expect(container.querySelectorAll("img")).toHaveLength(3);
+  });
+
+  it("caps column divs at the configured columns on wide viewports", () => {
+    stubViewportWidth(1400); // xl → up to 5 tracks
+    const { container } = render(
+      <EnhancedGallerySection images={IMAGES} layout="masonry" columns={3} />,
+    );
+    expect((container.firstElementChild as HTMLElement).children).toHaveLength(3);
+  });
+
+  it("opens the lightbox at the true index from a balanced column", () => {
+    stubViewportWidth(700);
+    const { getByAltText, getByText } = render(
+      <EnhancedGallerySection images={IMAGES} layout="masonry" columns={3} />,
+    );
+    fireEvent.click(getByAltText("Photo 3").closest(".cursor-pointer")!);
+    expect(getByText("3 of 3")).toBeTruthy();
+  });
+});
+
+describe("distributeMasonryColumns", () => {
+  const img = (width?: number, height?: number) => ({ url: "u", width, height });
+
+  it("round-robins equal-height (cover) items", () => {
+    expect(distributeMasonryColumns([img(), img(), img(), img(), img()], 2, true)).toEqual([
+      [0, 2, 4],
+      [1, 3],
+    ]);
+  });
+
+  it("places each item in the shortest column by aspect ratio", () => {
+    // 0: tall poster (2.0) → col 0; 1: landscape (0.5) → col 1; 2 → col 1 (0.5 < 2);
+    // 3 → col 1 (1.0 < 2); 4 → col 1 ties at 2.0 → leftmost (col 0).
+    const images = [img(100, 200), img(200, 100), img(200, 100), img(200, 200), img(100, 100)];
+    expect(distributeMasonryColumns(images, 2, false)).toEqual([
+      [0, 4],
+      [1, 2, 3],
+    ]);
+  });
+
+  it("treats unknown dimensions as square and ignores ratios in cover mode", () => {
+    expect(distributeMasonryColumns([img(100, 300), img(), img()], 2, true)).toEqual([[0, 2], [1]]);
+    expect(distributeMasonryColumns([img(100, 300), img(), img()], 2, false)).toEqual([[0], [1, 2]]);
+  });
+
+  it("is prefix-stable so the progressive window never reshuffles placed items", () => {
+    const images = [img(100, 250), img(300, 100), img(100, 100), img(100, 180), img(200, 90), img()];
+    const full = distributeMasonryColumns(images, 3, false);
+    const prefix = distributeMasonryColumns(images.slice(0, 4), 3, false);
+    prefix.forEach((col, c) => { expect(full[c]?.slice(0, col.length)).toEqual(col); });
   });
 });
 

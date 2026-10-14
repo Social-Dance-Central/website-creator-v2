@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/EnhancedGallerySection.tsx",
   "purpose": "Render a feature-rich image gallery supporting strip, masonry, grid, and justified layouts with lightbox, hover effects, captions, glow/border styling, and touch swipe.",
   "confidence": "verified",
-  "reviewed_hash": "cdf05ea8f4e3",
+  "reviewed_hash": "e4e91c4ba11a",
   "symbols": {
     "EnhancedGallerySection": {
       "purpose": "Public section renderer; consumes images, layout, columns, gap, hoverEffect, overlayText, borderEnabled, borderColor, glowEnabled, glowColor, roundness, showCaptions, imageFit, cardColumns.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/EnhancedGallerySection.tsx" language="tsx" blast_radius="medium" current_hash="cdf05ea8f4e3" review_status="verified">
+<file_context path="src/components/public/sections/EnhancedGallerySection.tsx" language="tsx" blast_radius="medium" current_hash="e4e91c4ba11a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,6 +32,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] useMasonryViewportColumns — How many masonry columns the responsive grid currently shows in `view` (the preview iframe's window in the editor). [docstring]
 - [fn] getHoverClasses — Returns Tailwind transition class string for zoom or lift hover effect. [verified]
 - [fn] EnhancedGallerySection (exported) — Public section renderer; consumes images, layout, columns, gap, hoverEffect, overlayText, borderEnabled, borderColor, glowEnabled, glowColor, roundness, showCaptions, imageFit, cardColumns. [verified]
 <!-- AUTO:END owns -->
@@ -45,6 +46,7 @@
 - -> src/hooks/public/use-progressive-list.ts::useProgressiveList (calls, medium)
 - -> src/lib/colors.ts::withAlpha (calls, medium)
 - -> src/lib/public/decode-entities.ts::decodeEntities (calls, medium)
+- -> src/lib/public/gallery.ts::distributeMasonryColumns (calls, medium)
 - -> src/lib/public/gallery.ts::normalizeGalleryImages (calls, medium)
 - -> src/components/public/CdnPicture.tsx (imports, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
@@ -80,7 +82,9 @@ INVARIANT — grid/strip vs lightbox image source: the display `<img>` in `rende
 
 INVARIANT — layout-space reservation: in non-cover mode `renderImage` is `w-full h-auto`, so it MUST carry an inline `aspectRatio` (from the image's known `width`/`height`, else `1 / 1`) — without it images collapse to ~0px before load, all land in the lazy viewport window, and every request fires at once. Cover mode already reserves space via the `aspect-square` container. All display `<img>` set `decoding="async"`.
 
-INVARIANT — progressive windowing: `grid`/`masonry`/`justified` render `normalizedImages.slice(0, visibleCount)` from `useProgressiveList` (masonry slices BEFORE column distribution so balance stays correct); a sentinel `<div>` after the layout reveals more on scroll. The `strip` layout is NOT windowed (horizontal scroller). The lightbox and click/hover handlers index into the FULL array — masonry passes the true `globalIndex`; never renumber to the sliced index.
+INVARIANT — masonry column count: the number of column divs MUST equal the responsive grid's current track count (`min(columns, viewport cols)`, viewport cols from `useMasonryViewportColumns` = matchMedia on `previewDoc.defaultView` at Tailwind sm/md/lg/xl → 2/3/4/5, 1 below sm). Rendering `columns` divs into fewer tracks wraps the extra columns onto a new row under column 1 and leaves an empty band on the right at the end of the gallery (the reported bug). The hook starts at the max so SSG markup is the desktop layout and narrows after mount; keep `MASONRY_BREAKPOINTS_PX` in sync with the `gridColMap` classes. Images are placed by `distributeMasonryColumns` (shortest column by aspect ratio), not round-robin.
+
+INVARIANT — progressive windowing: `grid`/`masonry`/`justified` render `normalizedImages.slice(0, visibleCount)` from `useProgressiveList` (masonry slices BEFORE column distribution; the slice is a prefix so its indices are already global); a sentinel `<div>` after the layout reveals more on scroll. The `strip` layout is NOT windowed (horizontal scroller). The lightbox and click/hover handlers index into the FULL array — masonry passes the true `globalIndex`; never renumber to the sliced index.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
