@@ -7,7 +7,7 @@ import { decodeEntities } from "@/lib/public/decode-entities";
 import { CdnPicture } from "@/components/public/CdnPicture";
 import { useProgressiveList } from "@/hooks/public/use-progressive-list";
 import type { GalleryImage } from "@/types";
-import { normalizeGalleryImages } from "@/lib/public/gallery";
+import { distributeMasonryColumns, normalizeGalleryImages } from "@/lib/public/gallery";
 import { withAlpha } from "@/lib/colors";
 
 interface EnhancedGallerySectionProps {
@@ -44,6 +44,31 @@ const ROUNDNESS_CLASSES: Record<string, string> = {
   lg: "rounded-lg",
   full: "rounded-xl",
 };
+
+/** Masonry's responsive grid tracks: Tailwind sm/md/lg/xl → 2/3/4/5 columns (1 below sm). */
+const MASONRY_BREAKPOINTS_PX = [640, 768, 1024, 1280];
+const MASONRY_MAX_COLS = MASONRY_BREAKPOINTS_PX.length + 1;
+
+/**
+ * How many masonry columns the responsive grid currently shows in `view` (the
+ * preview iframe's window in the editor). The column divs must match the grid's
+ * track count — rendering 3 column divs into a 2-track grid wraps the 3rd column
+ * under the 1st and leaves an empty band beside it. SSG-safe: starts at the max
+ * (desktop markup) and narrows in an effect; no matchMedia (prerender/jsdom) →
+ * stays at the max.
+ */
+function useMasonryViewportColumns(view: Window | null, enabled: boolean): number {
+  const [cols, setCols] = useState(MASONRY_MAX_COLS);
+  useEffect(() => {
+    if (!enabled || !view || typeof view.matchMedia !== "function") return;
+    const queries = MASONRY_BREAKPOINTS_PX.map((px) => view.matchMedia(`(min-width: ${String(px)}px)`));
+    const update = () => { setCols(1 + queries.filter((q) => q.matches).length); };
+    update();
+    for (const q of queries) q.addEventListener("change", update);
+    return () => { for (const q of queries) q.removeEventListener("change", update); };
+  }, [view, enabled]);
+  return cols;
+}
 
 function getHoverClasses(hoverEffect: string): string {
   switch (hoverEffect) {
@@ -83,6 +108,7 @@ export default function EnhancedGallerySection({
   // don't mount every <img> at once; more reveal as the sentinel scrolls in.
   // The strip is a horizontal scroller and is not windowed.
   const { visibleCount, sentinelRef } = useProgressiveList(normalizedImages.length);
+  const masonryViewportCols = useMasonryViewportColumns(previewDoc.defaultView, layout === "masonry");
 
   const preloadImage = useCallback((url: string) => {
     if (!url || preloadedRef.current.has(url)) return;
@@ -344,23 +370,24 @@ export default function EnhancedGallerySection({
     };
     const gridClass: string = gridColMap[effectiveCols] ?? "grid-cols-1 sm:grid-cols-2 md:grid-cols-3";
 
-    const colArrays: GalleryImage[][] = Array.from({ length: effectiveCols }, () => []);
-    const indexArrays: number[][] = Array.from({ length: effectiveCols }, () => []);
-    // Slice to the visible window BEFORE distributing into columns so balance
-    // stays correct; renderImage still receives the true (global) index.
-    normalizedImages.slice(0, visibleCount).forEach((image, index) => {
-      const col = index % effectiveCols;
-      colArrays[col]?.push(image);
-      indexArrays[col]?.push(index);
-    });
+    // One column div per grid track actually shown at this viewport width (see
+    // useMasonryViewportColumns), each image placed in the shortest column.
+    // Slice to the visible window BEFORE distributing; the slice is a prefix of
+    // the full array, so the indices are already the true (global) ones.
+    const renderedCols = Math.min(effectiveCols, masonryViewportCols);
+    const columnIndices = distributeMasonryColumns(
+      normalizedImages.slice(0, visibleCount),
+      renderedCols,
+      isCover,
+    );
 
     return (
       <div className={`grid ${gridClass} ${gapClass}`}>
-        {colArrays.map((colImages, colIdx) => (
+        {columnIndices.map((indices, colIdx) => (
           <div key={colIdx} className={`grid ${gapClass} content-start`}>
-            {colImages.map((image, rowIdx) => {
-              const globalIndex = indexArrays[colIdx]?.[rowIdx];
-              return renderImage(image, globalIndex ?? 0);
+            {indices.map((globalIndex) => {
+              const image = normalizedImages[globalIndex];
+              return image ? renderImage(image, globalIndex) : null;
             })}
           </div>
         ))}
