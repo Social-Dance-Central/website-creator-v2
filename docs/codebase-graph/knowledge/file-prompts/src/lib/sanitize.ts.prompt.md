@@ -6,7 +6,7 @@
   "path": "src/lib/sanitize.ts",
   "purpose": "Sanitize strict rich text and trusted-embed markup with explicit iframe URL scheme restrictions.",
   "confidence": "verified",
-  "reviewed_hash": "bef01e9891fc",
+  "reviewed_hash": "6176d5189b7d",
   "symbols": {
     "ensureIframeHook": {
       "purpose": "Register the global one-time DOMPurify uponSanitizeElement hook that removes any iframe with an empty/relative src (iframes from any real host are allowed).",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "sanitizeEmbed": {
-      "purpose": "Sanitize like permissive but additionally keep <style> blocks (FORCE_BODY) for self-contained widget embeds; scripts/handlers still stripped.",
+      "purpose": "Sanitize like permissive but additionally keep <style> blocks (FORCE_BODY) and link target (new-tab links) for self-contained widget embeds; scripts/handlers still stripped; no rel is forced.",
       "confidence": "verified"
     },
     "sanitizePermissive": {
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/sanitize.ts" language="ts" blast_radius="high" current_hash="bef01e9891fc" review_status="verified">
+<file_context path="src/lib/sanitize.ts" language="ts" blast_radius="high" current_hash="6176d5189b7d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,7 +48,7 @@
 - [fn] ensureIframeHook — Register the global one-time DOMPurify uponSanitizeElement hook that removes any iframe with an empty/relative src (iframes from any real host are allowed). [verified]
 - [fn] sanitizeStrict (exported) — Sanitize rich-text HTML to a fixed tag/attr whitelist with ALLOWED_URI_REGEXP limiting hrefs to http(s)/mailto — the XSS gate for markdown links. [verified]
 - [fn] sanitizePermissive (exported) — Sanitize with DOMPurify's html profile plus iframes from any host (empty/relative src dropped); forms/object/embed forbidden. [verified]
-- [fn] sanitizeEmbed (exported) — Sanitize like permissive but additionally keep <style> blocks (FORCE_BODY) for self-contained widget embeds; scripts/handlers still stripped. [verified]
+- [fn] sanitizeEmbed (exported) — Sanitize like permissive but additionally keep <style> blocks (FORCE_BODY) and link target (new-tab links) for self-contained widget embeds; scripts/handlers still stripped; no rel is forced. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -83,7 +83,7 @@ Keep DOMPurify strict/permissive/embed modes. Iframes may use arbitrary HTTP(S) 
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Trusted Script/Shortcode execution remains an intentional editing-permission-controlled exception, not isolation. Styles are only allowed in embed mode.
+Trusted Script/Shortcode execution remains an intentional editing-permission-controlled exception, not isolation. Styles and link `target` are only allowed in embed mode (owner-authored HTML/Script/Shortcode blocks); permissive still strips `target`, strict allows it for rich-text links.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

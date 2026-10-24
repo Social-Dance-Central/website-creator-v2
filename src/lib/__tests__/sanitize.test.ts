@@ -99,4 +99,16 @@ describe("sanitizeEmbed", () => {
     expect(sanitizeEmbed('<iframe src="https://www.billetweb.fr/shop.php?event=x"></iframe>')).toContain("<iframe");
     expect(sanitizeEmbed("<iframe></iframe>")).not.toContain("<iframe");
   });
+
+  it("keeps link target so embed links can open in a new tab", () => {
+    const result = sanitizeEmbed('<a href="https://shop.example.com/p?size=m" target="_blank">M</a>');
+    expect(result).toContain('target="_blank"');
+    expect(result).toContain('href="https://shop.example.com/p?size=m"');
+    expect(result).not.toContain("rel=");
+  });
+
+  it("does not loosen target for the other modes", () => {
+    expect(sanitizePermissive('<a href="https://x.test" target="_blank">x</a>')).not.toContain("target");
+    expect(sanitizeStrict('<a href="https://x.test" target="_blank">x</a>')).toContain('target="_blank"');
+  });
 });
