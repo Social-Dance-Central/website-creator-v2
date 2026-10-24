@@ -391,7 +391,7 @@ const AUTHORITY_SCHEMA_KEY = "schema_version";
  * A room name (documentName) MUST be a strict page UUID. Anything else is
  * rejected BEFORE any DB/network call is made — see makeOnAuthenticate.
  */
-const pageIdSchema = z.string().uuid();
+const pageIdSchema = z.guid();
 
 /** True iff `documentName` is a strict UUID (a valid page/room id). */
 export function isValidPageId(documentName: string): boolean {

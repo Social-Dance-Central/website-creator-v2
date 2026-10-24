@@ -19,7 +19,6 @@
  * reference it).
  */
 import { describe, expect, it } from "vitest";
-import type { z } from "zod";
 
 import { pageSchema } from "@/schemas/page";
 import { sectionLayoutSchema, sectionTypeSchema } from "@/schemas/section";
@@ -98,7 +97,7 @@ const PARITY_CASES: Array<{ label: string; sqlEnum: string; options: readonly st
     label: "pageSchema.shape.hero_layout",
     sqlEnum: "hero_layout_type",
     // `hero_layout` is `z.enum([...]).optional()` — unwrap the optional.
-    options: (pageSchema.shape.hero_layout.unwrap() as z.ZodEnum<[string, ...string[]]>).options,
+    options: pageSchema.shape.hero_layout.unwrap().options,
   },
 ];
 

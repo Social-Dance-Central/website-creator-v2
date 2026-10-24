@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const optionalUrl = z.preprocess(
   (v) => (v === "" ? undefined : v),
-  z.string().url().optional(),
+  z.url().optional(),
 );
 
 /**
@@ -136,7 +136,7 @@ export type CollabEnv = z.infer<typeof envSchema>;
 function loadEnv(): CollabEnv {
   const result = envSchema.safeParse(process.env);
   if (!result.success) {
-    const formatted = result.error.flatten().fieldErrors as Record<string, string[]>;
+    const formatted = z.flattenError(result.error).fieldErrors as Record<string, string[]>;
     const message = Object.entries(formatted)
       .map(([key, errors]) => `  ${key}: ${errors.join(", ")}`)
       .join("\n");

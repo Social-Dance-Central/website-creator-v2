@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const optionalUrl = z.preprocess(
   (v) => (v === "" ? undefined : v),
-  z.string().url().optional(),
+  z.url().optional(),
 );
 
 // Empty string -> undefined, but no URL-format enforcement (matches the
@@ -55,7 +55,7 @@ export const baseEnvSchema = z.object({
 
 export const workerEnvSchema = baseEnvSchema.extend({
   // Required to boot + run generate-export.
-  DATABASE_URL: z.string().url(),
+  DATABASE_URL: z.url(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   // Only needed for the push-to-github step — validated there at runtime so the
   // worker can still boot and generate exports without GitHub configured.
@@ -88,7 +88,7 @@ export type BaseEnv = z.infer<typeof baseEnvSchema>;
 function loadBaseEnv(): BaseEnv {
   const result = baseEnvSchema.safeParse(process.env);
   if (!result.success) {
-    const formatted = result.error.flatten().fieldErrors as Record<string, string[]>;
+    const formatted = z.flattenError(result.error).fieldErrors as Record<string, string[]>;
     const message = Object.entries(formatted)
       .map(([key, errors]) => `  ${key}: ${errors.join(", ")}`)
       .join("\n");

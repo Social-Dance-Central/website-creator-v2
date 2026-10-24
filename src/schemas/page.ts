@@ -281,7 +281,7 @@ export const pageSchema = z.object({
   updated_at: z.string().optional(),
 
   // Multi-language
-  translations: z.record(translationSchema).optional(),
+  translations: z.record(z.string(), translationSchema).optional(),
   default_language: z.string().optional(),
   enabled_languages: z.array(z.string()).optional(),
   // Master on/off for the public language picker. Defaults to disabled (opt-in per page);
@@ -377,5 +377,5 @@ export const lenientPageSchema = pageSchema.extend({
   sections: z
     .array(quarantinedSectionSchema.or(sectionSchema).or(unknownSectionSchema))
     .optional(),
-  translations: z.record(z.unknown()).optional(),
+  translations: z.record(z.string(), z.unknown()).optional(),
 });

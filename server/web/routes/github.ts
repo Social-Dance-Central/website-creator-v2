@@ -32,7 +32,7 @@ const checkRepoSchema = z.object({
   // The page whose repo-name indicator this probe backs. authorizeOwnership
   // gates the request on `user_can_edit_page(pageId, user)`, so only a user who
   // may edit this page can probe repo existence under the installation org.
-  pageId: z.string().uuid(),
+  pageId: z.guid(),
   // trim() so the existence check normalizes the name identically to the export
   // path — otherwise a stray space could make the check pass but the push 404.
   repoName: z.string().trim().min(1).max(100).regex(/^[a-zA-Z0-9_.-]+$/),

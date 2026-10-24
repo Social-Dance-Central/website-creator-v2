@@ -134,7 +134,7 @@ export function createSectionScaffoldPlan(
   update(
     TARGETS.contentSchema,
     "content-schema",
-    `export const ${options.type}ContentSchema = z.object({\n  text: z.string().optional(),\n  title: z.string().optional(),\n  alignment: alignmentSchema,\n}).passthrough();\n`,
+    `export const ${options.type}ContentSchema = z.object({\n  text: z.string().optional(),\n  title: z.string().optional(),\n  alignment: alignmentSchema,\n}).loose();\n`,
   );
   update(TARGETS.contentSchema, "content-map", `  ${options.type}: ${options.type}ContentSchema,`);
   update(TARGETS.sectionSchema, "schema-import", `  ${options.type}ContentSchema,`);

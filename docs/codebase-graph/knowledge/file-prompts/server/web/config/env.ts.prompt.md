@@ -6,7 +6,7 @@
   "path": "server/web/config/env.ts",
   "purpose": "Validate and freeze the web server's environment variables via Zod at boot time, throwing on any invalid or missing required values.",
   "confidence": "verified",
-  "reviewed_hash": "c0fd993d9bcc",
+  "reviewed_hash": "9efde32c79c8",
   "symbols": {
     "loadEnv": {
       "purpose": "Parse process.env against the Zod envSchema and throw a descriptive Error listing all field failures if validation fails.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/config/env.ts" language="ts" blast_radius="high" current_hash="c0fd993d9bcc" review_status="verified">
+<file_context path="server/web/config/env.ts" language="ts" blast_radius="high" current_hash="9efde32c79c8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

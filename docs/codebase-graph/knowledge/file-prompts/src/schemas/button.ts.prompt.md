@@ -6,7 +6,7 @@
   "path": "src/schemas/button.ts",
   "purpose": "Canonical, pure (no React) button-config vocabulary shared by the hero CTAs and the standalone Button section: zod schemas (buttonStyle/actionType/buttonConfig), normalizers narrowing any stored value to the canonical vocabulary, and flat-field adapters for the Button section and hero slot prefixes. Collected into exports (imported at runtime by ButtonSection).",
   "confidence": "heuristic",
-  "reviewed_hash": "5193ee05f226",
+  "reviewed_hash": "aab04292b939",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/button.ts" language="ts" blast_radius="high" current_hash="5193ee05f226" review_status="verified">
+<file_context path="src/schemas/button.ts" language="ts" blast_radius="high" current_hash="aab04292b939" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

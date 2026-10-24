@@ -55,7 +55,7 @@ describe("pageSchema", () => {
     // A page whose only "issue" is a translator-authored override with legacy/unknown
     // keys and a nested item array must NOT demote to the lenient read path — the
     // named sectionContentOverrideSchema (src/schemas/translation.ts) stays
-    // `.passthrough()` + all-optional specifically so this never fails strict.
+    // `.loose()` + all-optional specifically so this never fails strict.
     const section = buildSection("about", 0);
     const richContentOverride = {
       title: "Titre",

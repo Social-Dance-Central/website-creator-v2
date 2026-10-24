@@ -1,4 +1,5 @@
 import { getSupabaseClient } from "./client";
+import { z } from "zod";
 import { pageSchema, lenientPageSchema } from "@/schemas/page";
 import { blogPostSchema } from "@/schemas/blog";
 import { logger } from "@/lib/logger";
@@ -217,7 +218,7 @@ export async function fetchPage(pageId: string): Promise<Page | null> {
   // Strict parse failed — attempt lenient section-by-section recovery
   logger.warn("Strict page validation failed, attempting lenient section parse", {
     pageId,
-    errors: result.error.flatten().fieldErrors,
+    errors: z.flattenError(result.error).fieldErrors,
   });
 
   const rawSections = Array.isArray(appPage.sections) ? appPage.sections : [];
@@ -268,7 +269,7 @@ export async function fetchPage(pageId: string): Promise<Page | null> {
 
   logger.error("Page data failed validation even after lenient section parse", {
     pageId,
-    errors: lenientResult.error.flatten().fieldErrors,
+    errors: z.flattenError(lenientResult.error).fieldErrors,
   });
   throw new IncompletePageError(rpcData);
 }

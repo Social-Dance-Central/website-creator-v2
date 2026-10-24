@@ -6,7 +6,7 @@
   "path": "server/web/services/form-config.ts",
   "purpose": "Resolve a visible published form section's notification settings through the shared service-role Supabase client.",
   "confidence": "verified",
-  "reviewed_hash": "0048c2964ec8",
+  "reviewed_hash": "8ea47d586234",
   "symbols": {
     "loadPublishedFormConfig": {
       "purpose": "Resolve page/section identity and validate trusted base notification metadata; return null if unavailable and throw on lookup/configuration errors.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/form-config.ts" language="ts" blast_radius="medium" current_hash="0048c2964ec8" review_status="verified">
+<file_context path="server/web/services/form-config.ts" language="ts" blast_radius="medium" current_hash="8ea47d586234" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

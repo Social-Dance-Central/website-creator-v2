@@ -26,7 +26,7 @@ export const aboutContentSchema = z.object({
   text: z.string().optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-}).passthrough();
+}).loose();
 
 export const highlightsContentSchema = z.object({
   highlights: z.array(highlightItemSchema).optional(),
@@ -34,25 +34,25 @@ export const highlightsContentSchema = z.object({
   highlightsAlignment: alignmentSchema,
   title: z.string().optional(),
   alignment: alignmentSchema,
-}).passthrough();
+}).loose();
 
 export const infoContentSchema = z.object({
   items: z.array(faqItemSchema).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-}).passthrough();
+}).loose();
 
 export const attributesContentSchema = z.object({
   attributes: z.array(attributeItemSchema).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-}).passthrough();
+}).loose();
 
 export const testimonialsContentSchema = z.object({
   testimonials: z.array(testimonialItemSchema).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-}).passthrough();
+}).loose();
 
 export const blogContentSchema = z.object({
   blogLayout: z.enum(["grid", "list", "featured"]).optional(),
@@ -60,7 +60,7 @@ export const blogContentSchema = z.object({
   showViewAll: z.boolean().optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-}).passthrough();
+}).loose();
 
 export const countdownContentSchema = z.object({
   countdownTargetDate: z.string().optional(),
@@ -71,7 +71,7 @@ export const countdownContentSchema = z.object({
   countdownAlignment: alignmentSchema,
   title: z.string().optional(),
   alignment: alignmentSchema,
-}).passthrough();
+}).loose();
 
 export const imageContentSchema = z.object({
   image: z.string().optional(),
@@ -82,7 +82,7 @@ export const imageContentSchema = z.object({
   // Optional on-click link (mirrors the Button section's link model).
   linkType: z.enum(["url", "whatsapp", "scroll-to-section"]).optional(),
   linkTarget: z.string().optional(),
-}).passthrough();
+}).loose();
 
 export const videoContentSchema = z.object({
   videoType: z.string().optional(),
@@ -90,19 +90,19 @@ export const videoContentSchema = z.object({
   caption: z.string().optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-}).passthrough();
+}).loose();
 
 export const downloadsContentSchema = z.object({
   files: z.array(downloadFileSchema).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-}).passthrough();
+}).loose();
 
 export const linksContentSchema = z.object({
   links: z.array(linkItemSchema).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-}).passthrough();
+}).loose();
 
 export const buttonContentSchema = z.object({
   buttonLabel: z.string().optional(),
@@ -115,11 +115,11 @@ export const buttonContentSchema = z.object({
    *  follow the page's `button_animation_default`. Written by
    *  `buttonConfigToButtonSection` and read by `buttonConfigFromButtonSection`
    *  (src/schemas/button.ts). Declared explicitly rather than relying on the
-   *  `.passthrough()` below so the field is discoverable and typed. */
+   *  `.loose()` below so the field is discoverable and typed. */
   buttonAnimate: z.enum(["on", "off"]).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-}).passthrough();
+}).loose();
 
 export const enhancedGalleryContentSchema = z.object({
   enhancedGalleryImages: z.array(galleryImageSchema).optional(),
@@ -137,7 +137,7 @@ export const enhancedGalleryContentSchema = z.object({
   enhancedGalleryImageFit: z.enum(["cover", "contain"]).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-}).passthrough();
+}).loose();
 
 export const locationContentSchema = z.object({
   venueName: z.string().optional(),
@@ -146,7 +146,7 @@ export const locationContentSchema = z.object({
   country: z.string().optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-}).passthrough();
+}).loose();
 
 export const detailsContentSchema = z.object({
   danceStyles: z.array(z.string()).optional(),
@@ -156,7 +156,7 @@ export const detailsContentSchema = z.object({
   customDetails: z.array(customDetailSchema).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-}).passthrough();
+}).loose();
 
 export const pricingContentSchema = z.object({
   tiers: z.array(pricingTierSchema).optional(),
@@ -167,7 +167,7 @@ export const pricingContentSchema = z.object({
   pricingColumns: z.union([z.literal(2), z.literal(3), z.literal(4)]).catch(3).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-}).passthrough();
+}).loose();
 
 export const formContentSchema = z.object({
   formTitle: z.string().optional(),
@@ -175,40 +175,40 @@ export const formContentSchema = z.object({
   fields: z.array(formFieldSchema).optional(),
   submitLabel: z.string().optional(),
   successMessage: z.string().optional(),
-  notificationEmail: z.union([z.string().email(), z.literal("")]).optional(),
+  notificationEmail: z.union([z.email(), z.literal("")]).optional(),
   emailSubject: z.string().optional(),
   spamProtection: spamProtectionSchema.optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-}).passthrough();
+}).loose();
 
 export const ticketTailorContentSchema = z.object({
   ticketTailorShortcode: z.string().optional(),
   ticketTailorAlignment: blockAlignmentSchema,
   title: z.string().optional(),
   alignment: alignmentSchema,
-}).passthrough();
+}).loose();
 
 export const htmlBlockContentSchema = z.object({
   htmlContent: z.string().optional(),
   htmlBlockAlignment: blockAlignmentSchema,
   title: z.string().optional(),
   alignment: alignmentSchema,
-}).passthrough();
+}).loose();
 
 export const scriptContentSchema = z.object({
   scriptContent: z.string().optional(),
   scriptAlignment: blockAlignmentSchema,
   title: z.string().optional(),
   alignment: alignmentSchema,
-}).passthrough();
+}).loose();
 
 export const shortcodeContentSchema = z.object({
   shortcodeContent: z.string().optional(),
   shortcodeAlignment: blockAlignmentSchema,
   title: z.string().optional(),
   alignment: alignmentSchema,
-}).passthrough();
+}).loose();
 
 /**
  * Hero section content. Mirrors the page-level hero surface (same `hero_*` /
@@ -259,7 +259,7 @@ export const heroContentSchema = z.object({
   cta4_type: z.string().optional(),
   cta4_target: z.string().optional(),
   cta4_style: z.string().optional(),
-}).passthrough();
+}).loose();
 
 /**
  * Festival-app schedule. Edited in the editor's Schedule tab (app mode); also
@@ -281,32 +281,32 @@ export const scheduleContentSchema = z.object({
   enable_bookmarks: z.boolean().optional(),
   /** Glowing team colours: halos on team cards and a pulsing emblem (default off). */
   team_glow: z.boolean().optional(),
-}).passthrough();
+}).loose();
 
 /** Festival app: one card per team of the page's schedule (see scheduleContentSchema). */
 export const teamsContentSchema = z.object({
   /** List each team's own sessions on its card (default on). */
   show_sessions: z.boolean().optional(),
-}).passthrough();
+}).loose();
 
 /** Festival app: an ordered list of schedule sessions, team rows and headings
  *  (e.g. a Battles page), read from the page's schedule. */
 export const sessionListContentSchema = z.object({
   entries: z.array(sessionListItemSchema).optional(),
-}).passthrough();
+}).loose();
 
 // section-scaffold:content-schema
 /**
  * "empty" = the deliberate blank/spacer section type (see EMPTY in
  * src/constants/section-types.ts — "Blank borderless spacer for alignment").
  * Unlike every other content schema, this one is INTENTIONALLY NOT
- * `.passthrough()`: an empty section is defined as carrying zero content, so
+ * `.loose()`: an empty section is defined as carrying zero content, so
  * `pageSchema.parse` stripping any stray/legacy keys out of its `content` on
  * every read is the correct behavior, not a bug. (`changeSectionType` in
  * src/store/editor-store.ts already resets `content` to `{}` in-memory when a
  * section is switched to "empty", so this schema is a second, read-time
  * enforcement of the same invariant — not the mechanism that causes the reset.)
- * Do not "fix" this to `.passthrough()`.
+ * Do not "fix" this to `.loose()`.
  */
 export const emptyContentSchema = z.object({});
 
@@ -316,7 +316,7 @@ export const emptyContentSchema = z.object({});
  * `hidden_location` / `hidden_parent_id`) and its display name in `label`, so the
  * "kind" (main/sub-page/submenu/hidden) is derived, never stored here. This content
  * bag only holds what has no home in the base fields: optional per-subpage SEO and an
- * optional nav-label override. `.passthrough()` (like heroContentSchema) so a legacy
+ * optional nav-label override. `.loose()` (like heroContentSchema) so a legacy
  * content section that gets auto-adopted into a page node never fails validation on
  * its pre-existing content, and future page-node fields round-trip without a schema bump.
  */
@@ -372,11 +372,11 @@ export const metadataContentSchema = z.object({
   floating_cta_target: z.string().optional(),
   /** Overridden visual style (solid/outline/secondary/gradient). Unset → site default. */
   floating_cta_style: z.string().optional(),
-}).passthrough();
+}).loose();
 
-export const unknownContentSchema = z.record(z.unknown());
+export const unknownContentSchema = z.record(z.string(), z.unknown());
 
-export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodTypeAny> = {
+export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodType> = {
   about: aboutContentSchema,
   highlights: highlightsContentSchema,
   info: infoContentSchema,

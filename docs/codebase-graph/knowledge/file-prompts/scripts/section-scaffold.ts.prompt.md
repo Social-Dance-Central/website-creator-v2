@@ -6,7 +6,7 @@
   "path": "scripts/section-scaffold.ts",
   "purpose": "Plan and apply validation-first new-section scaffolds across every typed registration point and generated component/test file.",
   "confidence": "verified",
-  "reviewed_hash": "c405f55dc318",
+  "reviewed_hash": "af54a648bf97",
   "symbols": {
     "applySectionScaffoldPlan": {
       "purpose": "Write a fully validated scaffold plan to disk.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/section-scaffold.ts" language="ts" blast_radius="medium" current_hash="c405f55dc318" review_status="verified">
+<file_context path="scripts/section-scaffold.ts" language="ts" blast_radius="medium" current_hash="af54a648bf97" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

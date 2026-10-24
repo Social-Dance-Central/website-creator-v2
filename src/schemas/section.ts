@@ -183,14 +183,17 @@ export const sectionSchema = z.discriminatedUnion("type", [
   z.object({ ...baseSectionFields, type: z.literal("teams"), content: teamsContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("session_list"), content: sessionListContentSchema }),
   // section-scaffold:section-union
-  z.object({ ...baseSectionFields, type: z.literal("empty"), content: emptyContentSchema }),
+  // Zod 4 infers `z.object({})` as Record<string, never>, which no other section's
+  // content assigns to; widen the type only (runtime still strips stray keys) to
+  // match the other (passthrough) content types.
+  z.object({ ...baseSectionFields, type: z.literal("empty"), content: emptyContentSchema as z.ZodType<Record<string, unknown>> }),
   z.object({ ...baseSectionFields, type: z.literal("metadata"), content: metadataContentSchema }),
 ]);
 
 export const unknownSectionSchema = z.object({
   ...baseSectionFields,
   type: z.string(),
-  content: z.record(z.unknown()),
+  content: z.record(z.string(), z.unknown()),
 });
 
 export function parseSection(
@@ -223,7 +226,7 @@ export const QUARANTINE_RAW_KEY = "__rawSection" as const;
 export const quarantinedSectionSchema = z.object({
   ...baseSectionFields,
   type: z.string(),
-  content: z.record(z.unknown()),
+  content: z.record(z.string(), z.unknown()),
   [QUARANTINE_FLAG_KEY]: z.literal(true),
   [QUARANTINE_RAW_KEY]: z.unknown(),
 });

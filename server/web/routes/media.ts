@@ -112,7 +112,7 @@ const ALLOWED_CONTENT_TYPES = [
 ] as const;
 
 const uploadUrlSchema = z.object({
-  pageId: z.string().uuid(),
+  pageId: z.guid(),
   filename: z.string().min(1).max(255),
   contentType: z.enum(ALLOWED_CONTENT_TYPES),
 });
@@ -132,15 +132,15 @@ const mediaKeySchema = z
   .regex(/^[a-zA-Z0-9][a-zA-Z0-9/_.-]*$/, "Invalid media key");
 
 const deleteMediaSchema = z.object({
-  pageId: z.string().uuid(),
+  pageId: z.guid(),
   keys: z.array(mediaKeySchema).min(1).max(MAX_DELETE_KEYS),
 });
 
 const transcodeVideoSchema = z.object({
-  pageId: z.string().uuid(),
+  pageId: z.guid(),
   // Public CDN URL returned by the upload flow; the worker resolves it to an R2
   // key. Non-R2 (foreign/legacy) URLs are accepted but no-op.
-  url: z.string().url(),
+  url: z.url(),
 });
 
 router.post(
@@ -174,7 +174,7 @@ router.post(
 );
 
 const svgUploadSchema = z.object({
-  pageId: z.string().uuid(),
+  pageId: z.guid(),
   filename: z.string().min(1).max(255),
   svg: z.string().min(1).max(2 * 1024 * 1024),
 });
@@ -267,7 +267,7 @@ router.post(
 );
 
 const generateVariantsSchema = z.object({
-  pageId: z.string().uuid(),
+  pageId: z.guid(),
   // Public CDN URLs returned by the upload flow; the worker resolves each to an
   // R2 key. Every URL must resolve to page-owned media (see isPageMediaKey
   // below) or the WHOLE batch 404s — a foreign/non-R2 URL is rejected, not
@@ -275,7 +275,7 @@ const generateVariantsSchema = z.object({
   // skipped from the enqueue set. One request can cover a whole gallery drop;
   // all resolved keys are enqueued in a single batched `enqueueMany()`
   // round-trip (see below), not one `enqueue()` call per key.
-  urls: z.array(z.string().url()).min(1).max(200),
+  urls: z.array(z.url()).min(1).max(200),
 });
 
 /**
@@ -346,7 +346,7 @@ router.post(
 );
 
 const cleanupPageMediaSchema = z.object({
-  pageId: z.string().uuid(),
+  pageId: z.guid(),
 });
 
 router.post(
@@ -378,8 +378,8 @@ router.post(
 );
 
 const migrateMediaSchema = z.object({
-  pageId: z.string().uuid(),
-  urls: z.array(z.string().url()).max(200),
+  pageId: z.guid(),
+  urls: z.array(z.url()).max(200),
 });
 
 router.post(

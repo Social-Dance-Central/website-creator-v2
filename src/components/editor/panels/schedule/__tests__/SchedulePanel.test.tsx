@@ -66,7 +66,7 @@ const seeded = (): Section[] => [
 
 function scheduleContent(store: EditorStoreApi) {
   const section = scheduleSections(store.getState().page)[0];
-  return readScheduleContent((section?.content ?? {}) as Record<string, unknown>);
+  return readScheduleContent(section?.content ?? {});
 }
 
 describe("SchedulePanel", () => {

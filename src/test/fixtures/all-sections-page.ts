@@ -7,7 +7,7 @@
  * then fail if that new type can't render server-side (i.e. can't be exported).
  *
  * `content: {}` is valid for every type: every per-type content schema is an
- * all-optional `.passthrough()` object (see src/schemas/section-content.ts), which is
+ * all-optional `.loose()` object (see src/schemas/section-content.ts), which is
  * exactly what the editor's `createNewSection` factory produces when a section is added.
  */
 import { sectionTypeSchema } from "@/schemas/section";

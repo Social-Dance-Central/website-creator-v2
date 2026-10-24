@@ -49,7 +49,7 @@ describe("parseSection", () => {
   it("falls back to unknownSectionSchema when a KNOWN type has content that fails its strict schema", () => {
     // pricingContentSchema's `tiers` (via pricingTierSchema) requires `features: string[]`;
     // an object instead of an array should fail the strict union branch. Because every
-    // content schema in the union is `.passthrough()` / all-optional at the top level,
+    // content schema in the union is `.loose()` / all-optional at the top level,
     // this specific case only fails if a nested typed field is present and malformed.
     const raw = {
       ...baseFields,

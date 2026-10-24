@@ -12,7 +12,7 @@ import request from "supertest";
 import { z } from "zod";
 import { validated } from "../validate.js";
 
-const schema = z.object({ pageId: z.string().uuid(), count: z.coerce.number().int() });
+const schema = z.object({ pageId: z.guid(), count: z.coerce.number().int() });
 
 function makeApp(handler: Parameters<typeof validated<typeof schema>>[1]) {
   const app = express();
