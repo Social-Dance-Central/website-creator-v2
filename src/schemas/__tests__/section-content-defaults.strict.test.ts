@@ -5,7 +5,7 @@ import { sectionContentSchemaMap } from "../section-content";
 /**
  * TEST-ONLY strict-schema net (Tier 3 of the sections type-safety hardening plan).
  *
- * Every per-type content schema in `sectionContentSchemaMap` is `.passthrough()` (or,
+ * Every per-type content schema in `sectionContentSchemaMap` is `.loose()` (or,
  * for `empty`, the default `.strip()`), which is LOAD-BEARING for reads (legacy /
  * unknown keys must round-trip — see section-content.ts). That means the shipped
  * schemas can never themselves catch a typo'd/unknown key. This file builds `.strict()`
@@ -27,9 +27,9 @@ import { sectionContentSchemaMap } from "../section-content";
  * non-empty default).
  */
 
-function toStrictClone(schema: z.ZodTypeAny): z.ZodTypeAny {
+function toStrictClone(schema: z.ZodType): z.ZodType {
   // Every entry in sectionContentSchemaMap is a ZodObject (`z.object({...})`, optionally
-  // `.passthrough()`'d) — `.strict()` rejects any key the object doesn't declare.
+  // `.loose()`'d) — `.strict()` rejects any key the object doesn't declare.
   if (!(schema instanceof z.ZodObject)) {
     throw new Error("Expected a ZodObject content schema to derive a .strict() clone from");
   }

@@ -17,7 +17,7 @@ import type { Request, Response, NextFunction } from "express";
 export async function authorizeOwnership(req: Request, res: Response, next: NextFunction): Promise<void> {
   if (!req.user) { res.status(401).json({ error: "Not authenticated" }); return; }
   const body = req.body as Record<string, unknown> | undefined;
-  const parsed = z.string().uuid().safeParse(body?.pageId ?? req.params.pageId);
+  const parsed = z.guid().safeParse(body?.pageId ?? req.params.pageId);
   if (!parsed.success) { res.status(400).json({ error: "A valid pageId is required" }); return; }
   const token = req.headers.authorization?.startsWith("Bearer ") ? req.headers.authorization.slice(7) : undefined;
   if (!token) { res.status(401).json({ error: "Not authenticated" }); return; }

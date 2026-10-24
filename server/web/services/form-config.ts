@@ -10,7 +10,7 @@ const formFieldSchema = z.object({
 });
 
 const storedFormSchema = z.object({
-  notificationEmail: z.union([z.string().email(), z.literal("")]).optional(),
+  notificationEmail: z.union([z.email(), z.literal("")]).optional(),
   emailSubject: z.string().max(200).optional(),
   formTitle: z.string().max(200).optional(),
   fields: z.array(formFieldSchema).max(100).optional(),

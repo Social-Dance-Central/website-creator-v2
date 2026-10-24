@@ -43,7 +43,7 @@ import type { Section } from "@/types";
 export type ContentOf<T extends Section["type"]> = Extract<Section, { type: T }>["content"];
 
 /**
- * The keys a content schema actually declares. Content schemas are `.passthrough()`,
+ * The keys a content schema actually declares. Content schemas are `.loose()`,
  * which adds a `[key: string]: unknown` index signature to the inferred type; stripping
  * it is what makes an unknown/misspelled key a compile error again.
  *

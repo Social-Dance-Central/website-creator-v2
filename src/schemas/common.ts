@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Every item schema in this file is `.passthrough()`.
+ * Every item schema in this file is `.loose()`.
  *
  * These objects are stored inside section `content` jsonb and are read
  * DEFENSIVELY everywhere downstream (renderers coerce with `str()`/optional
@@ -10,21 +10,21 @@ import { z } from "zod";
  * hands the *parsed* page to the editor store, so any key zod drops here is
  * gone from the next save. The export worker does not parse, so a stripped key
  * also produces editor/worker drift ("it looks right published, it vanishes on
- * reload"). Keep new fields declared AND keep `.passthrough()`.
+ * reload"). Keep new fields declared AND keep `.loose()`.
  */
 
 export const socialLinkSchema = z.object({
   id: z.string().optional(),
   platform: z.string(),
   url: z.string(),
-}).passthrough();
+}).loose();
 
 export const footerLinkSchema = z.object({
   id: z.string().optional(),
   label: z.string(),
   type: z.enum(["url", "internal"]),
   target: z.string(),
-}).passthrough();
+}).loose();
 
 export const galleryImageSchema = z.object({
   id: z.string().optional(),
@@ -33,7 +33,7 @@ export const galleryImageSchema = z.object({
   caption: z.string().optional(),
   width: z.number().optional(),
   height: z.number().optional(),
-}).passthrough();
+}).loose();
 
 export const downloadFileSchema = z.object({
   id: z.string().optional(),
@@ -43,7 +43,7 @@ export const downloadFileSchema = z.object({
   fileSize: z.number().optional(),
   fileType: z.string().optional(),
   description: z.string().optional(),
-}).passthrough();
+}).loose();
 
 export const formFieldSchema = z.object({
   id: z.string(),
@@ -52,14 +52,14 @@ export const formFieldSchema = z.object({
   required: z.boolean().optional(),
   options: z.array(z.string()).optional(),
   acceptedFileTypes: z.string().optional(),
-}).passthrough();
+}).loose();
 
 export const spamProtectionSchema = z.object({
   enableHoneypot: z.boolean().optional(),
   enableTimeCheck: z.boolean().optional(),
   minimumTime: z.number().optional(),
   maxSubmissionsPerHour: z.number().optional(),
-}).passthrough();
+}).loose();
 
 export const highlightItemSchema = z.object({
   /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
@@ -68,7 +68,7 @@ export const highlightItemSchema = z.object({
   id: z.string().optional(),
   text: z.string(),
   icon: z.string().optional(),
-}).passthrough();
+}).loose();
 
 export const faqItemSchema = z.object({
   /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
@@ -78,7 +78,7 @@ export const faqItemSchema = z.object({
   title: z.string(),
   content: z.string(),
   openByDefault: z.boolean().optional(),
-}).passthrough();
+}).loose();
 
 export const attributeItemSchema = z.object({
   /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
@@ -88,7 +88,7 @@ export const attributeItemSchema = z.object({
   label: z.string(),
   icon: z.string().optional(),
   url: z.string().optional(),
-}).passthrough();
+}).loose();
 
 export const linkItemSchema = z.object({
   /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
@@ -108,7 +108,7 @@ export const linkItemSchema = z.object({
    *  in `fetchPage` drops it and the toggle silently resets on reload. */
   animate: z.enum(["on", "off"]).optional(),
   showInHero: z.boolean().optional(),
-}).passthrough();
+}).loose();
 
 export const testimonialItemSchema = z.object({
   /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
@@ -120,7 +120,7 @@ export const testimonialItemSchema = z.object({
   authorTitle: z.string().optional(),
   authorImage: z.string().optional(),
   rating: z.number().optional(),
-}).passthrough();
+}).loose();
 
 /** Schedule (festival app): one festival day. `date` is ISO `YYYY-MM-DD`; the
  *  public schedule opens on the day matching today's date. */
@@ -128,13 +128,13 @@ export const scheduleDaySchema = z.object({
   id: z.string().optional(),
   label: z.string(),
   date: z.string().optional(),
-}).passthrough();
+}).loose();
 
 /** Schedule: one room (a column of the room grid, in list order). */
 export const scheduleRoomSchema = z.object({
   id: z.string().optional(),
   name: z.string(),
-}).passthrough();
+}).loose();
 
 /** Schedule: a session category — colours its cards and appears in the legend. */
 export const scheduleCategorySchema = z.object({
@@ -142,7 +142,7 @@ export const scheduleCategorySchema = z.object({
   label: z.string(),
   color: z.string().optional(),
   hideInLegend: z.boolean().optional(),
-}).passthrough();
+}).loose();
 
 /** Schedule: a team / team / house. `emblem` (badge), `logo` (wordmark) and
  *  `background` (artwork behind its cards) are image URLs. */
@@ -155,7 +155,7 @@ export const scheduleTeamSchema = z.object({
   emblem: z.string().optional(),
   logo: z.string().optional(),
   background: z.string().optional(),
-}).passthrough();
+}).loose();
 
 /** Session list entry: a schedule session as a box (`session`) or as a team
  *  row (`team`), or a `heading` line. `detail` replaces a box's second line. */
@@ -165,7 +165,7 @@ export const sessionListItemSchema = z.object({
   sessionId: z.string().optional(),
   text: z.string().optional(),
   detail: z.string().optional(),
-}).passthrough();
+}).loose();
 
 /** Schedule: one session. `roomId` "all" (or empty) spans every room;
  *  `start`/`end` are `HH:MM`; `timeLabel` replaces the shown time (e.g. "After shows"). */
@@ -184,7 +184,7 @@ export const scheduleSessionSchema = z.object({
   track: z.string().optional(),
   location: z.string().optional(),
   description: z.string().optional(),
-}).passthrough();
+}).loose();
 
 export const pricingTierSchema = z.object({
   /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
@@ -210,7 +210,7 @@ export const pricingTierSchema = z.object({
    *  `buttonConfigFromPricingTier` — it MUST be declared here or the strict
    *  parse in `fetchPage` drops it and the toggle silently resets on reload. */
   ctaAnimate: z.enum(["on", "off"]).optional(),
-}).passthrough();
+}).loose();
 
 export const customDetailSchema = z.object({
   id: z.string().optional(),
@@ -218,7 +218,7 @@ export const customDetailSchema = z.object({
   value: z.string().optional(),
   title: z.string().optional(),
   description: z.string().optional(),
-}).passthrough();
+}).loose();
 
 export const alignmentSchema = z.enum(["left", "center", "right"]).optional();
 export const blockAlignmentSchema = z.enum(["none", "left", "center", "right"]).optional();
@@ -248,4 +248,4 @@ export const openingHoursRowSchema = z.object({
   days: z.array(z.string()),
   opens: z.string(),
   closes: z.string(),
-}).passthrough();
+}).loose();

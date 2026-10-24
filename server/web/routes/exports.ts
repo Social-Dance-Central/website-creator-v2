@@ -24,7 +24,7 @@ import type { JobStatus } from "../../worker/services/job-status.js";
 const router = Router();
 
 const createExportSchema = z.object({
-  pageId: z.string().uuid(),
+  pageId: z.guid(),
   // trim() guards against stray whitespace (e.g. a pasted " sdc-webtest"), which
   // would otherwise produce "owner/ repo" and 404 on push.
   targetRepo: githubRepositoryNameSchema.optional(),
@@ -34,7 +34,7 @@ const createExportSchema = z.object({
 const INITIAL_JOB_STATUS: JobStatus = "queued";
 
 /** Job ids are the primary key of `export_jobs`; reject anything not a uuid. */
-const exportIdSchema = z.string().uuid();
+const exportIdSchema = z.guid();
 
 // L1 audit finding: if the web process dies between the `export_jobs` INSERT
 // commit and `enqueue()` resolving (see the POST handler below), no pg-boss

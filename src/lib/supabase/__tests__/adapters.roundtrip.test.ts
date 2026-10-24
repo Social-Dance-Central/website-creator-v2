@@ -15,7 +15,7 @@
  * A second block guards the other half of that class at the ITEM level: anything
  * `pageSchema.parse` strips is gone from the editor store's next save, so the
  * item schemas in src/schemas/common.ts must declare `animate`/`ctaAnimate` and
- * stay `.passthrough()`.
+ * stay `.loose()`.
  */
 import { describe, it, expect } from "vitest";
 import {
@@ -190,7 +190,7 @@ describe("section adapter round-trip: every SECTION_DESIGN_FIELDS field survives
 // save — while the export worker never parses and keeps it. That asymmetry is
 // what made per-button `animate`/`ctaAnimate` (written by LinksEditor /
 // PricingEditor via src/schemas/button.ts) vanish on reload. The item schemas in
-// src/schemas/common.ts now declare those fields AND are `.passthrough()`, so
+// src/schemas/common.ts now declare those fields AND are `.loose()`, so
 // unknown future keys survive too.
 // ---------------------------------------------------------------------------
 

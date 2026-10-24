@@ -35,7 +35,7 @@ export type ButtonActionType = z.infer<typeof buttonActionTypeSchema>;
 export type ButtonAnimate = z.infer<typeof buttonAnimateSchema>;
 
 /**
- * Canonical per-button configuration. `.passthrough()` so future per-button
+ * Canonical per-button configuration. `.loose()` so future per-button
  * fields round-trip without a schema bump. Alignment is intentionally NOT here:
  * it stays section-level (Button section) or is derived from layout (hero).
  */
@@ -48,7 +48,7 @@ export const buttonConfigSchema = z
     subtitle: z.string().optional(),
     animate: buttonAnimateSchema.optional(),
   })
-  .passthrough();
+  .loose();
 
 export type ButtonConfig = z.infer<typeof buttonConfigSchema>;
 

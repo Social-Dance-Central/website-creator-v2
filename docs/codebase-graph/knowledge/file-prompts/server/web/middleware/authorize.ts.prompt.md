@@ -6,7 +6,7 @@
   "path": "server/web/middleware/authorize.ts",
   "purpose": "Authorize page mutations through the self-scoped current_user_can_edit_page predicate using the caller's own bearer token, failing closed.",
   "confidence": "verified",
-  "reviewed_hash": "c43d7c7ac3bf",
+  "reviewed_hash": "44e5303ca806",
   "symbols": {
     "authorizeOwnership": {
       "purpose": "Express middleware: require an authenticated user and a uuid pageId, then call current_user_can_edit_page with the caller's token; 404 on denial, 503 when the check is unavailable.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/authorize.ts" language="ts" blast_radius="high" current_hash="c43d7c7ac3bf" review_status="verified">
+<file_context path="server/web/middleware/authorize.ts" language="ts" blast_radius="high" current_hash="44e5303ca806" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

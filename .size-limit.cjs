@@ -15,7 +15,10 @@ module.exports = [
     // splits shared code out of the entry chunk into more, smaller chunks. The entry
     // chunk shrank ~28.6 KB gzipped, but per-chunk gzip overhead raises this summed
     // total by ~13.5 KB with no new code shipped.
-    limit: collaborationBuild ? "802 KB" : "765 KB",
+    // +13 KB / +14 KB (2026-10-24): zod 3.25 -> 4.6 (GHSA-mrhx-c7xc-m3w5 fix). The
+    // chunk holding zod + src/schemas grew 12.9 -> 25.8 KB gzipped; zod 4 classic is
+    // that much bigger. Getting it back means moving client schemas to `zod/mini`.
+    limit: collaborationBuild ? "815 KB" : "779 KB",
   },
   {
     path: "dist/assets/*.css",

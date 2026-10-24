@@ -6,7 +6,7 @@
   "path": "server/worker/config/env.ts",
   "purpose": "Load and validate worker process environment variables at startup using workerEnvSchema, throwing a descriptive error if any required vars are missing.",
   "confidence": "verified",
-  "reviewed_hash": "30db35b356cd",
+  "reviewed_hash": "35231592aa9c",
   "symbols": {
     "env": {
       "purpose": "Module-level singleton WorkerEnv object; consumed by all worker jobs and services",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/config/env.ts" language="ts" blast_radius="high" current_hash="30db35b356cd" review_status="verified">
+<file_context path="server/worker/config/env.ts" language="ts" blast_radius="high" current_hash="35231592aa9c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

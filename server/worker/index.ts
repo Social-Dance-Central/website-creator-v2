@@ -1,4 +1,5 @@
 import { DEAD_LETTER_QUEUE, QUEUES, queueRowPolicy, deadLetterQueueRowPolicy, type QueueName } from "../shared/queue-policy.js";
+import { z } from "zod";
 import { authorizeMediaJob, type MediaJob } from "./services/media-job-access.js";
 // Startup commands preload this with node --import before the ESM graph loads.
 // Keep the import for direct callers; a static import alone cannot instrument ESM.
@@ -144,7 +145,7 @@ startHealthServer();
 const envResult = workerEnvSchema.safeParse(process.env);
 
 if (!envResult.success) {
-  const missing = Object.keys(envResult.error.flatten().fieldErrors);
+  const missing = Object.keys(z.flattenError(envResult.error).fieldErrors);
   getLogger().warn(
     { missing },
     "environment validation failed — worker running in stub mode (no job processing)",

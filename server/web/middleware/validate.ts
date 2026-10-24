@@ -1,4 +1,4 @@
-import type { z } from "zod";
+import { z } from "zod";
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 
 /**
@@ -64,13 +64,12 @@ export function validated<S extends z.ZodType>(
     if (!result.success) {
       res.status(400).json({
         error: "Validation failed",
-        details: result.error.flatten().fieldErrors,
+        details: z.flattenError(result.error).fieldErrors,
       });
       return;
     }
 
     const typedReq = req as unknown as ValidatedRequest<S>;
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     typedReq.body = result.data;
 
     try {

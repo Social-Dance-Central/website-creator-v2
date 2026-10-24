@@ -18,7 +18,7 @@
  *
  * `SectionContentPatch<T>` is the write-side mirror of `SectionContentBag<T>`: a
  * `Partial<Pick<...>>` restricted to the keys `T`'s content schema actually declares
- * (content schemas are `.passthrough()`, so the inferred type carries a
+ * (content schemas are `.loose()`, so the inferred type carries a
  * `[key: string]: unknown` index signature — `DeclaredKeys` strips it, exactly as it
  * does for the read side, so an unknown/misspelled key is a compile error and a
  * declared key's value must match its schema type).
