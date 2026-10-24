@@ -28,5 +28,25 @@
     "expires": "2027-01-12T00:00:00Z",
     "reason": "No patched sprintf-js release exists (1.1.3 is the latest). Reached only through the i18next-parser devDependency (broccoli-plugin → quick-temp → underscore.string) when maintainers run i18n:extract locally; never bundled or run in production. Re-check for a patched release before expiry.",
     "owner": "Repository maintainers"
+  },
+  {
+    "advisory": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+    "package": "zod",
+    "range": "<4.6.6",
+    "severity": "high",
+    "expires": "2027-01-24T00:00:00Z",
+    "owner": "Repository maintainers",
+    "directory": ".",
+    "reason": "Fixed only in Zod 4 (no patched 3.x; 3.25.76 is the last). The one unauthenticated server parse is POST /submit-form, which now checks record/array sizes against z.unknown() and pipes into the element schema only when in bounds, so a 10mb body cannot build a per-element issue list (forms.test.ts covers it). Every other validated route runs after requireAuth + ownership. Remove when Zod 4 lands."
+  },
+  {
+    "advisory": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+    "package": "zod",
+    "range": "<4.6.6",
+    "severity": "high",
+    "expires": "2027-01-24T00:00:00Z",
+    "owner": "Repository maintainers",
+    "directory": "server/worker/export-package",
+    "reason": "Fixed only in Zod 4 (no patched 3.x). Exported sites use Zod only for client-side schemas in the browser bundle; the exported site server (server.js) never parses request input with Zod. Remove when Zod 4 lands."
   }
 ]

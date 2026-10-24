@@ -35,7 +35,7 @@ import { formRoutes } from "../forms.js";
 
 function makeApp() {
   const app = express();
-  app.use(express.json());
+  app.use(express.json({ limit: "10mb" }));
   app.use("/api/v1", formRoutes);
   return app;
 }
@@ -242,5 +242,26 @@ describe("form submission bounds", () => {
     const response = await request(makeApp()).post("/api/v1/submit-form").send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData });
     expect(response.status).toBe(400);
     expect(sendMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["an oversized array of invalid items", { tags: Array.from({ length: 50_000 }, () => 1) }],
+    ["too many fields with invalid values", Object.fromEntries(Array.from({ length: 50_000 }, (_, i) => ["f" + String(i), {}]))],
+  ])("rejects %s without a per-element issue list", async (_label, formData) => {
+    const response = await request(makeApp()).post("/api/v1/submit-form").send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData });
+    expect(response.status).toBe(400);
+    expect(JSON.stringify(response.body).length).toBeLessThan(2_000);
+    expect(sendMock).not.toHaveBeenCalled();
+  });
+
+  it("still accepts a bounded multi-value field", async () => {
+    envMock.RESEND_API_KEY = "re_key";
+    sendMock.mockResolvedValue({ data: { id: "e1" }, error: null });
+    formQuery.maybeSingle.mockResolvedValue({ data: { content: {
+      notificationEmail: "owner@example.com", fields: [{ id: "styles", label: "Styles", type: "checkbox" }],
+    } }, error: null });
+    const response = await request(makeApp()).post("/api/v1/submit-form")
+      .send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData: { styles: ["Bachata", "Salsa"] } });
+    expect(response.status).toBe(200);
   });
 });
