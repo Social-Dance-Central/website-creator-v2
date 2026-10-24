@@ -60,7 +60,8 @@ export function sanitizePermissive(dirty: string): string {
  * Embed-grade sanitizer for owner-authored widget blocks (HTML Block, and the
  * non-script remainder of Script/Shortcode embeds). Same policy as
  * sanitizePermissive but additionally keeps `<style>` blocks so self-contained
- * snippets that ship their own CSS render correctly. `<script>` and inline
+ * snippets that ship their own CSS render correctly, and keeps link `target`
+ * so embed links can open in a new tab. `<script>` and inline
  * event handlers are still stripped; iframes from any host are allowed (only
  * empty/relative-src iframes are dropped, via the shared hook). Do NOT use this
  * for ordinary rich-text fields — a `<style>` there
@@ -71,7 +72,11 @@ export function sanitizeEmbed(dirty: string): string {
   return DOMPurify.sanitize(dirty, {
     USE_PROFILES: { html: true },
     ADD_TAGS: ["iframe", "style"],
-    ADD_ATTR: ["allow", "allowfullscreen", "frameborder", "loading", "referrerpolicy", "title"],
+    // `target` lets owner-authored links open in a new tab (e.g. store buttons in
+    // an HTML Block). DOMPurify's html profile strips it by default. Browsers
+    // imply rel="noopener" for target="_blank", and no `rel` is forced so the
+    // destination keeps its referral data and the link keeps passing SEO credit.
+    ADD_ATTR: ["allow", "allowfullscreen", "frameborder", "loading", "referrerpolicy", "title", "target"],
     FORBID_TAGS: ["form", "input", "textarea", "select", "button", "object", "embed"],
     // Without FORCE_BODY a leading <style> is parsed into <head> and dropped by
     // the default body-only parse, so the snippet would lose its stylesheet.
