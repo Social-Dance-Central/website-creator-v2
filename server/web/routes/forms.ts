@@ -17,15 +17,25 @@ import { env } from "../config/env.js";
 
 const router = Router();
 
+// Zod 3 validates every element even after a size check fails, recording an
+// issue per bad element (GHSA-mrhx-c7xc-m3w5, fixed only in Zod 4). This route
+// is public and accepts up to 10mb of JSON, so check sizes against `unknown`
+// (which never fails per element) and only `pipe` into the real schema once the
+// size is within bounds; a dirty size check stops the pipe.
+const boundedArray = <T extends z.ZodTypeAny>(item: T, max: number) =>
+  z.array(z.unknown()).max(max).pipe(z.array(item));
+
 // Legacy clients may still send email metadata; Zod strips it. The stored
 // published form is the authority for recipients, subjects, titles, and labels.
 const submitFormSchema = z.object({
   pageId: z.string().uuid(),
   sectionId: z.string().uuid(),
-  formData: z.record(z.string().max(100), z.union([
-    z.string().max(10000), z.boolean(), z.number().finite(),
-    z.array(z.string().max(1000)).max(100), z.null(),
-  ])).refine((data) => Object.keys(data).length <= 100),
+  formData: z.record(z.string(), z.unknown())
+    .refine((data) => Object.keys(data).length <= 100)
+    .pipe(z.record(z.string().max(100), z.union([
+      z.string().max(10000), z.boolean(), z.number().finite(),
+      boundedArray(z.string().max(1000), 100), z.null(),
+    ]))),
 });
 
 

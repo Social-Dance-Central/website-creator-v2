@@ -11,7 +11,11 @@ module.exports = [
     // +1 KB (enabled build, 2026-10-14): main sat ~0 KB under the cap; the spacing
     // contract (#564: in-band dividers, boxed insets, --nav-offset anchor offset)
     // tipped it over by 0.1 KB.
-    limit: collaborationBuild ? "787 KB" : "751 KB",
+    // +14 KB / +15 KB (2026-10-24): vite 8.1.3 -> 8.3.5 (security fix; rolldown 1.1 -> 1.2)
+    // splits shared code out of the entry chunk into more, smaller chunks. The entry
+    // chunk shrank ~28.6 KB gzipped, but per-chunk gzip overhead raises this summed
+    // total by ~13.5 KB with no new code shipped.
+    limit: collaborationBuild ? "802 KB" : "765 KB",
   },
   {
     path: "dist/assets/*.css",
