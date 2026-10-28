@@ -6,7 +6,7 @@
   "path": "server/shared/page-normalization.ts",
   "purpose": "Dependency-free, isomorphic Page normalization shared by both editor stores and initial collaboration hydration.",
   "confidence": "verified",
-  "reviewed_hash": "a92f0c88c32f",
+  "reviewed_hash": "83076dc80cb9",
   "symbols": {
     "isLegacyAnchor": {
       "purpose": "Identify pre-page-node sections whose navigation fields represent a standalone page anchor.",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-normalization.ts" language="ts" blast_radius="medium" current_hash="a92f0c88c32f" review_status="verified">
+<file_context path="server/shared/page-normalization.ts" language="ts" blast_radius="medium" current_hash="83076dc80cb9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

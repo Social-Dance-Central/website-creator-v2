@@ -17,6 +17,7 @@ import type {
   scheduleCategorySchema,
   scheduleSessionSchema,
   scheduleTeamSchema,
+  scheduleArtistSchema,
   sessionListItemSchema,
   customDetailSchema,
   openingHoursRowSchema,
@@ -39,6 +40,7 @@ export type ScheduleRoom = z.infer<typeof scheduleRoomSchema>;
 export type ScheduleCategory = z.infer<typeof scheduleCategorySchema>;
 export type ScheduleSession = z.infer<typeof scheduleSessionSchema>;
 export type ScheduleTeam = z.infer<typeof scheduleTeamSchema>;
+export type ScheduleArtist = z.infer<typeof scheduleArtistSchema>;
 export type SessionListItem = z.infer<typeof sessionListItemSchema>;
 export type CustomDetail = z.infer<typeof customDetailSchema>;
 export type OpeningHoursRow = z.infer<typeof openingHoursRowSchema>;

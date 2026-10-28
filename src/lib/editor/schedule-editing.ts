@@ -12,6 +12,7 @@ import type {
   ScheduleCategory,
   ScheduleDay,
   ScheduleTeam,
+  ScheduleArtist,
   ScheduleRoom,
   ScheduleSession,
   Section,
@@ -23,6 +24,7 @@ export interface ScheduleContent {
   categories: ScheduleCategory[];
   sessions: ScheduleSession[];
   teams: ScheduleTeam[];
+  artists: ScheduleArtist[];
 }
 
 function records<T>(value: unknown): T[] {
@@ -44,6 +46,7 @@ export function readScheduleContent(content: Record<string, unknown>): ScheduleC
     categories: records<ScheduleCategory>(content.categories),
     sessions: records<ScheduleSession>(content.sessions),
     teams: records<ScheduleTeam>(content.teams),
+    artists: records<ScheduleArtist>(content.artists),
   };
 }
 
@@ -73,6 +76,7 @@ export function starterScheduleContent(newId: () => string = () => crypto.random
     categories: STARTER_CATEGORIES.map((label, i) => ({ id: newId(), label, color: SCHEDULE_PALETTE[i] })),
     sessions: [],
     teams: [],
+    artists: [],
   };
 }
 

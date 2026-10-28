@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/schedule.ts",
-  "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content (incl. team points) and derive day order, grid rows, columns, labels and the initial day.",
+  "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content (teams with points, artist photos) and derive day order, grid rows, columns, labels and the initial day.",
   "confidence": "verified",
-  "reviewed_hash": "67c87863bc09",
+  "reviewed_hash": "475076d09f8e",
   "symbols": {
     "isRecord": {
       "purpose": "True for a plain (non-array) object.",
@@ -24,6 +24,10 @@
       "purpose": "Normalize the page's first Schedule section; { teams: false } drops teams (Teams & scores off).",
       "confidence": "verified"
     },
+    "sessionArtists": {
+      "purpose": "Artist photos for a session: splits its artist names on & , + / and, matches name/aliases case-insensitively, in written order, no repeats.",
+      "confidence": "verified"
+    },
     "str": {
       "purpose": "Return the value when it is a string, else undefined.",
       "confidence": "verified"
@@ -35,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="67c87863bc09" review_status="verified">
+<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="475076d09f8e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -63,6 +67,7 @@ Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and
 - [fn] initialDayId (exported) — The day to open on: today's festival day if there is one, else the first day. [docstring]
 - [fn] dayTabParts (exported) — Day-tab text: big day-of-month (from `date`) and a short weekday label ("FRI"). [docstring]
 - [fn] scheduleFromSections (exported) — Normalize the page's first Schedule section; { teams: false } drops teams (Teams & scores off). [verified]
+- [fn] sessionArtists (exported) — Artist photos for a session: splits its artist names on & , + / and, matches name/aliases case-insensitively, in written order, no repeats. [verified]
 - [fn] rankTeams (exported) — Teams sorted by points, highest first; ties keep editor order. [verified]
 - [fn] sessionsForTeam (exported) — A team's sessions across the festival, in day then display order. [docstring]
 - [fn] sessionDayLabel (exported) — The day label a session belongs to ("" when its day is gone). [docstring]

@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/ScheduleSection.tsx",
   "purpose": "Public festival-app Schedule section: day tabs, room grid of category-coloured session cards, session popup, my-schedule bookmarks and a sticky category legend.",
   "confidence": "heuristic",
-  "reviewed_hash": "bdf518a4f9cc",
+  "reviewed_hash": "bb72faddc6dc",
   "symbols": {
     "categoryColor": {
       "purpose": "Card colour of a category, falling back to the theme primary.",
@@ -14,6 +14,10 @@
     },
     "gridColumns": {
       "purpose": "Inline grid-template-columns style for N equal room columns.",
+      "confidence": "verified"
+    },
+    "HalfBodyPhoto": {
+      "purpose": "Artist photo drawn at 2x the slot height, top-aligned and centred, clipped by the slot: always the upper half of the body.",
       "confidence": "verified"
     },
     "ScheduleSection": {
@@ -35,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="bdf518a4f9cc" review_status="verified">
+<file_context path="src/components/public/sections/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="bb72faddc6dc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,6 +51,7 @@ A generic festival timetable styled from the page theme: heading font via var(--
 <!-- AUTO:BEGIN owns -->
 - [fn] gridColumns — Inline grid-template-columns style for N equal room columns. [verified]
 - [fn] categoryColor — Card colour of a category, falling back to the theme primary. [verified]
+- [fn] HalfBodyPhoto — Artist photo drawn at 2x the slot height, top-aligned and centred, clipped by the slot: always the upper half of the body. [verified]
 - [fn] SessionCard — One session card (artists/title/time), coloured by category, with a bookmark marker; opens the popup. [verified]
 - [fn] SessionDialog — Session popup: category/track eyebrow, title, artists, time, place, description and the bookmark toggle; portals into the preview iframe when present. [verified]
 - [fn] ScheduleSection (exported) — Render the schedule for a normalized PublicSchedule, scoped to a section id for bookmarks. [verified]
@@ -71,6 +76,7 @@ A generic festival timetable styled from the page theme: heading font via var(--
 - -> src/lib/public/schedule.ts::initialDayId (calls, medium)
 - -> src/lib/public/schedule.ts::roomColumn (calls, medium)
 - -> src/lib/public/schedule.ts::rowTime (calls, medium)
+- -> src/lib/public/schedule.ts::sessionArtists (calls, medium)
 - -> src/lib/public/schedule.ts::sessionPlace (calls, medium)
 - -> src/lib/public/schedule.ts::sessionsForDay (calls, medium)
 - -> src/lib/public/schedule.ts::sessionTime (calls, medium)
