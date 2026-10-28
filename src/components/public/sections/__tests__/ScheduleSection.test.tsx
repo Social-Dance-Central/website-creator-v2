@@ -36,17 +36,37 @@ afterEach(() => {
 });
 
 describe("ScheduleSection", () => {
-  it("opens on today's festival day with room columns, track and time rows", () => {
+  it("opens on today's festival day; rows size to their cards, each card names its room", () => {
     render(<ScheduleSection schedule={schedule} sectionId="s1" />);
     expect(screen.getByRole("tab", { name: "Saturday" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("heading", { name: "Room 1" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Room 2" })).toBeInTheDocument();
     expect(screen.getByText("Musicality")).toBeInTheDocument();
     // Row time, plus each card's own time (cards show it below 3 columns, like the app).
     expect(screen.getAllByText("10:00-11:00")).toHaveLength(3);
     const card = screen.getByRole("button", { name: /Spins, with Lisa & Annika, 10:00-11:00/ });
     expect(card).toHaveStyle({ backgroundColor: "#4B36A0" });
-    expect(card.parentElement).toHaveStyle({ gridColumnStart: "2" });
+    // Two sessions → two equal columns, in room order, each card labelled with its room.
+    const row = card.closest("[data-schedule-row-cols]");
+    expect(row).toHaveAttribute("data-schedule-row-cols", "2");
+    expect([...row!.querySelectorAll("[data-session-room]")].map((r) => r.textContent)).toEqual(["Room 1", "Room 2"]);
+  });
+
+  it("gives a lone session the full row and three sessions a third each", () => {
+    const three = toSchedule({
+      days: [{ id: "d", label: "Day" }],
+      rooms: [{ id: "r1", name: "Room 1" }, { id: "r2", name: "Room 2" }, { id: "r3", name: "Room 3" }],
+      sessions: [
+        { id: "solo", dayId: "d", title: "Solo", artists: "", start: "09:00", roomId: "r1" },
+        { id: "c", dayId: "d", title: "Third", artists: "", start: "10:00", roomId: "r3" },
+        { id: "a", dayId: "d", title: "First", artists: "", start: "10:00", roomId: "r1" },
+        { id: "b", dayId: "d", title: "Second", artists: "", start: "10:00", roomId: "r2" },
+      ],
+    });
+    render(<ScheduleSection schedule={three} sectionId="s1" />);
+    const solo = screen.getByRole("button", { name: /Solo/ }).closest("[data-schedule-row-cols]");
+    expect(solo).toHaveAttribute("data-schedule-row-cols", "1");
+    const trio = screen.getByRole("button", { name: /First/ }).closest("[data-schedule-row-cols]");
+    expect(trio).toHaveAttribute("data-schedule-row-cols", "3");
+    expect([...trio!.querySelectorAll("[data-schedule-session]")].map((c) => c.getAttribute("data-schedule-session"))).toEqual(["a", "b", "c"]);
   });
 
   it("switches day; an all-rooms session spans the grid", async () => {
@@ -54,7 +74,8 @@ describe("ScheduleSection", () => {
     render(<ScheduleSection schedule={schedule} sectionId="s1" />);
     await user.click(screen.getByRole("tab", { name: "Friday" }));
     const card = screen.getByRole("button", { name: /Neon Party/ });
-    expect(card.parentElement).toHaveStyle({ gridColumn: "1 / -1" });
+    expect(card.closest("[data-schedule-row-cols]")).toHaveAttribute("data-schedule-row-cols", "1");
+    expect(within(card).queryByText("Main Room")).toBeNull();
     expect(screen.queryByText("Hear it")).not.toBeInTheDocument();
   });
 

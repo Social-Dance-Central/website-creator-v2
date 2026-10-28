@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule.ts",
   "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content (teams with points, artist photos) and derive day order, grid rows, columns, labels and the initial day.",
   "confidence": "verified",
-  "reviewed_hash": "475076d09f8e",
+  "reviewed_hash": "44c664487bd3",
   "symbols": {
     "isRecord": {
       "purpose": "True for a plain (non-array) object.",
@@ -18,6 +18,10 @@
     },
     "rankTeams": {
       "purpose": "Teams sorted by points, highest first; ties keep editor order.",
+      "confidence": "verified"
+    },
+    "rowItemsByRoom": {
+      "purpose": "A row's sessions in room order; the renderer gives each one an equal column (1 = full width, 2 = halves, 3 = thirds).",
       "confidence": "verified"
     },
     "scheduleFromSections": {
@@ -39,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="475076d09f8e" review_status="verified">
+<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="44c664487bd3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -61,6 +65,7 @@ Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and
 - [fn] roomColumn (exported) — 1-based grid column of a session's room (0 for an all-rooms session). [docstring]
 - [fn] columnCount (exported) — Number of room columns a day needs: the right-most room it uses (min 1). [docstring]
 - [fn] groupRows (exported) — Group consecutive sessions into grid rows: sessions sharing a start time sit side by side, an all-rooms session always gets its own row, and a room never holds two cards in one row. [docstring]
+- [fn] rowItemsByRoom (exported) — A row's sessions in room order; the renderer gives each one an equal column (1 = full width, 2 = halves, 3 = thirds). [verified]
 - [fn] rowTime (exported) — A row's time label: the shared full time when every item agrees, else the start. [docstring]
 - [fn] sessionPlace (exported) — Where a session happens: its location override, the all-rooms label, or its room. [docstring]
 - [fn] localIsoDate (exported) — Local `YYYY-MM-DD` for a date (not UTC — the festival day is the visitor's day). [docstring]

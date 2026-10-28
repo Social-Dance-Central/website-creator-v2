@@ -185,7 +185,7 @@ describe("PublicLanding — app mode look options", () => {
       show: false,
       content: {
         teams: [
-          { id: "a", name: "Eledancers", color: "#21B7B7", points: 10 },
+          { id: "a", name: "Eledancers", color: "#21B7B7", points: 10, background: "https://cdn.test/ele-bg.webp" },
           { id: "b", name: "Piroufae", color: "#1FAF7B", points: 25 },
           { id: "c", name: "Spinvokers", color: "#E040FB" },
         ],
@@ -205,6 +205,10 @@ describe("PublicLanding — app mode look options", () => {
       // …and CSS order lays it out as a podium.
       const visual = [...cards].sort((x, y) => Number(x.style.order) - Number(y.style.order));
       expect(visual.map((c) => c.getAttribute("data-rank"))).toEqual(["2", "1", "3"]);
+      // Equal cards; each shows its team's background artwork when it has one.
+      expect(new Set(cards.map((c) => c.className)).size).toBe(1);
+      const ele = cards.find((c) => c.getAttribute("data-team") === "a")!;
+      expect(ele.querySelector<HTMLElement>("[style*='ele-bg.webp']")).not.toBeNull();
       // Before the menu in document order.
       const menu = document.querySelector("[data-app-menu]")!;
       expect(board!.compareDocumentPosition(menu) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
