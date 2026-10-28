@@ -238,7 +238,8 @@ function buildTicketTailorSection(): Section | null {
 /**
  * App-mode harness: append `?app=1` to turn the sample into a festival app with
  * Teams & scores on — five menu pages (one external), a Workshops page holding a
- * Schedule with three scored teams, and an email link in the compact footer.
+ * Schedule with three scored teams and two days of sessions (bookmark them to try
+ * the My schedule share image), and an email link in the compact footer.
  */
 function applyAppHarness(page: Page): Page {
   if (typeof window === "undefined") return page;
@@ -269,14 +270,26 @@ function applyAppHarness(page: Page): Page {
       hidden_location: "parent",
       hidden_parent_id: "workshops",
       content: {
-        days: [{ id: "fri", label: "Friday" }],
-        rooms: [{ id: "r1", name: "Room 1" }],
+        days: [{ id: "fri", label: "Friday" }, { id: "sat", label: "Saturday" }],
+        rooms: [{ id: "r1", name: "Room 1" }, { id: "r2", name: "Room 2" }],
+        categories: [
+          { id: "ws", label: "Workshop", color: "#4B36A0" },
+          { id: "party", label: "Party", color: "#762D76" },
+        ],
         teams: [
           { id: "ele", name: "Eledancers", color: "#21B7B7", points: 120 },
-          { id: "pir", name: "Piroufae", color: "#1FAF7B", points: 145 },
+          // Same-origin art so the share image can draw it (the media CDN has no CORS).
+          { id: "pir", name: "Piroufae", fullName: "The Piroufae Collective", color: "#1FAF7B", points: 145, background: "/branding/sdc-banner.jpg", emblem: "/branding/sdc-symbol.png" },
           { id: "spin", name: "Spinvokers", color: "#E040FB", points: 90 },
         ],
-        sessions: [],
+        // Sessions to bookmark for the My schedule plugin's share image.
+        sessions: [
+          { id: "f1", dayId: "fri", title: "Musicality from scratch", artists: "Ana & Leo", start: "18:00", end: "18:55", roomId: "r1", categoryId: "ws" },
+          { id: "f2", dayId: "fri", title: "Spins & turns", artists: "Kim", start: "18:00", end: "18:55", roomId: "r2", categoryId: "ws", teamId: "pir" },
+          { id: "f3", dayId: "fri", title: "Welcome party", artists: "DJ Nova", start: "22:00", roomId: "all", categoryId: "party" },
+          { id: "s1", dayId: "sat", title: "Bachata sensual flow", artists: "Daniel & Desirée", start: "11:00", end: "12:00", roomId: "r1", categoryId: "ws" },
+          { id: "s2", dayId: "sat", title: "Ladies styling", artists: "Lisa", start: "12:15", end: "13:15", roomId: "r2", categoryId: "ws" },
+        ],
       },
     } as unknown as Section,
     node("battles", "Battles & Challenges", 2),

@@ -150,6 +150,13 @@ describe("SchedulePanel", () => {
     expect(scheduleSections(store.getState().page)[0]?.content).toMatchObject({ enable_bookmarks: false });
   });
 
+  it("hides the bookmarks option while the My schedule plugin is off", async () => {
+    const user = userEvent.setup();
+    renderPanel(makeStore(seeded(), { app_my_schedule: false }));
+    await user.click(screen.getByRole("button", { name: /Display/ }));
+    expect(screen.queryByRole("switch", { name: "My schedule bookmarks" })).not.toBeInTheDocument();
+  });
+
   it("hides teams while Teams & scores is off", () => {
     renderPanel(makeStore(seeded()));
     expect(screen.queryByRole("button", { name: /^Teams/ })).not.toBeInTheDocument();

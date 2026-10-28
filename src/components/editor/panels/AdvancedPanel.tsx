@@ -31,6 +31,7 @@ import { useFullPageTransfer } from "./advanced/use-full-page-transfer";
 import { useThemeColorMaintenance } from "./advanced/color-maintenance";
 import { buildImportGroup } from "./advanced/import-group";
 import { buildAppModeGroup } from "./advanced/app-mode-group";
+import { buildPluginsGroup } from "./advanced/plugins-group";
 import { ImportConfirmDialog } from "./advanced/ImportConfirmDialog";
 import { buildOwnershipGroup } from "./advanced/ownership-group";
 import { buildClonePageGroup } from "./advanced/clone-page-group";
@@ -155,6 +156,8 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
       <PanelList scope="advanced" toolbar>
 
         {buildAppModeGroup(page, updatePage)}
+
+        {page.app_mode === true && buildPluginsGroup(page, updatePage)}
 
         {buildImportGroup(fullPageTransfer)}
 

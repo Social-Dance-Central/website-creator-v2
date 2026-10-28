@@ -48,9 +48,9 @@ describe("section-types app-mode-only types", () => {
     }
   });
 
-  it("offers the Teams section only with Teams & scores on", () => {
+  it("offers the Teams section only with the Teams & scores plugin on", () => {
     const withTeams = (appMode: boolean) =>
-      Object.values(sectionTypesByCategory(appMode, true)).flat().map((s) => s.value as string);
+      Object.values(sectionTypesByCategory(appMode, new Set(["teams"]))).flat().map((s) => s.value as string);
     expect(values(true)).not.toContain("teams");
     expect(withTeams(true)).toContain("teams");
     expect(withTeams(false)).not.toContain("teams");
@@ -58,7 +58,7 @@ describe("section-types app-mode-only types", () => {
 
   it("keeps every other type in both modes, and never offers deprecated types", () => {
     const regular = values(false);
-    expect(Object.values(sectionTypesByCategory(true, true)).flat().map((s) => s.value as string)
+    expect(Object.values(sectionTypesByCategory(true, new Set(["teams", "my_schedule"]))).flat().map((s) => s.value as string)
       .filter((v) => !FESTIVAL.includes(v))).toEqual(regular);
     for (const s of SECTION_TYPE_CONFIGS.filter((c) => c.deprecated)) expect(values(true)).not.toContain(s.value);
   });

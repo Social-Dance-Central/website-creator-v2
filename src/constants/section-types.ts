@@ -6,6 +6,7 @@
  * add/change-section content pickers. `sectionTypeIcon.ts` derives its icon
  * union from `SECTION_TYPES`, so a new type here should also get an icon.
  */
+import type { AppPluginId } from "@/lib/public/app-plugins";
 
 export const SECTION_TYPE = {
   ABOUT: "about",
@@ -74,10 +75,10 @@ export interface SectionTypeConfig {
    */
   appModeOnly?: boolean;
   /**
-   * When true, the type is offered only while the app's Teams & scores option is on
-   * (`page.app_teams`, Admin → App mode). Implies app mode.
+   * The app-mode plugin (Admin → App mode → Plugins) that owns the type: it is
+   * offered only while that plugin is on. Implies app mode.
    */
-  teamsOnly?: boolean;
+  plugin?: AppPluginId;
 }
 
 /**
@@ -112,7 +113,7 @@ export const SECTION_TYPES = [
   { value: "hero", label: "Hero", icon: "Presentation", description: "Hero banner (no extra H1)", category: "layout" },
   { value: "empty", label: "Empty Card", icon: "SquareDashed", description: "Blank borderless spacer for alignment", category: "layout" },
   { value: "schedule", label: "Schedule", icon: "CalendarDays", description: "Festival timetable by day and room", category: "content", appModeOnly: true },
-  { value: "teams", label: "Teams", icon: "Shield", description: "Team cards from your schedule", category: "content", appModeOnly: true, teamsOnly: true },
+  { value: "teams", label: "Teams", icon: "Shield", description: "Team cards from your schedule", category: "content", appModeOnly: true, plugin: "teams" },
   { value: "session_list", label: "Session list", icon: "ListChecks", description: "Sessions picked from your schedule", category: "content", appModeOnly: true },
   { value: "page_menu", label: "Page menu", icon: "LayoutList", description: "Buttons to sub-pages", category: "layout", appModeOnly: true },
   // section-scaffold:type-config
@@ -120,7 +121,7 @@ export const SECTION_TYPES = [
 
 /**
  * Widened view of {@link SECTION_TYPES}. The `as const` literal type above drops the
- * *optional* fields not every entry sets (`deprecated`, `appModeOnly`, `teamsOnly`), so read those through this
+ * *optional* fields not every entry sets (`deprecated`, `appModeOnly`, `plugin`), so read those through this
  * alias; read `SECTION_TYPES` when you need the literal `value`/`icon` unions.
  */
 export const SECTION_TYPE_CONFIGS: readonly SectionTypeConfig[] = SECTION_TYPES;
@@ -129,11 +130,15 @@ export const SECTION_TYPE_CONFIGS: readonly SectionTypeConfig[] = SECTION_TYPES;
  * The types the add/change-section pickers offer, grouped by category. Deprecated types
  * are never offered (they stay in SECTION_TYPES for existing sections); app-mode-only
  * types (festival features) are offered only when the page is in app mode, and
- * teams-only types only when the app's Teams & scores option is on too.
+ * plugin-owned types only when their plugin is on too (`enabledPlugins(page)`,
+ * which is always empty outside app mode).
  */
-export function sectionTypesByCategory(appMode: boolean, appTeams = false): Record<string, SectionTypeConfig[]> {
+export function sectionTypesByCategory(
+  appMode: boolean,
+  plugins: ReadonlySet<AppPluginId> = new Set(),
+): Record<string, SectionTypeConfig[]> {
   return SECTION_TYPE_CONFIGS
-    .filter((s) => !s.deprecated && (appMode || !s.appModeOnly) && ((appMode && appTeams) || !s.teamsOnly))
+    .filter((s) => !s.deprecated && (appMode || !s.appModeOnly) && (!s.plugin || plugins.has(s.plugin)))
     .reduce<Record<string, SectionTypeConfig[]>>((acc, s) => {
       const key = s.category;
       if (!acc[key]) acc[key] = [];

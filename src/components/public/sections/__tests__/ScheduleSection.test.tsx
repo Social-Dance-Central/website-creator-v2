@@ -6,6 +6,16 @@ import "vitest-axe/extend-expect";
 import ScheduleSection from "../ScheduleSection";
 import { scheduleBookmarksKey } from "@/hooks/public/use-schedule-bookmarks";
 import { ALL_ROOMS, toSchedule } from "@/lib/public/schedule";
+import { renderStoryImage } from "@/lib/public/schedule-share-image";
+import type * as ShareImage from "@/lib/public/schedule-share-image";
+
+// jsdom has no canvas: stub the painter, keep the pure layout helpers real.
+vi.mock("@/lib/public/schedule-share-image", async (importOriginal) => ({
+  ...(await importOriginal<typeof ShareImage>()),
+  renderStoryImage: vi.fn(() => Promise.resolve(new Blob(["png"], { type: "image/png" }))),
+  readStoryTheme: vi.fn(() => ({ background: "#000", gradientEnd: "#111", glow: "#0ff", card: "#111", text: "#fff", cardText: "#eee", muted: "#999", accent: "#f0f", headingFont: "H", bodyFont: "B" })),
+  resolveCssColor: vi.fn((_root: HTMLElement, color: string) => color),
+}));
 
 const schedule = toSchedule({
   days: [
@@ -116,7 +126,7 @@ describe("ScheduleSection", () => {
     localStorage.setItem(scheduleBookmarksKey("s1"), JSON.stringify(["sat-b"]));
     const user = userEvent.setup();
     render(<ScheduleSection schedule={schedule} sectionId="s1" />);
-    await user.click(screen.getByRole("button", { name: "Show only my bookmarked sessions" }));
+    await user.click(screen.getByRole("button", { name: /^My schedule/ }));
     expect(screen.getByText("My Saturday")).toBeInTheDocument();
     expect(screen.getByText("10:00-11:00 · Room 2")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Hear it/ })).not.toBeInTheDocument();
@@ -124,11 +134,90 @@ describe("ScheduleSection", () => {
     expect(screen.getByText(/No bookmarks for Friday yet/)).toBeInTheDocument();
   });
 
+  it("offers sharing only once something is bookmarked", () => {
+    render(<ScheduleSection schedule={schedule} sectionId="s1" />);
+    expect(screen.queryByRole("button", { name: "Share my schedule" })).not.toBeInTheDocument();
+  });
+
+  it("creates a story image of my schedule with my name, then offers the download", async () => {
+    localStorage.setItem(scheduleBookmarksKey("s1"), JSON.stringify(["sat-b", "fri-party"]));
+    URL.createObjectURL = vi.fn(() => "blob:story");
+    URL.revokeObjectURL = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <div data-theme-root>
+        <ScheduleSection
+          schedule={schedule}
+          sectionId="s1"
+          shareEyebrow="BCR 2026"
+          shareImages={{ background: "https://cdn.test/hero.webp" }}
+        />
+      </div>,
+    );
+    await user.click(screen.getByRole("button", { name: "Share my schedule" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(/2 sessions as an Instagram story image/)).toBeInTheDocument();
+    await user.type(within(dialog).getByRole("textbox", { name: "Your name" }), "Ana");
+    await user.click(within(dialog).getByRole("button", { name: "Create image" }));
+
+    expect(renderStoryImage).toHaveBeenCalledWith(expect.objectContaining({
+      title: "ANA'S SCHEDULE",
+      eyebrow: "BCR 2026",
+      days: [
+        expect.objectContaining({ sessions: [expect.objectContaining({ id: "fri-party" })] }),
+        expect.objectContaining({ sessions: [expect.objectContaining({ id: "sat-b" })] }),
+      ],
+      team: undefined,
+    }), document, expect.objectContaining({ background: "https://cdn.test/hero.webp" }));
+    // No teams on this schedule (Teams & scores off): no team picker.
+    expect(within(dialog).queryByRole("radiogroup", { name: "Your team" })).not.toBeInTheDocument();
+    expect(await within(dialog).findByAltText("ANA'S SCHEDULE preview")).toHaveAttribute("src", "blob:story");
+    // jsdom has no Web Share API: download only.
+    expect(within(dialog).queryByRole("button", { name: "Share" })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Download" })).toBeInTheDocument();
+    expect(localStorage.getItem("schedule-share-name")).toBe("Ana");
+  });
+
+  it("lets me pick my team for the image: its background, emblem and colour", async () => {
+    const teamSchedule = toSchedule({
+      days: [{ id: "sat", label: "Saturday" }],
+      rooms: [{ id: "r1", name: "Room 1" }],
+      teams: [
+        { id: "red", name: "Red", fullName: "Red Team", color: "#B91C1C", emblem: "https://cdn.test/red.webp", background: "https://cdn.test/red-bg.webp" },
+        { id: "blue", name: "Blue", color: "#1D4ED8" },
+      ],
+      sessions: [{ id: "s", dayId: "sat", title: "Practice", start: "16:15", roomId: "r1" }],
+    });
+    localStorage.setItem(scheduleBookmarksKey("s2"), JSON.stringify(["s"]));
+    URL.createObjectURL = vi.fn(() => "blob:story");
+    URL.revokeObjectURL = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <div data-theme-root>
+        <ScheduleSection schedule={teamSchedule} sectionId="s2" shareImages={{ background: "https://cdn.test/hero.webp" }} />
+      </div>,
+    );
+    await user.click(screen.getByRole("button", { name: "Share my schedule" }));
+    const dialog = await screen.findByRole("dialog");
+    const picker = within(dialog).getByRole("radiogroup", { name: "Your team" });
+    expect(within(picker).getByRole("radio", { name: "No team" })).toHaveAttribute("aria-checked", "true");
+    await user.click(within(picker).getByRole("radio", { name: "Red" }));
+    await user.click(within(dialog).getByRole("button", { name: "Create image" }));
+
+    expect(renderStoryImage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ team: { name: "Red Team", color: "#B91C1C" } }),
+      document,
+      expect.objectContaining({ background: "https://cdn.test/red-bg.webp", emblem: "https://cdn.test/red.webp" }),
+    );
+    expect(localStorage.getItem("schedule-share-team")).toBe("red");
+  });
+
   it("hides bookmarks and legend when turned off", () => {
     render(
       <ScheduleSection schedule={{ ...schedule, enableBookmarks: false, showLegend: false }} sectionId="s1" />,
     );
-    expect(screen.queryByRole("button", { name: /bookmarked sessions/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^My schedule/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Share my schedule" })).not.toBeInTheDocument();
     expect(document.querySelector("[data-schedule-legend]")).toBeNull();
   });
 

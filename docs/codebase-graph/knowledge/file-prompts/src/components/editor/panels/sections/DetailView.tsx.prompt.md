@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/DetailView.tsx",
   "purpose": "Section detail view: header + PanelList assembly of the six DetailView PanelGroups.",
   "confidence": "verified",
-  "reviewed_hash": "77e883d76e46",
+  "reviewed_hash": "22304bbabacf",
   "symbols": {
     "DetailView": {
       "purpose": "Section detail view: header + PanelList assembly of the six DetailView PanelGroups.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/DetailView.tsx" language="tsx" blast_radius="medium" current_hash="77e883d76e46" review_status="verified">
+<file_context path="src/components/editor/panels/sections/DetailView.tsx" language="tsx" blast_radius="medium" current_hash="22304bbabacf" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,6 +50,7 @@
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/lib/colors.ts::hslToHex (calls, medium)
+- -> src/lib/public/app-plugins.ts::enabledPlugins (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getAllowedLayouts (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/components/editor/panels/sections/background-group.tsx (imports, medium)
@@ -67,6 +68,7 @@
 - -> src/components/editor/shared/PanelList.tsx (imports, medium)
 - -> src/hooks/public/use-effective-colors.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
+- -> src/lib/public/app-plugins.ts (imports, medium)
 - -> src/lib/section-layout-matrix.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)

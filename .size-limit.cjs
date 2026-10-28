@@ -24,7 +24,11 @@ module.exports = [
     // +2 KB / +2 KB (2026-10-28): schedule artist photos (Artists group, half-body
     // card crop, name/alias matching + es/en strings) tipped CI over by 0.6 KB;
     // both caps sat within ~1 KB of main.
-    limit: collaborationBuild ? "820 KB" : "784 KB",
+    // +5 KB / +5 KB (2026-10-28): app-mode plugins — the plugin registry, Admin →
+    // Plugins group and the My schedule share-as-Instagram-story dialog (team
+    // picker) + canvas renderer (no new dependency) add ~4.8 / ~4.6 KB gzipped
+    // measured against main; main sat within ~1 KB of both caps.
+    limit: collaborationBuild ? "825 KB" : "789 KB",
   },
   {
     path: "dist/assets/*.css",

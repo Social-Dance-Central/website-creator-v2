@@ -46,6 +46,7 @@ import type {
   SaveHealth,
   StaleDraftRecovery,
 } from "@/store/editor-store.shared";
+import { enabledPlugins } from "@/lib/public/app-plugins";
 import type { Section, SectionType } from "@/types";
 import type { PageSummary } from "@/lib/supabase/queries";
 
@@ -536,7 +537,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
         onOpenChange={(v) => { if (!v) setAddGap(null); }}
         onAdd={handleGapAdd}
         appMode={page?.app_mode === true}
-        appTeams={page?.app_teams === true}
+        plugins={page ? enabledPlugins(page) : undefined}
       />
 
       {/* Backup recovery dialog */}

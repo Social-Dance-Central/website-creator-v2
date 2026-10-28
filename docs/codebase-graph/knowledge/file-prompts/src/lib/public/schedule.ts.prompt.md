@@ -100,6 +100,8 @@ Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and
 - <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
 - <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
 - <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
+- <- src/lib/public/schedule-share-image.ts::layoutStory (calls, medium)
+- <- src/lib/public/schedule-share-image.ts::myScheduleDays (calls, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SessionDetail.tsx (imports, medium)
 - <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
@@ -110,9 +112,11 @@ Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and
 - <- src/components/public/sections/ScheduleSection.tsx (imports, medium)
 - <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
 - <- src/components/public/sections/SessionListSection.tsx (imports, medium)
+- <- src/components/public/sections/ShareScheduleDialog.tsx (imports, medium)
 - <- src/components/public/sections/TeamsSection.tsx (imports, medium)
 - <- src/lib/editor/schedule-editing.ts (imports, medium)
 - <- src/lib/public/festival-style.ts (imports, medium)
+- <- src/lib/public/schedule-share-image.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -150,6 +154,7 @@ Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and
 - src/components/public/sections/__tests__/SessionListSection.test.tsx
 - src/components/public/sections/__tests__/TeamsSection.test.tsx
 - src/lib/editor/__tests__/schedule-editing.test.ts
+- src/lib/public/__tests__/schedule-share-image.test.ts
 - src/lib/public/__tests__/schedule.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

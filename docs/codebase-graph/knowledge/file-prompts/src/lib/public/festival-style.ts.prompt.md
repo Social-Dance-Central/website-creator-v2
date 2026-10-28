@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/festival-style.ts" language="ts" blast_radius="medium" current_hash="05f39dfe6aed" review_status="verified">
+<file_context path="src/lib/public/festival-style.ts" language="ts" blast_radius="high" current_hash="05f39dfe6aed" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,13 +39,16 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/AppScoreboard.tsx::TeamCard (calls, medium)
+- <- src/components/public/sections/ScheduleSection.tsx::ScheduleSection (calls, medium)
 - <- src/components/public/sections/ScheduleSection.tsx::SessionCard (calls, medium)
 - <- src/components/public/sections/ScheduleSection.tsx::SessionDialog (calls, medium)
 - <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
+- <- src/components/public/sections/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
 - <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
 - <- src/components/public/AppScoreboard.tsx (imports, medium)
 - <- src/components/public/sections/ScheduleSection.tsx (imports, medium)
 - <- src/components/public/sections/SessionListSection.tsx (imports, medium)
+- <- src/components/public/sections/ShareScheduleDialog.tsx (imports, medium)
 - <- src/components/public/sections/TeamsSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

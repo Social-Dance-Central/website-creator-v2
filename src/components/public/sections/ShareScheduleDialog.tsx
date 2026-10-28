@@ -1,0 +1,246 @@
+/**
+ * @file ShareScheduleDialog.tsx
+ * @description My schedule plugin: turns the visitor's bookmarked sessions into
+ * an Instagram story image (`schedule-share-image.ts`). The visitor types their
+ * name and — when the schedule has teams (Teams & scores on) — picks their team,
+ * whose background, colour and emblem style the image (both remembered on the
+ * device). Then they create the image and share it through the system share
+ * sheet (phones: pick Instagram → Story) or download it.
+ * Opened from the Schedule section's bookmark toolbar. Export-safe.
+ */
+import { useEffect, useState } from "react";
+import { teamColor } from "@/lib/public/festival-style";
+import { cn } from "@/lib/utils";
+import { Download, Share2 } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import type { PublicSchedule, PublicScheduleSession } from "@/lib/public/schedule";
+import {
+  myScheduleDays,
+  readStoryTheme,
+  renderStoryImage,
+  resolveCssColor,
+  storyTitle,
+  type StoryImageSources,
+} from "@/lib/public/schedule-share-image";
+
+const NAME_KEY = "schedule-share-name";
+const TEAM_KEY = "schedule-share-team";
+
+function readStored(key: string): string {
+  try {
+    return localStorage.getItem(key) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function store(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Storage unavailable: just not remembered.
+  }
+}
+
+function slug(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "my";
+}
+
+interface ShareScheduleDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** The page's themed root: portal target and theme source for the image. */
+  container: HTMLElement | undefined;
+  schedule: PublicSchedule;
+  bookmarked: ReadonlySet<string>;
+  /** The colour a session card shows (category / team colour, may be a CSS var). */
+  sessionColor: (session: PublicScheduleSession) => string;
+  /** Shown above the title on the image when there is no logo (app / festival name). */
+  eyebrow: string;
+  /** Page logo and hero photo for the image (left out if the media host blocks CORS). */
+  images?: StoryImageSources;
+}
+
+export default function ShareScheduleDialog({
+  open,
+  onOpenChange,
+  container,
+  schedule,
+  bookmarked,
+  sessionColor,
+  eyebrow,
+  images,
+}: ShareScheduleDialogProps) {
+  const [name, setName] = useState("");
+  const [teamId, setTeamId] = useState("");
+  const [image, setImage] = useState<{ file: File; url: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setName(readStored(NAME_KEY));
+    setTeamId(readStored(TEAM_KEY));
+  }, [open]);
+
+  // A new name or selection invalidates the image; revoke the old preview URL.
+  useEffect(() => () => { if (image) URL.revokeObjectURL(image.url); }, [image]);
+  useEffect(() => { setImage(null); }, [name, teamId, bookmarked]);
+
+  const days = myScheduleDays(schedule, bookmarked);
+  // Teams only reach the schedule while Teams & scores is on.
+  const team = schedule.teams.find((t) => t.id === teamId);
+  const count = days.reduce((n, d) => n + d.sessions.length, 0);
+
+  const create = async () => {
+    if (!container) return;
+    setBusy(true);
+    setError(null);
+    store(NAME_KEY, name.trim());
+    store(TEAM_KEY, team?.id ?? "");
+    try {
+      const blob = await renderStoryImage({
+        title: storyTitle(name),
+        eyebrow,
+        footer: window.location.host,
+        days,
+        schedule,
+        colorOf: (s) => resolveCssColor(container, sessionColor(s)),
+        theme: readStoryTheme(container),
+        team: team ? { name: team.fullName, color: resolveCssColor(container, teamColor(team)) } : undefined,
+      }, container.ownerDocument, {
+        ...images,
+        background: team?.background ?? images?.background,
+        emblem: team?.emblem,
+      });
+      const file = new File([blob], `${slug(name)}-schedule.png`, { type: "image/png" });
+      setImage({ file, url: URL.createObjectURL(blob) });
+    } catch {
+      setError("Couldn't create the image. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const canShareFile = image != null && typeof navigator.canShare === "function" && navigator.canShare({ files: [image.file] });
+
+  const share = async () => {
+    if (!image) return;
+    try {
+      await navigator.share({ files: [image.file], title: storyTitle(name) });
+    } catch {
+      // Dismissed share sheet (AbortError) or unsupported target: nothing to do.
+    }
+  };
+
+  const download = () => {
+    if (!image) return;
+    const a = document.createElement("a");
+    a.href = image.url;
+    a.download = image.file.name;
+    a.click();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        container={container}
+        overlayClassName="bg-black/80 supports-backdrop-filter:backdrop-blur-none"
+        className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md gap-4 overflow-y-auto rounded-2xl border border-white/10 bg-card p-6 text-foreground sm:max-w-md"
+      >
+        <DialogTitle className="text-xl font-bold uppercase" style={{ fontFamily: "var(--font-heading)" }}>
+          Share my schedule
+        </DialogTitle>
+        <DialogDescription className="text-sm text-muted-foreground">
+          {count === 1 ? "1 session" : `${String(count)} sessions`} as an Instagram story image.
+        </DialogDescription>
+
+        <label className="block space-y-1.5 text-sm font-medium">
+          <span>Your name</span>
+          <Input
+            value={name}
+            onChange={(e) => { setName(e.target.value); }}
+            placeholder="Optional"
+            maxLength={40}
+            autoComplete="given-name"
+          />
+        </label>
+
+        {schedule.teams.length > 0 && (
+          <div role="radiogroup" aria-label="Your team" className="space-y-1.5">
+            <span className="block text-sm font-medium">Your team</span>
+            <div className="flex flex-wrap gap-2">
+              {[{ id: "", label: "No team", color: undefined as string | undefined }, ...schedule.teams.map((t) => ({ id: t.id, label: t.name, color: teamColor(t) }))].map((opt) => {
+                const active = opt.id === (team?.id ?? "");
+                return (
+                  <button
+                    key={opt.id || "none"}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => { setTeamId(opt.id); }}
+                    className={cn(
+                      "flex items-center gap-1.5 rounded-full border-2 px-3 py-1 text-sm font-semibold transition-colors",
+                      active ? "bg-foreground/10" : "border-current/20 opacity-80 hover:opacity-100",
+                    )}
+                    style={active && opt.color ? { borderColor: opt.color } : undefined}
+                  >
+                    {opt.color && <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: opt.color }} aria-hidden />}
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {image ? (
+          <img
+            src={image.url}
+            alt={`${storyTitle(name)} preview`}
+            className="mx-auto max-h-[40dvh] w-auto rounded-lg border border-white/10 shadow-lg"
+          />
+        ) : (
+          <Button
+            onClick={() => { void create(); }}
+            disabled={busy || count === 0}
+            className="h-auto w-full rounded-full py-4 font-bold uppercase tracking-wide"
+          >
+            {busy ? "Creating…" : "Create image"}
+          </Button>
+        )}
+
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+
+        {image && (
+          <div className="flex flex-col gap-2">
+            {canShareFile && (
+              <Button
+                onClick={() => { void share(); }}
+                className="h-auto w-full rounded-full py-4 font-bold uppercase tracking-wide"
+              >
+                <Share2 className="mr-2 h-5 w-5" aria-hidden />
+                Share
+              </Button>
+            )}
+            <Button
+              onClick={download}
+              variant={canShareFile ? "outline" : "default"}
+              className="h-auto w-full rounded-full py-4 font-bold uppercase tracking-wide"
+            >
+              <Download className="mr-2 h-5 w-5" aria-hidden />
+              Download
+            </Button>
+            <p className="text-center text-xs text-muted-foreground">
+              {canShareFile
+                ? "Pick Instagram → Story in the share menu."
+                : "Then add it to your Instagram story from your photos."}
+            </p>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}

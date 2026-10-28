@@ -275,6 +275,31 @@ describe("AdvancedPanel", () => {
     });
   });
 
+  describe("plugins", () => {
+    it("are only offered in app mode", () => {
+      renderPanel();
+      expect(screen.queryByText("Plugins")).not.toBeInTheDocument();
+    });
+
+    it("lists each plugin with its switch, defaults applied", async () => {
+      renderPanel(makePage({ app_mode: true }));
+      await openGroup("Plugins");
+      expect(screen.getByRole("switch", { name: "Teams & scores" })).not.toBeChecked();
+      expect(screen.getByRole("switch", { name: "My schedule" })).toBeChecked();
+    });
+
+    it("writes the plugin's own page field", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(makePage({ app_mode: true }), updatePage);
+      await openGroup("Plugins");
+      await user.click(screen.getByRole("switch", { name: "Teams & scores" }));
+      expect(updatePage).toHaveBeenCalledWith({ app_teams: true });
+      await user.click(screen.getByRole("switch", { name: "My schedule" }));
+      expect(updatePage).toHaveBeenCalledWith({ app_my_schedule: false });
+    });
+  });
+
   describe("cookie consent", () => {
     it("renders an Enable cookie banner switch", () => {
       renderPanel();

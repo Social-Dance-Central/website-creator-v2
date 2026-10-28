@@ -29,6 +29,7 @@ import { useSectionGroupToggle } from "./sections/use-section-group-toggle";
 import { useSectionsDnd } from "./sections/use-sections-dnd";
 import { useSectionListActions } from "./sections/use-section-list-actions";
 import { isPageNodeSection } from "@/lib/page-nodes";
+import { enabledPlugins } from "@/lib/public/app-plugins";
 
 interface SectionsPanelProps {
   storeApi: EditorStoreApi;
@@ -112,7 +113,7 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
         className="hidden"
         onChange={handleImportFile}
       />
-      <AddSectionDialog open={addOpen} onOpenChange={setAddOpen} onAdd={handleAdd} appMode={page.app_mode === true} appTeams={page.app_teams === true} />
+      <AddSectionDialog open={addOpen} onOpenChange={setAddOpen} onAdd={handleAdd} appMode={page.app_mode === true} plugins={enabledPlugins(page)} />
     </div>
   );
 }

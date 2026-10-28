@@ -2,19 +2,22 @@
  * @file ScheduleSection.tsx
  * @description Festival-app schedule: day tabs (opening on today during the
  * festival), a room grid of session cards coloured by category, a session popup,
- * "my schedule" bookmarks kept on the visitor's device, and a category legend
- * pinned to the bottom. Session cards show their artists' photos (Schedule tab
- * → Artists) cropped to the upper half of the body; the popup shows them whole.
+ * "my schedule" bookmarks kept on the visitor's device (My schedule plugin, with
+ * a share-as-Instagram-story button), and a category legend pinned to the
+ * bottom. Session cards show their artists' photos (Schedule tab → Artists)
+ * cropped to the upper half of the body; the popup shows them whole.
  * A generic festival-app schedule screen, styled
  * from the page theme (heading font, accent, glow, card colours). The data model
  * and all ordering rules live in `src/lib/public/schedule.ts`. Export-safe.
  */
 import { useMemo, useRef, useState } from "react";
-import { Bookmark, Clock, MapPin } from "lucide-react";
+import { Bookmark, Clock, MapPin, Share2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { useScheduleBookmarks } from "@/hooks/public/use-schedule-bookmarks";
+import ShareScheduleDialog from "./ShareScheduleDialog";
+import type { StoryImageSources } from "@/lib/public/schedule-share-image";
 import { cn } from "@/lib/utils";
 import { teamColor, glow, neonGlowStyle } from "@/lib/public/festival-style";
 import {
@@ -41,10 +44,16 @@ interface ScheduleSectionProps {
   schedule: PublicSchedule;
   /** Scopes the visitor's bookmarks to this schedule. */
   sectionId: string;
+  /** Shown above the title on the share image when there is no logo (the app name). */
+  shareEyebrow?: string;
+  /** Page logo + hero photo for the share image. */
+  shareImages?: StoryImageSources;
 }
 
 const HEADING_FONT = { fontFamily: "var(--font-heading)" } as const;
 const READABLE_SHADOW = "0 1px 3px rgb(0 0 0 / 0.55)";
+/** The my-schedule toolbar buttons (body font, like the day tabs). */
+const PILL = "flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors";
 const GLOW_SHADOW = "0 0 24px color-mix(in srgb, var(--glow-color) 35%, transparent)";
 const FALLBACK_CATEGORY_COLOR = "var(--primary)";
 
@@ -98,6 +107,9 @@ function SessionCard({ session, photos, category, team, teamGlow, compact, showT
   const heading = session.artists || session.title;
   const subtitle = session.artists ? session.title : "";
   const isWide = session.roomId === ALL_ROOMS;
+  // Category cards sit on a saturated category colour → white text. Team cards sit
+  // on the theme's card colour (light on light themes) → the card's own text colour.
+  const ink = team ? "text-card-foreground" : "text-white";
   return (
     <button
       type="button"
@@ -123,32 +135,33 @@ function SessionCard({ session, photos, category, team, teamGlow, compact, showT
         />
       )}
       {bookmarked && (
-        <Bookmark className="absolute right-1.5 top-1.5 z-10 h-4 w-4 fill-white text-white" aria-hidden />
+        <Bookmark className={cn("absolute right-1.5 top-1.5 z-10 h-4 w-4 fill-current", ink)} aria-hidden />
       )}
       <div className={cn("relative z-10", compact ? "min-h-[3.75rem]" : "min-h-[4rem]")}>
         {room && (
           <p
             data-session-room
-            className={cn("mb-0.5 pr-4 font-semibold uppercase tracking-wider text-white/70", compact ? "text-[9px]" : "text-[10px]")}
+            className={cn("mb-0.5 pr-4 font-semibold uppercase tracking-wider opacity-70", ink, compact ? "text-[9px]" : "text-[10px]")}
           >
             {room}
           </p>
         )}
         <h3
           className={cn(
-            "line-clamp-2 pr-4 font-bold uppercase leading-tight tracking-wide text-white",
+            "line-clamp-2 pr-4 font-bold uppercase leading-tight tracking-wide",
+            ink,
             compact ? "text-[11px]" : "text-sm",
           )}
-          style={{ ...HEADING_FONT, textShadow: READABLE_SHADOW }}
+          style={{ ...HEADING_FONT, textShadow: team ? undefined : READABLE_SHADOW }}
         >
           {heading}
         </h3>
         {subtitle && (
-          <p className={cn("mt-0.5 line-clamp-3 leading-tight text-white/90", compact ? "text-[11px]" : "text-sm")}>
+          <p className={cn("mt-0.5 line-clamp-3 leading-tight opacity-90", ink, compact ? "text-[11px]" : "text-sm")}>
             {subtitle}
           </p>
         )}
-        {showTime && !isWide && time && <p className="mt-0.5 text-[11px] text-white/70">{time}</p>}
+        {showTime && !isWide && time && <p className={cn("mt-0.5 text-[11px] opacity-70", ink)}>{time}</p>}
       </div>
       {/* Image area, always reserved so cards in a row line up: artist photos
           (half body), else the team emblem. */}
@@ -274,19 +287,25 @@ function SessionDialog({
   );
 }
 
-export default function ScheduleSection({ schedule, sectionId }: ScheduleSectionProps) {
+export default function ScheduleSection({ schedule, sectionId, shareEyebrow = "", shareImages }: ScheduleSectionProps) {
   const { days, rooms, categories, enableBookmarks } = schedule;
   const [selectedDayId, setSelectedDayId] = useState(() => initialDayId(days, new Date()));
   const [mySchedule, setMySchedule] = useState(false);
   const [openSessionId, setOpenSessionId] = useState<string | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
   const [popupContainer, setPopupContainer] = useState<HTMLElement | undefined>(undefined);
   const rootRef = useRef<HTMLDivElement>(null);
   // Resolved on open (not on mount): the themed root carries the theme CSS
   // variables; document.body (the portal default) does not — and in the editor
   // preview it is also the right document (the preview iframe's).
+  const themedRoot = () => rootRef.current?.closest<HTMLElement>("[data-theme-root]") ?? undefined;
   const openSession = (id: string) => {
-    setPopupContainer(rootRef.current?.closest<HTMLElement>("[data-theme-root]") ?? undefined);
+    setPopupContainer(themedRoot());
     setOpenSessionId(id);
+  };
+  const openShare = () => {
+    setPopupContainer(themedRoot());
+    setShareOpen(true);
   };
   const { bookmarked, toggle } = useScheduleBookmarks(sectionId);
 
@@ -316,19 +335,33 @@ export default function ScheduleSection({ schedule, sectionId }: ScheduleSection
   return (
     <div ref={rootRef} data-schedule className="relative">
       {enableBookmarks && (
-        <div className="mb-2 flex justify-end">
+        <div className="mb-4 flex flex-wrap justify-center gap-2">
           <button
             type="button"
             onClick={() => { setMySchedule((v) => !v); }}
             aria-pressed={mySchedule}
-            aria-label={mySchedule ? "Show full schedule" : "Show only my bookmarked sessions"}
             className={cn(
-              "rounded-full p-2 transition-colors",
-              mySchedule ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-white/10",
+              PILL,
+              mySchedule ? "border-transparent bg-primary text-primary-foreground" : "border-current/25 text-foreground hover:bg-foreground/5",
             )}
           >
-            <Bookmark className={cn("h-5 w-5", mySchedule && "fill-current")} aria-hidden />
+            <Bookmark className={cn("h-4 w-4", mySchedule && "fill-current")} aria-hidden />
+            My schedule
+            {bookmarked.size > 0 && (
+              <span className="rounded-full bg-current/15 px-1.5 text-xs tabular-nums">{bookmarked.size}</span>
+            )}
           </button>
+          {bookmarked.size > 0 && (
+            <button
+              type="button"
+              onClick={openShare}
+              aria-label="Share my schedule"
+              className={cn(PILL, "border-current/25 text-foreground hover:bg-foreground/5")}
+            >
+              <Share2 className="h-4 w-4" aria-hidden />
+              Share
+            </button>
+          )}
         </div>
       )}
 
@@ -484,6 +517,22 @@ export default function ScheduleSection({ schedule, sectionId }: ScheduleSection
         onClose={() => { setOpenSessionId(null); }}
         onToggleBookmark={() => { if (openedSession) toggle(openedSession.id); }}
       />
+
+      {enableBookmarks && (
+        <ShareScheduleDialog
+          open={shareOpen}
+          onOpenChange={setShareOpen}
+          container={popupContainer}
+          schedule={schedule}
+          bookmarked={bookmarked}
+          sessionColor={(session) => {
+            const team = teamOf(session);
+            return team ? teamColor(team) : categoryColor(categoryOf(session));
+          }}
+          eyebrow={shareEyebrow}
+          images={shareImages}
+        />
+      )}
     </div>
   );
 }
