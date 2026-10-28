@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/lib/editor/schedule-poster.ts",
-  "purpose": "Admin Instagram export: pure `layoutDayPoster` lays a day out as a timetable (SCHEDULE + day header; category bands; rows of a time cell and a content cell; logo/Powered-by footer) in exactly width×height — largest scale ≥ the readability floor, else paginated 'FRIDAY 1/2' with '(cont.)' bands — plus `renderDayPosters` that paints PNGs in the preview's document.",
+  "purpose": "Admin Instagram export: pure `layoutDayPoster` lays a day out as a timetable (SCHEDULE + day header; category bands; one row per time slot = a time cell + one content cell per concurrent session, side by side in room order via the public grid's `groupRows`; logo/Powered-by footer) in exactly width×height — largest scale ≥ the readability floor, else paginated 'FRIDAY 1/2' with '(cont.)' bands — plus `renderDayPosters` that paints PNGs in the preview's document.",
   "confidence": "heuristic",
-  "reviewed_hash": "63d4a7ed0546",
+  "reviewed_hash": "5280f3b0c56d",
   "symbols": {
     "addRow": {
-      "purpose": "Append a session to a page's segments (same group extends the last segment).",
+      "purpose": "Append a table row (concurrent sessions) to a page's segments (same group extends the last segment).",
       "confidence": "verified"
     },
     "ARTISTS_FONT": {
@@ -18,6 +18,18 @@
     },
     "BAND_FONT": {
       "purpose": "Category band label font (heading) at the current scale.",
+      "confidence": "verified"
+    },
+    "cellSlots": {
+      "purpose": "x/width of n content cells sharing the width right of the time cell equally (gap between; last absorbs rounding so the row ends at PAD+CONTENT_W).",
+      "confidence": "verified"
+    },
+    "clamp": {
+      "purpose": "At most `max` lines (last gets an ellipsis when text was dropped) and every kept line cut to the width (a single long word in a narrow cell).",
+      "confidence": "verified"
+    },
+    "ellipsize": {
+      "purpose": "Cut text to a width with an ellipsis; unchanged when it fits.",
       "confidence": "verified"
     },
     "geometry": {
@@ -40,8 +52,16 @@
       "purpose": "Place line font at the current scale.",
       "confidence": "verified"
     },
+    "planCell": {
+      "purpose": "Wrap and clamp one session's content cell (title ≤4 lines, artists ≤2, place 1; place only with several rooms or a location) and its text-block height.",
+      "confidence": "verified"
+    },
     "planRow": {
-      "purpose": "Wrap and clamp one session row's time and content cells (title ≤4 lines, artists ≤2, place 1; place only with several rooms or a location) and compute the row height at a scale.",
+      "purpose": "Plan one table row at a scale: the slot's shared time (`rowTime`, ≤3 lines) and one content cell per session (`planCell`); the row is as tall as its tallest cell.",
+      "confidence": "verified"
+    },
+    "rowsOf": {
+      "purpose": "One band's sessions as rows: `groupRows` (same start, different rooms share a row; all-rooms alone) then `rowItemsByRoom`.",
       "confidence": "verified"
     },
     "segmentsHeight": {
@@ -67,12 +87,12 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-poster.ts" language="ts" blast_radius="medium" current_hash="63d4a7ed0546" review_status="verified">
+<file_context path="src/lib/editor/schedule-poster.ts" language="ts" blast_radius="medium" current_hash="5280f3b0c56d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - Editor-only (lib/editor), loaded on click from InstagramExport via dynamic import so it stays out of the initial editor chunk.
-- Layout follows last year's printed posts: title SCHEDULE, day below, category bands, rows of [time cell | content cell]; festival identity (logo or name) lives in the footer. Look & feel is theme-driven (card fills, optional category colour on the band); the structure is what matters.
+- Layout follows last year's printed posts: title SCHEDULE, day below, category bands, rows of [time cell | content cell ×N] — N = the sessions of that category starting at the same time in different rooms (public grid's `groupRows` rule, room order), so three parallel workshops are ONE row; an all-rooms session, a second session in the same room, or another category always start a new row; festival identity (logo or name) lives in the footer. Look & feel is theme-driven (card fills, optional category colour on the band); the structure is what matters.
 - Fit: one page at the largest scale in [MIN_SCALE, 1]; else greedy pages at the floor, regrown to the largest common scale keeping that page count. Rows are clamped so a page always holds at least one row and nothing is drawn past the footer limit; a category continuing on the next page repeats its band with '(cont.)'. Top-aligned so the header is in the same place on every day's image.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
@@ -81,7 +101,9 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] posterDate (exported) — "27 NOVEMBER" for an ISO `YYYY-MM-DD` day date; "" when there is none. [docstring]
 - [fn] groupByCategory (exported) — Sessions by category, bands ordered by earliest session, uncategorised last as 'Other'; a single band-less group when no session has a category. [verified]
-- [fn] clamp — At most `max` lines; the last one ends in an ellipsis when text was dropped. [docstring]
+- [fn] rowsOf — One band's sessions as rows: `groupRows` (same start, different rooms share a row; all-rooms alone) then `rowItemsByRoom`. [verified]
+- [fn] ellipsize — Cut text to a width with an ellipsis; unchanged when it fits. [verified]
+- [fn] clamp — At most `max` lines (last gets an ellipsis when text was dropped) and every kept line cut to the width (a single long word in a narrow cell). [verified]
 - [fn] metrics — Scale helper: rounds base px values by the scale factor. [verified]
 - [fn] TIME_FONT — Time-cell font at the current scale. [verified]
 - [fn] TITLE_FONT — Session title font (bold) at the current scale. [verified]
@@ -89,11 +111,13 @@
 - [fn] PLACE_FONT — Place line font at the current scale. [verified]
 - [fn] BAND_FONT — Category band label font (heading) at the current scale. [verified]
 - [fn] lineH — Line height for a font size. [verified]
-- [fn] planRow — Wrap and clamp one session row's time and content cells (title ≤4 lines, artists ≤2, place 1; place only with several rooms or a location) and compute the row height at a scale. [verified]
+- [fn] cellSlots — x/width of n content cells sharing the width right of the time cell equally (gap between; last absorbs rounding so the row ends at PAD+CONTENT_W). [verified]
+- [fn] planCell — Wrap and clamp one session's content cell (title ≤4 lines, artists ≤2, place 1; place only with several rooms or a location) and its text-block height. [verified]
+- [fn] planRow — Plan one table row at a scale: the slot's shared time (`rowTime`, ≤3 lines) and one content cell per session (`planCell`); the row is as tall as its tallest cell. [verified]
 - [fn] geometry — Per-format safe areas: header top, footer baseline, content limit, logo box and day-label size. [verified]
 - [fn] layoutHeader — The header ("SCHEDULE", the day, its date), centred, from `geo.top`. [docstring]
 - [fn] segmentsHeight — Height of a page's segments at a scale (bands, rows and gaps). [verified]
-- [fn] addRow — Append a session to a page's segments (same group extends the last segment). [verified]
+- [fn] addRow — Append a table row (concurrent sessions) to a page's segments (same group extends the last segment). [verified]
 - [fn] paginate — Greedy pagination at scale `k.s`: as many rows per page as fit under the header. [docstring]
 - [fn] composePage — Paint ops for one page: backdrop, header, table, footer. [docstring]
 - [fn] layoutDayPoster (exported) — Lay out one day as exactly `size`-sized poster page(s). [docstring]
@@ -114,9 +138,11 @@
 - -> src/lib/public/schedule-canvas.ts::renderLayoutToPng (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::resolveCssColor (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::wrapText (calls, medium)
+- -> src/lib/public/schedule.ts::groupRows (calls, medium)
+- -> src/lib/public/schedule.ts::rowItemsByRoom (calls, medium)
+- -> src/lib/public/schedule.ts::rowTime (calls, medium)
 - -> src/lib/public/schedule.ts::sessionPlace (calls, medium)
 - -> src/lib/public/schedule.ts::sessionsForDay (calls, medium)
-- -> src/lib/public/schedule.ts::sessionTime (calls, medium)
 - -> src/lib/public/schedule-canvas.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -153,6 +179,7 @@
 - src/lib/editor/__tests__/schedule-poster.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Concurrency regression: 7 slots × 3 rooms (21 workshops) must stay on ONE post image; one-per-row layout split it into 2 pages at scale 0.62 (now 1 page at 0.88 with the test measurer).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -11,11 +11,15 @@
  *  - header, centred: "SCHEDULE", then the day ("FRIDAY", "FRIDAY 1/2" when split)
  *    and its date in small type;
  *  - a TABLE grouped by category: a full-width category band (uppercase label,
- *    ordered by each category's earliest session), then one row per session — a
- *    fixed-width time cell on the left (time range centred both ways) and a
- *    content cell on the right (title, artists, and the place when the schedule
- *    has several rooms or the session its own location). No bands at all when no
- *    session that day has a category; sessions without one go in a last "Other" band;
+ *    ordered by each category's earliest session), then one row per TIME SLOT — a
+ *    fixed-width time cell on the left (time range centred both ways) and one
+ *    content cell per session in that slot (title, artists, and the place when the
+ *    schedule has several rooms or the session its own location). Sessions of one
+ *    category that start at the same time in different rooms share a row, side by
+ *    side in room order (the public grid's `groupRows` rule: an all-rooms session
+ *    always gets its own row), so three parallel workshops take one row, not three.
+ *    No bands at all when no session that day has a category; sessions without
+ *    one go in a last "Other" band;
  *  - footer: the page logo (or the app name) left, "Powered by Social Dance
  *    Central" with the SDC symbol right.
  *
@@ -51,8 +55,10 @@ import {
   type MeasureText,
 } from "@/lib/public/schedule-canvas";
 import {
+  groupRows,
+  rowItemsByRoom,
+  rowTime,
   sessionPlace,
-  sessionTime,
   sessionsForDay,
   type PublicSchedule,
   type PublicScheduleCategory,
@@ -121,12 +127,17 @@ export function posterDate(iso: string | undefined): string {
   return m && month ? `${String(Number(m[2]))} ${month}` : "";
 }
 
+/** The sessions sharing one table row (one time slot), in room order. */
+export type PosterRow = PublicScheduleSession[];
+
 /** A category band's sessions. `label` null = no band is drawn (no session has a category). */
 interface Group {
   key: string;
   label: string | null;
   category?: PublicScheduleCategory;
   sessions: PublicScheduleSession[];
+  /** The band's rows: concurrent sessions (same start, different rooms) side by side. */
+  rows: PosterRow[];
 }
 
 /** Sessions by category, bands ordered by each category's earliest session; uncategorised last as "Other". */
@@ -140,29 +151,44 @@ export function groupByCategory(input: PosterInput): Group[] {
     if (category) {
       let group = byKey.get(category.id);
       if (!group) {
-        group = { key: category.id, label: category.label.trim() || OTHER_BAND, category, sessions: [] };
+        group = { key: category.id, label: category.label.trim() || OTHER_BAND, category, sessions: [], rows: [] };
         byKey.set(category.id, group);
         order.push(category.id);
       }
       group.sessions.push(session);
     } else {
-      other ??= { key: "other", label: OTHER_BAND, sessions: [] };
+      other ??= { key: "other", label: OTHER_BAND, sessions: [], rows: [] };
       other.sessions.push(session);
     }
   }
   const groups = order.flatMap((k) => byKey.get(k) ?? []);
+  const all = other ? [...groups, other] : groups;
+  const withRows = all.map((g) => ({ ...g, rows: rowsOf(g.sessions, input.schedule) }));
   // No categories that day: just the rows, no bands.
-  if (groups.length === 0) return other ? [{ ...other, label: null }] : [];
-  return other ? [...groups, other] : groups;
+  if (groups.length === 0) return withRows.map((g) => ({ ...g, label: null }));
+  return withRows;
 }
 
-/** At most `max` lines; the last one ends in an ellipsis when text was dropped. */
+/** One band's sessions as table rows: the public grid's concurrency rule, each row in room order. */
+function rowsOf(sessions: PublicScheduleSession[], schedule: PublicSchedule): PosterRow[] {
+  return groupRows(sessions, schedule.rooms).map((row) => rowItemsByRoom(row, schedule.rooms));
+}
+
+/** `text` cut to `width` with an ellipsis (unchanged when it already fits). */
+function ellipsize(text: string, f: string, width: number, measure: MeasureText): string {
+  if (measure(text, f) <= width) return text;
+  let out = `${text}…`;
+  while (out.length > 2 && measure(out, f) > width) out = `${out.slice(0, -2).trimEnd()}…`;
+  return out;
+}
+
+/**
+ * At most `max` lines; the last one ends in an ellipsis when text was dropped.
+ * A line wider than `width` (a single long word in a narrow cell) is cut too.
+ */
 function clamp(lines: string[], max: number, f: string, width: number, measure: MeasureText): string[] {
-  if (lines.length <= max) return lines;
-  const kept = lines.slice(0, max);
-  let last = `${kept[max - 1] ?? ""}…`;
-  while (last.length > 2 && measure(last, f) > width) last = `${last.slice(0, -2).trimEnd()}…`;
-  kept[max - 1] = last;
+  const kept = lines.slice(0, max).map((l) => ellipsize(l, f, width, measure));
+  if (lines.length > max) kept[max - 1] = ellipsize(`${lines[max - 1] ?? ""}…`, f, width, measure);
   return kept;
 }
 
@@ -191,26 +217,41 @@ const CELL_GAP = 10;
 const BAND_BREAK = 22;
 const CELL_PAD = 16;
 
-interface RowPlan {
+/** One session's content cell: wrapped, clamped text and its x / width in the row. */
+interface CellPlan {
   session: PublicScheduleSession;
-  height: number;
-  time: string[];
+  x: number;
+  w: number;
   title: string[];
   artists: string[];
   place: string[];
-  timeW: number;
-  contentW: number;
+  /** Height of the text block (without the cell padding). */
+  textH: number;
 }
 
-/** Wrap and clamp one session row's two cells and compute the row height at scale `k.s`. */
-function planRow(input: PosterInput, k: Metrics, session: PublicScheduleSession): RowPlan {
-  const { theme, schedule } = input;
+interface RowPlan {
+  height: number;
+  time: string[];
+  timeW: number;
+  cells: CellPlan[];
+}
+
+/** Content cells' x and width: the width right of the time cell shared equally, the last cell absorbing rounding. */
+function cellSlots(k: Metrics, timeW: number, n: number): { x: number; w: number }[] {
   const gap = k.m(CELL_GAP);
-  const timeW = Math.round(CONTENT_W * TIME_SHARE);
-  const contentW = CONTENT_W - timeW - gap;
-  const pad = k.m(CELL_PAD);
-  const time = clamp(wrapText(sessionTime(session), timeW - pad * 2, TIME_FONT(k, theme), k.measure), 3, TIME_FONT(k, theme), timeW - pad * 2, k.measure);
-  const textW = contentW - pad * 2;
+  const start = PAD + timeW + gap;
+  const total = PAD + CONTENT_W - start;
+  const w = Math.floor((total - gap * (n - 1)) / n);
+  return Array.from({ length: n }, (_, i) => {
+    const x = start + i * (w + gap);
+    return { x, w: i === n - 1 ? PAD + CONTENT_W - x : w };
+  });
+}
+
+/** Wrap and clamp one session's content cell (title ≤4 lines, artists ≤2, place 1). */
+function planCell(input: PosterInput, k: Metrics, session: PublicScheduleSession, slot: { x: number; w: number }): CellPlan {
+  const { theme, schedule } = input;
+  const textW = slot.w - k.m(CELL_PAD) * 2;
   const title = clamp(wrapText(session.title, textW, TITLE_FONT(k, theme), k.measure), 4, TITLE_FONT(k, theme), textW, k.measure);
   const artists = session.artists.trim()
     ? clamp(wrapText(session.artists, textW, ARTISTS_FONT(k, theme), k.measure), 2, ARTISTS_FONT(k, theme), textW, k.measure)
@@ -220,18 +261,35 @@ function planRow(input: PosterInput, k: Metrics, session: PublicScheduleSession)
   const place = showPlace
     ? clamp(wrapText(sessionPlace(session, schedule), textW, PLACE_FONT(k, theme), k.measure), 1, PLACE_FONT(k, theme), textW, k.measure)
     : [];
-  const contentH =
+  const textH =
     title.length * lineH(k.m(30)) +
     (artists.length ? k.m(4) + artists.length * lineH(k.m(26)) : 0) +
     (place.length ? k.m(4) + place.length * lineH(k.m(21)) : 0);
+  return { session, x: slot.x, w: slot.w, title, artists, place, textH };
+}
+
+/**
+ * Wrap and clamp one table row at scale `k.s`: the time cell (the row's shared
+ * time) and one content cell per concurrent session; the row is as tall as its
+ * tallest cell.
+ */
+function planRow(input: PosterInput, k: Metrics, row: PosterRow): RowPlan {
+  const { theme } = input;
+  const timeW = Math.round(CONTENT_W * TIME_SHARE);
+  const pad = k.m(CELL_PAD);
+  const tf = TIME_FONT(k, theme);
+  const time = clamp(wrapText(rowTime({ start: row[0]?.start ?? "", items: row }), timeW - pad * 2, tf, k.measure), 3, tf, timeW - pad * 2, k.measure);
+  const slots = cellSlots(k, timeW, Math.max(1, row.length));
+  const cells = row.map((session, i) => planCell(input, k, session, slots[i] ?? { x: PAD + timeW, w: 0 }));
   const timeH = time.length * lineH(k.m(34));
-  return { session, height: Math.max(contentH, timeH) + pad * 2, time, title, artists, place, timeW, contentW };
+  const height = Math.max(timeH, ...cells.map((c) => c.textH)) + pad * 2;
+  return { height, time, timeW, cells };
 }
 
 /** A run of consecutive rows of one group on one page; the band shows above it. */
 interface Segment {
   group: Group;
-  sessions: PublicScheduleSession[];
+  rows: PosterRow[];
   /** The group's rows started on an earlier page: " (cont.)". */
   cont: boolean;
 }
@@ -299,20 +357,20 @@ function segmentsHeight(input: PosterInput, k: Metrics, segments: Segment[]): nu
   segments.forEach((seg, i) => {
     if (i > 0) h += k.m(BAND_BREAK);
     if (seg.group.label !== null) h += k.m(BAND_H) + k.m(BAND_GAP);
-    seg.sessions.forEach((s, j) => {
+    seg.rows.forEach((row, j) => {
       if (j > 0) h += k.m(ROW_GAP);
-      h += planRow(input, k, s).height;
+      h += planRow(input, k, row).height;
     });
   });
   return h;
 }
 
-/** `session` appended to `page`: onto the last segment when it is the same group, else a new segment. */
-function addRow(page: Segment[], group: Group, session: PublicScheduleSession, cont: boolean): Segment[] {
+/** `row` appended to `page`: onto the last segment when it is the same group, else a new segment. */
+function addRow(page: Segment[], group: Group, row: PosterRow, cont: boolean): Segment[] {
   const last = page.at(-1);
   return last && last.group === group
-    ? [...page.slice(0, -1), { ...last, sessions: [...last.sessions, session] }]
-    : [...page, { group, sessions: [session], cont }];
+    ? [...page.slice(0, -1), { ...last, rows: [...last.rows, row] }]
+    : [...page, { group, rows: [row], cont }];
 }
 
 /** Greedy pagination at scale `k.s`: as many rows per page as fit under the header. */
@@ -321,12 +379,12 @@ function paginate(input: PosterInput, k: Metrics, groups: Group[], avail: number
   let current: Segment[] = [];
   const started = new Set<string>();
   for (const group of groups) {
-    for (const session of group.sessions) {
+    for (const row of group.rows) {
       const cont = started.has(group.key);
-      const trial = addRow(current, group, session, cont);
+      const trial = addRow(current, group, row, cont);
       if (current.length > 0 && segmentsHeight(input, k, trial) > avail) {
         pages.push(current);
-        current = addRow([], group, session, cont);
+        current = addRow([], group, row, cont);
       } else {
         current = trial;
       }
@@ -348,9 +406,6 @@ function composePage(
   const headerOps = header.ops;
   let y = header.bottom;
   const ops: CanvasOp[] = [];
-  const gap = k.m(CELL_GAP);
-  const timeW = Math.round(CONTENT_W * TIME_SHARE);
-  const contentW = CONTENT_W - timeW - gap;
   const pad = k.m(CELL_PAD);
 
   segments.forEach((seg, i) => {
@@ -368,9 +423,9 @@ function composePage(
       ops.push({ kind: "text", x: PAD + CONTENT_W / 2, y: y + bandH / 2 + k.m(11), text: lines[0] ?? text, font: f, fill: color ? "#ffffff" : theme.cardText, align: "center" });
       y += bandH + k.m(BAND_GAP);
     }
-    seg.sessions.forEach((session, j) => {
+    seg.rows.forEach((sessions, j) => {
       if (j > 0) y += k.m(ROW_GAP);
-      const row = planRow(input, k, session);
+      const row = planRow(input, k, sessions);
       // Left: the time cell, its text centred both ways.
       ops.push({ kind: "rect", x: PAD, y, w: row.timeW, h: row.height, r: k.m(14), fill: theme.card, alpha: 0.92 });
       const tf = TIME_FONT(k, theme);
@@ -379,32 +434,28 @@ function composePage(
       row.time.forEach((l, n) => {
         ops.push({ kind: "text", x: PAD + row.timeW / 2, y: tTop + n * lineH(k.m(34)) + k.m(34) * 0.9, text: l, font: tf, fill: theme.cardText, align: "center" });
       });
-      // Right: the content cell, centred text.
-      const cx = PAD + row.timeW + gap;
-      ops.push({ kind: "rect", x: cx, y, w: contentW, h: row.height, r: k.m(14), fill: theme.card, alpha: 0.92 });
-      const contentH = row.height - pad * 2;
-      const own =
-        row.title.length * lineH(k.m(30)) +
-        (row.artists.length ? k.m(4) + row.artists.length * lineH(k.m(26)) : 0) +
-        (row.place.length ? k.m(4) + row.place.length * lineH(k.m(21)) : 0);
-      let ty = y + pad + Math.max(0, (contentH - own) / 2);
-      const mid = cx + contentW / 2;
-      for (const l of row.title) {
-        ops.push({ kind: "text", x: mid, y: ty + k.m(30) * 0.9, text: l, font: TITLE_FONT(k, theme), fill: theme.cardText, align: "center" });
-        ty += lineH(k.m(30));
-      }
-      if (row.artists.length) {
-        ty += k.m(4);
-        for (const l of row.artists) {
-          ops.push({ kind: "text", x: mid, y: ty + k.m(26) * 0.9, text: l, font: ARTISTS_FONT(k, theme), fill: theme.cardText, align: "center" });
-          ty += lineH(k.m(26));
+      // Right: one content cell per concurrent session, centred text, vertically centred in the row.
+      for (const cell of row.cells) {
+        ops.push({ kind: "rect", x: cell.x, y, w: cell.w, h: row.height, r: k.m(14), fill: theme.card, alpha: 0.92 });
+        let ty = y + pad + Math.max(0, (row.height - pad * 2 - cell.textH) / 2);
+        const mid = cell.x + cell.w / 2;
+        for (const l of cell.title) {
+          ops.push({ kind: "text", x: mid, y: ty + k.m(30) * 0.9, text: l, font: TITLE_FONT(k, theme), fill: theme.cardText, align: "center" });
+          ty += lineH(k.m(30));
         }
-      }
-      if (row.place.length) {
-        ty += k.m(4);
-        for (const l of row.place) {
-          ops.push({ kind: "text", x: mid, y: ty + k.m(21) * 0.9, text: l, font: PLACE_FONT(k, theme), fill: theme.muted, align: "center" });
-          ty += lineH(k.m(21));
+        if (cell.artists.length) {
+          ty += k.m(4);
+          for (const l of cell.artists) {
+            ops.push({ kind: "text", x: mid, y: ty + k.m(26) * 0.9, text: l, font: ARTISTS_FONT(k, theme), fill: theme.cardText, align: "center" });
+            ty += lineH(k.m(26));
+          }
+        }
+        if (cell.place.length) {
+          ty += k.m(4);
+          for (const l of cell.place) {
+            ops.push({ kind: "text", x: mid, y: ty + k.m(21) * 0.9, text: l, font: PLACE_FONT(k, theme), fill: theme.muted, align: "center" });
+            ty += lineH(k.m(21));
+          }
         }
       }
       y += row.height;
