@@ -36,6 +36,7 @@ import { isHeroEffectivelyVisible } from "@/lib/public/hero-visibility";
 import { FooterSection } from "./FooterSection";
 import { AppFooter } from "./AppFooter";
 import { AppHeader } from "./navigation/AppHeader";
+import { AppInstallBanner } from "./AppInstallBanner";
 import { HeaderActionsSlotProvider } from "./navigation/header-actions-slot";
 import { resolveAppConfig } from "@/lib/public/app-config";
 import { CookieConsent } from "./CookieConsent";
@@ -173,6 +174,9 @@ export function PageChrome({
       {floatingCta}
 
       {langSlots.floatingNode}
+
+      {/* Install banner (App mode setting): phones only, decided after mount; never in the editor preview. */}
+      {!isPreview && app.enabled && app.installBanner && <AppInstallBanner appName={app.shortName} />}
 
       {!hideFooter && useCompactFooter && appScreen === "home" && <AppFooter page={page} />}
       {!hideFooter && !useCompactFooter && (

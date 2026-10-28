@@ -321,10 +321,15 @@ export const pageSchema = z.object({
   app_teams: z.boolean().optional(),
   // My schedule: session bookmarks + the share-to-Instagram story image. On by default.
   app_my_schedule: z.boolean().optional(),
+  // App mode setting (Admin → App mode, admin-only): phone-only "add to home
+  // screen" banner, never on desktop. On by default (unset = on).
+  app_install_banner: z.boolean().optional(),
   app_name: z.string().optional(),
   app_short_name: z.string().optional(),
   app_icon: z.string().optional(),
   app_theme_color: z.string().optional(),
+  // Background of the installed app's launch (splash) screen; unset = the page background.
+  app_splash_color: z.string().optional(),
   // Opt-in: every dropdown also lists its parent page as the FIRST option, under the
   // parent's own name (visitors rarely click the parent label itself).
   nav_dropdown_parent_link: z.boolean().optional(),

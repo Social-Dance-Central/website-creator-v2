@@ -223,9 +223,9 @@ export const SETTINGS_JSONB_FIELDS = [
   // look/install settings (Settings tab → App).
   "app_mode",
   "app_home_layout", "app_menu_style", "app_menu_depth", "app_header_style", "app_footer_style",
-  "app_title_glow", "app_name", "app_short_name", "app_icon", "app_theme_color",
+  "app_title_glow", "app_name", "app_short_name", "app_icon", "app_theme_color", "app_splash_color",
   // App-mode plugin switches (Admin → App mode → Plugins; src/lib/public/app-plugins.ts).
-  "app_teams", "app_my_schedule",
+  "app_teams", "app_my_schedule", "app_install_banner",
   "nav_dropdown_parent_link",
   // Navbar personalisation (Branding → Navbar). Flat nav_* fields; nav colours
   // proper (color_nav / color_nav_text) ride in COLOR_DB_KEYS above.

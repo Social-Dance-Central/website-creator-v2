@@ -10,14 +10,14 @@
  * reverted on the server (and the revert syncs back to every client).
  *
  * Keep ADMIN_ONLY_PAGE_FIELDS in step with `src/lib/public/app-plugins.ts`
- * (`app_mode` + every plugin `field`); `src/lib/public/__tests__/app-plugins.test.ts`
- * fails when a plugin is missing here.
+ * (`app_mode`, its Admin settings such as `app_install_banner`, and every plugin
+ * `field`); `src/lib/public/__tests__/app-plugins.test.ts` fails when one is missing.
  */
 import type * as Y from "yjs";
 import { META_KEY } from "../shared/page-ydoc.js";
 import { getLogger } from "../shared/logger.js";
 
-export const ADMIN_ONLY_PAGE_FIELDS: ReadonlySet<string> = new Set(["app_mode", "app_teams", "app_my_schedule"]);
+export const ADMIN_ONLY_PAGE_FIELDS: ReadonlySet<string> = new Set(["app_mode", "app_teams", "app_my_schedule", "app_install_banner"]);
 
 /** Transaction origin of the server's own reverts (persisted like any other change). */
 export const ADMIN_FIELD_REVERT_ORIGIN = { source: "local", context: { adminFieldRevert: true } } as const;

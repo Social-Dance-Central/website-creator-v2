@@ -38,6 +38,8 @@ export interface AppConfig {
   teams: boolean;
   /** My schedule plugin: session bookmarks and the share-to-Instagram story image. */
   mySchedule: boolean;
+  /** App mode setting (Admin → App mode, on by default): phone-only "add to home screen" banner. */
+  installBanner: boolean;
   /** Installed-app name (manifest `name`). */
   name: string;
   /** Home-screen label (manifest `short_name`), ≤ 12 chars recommended. */
@@ -46,6 +48,8 @@ export interface AppConfig {
   icon?: string;
   /** Browser/OS chrome colour; defaults to the page background colour. */
   themeColor?: string;
+  /** Launch (splash) screen background (manifest `background_color`); defaults to the page background. */
+  splashColor?: string;
 }
 
 const pick = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T =>
@@ -64,10 +68,12 @@ export function resolveAppConfig(page: Partial<Page>): AppConfig {
     titleGlow: page.app_title_glow === true,
     teams: isPluginEnabled(page, "teams"),
     mySchedule: isPluginEnabled(page, "my_schedule"),
+    installBanner: page.app_mode === true && page.app_install_banner !== false,
     name,
     shortName: page.app_short_name?.trim() || name.slice(0, 12),
     icon: page.app_icon?.trim() || undefined,
     themeColor: page.app_theme_color?.trim() || page.color_background || undefined,
+    splashColor: page.app_splash_color?.trim() || page.color_background || undefined,
   };
 }
 

@@ -6,7 +6,7 @@
   "path": "src/components/public/PageChrome.tsx",
   "purpose": "Compose public-page providers, theme variables, navigation, one main landmark, footer, language controls and tracker-gated consent UI.",
   "confidence": "verified",
-  "reviewed_hash": "64dff72ae585",
+  "reviewed_hash": "73aeb2457eca",
   "symbols": {
     "PageChrome": {
       "purpose": "Render the shared public-page shell around host-owned content and CTA slots, preserving supplied navigation and language context.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="64dff72ae585" review_status="verified">
+<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="73aeb2457eca" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,6 +37,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/AppFooter.tsx::AppFooter (calls, medium)
+- -> src/components/public/AppInstallBanner.tsx::AppInstallBanner (calls, medium)
 - -> src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - -> src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - -> src/components/public/FooterSection.tsx::FooterSection (calls, medium)
@@ -52,6 +53,7 @@
 - -> src/lib/public/navbar-config.ts::buildNavbarProps (calls, medium)
 - -> src/lib/public/theme-vars.ts::buildThemeVars (calls, medium)
 - -> src/components/public/AppFooter.tsx (imports, medium)
+- -> src/components/public/AppInstallBanner.tsx (imports, medium)
 - -> src/components/public/CookieBanner.tsx (imports, medium)
 - -> src/components/public/CookieConsent.tsx (imports, medium)
 - -> src/components/public/FooterSection.tsx (imports, medium)
@@ -93,6 +95,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - The themed root `<div>` carries `data-theme-root`: public portals (ScheduleSection's popup) mount inside it to inherit the theme variables/fonts. Keep the attribute on the element that holds `buildThemeVars`, and never give that element a transform/filter (it would break `position: fixed` portalled content).
+- Mounts AppInstallBanner when !isPreview && app mode && app.installBanner (App mode admin setting).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

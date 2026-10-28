@@ -41,6 +41,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/AppInstallBanner.tsx::AppInstallBanner (calls, medium)
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
@@ -48,6 +49,7 @@
 - <- src/components/public/sections/BlogSection.tsx::BlogListCard (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogSection (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
+- <- src/components/public/AppInstallBanner.tsx (imports, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
 - <- src/components/public/PageChrome.tsx (imports, medium)
@@ -59,6 +61,7 @@
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - global: context:PublicLanguageContext
+- shares_data_with <- src/components/public/AppInstallBanner.tsx (medium)
 - shares_data_with <- src/components/public/CookieBanner.tsx (medium)
 - shares_data_with <- src/components/public/CookieConsent.tsx (medium)
 - shares_data_with <- src/components/public/PageChrome.tsx (medium)

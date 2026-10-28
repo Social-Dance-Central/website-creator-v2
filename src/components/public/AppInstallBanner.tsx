@@ -1,0 +1,178 @@
+/**
+ * @file AppInstallBanner.tsx
+ * @description Install banner, an App mode setting (Admin → App mode, on by
+ * default): on phones, a
+ * small card at the bottom invites visitors to add the app to their home screen.
+ * Android (Chrome, Samsung Internet…): an "Install" button opens the browser's
+ * own install dialog via the captured `beforeinstallprompt` event — shown only
+ * when the browser offers it, so never once installed. iPhone/iPad (no install
+ * API): the Share → "Add to Home Screen" steps. Never on desktop, inside the
+ * installed app, in social in-app browsers (they cannot install), or in the
+ * editor preview (PageChrome gates on isPreview). "Not now" hides it for 14 days.
+ * Decided after mount (hydration-safe). Export-safe.
+ */
+import { useEffect, useState } from "react";
+import { Share, X } from "lucide-react";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { t } from "@/lib/public/ui-strings";
+
+export const INSTALL_BANNER_DISMISSED_KEY = "app-install-banner-dismissed";
+const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
+/** iOS has no install event: show the steps once the visitor has settled in. */
+const IOS_DELAY_MS = 2500;
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
+declare global {
+  interface Window {
+    /** Captured by index.html before React loads (scaffold.ts appHead), so an early event isn't lost. */
+    __sdcInstallPrompt?: Event;
+  }
+}
+
+export type InstallPlatform = "android" | "ios" | null;
+
+/** Instagram, Facebook, TikTok… webviews and Android WebViews cannot install apps. */
+const IN_APP_BROWSER = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Line\/|Snapchat|; wv\)/i;
+
+/** Which install flow a device gets; null = no banner (desktop, installed, in-app browser). */
+export function installPlatform(
+  nav: { userAgent: string; maxTouchPoints?: number },
+  standalone: boolean,
+): InstallPlatform {
+  if (standalone || IN_APP_BROWSER.test(nav.userAgent)) return null;
+  // iPadOS reports a desktop Mac UA; touch points give it away.
+  if (/iPhone|iPod|iPad/.test(nav.userAgent) || (/Macintosh/.test(nav.userAgent) && (nav.maxTouchPoints ?? 0) > 1)) {
+    return "ios";
+  }
+  if (/Android/.test(nav.userAgent)) return "android";
+  return null;
+}
+
+function isStandalone(): boolean {
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    (navigator as { standalone?: boolean }).standalone === true
+  );
+}
+
+function isSnoozed(): boolean {
+  try {
+    const at = Number(localStorage.getItem(INSTALL_BANNER_DISMISSED_KEY) ?? "0");
+    return Date.now() - at < SNOOZE_MS;
+  } catch {
+    return false;
+  }
+}
+
+interface AppInstallBannerProps {
+  appName: string;
+  /** Home-screen icon shown in the card (the export's /app-icons/icon-192.png). */
+  iconUrl?: string;
+}
+
+export function AppInstallBanner({ appName, iconUrl = "/app-icons/icon-192.png" }: AppInstallBannerProps) {
+  const lang = usePublicLanguageCode();
+  const [platform, setPlatform] = useState<InstallPlatform>(null);
+  const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
+  const [visible, setVisible] = useState(false);
+  const [iconOk, setIconOk] = useState(true);
+
+  useEffect(() => {
+    const detected = installPlatform(navigator, isStandalone());
+    if (!detected || isSnoozed()) return;
+    setPlatform(detected);
+
+    const offer = (event: Event) => {
+      event.preventDefault();
+      setPromptEvent(event as BeforeInstallPromptEvent);
+      setVisible(true);
+    };
+    const onInstalled = () => { setVisible(false); };
+    if (window.__sdcInstallPrompt) offer(window.__sdcInstallPrompt);
+    window.addEventListener("beforeinstallprompt", offer);
+    window.addEventListener("appinstalled", onInstalled);
+    const timer = detected === "ios" ? window.setTimeout(() => { setVisible(true); }, IOS_DELAY_MS) : undefined;
+    return () => {
+      window.removeEventListener("beforeinstallprompt", offer);
+      window.removeEventListener("appinstalled", onInstalled);
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  if (!visible || !platform) return null;
+
+  const dismiss = () => {
+    setVisible(false);
+    try {
+      localStorage.setItem(INSTALL_BANNER_DISMISSED_KEY, String(Date.now()));
+    } catch {
+      // Storage unavailable: hidden for this visit only.
+    }
+  };
+  const install = async () => {
+    if (!promptEvent) return;
+    await promptEvent.prompt();
+    const { outcome } = await promptEvent.userChoice;
+    setPromptEvent(null);
+    if (outcome === "accepted") setVisible(false);
+    else dismiss();
+  };
+
+  const [beforeShare = "", afterShare = ""] = t("installAppIos", lang).split("{share}");
+
+  return (
+    <div
+      data-app-install-banner={platform}
+      role="dialog"
+      aria-label={t("installAppTitle", lang).replace("{name}", appName)}
+      className="fixed inset-x-0 bottom-0 z-50 px-3"
+      style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+    >
+      <div className="mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-border bg-card p-3 text-card-foreground shadow-lg">
+        {iconOk && (
+          <img
+            src={iconUrl}
+            alt=""
+            className="h-11 w-11 shrink-0 rounded-xl object-cover"
+            onError={() => { setIconOk(false); }}
+          />
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-bold">{t("installAppTitle", lang).replace("{name}", appName)}</p>
+          <p className="text-xs text-muted-foreground">
+            {platform === "ios" ? (
+              <>
+                {beforeShare}
+                <Share className="mx-0.5 inline h-3.5 w-3.5 align-[-2px]" aria-label="Share" />
+                {afterShare}
+              </>
+            ) : (
+              t("installAppAndroid", lang)
+            )}
+          </p>
+        </div>
+        {platform === "android" && promptEvent && (
+          <button
+            type="button"
+            onClick={() => { void install(); }}
+            className="shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+          >
+            {t("installAppButton", lang)}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={dismiss}
+          aria-label={t("installAppDismiss", lang)}
+          className="shrink-0 rounded-full p-1.5 text-muted-foreground hover:text-foreground"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+    </div>
+  );
+}

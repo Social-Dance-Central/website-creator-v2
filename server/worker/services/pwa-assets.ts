@@ -34,7 +34,10 @@ export interface PwaConfig {
   name: string;
   shortName: string;
   themeColor: string;
+  /** Page background: the icons' fill (maskable safe zone, flattened iOS icon). */
   backgroundColor: string;
+  /** Manifest `background_color` — the launch (splash) screen; defaults to the page background. */
+  splashColor: string;
   iconRef?: string;
 }
 
@@ -50,6 +53,7 @@ export function resolvePwaConfig(pageData: Record<string, unknown>): PwaConfig {
     shortName: str(pageData.app_short_name) || name.slice(0, 12),
     themeColor: str(pageData.app_theme_color) ? toCssColor(str(pageData.app_theme_color)) : background,
     backgroundColor: background,
+    splashColor: str(pageData.app_splash_color) ? toCssColor(str(pageData.app_splash_color), background) : background,
     iconRef: str(pageData.app_icon) || str(pageData.logo) || undefined,
   };
 }
@@ -71,7 +75,7 @@ export function buildManifest(config: PwaConfig, withIcons: boolean): string {
       scope: "/",
       display: "standalone",
       orientation: "portrait",
-      background_color: config.backgroundColor,
+      background_color: config.splashColor,
       theme_color: config.themeColor,
       icons,
     },

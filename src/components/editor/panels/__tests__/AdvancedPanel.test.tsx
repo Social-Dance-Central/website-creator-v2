@@ -273,6 +273,22 @@ describe("AdvancedPanel", () => {
       await user.click(screen.getByRole("switch", { name: "Enable app mode" }));
       expect(updatePage).toHaveBeenCalledWith({ app_mode: false });
     });
+
+    it("offers the Install banner setting only in app mode", () => {
+      renderPanel();
+      expect(screen.queryByRole("switch", { name: "Install banner" })).not.toBeInTheDocument();
+    });
+
+    it("holds the Install banner setting, on by default", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(makePage({ app_mode: true }), updatePage);
+      await openGroup("App mode");
+      const banner = screen.getByRole("switch", { name: "Install banner" });
+      expect(banner).toBeChecked();
+      await user.click(banner);
+      expect(updatePage).toHaveBeenCalledWith({ app_install_banner: false });
+    });
   });
 
   describe("plugins", () => {

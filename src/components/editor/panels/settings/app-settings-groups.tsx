@@ -146,6 +146,16 @@ export function buildAppSettingsGroups(page: Page, updatePage: (updates: Partial
         onChange={(v) => { updatePage({ app_theme_color: v }); }}
         size="md"
       />
+      <ColorField
+        label={t("Loading screen colour")}
+        value={page.app_splash_color}
+        defaultValue={app.splashColor ?? "#000000"}
+        onChange={(v) => { updatePage({ app_splash_color: v }); }}
+        size="md"
+      />
+      <p className="text-[11px] text-chrome-ink-3">
+        {t("Background behind the app icon while the installed app opens (Android). Defaults to the page background. Phones pick up a change on the next app update; reinstall to see it at once.")}
+      </p>
     </PanelGroup>,
   ];
 }
