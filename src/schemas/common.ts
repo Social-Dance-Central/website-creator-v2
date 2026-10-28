@@ -148,6 +148,15 @@ export const scheduleCategorySchema = z.object({
   hideInLegend: z.boolean().optional(),
 }).loose();
 
+/** Schedule: an artist photo, shown on every session whose artist names
+ *  include `name` (or one of its comma-separated `aliases`). */
+export const scheduleArtistSchema = z.object({
+  id: z.string().optional(),
+  name: z.string(),
+  aliases: z.string().optional(),
+  photo: z.string().optional(),
+}).loose();
+
 /** Schedule: a team / team / house. `emblem` (badge), `logo` (wordmark) and
  *  `background` (artwork behind its cards) are image URLs. */
 export const scheduleTeamSchema = z.object({

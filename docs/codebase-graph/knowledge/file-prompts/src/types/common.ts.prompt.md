@@ -6,7 +6,7 @@
   "path": "src/types/common.ts",
   "purpose": "Shared small-item types reused across multiple section content shapes (SocialLink, FooterLink, GalleryImage, DownloadFile, FormField, SpamProtection, HighlightItem, FaqItem, AttributeItem, LinkItem, TestimonialItem, PricingTier, CustomDetail) as z.infer<> derivations of src/schemas/common.ts; re-exported from the @/types barrel (src/types/index.ts).",
   "confidence": "heuristic",
-  "reviewed_hash": "32b7df5ebd8f",
+  "reviewed_hash": "d71c054f2cba",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/types/common.ts" language="ts" blast_radius="medium" current_hash="32b7df5ebd8f" review_status="verified">
+<file_context path="src/types/common.ts" language="ts" blast_radius="medium" current_hash="d71c054f2cba" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

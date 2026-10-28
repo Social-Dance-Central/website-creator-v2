@@ -446,6 +446,7 @@ export function SectionRenderer({
               show_legend: readBool(c, "show_legend"),
               enable_bookmarks: readBool(c, "enable_bookmarks"),
               team_glow: readBool(c, "team_glow"),
+              artists: readArr(c, "artists"),
             })}
           />
         );

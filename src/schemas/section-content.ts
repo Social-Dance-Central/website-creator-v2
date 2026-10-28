@@ -19,6 +19,7 @@ import {
   scheduleCategorySchema,
   scheduleSessionSchema,
   scheduleTeamSchema,
+  scheduleArtistSchema,
   sessionListItemSchema,
 } from "./common";
 
@@ -273,6 +274,8 @@ export const scheduleContentSchema = z.object({
   categories: z.array(scheduleCategorySchema).optional(),
   sessions: z.array(scheduleSessionSchema).optional(),
   teams: z.array(scheduleTeamSchema).optional(),
+  /** Artist photos matched to sessions by name (session cards show the upper half). */
+  artists: z.array(scheduleArtistSchema).optional(),
   /** Room label for sessions spanning every room (default "Main Room"). */
   all_rooms_label: z.string().optional(),
   /** Category legend pinned to the bottom (default on). */

@@ -53,6 +53,14 @@ export interface PublicScheduleTeam {
   points: number;
 }
 
+export interface PublicScheduleArtist {
+  id: string;
+  name: string;
+  photo: string;
+  /** Lower-cased name + aliases, for matching session artist names. */
+  keys: string[];
+}
+
 export interface PublicScheduleSession {
   id: string;
   dayId: string;
@@ -78,6 +86,8 @@ export interface PublicSchedule {
   categories: PublicScheduleCategory[];
   sessions: PublicScheduleSession[];
   teams: PublicScheduleTeam[];
+  /** Artists with a photo (photo-less entries are dropped). */
+  artists: PublicScheduleArtist[];
   allRoomsLabel: string;
   showLegend: boolean;
   enableBookmarks: boolean;
@@ -91,6 +101,7 @@ export interface ScheduleContentInput {
   categories?: unknown[];
   sessions?: unknown[];
   teams?: unknown[];
+  artists?: unknown[];
   all_rooms_label?: string;
   show_legend?: boolean;
   enable_bookmarks?: boolean;
@@ -156,6 +167,14 @@ export function toSchedule(content: ScheduleContentInput): PublicSchedule {
       points: points(item.points),
     }];
   });
+  const artists = (content.artists ?? []).flatMap((item, i) => {
+    if (!isRecord(item)) return [];
+    const name = str(item.name)?.trim() ?? "";
+    const photo = nonEmpty(item.photo);
+    if (!name || !photo) return [];
+    const aliases = (str(item.aliases) ?? "").split(",").map((a) => a.trim()).filter(Boolean);
+    return [{ id: itemId(item, "artist", i), name, photo, keys: [name, ...aliases].map((k) => k.toLowerCase()) }];
+  });
   const roomIds = new Set(rooms.map((r) => r.id));
   const teamIds = new Set(teams.map((f) => f.id));
   const sessions = (content.sessions ?? []).flatMap((item, i) => {
@@ -183,6 +202,7 @@ export function toSchedule(content: ScheduleContentInput): PublicSchedule {
     categories,
     sessions,
     teams,
+    artists,
     allRoomsLabel: nonEmpty(content.all_rooms_label) ?? "Main Room",
     showLegend: content.show_legend !== false,
     enableBookmarks: content.enable_bookmarks !== false,
@@ -322,6 +342,24 @@ export function scheduleFromSections(
     .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))[0];
   const content = isRecord(section?.content) ? (section.content as ScheduleContentInput) : {};
   return toSchedule(teams ? content : { ...content, teams: [] });
+}
+
+/**
+ * The artist photos for a session, in the order its artist names are written.
+ * Names split on "&", ",", "+", "/" and " and "; each name matches an artist's
+ * name or alias case-insensitively ("Ola & Tiago" → Ola, Tiago). Names without
+ * a photo ("All Artists") are skipped.
+ */
+export function sessionArtists(session: { artists: string }, schedule: PublicSchedule): PublicScheduleArtist[] {
+  if (schedule.artists.length === 0) return [];
+  const found: PublicScheduleArtist[] = [];
+  for (const part of session.artists.split(/\s*(?:&|,|\+|\/|\band\b)\s*/i)) {
+    const key = part.trim().toLowerCase();
+    if (!key) continue;
+    const artist = schedule.artists.find((a) => a.keys.includes(key));
+    if (artist && !found.includes(artist)) found.push(artist);
+  }
+  return found;
 }
 
 /** Teams by points, highest first; ties keep the editor's team order. */

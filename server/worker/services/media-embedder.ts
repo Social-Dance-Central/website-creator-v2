@@ -195,6 +195,17 @@ function extractSectionImageUrls(
       }
     }
   }
+
+  // Festival-app artist photos (Schedule section).
+  const artists = content.artists;
+  if (Array.isArray(artists)) {
+    for (const a of artists) {
+      if (a && typeof a === "object") {
+        const photo = (a as Record<string, unknown>).photo;
+        if (isHttpsUrl(photo)) addUrlToMap(photo, urls);
+      }
+    }
+  }
 }
 
 // ── Extension-based generic walk ──────────────────────────────────────────────

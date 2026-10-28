@@ -24,6 +24,7 @@ const ITEM_ARRAY_KEYS = new Set([
   "categories",
   "sessions",
   "teams",
+  "artists",
   // Session list section entries
   "entries",
 ]);

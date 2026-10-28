@@ -6,7 +6,7 @@
   "path": "server/worker/services/media-embedder.ts",
   "purpose": "Collect and embed remote site media through a bounded public-address downloader.",
   "confidence": "verified",
-  "reviewed_hash": "c87f62014440",
+  "reviewed_hash": "620ecca0329a",
   "symbols": {
     "addUrlToMap": {
       "purpose": "Add a URL to the dedup map with its filename/localPath, skipping already-seen or excluded URLs",
@@ -71,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/media-embedder.ts" language="ts" blast_radius="medium" current_hash="c87f62014440" review_status="verified">
+<file_context path="server/worker/services/media-embedder.ts" language="ts" blast_radius="medium" current_hash="620ecca0329a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

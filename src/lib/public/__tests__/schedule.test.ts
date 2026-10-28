@@ -7,6 +7,7 @@ import {
   initialDayId,
   localIsoDate,
   rankTeams,
+  sessionArtists,
   rowTime,
   scheduleFromSections,
   sessionDayLabel,
@@ -236,5 +237,33 @@ describe("toSessionListItems", () => {
       { id: "x", kind: "heading", sessionId: undefined, text: "Battles", detail: undefined },
       { id: "item-1", kind: "team", sessionId: "s1", text: undefined, detail: undefined },
     ]);
+  });
+});
+
+describe("artists", () => {
+  const schedule = toSchedule({
+    artists: [
+      { id: "ola", name: "Ola", photo: "https://cdn.test/ola.webp" },
+      { id: "jai", name: "Jaiden", aliases: "Jaden, Jay", photo: "https://cdn.test/jai.webp" },
+      { id: "tiago", name: "Tiago", photo: "https://cdn.test/tiago.webp" },
+      { id: "nophoto", name: "Kim" },
+      "junk",
+    ],
+  });
+
+  it("keeps only named artists with a photo", () => {
+    expect(schedule.artists.map((a) => a.id)).toEqual(["ola", "jai", "tiago"]);
+  });
+
+  it("matches session artist names in written order, by name or alias, case-insensitively", () => {
+    expect(sessionArtists({ artists: "Tiago & ola" }, schedule).map((a) => a.id)).toEqual(["tiago", "ola"]);
+    expect(sessionArtists({ artists: "Jaden and Ola" }, schedule).map((a) => a.id)).toEqual(["jai", "ola"]);
+    expect(sessionArtists({ artists: "Jay, Tiago + Ola / Kim" }, schedule).map((a) => a.id)).toEqual(["jai", "tiago", "ola"]);
+  });
+
+  it("skips names without a photo and never repeats an artist", () => {
+    expect(sessionArtists({ artists: "All Artists" }, schedule)).toEqual([]);
+    expect(sessionArtists({ artists: "Ola & Ola" }, schedule).map((a) => a.id)).toEqual(["ola"]);
+    expect(sessionArtists({ artists: "Olaf" }, schedule)).toEqual([]);
   });
 });

@@ -11,7 +11,7 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, CalendarPlus, Clock, DoorOpen, Eye, Palette, Plus, Settings2, Shield } from "lucide-react";
+import { CalendarDays, CalendarPlus, Clock, DoorOpen, Eye, Palette, Plus, Settings2, Shield, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/editor/shared/PanelSection";
@@ -455,6 +455,59 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
           </p>
         </PanelGroup>
         )}
+
+        <PanelGroup
+          title={t("Artists")}
+          icon={UserRound}
+          summary={content.artists.length > 0 ? t("{{count}} artists", { count: content.artists.length }) : t("Optional")}
+        >
+          <ChromeItemList
+            items={content.artists}
+            getKey={(a, i) => a.id ?? String(i)}
+            onReorder={(from, to) => { update({ artists: reorder(content.artists, from, to) }); }}
+            onAdd={() => { update({ artists: [...content.artists, { id: crypto.randomUUID(), name: "" }] }); }}
+            addLabel={t("Add artist")}
+            emptyLabel={t("No artists yet")}
+            renderItem={(a, index) => {
+              const patch = (p: Record<string, unknown>) => {
+                update({ artists: content.artists.map((x, i) => (i === index ? { ...x, ...p } : x)) });
+              };
+              return {
+                icon: <UserRound />,
+                label: a.name || t("Artist {{n}}", { n: index + 1 }),
+                onDelete: () => { update({ artists: content.artists.filter((_, i) => i !== index) }); },
+                name: (
+                  <InlineTitleInput
+                    value={a.name}
+                    onChange={(e) => { patch({ name: e.target.value }); }}
+                    placeholder={t("Artist name")}
+                    aria-label={t("Artist {{n}} name", { n: index + 1 })}
+                  />
+                ),
+                control: (
+                  <div className="space-y-2">
+                    <ImageUpload
+                      label={t("Photo")}
+                      value={a.photo ?? ""}
+                      onChange={(url) => { patch({ photo: url }); }}
+                      pageId={page.id}
+                    />
+                    <FieldRow label={t("Also matches")} help={t("Other spellings used in sessions, separated by commas.")}>
+                      <Input
+                        value={a.aliases ?? ""}
+                        onChange={(e) => { patch({ aliases: e.target.value }); }}
+                        placeholder={t("Optional")}
+                      />
+                    </FieldRow>
+                  </div>
+                ),
+              };
+            }}
+          />
+          <p className="mt-2 text-[11.5px] text-chrome-ink-3">
+            {t("A photo shows on every session whose artists include this name, cropped to the upper half of the body; the session popup shows it whole. Full-body photos with a transparent background work best.")}
+          </p>
+        </PanelGroup>
 
         <PanelGroup
           title={t("Display")}

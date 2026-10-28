@@ -48,6 +48,7 @@ describe("schedule editing", () => {
       categories: [],
       sessions: [],
       teams: [],
+      artists: [],
     });
   });
 

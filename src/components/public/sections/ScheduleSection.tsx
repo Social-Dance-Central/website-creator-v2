@@ -3,7 +3,9 @@
  * @description Festival-app schedule: day tabs (opening on today during the
  * festival), a room grid of session cards coloured by category, a session popup,
  * "my schedule" bookmarks kept on the visitor's device, and a category legend
- * pinned to the bottom. A generic festival-app schedule screen, styled
+ * pinned to the bottom. Session cards show their artists' photos (Schedule tab
+ * → Artists) cropped to the upper half of the body; the popup shows them whole.
+ * A generic festival-app schedule screen, styled
  * from the page theme (heading font, accent, glow, card colours). The data model
  * and all ordering rules live in `src/lib/public/schedule.ts`. Export-safe.
  */
@@ -23,10 +25,12 @@ import {
   initialDayId,
   roomColumn,
   rowTime,
+  sessionArtists,
   sessionPlace,
   sessionTime,
   sessionsForDay,
   type PublicSchedule,
+  type PublicScheduleArtist,
   type PublicScheduleCategory,
   type PublicScheduleTeam,
   type PublicScheduleSession,
@@ -53,8 +57,30 @@ function categoryColor(category: PublicScheduleCategory | undefined): string {
 }
 
 
+/**
+ * One artist's photo cropped to the upper half of the body: the image is drawn
+ * at twice the slot's height (natural width), top-aligned and centred, and the
+ * slot clips the rest — always exactly the top half, whatever the photo's
+ * proportions. In a narrow slot (several artists) the sides are cropped rather
+ * than the person shrunk.
+ */
+function HalfBodyPhoto({ artist }: { artist: PublicScheduleArtist }) {
+  return (
+    <div data-artist-photo={artist.id} className="relative h-full min-w-0 flex-1 overflow-hidden">
+      <img
+        src={artist.photo}
+        alt={artist.name}
+        loading="lazy"
+        className="absolute left-1/2 top-0 h-[200%] w-auto max-w-none -translate-x-1/2"
+      />
+    </div>
+  );
+}
+
 interface SessionCardProps {
   session: PublicScheduleSession;
+  /** Artist photos for this session (sessionArtists). */
+  photos: PublicScheduleArtist[];
   category: PublicScheduleCategory | undefined;
   team: PublicScheduleTeam | undefined;
   /** Halo in the team colour (schedule's team glow setting). */
@@ -65,7 +91,7 @@ interface SessionCardProps {
   onOpen: () => void;
 }
 
-function SessionCard({ session, category, team, teamGlow, compact, showTime, bookmarked, onOpen }: SessionCardProps) {
+function SessionCard({ session, photos, category, team, teamGlow, compact, showTime, bookmarked, onOpen }: SessionCardProps) {
   const time = sessionTime(session);
   const heading = session.artists || session.title;
   const subtitle = session.artists ? session.title : "";
@@ -114,11 +140,14 @@ function SessionCard({ session, category, team, teamGlow, compact, showTime, boo
         )}
         {showTime && !isWide && time && <p className="mt-0.5 text-[11px] text-white/70">{time}</p>}
       </div>
-      {/* Image area, always reserved so cards in a row line up (artist images land here in a later phase). */}
+      {/* Image area, always reserved so cards in a row line up: artist photos
+          (half body), else the team emblem. */}
       <div className={cn("relative z-10 mt-auto flex items-end justify-center gap-0.5", compact ? "h-20" : "h-24")}>
-        {team?.emblem && (
-          <img src={team.emblem} alt={`${team.fullName} emblem`} className="max-h-full w-auto object-contain" loading="lazy" />
-        )}
+        {photos.length > 0
+          ? photos.map((artist) => <HalfBodyPhoto key={artist.id} artist={artist} />)
+          : team?.emblem && (
+            <img src={team.emblem} alt={`${team.fullName} emblem`} className="max-h-full w-auto object-contain" loading="lazy" />
+          )}
       </div>
     </button>
   );
@@ -149,6 +178,7 @@ function SessionDialog({
   onToggleBookmark,
 }: SessionDialogProps) {
   if (!session) return null;
+  const photos = sessionArtists(session, schedule);
   const eyebrow = [team ? team.fullName : category?.label, session.track].filter(Boolean).join(" · ");
   const time = sessionTime(session);
   return (
@@ -168,7 +198,15 @@ function SessionDialog({
         >
           {team && <div className="absolute inset-0 bg-black/45" aria-hidden />}
           <div className="relative z-10 flex h-56 items-end justify-center gap-1">
-            {team?.emblem && (
+            {photos.length > 0 ? photos.map((artist) => (
+              <img
+                key={artist.id}
+                src={artist.photo}
+                alt={artist.name}
+                data-artist-photo={artist.id}
+                className="max-h-full min-w-0 flex-1 object-contain object-bottom"
+              />
+            )) : team?.emblem && (
               <img
                 src={team.emblem}
                 alt={`${team.fullName} emblem`}
@@ -334,6 +372,7 @@ export default function ScheduleSection({ schedule, sectionId }: ScheduleSection
                 </p>
                 <SessionCard
                   session={session}
+                  photos={sessionArtists(session, schedule)}
                   category={categoryOf(session)}
                   team={teamOf(session)}
                   teamGlow={schedule.teamGlow}
@@ -400,6 +439,7 @@ export default function ScheduleSection({ schedule, sectionId }: ScheduleSection
                         >
                           <SessionCard
                             session={session}
+                            photos={sessionArtists(session, schedule)}
                             category={categoryOf(session)}
                             team={teamOf(session)}
                             teamGlow={schedule.teamGlow}
