@@ -4,16 +4,16 @@
 ```json
 {
   "path": "src/components/public/AppScoreboard.tsx",
-  "purpose": "Render the app-mode home scoreboard as a podium above the AppMenu: 1st centre (raised), 2nd left, 3rd right; extra teams in a row below.",
+  "purpose": "Render the app-mode home scoreboard: the top three teams as equal cards (team artwork background, rank, emblem, name, points), 1st centre, 2nd left, 3rd right.",
   "confidence": "verified",
-  "reviewed_hash": "a1900117a1f9",
+  "reviewed_hash": "21b422ccd0bb",
   "symbols": {
     "AppScoreboard": {
-      "purpose": "Podium of the top three schedule teams (CSS order; DOM stays in rank order) plus a compact row for the rest; null without teams.",
+      "purpose": "Equal team cards from a PublicSchedule (CSS order puts 1st in the centre; DOM stays in rank order); extra teams in a row below; null without teams.",
       "confidence": "verified"
     },
     "TeamCard": {
-      "purpose": "One team card: rank badge, emblem, name, points; sizes passed per podium step.",
+      "purpose": "One equal-size team card: darkened team background artwork, rank badge, emblem, name, points.",
       "confidence": "verified"
     }
   },
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="a1900117a1f9" review_status="verified">
+<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="21b422ccd0bb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,8 +33,8 @@ Rendered by PublicLanding only when resolveAppConfig(page).teams (Admin → App 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] TeamCard — One team card: rank badge, emblem, name, points; sizes passed per podium step. [verified]
-- [fn] AppScoreboard (exported) — Podium of the top three schedule teams (CSS order; DOM stays in rank order) plus a compact row for the rest; null without teams. [verified]
+- [fn] TeamCard — One equal-size team card: darkened team background artwork, rank badge, emblem, name, points. [verified]
+- [fn] AppScoreboard (exported) — Equal team cards from a PublicSchedule (CSS order puts 1st in the centre; DOM stays in rank order); extra teams in a row below; null without teams. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -67,7 +67,7 @@ Rendered by PublicLanding only when resolveAppConfig(page).teams (Admin → App 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Export-safe; reads PageChrome theme vars (--background, --heading-color, --font-heading).
-- Podium via CSS `order` (PODIUM table) so screen readers still read 1st, 2nd, 3rd; 2 teams → 2nd left, 1st right.
+- Positions via CSS `order` (PODIUM_ORDER) so screen readers still read 1st, 2nd, 3rd; 2 teams → 2nd left, 1st right.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

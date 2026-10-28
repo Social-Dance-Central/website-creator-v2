@@ -286,6 +286,15 @@ export function groupRows(
   return rows;
 }
 
+/**
+ * A row's cards in room order. The row is laid out with one equal column per
+ * card — a lone session spans the full width, two share it, three take a third
+ * each — so a row never shows empty room columns.
+ */
+export function rowItemsByRoom(row: ScheduleRow, rooms: readonly PublicScheduleRoom[]): PublicScheduleSession[] {
+  return [...row.items].sort((a, b) => roomColumn(a, rooms) - roomColumn(b, rooms));
+}
+
 /** A row's time label: the shared full time when every item agrees, else the start. */
 export function rowTime(row: ScheduleRow): string {
   const times = row.items.map(sessionTime);

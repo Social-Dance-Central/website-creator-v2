@@ -23,7 +23,7 @@ import {
   dayTabParts,
   groupRows,
   initialDayId,
-  roomColumn,
+  rowItemsByRoom,
   rowTime,
   sessionArtists,
   sessionPlace,
@@ -87,11 +87,13 @@ interface SessionCardProps {
   teamGlow: boolean;
   compact: boolean;
   showTime: boolean;
+  /** Room name shown on the card (rows size to their cards, so there is no room header). */
+  room?: string;
   bookmarked: boolean;
   onOpen: () => void;
 }
 
-function SessionCard({ session, photos, category, team, teamGlow, compact, showTime, bookmarked, onOpen }: SessionCardProps) {
+function SessionCard({ session, photos, category, team, teamGlow, compact, showTime, room, bookmarked, onOpen }: SessionCardProps) {
   const time = sessionTime(session);
   const heading = session.artists || session.title;
   const subtitle = session.artists ? session.title : "";
@@ -124,6 +126,14 @@ function SessionCard({ session, photos, category, team, teamGlow, compact, showT
         <Bookmark className="absolute right-1.5 top-1.5 z-10 h-4 w-4 fill-white text-white" aria-hidden />
       )}
       <div className={cn("relative z-10", compact ? "min-h-[3.75rem]" : "min-h-[4rem]")}>
+        {room && (
+          <p
+            data-session-room
+            className={cn("mb-0.5 pr-4 font-semibold uppercase tracking-wider text-white/70", compact ? "text-[9px]" : "text-[10px]")}
+          >
+            {room}
+          </p>
+        )}
         <h3
           className={cn(
             "line-clamp-2 pr-4 font-bold uppercase leading-tight tracking-wide text-white",
@@ -387,20 +397,6 @@ export default function ScheduleSection({ schedule, sectionId }: ScheduleSection
         </div>
       ) : (
         <>
-          {cols > 1 && (
-            <div className="mb-3 grid gap-2" style={gridColumns(cols)}>
-              {rooms.slice(0, cols).map((room) => (
-                <h2
-                  key={room.id}
-                  className="text-center text-xs font-bold uppercase tracking-wider text-foreground"
-                  style={HEADING_FONT}
-                >
-                  {room.name}
-                </h2>
-              ))}
-            </div>
-          )}
-
           {daySessions.length === 0 && (
             <p className="rounded-2xl bg-muted p-6 text-center text-sm text-muted-foreground">
               No sessions on {day.label} yet.
@@ -411,40 +407,42 @@ export default function ScheduleSection({ schedule, sectionId }: ScheduleSection
             {rows.map((row, i) => {
               const startsTrackBlock =
                 row.items.some((s) => s.track) && !rows[i - 1]?.items.some((s) => s.track);
+              // One equal column per card, in room order: a lone session spans the
+              // full width, two share it, three take a third each.
+              const items = rowItemsByRoom(row, rooms);
+              const rowCols = items.length;
               return (
-                <section key={`${row.start}-${row.items[0]?.id ?? String(i)}`}>
+                <section key={`${row.start}-${row.items[0]?.id ?? String(i)}`} data-schedule-row-cols={rowCols}>
                   {startsTrackBlock && (
-                    <div className="mb-2 mt-2 grid gap-2" style={gridColumns(cols)}>
-                      {row.items.map((s) =>
+                    <div className="mb-2 mt-2 grid gap-2" style={gridColumns(rowCols)}>
+                      {items.map((s) =>
                         s.track ? (
                           <h3
                             key={s.id}
-                            style={{ gridColumnStart: Math.max(1, roomColumn(s, rooms)), ...HEADING_FONT }}
+                            style={HEADING_FONT}
                             className="rounded-lg border border-accent/40 bg-accent/10 px-1 py-1.5 text-center text-[10px] font-bold uppercase tracking-wider text-accent"
                           >
                             {s.track}
                           </h3>
-                        ) : null,
+                        ) : <span key={s.id} aria-hidden />,
                       )}
                     </div>
                   )}
                   <p className="mb-1 text-sm font-semibold text-muted-foreground">{rowTime(row)}</p>
-                  <div className="grid gap-2" style={gridColumns(cols)}>
-                    {row.items.map((session) => {
+                  <div className="grid gap-2" style={gridColumns(rowCols)}>
+                    {items.map((session) => {
                       const spansAll = session.roomId === ALL_ROOMS;
                       return (
-                        <div
-                          key={session.id}
-                          style={spansAll ? { gridColumn: "1 / -1" } : { gridColumnStart: roomColumn(session, rooms) }}
-                        >
+                        <div key={session.id}>
                           <SessionCard
                             session={session}
                             photos={sessionArtists(session, schedule)}
                             category={categoryOf(session)}
                             team={teamOf(session)}
                             teamGlow={schedule.teamGlow}
-                            compact={cols >= 3 && !spansAll}
-                            showTime={cols < 3 && !spansAll}
+                            compact={rowCols >= 3}
+                            showTime={rowCols < 3 && !spansAll}
+                            room={cols > 1 && !spansAll ? sessionPlace(session, schedule) : undefined}
                             bookmarked={enableBookmarks && bookmarked.has(session.id)}
                             onOpen={() => { openSession(session.id); }}
                           />
