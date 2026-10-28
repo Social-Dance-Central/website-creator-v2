@@ -9,6 +9,7 @@ const {
   putMediaObjectMock,
   mediaObjectExistsMock,
   headMediaObjectMock,
+  purgeMediaCdnCacheMock,
   MediaObjectTooLargeErrorMock,
 } = vi.hoisted(() => {
   // A real error class the mock exports so `err instanceof
@@ -32,6 +33,7 @@ const {
     putMediaObjectMock: vi.fn(),
     mediaObjectExistsMock: vi.fn(),
     headMediaObjectMock: vi.fn(),
+    purgeMediaCdnCacheMock: vi.fn(),
     MediaObjectTooLargeErrorMock: MediaObjectTooLargeError,
   };
 });
@@ -41,6 +43,8 @@ vi.mock("../../../shared/r2-media.js", () => ({
   putMediaObject: putMediaObjectMock,
   mediaObjectExists: mediaObjectExistsMock,
   headMediaObject: headMediaObjectMock,
+  purgeMediaCdnCache: purgeMediaCdnCacheMock,
+  mediaPublicUrlForKey: (key: string) => `https://media.test/${key}`,
   MediaObjectTooLargeError: MediaObjectTooLargeErrorMock,
 }));
 
@@ -250,6 +254,22 @@ describe("handleGenerateImageVariants", () => {
 
     expect(writtenWidths()).toEqual([400, 900, 1200, 1600, 2048, 2560]);
     expect(writtenAvifWidths()).toEqual(FULL_LADDER);
+  });
+
+  it("purges the written variant URLs only when asked (self-heal: their 404s may be cached)", async () => {
+    const body = await makeImage(1200, 800);
+    getMediaObjectMock.mockResolvedValue({ body, contentType: "image/jpeg" });
+    mediaObjectExistsMock.mockImplementation((key: string) => Promise.resolve(key.endsWith("__w600.v2.webp")));
+
+    await handleGenerateImageVariants("pages/abc/DSC05094.jpg");
+    expect(purgeMediaCdnCacheMock).not.toHaveBeenCalled();
+
+    await handleGenerateImageVariants("pages/abc/DSC05094.jpg", { purgeCdn: true });
+    expect(purgeMediaCdnCacheMock).toHaveBeenCalledTimes(1);
+    const urls = purgeMediaCdnCacheMock.mock.calls[0]?.[0] as string[];
+    expect(urls).toHaveLength(13); // 14 lossy rungs minus the existing 600 WebP
+    expect(urls).toContain("https://media.test/pages/abc/DSC05094.jpg__w2560.v2.avif");
+    expect(urls).not.toContain("https://media.test/pages/abc/DSC05094.jpg__w600.v2.webp");
   });
 
   it("no-ops for non-raster keys (never downloads)", async () => {

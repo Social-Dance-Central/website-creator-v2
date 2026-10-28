@@ -6,7 +6,7 @@
   "path": "src/components/public/AppScoreboard.tsx",
   "purpose": "Render the app-mode home scoreboard: top three teams as equal cards (artwork, rank, emblem, name, points), 1st centre; optional competition logo below.",
   "confidence": "verified",
-  "reviewed_hash": "1861da4392bd",
+  "reviewed_hash": "7bc898906d59",
   "symbols": {
     "AppScoreboard": {
       "purpose": "Equal team cards from a PublicSchedule (CSS order puts 1st in the centre; DOM stays in rank order); extra teams below, then the competition logo; null without teams.",
@@ -23,11 +23,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="1861da4392bd" review_status="verified">
+<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="7bc898906d59" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Rendered by PublicLanding only when resolveAppConfig(page).teams (Admin → App mode → Teams & scores) and the page's schedule has teams. Points are edited in the Schedule tab → Teams. The competition logo (schedule content `competition_logo` / `competition_logo_alt`, Schedule tab → Teams) renders under the cards via cdnImage; its alt falls back to `logoFallbackAlt` (PublicLanding passes the plain-text page tagline). It lives inside the scoreboard on purpose, so it disappears with it (plugin off or no teams).
+Rendered by PublicLanding only when resolveAppConfig(page).teams (Admin → App mode → Teams & scores) and the page's schedule has teams. Points are edited in the Schedule tab → Teams. The competition logo (schedule content `competition_logo` / `competition_logo_alt`, Schedule tab → Teams) renders under the cards via cdnImage (onError + imgVariantRecoveryRef fallback; near-lossless variants are generated on publish); its alt falls back to `logoFallbackAlt` (PublicLanding passes the plain-text page tagline). It lives inside the scoreboard on purpose, so it disappears with it (plugin off or no teams).
 In an installed app the points come through useLiveTeams (src/hooks/public/use-live-scores.ts), updated live by Publish scores.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
@@ -46,6 +46,7 @@ In an installed app the points come through useLiveTeams (src/hooks/public/use-l
 - -> src/lib/public/festival-style.ts::teamColor (calls, medium)
 - -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
 - -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
+- -> src/lib/public/image-cdn.ts::imgVariantRecoveryRef (calls, medium)
 - -> src/lib/public/schedule.ts::rankTeams (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/hooks/public/use-live-scores.ts (imports, medium)

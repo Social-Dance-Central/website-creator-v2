@@ -3,22 +3,30 @@
  * @description Festival-app schedule: day tabs (opening on today during the
  * festival), a room grid of session cards coloured by category, a session popup,
  * "my schedule" bookmarks kept on the visitor's device (My schedule plugin, with
- * a share-as-Instagram-story button), and a category legend pinned to the
+ * a share-as-Instagram-story button; the eye + edit buttons are portalled into the
+ * app header's generic actions slot when the page has one, else an inline pill),
+ * and a category legend pinned to the
  * bottom. Session cards show their artists' photos (Schedule tab → Artists)
  * cropped to the upper half of the body; the popup shows them whole.
  * A generic festival-app schedule screen, styled
  * from the page theme (heading font, accent, glow, card colours). The data model
  * and all ordering rules live in `src/lib/public/schedule.ts`. Export-safe.
  */
-import { useMemo, useRef, useState } from "react";
-import { Bookmark, Clock, MapPin, Share2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Bookmark, Clock, MapPin } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { useScheduleBookmarks } from "@/hooks/public/use-schedule-bookmarks";
+import { useHeaderActionsSlot } from "@/components/public/navigation/header-actions-slot";
+import { ScheduleHeaderButtons } from "./ScheduleHeaderButtons";
+import { useScheduleMode } from "./use-schedule-mode";
 import ShareScheduleDialog from "./ShareScheduleDialog";
+import ScheduleTutorial, { SCHEDULE_TUTORIAL_KEY } from "./ScheduleTutorial";
 import type { StoryImageSources } from "@/lib/public/schedule-share-image";
 import { cn } from "@/lib/utils";
+import { getSocialIcon } from "@/components/public/social-icons";
 import { teamColor, glow, neonGlowStyle } from "@/lib/public/festival-style";
 import {
   ALL_ROOMS,
@@ -48,11 +56,25 @@ interface ScheduleSectionProps {
   shareEyebrow?: string;
   /** Page logo + hero photo for the share image. */
   shareImages?: StoryImageSources;
+  /** Show the first-visit "Plan your schedule!" popup (public pages only — never the editor preview). */
+  tutorial?: boolean;
+}
+
+/** Set when the dismissal could not be stored (private mode): don't nag again this session. */
+let tutorialDismissedInSession = false;
+
+function tutorialSeen(): boolean {
+  if (tutorialDismissedInSession) return true;
+  try {
+    return localStorage.getItem(SCHEDULE_TUTORIAL_KEY) !== null;
+  } catch {
+    return true;
+  }
 }
 
 const HEADING_FONT = { fontFamily: "var(--font-heading)" } as const;
 const READABLE_SHADOW = "0 1px 3px rgb(0 0 0 / 0.55)";
-/** The my-schedule toolbar buttons (body font, like the day tabs). */
+/** The inline "My schedule" pill (body font, like the day tabs). */
 const PILL = "flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors";
 const GLOW_SHADOW = "0 0 24px color-mix(in srgb, var(--glow-color) 35%, transparent)";
 const FALLBACK_CATEGORY_COLOR = "var(--primary)";
@@ -99,10 +121,15 @@ interface SessionCardProps {
   /** Room name shown on the card (rows size to their cards, so there is no room header). */
   room?: string;
   bookmarked: boolean;
+  /** Header edit mode: a tap toggles the bookmark; unbookmarked cards are dimmed. */
+  editing?: boolean;
   onOpen: () => void;
 }
 
-function SessionCard({ session, photos, category, team, teamGlow, compact, showTime, room, bookmarked, onOpen }: SessionCardProps) {
+/** The bookmarked ring (original app: ring-2 ring-primary ring-offset-2), as a box-shadow so it composes with the team glow. */
+const BOOKMARK_RING = "0 0 0 2px var(--background), 0 0 0 4px var(--primary)";
+
+function SessionCard({ session, photos, category, team, teamGlow, compact, showTime, room, bookmarked, editing = false, onOpen }: SessionCardProps) {
   const time = sessionTime(session);
   const heading = session.artists || session.title;
   const subtitle = session.artists ? session.title : "";
@@ -110,22 +137,26 @@ function SessionCard({ session, photos, category, team, teamGlow, compact, showT
   // Category cards sit on a saturated category colour → white text. Team cards sit
   // on the theme's card colour (light on light themes) → the card's own text colour.
   const ink = team ? "text-card-foreground" : "text-white";
+  const label = [session.title, session.artists && `with ${session.artists}`, time].filter(Boolean).join(", ");
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={[session.title, session.artists && `with ${session.artists}`, time].filter(Boolean).join(", ")}
+      aria-label={`${editing ? "Bookmark " : ""}${label}`}
+      aria-pressed={editing ? bookmarked : undefined}
       data-schedule-session={session.id}
       data-team={team?.id}
       className={cn(
         "relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-xl p-2.5 text-left shadow-card transition-all hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none motion-reduce:hover:scale-100",
         team ? "border-2 bg-card" : "border border-white/10",
+        editing && !bookmarked && "opacity-40",
       )}
-      style={
-        team
-          ? { borderColor: teamColor(team), boxShadow: teamGlow ? glow(teamColor(team), 16, 33) : undefined }
-          : { backgroundColor: categoryColor(category) }
-      }
+      style={{
+        ...(team
+          ? { borderColor: teamColor(team) }
+          : { backgroundColor: categoryColor(category) }),
+        boxShadow: [bookmarked && BOOKMARK_RING, team && teamGlow && glow(teamColor(team), 16, 33)].filter(Boolean).join(", ") || undefined,
+      }}
     >
       {team?.background && (
         <div
@@ -287,10 +318,10 @@ function SessionDialog({
   );
 }
 
-export default function ScheduleSection({ schedule, sectionId, shareEyebrow = "", shareImages }: ScheduleSectionProps) {
+export default function ScheduleSection({ schedule, sectionId, shareEyebrow = "", shareImages, tutorial = false }: ScheduleSectionProps) {
   const { days, rooms, categories, enableBookmarks } = schedule;
   const [selectedDayId, setSelectedDayId] = useState(() => initialDayId(days, new Date()));
-  const [mySchedule, setMySchedule] = useState(false);
+  const { mode, toggleMine, toggleEdit } = useScheduleMode();
   const [openSessionId, setOpenSessionId] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [popupContainer, setPopupContainer] = useState<HTMLElement | undefined>(undefined);
@@ -308,6 +339,44 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
     setShareOpen(true);
   };
   const { bookmarked, toggle } = useScheduleBookmarks(sectionId);
+
+  // First-visit tutorial: opened after mount (never during render), once per visitor.
+  const [tutorialOpen, setTutorialOpen] = useState(false);
+  useEffect(() => {
+    if (!tutorial || !enableBookmarks || tutorialSeen()) return;
+    setPopupContainer(rootRef.current?.closest<HTMLElement>("[data-theme-root]") ?? undefined);
+    setTutorialOpen(true);
+  }, [tutorial, enableBookmarks]);
+  const closeTutorial = () => {
+    setTutorialOpen(false);
+    try {
+      localStorage.setItem(SCHEDULE_TUTORIAL_KEY, "1");
+    } catch {
+      tutorialDismissedInSession = true;
+    }
+  };
+
+  // My schedule controls: with an app header the section claims its generic actions
+  // slot and portals the eye (my schedule) + bookmark (edit mode) buttons into it
+  // (post-mount: the slot element only exists once the header has mounted);
+  // otherwise — site header, or another schedule section already owns the slot —
+  // it draws the inline "My schedule" pill. This section owns all the state.
+  const slot = useHeaderActionsSlot();
+  const slotClaim = slot?.claim;
+  const slotRelease = slot?.release;
+  const slotAvailable = slot?.available === true && enableBookmarks;
+  useEffect(() => {
+    if (!slotAvailable) return;
+    slotClaim?.(sectionId);
+    return () => { slotRelease?.(sectionId); };
+  }, [slotAvailable, slotClaim, slotRelease, sectionId]);
+  // Until the claim resolves (first render, prerender) the slot counts as ours so
+  // the inline pill never flashes in on app-header pages.
+  const inHeader = slotAvailable && (slot.owner === null || slot.owner === sectionId);
+  const headerHost = inHeader && slot.owner === sectionId ? slot.element : null;
+  const mySchedule = mode === "mine";
+  // Edit mode (the header's bookmark button): a tap on a card toggles its bookmark.
+  const editing = inHeader && mode === "edit";
 
   const day = days.find((d) => d.id === selectedDayId) ?? days[0];
   const daySessions = useMemo(
@@ -335,10 +404,24 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
   return (
     <div ref={rootRef} data-schedule className="relative">
       {enableBookmarks && (
+        // Where the original app had it: top of the schedule, above the day tabs, always visible.
+        <div className="mb-4 flex justify-center">
+          <Button
+            type="button"
+            onClick={openShare}
+            className="h-auto gap-2 rounded-full px-5 py-2.5 text-sm font-bold"
+          >
+            {getSocialIcon("instagram")}
+            Share my schedule
+          </Button>
+        </div>
+      )}
+
+      {enableBookmarks && !inHeader && (
         <div className="mb-4 flex flex-wrap justify-center gap-2">
           <button
             type="button"
-            onClick={() => { setMySchedule((v) => !v); }}
+            onClick={toggleMine}
             aria-pressed={mySchedule}
             className={cn(
               PILL,
@@ -351,17 +434,6 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
               <span className="rounded-full bg-current/15 px-1.5 text-xs tabular-nums">{bookmarked.size}</span>
             )}
           </button>
-          {bookmarked.size > 0 && (
-            <button
-              type="button"
-              onClick={openShare}
-              aria-label="Share my schedule"
-              className={cn(PILL, "border-current/25 text-foreground hover:bg-foreground/5")}
-            >
-              <Share2 className="h-4 w-4" aria-hidden />
-              Share
-            </button>
-          )}
         </div>
       )}
 
@@ -404,9 +476,21 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
             My {day.label}
           </h2>
           {myDaySessions.length === 0 ? (
-            <p className="rounded-2xl bg-muted p-6 text-center text-sm text-muted-foreground">
-              No bookmarks for {day.label} yet. Tap any session and choose “Add to my schedule”.
-            </p>
+            inHeader ? (
+              <div data-schedule-empty className="py-10 text-center text-muted-foreground">
+                <Bookmark className="mx-auto mb-4 h-12 w-12" aria-hidden />
+                <p className="font-medium">
+                  No bookmarked sessions{bookmarked.size > 0 ? ` on ${day.label}` : ""}
+                </p>
+                <p className="mt-2 text-sm">
+                  Tap <Bookmark className="inline h-4 w-4" aria-hidden /> in the header to start bookmarking
+                </p>
+              </div>
+            ) : (
+              <p className="rounded-2xl bg-muted p-6 text-center text-sm text-muted-foreground">
+                No bookmarks for {day.label} yet. Tap any session and choose “Add to my schedule”.
+              </p>
+            )
           ) : (
             myDaySessions.map((session) => (
               <div key={session.id}>
@@ -477,7 +561,8 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
                             showTime={rowCols < 3 && !spansAll}
                             room={cols > 1 && !spansAll ? sessionPlace(session, schedule) : undefined}
                             bookmarked={enableBookmarks && bookmarked.has(session.id)}
-                            onOpen={() => { openSession(session.id); }}
+                            editing={editing}
+                            onOpen={() => { if (editing) toggle(session.id); else openSession(session.id); }}
                           />
                         </div>
                       );
@@ -517,6 +602,15 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
         onClose={() => { setOpenSessionId(null); }}
         onToggleBookmark={() => { if (openedSession) toggle(openedSession.id); }}
       />
+
+      {headerHost && createPortal(
+        <ScheduleHeaderButtons mode={mode} count={bookmarked.size} onToggleMine={toggleMine} onToggleEdit={toggleEdit} />,
+        headerHost,
+      )}
+
+      {enableBookmarks && tutorial && (
+        <ScheduleTutorial open={tutorialOpen} onClose={closeTutorial} container={popupContainer} inHeader={inHeader} />
+      )}
 
       {enableBookmarks && (
         <ShareScheduleDialog

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/schedule-share-image.ts",
-  "purpose": "My schedule plugin's share image: a visitor's bookmarked sessions as a 1080-wide Instagram story in the festival-app look (theme gradient + glow or a tinted team/hero photo, logo or app name, title, optional team row, frosted day headers, time-column cards, Powered-by footer), kept clear of Instagram's UI bands and scaled to stay 9:16, painted with Canvas 2D into a PNG.",
+  "purpose": "My schedule plugin's share image: a visitor's bookmarked sessions as a 1080-wide Instagram story in the festival-app look (theme gradient + glow or a tinted team/hero photo, logo or app name, title, optional team row, frosted day headers, time-column cards, Powered-by footer), painted with Canvas 2D into a PNG, kept clear of Instagram's UI bands and scaled to stay 9:16 before growing taller.",
   "confidence": "verified",
-  "reviewed_hash": "551dfc217dd8",
+  "reviewed_hash": "988e979c4cf1",
   "symbols": {
     "clearOf": {
       "purpose": "The same colour at alpha 0 (gradient end stop without a grey fringe).",
@@ -16,36 +16,12 @@
       "purpose": "A computed rgb()/rgba() colour at a given alpha (transparent if unparsable).",
       "confidence": "verified"
     },
-    "contain": {
-      "purpose": "Fit an image size inside a box keeping its aspect ratio.",
-      "confidence": "verified"
-    },
-    "font": {
-      "purpose": "Build a CSS font shorthand (weight, px size, family).",
-      "confidence": "verified"
-    },
-    "fontSamples": {
-      "purpose": "Per font string, the characters the ops draw with it (sample text for fonts.load).",
-      "confidence": "verified"
-    },
     "layoutStory": {
-      "purpose": "Pure layout: backdrop (gradient or photo+scrim, glow), header (logo or app name, title, team row, day list), frosted day headers, time-column session cards, footer; centres short lists between the safe bands, scales long ones down (to STORY_FIT_MIN_SCALE) before growing taller; returns draw ops + height.",
-      "confidence": "verified"
-    },
-    "loadFonts": {
-      "purpose": "fonts.load(font, sample) for every font, racing FONT_LOAD_TIMEOUT_MS so a stalled face can't hang the dialog.",
-      "confidence": "verified"
-    },
-    "loadImage": {
-      "purpose": "CORS-enabled image load that resolves null on error/timeout so the canvas is never tainted.",
+      "purpose": "Pure layout: backdrop (gradient or photo+scrim, glow), header (logo or app name, title, team row, day list), frosted day headers, time-column session cards, footer; centres short lists; returns draw ops + height; centres content between the safe bands, scales long lists down (to STORY_FIT_MIN_SCALE) before growing taller.",
       "confidence": "verified"
     },
     "myScheduleDays": {
       "purpose": "Bookmarked sessions grouped by day in schedule order (sessionsForDay); empty days dropped.",
-      "confidence": "verified"
-    },
-    "paint": {
-      "purpose": "Draw one op (gradient, scrim, glow, image with cover-crop for the backdrop, rounded rect with optional stroke, aligned text).",
       "confidence": "verified"
     },
     "readStoryTheme": {
@@ -53,27 +29,15 @@
       "confidence": "verified"
     },
     "renderStoryImage": {
-      "purpose": "Load logo/background/emblem (CORS, skipped if blocked) and the same-origin SDC symbol, load fonts with their sample text under a timeout, lay out and paint on a canvas created after the fonts settled, encode PNG.",
+      "purpose": "Load logo/background/emblem (CORS, skipped if blocked) and the same-origin SDC symbol, preload fonts in the root's document, lay out, paint, encode PNG.",
       "confidence": "verified"
     },
     "resolveCssColor": {
       "purpose": "Resolve any CSS colour (incl. var()) to a concrete colour inside the themed root.",
       "confidence": "verified"
     },
-    "scaleFont": {
-      "purpose": "A CSS font shorthand with its px size multiplied by a scale.",
-      "confidence": "verified"
-    },
-    "scaleOps": {
-      "purpose": "Shrink laid-out ops uniformly about the centre line and y = 0 (positions, sizes, radii, font px).",
-      "confidence": "verified"
-    },
     "storyTitle": {
       "purpose": "Possessive uppercase title (\"ANA'S SCHEDULE\" / \"JAMES' SCHEDULE\" / \"MY SCHEDULE\").",
-      "confidence": "verified"
-    },
-    "withAlpha": {
-      "purpose": "Run a draw call at a given globalAlpha, then reset it.",
       "confidence": "verified"
     },
     "wrapText": {
@@ -87,13 +51,15 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-share-image.ts" language="ts" blast_radius="medium" current_hash="551dfc217dd8" review_status="verified">
+<file_context path="src/lib/public/schedule-share-image.ts" language="ts" blast_radius="medium" current_hash="988e979c4cf1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-- Canvas 2D instead of html2canvas (what the Bachata Czech Republic app used): no dependency in editor or export, height capped (STORY_MAX_HEIGHT) under the iOS canvas limit, and no DOM rect reads — html2canvas captured the BCR template mid dialog entrance animation on fast iPhones (cards drifting left), which cannot happen here.
-- Instagram covers the top/bottom bands of a story with its own UI (STORY_SAFE_TOP/BOTTOM = 250): header, cards and footer stay inside; a long list is scaled down to STORY_FIT_MIN_SCALE to remain 9:16 and only then does the image grow taller.
+- Canvas 2D instead of html2canvas (what the Bachata Czech Republic app used): no dependency in editor or export, height capped (STORY_MAX_HEIGHT) under the iOS canvas limit.
 - Teams & scores: the dialog passes the picked team (name + resolved colour) and its background/emblem as image sources; the team photo replaces the page hero as backdrop.
+- No DOM rect reads: html2canvas captured the BCR template mid dialog entrance animation on fast iPhones (WebKit advances animation time between synchronous getBoundingClientRect calls → cards drifting left); a layout from pure ops cannot be affected.
+- Instagram covers the top/bottom bands of a story with its own UI (STORY_SAFE_TOP/BOTTOM = 250): header, cards and footer stay inside; a long list is scaled down to STORY_FIT_MIN_SCALE to remain 9:16 and only then does the image grow taller.
+- Every weight ≤ 700 (BOLD): the exported site loads only the 400–700 faces (google-fonts.ts), so `fonts.load` and the canvas agree on the face.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -101,29 +67,22 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] myScheduleDays (exported) — Bookmarked sessions grouped by day in schedule order (sessionsForDay); empty days dropped. [verified]
 - [fn] storyTitle (exported) — Possessive uppercase title ("ANA'S SCHEDULE" / "JAMES' SCHEDULE" / "MY SCHEDULE"). [verified]
-- [fn] font — Build a CSS font shorthand (weight, px size, family). [verified]
-- [fn] wrapText (exported) — Greedy word wrap to a max width; an over-long single word stays whole. [verified]
-- [fn] contain — Fit an image size inside a box keeping its aspect ratio. [verified]
-- [fn] scaleFont — A CSS font shorthand with its px size multiplied by a scale. [verified]
-- [fn] scaleOps (exported) — Shrink laid-out ops uniformly about the centre line and y = 0 (positions, sizes, radii, font px). [verified]
-- [fn] fontSamples (exported) — Per font string, the characters the ops draw with it (sample text for fonts.load). [verified]
-- [fn] layoutStory (exported) — Pure layout: backdrop (gradient or photo+scrim, glow), header (logo or app name, title, team row, day list), frosted day headers, time-column session cards, footer; centres short lists between the safe bands, scales long ones down (to STORY_FIT_MIN_SCALE) before growing taller; returns draw ops + height. [verified]
-- [fn] readStoryTheme (exported) — Resolve background/gradient-end/glow/card/text/card-text/muted/accent colours and fonts from the themed root via a probe element. [verified]
-- [fn] resolveCssColor (exported) — Resolve any CSS colour (incl. var()) to a concrete colour inside the themed root. [verified]
-- [fn] loadImage — CORS-enabled image load that resolves null on error/timeout so the canvas is never tainted. [verified]
-- [fn] loadFonts — fonts.load(font, sample) for every font, racing FONT_LOAD_TIMEOUT_MS so a stalled face can't hang the dialog. [verified]
-- [fn] colorAt (exported) — A computed rgb()/rgba() colour at a given alpha (transparent if unparsable). [verified]
-- [fn] clearOf (exported) — The same colour at alpha 0 (gradient end stop without a grey fringe). [verified]
-- [fn] withAlpha — Run a draw call at a given globalAlpha, then reset it. [verified]
-- [fn] paint — Draw one op (gradient, scrim, glow, image with cover-crop for the backdrop, rounded rect with optional stroke, aligned text). [verified]
-- [fn] renderStoryImage (exported) — Load logo/background/emblem (CORS, skipped if blocked) and the same-origin SDC symbol, load fonts with their sample text under a timeout, lay out and paint on a canvas created after the fonts settled, encode PNG. [verified]
+- [fn] layoutStory (exported) — Pure layout: backdrop (gradient or photo+scrim, glow), header (logo or app name, title, team row, day list), frosted day headers, time-column session cards, footer; centres short lists; returns draw ops + height; centres content between the safe bands, scales long lists down (to STORY_FIT_MIN_SCALE) before growing taller. [verified]
+- [fn] renderStoryImage (exported) — Load logo/background/emblem (CORS, skipped if blocked) and the same-origin SDC symbol, preload fonts in the root's document, lay out, paint, encode PNG. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/schedule-canvas.ts::contain (calls, medium)
+- -> src/lib/public/schedule-canvas.ts::imageSizes (calls, medium)
+- -> src/lib/public/schedule-canvas.ts::loadImage (calls, medium)
+- -> src/lib/public/schedule-canvas.ts::renderLayoutToPng (calls, medium)
+- -> src/lib/public/schedule-canvas.ts::scaleOps (calls, medium)
+- -> src/lib/public/schedule-canvas.ts::wrapText (calls, medium)
 - -> src/lib/public/schedule.ts::sessionPlace (calls, medium)
 - -> src/lib/public/schedule.ts::sessionsForDay (calls, medium)
+- -> src/lib/public/schedule-canvas.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -131,9 +90,9 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/sections/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
-- <- src/components/public/sections/ScheduleSection.tsx (imports, medium)
-- <- src/components/public/sections/ShareScheduleDialog.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleSection.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -151,15 +110,14 @@
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - All DOM work must use the themed root's `ownerDocument`: in the editor the preview is portalled into an iframe whose web fonts are not loaded in the editor window (drawing in `document` silently falls back to a system font).
-- Canvas only uses a web-font face once loaded; `renderStoryImage` calls `doc.fonts.load(font, sampleText)` for every font string (WebKit 27 fetches only the unicode-range subsets the text needs), under FONT_LOAD_TIMEOUT_MS, then measures and paints on a canvas created AFTER the fonts settled — WebKit keeps a context's first resolution of a font string, so reusing the pre-load context can measure with the fallback face and paint with the web font (misaligned text).
-- Keep every weight ≤ 700: the exported site loads only the 400–700 faces (google-fonts.ts); an 800 request would match a different face than `fonts.load` reports.
-- media.socialdancecentral.com sends `Access-Control-Allow-Origin: *` via a Cloudflare transform rule (since 2026-10-28); copies cached by a browser before that still fail the CORS load and are skipped, so the layout must look complete without images.
+- Canvas only uses a web-font face once loaded; `renderStoryImage` calls `doc.fonts.load` for every font string before the real layout.
+- media.socialdancecentral.com sends no Access-Control-Allow-Origin (checked 2026-10-28): logo, hero and team photos/emblems are skipped on live sites until CORS is enabled on the media CDN; the layout must look complete without them.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/components/public/sections/__tests__/ScheduleSection.test.tsx
+- src/components/public/sections/schedule/__tests__/ScheduleSection.test.tsx
 - src/lib/public/__tests__/schedule-share-image.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

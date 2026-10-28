@@ -2,6 +2,8 @@ import type React from "react";
 
 interface RightLayoutProps {
   heightClass: string;
+  /** Top padding utility (default "pt-16"; the app overlay home passes a tighter one). */
+  topPadClass?: string;
   showMediaCard: boolean;
   hasMedia: boolean;
   backgroundNode: React.ReactNode;
@@ -14,6 +16,7 @@ interface RightLayoutProps {
 
 export function RightLayout({
   heightClass,
+  topPadClass = "pt-16",
   showMediaCard,
   hasMedia,
   backgroundNode,
@@ -24,7 +27,7 @@ export function RightLayout({
   scrollNode,
 }: RightLayoutProps) {
   return (
-    <section className={`relative ${heightClass} flex items-center pt-16 ${scrollNode ? "pb-24" : "pb-16"} overflow-hidden`}>
+    <section className={`relative ${heightClass} flex items-center ${topPadClass} ${scrollNode ? "pb-24" : "pb-16"} overflow-hidden`}>
       {backgroundNode}
 
       <div className="relative z-10 container mx-auto px-6">

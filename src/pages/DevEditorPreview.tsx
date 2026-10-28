@@ -240,10 +240,25 @@ function buildTicketTailorSection(): Section | null {
  * Teams & scores on — five menu pages (one external), a Workshops page holding a
  * Schedule with three scored teams and two days of sessions (bookmark them to try
  * the My schedule share image), and an email link in the compact footer.
+ * Schedule tab → Instagram export test knobs: `&friday=N` adds N extra Friday
+ * sessions (a stress case for the poster's fit/split) and `&export_bg=<url>`
+ * pre-sets the export background (the harness has no upload backend).
  */
 function applyAppHarness(page: Page): Page {
   if (typeof window === "undefined") return page;
   if (new URLSearchParams(window.location.search).get("app") == null) return page;
+  const search = new URLSearchParams(window.location.search);
+  const extraFriday = Math.min(80, Math.max(0, Number(search.get("friday")) || 0));
+  const exportBackground = search.get("export_bg") ?? "";
+  const stressSessions = Array.from({ length: extraFriday }, (_, i) => {
+    const minutes = 8 * 60 + i * 20;
+    const at = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+    return {
+      id: `x${String(i)}`, dayId: "fri", title: `Stress workshop ${String(i + 1)}: bachata footwork and musicality`,
+      artists: i % 3 === 0 ? "Ana & Leo" : "Kim", start: at(minutes), end: at(minutes + 15),
+      roomId: i % 4 === 0 ? "all" : i % 2 === 0 ? "r1" : "r2", categoryId: i % 5 === 0 ? "party" : "ws",
+    };
+  });
   const node = (id: string, label: string, sort: number, extra: Record<string, unknown> = {}) =>
     ({
       id,
@@ -275,6 +290,7 @@ function applyAppHarness(page: Page): Page {
         categories: [
           { id: "ws", label: "Workshop", color: "#4B36A0" },
           { id: "party", label: "Party", color: "#762D76" },
+          { id: "adv", label: "Special adventure", color: "#B5410F" },
         ],
         teams: [
           { id: "ele", name: "Eledancers", color: "#21B7B7", points: 120 },
@@ -286,10 +302,13 @@ function applyAppHarness(page: Page): Page {
         sessions: [
           { id: "f1", dayId: "fri", title: "Musicality from scratch", artists: "Ana & Leo", start: "18:00", end: "18:55", roomId: "r1", categoryId: "ws" },
           { id: "f2", dayId: "fri", title: "Spins & turns", artists: "Kim", start: "18:00", end: "18:55", roomId: "r2", categoryId: "ws", teamId: "pir" },
+          { id: "f0", dayId: "fri", title: "Magical City Tour Through Amsterdam: Meet in Front of Central Station (14:30 at CanDance)", artists: "Your local guide", start: "14:30", end: "17:30", roomId: "all", categoryId: "adv" },
           { id: "f3", dayId: "fri", title: "Welcome party", artists: "DJ Nova", start: "22:00", roomId: "all", categoryId: "party" },
           { id: "s1", dayId: "sat", title: "Bachata sensual flow", artists: "Daniel & Desirée", start: "11:00", end: "12:00", roomId: "r1", categoryId: "ws" },
           { id: "s2", dayId: "sat", title: "Ladies styling", artists: "Lisa", start: "12:15", end: "13:15", roomId: "r2", categoryId: "ws" },
+          ...stressSessions,
         ],
+        ...(exportBackground ? { export_background: exportBackground } : {}),
       },
     } as unknown as Section,
     node("battles", "Battles & Challenges", 2),

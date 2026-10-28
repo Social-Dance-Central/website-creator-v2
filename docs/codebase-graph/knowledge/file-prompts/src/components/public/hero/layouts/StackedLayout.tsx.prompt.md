@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/layouts/StackedLayout.tsx",
   "purpose": "Renders the stacked (centered, top-media then text) hero layout, including inline title/tagline rich-text and video/image fallback logic.",
   "confidence": "verified",
-  "reviewed_hash": "64f7ec85892e",
+  "reviewed_hash": "48ac90c12b48",
   "symbols": {
     "StackedLayout": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/StackedLayout.tsx" language="tsx" blast_radius="medium" current_hash="64f7ec85892e" review_status="verified">
+<file_context path="src/components/public/hero/layouts/StackedLayout.tsx" language="tsx" blast_radius="medium" current_hash="48ac90c12b48" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -76,6 +76,7 @@ Unlike SplitLayout, StackedLayout owns its own rich-text rendering: it renders p
 - titleAs prop defaults to "h1"; set to "h2"/"h3" by the hero-in-page embedding pattern to avoid duplicate h1.
 - showTitle=false / showTagline=false render as sr-only (accessible but visually hidden) rather than omitting the DOM node.
 - Root `<section>` vertical padding is SYMMETRIC: `pt-16` + `pb-16` (`pb-24` when `scrollNode` reserves room for the indicator). The navbar is sticky/in-flow, so `pt-16` is not a navbar clearance — keep top and bottom equal so `items-center` centres the content in its band (it used to sit 32px low with `pb-0`, and glued to the band bottom when the content outgrew the min-height). Same classes in all six layouts.
+- Top padding comes from the `topPadClass` prop (default "pt-16"), set by HeroSection's `topPaddingClassName`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

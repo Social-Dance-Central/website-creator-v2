@@ -31,7 +31,15 @@ module.exports = [
     // +2 KB / +2 KB (2026-10-28): Teams & scores "Publish scores" (button, publish
     // hook, es/en strings) + the app scoreboard's live-scores polling hook tipped the
     // enabled build over by 0.1 KB; the default build sat ~1.9 KB under its cap.
-    limit: collaborationBuild ? "827 KB" : "791 KB",
+    // +3 KB / +3 KB (2026-10-28): schedule bookmarks UX — header eye + edit-mode
+    // buttons via the generic header-actions slot, edit mode, Share on top and the
+    // first-visit tutorial. CI measured 790.99 / 827.16 KB gzipped against the
+    // 791 / 827 caps (local builds ~1.5-1.8 KB smaller).
+    // +6 KB / +6 KB (2026-10-28): schedule Instagram export (editor group, lazy
+    // day-poster layout/renderer chunk, shared canvas module chunk, es/en strings;
+    // no new dependency) — measured +6.1 / +6.0 KB gzipped over the schedule
+    // bookmarks PR (#578) (local 789.2 -> 795.3 / 825.7 -> 831.7; CI builds ~1.5-1.8 KB larger).
+    limit: collaborationBuild ? "836 KB" : "800 KB",
   },
   {
     path: "dist/assets/*.css",

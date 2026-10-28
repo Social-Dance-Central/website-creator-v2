@@ -134,9 +134,20 @@ describe("ScheduleSection", () => {
     expect(screen.getByText(/No bookmarks for Friday yet/)).toBeInTheDocument();
   });
 
-  it("offers sharing only once something is bookmarked", () => {
-    render(<ScheduleSection schedule={schedule} sectionId="s1" />);
-    expect(screen.queryByRole("button", { name: "Share my schedule" })).not.toBeInTheDocument();
+  it("always offers sharing at the top, above the day tabs; with nothing bookmarked the dialog says so", async () => {
+    const user = userEvent.setup();
+    render(
+      <div data-theme-root>
+        <ScheduleSection schedule={schedule} sectionId="s1" />
+      </div>,
+    );
+    const share = screen.getByRole("button", { name: "Share my schedule" });
+    const tabs = screen.getByRole("tablist", { name: "Festival day" });
+    expect(share.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await user.click(share);
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(/haven't bookmarked any sessions yet/)).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Create image" })).toBeDisabled();
   });
 
   it("creates a story image of my schedule with my name, then offers the download", async () => {

@@ -6,8 +6,12 @@
   "path": "src/lib/public/image-cdn.ts",
   "purpose": "Build responsive src/srcSet for media-CDN images. Default path serves PRECOMPUTED WebP variants (@shared/image-variants, generated at upload); Cloudflare /cdn-cgi/image is the fallback (precomputed disabled, or onError). Only media-CDN URLs are transformed.",
   "confidence": "verified",
-  "reviewed_hash": "fbb19ac80ab6",
+  "reviewed_hash": "592b83e7fa2e",
   "symbols": {
+    "applyVariantFallback": {
+      "purpose": "Shared fallback step: drop <picture> sources, then CF transform, then the raw original (stage in data-variant-fallback).",
+      "confidence": "verified"
+    },
     "cdnFallbackUrl": {
       "purpose": "The Cloudflare /cdn-cgi/image URL for a width ALWAYS (ignoring the precomputed gate); used by handleImgVariantError to recover a missing variant.",
       "confidence": "verified"
@@ -22,6 +26,10 @@
     },
     "handleImgVariantError": {
       "purpose": "React onError factory: on first error swap img.src to cdnFallbackUrl(original) and clear srcset, guarded by data-fell-back so it fires once (SSR-safe).",
+      "confidence": "verified"
+    },
+    "imgVariantRecoveryRef": {
+      "purpose": "Ref callback: on mount, an <img> that finished without pixels (variant 404 before hydration) runs the same fallback as onError.",
       "confidence": "verified"
     },
     "isMediaCdnUrl": {
@@ -39,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/image-cdn.ts" language="ts" blast_radius="high" current_hash="fbb19ac80ab6" review_status="verified">
+<file_context path="src/lib/public/image-cdn.ts" language="ts" blast_radius="high" current_hash="592b83e7fa2e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -60,6 +68,8 @@
 - [fn] cdnPictureSources (exported) — Build {@link PictureSources} for a media-CDN raster image. [docstring]
 - [fn] cdnFallbackUrl (exported) — The Cloudflare /cdn-cgi/image URL for a width ALWAYS (ignoring the precomputed gate); used by handleImgVariantError to recover a missing variant. [verified]
 - [fn] handleImgVariantError (exported) — React onError factory: on first error swap img.src to cdnFallbackUrl(original) and clear srcset, guarded by data-fell-back so it fires once (SSR-safe). [verified]
+- [fn] imgVariantRecoveryRef (exported) — Ref callback: on mount, an <img> that finished without pixels (variant 404 before hydration) runs the same fallback as onError. [verified]
+- [fn] applyVariantFallback — Shared fallback step: drop <picture> sources, then CF transform, then the raw original (stage in data-variant-fallback). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -81,14 +91,14 @@
 - <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
 - <- src/components/public/navigation/AppHeader.tsx::AppHeader (calls, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
-- <- src/components/public/sections/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
+- <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
 - <- src/components/public/AppScoreboard.tsx (imports, medium)
 - <- src/components/public/BackgroundMedia.tsx (imports, medium)
 - <- src/components/public/CdnPicture.tsx (imports, medium)
 - <- src/components/public/hero/HeroSection.tsx (imports, medium)
 - <- src/components/public/navigation/AppHeader.tsx (imports, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx (imports, medium)
-- <- src/components/public/sections/ShareScheduleDialog.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -100,7 +110,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Pure builders, no window/document at module scope (SSR/hydration-safe) — the only DOM touch is inside `handleImgVariantError`'s returned event handler. Only transforms URLs whose origin === the media CDN; everything else (Supabase, external, blob:/data:, relative /media/ export paths) passes through unchanged. TWO independent gates: `VITE_ENABLE_PRECOMPUTED_VARIANTS === "false"` disables the precomputed-variant path (falls back to Cloudflare); `VITE_ENABLE_CF_IMAGE_RESIZE === "false"` disables the Cloudflare path (falls back to the original URL). Default path = precomputed WebP variants from `@shared/image-variants`; requested display widths are snapped UP to the nearest `VARIANT_WIDTHS` rung so the derived key always exists (the job only produces ladder widths). `cdnImage`'s `profile: "nearLossless"` (logos) instead snaps to `NEAR_LOSSLESS_WIDTHS` (200/400/800) and builds the `.nl.webp` key; the lossy default (photos/hero) is unchanged. `cdnImageSrcSet` stays lossy-only (photos). `cdnPictureSources` returns `{ avif?, webp?, imgSrc, sizes }` for a `<picture>` — precomputed AVIF + WebP variant srcSets (widths snapped/deduped onto the ladder) plus a nearest-WebP-variant `imgSrc`; for non-media/non-raster/precomputed-disabled or the `nearLossless` (logo) profile it omits both srcSets and returns just `imgSrc` (a `cdnImage` CF transform) so the caller renders a bare `<img>`. The `<CdnPicture>` component (src/components/public/CdnPicture.tsx) consumes it and keeps the single `onError={handleImgVariantError}` on the `<img>` (browsers fall through failing `<source>`s to it). The onError fallback (`cdnFallbackUrl`/`handleImgVariantError`) is Cloudflare and profile-agnostic, so it recovers both profiles. `cdnFallbackUrl` ignores the precomputed gate by design. Cloudflare path uses the same-zone form (`{origin}/cdn-cgi/image/<opts>{pathname}{search}`) to avoid double-encoding. Imports `@shared/image-variants`, which file-collector rewrites to `@/shared/...` + collects for exports — keep that module dependency-free. Intended for display images — never wrap a lightbox/download URL, which must stay the full-resolution original.
+Pure builders, no window/document at module scope (SSR/hydration-safe) — the only DOM touch is inside `handleImgVariantError`'s returned event handler. Only transforms URLs whose origin === the media CDN; everything else (Supabase, external, blob:/data:, relative /media/ export paths) passes through unchanged. TWO independent gates: `VITE_ENABLE_PRECOMPUTED_VARIANTS === "false"` disables the precomputed-variant path (falls back to Cloudflare); `VITE_ENABLE_CF_IMAGE_RESIZE === "false"` disables the Cloudflare path (falls back to the original URL). Default path = precomputed WebP variants from `@shared/image-variants`; requested display widths are snapped UP to the nearest `VARIANT_WIDTHS` rung so the derived key always exists (the job only produces ladder widths). `cdnImage`'s `profile: "nearLossless"` (logos) instead snaps to `NEAR_LOSSLESS_WIDTHS` (200/400/800) and builds the `.nl.webp` key; the lossy default (photos/hero) is unchanged. `cdnImageSrcSet` stays lossy-only (photos). `cdnPictureSources` returns `{ avif?, webp?, imgSrc, sizes }` for a `<picture>` — precomputed AVIF + WebP variant srcSets (widths snapped/deduped onto the ladder) plus a nearest-WebP-variant `imgSrc`; for non-media/non-raster/precomputed-disabled or the `nearLossless` (logo) profile it omits both srcSets and returns just `imgSrc` (a `cdnImage` CF transform) so the caller renders a bare `<img>`. The `<CdnPicture>` component (src/components/public/CdnPicture.tsx) consumes it and keeps the single `onError={handleImgVariantError}` on the `<img>` (browsers fall through failing `<source>`s to it). The onError fallback (`cdnFallbackUrl`/`handleImgVariantError`) is Cloudflare and profile-agnostic, so it recovers both profiles; it requests the rendered width × devicePixelRatio (capped at 3x, read from the img's own window) so a missing variant stays sharp on retina screens. `cdnFallbackUrl` ignores the precomputed gate by design. Cloudflare path uses the same-zone form (`{origin}/cdn-cgi/image/<opts>{pathname}{search}`) to avoid double-encoding. Imports `@shared/image-variants`, which file-collector rewrites to `@/shared/...` + collects for exports — keep that module dependency-free. Intended for display images — never wrap a lightbox/download URL, which must stay the full-resolution original.
+- Prerendered images can fail before React hydrates and attaches onError; every <img> using handleImgVariantError also takes ref={imgVariantRecoveryRef(url)} (BackgroundMedia, CdnPicture, HeroSection, NavigationHeader, AppHeader, AppScoreboard's competition logo).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

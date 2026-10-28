@@ -6,7 +6,7 @@
   "path": "server/shared/r2-media.ts",
   "purpose": "Manage authorized media storage, safe remote migration, sanitized SVG writes, and CDN maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "66664c0465ae",
+  "reviewed_hash": "46e04e341e71",
   "symbols": {
     "acquireR2Slot": {
       "purpose": "Acquire one process-wide R2 in-flight slot: resolve immediately when under R2_MAX_INFLIGHT, else queue a waiter resolved on a later release.",
@@ -95,7 +95,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="66664c0465ae" review_status="verified">
+<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="46e04e341e71" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -168,6 +168,7 @@ Reads env vars at module-load time into module-level consts, sourced from `share
 - <- server/web/services/health-checks.ts::runReadinessChecks (calls, medium)
 - <- server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
 - <- server/worker/jobs/transcode-video.ts::handleTranscodeVideo (calls, medium)
+- <- server/worker/services/variant-self-heal.ts::collectPageRasterKeys (calls, medium)
 - <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - <- scripts/backfill-image-variants.ts (imports, medium)
 - <- scripts/migrate-media-prefixes.ts (imports, medium)
@@ -180,6 +181,7 @@ Reads env vars at module-load time into module-level consts, sourced from `share
 - <- server/web/services/health-checks.ts (imports, medium)
 - <- server/worker/jobs/generate-image-variants.ts (imports, medium)
 - <- server/worker/jobs/transcode-video.ts (imports, medium)
+- <- server/worker/services/variant-self-heal.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -202,6 +204,7 @@ Reads env vars at module-load time into module-level consts, sourced from `share
 - shares_data_with <- server/web/services/health-checks.ts (high)
 - shares_data_with <- server/worker/jobs/generate-image-variants.ts (high)
 - shares_data_with <- server/worker/jobs/transcode-video.ts (high) — Streams the same R2 media object (media bucket) identified by key to/from a tempdir; uses getMediaObjectStream, putMediaObjectStream, mediaPublicUrlForKey, purgeMediaCdnCache
+- shares_data_with <- server/worker/services/variant-self-heal.ts (high)
 - shares_data_with <- server/worker/services/webapp-generator.ts (high)
 <!-- AUTO:END shared_state -->
 </shared_state>
@@ -214,6 +217,7 @@ Reads env vars at module-load time into module-level consts, sourced from `share
 - All object-level reads/writes (`getMediaObject`, `headMediaObject`, `mediaObjectExists`, `putMediaObject`, `putMediaObjectStream`) dispatch through `withR2Slot`, a process-wide semaphore capped at `R2_MAX_INFLIGHT` (default 48) held BELOW the client's `maxSockets` (64, r2-client.ts). This must stay below the pool: smithy's `connectionTimeout` starts when a request is queued in the https.Agent, so an ungated caller that exhausts the pool trips a bogus "did not establish a connection" timeout on socket acquisition. `getMediaObjectStream` is gated too, but NOT via a plain `withR2Slot` wrap: since the response body streams out after the function returns, it acquires a slot up front (`acquireR2Slot`) and releases it exactly once on the returned stream's `close`/`error` event (or immediately on an early failure before the stream is handed back) — callers MUST drain or destroy the stream or the slot leaks for the process lifetime. `putMediaObjectStream` uses plain `withR2Slot` like the buffered puts, since `s3.send()` for a PUT doesn't resolve until the whole request body has been sent, so the slot is already held for the socket's entire lifetime. Only the list/delete helpers are intentionally ungated and rely on the remaining headroom.
 - `getMediaObject`'s optional `maxBytes` guard is defense-in-depth, not primary: it checks the declared `ContentLength` before draining the body (fail-fast) AND re-checks the actual buffered length after (belt-and-suspenders, since `ContentLength` can be absent or lie). Callers doing their own pre-flight sizing (e.g. `generate-image-variants.ts`'s `headMediaObject` check) still pass `maxBytes` here rather than relying solely on the HEAD, since the object can grow between the HEAD and the GET.
 - putMediaObject defaults to `public, max-age=31536000, immutable`; only mutable objects (live-scores JSON) pass a short cacheControl.
+- purgeMediaCdnCache sends at most 30 URLs per Cloudflare purge call (API limit), sequentially; never throws.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -236,6 +240,7 @@ Mutation callers must authorize full page prefixes. Source migration defaults co
 - server/web/routes/__tests__/health.test.ts
 - server/web/routes/__tests__/media-transcode.test.ts
 - server/web/routes/__tests__/media.test.ts
+- server/worker/services/__tests__/variant-self-heal.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 `npx vitest run server/shared/__tests__/r2-media.test.ts server/shared/__tests__/r2-media-extended.test.ts server/web/routes/__tests__/media.test.ts server/web/routes/__tests__/media-transcode.test.ts`

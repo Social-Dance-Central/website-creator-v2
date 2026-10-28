@@ -633,28 +633,34 @@ export async function purgeMediaCdnCache(urls: string[]): Promise<void> {
     );
     return;
   }
-  try {
-    const res = await fetch(
-      `https://api.cloudflare.com/client/v4/zones/${zoneId}/purge_cache`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
+  // Cloudflare accepts at most 30 URLs per purge-by-URL call.
+  for (let i = 0; i < urls.length; i += PURGE_BATCH_SIZE) {
+    const files = urls.slice(i, i + PURGE_BATCH_SIZE);
+    try {
+      const res = await fetch(
+        `https://api.cloudflare.com/client/v4/zones/${zoneId}/purge_cache`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ files }),
         },
-        body: JSON.stringify({ files: urls }),
-      },
-    );
-    if (!res.ok) {
-      getLogger().warn(
-        { status: res.status, body: await res.text() },
-        "CDN purge returned non-OK response",
       );
+      if (!res.ok) {
+        getLogger().warn(
+          { status: res.status, body: await res.text() },
+          "CDN purge returned non-OK response",
+        );
+      }
+    } catch (error) {
+      getLogger().warn({ err: error }, "CDN purge failed");
     }
-  } catch (error) {
-    getLogger().warn({ err: error }, "CDN purge failed");
   }
 }
+
+const PURGE_BATCH_SIZE = 30;
 
 // ── List objects ─────────────────────────────────────────────────────────────
 

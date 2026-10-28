@@ -3,10 +3,10 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/components/public/sections/ShareScheduleDialog.tsx",
-  "purpose": "My schedule plugin dialog: visitor name and (when the schedule has teams, i.e. Teams & scores on) team picker, both remembered in localStorage; create the story image (resized CDN backdrop, error detail shown), then share via the Web Share API (Instagram → Story) or download (hidden in an installed iOS app, where it would trap the visitor).",
+  "path": "src/components/public/sections/schedule/ShareScheduleDialog.tsx",
+  "purpose": "My schedule plugin dialog: visitor name and (when the schedule has teams, i.e. Teams & scores on) team picker, both remembered in localStorage; create the story image, then share via the Web Share API (Instagram → Story) or download; resized CDN backdrop, error detail shown, Download hidden in an installed iOS app (where it would trap the visitor).",
   "confidence": "verified",
-  "reviewed_hash": "34a3c0c60405",
+  "reviewed_hash": "c5e7af9df7ea",
   "symbols": {
     "describeError": {
       "purpose": "Short error detail (DOMException name + message) for the error line.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ShareScheduleDialog.tsx" language="tsx" blast_radius="medium" current_hash="34a3c0c60405" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ShareScheduleDialog.tsx" language="tsx" blast_radius="medium" current_hash="c5e7af9df7ea" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -69,10 +69,10 @@
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/lib/public/festival-style.ts::teamColor (calls, medium)
 - -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
+- -> src/lib/public/schedule-canvas.ts::resolveCssColor (calls, medium)
+- -> src/lib/public/schedule-share-image.ts (calls, medium)
 - -> src/lib/public/schedule-share-image.ts::myScheduleDays (calls, medium)
-- -> src/lib/public/schedule-share-image.ts::readStoryTheme (calls, medium)
 - -> src/lib/public/schedule-share-image.ts::renderStoryImage (calls, medium)
-- -> src/lib/public/schedule-share-image.ts::resolveCssColor (calls, medium)
 - -> src/lib/public/schedule-share-image.ts::storyTitle (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/ui/button.tsx (imports, medium)
@@ -89,8 +89,8 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/sections/ScheduleSection.tsx::ScheduleSection (calls, medium)
-- <- src/components/public/sections/ScheduleSection.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

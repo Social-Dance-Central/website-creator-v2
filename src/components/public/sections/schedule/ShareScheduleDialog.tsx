@@ -8,7 +8,7 @@
  * sheet (phones: pick Instagram → Story) or download it. In an installed iOS
  * app (standalone) a download opens the file over the app with no way back, so
  * there the share sheet is the only way out (it offers "Save Image" itself).
- * Opened from the Schedule section's bookmark toolbar. Export-safe.
+ * Opened from the Share button at the top of the Schedule section. Export-safe.
  */
 import { useEffect, useState } from "react";
 import { teamColor } from "@/lib/public/festival-style";
@@ -177,7 +177,9 @@ export default function ShareScheduleDialog({
           Share my schedule
         </DialogTitle>
         <DialogDescription className="text-sm text-muted-foreground">
-          {count === 1 ? "1 session" : `${String(count)} sessions`} as an Instagram story image.
+          {count === 0
+            ? "You haven't bookmarked any sessions yet. Bookmark some, then come back to share your schedule as an Instagram story image."
+            : `${count === 1 ? "1 session" : `${String(count)} sessions`} as an Instagram story image.`}
         </DialogDescription>
 
         <label className="block space-y-1.5 text-sm font-medium">

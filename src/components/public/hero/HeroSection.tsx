@@ -2,7 +2,7 @@ import type React from "react";
 import { toCSS } from "@/lib/colors";
 import { toPlainText } from "@/lib/public/rich-text";
 import { heroHasContentBelowLogo } from "@/lib/public/hero-visibility";
-import { cdnImage, handleImgVariantError } from "@/lib/public/image-cdn";
+import { cdnImage, handleImgVariantError, imgVariantRecoveryRef } from "@/lib/public/image-cdn";
 import { ctaResolutionSections, useCtaAnchorProps } from "@/lib/public/cta-link";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
@@ -48,6 +48,9 @@ interface HeroSectionProps {
   /** Overrides the `hero_height`-derived min-height class (e.g. "min-h-0" for the
    *  app-mode overlay home, where the surrounding screen owns the height). */
   heightClassName?: string;
+  /** Overrides the hero's top padding (default "pt-16"; the app-mode overlay
+   *  home passes a tighter one so the screen fits a phone). */
+  topPaddingClassName?: string;
 }
 
 function getHeightClass(heroHeight: string | undefined): string {
@@ -71,6 +74,7 @@ export function HeroSection({
   scrollIcon = "chevron",
   showBackground = true,
   heightClassName,
+  topPaddingClassName = "pt-16",
 }: HeroSectionProps) {
   const resolvedSections = sections ?? sortedSections ?? [];
   const {
@@ -163,6 +167,7 @@ export function HeroSection({
           alt={page.logo_alt ?? (toPlainText(page.title) || "Logo")}
           decoding="async"
           onError={handleImgVariantError(page.logo)}
+          ref={imgVariantRecoveryRef(page.logo)}
           className="h-24 md:h-32 w-auto mx-auto object-contain"
         />
       </div>
@@ -308,6 +313,7 @@ export function HeroSection({
         <CenteredLayout
           page={page}
           heightClass={heightClass}
+          topPadClass={topPaddingClassName}
           animationClass={animClass}
           animationSpeedClass={animSpeedClass}
           fontHeading={styleSettings.fontHeading}
@@ -328,6 +334,7 @@ export function HeroSection({
       return (
         <SplitLayout
           heightClass={heightClass}
+          topPadClass={topPaddingClassName}
           showMediaCard={showMediaCard}
           hasMedia={hasMedia}
           backgroundNode={backgroundNode}
@@ -342,6 +349,7 @@ export function HeroSection({
       return (
         <RightLayout
           heightClass={heightClass}
+          topPadClass={topPaddingClassName}
           showMediaCard={showMediaCard}
           hasMedia={hasMedia}
           backgroundNode={backgroundNode}
@@ -357,6 +365,7 @@ export function HeroSection({
         <StackedLayout
           page={page}
           heightClass={heightClass}
+          topPadClass={topPaddingClassName}
           showMediaCard={showMediaCard}
           hasMedia={hasMedia}
           animationClass={animClass}
@@ -382,6 +391,7 @@ export function HeroSection({
         <LeftLayout
           page={page}
           heightClass={heightClass}
+          topPadClass={topPaddingClassName}
           animationClass={animClass}
           animationSpeedClass={animSpeedClass}
           fontHeading={styleSettings.fontHeading}
@@ -403,6 +413,7 @@ export function HeroSection({
         <MinimalLayout
           page={page}
           heightClass={heightClass}
+          topPadClass={topPaddingClassName}
           animationClass={animClass}
           animationSpeedClass={animSpeedClass}
           fontHeading={styleSettings.fontHeading}
