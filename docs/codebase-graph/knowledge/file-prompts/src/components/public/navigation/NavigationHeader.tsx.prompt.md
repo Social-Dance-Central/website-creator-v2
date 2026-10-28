@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/NavigationHeader.tsx",
   "purpose": "Render the sticky navigation bar with logo, desktop/mobile nav tree, scroll-progress bar, and optional language switcher, handling both preview-iframe and published-site scroll contexts.",
   "confidence": "verified",
-  "reviewed_hash": "5c7261fcf109",
+  "reviewed_hash": "d8662d49b51a",
   "symbols": {
     "NavigationHeader": {
       "purpose": "Sticky nav component that builds a NavItem tree from sections via useMemo(buildNavItems), tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" blast_radius="medium" current_hash="5c7261fcf109" review_status="verified">
+<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" blast_radius="medium" current_hash="d8662d49b51a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -51,6 +51,7 @@ navItems is built via useMemo from the pure `buildNavItems` (./build-nav-items.t
 - -> src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
 - -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
 - -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
+- -> src/lib/public/image-cdn.ts::imgVariantRecoveryRef (calls, medium)
 - -> src/lib/public/section-navigation.ts::goToSection (calls, medium)
 - -> src/lib/public/section-navigation.ts::sectionHref (calls, medium)
 - -> src/components/public/navigation/build-nav-items.ts (imports, medium)

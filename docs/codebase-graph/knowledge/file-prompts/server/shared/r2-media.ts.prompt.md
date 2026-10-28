@@ -168,6 +168,7 @@ Reads env vars at module-load time into module-level consts, sourced from `share
 - <- server/web/services/health-checks.ts::runReadinessChecks (calls, medium)
 - <- server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
 - <- server/worker/jobs/transcode-video.ts::handleTranscodeVideo (calls, medium)
+- <- server/worker/services/variant-self-heal.ts::collectPageRasterKeys (calls, medium)
 - <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - <- scripts/backfill-image-variants.ts (imports, medium)
 - <- scripts/migrate-media-prefixes.ts (imports, medium)
@@ -180,6 +181,7 @@ Reads env vars at module-load time into module-level consts, sourced from `share
 - <- server/web/services/health-checks.ts (imports, medium)
 - <- server/worker/jobs/generate-image-variants.ts (imports, medium)
 - <- server/worker/jobs/transcode-video.ts (imports, medium)
+- <- server/worker/services/variant-self-heal.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -202,6 +204,7 @@ Reads env vars at module-load time into module-level consts, sourced from `share
 - shares_data_with <- server/web/services/health-checks.ts (high)
 - shares_data_with <- server/worker/jobs/generate-image-variants.ts (high)
 - shares_data_with <- server/worker/jobs/transcode-video.ts (high) — Streams the same R2 media object (media bucket) identified by key to/from a tempdir; uses getMediaObjectStream, putMediaObjectStream, mediaPublicUrlForKey, purgeMediaCdnCache
+- shares_data_with <- server/worker/services/variant-self-heal.ts (high)
 - shares_data_with <- server/worker/services/webapp-generator.ts (high)
 <!-- AUTO:END shared_state -->
 </shared_state>
@@ -236,6 +239,7 @@ Mutation callers must authorize full page prefixes. Source migration defaults co
 - server/web/routes/__tests__/health.test.ts
 - server/web/routes/__tests__/media-transcode.test.ts
 - server/web/routes/__tests__/media.test.ts
+- server/worker/services/__tests__/variant-self-heal.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 `npx vitest run server/shared/__tests__/r2-media.test.ts server/shared/__tests__/r2-media-extended.test.ts server/web/routes/__tests__/media.test.ts server/web/routes/__tests__/media-transcode.test.ts`

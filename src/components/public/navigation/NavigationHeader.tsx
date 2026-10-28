@@ -9,7 +9,7 @@ import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { useSiteNavigate } from "@/components/public/SiteNavigateContext";
 import { goToSection, sectionHref } from "@/lib/public/section-navigation";
 import { useCtaAnchorProps } from "@/lib/public/cta-link";
-import { cdnImage, handleImgVariantError } from "@/lib/public/image-cdn";
+import { cdnImage, handleImgVariantError, imgVariantRecoveryRef } from "@/lib/public/image-cdn";
 import type { Section } from "@/types";
 import type { NavItem } from "./navigation-types";
 import { buildNavItems } from "./build-nav-items";
@@ -506,6 +506,7 @@ export function NavigationHeader({
       alt={logoAlt ?? "Logo"}
       decoding="async"
       onError={handleImgVariantError(logo)}
+      ref={imgVariantRecoveryRef(logo)}
       className="w-auto object-contain"
       style={{ height: `${String(navLogoHeight)}px` }}
     />

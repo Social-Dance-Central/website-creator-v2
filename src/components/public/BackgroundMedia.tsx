@@ -26,7 +26,7 @@
  */
 
 import { focalToObjectPosition } from "@/lib/public/focal-point";
-import { cdnPictureSources, handleImgVariantError } from "@/lib/public/image-cdn";
+import { cdnPictureSources, handleImgVariantError, imgVariantRecoveryRef } from "@/lib/public/image-cdn";
 
 /** Default candidate widths, snapped onto the variant ladder. Full-bleed sizes. */
 const DEFAULT_WIDTHS = [768, 1200, 1600, 2048, 2560];
@@ -63,6 +63,7 @@ function BackgroundImageLayer({
         alt=""
         aria-hidden="true"
         onError={handleImgVariantError(url)}
+        ref={imgVariantRecoveryRef(url)}
         className={`absolute inset-0 w-full h-full object-cover ${visibilityClass}`.trim()}
         style={{ objectPosition: focalToObjectPosition(focal) }}
         loading={eager ? "eager" : "lazy"}

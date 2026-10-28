@@ -6,7 +6,7 @@
   "path": "server/web/services/job-queue.ts",
   "purpose": "Reuse the web pg-boss pool and enqueue every job (singly or in a policy-preserving batch) with an explicit shared queue policy.",
   "confidence": "verified",
-  "reviewed_hash": "4e678181bb2f",
+  "reviewed_hash": "ec80a30dba3a",
   "symbols": {
     "checkQueueConnection": {
       "purpose": "Check SELECT 1 on the shared pool; skip work if aborted before or after lazy startup.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/job-queue.ts" language="ts" blast_radius="medium" current_hash="4e678181bb2f" review_status="verified">
+<file_context path="server/web/services/job-queue.ts" language="ts" blast_radius="medium" current_hash="ec80a30dba3a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -61,6 +61,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/pg-boss-lifecycle.ts::releasePgBoss (calls, medium)
+- -> server/shared/queue-policy.ts::jobInserts (calls, medium)
 - -> server/shared/queue-policy.ts::queuePolicy (calls, medium)
 - -> server/shared/queue-policy.ts::queueRowPolicy (calls, medium)
 - -> server/shared/logger.ts (imports, medium)

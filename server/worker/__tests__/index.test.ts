@@ -35,8 +35,9 @@ const { pgBossStartMock, pgBossStopMock, pgBossCreateQueueMock, pgBossUpdateQueu
     pgBossDbCloseMock: vi.fn().mockResolvedValue(undefined),
   }));
 
-const { handleGenerateExportMock } = vi.hoisted(() => ({
+const { handleGenerateExportMock, pgBossInsertMock } = vi.hoisted(() => ({
   handleGenerateExportMock: vi.fn().mockResolvedValue(undefined),
+  pgBossInsertMock: vi.fn().mockResolvedValue(undefined),
 }));
 const { handlePushToGitHubMock } = vi.hoisted(() => ({
   handlePushToGitHubMock: vi.fn().mockResolvedValue(undefined),
@@ -90,6 +91,7 @@ vi.mock("pg-boss", () => ({
     createQueue = pgBossCreateQueueMock;
     updateQueue = pgBossUpdateQueueMock;
     send = pgBossSendMock;
+    insert = pgBossInsertMock;
     work = pgBossWorkMock;
     offWork = pgBossOffWorkMock;
     getDb = () => ({ opened: true, close: pgBossDbCloseMock });
@@ -313,8 +315,17 @@ describe("worker/index: full mode (valid env)", () => {
     const handler = call?.[call.length - 1] as (jobs: { data: unknown }[]) => Promise<void>;
     await handler([{ data: { jobId: "job-1" } }]);
 
-    // Invoked with only the jobId — no injected enqueue callback anymore.
-    expect(handleGenerateExportMock).toHaveBeenCalledWith("job-1");
+    // Invoked with the jobId plus the variant self-heal enqueue (no push hand-off).
+    expect(handleGenerateExportMock).toHaveBeenCalledWith("job-1", {
+      enqueueImageVariants: expect.any(Function),
+    });
+    const deps = handleGenerateExportMock.mock.calls[0]?.[1] as {
+      enqueueImageVariants: (jobs: object[]) => Promise<void>;
+    };
+    await deps.enqueueImageVariants([{ key: "pages/p/media/a.jpg", pageId: "p", userId: "u" }]);
+    expect(pgBossInsertMock).toHaveBeenCalledWith([
+      expect.objectContaining({ name: "generate-image-variants", data: { key: "pages/p/media/a.jpg", pageId: "p", userId: "u" } }),
+    ]);
     // Nothing is sent to the push-to-github queue from the generate path.
     expect(pgBossSendMock).not.toHaveBeenCalledWith(
       "push-to-github",
@@ -348,7 +359,7 @@ describe("worker/index: full mode (valid env)", () => {
     const call = pgBossWorkMock.mock.calls.find(c => c[0] === "generate-export");
     const handler = call?.[call.length - 1] as (jobs: unknown[]) => Promise<void>;
     await expect(handler([{ data: { jobId: "test-job-id" } }])).rejects.toThrow("generate failed");
-    expect(handleGenerateExportMock).toHaveBeenCalledWith("test-job-id");
+    expect(handleGenerateExportMock).toHaveBeenCalledWith("test-job-id", expect.anything());
   });
 
   it("propagates push failures to pg-boss for retry", async () => {

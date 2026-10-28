@@ -5,6 +5,7 @@ import {
   cdnFallbackUrl,
   cdnPictureSources,
   handleImgVariantError,
+  imgVariantRecoveryRef,
 } from "@/lib/public/image-cdn";
 import type { SyntheticEvent } from "react";
 
@@ -282,5 +283,35 @@ describe("handleImgVariantError (onError fallback inside <picture>)", () => {
     fire(handleImgVariantError(MEDIA), img);
     expect(img.src).toBe(MEDIA);
     expect(img.dataset.variantFallback).toBe("original");
+  });
+});
+
+describe("imgVariantRecoveryRef (variant failed before hydration)", () => {
+  function makeImg(state: { complete: boolean; naturalWidth: number; currentSrc: string }) {
+    const picture = document.createElement("picture");
+    const source = document.createElement("source");
+    source.srcset = `${MEDIA}__w600.v2.avif 600w`;
+    const img = document.createElement("img");
+    picture.append(source, img);
+    for (const [prop, value] of Object.entries(state)) Object.defineProperty(img, prop, { value });
+    return { picture, img };
+  }
+
+  it("runs the fallback for an image that finished without pixels", () => {
+    const { picture, img } = makeImg({ complete: true, naturalWidth: 0, currentSrc: `${MEDIA}__w600.v2.avif` });
+    imgVariantRecoveryRef(MEDIA)(img);
+    expect(picture.querySelectorAll("source")).toHaveLength(0);
+    expect(img.dataset.variantFallback).toBe("cf");
+  });
+
+  it("leaves loaded, still-loading and unmounted images alone", () => {
+    const loaded = makeImg({ complete: true, naturalWidth: 1200, currentSrc: `${MEDIA}__w1200.v2.avif` });
+    const loading = makeImg({ complete: false, naturalWidth: 0, currentSrc: "" });
+    imgVariantRecoveryRef(MEDIA)(loaded.img);
+    imgVariantRecoveryRef(MEDIA)(loading.img);
+    imgVariantRecoveryRef(MEDIA)(null);
+    expect(loaded.img.dataset.variantFallback).toBeUndefined();
+    expect(loading.img.dataset.variantFallback).toBeUndefined();
+    expect(loaded.picture.querySelectorAll("source")).toHaveLength(1);
   });
 });

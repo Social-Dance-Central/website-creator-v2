@@ -51,6 +51,24 @@ export function queuePolicy(queue: string): PgBoss.SendOptions {
 }
 
 /**
+ * `boss.insert()` rows for many same-queue jobs, carrying the send-side policy
+ * (insert() takes no SendOptions). Shared by the web's enqueueMany and the
+ * worker's publish-time variant self-heal.
+ */
+export function jobInserts(queue: QueueName, items: readonly object[]): PgBoss.JobInsert[] {
+  const policy = queuePolicy(queue);
+  return items.map((data) => ({
+    name: queue,
+    data,
+    retryLimit: policy.retryLimit,
+    retryDelay: policy.retryDelay,
+    retryBackoff: policy.retryBackoff,
+    expireInSeconds: policy.expireInSeconds,
+    deadLetter: policy.deadLetter,
+  }));
+}
+
+/**
  * The same policy shaped for `createQueue`/`updateQueue`, plus the one setting
  * that CANNOT be sent per job: `policy`.
  *
