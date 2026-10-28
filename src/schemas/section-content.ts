@@ -238,7 +238,6 @@ export const heroContentSchema = z.object({
   hero_tagline_color: z.string().optional(),
   hero_info_color: z.string().optional(),
   show_hero_logo: z.boolean().optional(),
-  hero_logo_caption: z.string().optional(),
   show_hero_title: z.boolean().optional(),
   show_hero_tagline: z.boolean().optional(),
   show_hero_location: z.boolean().optional(),

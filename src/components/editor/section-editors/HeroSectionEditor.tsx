@@ -125,13 +125,6 @@ export default function HeroSectionEditor({
               />
             ))}
           </div>
-          {boolV("show_hero_logo", false) && (
-            <FieldRow label={t("Logo caption")} help={t("Small line under the logo, e.g. \"presents\"")}>
-              <Input value={str("hero_logo_caption")}
-                onChange={(e) => { set({ hero_logo_caption: e.target.value }); }}
-                placeholder={t("presents")} />
-            </FieldRow>
-          )}
           {boolV("show_hero_scroll_indicator", false) && (
             <FieldRow label={t("Scroll arrow icon")}>
               <Select value={str("hero_scroll_icon") || "chevron"} onValueChange={(v) => { set({ hero_scroll_icon: v }); }}>

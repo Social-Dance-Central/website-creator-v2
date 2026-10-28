@@ -115,7 +115,6 @@ export function HeroSection({
   const heroHeight = page.hero_height ?? "full";
   const showMediaCard = page.show_media_card ?? false;
   const showHeroLogo = page.show_hero_logo ?? false;
-  const logoCaption = page.hero_logo_caption?.trim();
   const showTitle = page.show_hero_title ?? true;
   const showTagline = page.show_hero_tagline ?? true;
   const showLocation = page.show_hero_location ?? true;
@@ -166,19 +165,6 @@ export function HeroSection({
           onError={handleImgVariantError(page.logo)}
           className="h-24 md:h-32 w-auto mx-auto object-contain"
         />
-        {/* Optional small line under the logo ("presents"), in the heading font. */}
-        {logoCaption && (
-          <p
-            className="mt-2 pl-[0.4em] text-[11px] font-semibold uppercase tracking-[0.4em] md:text-xs"
-            style={{
-              color: taglineColor ?? headingColor,
-              fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
-              textShadow: "0 1px 3px rgb(0 0 0 / 0.6)",
-            }}
-          >
-            {logoCaption}
-          </p>
-        )}
       </div>
     ) : null;
 

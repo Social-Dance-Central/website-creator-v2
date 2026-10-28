@@ -237,21 +237,6 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
       <PanelEyebrow>{t("Display")}</PanelEyebrow>
       <DisplayChips page={page} up={up} />
 
-      {(page.show_hero_logo ?? false) && (
-        <FieldRow
-          label={t("Logo caption")}
-          htmlFor="hero_logo_caption"
-          help={t("Small line under the logo, e.g. \"presents\"")}
-        >
-          <Input
-            id="hero_logo_caption"
-            value={tv("hero_logo_caption")}
-            onChange={(e) => { setT("hero_logo_caption", e.target.value); }}
-            placeholder={t("presents")}
-          />
-        </FieldRow>
-      )}
-
       {(page.show_hero_scroll_indicator ?? true) && (
         <FieldRow label={t("Scroll arrow icon")} htmlFor="hero_scroll_icon">
           <Select

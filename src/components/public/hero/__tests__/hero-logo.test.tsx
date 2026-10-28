@@ -65,37 +65,6 @@ describe("hero logo — responsive variant delivery", () => {
     expect(hasLogo).toBe(false);
   });
 
-  it("shows the logo caption under the logo, only while the logo is shown", () => {
-    const page = {
-      id: "p1",
-      owner_id: "o1",
-      title: "T",
-      hero_layout: "centered",
-      show_hero_logo: true,
-      logo: LOGO,
-      hero_logo_caption: "presents",
-    } as Page;
-    const { container, getByText, rerender } = render(<Harness page={page} />);
-    const caption = getByText("presents");
-    // Same block as the logo image, after it.
-    const logo = container.querySelector("img[src*='LOGO_OFFICIAL']")!;
-    expect(caption.parentElement).toBe(logo.parentElement);
-    expect(logo.compareDocumentPosition(caption) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-
-    rerender(<Harness page={{ ...page, show_hero_logo: false }} />);
-    expect(container.textContent).not.toContain("presents");
-  });
-
-  it("renders no caption element for a blank caption", () => {
-    const page = {
-      id: "p1", owner_id: "o1", title: "T", hero_layout: "centered",
-      show_hero_logo: true, logo: LOGO, hero_logo_caption: "   ",
-    } as Page;
-    const { container } = render(<Harness page={page} />);
-    const logo = container.querySelector("img[src*='LOGO_OFFICIAL']")!;
-    expect(logo.parentElement!.querySelector("p")).toBeNull();
-  });
-
   it("adds no trailing margin when the logo is the last visible thing (hidden info stays sr-only)", () => {
     const page = {
       id: "p1", owner_id: "o1", title: "T", tagline: "Tag", location_text: "Amsterdam",

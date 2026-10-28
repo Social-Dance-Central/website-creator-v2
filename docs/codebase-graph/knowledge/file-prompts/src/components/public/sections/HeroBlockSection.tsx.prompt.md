@@ -6,10 +6,10 @@
   "path": "src/components/public/sections/HeroBlockSection.tsx",
   "purpose": "Render a mid-page hero band by building a synthetic Page from section content and delegating to HeroSection, preventing a second h1 and suppressing page-level media bleed.",
   "confidence": "verified",
-  "reviewed_hash": "c6134982cf3f",
+  "reviewed_hash": "ab84fc2908f6",
   "symbols": {
     "HeroBlockSection": {
-      "purpose": "Public section renderer for the 'hero' section type; consumes title, tagline, location_text, start_date, end_date, hero_layout, hero_height, hero_title_color, hero_tagline_color, hero_info_color, show_hero_* flags, hero_logo_caption, CTA fields; inherits colors/fonts/logo from page; renders HeroSection with titleAs (default h2), showScrollIndicator=false, showBackground=false.",
+      "purpose": "Public section renderer for the 'hero' section type; consumes title, tagline, location_text, start_date, end_date, hero_layout, hero_height, hero_title_color, hero_tagline_color, hero_info_color, show_hero_* flags, CTA fields; inherits colors/fonts/logo from page; renders HeroSection with titleAs (default h2), showScrollIndicator=false, showBackground=false.",
       "confidence": "verified"
     }
   },
@@ -19,17 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/HeroBlockSection.tsx" language="tsx" blast_radius="medium" current_hash="c6134982cf3f" review_status="verified">
+<file_context path="src/components/public/sections/HeroBlockSection.tsx" language="tsx" blast_radius="medium" current_hash="ab84fc2908f6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Every hero field is overridden from the section content (unset = undefined), including `hero_logo_caption`, so the page hero's values never leak into a mid-page hero band through the `...page` spread.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HeroBlockSection (exported) — Public section renderer for the 'hero' section type; consumes title, tagline, location_text, start_date, end_date, hero_layout, hero_height, hero_title_color, hero_tagline_color, hero_info_color, show_hero_* flags, hero_logo_caption, CTA fields; inherits colors/fonts/logo from page; renders HeroSection with titleAs (default h2), showScrollIndicator=false, showBackground=false. [verified]
+- [fn] HeroBlockSection (exported) — Public section renderer for the 'hero' section type; consumes title, tagline, location_text, start_date, end_date, hero_layout, hero_height, hero_title_color, hero_tagline_color, hero_info_color, show_hero_* flags, CTA fields; inherits colors/fonts/logo from page; renders HeroSection with titleAs (default h2), showScrollIndicator=false, showBackground=false. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
