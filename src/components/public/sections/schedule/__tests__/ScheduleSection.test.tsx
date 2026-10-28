@@ -278,23 +278,28 @@ describe("ScheduleSection", () => {
       ...teamContent,
       artists: [
         { id: "ana", name: "Ana", photo: "https://cdn.test/ana.webp" },
-        { id: "bo", name: "Bo", photo: "https://cdn.test/bo.webp" },
+        { id: "bo", name: "Bo", photo: "https://cdn.test/bo.webp", size: 150 },
       ],
       sessions: [{ id: "s", dayId: "sat", title: "Team practice", artists: "Ana & Bo", start: "16:15", roomId: "r1", categoryId: "tc", teamId: "red" }],
     });
     render(<ScheduleSection schedule={withArtists} sectionId="s1" />);
     const card = screen.getByRole("button", { name: /Team practice/ });
     // Artists replace the team emblem; each photo is laid out at twice the slot
-    // height, top-aligned, so the slot shows the upper half of the body.
+    // height, top-aligned, so the slot shows the upper half of the body. The
+    // artist's Photo size multiplies that height (Bo at 150% → 300%).
     expect(within(card).queryByAltText("Red Team emblem")).toBeNull();
     const photo = within(card).getByAltText("Ana");
-    expect(photo).toHaveClass("h-[200%]", "top-0", "max-w-none");
+    expect(photo).toHaveClass("top-0", "max-w-none");
+    expect(photo).toHaveStyle({ height: "200%" });
     expect(photo.parentElement).toHaveClass("overflow-hidden");
-    expect(within(card).getByAltText("Bo")).toBeInTheDocument();
+    expect(within(card).getByAltText("Bo")).toHaveStyle({ height: "300%" });
 
     await user.click(card);
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByAltText("Ana")).not.toHaveClass("h-[200%]");
+    // The popup keeps the relative sizes but normalises them so the largest
+    // photo fills the band: Bo 100%, Ana 100/150.
+    expect(within(dialog).getByAltText("Bo")).toHaveStyle({ height: "100%" });
+    expect(within(dialog).getByAltText("Ana")).toHaveStyle({ height: "66.7%" });
   });
 
   it("renders an empty state without days", () => {

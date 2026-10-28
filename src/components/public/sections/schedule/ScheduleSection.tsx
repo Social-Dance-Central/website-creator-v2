@@ -93,7 +93,9 @@ function categoryColor(category: PublicScheduleCategory | undefined): string {
  * at twice the slot's height (natural width), top-aligned and centred, and the
  * slot clips the rest — always exactly the top half, whatever the photo's
  * proportions. In a narrow slot (several artists) the sides are cropped rather
- * than the person shrunk.
+ * than the person shrunk. The artist's "Photo size" (`scale`) multiplies that
+ * height, so a photo framed with lots of air can be enlarged (or a tight one
+ * shrunk) to sit at the same size as the others.
  */
 function HalfBodyPhoto({ artist }: { artist: PublicScheduleArtist }) {
   return (
@@ -102,10 +104,20 @@ function HalfBodyPhoto({ artist }: { artist: PublicScheduleArtist }) {
         src={artist.photo}
         alt={artist.name}
         loading="lazy"
-        className="absolute left-1/2 top-0 h-[200%] w-auto max-w-none -translate-x-1/2"
+        className="absolute left-1/2 top-0 w-auto max-w-none -translate-x-1/2"
+        style={{ height: `${String(200 * artist.scale)}%` }}
       />
     </div>
   );
+}
+
+/**
+ * Popup photo heights: the artists' relative sizes, normalised so the largest
+ * fills the band (nothing overflows or gets its head clipped).
+ */
+function popupPhotoHeight(artist: PublicScheduleArtist, photos: readonly PublicScheduleArtist[]): string {
+  const max = Math.max(...photos.map((p) => p.scale));
+  return `${String(Math.round((artist.scale / max) * 1000) / 10)}%`;
 }
 
 interface SessionCardProps {
@@ -259,6 +271,7 @@ function SessionDialog({
                 alt={artist.name}
                 data-artist-photo={artist.id}
                 className="max-h-full min-w-0 flex-1 object-contain object-bottom"
+                style={{ height: popupPhotoHeight(artist, photos) }}
               />
             )) : team?.emblem && (
               <img
