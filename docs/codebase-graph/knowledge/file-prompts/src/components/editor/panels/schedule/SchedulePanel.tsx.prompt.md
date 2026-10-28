@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/schedule/SchedulePanel.tsx",
-  "purpose": "Editor Schedule tab (app mode): edit the page's Schedule section — sessions (master/detail), days, rooms, categories and display options — or create a Schedule page.",
-  "confidence": "heuristic",
-  "reviewed_hash": "82cb603e1e52",
+  "purpose": "Editor Schedule tab (app mode): edit the page's Schedule section — sessions (master/detail), days, rooms, categories, teams with points (Teams & scores only) and display options.",
+  "confidence": "verified",
+  "reviewed_hash": "e5be8d6b786d",
   "symbols": {
     "createSchedulePage": {
       "purpose": "Add a 'Schedule' page node with a free slug plus a schedule section (starter content) under it, and preview it.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="82cb603e1e52" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="e5be8d6b786d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -71,6 +71,7 @@ Writes go through storeApi.updateSectionContent (default language), the same col
 - -> src/lib/editor/schedule-editing.ts::starterScheduleContent (calls, medium)
 - -> src/lib/page-nodes.ts::assignToPageNodePatch (calls, medium)
 - -> src/lib/page-nodes.ts::newPageNodeOverrides (calls, medium)
+- -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - -> src/lib/public/schedule.ts::sessionsForDay (calls, medium)
 - -> src/lib/public/schedule.ts::toSchedule (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
@@ -85,8 +86,7 @@ Writes go through storeApi.updateSectionContent (default language), the same col
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/InlineTitleInput.tsx (imports, medium)
 - -> src/components/editor/shared/ObjectRow.tsx (imports, medium)
-- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
-- …and 10 more — query the graph parts for the full list
+- …and 12 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

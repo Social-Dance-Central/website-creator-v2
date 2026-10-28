@@ -41,16 +41,25 @@ describe("section-types app-mode-only types", () => {
   });
 
   it("offers them only on app-mode pages", () => {
-    for (const type of FESTIVAL) {
+    for (const type of FESTIVAL.filter((t) => t !== "teams")) {
       expect(values(false)).not.toContain(type);
       expect(values(true)).toContain(type);
       expect(pickerValues as string[]).not.toContain(type);
     }
   });
 
+  it("offers the Teams section only with Teams & scores on", () => {
+    const withTeams = (appMode: boolean) =>
+      Object.values(sectionTypesByCategory(appMode, true)).flat().map((s) => s.value as string);
+    expect(values(true)).not.toContain("teams");
+    expect(withTeams(true)).toContain("teams");
+    expect(withTeams(false)).not.toContain("teams");
+  });
+
   it("keeps every other type in both modes, and never offers deprecated types", () => {
     const regular = values(false);
-    expect(values(true).filter((v) => !FESTIVAL.includes(v))).toEqual(regular);
+    expect(Object.values(sectionTypesByCategory(true, true)).flat().map((s) => s.value as string)
+      .filter((v) => !FESTIVAL.includes(v))).toEqual(regular);
     for (const s of SECTION_TYPE_CONFIGS.filter((c) => c.deprecated)) expect(values(true)).not.toContain(s.value);
   });
 });

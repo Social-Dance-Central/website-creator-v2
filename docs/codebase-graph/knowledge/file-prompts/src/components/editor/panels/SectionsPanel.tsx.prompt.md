@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SectionsPanel.tsx",
   "purpose": "The Sections tab: a master -> detail editor over content sections, assembling hooks + views from ./sections/* (store mirror, selection sync, group toggling, drag-and-drop, detail view).",
   "confidence": "verified",
-  "reviewed_hash": "ad72ef956032",
+  "reviewed_hash": "5e40d6dc755c",
   "symbols": {
     "SectionsPanel": {
       "purpose": "Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" blast_radius="medium" current_hash="ad72ef956032" review_status="verified">
+<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" blast_radius="medium" current_hash="5e40d6dc755c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

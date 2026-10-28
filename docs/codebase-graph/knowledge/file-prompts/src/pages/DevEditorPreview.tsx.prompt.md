@@ -6,7 +6,7 @@
   "path": "src/pages/DevEditorPreview.tsx",
   "purpose": "Mount EditorLayout with an in-memory sample page for DEV-only visual inspection of editor chrome without Supabase auth.",
   "confidence": "verified",
-  "reviewed_hash": "bbb57c0ff030",
+  "reviewed_hash": "4f8a6406fe93",
   "symbols": {
     "DevEditorPreview": {
       "purpose": "default export dev harness component",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" blast_radius="low" current_hash="bbb57c0ff030" review_status="verified">
+<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" blast_radius="low" current_hash="4f8a6406fe93" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,6 +32,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] buildGallerySection — Perf harness: append `?gallery=600` (optionally `&layout=masonry|grid|justified|strip` and `&fit=contain|cover`) to inject a large enhanced-gallery section so the progressive-loading / lazy-image behaviour can be eyeb… [docstring]
 - [fn] buildTicketTailorSection — Perf harness: append `?tickettailor=1` to inject a TicketTailor section below the existing sample sections (so it starts below the fold) — used to eyeball the lazy, scroll-triggered widget-script injection (useInView … [docstring]
+- [fn] applyAppHarness — App-mode harness: append `?app=1` to turn the sample into a festival app with Teams & scores on — five menu pages (one external), a Workshops page holding a Schedule with three scored teams, and an email link in the c… [docstring]
 - [fn] DevEditorPreview (exported) — default export dev harness component [verified]
 <!-- AUTO:END owns -->
 </owns>

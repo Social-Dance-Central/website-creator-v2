@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/select";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
-import { Music, MessageCircle, Pin, AtSign, Share2 } from "lucide-react";
+import { Music, MessageCircle, Pin, AtSign, Mail, Share2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Page, SocialLink } from "@/types";
 import type { EditorStoreApi } from "@/store";
@@ -33,6 +33,7 @@ function platformIcon(platform: string) {
     case "threads": return <AtSign />;
     case "pinterest": return <Pin />;
     case "whatsapp": return <MessageCircle />;
+    case "email": return <Mail />;
     default: return <Share2 />;
   }
 }
@@ -101,6 +102,7 @@ export function SocialLinksEditor({ page, storeApi, hideHeading = false }: Socia
                 <SelectItem value="threads">{t("Threads")}</SelectItem>
                 <SelectItem value="pinterest">{t("Pinterest")}</SelectItem>
                 <SelectItem value="whatsapp">{t("WhatsApp")}</SelectItem>
+                <SelectItem value="email">{t("Email")}</SelectItem>
               </SelectContent>
             </Select>
           ),
@@ -108,7 +110,7 @@ export function SocialLinksEditor({ page, storeApi, hideHeading = false }: Socia
             <Input
               value={link.url}
               onChange={(e) => { updateLink(index, "url", e.target.value); }}
-              placeholder="https://..."
+              placeholder={link.platform === "email" ? "name@example.com" : "https://..."}
               aria-label={t("Social link {{n}} URL", { n: index + 1 })}
               className="h-[30px]"
             />

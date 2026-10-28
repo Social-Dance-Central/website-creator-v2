@@ -112,9 +112,15 @@ describe("AddSectionDialog", () => {
       for (const text of FESTIVAL_DESCRIPTIONS) expect(screen.queryByText(text)).not.toBeInTheDocument();
     });
 
-    it("offers them on an app-mode site", () => {
-      render(<AddSectionDialog open appMode onAdd={vi.fn()} onOpenChange={vi.fn()} />);
+    it("offers them on an app-mode site with Teams & scores on", () => {
+      render(<AddSectionDialog open appMode appTeams onAdd={vi.fn()} onOpenChange={vi.fn()} />);
       for (const text of FESTIVAL_DESCRIPTIONS) expect(screen.getByText(text)).toBeInTheDocument();
+    });
+
+    it("leaves out the Teams section while Teams & scores is off", () => {
+      render(<AddSectionDialog open appMode onAdd={vi.fn()} onOpenChange={vi.fn()} />);
+      expect(screen.getByText("Festival timetable by day and room")).toBeInTheDocument();
+      expect(screen.queryByText("Team cards from your schedule")).not.toBeInTheDocument();
     });
   });
 });

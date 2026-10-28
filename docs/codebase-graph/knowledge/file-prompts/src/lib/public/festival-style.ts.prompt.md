@@ -38,10 +38,12 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/AppScoreboard.tsx::TeamCard (calls, medium)
 - <- src/components/public/sections/ScheduleSection.tsx::SessionCard (calls, medium)
 - <- src/components/public/sections/ScheduleSection.tsx::SessionDialog (calls, medium)
 - <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
 - <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
+- <- src/components/public/AppScoreboard.tsx (imports, medium)
 - <- src/components/public/sections/ScheduleSection.tsx (imports, medium)
 - <- src/components/public/sections/SessionListSection.tsx (imports, medium)
 - <- src/components/public/sections/TeamsSection.tsx (imports, medium)

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/schedule.ts",
-  "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content and derive day order, grid rows, columns, labels and the initial day.",
-  "confidence": "heuristic",
-  "reviewed_hash": "b710ccde7d94",
+  "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content (incl. team points) and derive day order, grid rows, columns, labels and the initial day.",
+  "confidence": "verified",
+  "reviewed_hash": "67c87863bc09",
   "symbols": {
     "isRecord": {
       "purpose": "True for a plain (non-array) object.",
@@ -14,6 +14,14 @@
     },
     "nonEmpty": {
       "purpose": "Trimmed string, or undefined when missing/blank.",
+      "confidence": "verified"
+    },
+    "rankTeams": {
+      "purpose": "Teams sorted by points, highest first; ties keep editor order.",
+      "confidence": "verified"
+    },
+    "scheduleFromSections": {
+      "purpose": "Normalize the page's first Schedule section; { teams: false } drops teams (Teams & scores off).",
       "confidence": "verified"
     },
     "str": {
@@ -27,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="b710ccde7d94" review_status="verified">
+<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="67c87863bc09" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,6 +47,7 @@ Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and
 <!-- AUTO:BEGIN owns -->
 - [fn] isRecord — True for a plain (non-array) object. [verified]
 - [fn] str — Return the value when it is a string, else undefined. [verified]
+- [fn] points — A finite number from a number or numeric string, else 0. [docstring]
 - [fn] nonEmpty — Trimmed string, or undefined when missing/blank. [verified]
 - [fn] itemId — Item id, falling back to a positional id for legacy items without one. [docstring]
 - [fn] toSchedule (exported) — Normalize a schedule section's stored content. [docstring]
@@ -53,7 +62,8 @@ Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and
 - [fn] localIsoDate (exported) — Local `YYYY-MM-DD` for a date (not UTC — the festival day is the visitor's day). [docstring]
 - [fn] initialDayId (exported) — The day to open on: today's festival day if there is one, else the first day. [docstring]
 - [fn] dayTabParts (exported) — Day-tab text: big day-of-month (from `date`) and a short weekday label ("FRI"). [docstring]
-- [fn] scheduleFromSections (exported) — The page's festival data: the first Schedule section (page order), normalized. [docstring]
+- [fn] scheduleFromSections (exported) — Normalize the page's first Schedule section; { teams: false } drops teams (Teams & scores off). [verified]
+- [fn] rankTeams (exported) — Teams sorted by points, highest first; ties keep editor order. [verified]
 - [fn] sessionsForTeam (exported) — A team's sessions across the festival, in day then display order. [docstring]
 - [fn] sessionDayLabel (exported) — The day label a session belongs to ("" when its day is gone). [docstring]
 - [fn] toSessionListItems (exported) — Normalize a Session list section's entries; unknown kinds are dropped. [docstring]
@@ -72,6 +82,8 @@ Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
 - <- src/components/editor/panels/sections/content-group.tsx::buildContentGroup (calls, medium)
 - <- src/components/editor/section-editors/SessionListEditor.tsx::sessionOptionLabel (calls, medium)
+- <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
+- <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/sections/ScheduleSection.tsx::ScheduleSection (calls, medium)
 - <- src/components/public/sections/ScheduleSection.tsx::SessionCard (calls, medium)
 - <- src/components/public/sections/ScheduleSection.tsx::SessionDialog (calls, medium)
@@ -83,6 +95,8 @@ Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and
 - <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
 - <- src/components/editor/section-editors/section-editor-props.ts (imports, medium)
 - <- src/components/editor/section-editors/SessionListEditor.tsx (imports, medium)
+- <- src/components/public/AppScoreboard.tsx (imports, medium)
+- <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/sections/ScheduleSection.tsx (imports, medium)
 - <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
 - <- src/components/public/sections/SessionListSection.tsx (imports, medium)

@@ -6,6 +6,7 @@ import {
   groupRows,
   initialDayId,
   localIsoDate,
+  rankTeams,
   rowTime,
   scheduleFromSections,
   sessionDayLabel,
@@ -171,7 +172,7 @@ describe("teams", () => {
   it("normalizes teams and drops links to missing ones", () => {
     const schedule = toSchedule(content);
     expect(schedule.teams).toEqual([
-      { id: "pir", name: "Piroufae", fullName: "Piroufae", tagline: undefined, color: "#1FAF7B", emblem: undefined, logo: undefined, background: undefined },
+      { id: "pir", name: "Piroufae", fullName: "Piroufae", tagline: undefined, color: "#1FAF7B", emblem: undefined, logo: undefined, background: undefined, points: 0 },
       expect.objectContaining({ id: "team-1", name: "No id", fullName: "No id" }),
     ]);
     expect(schedule.sessions.find((s) => s.id === "c")?.teamId).toBeUndefined();
@@ -191,6 +192,36 @@ describe("teams", () => {
     ];
     expect(scheduleFromSections(sections).teams[0]?.id).toBe("pir");
     expect(scheduleFromSections(undefined).days).toEqual([]);
+  });
+
+  it("drops teams and session team links when teams are off", () => {
+    const sections = [{ type: "schedule", sort_order: 0, content }];
+    const schedule = scheduleFromSections(sections, { teams: false });
+    expect(schedule.teams).toEqual([]);
+    expect(schedule.sessions.every((s) => s.teamId === undefined)).toBe(true);
+  });
+
+  it("reads points from numbers and numeric strings, else 0", () => {
+    const schedule = toSchedule({
+      teams: [
+        { id: "a", name: "A", points: 12 },
+        { id: "b", name: "B", points: "30" },
+        { id: "c", name: "C", points: "lots" },
+        { id: "d", name: "D", points: Number.NaN },
+      ],
+    });
+    expect(schedule.teams.map((t) => t.points)).toEqual([12, 30, 0, 0]);
+  });
+
+  it("ranks teams by points, ties keeping the editor order", () => {
+    const schedule = toSchedule({
+      teams: [
+        { id: "a", name: "A", points: 5 },
+        { id: "b", name: "B", points: 9 },
+        { id: "c", name: "C", points: 5 },
+      ],
+    });
+    expect(rankTeams(schedule.teams).map((t) => t.id)).toEqual(["b", "a", "c"]);
   });
 });
 
