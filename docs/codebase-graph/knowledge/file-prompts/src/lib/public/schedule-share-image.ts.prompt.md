@@ -110,9 +110,9 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/sections/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
-- <- src/components/public/sections/ScheduleSection.tsx (imports, medium)
-- <- src/components/public/sections/ShareScheduleDialog.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleSection.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -137,7 +137,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/components/public/sections/__tests__/ScheduleSection.test.tsx
+- src/components/public/sections/schedule/__tests__/ScheduleSection.test.tsx
 - src/lib/public/__tests__/schedule-share-image.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

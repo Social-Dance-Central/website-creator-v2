@@ -86,7 +86,7 @@
 - <- src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
 - <- src/components/editor/shared/DividerSelector.tsx::DividerSelector (calls, medium)
 - <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
-- …and 81 more — query the graph parts for the full list
+- …and 84 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

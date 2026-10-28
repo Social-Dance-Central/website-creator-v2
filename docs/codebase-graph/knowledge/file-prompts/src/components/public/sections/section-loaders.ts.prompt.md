@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/section-loaders.ts",
   "purpose": "Register every renderable section's typed lazy import and prefetch all public section chunks during browser idle time.",
   "confidence": "verified",
-  "reviewed_hash": "67e84d8c5a62",
+  "reviewed_hash": "ddba73e3844b",
   "symbols": {
     "warmSectionChunks": {
       "purpose": "Prefetch every registered public section chunk once during browser idle time.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/section-loaders.ts" language="ts" blast_radius="medium" current_hash="67e84d8c5a62" review_status="verified">
+<file_context path="src/components/public/sections/section-loaders.ts" language="ts" blast_radius="medium" current_hash="ddba73e3844b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,7 +53,7 @@
 - -> src/components/public/sections/LocationSection.tsx (imports, medium)
 - -> src/components/public/sections/PageMenuSection.tsx (imports, medium)
 - -> src/components/public/sections/PricingSection.tsx (imports, medium)
-- -> src/components/public/sections/ScheduleSection.tsx (imports, medium)
+- -> src/components/public/sections/schedule/ScheduleSection.tsx (imports, medium)
 - -> src/components/public/sections/ScriptSection.tsx (imports, medium)
 - -> src/components/public/sections/SessionListSection.tsx (imports, medium)
 - -> src/components/public/sections/ShortcodeSection.tsx (imports, medium)

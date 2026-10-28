@@ -36,6 +36,7 @@ import { isHeroEffectivelyVisible } from "@/lib/public/hero-visibility";
 import { FooterSection } from "./FooterSection";
 import { AppFooter } from "./AppFooter";
 import { AppHeader } from "./navigation/AppHeader";
+import { HeaderActionsSlotProvider } from "./navigation/header-actions-slot";
 import { resolveAppConfig } from "@/lib/public/app-config";
 import { CookieConsent } from "./CookieConsent";
 import { CookieBanner } from "./CookieBanner";
@@ -112,6 +113,8 @@ export function PageChrome({
     <PreviewNavProvider value={previewNavValue}>
     <SiteBaseUrlProvider value={page.canonical_url ?? null}>
     <PublicLanguageProvider value={currentLanguage}>
+    {/* Generic header actions slot: sections/plugins may portal controls into the app header. */}
+    <HeaderActionsSlotProvider available={!hideNav && useAppHeader}>
     <div
       // Portalled UI (e.g. the Schedule session popup) mounts inside this element
       // so it inherits the theme variables and fonts below.
@@ -221,6 +224,7 @@ export function PageChrome({
         </>
       )}
     </div>
+    </HeaderActionsSlotProvider>
     </PublicLanguageProvider>
     </SiteBaseUrlProvider>
     </PreviewNavProvider>

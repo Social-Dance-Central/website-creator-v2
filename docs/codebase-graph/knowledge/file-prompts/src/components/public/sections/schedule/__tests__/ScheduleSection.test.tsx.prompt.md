@@ -3,8 +3,8 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/components/public/sections/__tests__/ScheduleSection.test.tsx",
-  "purpose": "Tests the public Schedule section: today's day, room grid placement, legend, session popup + device bookmarks, my-schedule filter, toggles off, empty state, axe.",
+  "path": "src/components/public/sections/schedule/__tests__/ScheduleSection.test.tsx",
+  "purpose": "Covers ScheduleSection: day tabs, room grid, popup, inline my-schedule toolbar, top Share button, story-image creation with name/team, bookmarks off.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],
@@ -13,11 +13,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/ScheduleSection.test.tsx" language="tsx" template="light">
+<file_context path="src/components/public/sections/schedule/__tests__/ScheduleSection.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->
-- src/components/public/sections/ScheduleSection.tsx
+- src/components/public/sections/schedule/ScheduleSection.tsx
 - src/hooks/public/use-schedule-bookmarks.ts
 - src/lib/public/schedule-share-image.ts
 - src/lib/public/schedule.ts
@@ -26,6 +26,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Inline (no header slot) behaviour; header-slot behaviour is in ScheduleSection.header.test.tsx.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

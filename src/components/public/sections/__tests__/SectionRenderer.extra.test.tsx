@@ -264,7 +264,7 @@ const FESTIVAL_CONTENT = {
 
 const TEAMS_ON = { app_mode: true, app_teams: true };
 
-async function renderWithPage(section: Section, pageExtra: Record<string, unknown> = TEAMS_ON) {
+async function renderWithPage(section: Section, pageExtra: Record<string, unknown> = TEAMS_ON, isPreview = false) {
   const page = { id: "p1", ...pageExtra, sections: [makeSection(SECTION_TYPE.SCHEDULE, FESTIVAL_CONTENT, { id: "sched" }), section] };
   let result!: ReturnType<typeof render>;
   await act(async () => {
@@ -274,6 +274,7 @@ async function renderWithPage(section: Section, pageExtra: Record<string, unknow
         page={page as never}
         effectiveColors={EFFECTIVE_COLORS}
         styleSettings={STYLE_SETTINGS}
+        isPreview={isPreview}
       />,
     );
   });
@@ -303,6 +304,8 @@ describe("SectionRenderer — festival sections", () => {
   });
 
   it("offers my-schedule bookmarks by default, and none with the My schedule plugin off", async () => {
+    // Already-seen tutorial: its popup would otherwise hide the page from the accessibility tree.
+    localStorage.setItem("schedule-tutorial-seen", "1");
     const on = await renderWithPage(makeSection(SECTION_TYPE.SCHEDULE, FESTIVAL_CONTENT, { id: "sched" }), { app_mode: true });
     await waitFor(() => {
       expect(on.getByRole("button", { name: /^My schedule/ })).toBeInTheDocument();
@@ -317,6 +320,23 @@ describe("SectionRenderer — festival sections", () => {
       expect(off.container.querySelector('[data-schedule-session="styling"]')).not.toBeNull();
     });
     expect(off.queryByRole("button", { name: /^My schedule/ })).not.toBeInTheDocument();
+  });
+
+  it("shows the first-visit schedule tutorial on public pages but never in the editor preview", async () => {
+    localStorage.clear();
+    const sched = makeSection(SECTION_TYPE.SCHEDULE, FESTIVAL_CONTENT, { id: "sched" });
+    const preview = await renderWithPage(sched, { app_mode: true }, true);
+    await waitFor(() => {
+      expect(preview.container.querySelector('[data-schedule-session="styling"]')).not.toBeNull();
+    });
+    expect(preview.queryByRole("dialog")).not.toBeInTheDocument();
+    preview.unmount();
+
+    const pub = await renderWithPage(sched, { app_mode: true });
+    await waitFor(() => {
+      expect(pub.getByRole("dialog", { name: "Plan your schedule!" })).toBeInTheDocument();
+    });
+    localStorage.clear();
   });
 
   it("renders teams from the page's schedule", async () => {
