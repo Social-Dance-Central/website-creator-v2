@@ -257,6 +257,26 @@ describe("handleImgVariantError (onError fallback inside <picture>)", () => {
     expect(img.dataset.variantFallback).toBe("cf");
   });
 
+  it("asks the CF transform for the rendered width times the pixel density (capped at 3x)", () => {
+    const { img } = makePicture();
+    Object.defineProperty(img, "width", { value: 320, configurable: true });
+    const win = img.ownerDocument.defaultView!;
+    const original = win.devicePixelRatio;
+    try {
+      Object.defineProperty(win, "devicePixelRatio", { value: 2, configurable: true });
+      fire(handleImgVariantError(MEDIA), img);
+      expect(img.src).toBe(cdnFallbackUrl(MEDIA, 640));
+
+      const { img: img4x } = makePicture();
+      Object.defineProperty(img4x, "width", { value: 320, configurable: true });
+      Object.defineProperty(win, "devicePixelRatio", { value: 4, configurable: true });
+      fire(handleImgVariantError(MEDIA), img4x);
+      expect(img4x.src).toBe(cdnFallbackUrl(MEDIA, 960));
+    } finally {
+      Object.defineProperty(win, "devicePixelRatio", { value: original, configurable: true });
+    }
+  });
+
   it("falls back to the raw original on a second error (CF transform also failed)", () => {
     const { img } = makePicture();
     const handler = handleImgVariantError(MEDIA);

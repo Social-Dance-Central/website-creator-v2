@@ -71,6 +71,7 @@
 - <- server/web/middleware/request-logger.ts::requestLogger (calls, medium)
 - <- server/web/routes/diagnostics.ts (calls, medium)
 - <- server/web/routes/exports.ts (calls, medium)
+- <- server/web/routes/exports.ts::competitionLogoUrls (calls, medium)
 - <- server/web/routes/forms.ts (calls, medium)
 - <- server/web/routes/github.ts (calls, medium)
 - <- server/web/routes/live-scores.ts (calls, medium)
@@ -83,8 +84,7 @@
 - <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
 - <- server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
 - <- server/worker/jobs/push-to-github.ts::handlePushToGitHub (calls, medium)
-- <- server/worker/jobs/transcode-video.ts::handleTranscodeVideo (calls, medium)
-- …and 41 more — query the graph parts for the full list
+- …and 42 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

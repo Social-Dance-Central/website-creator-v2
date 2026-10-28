@@ -51,8 +51,8 @@
       "scopes": [
         "server/"
       ],
-      "node_count": 510,
-      "edge_count": 620
+      "node_count": 511,
+      "edge_count": 621
     },
     {
       "file": "graph.part-07.json",
@@ -69,10 +69,10 @@
       "api_endpoint": 19,
       "class": 9,
       "file": 956,
-      "function": 1546
+      "function": 1547
     },
     "edges_by_relationship": {
-      "calls": 2561,
+      "calls": 2562,
       "imports": 2945,
       "instantiates": 2,
       "shares_data_with": 118
