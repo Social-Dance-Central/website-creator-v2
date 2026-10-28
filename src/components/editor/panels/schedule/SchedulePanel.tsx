@@ -11,7 +11,7 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, CalendarPlus, Clock, DoorOpen, Eye, Palette, Plus, Radio, Settings2, Shield, UserRound } from "lucide-react";
+import { CalendarDays, CalendarPlus, Clock, DoorOpen, Eye, Images, Palette, Plus, Radio, Settings2, Shield, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/editor/shared/PanelSection";
@@ -45,6 +45,7 @@ import { useUIStore } from "@/store/ui-store";
 import type { EditorStoreApi } from "@/store";
 import type { Page, ScheduleSession, Section } from "@/types";
 import { SessionDetail } from "./SessionDetail";
+import { InstagramExport } from "./InstagramExport";
 
 interface SchedulePanelProps {
   page: Page;
@@ -123,6 +124,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
     storeApi.getState().updateSectionContent(section.id, patch);
   };
 
+  const exportBackground = typeof raw.export_background === "string" ? raw.export_background : "";
   const editingSession = content.sessions.find((s) => s.id === editingSessionId);
   if (editingSession) {
     return (
@@ -588,6 +590,22 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
               />
             )}
           </div>
+        </PanelGroup>
+
+        <PanelGroup
+          title={t("Instagram export")}
+          icon={Images}
+          summary={exportBackground ? t("Custom background") : t("Theme background")}
+        >
+          <InstagramExport
+            pageId={page.id}
+            pageSlug={page.slug ?? ""}
+            schedule={teamsOn ? schedule : { ...schedule, teams: [] }}
+            background={exportBackground}
+            onBackgroundChange={(url) => { update({ export_background: url }); }}
+            appName={app.name}
+            logo={page.logo}
+          />
         </PanelGroup>
       </PanelList>
     </div>

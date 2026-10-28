@@ -1,0 +1,289 @@
+import { describe, expect, it } from "vitest";
+import { sessionsForDay, toSchedule } from "@/lib/public/schedule";
+import type { CanvasOp, CanvasTheme, MeasureText } from "@/lib/public/schedule-canvas";
+import {
+  MIN_SCALE,
+  OTHER_BAND,
+  POSTER_SIZES,
+  groupByCategory,
+  layoutDayPoster,
+  posterDate,
+  type PosterFormat,
+  type PosterInput,
+} from "../schedule-poster";
+
+/** 0.5em per character: deterministic stand-in for canvas measureText. */
+const measure: MeasureText = (text, font) => text.length * Number(/(\d+)px/.exec(font)?.[1] ?? 10) * 0.5;
+
+const theme: CanvasTheme = { background: "rgb(0, 0, 0)", gradientEnd: "rgb(17, 17, 17)", glow: "rgb(0, 255, 255)", card: "rgb(17, 17, 17)", text: "#fff", cardText: "#eee", muted: "#999", accent: "#f0f", headingFont: "H", bodyFont: "B" };
+
+interface RawSession { id: string; title: string; artists?: string; start: string; end?: string; roomId?: string; categoryId?: string; location?: string }
+
+const CATEGORIES = [
+  { id: "ws", label: "Workshops", color: "#4B36A0" },
+  { id: "adv", label: "Special adventure" },
+  { id: "party", label: "Party", color: "#762D76" },
+];
+
+function build(sessions: RawSession[], extra: Record<string, unknown> = {}): PosterInput {
+  const schedule = toSchedule({
+    days: [{ id: "fri", label: "Friday", date: "2026-11-27" }],
+    rooms: [{ id: "r1", name: "Room 1" }, { id: "r2", name: "Room 2" }],
+    categories: CATEGORIES,
+    sessions: sessions.map((s) => ({ dayId: "fri", artists: "", roomId: "r1", ...s })),
+    ...extra,
+  });
+  const day = schedule.days[0];
+  if (!day) throw new Error("no day");
+  return { day, sessions: sessionsForDay(schedule.sessions, day.id), schedule, theme, eyebrow: "Fest 2026", categoryColor: (c) => c.color };
+}
+
+/** `n` sessions 20 minutes apart, cycling the categories. */
+function many(n: number, withCategories = true): RawSession[] {
+  return Array.from({ length: n }, (_, i) => {
+    const m = 8 * 60 + i * 20;
+    const at = (x: number) => `${String(Math.floor(x / 60) % 24).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`;
+    return {
+      id: `s${String(i)}`,
+      title: `Workshop number ${String(i)}`,
+      artists: "Ana & Leo",
+      start: at(m),
+      end: at(m + 15),
+      categoryId: withCategories ? ["ws", "adv", "party"][i % 3] : undefined,
+    };
+  });
+}
+
+const texts = (ops: CanvasOp[]) => ops.flatMap((op) => (op.kind === "text" ? [op] : []));
+const textOf = (ops: CanvasOp[]) => texts(ops).map((t) => t.text);
+const cells = (ops: CanvasOp[]) =>
+  ops.filter((op): op is Extract<CanvasOp, { kind: "rect" }> => op.kind === "rect" && op.alpha === 0.92);
+const bands = (ops: CanvasOp[]) =>
+  ops.filter((op): op is Extract<CanvasOp, { kind: "rect" }> => op.kind === "rect" && op.w === 936 && op.alpha !== 0.92);
+const pageOps = (input: PosterInput, format: PosterFormat = "post", page = 0) =>
+  layoutDayPoster(input, measure, POSTER_SIZES[format]).pages[page]?.layout.ops ?? [];
+
+describe("layoutDayPoster: structure", () => {
+  it("defaults to the 4:5 post, with the story as the other format", () => {
+    expect(POSTER_SIZES.post).toEqual({ width: 1080, height: 1350 });
+    expect(POSTER_SIZES.story).toEqual({ width: 1080, height: 1920 });
+  });
+
+  it("centres the title SCHEDULE, then the day, then its date; no festival-name line above the title", () => {
+    const ops = pageOps(build(many(3)));
+    const t = texts(ops);
+    const title = t.find((x) => x.text === "SCHEDULE");
+    const day = t.find((x) => x.text === "FRIDAY");
+    const date = t.find((x) => x.text === "27 NOVEMBER");
+    expect(title?.align).toBe("center");
+    expect(title?.x).toBe(540);
+    expect(day?.y).toBeGreaterThan(title?.y ?? 0);
+    expect(date?.y).toBeGreaterThan(day?.y ?? 0);
+    // The app name only appears in the footer (below the table), never above the title.
+    const name = t.find((x) => x.text === "FEST 2026");
+    expect(name?.align).toBe("left");
+    expect(name?.y).toBeGreaterThan(1200);
+  });
+
+  it("groups by category in order of the earliest session, uncategorised last as Other", () => {
+    const groups = groupByCategory(build([
+      { id: "a", title: "A", start: "09:00", categoryId: "party" },
+      { id: "b", title: "B", start: "10:00" },
+      { id: "c", title: "C", start: "11:00", categoryId: "ws" },
+      { id: "d", title: "D", start: "12:00", categoryId: "party" },
+      { id: "e", title: "E", start: "08:00", categoryId: "adv" },
+    ]));
+    expect(groups.map((g) => g.label)).toEqual(["Special adventure", "Party", "Workshops", OTHER_BAND]);
+    expect(groups.find((g) => g.label === "Party")?.sessions.map((s) => s.id)).toEqual(["a", "d"]);
+
+    const ops = pageOps(build([
+      { id: "b", title: "B", start: "10:00" },
+      { id: "c", title: "C", start: "11:00", categoryId: "ws" },
+    ]));
+    expect(textOf(ops)).toEqual(expect.arrayContaining(["WORKSHOPS", "OTHER"]));
+    expect(textOf(ops).indexOf("WORKSHOPS")).toBeLessThan(textOf(ops).indexOf("OTHER"));
+    // Full-width, centred, uppercase band labels.
+    expect(bands(ops)).toHaveLength(2);
+    expect(texts(ops).find((x) => x.text === "WORKSHOPS")?.align).toBe("center");
+  });
+
+  it("draws no bands at all when no session that day has a category", () => {
+    const input = build(many(4, false));
+    expect(groupByCategory(input)).toHaveLength(1);
+    const ops = pageOps(input);
+    expect(bands(ops)).toHaveLength(0);
+    expect(textOf(ops)).not.toContain("OTHER");
+    expect(cells(ops)).toHaveLength(8); // 4 rows × (time cell + content cell)
+  });
+
+  it("makes each session a row of two cells: a fixed-width time cell with the time centred both ways, and a centred content cell", () => {
+    const ops = pageOps(build([{ id: "a", title: "Hear it", artists: "Jaden", start: "18:00", end: "20:00", categoryId: "ws" }]));
+    const [time, content] = cells(ops);
+    expect(time).toBeDefined();
+    expect(content).toBeDefined();
+    if (!time || !content) return;
+    expect(time.x).toBe(72);
+    expect(time.w).toBe(Math.round(936 * 0.28));
+    expect(content.x).toBeGreaterThan(time.x + time.w); // a gap between the cells
+    expect(content.x + content.w).toBe(72 + 936);
+    expect(content.y).toBe(time.y);
+    expect(content.h).toBe(time.h);
+
+    const t = texts(ops).find((x) => x.text === "18:00-20:00");
+    expect(t?.align).toBe("center");
+    expect(t?.x).toBe(time.x + time.w / 2);
+    // Vertically centred in the cell (the baseline sits a little below the middle).
+    expect(Math.abs((t?.y ?? 0) - (time.y + time.h / 2))).toBeLessThan(time.h / 4);
+
+    const title = texts(ops).find((x) => x.text === "Hear it");
+    const artists = texts(ops).find((x) => x.text === "Jaden");
+    expect(title?.align).toBe("center");
+    expect(title?.x).toBe(content.x + content.w / 2);
+    expect(artists?.x).toBe(content.x + content.w / 2);
+    expect(artists?.y).toBeGreaterThan(title?.y ?? 0);
+    // Artists in a lighter weight than the title.
+    expect(title?.font).toMatch(/^800 /);
+    expect(artists?.font).toMatch(/^500 /);
+  });
+
+  it("wraps a long title over several centred lines and grows both cells to match", () => {
+    const long = "Magical City Tour Through Amsterdam: Meet in Front of Central Station (14:30 at CanDance)";
+    const ops = pageOps(build([{ id: "a", title: long, artists: "Guide", start: "14:30", categoryId: "adv" }]));
+    const lines = texts(ops).filter((x) => long.includes(x.text) && x.text.length > 5);
+    expect(lines.length).toBeGreaterThan(1);
+    expect(new Set(lines.map((l) => l.x)).size).toBe(1);
+    const [time, content] = cells(ops);
+    expect(time?.h).toBe(content?.h);
+    expect(content?.h).toBeGreaterThan(120);
+  });
+
+  it("shows the place only with more than one room or the session's own location", () => {
+    const oneRoom = build([{ id: "a", title: "A", start: "10:00" }], { rooms: [{ id: "r1", name: "Room 1" }] });
+    expect(textOf(pageOps(oneRoom))).not.toContain("Room 1");
+    const located = build([{ id: "a", title: "A", start: "10:00", location: "Rooftop" }], { rooms: [{ id: "r1", name: "Room 1" }] });
+    expect(textOf(pageOps(located))).toContain("Rooftop");
+    const multi = build([{ id: "a", title: "A", start: "10:00", roomId: "r2" }]);
+    const place = texts(pageOps(multi)).find((x) => x.text === "Room 2");
+    expect(place).toBeDefined();
+    expect(place?.align).toBe("center");
+  });
+
+  it("puts the logo (else the name) on the footer's left and Powered by + the SDC symbol on its right", () => {
+    const withLogo = pageOps({ ...build(many(2)), images: { logo: { width: 400, height: 100 }, poweredBy: { width: 64, height: 64 } } });
+    const logo = withLogo.find((op) => op.kind === "image" && op.key === "logo");
+    expect(logo && logo.kind === "image" ? logo.x : 0).toBe(72);
+    expect(textOf(withLogo)).not.toContain("FEST 2026");
+    expect(withLogo.some((op) => op.kind === "image" && op.key === "poweredBy")).toBe(true);
+    const powered = texts(withLogo).find((x) => x.text === "Powered by Social Dance Central");
+    expect(powered?.align).toBe("right");
+    expect(powered?.x).toBe(1080 - 72);
+  });
+
+  it("uses the uploaded background under the share image's scrim, else the theme gradient", () => {
+    const withBg = pageOps({ ...build(many(3)), images: { background: { width: 2000, height: 1000 } } });
+    expect(withBg.some((op) => op.kind === "image" && op.key === "background" && op.w === 1080 && op.h === 1350)).toBe(true);
+    expect(withBg.some((op) => op.kind === "scrim")).toBe(true);
+    expect(withBg.some((op) => op.kind === "gradient")).toBe(false);
+    const without = pageOps(build(many(3)));
+    expect(without.some((op) => op.kind === "gradient")).toBe(true);
+    expect(without.some((op) => op.kind === "scrim")).toBe(false);
+  });
+
+  it("tints a band with its category colour (white text), or frosts it when the category has none", () => {
+    const ops = pageOps(build([
+      { id: "a", title: "A", start: "10:00", categoryId: "ws" },
+      { id: "b", title: "B", start: "11:00", categoryId: "adv" },
+    ]));
+    const [first, second] = bands(ops);
+    expect(first?.fill).toBe("#4B36A0");
+    expect(second?.alpha).toBe(0.72); // no colour → frosted card
+    expect(second?.stroke).toBe(theme.cardText);
+    expect(texts(ops).find((x) => x.text === "SPECIAL ADVENTURE")?.fill).toBe(theme.cardText);
+  });
+});
+
+describe("layoutDayPoster: fit", () => {
+  it.each<PosterFormat>(["post", "story"])("is exactly the %s size, every page", (format) => {
+    const size = POSTER_SIZES[format];
+    for (const input of [build(many(2)), build(many(18)), build(many(90))]) {
+      for (const page of layoutDayPoster(input, measure, size).pages) {
+        expect(page.layout.width).toBe(size.width);
+        expect(page.layout.height).toBe(size.height);
+      }
+    }
+  });
+
+  it("keeps full size for a short day and shrinks the scale as sessions grow, until it splits", () => {
+    const runs = [2, 4, 6, 8].map((n) => layoutDayPoster(build(many(n)), measure, POSTER_SIZES.post));
+    const scales = runs.map((r) => r.scale);
+    expect(scales[0]).toBe(1);
+    for (let i = 1; i < scales.length; i++) expect(scales[i] ?? 0).toBeLessThanOrEqual(scales[i - 1] ?? 0);
+    expect(Math.min(...scales)).toBeGreaterThanOrEqual(MIN_SCALE);
+    expect(runs.find((r) => r.pages.length === 1 && r.scale < 1)).toBeDefined();
+    const split = layoutDayPoster(build(many(40)), measure, POSTER_SIZES.post);
+    expect(split.pages.length).toBeGreaterThan(1);
+    expect(split.scale).toBeGreaterThanOrEqual(MIN_SCALE);
+  });
+
+  it("splits into pages that keep the title SCHEDULE and number the day, each session on exactly one page", () => {
+    const { pages } = layoutDayPoster(build(many(40)), measure, POSTER_SIZES.post);
+    const n = pages.length;
+    expect(pages.map((p) => p.label)).toEqual(pages.map((_, i) => `FRIDAY ${String(i + 1)}/${String(n)}`));
+    for (const page of pages) {
+      expect(textOf(page.layout.ops)).toContain("SCHEDULE");
+      expect(textOf(page.layout.ops)).toContain(page.label);
+    }
+    const titles = pages.flatMap((p) => textOf(p.layout.ops)).filter((t) => t.startsWith("Workshop number"));
+    expect(titles).toHaveLength(40);
+    expect(new Set(titles).size).toBe(40);
+  });
+
+  it("repeats the category band at the top of the next page with (cont.) when its rows continue", () => {
+    const sessions = many(40).map((s) => ({ ...s, categoryId: "ws" }));
+    const { pages } = layoutDayPoster(build(sessions), measure, POSTER_SIZES.post);
+    expect(pages.length).toBeGreaterThan(1);
+    expect(textOf(pages[0]?.layout.ops ?? [])).toContain("WORKSHOPS");
+    expect(textOf(pages[0]?.layout.ops ?? [])).not.toContain("WORKSHOPS (cont.)");
+    for (const page of pages.slice(1)) {
+      expect(textOf(page.layout.ops)).toContain("WORKSHOPS (cont.)");
+    }
+  });
+
+  it("never draws outside the canvas or into the footer, whatever the content", () => {
+    for (const format of ["post", "story"] as const) {
+      const size = POSTER_SIZES[format];
+      const footerTop = size.height - (format === "story" ? 110 : 64) - 70;
+      for (const input of [build(many(1)), build(many(12)), build(many(25)), build(many(60, false))]) {
+        for (const page of layoutDayPoster(input, measure, size).pages) {
+          for (const op of page.layout.ops) {
+            if (op.kind === "rect") {
+              expect(op.y + op.h).toBeLessThanOrEqual(footerTop + 40);
+              expect(op.y).toBeGreaterThanOrEqual(0);
+              expect(op.x + op.w).toBeLessThanOrEqual(size.width);
+            } else if (op.kind === "text" && op.y < footerTop + 40) {
+              // Table / header text (the footer's own baseline is below this limit).
+              expect(op.y).toBeGreaterThanOrEqual(0);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it("clamps very long titles instead of overflowing", () => {
+    const long = "word ".repeat(200).trim();
+    const ops = pageOps(build([{ id: "a", title: long, start: "10:00", categoryId: "ws" }]));
+    const lines = textOf(ops).filter((x) => x.startsWith("word"));
+    expect(lines.length).toBeLessThanOrEqual(4);
+    expect(lines.some((l) => l.endsWith("…"))).toBe(true);
+  });
+});
+
+describe("posterDate", () => {
+  it("formats an ISO day date", () => {
+    expect(posterDate("2026-11-27")).toBe("27 NOVEMBER");
+    expect(posterDate("2026-01-05")).toBe("5 JANUARY");
+    expect(posterDate(undefined)).toBe("");
+    expect(posterDate("soon")).toBe("");
+  });
+});
