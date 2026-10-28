@@ -43,6 +43,29 @@ const exportIdSchema = z.guid();
 const STUCK_QUEUED_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
 const STUCK_QUEUED_MESSAGE = "Publish did not start — please try again.";
 
+/**
+ * Competition logo URLs from the page's Schedule sections (Teams & scores),
+ * which AppScoreboard requests as near-lossless variants. Best-effort: a read
+ * error yields none.
+ */
+async function competitionLogoUrls(
+  supabase: ReturnType<typeof getServiceRoleClient>,
+  pageId: string,
+): Promise<unknown[]> {
+  try {
+    const { data, error } = await supabase
+      .from("sections")
+      .select("content")
+      .eq("page_id", pageId)
+      .eq("type", "schedule");
+    if (error || !Array.isArray(data)) return [];
+    return (data as { content?: { competition_logo?: unknown } | null }[]).map((row) => row.content?.competition_logo);
+  } catch (err) {
+    getLogger().warn({ err, pageId }, "failed to read competition logo (non-fatal)");
+    return [];
+  }
+}
+
 router.post(
   "/exports",
   requireAuth,
@@ -107,13 +130,18 @@ router.post(
         throw error;
       }
 
-      // Best-effort: give the logo its near-lossless pair on publish (the only
-      // path the renderer ever requests it for). Non-fatal — a missing/slow nl
+      // Best-effort: give the logos their near-lossless pair on publish (the only
+      // path the renderer ever requests them for): the page logo and the Teams
+      // competition logo under the app scoreboard. Non-fatal — a missing/slow nl
       // variant degrades to the Cloudflare-transform fallback (handleImgVariantError).
       const heroContent = page.hero_content as { logo?: unknown } | null;
-      const logoUrl = typeof heroContent?.logo === "string" ? heroContent.logo : null;
-      const logoKey = logoUrl ? mediaKeyFromPublicUrl(logoUrl)?.split(/[?#]/)[0] ?? null : null;
-      if (logoKey && isRasterKey(logoKey)) {
+      const logoUrls = [heroContent?.logo, ...(await competitionLogoUrls(supabase, pageId))];
+      const logoKeys = new Set<string>();
+      for (const url of logoUrls) {
+        const key = typeof url === "string" ? mediaKeyFromPublicUrl(url)?.split(/[?#]/)[0] ?? null : null;
+        if (key && isRasterKey(key)) logoKeys.add(key);
+      }
+      for (const logoKey of logoKeys) {
         try { await enqueue(QUEUES.generateImageVariants, { key: logoKey, pageId, userId, nearLossless: true }); }
         catch (err) { getLogger().warn({ err, logoKey }, "failed to enqueue logo nl variants (non-fatal)"); }
       }

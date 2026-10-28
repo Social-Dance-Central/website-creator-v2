@@ -404,6 +404,7 @@
   {"source": "src/components/public/AppScoreboard.tsx::AppScoreboard", "target": "src/hooks/public/use-live-scores.ts::useLiveTeams", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/AppScoreboard.tsx::AppScoreboard", "target": "src/lib/public/image-cdn.ts::cdnImage", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/AppScoreboard.tsx::AppScoreboard", "target": "src/lib/public/image-cdn.ts::handleImgVariantError", "relationship": "calls", "criticality": "medium"},
+  {"source": "src/components/public/AppScoreboard.tsx::AppScoreboard", "target": "src/lib/public/image-cdn.ts::imgVariantRecoveryRef", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/AppScoreboard.tsx::AppScoreboard", "target": "src/lib/public/schedule.ts::rankTeams", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/AppScoreboard.tsx::AppScoreboard", "target": "src/lib/utils.ts::cn", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/AppScoreboard.tsx::TeamCard", "target": "src/lib/public/festival-style.ts::glow", "relationship": "calls", "criticality": "medium"},
