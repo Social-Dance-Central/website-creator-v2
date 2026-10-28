@@ -18,6 +18,8 @@
 
 /** Same-origin on every site (public/branding), so it never taints the canvas. */
 export const POWERED_BY_LOGO = "/branding/sdc-symbol.png";
+/** Web fonts that don't settle by then are drawn with the fallback face. */
+export const FONT_LOAD_TIMEOUT_MS = 3000;
 
 export interface CanvasTheme {
   background: string;
@@ -82,6 +84,37 @@ export function wrapText(text: string, maxWidth: number, f: string, measure: Mea
   }
   if (line) lines.push(line);
   return lines;
+}
+
+/** `font` with its px size multiplied by `scale`. */
+function scaleFont(f: string, scale: number): string {
+  return f.replace(/([\d.]+)px/, (_, n: string) => `${String(Math.round(Number(n) * scale))}px`);
+}
+
+/**
+ * Shrink laid-out ops uniformly about `centerX` (x) and y = 0: positions, sizes,
+ * radii and font sizes. Word wrapping was decided at the natural size, so lines
+ * still fit. A scale of 1 returns the ops untouched.
+ */
+export function scaleOps(ops: CanvasOp[], scale: number, centerX: number): CanvasOp[] {
+  if (scale === 1) return ops;
+  const sx = (x: number) => centerX + (x - centerX) * scale;
+  const sy = (y: number) => y * scale;
+  return ops.map((op) => {
+    switch (op.kind) {
+      case "text":
+        return { ...op, x: sx(op.x), y: sy(op.y), font: scaleFont(op.font, scale) };
+      case "rect":
+        return { ...op, x: sx(op.x), y: sy(op.y), w: op.w * scale, h: op.h * scale, r: op.r * scale };
+      case "image":
+        return { ...op, x: sx(op.x), y: sy(op.y), w: op.w * scale, h: op.h * scale };
+      case "glow":
+        return { ...op, x: sx(op.x), y: sy(op.y), r: op.r * scale };
+      case "gradient":
+      case "scrim":
+        return { ...op, x: sx(op.x), y: sy(op.y), w: op.w * scale, h: op.h * scale };
+    }
+  });
 }
 
 /** Fit `size` inside a `maxW`×`maxH` box, keeping the aspect ratio. */
@@ -281,22 +314,63 @@ export function canvasMeasure(doc: Document): MeasureText {
 }
 
 /**
- * Load every web font the ops draw with. A canvas only uses a web font face once
- * it is loaded, and a page typically loads just the weights its DOM uses — so
- * lay out once, load the fonts that layout names, then lay out again with the
- * real metrics.
+ * Every font the ops draw with, each with the text it draws: `fonts.load(font,
+ * text)` then fetches the unicode-range subsets those characters need (WebKit
+ * 27 only downloads subsets the page's DOM uses; the canvas doesn't count).
  */
-export async function loadLayoutFonts(doc: Document, ops: readonly CanvasOp[]): Promise<void> {
-  const fonts = new Set(ops.flatMap((op) => (op.kind === "text" ? [op.font] : [])));
-  await Promise.all([...fonts].map((f) => doc.fonts.load(f).catch(() => [])));
+export function fontSamples(ops: readonly CanvasOp[]): Map<string, string> {
+  const samples = new Map<string, Set<string>>();
+  for (const op of ops) {
+    if (op.kind !== "text") continue;
+    const chars = samples.get(op.font) ?? new Set<string>();
+    for (const ch of op.text) chars.add(ch);
+    samples.set(op.font, chars);
+  }
+  return new Map([...samples].map(([f, chars]) => [f, [...chars].join("")]));
 }
 
-/** Paint a layout to a PNG in `doc` (fonts are loaded first, see {@link loadLayoutFonts}). */
+/**
+ * Load every web font the ops draw with (and the text they draw, see
+ * {@link fontSamples}). A canvas only uses a web font face once it is loaded,
+ * and a page typically loads just the weights and character subsets its DOM
+ * uses — so lay out once, load the fonts that layout names, then lay out again
+ * with the real metrics. Gives up after `timeoutMs`: a face that never settles
+ * (WebKit has such cases) must not hang the caller; failures are fine — the
+ * canvas falls back to the next family.
+ */
+export async function loadLayoutFonts(doc: Document, ops: readonly CanvasOp[], timeoutMs = FONT_LOAD_TIMEOUT_MS): Promise<void> {
+  // jsdom has no FontFaceSet.
+  const fonts = doc.fonts as FontFaceSet | undefined;
+  if (!fonts) return;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<void>((resolve) => { timer = setTimeout(resolve, timeoutMs); });
+  const all = Promise.all([...fontSamples(ops)].map(([f, text]) => fonts.load(f, text).catch(() => []))).then(() => undefined);
+  try {
+    await Promise.race([all, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Paint a layout to a PNG in `doc`. The fonts are loaded first (see
+ * {@link loadLayoutFonts}), then the layout is measured and painted on a canvas
+ * created AFTER they settled: WebKit keeps a context's first resolution of a
+ * font string, so a context that measured before the load could keep the
+ * fallback face's metrics while painting with the web font (misaligned text).
+ */
 export async function renderLayoutToPng(
   doc: Document,
   layoutFor: (measure: MeasureText) => CanvasLayout,
   images: LoadedImages,
 ): Promise<Blob> {
+  const draft = doc.createElement("canvas");
+  const draftCtx = draft.getContext("2d");
+  if (!draftCtx) throw new Error("Canvas is not available");
+  await loadLayoutFonts(doc, layoutFor((s, f) => { draftCtx.font = f; return draftCtx.measureText(s).width; }).ops);
+  draft.width = 1;
+  draft.height = 1;
+
   const canvas = doc.createElement("canvas");
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is not available");
@@ -304,7 +378,6 @@ export async function renderLayoutToPng(
     ctx.font = f;
     return ctx.measureText(s).width;
   };
-  await loadLayoutFonts(doc, layoutFor(measure).ops);
   const layout = layoutFor(measure);
   canvas.width = layout.width;
   canvas.height = layout.height;

@@ -9,7 +9,9 @@
  * footer. With Teams & scores on the visitor can pick their team: its emblem and
  * name go under the title, its colour drives the glow and its background photo
  * becomes the backdrop. Short lists are centred vertically instead of leaving
- * the bottom empty.
+ * the bottom empty; the top and bottom bands Instagram covers with its own UI
+ * (profile row, reply bar) are kept clear, and a long list is scaled down to
+ * stay 9:16 before the image is allowed to grow taller.
  *
  * Drawn with the Canvas 2D API; the primitives (ops, painter, theme reading,
  * CORS image loading, font preloading, wrapping) are shared with the admin's day
@@ -19,16 +21,19 @@
  * layout to the shared painter. Export-safe.
  */
 import {
+  FONT_LOAD_TIMEOUT_MS,
   POWERED_BY_LOGO,
   canvasFont,
   clearOf,
   colorAt,
   contain,
+  fontSamples,
   imageSizes,
   loadImage,
   readCanvasTheme,
   renderLayoutToPng,
   resolveCssColor,
+  scaleOps,
   wrapText,
   type CanvasLayout,
   type CanvasOp,
@@ -45,13 +50,21 @@ import {
 } from "@/lib/public/schedule";
 
 // Shared canvas primitives, re-exported under this module's long-standing names.
-export { POWERED_BY_LOGO, clearOf, colorAt, resolveCssColor, wrapText };
+export { FONT_LOAD_TIMEOUT_MS, POWERED_BY_LOGO, clearOf, colorAt, fontSamples, resolveCssColor, scaleOps, wrapText };
 export const readStoryTheme = readCanvasTheme;
 
 export const STORY_WIDTH = 1080;
 export const STORY_MIN_HEIGHT = 1920;
 /** Keeps the canvas well under the iOS Safari area limit (16.7M px). */
 export const STORY_MAX_HEIGHT = 12000;
+/**
+ * Bands Instagram draws its own UI over on a 9:16 story (the profile row and
+ * progress bar at the top, the reply bar at the bottom): nothing is placed there.
+ */
+export const STORY_SAFE_TOP = 250;
+export const STORY_SAFE_BOTTOM = 250;
+/** A long list is shrunk down to this scale to stay 9:16 before the image grows taller. */
+export const STORY_FIT_MIN_SCALE = 0.6;
 
 export interface StoryDay {
   day: PublicScheduleDay;
@@ -112,8 +125,17 @@ const CARD_PAD = 30;
 const STRIPE = 12;
 const TIME_COL = 150;
 const FOOTER_H = 120;
+/** Footer baseline, measured up from the bottom edge: just above Instagram's reply bar. */
+const FOOTER_BASELINE = STORY_SAFE_BOTTOM + 16;
 
 const font = canvasFont;
+/**
+ * Heaviest weight drawn: the exported site only loads the 400–700 faces
+ * (google-fonts.ts), so `fonts.load` finds an exact face and the canvas never
+ * measures with one face and paints with another.
+ */
+const BOLD = 700;
+
 export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayout {
   const { theme, images = {} } = input;
   // Content ops are laid out from y = 0, then shifted to centre short lists.
@@ -145,10 +167,10 @@ export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayou
   } else if (input.eyebrow.trim()) {
     y = lines(centerX, y, input.eyebrow.toUpperCase(), font(700, 34, theme.headingFont), 34, theme.accent, CONTENT_W, "center") + 28;
   }
-  y = lines(centerX, y, input.title, font(800, 92, theme.headingFont), 92, theme.text, CONTENT_W, "center") + 18;
+  y = lines(centerX, y, input.title, font(BOLD, 92, theme.headingFont), 92, theme.text, CONTENT_W, "center") + 18;
   if (input.team) {
     // Team row: [emblem] TEAM NAME, centred, in the team colour.
-    const teamFont = font(800, 36, theme.headingFont);
+    const teamFont = font(BOLD, 36, theme.headingFont);
     const label = input.team.name.toUpperCase();
     const emblem = images.emblem ? contain(images.emblem, 84, 84) : undefined;
     const gap = emblem ? 16 : 0;
@@ -166,9 +188,9 @@ export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayou
   if (dayList) y = lines(centerX, y, dayList, font(600, 28, theme.bodyFont), 28, theme.muted, CONTENT_W, "center");
   y += 64;
 
-  const timeFont = font(800, 34, theme.bodyFont);
+  const timeFont = font(BOLD, 34, theme.bodyFont);
   const endFont = font(600, 26, theme.bodyFont);
-  const titleFont = font(800, 38, theme.headingFont);
+  const titleFont = font(BOLD, 38, theme.headingFont);
   const artistsFont = font(700, 30, theme.bodyFont);
   const placeFont = font(500, 26, theme.bodyFont);
   const bodyX = PAD + STRIPE + CARD_PAD + TIME_COL;
@@ -178,7 +200,7 @@ export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayou
     // Frosted day header: mostly-opaque card colour so it reads over any photo.
     const dayH = 76;
     ops.push({ kind: "rect", x: PAD, y, w: CONTENT_W, h: dayH, r: dayH / 2, fill: theme.card, alpha: 0.72, stroke: theme.cardText });
-    text(centerX, y + dayH / 2 + 14, day.label.toUpperCase(), font(800, 38, theme.headingFont), theme.cardText, "center");
+    text(centerX, y + dayH / 2 + 14, day.label.toUpperCase(), font(BOLD, 38, theme.headingFont), theme.cardText, "center");
     y += dayH + 24;
 
     for (const session of sessions) {
@@ -209,11 +231,15 @@ export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayou
   }
   const contentH = y - 34;
 
-  // Page: at least 9:16; content centred in the space above the footer.
-  const height = Math.min(STORY_MAX_HEIGHT, Math.max(STORY_MIN_HEIGHT, PAD * 2 + contentH + FOOTER_H));
-  const free = height - FOOTER_H - PAD * 2 - contentH;
-  const top = PAD + Math.max(0, Math.round(free / 2));
-  const content = ops.map((op) => ({ ...op, y: op.y + top }));
+  // Page: 9:16 when the content fits — scaled down (to a limit) when it doesn't —
+  // else taller; content centred between the safe bands, above the footer.
+  const available = STORY_MIN_HEIGHT - STORY_SAFE_TOP - STORY_SAFE_BOTTOM - FOOTER_H;
+  const scale = contentH <= available ? 1 : Math.max(STORY_FIT_MIN_SCALE, available / contentH);
+  const scaledH = Math.round(contentH * scale);
+  const height = Math.min(STORY_MAX_HEIGHT, Math.max(STORY_MIN_HEIGHT, STORY_SAFE_TOP + scaledH + FOOTER_H + STORY_SAFE_BOTTOM));
+  const free = height - STORY_SAFE_BOTTOM - FOOTER_H - STORY_SAFE_TOP - scaledH;
+  const top = STORY_SAFE_TOP + Math.max(0, Math.round(free / 2));
+  const content = scaleOps(ops, scale, centerX).map((op) => ({ ...op, y: op.y + top }));
 
   const backdrop: StoryOp[] = [];
   if (images.background) {
@@ -226,7 +252,7 @@ export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayou
   backdrop.push({ kind: "glow", x: centerX, y: top + 120, r: 620, color: input.team?.color ?? theme.glow, alpha: 0.35 });
 
   // Footer: site address left, "Powered by Social Dance Central" right.
-  const footerY = height - PAD + 4;
+  const footerY = height - FOOTER_BASELINE;
   const footerFont = font(600, 24, theme.bodyFont);
   const footer: StoryOp[] = [];
   if (input.footer.trim()) footer.push({ kind: "text", x: PAD, y: footerY, text: input.footer, font: footerFont, fill: theme.muted, align: "left" });

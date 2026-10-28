@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/schedule-share-image.ts",
-  "purpose": "My schedule plugin's share image: a visitor's bookmarked sessions as a 1080-wide Instagram story in the festival-app look (theme gradient + glow or a tinted team/hero photo, logo or app name, title, optional team row, frosted day headers, time-column cards, Powered-by footer), painted with Canvas 2D into a PNG.",
+  "purpose": "My schedule plugin's share image: a visitor's bookmarked sessions as a 1080-wide Instagram story in the festival-app look (theme gradient + glow or a tinted team/hero photo, logo or app name, title, optional team row, frosted day headers, time-column cards, Powered-by footer), painted with Canvas 2D into a PNG, kept clear of Instagram's UI bands and scaled to stay 9:16 before growing taller.",
   "confidence": "verified",
-  "reviewed_hash": "e8d095961f32",
+  "reviewed_hash": "988e979c4cf1",
   "symbols": {
     "clearOf": {
       "purpose": "The same colour at alpha 0 (gradient end stop without a grey fringe).",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "layoutStory": {
-      "purpose": "Pure layout: backdrop (gradient or photo+scrim, glow), header (logo or app name, title, team row, day list), frosted day headers, time-column session cards, footer; centres short lists; returns draw ops + height.",
+      "purpose": "Pure layout: backdrop (gradient or photo+scrim, glow), header (logo or app name, title, team row, day list), frosted day headers, time-column session cards, footer; centres short lists; returns draw ops + height; centres content between the safe bands, scales long lists down (to STORY_FIT_MIN_SCALE) before growing taller.",
       "confidence": "verified"
     },
     "myScheduleDays": {
@@ -51,12 +51,15 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-share-image.ts" language="ts" blast_radius="medium" current_hash="e8d095961f32" review_status="verified">
+<file_context path="src/lib/public/schedule-share-image.ts" language="ts" blast_radius="medium" current_hash="988e979c4cf1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - Canvas 2D instead of html2canvas (what the Bachata Czech Republic app used): no dependency in editor or export, height capped (STORY_MAX_HEIGHT) under the iOS canvas limit.
 - Teams & scores: the dialog passes the picked team (name + resolved colour) and its background/emblem as image sources; the team photo replaces the page hero as backdrop.
+- No DOM rect reads: html2canvas captured the BCR template mid dialog entrance animation on fast iPhones (WebKit advances animation time between synchronous getBoundingClientRect calls → cards drifting left); a layout from pure ops cannot be affected.
+- Instagram covers the top/bottom bands of a story with its own UI (STORY_SAFE_TOP/BOTTOM = 250): header, cards and footer stay inside; a long list is scaled down to STORY_FIT_MIN_SCALE to remain 9:16 and only then does the image grow taller.
+- Every weight ≤ 700 (BOLD): the exported site loads only the 400–700 faces (google-fonts.ts), so `fonts.load` and the canvas agree on the face.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -64,7 +67,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] myScheduleDays (exported) — Bookmarked sessions grouped by day in schedule order (sessionsForDay); empty days dropped. [verified]
 - [fn] storyTitle (exported) — Possessive uppercase title ("ANA'S SCHEDULE" / "JAMES' SCHEDULE" / "MY SCHEDULE"). [verified]
-- [fn] layoutStory (exported) — Pure layout: backdrop (gradient or photo+scrim, glow), header (logo or app name, title, team row, day list), frosted day headers, time-column session cards, footer; centres short lists; returns draw ops + height. [verified]
+- [fn] layoutStory (exported) — Pure layout: backdrop (gradient or photo+scrim, glow), header (logo or app name, title, team row, day list), frosted day headers, time-column session cards, footer; centres short lists; returns draw ops + height; centres content between the safe bands, scales long lists down (to STORY_FIT_MIN_SCALE) before growing taller. [verified]
 - [fn] renderStoryImage (exported) — Load logo/background/emblem (CORS, skipped if blocked) and the same-origin SDC symbol, preload fonts in the root's document, lay out, paint, encode PNG. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -75,6 +78,7 @@
 - -> src/lib/public/schedule-canvas.ts::imageSizes (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::loadImage (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::renderLayoutToPng (calls, medium)
+- -> src/lib/public/schedule-canvas.ts::scaleOps (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::wrapText (calls, medium)
 - -> src/lib/public/schedule.ts::sessionPlace (calls, medium)
 - -> src/lib/public/schedule.ts::sessionsForDay (calls, medium)

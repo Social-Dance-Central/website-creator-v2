@@ -5,11 +5,14 @@
  * name and — when the schedule has teams (Teams & scores on) — picks their team,
  * whose background, colour and emblem style the image (both remembered on the
  * device). Then they create the image and share it through the system share
- * sheet (phones: pick Instagram → Story) or download it.
+ * sheet (phones: pick Instagram → Story) or download it. In an installed iOS
+ * app (standalone) a download opens the file over the app with no way back, so
+ * there the share sheet is the only way out (it offers "Save Image" itself).
  * Opened from the Share button at the top of the Schedule section. Export-safe.
  */
 import { useEffect, useState } from "react";
 import { teamColor } from "@/lib/public/festival-style";
+import { cdnImage } from "@/lib/public/image-cdn";
 import { cn } from "@/lib/utils";
 import { Download, Share2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -46,6 +49,24 @@ function store(key: string, value: string) {
 
 function slug(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "my";
+}
+
+/** The backdrop is cover-cropped to 1080×1920: a resized variant loads in time on a phone where the original wouldn't. */
+const BACKDROP_WIDTH = 1920;
+
+/** Installed (home-screen) iOS app: `<a download>` traps the visitor on the file. */
+function isStandaloneIos(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const standalone = (navigator as { standalone?: boolean }).standalone === true
+    || (typeof matchMedia === "function" && matchMedia("(display-mode: standalone)").matches);
+  return ios && standalone;
+}
+
+/** What went wrong, for the error line (a DOMException name or an Error message). */
+function describeError(err: unknown): string {
+  if (err instanceof Error) return err.name === "Error" ? err.message : `${err.name}: ${err.message}`;
+  return String(err);
 }
 
 interface ShareScheduleDialogProps {
@@ -112,19 +133,21 @@ export default function ShareScheduleDialog({
         team: team ? { name: team.fullName, color: resolveCssColor(container, teamColor(team)) } : undefined,
       }, container.ownerDocument, {
         ...images,
-        background: team?.background ?? images?.background,
+        background: cdnImage(team?.background ?? images?.background ?? "", { width: BACKDROP_WIDTH }) || undefined,
         emblem: team?.emblem,
       });
       const file = new File([blob], `${slug(name)}-schedule.png`, { type: "image/png" });
       setImage({ file, url: URL.createObjectURL(blob) });
-    } catch {
-      setError("Couldn't create the image. Please try again.");
+    } catch (err) {
+      setError(`Couldn't create the image. Please try again. (${describeError(err)})`);
     } finally {
       setBusy(false);
     }
   };
 
   const canShareFile = image != null && typeof navigator.canShare === "function" && navigator.canShare({ files: [image.file] });
+  // Installed iOS app: the share sheet offers "Save Image"; a download would open the file over the app with no way back.
+  const canDownload = !(canShareFile && isStandaloneIos());
 
   const share = async () => {
     if (!image) return;
@@ -227,18 +250,20 @@ export default function ShareScheduleDialog({
                 Share
               </Button>
             )}
-            <Button
-              onClick={download}
-              variant={canShareFile ? "outline" : "default"}
-              className="h-auto w-full rounded-full py-4 font-bold uppercase tracking-wide"
-            >
-              <Download className="mr-2 h-5 w-5" aria-hidden />
-              Download
-            </Button>
+            {canDownload && (
+              <Button
+                onClick={download}
+                variant={canShareFile ? "outline" : "default"}
+                className="h-auto w-full rounded-full py-4 font-bold uppercase tracking-wide"
+              >
+                <Download className="mr-2 h-5 w-5" aria-hidden />
+                Download
+              </Button>
+            )}
             <p className="text-center text-xs text-muted-foreground">
               {canShareFile
-                ? "Pick Instagram → Story in the share menu."
-                : "Then add it to your Instagram story from your photos."}
+                ? "Pick Instagram → Story in the share menu, or Save Image to keep it."
+                : "Then add it to your Instagram story from your photos or downloads."}
             </p>
           </div>
         )}

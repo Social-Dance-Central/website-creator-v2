@@ -4,16 +4,36 @@
 ```json
 {
   "path": "src/lib/public/schedule-canvas.ts",
-  "purpose": "Canvas 2D primitives shared by every schedule image (visitor story and admin day posters): draw-op types, text wrapping, theme reading from the themed root, CORS-safe image loading with a cache-busting param, font preloading, painter and PNG encoding.",
+  "purpose": "Canvas 2D primitives shared by every schedule image (visitor story and admin day posters): draw-op types, text wrapping, theme reading from the themed root, CORS-safe image loading with a cache-busting param, font preloading with sample text under a timeout, uniform op scaling, painter and PNG encoding on a post-font-load canvas.",
   "confidence": "heuristic",
-  "reviewed_hash": "7cf57eb803a4",
+  "reviewed_hash": "ff8edfe84d27",
   "symbols": {
     "canvasFont": {
       "purpose": "CSS font shorthand for a canvas context (weight, px size, family).",
       "confidence": "verified"
     },
+    "fontSamples": {
+      "purpose": "Per font string, the characters the ops draw with it (sample text for fonts.load, so WebKit fetches the needed unicode-range subsets).",
+      "confidence": "verified"
+    },
+    "loadLayoutFonts": {
+      "purpose": "fonts.load(font, sample) for every font a layout draws with, racing FONT_LOAD_TIMEOUT_MS so a stalled face can't hang the caller.",
+      "confidence": "verified"
+    },
     "paintOp": {
       "purpose": "Paint one draw op (gradient, scrim, glow, image incl. cover-cropped background, rect, text) onto a context.",
+      "confidence": "verified"
+    },
+    "renderLayoutToPng": {
+      "purpose": "Load the layout's fonts, then measure, paint and encode a PNG on a canvas created after they settled.",
+      "confidence": "verified"
+    },
+    "scaleFont": {
+      "purpose": "A CSS font shorthand with its px size multiplied by a scale.",
+      "confidence": "verified"
+    },
+    "scaleOps": {
+      "purpose": "Shrink laid-out ops uniformly about a centre line and y = 0 (positions, sizes, radii, font px).",
       "confidence": "verified"
     },
     "withAlpha": {
@@ -27,12 +47,13 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-canvas.ts" language="ts" blast_radius="medium" current_hash="7cf57eb803a4" review_status="verified">
+<file_context path="src/lib/public/schedule-canvas.ts" language="ts" blast_radius="medium" current_hash="ff8edfe84d27" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - Export-safe (public lib): used by the share image on exported sites and, via `lib/editor/schedule-poster.ts`, by the admin export.
 - `loadImage` requests remote images with `cors=1` appended so a browser-cached copy from a pre-CORS no-`crossOrigin` load (no ACAO header) cannot fail or taint the canvas.
+- `renderLayoutToPng` measures and paints on a canvas created AFTER `loadLayoutFonts` settles: WebKit keeps a context's first resolution of a font string, so a context that measured before the load keeps the fallback face's metrics while painting with the web font (misaligned text). `loadLayoutFonts` passes the drawn text as the sample (WebKit 27 fetches only the unicode-range subsets the DOM needs) and gives up after FONT_LOAD_TIMEOUT_MS so a face that never settles can't leave a dialog on "Creating…".
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -40,6 +61,8 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] canvasFont (exported) — CSS font shorthand for a canvas context (weight, px size, family). [verified]
 - [fn] wrapText (exported) — Greedy word wrap; a single word wider than the line is kept whole. [docstring]
+- [fn] scaleFont — A CSS font shorthand with its px size multiplied by a scale. [verified]
+- [fn] scaleOps (exported) — Shrink laid-out ops uniformly about a centre line and y = 0 (positions, sizes, radii, font px). [verified]
 - [fn] contain (exported) — Fit `size` inside a `maxW`×`maxH` box, keeping the aspect ratio. [docstring]
 - [fn] readCanvasTheme (exported) — Resolve the theme from the page's themed root: CSS variables are read through a probe element so `var(...)` / `color-mix(...)` values arrive as concrete colours the canvas understands. [docstring]
 - [fn] resolveCssColor (exported) — Resolve any CSS colour (including `var(...)`) inside `root` to a concrete one. [docstring]
@@ -51,8 +74,9 @@
 - [fn] withAlpha — Run a draw call at a given globalAlpha, then restore full opacity. [verified]
 - [fn] paintOp (exported) — Paint one draw op (gradient, scrim, glow, image incl. cover-cropped background, rect, text) onto a context. [verified]
 - [fn] canvasMeasure (exported) — A text measurer backed by a scratch canvas in `doc`. [docstring]
-- [fn] loadLayoutFonts (exported) — Load every web font the ops draw with. [docstring]
-- [fn] renderLayoutToPng (exported) — Paint a layout to a PNG in `doc` (fonts are loaded first, see {@link loadLayoutFonts}). [docstring]
+- [fn] fontSamples (exported) — Per font string, the characters the ops draw with it (sample text for fonts.load, so WebKit fetches the needed unicode-range subsets). [verified]
+- [fn] loadLayoutFonts (exported) — fonts.load(font, sample) for every font a layout draws with, racing FONT_LOAD_TIMEOUT_MS so a stalled face can't hang the caller. [verified]
+- [fn] renderLayoutToPng (exported) — Load the layout's fonts, then measure, paint and encode a PNG on a canvas created after they settled. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
