@@ -6,7 +6,7 @@
   "path": "server/shared/r2-media.ts",
   "purpose": "Manage authorized media storage, safe remote migration, sanitized SVG writes, and CDN maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "2aacec2838d9",
+  "reviewed_hash": "66664c0465ae",
   "symbols": {
     "acquireR2Slot": {
       "purpose": "Acquire one process-wide R2 in-flight slot: resolve immediately when under R2_MAX_INFLIGHT, else queue a waiter resolved on a later release.",
@@ -65,7 +65,7 @@
       "confidence": "verified"
     },
     "putMediaObject": {
-      "purpose": "Overwrite an R2 object in place (used by the transcode job to swap in a web-safe re-encode).",
+      "purpose": "Overwrite an R2 object in place (transcode re-encode, variants, sanitized SVG); immutable cache by default, or a caller cacheControl (live scores).",
       "confidence": "verified"
     },
     "putMediaObjectStream": {
@@ -95,7 +95,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="2aacec2838d9" review_status="verified">
+<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="66664c0465ae" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -124,7 +124,7 @@ Reads env vars at module-load time into module-level consts, sourced from `share
 - [fn] getMediaObject (exported) — Download an R2 object into memory as a Buffer plus optional content-type; an optional maxBytes ceiling rejects with MediaObjectTooLargeError on either the declared ContentLength (checked before draining the body) or the actual buffered length. [verified]
 - [fn] getMediaObjectStream (exported) — Download an R2 object as a Node Readable (no in-memory Buffer) plus optional content-type and content-length; used by the transcode job to stream to disk. [verified]
 - [fn] mediaObjectExists (exported) — True when an object exists at `key`. [docstring]
-- [fn] putMediaObject (exported) — Overwrite an R2 object in place (used by the transcode job to swap in a web-safe re-encode). [verified]
+- [fn] putMediaObject (exported) — Overwrite an R2 object in place (transcode re-encode, variants, sanitized SVG); immutable cache by default, or a caller cacheControl (live scores). [verified]
 - [fn] putMediaObjectStream (exported) — Overwrite an R2 object from a Node Readable with an explicit content length (single PUT, no lib-storage); video-only, no SVG-sanitize branch. [verified]
 - [fn] purgeMediaCdnCache (exported) — Best-effort Cloudflare cache purge; silently no-ops when CLOUDFLARE_API_TOKEN or CLOUDFLARE_ZONE_ID are absent. [verified]
 - [fn] listKeysByPrefix (exported) — Page through S3 ListObjectsV2 continuation tokens to return all keys under a prefix. [verified]
@@ -162,21 +162,25 @@ Reads env vars at module-load time into module-level consts, sourced from `share
 - <- scripts/wordpress-import/seed.ts::main (calls, medium)
 - <- server/web/routes/diagnostics.ts (calls, medium)
 - <- server/web/routes/exports.ts (calls, medium)
+- <- server/web/routes/live-scores.ts (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
 - <- server/web/routes/media.ts::keyFromUrl (calls, medium)
 - <- server/web/services/health-checks.ts::runReadinessChecks (calls, medium)
 - <- server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
 - <- server/worker/jobs/transcode-video.ts::handleTranscodeVideo (calls, medium)
+- <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - <- scripts/backfill-image-variants.ts (imports, medium)
 - <- scripts/migrate-media-prefixes.ts (imports, medium)
 - <- scripts/wordpress-import/media-r2.ts (imports, medium)
 - <- scripts/wordpress-import/migrate-media.ts (imports, medium)
 - <- server/web/routes/diagnostics.ts (imports, medium)
 - <- server/web/routes/exports.ts (imports, medium)
+- <- server/web/routes/live-scores.ts (imports, medium)
 - <- server/web/routes/media.ts (imports, medium)
 - <- server/web/services/health-checks.ts (imports, medium)
 - <- server/worker/jobs/generate-image-variants.ts (imports, medium)
 - <- server/worker/jobs/transcode-video.ts (imports, medium)
+- <- server/worker/services/webapp-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -193,10 +197,12 @@ Reads env vars at module-load time into module-level consts, sourced from `share
 - shares_data_with <- scripts/wordpress-import/seed.ts (high)
 - shares_data_with <- server/web/routes/diagnostics.ts (high)
 - shares_data_with <- server/web/routes/exports.ts (high)
+- shares_data_with <- server/web/routes/live-scores.ts (high)
 - shares_data_with <- server/web/routes/media.ts (high)
 - shares_data_with <- server/web/services/health-checks.ts (high)
 - shares_data_with <- server/worker/jobs/generate-image-variants.ts (high)
 - shares_data_with <- server/worker/jobs/transcode-video.ts (high) — Streams the same R2 media object (media bucket) identified by key to/from a tempdir; uses getMediaObjectStream, putMediaObjectStream, mediaPublicUrlForKey, purgeMediaCdnCache
+- shares_data_with <- server/worker/services/webapp-generator.ts (high)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -207,6 +213,7 @@ Reads env vars at module-load time into module-level consts, sourced from `share
 - Only `ContentType` may be bound on the presigned PutObjectCommand: every signed header must be replayed exactly by the browser PUT, which sends only `Content-Type`.
 - All object-level reads/writes (`getMediaObject`, `headMediaObject`, `mediaObjectExists`, `putMediaObject`, `putMediaObjectStream`) dispatch through `withR2Slot`, a process-wide semaphore capped at `R2_MAX_INFLIGHT` (default 48) held BELOW the client's `maxSockets` (64, r2-client.ts). This must stay below the pool: smithy's `connectionTimeout` starts when a request is queued in the https.Agent, so an ungated caller that exhausts the pool trips a bogus "did not establish a connection" timeout on socket acquisition. `getMediaObjectStream` is gated too, but NOT via a plain `withR2Slot` wrap: since the response body streams out after the function returns, it acquires a slot up front (`acquireR2Slot`) and releases it exactly once on the returned stream's `close`/`error` event (or immediately on an early failure before the stream is handed back) — callers MUST drain or destroy the stream or the slot leaks for the process lifetime. `putMediaObjectStream` uses plain `withR2Slot` like the buffered puts, since `s3.send()` for a PUT doesn't resolve until the whole request body has been sent, so the slot is already held for the socket's entire lifetime. Only the list/delete helpers are intentionally ungated and rely on the remaining headroom.
 - `getMediaObject`'s optional `maxBytes` guard is defense-in-depth, not primary: it checks the declared `ContentLength` before draining the body (fail-fast) AND re-checks the actual buffered length after (belt-and-suspenders, since `ContentLength` can be absent or lie). Callers doing their own pre-flight sizing (e.g. `generate-image-variants.ts`'s `headMediaObject` check) still pass `maxBytes` here rather than relying solely on the HEAD, since the object can grow between the HEAD and the GET.
+- putMediaObject defaults to `public, max-age=31536000, immutable`; only mutable objects (live-scores JSON) pass a short cacheControl.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

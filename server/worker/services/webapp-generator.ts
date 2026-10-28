@@ -28,6 +28,8 @@ import {
 import { embedMedia } from "./media-embedder.js";
 import { buildFaviconIcoFile } from "./favicon-asset.js";
 import { buildPwaFiles } from "./pwa-assets.js";
+import { mediaPublicUrlForKey } from "../../shared/r2-media.js";
+import { liveScoresKeyForPage } from "../../shared/media-keys.js";
 import {
   PACKAGE_JSON,
   PACKAGE_LOCK_JSON,
@@ -361,6 +363,10 @@ export async function generateWebapp(
   const projectRoot = getProjectRoot();
 
   getLogger().info({ projectRoot }, "starting generation");
+  // One id per export, shared by the app's service-worker cache, /version.json and the
+  // id baked into index.html, so an installed app can tell it is behind a new publish.
+  const builtAt = Date.now();
+  const buildId = builtAt.toString(36);
 
   try {
     // ── Step 1: Scaffold files ────────────────────────────────────────────────
@@ -437,9 +443,17 @@ export async function generateWebapp(
         .filter(section => section.type === "form" && section.show !== false)
         .map(section => [String(section.id), section.content as Record<string, unknown> | undefined ?? {}]),
     );
+    // App mode + Teams & scores: server.js proxies the live scoreboard JSON that the
+    // editor's "Publish scores" writes to the media bucket (mirror of isPluginEnabled —
+    // the plugin is off by default). Needs R2; the no-R2 fallback has no live scores.
+    const pageRecord = pageDataWithChildren as Record<string, unknown>;
+    const liveScoresUrl =
+      isR2Configured() && pageRecord.app_mode === true && pageRecord.app_teams === true && typeof pageRecord.id === "string"
+        ? mediaPublicUrlForKey(liveScoresKeyForPage(pageRecord.id))
+        : "";
     files.push({
       path: "server.js",
-      content: generateServerJs(canonicalHost, canonicalHostExclude, allowedRecipients, formConfigs),
+      content: generateServerJs(canonicalHost, canonicalHostExclude, allowedRecipients, formConfigs, liveScoresUrl),
       encoding: "utf8",
     });
 
@@ -452,7 +466,11 @@ export async function generateWebapp(
     // ── Step 4: index.html ────────────────────────────────────────────────────
     getLogger().info("step 4: generating index.html");
 
-    const indexHtml = generateIndexHtml(pageDataWithChildren, input.siteConfig ?? {});
+    const indexHtml = generateIndexHtml(pageDataWithChildren, input.siteConfig ?? {}, {
+      buildId,
+      builtAt,
+      liveScores: liveScoresUrl !== "",
+    });
     files.push({ path: "index.html", content: indexHtml, encoding: "utf8" });
 
     // ── Step 4a: /favicon.ico ─────────────────────────────────────────────────
@@ -479,6 +497,7 @@ export async function generateWebapp(
       pageData: pageDataWithChildren,
       exportDir,
       mediaFiles,
+      version: buildId,
     });
     files.push(...pwaResult.files);
     if (pwaResult.error) errors.push(pwaResult.error);

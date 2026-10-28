@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import sharp from "sharp";
 import { buildManifest, buildPwaFiles, buildServiceWorker, resolvePwaConfig } from "../pwa-assets.js";
 
@@ -54,11 +54,14 @@ describe("pwa-assets", () => {
     expect(paths).toEqual([
       "public/manifest.webmanifest",
       "public/sw.js",
+      "public/version.json",
       "public/app-icons/icon-192.png",
       "public/app-icons/icon-512.png",
       "public/app-icons/icon-maskable-512.png",
       "public/app-icons/apple-touch-icon.png",
     ]);
+    expect(JSON.parse(result.files.find((f) => f.path === "public/version.json")?.content ?? "")).toEqual({ build: "v1" });
+    expect(result.files.find((f) => f.path === "public/sw.js")?.content).toContain('const CACHE = "app-v1";');
     const icon512 = result.files.find((f) => f.path.endsWith("icon-512.png"));
     const meta = await sharp(Buffer.from(icon512?.content ?? "", "base64")).metadata();
     expect([meta.width, meta.height]).toEqual([512, 512]);
@@ -69,7 +72,81 @@ describe("pwa-assets", () => {
       ...ctx,
       pageData: { app_mode: true, title: "BB26", app_icon: "data:image/png;base64,bm90LWFuLWltYWdl" },
     });
-    expect(result.files.map((f) => f.path)).toEqual(["public/manifest.webmanifest", "public/sw.js"]);
+    expect(result.files.map((f) => f.path)).toEqual(["public/manifest.webmanifest", "public/sw.js", "public/version.json"]);
     expect(result.error).toMatch(/App icon could not be used/);
+  });
+
+  describe("service worker navigation", () => {
+    type FetchEvent = {
+      request: { method: string; url: string; mode: string };
+      respondWith: (p: Promise<unknown>) => void;
+      waitUntil: (p: Promise<unknown>) => void;
+    };
+
+    afterEach(() => { vi.useRealTimers(); });
+
+    /** Runs the generated worker against fakes and returns a navigate() helper. */
+    function loadWorker(network: () => Promise<unknown>, cached: Record<string, unknown>) {
+      const listeners: Record<string, (event: FetchEvent) => void> = {};
+      const self = {
+        location: { origin: "https://app.test" },
+        addEventListener: (type: string, fn: (event: FetchEvent) => void) => { listeners[type] = fn; },
+      };
+      const caches = {
+        match: (req: { url: string } | string) => {
+          const key = typeof req === "string" ? req : new URL(req.url).pathname;
+          return Promise.resolve(cached[key]);
+        },
+        open: () => Promise.resolve({ put: () => Promise.resolve() }),
+      };
+      const errorResponse = { error: true };
+      // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluating the generated worker source
+      new Function("self", "caches", "fetch", "Response", buildServiceWorker("t"))(
+        self, caches, network, { error: () => errorResponse },
+      );
+      const navigate = (path: string) => {
+        let responded: Promise<unknown> | undefined;
+        listeners.fetch?.({
+          request: { method: "GET", url: `https://app.test${path}`, mode: "navigate" },
+          respondWith: (p) => { responded = p; },
+          waitUntil: () => undefined,
+        });
+        return responded;
+      };
+      return { navigate, errorResponse };
+    }
+
+    it("answers with the network page when it arrives in time", async () => {
+      const page = { ok: true, clone: () => page };
+      const { navigate } = loadWorker(() => Promise.resolve(page), { "/": { cachedHome: true } });
+      await expect(navigate("/")).resolves.toBe(page);
+    });
+
+    it("falls back to the cached page on a slow network, without waiting for it", async () => {
+      vi.useFakeTimers();
+      const cachedPage = { cached: true };
+      const { navigate } = loadWorker(() => new Promise(() => undefined), { "/schedule": cachedPage });
+      const response = navigate("/schedule");
+      await vi.advanceTimersByTimeAsync(4000);
+      await expect(response).resolves.toBe(cachedPage);
+    });
+
+    it("keeps waiting for a slow network when nothing is cached", async () => {
+      vi.useFakeTimers();
+      const page = { ok: true, clone: () => page };
+      let arrive: (value: unknown) => void = () => undefined;
+      const { navigate } = loadWorker(() => new Promise((resolve) => { arrive = resolve; }), {});
+      const response = navigate("/new-page");
+      await vi.advanceTimersByTimeAsync(10_000);
+      arrive(page);
+      await expect(response).resolves.toBe(page);
+    });
+
+    it("answers offline from the cache, or with a network error when nothing is cached", async () => {
+      const home = { home: true };
+      await expect(loadWorker(() => Promise.reject(new Error("offline")), { "/": home }).navigate("/about")).resolves.toBe(home);
+      const empty = loadWorker(() => Promise.reject(new Error("offline")), {});
+      await expect(empty.navigate("/about")).resolves.toBe(empty.errorResponse);
+    });
   });
 });

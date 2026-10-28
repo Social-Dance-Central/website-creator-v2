@@ -4,7 +4,8 @@
  * top three teams as three equal cards above the AppMenu — 1st in the centre,
  * 2nd on the left, 3rd on the right. Each card shows the team's background
  * artwork (darkened), rank, emblem, name and points. Any further teams follow in a compact row below. Teams and points
- * come from the page's Schedule section (Schedule tab → Teams). The list stays in
+ * come from the page's Schedule section (Schedule tab → Teams); in an installed
+ * app the points update live from "Publish scores" (use-live-scores). The list stays in
  * rank order in the DOM (screen readers read 1st, 2nd, 3rd); only CSS `order`
  * moves the cards into podium positions. Renders nothing without teams. Reads
  * the theme CSS variables set by PageChrome; team glow follows the schedule's
@@ -13,6 +14,7 @@
 
 import { glow, teamColor } from "@/lib/public/festival-style";
 import { rankTeams, type PublicSchedule, type PublicScheduleTeam } from "@/lib/public/schedule";
+import { useLiveTeams } from "@/hooks/public/use-live-scores";
 import { cn } from "@/lib/utils";
 
 interface AppScoreboardProps {
@@ -86,7 +88,7 @@ function TeamCard({
 }
 
 export function AppScoreboard({ schedule, className }: AppScoreboardProps) {
-  const teams = rankTeams(schedule.teams);
+  const teams = rankTeams(useLiveTeams(schedule.teams));
   if (teams.length === 0) return null;
   const podium = teams.slice(0, 3);
   const rest = teams.slice(3);

@@ -28,7 +28,10 @@ module.exports = [
     // Plugins group and the My schedule share-as-Instagram-story dialog (team
     // picker) + canvas renderer (no new dependency) add ~4.8 / ~4.6 KB gzipped
     // measured against main; main sat within ~1 KB of both caps.
-    limit: collaborationBuild ? "825 KB" : "789 KB",
+    // +2 KB / +2 KB (2026-10-28): Teams & scores "Publish scores" (button, publish
+    // hook, es/en strings) + the app scoreboard's live-scores polling hook tipped the
+    // enabled build over by 0.1 KB; the default build sat ~1.9 KB under its cap.
+    limit: collaborationBuild ? "827 KB" : "791 KB",
   },
   {
     path: "dist/assets/*.css",

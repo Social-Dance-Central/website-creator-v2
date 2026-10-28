@@ -551,12 +551,14 @@ export async function mediaObjectExists(key: string): Promise<boolean> {
 /**
  * Write (overwrite) a media object at an exact key. Used by the transcode job to
  * replace an uploaded video with its web-safe re-encode in place, keeping the
- * already-persisted public URL valid.
+ * already-persisted public URL valid. Media is immutable by default; mutable
+ * objects (the live scoreboard JSON) pass a short `cacheControl`.
  */
 export async function putMediaObject(
   key: string,
   body: Buffer,
   contentType: string,
+  cacheControl = "public, max-age=31536000, immutable",
 ): Promise<void> {
   if (contentType === "image/svg+xml") {
     const { sanitizeSvg } = await import("./sanitize-svg.js");
@@ -571,7 +573,7 @@ export async function putMediaObject(
         Body: body,
         ContentType: contentType,
         ContentLength: body.length,
-        CacheControl: "public, max-age=31536000, immutable",
+        CacheControl: cacheControl,
       }),
     ),
   );

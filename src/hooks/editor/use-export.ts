@@ -43,7 +43,7 @@ function isInProgress(status: ExportStatus): boolean {
   return IN_PROGRESS_STATUSES.includes(status);
 }
 
-async function getAuthHeader(signal: AbortSignal): Promise<string> {
+export async function getAuthHeader(signal: AbortSignal): Promise<string> {
   const supabase = getSupabaseClient();
   const { data } = await awaitWithSignal(
     supabase.auth.getSession(),

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/services/pwa-assets.ts",
-  "purpose": "Emit the app-mode PWA export files: manifest.webmanifest, an offline service worker (sw.js) and sharp-resized home-screen icons.",
+  "purpose": "Emit the app-mode PWA export files: manifest.webmanifest, an offline service worker (sw.js), version.json and sharp-resized home-screen icons.",
   "confidence": "verified",
-  "reviewed_hash": "8bc004ce8323",
+  "reviewed_hash": "f77cc874df17",
   "symbols": {
     "buildIcons": {
       "purpose": "Resize the icon bytes into the 192/512/maskable/apple-touch PNG InMemoryFiles.",
@@ -21,7 +21,7 @@
       "confidence": "verified"
     },
     "buildServiceWorker": {
-      "purpose": "Versioned offline worker: network-first navigations, cache-first same-origin static assets.",
+      "purpose": "Versioned offline worker: network-first navigations with a 4s cached fallback (immediate offline), cache-first same-origin static assets.",
       "confidence": "verified"
     },
     "resolvePwaConfig": {
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="8bc004ce8323" review_status="verified">
+<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="f77cc874df17" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -57,7 +57,7 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 - [fn] stripTags — Strip HTML tags from a stored rich-text title. [verified]
 - [fn] resolvePwaConfig (exported) — Server-side mirror of resolveAppConfig's install fields (name, shortName, colours, icon ref with logo fallback). [verified]
 - [fn] buildManifest (exported) — Serialize the web manifest; icons listed only when generated. [verified]
-- [fn] buildServiceWorker (exported) — Versioned offline worker: network-first navigations, cache-first same-origin static assets. [verified]
+- [fn] buildServiceWorker (exported) — Versioned offline worker: network-first navigations with a 4s cached fallback (immediate offline), cache-first same-origin static assets. [verified]
 - [fn] iconBackground — sharp needs a plain colour; anything that is not hex (hsl()/named) falls back to black. [docstring]
 - [fn] buildIcons — Resize the icon bytes into the 192/512/maskable/apple-touch PNG InMemoryFiles. [verified]
 - [fn] buildPwaFiles (exported) — Return manifest + sw + icons for app-mode pages (no-op for websites); icon failure is a non-fatal warning. [verified]
@@ -94,6 +94,8 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 <!-- SEMANTIC:BEGIN invariants -->
 - Image refs resolve via favicon-asset's resolveImageRefBytes (allowlist, size cap, path containment).
 - sharp backgrounds must be hex (iconBackground).
+- sw.js cache name, version.json `{build}` and index.html's window.__SDC_APP__.build all use the same per-export id (webapp-generator buildId); the update check compares them.
+- Navigation: after NAV_TIMEOUT (4s) the cached page (or "/") answers if one exists, otherwise it keeps waiting for the network; the network response still refreshes the cache (waitUntil).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -110,6 +112,7 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 server/worker/services/__tests__/pwa-assets.test.ts; head tags in server/worker/templates/__tests__/scaffold.test.ts.
+pwa-assets.test.ts evaluates the generated worker against fake caches/fetch with fake timers (in-time network, slow network → cache, slow network without cache, offline).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

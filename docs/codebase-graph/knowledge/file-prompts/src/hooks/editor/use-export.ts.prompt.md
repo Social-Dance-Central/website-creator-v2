@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-export.ts",
   "purpose": "Start exports and monitor bounded status polling with one request deadline spanning authentication and fetch, plus resumable checks.",
   "confidence": "verified",
-  "reviewed_hash": "35690edcdc1f",
+  "reviewed_hash": "fa52e99cc7a3",
   "symbols": {
     "getAuthHeader": {
       "purpose": "Async helper: fetches Supabase session access token and returns 'Bearer <token>' string; throws if unauthenticated.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-export.ts" language="ts" blast_radius="medium" current_hash="35690edcdc1f" review_status="verified">
+<file_context path="src/hooks/editor/use-export.ts" language="ts" blast_radius="medium" current_hash="fa52e99cc7a3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,7 +41,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] isInProgress — Helper: returns true when status is in IN_PROGRESS_STATUSES. [verified]
-- [fn] getAuthHeader — Async helper: fetches Supabase session access token and returns 'Bearer <token>' string; throws if unauthenticated. [verified]
+- [fn] getAuthHeader (exported) — Async helper: fetches Supabase session access token and returns 'Bearer <token>' string; throws if unauthenticated. [verified]
 - [fn] useExport (exported) — Hook(): UseExportResult — calls POST /api/v1/exports to create job, polls GET /api/v1/exports/:jobId every 2000 ms while in-progress; treats 'generated' as terminal success when no targetRepo provided. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -60,7 +60,9 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/hooks/editor/use-editor-publish.ts::useEditorPublish (calls, medium)
+- <- src/hooks/editor/use-publish-scores.ts::usePublishScores (calls, medium)
 - <- src/hooks/editor/use-editor-publish.ts (imports, medium)
+- <- src/hooks/editor/use-publish-scores.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
