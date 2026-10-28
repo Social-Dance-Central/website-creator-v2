@@ -11,19 +11,31 @@
  * becomes the backdrop. Short lists are centred vertically instead of leaving
  * the bottom empty.
  *
- * Drawn with the Canvas 2D API rather than an HTML→image library: no extra
- * dependency in the editor or the exported site and no iOS canvas-size
- * surprises. Remote images (logo, hero) are loaded with CORS and simply left out
- * when the media host doesn't allow it, so the canvas is never tainted.
- *
- * Split in two so the layout is testable without a canvas: `layoutStory` turns
- * the content into absolute draw ops using an injected text measurer;
- * `renderStoryImage` loads the images, measures with a real canvas, paints the
- * ops and encodes a PNG. All DOM work goes through the themed root's own
- * document: in the editor the preview is portalled into an iframe, and its web
- * fonts are loaded there, not in the editor window. Export-safe: pure apart
- * from the DOM helpers below.
+ * Drawn with the Canvas 2D API; the primitives (ops, painter, theme reading,
+ * CORS image loading, font preloading, wrapping) are shared with the admin's day
+ * posters in `schedule-canvas.ts`. Split in two so the layout is testable
+ * without a canvas: `layoutStory` turns the content into absolute draw ops using
+ * an injected text measurer; `renderStoryImage` loads the images and hands the
+ * layout to the shared painter. Export-safe.
  */
+import {
+  POWERED_BY_LOGO,
+  canvasFont,
+  clearOf,
+  colorAt,
+  contain,
+  imageSizes,
+  loadImage,
+  readCanvasTheme,
+  renderLayoutToPng,
+  resolveCssColor,
+  wrapText,
+  type CanvasLayout,
+  type CanvasOp,
+  type CanvasTheme,
+  type ImageSize,
+  type MeasureText,
+} from "@/lib/public/schedule-canvas";
 import {
   sessionPlace,
   sessionsForDay,
@@ -32,12 +44,14 @@ import {
   type PublicScheduleSession,
 } from "@/lib/public/schedule";
 
+// Shared canvas primitives, re-exported under this module's long-standing names.
+export { POWERED_BY_LOGO, clearOf, colorAt, resolveCssColor, wrapText };
+export const readStoryTheme = readCanvasTheme;
+
 export const STORY_WIDTH = 1080;
 export const STORY_MIN_HEIGHT = 1920;
 /** Keeps the canvas well under the iOS Safari area limit (16.7M px). */
 export const STORY_MAX_HEIGHT = 12000;
-/** Same-origin on every site (public/branding), so it never taints the canvas. */
-export const POWERED_BY_LOGO = "/branding/sdc-symbol.png";
 
 export interface StoryDay {
   day: PublicScheduleDay;
@@ -59,27 +73,10 @@ export function storyTitle(name: string): string {
   return clean.endsWith("S") ? `${clean}' SCHEDULE` : `${clean}'S SCHEDULE`;
 }
 
-export interface StoryTheme {
-  background: string;
-  /** Second gradient stop (the theme's gradient end). */
-  gradientEnd: string;
-  glow: string;
-  card: string;
-  /** Text on the page background. */
-  text: string;
-  /** Text on cards. */
-  cardText: string;
-  muted: string;
-  accent: string;
-  headingFont: string;
-  bodyFont: string;
-}
-
+/** The page theme as the canvas reads it (see schedule-canvas.ts). */
+export type StoryTheme = CanvasTheme;
 /** Natural size of an image the painter will draw (layout only needs the aspect). */
-export interface StorySize {
-  width: number;
-  height: number;
-}
+export type StorySize = ImageSize;
 
 export type StoryImageKey = "logo" | "background" | "poweredBy" | "emblem";
 
@@ -105,23 +102,9 @@ export interface StoryInput {
   images?: Partial<Record<StoryImageKey, StorySize>>;
 }
 
-export type StoryOp =
-  | { kind: "gradient"; x: number; y: number; w: number; h: number; from: string; to: string }
-  /** Vertical tint over a photo: `color` at each [offset 0..1, alpha] stop. */
-  | { kind: "scrim"; x: number; y: number; w: number; h: number; color: string; stops: [number, number][] }
-  | { kind: "glow"; x: number; y: number; r: number; color: string; alpha: number }
-  | { kind: "image"; key: StoryImageKey; x: number; y: number; w: number; h: number; alpha?: number }
-  | { kind: "rect"; x: number; y: number; w: number; h: number; r: number; fill: string; alpha?: number; stroke?: string }
-  | { kind: "text"; x: number; y: number; text: string; font: string; fill: string; align?: "left" | "center" | "right" };
-
-export interface StoryLayout {
-  width: number;
-  height: number;
-  ops: StoryOp[];
-}
-
-/** Width in px of `text` drawn in the CSS `font`. */
-export type MeasureText = (text: string, font: string) => number;
+export type StoryOp = CanvasOp;
+export type StoryLayout = CanvasLayout;
+export type { MeasureText };
 
 const PAD = 72;
 const CONTENT_W = STORY_WIDTH - PAD * 2;
@@ -130,32 +113,7 @@ const STRIPE = 12;
 const TIME_COL = 150;
 const FOOTER_H = 120;
 
-const font = (weight: number, size: number, family: string) => `${String(weight)} ${String(size)}px ${family}`;
-
-/** Greedy word wrap; a single word wider than the line is kept whole. */
-export function wrapText(text: string, maxWidth: number, f: string, measure: MeasureText): string[] {
-  const words = text.trim().split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
-  let line = "";
-  for (const word of words) {
-    const next = line ? `${line} ${word}` : word;
-    if (line && measure(next, f) > maxWidth) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = next;
-    }
-  }
-  if (line) lines.push(line);
-  return lines;
-}
-
-/** Fit `size` inside a `maxW`×`maxH` box, keeping the aspect ratio. */
-function contain(size: StorySize, maxW: number, maxH: number): StorySize {
-  const scale = Math.min(maxW / size.width, maxH / size.height);
-  return { width: Math.round(size.width * scale), height: Math.round(size.height * scale) };
-}
-
+const font = canvasFont;
 export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayout {
   const { theme, images = {} } = input;
   // Content ops are laid out from y = 0, then shifted to centre short lists.
@@ -283,160 +241,6 @@ export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayou
   return { width: STORY_WIDTH, height, ops: [...backdrop, ...content, ...footer] };
 }
 
-/**
- * Resolve the theme from the page's themed root: CSS variables are read through
- * a probe element so `var(...)` / `color-mix(...)` values arrive as concrete
- * colours the canvas understands.
- */
-export function readStoryTheme(root: HTMLElement): StoryTheme {
-  const doc = root.ownerDocument;
-  const style = (el: Element) => (doc.defaultView ?? window).getComputedStyle(el);
-  const probe = doc.createElement("span");
-  probe.style.position = "absolute";
-  probe.style.visibility = "hidden";
-  root.appendChild(probe);
-  const read = (cssColor: string, fallback: string) => {
-    probe.style.color = "";
-    probe.style.color = cssColor;
-    return style(probe).color || fallback;
-  };
-  const family = (cssFont: string) => {
-    probe.style.fontFamily = cssFont;
-    return style(probe).fontFamily || "sans-serif";
-  };
-  try {
-    const background = read("var(--background)", "#000");
-    return {
-      background,
-      gradientEnd: read("var(--gradient-end, var(--background))", background),
-      glow: read("var(--glow-color, var(--accent))", "#fff"),
-      card: read("var(--card)", "#222"),
-      text: read("var(--foreground)", "#fff"),
-      cardText: read("var(--card-foreground, var(--foreground))", "#fff"),
-      muted: read("var(--muted-foreground)", "#aaa"),
-      accent: read("var(--accent)", "#fff"),
-      headingFont: family("var(--font-heading), sans-serif"),
-      bodyFont: family("var(--font-body), sans-serif"),
-    };
-  } finally {
-    probe.remove();
-  }
-}
-
-/** Resolve any CSS colour (including `var(...)`) inside `root` to a concrete one. */
-export function resolveCssColor(root: HTMLElement, cssColor: string): string {
-  const doc = root.ownerDocument;
-  const probe = doc.createElement("span");
-  probe.style.color = cssColor;
-  root.appendChild(probe);
-  try {
-    return (doc.defaultView ?? window).getComputedStyle(probe).color;
-  } finally {
-    probe.remove();
-  }
-}
-
-/**
- * Load an image the canvas may draw: CORS-enabled, `null` when the host doesn't
- * allow it (or it fails / takes too long) — never a tainting image.
- */
-function loadImage(doc: Document, src: string | undefined, timeoutMs = 5000): Promise<HTMLImageElement | null> {
-  if (!src) return Promise.resolve(null);
-  return new Promise((resolve) => {
-    const img = doc.createElement("img");
-    const timer = setTimeout(() => { resolve(null); }, timeoutMs);
-    img.crossOrigin = "anonymous";
-    img.onload = () => { clearTimeout(timer); resolve(img.naturalWidth > 0 ? img : null); };
-    img.onerror = () => { clearTimeout(timer); resolve(null); };
-    img.src = src;
-  });
-}
-
-/** `color` (a computed `rgb()`/`rgba()`) at `alpha`; unparsable colours fall back to transparent. */
-export function colorAt(color: string, alpha: number): string {
-  const m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(color);
-  return m ? `rgba(${m[1] ?? "0"}, ${m[2] ?? "0"}, ${m[3] ?? "0"}, ${String(alpha)})` : "transparent";
-}
-
-/** The same colour fully transparent (a "transparent" stop would fade through grey). */
-export function clearOf(color: string): string {
-  return colorAt(color, 0);
-}
-
-function withAlpha(ctx: CanvasRenderingContext2D, alpha: number | undefined, draw: () => void) {
-  ctx.globalAlpha = alpha ?? 1;
-  draw();
-  ctx.globalAlpha = 1;
-}
-
-function paint(ctx: CanvasRenderingContext2D, op: StoryOp, images: Partial<Record<StoryImageKey, HTMLImageElement>>) {
-  switch (op.kind) {
-    case "gradient": {
-      const g = ctx.createLinearGradient(0, op.y, 0, op.y + op.h);
-      g.addColorStop(0, op.from);
-      g.addColorStop(1, op.to);
-      ctx.fillStyle = g;
-      ctx.fillRect(op.x, op.y, op.w, op.h);
-      return;
-    }
-    case "scrim": {
-      const g = ctx.createLinearGradient(0, op.y, 0, op.y + op.h);
-      for (const [offset, alpha] of op.stops) g.addColorStop(offset, colorAt(op.color, alpha));
-      ctx.fillStyle = g;
-      ctx.fillRect(op.x, op.y, op.w, op.h);
-      return;
-    }
-    case "glow": {
-      const g = ctx.createRadialGradient(op.x, op.y, 0, op.x, op.y, op.r);
-      g.addColorStop(0, op.color);
-      g.addColorStop(1, clearOf(op.color));
-      withAlpha(ctx, op.alpha, () => {
-        ctx.fillStyle = g;
-        ctx.fillRect(op.x - op.r, op.y - op.r, op.r * 2, op.r * 2);
-      });
-      return;
-    }
-    case "image": {
-      const img = images[op.key];
-      if (!img) return;
-      withAlpha(ctx, op.alpha, () => {
-        if (op.key === "background") {
-          // Cover: crop the photo to the canvas aspect, centred.
-          const scale = Math.max(op.w / img.naturalWidth, op.h / img.naturalHeight);
-          const sw = op.w / scale;
-          const sh = op.h / scale;
-          ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, op.x, op.y, op.w, op.h);
-        } else {
-          ctx.drawImage(img, op.x, op.y, op.w, op.h);
-        }
-      });
-      return;
-    }
-    case "rect": {
-      ctx.beginPath();
-      if (op.r > 0 && typeof ctx.roundRect === "function") ctx.roundRect(op.x, op.y, op.w, op.h, op.r);
-      else ctx.rect(op.x, op.y, op.w, op.h);
-      withAlpha(ctx, op.alpha, () => {
-        ctx.fillStyle = op.fill;
-        ctx.fill();
-      });
-      if (op.stroke) {
-        withAlpha(ctx, 0.25, () => {
-          ctx.strokeStyle = op.stroke ?? "";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-        });
-      }
-      return;
-    }
-    case "text":
-      ctx.font = op.font;
-      ctx.fillStyle = op.fill;
-      ctx.textAlign = op.align ?? "left";
-      ctx.fillText(op.text, op.x, op.y);
-  }
-}
-
 export interface StoryImageSources {
   /** The page logo. */
   logo?: string;
@@ -446,13 +250,7 @@ export interface StoryImageSources {
   emblem?: string;
 }
 
-/**
- * Load the images, lay out, paint and encode the story as a PNG, in `doc` (the
- * themed root's document). The canvas only uses a web font face once it is
- * loaded, and a page typically loads just the weights its DOM uses — so every
- * font the layout draws with is loaded first, then the layout is redone with
- * the real metrics.
- */
+/** Load the images, lay out, paint and encode the story as a PNG, in `doc` (the themed root's document). */
 export async function renderStoryImage(
   input: StoryInput,
   doc: Document = document,
@@ -469,31 +267,6 @@ export async function renderStoryImage(
   if (background) loaded.background = background;
   if (poweredBy) loaded.poweredBy = poweredBy;
   if (emblem) loaded.emblem = emblem;
-  const sized: StoryInput = {
-    ...input,
-    images: Object.fromEntries(
-      Object.entries(loaded).map(([k, img]) => [k, { width: img.naturalWidth, height: img.naturalHeight }]),
-    ),
-  };
-
-  const canvas = doc.createElement("canvas");
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas is not available");
-  const measure: MeasureText = (s, f) => {
-    ctx.font = f;
-    return ctx.measureText(s).width;
-  };
-  const fonts = new Set(layoutStory(sized, measure).ops.flatMap((op) => (op.kind === "text" ? [op.font] : [])));
-  await Promise.all([...fonts].map((f) => doc.fonts.load(f).catch(() => [])));
-  const layout = layoutStory(sized, measure);
-  canvas.width = layout.width;
-  canvas.height = layout.height;
-  ctx.textBaseline = "alphabetic";
-  for (const op of layout.ops) paint(ctx, op, loaded);
-  const blob = await new Promise<Blob | null>((resolve) => { canvas.toBlob(resolve, "image/png"); });
-  // Release the backing store right away (iOS keeps canvas memory until GC).
-  canvas.width = 1;
-  canvas.height = 1;
-  if (!blob) throw new Error("Could not create the image");
-  return blob;
+  const sized: StoryInput = { ...input, images: imageSizes(loaded) };
+  return renderLayoutToPng(doc, (measure) => layoutStory(sized, measure), loaded);
 }

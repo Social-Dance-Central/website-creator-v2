@@ -61,6 +61,7 @@
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx::LanguageSwitcherAppearance (calls, medium)
 - <- src/components/editor/panels/NavbarEditor.tsx::NavbarEditor (calls, medium)
 - <- src/components/editor/panels/pages/page-title-group.tsx::buildPageTitleGroup (calls, medium)
+- <- src/components/editor/panels/schedule/InstagramExport.tsx::InstagramExport (calls, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
 - <- src/components/editor/panels/schedule/SessionDetail.tsx::SessionDetail (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
@@ -81,8 +82,7 @@
 - <- src/components/editor/section-editors/HighlightsEditor.tsx::HighlightsEditor (calls, medium)
 - <- src/components/editor/section-editors/HtmlBlockEditor.tsx::HtmlBlockEditor (calls, medium)
 - <- src/components/editor/section-editors/ImageSectionEditor.tsx::ImageSectionEditor (calls, medium)
-- <- src/components/editor/section-editors/InfoEditor.tsx::InfoEditor (calls, medium)
-- …and 74 more — query the graph parts for the full list
+- …and 76 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
