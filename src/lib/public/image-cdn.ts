@@ -269,8 +269,11 @@ function applyVariantFallback(img: HTMLImageElement, originalUrl: string): void 
   img.srcset = "";
 
   if (!stage) {
-    // First failure: try the Cloudflare runtime transform of the original.
-    const fallback = cdnFallbackUrl(originalUrl, img.naturalWidth || img.width || 900);
+    // First failure: try the Cloudflare runtime transform of the original, at
+    // the rendered width times the screen's pixel density (capped at 3x) — the
+    // bare CSS width looked soft on retina screens. scale-down never upscales.
+    const dpr = Math.min(img.ownerDocument.defaultView?.devicePixelRatio ?? 1, 3);
+    const fallback = cdnFallbackUrl(originalUrl, img.naturalWidth || Math.round(img.width * dpr) || 900);
     // If CF is disabled/non-media, cdnFallbackUrl returns the original — skip
     // straight to the "original" stage so we don't loop on the same URL.
     img.dataset.variantFallback = fallback === originalUrl ? "original" : "cf";
