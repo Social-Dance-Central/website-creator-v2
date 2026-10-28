@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule-share-image.ts",
   "purpose": "My schedule plugin's share image: a visitor's bookmarked sessions as a 1080-wide Instagram story in the festival-app look (theme gradient + glow or a tinted team/hero photo, logo or app name, title, optional team row, frosted day headers, time-column cards, Powered-by footer), painted with Canvas 2D into a PNG.",
   "confidence": "verified",
-  "reviewed_hash": "92f0dee09af8",
+  "reviewed_hash": "e8d095961f32",
   "symbols": {
     "clearOf": {
       "purpose": "The same colour at alpha 0 (gradient end stop without a grey fringe).",
@@ -16,28 +16,12 @@
       "purpose": "A computed rgb()/rgba() colour at a given alpha (transparent if unparsable).",
       "confidence": "verified"
     },
-    "contain": {
-      "purpose": "Fit an image size inside a box keeping its aspect ratio.",
-      "confidence": "verified"
-    },
-    "font": {
-      "purpose": "Build a CSS font shorthand (weight, px size, family).",
-      "confidence": "verified"
-    },
     "layoutStory": {
       "purpose": "Pure layout: backdrop (gradient or photo+scrim, glow), header (logo or app name, title, team row, day list), frosted day headers, time-column session cards, footer; centres short lists; returns draw ops + height.",
       "confidence": "verified"
     },
-    "loadImage": {
-      "purpose": "CORS-enabled image load that resolves null on error/timeout so the canvas is never tainted.",
-      "confidence": "verified"
-    },
     "myScheduleDays": {
       "purpose": "Bookmarked sessions grouped by day in schedule order (sessionsForDay); empty days dropped.",
-      "confidence": "verified"
-    },
-    "paint": {
-      "purpose": "Draw one op (gradient, scrim, glow, image with cover-crop for the backdrop, rounded rect with optional stroke, aligned text).",
       "confidence": "verified"
     },
     "readStoryTheme": {
@@ -56,10 +40,6 @@
       "purpose": "Possessive uppercase title (\"ANA'S SCHEDULE\" / \"JAMES' SCHEDULE\" / \"MY SCHEDULE\").",
       "confidence": "verified"
     },
-    "withAlpha": {
-      "purpose": "Run a draw call at a given globalAlpha, then reset it.",
-      "confidence": "verified"
-    },
     "wrapText": {
       "purpose": "Greedy word wrap to a max width; an over-long single word stays whole.",
       "confidence": "verified"
@@ -71,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-share-image.ts" language="ts" blast_radius="medium" current_hash="92f0dee09af8" review_status="verified">
+<file_context path="src/lib/public/schedule-share-image.ts" language="ts" blast_radius="medium" current_hash="e8d095961f32" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -84,25 +64,21 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] myScheduleDays (exported) — Bookmarked sessions grouped by day in schedule order (sessionsForDay); empty days dropped. [verified]
 - [fn] storyTitle (exported) — Possessive uppercase title ("ANA'S SCHEDULE" / "JAMES' SCHEDULE" / "MY SCHEDULE"). [verified]
-- [fn] font — Build a CSS font shorthand (weight, px size, family). [verified]
-- [fn] wrapText (exported) — Greedy word wrap to a max width; an over-long single word stays whole. [verified]
-- [fn] contain — Fit an image size inside a box keeping its aspect ratio. [verified]
 - [fn] layoutStory (exported) — Pure layout: backdrop (gradient or photo+scrim, glow), header (logo or app name, title, team row, day list), frosted day headers, time-column session cards, footer; centres short lists; returns draw ops + height. [verified]
-- [fn] readStoryTheme (exported) — Resolve background/gradient-end/glow/card/text/card-text/muted/accent colours and fonts from the themed root via a probe element. [verified]
-- [fn] resolveCssColor (exported) — Resolve any CSS colour (incl. var()) to a concrete colour inside the themed root. [verified]
-- [fn] loadImage — CORS-enabled image load that resolves null on error/timeout so the canvas is never tainted. [verified]
-- [fn] colorAt (exported) — A computed rgb()/rgba() colour at a given alpha (transparent if unparsable). [verified]
-- [fn] clearOf (exported) — The same colour at alpha 0 (gradient end stop without a grey fringe). [verified]
-- [fn] withAlpha — Run a draw call at a given globalAlpha, then reset it. [verified]
-- [fn] paint — Draw one op (gradient, scrim, glow, image with cover-crop for the backdrop, rounded rect with optional stroke, aligned text). [verified]
 - [fn] renderStoryImage (exported) — Load logo/background/emblem (CORS, skipped if blocked) and the same-origin SDC symbol, preload fonts in the root's document, lay out, paint, encode PNG. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/schedule-canvas.ts::contain (calls, medium)
+- -> src/lib/public/schedule-canvas.ts::imageSizes (calls, medium)
+- -> src/lib/public/schedule-canvas.ts::loadImage (calls, medium)
+- -> src/lib/public/schedule-canvas.ts::renderLayoutToPng (calls, medium)
+- -> src/lib/public/schedule-canvas.ts::wrapText (calls, medium)
 - -> src/lib/public/schedule.ts::sessionPlace (calls, medium)
 - -> src/lib/public/schedule.ts::sessionsForDay (calls, medium)
+- -> src/lib/public/schedule-canvas.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

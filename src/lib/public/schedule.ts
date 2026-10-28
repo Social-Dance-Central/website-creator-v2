@@ -111,6 +111,8 @@ export interface ScheduleContentInput {
   team_glow?: boolean;
   competition_logo?: string;
   competition_logo_alt?: string;
+  /** Editor-only: background photo of the admin's per-day Instagram export (not rendered publicly). */
+  export_background?: string;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
