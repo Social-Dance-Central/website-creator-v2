@@ -214,6 +214,45 @@ describe("PublicLanding — app mode look options", () => {
       expect(board!.compareDocumentPosition(menu) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
+    it("shows the competition logo under the cards, alt text falling back to the tagline", () => {
+      const withLogo = makeSection({
+        ...schedule,
+        content: { ...(schedule.content as object), competition_logo: "https://cdn.test/neon-reign.png" },
+      } as Partial<Section> & { id: string });
+      wrap(
+        <PublicLanding
+          page={makePage({ sections: [...SECTIONS, withLogo], app_teams: true, tagline: "<p>The Neon Reign of Rhythm</p>" } as Partial<Page>)}
+        />,
+      );
+      const board = document.querySelector("[data-app-scoreboard]")!;
+      const logo = board.querySelector<HTMLImageElement>("[data-competition-logo]");
+      expect(logo).not.toBeNull();
+      expect(logo!.getAttribute("src")).toContain("neon-reign.png");
+      expect(logo).toHaveAttribute("alt", "The Neon Reign of Rhythm");
+      // After the team cards.
+      const cards = board.querySelector("ol")!;
+      expect(cards.compareDocumentPosition(logo!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it("has no competition logo unless one is set", () => {
+      wrap(<PublicLanding page={withSchedule({ app_teams: true } as Partial<Page>)} />);
+      expect(document.querySelector("[data-competition-logo]")).toBeNull();
+    });
+
+    it("sits right under the hero in the overlay home, outside the bottom-pinned menu", () => {
+      wrap(
+        <PublicLanding
+          page={withSchedule({ app_teams: true, app_home_layout: "overlay", hero_image: "https://cdn.example/bg.jpg" } as Partial<Page>)}
+        />,
+      );
+      const board = document.querySelector("[data-app-scoreboard]")!;
+      expect(board.previousElementSibling).toBe(screen.getByTestId("hero-section"));
+      const menu = document.querySelector("[data-app-menu]")!;
+      expect(board.contains(menu)).toBe(false);
+      expect(menu.closest(".mt-auto")).not.toBeNull();
+      expect(board.closest(".mt-auto")).toBeNull();
+    });
+
     it("is hidden while Teams & scores is off", () => {
       wrap(<PublicLanding page={withSchedule({})} />);
       expect(document.querySelector("[data-app-scoreboard]")).toBeNull();

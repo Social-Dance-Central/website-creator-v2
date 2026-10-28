@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule.ts",
   "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content (teams with points, artist photos) and derive day order, grid rows, columns, labels and the initial day.",
   "confidence": "verified",
-  "reviewed_hash": "44c664487bd3",
+  "reviewed_hash": "d548f26f2e58",
   "symbols": {
     "isRecord": {
       "purpose": "True for a plain (non-array) object.",
@@ -43,11 +43,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="44c664487bd3" review_status="verified">
+<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="d548f26f2e58" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and the editor's Schedule tab (ordering + labels). Exported sites render page JSON raw, so toSchedule is the tolerance layer for partial/legacy items.
+Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and the editor's Schedule tab (ordering + labels). Exported sites render page JSON raw, so toSchedule is the tolerance layer for partial/legacy items. It also carries schedule-wide Teams & scores settings: `teamGlow` and the optional `competitionLogo` / `competitionLogoAlt` (blank = unset) that AppScoreboard draws under the cards.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

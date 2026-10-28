@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/SchedulePanel.tsx",
   "purpose": "Editor Schedule tab (app mode): edit the page's Schedule section — sessions (master/detail), days, rooms, categories, teams with points (Teams & scores plugin only), artist photos and display options (bookmarks switch only with the My schedule plugin).",
   "confidence": "verified",
-  "reviewed_hash": "23af40e03326",
+  "reviewed_hash": "deda981fa117",
   "symbols": {
     "createSchedulePage": {
       "purpose": "Add a 'Schedule' page node with a free slug plus a schedule section (starter content) under it, and preview it.",
@@ -27,11 +27,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="23af40e03326" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="deda981fa117" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Writes go through storeApi.updateSectionContent (default language), the same collaborative path as Sections-tab content editors. Sessions use ObjectRow + SessionDetail because festivals have dozens; days/rooms/categories use ChromeItemList.
+Writes go through storeApi.updateSectionContent (default language), the same collaborative path as Sections-tab content editors. Sessions use ObjectRow + SessionDetail because festivals have dozens; days/rooms/categories use ChromeItemList. The Teams group (Teams & scores plugin only) also holds the competition logo upload + alt text (`competition_logo` / `competition_logo_alt` on the schedule content), shown under the app-home scoreboard.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
