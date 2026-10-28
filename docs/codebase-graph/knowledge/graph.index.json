@@ -17,8 +17,8 @@
       "scopes": [
         "src/components/public/"
       ],
-      "node_count": 309,
-      "edge_count": 1138
+      "node_count": 323,
+      "edge_count": 1178
     },
     {
       "file": "graph.part-03.json",
@@ -64,22 +64,22 @@
     }
   ],
   "stats": {
-    "files": 958,
+    "files": 964,
     "nodes_by_type": {
       "api_endpoint": 19,
       "class": 9,
-      "file": 958,
-      "function": 1554
+      "file": 964,
+      "function": 1562
     },
     "edges_by_relationship": {
-      "calls": 2579,
-      "imports": 2954,
+      "calls": 2594,
+      "imports": 2976,
       "instantiates": 2,
-      "shares_data_with": 119
+      "shares_data_with": 122
     },
     "review_status": {
-      "untracked": 402,
-      "verified": 556
+      "untracked": 404,
+      "verified": 560
     },
     "semantic_debt": {
       "empty_purposes": 0,

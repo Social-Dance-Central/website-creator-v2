@@ -4,7 +4,8 @@
  * a sticky bar with a back button on the left and the logo centred. The back
  * button returns to the parent page (or home for a top-level page); the logo always
  * returns home. Replaces the site navbar on app-mode sub-pages — the menus ARE the
- * navigation, so there is no hamburger menu.
+ * navigation, so there is no hamburger menu. On the right, an empty
+ * generic actions slot (HeaderActionsSlotTarget) that sections can fill.
  * Same home-navigation semantics as NavigationHeader's logo: switches the editor
  * preview pane, or a react-router <Link to="/"> on the published site. Export-safe.
  */
@@ -12,6 +13,7 @@
 import { Link } from "react-router";
 import { ArrowLeft } from "lucide-react";
 import { cdnImage, handleImgVariantError, imgVariantRecoveryRef } from "@/lib/public/image-cdn";
+import { HeaderActionsSlotTarget } from "./header-actions-slot";
 
 interface AppHeaderProps {
   logo?: string;
@@ -43,7 +45,7 @@ export function AppHeader({
       decoding="async"
       onError={handleImgVariantError(logo)}
       ref={imgVariantRecoveryRef(logo)}
-      className="h-10 w-auto object-contain"
+      className="h-10 w-auto max-w-44 object-contain"
     />
   ) : (
     <span className="text-lg font-bold" style={{ fontFamily: "var(--font-heading)" }}>{title ?? "Home"}</span>
@@ -76,6 +78,8 @@ export function AppHeader({
           {goTo(backSlug, <ArrowLeft className="h-6 w-6" />, `${homeClass} h-10 w-10`, backSlug ? "Back" : "Back to home")}
         </div>
         {goTo(null, logoNode, homeClass, "Home")}
+        {/* Empty actions slot: whatever the page's sections portal into it (see header-actions-slot). */}
+        <HeaderActionsSlotTarget />
       </div>
     </header>
   );
