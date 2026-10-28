@@ -21,7 +21,10 @@ module.exports = [
     // +3 KB / +3 KB (2026-10-28): page_menu section, app home-menu depth and the
     // site-wide Page title group (+ their es/en editor strings) add ~2.9 / ~3.1 KB
     // gzipped; main already sat within ~2.5 KB of both caps.
-    limit: collaborationBuild ? "818 KB" : "782 KB",
+    // +2 KB / +2 KB (2026-10-28): schedule artist photos (Artists group, half-body
+    // card crop, name/alias matching + es/en strings) tipped CI over by 0.6 KB;
+    // both caps sat within ~1 KB of main.
+    limit: collaborationBuild ? "820 KB" : "784 KB",
   },
   {
     path: "dist/assets/*.css",
