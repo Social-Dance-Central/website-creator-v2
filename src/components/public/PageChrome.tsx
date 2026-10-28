@@ -175,7 +175,7 @@ export function PageChrome({
 
       {langSlots.floatingNode}
 
-      {/* Install banner plugin: phones only, decided after mount; never in the editor preview. */}
+      {/* Install banner (App mode setting): phones only, decided after mount; never in the editor preview. */}
       {!isPreview && app.enabled && app.installBanner && <AppInstallBanner appName={app.shortName} />}
 
       {!hideFooter && useCompactFooter && appScreen === "home" && <AppFooter page={page} />}

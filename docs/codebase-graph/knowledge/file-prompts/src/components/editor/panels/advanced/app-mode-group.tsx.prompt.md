@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/app-mode-group.tsx",
   "purpose": "Build the admin-only App mode PanelGroup for AdvancedPanel: the header switch for page.app_mode (its optional features moved to the sibling Plugins group).",
   "confidence": "verified",
-  "reviewed_hash": "d9ee964bf163",
+  "reviewed_hash": "01624521be08",
   "symbols": {
     "buildAppModeGroup": {
       "purpose": "Return the App mode <PanelGroup> (summary App/Website, header toggle for app_mode, description).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/app-mode-group.tsx" language="tsx" blast_radius="medium" current_hash="d9ee964bf163" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/app-mode-group.tsx" language="tsx" blast_radius="medium" current_hash="01624521be08" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,7 +35,9 @@ Admin-only by product decision (2026-10-12): SDC decides per client whether a si
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -60,6 +62,7 @@ Admin-only by product decision (2026-10-12): SDC decides per client whether a si
 <!-- SEMANTIC:BEGIN invariants -->
 - Writes only `app_mode` via the panel-provided updatePage; consumers are LivePreview (phone-locked preview) and PublicLanding (AppMenu home).
 - `=== true` read convention: absent means website.
+- While app mode is on, the group holds the app's own admin settings: Install banner (app_install_banner, default on; admin-only via ADMIN_ONLY_PAGE_FIELDS). Not a plugin.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -1,6 +1,7 @@
 /**
  * @file AppInstallBanner.tsx
- * @description Install banner plugin (Admin → App mode → Plugins): on phones, a
+ * @description Install banner, an App mode setting (Admin → App mode, on by
+ * default): on phones, a
  * small card at the bottom invites visitors to add the app to their home screen.
  * Android (Chrome, Samsung Internet…): an "Install" button opens the browser's
  * own install dialog via the captured `beforeinstallprompt` event — shown only

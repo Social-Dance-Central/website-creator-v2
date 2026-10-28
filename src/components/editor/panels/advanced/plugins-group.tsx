@@ -32,13 +32,6 @@ function pluginCopy(id: AppPluginId): { label: string; help: string } {
           "Visitors bookmark sessions to build their own schedule and share it as an Instagram story image.",
         ),
       };
-    case "install_banner":
-      return {
-        label: i18nextEditor.t("Install banner"),
-        help: i18nextEditor.t(
-          "On phones, a small banner invites visitors to add the app to their home screen (one tap on Android, Share → Add to Home Screen steps on iPhone). Never shown on desktop or once installed.",
-        ),
-      };
   }
 }
 

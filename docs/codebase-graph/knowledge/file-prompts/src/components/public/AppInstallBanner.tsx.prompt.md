@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/public/AppInstallBanner.tsx",
-  "purpose": "Install banner plugin: phone-only bottom card inviting visitors to add the app to their home screen (Android install prompt, iOS Share steps).",
+  "purpose": "Install banner (App mode setting, Admin → App mode, on by default): phone-only bottom card inviting visitors to add the app to the home screen.",
   "confidence": "verified",
   "reviewed_hash": "d78e8cf5420e",
   "symbols": {
@@ -31,7 +31,7 @@
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Mounted by PageChrome when app mode + the install_banner plugin are on and not in the editor preview. index.html (scaffold appHead) captures an early beforeinstallprompt into window.__sdcInstallPrompt, which the component picks up on mount.
+Mounted by PageChrome when app mode is on and its Install banner setting (app_install_banner, default on) isn't off, and not in the editor preview. index.html (scaffold appHead) captures an early beforeinstallprompt into window.__sdcInstallPrompt, which the component picks up on mount.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -78,7 +78,7 @@ Mounted by PageChrome when app mode + the install_banner plugin are on and not i
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- The early capture calls preventDefault, which suppresses Chrome's own mini-infobar: switching the plugin off removes the capture too (generateIndexHtml).
+- The early capture calls preventDefault, which suppresses Chrome's own mini-infobar: switching the setting off removes the capture too (generateIndexHtml).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

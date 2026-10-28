@@ -38,7 +38,7 @@ export interface AppConfig {
   teams: boolean;
   /** My schedule plugin: session bookmarks and the share-to-Instagram story image. */
   mySchedule: boolean;
-  /** Install banner plugin: phone-only "add to home screen" invitation. */
+  /** App mode setting (Admin → App mode, on by default): phone-only "add to home screen" banner. */
   installBanner: boolean;
   /** Installed-app name (manifest `name`). */
   name: string;
@@ -68,7 +68,7 @@ export function resolveAppConfig(page: Partial<Page>): AppConfig {
     titleGlow: page.app_title_glow === true,
     teams: isPluginEnabled(page, "teams"),
     mySchedule: isPluginEnabled(page, "my_schedule"),
-    installBanner: isPluginEnabled(page, "install_banner"),
+    installBanner: page.app_mode === true && page.app_install_banner !== false,
     name,
     shortName: page.app_short_name?.trim() || name.slice(0, 12),
     icon: page.app_icon?.trim() || undefined,

@@ -1275,7 +1275,7 @@ export function generateIndexHtml(
     ? toCssColor(toStr(pageData.app_theme_color), cssBg)
     : cssBg;
   const appShortName = toStr(pageData.app_short_name) || toStr(pageData.app_name) || title;
-  // Install banner plugin (on unless switched off; mirror of isPluginEnabled): keep
+  // Install banner (App mode setting, on unless switched off; mirror of resolveAppConfig): keep
   // Chrome's install event, which can fire before React loads, for AppInstallBanner.
   const installBannerOn = isApp && pageData.app_install_banner !== false;
   const appHead = isApp

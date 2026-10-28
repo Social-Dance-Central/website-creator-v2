@@ -250,7 +250,7 @@ Read the maintained export-package manifest and lockfile; never inherit root dep
 - App mode + appBuild: index.html bakes `window.__SDC_APP__ = {build, builtAt, liveScores}` and APP_UPDATE_CHECK_JS outside ROUTE_HEAD. The check runs on every foreground (visibilitychange/pageshow): registration.update() + /version.json (no-store); a different build reloads at once. While open it re-checks every 2 min and reloads only after 60s idle, once per build (sessionStorage sdc:reloaded-for).
 - server.js `/api/live-scores` proxies LIVE_SCORES_URL (5th SCAFFOLD marker; "" → 404) with a 5s memo + one shared in-flight fetch and a `?b=` 10s bucket to bound CDN staleness; never-published → 204; upstream failure → last good copy; `Cache-Control: no-store`.
 - version.json is served `no-cache` alongside .html/sw.js/.webmanifest.
-- App mode with app_install_banner !== false: appHead captures beforeinstallprompt (preventDefault) into window.__sdcInstallPrompt for AppInstallBanner.
+- App mode with app_install_banner !== false (App mode admin setting): appHead captures beforeinstallprompt (preventDefault) into window.__sdcInstallPrompt for AppInstallBanner.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

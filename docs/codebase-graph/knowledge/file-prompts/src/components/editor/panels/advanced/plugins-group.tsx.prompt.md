@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/plugins-group.tsx",
   "purpose": "Build AdvancedPanel's admin-only Plugins PanelGroup (shown in app mode): one ChromeSwitchRow per APP_PLUGINS entry writing the plugin's own Page field.",
   "confidence": "verified",
-  "reviewed_hash": "5feaccd4849d",
+  "reviewed_hash": "1fc271578979",
   "symbols": {
     "buildPluginsGroup": {
       "purpose": "Return the Plugins <PanelGroup> (summary '{{count}} on', one switch per plugin, checked = pluginSwitch).",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/plugins-group.tsx" language="tsx" blast_radius="medium" current_hash="5feaccd4849d" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/plugins-group.tsx" language="tsx" blast_radius="medium" current_hash="1fc271578979" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

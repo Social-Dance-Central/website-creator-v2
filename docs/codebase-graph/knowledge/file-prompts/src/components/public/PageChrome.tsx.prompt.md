@@ -95,7 +95,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - The themed root `<div>` carries `data-theme-root`: public portals (ScheduleSection's popup) mount inside it to inherit the theme variables/fonts. Keep the attribute on the element that holds `buildThemeVars`, and never give that element a transform/filter (it would break `position: fixed` portalled content).
-- Mounts AppInstallBanner when !isPreview && app mode && app.installBanner (plugin).
+- Mounts AppInstallBanner when !isPreview && app mode && app.installBanner (App mode admin setting).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

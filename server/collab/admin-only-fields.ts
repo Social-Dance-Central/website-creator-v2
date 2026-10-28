@@ -10,8 +10,8 @@
  * reverted on the server (and the revert syncs back to every client).
  *
  * Keep ADMIN_ONLY_PAGE_FIELDS in step with `src/lib/public/app-plugins.ts`
- * (`app_mode` + every plugin `field`); `src/lib/public/__tests__/app-plugins.test.ts`
- * fails when a plugin is missing here.
+ * (`app_mode`, its Admin settings such as `app_install_banner`, and every plugin
+ * `field`); `src/lib/public/__tests__/app-plugins.test.ts` fails when one is missing.
  */
 import type * as Y from "yjs";
 import { META_KEY } from "../shared/page-ydoc.js";
