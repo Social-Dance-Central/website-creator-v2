@@ -6,6 +6,7 @@
 
 import { useMemo, useCallback } from "react";
 import { toCSS } from "@/lib/colors";
+import { cn } from "@/lib/utils";
 import { buildBottomCtaProps, buildFloatingCtaProps } from "@/lib/public/cta-props";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
@@ -24,8 +25,10 @@ import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots
 import { HeroSection } from "./hero/HeroSection";
 import { AppMenu } from "./AppMenu";
 import { AppFooter } from "./AppFooter";
+import { AppScoreboard } from "./AppScoreboard";
 import { HeroBackground } from "./hero/HeroBackground";
 import { resolveAppConfig } from "@/lib/public/app-config";
+import { scheduleFromSections } from "@/lib/public/schedule";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { pageHasVisibleH1 } from "@/lib/public/page-h1";
@@ -242,15 +245,23 @@ export function PublicLanding({
       <SafeHtml as="h1" html={parseSimpleMarkdown(page.title)} className="sr-only" />
     )
   );
+  // Teams & scores: the team points sit above the menu as a row of cards.
+  const scoreSchedule = app.teams ? scheduleFromSections(sections) : null;
+  const appScoreboard = scoreSchedule && scoreSchedule.teams.length > 0
+    ? <AppScoreboard schedule={scoreSchedule} />
+    : null;
   const appMenu = (
-    <AppMenu
-      page={page}
-      sections={allVisibleSections}
-      effectiveColors={colors}
-      styleSettings={styleSettings}
-      menuStyle={app.menuStyle}
-      className={appOverlay ? "mt-auto pb-4" : undefined}
-    />
+    <div className={appOverlay ? "mt-auto" : undefined}>
+      {appScoreboard}
+      <AppMenu
+        page={page}
+        sections={allVisibleSections}
+        effectiveColors={colors}
+        styleSettings={styleSettings}
+        menuStyle={app.menuStyle}
+        className={cn(appScoreboard && "pt-4", appOverlay && "pb-4")}
+      />
+    </div>
   );
 
   const appModeMain = appOverlay ? (

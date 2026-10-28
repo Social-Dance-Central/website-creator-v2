@@ -33,6 +33,7 @@ export function buildTypeLayoutGroup({
   handleTypeSelect,
   upSection,
   appMode,
+  appTeams = false,
 }: {
   section: Section;
   isEmpty: boolean;
@@ -43,6 +44,8 @@ export function buildTypeLayoutGroup({
   upSection: (updates: Partial<Omit<Section, "type" | "id">>) => void;
   /** App-mode pages also offer the festival-app section types. */
   appMode: boolean;
+  /** Teams & scores on: also offer the Teams section. */
+  appTeams?: boolean;
 }) {
   return (
     <PanelGroup key="type-layout" title={i18nextEditor.t("Type & layout")} summary={sectionTypeSummary(section)}>
@@ -61,7 +64,7 @@ export function buildTypeLayoutGroup({
             {/* i18n: category + st.label are dynamic option labels sourced from
                 @/constants/section-types (out of this migration's scope) — see the
                 Phase 2 report for the literal strings to register centrally. */}
-            {Object.entries(sectionTypesByCategory(appMode)).map(([category, types]) => (
+            {Object.entries(sectionTypesByCategory(appMode, appTeams)).map(([category, types]) => (
               <SelectGroup key={category}>
                 <SelectLabel className="text-[10px] uppercase tracking-wide">{i18nextEditor.t(category)}</SelectLabel>
                 {types.map((st) => {

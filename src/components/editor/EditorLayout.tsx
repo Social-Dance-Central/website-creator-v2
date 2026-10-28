@@ -536,6 +536,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
         onOpenChange={(v) => { if (!v) setAddGap(null); }}
         onAdd={handleGapAdd}
         appMode={page?.app_mode === true}
+        appTeams={page?.app_teams === true}
       />
 
       {/* Backup recovery dialog */}

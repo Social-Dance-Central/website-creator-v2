@@ -6,7 +6,7 @@
   "path": "src/components/public/AppFooter.tsx",
   "purpose": "Render the compact app-mode footer: Powered-by-SDC badge (honours show_footer_branding) plus round social-link buttons.",
   "confidence": "verified",
-  "reviewed_hash": "87471a72109a",
+  "reviewed_hash": "b34b2116f099",
   "symbols": {
     "AppFooter": {
       "purpose": "Compact footer for the app home screen; returns null when there is neither badge nor socials.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppFooter.tsx" language="tsx" blast_radius="medium" current_hash="87471a72109a" review_status="verified">
+<file_context path="src/components/public/AppFooter.tsx" language="tsx" blast_radius="medium" current_hash="b34b2116f099" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,6 +36,7 @@ Used by PageChrome (stacked home) and PublicLanding (inside the overlay home). A
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/social-icons.tsx::getSocialIcon (calls, medium)
+- -> src/components/public/social-icons.tsx::socialLinkAnchor (calls, medium)
 - -> src/components/public/social-icons.tsx (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

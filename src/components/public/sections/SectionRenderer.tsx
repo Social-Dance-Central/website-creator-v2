@@ -45,6 +45,7 @@ import {
   toTestimonialItems,
 } from "@/lib/public/section-items";
 import { scheduleFromSections, toSchedule, toSessionListItems } from "@/lib/public/schedule";
+import { resolveAppConfig } from "@/lib/public/app-config";
 import { SECTION_TYPE } from "@/constants/section-types";
 import {
   AboutSection,
@@ -131,6 +132,8 @@ export function SectionRenderer({
   // any grid card; the grid-based sections additionally use cardColumns to thin
   // their inner column count at the narrowest (3/4-up) widths.
   const isHalfWidth = cardColumns != null;
+  // Teams & scores (Admin → App mode): when off, team data renders nowhere.
+  const teamsOn = resolveAppConfig(page ?? {}).teams;
 
   function renderContent() {
     // Switching on the local (not `section.type`) is what lets each case narrow the
@@ -436,7 +439,7 @@ export function SectionRenderer({
               rooms: readArr(c, "rooms"),
               categories: readArr(c, "categories"),
               sessions: readArr(c, "sessions"),
-              teams: readArr(c, "teams"),
+              teams: teamsOn ? readArr(c, "teams") : [],
               all_rooms_label: readStr(c, "all_rooms_label"),
               show_legend: readBool(c, "show_legend"),
               enable_bookmarks: readBool(c, "enable_bookmarks"),
@@ -447,6 +450,7 @@ export function SectionRenderer({
       }
 
       case SECTION_TYPE.TEAMS: {
+        if (!teamsOn) return null;
         const c = sectionFields(section, type);
         return (
           <TeamsSection
@@ -460,7 +464,7 @@ export function SectionRenderer({
         const c = sectionFields(section, type);
         return (
           <SessionListSection
-            schedule={scheduleFromSections(page?.sections)}
+            schedule={scheduleFromSections(page?.sections, { teams: teamsOn })}
             items={toSessionListItems(readArr(c, "entries"))}
           />
         );

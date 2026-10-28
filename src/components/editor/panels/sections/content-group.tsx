@@ -13,6 +13,7 @@ import { SectionEditorRegistry } from "@/components/editor/section-editors/Secti
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
 import { sectionContentSummary } from "@/lib/editor/panel-summaries";
 import { scheduleFromSections } from "@/lib/public/schedule";
+import { resolveAppConfig } from "@/lib/public/app-config";
 import { i18nextEditor } from "@/i18n/i18n";
 import type { Language } from "@/lib/public/languages";
 import type { Page, Section } from "@/types";
@@ -61,7 +62,7 @@ export function buildContentGroup({
           hidden_location: s.hidden_location,
           show: s.show,
         }))}
-        schedule={section.type === "session_list" ? scheduleFromSections(page.sections) : undefined}
+        schedule={section.type === "session_list" ? scheduleFromSections(page.sections, { teams: resolveAppConfig(page).teams }) : undefined}
       />
     </PanelGroup>
   );

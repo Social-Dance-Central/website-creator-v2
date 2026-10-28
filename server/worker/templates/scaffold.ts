@@ -1030,10 +1030,13 @@ function generateJsonLdSchemas(pageData: Record<string, unknown>): string {
     const openingHours = isEvent ? null : buildOpeningHours(pageData.business_opening_hours);
     if (openingHours) orgSchema.openingHoursSpecification = openingHours;
     // Tolerant social_links → sameAs (mirrors schema-org.ts): exported page JSON is
-    // never Zod-parsed, so drop non-array / non-object / url-less entries.
+    // never Zod-parsed, so drop non-array / non-object / url-less entries, and
+    // "email" links (an address, not a profile URL).
     const rawSocialLinks: unknown = pageData.social_links;
     const socialUrls = (Array.isArray(rawSocialLinks) ? rawSocialLinks : [])
-      .map((link) => (typeof link === "object" && link !== null ? (link as { url?: unknown }).url : undefined))
+      .map((link) => (typeof link === "object" && link !== null && (link as { platform?: unknown }).platform !== "email"
+        ? (link as { url?: unknown }).url
+        : undefined))
       .filter((url): url is string => typeof url === "string" && url.length > 0);
     if (socialUrls.length > 0) orgSchema.sameAs = socialUrls;
     schemas.push(orgSchema);

@@ -28,6 +28,8 @@ export interface AppConfig {
   footerStyle: AppFooterStyle;
   /** Neon glow on sub-page titles. */
   titleGlow: boolean;
+  /** Teams & scores: team-styled sessions, the Teams section and the home scoreboard. */
+  teams: boolean;
   /** Installed-app name (manifest `name`). */
   name: string;
   /** Home-screen label (manifest `short_name`), ≤ 12 chars recommended. */
@@ -51,6 +53,7 @@ export function resolveAppConfig(page: Partial<Page>): AppConfig {
     headerStyle: pick(page.app_header_style, ["app", "site"], "app"),
     footerStyle: pick(page.app_footer_style, ["compact", "full"], "compact"),
     titleGlow: page.app_title_glow === true,
+    teams: page.app_mode === true && page.app_teams === true,
     name,
     shortName: page.app_short_name?.trim() || name.slice(0, 12),
     icon: page.app_icon?.trim() || undefined,

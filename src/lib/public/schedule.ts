@@ -49,6 +49,8 @@ export interface PublicScheduleTeam {
   emblem?: string;
   logo?: string;
   background?: string;
+  /** Scoreboard points; 0 when unset. */
+  points: number;
 }
 
 export interface PublicScheduleSession {
@@ -103,6 +105,12 @@ function str(value: unknown): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
+/** A finite number from a number or numeric string, else 0. */
+function points(value: unknown): number {
+  const n = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  return typeof n === "number" && Number.isFinite(n) ? n : 0;
+}
+
 function nonEmpty(value: unknown): string | undefined {
   const s = str(value)?.trim();
   return s ? s : undefined;
@@ -145,6 +153,7 @@ export function toSchedule(content: ScheduleContentInput): PublicSchedule {
       emblem: nonEmpty(item.emblem),
       logo: nonEmpty(item.logo),
       background: nonEmpty(item.background),
+      points: points(item.points),
     }];
   });
   const roomIds = new Set(rooms.map((r) => r.id));
@@ -302,12 +311,22 @@ interface SectionLike {
  * The page's festival data: the first Schedule section (page order), normalized.
  * Teams and session lists read it from here, so the schedule stays the single
  * source of truth. Returns an empty schedule when the page has none.
+ * `teams: false` (Teams & scores off) drops the teams, so no session keeps a team.
  */
-export function scheduleFromSections(sections: readonly SectionLike[] | undefined): PublicSchedule {
+export function scheduleFromSections(
+  sections: readonly SectionLike[] | undefined,
+  { teams = true }: { teams?: boolean } = {},
+): PublicSchedule {
   const section = [...(sections ?? [])]
     .filter((s) => s.type === "schedule")
     .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))[0];
-  return toSchedule(isRecord(section?.content) ? (section.content as ScheduleContentInput) : {});
+  const content = isRecord(section?.content) ? (section.content as ScheduleContentInput) : {};
+  return toSchedule(teams ? content : { ...content, teams: [] });
+}
+
+/** Teams by points, highest first; ties keep the editor's team order. */
+export function rankTeams(teams: readonly PublicScheduleTeam[]): PublicScheduleTeam[] {
+  return [...teams].sort((a, b) => b.points - a.points);
 }
 
 /** A team's sessions across the festival, in day then display order. */
