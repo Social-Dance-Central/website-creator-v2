@@ -130,7 +130,7 @@ export function AppScoreboard({ schedule, logoFallbackAlt, className }: AppScore
           ref={imgVariantRecoveryRef(schedule.competitionLogo)}
           onError={handleImgVariantError(schedule.competitionLogo)}
           data-competition-logo
-          className="mx-auto mt-6 h-auto max-h-28 w-full max-w-xs object-contain"
+          className="mx-auto mt-4 h-auto max-h-28 w-full max-w-xs object-contain"
         />
       )}
     </section>

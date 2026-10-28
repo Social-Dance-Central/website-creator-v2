@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroSection.tsx",
   "purpose": "Orchestrates the full hero section by resolving colors, CTAs, and visibility flags, then dispatching to the correct layout component based on page.hero_layout.",
   "confidence": "verified",
-  "reviewed_hash": "7afa87d3b080",
+  "reviewed_hash": "c1cc0134c167",
   "symbols": {
     "getHeightClass": {
       "purpose": "Maps hero_height string to a Tailwind min-h class; falls back to min-h-screen.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" blast_radius="medium" current_hash="7afa87d3b080" review_status="verified">
+<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" blast_radius="medium" current_hash="c1cc0134c167" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -116,6 +116,7 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 - Pre-built nodes (backgroundNode, heroLogoNode, mediaNode, infoNode/infoNodeCentered, ctaNode/ctaNodeCentered, textContentNodeLeft/Right, shadowNode, scrollNode) are constructed before the switch so each layout receives the same resolved data without duplicating logic.
 - `heroLogoNode` only keeps its `mb-8` when something renders below the logo (`heroHasContentBelowLogo`), so a logo-only hero ends at the logo — the app overlay home relies on this to sit the scoreboard right under it.
 - `minimalBackgroundNode` is a plain gradient div (not HeroBackground) — the minimal layout intentionally skips the media/image background system and uses only colors.
+- `topPaddingClassName` (default "pt-16") is threaded to every layout as `topPadClass`; only the app-mode overlay home overrides it (PublicLanding passes "pt-6" so the home fits one phone screen).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

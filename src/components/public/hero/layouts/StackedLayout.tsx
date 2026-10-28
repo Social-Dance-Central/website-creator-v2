@@ -11,6 +11,8 @@ import { MOBILE_MAX } from "@/lib/public/responsive-image-css";
 interface StackedLayoutProps {
   page: Page;
   heightClass: string;
+  /** Top padding utility (default "pt-16"; the app overlay home passes a tighter one). */
+  topPadClass?: string;
   showMediaCard: boolean;
   hasMedia: boolean;
   animationClass: string;
@@ -35,6 +37,7 @@ interface StackedLayoutProps {
 export function StackedLayout({
   page,
   heightClass,
+  topPadClass = "pt-16",
   showMediaCard,
   hasMedia,
   animationClass,
@@ -58,7 +61,7 @@ export function StackedLayout({
   const showVideo =
     page.hero_background_type === "video" && !!page.hero_video && !videoFailed;
   return (
-    <section className={`relative ${heightClass} flex items-center pt-16 ${scrollNode ? "pb-24" : "pb-16"} overflow-hidden`}>
+    <section className={`relative ${heightClass} flex items-center ${topPadClass} ${scrollNode ? "pb-24" : "pb-16"} overflow-hidden`}>
       {backgroundNode}
 
       <div className="relative z-10 container mx-auto px-6">
