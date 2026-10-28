@@ -6,14 +6,14 @@
   "path": "server/web/routes/exports.ts",
   "purpose": "Authorize and enqueue export jobs and expose owner-scoped status polling.",
   "confidence": "verified",
-  "reviewed_hash": "7d1ce533937e",
+  "reviewed_hash": "dac361862ed8",
   "symbols": {
     "GET /api/v1/exports/:id": {
       "purpose": "Poll export job status: requireAuth → reject a non-uuid id with 404 → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error. A row still `queued` more than STUCK_QUEUED_TIMEOUT_MS (5min) after created_at is conditionally aged out to `failed` (update guarded by .eq(\"status\",\"queued\") so a job that legitimately started between the SELECT and this UPDATE isn't clobbered) so an L1-class web-crash-between-insert-and-enqueue row can't poll forever.",
       "confidence": "verified"
     },
     "POST /api/v1/exports": {
-      "purpose": "Create export job: requireAuth → exportLimiter → authorizeOwnership (shared user_can_edit_page gate) → validated(createExportSchema) → insert export_jobs row at INITIAL_JOB_STATUS → enqueue pg-boss generate-export job → best-effort/non-fatal enqueue a generate-image-variants(nearLossless:true) job for the page's logo (hero_content.logo → R2 key); returns 202 {jobId, hasTargetRepo}",
+      "purpose": "Create export job: requireAuth → exportLimiter → authorizeOwnership (shared user_can_edit_page gate) → validated(createExportSchema) → insert export_jobs row at INITIAL_JOB_STATUS → enqueue pg-boss generate-export job → best-effort/non-fatal enqueue a generate-image-variants(nearLossless:true) job per distinct raster logo (hero_content.logo + Schedule sections' competition_logo → R2 keys); returns 202 {jobId, hasTargetRepo}",
       "confidence": "verified"
     }
   },
@@ -36,7 +36,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/exports.ts" language="ts" blast_radius="medium" current_hash="7d1ce533937e" review_status="verified">
+<file_context path="server/web/routes/exports.ts" language="ts" blast_radius="medium" current_hash="dac361862ed8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,7 +45,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-(none detected)
+- [fn] competitionLogoUrls — Competition logo URLs from the page's Schedule sections (Teams & scores), which AppScoreboard requests as near-lossless variants. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -95,7 +95,7 @@
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/exports — Create export job: requireAuth → exportLimiter → authorizeOwnership (shared user_can_edit_page gate) → validated(createExportSchema) → insert export_jobs row at INITIAL_JOB_STATUS → enqueue pg-boss generate-export job → best-effort/non-fatal enqueue a generate-image-variants(nearLossless:true) job for the page's logo (hero_content.logo → R2 key); returns 202 {jobId, hasTargetRepo}
+- POST /api/v1/exports — Create export job: requireAuth → exportLimiter → authorizeOwnership (shared user_can_edit_page gate) → validated(createExportSchema) → insert export_jobs row at INITIAL_JOB_STATUS → enqueue pg-boss generate-export job → best-effort/non-fatal enqueue a generate-image-variants(nearLossless:true) job per distinct raster logo (hero_content.logo + Schedule sections' competition_logo → R2 keys); returns 202 {jobId, hasTargetRepo}
 - GET /api/v1/exports/:id — Poll export job status: requireAuth → reject a non-uuid id with 404 → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error. A row still `queued` more than STUCK_QUEUED_TIMEOUT_MS (5min) after created_at is conditionally aged out to `failed` (update guarded by .eq("status","queued") so a job that legitimately started between the SELECT and this UPDATE isn't clobbered) so an L1-class web-crash-between-insert-and-enqueue row can't poll forever.
 <!-- AUTO:END endpoints -->
 </endpoints>
@@ -109,7 +109,7 @@
 - The protected `pages_v2.github_repo_name` is always loaded server-side. An optional client `targetRepo` must match it, while an omitted target uses the configured value so authorized collaborators can publish without mutating admin settings.
 - Success shapes are fixed: 202 `{ jobId, hasTargetRepo }` and the `id/status/result/error/updated_at` polling body. `hasTargetRepo` tells the client whether `generated` is intermediate or terminal.
 - Enqueues via `QUEUES.generateExport` (server/shared/queue-policy.ts), not the `"generate-export"` string literal — import `QUEUES` rather than re-declaring queue name strings.
-- After enqueuing generate-export, the handler best-effort enqueues a `QUEUES.generateImageVariants` job with `nearLossless: true` for the page's logo (from `hero_content.logo`, resolved via `mediaKeyFromPublicUrl`, raster keys only). This is the ONLY producer of near-lossless logo variants; the general image-variant paths omit them. It is wrapped so a queue failure NEVER fails the publish, and the worker's `authorizeMediaJob` still gates the job (non-page-scoped/foreign logos are safely dropped).
+- After enqueuing generate-export, the handler best-effort enqueues a `QUEUES.generateImageVariants` job with `nearLossless: true` for each distinct raster logo: the page logo (`hero_content.logo`) and the Teams competition logo (`competition_logo` on the page's Schedule sections, read best-effort by `competitionLogoUrls` — a read error yields none), resolved via `mediaKeyFromPublicUrl`. This is the ONLY producer of near-lossless logo variants; the general image-variant paths omit them. It is wrapped so a queue failure NEVER fails the publish, and the worker's `authorizeMediaJob` still gates the job (non-page-scoped/foreign logos are safely dropped).
 - `GET /exports/:id` age-out (L1 audit fix): if the web process dies between the `export_jobs` INSERT commit and `enqueue()` resolving in the POST handler, no pg-boss job is ever created and the row stays `queued` forever with nothing to reconcile it. On poll, a `queued` row older than `STUCK_QUEUED_TIMEOUT_MS` (5 minutes, measured from `created_at`) is flipped to `failed` with `STUCK_QUEUED_MESSAGE`. The UPDATE is conditioned on `status = 'queued'` and checked via `.select("id").maybeSingle()` so a job that legitimately transitions between the SELECT and this UPDATE (0 rows matched) is left alone and the freshly-read `data` is reported instead — never clobber a real in-flight/terminal status.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
