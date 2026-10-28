@@ -1361,6 +1361,17 @@ describe("canonicalHostFromUrl", () => {
 // ── generateServerJs (exported site's Express server) ─────────────────────────
 
 describe("generateServerJs", () => {
+  it("bakes the live-scores URL for the /api/live-scores proxy (empty = disabled)", () => {
+    const js = generateServerJs("", [], [], {}, "https://media.example.com/pages/p1/live/scores.json");
+    expect(js).toContain('const LIVE_SCORES_URL = "https://media.example.com/pages/p1/live/scores.json";');
+    expect(js).toContain('app.get("/api/live-scores"');
+    expect(generateServerJs()).toContain('const LIVE_SCORES_URL = "";');
+  });
+
+  it("never caches version.json (the installed app's update check)", () => {
+    expect(generateServerJs()).toContain('filePath.endsWith("version.json")');
+  });
+
   it("keeps the core server contract (health route, form API, SPA fallback, start)", () => {
     const js = generateServerJs("www.example.com");
     expect(js).toContain('app.get("/api/health"');
@@ -1704,5 +1715,64 @@ describe("generateIndexHtml — app mode (installable app)", () => {
   it("falls back to the background colour for theme-color and rejects unsafe values", () => {
     const html = generateIndexHtml({ title: "T", app_mode: true, app_theme_color: "red;}x{", color_background: "#123456" });
     expect(html).toContain('<meta name="theme-color" content="#123456" />');
+  });
+
+  it("bakes the build info for the update check and live scores, apps only", () => {
+    const build = { buildId: "abc", builtAt: 123, liveScores: true };
+    const html = generateIndexHtml({ title: "T", app_mode: true }, {}, build);
+    expect(html).toContain('window.__SDC_APP__ = {"build":"abc","builtAt":123,"liveScores":true};');
+    expect(html).toContain('fetch("/version.json", { cache: "no-store" })');
+    expect(html.indexOf("__SDC_APP__")).toBeLessThan(html.indexOf("<!--ROUTE_HEAD:START-->"));
+    expect(generateIndexHtml({ title: "T" }, {}, build)).not.toContain("__SDC_APP__");
+  });
+
+  describe("update check", () => {
+    /** Runs the app <script> against fakes; returns hooks to drive it. */
+    function runUpdateCheck(serverBuild: string) {
+      const html = generateIndexHtml({ title: "T", app_mode: true }, {}, { buildId: "old", builtAt: 1, liveScores: false });
+      const script = /<script>\s*(if \("serviceWorker"[\s\S]*?)<\/script>/.exec(html)?.[1] ?? "";
+      const docListeners: Record<string, () => void> = {};
+      const winListeners: Record<string, (e?: unknown) => void> = {};
+      const intervals: Array<() => void> = [];
+      const reload = vi.fn();
+      const update = vi.fn();
+      const document = { visibilityState: "visible", addEventListener: (t: string, fn: () => void) => { docListeners[t] = fn; } };
+      const storage = new Map<string, string>();
+      const sandbox = {
+        window: { addEventListener: (t: string, fn: (e?: unknown) => void) => { winListeners[t] = fn; } },
+        document,
+        navigator: { serviceWorker: { register: () => Promise.resolve(), getRegistration: () => Promise.resolve({ update }) } },
+        location: { reload },
+        sessionStorage: { getItem: (k: string) => storage.get(k) ?? null, setItem: (k: string, v: string) => { storage.set(k, v); } },
+        fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve({ build: serverBuild }) }),
+        setInterval: (fn: () => void) => { intervals.push(fn); },
+        Date,
+      };
+      runInNewContext(script, sandbox);
+      const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+      return { docListeners, winListeners, intervals, reload, update, flush };
+    }
+
+    it("reloads onto a newer publish when the app comes back to the foreground", async () => {
+      const app = runUpdateCheck("new");
+      app.docListeners.visibilitychange?.();
+      await app.flush();
+      expect(app.update).toHaveBeenCalled();
+      expect(app.reload).toHaveBeenCalledTimes(1);
+    });
+
+    it("stays put when the build is current", async () => {
+      const app = runUpdateCheck("old");
+      app.docListeners.visibilitychange?.();
+      await app.flush();
+      expect(app.reload).not.toHaveBeenCalled();
+    });
+
+    it("does not reload under an active user while the app stays open", async () => {
+      const app = runUpdateCheck("new");
+      app.intervals[0]?.();
+      await app.flush();
+      expect(app.reload).not.toHaveBeenCalled();
+    });
   });
 });

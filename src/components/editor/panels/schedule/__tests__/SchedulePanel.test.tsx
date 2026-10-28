@@ -20,6 +20,9 @@ vi.mock("@/components/editor/shared/RichTextEditor", () => ({
 vi.mock("@/components/editor/shared/ColorPickerPopover", () => ({
   ColorPickerPopover: () => null,
 }));
+vi.mock("@/hooks/editor/use-export", () => ({
+  getAuthHeader: () => Promise.resolve("Bearer t"),
+}));
 
 beforeEach(() => {
   useUIStore.getState().setPreviewSlug(null);
@@ -170,6 +173,27 @@ describe("SchedulePanel", () => {
     await user.click(screen.getByRole("button", { name: /Add team/ }));
     await user.type(screen.getByLabelText("Team 1 points"), "42");
     expect(scheduleContent(store).teams[0]).toMatchObject({ points: 42 });
+  });
+
+  it("publishes only the team points to the live app", async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({ updatedAt: "x" }) });
+    vi.stubGlobal("fetch", fetchMock);
+    const store = makeStore(seeded(), { app_teams: true });
+    renderPanel(store);
+    await user.click(screen.getByRole("button", { name: /^Teams/ }));
+    expect(screen.queryByRole("button", { name: /Publish scores/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Add team/ }));
+    await user.type(screen.getByLabelText("Team 1 points"), "42");
+    await user.click(screen.getByRole("button", { name: /Publish scores/ }));
+
+    const teamId = scheduleContent(store).teams[0]?.id ?? "";
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/v1/live-scores");
+    expect(JSON.parse(init.body as string)).toEqual({ pageId: "p1", points: { [teamId]: 42 } });
+    expect(await screen.findByText(/Scores sent at/)).toBeInTheDocument();
+    vi.unstubAllGlobals();
   });
 
   it("adds a team and assigns it to a session", async () => {

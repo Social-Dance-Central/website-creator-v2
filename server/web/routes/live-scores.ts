@@ -1,0 +1,54 @@
+/**
+ * Owns: `POST /api/v1/live-scores` (base path `/api/v1`, mounted in
+ * server/web/app.ts). Teams & scores → "Publish scores": writes the team points
+ * to `pages/{pageId}/live/scores.json` on the media bucket so an installed app
+ * shows them within seconds, without a full publish + redeploy. The exported
+ * site's server.js reads that object (`/api/live-scores`); the app prefers it
+ * over the points baked into its bundle only when it is newer than the build.
+ */
+import { Router } from "express";
+import { z } from "zod";
+import { requireAuth } from "../middleware/auth.js";
+import { authorizeOwnership } from "../middleware/authorize.js";
+import { validated } from "../middleware/validate.js";
+import { liveScoresLimiter } from "../middleware/rate-limit.js";
+import { isR2MediaConfigured, putMediaObject } from "../../shared/r2-media.js";
+import { liveScoresKeyForPage } from "../../shared/media-keys.js";
+import { getLogger } from "../../shared/logger.js";
+
+const router = Router();
+
+const liveScoresSchema = z.object({
+  pageId: z.guid(),
+  /** Team id → points (the Schedule section's `teams[].points`). */
+  points: z
+    .record(z.string().min(1).max(80), z.number().min(-1e9).max(1e9))
+    .refine((points) => Object.keys(points).length <= 200, "Too many teams"),
+});
+
+/** Short edge/browser cache: phones poll through server.js, which busts it every 10s. */
+const LIVE_CACHE_CONTROL = "public, max-age=10";
+
+router.post(
+  "/live-scores",
+  requireAuth,
+  liveScoresLimiter,
+  // Same IDOR guard as publishing: only someone who can edit the page may write its scores.
+  authorizeOwnership,
+  validated(liveScoresSchema, async (req, res) => {
+    if (!isR2MediaConfigured()) { res.status(503).json({ error: "Media storage unavailable" }); return; }
+    const { pageId, points } = req.body;
+    const updatedAt = new Date().toISOString();
+    const body = Buffer.from(JSON.stringify({ v: 1, updatedAt, points }));
+    try {
+      await putMediaObject(liveScoresKeyForPage(pageId), body, "application/json", LIVE_CACHE_CONTROL);
+      getLogger().info({ pageId, teams: Object.keys(points).length }, "live scores published");
+      res.json({ updatedAt });
+    } catch (error) {
+      getLogger().error({ err: error, pageId }, "failed to publish live scores");
+      res.status(502).json({ error: "Could not publish scores" });
+    }
+  }),
+);
+
+export { router as liveScoresRoutes };

@@ -6,7 +6,7 @@
   "path": "server/shared/media-keys.ts",
   "purpose": "Own the R2 media key layout: the per-page prefix, the upload path, and the canonical-key ownership check.",
   "confidence": "verified",
-  "reviewed_hash": "049b69004dc4",
+  "reviewed_hash": "028a046c6945",
   "symbols": {
     "isPageMediaKey": {
       "purpose": "Return true only for a canonical, traversal-free key under the page's complete prefix.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/media-keys.ts" language="ts" blast_radius="medium" current_hash="049b69004dc4" review_status="verified">
+<file_context path="server/shared/media-keys.ts" language="ts" blast_radius="high" current_hash="028a046c6945" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,6 +38,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] mediaKeyPrefixForPage (exported) — Return `pages/{pageId}/` — the whole subtree a page owns, used for cleanup and ownership checks. [verified]
 - [fn] mediaUploadPathForPage (exported) — Return `pages/{pageId}/media` (no trailing slash) — the `path` argument generateMediaUploadUrl appends a filename to. [verified]
+- [fn] liveScoresKeyForPage (exported) — The app's live scoreboard (Teams & scores → "Publish scores"): one small JSON object per page, overwritten on every publish and read by the exported app's server. [docstring]
 - [fn] isPageMediaKey (exported) — Return true only for a canonical, traversal-free key under the page's complete prefix. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -52,12 +53,16 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/shared/r2-media.ts::migrateUrlsToR2 (calls, medium)
+- <- server/web/routes/live-scores.ts (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
 - <- server/worker/services/media-job-access.ts::authorizeMediaJob (calls, medium)
+- <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - <- server/shared/r2-media.ts (imports, medium)
 - <- server/web/middleware/authorize.ts (imports, medium)
+- <- server/web/routes/live-scores.ts (imports, medium)
 - <- server/web/routes/media.ts (imports, medium)
 - <- server/worker/services/media-job-access.ts (imports, medium)
+- <- server/worker/services/webapp-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -73,6 +78,7 @@
 - `mediaUploadPathForPage` has NO trailing slash on purpose: `generateMediaUploadUrl` appends `/{uuid}-{filename}`. `mediaKeyPrefixForPage` DOES have one, so a neighbouring page id cannot prefix-match.
 - `isPageMediaKey` must keep rejecting empty segments, `.`/`..`, and keys containing backslash, `%`, `?`, `#` or control bytes: R2 stores such keys verbatim while some clients normalize them.
 - The module stays dependency-free and browser-safe (no node builtins, no env reads), so the worker and any client bundle can import it.
+- liveScoresKeyForPage = `pages/{pageId}/live/scores.json`: under the page prefix so cleanup removes it; overwritten on every Publish scores.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

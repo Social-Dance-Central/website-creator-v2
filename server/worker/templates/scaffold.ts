@@ -257,18 +257,21 @@ const EXPRESS_SERVER_TEMPLATE = EXPRESS_SERVER_RAW.slice(
  * REJECT any client-supplied recipient that is not one of them — closing the open-relay
  * hole (an attacker could otherwise send mail from the customer's verified domain to any
  * address). An empty list means the site has no form recipient configured (no mail sent).
+ * `liveScoresUrl` is the public media URL of the app's live scoreboard JSON, which
+ * server.js proxies as `/api/live-scores`; "" (websites, Teams & scores off) disables it.
  */
 export function generateServerJs(
   canonicalHost = "",
   excludePaths: string[] = [],
   allowedRecipients: string[] = [],
   formConfigs: Record<string, Record<string, unknown>> = {},
+  liveScoresUrl = "",
 ): string {
   const normalizedRecipients = Array.from(
     new Set(allowedRecipients.map((e) => e.trim().toLowerCase()).filter(Boolean)),
   );
-  // Single pass over the template with one regex matching all four markers, substituted
-  // from a lookup table — defense-in-depth against marker re-scanning: four SEQUENTIAL
+  // Single pass over the template with one regex matching all five markers, substituted
+  // from a lookup table — defense-in-depth against marker re-scanning: five SEQUENTIAL
   // .replace() calls would each re-scan the growing string, so an earlier substituted
   // value that happens to contain a later marker's literal text (e.g. `/*SCAFFOLD:FORM_CONFIGS*/
   // {}`) would get hijacked and substituted again. Not reachable today (page_slug is
@@ -285,6 +288,7 @@ export function generateServerJs(
     CANONICAL_HOST_EXCLUDE: JSON.stringify(excludePaths),
     ALLOWED_RECIPIENTS: JSON.stringify(normalizedRecipients),
     FORM_CONFIGS: JSON.stringify(formConfigs),
+    LIVE_SCORES_URL: JSON.stringify(liveScoresUrl),
   };
   return EXPRESS_SERVER_TEMPLATE.replace(
     /\/\*SCAFFOLD:(\w+)\*\/ (?:""|\[\]|\{\})/g,
@@ -1163,9 +1167,55 @@ export function toCssColor(value: string, fallback = "hsl(25 33% 95%)"): string 
   return fallback;
 }
 
+/** Per-export facts the installed app reads at runtime as `window.__SDC_APP__` (src/lib/public/live-scores.ts). */
+export interface AppBuildInfo {
+  /** Same id as /version.json and the service-worker cache. */
+  buildId: string;
+  /** Epoch ms of the export; live scores older than this lose to the baked points. */
+  builtAt: number;
+  /** server.js proxies /api/live-scores (Teams & scores on, R2 configured). */
+  liveScores: boolean;
+}
+
+/**
+ * Keeps an installed app current. Phones resume a backgrounded app without reloading
+ * it, so a new publish would otherwise stay invisible until the OS kills the app.
+ * Whenever the app returns to the foreground it asks the browser to re-check sw.js and
+ * fetches /version.json; on a newer build it reloads straight away (the user is just
+ * reopening the app). While it stays open it re-checks every 2 minutes but only reloads
+ * once the user has been idle for a minute, and at most once per build (a weak network
+ * may keep serving the cached page — no reload loop).
+ */
+const APP_UPDATE_CHECK_JS = `(function () {
+        var build = window.__SDC_APP__.build, checkedAt = 0, touchedAt = Date.now();
+        function check(onResume) {
+          if (Date.now() - checkedAt < 15000) return;
+          checkedAt = Date.now();
+          if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.getRegistration().then(function (r) { if (r) return r.update(); }).catch(function () {});
+          }
+          fetch("/version.json", { cache: "no-store" })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (v) {
+              if (!v || !v.build || v.build === build) return;
+              var tried = null;
+              try { tried = sessionStorage.getItem("sdc:reloaded-for"); sessionStorage.setItem("sdc:reloaded-for", v.build); } catch (e) {}
+              if (onResume || (tried !== v.build && Date.now() - touchedAt > 60000)) location.reload();
+            })
+            .catch(function () {});
+        }
+        document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") check(true); });
+        window.addEventListener("pageshow", function (e) { if (e.persisted) check(true); });
+        ["pointerdown", "keydown", "scroll"].forEach(function (type) {
+          window.addEventListener(type, function () { touchedAt = Date.now(); }, { capture: true, passive: true });
+        });
+        setInterval(function () { if (document.visibilityState === "visible") check(false); }, 120000);
+      })();`;
+
 export function generateIndexHtml(
   pageData: Record<string, unknown>,
   siteConfig: { canonicalUrl?: string; favicon?: string; ogImage?: string } = {},
+  appBuild?: AppBuildInfo,
 ): string {
   const title = toStr(pageData.title, "Website");
   const description = toStr(pageData.seo_description, toStr(pageData.tagline));
@@ -1237,7 +1287,9 @@ export function generateIndexHtml(
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
-      }
+      }${appBuild ? `
+      window.__SDC_APP__ = ${JSON.stringify({ build: appBuild.buildId, builtAt: appBuild.builtAt, liveScores: appBuild.liveScores })};
+      ${APP_UPDATE_CHECK_JS}` : ""}
     </script>`
     : "";
 

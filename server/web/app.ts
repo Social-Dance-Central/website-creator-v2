@@ -11,6 +11,7 @@ import { globalLimiter } from "./middleware/rate-limit.js";
 import { healthRoutes } from "./routes/health.js";
 import { diagnosticsRoutes } from "./routes/diagnostics.js";
 import { exportRoutes } from "./routes/exports.js";
+import { liveScoresRoutes } from "./routes/live-scores.js";
 import { formRoutes } from "./routes/forms.js";
 import { mediaRoutes } from "./routes/media.js";
 import { githubRoutes } from "./routes/github.js";
@@ -66,6 +67,7 @@ export function createApp(): express.Express {
   app.use("/api/v1", diagnosticsRoutes);
   app.use("/api/v1", formRoutes);
   app.use("/api/v1", exportRoutes);
+  app.use("/api/v1", liveScoresRoutes);
   app.use("/api/v1", mediaRoutes);
   app.use("/api/v1", githubRoutes);
 

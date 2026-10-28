@@ -11,7 +11,7 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, CalendarPlus, Clock, DoorOpen, Eye, Palette, Plus, Settings2, Shield, UserRound } from "lucide-react";
+import { CalendarDays, CalendarPlus, Clock, DoorOpen, Eye, Palette, Plus, Radio, Settings2, Shield, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/editor/shared/PanelSection";
@@ -40,6 +40,7 @@ import {
   sessionRowMeta,
   starterScheduleContent,
 } from "@/lib/editor/schedule-editing";
+import { usePublishScores } from "@/hooks/editor/use-publish-scores";
 import { useUIStore } from "@/store/ui-store";
 import type { EditorStoreApi } from "@/store";
 import type { Page, ScheduleSession, Section } from "@/types";
@@ -92,6 +93,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
   const [chosenId, setChosenId] = useState<string | null>(null);
   const [dayId, setDayId] = useState<string | null>(null);
   const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
+  const scores = usePublishScores(page.id);
 
   const section = sections.find((s) => s.id === chosenId) ?? sections[0];
   if (!section) {
@@ -471,6 +473,27 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
           <p className="mt-2 text-[11.5px] text-chrome-ink-3">
             {t("Optional: teams, houses or crews. Pick a team on a session to show it in the team's colours, and add a Teams section to show team cards. Deleting a team keeps its sessions.")}
           </p>
+          {content.teams.length > 0 && (
+            <div className="mt-3 space-y-1.5">
+              <Button
+                size="sm"
+                variant="outline"
+                className="w-full"
+                disabled={scores.state.status === "sending"}
+                onClick={() => { void scores.publish(content.teams); }}
+              >
+                <Radio className="mr-1 h-4 w-4" />
+                {scores.state.status === "sending" ? t("Publishing scores…") : t("Publish scores")}
+              </Button>
+              <p className="text-[11.5px] text-chrome-ink-3" aria-live="polite">
+                {scores.state.status === "sent"
+                  ? t("Scores sent at {{time}}. Open apps update within a minute.", {
+                      time: scores.state.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+                    })
+                  : t("Sends only the points to the installed app, live, without a full publish. The app must have been published once with Teams & scores on.")}
+              </p>
+            </div>
+          )}
         </PanelGroup>
         )}
 
