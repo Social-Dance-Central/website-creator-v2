@@ -66,7 +66,7 @@ describe("selfHealImageVariants", () => {
     const data = { hero: url(key("home-bg.webp")), logo: url(key("logo.webp")) };
     const exists = (probe: string) => Promise.resolve(probe.includes("logo.webp"));
     await expect(selfHealImageVariants({ data, pageId: PAGE, userId: "u1", enqueue, exists })).resolves.toBe(1);
-    expect(enqueue).toHaveBeenCalledWith([{ key: key("home-bg.webp"), pageId: PAGE, userId: "u1" }]);
+    expect(enqueue).toHaveBeenCalledWith([{ key: key("home-bg.webp"), pageId: PAGE, userId: "u1", purgeCdn: true }]);
   });
 
   it("does nothing when every image already has variants", async () => {

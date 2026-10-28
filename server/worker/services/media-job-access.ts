@@ -2,7 +2,11 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { env } from "../config/env.js";
 import { isPageMediaKey } from "../../shared/media-keys.js";
 import { getLogger } from "../../shared/logger.js";
-export interface MediaJob { key: string; pageId?: string; userId?: string; trustedMaintenance?: boolean; nearLossless?: boolean }
+export interface MediaJob {
+  key: string; pageId?: string; userId?: string; trustedMaintenance?: boolean; nearLossless?: boolean;
+  /** Purge the written variant URLs from the CDN (publish-time self-heal: their 404s may be cached). */
+  purgeCdn?: boolean;
+}
 let client: SupabaseClient | undefined;
 /** Recheck revocation before a queued job mutates storage. Old unauthenticated jobs are skipped. */
 export async function authorizeMediaJob(job: MediaJob): Promise<boolean> {

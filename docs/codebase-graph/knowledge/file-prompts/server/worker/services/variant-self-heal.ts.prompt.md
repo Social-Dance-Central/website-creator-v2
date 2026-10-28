@@ -6,7 +6,7 @@
   "path": "server/worker/services/variant-self-heal.ts",
   "purpose": "Publish-time image-variant self-heal: find the page's R2 raster images missing precomputed variants and enqueue generate-image-variants for them.",
   "confidence": "verified",
-  "reviewed_hash": "706e7ebc9b25",
+  "reviewed_hash": "c8876e3b141b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/variant-self-heal.ts" language="ts" blast_radius="medium" current_hash="706e7ebc9b25" review_status="verified">
+<file_context path="server/worker/services/variant-self-heal.ts" language="ts" blast_radius="medium" current_hash="c8876e3b141b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -66,6 +66,7 @@ Upload-time variant requests are client-side best effort; images imported/script
 - Only keys under the page's own prefix (isPageMediaKey) are enqueued, with {key, pageId, userId}: authorizeMediaJob re-checks the publisher's edit right.
 - Probe = largest-rung AVIF (the job writes every rung, capped at the original width); a failed HEAD counts as present so R2 trouble never floods the queue.
 - ≤500 keys per publish, 8 concurrent HEADs; never throws into the publish (caller catches).
+- Enqueued jobs carry purgeCdn: true — the site has usually already requested (and the CDN cached 404s for) these variants.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -11,8 +11,11 @@
  * runtime `/cdn-cgi/image` transforms (Cloudflare remains only as an onError
  * fallback).
  *
- * New keys are written (never overwriting the original), so no CDN purge is
- * needed. Variant writes are idempotent: an already-present variant is skipped,
+ * New keys are written (never overwriting the original), so normally no CDN
+ * purge is needed. The exception is a variant the published site already asked
+ * for: Cloudflare caches that 404 (max-age=14400), hiding the new object for
+ * hours. Publish-time self-heal jobs pass `purgeCdn` so the freshly written
+ * variant URLs are purged. Variant writes are idempotent: an already-present variant is skipped,
  * so re-runs (retries, backfill) are cheap. Errors throw so pg-boss retries.
  */
 
@@ -20,6 +23,8 @@ import sharp from "sharp";
 import { getLogger } from "../../shared/logger.js";
 import {
   getMediaObject,
+  mediaPublicUrlForKey,
+  purgeMediaCdnCache,
   putMediaObject,
   mediaObjectExists,
   headMediaObject,
@@ -109,7 +114,10 @@ type EncodeKind = "webp" | "avif" | "nl";
  * Generate + upload WebP variants for the raster object at `key`. Idempotent and
  * safe to re-run. No-op for non-raster keys / SVG / GIF.
  */
-export async function handleGenerateImageVariants(key: string, opts: { nearLossless?: boolean } = {}): Promise<void> {
+export async function handleGenerateImageVariants(
+  key: string,
+  opts: { nearLossless?: boolean; purgeCdn?: boolean } = {},
+): Promise<void> {
   if (!isRasterKey(key) || isVariantKey(key)) {
     getLogger().info({ key }, "skipping non-raster/variant key");
     return;
@@ -329,8 +337,14 @@ export async function handleGenerateImageVariants(key: string, opts: { nearLossl
     );
   }
 
+  // Best effort (purgeMediaCdnCache never throws): drop the CDN's cached 404s
+  // for the variants just written.
+  if (opts.purgeCdn === true && todo.length > 0) {
+    await purgeMediaCdnCache(todo.map((w) => mediaPublicUrlForKey(w.variantKey)));
+  }
+
   getLogger().info(
-    { key, origWidth, wrote: todo.length, skipped, nearLossless: opts.nearLossless === true },
+    { key, origWidth, wrote: todo.length, skipped, nearLossless: opts.nearLossless === true, purgeCdn: opts.purgeCdn === true },
     "generated image variants",
   );
 }

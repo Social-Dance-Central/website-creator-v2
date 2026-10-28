@@ -87,7 +87,9 @@ export async function selfHealImageVariants(input: SelfHealInput): Promise<numbe
   if (keys.length === 0) return 0;
   const missing = await findKeysMissingVariants(keys, input.exists);
   if (missing.length > 0) {
-    await input.enqueue(missing.map((key) => ({ key, pageId: input.pageId, userId: input.userId })));
+    // purgeCdn: the published site has likely requested these variants already,
+    // and Cloudflare caches the 404s for hours.
+    await input.enqueue(missing.map((key) => ({ key, pageId: input.pageId, userId: input.userId, purgeCdn: true })));
     getLogger().info({ pageId: input.pageId, checked: keys.length, enqueued: missing.length }, "variant self-heal: enqueued missing image variants");
   }
   return missing.length;

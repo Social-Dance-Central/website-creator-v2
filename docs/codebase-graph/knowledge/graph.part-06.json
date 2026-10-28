@@ -1003,6 +1003,8 @@
   {"source": "server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants", "target": "server/shared/r2-media.ts::getMediaObject", "relationship": "calls", "criticality": "medium"},
   {"source": "server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants", "target": "server/shared/r2-media.ts::headMediaObject", "relationship": "calls", "criticality": "medium"},
   {"source": "server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants", "target": "server/shared/r2-media.ts::mediaObjectExists", "relationship": "calls", "criticality": "medium"},
+  {"source": "server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants", "target": "server/shared/r2-media.ts::mediaPublicUrlForKey", "relationship": "calls", "criticality": "medium"},
+  {"source": "server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants", "target": "server/shared/r2-media.ts::purgeMediaCdnCache", "relationship": "calls", "criticality": "medium"},
   {"source": "server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants", "target": "server/shared/r2-media.ts::putMediaObject", "relationship": "calls", "criticality": "medium"},
   {"source": "server/worker/jobs/push-to-github.ts", "target": "server/shared/github-auth.ts", "relationship": "imports", "criticality": "medium"},
   {"source": "server/worker/jobs/push-to-github.ts", "target": "server/shared/job-errors.ts", "relationship": "imports", "criticality": "medium"},
