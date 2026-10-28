@@ -6,7 +6,7 @@
   "path": "src/schemas/common.ts",
   "purpose": "Export the shared, passthrough Zod item sub-schemas and alignment enums reused by page.ts, section-content.ts, and the types barrel.",
   "confidence": "verified",
-  "reviewed_hash": "38c300f97df9",
+  "reviewed_hash": "12316a288b6b",
   "symbols": {
     "alignmentSchema": {
       "purpose": "Optional enum (left|center|right) used on most section content schemas.",
@@ -41,7 +41,7 @@
       "confidence": "verified"
     },
     "galleryImageSchema": {
-      "purpose": "Zod object for a gallery image entry: url, optional altText/caption/width/height.",
+      "purpose": "Zod object for a gallery image entry: url, optional altText/caption/description/videoUrl/width/height (description = lightbox text, videoUrl = enhanced-gallery portrait-card clip).",
       "confidence": "verified"
     },
     "highlightItemSchema": {
@@ -75,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/common.ts" language="ts" blast_radius="medium" current_hash="38c300f97df9" review_status="verified">
+<file_context path="src/schemas/common.ts" language="ts" blast_radius="medium" current_hash="12316a288b6b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

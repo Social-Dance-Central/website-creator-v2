@@ -6,7 +6,7 @@
   "path": "src/schemas/section-content.ts",
   "purpose": "Define per-section-type Zod content schemas and export the sectionContentSchemaMap registry keyed by all SectionTypeValue values.",
   "confidence": "verified",
-  "reviewed_hash": "a110e8b04162",
+  "reviewed_hash": "5067941dcc35",
   "symbols": {
     "aboutContentSchema": {
       "purpose": "Zod schema for 'about' section: optional text, title, alignment.",
@@ -41,7 +41,7 @@
       "confidence": "verified"
     },
     "enhancedGalleryContentSchema": {
-      "purpose": "Zod schema for 'enhanced_gallery' section: optional enhancedGalleryImages, layout/columns/gap/hoverEffect/overlayText/border/glow/roundness/captions/imageFit settings, title, alignment.",
+      "purpose": "Zod schema for 'enhanced_gallery' section: optional enhancedGalleryImages, layout/columns/gap/hoverEffect/overlayText/border/glow/roundness/captions/imageFit (cover|contain|portrait) settings, title, alignment.",
       "confidence": "verified"
     },
     "formContentSchema": {
@@ -115,7 +115,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/section-content.ts" language="ts" blast_radius="medium" current_hash="a110e8b04162" review_status="verified">
+<file_context path="src/schemas/section-content.ts" language="ts" blast_radius="medium" current_hash="5067941dcc35" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

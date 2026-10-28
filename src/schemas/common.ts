@@ -31,6 +31,10 @@ export const galleryImageSchema = z.object({
   url: z.string(),
   altText: z.string().optional(),
   caption: z.string().optional(),
+  /** Optional longer text shown under the image in the lightbox (artist bio). */
+  description: z.string().optional(),
+  /** Optional muted clip played over the card on hover/tap (enhanced gallery "portrait" fit). */
+  videoUrl: z.string().optional(),
   width: z.number().optional(),
   height: z.number().optional(),
 }).loose();

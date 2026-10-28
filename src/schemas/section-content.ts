@@ -134,7 +134,7 @@ export const enhancedGalleryContentSchema = z.object({
   enhancedGalleryGlowColor: z.string().optional(),
   enhancedGalleryRoundness: z.enum(["none", "sm", "md", "lg", "full"]).optional(),
   enhancedGalleryShowCaptions: z.boolean().optional(),
-  enhancedGalleryImageFit: z.enum(["cover", "contain"]).optional(),
+  enhancedGalleryImageFit: z.enum(["cover", "contain", "portrait"]).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
 }).loose();
