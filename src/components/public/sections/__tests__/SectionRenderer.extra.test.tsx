@@ -262,8 +262,10 @@ const FESTIVAL_CONTENT = {
   sessions: [{ id: "styling", dayId: "sat", title: "Piroufae Styling", artists: "Ola", start: "16:15", roomId: "r1", teamId: "pir" }],
 };
 
-async function renderWithPage(section: Section) {
-  const page = { id: "p1", sections: [makeSection(SECTION_TYPE.SCHEDULE, FESTIVAL_CONTENT, { id: "sched" }), section] };
+const TEAMS_ON = { app_mode: true, app_teams: true };
+
+async function renderWithPage(section: Section, pageExtra: Record<string, unknown> = TEAMS_ON) {
+  const page = { id: "p1", ...pageExtra, sections: [makeSection(SECTION_TYPE.SCHEDULE, FESTIVAL_CONTENT, { id: "sched" }), section] };
   let result!: ReturnType<typeof render>;
   await act(async () => {
     result = render(
@@ -283,10 +285,21 @@ async function renderWithPage(section: Section) {
 
 describe("SectionRenderer — festival sections", () => {
   it("passes teams to the schedule so team sessions are styled", async () => {
-    const { container } = await renderSection(SECTION_TYPE.SCHEDULE, FESTIVAL_CONTENT);
+    const { container } = await renderWithPage(makeSection(SECTION_TYPE.SCHEDULE, FESTIVAL_CONTENT, { id: "sched" }));
     await waitFor(() => {
       expect(container.querySelector('[data-schedule-session="styling"]')).toHaveAttribute("data-team", "pir");
     });
+  });
+
+  it("renders no team data while Teams & scores is off", async () => {
+    const { container } = await renderWithPage(makeSection(SECTION_TYPE.SCHEDULE, FESTIVAL_CONTENT, { id: "sched" }), { app_mode: true });
+    await waitFor(() => {
+      expect(container.querySelector('[data-schedule-session="styling"]')).not.toBeNull();
+    });
+    expect(container.querySelector('[data-schedule-session="styling"]')).not.toHaveAttribute("data-team");
+
+    const teams = await renderWithPage(makeSection(SECTION_TYPE.TEAMS, {}, { id: "fac" }), { app_mode: true });
+    expect(teams.container.querySelector("[data-team]")).toBeNull();
   });
 
   it("renders teams from the page's schedule", async () => {

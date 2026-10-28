@@ -26,9 +26,9 @@ beforeEach(() => {
   localStorage.clear();
 });
 
-function makeStore(sections: Section[] = []): EditorStoreApi {
+function makeStore(sections: Section[] = [], extra: Partial<Page> = {}): EditorStoreApi {
   const store = createEditorStore();
-  store.getState().setPage({ id: "p1", title: "Festival", slug: "festival", sections, app_mode: true } as Page);
+  store.getState().setPage({ id: "p1", title: "Festival", slug: "festival", sections, app_mode: true, ...extra } as Page);
   return store;
 }
 
@@ -150,9 +150,24 @@ describe("SchedulePanel", () => {
     expect(scheduleSections(store.getState().page)[0]?.content).toMatchObject({ enable_bookmarks: false });
   });
 
+  it("hides teams while Teams & scores is off", () => {
+    renderPanel(makeStore(seeded()));
+    expect(screen.queryByRole("button", { name: /^Teams/ })).not.toBeInTheDocument();
+  });
+
+  it("edits a team's scoreboard points", async () => {
+    const user = userEvent.setup();
+    const store = makeStore(seeded(), { app_teams: true });
+    renderPanel(store);
+    await user.click(screen.getByRole("button", { name: /^Teams/ }));
+    await user.click(screen.getByRole("button", { name: /Add team/ }));
+    await user.type(screen.getByLabelText("Team 1 points"), "42");
+    expect(scheduleContent(store).teams[0]).toMatchObject({ points: 42 });
+  });
+
   it("adds a team and assigns it to a session", async () => {
     const user = userEvent.setup();
-    const store = makeStore(seeded());
+    const store = makeStore(seeded(), { app_teams: true });
     renderPanel(store);
     await user.click(screen.getByRole("button", { name: /^Teams/ }));
     await user.click(screen.getByRole("button", { name: /Add team/ }));

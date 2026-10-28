@@ -77,6 +77,7 @@ describe("buildSchemaOrgSchemas", () => {
           "not-an-object",
           { platform: "facebook" }, // no url
           { platform: "tiktok", url: "https://tiktok.com/@acme" },
+          { platform: "email", url: "hello@acme.com" }, // an address, not a profile
         ] as unknown as Page["social_links"],
       }),
       origin: "https://example.com",

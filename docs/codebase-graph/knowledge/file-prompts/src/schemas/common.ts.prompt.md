@@ -6,7 +6,7 @@
   "path": "src/schemas/common.ts",
   "purpose": "Export the shared, passthrough Zod item sub-schemas and alignment enums reused by page.ts, section-content.ts, and the types barrel.",
   "confidence": "verified",
-  "reviewed_hash": "12316a288b6b",
+  "reviewed_hash": "a4610e2086e0",
   "symbols": {
     "alignmentSchema": {
       "purpose": "Optional enum (left|center|right) used on most section content schemas.",
@@ -75,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/common.ts" language="ts" blast_radius="medium" current_hash="12316a288b6b" review_status="verified">
+<file_context path="src/schemas/common.ts" language="ts" blast_radius="medium" current_hash="a4610e2086e0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/panels/advanced/app-mode-group.tsx",
-  "purpose": "Build the admin-only App mode PanelGroup for AdvancedPanel: a header switch that writes page.app_mode (website vs phone app).",
+  "purpose": "Build the admin-only App mode PanelGroup for AdvancedPanel: a header switch for page.app_mode plus the Teams & scores sub-option (page.app_teams).",
   "confidence": "verified",
-  "reviewed_hash": "d9ee964bf163",
+  "reviewed_hash": "41703f17f295",
   "symbols": {
     "buildAppModeGroup": {
-      "purpose": "Return the App mode <PanelGroup> (summary App/Website, header toggle calling updatePage({app_mode})).",
+      "purpose": "Return the App mode <PanelGroup> (summary App/Website, header toggle for app_mode, Teams & scores switch for app_teams while on).",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/app-mode-group.tsx" language="tsx" blast_radius="medium" current_hash="d9ee964bf163" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/app-mode-group.tsx" language="tsx" blast_radius="medium" current_hash="41703f17f295" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,13 +29,15 @@ Admin-only by product decision (2026-10-12): SDC decides per client whether a si
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildAppModeGroup (exported) — Return the App mode <PanelGroup> (summary App/Website, header toggle calling updatePage({app_mode})). [verified]
+- [fn] buildAppModeGroup (exported) — Return the App mode <PanelGroup> (summary App/Website, header toggle for app_mode, Teams & scores switch for app_teams while on). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)

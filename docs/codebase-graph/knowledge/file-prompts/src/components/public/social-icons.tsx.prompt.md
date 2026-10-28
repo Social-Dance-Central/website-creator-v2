@@ -4,12 +4,16 @@
 ```json
 {
   "path": "src/components/public/social-icons.tsx",
-  "purpose": "Social platform icon renderer shared by the full footer (FooterSection) and the compact app-mode footer (AppFooter).",
+  "purpose": "Social platform icons and link attributes (mailto for the email platform) shared by the full footer (FooterSection) and the compact app-mode footer (AppFooter).",
   "confidence": "verified",
-  "reviewed_hash": "04da3b665350",
+  "reviewed_hash": "62e67ec0bf9f",
   "symbols": {
     "getSocialIcon": {
       "purpose": "verified",
+      "confidence": "verified"
+    },
+    "socialLinkAnchor": {
+      "purpose": "href/target/rel for a social link: mailto: (same tab) for email, else https URL in a new tab.",
       "confidence": "verified"
     }
   },
@@ -19,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/social-icons.tsx" language="tsx" blast_radius="medium" current_hash="04da3b665350" review_status="verified">
+<file_context path="src/components/public/social-icons.tsx" language="tsx" blast_radius="medium" current_hash="62e67ec0bf9f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,13 +32,14 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] socialLinkAnchor (exported) — href/target/rel for a social link: mailto: (same tab) for email, else https URL in a new tab. [verified]
 - [fn] getSocialIcon (exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

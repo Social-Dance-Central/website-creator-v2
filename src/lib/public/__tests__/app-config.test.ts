@@ -53,6 +53,12 @@ describe("resolveAppConfig", () => {
     });
   });
 
+  it("turns Teams & scores on only for app-mode pages that opt in", () => {
+    expect(resolveAppConfig(page({ app_mode: true })).teams).toBe(false);
+    expect(resolveAppConfig(page({ app_mode: true, app_teams: true })).teams).toBe(true);
+    expect(resolveAppConfig(page({ app_mode: false, app_teams: true })).teams).toBe(false);
+  });
+
   it("strips markup from the title for the app name", () => {
     expect(resolveAppConfig(page({ title: "<strong>Neon</strong> Fest" })).name).toBe("Neon Fest");
   });

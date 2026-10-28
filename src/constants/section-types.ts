@@ -72,6 +72,11 @@ export interface SectionTypeConfig {
    * keep rendering and editing if app mode is later turned off.
    */
   appModeOnly?: boolean;
+  /**
+   * When true, the type is offered only while the app's Teams & scores option is on
+   * (`page.app_teams`, Admin → App mode). Implies app mode.
+   */
+  teamsOnly?: boolean;
 }
 
 /**
@@ -106,14 +111,14 @@ export const SECTION_TYPES = [
   { value: "hero", label: "Hero", icon: "Presentation", description: "Hero banner (no extra H1)", category: "layout" },
   { value: "empty", label: "Empty Card", icon: "SquareDashed", description: "Blank borderless spacer for alignment", category: "layout" },
   { value: "schedule", label: "Schedule", icon: "CalendarDays", description: "Festival timetable by day and room", category: "content", appModeOnly: true },
-  { value: "teams", label: "Teams", icon: "Shield", description: "Team cards from your schedule", category: "content", appModeOnly: true },
+  { value: "teams", label: "Teams", icon: "Shield", description: "Team cards from your schedule", category: "content", appModeOnly: true, teamsOnly: true },
   { value: "session_list", label: "Session list", icon: "ListChecks", description: "Sessions picked from your schedule", category: "content", appModeOnly: true },
   // section-scaffold:type-config
 ] as const satisfies readonly SectionTypeConfig[];
 
 /**
  * Widened view of {@link SECTION_TYPES}. The `as const` literal type above drops the
- * *optional* fields not every entry sets (`deprecated`, `appModeOnly`), so read those through this
+ * *optional* fields not every entry sets (`deprecated`, `appModeOnly`, `teamsOnly`), so read those through this
  * alias; read `SECTION_TYPES` when you need the literal `value`/`icon` unions.
  */
 export const SECTION_TYPE_CONFIGS: readonly SectionTypeConfig[] = SECTION_TYPES;
@@ -121,11 +126,12 @@ export const SECTION_TYPE_CONFIGS: readonly SectionTypeConfig[] = SECTION_TYPES;
 /**
  * The types the add/change-section pickers offer, grouped by category. Deprecated types
  * are never offered (they stay in SECTION_TYPES for existing sections); app-mode-only
- * types (festival features) are offered only when the page is in app mode.
+ * types (festival features) are offered only when the page is in app mode, and
+ * teams-only types only when the app's Teams & scores option is on too.
  */
-export function sectionTypesByCategory(appMode: boolean): Record<string, SectionTypeConfig[]> {
+export function sectionTypesByCategory(appMode: boolean, appTeams = false): Record<string, SectionTypeConfig[]> {
   return SECTION_TYPE_CONFIGS
-    .filter((s) => !s.deprecated && (appMode || !s.appModeOnly))
+    .filter((s) => !s.deprecated && (appMode || !s.appModeOnly) && ((appMode && appTeams) || !s.teamsOnly))
     .reduce<Record<string, SectionTypeConfig[]>>((acc, s) => {
       const key = s.category;
       if (!acc[key]) acc[key] = [];

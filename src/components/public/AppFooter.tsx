@@ -7,7 +7,7 @@
  * Reads the theme CSS variables set by PageChrome. Export-safe.
  */
 
-import { getSocialIcon } from "./social-icons";
+import { getSocialIcon, socialLinkAnchor } from "./social-icons";
 import type { Page, SocialLink } from "@/types";
 
 interface AppFooterProps {
@@ -43,9 +43,7 @@ export function AppFooter({ page }: AppFooterProps) {
           {socials.map((link: SocialLink) => (
             <a
               key={`${link.platform}-${link.url}`}
-              href={link.url.startsWith("http") ? link.url : `https://${link.url}`}
-              target="_blank"
-              rel="noopener noreferrer"
+              {...socialLinkAnchor(link)}
               aria-label={link.platform}
               className="flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] [&_svg]:h-4 [&_svg]:w-4"
               style={{

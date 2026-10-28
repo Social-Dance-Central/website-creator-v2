@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/content-group.tsx",
   "purpose": "Builds DetailView's Content PanelGroup (language chip + SectionEditorRegistry).",
   "confidence": "verified",
-  "reviewed_hash": "ac31770a6877",
+  "reviewed_hash": "9929b27cde65",
   "symbols": {
     "buildContentGroup": {
       "purpose": "Builds DetailView's Content PanelGroup: language chip + the per-type SectionEditorRegistry body.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/content-group.tsx" language="tsx" blast_radius="medium" current_hash="ac31770a6877" review_status="verified">
+<file_context path="src/components/editor/panels/sections/content-group.tsx" language="tsx" blast_radius="medium" current_hash="9929b27cde65" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,6 +37,7 @@
 - -> src/components/editor/section-editors/SectionEditorRegistry.tsx::SectionEditorRegistry (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/lib/editor/panel-summaries.ts::sectionContentSummary (calls, medium)
+- -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - -> src/lib/public/LanguageFlag.tsx::LanguageFlag (calls, medium)
 - -> src/lib/public/schedule.ts::scheduleFromSections (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
@@ -44,6 +45,7 @@
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/editor/panel-summaries.ts (imports, medium)
+- -> src/lib/public/app-config.ts (imports, medium)
 - -> src/lib/public/LanguageFlag.tsx (imports, medium)
 - -> src/lib/public/languages.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)

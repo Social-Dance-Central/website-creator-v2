@@ -158,6 +158,61 @@ describe("PublicLanding — app mode look options", () => {
     expect(document.querySelectorAll("footer")).toHaveLength(1);
   });
 
+  it("adds an email button (mailto, same tab) to the compact footer", () => {
+    wrap(
+      <PublicLanding
+        page={makePage({
+          social_links: [
+            { platform: "instagram", url: "https://instagram.com/x" },
+            { platform: "email", url: "info@example.com" },
+          ],
+        } as Partial<Page>)}
+      />,
+    );
+    const email = screen.getByRole("link", { name: "email" });
+    expect(email).toHaveAttribute("href", "mailto:info@example.com");
+    expect(email).not.toHaveAttribute("target");
+    expect(screen.getByRole("link", { name: "instagram" })).toHaveAttribute("target", "_blank");
+  });
+
+  describe("Teams & scores scoreboard", () => {
+    const schedule = makeSection({
+      id: "sched",
+      type: "schedule",
+      show: false,
+      content: {
+        teams: [
+          { id: "a", name: "Eledancers", color: "#21B7B7", points: 10 },
+          { id: "b", name: "Piroufae", color: "#1FAF7B", points: 25 },
+          { id: "c", name: "Spinvokers", color: "#E040FB" },
+        ],
+      },
+    } as Partial<Section> & { id: string });
+    const withSchedule = (overrides: Partial<Page>) => makePage({ sections: [...SECTIONS, schedule], ...overrides } as Partial<Page>);
+
+    it("puts the teams on a podium above the menu: 1st centre, 2nd left, 3rd right", () => {
+      wrap(<PublicLanding page={withSchedule({ app_teams: true } as Partial<Page>)} />);
+      const board = document.querySelector("[data-app-scoreboard]");
+      expect(board).not.toBeNull();
+      // DOM (and screen-reader) order is the ranking…
+      const cards = [...board!.querySelectorAll<HTMLElement>("[data-team]")];
+      expect(cards.map((c) => c.getAttribute("data-team"))).toEqual(["b", "a", "c"]);
+      expect(cards[0]).toHaveTextContent("Rank 1Piroufae25Points");
+      expect(cards[2]).toHaveTextContent("Rank 3Spinvokers0Points");
+      // …and CSS order lays it out as a podium.
+      const visual = [...cards].sort((x, y) => Number(x.style.order) - Number(y.style.order));
+      expect(visual.map((c) => c.getAttribute("data-rank"))).toEqual(["2", "1", "3"]);
+      // Before the menu in document order.
+      const menu = document.querySelector("[data-app-menu]")!;
+      expect(board!.compareDocumentPosition(menu) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it("is hidden while Teams & scores is off", () => {
+      wrap(<PublicLanding page={withSchedule({})} />);
+      expect(document.querySelector("[data-app-scoreboard]")).toBeNull();
+    });
+  });
+
   it("uses the full footer when app_footer_style is full", () => {
     wrap(<PublicLanding page={makePage({ app_footer_style: "full" } as Partial<Page>)} />);
     expect(document.querySelector("[data-app-footer]")).toBeNull();

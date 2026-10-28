@@ -4,7 +4,9 @@
  * the page's Schedule section — days, rooms, categories, sessions and display
  * options. With no schedule yet it offers to create a "Schedule" page holding one.
  * A session opens a detail form (master → detail, like the Blog tab) because a
- * festival has dozens of them. Writes go through `updateSectionContent`, the same
+ * festival has dozens of them. Teams (and the team glow switch) only show while
+ * Admin → App mode → Teams & scores is on; stored teams are kept either way.
+ * Writes go through `updateSectionContent`, the same
  * collaborative path as the Sections tab's content editors (default language).
  */
 import { useState } from "react";
@@ -26,6 +28,7 @@ import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { ObjectRow } from "@/components/editor/shared/ObjectRow";
 import { newPageNodeOverrides, assignToPageNodePatch } from "@/lib/page-nodes";
 import { sessionsForDay, toSchedule } from "@/lib/public/schedule";
+import { resolveAppConfig } from "@/lib/public/app-config";
 import {
   newSession,
   nextPaletteColor,
@@ -110,6 +113,9 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
   const raw = section.content as Record<string, unknown>;
   const content = readScheduleContent(raw);
   const schedule = toSchedule(raw);
+  const teamsOn = resolveAppConfig(page).teams;
+  // What sessions see of the teams: none while Teams & scores is off.
+  const sessionContent = teamsOn ? content : { ...content, teams: [] };
   const update = (patch: Record<string, unknown>) => {
     storeApi.getState().updateSectionContent(section.id, patch);
   };
@@ -119,7 +125,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
     return (
       <SessionDetail
         session={editingSession}
-        content={content}
+        content={sessionContent}
         allRoomsLabel={schedule.allRoomsLabel}
         pageId={page.id}
         onBack={() => { setEditingSessionId(null); }}
@@ -203,7 +209,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
                       icon={Clock}
                       hideGrip
                       title={[session.artists, session.title].filter(Boolean).join(" · ") || t("Untitled session")}
-                      meta={sessionRowMeta(session, content, schedule.allRoomsLabel)}
+                      meta={sessionRowMeta(session, sessionContent, schedule.allRoomsLabel)}
                       onSelect={() => { setEditingSessionId(session.id ?? null); }}
                     />
                   ))}
@@ -350,6 +356,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
           />
         </PanelGroup>
 
+        {teamsOn && (
         <PanelGroup
           title={t("Teams")}
           icon={Shield}
@@ -401,6 +408,19 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
                         placeholder={t("Optional")}
                       />
                     </FieldRow>
+                    <FieldRow label={t("Points")} help={t("Shown on the scoreboard above the app's home menu.")}>
+                      <Input
+                        type="number"
+                        inputMode="numeric"
+                        value={typeof f.points === "number" ? String(f.points) : ""}
+                        onChange={(e) => {
+                          const n = e.target.valueAsNumber;
+                          patch({ points: Number.isFinite(n) ? n : 0 });
+                        }}
+                        placeholder="0"
+                        aria-label={t("Team {{n}} points", { n: index + 1 })}
+                      />
+                    </FieldRow>
                     <ColorField
                       label={t("Team colour")}
                       value={f.color}
@@ -434,6 +454,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
             {t("Optional: teams, houses or crews. Pick a team on a session to show it in the team's colours, and add a Teams section to show team cards. Deleting a team keeps its sessions.")}
           </p>
         </PanelGroup>
+        )}
 
         <PanelGroup
           title={t("Display")}
@@ -456,12 +477,14 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
               checked={schedule.showLegend}
               onChange={(on) => { update({ show_legend: on }); }}
             />
-            <ChromeSwitchRow
-              label={t("Team glow effects")}
-              help={t("Halos in team colours and a pulsing team emblem.")}
-              checked={schedule.teamGlow}
-              onChange={(on) => { update({ team_glow: on }); }}
-            />
+            {teamsOn && (
+              <ChromeSwitchRow
+                label={t("Team glow effects")}
+                help={t("Halos in team colours and a pulsing team emblem.")}
+                checked={schedule.teamGlow}
+                onChange={(on) => { update({ team_glow: on }); }}
+              />
+            )}
             <ChromeSwitchRow
               label={t("My schedule bookmarks")}
               help={t("Visitors can bookmark sessions; saved on their device only.")}

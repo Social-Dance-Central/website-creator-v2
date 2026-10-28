@@ -4,7 +4,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { getSocialIcon } from "./social-icons";
+import { getSocialIcon, socialLinkAnchor } from "./social-icons";
 import { toPlainText } from "@/lib/public/rich-text";
 import { resolveFooterTextColors } from "@/lib/public/color-contrast";
 import { useCtaAnchorProps } from "@/lib/public/cta-link";
@@ -201,9 +201,7 @@ export function FooterSection({
               return (
                 <a
                   key={`${link.platform}-${link.url}`}
-                  href={link.url.startsWith("http") ? link.url : `https://${link.url}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  {...socialLinkAnchor(link)}
                   className={`p-3 ${getFooterSocialShapeRadius(page.footer_social_icon_shape)} transition-colors hover:opacity-80`}
                   style={{
                     backgroundColor: footerIconBg,

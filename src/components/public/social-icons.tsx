@@ -4,7 +4,22 @@
  * the compact app-mode footer (AppFooter). Export-safe.
  */
 
-import { Music, MessageCircle, Pin, AtSign } from "lucide-react";
+import { Music, MessageCircle, Pin, AtSign, Mail } from "lucide-react";
+import type { SocialLink } from "@/types";
+
+/**
+ * Link attributes for a social link: `mailto:` for "email" (opens the mail app in
+ * place), otherwise the profile URL (https:// added when missing) in a new tab.
+ */
+export function socialLinkAnchor(link: SocialLink): { href: string; target?: string; rel?: string } {
+  const url = link.url.trim();
+  if (link.platform === "email") return { href: `mailto:${url.replace(/^mailto:/i, "")}` };
+  return {
+    href: url.startsWith("http") ? url : `https://${url}`,
+    target: "_blank",
+    rel: "noopener noreferrer",
+  };
+}
 
 /** Returns a simple SVG icon for social platforms (using non-deprecated lucide icons where possible). */
 export function getSocialIcon(platform: string) {
@@ -49,6 +64,7 @@ export function getSocialIcon(platform: string) {
     case "threads":   return <AtSign className="h-5 w-5" />;
     case "pinterest": return <Pin className="h-5 w-5" />;
     case "whatsapp":  return <MessageCircle className="h-5 w-5" />;
+    case "email":     return <Mail className="h-5 w-5" />;
     default:          return null;
   }
 }

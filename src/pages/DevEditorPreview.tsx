@@ -235,6 +235,71 @@ function buildTicketTailorSection(): Section | null {
   } as unknown as Section;
 }
 
+/**
+ * App-mode harness: append `?app=1` to turn the sample into a festival app with
+ * Teams & scores on — five menu pages (one external), a Workshops page holding a
+ * Schedule with three scored teams, and an email link in the compact footer.
+ */
+function applyAppHarness(page: Page): Page {
+  if (typeof window === "undefined") return page;
+  if (new URLSearchParams(window.location.search).get("app") == null) return page;
+  const node = (id: string, label: string, sort: number, extra: Record<string, unknown> = {}) =>
+    ({
+      id,
+      type: "metadata",
+      label,
+      show: true,
+      sort_order: sort,
+      layout: "card",
+      navigation_mode: "page",
+      page_slug: id,
+      content: {},
+      ...extra,
+    }) as unknown as Section;
+  const sections: Section[] = [
+    node("workshops", "Workshops", 0),
+    {
+      id: "app-schedule",
+      type: "schedule",
+      label: "Schedule",
+      show: true,
+      sort_order: 1,
+      layout: "card",
+      navigation_mode: "hidden",
+      hidden_location: "parent",
+      hidden_parent_id: "workshops",
+      content: {
+        days: [{ id: "fri", label: "Friday" }],
+        rooms: [{ id: "r1", name: "Room 1" }],
+        teams: [
+          { id: "ele", name: "Eledancers", color: "#21B7B7", points: 120 },
+          { id: "pir", name: "Piroufae", color: "#1FAF7B", points: 145 },
+          { id: "spin", name: "Spinvokers", color: "#E040FB", points: 90 },
+        ],
+        sessions: [],
+      },
+    } as unknown as Section,
+    node("battles", "Battles & Challenges", 2),
+    node("health", "Physio, Health & Safety", 3),
+    node("merch", "Buy Merch", 4, { navigation_mode: "external", content: { external_url: "https://example.com/merch" } }),
+    node("venue", "Venue", 5),
+  ];
+  return {
+    ...page,
+    app_mode: true,
+    app_teams: true,
+    app_menu_style: "glass",
+    app_home_layout: "overlay",
+    sections,
+    social_links: [
+      { id: "wa", platform: "whatsapp", url: "https://chat.whatsapp.com/x" },
+      { id: "ig", platform: "instagram", url: "https://instagram.com/x" },
+      { id: "fb", platform: "facebook", url: "https://facebook.com/x" },
+      { id: "em", platform: "email", url: "info@example.com" },
+    ],
+  } as Page;
+}
+
 export default function DevEditorPreview() {
   const storeApiRef = useRef<EditorStoreApi | null>(null);
   if (!storeApiRef.current) {
@@ -245,7 +310,7 @@ export default function DevEditorPreview() {
     const page = extraSections.length
       ? ({ ...SAMPLE_PAGE, sections: [...(SAMPLE_PAGE.sections ?? []), ...extraSections] } as unknown as Page)
       : SAMPLE_PAGE;
-    storeApiRef.current.getState().setPage(page);
+    storeApiRef.current.getState().setPage(applyAppHarness(page));
     // Dev harness has no auth; flag admin so admin-only chrome (e.g. the
     // Advanced tab) is visible for local inspection.
     useAuthStore.getState().setAdmin(true);

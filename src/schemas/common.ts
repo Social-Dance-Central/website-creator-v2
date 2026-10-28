@@ -159,6 +159,8 @@ export const scheduleTeamSchema = z.object({
   emblem: z.string().optional(),
   logo: z.string().optional(),
   background: z.string().optional(),
+  /** Scoreboard points (Teams & scores). */
+  points: z.number().optional(),
 }).loose();
 
 /** Session list entry: a schedule session as a box (`session`) or as a team

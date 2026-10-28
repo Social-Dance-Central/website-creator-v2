@@ -6,14 +6,14 @@
   "path": "src/lib/public/app-config.ts",
   "purpose": "Resolve a page's app-mode look/install settings (app_* fields) into one normalized AppConfig with defaults, shared by every public renderer and the editor panels.",
   "confidence": "verified",
-  "reviewed_hash": "ed261a82ca14",
+  "reviewed_hash": "b702c09c3aa7",
   "symbols": {
     "pick": {
       "purpose": "Return value when it is one of the allowed enum strings, else the fallback.",
       "confidence": "verified"
     },
     "resolveAppConfig": {
-      "purpose": "Normalize page.app_* settings into AppConfig (enabled, homeLayout, menuStyle, headerStyle, footerStyle, titleGlow, name, shortName, icon, themeColor).",
+      "purpose": "Normalize page.app_* settings into AppConfig (enabled, homeLayout, menuStyle, headerStyle, footerStyle, titleGlow, teams, name, shortName, icon, themeColor).",
       "confidence": "verified"
     }
   },
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="ed261a82ca14" review_status="verified">
+<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="b702c09c3aa7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,7 +34,7 @@ Single source of app-mode defaults: stacked home, theme buttons, app header, com
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] pick — Return value when it is one of the allowed enum strings, else the fallback. [verified]
-- [fn] resolveAppConfig (exported) — Normalize page.app_* settings into AppConfig (enabled, homeLayout, menuStyle, headerStyle, footerStyle, titleGlow, name, shortName, icon, themeColor). [verified]
+- [fn] resolveAppConfig (exported) — Normalize page.app_* settings into AppConfig (enabled, homeLayout, menuStyle, headerStyle, footerStyle, titleGlow, teams, name, shortName, icon, themeColor). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -49,15 +49,21 @@ Single source of app-mode defaults: stacked home, theme buttons, app header, com
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
+- <- src/components/editor/panels/sections/content-group.tsx::buildContentGroup (calls, medium)
 - <- src/components/editor/panels/settings/app-settings-groups.tsx::buildAppSettingsGroups (calls, medium)
 - <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
+- <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
+- <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
+- <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
 - <- src/components/editor/panels/settings/app-settings-groups.tsx (imports, medium)
 - <- src/components/public/AppMenu.tsx (imports, medium)
 - <- src/components/public/PageChrome.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
+- <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

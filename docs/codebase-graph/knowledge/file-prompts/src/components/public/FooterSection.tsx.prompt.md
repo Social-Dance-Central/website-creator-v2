@@ -6,7 +6,7 @@
   "path": "src/components/public/FooterSection.tsx",
   "purpose": "Render the page footer with business info, social links, internal/external footer links, optional language switcher slot, and a conditional 'Powered by' branding bar.",
   "confidence": "verified",
-  "reviewed_hash": "1d8f68b2bc53",
+  "reviewed_hash": "0c8ab66d152b",
   "symbols": {
     "FooterSection": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/FooterSection.tsx" language="tsx" blast_radius="medium" current_hash="1d8f68b2bc53" review_status="verified">
+<file_context path="src/components/public/FooterSection.tsx" language="tsx" blast_radius="medium" current_hash="0c8ab66d152b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,6 +36,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/BackgroundMedia.tsx::BackgroundMedia (calls, medium)
 - -> src/components/public/social-icons.tsx::getSocialIcon (calls, medium)
+- -> src/components/public/social-icons.tsx::socialLinkAnchor (calls, medium)
 - -> src/lib/public/color-contrast.ts::resolveFooterTextColors (calls, medium)
 - -> src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
 - -> src/lib/public/footer-style.ts::getFooterBackgroundStyle (calls, medium)

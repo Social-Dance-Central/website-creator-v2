@@ -26,12 +26,15 @@ export function AddSectionDialog({
   onOpenChange,
   onAdd,
   appMode = false,
+  appTeams = false,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onAdd: (type: SectionType) => void;
   /** App-mode pages also offer the festival-app section types. */
   appMode?: boolean;
+  /** Teams & scores on: also offer the Teams section. */
+  appTeams?: boolean;
 }) {
   const { t } = useTranslation("editor");
   const [query, setQuery] = useState("");
@@ -40,7 +43,7 @@ export function AddSectionDialog({
   // Filter within each category, then drop empty categories.
   const groups = useMemo(
     () =>
-      Object.entries(sectionTypesByCategory(appMode))
+      Object.entries(sectionTypesByCategory(appMode, appTeams))
         .map(
           ([category, types]) =>
             [
@@ -54,7 +57,7 @@ export function AddSectionDialog({
             ] as const,
         )
         .filter(([, types]) => types.length > 0),
-    [q, appMode],
+    [q, appMode, appTeams],
   );
 
   const close = (v: boolean) => {

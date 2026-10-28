@@ -309,6 +309,9 @@ export const pageSchema = z.object({
   app_header_style: z.enum(["app", "site"]).optional(),
   app_footer_style: z.enum(["compact", "full"]).optional(),
   app_title_glow: z.boolean().optional(),
+  // Teams & scores (Admin → App mode): team-styled schedule cards, the Teams
+  // section and the home-screen scoreboard. Off unless explicitly enabled.
+  app_teams: z.boolean().optional(),
   app_name: z.string().optional(),
   app_short_name: z.string().optional(),
   app_icon: z.string().optional(),

@@ -121,6 +121,7 @@ export function DetailView({ section, page, storeApi, pageId, onBack, onDuplicat
             handleTypeSelect,
             upSection,
             appMode: page.app_mode === true,
+            appTeams: page.app_teams === true,
           })}
 
           {!isEmpty && buildNavigationGroup(section, page, storeApi)}
