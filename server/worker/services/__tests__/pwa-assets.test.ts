@@ -22,10 +22,17 @@ describe("pwa-assets", () => {
       shortName: "Bachata Beyo",
       themeColor: "#080B17",
       backgroundColor: "#080B17",
+      splashColor: "#080B17",
       iconRef: undefined,
     });
     expect(resolvePwaConfig({ app_name: "BB26", app_short_name: "BB", app_theme_color: "#111111", logo: "/media/logo.png" }))
       .toMatchObject({ name: "BB26", shortName: "BB", themeColor: "#111111", iconRef: "/media/logo.png" });
+  });
+
+  it("uses the splash colour for the launch screen, never for the icons' fill", () => {
+    const config = resolvePwaConfig({ color_background: "#080B17", app_splash_color: "#3a1d5c" });
+    expect(config).toMatchObject({ backgroundColor: "#080B17", splashColor: "#3a1d5c" });
+    expect((JSON.parse(buildManifest(config, false)) as { background_color: string }).background_color).toBe("#3a1d5c");
   });
 
   it("writes a standalone manifest that lists icons only when they exist", () => {

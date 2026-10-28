@@ -327,6 +327,8 @@ export const pageSchema = z.object({
   app_short_name: z.string().optional(),
   app_icon: z.string().optional(),
   app_theme_color: z.string().optional(),
+  // Background of the installed app's launch (splash) screen; unset = the page background.
+  app_splash_color: z.string().optional(),
   // Opt-in: every dropdown also lists its parent page as the FIRST option, under the
   // parent's own name (visitors rarely click the parent label itself).
   nav_dropdown_parent_link: z.boolean().optional(),

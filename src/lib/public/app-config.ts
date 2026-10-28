@@ -48,6 +48,8 @@ export interface AppConfig {
   icon?: string;
   /** Browser/OS chrome colour; defaults to the page background colour. */
   themeColor?: string;
+  /** Launch (splash) screen background (manifest `background_color`); defaults to the page background. */
+  splashColor?: string;
 }
 
 const pick = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T =>
@@ -71,6 +73,7 @@ export function resolveAppConfig(page: Partial<Page>): AppConfig {
     shortName: page.app_short_name?.trim() || name.slice(0, 12),
     icon: page.app_icon?.trim() || undefined,
     themeColor: page.app_theme_color?.trim() || page.color_background || undefined,
+    splashColor: page.app_splash_color?.trim() || page.color_background || undefined,
   };
 }
 

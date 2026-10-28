@@ -6,7 +6,7 @@
   "path": "server/worker/services/pwa-assets.ts",
   "purpose": "Emit the app-mode PWA export files: manifest.webmanifest, an offline service worker (sw.js), version.json and sharp-resized home-screen icons.",
   "confidence": "verified",
-  "reviewed_hash": "494cf244f53b",
+  "reviewed_hash": "3b5849ac3e06",
   "symbols": {
     "buildIcons": {
       "purpose": "Resize the icon bytes into the 192/512/maskable/apple-touch PNG InMemoryFiles; the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="494cf244f53b" review_status="verified">
+<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="3b5849ac3e06" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -96,6 +96,7 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 - sharp backgrounds must be hex (iconBackground).
 - sw.js cache name, version.json `{build}` and index.html's window.__SDC_APP__.build all use the same per-export id (webapp-generator buildId); the update check compares them.
 - Navigation: after NAV_TIMEOUT (4s) the cached page (or "/") answers if one exists, otherwise it keeps waiting for the network; the network response still refreshes the cache (waitUntil).
+- manifest background_color = splashColor (app_splash_color, else page background); the icons keep the page background as their fill.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

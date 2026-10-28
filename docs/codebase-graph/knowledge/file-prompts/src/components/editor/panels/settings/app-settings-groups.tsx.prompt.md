@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/settings/app-settings-groups.tsx",
   "purpose": "Build the Settings tab's app-mode PanelGroups: App layout (home layout, menu style, header, footer, title glow) and App install (name, short name, icon, theme colour).",
   "confidence": "verified",
-  "reviewed_hash": "6722295cd774",
+  "reviewed_hash": "9fe4149e78c6",
   "symbols": {
     "buildAppSettingsGroups": {
       "purpose": "Return the two app-mode PanelGroups; values shown via resolveAppConfig defaults.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/settings/app-settings-groups.tsx" language="tsx" blast_radius="medium" current_hash="6722295cd774" review_status="verified">
+<file_context path="src/components/editor/panels/settings/app-settings-groups.tsx" language="tsx" blast_radius="medium" current_hash="9fe4149e78c6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -71,6 +71,7 @@ Only mounted by SettingsPanel when page.app_mode === true. The app_mode switch i
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Writes only app_* page settings via updatePage.
+- App install group: Loading screen colour (app_splash_color) after Theme colour; default shown = page background.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
