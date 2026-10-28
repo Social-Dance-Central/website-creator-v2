@@ -52,7 +52,7 @@
         "server/"
       ],
       "node_count": 518,
-      "edge_count": 640
+      "edge_count": 642
     },
     {
       "file": "graph.part-07.json",
@@ -72,7 +72,7 @@
       "function": 1591
     },
     "edges_by_relationship": {
-      "calls": 2625,
+      "calls": 2627,
       "imports": 2992,
       "instantiates": 2,
       "shares_data_with": 122

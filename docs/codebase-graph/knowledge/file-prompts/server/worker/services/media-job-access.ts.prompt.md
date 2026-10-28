@@ -6,7 +6,7 @@
   "path": "server/worker/services/media-job-access.ts",
   "purpose": "Revalidate queued media permission immediately before storage mutation.",
   "confidence": "verified",
-  "reviewed_hash": "59be843f1f7e",
+  "reviewed_hash": "09fddb258cdf",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/media-job-access.ts" language="ts" blast_radius="medium" current_hash="59be843f1f7e" review_status="verified">
+<file_context path="server/worker/services/media-job-access.ts" language="ts" blast_radius="medium" current_hash="09fddb258cdf" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

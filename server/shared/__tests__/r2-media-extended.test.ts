@@ -248,6 +248,17 @@ describe("purgeMediaCdnCache: credentials present", () => {
     expect(body.files).toContain("https://cdn.example.com/vid.mp4");
   });
 
+  it("splits more than 30 URLs into Cloudflare-sized batches", async () => {
+    mockFetch.mockResolvedValue({ ok: true });
+    const urls = Array.from({ length: 31 }, (_, i) => `https://cdn.example.com/${String(i)}.webp`);
+
+    await purgeMediaCdnCache(urls);
+
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    const sizes = mockFetch.mock.calls.map((c) => (JSON.parse((c[1] as RequestInit).body as string) as { files: string[] }).files.length);
+    expect(sizes).toEqual([30, 1]);
+  });
+
   it("does not throw when the Cloudflare API returns a non-ok status", async () => {
     mockFetch.mockResolvedValueOnce({
       ok: false,

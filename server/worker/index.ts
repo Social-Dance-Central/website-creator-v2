@@ -471,7 +471,10 @@ if (!envResult.success) {
               await runWithLogger({ jobId: data.key, queue: QUEUES.generateImageVariants }, async () => {
                 getLogger().info({ key: data.key }, "processing generate-image-variants job");
                 try {
-                  await handleGenerateImageVariants(data.key, { nearLossless: data.nearLossless === true });
+                  await handleGenerateImageVariants(data.key, {
+                    nearLossless: data.nearLossless === true,
+                    purgeCdn: data.purgeCdn === true,
+                  });
                 } catch (err) {
                   getLogger().error({ err, key: data.key }, "generate-image-variants job failed");
                   Sentry.captureException(err, { tags: { job: QUEUES.generateImageVariants, key: data.key } });
