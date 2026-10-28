@@ -10,8 +10,8 @@
  *    assets; versioned per export so a new deploy replaces the old cache
  *  - `version.json` — `{ build }`, the same id index.html bakes in; the app re-checks
  *    it whenever it comes back to the foreground and reloads onto a newer publish
- *  - `app-icons/*.png` — 192, 512, maskable 512 (icon on the theme colour inside the
- *    80% safe zone) and the 180px apple-touch-icon, resized with sharp from the app
+ *  - `app-icons/*.png` — 192, 512, maskable 512 (opaque artwork full-bleed; a transparent
+ *    logo inside the 80% safe zone on the background colour) and the 180px apple-touch-icon, resized with sharp from the app
  *    icon (falls back to the logo).
  * The matching <head> tags + SW registration are emitted by generateIndexHtml.
  * Never fatal: an unusable icon only drops the icon files (with a warning).
@@ -153,13 +153,20 @@ async function buildIcons(bytes: Buffer, config: PwaConfig): Promise<InMemoryFil
   const background = iconBackground(config.backgroundColor);
   const square = (size: number) =>
     sharp(bytes).resize(size, size, { fit: "cover", position: "centre" }).png().toBuffer();
-  // Maskable: the icon at 80% on the theme background so launchers can crop it to
-  // any shape (circle / squircle) without clipping the artwork.
-  const inner = await sharp(bytes).resize(410, 410, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
-  const maskable = await sharp({ create: { width: 512, height: 512, channels: 4, background } })
-    .composite([{ input: inner, gravity: "centre" }])
-    .png()
-    .toBuffer();
+  // Maskable: launchers crop it to their own shape (circle / squircle) and fill the
+  // whole tile with it. Opaque artwork is already a full tile, so it goes edge to edge —
+  // padding it would show a band of background colour around it. A transparent logo
+  // sits at 80% on the background so the crop cannot clip it.
+  const { isOpaque } = await sharp(bytes).stats();
+  const maskable = isOpaque
+    ? await square(512)
+    : await sharp({ create: { width: 512, height: 512, channels: 4, background } })
+        .composite([{
+          input: await sharp(bytes).resize(410, 410, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer(),
+          gravity: "centre",
+        }])
+        .png()
+        .toBuffer();
   // iOS shows transparency as black: flatten the touch icon onto the background.
   const appleTouch = await sharp(bytes)
     .resize(180, 180, { fit: "cover", position: "centre" })

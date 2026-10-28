@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/AppHeader.tsx",
   "purpose": "Render the app-mode sub-page header: sticky bar with a back button and centred logo, both returning to the app home screen.",
   "confidence": "verified",
-  "reviewed_hash": "59c9273901a6",
+  "reviewed_hash": "2dc03dc9e76a",
   "symbols": {
     "AppHeader": {
       "purpose": "Back + centred-logo header; preview switches pane via onPreviewNavigate(null), published uses <Link to='/'>.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/AppHeader.tsx" language="tsx" blast_radius="medium" current_hash="59c9273901a6" review_status="verified">
+<file_context path="src/components/public/navigation/AppHeader.tsx" language="tsx" blast_radius="medium" current_hash="2dc03dc9e76a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,6 +36,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
 - -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
+- -> src/lib/public/image-cdn.ts::imgVariantRecoveryRef (calls, medium)
 - -> src/lib/public/image-cdn.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

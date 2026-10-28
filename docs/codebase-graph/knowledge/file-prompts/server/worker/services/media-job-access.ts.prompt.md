@@ -42,6 +42,8 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/index.ts (calls, medium)
 - <- server/worker/index.ts (imports, medium)
+- <- server/worker/jobs/generate-export.ts (imports, medium)
+- <- server/worker/services/variant-self-heal.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

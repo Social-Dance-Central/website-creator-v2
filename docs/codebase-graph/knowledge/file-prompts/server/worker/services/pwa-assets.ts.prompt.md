@@ -6,10 +6,10 @@
   "path": "server/worker/services/pwa-assets.ts",
   "purpose": "Emit the app-mode PWA export files: manifest.webmanifest, an offline service worker (sw.js), version.json and sharp-resized home-screen icons.",
   "confidence": "verified",
-  "reviewed_hash": "f77cc874df17",
+  "reviewed_hash": "494cf244f53b",
   "symbols": {
     "buildIcons": {
-      "purpose": "Resize the icon bytes into the 192/512/maskable/apple-touch PNG InMemoryFiles.",
+      "purpose": "Resize the icon bytes into the 192/512/maskable/apple-touch PNG InMemoryFiles; the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos.",
       "confidence": "verified"
     },
     "buildManifest": {
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="f77cc874df17" review_status="verified">
+<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="494cf244f53b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -59,7 +59,7 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 - [fn] buildManifest (exported) — Serialize the web manifest; icons listed only when generated. [verified]
 - [fn] buildServiceWorker (exported) — Versioned offline worker: network-first navigations with a 4s cached fallback (immediate offline), cache-first same-origin static assets. [verified]
 - [fn] iconBackground — sharp needs a plain colour; anything that is not hex (hsl()/named) falls back to black. [docstring]
-- [fn] buildIcons — Resize the icon bytes into the 192/512/maskable/apple-touch PNG InMemoryFiles. [verified]
+- [fn] buildIcons — Resize the icon bytes into the 192/512/maskable/apple-touch PNG InMemoryFiles; the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos. [verified]
 - [fn] buildPwaFiles (exported) — Return manifest + sw + icons for app-mode pages (no-op for websites); icon failure is a non-fatal warning. [verified]
 <!-- AUTO:END owns -->
 </owns>

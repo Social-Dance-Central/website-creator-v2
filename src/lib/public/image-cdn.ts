@@ -237,33 +237,50 @@ export function cdnFallbackUrl(url: string, width: number): string {
  */
 export function handleImgVariantError(originalUrl: string) {
   return (event: SyntheticEvent<HTMLImageElement>): void => {
-    const img = event.currentTarget;
-    const stage = img.dataset.variantFallback;
-    if (stage === "original") return; // already at the last resort; stop.
-
-    // Drop any <picture><source> siblings so our <img> src is actually used.
-    const parent = img.parentElement;
-    if (parent && parent.tagName === "PICTURE") {
-      for (const source of Array.from(parent.querySelectorAll("source"))) {
-        source.remove();
-      }
-    }
-    img.srcset = "";
-
-    if (!stage) {
-      // First failure: try the Cloudflare runtime transform of the original, at
-      // the rendered width times the screen's pixel density (capped at 3x) — the
-      // bare CSS width looked soft on retina screens. scale-down never upscales.
-      const dpr = Math.min(img.ownerDocument.defaultView?.devicePixelRatio ?? 1, 3);
-      const fallback = cdnFallbackUrl(originalUrl, img.naturalWidth || Math.round(img.width * dpr) || 900);
-      // If CF is disabled/non-media, cdnFallbackUrl returns the original — skip
-      // straight to the "original" stage so we don't loop on the same URL.
-      img.dataset.variantFallback = fallback === originalUrl ? "original" : "cf";
-      img.src = fallback;
-      return;
-    }
-    // stage === "cf": the transform failed too → use the raw original bytes.
-    img.dataset.variantFallback = "original";
-    img.src = originalUrl;
+    applyVariantFallback(event.currentTarget, originalUrl);
   };
+}
+
+/**
+ * Ref-callback twin of {@link handleImgVariantError} for server-rendered images.
+ * React attaches `onError` only when it hydrates, so a prerendered `<img>` whose
+ * variant already 404'd while the JS was still loading never fires it and stays
+ * blank. On mount, an image that finished without pixels
+ * (`complete && naturalWidth === 0`) runs the same fallback. Images still
+ * loading (or lazy and off-screen) are left to `onError`.
+ */
+export function imgVariantRecoveryRef(originalUrl: string) {
+  return (img: HTMLImageElement | null): void => {
+    if (img?.complete && img.naturalWidth === 0 && img.currentSrc) applyVariantFallback(img, originalUrl);
+  };
+}
+
+function applyVariantFallback(img: HTMLImageElement, originalUrl: string): void {
+  const stage = img.dataset.variantFallback;
+  if (stage === "original") return; // already at the last resort; stop.
+
+  // Drop any <picture><source> siblings so our <img> src is actually used.
+  const parent = img.parentElement;
+  if (parent && parent.tagName === "PICTURE") {
+    for (const source of Array.from(parent.querySelectorAll("source"))) {
+      source.remove();
+    }
+  }
+  img.srcset = "";
+
+  if (!stage) {
+    // First failure: try the Cloudflare runtime transform of the original, at
+    // the rendered width times the screen's pixel density (capped at 3x) — the
+    // bare CSS width looked soft on retina screens. scale-down never upscales.
+    const dpr = Math.min(img.ownerDocument.defaultView?.devicePixelRatio ?? 1, 3);
+    const fallback = cdnFallbackUrl(originalUrl, img.naturalWidth || Math.round(img.width * dpr) || 900);
+    // If CF is disabled/non-media, cdnFallbackUrl returns the original — skip
+    // straight to the "original" stage so we don't loop on the same URL.
+    img.dataset.variantFallback = fallback === originalUrl ? "original" : "cf";
+    img.src = fallback;
+    return;
+  }
+  // stage === "cf": the transform failed too → use the raw original bytes.
+  img.dataset.variantFallback = "original";
+  img.src = originalUrl;
 }
