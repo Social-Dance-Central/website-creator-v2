@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings.ts",
   "purpose": "Provide t() for translating baked-in UI-chrome strings (pricing labels, period suffixes) keyed by UiStringKey and ISO 639-1 language code.",
   "confidence": "verified",
-  "reviewed_hash": "191a069a295b",
+  "reviewed_hash": "8f04abec436c",
   "symbols": {
     "t": {
       "purpose": "Translate a UiStringKey to the given lang with fallback to English.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings.ts" language="ts" blast_radius="medium" current_hash="191a069a295b" review_status="verified">
+<file_context path="src/lib/public/ui-strings.ts" language="ts" blast_radius="high" current_hash="8f04abec436c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,11 +46,13 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/AppInstallBanner.tsx::AppInstallBanner (calls, medium)
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogSection (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::getPeriodLabel (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
+- <- src/components/public/AppInstallBanner.tsx (imports, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
 - <- src/components/public/sections/BlogSection.tsx (imports, medium)

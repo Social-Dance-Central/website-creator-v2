@@ -17,7 +17,7 @@ import type * as Y from "yjs";
 import { META_KEY } from "../shared/page-ydoc.js";
 import { getLogger } from "../shared/logger.js";
 
-export const ADMIN_ONLY_PAGE_FIELDS: ReadonlySet<string> = new Set(["app_mode", "app_teams", "app_my_schedule"]);
+export const ADMIN_ONLY_PAGE_FIELDS: ReadonlySet<string> = new Set(["app_mode", "app_teams", "app_my_schedule", "app_install_banner"]);
 
 /** Transaction origin of the server's own reverts (persisted like any other change). */
 export const ADMIN_FIELD_REVERT_ORIGIN = { source: "local", context: { adminFieldRevert: true } } as const;

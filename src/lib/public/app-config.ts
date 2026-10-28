@@ -38,6 +38,8 @@ export interface AppConfig {
   teams: boolean;
   /** My schedule plugin: session bookmarks and the share-to-Instagram story image. */
   mySchedule: boolean;
+  /** Install banner plugin: phone-only "add to home screen" invitation. */
+  installBanner: boolean;
   /** Installed-app name (manifest `name`). */
   name: string;
   /** Home-screen label (manifest `short_name`), ≤ 12 chars recommended. */
@@ -64,6 +66,7 @@ export function resolveAppConfig(page: Partial<Page>): AppConfig {
     titleGlow: page.app_title_glow === true,
     teams: isPluginEnabled(page, "teams"),
     mySchedule: isPluginEnabled(page, "my_schedule"),
+    installBanner: isPluginEnabled(page, "install_banner"),
     name,
     shortName: page.app_short_name?.trim() || name.slice(0, 12),
     icon: page.app_icon?.trim() || undefined,

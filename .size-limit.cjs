@@ -39,7 +39,10 @@ module.exports = [
     // day-poster layout/renderer chunk, shared canvas module chunk, es/en strings;
     // no new dependency) — measured +6.1 / +6.0 KB gzipped over the schedule
     // bookmarks PR (#578) (local 789.2 -> 795.3 / 825.7 -> 831.7; CI builds ~1.5-1.8 KB larger).
-    limit: collaborationBuild ? "836 KB" : "800 KB",
+    // +2 KB / +2 KB (2026-10-28): Install banner app plugin (phone-only install card,
+    // 5 ui-strings × 8 languages, early beforeinstallprompt capture); local default
+    // build 797.6 KB left too little room for CI's ~1.5-1.8 KB larger measurement.
+    limit: collaborationBuild ? "838 KB" : "802 KB",
   },
   {
     path: "dist/assets/*.css",

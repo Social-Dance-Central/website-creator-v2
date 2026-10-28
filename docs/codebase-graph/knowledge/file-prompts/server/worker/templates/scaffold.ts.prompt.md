@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "65cb34494f4f",
+  "reviewed_hash": "283d8774d8f1",
   "symbols": {
     "AppBuildInfo": {
       "purpose": "Per-export facts baked into an app's index.html as window.__SDC_APP__: buildId, builtAt, liveScores.",
@@ -147,7 +147,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="65cb34494f4f" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="283d8774d8f1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -250,6 +250,7 @@ Read the maintained export-package manifest and lockfile; never inherit root dep
 - App mode + appBuild: index.html bakes `window.__SDC_APP__ = {build, builtAt, liveScores}` and APP_UPDATE_CHECK_JS outside ROUTE_HEAD. The check runs on every foreground (visibilitychange/pageshow): registration.update() + /version.json (no-store); a different build reloads at once. While open it re-checks every 2 min and reloads only after 60s idle, once per build (sessionStorage sdc:reloaded-for).
 - server.js `/api/live-scores` proxies LIVE_SCORES_URL (5th SCAFFOLD marker; "" → 404) with a 5s memo + one shared in-flight fetch and a `?b=` 10s bucket to bound CDN staleness; never-published → 204; upstream failure → last good copy; `Cache-Control: no-store`.
 - version.json is served `no-cache` alongside .html/sw.js/.webmanifest.
+- App mode with app_install_banner !== false: appHead captures beforeinstallprompt (preventDefault) into window.__sdcInstallPrompt for AppInstallBanner.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

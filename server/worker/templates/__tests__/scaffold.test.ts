@@ -1717,6 +1717,13 @@ describe("generateIndexHtml — app mode (installable app)", () => {
     expect(html).toContain('<meta name="theme-color" content="#123456" />');
   });
 
+  it("captures Chrome's early install event for the Install banner plugin unless it is off", () => {
+    const capture = 'window.addEventListener("beforeinstallprompt"';
+    expect(generateIndexHtml({ title: "T", app_mode: true })).toContain(capture);
+    expect(generateIndexHtml({ title: "T", app_mode: true, app_install_banner: false })).not.toContain(capture);
+    expect(generateIndexHtml({ title: "T" })).not.toContain(capture);
+  });
+
   it("bakes the build info for the update check and live scores, apps only", () => {
     const build = { buildId: "abc", builtAt: 123, liveScores: true };
     const html = generateIndexHtml({ title: "T", app_mode: true }, {}, build);

@@ -16,17 +16,20 @@ describe("app plugins", () => {
   it("fall back to each plugin's default when unset", () => {
     expect(isPluginEnabled({ app_mode: true }, "teams")).toBe(false);
     expect(isPluginEnabled({ app_mode: true }, "my_schedule")).toBe(true);
-    expect([...enabledPlugins({ app_mode: true })]).toEqual(["my_schedule"]);
+    expect(isPluginEnabled({ app_mode: true }, "install_banner")).toBe(true);
+    expect([...enabledPlugins({ app_mode: true })]).toEqual(["my_schedule", "install_banner"]);
   });
 
   it("follow an explicit switch", () => {
-    const page = { app_mode: true, app_teams: true, app_my_schedule: false };
+    const page = { app_mode: true, app_teams: true, app_my_schedule: false, app_install_banner: false };
     expect([...enabledPlugins(page)]).toEqual(["teams"]);
   });
 
   it("feed resolveAppConfig", () => {
     expect(resolveAppConfig({ app_mode: true, app_teams: true })).toMatchObject({ teams: true, mySchedule: true });
     expect(resolveAppConfig({ app_mode: true, app_my_schedule: false })).toMatchObject({ teams: false, mySchedule: false });
+    expect(resolveAppConfig({ app_mode: true })).toMatchObject({ installBanner: true });
+    expect(resolveAppConfig({ app_mode: true, app_install_banner: false })).toMatchObject({ installBanner: false });
   });
 
   it("store every switch in page_settings.settings", () => {

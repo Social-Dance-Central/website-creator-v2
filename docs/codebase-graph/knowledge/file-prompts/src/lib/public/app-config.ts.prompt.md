@@ -6,7 +6,7 @@
   "path": "src/lib/public/app-config.ts",
   "purpose": "Resolve a page's app_* settings into one normalized AppConfig with defaults (app-mode look/install, the Teams & scores and My schedule plugin gates via app-plugins.ts, plus the site-wide title glow), shared by public renderers and editor panels.",
   "confidence": "verified",
-  "reviewed_hash": "29e209bbb6c7",
+  "reviewed_hash": "7f7d6d7a14eb",
   "symbols": {
     "pick": {
       "purpose": "Return value when it is one of the allowed enum strings, else the fallback.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="29e209bbb6c7" review_status="verified">
+<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="7f7d6d7a14eb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

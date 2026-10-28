@@ -34,7 +34,12 @@ export type UiStringKey =
   | "cookiePolicy"
   | "blogLatestPosts"
   | "blogViewAll"
-  | "blogNoPosts";
+  | "blogNoPosts"
+  | "installAppTitle"
+  | "installAppAndroid"
+  | "installAppIos"
+  | "installAppButton"
+  | "installAppDismiss";
 
 /** English is always present and acts as the fallback for every key. */
 type LangTable = { en: string } & Record<string, string>;
@@ -401,6 +406,57 @@ const UI_STRINGS: Record<UiStringKey, LangTable> = {
     it: "Nessun articolo pubblicato per ora.",
     pt: "Ainda não há publicações.",
     nl: "Nog geen berichten gepubliceerd.",
+  },
+  // App install banner. `{name}` = the app name; `{share}` = the iOS Share icon.
+  installAppTitle: {
+    en: "Install {name}",
+    es: "Instala {name}",
+    ca: "Instal·la {name}",
+    fr: "Installer {name}",
+    de: "{name} installieren",
+    it: "Installa {name}",
+    pt: "Instale {name}",
+    nl: "Installeer {name}",
+  },
+  installAppAndroid: {
+    en: "Add the app to your home screen for quick access, even offline.",
+    es: "Añade la app a tu pantalla de inicio para tenerla a mano, incluso sin conexión.",
+    ca: "Afegeix l'app a la pantalla d'inici per tenir-la a mà, fins i tot sense connexió.",
+    fr: "Ajoutez l'app à votre écran d'accueil pour y accéder vite, même hors ligne.",
+    de: "Füge die App zu deinem Startbildschirm hinzu – schnell griffbereit, auch offline.",
+    it: "Aggiungi l'app alla schermata Home per averla sempre a portata, anche offline.",
+    pt: "Adicione o app à tela inicial para acesso rápido, mesmo offline.",
+    nl: "Zet de app op je beginscherm voor snelle toegang, ook offline.",
+  },
+  installAppIos: {
+    en: "Tap {share} then “Add to Home Screen”.",
+    es: "Toca {share} y luego «Añadir a pantalla de inicio».",
+    ca: "Toca {share} i després «Afegeix a la pantalla d'inici».",
+    fr: "Touchez {share} puis « Sur l'écran d'accueil ».",
+    de: "Tippe auf {share} und dann auf „Zum Home-Bildschirm“.",
+    it: "Tocca {share} e poi “Aggiungi alla schermata Home”.",
+    pt: "Toque em {share} e depois em “Adicionar à Tela de Início”.",
+    nl: "Tik op {share} en daarna op „Zet op beginscherm”.",
+  },
+  installAppButton: {
+    en: "Install",
+    es: "Instalar",
+    ca: "Instal·la",
+    fr: "Installer",
+    de: "Installieren",
+    it: "Installa",
+    pt: "Instalar",
+    nl: "Installeren",
+  },
+  installAppDismiss: {
+    en: "Not now",
+    es: "Ahora no",
+    ca: "Ara no",
+    fr: "Pas maintenant",
+    de: "Nicht jetzt",
+    it: "Non ora",
+    pt: "Agora não",
+    nl: "Niet nu",
   },
 };
 

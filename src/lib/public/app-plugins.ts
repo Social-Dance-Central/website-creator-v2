@@ -18,10 +18,10 @@
  * registry (which `@/types` builds on) imports `AppPluginId` from here.
  */
 
-export type AppPluginId = "teams" | "my_schedule";
+export type AppPluginId = "teams" | "my_schedule" | "install_banner";
 
 /** The Page fields that hold a plugin's on/off switch. */
-export type AppPluginField = "app_teams" | "app_my_schedule";
+export type AppPluginField = "app_teams" | "app_my_schedule" | "app_install_banner";
 
 export interface AppPluginDef {
   id: AppPluginId;
@@ -35,6 +35,8 @@ export const APP_PLUGINS: readonly AppPluginDef[] = [
   { id: "teams", field: "app_teams", defaultOn: false },
   /** Session bookmarks ("my schedule") and the share-to-Instagram story image. On by default: bookmarks predate the plugin. */
   { id: "my_schedule", field: "app_my_schedule", defaultOn: true },
+  /** Install banner: on phones, invites visitors to add the app to their home screen. On by default. */
+  { id: "install_banner", field: "app_install_banner", defaultOn: true },
 ];
 
 const BY_ID = new Map(APP_PLUGINS.map((p) => [p.id, p]));
