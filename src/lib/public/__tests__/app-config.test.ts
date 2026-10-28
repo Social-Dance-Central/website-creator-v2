@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { resolveAppConfig } from "../app-config";
+import { resolveAppConfig, showsPageTitle } from "../app-config";
 import type { Page } from "@/types";
 
 const page = (overrides: Partial<Page> = {}) => ({ title: "Bachata Beyond 2026", ...overrides }) as Partial<Page>;
@@ -15,6 +15,7 @@ describe("resolveAppConfig", () => {
     expect(app).toMatchObject({
       homeLayout: "stacked",
       menuStyle: "theme",
+      menuDepth: "all",
       headerStyle: "app",
       footerStyle: "compact",
       titleGlow: false,
@@ -61,5 +62,24 @@ describe("resolveAppConfig", () => {
 
   it("strips markup from the title for the app name", () => {
     expect(resolveAppConfig(page({ title: "<strong>Neon</strong> Fest" })).name).toBe("Neon Fest");
+  });
+
+  it("reads the title glow for websites too (page titles are site-wide)", () => {
+    expect(resolveAppConfig(page({ app_title_glow: true }))).toMatchObject({ enabled: false, titleGlow: true });
+  });
+
+  it("reads the home menu depth", () => {
+    expect(resolveAppConfig(page({ app_mode: true, app_menu_depth: "top" })).menuDepth).toBe("top");
+  });
+});
+
+describe("showsPageTitle", () => {
+  it("follows the page's own setting, else app mode", () => {
+    const web = resolveAppConfig(page());
+    const app = resolveAppConfig(page({ app_mode: true }));
+    expect(showsPageTitle(web, {})).toBe(false);
+    expect(showsPageTitle(app, undefined)).toBe(true);
+    expect(showsPageTitle(web, { show_page_title: true })).toBe(true);
+    expect(showsPageTitle(app, { show_page_title: false })).toBe(false);
   });
 });

@@ -42,9 +42,9 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/PreviewIframe.tsx::IframePortal (calls, medium)
-- <- src/components/public/AppMenu.tsx::AppMenu (calls, medium)
 - <- src/components/public/hero/HeroScrollIndicator.tsx::HeroScrollIndicator (calls, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
+- <- src/components/public/PageMenu.tsx::PageMenu (calls, medium)
 - <- src/components/public/sections/EnhancedGallerySection.tsx::EnhancedGallerySection (calls, medium)
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
 - <- src/components/public/sections/LinksSection.tsx::LinksSection (calls, medium)
@@ -52,9 +52,9 @@
 - <- src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
 - <- src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
 - <- src/components/editor/PreviewIframe.tsx (imports, medium)
-- <- src/components/public/AppMenu.tsx (imports, medium)
 - <- src/components/public/hero/HeroScrollIndicator.tsx (imports, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx (imports, medium)
+- <- src/components/public/PageMenu.tsx (imports, medium)
 - <- src/components/public/sections/EnhancedGallerySection.tsx (imports, medium)
 - <- src/components/public/sections/FormSection.tsx (imports, medium)
 - <- src/components/public/sections/LinksSection.tsx (imports, medium)
@@ -68,7 +68,7 @@
 <!-- AUTO:BEGIN shared_state -->
 - global: context:PreviewDocumentContext
 - shares_data_with <- src/components/editor/PreviewIframe.tsx (medium)
-- shares_data_with <- src/components/public/AppMenu.tsx (medium)
+- shares_data_with <- src/components/public/PageMenu.tsx (medium)
 - shares_data_with <- src/components/public/hero/HeroScrollIndicator.tsx (medium)
 - shares_data_with <- src/components/public/navigation/NavigationHeader.tsx (medium)
 - shares_data_with <- src/components/public/sections/EnhancedGallerySection.tsx (medium)

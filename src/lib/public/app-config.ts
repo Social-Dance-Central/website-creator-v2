@@ -4,6 +4,8 @@
  * normalized object with defaults. Every public renderer (PublicLanding,
  * SectionPagePreview, PageChrome, AppMenu) and the export reads app-mode look
  * settings through here so the defaults can never drift between them.
+ * The title glow is site-wide (it styles the visible page title any site can
+ * show — see showsPageTitle); everything else only applies in app mode.
  * Export-safe: pure, no React / store / editor imports.
  */
 
@@ -14,19 +16,22 @@ export type AppHomeLayout = "stacked" | "overlay";
 export type AppMenuStyle = "theme" | "glass" | "outline";
 export type AppHeaderStyle = "app" | "site";
 export type AppFooterStyle = "compact" | "full";
+export type AppMenuDepth = "all" | "top";
 
 export interface AppConfig {
-  /** `page.app_mode === true`. When false every other field is irrelevant. */
+  /** `page.app_mode === true`. */
   enabled: boolean;
   /** stacked = hero, then menu · overlay = menu over a full-screen hero background. */
   homeLayout: AppHomeLayout;
   /** theme = the site's button style · glass = translucent pills · outline. */
   menuStyle: AppMenuStyle;
+  /** Home menu: all = every page, flattened · top = top-level pages only. */
+  menuDepth: AppMenuDepth;
   /** Sub-page header: app = back button + centered logo · site = the normal navbar. */
   headerStyle: AppHeaderStyle;
   /** compact = "Powered by" + round social icons on home, none on sub-pages · full = the normal footer. */
   footerStyle: AppFooterStyle;
-  /** Neon glow on sub-page titles. */
+  /** Neon glow on visible page titles (any site). */
   titleGlow: boolean;
   /** Teams & scores: team-styled sessions, the Teams section and the home scoreboard. */
   teams: boolean;
@@ -50,6 +55,7 @@ export function resolveAppConfig(page: Partial<Page>): AppConfig {
     enabled: page.app_mode === true,
     homeLayout: pick(page.app_home_layout, ["stacked", "overlay"], "stacked"),
     menuStyle: pick(page.app_menu_style, ["theme", "glass", "outline"], "theme"),
+    menuDepth: pick(page.app_menu_depth, ["all", "top"], "all"),
     headerStyle: pick(page.app_header_style, ["app", "site"], "app"),
     footerStyle: pick(page.app_footer_style, ["compact", "full"], "compact"),
     titleGlow: page.app_title_glow === true,
@@ -59,4 +65,14 @@ export function resolveAppConfig(page: Partial<Page>): AppConfig {
     icon: page.app_icon?.trim() || undefined,
     themeColor: page.app_theme_color?.trim() || page.color_background || undefined,
   };
+}
+
+/**
+ * Whether a sub-page shows its visible page title (+ subtitle). The page node's
+ * own `show_page_title` wins; unset, app sub-pages show it and website sub-pages
+ * don't (they keep the visually hidden SEO <h1>).
+ */
+export function showsPageTitle(app: Pick<AppConfig, "enabled">, nodeContent: Record<string, unknown> | undefined): boolean {
+  const own = nodeContent?.show_page_title;
+  return typeof own === "boolean" ? own : app.enabled;
 }

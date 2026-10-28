@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/SectionRenderer.tsx",
   "purpose": "Adapt section content and render environment into props for the typed lazy public section components.",
   "confidence": "verified",
-  "reviewed_hash": "bf4ca4d24e80",
+  "reviewed_hash": "526dff794057",
   "symbols": {
     "SectionFallback": {
       "purpose": "Suspense skeleton (animate-pulse) shown while lazy chunk loads",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" blast_radius="medium" current_hash="bf4ca4d24e80" review_status="verified">
+<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" blast_radius="medium" current_hash="526dff794057" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,6 +47,7 @@ The enhanced-gallery overlay label is the first bug those readers surfaced and t
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/navigation/build-nav-items.ts::pageMenuParentId (calls, medium)
 - -> src/components/public/sections/section-loaders.ts (calls, medium)
 - -> src/components/public/sections/section-loaders.ts::warmSectionChunks (calls, medium)
 - -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
@@ -70,6 +71,7 @@ The enhanced-gallery overlay label is the first bug those readers surfaced and t
 - -> src/lib/public/section-items.ts::toPricingTiers (calls, medium)
 - -> src/lib/public/section-items.ts::toSpamProtection (calls, medium)
 - -> src/lib/public/section-items.ts::toTestimonialItems (calls, medium)
+- -> src/components/public/navigation/build-nav-items.ts (imports, medium)
 - -> src/components/public/sections/section-loaders.ts (imports, medium)
 - -> src/constants/section-types.ts (imports, medium)
 - -> src/lib/public/app-config.ts (imports, medium)

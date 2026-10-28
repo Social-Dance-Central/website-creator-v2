@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/build-nav-items.ts",
   "purpose": "Pure builder for the public navigation tree from sections (shared by NavigationHeader and the app-mode AppMenu), plus the depth-first flattening used by the app menu.",
   "confidence": "verified",
-  "reviewed_hash": "86a780aacf21",
+  "reviewed_hash": "4f4bc16918ad",
   "symbols": {
     "buildAppMenuItems": {
       "purpose": "Flatten nav items depth-first to routable pages + external links, dropping scroll, Home and slug-less submenu parents.",
@@ -14,6 +14,18 @@
     },
     "buildNavItems": {
       "purpose": "Build root NavItems (nested children via parent_section_id, optional leading Home item) from visible sections; extracted verbatim from NavigationHeader.",
+      "confidence": "verified"
+    },
+    "buildPageMenuItems": {
+      "purpose": "One level of menu buttons: direct sub-pages of parentId (null = top level), looking through URL-less containers, not flattened.",
+      "confidence": "verified"
+    },
+    "isMenuDestination": {
+      "purpose": "True for a page with its own URL or an external link.",
+      "confidence": "verified"
+    },
+    "pageMenuParentId": {
+      "purpose": "Resolve a Page menu section's source to a parent page id (null = top level; empty = the page the section sits on).",
       "confidence": "verified"
     }
   },
@@ -23,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/build-nav-items.ts" language="ts" blast_radius="medium" current_hash="86a780aacf21" review_status="verified">
+<file_context path="src/components/public/navigation/build-nav-items.ts" language="ts" blast_radius="high" current_hash="4f4bc16918ad" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +47,9 @@ Extracted from NavigationHeader's inline useMemo so the navbar and the app-mode 
 <!-- AUTO:BEGIN owns -->
 - [fn] buildNavItems (exported) — Build root NavItems (nested children via parent_section_id, optional leading Home item) from visible sections; extracted verbatim from NavigationHeader. [verified]
 - [fn] buildAppMenuItems (exported) — Flatten nav items depth-first to routable pages + external links, dropping scroll, Home and slug-less submenu parents. [verified]
+- [fn] isMenuDestination — True for a page with its own URL or an external link. [verified]
+- [fn] buildPageMenuItems (exported) — One level of menu buttons: direct sub-pages of parentId (null = top level), looking through URL-less containers, not flattened. [verified]
+- [fn] pageMenuParentId (exported) — Resolve a Page menu section's source to a parent page id (null = top level; empty = the page the section sits on). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,8 +67,13 @@ Extracted from NavigationHeader's inline useMemo so the navbar and the app-mode 
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/AppMenu.tsx::AppMenu (calls, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
+- <- src/components/public/sections/PageMenuSection.tsx::PageMenuSection (calls, medium)
+- <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
+- <- src/components/editor/section-editors/PageMenuEditor.tsx (imports, medium)
 - <- src/components/public/AppMenu.tsx (imports, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx (imports, medium)
+- <- src/components/public/sections/PageMenuSection.tsx (imports, medium)
+- <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

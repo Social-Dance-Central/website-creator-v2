@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/PageDetail.tsx",
   "purpose": "Page-node detail view: header + PanelList assembly of the Page settings/Advanced SEO/Sections groups.",
   "confidence": "verified",
-  "reviewed_hash": "6af0894c8ea8",
+  "reviewed_hash": "071929865c3c",
   "symbols": {
     "PageDetail": {
       "purpose": "Page-node detail view: header + PanelList assembly of the Page settings/Advanced SEO/Sections groups.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/PageDetail.tsx" language="tsx" blast_radius="medium" current_hash="6af0894c8ea8" review_status="verified">
+<file_context path="src/components/editor/panels/pages/PageDetail.tsx" language="tsx" blast_radius="medium" current_hash="071929865c3c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,9 +35,9 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/panels/pages/advanced-seo-group.tsx::buildAdvancedSeoGroup (calls, medium)
-- -> src/components/editor/panels/pages/app-title-group.tsx::buildAppTitleGroup (calls, medium)
 - -> src/components/editor/panels/pages/floating-cta-group.tsx::buildFloatingCtaGroup (calls, medium)
 - -> src/components/editor/panels/pages/page-settings-group.tsx::buildPageSettingsGroup (calls, medium)
+- -> src/components/editor/panels/pages/page-title-group.tsx::buildPageTitleGroup (calls, medium)
 - -> src/components/editor/panels/pages/PageDeleteDialog.tsx::PageDeleteDialog (calls, medium)
 - -> src/components/editor/panels/pages/sections-on-page-group.tsx::buildSectionsOnPageGroup (calls, medium)
 - -> src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
@@ -51,10 +51,10 @@
 - -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/components/editor/panels/pages/advanced-seo-group.tsx (imports, medium)
-- -> src/components/editor/panels/pages/app-title-group.tsx (imports, medium)
 - -> src/components/editor/panels/pages/floating-cta-group.tsx (imports, medium)
 - -> src/components/editor/panels/pages/page-node-presentation.ts (imports, medium)
 - -> src/components/editor/panels/pages/page-settings-group.tsx (imports, medium)
+- -> src/components/editor/panels/pages/page-title-group.tsx (imports, medium)
 - -> src/components/editor/panels/pages/PageDeleteDialog.tsx (imports, medium)
 - -> src/components/editor/panels/pages/sections-on-page-group.tsx (imports, medium)
 - -> src/components/editor/shared/EditorLanguageChip.tsx (imports, medium)
@@ -95,8 +95,8 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/components/editor/panels/pages/__tests__/PageDetail.app-title.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.floating-cta.test.tsx
+- src/components/editor/panels/pages/__tests__/PageDetail.page-title.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

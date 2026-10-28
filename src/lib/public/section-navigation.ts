@@ -241,3 +241,22 @@ export function goToSection(sectionId: string, options: GoToSectionOptions): voi
     onDone?.();
   }
 }
+
+/**
+ * Slug of the nearest ancestor page that owns a URL — where a sub-page's back
+ * button goes. URL-less ancestors (dropdown containers) are skipped; `null` when
+ * there is none (top-level page → back goes home).
+ */
+export function parentPageSlug(sections: Section[], page: Section): string | null {
+  const byId = new Map(sections.map((s) => [s.id, s]));
+  const seen = new Set<string>([page.id]);
+  let parentId = page.parent_section_id;
+  while (parentId && !seen.has(parentId)) {
+    seen.add(parentId);
+    const parent = byId.get(parentId);
+    if (!parent) return null;
+    if (parent.show && parent.navigation_mode === "page" && parent.page_slug) return parent.page_slug;
+    parentId = parent.parent_section_id;
+  }
+  return null;
+}

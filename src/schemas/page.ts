@@ -303,11 +303,16 @@ export const pageSchema = z.object({
   // is locked to the phone viewport. Read sites use the `=== true` convention.
   app_mode: z.boolean().optional(),
   // App-mode look & install settings (Settings tab → App). All optional; defaults
-  // live in resolveAppConfig (src/lib/public/app-config.ts). Only read in app mode.
+  // live in resolveAppConfig (src/lib/public/app-config.ts).
   app_home_layout: z.enum(["stacked", "overlay"]).optional(),
   app_menu_style: z.enum(["theme", "glass", "outline"]).optional(),
+  // Home menu: "all" = every page flattened (default) · "top" = top-level pages only
+  // (their sub-pages are listed by a Page menu section on each page).
+  app_menu_depth: z.enum(["all", "top"]).optional(),
   app_header_style: z.enum(["app", "site"]).optional(),
   app_footer_style: z.enum(["compact", "full"]).optional(),
+  // Site-wide despite the `app_` prefix: neon glow on the visible page titles any
+  // site can show (Pages → page → Page title).
   app_title_glow: z.boolean().optional(),
   // Teams & scores (Admin → App mode): team-styled schedule cards, the Teams
   // section and the home-screen scoreboard. Off unless explicitly enabled.

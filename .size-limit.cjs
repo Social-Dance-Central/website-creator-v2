@@ -18,7 +18,10 @@ module.exports = [
     // +13 KB / +14 KB (2026-10-24): zod 3.25 -> 4.6 (GHSA-mrhx-c7xc-m3w5 fix). The
     // chunk holding zod + src/schemas grew 12.9 -> 25.8 KB gzipped; zod 4 classic is
     // that much bigger. Getting it back means moving client schemas to `zod/mini`.
-    limit: collaborationBuild ? "815 KB" : "779 KB",
+    // +3 KB / +3 KB (2026-10-28): page_menu section, app home-menu depth and the
+    // site-wide Page title group (+ their es/en editor strings) add ~2.9 / ~3.1 KB
+    // gzipped; main already sat within ~2.5 KB of both caps.
+    limit: collaborationBuild ? "818 KB" : "782 KB",
   },
   {
     path: "dist/assets/*.css",

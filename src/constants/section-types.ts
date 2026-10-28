@@ -33,6 +33,7 @@ export const SECTION_TYPE = {
   SCHEDULE: "schedule",
   TEAMS: "teams",
   SESSION_LIST: "session_list",
+  PAGE_MENU: "page_menu",
   // section-scaffold:type-constant
   EMPTY: "empty",
   // Page node. Structural-only "section" that carries the navigation fields for a
@@ -113,6 +114,7 @@ export const SECTION_TYPES = [
   { value: "schedule", label: "Schedule", icon: "CalendarDays", description: "Festival timetable by day and room", category: "content", appModeOnly: true },
   { value: "teams", label: "Teams", icon: "Shield", description: "Team cards from your schedule", category: "content", appModeOnly: true, teamsOnly: true },
   { value: "session_list", label: "Session list", icon: "ListChecks", description: "Sessions picked from your schedule", category: "content", appModeOnly: true },
+  { value: "page_menu", label: "Page menu", icon: "LayoutList", description: "Buttons to sub-pages", category: "layout", appModeOnly: true },
   // section-scaffold:type-config
 ] as const satisfies readonly SectionTypeConfig[];
 

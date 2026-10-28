@@ -71,6 +71,7 @@
 - <- src/components/editor/panels/NavbarEditor.tsx (imports, medium)
 - <- src/components/editor/panels/pages/page-node-presentation.ts (imports, medium)
 - <- src/components/editor/panels/pages/page-settings-group.tsx (imports, medium)
+- <- src/components/editor/panels/pages/page-title-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/PageDetail.tsx (imports, medium)
 - <- src/components/editor/panels/pages/PageTreeList.tsx (imports, medium)
 - <- src/components/editor/panels/pages/sections-on-page-group.tsx (imports, medium)
@@ -79,8 +80,7 @@
 - <- src/components/editor/panels/pages/use-page-tree.ts (imports, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SessionDetail.tsx (imports, medium)
-- <- src/components/editor/panels/sections/background-group.tsx (imports, medium)
-- …and 130 more — query the graph parts for the full list
+- …and 133 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -140,8 +140,8 @@
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/components/editor/panels/__tests__/SocialLinksEditor.test.tsx
 - src/components/editor/panels/__tests__/TypographyEditor.test.tsx
-- src/components/editor/panels/pages/__tests__/PageDetail.app-title.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.floating-cta.test.tsx
+- src/components/editor/panels/pages/__tests__/PageDetail.page-title.test.tsx
 - src/components/editor/panels/schedule/__tests__/SchedulePanel.test.tsx
 - src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx
 - src/components/editor/panels/settings/__tests__/app-settings-groups.test.tsx
@@ -182,6 +182,7 @@
 - src/components/public/sections/__tests__/FormSection.behavior.test.tsx
 - src/components/public/sections/__tests__/HeroBlockSection.test.tsx
 - src/components/public/sections/__tests__/LinksSection.test.tsx
+- src/components/public/sections/__tests__/PageMenuSection.test.tsx
 - src/components/public/sections/__tests__/PricingSection.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.extra.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.malformed.test.tsx

@@ -148,15 +148,66 @@ export function buildAppMenuItems(navItems: NavItem[]): NavItem[] {
   const out: NavItem[] = [];
   const walk = (items: NavItem[]) => {
     for (const item of items) {
-      // A slug-less page kept only as a submenu parent has its section id (not a
-      // "/slug" route) as target — it has no destination of its own.
-      const isRoutablePage = item.type === "page" && item.target.startsWith("/");
-      if (isRoutablePage || item.type === "external") {
-        out.push({ ...item, children: [] });
-      }
+      if (isMenuDestination(item)) out.push({ ...item, children: [] });
       if (item.children?.length) walk(item.children);
     }
   };
   walk(navItems);
   return out;
+}
+
+/** `page_menu` source value that lists the site's top-level pages. */
+export const PAGE_MENU_TOP = "__top__";
+
+/** True for an item a menu button can open: a page with its own URL, or an external link. */
+function isMenuDestination(item: NavItem): boolean {
+  // A slug-less page kept only as a submenu parent has its section id (not a
+  // "/slug" route) as target — it has no destination of its own.
+  return (item.type === "page" && item.target.startsWith("/")) || item.type === "external";
+}
+
+/**
+ * One level of menu buttons: the direct sub-pages of `parentId` (`null` = the
+ * site's top-level pages). Unlike {@link buildAppMenuItems} it does NOT flatten —
+ * a sub-page with its own sub-pages is one button, and its children are listed
+ * by a Page menu on that sub-page. Items without a destination of their own
+ * (URL-less dropdown containers) are looked through, so their children still show.
+ * Unknown `parentId` → `[]`.
+ */
+export function buildPageMenuItems(navItems: NavItem[], parentId: string | null): NavItem[] {
+  const findChildren = (items: NavItem[]): NavItem[] | null => {
+    for (const item of items) {
+      if (item.id === parentId) return item.children ?? [];
+      const hit = findChildren(item.children ?? []);
+      if (hit) return hit;
+    }
+    return null;
+  };
+  const level = parentId === null ? navItems : (findChildren(navItems) ?? []);
+
+  const out: NavItem[] = [];
+  const walk = (items: NavItem[]) => {
+    for (const item of items) {
+      if (isMenuDestination(item)) out.push({ ...item, children: [] });
+      else if (item.children?.length) walk(item.children);
+    }
+  };
+  walk(level);
+  return out;
+}
+
+/**
+ * The page a Page menu section lists the sub-pages of. `source` is the section's
+ * setting: `PAGE_MENU_TOP` → top level (`null`); a page id → that page; empty →
+ * the page the section sits on (its sub-page anchor, or top level on the home page).
+ */
+export function pageMenuParentId(
+  section: Pick<Section, "id" | "navigation_mode" | "hidden_location" | "hidden_parent_id">,
+  source: string | undefined,
+): string | null {
+  if (source === PAGE_MENU_TOP) return null;
+  if (source) return source;
+  if (section.hidden_location === "parent" && section.hidden_parent_id) return section.hidden_parent_id;
+  if (section.navigation_mode === "page") return section.id;
+  return null;
 }

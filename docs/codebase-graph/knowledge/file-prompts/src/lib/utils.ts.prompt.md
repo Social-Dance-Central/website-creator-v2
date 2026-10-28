@@ -79,8 +79,8 @@
 - <- src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
 - <- src/components/editor/shared/RoleBadge.tsx::RoleBadge (calls, medium)
 - <- src/components/editor/shared/ToggleChip.tsx::ToggleChip (calls, medium)
-- <- src/components/public/AppMenu.tsx::AppMenu (calls, medium)
 - <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
+- <- src/components/public/AppScoreboard.tsx::TeamCard (calls, medium)
 - …and 151 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

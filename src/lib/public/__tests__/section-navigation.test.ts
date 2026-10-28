@@ -6,6 +6,7 @@ import {
   mainPageSections,
   subPageChildSections,
   sectionsForRoute,
+  parentPageSlug,
 } from "@/lib/public/section-navigation";
 import type { Section } from "@/types";
 
@@ -213,5 +214,29 @@ describe("route section helpers", () => {
 
   it("sectionsForRoute: unknown slug has no sections", () => {
     expect(sectionsForRoute(all, "nope")).toEqual([]);
+  });
+});
+
+describe("parentPageSlug", () => {
+  const node = (id: string, extra: Record<string, unknown> = {}) =>
+    ({ id, show: true, navigation_mode: "page", ...extra }) as unknown as Section;
+
+  it("returns the nearest ancestor that owns a URL, skipping URL-less containers", () => {
+    const all = [
+      node("info", { page_slug: "info" }),
+      node("group", { navigation_mode: "submenu", parent_section_id: "info" }),
+      node("venue", { page_slug: "venue", parent_section_id: "group" }),
+    ];
+    expect(parentPageSlug(all, all[2]!)).toBe("info");
+  });
+
+  it("is null for a top-level page, a missing parent or a cycle", () => {
+    const top = node("top", { page_slug: "top" });
+    expect(parentPageSlug([top], top)).toBeNull();
+    const orphan = node("orphan", { page_slug: "orphan", parent_section_id: "gone" });
+    expect(parentPageSlug([orphan], orphan)).toBeNull();
+    const a = node("a", { parent_section_id: "b" });
+    const b = node("b", { parent_section_id: "a" });
+    expect(parentPageSlug([a, b], a)).toBeNull();
   });
 });

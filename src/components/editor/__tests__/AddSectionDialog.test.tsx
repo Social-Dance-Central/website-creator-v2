@@ -105,6 +105,7 @@ describe("AddSectionDialog", () => {
       "Festival timetable by day and room",
       "Team cards from your schedule",
       "Sessions picked from your schedule",
+      "Buttons to sub-pages",
     ];
 
     it("hides the festival-app types on a regular site", () => {

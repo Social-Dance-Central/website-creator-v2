@@ -141,6 +141,7 @@ export const DYNAMIC_I18N_KEYS: string[] = [
   t("Outline"),
   t("Owner"),
   t("Page default"),
+  t("Page menu"),
   t("Pages"),
   t("percent"),
   t("Personalise"),

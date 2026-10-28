@@ -126,6 +126,7 @@ export const ALLOWED_LAYOUTS: Record<SectionType, readonly SectionLayout[]> = {
   schedule: WIDE_ONLY,
   teams: WIDE_ONLY,
   session_list: WIDE_ONLY,
+  page_menu: NARROW_OK,
   // section-scaffold:allowed-layout
 };
 

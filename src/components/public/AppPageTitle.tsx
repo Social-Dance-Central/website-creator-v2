@@ -1,9 +1,10 @@
 /**
  * @file AppPageTitle.tsx
- * @description Visible page title (+ optional subtitle) for app-mode sub-pages —
- * the page node's label, as the page's canonical <h1>. Heading font, caps, and an
- * optional neon glow (Settings → App → Title glow) tinted with the theme glow
- * colour. Reads the theme CSS variables set by PageChrome. Export-safe.
+ * @description Visible page title (+ optional subtitle) for sub-pages (Pages →
+ * page → Page title; on by default in app mode, opt-in for websites) — the page
+ * node's label, as the page's canonical <h1>. Heading font, caps, and an optional
+ * neon glow (same group → Title glow) tinted with the theme glow colour. Reads the
+ * theme CSS variables set by PageChrome. Export-safe.
  */
 
 import { SafeHtml } from "@/components/shared/SafeHtml";

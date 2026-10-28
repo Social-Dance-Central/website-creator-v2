@@ -295,6 +295,15 @@ export const sessionListContentSchema = z.object({
   entries: z.array(sessionListItemSchema).optional(),
 }).loose();
 
+/** Buttons linking to a page's sub-pages (see src/lib/public/page-menu.ts). */
+export const pageMenuContentSchema = z.object({
+  /** Which pages to list: "" = this page's sub-pages (default), "__top__" = the
+   *  site's top-level pages, otherwise a page node's section id. */
+  source: z.string().optional(),
+  /** Button look: theme (site CTA style) · glass · outline. Default theme. */
+  menu_style: z.enum(["theme", "glass", "outline"]).optional(),
+}).loose();
+
 // section-scaffold:content-schema
 /**
  * "empty" = the deliberate blank/spacer section type (see EMPTY in
@@ -402,6 +411,7 @@ export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodType> = {
   schedule: scheduleContentSchema,
   teams: teamsContentSchema,
   session_list: sessionListContentSchema,
+  page_menu: pageMenuContentSchema,
   // section-scaffold:content-map
   empty: emptyContentSchema,
   metadata: metadataContentSchema,

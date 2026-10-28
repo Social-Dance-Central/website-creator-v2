@@ -28,9 +28,9 @@ import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { buildBottomCtaProps, buildFloatingCtaProps } from "@/lib/public/cta-props";
-import { findSubPageSection, subPageChildSections } from "@/lib/public/section-navigation";
+import { findSubPageSection, parentPageSlug, subPageChildSections } from "@/lib/public/section-navigation";
 import { pageHasVisibleH1 } from "@/lib/public/page-h1";
-import { resolveAppConfig } from "@/lib/public/app-config";
+import { resolveAppConfig, showsPageTitle } from "@/lib/public/app-config";
 import { AppPageTitle } from "./AppPageTitle";
 import type { Page, Section } from "@/types";
 
@@ -309,16 +309,18 @@ export function SectionPagePreview({
       hideFooter={hideFooter}
       firstSectionFlush
       appScreen={app.enabled ? "subpage" : undefined}
+      backSlug={parentPageSlug(sections, mainSection)}
       mainChildren={
         <>
           {/* Canonical (SEO) page <h1> for a metadata-anchored sub-page. A metadata node
-              is structural-only, so this heading is visually hidden (sr-only) — except in
-              app mode, where it renders as the visible page title. It is a FALLBACK:
+              is structural-only, so this heading is visually hidden (sr-only) — unless the
+              page shows its title (Pages → page → Page title; on by default in app mode),
+              then it renders as the visible page title. It is a FALLBACK:
               skipped when a content section below already renders a visible <h1>
               (title heading level "h1"), so the page never ends up with two H1s — while a
               page with no visible H1 still keeps this one canonical heading. */}
           {anchorIsMetadata && !pageHasVisibleH1(allSections) && hasPlainText(mainSection.label) && (
-            app.enabled && nodeContent?.show_page_title !== false ? (
+            showsPageTitle(app, nodeContent) ? (
               <AppPageTitle
                 title={mainSection.label}
                 subtitle={typeof nodeContent?.page_subtitle === "string" ? nodeContent.page_subtitle : undefined}

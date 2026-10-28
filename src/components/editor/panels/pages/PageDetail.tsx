@@ -24,7 +24,7 @@ import { KIND_META } from "./page-node-presentation";
 import { PageDeleteDialog } from "./PageDeleteDialog";
 import { buildPageSettingsGroup } from "./page-settings-group";
 import { buildAdvancedSeoGroup } from "./advanced-seo-group";
-import { buildAppTitleGroup } from "./app-title-group";
+import { buildPageTitleGroup } from "./page-title-group";
 import { buildFloatingCtaGroup } from "./floating-cta-group";
 import { buildSectionsOnPageGroup } from "./sections-on-page-group";
 
@@ -185,7 +185,13 @@ export function PageDetail({
             updateContent,
           })}
 
-          {hasUrl && page?.app_mode === true && buildAppTitleGroup({ content, updateContent })}
+          {hasUrl && page &&
+            buildPageTitleGroup({
+              page,
+              content,
+              updateContent,
+              updatePage: (updates) => { storeApi.getState().updatePage(updates); },
+            })}
 
           {hasUrl &&
             buildAdvancedSeoGroup({

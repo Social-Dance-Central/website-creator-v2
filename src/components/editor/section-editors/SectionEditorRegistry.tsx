@@ -40,6 +40,7 @@ const SECTION_EDITORS = {
   [SECTION_TYPE.SCHEDULE]: lazyWithReload(() => import("./ScheduleEditor")),
   [SECTION_TYPE.TEAMS]: lazyWithReload(() => import("./TeamsEditor")),
   [SECTION_TYPE.SESSION_LIST]: lazyWithReload(() => import("./SessionListEditor")),
+  [SECTION_TYPE.PAGE_MENU]: lazyWithReload(() => import("./PageMenuEditor")),
   // section-scaffold:editor-registry
 } satisfies Record<EditableSectionType, RegisteredEditor>;
 

@@ -6,7 +6,7 @@
   "path": "src/lib/public/section-navigation.ts",
   "purpose": "Provide a single goToSection entry-point handling page-mode routing, same-page scrolling, and cross-route hash navigation for CTAs and nav menus.",
   "confidence": "verified",
-  "reviewed_hash": "0d815b1e8729",
+  "reviewed_hash": "2e7bab74f1b5",
   "symbols": {
     "goToSection": {
       "purpose": "Resolve a section target and navigate or scroll appropriately across page-mode, in-page, and cross-route cases.",
@@ -14,6 +14,10 @@
     },
     "mainPageSections": {
       "purpose": "The sections the home page renders (shown, not metadata, not page-mode, hidden only when located on main), sorted by sort_order — shared by PublicLanding's render loop and sectionsForRoute.",
+      "confidence": "verified"
+    },
+    "parentPageSlug": {
+      "purpose": "Slug of the nearest ancestor page with a URL (back-button target), skipping URL-less containers; null at top level.",
       "confidence": "verified"
     },
     "sectionsForRoute": {
@@ -31,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/section-navigation.ts" language="ts" blast_radius="high" current_hash="0d815b1e8729" review_status="verified">
+<file_context path="src/lib/public/section-navigation.ts" language="ts" blast_radius="high" current_hash="2e7bab74f1b5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,6 +52,7 @@ Centralises navigation logic that previously diverged across NavigationHeader, C
 - [fn] sectionsForRoute (exported) — All sections that render on a route (slug null = home; else the anchor unless it is a metadata node, then its children; unknown slug = []) — the input to the per-route FAQPage JSON-LD. [verified]
 - [fn] sectionHref (exported) — Build the published href for scrolling to a section (page-aware, deep-linkable). [docstring]
 - [fn] goToSection (exported) — Resolve a section target and navigate or scroll appropriately across page-mode, in-page, and cross-route cases. [verified]
+- [fn] parentPageSlug (exported) — Slug of the nearest ancestor page with a URL (back-button target), skipping URL-less containers; null at top level. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
