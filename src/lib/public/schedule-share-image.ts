@@ -9,7 +9,9 @@
  * footer. With Teams & scores on the visitor can pick their team: its emblem and
  * name go under the title, its colour drives the glow and its background photo
  * becomes the backdrop. Short lists are centred vertically instead of leaving
- * the bottom empty.
+ * the bottom empty; the top and bottom bands Instagram covers with its own UI
+ * (profile row, reply bar) are kept clear, and a long list is scaled down to
+ * stay 9:16 before the image is allowed to grow taller.
  *
  * Drawn with the Canvas 2D API rather than an HTML→image library: no extra
  * dependency in the editor or the exported site and no iOS canvas-size
@@ -18,10 +20,10 @@
  *
  * Split in two so the layout is testable without a canvas: `layoutStory` turns
  * the content into absolute draw ops using an injected text measurer;
- * `renderStoryImage` loads the images, measures with a real canvas, paints the
- * ops and encodes a PNG. All DOM work goes through the themed root's own
- * document: in the editor the preview is portalled into an iframe, and its web
- * fonts are loaded there, not in the editor window. Export-safe: pure apart
+ * `renderStoryImage` loads the images and fonts, measures with a real canvas,
+ * paints the ops and encodes a PNG. All DOM work goes through the themed root's
+ * own document: in the editor the preview is portalled into an iframe, and its
+ * web fonts are loaded there, not in the editor window. Export-safe: pure apart
  * from the DOM helpers below.
  */
 import {
@@ -36,6 +38,16 @@ export const STORY_WIDTH = 1080;
 export const STORY_MIN_HEIGHT = 1920;
 /** Keeps the canvas well under the iOS Safari area limit (16.7M px). */
 export const STORY_MAX_HEIGHT = 12000;
+/**
+ * Bands Instagram draws its own UI over on a 9:16 story (the profile row and
+ * progress bar at the top, the reply bar at the bottom): nothing is placed there.
+ */
+export const STORY_SAFE_TOP = 250;
+export const STORY_SAFE_BOTTOM = 250;
+/** A long list is shrunk down to this scale to stay 9:16 before the image grows taller. */
+export const STORY_FIT_MIN_SCALE = 0.6;
+/** Web fonts that don't settle by then are drawn with the fallback face. */
+export const FONT_LOAD_TIMEOUT_MS = 3000;
 /** Same-origin on every site (public/branding), so it never taints the canvas. */
 export const POWERED_BY_LOGO = "/branding/sdc-symbol.png";
 
@@ -129,8 +141,16 @@ const CARD_PAD = 30;
 const STRIPE = 12;
 const TIME_COL = 150;
 const FOOTER_H = 120;
+/** Footer baseline, measured up from the bottom edge: just above Instagram's reply bar. */
+const FOOTER_BASELINE = STORY_SAFE_BOTTOM + 16;
 
+/**
+ * CSS font shorthand. The heaviest weight is 700: the exported site only loads
+ * the 400–700 faces (google-fonts.ts), so `fonts.load` finds an exact face and
+ * the canvas never measures with one face and paints with another.
+ */
 const font = (weight: number, size: number, family: string) => `${String(weight)} ${String(size)}px ${family}`;
+const BOLD = 700;
 
 /** Greedy word wrap; a single word wider than the line is kept whole. */
 export function wrapText(text: string, maxWidth: number, f: string, measure: MeasureText): string[] {
@@ -154,6 +174,53 @@ export function wrapText(text: string, maxWidth: number, f: string, measure: Mea
 function contain(size: StorySize, maxW: number, maxH: number): StorySize {
   const scale = Math.min(maxW / size.width, maxH / size.height);
   return { width: Math.round(size.width * scale), height: Math.round(size.height * scale) };
+}
+
+/** `font` with its px size multiplied by `scale`. */
+function scaleFont(f: string, scale: number): string {
+  return f.replace(/([\d.]+)px/, (_, n: string) => `${String(Math.round(Number(n) * scale))}px`);
+}
+
+/**
+ * Shrink laid-out ops uniformly about `centerX` (x) and y = 0: positions, sizes,
+ * radii and font sizes. Word wrapping was decided at the natural size, so lines
+ * still fit. A scale of 1 returns the ops untouched.
+ */
+export function scaleOps(ops: StoryOp[], scale: number, centerX: number): StoryOp[] {
+  if (scale === 1) return ops;
+  const sx = (x: number) => centerX + (x - centerX) * scale;
+  const sy = (y: number) => y * scale;
+  return ops.map((op) => {
+    switch (op.kind) {
+      case "text":
+        return { ...op, x: sx(op.x), y: sy(op.y), font: scaleFont(op.font, scale) };
+      case "rect":
+        return { ...op, x: sx(op.x), y: sy(op.y), w: op.w * scale, h: op.h * scale, r: op.r * scale };
+      case "image":
+        return { ...op, x: sx(op.x), y: sy(op.y), w: op.w * scale, h: op.h * scale };
+      case "glow":
+        return { ...op, x: sx(op.x), y: sy(op.y), r: op.r * scale };
+      case "gradient":
+      case "scrim":
+        return { ...op, x: sx(op.x), y: sy(op.y), w: op.w * scale, h: op.h * scale };
+    }
+  });
+}
+
+/**
+ * Every font the ops draw with, each with the text it draws: `fonts.load(font,
+ * text)` then fetches the unicode-range subsets those characters need (WebKit
+ * 27 only downloads subsets the page's DOM uses; the canvas doesn't count).
+ */
+export function fontSamples(ops: StoryOp[]): Map<string, string> {
+  const samples = new Map<string, Set<string>>();
+  for (const op of ops) {
+    if (op.kind !== "text") continue;
+    const chars = samples.get(op.font) ?? new Set<string>();
+    for (const ch of op.text) chars.add(ch);
+    samples.set(op.font, chars);
+  }
+  return new Map([...samples].map(([f, chars]) => [f, [...chars].join("")]));
 }
 
 export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayout {
@@ -187,10 +254,10 @@ export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayou
   } else if (input.eyebrow.trim()) {
     y = lines(centerX, y, input.eyebrow.toUpperCase(), font(700, 34, theme.headingFont), 34, theme.accent, CONTENT_W, "center") + 28;
   }
-  y = lines(centerX, y, input.title, font(800, 92, theme.headingFont), 92, theme.text, CONTENT_W, "center") + 18;
+  y = lines(centerX, y, input.title, font(BOLD, 92, theme.headingFont), 92, theme.text, CONTENT_W, "center") + 18;
   if (input.team) {
     // Team row: [emblem] TEAM NAME, centred, in the team colour.
-    const teamFont = font(800, 36, theme.headingFont);
+    const teamFont = font(BOLD, 36, theme.headingFont);
     const label = input.team.name.toUpperCase();
     const emblem = images.emblem ? contain(images.emblem, 84, 84) : undefined;
     const gap = emblem ? 16 : 0;
@@ -208,9 +275,9 @@ export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayou
   if (dayList) y = lines(centerX, y, dayList, font(600, 28, theme.bodyFont), 28, theme.muted, CONTENT_W, "center");
   y += 64;
 
-  const timeFont = font(800, 34, theme.bodyFont);
+  const timeFont = font(BOLD, 34, theme.bodyFont);
   const endFont = font(600, 26, theme.bodyFont);
-  const titleFont = font(800, 38, theme.headingFont);
+  const titleFont = font(BOLD, 38, theme.headingFont);
   const artistsFont = font(700, 30, theme.bodyFont);
   const placeFont = font(500, 26, theme.bodyFont);
   const bodyX = PAD + STRIPE + CARD_PAD + TIME_COL;
@@ -220,7 +287,7 @@ export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayou
     // Frosted day header: mostly-opaque card colour so it reads over any photo.
     const dayH = 76;
     ops.push({ kind: "rect", x: PAD, y, w: CONTENT_W, h: dayH, r: dayH / 2, fill: theme.card, alpha: 0.72, stroke: theme.cardText });
-    text(centerX, y + dayH / 2 + 14, day.label.toUpperCase(), font(800, 38, theme.headingFont), theme.cardText, "center");
+    text(centerX, y + dayH / 2 + 14, day.label.toUpperCase(), font(BOLD, 38, theme.headingFont), theme.cardText, "center");
     y += dayH + 24;
 
     for (const session of sessions) {
@@ -251,11 +318,15 @@ export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayou
   }
   const contentH = y - 34;
 
-  // Page: at least 9:16; content centred in the space above the footer.
-  const height = Math.min(STORY_MAX_HEIGHT, Math.max(STORY_MIN_HEIGHT, PAD * 2 + contentH + FOOTER_H));
-  const free = height - FOOTER_H - PAD * 2 - contentH;
-  const top = PAD + Math.max(0, Math.round(free / 2));
-  const content = ops.map((op) => ({ ...op, y: op.y + top }));
+  // Page: 9:16 when the content fits — scaled down (to a limit) when it doesn't —
+  // else taller; content centred between the safe bands, above the footer.
+  const available = STORY_MIN_HEIGHT - STORY_SAFE_TOP - STORY_SAFE_BOTTOM - FOOTER_H;
+  const scale = contentH <= available ? 1 : Math.max(STORY_FIT_MIN_SCALE, available / contentH);
+  const scaledH = Math.round(contentH * scale);
+  const height = Math.min(STORY_MAX_HEIGHT, Math.max(STORY_MIN_HEIGHT, STORY_SAFE_TOP + scaledH + FOOTER_H + STORY_SAFE_BOTTOM));
+  const free = height - STORY_SAFE_BOTTOM - FOOTER_H - STORY_SAFE_TOP - scaledH;
+  const top = STORY_SAFE_TOP + Math.max(0, Math.round(free / 2));
+  const content = scaleOps(ops, scale, centerX).map((op) => ({ ...op, y: op.y + top }));
 
   const backdrop: StoryOp[] = [];
   if (images.background) {
@@ -268,7 +339,7 @@ export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayou
   backdrop.push({ kind: "glow", x: centerX, y: top + 120, r: 620, color: input.team?.color ?? theme.glow, alpha: 0.35 });
 
   // Footer: site address left, "Powered by Social Dance Central" right.
-  const footerY = height - PAD + 4;
+  const footerY = height - FOOTER_BASELINE;
   const footerFont = font(600, 24, theme.bodyFont);
   const footer: StoryOp[] = [];
   if (input.footer.trim()) footer.push({ kind: "text", x: PAD, y: footerY, text: input.footer, font: footerFont, fill: theme.muted, align: "left" });
@@ -350,6 +421,26 @@ function loadImage(doc: Document, src: string | undefined, timeoutMs = 5000): Pr
     img.onerror = () => { clearTimeout(timer); resolve(null); };
     img.src = src;
   });
+}
+
+/**
+ * Load every font (with the text it will draw) or give up after
+ * `FONT_LOAD_TIMEOUT_MS`: a face that never settles (WebKit has such cases)
+ * must not leave the dialog on "Creating…" forever. Failures are fine — the
+ * canvas falls back to the next family.
+ */
+async function loadFonts(doc: Document, samples: Map<string, string>, timeoutMs = FONT_LOAD_TIMEOUT_MS): Promise<void> {
+  // jsdom has no FontFaceSet.
+  const fonts = doc.fonts as FontFaceSet | undefined;
+  if (!fonts) return;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<void>((resolve) => { timer = setTimeout(resolve, timeoutMs); });
+  const all = Promise.all([...samples].map(([f, text]) => fonts.load(f, text).catch(() => []))).then(() => undefined);
+  try {
+    await Promise.race([all, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** `color` (a computed `rgb()`/`rgba()`) at `alpha`; unparsable colours fall back to transparent. */
@@ -449,9 +540,12 @@ export interface StoryImageSources {
 /**
  * Load the images, lay out, paint and encode the story as a PNG, in `doc` (the
  * themed root's document). The canvas only uses a web font face once it is
- * loaded, and a page typically loads just the weights its DOM uses — so every
- * font the layout draws with is loaded first, then the layout is redone with
- * the real metrics.
+ * loaded, and a page typically loads just the weights and character subsets its
+ * DOM uses — so every font the layout draws with is loaded first (with the
+ * text it draws, under a timeout so a stalled font can't hang the dialog), and
+ * the layout is redone with the real metrics on a canvas created after the
+ * fonts settled: WebKit keeps a context's first resolution of a font string,
+ * so measuring on the pre-load context could use one face and painting another.
  */
 export async function renderStoryImage(
   input: StoryInput,
@@ -476,15 +570,22 @@ export async function renderStoryImage(
     ),
   };
 
-  const canvas = doc.createElement("canvas");
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas is not available");
-  const measure: MeasureText = (s, f) => {
-    ctx.font = f;
-    return ctx.measureText(s).width;
+  const context = () => {
+    const canvas = doc.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas is not available");
+    const measure: MeasureText = (s, f) => {
+      ctx.font = f;
+      return ctx.measureText(s).width;
+    };
+    return { canvas, ctx, measure };
   };
-  const fonts = new Set(layoutStory(sized, measure).ops.flatMap((op) => (op.kind === "text" ? [op.font] : [])));
-  await Promise.all([...fonts].map((f) => doc.fonts.load(f).catch(() => [])));
+  const draft = context();
+  await loadFonts(doc, fontSamples(layoutStory(sized, draft.measure).ops));
+  draft.canvas.width = 1;
+  draft.canvas.height = 1;
+
+  const { canvas, ctx, measure } = context();
   const layout = layoutStory(sized, measure);
   canvas.width = layout.width;
   canvas.height = layout.height;

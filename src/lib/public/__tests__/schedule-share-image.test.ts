@@ -1,14 +1,20 @@
 import { describe, it, expect } from "vitest";
 import { ALL_ROOMS, toSchedule } from "../schedule";
 import {
+  STORY_FIT_MIN_SCALE,
   STORY_MIN_HEIGHT,
+  STORY_SAFE_BOTTOM,
+  STORY_SAFE_TOP,
   STORY_WIDTH,
+  fontSamples,
   layoutStory,
   myScheduleDays,
+  scaleOps,
   storyTitle,
   wrapText,
   type MeasureText,
   type StoryInput,
+  type StoryOp,
 } from "../schedule-share-image";
 
 const schedule = toSchedule({
@@ -37,6 +43,9 @@ const input = (bookmarked: string[]): StoryInput => ({
   colorOf: () => "#0f0",
   theme,
 });
+
+const textOp = (layout: { ops: StoryOp[] }, text: string) =>
+  layout.ops.find((op): op is Extract<StoryOp, { kind: "text" }> => op.kind === "text" && op.text === text);
 
 const texts = (bookmarked: string[]) =>
   layoutStory(input(bookmarked), measure).ops.flatMap((op) => (op.kind === "text" ? [op.text] : []));
@@ -93,24 +102,51 @@ describe("layoutStory", () => {
     ]);
   });
 
-  it("centres a short list vertically instead of leaving the bottom empty", () => {
+  it("centres a short list vertically, clear of the bands Instagram covers", () => {
     const layout = layoutStory(input(["ws"]), measure);
     const title = layout.ops.find((op) => op.kind === "text" && op.text === "ANA'S SCHEDULE");
-    expect(title?.y).toBeGreaterThan(400);
+    expect(title?.y).toBeGreaterThan(STORY_SAFE_TOP + 92);
+    const footer = layout.ops.at(-1);
+    expect(footer).toMatchObject({ kind: "text", text: "Powered by Social Dance Central", y: STORY_MIN_HEIGHT - STORY_SAFE_BOTTOM - 16 });
+    // Header and footer stay out of the top/bottom bands.
+    const eyebrow = layout.ops.find((op) => op.kind === "text" && op.text === "BCR 2026");
+    expect((eyebrow?.y ?? 0) - 34).toBeGreaterThanOrEqual(STORY_SAFE_TOP);
   });
 
-  it("grows taller than 9:16 for a long schedule, with the footer at the bottom", () => {
-    const many = toSchedule({
+  const manySessions = (count: number) =>
+    toSchedule({
       days: [{ id: "d", label: "Day" }],
-      sessions: Array.from({ length: 20 }, (_, i) => ({ id: `s${String(i)}`, dayId: "d", title: `Session ${String(i)}`, start: "10:00" })),
+      sessions: Array.from({ length: count }, (_, i) => ({ id: `s${String(i)}`, dayId: "d", title: `Session ${String(i)}`, start: "10:00" })),
     });
-    const layout = layoutStory(
-      { ...input([]), schedule: many, days: myScheduleDays(many, new Set(many.sessions.map((s) => s.id))) },
-      measure,
-    );
+  const manyInput = (count: number): StoryInput => {
+    const many = manySessions(count);
+    return { ...input([]), schedule: many, days: myScheduleDays(many, new Set(many.sessions.map((s) => s.id))) };
+  };
+
+  it("scales a medium list down to stay 9:16 instead of growing", () => {
+    const layout = layoutStory(manyInput(9), measure);
+    expect(layout.height).toBe(STORY_MIN_HEIGHT);
+    const title = textOp(layout, "SESSION 0");
+    // Card titles are laid out at 38px, then shrunk with the rest of the content.
+    const size = Number(/(\d+)px/.exec(title?.font ?? "")?.[1]);
+    expect(size).toBeLessThan(38);
+    expect(size).toBeGreaterThanOrEqual(38 * STORY_FIT_MIN_SCALE);
+    // Cards keep their horizontal centre and stay inside the page.
+    const cards = layout.ops.filter((op): op is Extract<StoryOp, { kind: "rect" }> => op.kind === "rect" && op.w > 500);
+    for (const card of cards) {
+      expect(card.x).toBeGreaterThan(72);
+      expect(card.x + card.w).toBeLessThan(STORY_WIDTH - 72);
+      expect(card.x + card.w / 2).toBeCloseTo(STORY_WIDTH / 2, 5);
+    }
+  });
+
+  it("grows taller than 9:16 only once a long schedule can't fit at the minimum scale", () => {
+    const layout = layoutStory(manyInput(30), measure);
     expect(layout.height).toBeGreaterThan(STORY_MIN_HEIGHT);
     const footer = layout.ops.at(-1);
-    expect(footer).toMatchObject({ kind: "text", text: "Powered by Social Dance Central", y: layout.height - 68 });
+    expect(footer).toMatchObject({ kind: "text", text: "Powered by Social Dance Central", y: layout.height - STORY_SAFE_BOTTOM - 16 });
+    const title = textOp(layout, "SESSION 0");
+    expect(title?.font).toContain(`${String(Math.round(38 * STORY_FIT_MIN_SCALE))}px`);
     // Nothing is drawn past the bottom edge.
     for (const op of layout.ops) expect(op.y).toBeLessThanOrEqual(layout.height);
   });
@@ -133,5 +169,30 @@ describe("layoutStory", () => {
     expect(layout.ops.find((op) => op.kind === "glow")).toMatchObject({ color: "#1faf7b" });
     const titleIndex = layout.ops.findIndex((op) => op.kind === "text" && op.text === "ANA'S SCHEDULE");
     expect(layout.ops[titleIndex + 1]).toMatchObject({ kind: "text", text: "THE PIROUFAE COLLECTIVE", fill: "#1faf7b" });
+  });
+});
+
+describe("scaleOps", () => {
+  it("shrinks positions, sizes and font sizes about the centre line, and is a no-op at 1", () => {
+    const ops: StoryOp[] = [
+      { kind: "rect", x: 100, y: 200, w: 880, h: 100, r: 28, fill: "#fff" },
+      { kind: "text", x: 540, y: 250, text: "Hi", font: "700 38px H", fill: "#000", align: "center" },
+    ];
+    expect(scaleOps(ops, 1, 540)).toBe(ops);
+    const [rect, text] = scaleOps(ops, 0.5, 540);
+    expect(rect).toMatchObject({ x: 320, y: 100, w: 440, h: 50, r: 14 });
+    expect(text).toMatchObject({ x: 540, y: 125, font: "700 19px H" });
+  });
+});
+
+describe("fontSamples", () => {
+  it("collects, per font, the characters it draws", () => {
+    const ops: StoryOp[] = [
+      { kind: "text", x: 0, y: 0, text: "Šárka", font: "700 38px H", fill: "#000" },
+      { kind: "text", x: 0, y: 0, text: "ab", font: "700 38px H", fill: "#000" },
+      { kind: "text", x: 0, y: 0, text: "10:00", font: "600 26px B", fill: "#000" },
+      { kind: "rect", x: 0, y: 0, w: 1, h: 1, r: 0, fill: "#000" },
+    ];
+    expect([...fontSamples(ops)]).toEqual([["700 38px H", "Šárkab"], ["600 26px B", "10:"]]);
   });
 });
