@@ -6,7 +6,7 @@
   "path": "src/components/public/AppScoreboard.tsx",
   "purpose": "Render the app-mode home scoreboard: top three teams as equal cards (artwork, rank, emblem, name, points), 1st centre; optional competition logo below.",
   "confidence": "verified",
-  "reviewed_hash": "7be1d38ad56b",
+  "reviewed_hash": "7bc898906d59",
   "symbols": {
     "AppScoreboard": {
       "purpose": "Equal team cards from a PublicSchedule (CSS order puts 1st in the centre; DOM stays in rank order); extra teams below, then the competition logo; null without teams.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="7be1d38ad56b" review_status="verified">
+<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="7bc898906d59" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -48,6 +48,9 @@ interface HeroSectionProps {
   /** Overrides the `hero_height`-derived min-height class (e.g. "min-h-0" for the
    *  app-mode overlay home, where the surrounding screen owns the height). */
   heightClassName?: string;
+  /** Overrides the hero's top padding (default "pt-16"; the app-mode overlay
+   *  home passes a tighter one so the screen fits a phone). */
+  topPaddingClassName?: string;
 }
 
 function getHeightClass(heroHeight: string | undefined): string {
@@ -71,6 +74,7 @@ export function HeroSection({
   scrollIcon = "chevron",
   showBackground = true,
   heightClassName,
+  topPaddingClassName = "pt-16",
 }: HeroSectionProps) {
   const resolvedSections = sections ?? sortedSections ?? [];
   const {
@@ -309,6 +313,7 @@ export function HeroSection({
         <CenteredLayout
           page={page}
           heightClass={heightClass}
+          topPadClass={topPaddingClassName}
           animationClass={animClass}
           animationSpeedClass={animSpeedClass}
           fontHeading={styleSettings.fontHeading}
@@ -329,6 +334,7 @@ export function HeroSection({
       return (
         <SplitLayout
           heightClass={heightClass}
+          topPadClass={topPaddingClassName}
           showMediaCard={showMediaCard}
           hasMedia={hasMedia}
           backgroundNode={backgroundNode}
@@ -343,6 +349,7 @@ export function HeroSection({
       return (
         <RightLayout
           heightClass={heightClass}
+          topPadClass={topPaddingClassName}
           showMediaCard={showMediaCard}
           hasMedia={hasMedia}
           backgroundNode={backgroundNode}
@@ -358,6 +365,7 @@ export function HeroSection({
         <StackedLayout
           page={page}
           heightClass={heightClass}
+          topPadClass={topPaddingClassName}
           showMediaCard={showMediaCard}
           hasMedia={hasMedia}
           animationClass={animClass}
@@ -383,6 +391,7 @@ export function HeroSection({
         <LeftLayout
           page={page}
           heightClass={heightClass}
+          topPadClass={topPaddingClassName}
           animationClass={animClass}
           animationSpeedClass={animSpeedClass}
           fontHeading={styleSettings.fontHeading}
@@ -404,6 +413,7 @@ export function HeroSection({
         <MinimalLayout
           page={page}
           heightClass={heightClass}
+          topPadClass={topPaddingClassName}
           animationClass={animClass}
           animationSpeedClass={animSpeedClass}
           fontHeading={styleSettings.fontHeading}

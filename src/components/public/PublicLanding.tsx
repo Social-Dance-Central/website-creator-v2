@@ -239,7 +239,8 @@ export function PublicLanding({
       showScrollIndicator={false}
       isPreview={isPreview}
       languageSwitcher={langSlots.heroNode}
-      {...(appOverlay ? { showBackground: false, heightClassName: "min-h-0" } : {})}
+      // Overlay: a tighter top so logo · points · competition logo · menu fit one phone screen.
+      {...(appOverlay ? { showBackground: false, heightClassName: "min-h-0", topPaddingClassName: "pt-6" } : {})}
     />
   ) : (
     page.title && (
@@ -272,7 +273,7 @@ export function PublicLanding({
         styleSettings={styleSettings}
         menuStyle={app.menuStyle}
         menuDepth={app.menuDepth}
-        className={cn(appScoreboard && "pt-4", appOverlay && "pb-4")}
+        className={cn(appScoreboard && (appOverlay ? "pt-2" : "pt-4"), appOverlay && "pb-4")}
       />
     </div>
   );

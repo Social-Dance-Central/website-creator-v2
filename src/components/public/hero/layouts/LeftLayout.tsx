@@ -8,6 +8,8 @@ import type { Page } from "@/types";
 interface LeftLayoutProps {
   page: Page;
   heightClass: string;
+  /** Top padding utility (default "pt-16"; the app overlay home passes a tighter one). */
+  topPadClass?: string;
   animationClass: string;
   animationSpeedClass: string;
   fontHeading: string;
@@ -27,6 +29,7 @@ interface LeftLayoutProps {
 export function LeftLayout({
   page,
   heightClass,
+  topPadClass = "pt-16",
   animationClass,
   animationSpeedClass,
   fontHeading,
@@ -43,7 +46,7 @@ export function LeftLayout({
   showTagline = true,
 }: LeftLayoutProps) {
   return (
-    <section className={`relative ${heightClass} flex items-center pt-16 ${scrollNode ? "pb-24" : "pb-16"} overflow-hidden`}>
+    <section className={`relative ${heightClass} flex items-center ${topPadClass} ${scrollNode ? "pb-24" : "pb-16"} overflow-hidden`}>
       {backgroundNode}
 
       <div className="relative z-10 container mx-auto px-6">
