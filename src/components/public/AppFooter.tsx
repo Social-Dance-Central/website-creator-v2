@@ -33,7 +33,7 @@ export function AppFooter({ page }: AppFooterProps) {
             className="flex items-center gap-2 text-xs font-semibold hover:opacity-80"
             style={{ color: "var(--heading-color)" }}
           >
-            <span>Powered by</span>
+            <span className="whitespace-nowrap">Powered by</span>
             <img src="/branding/sdc-logo.png" alt="Social Dance Central" className="h-6 w-auto" />
           </a>
         ) : (

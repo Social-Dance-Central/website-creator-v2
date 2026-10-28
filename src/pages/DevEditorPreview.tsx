@@ -290,6 +290,8 @@ function applyAppHarness(page: Page): Page {
     app_teams: true,
     app_menu_style: "glass",
     app_home_layout: "overlay",
+    // Wide display font + long team names: the tightest fit for the scoreboard.
+    font_heading: "Orbitron",
     sections,
     social_links: [
       { id: "wa", platform: "whatsapp", url: "https://chat.whatsapp.com/x" },

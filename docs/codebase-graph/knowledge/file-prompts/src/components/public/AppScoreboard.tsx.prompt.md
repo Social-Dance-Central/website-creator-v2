@@ -6,7 +6,7 @@
   "path": "src/components/public/AppScoreboard.tsx",
   "purpose": "Render the app-mode home scoreboard as a podium above the AppMenu: 1st centre (raised), 2nd left, 3rd right; extra teams in a row below.",
   "confidence": "verified",
-  "reviewed_hash": "47467f0b9cb3",
+  "reviewed_hash": "a1900117a1f9",
   "symbols": {
     "AppScoreboard": {
       "purpose": "Podium of the top three schedule teams (CSS order; DOM stays in rank order) plus a compact row for the rest; null without teams.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="47467f0b9cb3" review_status="verified">
+<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="a1900117a1f9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

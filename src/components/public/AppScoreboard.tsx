@@ -58,7 +58,7 @@ function TeamCard({
     <li
       data-team={team.id}
       data-rank={rank}
-      className={cn("relative flex min-w-0 flex-col items-center rounded-2xl border-2 px-2 text-center", className)}
+      className={cn("@container relative flex min-w-0 flex-col items-center rounded-2xl border-2 px-1.5 text-center", className)}
       style={{ ...CARD_STYLE, borderColor: color, boxShadow: glowOn ? glow(color, 16, 30) : undefined, ...style }}
     >
       <span
@@ -69,8 +69,10 @@ function TeamCard({
         {rank}
       </span>
       {team.emblem && <img src={team.emblem} alt="" className={cn("mt-1 w-auto", emblemClass)} />}
+      {/* Shrinks with the card (container units) so long names in wide display
+          fonts ("SPINVOKERS" in Orbitron) fit on one line instead of truncating. */}
       <span
-        className="mt-1 w-full truncate text-[11px] font-bold uppercase tracking-wider"
+        className="mt-1 w-full text-[clamp(7px,12cqw,11px)] font-bold uppercase leading-tight tracking-normal [overflow-wrap:anywhere]"
         style={{ color, fontFamily: "var(--font-heading)" }}
       >
         {team.name || team.fullName}
