@@ -6,7 +6,7 @@
   "path": "src/components/public/AppScoreboard.tsx",
   "purpose": "Render the app-mode home scoreboard: the top three teams as equal cards (team artwork background, rank, emblem, name, points), 1st centre, 2nd left, 3rd right.",
   "confidence": "verified",
-  "reviewed_hash": "21b422ccd0bb",
+  "reviewed_hash": "eed7c5de9ef9",
   "symbols": {
     "AppScoreboard": {
       "purpose": "Equal team cards from a PublicSchedule (CSS order puts 1st in the centre; DOM stays in rank order); extra teams in a row below; null without teams.",
@@ -23,11 +23,12 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="21b422ccd0bb" review_status="verified">
+<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="eed7c5de9ef9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Rendered by PublicLanding only when resolveAppConfig(page).teams (Admin → App mode → Teams & scores) and the page's schedule has teams. Points are edited in the Schedule tab → Teams.
+In an installed app the points come through useLiveTeams (src/hooks/public/use-live-scores.ts), updated live by Publish scores.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -40,10 +41,12 @@ Rendered by PublicLanding only when resolveAppConfig(page).teams (Admin → App 
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/hooks/public/use-live-scores.ts::useLiveTeams (calls, medium)
 - -> src/lib/public/festival-style.ts::glow (calls, medium)
 - -> src/lib/public/festival-style.ts::teamColor (calls, medium)
 - -> src/lib/public/schedule.ts::rankTeams (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
+- -> src/hooks/public/use-live-scores.ts (imports, medium)
 - -> src/lib/public/festival-style.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)

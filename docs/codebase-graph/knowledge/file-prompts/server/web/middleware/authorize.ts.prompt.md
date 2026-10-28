@@ -46,6 +46,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/web/routes/exports.ts::POST /api/v1/exports (calls, high)
 - <- server/web/routes/github.ts::POST /api/v1/check-repo (calls, high)
+- <- server/web/routes/live-scores.ts::POST /api/v1/live-scores (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/cleanup-page-media (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/delete-media (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/generate-image-variants (calls, high)
@@ -55,6 +56,7 @@
 - <- server/web/routes/media.ts::POST /api/v1/upload-url (calls, high)
 - <- server/web/routes/exports.ts (imports, medium)
 - <- server/web/routes/github.ts (imports, medium)
+- <- server/web/routes/live-scores.ts (imports, medium)
 - <- server/web/routes/media.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

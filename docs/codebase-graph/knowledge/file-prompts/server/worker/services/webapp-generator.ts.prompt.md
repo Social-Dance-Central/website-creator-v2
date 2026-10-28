@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "510694ecb0c4",
+  "reviewed_hash": "991cc28ccb1d",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="510694ecb0c4" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="991cc28ccb1d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -83,6 +83,8 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/media-keys.ts::liveScoresKeyForPage (calls, medium)
+- -> server/shared/r2-media.ts::mediaPublicUrlForKey (calls, medium)
 - -> server/worker/services/favicon-asset.ts::buildFaviconIcoFile (calls, medium)
 - -> server/worker/services/file-collector.ts::collectConstantFiles (calls, medium)
 - -> server/worker/services/file-collector.ts::collectFontAssets (calls, medium)
@@ -106,6 +108,8 @@
 - -> server/worker/templates/scaffold.ts::generateServerJs (calls, medium)
 - -> server/worker/templates/scaffold.ts::generateSitemapXml (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
+- -> server/shared/media-keys.ts (imports, medium)
+- -> server/shared/r2-media.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
 - -> server/worker/config/env.ts (imports, medium)
 - -> server/worker/config/export-manifest.ts (imports, medium)
@@ -127,7 +131,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> server/shared/r2-media.ts (high)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -136,6 +140,8 @@
 Ship the committed export manifest and lockfile, Node 24 Dockerfile, Railway Docker configuration, collected runtime files, and section-keyed saved form definitions. Preserve gallery order and complete serialized data.
 - Media strategy is expressed as `shouldEmbedMedia()` (the inverse of `isR2Configured()`), read from the VALIDATED worker env so this module and server/worker/jobs/generate-export.ts always pick the same sink. When R2 is configured nothing is embedded and the exported site keeps referencing R2/CDN URLs — which only resolve because generate-export uploaded every file.
 - The blocked-file list lives in `EXPORT_MANIFEST.blockedFiles`, not inline here: every export exception belongs in the manifest.
+- One buildId/builtAt per export (start of generateWebapp) feeds buildPwaFiles(version), generateIndexHtml(appBuild) and thus sw.js, version.json and window.__SDC_APP__.
+- liveScoresUrl (server.js /api/live-scores target) is set only when R2 is configured, app_mode and app_teams are true (mirror of isPluginEnabled("teams")), and pageData.id is a string.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

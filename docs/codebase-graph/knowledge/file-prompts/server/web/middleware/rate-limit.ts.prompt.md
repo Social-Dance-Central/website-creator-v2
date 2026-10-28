@@ -6,7 +6,7 @@
   "path": "server/web/middleware/rate-limit.ts",
   "purpose": "Limit editor requests using authenticated identities and trusted proxy client IPs, with headroom for 1,000-image uploads and a resettable store per limiter.",
   "confidence": "verified",
-  "reviewed_hash": "229163b211bc",
+  "reviewed_hash": "07c47b4b2f58",
   "symbols": {
     "clientIpKey": {
       "purpose": "Derive a non-spoofable anonymous key from verified Cloudflare IP, Railway client IP, or the direct socket peer.",
@@ -14,6 +14,10 @@
     },
     "limiterStore": {
       "purpose": "Construct a MemoryStore and register it so resetRateLimiters() can clear every limiter's hit counts.",
+      "confidence": "verified"
+    },
+    "liveScoresLimiter": {
+      "purpose": "Per-user 600/hour limit for POST /live-scores (staff push scores after every round).",
       "confidence": "verified"
     },
     "resetRateLimiters": {
@@ -27,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/rate-limit.ts" language="ts" blast_radius="high" current_hash="229163b211bc" review_status="verified">
+<file_context path="server/web/middleware/rate-limit.ts" language="ts" blast_radius="high" current_hash="07c47b4b2f58" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -60,6 +64,7 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 - <- server/web/routes/exports.ts::POST /api/v1/exports (calls, high)
 - <- server/web/routes/forms.ts::POST /api/v1/submit-form (calls, high)
 - <- server/web/routes/github.ts::POST /api/v1/check-repo (calls, high)
+- <- server/web/routes/live-scores.ts::POST /api/v1/live-scores (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/delete-media (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/generate-image-variants (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/migrate-media-to-r2 (calls, high)
@@ -71,6 +76,7 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 - <- server/web/routes/exports.ts (imports, medium)
 - <- server/web/routes/forms.ts (imports, medium)
 - <- server/web/routes/github.ts (imports, medium)
+- <- server/web/routes/live-scores.ts (imports, medium)
 - <- server/web/routes/media.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

@@ -150,3 +150,17 @@ export const repoProbeLimiter = rateLimit({
   store: limiterStore(),
   message: { error: "Repository check rate limit exceeded" },
 });
+
+/**
+ * Teams & scores "Publish scores": staff push the scoreboard during a live event,
+ * often after every round. Generous per account; each call is one small R2 PUT.
+ */
+export const liveScoresLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 600,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user?.id ?? clientIpKey(req),
+  store: limiterStore(),
+  message: { error: "Score publish rate limit exceeded" },
+});

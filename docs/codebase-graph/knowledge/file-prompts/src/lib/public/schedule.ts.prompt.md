@@ -114,6 +114,7 @@ Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and
 - <- src/components/public/sections/SessionListSection.tsx (imports, medium)
 - <- src/components/public/sections/ShareScheduleDialog.tsx (imports, medium)
 - <- src/components/public/sections/TeamsSection.tsx (imports, medium)
+- <- src/hooks/public/use-live-scores.ts (imports, medium)
 - <- src/lib/editor/schedule-editing.ts (imports, medium)
 - <- src/lib/public/festival-style.ts (imports, medium)
 - <- src/lib/public/schedule-share-image.ts (imports, medium)
@@ -153,6 +154,7 @@ Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and
 - src/components/public/sections/__tests__/ScheduleSection.test.tsx
 - src/components/public/sections/__tests__/SessionListSection.test.tsx
 - src/components/public/sections/__tests__/TeamsSection.test.tsx
+- src/hooks/public/__tests__/use-live-scores.test.ts
 - src/lib/editor/__tests__/schedule-editing.test.ts
 - src/lib/public/__tests__/schedule-share-image.test.ts
 - src/lib/public/__tests__/schedule.test.ts

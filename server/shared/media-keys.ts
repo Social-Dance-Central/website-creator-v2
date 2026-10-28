@@ -33,6 +33,15 @@ export function mediaUploadPathForPage(pageId: string): string {
   return `${mediaKeyPrefixForPage(pageId)}media`;
 }
 
+/**
+ * The app's live scoreboard (Teams & scores → "Publish scores"): one small JSON
+ * object per page, overwritten on every publish and read by the exported app's
+ * server. Under the page prefix so page cleanup removes it too.
+ */
+export function liveScoresKeyForPage(pageId: string): string {
+  return `${mediaKeyPrefixForPage(pageId)}live/scores.json`;
+}
+
 /** Require a canonical key under the complete authorized page prefix. */
 export function isPageMediaKey(key: string, pageId: string): boolean {
   return key.startsWith(mediaKeyPrefixForPage(pageId)) && key.split("/").every((part) =>

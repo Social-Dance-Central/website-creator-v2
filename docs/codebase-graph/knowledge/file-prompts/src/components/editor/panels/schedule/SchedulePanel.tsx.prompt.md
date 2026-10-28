@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/SchedulePanel.tsx",
   "purpose": "Editor Schedule tab (app mode): edit the page's Schedule section — sessions (master/detail), days, rooms, categories, teams with points (Teams & scores plugin only), artist photos and display options (bookmarks switch only with the My schedule plugin).",
   "confidence": "verified",
-  "reviewed_hash": "9c585af929b6",
+  "reviewed_hash": "23af40e03326",
   "symbols": {
     "createSchedulePage": {
       "purpose": "Add a 'Schedule' page node with a free slug plus a schedule section (starter content) under it, and preview it.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="9c585af929b6" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="23af40e03326" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -61,6 +61,8 @@ Writes go through storeApi.updateSectionContent (default language), the same col
 - -> src/components/editor/shared/PanelSection.tsx::EmptyState (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
+- -> src/hooks/editor/use-publish-scores.ts (calls, medium)
+- -> src/hooks/editor/use-publish-scores.ts::usePublishScores (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::newSession (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::nextPaletteColor (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::readScheduleContent (calls, medium)
@@ -84,9 +86,7 @@ Writes go through storeApi.updateSectionContent (default language), the same col
 - -> src/components/editor/shared/DatePair.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
-- -> src/components/editor/shared/InlineTitleInput.tsx (imports, medium)
-- -> src/components/editor/shared/ObjectRow.tsx (imports, medium)
-- …and 12 more — query the graph parts for the full list
+- …and 15 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -111,6 +111,7 @@ Writes go through storeApi.updateSectionContent (default language), the same col
 - createSchedulePage locates the new page node by its unique slug (addSection does not return ids).
 - Teams group: deleting a team unlinks (does not delete) its sessions (removeTeamPatch).
 - Teams are optional and generic (teams, houses, crews…); new teams take a neutral palette colour (nextPaletteColor), never an event's branding. Display group owns the `team_glow` switch.
+- Teams group (Teams & scores on, ≥1 team): "Publish scores" (usePublishScores) sends only the current points to the live app; it does not Save or publish the page.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

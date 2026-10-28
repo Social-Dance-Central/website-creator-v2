@@ -6,8 +6,12 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "473cb2b95a42",
+  "reviewed_hash": "65cb34494f4f",
   "symbols": {
+    "AppBuildInfo": {
+      "purpose": "Per-export facts baked into an app's index.html as window.__SDC_APP__: buildId, builtAt, liveScores.",
+      "confidence": "verified"
+    },
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
       "confidence": "verified"
@@ -65,7 +69,7 @@
       "confidence": "verified"
     },
     "generateServerJs": {
-      "purpose": "Build the exported Express server with canonical redirects, allowlisted and escaped form email delivery, rate limiting, health, and prerender/404 serving.",
+      "purpose": "Build the exported Express server with canonical redirects, allowlisted and escaped form email delivery, rate limiting, health, the /api/live-scores proxy, and prerender/404 serving.",
       "confidence": "verified"
     },
     "generateSitemapXml": {
@@ -143,7 +147,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="473cb2b95a42" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="65cb34494f4f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -159,7 +163,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] generatePackageJson (exported) — Generates the exported site's package.json string with filtered deps. [verified]
 - [fn] canonicalHostFromUrl (exported) — Parses a site's canonical URL into its hostname (or '' for missing/relative/invalid); used to bake generateServerJs's redirect target. [verified]
-- [fn] generateServerJs (exported) — Build the exported Express server with canonical redirects, allowlisted and escaped form email delivery, rate limiting, health, and prerender/404 serving. [verified]
+- [fn] generateServerJs (exported) — Build the exported Express server with canonical redirects, allowlisted and escaped form email delivery, rate limiting, health, the /api/live-scores proxy, and prerender/404 serving. [verified]
 - [fn] escapeHtml — HTML-escapes a string for safe attribute/text injection. [verified]
 - [fn] sanitizePosthogKey — PostHog project keys look like `phc_<token>`; allow only safe token chars so the value cannot break out of the inline JS string context. [docstring]
 - [fn] sanitizePosthogHost — Only accept a valid https URL; strip trailing slashes. [docstring]
@@ -243,6 +247,9 @@ Read the maintained export-package manifest and lockfile; never inherit root dep
 - JSON-LD embedded inside HTML escapes `<` as `\u003c`; preserve both script-element boundaries and the real ROUTE_HEAD markers even when metadata contains closing scripts or marker text.
 - Keep the exported PRERENDER_MJS name compatible for webapp-generator/tests. Edit native prerender.mjs directly, lint it as JavaScript, and copy it to server-dist/worker/templates/prerender.mjs during production builds.
 - SITE-WIDE NOINDEX (`pageData.robots_index === false`, the SEO panel's global index toggle): `generateSitemapXml`, `generateRobotsTxt`, and `generateLlmsTxt` each check this flag and short-circuit to a minimal, non-indexable form — empty urlset, `Disallow: /` (no Sitemap line), and an H1-only Markdown doc respectively — instead of their normal per-route output. `generateRobotsTxt` checks the flag BEFORE resolving `domain` since the short-circuit applies regardless of whether a canonical_url is configured. All three exist so a site owner's global "don't index this site" toggle isn't undermined by crawlers/LLM agents still being handed URLs or Sitemap pointers.
+- App mode + appBuild: index.html bakes `window.__SDC_APP__ = {build, builtAt, liveScores}` and APP_UPDATE_CHECK_JS outside ROUTE_HEAD. The check runs on every foreground (visibilitychange/pageshow): registration.update() + /version.json (no-store); a different build reloads at once. While open it re-checks every 2 min and reloads only after 60s idle, once per build (sessionStorage sdc:reloaded-for).
+- server.js `/api/live-scores` proxies LIVE_SCORES_URL (5th SCAFFOLD marker; "" → 404) with a 5s memo + one shared in-flight fetch and a `?b=` 10s bucket to bound CDN staleness; never-published → 204; upstream failure → last good copy; `Cache-Control: no-store`.
+- version.json is served `no-cache` alongside .html/sw.js/.webmanifest.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -278,6 +285,7 @@ Static/public template changes require republishing existing customer sites. Kee
 - Run: `npx vitest run server/worker/templates/__tests__/scaffold.test.ts`
 - After any change to generated file content, run an export smoke test to verify the generated output compiles and renders: build the exported site with `npm run build` inside a temp directory populated by webapp-generator.
 - `npx vitest run server/worker/templates/__tests__/generated-project.test.ts` generates a real project, reuses installed dependencies without npm installation, compiles Vite client/SSR bundles and executes prerender.mjs for home, child, blog and 404 content.
+scaffold.test.ts: "update check" runs the baked script in node:vm against fakes (foreground reload, current build, active user); generateServerJs live-scores URL + version.json no-cache. Exported sites run Express 4 (server/worker/export-package), not the editor's Express 5 — smoke-test server.js against 4.x.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
