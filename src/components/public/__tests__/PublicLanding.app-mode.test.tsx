@@ -239,6 +239,20 @@ describe("PublicLanding — app mode look options", () => {
       expect(document.querySelector("[data-competition-logo]")).toBeNull();
     });
 
+    it("sits right under the hero in the overlay home, outside the bottom-pinned menu", () => {
+      wrap(
+        <PublicLanding
+          page={withSchedule({ app_teams: true, app_home_layout: "overlay", hero_image: "https://cdn.example/bg.jpg" } as Partial<Page>)}
+        />,
+      );
+      const board = document.querySelector("[data-app-scoreboard]")!;
+      expect(board.previousElementSibling).toBe(screen.getByTestId("hero-section"));
+      const menu = document.querySelector("[data-app-menu]")!;
+      expect(board.contains(menu)).toBe(false);
+      expect(menu.closest(".mt-auto")).not.toBeNull();
+      expect(board.closest(".mt-auto")).toBeNull();
+    });
+
     it("is hidden while Teams & scores is off", () => {
       wrap(<PublicLanding page={withSchedule({})} />);
       expect(document.querySelector("[data-app-scoreboard]")).toBeNull();

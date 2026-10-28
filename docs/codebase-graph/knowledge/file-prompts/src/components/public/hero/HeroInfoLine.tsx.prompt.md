@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroInfoLine.tsx",
   "purpose": "Render the hero location and date range info line with icons, animation, and sr-only visibility toggling.",
   "confidence": "verified",
-  "reviewed_hash": "5dd2da179e32",
+  "reviewed_hash": "804087240ef5",
   "symbols": {
     "formatDate": {
       "purpose": "verified",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroInfoLine.tsx" language="tsx" blast_radius="medium" current_hash="5dd2da179e32" review_status="verified">
+<file_context path="src/components/public/hero/HeroInfoLine.tsx" language="tsx" blast_radius="medium" current_hash="804087240ef5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -61,7 +61,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `showLocation` / `showDates` hide their respective items via `sr-only` class rather than conditional rendering — the DOM elements always exist when the data exists, preserving accessible text for screen readers even when visually hidden.
+- `showLocation` / `showDates` hide their respective items via `sr-only` class rather than conditional rendering — the DOM elements always exist when the data exists, preserving accessible text for screen readers even when visually hidden. With nothing visible the row also drops its `mb-10`, so a hidden info line adds no space under the hero content.
 - `formatDate` uses `date-fns` `format` with a try/catch; invalid date strings silently return `""`.
 - Default text color is `text-white/90` (Tailwind) overridden by the optional `infoColor` inline style.
 - Animation: `animate-fade-in-up` is applied only when `animationStyle !== "none"`; animation delay is hardcoded at 0.3s.

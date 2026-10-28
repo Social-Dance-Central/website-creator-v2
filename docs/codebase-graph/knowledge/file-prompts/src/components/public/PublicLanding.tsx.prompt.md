@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanding.tsx",
   "purpose": "Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "689c28fea936",
+  "reviewed_hash": "9dbc352ddeb7",
   "symbols": {
     "PublicLanding": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" blast_radius="medium" current_hash="689c28fea936" review_status="verified">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" blast_radius="medium" current_hash="9dbc352ddeb7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -100,6 +100,7 @@ App mode (`page.app_mode === true`): the home body is replaced by the hero (no s
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - The main hero is skipped when `!isHeroEffectivelyVisible(page)` — i.e. `show_hero_section === false` OR every hero content flag is off/empty so the hero would render as a full-height empty band (used when the site builds a custom hero as a content section, or turns off all display items). In that case the visible `HeroSection` is NOT rendered, but a canonical page `<h1>` (from `page.title`, via `SafeHtml`+`parseSimpleMarkdown`, `sr-only`) is emitted in its place as an SEO fallback — and only when `pageHasVisibleH1(sortedSections)` is false, so the page never ends up with two H1s. JSON-LD (`useSchemaOrg`) and meta/OG tags are page-level and therefore unaffected by hiding the hero. Mirrors the sr-only-`<h1>` fallback in `SectionPagePreview`. When the hero is not effectively visible, `buildSectionBlocks` is called with `collapseFirstTop: true` so the first content section collapses its top padding (`pt-0`) and sits flush under the navbar instead of leaving an empty band.
+- App-mode home: with Teams & scores on, `AppScoreboard` sits directly above the menu — except in the `overlay` layout, where it follows the hero (pulled up into the hero's bottom padding with `-mt-12 pt-4`) and only the menu stays in the bottom-pinned `mt-auto` block, so the screen reads logo · points · competition logo, then the menu at the bottom.
 - `sortedSections` comes from the shared `mainPageSections` (section-navigation.ts) and is also handed to `useSchemaOrg` as `routeSections`, so the home FAQPage JSON-LD is built from exactly the sections this page renders (the same list `route-head.ts` bakes via `sectionsForRoute(…, null)`). Never pass the whole document's sections.
 - Sections with `navigation_mode === "page"` are excluded from the main page render (via `mainPageSections`). They are rendered by `SectionPagePreview` / `SectionPage` on their own route. Sections with `navigation_mode === "hidden"` and `hidden_location === "main"` (or no `hidden_location`) are shown on the main page.
 - Card-grid sections (those whose `layout` returns a non-null column count from `getCardGridColumns`) are grouped into `CardGridRow` spans — consecutive same-layout sections are packed until the row is full by span units. Non-grid sections are wrapped individually in `SectionWrapper`.
