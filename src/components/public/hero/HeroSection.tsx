@@ -1,6 +1,7 @@
 import type React from "react";
 import { toCSS } from "@/lib/colors";
 import { toPlainText } from "@/lib/public/rich-text";
+import { heroHasContentBelowLogo } from "@/lib/public/hero-visibility";
 import { cdnImage, handleImgVariantError, imgVariantRecoveryRef } from "@/lib/public/image-cdn";
 import { ctaResolutionSections, useCtaAnchorProps } from "@/lib/public/cta-link";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
@@ -156,7 +157,7 @@ export function HeroSection({
 
   const heroLogoNode =
     showHeroLogo && page.logo ? (
-      <div className={`mb-8 ${animClass} ${animSpeedClass}`}>
+      <div className={`${heroHasContentBelowLogo(page) ? "mb-8" : ""} ${animClass} ${animSpeedClass}`}>
         <img
           src={cdnImage(page.logo, { width: 800, profile: "nearLossless" })}
           alt={page.logo_alt ?? (toPlainText(page.title) || "Logo")}

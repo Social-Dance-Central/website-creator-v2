@@ -62,6 +62,16 @@ describe("toSchedule", () => {
     expect(schedule.showLegend).toBe(false);
     expect(schedule.enableBookmarks).toBe(false);
   });
+
+  it("reads the competition logo, treating blanks as unset", () => {
+    expect(toSchedule({ competition_logo: " https://cdn.test/logo.png ", competition_logo_alt: "Neon Reign" })).toMatchObject({
+      competitionLogo: "https://cdn.test/logo.png",
+      competitionLogoAlt: "Neon Reign",
+    });
+    const blank = toSchedule({ competition_logo: "  ", competition_logo_alt: "" });
+    expect(blank.competitionLogo).toBeUndefined();
+    expect(blank.competitionLogoAlt).toBeUndefined();
+  });
 });
 
 describe("ordering", () => {

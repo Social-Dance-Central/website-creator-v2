@@ -33,9 +33,12 @@ export function HeroInfoLine({
   showDates = true,
   infoColor,
 }: HeroInfoLineProps) {
+  // Hidden items stay in the DOM for screen readers (sr-only); with none visible
+  // the row takes no space, so it must not add its bottom margin either.
+  const anyVisible = (!!locationText && showLocation) || (!!(startDate ?? endDate) && showDates);
   return (
     <div
-      className={`flex flex-wrap items-center ${centered ? "justify-center" : "justify-start"} gap-6 mb-10 text-white/90 ${animationStyle !== "none" ? "animate-fade-in-up" : ""} ${getAnimationSpeedClass()}`}
+      className={`flex flex-wrap items-center ${centered ? "justify-center" : "justify-start"} gap-6 ${anyVisible ? "mb-10" : ""} text-white/90 ${animationStyle !== "none" ? "animate-fade-in-up" : ""} ${getAnimationSpeedClass()}`}
       style={{ animationDelay: "0.3s", color: infoColor }}
     >
       {locationText && (

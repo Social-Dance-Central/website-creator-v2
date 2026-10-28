@@ -67,6 +67,18 @@ describe("pwa-assets", () => {
     expect([meta.width, meta.height]).toEqual([512, 512]);
   });
 
+  it("keeps opaque artwork full-bleed in the maskable icon and pads only transparent logos", async () => {
+    const cornerOf = async (icon: string) => {
+      const result = await buildPwaFiles({ ...ctx, pageData: { app_mode: true, title: "BB26", color_background: "#080B17", app_icon: icon } });
+      const file = result.files.find((f) => f.path.endsWith("icon-maskable-512.png"));
+      const { data } = await sharp(Buffer.from(file?.content ?? "", "base64")).raw().toBuffer({ resolveWithObject: true });
+      return [...data.subarray(0, 3)];
+    };
+    expect(await cornerOf(await pngDataUri())).toEqual([0xff, 0x6a, 0x29]);
+    const logo = await sharp({ create: { width: 64, height: 64, channels: 4, background: { r: 255, g: 106, b: 41, alpha: 0 } } }).png().toBuffer();
+    expect(await cornerOf(`data:image/png;base64,${logo.toString("base64")}`)).toEqual([0x08, 0x0b, 0x17]);
+  });
+
   it("still ships the manifest and worker when the icon is unusable", async () => {
     const result = await buildPwaFiles({
       ...ctx,

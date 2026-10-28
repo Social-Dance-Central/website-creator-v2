@@ -64,4 +64,23 @@ describe("hero logo — responsive variant delivery", () => {
     );
     expect(hasLogo).toBe(false);
   });
+
+  it("adds no trailing margin when the logo is the last visible thing (hidden info stays sr-only)", () => {
+    const page = {
+      id: "p1", owner_id: "o1", title: "T", tagline: "Tag", location_text: "Amsterdam",
+      start_date: "2026-11-27", hero_layout: "centered", show_hero_logo: true, logo: LOGO,
+      show_hero_title: false, show_hero_tagline: false, show_hero_location: false, show_hero_dates: false,
+      show_hero_buttons: false,
+    } as Page;
+    const { container, getByText } = render(<Harness page={page} />);
+    const logoBlock = container.querySelector("img[src*='LOGO_OFFICIAL']")!.parentElement!;
+    expect(logoBlock.className).not.toContain("mb-8");
+    // The location/dates row keeps its sr-only text but drops its margin.
+    const infoRow = getByText("Amsterdam").closest("div")!.parentElement!;
+    expect(infoRow.className).not.toContain("mb-10");
+
+    // With a visible title below, the logo keeps its spacing.
+    const { container: withTitle } = render(<Harness page={{ ...page, show_hero_title: true }} />);
+    expect(withTitle.querySelector("img[src*='LOGO_OFFICIAL']")!.parentElement!.className).toContain("mb-8");
+  });
 });

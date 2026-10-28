@@ -41,6 +41,21 @@ function heroHasVisibleButtons(page: Page): boolean {
 }
 
 /**
+ * True when the hero renders text or buttons below its logo (title, tagline,
+ * location, dates or a CTA). Without any, the logo (plus its caption) is the
+ * last thing in the hero and needs no bottom margin.
+ */
+export function heroHasContentBelowLogo(page: Page): boolean {
+  return (
+    ((page.show_hero_title ?? true) && nonEmpty(page.title)) ||
+    ((page.show_hero_tagline ?? true) && nonEmpty(page.tagline)) ||
+    ((page.show_hero_location ?? true) && nonEmpty(page.location_text)) ||
+    ((page.show_hero_dates ?? true) && (nonEmpty(page.start_date) || nonEmpty(page.end_date))) ||
+    heroHasVisibleButtons(page)
+  );
+}
+
+/**
  * True when the built-in page hero would render at least one piece of VISIBLE
  * content (title, tagline, location, dates, logo, buttons, or media card).
  *

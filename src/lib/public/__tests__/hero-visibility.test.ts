@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isHeroEffectivelyVisible } from "@/lib/public/hero-visibility";
+import { heroHasContentBelowLogo, isHeroEffectivelyVisible } from "@/lib/public/hero-visibility";
 import type { Page } from "@/types";
 
 function page(overrides: Partial<Page>): Page {
@@ -100,5 +100,26 @@ describe("isHeroEffectivelyVisible", () => {
         }),
       ),
     ).toBe(false);
+  });
+});
+
+describe("heroHasContentBelowLogo", () => {
+  it("is false when only the logo shows", () => {
+    expect(
+      heroHasContentBelowLogo(
+        page({
+          title: "Fest", tagline: "Tag", location_text: "Amsterdam", start_date: "2026-11-27",
+          show_hero_logo: true, logo: "https://cdn.test/l.png",
+          show_hero_title: false, show_hero_tagline: false, show_hero_location: false, show_hero_dates: false,
+          show_hero_buttons: false,
+        }),
+      ),
+    ).toBe(false);
+  });
+
+  it("is true when a title, tagline, info line or button renders below the logo", () => {
+    expect(heroHasContentBelowLogo(page({ title: "Fest" }))).toBe(true);
+    expect(heroHasContentBelowLogo(page({ show_hero_title: false, location_text: "Amsterdam" }))).toBe(true);
+    expect(heroHasContentBelowLogo(page({ show_hero_title: false, main_cta_label: "Tickets" }))).toBe(true);
   });
 });

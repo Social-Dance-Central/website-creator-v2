@@ -6,7 +6,7 @@
   "path": "src/lib/public/hero-visibility.ts",
   "purpose": "Single source of truth for whether the built-in page hero renders any VISIBLE content, so callers can treat an effectively-empty hero (e.g. show_hero_section undefined but every display flag off) the same as a hidden one — skip the hero and flush the first section under the navbar instead of leaving an empty band. Sub-flag defaults mirror HeroSection.tsx exactly.",
   "confidence": "verified",
-  "reviewed_hash": "83dd410a1f85",
+  "reviewed_hash": "f2f3b9fe3a40",
   "symbols": {
     "heroHasMedia": {
       "purpose": "True when a hero background image/video is configured on the RAW page.hero_* fields (not effectiveColors, which has a banner fallback). Only feeds the media-card path, which D1 excludes from visibility.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/hero-visibility.ts" language="ts" blast_radius="medium" current_hash="83dd410a1f85" review_status="verified">
+<file_context path="src/lib/public/hero-visibility.ts" language="ts" blast_radius="medium" current_hash="f2f3b9fe3a40" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,6 +43,7 @@
 - [fn] nonEmpty — Guard: true only when a value is a string with non-whitespace content (rejects empty/whitespace text/media fields). [verified]
 - [fn] heroHasMedia — True when a hero background image/video is configured on the RAW page.hero_* fields (not effectiveColors, which has a banner fallback). Only feeds the media-card path, which D1 excludes from visibility. [verified]
 - [fn] heroHasVisibleButtons — True when at least one hero CTA button would render (show_hero_buttons !== false AND a non-empty main/secondary/cta3/cta4 label). Mirrors HeroSection's button build. [verified]
+- [fn] heroHasContentBelowLogo (exported) — True when the hero renders text or buttons below its logo (title, tagline, location, dates or a CTA). [docstring]
 - [fn] isHeroEffectivelyVisible (exported) — False when show_hero_section === false OR every content sub-flag is off/empty (the hero would be a full-height empty band); true otherwise. D1: a decorative image/video with no text does NOT count as visible — the single tuning point is the commented clause. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -56,8 +57,10 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
 - <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
+- <- src/components/public/hero/HeroSection.tsx (imports, medium)
 - <- src/components/public/PageChrome.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -71,6 +74,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `heroHasContentBelowLogo` mirrors the same visibility rules for everything that renders under the logo (title, tagline, location, dates, CTAs); HeroSection drops the logo block's bottom margin when it is false, so a logo-only hero (plus caption) ends at the logo.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
