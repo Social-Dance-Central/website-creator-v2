@@ -59,6 +59,8 @@ export interface PublicScheduleArtist {
   photo: string;
   /** Lower-cased name + aliases, for matching session artist names. */
   keys: string[];
+  /** Photo size relative to the others (1 = default; editor "Photo size" %, clamped 0.5–2). */
+  scale: number;
 }
 
 export interface PublicScheduleSession {
@@ -180,7 +182,13 @@ export function toSchedule(content: ScheduleContentInput): PublicSchedule {
     const photo = nonEmpty(item.photo);
     if (!name || !photo) return [];
     const aliases = (str(item.aliases) ?? "").split(",").map((a) => a.trim()).filter(Boolean);
-    return [{ id: itemId(item, "artist", i), name, photo, keys: [name, ...aliases].map((k) => k.toLowerCase()) }];
+    return [{
+      id: itemId(item, "artist", i),
+      name,
+      photo,
+      keys: [name, ...aliases].map((k) => k.toLowerCase()),
+      scale: artistScale(item.size),
+    }];
   });
   const roomIds = new Set(rooms.map((r) => r.id));
   const teamIds = new Set(teams.map((f) => f.id));
@@ -360,6 +368,16 @@ export function scheduleFromSections(
     .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))[0];
   const content = isRecord(section?.content) ? (section.content as ScheduleContentInput) : {};
   return toSchedule(teams ? content : { ...content, teams: [] });
+}
+
+export const ARTIST_SIZE_MIN = 50;
+export const ARTIST_SIZE_MAX = 200;
+
+/** An artist's photo scale from its stored percent size (default 100, clamped 50–200). */
+function artistScale(size: unknown): number {
+  const n = typeof size === "number" ? size : typeof size === "string" ? Number(size) : NaN;
+  if (!Number.isFinite(n)) return 1;
+  return Math.min(ARTIST_SIZE_MAX, Math.max(ARTIST_SIZE_MIN, n)) / 100;
 }
 
 /**

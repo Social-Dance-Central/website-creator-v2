@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule.ts",
   "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content (teams with points, artist photos) and derive day order, grid rows, columns, labels and the initial day.",
   "confidence": "verified",
-  "reviewed_hash": "aa5090a37658",
+  "reviewed_hash": "59f082e04c45",
   "symbols": {
     "isRecord": {
       "purpose": "True for a plain (non-array) object.",
@@ -43,11 +43,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="aa5090a37658" review_status="verified">
+<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="59f082e04c45" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and the editor's Schedule tab (ordering + labels). Exported sites render page JSON raw, so toSchedule is the tolerance layer for partial/legacy items. It also carries schedule-wide Teams & scores settings: `teamGlow` and the optional `competitionLogo` / `competitionLogoAlt` (blank = unset) that AppScoreboard draws under the cards.
+Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and the editor's Schedule tab (ordering + labels). Exported sites render page JSON raw, so toSchedule is the tolerance layer for partial/legacy items. It also carries schedule-wide Teams & scores settings: `teamGlow` and the optional `competitionLogo` / `competitionLogoAlt` (blank = unset) that AppScoreboard draws under the cards. Artists carry `scale` (stored `size` percent / 100, default 1, clamped to ARTIST_SIZE_MIN–MAX = 50–200) so the renderer can size photos relative to one another.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -72,6 +72,7 @@ Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and
 - [fn] initialDayId (exported) — The day to open on: today's festival day if there is one, else the first day. [docstring]
 - [fn] dayTabParts (exported) — Day-tab text: big day-of-month (from `date`) and a short weekday label ("FRI"). [docstring]
 - [fn] scheduleFromSections (exported) — Normalize the page's first Schedule section; { teams: false } drops teams (Teams & scores off). [verified]
+- [fn] artistScale — An artist's photo scale from its stored percent size (default 100, clamped 50–200). [docstring]
 - [fn] sessionArtists (exported) — Artist photos for a session: splits its artist names on & , + / and, matches name/aliases case-insensitively, in written order, no repeats. [verified]
 - [fn] rankTeams (exported) — Teams sorted by points, highest first; ties keep editor order. [verified]
 - [fn] sessionsForTeam (exported) — A team's sessions across the festival, in day then display order. [docstring]
