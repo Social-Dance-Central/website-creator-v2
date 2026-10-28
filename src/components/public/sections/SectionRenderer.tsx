@@ -440,6 +440,7 @@ export function SectionRenderer({
             sectionId={section.id}
             shareEyebrow={app.name}
             shareImages={{ logo: page?.logo, background: page?.hero_image_mobile || page?.hero_image }}
+            tutorial={!isPreview}
             schedule={toSchedule({
               days: readArr(c, "days"),
               rooms: readArr(c, "rooms"),

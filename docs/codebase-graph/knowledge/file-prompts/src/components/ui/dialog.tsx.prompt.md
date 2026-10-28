@@ -92,13 +92,15 @@
 - <- src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
 - <- src/components/editor/panels/pages/AddPageDialog.tsx::AddPageDialog (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
-- <- src/components/public/sections/ScheduleSection.tsx::SessionDialog (calls, medium)
-- <- src/components/public/sections/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleSection.tsx::SessionDialog (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleTutorial.tsx::ScheduleTutorial (calls, medium)
+- <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
 - <- src/components/editor/AddSectionDialog.tsx (imports, medium)
 - <- src/components/editor/panels/pages/AddPageDialog.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
-- <- src/components/public/sections/ScheduleSection.tsx (imports, medium)
-- <- src/components/public/sections/ShareScheduleDialog.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ScheduleSection.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ScheduleTutorial.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

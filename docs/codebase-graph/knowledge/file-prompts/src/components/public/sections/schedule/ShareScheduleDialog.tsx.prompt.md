@@ -3,10 +3,10 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/components/public/sections/ShareScheduleDialog.tsx",
+  "path": "src/components/public/sections/schedule/ShareScheduleDialog.tsx",
   "purpose": "My schedule plugin dialog: visitor name and (when the schedule has teams, i.e. Teams & scores on) team picker, both remembered in localStorage; create the story image, then share via the Web Share API (Instagram → Story) or download.",
   "confidence": "verified",
-  "reviewed_hash": "a226eaed9b9d",
+  "reviewed_hash": "ae126110dc5e",
   "symbols": {
     "readStored": {
       "purpose": "Read a remembered localStorage value (empty on failure).",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ShareScheduleDialog.tsx" language="tsx" blast_radius="medium" current_hash="a226eaed9b9d" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ShareScheduleDialog.tsx" language="tsx" blast_radius="medium" current_hash="ae126110dc5e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -75,8 +75,8 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/sections/ScheduleSection.tsx::ScheduleSection (calls, medium)
-- <- src/components/public/sections/ScheduleSection.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

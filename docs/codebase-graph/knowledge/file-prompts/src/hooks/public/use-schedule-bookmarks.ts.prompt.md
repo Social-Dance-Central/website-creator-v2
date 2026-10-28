@@ -52,8 +52,8 @@ Visitor-side only; nothing is sent to a server. Export-safe (src/hooks/public).
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/sections/ScheduleSection.tsx::ScheduleSection (calls, medium)
-- <- src/components/public/sections/ScheduleSection.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -79,7 +79,8 @@ Visitor-side only; nothing is sent to a server. Export-safe (src/hooks/public).
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/components/public/sections/__tests__/ScheduleSection.test.tsx
+- src/components/public/sections/schedule/__tests__/ScheduleSection.header.test.tsx
+- src/components/public/sections/schedule/__tests__/ScheduleSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Covered through src/components/public/sections/__tests__/ScheduleSection.test.tsx (popup bookmark + my-schedule filter) and ssg-hydration.test.tsx.

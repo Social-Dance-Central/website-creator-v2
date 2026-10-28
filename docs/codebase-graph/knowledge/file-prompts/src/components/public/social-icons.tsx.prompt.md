@@ -48,8 +48,12 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/AppFooter.tsx::AppFooter (calls, medium)
 - <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleTutorial.tsx::ScheduleTutorial (calls, medium)
 - <- src/components/public/AppFooter.tsx (imports, medium)
 - <- src/components/public/FooterSection.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ScheduleSection.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ScheduleTutorial.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

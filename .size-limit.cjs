@@ -31,7 +31,11 @@ module.exports = [
     // +2 KB / +2 KB (2026-10-28): Teams & scores "Publish scores" (button, publish
     // hook, es/en strings) + the app scoreboard's live-scores polling hook tipped the
     // enabled build over by 0.1 KB; the default build sat ~1.9 KB under its cap.
-    limit: collaborationBuild ? "827 KB" : "791 KB",
+    // +3 KB / +3 KB (2026-10-28): schedule bookmarks UX — header eye + edit-mode
+    // buttons via the generic header-actions slot, edit mode, Share on top and the
+    // first-visit tutorial. CI measured 790.99 / 827.16 KB gzipped against the
+    // 791 / 827 caps (local builds ~1.5-1.8 KB smaller).
+    limit: collaborationBuild ? "830 KB" : "794 KB",
   },
   {
     path: "dist/assets/*.css",

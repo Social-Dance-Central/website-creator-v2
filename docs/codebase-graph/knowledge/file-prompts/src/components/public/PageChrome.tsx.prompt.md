@@ -6,7 +6,7 @@
   "path": "src/components/public/PageChrome.tsx",
   "purpose": "Compose public-page providers, theme variables, navigation, one main landmark, footer, language controls and tracker-gated consent UI.",
   "confidence": "verified",
-  "reviewed_hash": "e0415afab0a6",
+  "reviewed_hash": "64dff72ae585",
   "symbols": {
     "PageChrome": {
       "purpose": "Render the shared public-page shell around host-owned content and CTA slots, preserving supplied navigation and language context.",
@@ -19,11 +19,12 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="e0415afab0a6" review_status="verified">
+<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="64dff72ae585" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - previewNavValue is used verbatim. The host controls preview navigation safety, CTA placement and hideNav/hideFooter; consent UI is excluded during preview.
+- Wraps the themed root in the generic HeaderActionsSlotProvider (`available` = app header is rendered); sections portal into it. Page chrome has no schedule-specific code.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -40,6 +41,7 @@
 - -> src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - -> src/components/public/FooterSection.tsx::FooterSection (calls, medium)
 - -> src/components/public/navigation/AppHeader.tsx::AppHeader (calls, medium)
+- -> src/components/public/navigation/header-actions-slot.tsx::HeaderActionsSlotProvider (calls, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
 - -> src/components/public/PreviewNavContext.tsx (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (calls, medium)
@@ -54,6 +56,7 @@
 - -> src/components/public/CookieConsent.tsx (imports, medium)
 - -> src/components/public/FooterSection.tsx (imports, medium)
 - -> src/components/public/navigation/AppHeader.tsx (imports, medium)
+- -> src/components/public/navigation/header-actions-slot.tsx (imports, medium)
 - -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)
 - -> src/components/public/PreviewNavContext.tsx (imports, medium)
@@ -83,6 +86,7 @@
 - shares_data_with -> src/components/public/PreviewNavContext.tsx (medium)
 - shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 - shares_data_with -> src/components/public/SiteBaseUrlContext.tsx (medium)
+- shares_data_with -> src/components/public/navigation/header-actions-slot.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

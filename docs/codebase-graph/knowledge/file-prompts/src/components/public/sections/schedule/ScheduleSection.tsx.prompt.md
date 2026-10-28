@@ -3,10 +3,10 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/components/public/sections/ScheduleSection.tsx",
-  "purpose": "Public festival-app Schedule section: day tabs, room grid of session cards (category colour, or the card colour with card text for team sessions; artist photos half-body cropped), session popup, labelled My schedule / Share pills (My schedule plugin) and a sticky category legend.",
+  "path": "src/components/public/sections/schedule/ScheduleSection.tsx",
+  "purpose": "Public festival-app Schedule section and owner of all its UI: always-visible Share button on top, day tabs, room grid of session cards (category/team colours, artist photos, bookmarked ring), session popup, my-schedule/edit modes (eye + bookmark buttons portalled into the app header's actions slot, else an inline pill), share dialog, first-visit tutorial, sticky legend.",
   "confidence": "verified",
-  "reviewed_hash": "d67978928019",
+  "reviewed_hash": "f711c3d904a5",
   "symbols": {
     "categoryColor": {
       "purpose": "Card colour of a category, falling back to the theme primary.",
@@ -27,6 +27,10 @@
     "SessionDialog": {
       "purpose": "Session popup: category/track eyebrow, title, artists, time, place, description and the bookmark toggle; portals into the preview iframe when present.",
       "confidence": "verified"
+    },
+    "tutorialSeen": {
+      "purpose": "Whether the first-visit tutorial was already dismissed (localStorage flag or in-memory fallback); unreadable storage counts as seen so it never nags.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -35,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="d67978928019" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="f711c3d904a5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,6 +49,7 @@ A generic festival timetable styled from the page theme: heading font via var(--
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] tutorialSeen — Whether the first-visit tutorial was already dismissed (localStorage flag or in-memory fallback); unreadable storage counts as seen so it never nags. [verified]
 - [fn] gridColumns — Inline grid-template-columns style for N equal room columns. [verified]
 - [fn] categoryColor — Card colour of a category, falling back to the theme primary. [verified]
 - [fn] HalfBodyPhoto — One artist's photo cropped to the upper half of the body: the image is drawn at twice the slot's height (natural width), top-aligned and centred, and the slot clips the rest — always exactly the top half, whatever the… [docstring]
@@ -56,7 +61,12 @@ A generic festival timetable styled from the page theme: heading font via var(--
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/public/sections/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
+- -> src/components/public/navigation/header-actions-slot.tsx::useHeaderActionsSlot (calls, medium)
+- -> src/components/public/sections/schedule/ScheduleHeaderButtons.tsx::ScheduleHeaderButtons (calls, medium)
+- -> src/components/public/sections/schedule/ScheduleTutorial.tsx::ScheduleTutorial (calls, medium)
+- -> src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
+- -> src/components/public/sections/schedule/use-schedule-mode.ts::useScheduleMode (calls, medium)
+- -> src/components/public/social-icons.tsx::getSocialIcon (calls, medium)
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/dialog.tsx::Dialog (calls, medium)
@@ -78,7 +88,12 @@ A generic festival timetable styled from the page theme: heading font via var(--
 - -> src/lib/public/schedule.ts::sessionsForDay (calls, medium)
 - -> src/lib/public/schedule.ts::sessionTime (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
-- -> src/components/public/sections/ShareScheduleDialog.tsx (imports, medium)
+- -> src/components/public/navigation/header-actions-slot.tsx (imports, medium)
+- -> src/components/public/sections/schedule/ScheduleHeaderButtons.tsx (imports, medium)
+- -> src/components/public/sections/schedule/ScheduleTutorial.tsx (imports, medium)
+- -> src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
+- -> src/components/public/sections/schedule/use-schedule-mode.ts (imports, medium)
+- -> src/components/public/social-icons.tsx (imports, medium)
 - -> src/components/shared/SafeHtml.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/dialog.tsx (imports, medium)
@@ -86,7 +101,7 @@ A generic festival timetable styled from the page theme: heading font via var(--
 - -> src/lib/public/festival-style.ts (imports, medium)
 - -> src/lib/public/schedule-share-image.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
-- -> src/lib/utils.ts (imports, medium)
+- …and 1 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -99,19 +114,16 @@ A generic festival timetable styled from the page theme: heading font via var(--
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/navigation/header-actions-slot.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Export-safe: site theme tokens only (no chrome tokens), no store/editor imports.
-- Hooks run before the empty-state early return.
-- The popup portals into the closest `[data-theme-root]` (PageChrome's themed root), resolved in the click handler — not on mount, so hydration stays one render. That root carries the theme CSS variables and fonts and lives in the right document (the preview iframe in the editor). Portalling to document.body loses the theme.
-- Day-tab numbers and the bookmark button use the BODY font, headings (h2/h3, dialog title) the heading font — matching the reference app, where only h1–h6 use the display font.
-- Cards show their own time only below 3 columns; at 3+ columns they are compact (mirrors the app).
-- A session with a team renders team-styled: card background + 2px border in the team colour (+ halo only when the schedule's `team_glow` is on), its artwork at 35% opacity and its emblem in the image area; the popup hero shows the artwork with the pulsing emblem and the team's full name as eyebrow.
-- The card image area (h-20/h-24) is always reserved, like the reference app.
+- Header mode: with an app header (`useHeaderActionsSlot().available`) the section claims the slot (first mounted wins; a second schedule section keeps its inline pill and inherits the slot if the first unmounts) and `createPortal`s ScheduleHeaderButtons into the slot element once it owns it. Until the claim resolves it counts as owner, so the inline pill never flashes. Mode state (all/mine/edit) lives in useScheduleMode inside the section; edit mode (card tap toggles bookmark, unbookmarked cards dimmed) exists only in header mode.
+- The Share button is always at the top of the section (above the day tabs), as in the original app.
+- First-visit tutorial opens in an effect, once, only when `tutorial` is true (SectionRenderer passes `!isPreview`).
+- The bookmarked ring is an inline box-shadow so it composes with the team glow.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -124,7 +136,9 @@ A generic festival timetable styled from the page theme: heading font via var(--
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/components/public/sections/__tests__/ScheduleSection.test.tsx
+- src/components/public/sections/schedule/__tests__/ScheduleSection.header.test.tsx
+- src/components/public/sections/schedule/__tests__/ScheduleSection.test.tsx
+- src/components/public/sections/schedule/__tests__/ScheduleTutorial.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 src/components/public/sections/__tests__/ScheduleSection.test.tsx (incl. axe); ssg-prerender + ssg-hydration kitchen-sink tests.
