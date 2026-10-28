@@ -56,12 +56,14 @@
 - <- server/web/routes/live-scores.ts (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
 - <- server/worker/services/media-job-access.ts::authorizeMediaJob (calls, medium)
+- <- server/worker/services/variant-self-heal.ts::collectPageRasterKeys (calls, medium)
 - <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - <- server/shared/r2-media.ts (imports, medium)
 - <- server/web/middleware/authorize.ts (imports, medium)
 - <- server/web/routes/live-scores.ts (imports, medium)
 - <- server/web/routes/media.ts (imports, medium)
 - <- server/worker/services/media-job-access.ts (imports, medium)
+- <- server/worker/services/variant-self-heal.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

@@ -18,7 +18,7 @@
 
 import type { ImgHTMLAttributes } from "react";
 import type { VariantProfile } from "@shared/image-variants";
-import { cdnPictureSources, handleImgVariantError } from "@/lib/public/image-cdn";
+import { cdnPictureSources, handleImgVariantError, imgVariantRecoveryRef } from "@/lib/public/image-cdn";
 
 interface CdnPictureProps extends ImgHTMLAttributes<HTMLImageElement> {
   /** Original media URL (the `<img>`/`<source>` variants are derived from it). */
@@ -54,6 +54,7 @@ export function CdnPicture({
         sizes={sources.sizes}
         alt={alt}
         onError={handleImgVariantError(url)}
+        ref={imgVariantRecoveryRef(url)}
         {...imgProps}
       />
     </picture>

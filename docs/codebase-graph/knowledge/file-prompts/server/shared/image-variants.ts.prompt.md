@@ -50,6 +50,8 @@
 - <- server/web/routes/exports.ts (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
 - <- server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
+- <- server/worker/services/variant-self-heal.ts::collectPageRasterKeys (calls, medium)
+- <- server/worker/services/variant-self-heal.ts::variantProbeKey (calls, medium)
 - <- src/lib/public/image-cdn.ts::cdnImage (calls, medium)
 - <- src/lib/public/image-cdn.ts::cdnImageSrcSet (calls, medium)
 - <- src/lib/public/image-cdn.ts::cdnPictureSources (calls, medium)
@@ -58,6 +60,7 @@
 - <- server/web/routes/exports.ts (imports, medium)
 - <- server/web/routes/media.ts (imports, medium)
 - <- server/worker/jobs/generate-image-variants.ts (imports, medium)
+- <- server/worker/services/variant-self-heal.ts (imports, medium)
 - <- src/components/public/CdnPicture.tsx (imports, medium)
 - <- src/lib/public/image-cdn.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
