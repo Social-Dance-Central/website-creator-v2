@@ -19,6 +19,7 @@ import { PanelList } from "@/components/editor/shared/PanelList";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
+import { ChromeSlider } from "@/components/editor/shared/ChromeSlider";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { InlineTitleInput } from "@/components/editor/shared/InlineTitleInput";
 import { ColorField } from "@/components/editor/shared/ColorField";
@@ -27,7 +28,7 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { ObjectRow } from "@/components/editor/shared/ObjectRow";
 import { newPageNodeOverrides, assignToPageNodePatch } from "@/lib/page-nodes";
-import { sessionsForDay, toSchedule } from "@/lib/public/schedule";
+import { ARTIST_SIZE_MAX, ARTIST_SIZE_MIN, sessionsForDay, toSchedule } from "@/lib/public/schedule";
 import { resolveAppConfig } from "@/lib/public/app-config";
 import {
   newSession,
@@ -535,6 +536,18 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
                       onChange={(url) => { patch({ photo: url }); }}
                       pageId={page.id}
                     />
+                    {a.photo && (
+                      <ChromeSlider
+                        label={t("Photo size")}
+                        value={a.size ?? 100}
+                        onChange={(v) => { patch({ size: v }); }}
+                        min={ARTIST_SIZE_MIN}
+                        max={ARTIST_SIZE_MAX}
+                        step={5}
+                        unit="%"
+                        help={t("Relative to the other artists: enlarge a photo with lots of air around the person, shrink a tightly framed one.")}
+                      />
+                    )}
                     <FieldRow label={t("Also matches")} help={t("Other spellings used in sessions, separated by commas.")}>
                       <Input
                         value={a.aliases ?? ""}
@@ -548,7 +561,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
             }}
           />
           <p className="mt-2 text-[11.5px] text-chrome-ink-3">
-            {t("A photo shows on every session whose artists include this name, cropped to the upper half of the body; the session popup shows it whole. Full-body photos with a transparent background work best.")}
+            {t("A photo shows on every session whose artists include this name, cropped to the upper half of the body; the session popup shows it whole. Full-body photos with a transparent background work best; use Photo size to match artists whose photos are framed differently.")}
           </p>
         </PanelGroup>
 

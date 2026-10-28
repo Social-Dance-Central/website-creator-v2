@@ -265,6 +265,27 @@ describe("artists", () => {
     expect(schedule.artists.map((a) => a.id)).toEqual(["ola", "jai", "tiago"]);
   });
 
+  it("reads the photo size as a scale, defaulting to 1 and clamping to 50–200%", () => {
+    const sized = toSchedule({
+      artists: [
+        { id: "plain", name: "A", photo: "https://cdn.test/a.webp" },
+        { id: "big", name: "B", photo: "https://cdn.test/b.webp", size: 130 },
+        { id: "text", name: "C", photo: "https://cdn.test/c.webp", size: "80" },
+        { id: "huge", name: "D", photo: "https://cdn.test/d.webp", size: 900 },
+        { id: "tiny", name: "E", photo: "https://cdn.test/e.webp", size: 0 },
+        { id: "junk", name: "F", photo: "https://cdn.test/f.webp", size: "wide" },
+      ],
+    });
+    expect(sized.artists.map((a) => [a.id, a.scale])).toEqual([
+      ["plain", 1],
+      ["big", 1.3],
+      ["text", 0.8],
+      ["huge", 2],
+      ["tiny", 0.5],
+      ["junk", 1],
+    ]);
+  });
+
   it("matches session artist names in written order, by name or alias, case-insensitively", () => {
     expect(sessionArtists({ artists: "Tiago & ola" }, schedule).map((a) => a.id)).toEqual(["tiago", "ola"]);
     expect(sessionArtists({ artists: "Jaden and Ola" }, schedule).map((a) => a.id)).toEqual(["jai", "ola"]);

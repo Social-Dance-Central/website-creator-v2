@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleSection.tsx",
   "purpose": "Public festival-app Schedule section and owner of all its UI: always-visible Share button on top, day tabs, room grid of session cards (category/team colours, artist photos, bookmarked ring), session popup, my-schedule/edit modes (eye + bookmark buttons portalled into the app header's actions slot, else an inline pill), share dialog, first-visit tutorial, sticky legend.",
   "confidence": "verified",
-  "reviewed_hash": "f711c3d904a5",
+  "reviewed_hash": "dc0b6d338607",
   "symbols": {
     "categoryColor": {
       "purpose": "Card colour of a category, falling back to the theme primary.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="f711c3d904a5" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="dc0b6d338607" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,6 +53,7 @@ A generic festival timetable styled from the page theme: heading font via var(--
 - [fn] gridColumns — Inline grid-template-columns style for N equal room columns. [verified]
 - [fn] categoryColor — Card colour of a category, falling back to the theme primary. [verified]
 - [fn] HalfBodyPhoto — One artist's photo cropped to the upper half of the body: the image is drawn at twice the slot's height (natural width), top-aligned and centred, and the slot clips the rest — always exactly the top half, whatever the… [docstring]
+- [fn] popupPhotoHeight — Popup photo heights: the artists' relative sizes, normalised so the largest fills the band (nothing overflows or gets its head clipped). [docstring]
 - [fn] SessionCard — One session card (artists/title/time), coloured by category, with a bookmark marker; opens the popup. [verified]
 - [fn] SessionDialog — Session popup: category/track eyebrow, title, artists, time, place, description and the bookmark toggle; portals into the preview iframe when present. [verified]
 - [fn] ScheduleSection (exported) — Render the schedule for a normalized PublicSchedule, scoped to a section id for bookmarks. [verified]
@@ -124,6 +125,7 @@ A generic festival timetable styled from the page theme: heading font via var(--
 - The Share button is always at the top of the section (above the day tabs), as in the original app.
 - First-visit tutorial opens in an effect, once, only when `tutorial` is true (SectionRenderer passes `!isPreview`).
 - The bookmarked ring is an inline box-shadow so it composes with the team glow.
+- Artist photos: the card slot draws each photo at 200% × the artist's `scale` (editor "Photo size"), top-aligned and clipped, so the crop stays the upper body and the size dial only changes how big the person appears. The popup normalises the session's scales so the largest photo fills the band (heights are relative, never overflow).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

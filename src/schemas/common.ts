@@ -149,12 +149,15 @@ export const scheduleCategorySchema = z.object({
 }).loose();
 
 /** Schedule: an artist photo, shown on every session whose artist names
- *  include `name` (or one of its comma-separated `aliases`). */
+ *  include `name` (or one of its comma-separated `aliases`). `size` scales the
+ *  photo relative to the others (percent, default 100) so artists whose photos
+ *  are framed differently still look the same size side by side. */
 export const scheduleArtistSchema = z.object({
   id: z.string().optional(),
   name: z.string(),
   aliases: z.string().optional(),
   photo: z.string().optional(),
+  size: z.number().optional(),
 }).loose();
 
 /** Schedule: a team / team / house. `emblem` (badge), `logo` (wordmark) and

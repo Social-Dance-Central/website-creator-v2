@@ -3,7 +3,7 @@
  * and structural edits, against a real editor store.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "vitest-axe";
 import "vitest-axe/extend-expect";
@@ -176,6 +176,25 @@ describe("SchedulePanel", () => {
     await user.click(screen.getByRole("button", { name: /Add team/ }));
     await user.type(screen.getByLabelText("Team 1 points"), "42");
     expect(scheduleContent(store).teams[0]).toMatchObject({ points: 42 });
+  });
+
+  it("sizes an artist's photo relative to the others with a slider (only once there is a photo)", async () => {
+    const user = userEvent.setup();
+    const sections = seeded();
+    const scheduleSection = sections[1] as Section & { content: Record<string, unknown> };
+    scheduleSection.content.artists = [
+      { id: "ana", name: "Ana", photo: "https://cdn.test/ana.webp", size: 120 },
+      { id: "bo", name: "Bo" },
+    ];
+    const store = makeStore(sections);
+    renderPanel(store);
+    await user.click(screen.getByRole("button", { name: /^Artists/ }));
+    // One slider: Ana has a photo, Bo does not.
+    const slider = screen.getByRole("slider", { name: "Photo size" });
+    expect(slider).toHaveAttribute("aria-valuenow", "120");
+    slider.focus();
+    fireEvent.keyDown(slider, { key: "ArrowRight" });
+    expect(scheduleContent(store).artists.map((a) => a.size)).toEqual([125, undefined]);
   });
 
   it("publishes only the team points to the live app", async () => {
