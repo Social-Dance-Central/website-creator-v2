@@ -4,10 +4,18 @@
 ```json
 {
   "path": "src/components/public/sections/schedule/ShareScheduleDialog.tsx",
-  "purpose": "My schedule plugin dialog: visitor name and (when the schedule has teams, i.e. Teams & scores on) team picker, both remembered in localStorage; create the story image, then share via the Web Share API (Instagram → Story) or download.",
+  "purpose": "My schedule plugin dialog: visitor name and (when the schedule has teams, i.e. Teams & scores on) team picker, both remembered in localStorage; create the story image, then share via the Web Share API (Instagram → Story) or download; resized CDN backdrop, error detail shown, Download hidden in an installed iOS app (where it would trap the visitor).",
   "confidence": "verified",
-  "reviewed_hash": "ae126110dc5e",
+  "reviewed_hash": "c5e7af9df7ea",
   "symbols": {
+    "describeError": {
+      "purpose": "Short error detail (DOMException name + message) for the error line.",
+      "confidence": "verified"
+    },
+    "isStandaloneIos": {
+      "purpose": "True in an installed (home-screen) iOS app, where <a download> opens the file over the app with no way back.",
+      "confidence": "verified"
+    },
     "readStored": {
       "purpose": "Read a remembered localStorage value (empty on failure).",
       "confidence": "verified"
@@ -31,10 +39,12 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ShareScheduleDialog.tsx" language="tsx" blast_radius="medium" current_hash="ae126110dc5e" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ShareScheduleDialog.tsx" language="tsx" blast_radius="medium" current_hash="c5e7af9df7ea" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+- The backdrop (team background or page hero) goes through `cdnImage(url, { width: 1920 })`: the original hero is often several MB and missed the renderer's 5 s image timeout on phones, dropping the photo.
+- Errors from `renderStoryImage` are shown with their name/message: exported sites have no error telemetry, so this line is the only diagnostic a visitor can report.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -43,6 +53,8 @@
 - [fn] readStored — Read a remembered localStorage value (empty on failure). [verified]
 - [fn] store — Remember a value in localStorage, ignoring storage failures. [verified]
 - [fn] slug — Filename-safe slug of the visitor name for the PNG download. [verified]
+- [fn] isStandaloneIos — True in an installed (home-screen) iOS app, where <a download> opens the file over the app with no way back. [verified]
+- [fn] describeError — Short error detail (DOMException name + message) for the error line. [verified]
 - [fn] ShareScheduleDialog (exported) — Themed, scrollable dialog: name field, team radio chips (only with teams), Create image → preview, Share (when navigator.canShare files) and Download. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -56,6 +68,7 @@
 - -> src/components/ui/dialog.tsx::DialogTitle (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/lib/public/festival-style.ts::teamColor (calls, medium)
+- -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::resolveCssColor (calls, medium)
 - -> src/lib/public/schedule-share-image.ts (calls, medium)
 - -> src/lib/public/schedule-share-image.ts::myScheduleDays (calls, medium)
@@ -66,6 +79,7 @@
 - -> src/components/ui/dialog.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/lib/public/festival-style.ts (imports, medium)
+- -> src/lib/public/image-cdn.ts (imports, medium)
 - -> src/lib/public/schedule-share-image.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
