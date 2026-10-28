@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/EnhancedGalleryEditor.tsx",
   "purpose": "Edit enhanced-gallery content and display settings with a paginated image list and bulk uploads.",
   "confidence": "verified",
-  "reviewed_hash": "93a51498b929",
+  "reviewed_hash": "c3c4d6145c68",
   "symbols": {
     "EnhancedGalleryEditor": {
       "purpose": "Default-exported editor component for the enhanced-gallery section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/EnhancedGalleryEditor.tsx" language="tsx" blast_radius="medium" current_hash="93a51498b929" review_status="verified">
+<file_context path="src/components/editor/section-editors/EnhancedGalleryEditor.tsx" language="tsx" blast_radius="medium" current_hash="c3c4d6145c68" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,6 +44,7 @@
 - -> src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelDivision.tsx::PanelDivision (calls, medium)
+- -> src/components/editor/shared/VideoUpload.tsx::VideoUpload (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/select.tsx::Select (calls, medium)
@@ -51,14 +52,17 @@
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
+- -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/components/editor/section-editors/GalleryUploadTile.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/ColorField.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelDivision.tsx (imports, medium)
+- -> src/components/editor/shared/VideoUpload.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
+- -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -78,7 +82,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Writes content fields: `enhancedGalleryImages` ({id?, url, altText?, caption?, width?, height?}[]; new images receive stable UUIDs for per-item Yjs reconciliation), `enhancedGalleryLayout` (strip|masonry|grid|justified), `enhancedGalleryColumns` (number, only for grid/masonry), `enhancedGalleryGap` (tight|normal|wide), `enhancedGalleryHoverEffect` (zoom|lift|glow|overlay), `enhancedGalleryRoundness` (none|sm|md|lg|full), `enhancedGalleryImageFit` (cover|contain), `enhancedGalleryShowCaptions` (boolean), `enhancedGalleryBorderEnabled` (boolean), `enhancedGalleryBorderColor` (hex), `enhancedGalleryGlowEnabled` (boolean), `enhancedGalleryGlowColor` (hex), `enhancedGalleryOverlayText` (string). Upload path is `pages/${pageId}` or "uploads". `normalizeImages` handles legacy plain-string-URL arrays. Paired public renderer: `EnhancedGallerySection` (src/components/public/sections/EnhancedGallerySection.tsx).
+Writes content fields: `enhancedGalleryImages` ({id?, url, altText?, caption?, description?, videoUrl?, width?, height?}[]; `description` textarea always shown, `videoUrl` VideoUpload only when imageFit is "portrait", where the caption placeholder reads "Name (optional)"; new images receive stable UUIDs for per-item Yjs reconciliation), `enhancedGalleryLayout` (strip|masonry|grid|justified), `enhancedGalleryColumns` (number, only for grid/masonry), `enhancedGalleryGap` (tight|normal|wide), `enhancedGalleryHoverEffect` (zoom|lift|glow|overlay), `enhancedGalleryRoundness` (none|sm|md|lg|full), `enhancedGalleryImageFit` (cover|contain|portrait), `enhancedGalleryShowCaptions` (boolean), `enhancedGalleryBorderEnabled` (boolean), `enhancedGalleryBorderColor` (hex), `enhancedGalleryGlowEnabled` (boolean), `enhancedGalleryGlowColor` (hex), `enhancedGalleryOverlayText` (string). Upload path is `pages/${pageId}` or "uploads". `normalizeImages` handles legacy plain-string-URL arrays. Paired public renderer: `EnhancedGallerySection` (src/components/public/sections/EnhancedGallerySection.tsx).
 
 Memoize normalization and render at most 50 image editor rows at once. Pagination changes only the view; mutations use global indices and retain the complete persisted array. Lazy-load thumbnails. Key GalleryUploadTile by page and section so leaving a gallery aborts its uploads without writing into a different gallery.
 <!-- SEMANTIC:END invariants -->

@@ -6,7 +6,7 @@
   "path": "src/lib/public/gallery.ts",
   "purpose": "Normalize gallery image strings and partial objects for public rendering, including generated alt-text defaults, and split images into balanced masonry columns.",
   "confidence": "inferred",
-  "reviewed_hash": "f3e8ba7c1636",
+  "reviewed_hash": "469d8f677c9d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/gallery.ts" language="ts" blast_radius="medium" current_hash="f3e8ba7c1636" review_status="verified">
+<file_context path="src/lib/public/gallery.ts" language="ts" blast_radius="medium" current_hash="469d8f677c9d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,6 +52,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Never dereference an entry without checking it is a non-null object first: a stored `null` image used to throw here and take the whole published page down. A non-object entry degrades to an empty image (`url: ""` + the generated alt fallback), which is what a numeric entry already did.
 - Runs INSIDE `EnhancedGallerySection` (memoized on the images array identity for progressive loading), NOT at the SectionRenderer boundary like the other item normalizers in `src/lib/public/section-items.ts` — normalizing it at the boundary would build a new array on every render and defeat that memo.
+- Passes through optional `description` and `videoUrl` (empty videoUrl → undefined so renderers can test truthiness).
 - The alt-text fallback (`Gallery image N`) is part of the rendered output; changing it changes published pages.
 - `distributeMasonryColumns` places each image in the shortest column by height/width (unknown dims or `square` → 1, matching the `1 / 1` box the renderer reserves); ties go leftmost, so equal heights reduce to round-robin. It MUST stay deterministic (SSG prerender == hydration) and prefix-stable (appending images never moves placed ones) — `EnhancedGallerySection` feeds it the growing progressive window.
 <!-- SEMANTIC:END invariants -->

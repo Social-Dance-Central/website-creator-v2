@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { X, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { decodeEntities } from "@/lib/public/decode-entities";
@@ -95,6 +95,8 @@ export default function EnhancedGallerySection({
   cardColumns,
 }: EnhancedGallerySectionProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [activeVideoIndex, setActiveVideoIndex] = useState<number | null>(null);
+  const lastPointerTypeRef = useRef<string>("mouse");
   const preloadedRef = useRef(new Set<string>());
   const stripRef = useRef<HTMLDivElement>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -230,9 +232,101 @@ export default function EnhancedGallerySection({
   const roundnessClass: string = ROUNDNESS_CLASSES[safeRoundness] ?? ROUNDNESS_CLASSES.md ?? "";
   const imgHoverClass = getHoverClasses(hoverEffect);
   const isCover = imageFit === "cover";
+  // "portrait" = uniform 3:4 cards with the figure anchored to the bottom and a
+  // name plate — for tall cut-out artwork (artist line-ups) whose varying
+  // ratios leave ragged rows under "contain".
+  const isPortrait = imageFit === "portrait";
+  const accent = glowColor ?? "var(--primary)";
   const effectiveCols = Math.max(2, Math.min(columns, 5));
 
+  // Portrait cards with a video: a mouse plays it on hover; touch (no hover)
+  // plays it on the first tap and opens the lightbox on the second.
+  const handlePortraitClick = (image: GalleryImage, index: number) => {
+    if (image.videoUrl && lastPointerTypeRef.current !== "mouse" && activeVideoIndex !== index) {
+      setActiveVideoIndex(index);
+      return;
+    }
+    setLightboxIndex(index);
+  };
+
+  const renderPortraitCard = (image: GalleryImage, index: number) => (
+    <figure
+      key={index}
+      className={`cursor-pointer group relative flex flex-col overflow-hidden ${roundnessClass} ${
+        hoverEffect === "lift" ? "hover:shadow-xl transition-shadow duration-300" : ""
+      }`}
+      style={{
+        border: `1px solid ${withAlpha(accent, 25)}`,
+        background: `radial-gradient(ellipse 70% 45% at 50% 88%, ${withAlpha(accent, 22)}, transparent 70%)`,
+        ...combinedItemStyle,
+      }}
+      onPointerDown={(e) => { lastPointerTypeRef.current = e.pointerType; }}
+      onPointerEnter={(e) => {
+        handleThumbnailHover(image.url);
+        if (e.pointerType === "mouse" && image.videoUrl) setActiveVideoIndex(index);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") setActiveVideoIndex((prev) => (prev === index ? null : prev));
+      }}
+      onClick={() => { handlePortraitClick(image, index); }}
+    >
+      <div className="relative aspect-[3/4] overflow-hidden">
+        <CdnPicture
+          url={image.url}
+          displayWidth={600}
+          widths={[300, 600, 900]}
+          sizes="(min-width:1024px) 33vw, 50vw"
+          alt={image.altText ?? `Gallery ${String(index + 1)}`}
+          title={image.altText}
+          loading="lazy"
+          decoding="async"
+          width={image.width}
+          height={image.height}
+          className={["w-full h-full object-contain object-bottom pt-2 px-1 transition-[transform] duration-300", imgHoverClass, "block"].join(" ")}
+          style={{ filter: "drop-shadow(0 6px 10px rgb(0 0 0 / 0.5))" }}
+          draggable={false}
+          onContextMenu={(e) => { e.preventDefault(); }}
+        />
+        {image.videoUrl && activeVideoIndex === index && (
+          // Mounted only while active so a line-up of clips never preloads.
+          // Fades in once frames are playing so the still never flashes black.
+          <video
+            src={image.videoUrl}
+            autoPlay
+            muted
+            loop
+            playsInline
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300"
+            onPlaying={(e) => { e.currentTarget.style.opacity = "1"; }}
+          />
+        )}
+        {image.videoUrl && activeVideoIndex !== index && (
+          <span
+            aria-hidden="true"
+            className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/50 text-white"
+          >
+            <Play className="h-3.5 w-3.5 fill-current" />
+          </span>
+        )}
+      </div>
+      {showCaptions && image.caption && (
+        <figcaption
+          className="px-2 py-2.5 text-center text-xs sm:text-sm font-bold uppercase tracking-[0.14em] truncate"
+          style={{
+            fontFamily: "var(--font-heading)",
+            borderTop: `1px solid ${withAlpha(accent, 30)}`,
+            textShadow: `0 0 6px ${withAlpha(accent, 60)}, 0 0 16px ${withAlpha(accent, 30)}`,
+          }}
+        >
+          {decodeEntities(image.caption)}
+        </figcaption>
+      )}
+    </figure>
+  );
+
   const renderImage = (image: GalleryImage, index: number) => {
+    if (isPortrait) return renderPortraitCard(image, index);
     // In non-cover mode the image is `w-full h-auto`, so without a reserved box
     // it collapses to ~0px before load — then every off-screen image lands in
     // the browser's lazy viewport window and all requests fire at once. Reserve
@@ -243,7 +337,7 @@ export default function EnhancedGallerySection({
     return (
       <div
         key={index}
-        className={`cursor-pointer group overflow-hidden ${roundnessClass} ${isCover ? "aspect-square" : ""} ${
+        className={`cursor-pointer group relative overflow-hidden ${roundnessClass} ${isCover ? "aspect-square" : ""} ${
           hoverEffect === "lift" ? "hover:shadow-xl transition-shadow duration-300" : ""
         }`}
         style={combinedItemStyle}
@@ -273,6 +367,11 @@ export default function EnhancedGallerySection({
           draggable={false}
           onContextMenu={(e) => { e.preventDefault(); }}
         />
+        {showCaptions && image.caption && (
+          <div className="absolute bottom-0 left-0 right-0 bg-black/60 px-2 py-1">
+            <p className="text-white text-xs truncate">{decodeEntities(image.caption)}</p>
+          </div>
+        )}
       </div>
     );
   };
@@ -378,7 +477,7 @@ export default function EnhancedGallerySection({
     const columnIndices = distributeMasonryColumns(
       normalizedImages.slice(0, visibleCount),
       renderedCols,
-      isCover,
+      isCover || isPortrait,
     );
 
     return (
@@ -467,12 +566,27 @@ export default function EnhancedGallerySection({
           src={currentImage.url}
           alt={currentImage.altText ?? `Gallery ${String(lightboxIndex + 1)}`}
           title={currentImage.altText}
-          className="max-w-full max-h-[80dvh] object-contain rounded-lg"
+          className={`max-w-full ${currentImage.description ? "max-h-[50dvh]" : "max-h-[80dvh]"} object-contain rounded-lg`}
           onClick={(e) => { e.stopPropagation(); }}
         />
-        {currentImage.caption && (
-          <figcaption className="mt-4 text-white/90 text-center text-sm max-w-2xl px-4">
-            {decodeEntities(currentImage.caption)}
+        {(currentImage.caption || currentImage.description) && (
+          <figcaption
+            className="mt-4 text-white/90 text-center text-sm max-w-2xl px-4 overflow-y-auto"
+            onClick={(e) => { if (currentImage.description) e.stopPropagation(); }}
+          >
+            {currentImage.caption && (
+              <span
+                className={currentImage.description ? "block text-base font-bold uppercase tracking-[0.12em] text-white" : undefined}
+                style={currentImage.description ? { fontFamily: "var(--font-heading)" } : undefined}
+              >
+                {decodeEntities(currentImage.caption)}
+              </span>
+            )}
+            {currentImage.description && (
+              <span className="mt-2 block whitespace-pre-line text-left sm:text-center leading-relaxed">
+                {decodeEntities(currentImage.description)}
+              </span>
+            )}
           </figcaption>
         )}
       </figure>

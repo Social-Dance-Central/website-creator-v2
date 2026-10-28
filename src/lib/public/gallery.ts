@@ -28,6 +28,8 @@ export function normalizeGalleryImages(images: unknown[]): GalleryImage[] {
           ? obj.altText
           : `Gallery image ${String(index + 1)}`,
       caption: typeof obj.caption === "string" ? obj.caption : undefined,
+      description: typeof obj.description === "string" ? obj.description : undefined,
+      videoUrl: typeof obj.videoUrl === "string" && obj.videoUrl ? obj.videoUrl : undefined,
       width: typeof obj.width === "number" ? obj.width : undefined,
       height: typeof obj.height === "number" ? obj.height : undefined,
     };

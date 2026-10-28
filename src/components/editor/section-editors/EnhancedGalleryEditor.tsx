@@ -4,11 +4,13 @@ import type { GalleryImage } from "@/types";
 import { GalleryUploadTile } from "./GalleryUploadTile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ColorField } from "@/components/editor/shared/ColorField";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { PanelDivision } from "@/components/editor/shared/PanelDivision";
+import { VideoUpload } from "@/components/editor/shared/VideoUpload";
 import { Plus, Trash2, ChevronUp, ChevronDown } from "lucide-react";
 
 interface EnhancedGalleryEditorProps {
@@ -48,6 +50,7 @@ export default function EnhancedGalleryEditor({ sectionId, content, onContentCha
   const overlayText = typeof content.enhancedGalleryOverlayText === "string" ? content.enhancedGalleryOverlayText : "";
 
   const showColumns = layout === "grid" || layout === "masonry";
+  const isPortrait = imageFit === "portrait";
 
   const handleAddUrl = () => {
     const trimmed = urlInput.trim();
@@ -124,6 +127,7 @@ export default function EnhancedGalleryEditor({ sectionId, content, onContentCha
             <SelectContent>
               <SelectItem value="cover">{t("Cover")}</SelectItem>
               <SelectItem value="contain">{t("Contain")}</SelectItem>
+              <SelectItem value="portrait">{t("Portrait cards")}</SelectItem>
             </SelectContent>
           </Select>
         </FieldRow>
@@ -229,12 +233,21 @@ export default function EnhancedGalleryEditor({ sectionId, content, onContentCha
               <div className="flex-1 space-y-1 min-w-0">
                 <Input value={image.url} onChange={(e) => { handleUpdateImage(index, "url", e.target.value); }} placeholder={t("Image URL")} className="text-sm h-7" />
                 <Input value={image.altText ?? ""} onChange={(e) => { handleUpdateImage(index, "altText", e.target.value); }} placeholder={t("Alt text")} className="text-sm h-7" />
-                <Input value={image.caption ?? ""} onChange={(e) => { handleUpdateImage(index, "caption", e.target.value); }} placeholder={t("Caption")} className="text-sm h-7" />
+                <Input value={image.caption ?? ""} onChange={(e) => { handleUpdateImage(index, "caption", e.target.value); }} placeholder={isPortrait ? t("Name (optional)") : t("Caption")} className="text-sm h-7" />
               </div>
               <Button variant="ghost" size="icon" onClick={() => { handleRemove(index); }} className="text-chrome-danger hover:text-chrome-danger flex-shrink-0">
                 <Trash2 className="h-4 w-4" />
               </Button>
             </div>
+            <Textarea value={image.description ?? ""} onChange={(e) => { handleUpdateImage(index, "description", e.target.value); }} placeholder={t("Description (optional)")} className="text-sm min-h-14" rows={2} />
+            {isPortrait && (
+              <VideoUpload
+                value={image.videoUrl ?? ""}
+                onChange={(url) => { handleUpdateImage(index, "videoUrl", url); }}
+                label={t("Hover video (optional)")}
+                pageId={pageId}
+              />
+            )}
           </div>
         ); })}
 

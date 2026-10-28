@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/EnhancedGallerySection.tsx",
   "purpose": "Render a feature-rich image gallery supporting strip, masonry, grid, and justified layouts with lightbox, hover effects, captions, glow/border styling, and touch swipe.",
   "confidence": "verified",
-  "reviewed_hash": "e4e91c4ba11a",
+  "reviewed_hash": "3ceb67776aba",
   "symbols": {
     "EnhancedGallerySection": {
       "purpose": "Public section renderer; consumes images, layout, columns, gap, hoverEffect, overlayText, borderEnabled, borderColor, glowEnabled, glowColor, roundness, showCaptions, imageFit, cardColumns.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/EnhancedGallerySection.tsx" language="tsx" blast_radius="medium" current_hash="e4e91c4ba11a" review_status="verified">
+<file_context path="src/components/public/sections/EnhancedGallerySection.tsx" language="tsx" blast_radius="medium" current_hash="3ceb67776aba" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -74,7 +74,9 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Consumes content fields: `images` (GalleryImage[] or string[]), `layout` ("strip"|"masonry"|"grid"|"justified", default "strip"), `columns` (2-5, default 3), `gap` ("tight"|"normal"|"wide"), `hoverEffect` ("zoom"|"lift"|"overlay"|"glow"), `overlayText` (STRING — the owner-authored hover label, already language-resolved; blank means no label), `borderEnabled`/`borderColor`, `glowEnabled`/`glowColor`, `roundness` ("none"|"sm"|"md"|"lg"|"full"), `showCaptions` (bool), `imageFit` ("cover"|other), `cardColumns` (number|undefined). Lightbox portaled via `createPortal` into `usePreviewDocument().body` — keyboard (Esc/←/→) and scroll-lock bound to preview iframe `defaultView`. No paired editor recorded in CODEMAP matrix.
+Consumes content fields: `images` (GalleryImage[] or string[]), `layout` ("strip"|"masonry"|"grid"|"justified", default "strip"), `columns` (2-5, default 3), `gap` ("tight"|"normal"|"wide"), `hoverEffect` ("zoom"|"lift"|"overlay"|"glow"), `overlayText` (STRING — the owner-authored hover label, already language-resolved; blank means no label), `borderEnabled`/`borderColor`, `glowEnabled`/`glowColor`, `roundness` ("none"|"sm"|"md"|"lg"|"full"), `showCaptions` (bool — honoured by every layout, not just strip), `imageFit` ("cover"|"contain"|"portrait"), `cardColumns` (number|undefined). Lightbox portaled via `createPortal` into `usePreviewDocument().body` — keyboard (Esc/←/→) and scroll-lock bound to preview iframe `defaultView`. No paired editor recorded in CODEMAP matrix.
+
+INVARIANT — `imageFit="portrait"` (artist line-ups): uniform 3:4 cards, figure `object-contain object-bottom`, accent = `glowColor ?? var(--primary)`, optional name plate (`caption`, only when `showCaptions`). An image's optional `videoUrl` is MOUNTED only while active (never preloaded): mouse pointer → plays on hover; touch/pen → first tap plays, second tap opens the lightbox (last pointerType tracked from pointerdown). Masonry treats portrait cards as uniform (`square=true`). The lightbox shows `caption` as a heading plus the optional `description` (whitespace-pre-line) when present.
 
 INVARIANT — overlay label: with `hoverEffect="overlay"` the scrim always renders and the `overlayText` STRING is rendered verbatim. It is owner-authored content that the translation merge has already resolved, so it must NEVER be routed through `ui-strings`/`t()` and must NEVER fall back to an English default. It was previously typed `boolean` and printed a hardcoded "View Photo", while the schema (`enhancedGalleryOverlayText`) and the editor both stored a string — so `bool(...)` coerced it to `undefined` and the authored label never appeared at all.
 
@@ -98,6 +100,7 @@ Lines 116-140: lightbox key handler and scroll-lock attach to `previewDoc.defaul
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/sections/__tests__/EnhancedGallerySection.branches.test.tsx
 - src/components/public/sections/__tests__/EnhancedGallerySection.extra.test.tsx
+- src/components/public/sections/__tests__/EnhancedGallerySection.portrait.test.tsx
 - src/components/public/sections/__tests__/EnhancedGallerySection.progressive.test.tsx
 - src/components/public/sections/__tests__/EnhancedGallerySection.test.tsx
 <!-- AUTO:END test-files -->
