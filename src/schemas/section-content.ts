@@ -238,6 +238,7 @@ export const heroContentSchema = z.object({
   hero_tagline_color: z.string().optional(),
   hero_info_color: z.string().optional(),
   show_hero_logo: z.boolean().optional(),
+  hero_logo_caption: z.string().optional(),
   show_hero_title: z.boolean().optional(),
   show_hero_tagline: z.boolean().optional(),
   show_hero_location: z.boolean().optional(),
@@ -284,6 +285,10 @@ export const scheduleContentSchema = z.object({
   enable_bookmarks: z.boolean().optional(),
   /** Glowing team colours: halos on team cards and a pulsing emblem (default off). */
   team_glow: z.boolean().optional(),
+  /** Competition logo shown under the app-home scoreboard (Teams & scores plugin). */
+  competition_logo: z.string().optional(),
+  /** Alt text for the competition logo (default: the page tagline). */
+  competition_logo_alt: z.string().optional(),
 }).loose();
 
 /** Festival app: one card per team of the page's schedule (see scheduleContentSchema). */

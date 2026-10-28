@@ -74,6 +74,7 @@ export default function HeroBlockSection({
     hero_tagline_color: readStr(content, "hero_tagline_color"),
     hero_info_color: readStr(content, "hero_info_color"),
     show_hero_logo: readBool(content, "show_hero_logo"),
+    hero_logo_caption: readStr(content, "hero_logo_caption"),
     show_hero_title: readBool(content, "show_hero_title"),
     show_hero_tagline: readBool(content, "show_hero_tagline"),
     show_hero_location: readBool(content, "show_hero_location"),

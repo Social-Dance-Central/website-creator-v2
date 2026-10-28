@@ -46,6 +46,8 @@ export const pageSchema = z.object({
   hero_scroll_icon: z.enum(["chevron", "chevrons", "arrow", "mouse", "circle"]).optional(),
   show_media_card: z.boolean().optional(),
   show_hero_logo: z.boolean().optional(),
+  /** Short line under the hero logo (e.g. "presents"). Shown only with the logo. */
+  hero_logo_caption: z.string().optional(),
   show_hero_title: z.boolean().optional(),
   show_hero_tagline: z.boolean().optional(),
   show_hero_location: z.boolean().optional(),

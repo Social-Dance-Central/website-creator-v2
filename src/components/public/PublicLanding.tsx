@@ -29,6 +29,7 @@ import { AppScoreboard } from "./AppScoreboard";
 import { HeroBackground } from "./hero/HeroBackground";
 import { resolveAppConfig } from "@/lib/public/app-config";
 import { scheduleFromSections } from "@/lib/public/schedule";
+import { toPlainText } from "@/lib/public/rich-text";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { pageHasVisibleH1 } from "@/lib/public/page-h1";
@@ -248,7 +249,7 @@ export function PublicLanding({
   // Teams & scores: the team points sit above the menu as a row of cards.
   const scoreSchedule = app.teams ? scheduleFromSections(sections) : null;
   const appScoreboard = scoreSchedule && scoreSchedule.teams.length > 0
-    ? <AppScoreboard schedule={scoreSchedule} />
+    ? <AppScoreboard schedule={scoreSchedule} logoFallbackAlt={toPlainText(page.tagline ?? "") || undefined} />
     : null;
   const appMenu = (
     <div className={appOverlay ? "mt-auto" : undefined}>

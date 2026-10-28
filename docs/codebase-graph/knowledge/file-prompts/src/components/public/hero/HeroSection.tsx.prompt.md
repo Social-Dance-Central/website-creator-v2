@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroSection.tsx",
   "purpose": "Orchestrates the full hero section by resolving colors, CTAs, and visibility flags, then dispatching to the correct layout component based on page.hero_layout.",
   "confidence": "verified",
-  "reviewed_hash": "49009266f1b8",
+  "reviewed_hash": "c9012e899f2d",
   "symbols": {
     "getHeightClass": {
       "purpose": "Maps hero_height string to a Tailwind min-h class; falls back to min-h-screen.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" blast_radius="medium" current_hash="49009266f1b8" review_status="verified">
+<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" blast_radius="medium" current_hash="c9012e899f2d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -113,6 +113,7 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 - `show_hero_buttons` page flag gates all CTAs at once: when false the `heroButtons` array is empty. The hero supports up to 4 CTAs (main, secondary, cta3, cta4), assembled into the `heroButtons` array and passed to HeroCTAButtons / HeroTextContent; each anchor is resolved by a `useCtaAnchorProps` hook that always runs (labels are gated by the flag, not the hooks).
 - `heroLayout` defaults to "centered" when `page.hero_layout` is absent. Unknown layout values fall through to `return null` (default switch case).
 - Pre-built nodes (backgroundNode, heroLogoNode, mediaNode, infoNode/infoNodeCentered, ctaNode/ctaNodeCentered, textContentNodeLeft/Right, shadowNode, scrollNode) are constructed before the switch so each layout receives the same resolved data without duplicating logic.
+- `heroLogoNode` carries the optional `hero_logo_caption` (trimmed; blank = no element) as a small uppercase heading-font line under the logo, coloured like the tagline (falls back to the heading colour). It only exists when the logo does (`show_hero_logo` + `page.logo`), so hero visibility is unchanged.
 - `minimalBackgroundNode` is a plain gradient div (not HeroBackground) — the minimal layout intentionally skips the media/image background system and uses only colors.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
@@ -137,7 +138,7 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run: `npx vitest run src/components/public/hero/__tests__/hero-text-colors.test.tsx`
-This test covers color prop threading (headingColor, taglineColor, infoColor) through HeroSection into the layout components. It does not cover the scroll indicator, shadow divider, or layout switching logic.
+This test covers color prop threading (headingColor, taglineColor, infoColor) through HeroSection into the layout components. It does not cover the scroll indicator, shadow divider, or layout switching logic. `hero-logo.test.tsx` covers the logo CDN variant and the logo caption.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

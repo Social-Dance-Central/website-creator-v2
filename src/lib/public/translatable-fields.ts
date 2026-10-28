@@ -17,6 +17,7 @@
 export const TRANSLATABLE_PAGE_FIELD_KEYS = [
   "title",
   "tagline",
+  "hero_logo_caption",
   "location_text",
   "main_cta_label",
   "main_cta_target",

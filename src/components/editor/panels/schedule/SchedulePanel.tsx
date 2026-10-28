@@ -451,6 +451,23 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
               };
             }}
           />
+          <div className="mt-3 space-y-2">
+            <ImageUpload
+              label={t("Competition logo")}
+              value={typeof raw.competition_logo === "string" ? raw.competition_logo : ""}
+              onChange={(url) => { update({ competition_logo: url }); }}
+              pageId={page.id}
+            />
+            {typeof raw.competition_logo === "string" && raw.competition_logo !== "" && (
+              <FieldRow label={t("Competition logo alt text")} help={t("The logo shows under the scoreboard on the app's home screen. Alt text defaults to the page tagline.")}>
+                <Input
+                  value={typeof raw.competition_logo_alt === "string" ? raw.competition_logo_alt : ""}
+                  onChange={(e) => { update({ competition_logo_alt: e.target.value }); }}
+                  placeholder={t("Optional")}
+                />
+              </FieldRow>
+            )}
+          </div>
           <p className="mt-2 text-[11.5px] text-chrome-ink-3">
             {t("Optional: teams, houses or crews. Pick a team on a session to show it in the team's colours, and add a Teams section to show team cards. Deleting a team keeps its sessions.")}
           </p>

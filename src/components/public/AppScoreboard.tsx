@@ -8,15 +8,19 @@
  * rank order in the DOM (screen readers read 1st, 2nd, 3rd); only CSS `order`
  * moves the cards into podium positions. Renders nothing without teams. Reads
  * the theme CSS variables set by PageChrome; team glow follows the schedule's
- * glow setting. Export-safe.
+ * glow setting. The optional competition logo (Schedule tab → Teams) sits
+ * under the cards and comes and goes with the scoreboard. Export-safe.
  */
 
 import { glow, teamColor } from "@/lib/public/festival-style";
+import { cdnImage, handleImgVariantError } from "@/lib/public/image-cdn";
 import { rankTeams, type PublicSchedule, type PublicScheduleTeam } from "@/lib/public/schedule";
 import { cn } from "@/lib/utils";
 
 interface AppScoreboardProps {
   schedule: PublicSchedule;
+  /** Alt text for the competition logo when the schedule sets none (the page tagline). */
+  logoFallbackAlt?: string;
   className?: string;
 }
 
@@ -85,7 +89,7 @@ function TeamCard({
   );
 }
 
-export function AppScoreboard({ schedule, className }: AppScoreboardProps) {
+export function AppScoreboard({ schedule, logoFallbackAlt, className }: AppScoreboardProps) {
   const teams = rankTeams(schedule.teams);
   if (teams.length === 0) return null;
   const podium = teams.slice(0, 3);
@@ -115,6 +119,16 @@ export function AppScoreboard({ schedule, className }: AppScoreboardProps) {
             <TeamCard key={team.id} team={team} rank={index + 4} glowOn={schedule.teamGlow} />
           ))}
         </ol>
+      )}
+      {schedule.competitionLogo && (
+        <img
+          src={cdnImage(schedule.competitionLogo, { width: 800, profile: "nearLossless" })}
+          alt={schedule.competitionLogoAlt ?? logoFallbackAlt ?? ""}
+          decoding="async"
+          onError={handleImgVariantError(schedule.competitionLogo)}
+          data-competition-logo
+          className="mx-auto mt-6 h-auto max-h-28 w-full max-w-xs object-contain"
+        />
       )}
     </section>
   );

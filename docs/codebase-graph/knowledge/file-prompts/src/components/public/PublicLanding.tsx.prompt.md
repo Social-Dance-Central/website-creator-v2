@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanding.tsx",
   "purpose": "Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "5978bfa32e1f",
+  "reviewed_hash": "689c28fea936",
   "symbols": {
     "PublicLanding": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" blast_radius="medium" current_hash="5978bfa32e1f" review_status="verified">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" blast_radius="medium" current_hash="689c28fea936" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -63,6 +63,7 @@ App mode (`page.app_mode === true`): the home body is replaced by the hero (no s
 - -> src/lib/public/cta-props.ts::buildFloatingCtaProps (calls, medium)
 - -> src/lib/public/hero-visibility.ts::isHeroEffectivelyVisible (calls, medium)
 - -> src/lib/public/page-h1.ts::pageHasVisibleH1 (calls, medium)
+- -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
 - -> src/lib/public/schedule.ts::scheduleFromSections (calls, medium)
 - -> src/lib/public/section-navigation.ts::mainPageSections (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
@@ -76,8 +77,7 @@ App mode (`page.app_mode === true`): the home body is replaced by the hero (no s
 - -> src/components/public/hero/HeroBackground.tsx (imports, medium)
 - -> src/components/public/hero/HeroSection.tsx (imports, medium)
 - -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
-- -> src/components/public/PageChrome.tsx (imports, medium)
-- …and 20 more — query the graph parts for the full list
+- …and 22 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

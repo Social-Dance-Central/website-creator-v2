@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/public/AppScoreboard.tsx",
-  "purpose": "Render the app-mode home scoreboard: the top three teams as equal cards (team artwork background, rank, emblem, name, points), 1st centre, 2nd left, 3rd right.",
+  "purpose": "Render the app-mode home scoreboard: top three teams as equal cards (artwork, rank, emblem, name, points), 1st centre; optional competition logo below.",
   "confidence": "verified",
-  "reviewed_hash": "21b422ccd0bb",
+  "reviewed_hash": "b5bdf058b99c",
   "symbols": {
     "AppScoreboard": {
-      "purpose": "Equal team cards from a PublicSchedule (CSS order puts 1st in the centre; DOM stays in rank order); extra teams in a row below; null without teams.",
+      "purpose": "Equal team cards from a PublicSchedule (CSS order puts 1st in the centre; DOM stays in rank order); extra teams below, then the competition logo; null without teams.",
       "confidence": "verified"
     },
     "TeamCard": {
@@ -23,18 +23,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="21b422ccd0bb" review_status="verified">
+<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="b5bdf058b99c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Rendered by PublicLanding only when resolveAppConfig(page).teams (Admin → App mode → Teams & scores) and the page's schedule has teams. Points are edited in the Schedule tab → Teams.
+Rendered by PublicLanding only when resolveAppConfig(page).teams (Admin → App mode → Teams & scores) and the page's schedule has teams. Points are edited in the Schedule tab → Teams. The competition logo (schedule content `competition_logo` / `competition_logo_alt`, Schedule tab → Teams) renders under the cards via cdnImage; its alt falls back to `logoFallbackAlt` (PublicLanding passes the plain-text page tagline). It lives inside the scoreboard on purpose, so it disappears with it (plugin off or no teams).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] TeamCard — One equal-size team card: darkened team background artwork, rank badge, emblem, name, points. [verified]
-- [fn] AppScoreboard (exported) — Equal team cards from a PublicSchedule (CSS order puts 1st in the centre; DOM stays in rank order); extra teams in a row below; null without teams. [verified]
+- [fn] AppScoreboard (exported) — Equal team cards from a PublicSchedule (CSS order puts 1st in the centre; DOM stays in rank order); extra teams below, then the competition logo; null without teams. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -42,9 +42,12 @@ Rendered by PublicLanding only when resolveAppConfig(page).teams (Admin → App 
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/public/festival-style.ts::glow (calls, medium)
 - -> src/lib/public/festival-style.ts::teamColor (calls, medium)
+- -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
+- -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
 - -> src/lib/public/schedule.ts::rankTeams (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/lib/public/festival-style.ts (imports, medium)
+- -> src/lib/public/image-cdn.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -81,7 +84,7 @@ Rendered by PublicLanding only when resolveAppConfig(page).teams (Admin → App 
 No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-PublicLanding.app-mode.test.tsx (Teams & scores scoreboard).
+PublicLanding.app-mode.test.tsx (Teams & scores scoreboard, competition logo + alt fallback).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
