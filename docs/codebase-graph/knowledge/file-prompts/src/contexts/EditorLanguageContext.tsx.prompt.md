@@ -123,8 +123,8 @@
 - src/components/editor/panels/__tests__/SEOPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.test.tsx
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
-- src/components/editor/panels/pages/__tests__/PageDetail.app-title.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.floating-cta.test.tsx
+- src/components/editor/panels/pages/__tests__/PageDetail.page-title.test.tsx
 - src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx
 - src/contexts/__tests__/EditorLanguageContext.test.tsx
 <!-- AUTO:END test-files -->

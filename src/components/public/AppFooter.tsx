@@ -1,7 +1,7 @@
 /**
  * @file AppFooter.tsx
  * @description Compact app-mode footer (Settings → App → Footer: "Compact"):
- * the "Powered by Social Dance Central" badge (honours `show_footer_branding`) on
+ * the Social Dance Central logo badge (honours `show_footer_branding`) on
  * the left and round social-link buttons on the right. Rendered on the app home
  * screen instead of the full FooterSection; app sub-pages show no footer.
  * Reads the theme CSS variables set by PageChrome. Export-safe.
@@ -30,11 +30,9 @@ export function AppFooter({ page }: AppFooterProps) {
             href="https://socialdancecentral.com/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 text-xs font-semibold hover:opacity-80"
-            style={{ color: "var(--heading-color)" }}
+            className="flex shrink-0 items-center hover:opacity-80"
           >
-            <span className="whitespace-nowrap">Powered by</span>
-            <img src="/branding/sdc-logo.png" alt="Social Dance Central" className="h-6 w-auto" />
+            <img src="/branding/sdc-logo.png" alt="Social Dance Central" className="h-7 w-auto" />
           </a>
         ) : (
           <span />

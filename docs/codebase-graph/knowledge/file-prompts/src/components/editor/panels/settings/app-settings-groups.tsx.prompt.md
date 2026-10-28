@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/settings/app-settings-groups.tsx",
   "purpose": "Build the Settings tab's app-mode PanelGroups: App layout (home layout, menu style, header, footer, title glow) and App install (name, short name, icon, theme colour).",
   "confidence": "verified",
-  "reviewed_hash": "44657cc53e40",
+  "reviewed_hash": "6722295cd774",
   "symbols": {
     "buildAppSettingsGroups": {
       "purpose": "Return the two app-mode PanelGroups; values shown via resolveAppConfig defaults.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/settings/app-settings-groups.tsx" language="tsx" blast_radius="medium" current_hash="44657cc53e40" review_status="verified">
+<file_context path="src/components/editor/panels/settings/app-settings-groups.tsx" language="tsx" blast_radius="medium" current_hash="6722295cd774" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,7 +36,6 @@ Only mounted by SettingsPanel when page.app_mode === true. The app_mode switch i
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
-- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
@@ -44,7 +43,6 @@ Only mounted by SettingsPanel when page.app_mode === true. The app_mode switch i
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
-- -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/ColorField.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)

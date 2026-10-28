@@ -6,7 +6,7 @@
   "path": "src/components/public/PageChrome.tsx",
   "purpose": "Compose public-page providers, theme variables, navigation, one main landmark, footer, language controls and tracker-gated consent UI.",
   "confidence": "verified",
-  "reviewed_hash": "7f6b931ba39d",
+  "reviewed_hash": "e0415afab0a6",
   "symbols": {
     "PageChrome": {
       "purpose": "Render the shared public-page shell around host-owned content and CTA slots, preserving supplied navigation and language context.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="7f6b931ba39d" review_status="verified">
+<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="e0415afab0a6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

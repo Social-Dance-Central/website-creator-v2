@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/AppFooter.tsx",
-  "purpose": "Render the compact app-mode footer: Powered-by-SDC badge (honours show_footer_branding) plus round social-link buttons.",
+  "purpose": "Render the compact app-mode footer: SDC logo badge with no Powered-by text (honours show_footer_branding) plus round social-link buttons.",
   "confidence": "verified",
-  "reviewed_hash": "9f8298126892",
+  "reviewed_hash": "dab338c4fc45",
   "symbols": {
     "AppFooter": {
       "purpose": "Compact footer for the app home screen; returns null when there is neither badge nor socials.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppFooter.tsx" language="tsx" blast_radius="medium" current_hash="9f8298126892" review_status="verified">
+<file_context path="src/components/public/AppFooter.tsx" language="tsx" blast_radius="medium" current_hash="dab338c4fc45" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

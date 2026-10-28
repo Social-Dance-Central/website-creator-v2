@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "c5a13c147abf",
+  "reviewed_hash": "b242f9a4b4bb",
   "symbols": {
     "SectionPagePreview": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="c5a13c147abf" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="b242f9a4b4bb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,6 +55,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - -> src/hooks/public/use-style-settings.ts::useStyleSettings (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
+- -> src/lib/public/app-config.ts::showsPageTitle (calls, medium)
 - -> src/lib/public/blog-posts.ts::formatBlogDate (calls, medium)
 - -> src/lib/public/blog-posts.ts::publishedBlogPostsNewestFirst (calls, medium)
 - -> src/lib/public/cta-props.ts::buildBottomCtaProps (calls, medium)
@@ -62,6 +63,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - -> src/lib/public/page-h1.ts::pageHasVisibleH1 (calls, medium)
 - -> src/lib/public/rich-text.ts::hasPlainText (calls, medium)
 - -> src/lib/public/section-navigation.ts::findSubPageSection (calls, medium)
+- -> src/lib/public/section-navigation.ts::parentPageSlug (calls, medium)
 - -> src/lib/public/section-navigation.ts::subPageChildSections (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
 - -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
@@ -73,9 +75,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/build-section-blocks.tsx (imports, medium)
 - -> src/components/public/FloatingCTA.tsx (imports, medium)
-- -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
-- -> src/components/public/PageChrome.tsx (imports, medium)
-- …and 20 more — query the graph parts for the full list
+- …and 22 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

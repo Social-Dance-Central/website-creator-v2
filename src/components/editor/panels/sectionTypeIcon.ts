@@ -35,6 +35,7 @@ import {
   SquareDashed,
   CalendarDays,
   Shield,
+  LayoutList,
   // section-scaffold:icon-import
   Files,
   type LucideIcon,
@@ -71,6 +72,7 @@ const ICON_MAP = {
   SquareDashed,
   CalendarDays,
   Shield,
+  LayoutList,
   // section-scaffold:icon-entry
 } satisfies Record<SectionIconName, LucideIcon>;
 

@@ -3,13 +3,13 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/components/editor/panels/pages/app-title-group.tsx",
-  "purpose": "Build PageDetail's app-mode Page title PanelGroup (show_page_title toggle + page_subtitle input on the page node content).",
-  "confidence": "verified",
-  "reviewed_hash": "a89477273245",
+  "path": "src/components/editor/panels/pages/page-title-group.tsx",
+  "purpose": "PageDetail's Page title group for any site: show/hide the visible sub-page title, subtitle, and the site-wide title glow.",
+  "confidence": "heuristic",
+  "reviewed_hash": "10b7b96252ef",
   "symbols": {
-    "buildAppTitleGroup": {
-      "purpose": "Return the Page title PanelGroup; writes show_page_title / page_subtitle via updateContent.",
+    "buildPageTitleGroup": {
+      "purpose": "Build the Page title PanelGroup writing show_page_title/page_subtitle to the node and app_title_glow to the page.",
       "confidence": "verified"
     }
   },
@@ -19,28 +19,35 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/app-title-group.tsx" language="tsx" blast_radius="medium" current_hash="a89477273245" review_status="verified">
+<file_context path="src/components/editor/panels/pages/page-title-group.tsx" language="tsx" blast_radius="medium" current_hash="10b7b96252ef" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Default shown state comes from showsPageTitle (on in app mode, off for websites).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildAppTitleGroup (exported) — Return the Page title PanelGroup; writes show_page_title / page_subtitle via updateContent. [verified]
+- [fn] buildPageTitleGroup (exported) — Build the Page title PanelGroup writing show_page_title/page_subtitle to the node and app_title_glow to the page. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
+- -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
+- -> src/lib/public/app-config.ts::showsPageTitle (calls, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
+- -> src/lib/public/app-config.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -60,7 +67,6 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Only rendered for routable page nodes when page.app_mode === true.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -74,7 +80,6 @@
 No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-src/components/editor/panels/pages/__tests__/PageDetail.app-title.test.tsx
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

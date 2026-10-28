@@ -3,9 +3,9 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/components/editor/panels/pages/__tests__/PageDetail.app-title.test.tsx",
-  "purpose": "Verify PageDetail's app-mode Page title group toggles show_page_title and edits page_subtitle.",
-  "confidence": "verified",
+  "path": "src/components/editor/panels/pages/__tests__/PageDetail.page-title.test.tsx",
+  "purpose": "Tests PageDetail's Page title group for websites and app mode: toggle, subtitle and site-wide glow writes.",
+  "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -13,7 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/__tests__/PageDetail.app-title.test.tsx" language="tsx" template="light">
+<file_context path="src/components/editor/panels/pages/__tests__/PageDetail.page-title.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

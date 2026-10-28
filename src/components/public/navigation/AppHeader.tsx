@@ -1,9 +1,10 @@
 /**
  * @file AppHeader.tsx
- * @description App-mode sub-page header (Settings → App → Sub-page header: "App"):
- * a sticky bar with a back button on the left and the logo centred, both returning
- * to the app's home screen (the pages menu). Replaces the site navbar on app-mode
- * sub-pages — the home menu IS the navigation, so there is no hamburger menu.
+ * @description App-mode sub-page header (Settings → App → Page header: "App"):
+ * a sticky bar with a back button on the left and the logo centred. The back
+ * button returns to the parent page (or home for a top-level page); the logo always
+ * returns home. Replaces the site navbar on app-mode sub-pages — the menus ARE the
+ * navigation, so there is no hamburger menu.
  * Same home-navigation semantics as NavigationHeader's logo: switches the editor
  * preview pane, or a react-router <Link to="/"> on the published site. Export-safe.
  */
@@ -17,6 +18,8 @@ interface AppHeaderProps {
   logoAlt?: string;
   /** Fallback text when there is no logo. */
   title?: string;
+  /** Slug of the parent page the back button returns to; null/omitted = home. */
+  backSlug?: string | null;
   backgroundColor: string;
   textColor: string;
   isPreview?: boolean;
@@ -27,6 +30,7 @@ export function AppHeader({
   logo,
   logoAlt,
   title,
+  backSlug = null,
   backgroundColor,
   textColor,
   isPreview = false,
@@ -45,13 +49,13 @@ export function AppHeader({
   );
 
   const homeClass = "flex items-center justify-center rounded-full transition-opacity hover:opacity-80";
-  const goHome = (child: React.ReactNode, className: string, label: string) =>
+  const goTo = (slug: string | null, child: React.ReactNode, className: string, label: string) =>
     isPreview && onPreviewNavigate ? (
-      <button type="button" aria-label={label} className={className} onClick={() => { onPreviewNavigate(null); }}>
+      <button type="button" aria-label={label} className={className} onClick={() => { onPreviewNavigate(slug); }}>
         {child}
       </button>
     ) : (
-      <Link to="/" aria-label={label} className={className}>
+      <Link to={slug ? `/${slug}` : "/"} aria-label={label} className={className}>
         {child}
       </Link>
     );
@@ -68,9 +72,9 @@ export function AppHeader({
     >
       <div className="relative mx-auto flex h-16 max-w-4xl items-center justify-center px-4">
         <div className="absolute left-3">
-          {goHome(<ArrowLeft className="h-6 w-6" />, `${homeClass} h-10 w-10`, "Back to home")}
+          {goTo(backSlug, <ArrowLeft className="h-6 w-6" />, `${homeClass} h-10 w-10`, backSlug ? "Back" : "Back to home")}
         </div>
-        {goHome(logoNode, homeClass, "Home")}
+        {goTo(null, logoNode, homeClass, "Home")}
       </div>
     </header>
   );

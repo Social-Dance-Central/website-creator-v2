@@ -75,6 +75,9 @@ export interface PageChromeProps {
    *  "home" (the pages menu) or "subpage". Selects the app header / compact footer
    *  per Settings → App (resolveAppConfig). */
   appScreen?: "home" | "subpage";
+  /** Sub-pages: slug of the parent page the app-style header's back button opens
+   *  (null = home). */
+  backSlug?: string | null;
 }
 
 export function PageChrome({
@@ -96,6 +99,7 @@ export function PageChrome({
   floatingCta,
   firstSectionFlush = !isHeroEffectivelyVisible(page),
   appScreen,
+  backSlug = null,
 }: PageChromeProps) {
   // App mode: sub-pages get the app header (back + centred logo) instead of the
   // navbar, and the compact footer replaces the full one (home only — app
@@ -132,6 +136,7 @@ export function PageChrome({
           logo={colors.logo}
           logoAlt={page.logo_alt}
           title={app.name}
+          backSlug={backSlug}
           backgroundColor={toCSS(colors.nav)}
           textColor={toCSS(colors.navText)}
           isPreview={isPreview}

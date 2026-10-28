@@ -259,6 +259,7 @@ export function PublicLanding({
         effectiveColors={colors}
         styleSettings={styleSettings}
         menuStyle={app.menuStyle}
+        menuDepth={app.menuDepth}
         className={cn(appScoreboard && "pt-4", appOverlay && "pb-4")}
       />
     </div>

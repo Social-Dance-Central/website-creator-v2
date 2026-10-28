@@ -153,6 +153,9 @@ describe("PublicLanding — app mode look options", () => {
     expect(overlay).not.toBeNull();
     expect(overlay?.querySelector("[data-app-menu]")).not.toBeNull();
     expect(overlay?.querySelector("[data-app-footer]")).not.toBeNull();
+    // Badge is just the SDC logo (no "Powered by" text — it doesn't fit the compact bar).
+    expect(screen.getByRole("link", { name: "Social Dance Central" })).toHaveAttribute("href", "https://socialdancecentral.com/");
+    expect(screen.queryByText("Powered by")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "whatsapp" })).toHaveAttribute("href", "https://chat.whatsapp.com/x");
     // The compact footer replaces the full one.
     expect(document.querySelectorAll("footer")).toHaveLength(1);

@@ -46,12 +46,12 @@ describe("SettingsPanel — app groups", () => {
     expect(updatePage).toHaveBeenCalledWith({ app_home_layout: "overlay" });
     await user.click(screen.getByRole("radio", { name: "Outline" }));
     expect(updatePage).toHaveBeenCalledWith({ app_menu_style: "outline" });
+    await user.click(screen.getByRole("radio", { name: "Top-level only" }));
+    expect(updatePage).toHaveBeenCalledWith({ app_menu_depth: "top" });
     await user.click(screen.getByRole("radio", { name: "Menu bar" }));
     expect(updatePage).toHaveBeenCalledWith({ app_header_style: "site" });
     await user.click(screen.getByRole("radio", { name: "Full" }));
     expect(updatePage).toHaveBeenCalledWith({ app_footer_style: "full" });
-    await user.click(screen.getByRole("switch", { name: "Page title glow" }));
-    expect(updatePage).toHaveBeenCalledWith({ app_title_glow: true });
   });
 
   it("writes the install fields", async () => {

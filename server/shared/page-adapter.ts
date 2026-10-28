@@ -222,7 +222,7 @@ export const SETTINGS_JSONB_FIELDS = [
   // App mode (home page = menu of pages; editor preview locked to phone) and its
   // look/install settings (Settings tab → App).
   "app_mode",
-  "app_home_layout", "app_menu_style", "app_header_style", "app_footer_style",
+  "app_home_layout", "app_menu_style", "app_menu_depth", "app_header_style", "app_footer_style",
   "app_title_glow", "app_teams", "app_name", "app_short_name", "app_icon", "app_theme_color",
   "nav_dropdown_parent_link",
   // Navbar personalisation (Branding → Navbar). Flat nav_* fields; nav colours

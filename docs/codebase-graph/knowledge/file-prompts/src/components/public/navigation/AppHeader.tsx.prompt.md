@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/AppHeader.tsx",
   "purpose": "Render the app-mode sub-page header: sticky bar with a back button and centred logo, both returning to the app home screen.",
   "confidence": "verified",
-  "reviewed_hash": "e7bbb1fa8603",
+  "reviewed_hash": "59c9273901a6",
   "symbols": {
     "AppHeader": {
       "purpose": "Back + centred-logo header; preview switches pane via onPreviewNavigate(null), published uses <Link to='/'>.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/AppHeader.tsx" language="tsx" blast_radius="medium" current_hash="e7bbb1fa8603" review_status="verified">
+<file_context path="src/components/public/navigation/AppHeader.tsx" language="tsx" blast_radius="medium" current_hash="59c9273901a6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

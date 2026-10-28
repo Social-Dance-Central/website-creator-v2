@@ -1,5 +1,5 @@
 /**
- * PageDetail — app-mode "Page title" group (show title + subtitle on the page node).
+ * PageDetail — "Page title" group (show title + subtitle on the page node, site-wide glow).
  */
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -23,23 +23,34 @@ const node = (content: Record<string, unknown> = {}) =>
     content,
   }) as unknown as Section;
 
-function renderDetail(n: Section, appMode: boolean, updateSection = vi.fn()) {
+function renderDetail(n: Section, appMode: boolean, updateSection = vi.fn(), updatePage = vi.fn()) {
   const page = { id: "p", owner_id: "o", title: "BB26", app_mode: appMode, sections: [n] } as unknown as Page;
   const store = {
-    getState: () => ({ updateSection, updateSectionContent: vi.fn(), updatePage: vi.fn(), deletePageNode: vi.fn() }),
+    getState: () => ({ updateSection, updateSectionContent: vi.fn(), updatePage, deletePageNode: vi.fn() }),
   } as unknown as EditorStoreApi;
   render(
     <EditorLanguageProvider>
       <PageDetail node={n} page={page} allNodes={[n]} attachedContent={[]} storeApi={store} onBack={vi.fn()} onDuplicate={vi.fn()} />
     </EditorLanguageProvider>,
   );
-  return { updateSection };
+  return { updateSection, updatePage };
 }
 
-describe("PageDetail — app page title", () => {
-  it("is not offered for regular websites", () => {
-    renderDetail(node(), false);
-    expect(screen.queryByText("Page title")).not.toBeInTheDocument();
+describe("PageDetail — page title", () => {
+  it("is offered to regular websites, off by default", async () => {
+    const user = userEvent.setup();
+    const { updateSection } = renderDetail(node(), false);
+    expect(screen.getByText("Hidden")).toBeInTheDocument();
+    await user.click(screen.getByRole("switch", { name: "Show page title" }));
+    expect(updateSection).toHaveBeenCalledWith("anchor", { content: { show_page_title: true } });
+  });
+
+  it("writes the site-wide title glow", async () => {
+    const user = userEvent.setup();
+    const { updatePage } = renderDetail(node(), false);
+    await user.click(screen.getByText("Page title"));
+    await user.click(screen.getByRole("switch", { name: "Title glow" }));
+    expect(updatePage).toHaveBeenCalledWith({ app_title_glow: true });
   });
 
   it("toggles the visible title and edits the subtitle in app mode", async () => {

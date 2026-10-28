@@ -123,4 +123,29 @@ describe("SectionPagePreview — app mode", () => {
     expect(document.querySelector("[data-app-header]")).toBeNull();
     expect(screen.getByRole("heading", { level: 1 }).className).toContain("sr-only");
   });
+
+  it("sends the back button to the parent page when there is one", () => {
+    const parent = { ...NODE, id: "node-info", label: "Info", page_slug: "info", content: {} } as unknown as Section;
+    const page = makePage({}, { ...NODE, parent_section_id: "node-info" } as unknown as Section);
+    renderSub({ ...page, sections: [parent, ...(page.sections ?? [])] } as Page);
+    expect(screen.getByRole("link", { name: "Back" })).toHaveAttribute("href", "/info");
+  });
+});
+
+describe("SectionPagePreview — website opt-ins", () => {
+  const web = (overrides: Partial<Page> = {}, node: Section = NODE) => makePage({ app_mode: false, ...overrides }, node);
+
+  it("shows the visible page title when the page turns it on", () => {
+    renderSub(web({ app_title_glow: true }, { ...NODE, content: { show_page_title: true } } as unknown as Section));
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(h1.className).not.toContain("sr-only");
+    expect(h1.style.textShadow).toContain("--glow-color");
+  });
+
+  it("ignores the app header and compact footer settings (app mode only)", () => {
+    renderSub(web({ app_header_style: "app", app_footer_style: "compact" }));
+    expect(document.querySelector("[data-app-header]")).toBeNull();
+    expect(document.querySelector("[data-app-footer]")).toBeNull();
+    expect(document.querySelector("footer")).not.toBeNull();
+  });
 });

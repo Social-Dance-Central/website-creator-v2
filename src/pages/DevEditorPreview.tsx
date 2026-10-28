@@ -302,15 +302,64 @@ function applyAppHarness(page: Page): Page {
   } as Page;
 }
 
+/**
+ * Page-menu harness: `?pagemenu=1` adds an "Info" page with "Venue" and "FAQ"
+ * sub-pages. `?pagemenu=app` also turns app mode on and adds the (app-only) Page
+ * menu sections: one on the home page and one on Info (its sub-pages). Separate
+ * from `?app=1` above, which replaces the sample's pages with its own.
+ * `&slug=<page>` opens a sub-page in the preview (e.g. `&slug=info`).
+ */
+function buildPageMenuDemo(): { sections: Section[]; app: boolean } | null {
+  if (typeof window === "undefined") return null;
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("pagemenu") == null) return null;
+  const node = (id: string, label: string, slug: string, sort: number, extra: Record<string, unknown> = {}) =>
+    ({ id, type: "metadata", label, show: true, sort_order: sort, layout: "card", navigation_mode: "page", page_slug: slug, content: {}, ...extra }) as unknown as Section;
+  const onPage = (id: string, type: string, label: string, parent: string, sort: number, content: Record<string, unknown>) =>
+    ({ id, type, label, show: true, sort_order: sort, layout: "card", navigation_mode: "hidden", hidden_location: "parent", hidden_parent_id: parent, content }) as unknown as Section;
+  const app = params.get("pagemenu") === "app";
+  const pageMenus: Section[] = app
+    ? [
+        { id: "pm-home", type: "page_menu", label: "Explore", show: true, sort_order: 2, layout: "card", navigation_mode: "menu", content: { menu_style: "theme" } } as unknown as Section,
+        onPage("pm-info", "page_menu", "Info menu", "node-info", 53, { menu_style: "glass" }),
+      ]
+    : [];
+  return {
+    app,
+    sections: [
+      node("node-info", "Info", "info", 50, { content: { page_subtitle: "Everything you need to know" } }),
+      node("node-venue", "Venue", "venue", 51, { parent_section_id: "node-info" }),
+      node("node-faq", "FAQ", "faq", 52, { parent_section_id: "node-info" }),
+      onPage("venue-about", "about", "Getting there", "node-venue", 54, { text: "<p>Metro L3, Paral·lel.</p>" }),
+      ...pageMenus,
+    ],
+  };
+}
+
 export default function DevEditorPreview() {
   const storeApiRef = useRef<EditorStoreApi | null>(null);
   if (!storeApiRef.current) {
     storeApiRef.current = createEditorStore();
-    const extraSections = [buildGallerySection(), buildTicketTailorSection()].filter(
-      (s): s is Section => s !== null,
+    const pageMenuDemo = buildPageMenuDemo();
+    const extraSections = [
+      buildGallerySection(),
+      buildTicketTailorSection(),
+      ...(pageMenuDemo?.sections ?? []),
+    ].filter((s): s is Section => s !== null);
+    // `&app_<field>=<value>` sets any app_* page field (e.g. app_menu_depth=top,
+    // app_header_style=app); "true"/"false" become booleans.
+    const appFields = Object.fromEntries(
+      [...new URLSearchParams(window.location.search)]
+        .filter(([key]) => key.startsWith("app_"))
+        .map(([key, value]) => [key, value === "true" ? true : value === "false" ? false : value]),
     );
-    const page = extraSections.length
-      ? ({ ...SAMPLE_PAGE, sections: [...(SAMPLE_PAGE.sections ?? []), ...extraSections] } as unknown as Page)
+    const page = extraSections.length || Object.keys(appFields).length
+      ? ({
+          ...SAMPLE_PAGE,
+          ...(pageMenuDemo?.app ? { app_mode: true } : {}),
+          ...appFields,
+          sections: [...(SAMPLE_PAGE.sections ?? []), ...extraSections],
+        } as unknown as Page)
       : SAMPLE_PAGE;
     storeApiRef.current.getState().setPage(applyAppHarness(page));
     // Dev harness has no auth; flag admin so admin-only chrome (e.g. the
@@ -322,6 +371,8 @@ export default function DevEditorPreview() {
     const params = new URLSearchParams(window.location.search);
     const tab = params.get("tab");
     if (tab) useUIStore.getState().setActiveTab(tab);
+    const slug = params.get("slug");
+    if (slug) useUIStore.getState().setPreviewSlug(slug);
     // Optional `?chrome-theme=dark|light` to preview the chrome dark toggle.
     const chromeTheme = params.get("chrome-theme");
     if (chromeTheme === "dark" || chromeTheme === "light") {

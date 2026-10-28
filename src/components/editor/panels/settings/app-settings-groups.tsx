@@ -1,7 +1,9 @@
 /**
  * @file app-settings-groups.tsx
  * @description Settings tab's app-mode groups (only shown when `page.app_mode`):
- *  - "App layout"  — home layout, menu button style, sub-page header, footer, title glow
+ *  - "App layout"  — home layout, which pages the home menu lists, menu button style,
+ *    sub-page header, footer (the title glow lives with the site-wide page title:
+ *    Pages → page → Page title)
  *  - "App install" — name, home-screen name, icon and theme colour used to make the
  *    exported site installable on phones (manifest + icons + offline worker).
  * Defaults come from resolveAppConfig so the panel shows exactly what renders.
@@ -12,7 +14,6 @@ import { Input } from "@/components/ui/input";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
-import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { ColorField } from "@/components/editor/shared/ColorField";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { i18nextEditor } from "@/i18n/i18n";
@@ -21,6 +22,7 @@ import {
   type AppFooterStyle,
   type AppHeaderStyle,
   type AppHomeLayout,
+  type AppMenuDepth,
   type AppMenuStyle,
 } from "@/lib/public/app-config";
 import type { Page } from "@/types";
@@ -63,6 +65,20 @@ export function buildAppSettingsGroups(page: Page, updatePage: (updates: Partial
           ]}
         />
       </FieldRow>
+      <FieldRow
+        label={t("Home menu")}
+        help={t("Top-level only lists the main pages; add a Page menu section to a page to list its sub-pages.")}
+      >
+        <ChromeSegmented<AppMenuDepth>
+          ariaLabel={t("Home menu")}
+          value={app.menuDepth}
+          onChange={(v) => { updatePage({ app_menu_depth: v }); }}
+          options={[
+            { value: "all", label: t("All pages") },
+            { value: "top", label: t("Top-level only") },
+          ]}
+        />
+      </FieldRow>
       <FieldRow label={t("Page header")} help={t("App shows a back button and your logo centred on every page.")}>
         <ChromeSegmented<AppHeaderStyle>
           ariaLabel={t("Page header")}
@@ -85,12 +101,9 @@ export function buildAppSettingsGroups(page: Page, updatePage: (updates: Partial
           ]}
         />
       </FieldRow>
-      <ChromeSwitchRow
-        label={t("Page title glow")}
-        help={t("Adds a neon glow to page titles, tinted with your glow colour.")}
-        checked={app.titleGlow}
-        onChange={(v) => { updatePage({ app_title_glow: v }); }}
-      />
+      <p className="text-[11px] text-chrome-ink-3">
+        {t("Page titles and their glow: Pages → a page → Page title.")}
+      </p>
     </PanelGroup>,
 
     <PanelGroup

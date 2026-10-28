@@ -38,6 +38,7 @@ export const SECTION_LOADERS = {
   [SECTION_TYPE.SCHEDULE]: () => import("./ScheduleSection"),
   [SECTION_TYPE.TEAMS]: () => import("./TeamsSection"),
   [SECTION_TYPE.SESSION_LIST]: () => import("./SessionListSection"),
+  [SECTION_TYPE.PAGE_MENU]: () => import("./PageMenuSection"),
   // section-scaffold:public-loader
 } satisfies Record<RenderedSectionType, () => Promise<unknown>>;
 
@@ -66,6 +67,7 @@ export const HeroBlockSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.HERO
 export const ScheduleSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.SCHEDULE]);
 export const TeamsSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.TEAMS]);
 export const SessionListSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.SESSION_LIST]);
+export const PageMenuSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.PAGE_MENU]);
 // section-scaffold:public-component
 
 let sectionChunksWarmed = false;

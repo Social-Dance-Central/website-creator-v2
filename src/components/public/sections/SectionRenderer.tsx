@@ -47,6 +47,7 @@ import {
 import { scheduleFromSections, toSchedule, toSessionListItems } from "@/lib/public/schedule";
 import { resolveAppConfig } from "@/lib/public/app-config";
 import { SECTION_TYPE } from "@/constants/section-types";
+import { pageMenuParentId } from "@/components/public/navigation/build-nav-items";
 import {
   AboutSection,
   AttributesSection,
@@ -74,6 +75,7 @@ import {
   ScheduleSection,
   TeamsSection,
   SessionListSection,
+  PageMenuSection,
   // section-scaffold:public-import
 } from "./section-loaders";
 
@@ -466,6 +468,22 @@ export function SectionRenderer({
           <SessionListSection
             schedule={scheduleFromSections(page?.sections, { teams: teamsOn })}
             items={toSessionListItems(readArr(c, "entries"))}
+          />
+        );
+      }
+
+      case SECTION_TYPE.PAGE_MENU: {
+        const c = sectionFields(section, type);
+        const style = readStr(c, "menu_style");
+        if (!page) return null;
+        return (
+          <PageMenuSection
+            parentId={pageMenuParentId(section, readStr(c, "source"))}
+            menuStyle={style === "glass" || style === "outline" ? style : "theme"}
+            page={page}
+            sections={page.sections ?? []}
+            effectiveColors={effectiveColors}
+            styleSettings={styleSettings}
           />
         );
       }
