@@ -302,6 +302,23 @@ describe("SectionRenderer — festival sections", () => {
     expect(teams.container.querySelector("[data-team]")).toBeNull();
   });
 
+  it("offers my-schedule bookmarks by default, and none with the My schedule plugin off", async () => {
+    const on = await renderWithPage(makeSection(SECTION_TYPE.SCHEDULE, FESTIVAL_CONTENT, { id: "sched" }), { app_mode: true });
+    await waitFor(() => {
+      expect(on.getByRole("button", { name: /^My schedule/ })).toBeInTheDocument();
+    });
+    on.unmount();
+
+    const off = await renderWithPage(
+      makeSection(SECTION_TYPE.SCHEDULE, FESTIVAL_CONTENT, { id: "sched" }),
+      { app_mode: true, app_my_schedule: false },
+    );
+    await waitFor(() => {
+      expect(off.container.querySelector('[data-schedule-session="styling"]')).not.toBeNull();
+    });
+    expect(off.queryByRole("button", { name: /^My schedule/ })).not.toBeInTheDocument();
+  });
+
   it("renders teams from the page's schedule", async () => {
     const { container } = await renderWithPage(makeSection(SECTION_TYPE.TEAMS, {}, { id: "fac" }));
     await waitFor(() => {

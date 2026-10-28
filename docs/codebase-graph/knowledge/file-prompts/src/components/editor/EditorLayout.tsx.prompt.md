@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorLayout.tsx",
   "purpose": "Coordinate editor saving, backup recovery, publishing, persistent recovery controls, and (C4c/C4d) the collab sync-status + presence indicators.",
   "confidence": "verified",
-  "reviewed_hash": "1326cce3706c",
+  "reviewed_hash": "d4f1abd4306f",
   "symbols": {
     "EditorLayout": {
       "purpose": "Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="high" current_hash="1326cce3706c" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="high" current_hash="d4f1abd4306f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -72,6 +72,7 @@
 - -> src/i18n/EditorI18nProvider.tsx::EditorI18nProvider (calls, medium)
 - -> src/lib/editor/history.ts::trackSaveMarker (calls, medium)
 - -> src/lib/editor/history.ts::unsavedCount (calls, medium)
+- -> src/lib/public/app-plugins.ts::enabledPlugins (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/store/chrome-theme.ts (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
@@ -83,8 +84,7 @@
 - -> src/components/editor/DiscardChangesDialog.tsx (imports, medium)
 - -> src/components/editor/EditorErrorBoundary.tsx (imports, medium)
 - -> src/components/editor/EditorSidebar.tsx (imports, medium)
-- -> src/components/editor/EditorStatusBar.tsx (imports, medium)
-- …and 22 more — query the graph parts for the full list
+- …and 24 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

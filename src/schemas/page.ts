@@ -314,9 +314,13 @@ export const pageSchema = z.object({
   // Site-wide despite the `app_` prefix: neon glow on the visible page titles any
   // site can show (Pages → page → Page title).
   app_title_glow: z.boolean().optional(),
-  // Teams & scores (Admin → App mode): team-styled schedule cards, the Teams
-  // section and the home-screen scoreboard. Off unless explicitly enabled.
+  // App-mode plugins (Admin → App mode → Plugins), one switch each; unset = the
+  // plugin's default (src/lib/public/app-plugins.ts). Read through isPluginEnabled.
+  // Teams & scores: team-styled schedule cards, the Teams section and the
+  // home-screen scoreboard. Off by default.
   app_teams: z.boolean().optional(),
+  // My schedule: session bookmarks + the share-to-Instagram story image. On by default.
+  app_my_schedule: z.boolean().optional(),
   app_name: z.string().optional(),
   app_short_name: z.string().optional(),
   app_icon: z.string().optional(),

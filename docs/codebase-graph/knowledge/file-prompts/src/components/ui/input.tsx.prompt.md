@@ -82,7 +82,7 @@
 - <- src/components/editor/section-editors/ImageSectionEditor.tsx::ImageSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/InfoEditor.tsx::InfoEditor (calls, medium)
 - <- src/components/editor/section-editors/LocationEditor.tsx::LocationEditor (calls, medium)
-- …and 72 more — query the graph parts for the full list
+- …and 74 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

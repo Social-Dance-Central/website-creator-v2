@@ -134,8 +134,10 @@ export function SectionRenderer({
   // any grid card; the grid-based sections additionally use cardColumns to thin
   // their inner column count at the narrowest (3/4-up) widths.
   const isHalfWidth = cardColumns != null;
-  // Teams & scores (Admin → App mode): when off, team data renders nowhere.
-  const teamsOn = resolveAppConfig(page ?? {}).teams;
+  // App-mode plugins (Admin → App mode → Plugins). Teams & scores off: team data
+  // renders nowhere. My schedule off: no bookmarks and no share image.
+  const app = resolveAppConfig(page ?? {});
+  const teamsOn = app.teams;
 
   function renderContent() {
     // Switching on the local (not `section.type`) is what lets each case narrow the
@@ -436,6 +438,8 @@ export function SectionRenderer({
         return (
           <ScheduleSection
             sectionId={section.id}
+            shareEyebrow={app.name}
+            shareImages={{ logo: page?.logo, background: page?.hero_image_mobile || page?.hero_image }}
             schedule={toSchedule({
               days: readArr(c, "days"),
               rooms: readArr(c, "rooms"),
@@ -444,7 +448,7 @@ export function SectionRenderer({
               teams: teamsOn ? readArr(c, "teams") : [],
               all_rooms_label: readStr(c, "all_rooms_label"),
               show_legend: readBool(c, "show_legend"),
-              enable_bookmarks: readBool(c, "enable_bookmarks"),
+              enable_bookmarks: app.mySchedule && readBool(c, "enable_bookmarks") !== false,
               team_glow: readBool(c, "team_glow"),
               artists: readArr(c, "artists"),
             })}

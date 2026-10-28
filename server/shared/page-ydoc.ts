@@ -51,7 +51,8 @@ export type SectionLike = Record<string, unknown>;
 /** Wire/storage schema shared by the browser and collaboration service. */
 export const COLLAB_YDOC_SCHEMA_VERSION = 6;
 
-const META_KEY = "meta" as const;
+/** The Y.Map holding every own Page field except `sections`. */
+export const META_KEY = "meta" as const;
 const SECTIONS_KEY = "sections" as const;
 const STRUCTURED_META_KEYS = new Set(["translations"]);
 const STRUCTURED_SECTION_KEYS = new Set(["content"]);

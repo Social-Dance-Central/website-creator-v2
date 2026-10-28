@@ -114,7 +114,7 @@ describe("AddSectionDialog", () => {
     });
 
     it("offers them on an app-mode site with Teams & scores on", () => {
-      render(<AddSectionDialog open appMode appTeams onAdd={vi.fn()} onOpenChange={vi.fn()} />);
+      render(<AddSectionDialog open appMode plugins={new Set(["teams"])} onAdd={vi.fn()} onOpenChange={vi.fn()} />);
       for (const text of FESTIVAL_DESCRIPTIONS) expect(screen.getByText(text)).toBeInTheDocument();
     });
 

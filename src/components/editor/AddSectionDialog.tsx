@@ -19,6 +19,7 @@ import { sectionTypesByCategory } from "@/constants/section-types";
 import { getSectionTypeIcon } from "@/components/editor/panels/sectionTypeIcon";
 import { getSectionTileClass } from "@/components/editor/panels/sectionVisual";
 import { cn } from "@/lib/utils";
+import type { AppPluginId } from "@/lib/public/app-plugins";
 import type { SectionType } from "@/types";
 
 export function AddSectionDialog({
@@ -26,15 +27,15 @@ export function AddSectionDialog({
   onOpenChange,
   onAdd,
   appMode = false,
-  appTeams = false,
+  plugins,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onAdd: (type: SectionType) => void;
   /** App-mode pages also offer the festival-app section types. */
   appMode?: boolean;
-  /** Teams & scores on: also offer the Teams section. */
-  appTeams?: boolean;
+  /** Live app-mode plugins (`enabledPlugins(page)`): also offer their section types. */
+  plugins?: ReadonlySet<AppPluginId>;
 }) {
   const { t } = useTranslation("editor");
   const [query, setQuery] = useState("");
@@ -43,7 +44,7 @@ export function AddSectionDialog({
   // Filter within each category, then drop empty categories.
   const groups = useMemo(
     () =>
-      Object.entries(sectionTypesByCategory(appMode, appTeams))
+      Object.entries(sectionTypesByCategory(appMode, plugins))
         .map(
           ([category, types]) =>
             [
@@ -57,7 +58,7 @@ export function AddSectionDialog({
             ] as const,
         )
         .filter(([, types]) => types.length > 0),
-    [q, appMode, appTeams],
+    [q, appMode, plugins],
   );
 
   const close = (v: boolean) => {

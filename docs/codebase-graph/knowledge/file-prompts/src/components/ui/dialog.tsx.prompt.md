@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/dialog.tsx" language="tsx" blast_radius="medium" current_hash="5c43cd42b096" review_status="verified">
+<file_context path="src/components/ui/dialog.tsx" language="tsx" blast_radius="high" current_hash="5c43cd42b096" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -93,10 +93,12 @@
 - <- src/components/editor/panels/pages/AddPageDialog.tsx::AddPageDialog (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/public/sections/ScheduleSection.tsx::SessionDialog (calls, medium)
+- <- src/components/public/sections/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
 - <- src/components/editor/AddSectionDialog.tsx (imports, medium)
 - <- src/components/editor/panels/pages/AddPageDialog.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
 - <- src/components/public/sections/ScheduleSection.tsx (imports, medium)
+- <- src/components/public/sections/ShareScheduleDialog.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

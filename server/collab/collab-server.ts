@@ -40,6 +40,7 @@ import {
   persistYDoc,
   resolveSessionAuthority,
 } from "./document-persistence.js";
+import { guardAdminOnlyFields } from "./admin-only-fields.js";
 import { projectYDocToNormalized, type ProjectionResult } from "./projection.js";
 import { captureCollabOnce } from "./telemetry.js";
 import { getLogger } from "../shared/logger.js";
@@ -47,6 +48,8 @@ import { getLogger } from "../shared/logger.js";
 /** Context attached to an authenticated connection (returned by onAuthenticate). */
 export interface CollabContext {
   userId: string;
+  /** SDC admin (`user_roles`), resolved server-side at authentication; false when the lookup fails. */
+  isAdmin: boolean;
   accessToken: string;
   authorizedAt: number;
   pageId: string;
@@ -56,6 +59,7 @@ export interface CollabContext {
 
 export interface AuthorizedPageContext {
   userId: string;
+  isAdmin: boolean;
   accessToken: string;
   authorizedAt: number;
   pageId: string;
@@ -565,9 +569,27 @@ export function makeAuthorizePage(deps: {
       throw new UnauthorizedError();
     }
 
-    // d. Success — attach the authenticated user to the connection context.
-    log.info({ pageId, userId }, "collab page auth granted");
-    return { userId, accessToken: token, authorizedAt: Date.now(), pageId, presence };
+    // d. Admin role, for the admin-only page fields (admin-only-fields.ts). Fails
+    // closed to a non-admin: the connection is still allowed to edit the page.
+    let isAdmin = false;
+    try {
+      const { data, error } = await withServerDeadline(
+        (signal) => executeAbortableQuery(
+          client.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle(),
+          signal,
+        ),
+        operationTimeoutMs,
+        "admin role lookup",
+      ) as { data: unknown; error: { message: string } | null };
+      if (error) log.warn({ pageId, userId, err: error.message }, "collab admin role lookup failed");
+      isAdmin = !error && data != null;
+    } catch (err) {
+      log.warn({ pageId, userId, err }, "collab admin role lookup threw");
+    }
+
+    // e. Success — attach the authenticated user to the connection context.
+    log.info({ pageId, userId, isAdmin }, "collab page auth granted");
+    return { userId, isAdmin, accessToken: token, authorizedAt: Date.now(), pageId, presence };
   };
 }
 
@@ -1679,6 +1701,11 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
       return Promise.resolve();
     },
     onLoadDocument: makeOnLoadDocument({ load, operationTimeoutMs }),
+    // Non-admins can't change app mode / plugin switches (admin-only-fields.ts).
+    afterLoadDocument: ({ document }) => {
+      guardAdminOnlyFields(document);
+      return Promise.resolve();
+    },
     onStoreDocument: storeDocument,
     beforeUnloadDocument: ({ documentName }) => {
       if (recovery.hasPending(documentName)) {

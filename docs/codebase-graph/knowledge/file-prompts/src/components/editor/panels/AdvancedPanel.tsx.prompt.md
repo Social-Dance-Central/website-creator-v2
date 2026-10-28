@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
   "purpose": "Wire advanced admin controls, including durable conflict-aware protected GitHub repository editing with Retry/Revert recovery.",
   "confidence": "verified",
-  "reviewed_hash": "26419c6a9eaa",
+  "reviewed_hash": "ef695b8fdcf0",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="26419c6a9eaa" review_status="verified">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="ef695b8fdcf0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,6 +44,7 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 - -> src/components/editor/panels/advanced/import-group.tsx::buildImportGroup (calls, medium)
 - -> src/components/editor/panels/advanced/ImportConfirmDialog.tsx::ImportConfirmDialog (calls, medium)
 - -> src/components/editor/panels/advanced/ownership-group.tsx::buildOwnershipGroup (calls, medium)
+- -> src/components/editor/panels/advanced/plugins-group.tsx::buildPluginsGroup (calls, medium)
 - -> src/components/editor/panels/advanced/tracking-settings-groups.tsx::buildTrackingSettingsGroups (calls, medium)
 - -> src/components/editor/panels/advanced/use-clone-page.ts::useClonePage (calls, medium)
 - -> src/components/editor/panels/advanced/use-collaborators.ts::useCollaborators (calls, medium)
@@ -69,13 +70,12 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 - -> src/components/editor/panels/advanced/import-group.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/ImportConfirmDialog.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/ownership-group.tsx (imports, medium)
+- -> src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/tracking-settings-groups.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/use-clone-page.ts (imports, medium)
 - -> src/components/editor/panels/advanced/use-collaborators.ts (imports, medium)
 - -> src/components/editor/panels/advanced/use-full-page-transfer.ts (imports, medium)
-- -> src/components/editor/panels/advanced/use-github-repo-status.ts (imports, medium)
-- -> src/components/editor/panels/advanced/use-ownership-transfer.ts (imports, medium)
-- …and 8 more — query the graph parts for the full list
+- …and 10 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

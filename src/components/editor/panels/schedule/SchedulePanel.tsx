@@ -113,7 +113,8 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
   const raw = section.content as Record<string, unknown>;
   const content = readScheduleContent(raw);
   const schedule = toSchedule(raw);
-  const teamsOn = resolveAppConfig(page).teams;
+  const app = resolveAppConfig(page);
+  const teamsOn = app.teams;
   // What sessions see of the teams: none while Teams & scores is off.
   const sessionContent = teamsOn ? content : { ...content, teams: [] };
   const update = (patch: Record<string, unknown>) => {
@@ -512,7 +513,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
         <PanelGroup
           title={t("Display")}
           icon={Settings2}
-          summary={[schedule.showLegend ? t("Legend") : null, schedule.enableBookmarks ? t("Bookmarks") : null]
+          summary={[schedule.showLegend ? t("Legend") : null, app.mySchedule && schedule.enableBookmarks ? t("Bookmarks") : null]
             .filter(Boolean)
             .join(" · ") || t("Plain")}
         >
@@ -538,12 +539,14 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
                 onChange={(on) => { update({ team_glow: on }); }}
               />
             )}
-            <ChromeSwitchRow
-              label={t("My schedule bookmarks")}
-              help={t("Visitors can bookmark sessions; saved on their device only.")}
-              checked={schedule.enableBookmarks}
-              onChange={(on) => { update({ enable_bookmarks: on }); }}
-            />
+            {app.mySchedule && (
+              <ChromeSwitchRow
+                label={t("My schedule bookmarks")}
+                help={t("Visitors bookmark sessions (saved on their device only) and can share them as an Instagram story.")}
+                checked={schedule.enableBookmarks}
+                onChange={(on) => { update({ enable_bookmarks: on }); }}
+              />
+            )}
           </div>
         </PanelGroup>
       </PanelList>

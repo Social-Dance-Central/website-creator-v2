@@ -21,6 +21,7 @@ import { sectionTypesByCategory } from "@/constants/section-types";
 import { sectionTypeSummary } from "@/lib/editor/panel-summaries";
 import { i18nextEditor } from "@/i18n/i18n";
 import type { LucideIcon } from "lucide-react";
+import type { AppPluginId } from "@/lib/public/app-plugins";
 import type { Section, SectionLayout, SectionType } from "@/types";
 import { LayoutPicker, SpacingPicker, InsetPicker } from "./layout-pickers";
 
@@ -33,7 +34,7 @@ export function buildTypeLayoutGroup({
   handleTypeSelect,
   upSection,
   appMode,
-  appTeams = false,
+  plugins,
 }: {
   section: Section;
   isEmpty: boolean;
@@ -44,8 +45,8 @@ export function buildTypeLayoutGroup({
   upSection: (updates: Partial<Omit<Section, "type" | "id">>) => void;
   /** App-mode pages also offer the festival-app section types. */
   appMode: boolean;
-  /** Teams & scores on: also offer the Teams section. */
-  appTeams?: boolean;
+  /** Live app-mode plugins (`enabledPlugins(page)`): also offer their section types. */
+  plugins?: ReadonlySet<AppPluginId>;
 }) {
   return (
     <PanelGroup key="type-layout" title={i18nextEditor.t("Type & layout")} summary={sectionTypeSummary(section)}>
@@ -64,7 +65,7 @@ export function buildTypeLayoutGroup({
             {/* i18n: category + st.label are dynamic option labels sourced from
                 @/constants/section-types (out of this migration's scope) — see the
                 Phase 2 report for the literal strings to register centrally. */}
-            {Object.entries(sectionTypesByCategory(appMode, appTeams)).map(([category, types]) => (
+            {Object.entries(sectionTypesByCategory(appMode, plugins)).map(([category, types]) => (
               <SelectGroup key={category}>
                 <SelectLabel className="text-[10px] uppercase tracking-wide">{i18nextEditor.t(category)}</SelectLabel>
                 {types.map((st) => {

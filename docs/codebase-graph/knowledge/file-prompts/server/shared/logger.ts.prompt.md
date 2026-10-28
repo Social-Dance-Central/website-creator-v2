@@ -44,6 +44,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/collab/admin-only-fields.ts::guardAdminOnlyFields (calls, medium)
 - <- server/collab/collab-server.ts::createCollabServer (calls, medium)
 - <- server/collab/collab-server.ts::makeAuthorizePage (calls, medium)
 - <- server/collab/collab-server.ts::makeBeforeHandleMessage (calls, medium)
@@ -83,8 +84,7 @@
 - <- server/worker/jobs/push-to-github.ts::handlePushToGitHub (calls, medium)
 - <- server/worker/jobs/transcode-video.ts::handleTranscodeVideo (calls, medium)
 - <- server/worker/services/favicon-asset.ts::buildFaviconIcoFile (calls, medium)
-- <- server/worker/services/github-push.ts::pushToGitHub (calls, medium)
-- …and 37 more — query the graph parts for the full list
+- …and 39 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

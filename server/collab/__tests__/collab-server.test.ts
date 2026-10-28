@@ -60,14 +60,22 @@ function makeClient(opts: {
     error: { message: string } | null;
   };
   canEdit?: { data: unknown; error: { message: string } | null };
+  /** `user_roles` admin lookup result; default: not an admin. */
+  adminRole?: { data: unknown; error: { message: string } | null };
 }): { client: SupabaseClient; getUser: ReturnType<typeof vi.fn>; rpc: ReturnType<typeof vi.fn> } {
   const getUser = vi.fn(async () =>
     opts.getUser ?? { data: { user: { id: USER_ID } }, error: null },
   );
   const rpc = vi.fn(async () => opts.canEdit ?? { data: true, error: null });
+  const roleQuery = {
+    select: () => roleQuery,
+    eq: () => roleQuery,
+    maybeSingle: async () => opts.adminRole ?? { data: null, error: null },
+  };
   const client = {
     auth: { getUser },
     rpc,
+    from: vi.fn(() => roleQuery),
   } as unknown as SupabaseClient;
   return { client, getUser, rpc };
 }
@@ -116,6 +124,7 @@ describe("makeOnAuthenticate — the gate (fails closed)", () => {
 
     expect(ctx).toEqual({
       userId: USER_ID,
+      isAdmin: false,
       accessToken: "good-token",
       authorizedAt: expect.any(Number),
       pageId: PAGE_ID,
@@ -127,6 +136,17 @@ describe("makeOnAuthenticate — the gate (fails closed)", () => {
       p_page_id: PAGE_ID,
       p_user_id: USER_ID,
     });
+  });
+
+  it("marks admins on the context; a failed role lookup fails closed to non-admin", async () => {
+    const admin = await makeAuthenticator(makeClient({ adminRole: { data: { role: "admin" }, error: null } }).client)(
+      { token: "good-token", documentName: ROOM_NAME },
+    );
+    expect(admin.isAdmin).toBe(true);
+    const failed = await makeAuthenticator(makeClient({ adminRole: { data: null, error: { message: "boom" } } }).client)(
+      { token: "good-token", documentName: ROOM_NAME },
+    );
+    expect(failed.isAdmin).toBe(false);
   });
 
   it("absent token ⇒ reject (no getUser/rpc call)", async () => {
@@ -217,6 +237,7 @@ describe("makeBeforeHandleMessage — active-session authorization", () => {
     });
     const context: CollabContext = {
       userId: USER_ID,
+      isAdmin: false,
       accessToken: "validated-token",
       authorizedAt: 0,
       pageId: PAGE_ID,
@@ -243,6 +264,7 @@ describe("makeBeforeHandleMessage — active-session authorization", () => {
     });
     const context: CollabContext = {
       userId: USER_ID,
+      isAdmin: false,
       accessToken: "validated-token",
       authorizedAt: 9_000,
       pageId: PAGE_ID,
@@ -267,6 +289,7 @@ describe("makeBeforeHandleMessage — active-session authorization", () => {
     });
     const context: CollabContext = {
       userId: USER_ID,
+      isAdmin: false,
       accessToken: "validated-token",
       authorizedAt: 1_000,
       pageId: PAGE_ID,
@@ -338,6 +361,7 @@ describe("collaboration rate limiting", () => {
   it("limits authenticated room joins per user and page", async () => {
     const authorize = vi.fn(async () => ({
       userId: USER_ID,
+      isAdmin: false,
       accessToken: "token",
       authorizedAt: 0,
       pageId: PAGE_ID,
@@ -369,6 +393,7 @@ describe("makeBeforeHandleAwareness — authenticated presence", () => {
     await makeBeforeHandleAwareness()({
       context: {
         userId: USER_ID,
+        isAdmin: false,
         accessToken: "token",
         authorizedAt: 0,
         pageId: PAGE_ID,
@@ -394,6 +419,7 @@ describe("makeBeforeHandleAwareness — authenticated presence", () => {
     await expect(makeBeforeHandleAwareness()({
       context: {
         userId: USER_ID,
+        isAdmin: false,
         accessToken: "token",
         authorizedAt: 0,
         pageId: PAGE_ID,
@@ -414,6 +440,7 @@ describe("makeBeforeHandleAwareness — authenticated presence", () => {
     const handle = makeBeforeHandleAwareness();
     const context: CollabContext = {
       userId: USER_ID,
+      isAdmin: false,
       accessToken: "token",
       authorizedAt: 0,
       pageId: PAGE_ID,
@@ -445,6 +472,7 @@ describe("makeBeforeHandleAwareness — authenticated presence", () => {
     const handle = makeBeforeHandleAwareness();
     const context: CollabContext = {
       userId: USER_ID,
+      isAdmin: false,
       accessToken: "token",
       authorizedAt: 0,
       pageId: PAGE_ID,
@@ -482,6 +510,7 @@ describe("makeBeforeHandleAwareness — authenticated presence", () => {
     const handle = makeBeforeHandleAwareness();
     const context: CollabContext = {
       userId: USER_ID,
+      isAdmin: false,
       accessToken: "token",
       authorizedAt: 0,
       pageId: PAGE_ID,
@@ -509,6 +538,7 @@ describe("makeBeforeHandleAwareness — authenticated presence", () => {
     const handle = makeBeforeHandleAwareness();
     const context: CollabContext = {
       userId: USER_ID,
+      isAdmin: false,
       accessToken: "token",
       authorizedAt: 0,
       pageId: PAGE_ID,
@@ -950,6 +980,7 @@ describe("persistence failure lifecycle", () => {
     });
     const context: CollabContext = {
       userId: USER_ID,
+      isAdmin: false,
       accessToken: "token",
       authorizedAt: Date.now(),
       pageId: PAGE_ID,
@@ -1002,6 +1033,7 @@ describe("persistence failure lifecycle", () => {
     });
     const context: CollabContext = {
       userId: USER_ID,
+      isAdmin: false,
       accessToken: "token",
       authorizedAt: Date.now(),
       pageId: PAGE_ID,
@@ -1043,6 +1075,7 @@ describe("idle active-session authorization", () => {
     const close = vi.fn();
     const context: CollabContext = {
       userId: USER_ID,
+      isAdmin: false,
       accessToken: "token",
       authorizedAt: 0,
       pageId: PAGE_ID,
@@ -1075,6 +1108,7 @@ describe("idle active-session authorization", () => {
     const requestToken = vi.fn();
     const initial: CollabContext = {
       userId: USER_ID,
+      isAdmin: false,
       accessToken: "old-token",
       authorizedAt: 0,
       pageId: PAGE_ID,
@@ -1128,7 +1162,7 @@ describe("extractBearerToken", () => {
 
 describe("makeFlushHandler — the C4b publish barrier (server half)", () => {
   const okAuthorize: AuthorizePageFn = async () => ({
-    userId: USER_ID, accessToken: "good-token", authorizedAt: Date.now(), pageId: PAGE_ID,
+    userId: USER_ID, isAdmin: false, accessToken: "good-token", authorizedAt: Date.now(), pageId: PAGE_ID,
     presence: PRESENCE,
   });
   const denyAuthorize: AuthorizePageFn = async () => {
@@ -1292,7 +1326,7 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
   const ALLOWED_ORIGIN = "http://localhost:8095";
   const DISALLOWED_ORIGIN = "http://evil.example";
   const okAuthorize: AuthorizePageFn = async () => ({
-    userId: USER_ID, accessToken: "good-token", authorizedAt: Date.now(), pageId: PAGE_ID,
+    userId: USER_ID, isAdmin: false, accessToken: "good-token", authorizedAt: Date.now(), pageId: PAGE_ID,
     presence: PRESENCE,
   });
 

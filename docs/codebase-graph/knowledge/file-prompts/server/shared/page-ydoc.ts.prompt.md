@@ -6,7 +6,7 @@
   "path": "server/shared/page-ydoc.ts",
   "purpose": "Single source of truth for the Y.Doc schema version and Page<->Y.Doc materialization, including duplicate-safe nested CRDT reconciliation and stable identities/order.",
   "confidence": "verified",
-  "reviewed_hash": "85b6930168b3",
+  "reviewed_hash": "188c0891d30c",
   "symbols": {
     "applyPageToYDoc": {
       "purpose": "Reconcile a Page into an existing doc in one transaction while retaining stable section and nested CRDT identities.",
@@ -79,7 +79,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-ydoc.ts" language="ts" blast_radius="high" current_hash="85b6930168b3" review_status="verified">
+<file_context path="server/shared/page-ydoc.ts" language="ts" blast_radius="high" current_hash="188c0891d30c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -132,6 +132,7 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 - <- src/lib/editor/yjs/page-ydoc.ts::yMapToSection (calls, medium)
 - <- src/store/editor-store.yjs.ts::applyPatchToYMap (calls, medium)
 - <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
+- <- server/collab/admin-only-fields.ts (imports, medium)
 - <- server/collab/document-persistence.ts (imports, medium)
 - <- server/collab/projection.ts (imports, medium)
 - <- src/lib/editor/yjs/page-ydoc.ts (imports, medium)

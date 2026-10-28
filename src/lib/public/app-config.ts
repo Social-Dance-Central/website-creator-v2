@@ -9,6 +9,7 @@
  * Export-safe: pure, no React / store / editor imports.
  */
 
+import { isPluginEnabled } from "@/lib/public/app-plugins";
 import { toPlainText } from "@/lib/public/rich-text";
 import type { Page } from "@/types";
 
@@ -33,8 +34,10 @@ export interface AppConfig {
   footerStyle: AppFooterStyle;
   /** Neon glow on visible page titles (any site). */
   titleGlow: boolean;
-  /** Teams & scores: team-styled sessions, the Teams section and the home scoreboard. */
+  /** Teams & scores plugin: team-styled sessions, the Teams section and the home scoreboard. */
   teams: boolean;
+  /** My schedule plugin: session bookmarks and the share-to-Instagram story image. */
+  mySchedule: boolean;
   /** Installed-app name (manifest `name`). */
   name: string;
   /** Home-screen label (manifest `short_name`), ≤ 12 chars recommended. */
@@ -59,7 +62,8 @@ export function resolveAppConfig(page: Partial<Page>): AppConfig {
     headerStyle: pick(page.app_header_style, ["app", "site"], "app"),
     footerStyle: pick(page.app_footer_style, ["compact", "full"], "compact"),
     titleGlow: page.app_title_glow === true,
-    teams: page.app_mode === true && page.app_teams === true,
+    teams: isPluginEnabled(page, "teams"),
+    mySchedule: isPluginEnabled(page, "my_schedule"),
     name,
     shortName: page.app_short_name?.trim() || name.slice(0, 12),
     icon: page.app_icon?.trim() || undefined,

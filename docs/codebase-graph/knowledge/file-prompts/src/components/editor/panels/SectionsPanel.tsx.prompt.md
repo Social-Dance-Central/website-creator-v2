@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SectionsPanel.tsx",
   "purpose": "The Sections tab: a master -> detail editor over content sections, assembling hooks + views from ./sections/* (store mirror, selection sync, group toggling, drag-and-drop, detail view).",
   "confidence": "verified",
-  "reviewed_hash": "5e40d6dc755c",
+  "reviewed_hash": "2b795595787f",
   "symbols": {
     "SectionsPanel": {
       "purpose": "Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" blast_radius="medium" current_hash="5e40d6dc755c" review_status="verified">
+<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" blast_radius="medium" current_hash="2b795595787f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,6 +45,7 @@ Known high-cognitive-load file. `SortableSectionRow` owns most per-section editi
 - -> src/components/editor/panels/sections/use-sections-dnd.ts::useSectionsDnd (calls, medium)
 - -> src/components/editor/panels/sections/use-sections-list.ts::useSectionsList (calls, medium)
 - -> src/lib/page-nodes.ts::isPageNodeSection (calls, medium)
+- -> src/lib/public/app-plugins.ts::enabledPlugins (calls, medium)
 - -> src/components/editor/AddSectionDialog.tsx (imports, medium)
 - -> src/components/editor/panels/sections/DetailView.tsx (imports, medium)
 - -> src/components/editor/panels/sections/SectionGroupList.tsx (imports, medium)
@@ -55,6 +56,7 @@ Known high-cognitive-load file. `SortableSectionRow` owns most per-section editi
 - -> src/components/editor/panels/sections/use-sections-dnd.ts (imports, medium)
 - -> src/components/editor/panels/sections/use-sections-list.ts (imports, medium)
 - -> src/lib/page-nodes.ts (imports, medium)
+- -> src/lib/public/app-plugins.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

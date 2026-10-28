@@ -28,6 +28,7 @@ import { buildCardBackgroundGroup } from "./card-background-group";
 import { buildBackgroundGroup } from "./background-group";
 import { useSectionDetailFields } from "./use-section-detail-fields";
 import { useLineBackground } from "./use-line-background";
+import { enabledPlugins } from "@/lib/public/app-plugins";
 
 interface DetailViewProps {
   section: Section;
@@ -121,7 +122,7 @@ export function DetailView({ section, page, storeApi, pageId, onBack, onDuplicat
             handleTypeSelect,
             upSection,
             appMode: page.app_mode === true,
-            appTeams: page.app_teams === true,
+            plugins: enabledPlugins(page),
           })}
 
           {!isEmpty && buildNavigationGroup(section, page, storeApi)}
