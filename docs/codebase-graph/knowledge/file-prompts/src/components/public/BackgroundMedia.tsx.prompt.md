@@ -6,7 +6,7 @@
   "path": "src/components/public/BackgroundMedia.tsx",
   "purpose": "The single shared cover-image background layer used by the hero, section line-backgrounds, card boxes, and the bottom CTA — a <picture>/<img object-cover> anchored by an object-position focal point, with optional stacked mobile image, overlay, blur, and zoom.",
   "confidence": "verified",
-  "reviewed_hash": "4834f2383a6f",
+  "reviewed_hash": "bc14f6dbab9b",
   "symbols": {
     "BackgroundImageLayer": {
       "purpose": "Render one <picture> cover layer (precomputed AVIF/WebP srcSet + onError variant fallback) with object-position from the focal point and an optional Tailwind visibility class for the mobile/desktop split.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/BackgroundMedia.tsx" language="tsx" blast_radius="high" current_hash="4834f2383a6f" review_status="verified">
+<file_context path="src/components/public/BackgroundMedia.tsx" language="tsx" blast_radius="high" current_hash="bc14f6dbab9b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,6 +43,7 @@ Replaces the two divergent mechanisms this repo used to carry an image backgroun
 - -> src/lib/public/focal-point.ts::focalToObjectPosition (calls, medium)
 - -> src/lib/public/image-cdn.ts::cdnPictureSources (calls, medium)
 - -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
+- -> src/lib/public/image-cdn.ts::imgVariantRecoveryRef (calls, medium)
 - -> src/lib/public/focal-point.ts (imports, medium)
 - -> src/lib/public/image-cdn.ts (imports, medium)
 <!-- AUTO:END depends_on -->

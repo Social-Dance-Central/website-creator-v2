@@ -237,6 +237,60 @@ describe("POST /exports: logo near-lossless enqueue", () => {
     });
   });
 
+  it("also enqueues the Teams competition logo, once per distinct key", async () => {
+    const logoKey = `pages/${VALID_UUID}/logo.png`;
+    const compKey = `pages/${VALID_UUID}/neon-reign.png`;
+    createClientMock.mockReturnValue(
+      makeClient({
+        rpcResult: { data: true, error: null },
+        tableResults: {
+          pages_v2: { data: { github_repo_name: null, hero_content: { logo: mediaPublicUrlForKey(logoKey) } }, error: null },
+          sections: {
+            data: [
+              { content: { competition_logo: mediaPublicUrlForKey(compKey) } },
+              { content: { competition_logo: mediaPublicUrlForKey(compKey) } },
+              { content: {} },
+            ],
+            error: null,
+          },
+          export_jobs: { data: null, error: null },
+        },
+      }),
+    );
+
+    const res = await request(makeApp())
+      .post("/api/v1/exports")
+      .set("Authorization", BEARER)
+      .send({ pageId: VALID_UUID });
+
+    expect(res.status).toBe(202);
+    const nlKeys = sendSpy.mock.calls
+      .filter(([queue]) => queue === "generate-image-variants")
+      .map(([, data]) => (data as { key: string }).key);
+    expect(nlKeys).toEqual([logoKey, compKey]);
+  });
+
+  it("still publishes when the competition logo lookup fails", async () => {
+    createClientMock.mockReturnValue(
+      makeClient({
+        rpcResult: { data: true, error: null },
+        tableResults: {
+          pages_v2: { data: { github_repo_name: null, hero_content: {} }, error: null },
+          sections: { data: null, error: { message: "boom" } },
+          export_jobs: { data: null, error: null },
+        },
+      }),
+    );
+
+    const res = await request(makeApp())
+      .post("/api/v1/exports")
+      .set("Authorization", BEARER)
+      .send({ pageId: VALID_UUID });
+
+    expect(res.status).toBe(202);
+    expect(sendSpy).toHaveBeenCalledTimes(1);
+  });
+
   it("enqueues no nl job when the page has no logo", async () => {
     createClientMock.mockReturnValue(
       makeClient({

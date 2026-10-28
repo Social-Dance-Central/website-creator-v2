@@ -12,6 +12,9 @@ import { getLocalSinkDir, writeGeneratedFilesToLocalDir } from "../services/loca
 import { handlePushToGitHub } from "./push-to-github.js";
 import { publishedBlogRowsNewestFirst } from "../../shared/blog-order.js";
 import type { ExportFile } from "../services/export-file.js";
+import { isR2Configured } from "../services/webapp-generator.js";
+import { selfHealImageVariants } from "../services/variant-self-heal.js";
+import type { MediaJob } from "../services/media-job-access.js";
 import {
   rpcResponseToAppPage,
   serializeFullPageExport,
@@ -54,8 +57,17 @@ const PAGE_ASSEMBLY_TIMEOUT_MS = 90_000;
 
 // ── Main handler ──────────────────────────────────────────────────────────────
 
+export interface GenerateExportDeps {
+  /**
+   * Enqueues `generate-image-variants` jobs (wired to the worker's pg-boss in
+   * index.ts). Unset → no variant self-heal (tests, scripts).
+   */
+  enqueueImageVariants?: (jobs: MediaJob[]) => Promise<void>;
+}
+
 export async function handleGenerateExport(
   jobId: string,
+  deps: GenerateExportDeps = {},
 ): Promise<void> {
   getLogger().info("starting generate-export job");
 
@@ -70,6 +82,8 @@ export async function handleGenerateExport(
   // never races the push.
   let targetRepo: string | null = null;
   let pushFiles: ExportFile[] | null = null;
+  // Started once generation succeeds, awaited after the push (never fails the job).
+  let variantSelfHeal: Promise<unknown> = Promise.resolve();
 
   try {
     const supabase = getSupabaseServiceClient();
@@ -194,6 +208,21 @@ export async function handleGenerateExport(
       throw new NonRetryableJobError(errMsg);
     }
 
+    // Images the published site will request variants of, but that never got
+    // them (imported / scripted / a failed upload-time request): queue the
+    // variant job now so they exist by the time the deploy is live.
+    const { enqueueImageVariants } = deps;
+    if (enqueueImageVariants && isR2Configured()) {
+      variantSelfHeal = selfHealImageVariants({
+        data: { pageData, blogData },
+        pageId,
+        userId,
+        enqueue: enqueueImageVariants,
+      }).catch((err: unknown) => {
+        getLogger().warn({ err }, "variant self-heal failed (non-fatal)");
+      });
+    }
+
     const repositoryFiles = targetRepo
       ? [
           ...result.files,
@@ -284,4 +313,5 @@ export async function handleGenerateExport(
   if (targetRepo && pushFiles) {
     await handlePushToGitHub(jobId, targetRepo, pushFiles);
   }
+  await variantSelfHeal;
 }

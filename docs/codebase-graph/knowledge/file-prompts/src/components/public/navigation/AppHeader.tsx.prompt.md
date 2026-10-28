@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/navigation/AppHeader.tsx",
-  "purpose": "Render the app-mode sub-page header: sticky bar with a back button, centred logo (max-w-44) and an empty generic actions slot on the right that sections can fill.",
+  "purpose": "Render the app-mode sub-page header: sticky bar with a back button, centred logo (max-w-44, variant-404 recovery ref) and an empty generic actions slot on the right that sections can fill.",
   "confidence": "verified",
-  "reviewed_hash": "8a017c7d8caf",
+  "reviewed_hash": "13dbefc792e7",
   "symbols": {
     "AppHeader": {
       "purpose": "Back + centred-logo header; preview switches pane via onPreviewNavigate(null), published uses <Link to='/'>.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/AppHeader.tsx" language="tsx" blast_radius="medium" current_hash="8a017c7d8caf" review_status="verified">
+<file_context path="src/components/public/navigation/AppHeader.tsx" language="tsx" blast_radius="medium" current_hash="13dbefc792e7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,6 +37,7 @@
 - -> src/components/public/navigation/header-actions-slot.tsx::HeaderActionsSlotTarget (calls, medium)
 - -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
 - -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
+- -> src/lib/public/image-cdn.ts::imgVariantRecoveryRef (calls, medium)
 - -> src/components/public/navigation/header-actions-slot.tsx (imports, medium)
 - -> src/lib/public/image-cdn.ts (imports, medium)
 <!-- AUTO:END depends_on -->

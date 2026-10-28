@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroSection.tsx",
   "purpose": "Orchestrates the full hero section by resolving colors, CTAs, and visibility flags, then dispatching to the correct layout component based on page.hero_layout.",
   "confidence": "verified",
-  "reviewed_hash": "c226aeb3d237",
+  "reviewed_hash": "7afa87d3b080",
   "symbols": {
     "getHeightClass": {
       "purpose": "Maps hero_height string to a Tailwind min-h class; falls back to min-h-screen.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" blast_radius="medium" current_hash="c226aeb3d237" review_status="verified">
+<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" blast_radius="medium" current_hash="7afa87d3b080" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -64,6 +64,7 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 - -> src/lib/public/hero-visibility.ts::heroHasContentBelowLogo (calls, medium)
 - -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
 - -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
+- -> src/lib/public/image-cdn.ts::imgVariantRecoveryRef (calls, medium)
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
 - -> src/components/public/hero/hero-scroll-icons.ts (imports, medium)
 - -> src/components/public/hero/HeroBackground.tsx (imports, medium)
@@ -83,8 +84,7 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
 - -> src/lib/public/hero-visibility.ts (imports, medium)
-- -> src/lib/public/image-cdn.ts (imports, medium)
-- …and 2 more — query the graph parts for the full list
+- …and 3 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

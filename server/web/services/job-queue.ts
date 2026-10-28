@@ -1,5 +1,5 @@
 import PgBoss from "pg-boss";
-import { queuePolicy, queueRowPolicy, DEAD_LETTER_QUEUE, type QueueName } from "../../shared/queue-policy.js";
+import { jobInserts, queuePolicy, queueRowPolicy, DEAD_LETTER_QUEUE, type QueueName } from "../../shared/queue-policy.js";
 import { getLogger } from "../../shared/logger.js";
 import { releasePgBoss } from "../../shared/pg-boss-lifecycle.js";
 import { env } from "../config/env.js";
@@ -154,17 +154,7 @@ export async function enqueueMany(
     await boss.createQueue(queue, rowPolicy);
     ensuredQueues.add(queue);
   }
-  const policy = queuePolicy(queue);
-  const jobs: PgBoss.JobInsert[] = items.map((data) => ({
-    name: queue,
-    data,
-    retryLimit: policy.retryLimit,
-    retryDelay: policy.retryDelay,
-    retryBackoff: policy.retryBackoff,
-    expireInSeconds: policy.expireInSeconds,
-    deadLetter: policy.deadLetter,
-  }));
-  await boss.insert(jobs);
+  await boss.insert(jobInserts(queue, items));
 }
 
 /**
