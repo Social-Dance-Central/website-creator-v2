@@ -12,7 +12,7 @@
 
 import { Link } from "react-router";
 import { ArrowLeft } from "lucide-react";
-import { cdnImage, handleImgVariantError } from "@/lib/public/image-cdn";
+import { cdnImage, handleImgVariantError, imgVariantRecoveryRef } from "@/lib/public/image-cdn";
 import { HeaderActionsSlotTarget } from "./header-actions-slot";
 
 interface AppHeaderProps {
@@ -44,6 +44,7 @@ export function AppHeader({
       alt={logoAlt ?? title ?? "Logo"}
       decoding="async"
       onError={handleImgVariantError(logo)}
+      ref={imgVariantRecoveryRef(logo)}
       className="h-10 w-auto max-w-44 object-contain"
     />
   ) : (

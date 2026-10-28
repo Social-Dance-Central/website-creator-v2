@@ -2,7 +2,7 @@ import type React from "react";
 import { toCSS } from "@/lib/colors";
 import { toPlainText } from "@/lib/public/rich-text";
 import { heroHasContentBelowLogo } from "@/lib/public/hero-visibility";
-import { cdnImage, handleImgVariantError } from "@/lib/public/image-cdn";
+import { cdnImage, handleImgVariantError, imgVariantRecoveryRef } from "@/lib/public/image-cdn";
 import { ctaResolutionSections, useCtaAnchorProps } from "@/lib/public/cta-link";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
@@ -163,6 +163,7 @@ export function HeroSection({
           alt={page.logo_alt ?? (toPlainText(page.title) || "Logo")}
           decoding="async"
           onError={handleImgVariantError(page.logo)}
+          ref={imgVariantRecoveryRef(page.logo)}
           className="h-24 md:h-32 w-auto mx-auto object-contain"
         />
       </div>

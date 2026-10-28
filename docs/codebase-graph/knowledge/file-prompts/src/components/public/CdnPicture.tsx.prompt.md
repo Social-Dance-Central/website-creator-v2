@@ -6,7 +6,7 @@
   "path": "src/components/public/CdnPicture.tsx",
   "purpose": "Render responsive AVIF/WebP picture sources with an image fallback and delegated CDN error recovery.",
   "confidence": "verified",
-  "reviewed_hash": "78abee866825",
+  "reviewed_hash": "d842ab6fbcf4",
   "symbols": {
     "CdnPicture": {
       "purpose": "Build picture sources from media URLs and widths, then render the image with caller-provided attributes.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CdnPicture.tsx" language="tsx" blast_radius="medium" current_hash="78abee866825" review_status="verified">
+<file_context path="src/components/public/CdnPicture.tsx" language="tsx" blast_radius="medium" current_hash="d842ab6fbcf4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,6 +37,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/public/image-cdn.ts::cdnPictureSources (calls, medium)
 - -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
+- -> src/lib/public/image-cdn.ts::imgVariantRecoveryRef (calls, medium)
 - -> server/shared/image-variants.ts (imports, medium)
 - -> src/lib/public/image-cdn.ts (imports, medium)
 <!-- AUTO:END depends_on -->

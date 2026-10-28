@@ -6,7 +6,7 @@
   "path": "server/worker/index.ts",
   "purpose": "Run worker queues with retry propagation, dead-letter reporting, and media authorization rechecks.",
   "confidence": "verified",
-  "reviewed_hash": "ae4619f4b755",
+  "reviewed_hash": "7ba5095c17b0",
   "symbols": {
     "job:generate-export": {
       "purpose": "Run generate-export inline (generation + GitHub push in one job, no queued hand-off) at a 1s poll interval; acknowledge permanent failures and rethrow retryable ones.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/index.ts" language="ts" blast_radius="high" current_hash="ae4619f4b755" review_status="verified">
+<file_context path="server/worker/index.ts" language="ts" blast_radius="high" current_hash="7ba5095c17b0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -60,6 +60,7 @@
 - -> server/shared/pg-boss-lifecycle.ts::isTransientDbError (calls, medium)
 - -> server/shared/pg-boss-lifecycle.ts::releasePgBoss (calls, medium)
 - -> server/shared/queue-policy.ts::deadLetterQueueRowPolicy (calls, medium)
+- -> server/shared/queue-policy.ts::jobInserts (calls, medium)
 - -> server/shared/queue-policy.ts::queueRowPolicy (calls, medium)
 - -> server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
 - -> server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
@@ -118,6 +119,7 @@ Retain bounded connection pools, fresh-instance startup retries and release on s
 - `startHealthServer()`'s PORT read is INTENTIONALLY `process.env.PORT` directly, not `env.PORT` — it runs (and must keep working) before `workerEnvSchema` is parsed, including in stub mode. PORT is also declared on `workerEnvSchema` purely so it's documented/validated when parsing does succeed; do not "fix" this call site to use the parsed `env`.
 - All `boss.work()` registrations live in a single `registerWorkers()` closure so the circuit breaker can re-invoke them after a pause; initial startup calls it once inside the release-on-throw try/catch. Re-invoking `boss.work()` after `boss.offWork()` creates fresh subscriptions (pg-boss v10).
 - Circuit breaker: when `boss.on("error")` escalates SUSTAINED transient errors (the rate limiter firing), `onSustainedTransientErrors` `offWork()`s every queue then re-registers after `CIRCUIT_PAUSE_MS` (30s), converting the 1–2s-per-poller connection storm against a recovering DB into a poll/pause cycle. Re-entry is guarded by `workPaused`; the pause outlasts offWork's async drain so re-registration never stacks duplicate workers.
+- generate-export handler is called with deps.enqueueImageVariants → boss.insert(jobInserts(generate-image-variants, jobs)) (same send-side policy as web enqueueMany).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

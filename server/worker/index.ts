@@ -1,4 +1,4 @@
-import { DEAD_LETTER_QUEUE, QUEUES, queueRowPolicy, deadLetterQueueRowPolicy, type QueueName } from "../shared/queue-policy.js";
+import { DEAD_LETTER_QUEUE, QUEUES, jobInserts, queueRowPolicy, deadLetterQueueRowPolicy, type QueueName } from "../shared/queue-policy.js";
 import { z } from "zod";
 import { authorizeMediaJob, type MediaJob } from "./services/media-job-access.js";
 // Startup commands preload this with node --import before the ESM graph loads.
@@ -381,7 +381,12 @@ if (!envResult.success) {
             await runWithLogger({ jobId: data.jobId, queue: QUEUES.generateExport }, async () => {
               getLogger().info("processing generate-export job");
               try {
-                await handleGenerateExport(data.jobId);
+                await handleGenerateExport(data.jobId, {
+                  // Publish-time variant self-heal (services/variant-self-heal.ts).
+                  enqueueImageVariants: async (variantJobs) => {
+                    await boss.insert(jobInserts(QUEUES.generateImageVariants, variantJobs));
+                  },
+                });
               } catch (err) {
                 getLogger().error({ err }, "generate-export job failed");
                 Sentry.captureException(err, { tags: { job: QUEUES.generateExport, jobId: data.jobId } });

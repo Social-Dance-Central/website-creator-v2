@@ -6,8 +6,12 @@
   "path": "server/worker/jobs/generate-export.ts",
   "purpose": "Generate authorized site artifacts and publish an Admin-import-compatible full-page recovery JSON alongside GitHub site files.",
   "confidence": "verified",
-  "reviewed_hash": "270096278d2e",
+  "reviewed_hash": "cc55a6a9b5a0",
   "symbols": {
+    "GenerateExportDeps": {
+      "purpose": "Optional deps injected by worker/index.ts: enqueueImageVariants for the publish-time variant self-heal.",
+      "confidence": "verified"
+    },
     "getSupabaseServiceClient": {
       "purpose": "Return a Supabase service-role client from env; throws if not configured",
       "confidence": "verified"
@@ -36,7 +40,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-export.ts" language="ts" blast_radius="high" current_hash="270096278d2e" review_status="verified">
+<file_context path="server/worker/jobs/generate-export.ts" language="ts" blast_radius="high" current_hash="cc55a6a9b5a0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -63,7 +67,9 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 - -> server/worker/services/job-status.ts::updateJobStatus (calls, medium)
 - -> server/worker/services/local-fs-sink.ts::getLocalSinkDir (calls, medium)
 - -> server/worker/services/local-fs-sink.ts::writeGeneratedFilesToLocalDir (calls, medium)
+- -> server/worker/services/variant-self-heal.ts::selfHealImageVariants (calls, medium)
 - -> server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
+- -> server/worker/services/webapp-generator.ts::isR2Configured (calls, medium)
 - -> server/shared/blog-order.ts (imports, medium)
 - -> server/shared/github-repository.ts (imports, medium)
 - -> server/shared/job-errors.ts (imports, medium)
@@ -74,6 +80,8 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 - -> server/worker/services/export-file.ts (imports, medium)
 - -> server/worker/services/job-status.ts (imports, medium)
 - -> server/worker/services/local-fs-sink.ts (imports, medium)
+- -> server/worker/services/media-job-access.ts (imports, medium)
+- -> server/worker/services/variant-self-heal.ts (imports, medium)
 - -> server/worker/services/webapp-generator.ts (imports, medium)
 - -> server/shared/job-errors.ts::NonRetryableJobError (instantiates, medium)
 <!-- AUTO:END depends_on -->
@@ -109,6 +117,7 @@ Reauthorize the queued page/user pair before reading. A failed blog read aborts 
 - `full-page.json` is added only to repository-bound push files. Generate-only exports (no target repo) retain the public-site file set and do not acquire draft blog content.
 - Parse any queued target_repo using the shared repository-name schema, then compare it to fullPage.page.github_repo_name BEFORE adapting/generating. The shared adapter's settings JSONB fallback is not trusted. Null target_repo produces a generate-only export (terminal at `generated`); legacy JSONB-only targets require admin configuration.
 - Every Supabase call chains `.abortSignal(AbortSignal.timeout(...))` so a stalled data-plane call cannot hang forever (otherwise pg-boss's 3600s `expireInSeconds` would eventually dispatch a second concurrent `generate-export` for the same jobId). The small calls (job-row fetch, `user_can_edit_page`, blog_posts select) use `DATA_PLANE_TIMEOUT_MS` (30s), mirroring `server/collab/document-persistence.ts`/`projection.ts`. The heavier full-page assembly `get_full_page_service` uses `PAGE_ASSEMBLY_TIMEOUT_MS` (90s) because export is a background job; the RPC itself carries a server-side `statement_timeout` of 85s (migration `20260929000000_full_page_service_skip_blog.sql`) — just under the client ceiling — so a slow assembly returns a clean server error rather than orphaning a DB query. A timeout throws a plain `Error`/`AbortError`, NOT a `NonRetryableJobError`, so `isNonRetryableJobError` returns false and the catch block treats it as transient — status goes back to `queued` and pg-boss retries, rather than dead-lettering on a slow-but-recoverable DB.
+- After a successful generation (R2 configured + deps.enqueueImageVariants) it starts selfHealImageVariants for {pageData, blogData} as the job's user, and awaits it after the push; failures are logged, never fail the publish.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

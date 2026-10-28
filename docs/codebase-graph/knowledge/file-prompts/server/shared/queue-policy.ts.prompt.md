@@ -6,15 +6,20 @@
   "path": "server/shared/queue-policy.ts",
   "purpose": "Own the canonical queue names and the one retry/expiry/dead-letter policy, applied both at send time and onto the queue row; also owns the DEAD_LETTER_QUEUE sink's own explicit row policy (deadLetterQueueRowPolicy).",
   "confidence": "verified",
-  "reviewed_hash": "9f7f48a14a13",
-  "symbols": {},
+  "reviewed_hash": "3a5c216108d5",
+  "symbols": {
+    "jobInserts": {
+      "purpose": "Build boss.insert() rows for many same-queue jobs carrying the send-side retry/expiry/dead-letter policy.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/queue-policy.ts" language="ts" blast_radius="high" current_hash="9f7f48a14a13" review_status="verified">
+<file_context path="server/shared/queue-policy.ts" language="ts" blast_radius="high" current_hash="3a5c216108d5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -24,6 +29,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] queuePolicy (exported) — Send-side options are essential: worker constructor defaults cannot affect web enqueues. [docstring]
+- [fn] jobInserts (exported) — Build boss.insert() rows for many same-queue jobs carrying the send-side retry/expiry/dead-letter policy. [verified]
 - [fn] queueRowPolicy (exported) — The same policy shaped for `createQueue`/`updateQueue`, plus the one setting that CANNOT be sent per job: `policy`. [docstring]
 - [fn] deadLetterQueueRowPolicy (exported) — Row policy for the dead-letter SINK itself. [docstring]
 <!-- AUTO:END owns -->

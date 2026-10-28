@@ -20,6 +20,8 @@ const { envMock } = vi.hoisted(() => ({
 const { createClientMock } = vi.hoisted(() => ({ createClientMock: vi.fn() }));
 const { updateJobStatusMock } = vi.hoisted(() => ({ updateJobStatusMock: vi.fn() }));
 const { generateWebappMock } = vi.hoisted(() => ({ generateWebappMock: vi.fn() }));
+const { selfHealMock } = vi.hoisted(() => ({ selfHealMock: vi.fn() }));
+vi.mock("../../services/variant-self-heal.js", () => ({ selfHealImageVariants: selfHealMock }));
 // generate-export now pushes in-process (no R2 round-trip), calling
 // handlePushToGitHub directly with the materialised ExportFile[] payload.
 const { handlePushToGitHubMock } = vi.hoisted(() => ({
@@ -370,6 +372,36 @@ describe("handleGenerateExport: webapp generation failure", () => {
     const last = calls[calls.length - 1];
     expect(last?.[1]).toBe("failed");
     expect(last?.[2]).toMatchObject({ error: userFacingJobError(true) });
+  });
+});
+
+describe("handleGenerateExport: image variant self-heal", () => {
+  it("queues missing variants for the page as the publishing user", async () => {
+    createClientMock.mockReturnValue(makeDefaultSupabase());
+    generateWebappMock.mockResolvedValue(makeWebappResult());
+    selfHealMock.mockResolvedValue(1);
+    const enqueueImageVariants = vi.fn();
+
+    await handleGenerateExport("job-heal", { enqueueImageVariants });
+
+    expect(selfHealMock).toHaveBeenCalledWith(expect.objectContaining({
+      pageId: "page-1",
+      userId: "user-1",
+      enqueue: enqueueImageVariants,
+      data: expect.objectContaining({ pageData: expect.objectContaining({ id: "page-1" }) }) as unknown,
+    }));
+  });
+
+  it("never fails the publish when the self-heal fails, and is skipped without an enqueue", async () => {
+    createClientMock.mockReturnValue(makeDefaultSupabase());
+    generateWebappMock.mockResolvedValue(makeWebappResult());
+    selfHealMock.mockRejectedValue(new Error("R2 down"));
+    await expect(handleGenerateExport("job-heal-fail", { enqueueImageVariants: vi.fn() })).resolves.toBeUndefined();
+    expect(updateJobStatusMock).toHaveBeenCalledWith("job-heal-fail", "generated", expect.anything());
+
+    selfHealMock.mockClear();
+    await handleGenerateExport("job-no-deps");
+    expect(selfHealMock).not.toHaveBeenCalled();
   });
 });
 
