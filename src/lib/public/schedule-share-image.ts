@@ -5,8 +5,8 @@
  * needs it) in the festival-app look the Bachata Czech Republic app used — the
  * page theme as a gradient with a glow (or a photo under a theme tint: the
  * visitor's team background, else the page's hero), the logo or app name, a big possessive title, frosted day headers,
- * session cards with a time column and a footer: the site address left, the
- * Social Dance Central logo (the app footer's) right. With Teams & scores on the visitor can pick their team: its emblem and
+ * session cards with a time column and a footer holding only the Social Dance
+ * Central logo (the app footer's), bottom right — no site address. With Teams & scores on the visitor can pick their team: its emblem and
  * name go under the title, its colour drives the glow and its background photo
  * becomes the backdrop. Short lists are centred vertically instead of leaving
  * the bottom empty; the top and bottom bands Instagram covers with its own UI
@@ -103,8 +103,6 @@ export interface StoryInput {
   title: string;
   /** App / festival name: shown when there is no logo, and as the image's alt context. */
   eyebrow: string;
-  /** Site address, bottom left. */
-  footer: string;
   days: StoryDay[];
   schedule: PublicSchedule;
   /** A session's stripe colour (category / team colour, already resolved). */
@@ -253,11 +251,9 @@ export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayou
   }
   backdrop.push({ kind: "glow", x: centerX, y: top + 120, r: 620, color: input.team?.color ?? theme.glow, alpha: 0.35 });
 
-  // Footer: site address left, the Social Dance Central logo right (as in the app's footer).
+  // Footer: only the Social Dance Central logo, bottom right (as in the app's footer).
   const footerY = height - FOOTER_BASELINE;
-  const footerFont = font(600, 24, theme.bodyFont);
   const footer: StoryOp[] = [];
-  if (input.footer.trim()) footer.push({ kind: "text", x: PAD, y: footerY, text: input.footer, font: footerFont, fill: theme.muted, align: "left" });
   if (images.poweredBy) {
     const box = contain(images.poweredBy, SDC_LOGO_BOX.w, SDC_LOGO_BOX.h);
     footer.push({ kind: "image", key: "poweredBy", x: STORY_WIDTH - PAD - box.width, y: footerY + 8 - box.height, w: box.width, h: box.height });

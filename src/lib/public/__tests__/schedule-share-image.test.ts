@@ -37,7 +37,6 @@ const theme = { background: "#000", gradientEnd: "#111", glow: "#0ff", card: "#1
 const input = (bookmarked: string[]): StoryInput => ({
   title: storyTitle("Ana"),
   eyebrow: "BCR 2026",
-  footer: "bcr.example",
   days: myScheduleDays(schedule, new Set(bookmarked)),
   schedule,
   colorOf: () => "#0f0",
@@ -97,7 +96,6 @@ describe("layoutStory", () => {
       "FOOTWORK",
       "Ana & Leo",
       "Prague",
-      "bcr.example",
     ]);
   });
 
@@ -105,9 +103,9 @@ describe("layoutStory", () => {
     const layout = layoutStory(input(["ws"]), measure);
     const title = layout.ops.find((op) => op.kind === "text" && op.text === "ANA'S SCHEDULE");
     expect(title?.y).toBeGreaterThan(STORY_SAFE_TOP + 92);
-    const footer = layout.ops.at(-1);
-    expect(footer).toMatchObject({ kind: "text", text: "bcr.example", y: STORY_MIN_HEIGHT - STORY_SAFE_BOTTOM - 16 });
-    // Header and footer stay out of the top/bottom bands.
+    // No site address in the footer: the last text is the last card's, not a URL.
+    expect(layout.ops.some((op) => op.kind === "text" && op.y > STORY_MIN_HEIGHT - STORY_SAFE_BOTTOM)).toBe(false);
+    // Header stays out of the top band.
     const eyebrow = layout.ops.find((op) => op.kind === "text" && op.text === "BCR 2026");
     expect((eyebrow?.y ?? 0) - 34).toBeGreaterThanOrEqual(STORY_SAFE_TOP);
   });
@@ -142,8 +140,10 @@ describe("layoutStory", () => {
   it("grows taller than 9:16 only once a long schedule can't fit at the minimum scale", () => {
     const layout = layoutStory(manyInput(30), measure);
     expect(layout.height).toBeGreaterThan(STORY_MIN_HEIGHT);
-    const footer = layout.ops.at(-1);
-    expect(footer).toMatchObject({ kind: "text", text: "bcr.example", y: layout.height - STORY_SAFE_BOTTOM - 16 });
+    // The Social Dance Central logo sits at the bottom of the taller image.
+    const tall = layoutStory({ ...manyInput(30), images: { poweredBy: { width: 1920, height: 901 } } }, measure);
+    const sdc = tall.ops.find((op) => op.kind === "image" && op.key === "poweredBy");
+    expect(sdc && sdc.kind === "image" ? sdc.y + sdc.h : 0).toBe(tall.height - STORY_SAFE_BOTTOM - 16 + 8);
     const title = textOp(layout, "SESSION 0");
     expect(title?.font).toContain(`${String(Math.round(38 * STORY_FIT_MIN_SCALE))}px`);
     // Nothing is drawn past the bottom edge.

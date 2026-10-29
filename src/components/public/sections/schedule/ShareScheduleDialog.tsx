@@ -125,7 +125,6 @@ export default function ShareScheduleDialog({
       const blob = await renderStoryImage({
         title: storyTitle(name),
         eyebrow,
-        footer: window.location.host,
         days,
         schedule,
         colorOf: (s) => resolveCssColor(container, sessionColor(s)),
