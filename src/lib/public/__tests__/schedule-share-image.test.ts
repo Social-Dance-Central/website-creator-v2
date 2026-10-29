@@ -98,7 +98,6 @@ describe("layoutStory", () => {
       "Ana & Leo",
       "Prague",
       "bcr.example",
-      "Powered by Social Dance Central",
     ]);
   });
 
@@ -107,7 +106,7 @@ describe("layoutStory", () => {
     const title = layout.ops.find((op) => op.kind === "text" && op.text === "ANA'S SCHEDULE");
     expect(title?.y).toBeGreaterThan(STORY_SAFE_TOP + 92);
     const footer = layout.ops.at(-1);
-    expect(footer).toMatchObject({ kind: "text", text: "Powered by Social Dance Central", y: STORY_MIN_HEIGHT - STORY_SAFE_BOTTOM - 16 });
+    expect(footer).toMatchObject({ kind: "text", text: "bcr.example", y: STORY_MIN_HEIGHT - STORY_SAFE_BOTTOM - 16 });
     // Header and footer stay out of the top/bottom bands.
     const eyebrow = layout.ops.find((op) => op.kind === "text" && op.text === "BCR 2026");
     expect((eyebrow?.y ?? 0) - 34).toBeGreaterThanOrEqual(STORY_SAFE_TOP);
@@ -144,11 +143,19 @@ describe("layoutStory", () => {
     const layout = layoutStory(manyInput(30), measure);
     expect(layout.height).toBeGreaterThan(STORY_MIN_HEIGHT);
     const footer = layout.ops.at(-1);
-    expect(footer).toMatchObject({ kind: "text", text: "Powered by Social Dance Central", y: layout.height - STORY_SAFE_BOTTOM - 16 });
+    expect(footer).toMatchObject({ kind: "text", text: "bcr.example", y: layout.height - STORY_SAFE_BOTTOM - 16 });
     const title = textOp(layout, "SESSION 0");
     expect(title?.font).toContain(`${String(Math.round(38 * STORY_FIT_MIN_SCALE))}px`);
     // Nothing is drawn past the bottom edge.
     for (const op of layout.ops) expect(op.y).toBeLessThanOrEqual(layout.height);
+  });
+
+  it("draws the Social Dance Central logo bottom right, as in the app's footer, instead of a Powered by line", () => {
+    const layout = layoutStory({ ...input(["ws"]), images: { poweredBy: { width: 1920, height: 901 } } }, measure);
+    const sdc = layout.ops.find((op) => op.kind === "image" && op.key === "poweredBy");
+    expect(sdc).toMatchObject({ h: 96, x: 1080 - 72 - Math.round(1920 * 96 / 901) });
+    expect(sdc && sdc.kind === "image" ? sdc.y + sdc.h : 0).toBe(STORY_MIN_HEIGHT - STORY_SAFE_BOTTOM - 16 + 8);
+    expect(layout.ops.some((op) => op.kind === "text" && op.text.startsWith("Powered by"))).toBe(false);
   });
 
   it("puts the logo in place of the app name and the photo under a tint when they loaded", () => {

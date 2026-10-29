@@ -295,6 +295,8 @@ export const scheduleContentSchema = z.object({
   competition_logo_alt: z.string().optional(),
   /** Background photo of the admin's per-day Instagram export images (empty = theme gradient). */
   export_background: z.string().optional(),
+  /** Logo drawn on the Instagram export images instead of the page logo (empty = page logo). */
+  export_logo: z.string().optional(),
 }).loose();
 
 /** Festival app: one card per team of the page's schedule (see scheduleContentSchema). */

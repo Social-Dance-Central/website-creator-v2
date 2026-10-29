@@ -6,7 +6,7 @@
   "path": "src/schemas/section-content.ts",
   "purpose": "Define per-section-type Zod content schemas and export the sectionContentSchemaMap registry keyed by all SectionTypeValue values.",
   "confidence": "verified",
-  "reviewed_hash": "3354bf90925e",
+  "reviewed_hash": "bbef2b55438d",
   "symbols": {
     "aboutContentSchema": {
       "purpose": "Zod schema for 'about' section: optional text, title, alignment.",
@@ -115,10 +115,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/section-content.ts" language="ts" blast_radius="medium" current_hash="3354bf90925e" review_status="verified">
+<file_context path="src/schemas/section-content.ts" language="ts" blast_radius="medium" current_hash="bbef2b55438d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+scheduleContentSchema: `export_logo` (optional URL, editor-only like `export_background`) — the Instagram export images' logo, falling back to the page logo.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

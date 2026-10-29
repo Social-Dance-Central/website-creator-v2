@@ -7,7 +7,7 @@
  * never reachable in production. Not part of the product.
  */
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { createEditorStore, useAuthStore, useUIStore, useChromeThemeStore } from "@/store";
 import type { EditorStoreApi } from "@/store";
 import { EditorLayout } from "@/components/editor/EditorLayout";
@@ -290,7 +290,7 @@ function applyAppHarness(page: Page): Page {
       hidden_parent_id: "workshops",
       content: {
         days: [{ id: "fri", label: "Friday" }, { id: "sat", label: "Saturday" }],
-        rooms: [{ id: "r1", name: "Room 1" }, { id: "r2", name: "Room 2" }],
+        rooms: [{ id: "r1", name: "Room 1" }, { id: "r2", name: "Room 2" }, { id: "r3", name: "Room 3" }],
         categories: [
           { id: "ws", label: "Workshop", color: "#4B36A0" },
           { id: "party", label: "Party", color: "#762D76" },
@@ -311,10 +311,20 @@ function applyAppHarness(page: Page): Page {
         sessions: [
           { id: "f1", dayId: "fri", title: "Musicality from scratch", artists: "Ana & Leo", start: "18:00", end: "18:55", roomId: "r1", categoryId: "ws", levelId: "open" },
           { id: "f2", dayId: "fri", title: "Spins & turns", artists: "Kim", start: "18:00", end: "18:55", roomId: "r2", categoryId: "ws", teamId: "pir", levelId: "adv-lvl" },
+          // Starts 15 min into the 18:00 row in a third room: a staggered third column.
+          { id: "f2b", dayId: "fri", title: "Footwork drills", artists: "Ana & Leo", start: "18:15", end: "19:10", roomId: "r3", categoryId: "ws", levelId: "open" },
+          // Two columns 20 min apart; 19:30 vs 20:00 (30 min) would be separate rows.
+          { id: "f4", dayId: "fri", title: "Body movement", artists: "Lisa", start: "19:30", end: "20:30", roomId: "r1", categoryId: "ws", levelId: "inter" },
+          { id: "f5", dayId: "fri", title: "Musicality lab", artists: "Daniel & Desirée", start: "19:50", end: "20:45", roomId: "r2", categoryId: "ws", teamId: "ele", levelId: "adv-lvl" },
           { id: "f0", dayId: "fri", title: "Magical City Tour Through Amsterdam: Meet in Front of Central Station (14:30 at CanDance)", artists: "Your local guide", start: "14:30", end: "17:30", roomId: "all", categoryId: "adv", levelId: "open" },
           { id: "f3", dayId: "fri", title: "Welcome party", artists: "DJ Nova", start: "22:00", roomId: "all", categoryId: "party", levelId: "inter" },
           { id: "s1", dayId: "sat", title: "Bachata sensual flow", artists: "Daniel & Desirée", start: "11:00", end: "12:00", roomId: "r1", categoryId: "ws", levelId: "inter" },
+          // Overlapping starts in other rooms: staggered cards in one row (15 and 25 min after 11:00).
+          { id: "s1b", dayId: "sat", title: "Footwork drills", artists: "Kim", start: "11:15", end: "12:15", roomId: "r2", categoryId: "ws", levelId: "open" },
+          { id: "s1c", dayId: "sat", title: "Body movement", artists: "Ana & Leo", start: "11:25", end: "12:00", roomId: "r3", categoryId: "ws", levelId: "adv-lvl" },
           { id: "s2", dayId: "sat", title: "Ladies styling", artists: "Lisa", start: "12:15", end: "13:15", roomId: "r2", categoryId: "ws", levelId: "open" },
+          // Two columns, 25 min apart.
+          { id: "s2b", dayId: "sat", title: "Musicality lab", artists: "Daniel & Desirée", start: "12:40", end: "13:30", roomId: "r1", categoryId: "ws", teamId: "ele", levelId: "inter" },
           ...stressSessions,
         ],
         ...(exportBackground ? { export_background: exportBackground } : {}),
@@ -344,6 +354,11 @@ function applyAppHarness(page: Page): Page {
 }
 
 /**
+ * Real-page harness: `?page_url=<url>` replaces the sample with a page export
+ * (`{ page }`, as downloaded from the editor, or a bare page object) once it has
+ * loaded — e.g. a JSON dropped under `.context/` (git-ignored, served by Vite at
+ * `/.context/<file>`), to check a change against real festival data.
+ *
  * Page-menu harness: `?pagemenu=1` adds an "Info" page with "Venue" and "FAQ"
  * sub-pages. `?pagemenu=app` also turns app mode on and adds the (app-only) Page
  * menu sections: one on the home page and one on Info (its sub-pages). Separate
@@ -379,6 +394,22 @@ function buildPageMenuDemo(): { sections: Section[]; app: boolean } | null {
 
 export default function DevEditorPreview() {
   const storeApiRef = useRef<EditorStoreApi | null>(null);
+  const pageUrl = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("page_url");
+  useEffect(() => {
+    if (!pageUrl) return;
+    const store = storeApiRef.current;
+    let cancelled = false;
+    fetch(pageUrl)
+      .then((r) => r.json())
+      .then((json: unknown) => {
+        const data = json as { page?: Page } | Page;
+        const loaded = "page" in data && data.page ? data.page : (data as Page);
+        if (!cancelled && store) store.getState().setPage(loaded);
+      })
+      // eslint-disable-next-line no-console -- dev-only harness: surface a bad URL in the console
+      .catch((e: unknown) => { console.error("page_url: could not load the page", e); });
+    return () => { cancelled = true; };
+  }, [pageUrl]);
   if (!storeApiRef.current) {
     storeApiRef.current = createEditorStore();
     const pageMenuDemo = buildPageMenuDemo();

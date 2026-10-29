@@ -17,7 +17,8 @@
  */
 
 /** Same-origin on every site (public/branding), so it never taints the canvas. */
-export const POWERED_BY_LOGO = "/branding/sdc-symbol.png";
+/** The Social Dance Central wordmark drawn bottom right of the images, as in the app's footer. */
+export const POWERED_BY_LOGO = "/branding/sdc-logo.png";
 /** Web fonts that don't settle by then are drawn with the fallback face. */
 export const FONT_LOAD_TIMEOUT_MS = 3000;
 

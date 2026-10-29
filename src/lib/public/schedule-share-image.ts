@@ -5,8 +5,8 @@
  * needs it) in the festival-app look the Bachata Czech Republic app used — the
  * page theme as a gradient with a glow (or a photo under a theme tint: the
  * visitor's team background, else the page's hero), the logo or app name, a big possessive title, frosted day headers,
- * session cards with a time column and a "Powered by Social Dance Central"
- * footer. With Teams & scores on the visitor can pick their team: its emblem and
+ * session cards with a time column and a footer: the site address left, the
+ * Social Dance Central logo (the app footer's) right. With Teams & scores on the visitor can pick their team: its emblem and
  * name go under the title, its colour drives the glow and its background photo
  * becomes the backdrop. Short lists are centred vertically instead of leaving
  * the bottom empty; the top and bottom bands Instagram covers with its own UI
@@ -127,6 +127,8 @@ const TIME_COL = 150;
 const FOOTER_H = 120;
 /** Footer baseline, measured up from the bottom edge: just above Instagram's reply bar. */
 const FOOTER_BASELINE = STORY_SAFE_BOTTOM + 16;
+/** The footer's Social Dance Central logo box (about the app footer's proportion on a phone). */
+const SDC_LOGO_BOX = { w: 240, h: 96 };
 
 const font = canvasFont;
 /**
@@ -251,24 +253,21 @@ export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayou
   }
   backdrop.push({ kind: "glow", x: centerX, y: top + 120, r: 620, color: input.team?.color ?? theme.glow, alpha: 0.35 });
 
-  // Footer: site address left, "Powered by Social Dance Central" right.
+  // Footer: site address left, the Social Dance Central logo right (as in the app's footer).
   const footerY = height - FOOTER_BASELINE;
   const footerFont = font(600, 24, theme.bodyFont);
   const footer: StoryOp[] = [];
   if (input.footer.trim()) footer.push({ kind: "text", x: PAD, y: footerY, text: input.footer, font: footerFont, fill: theme.muted, align: "left" });
-  const powered = "Powered by Social Dance Central";
-  footer.push({ kind: "text", x: STORY_WIDTH - PAD, y: footerY, text: powered, font: footerFont, fill: theme.muted, align: "right" });
   if (images.poweredBy) {
-    const icon = contain(images.poweredBy, 40, 40);
-    const x = STORY_WIDTH - PAD - measure(powered, footerFont) - 12 - icon.width;
-    footer.push({ kind: "image", key: "poweredBy", x, y: footerY - icon.height + 8, w: icon.width, h: icon.height, alpha: 0.8 });
+    const box = contain(images.poweredBy, SDC_LOGO_BOX.w, SDC_LOGO_BOX.h);
+    footer.push({ kind: "image", key: "poweredBy", x: STORY_WIDTH - PAD - box.width, y: footerY + 8 - box.height, w: box.width, h: box.height });
   }
 
   return { width: STORY_WIDTH, height, ops: [...backdrop, ...content, ...footer] };
 }
 
 export interface StoryImageSources {
-  /** The page logo. */
+  /** The schedule's export logo, else the page logo. */
   logo?: string;
   /** A photo to put behind everything (team background or hero image), under a theme tint. */
   background?: string;

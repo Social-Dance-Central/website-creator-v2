@@ -331,6 +331,19 @@ describe("SchedulePanel", () => {
       }));
     });
 
+    it("draws the export logo when one is uploaded, else the page logo", async () => {
+      const user = userEvent.setup();
+      const sections = seeded();
+      (sections[1] as Section).content = { ...(sections[1] as Section).content, export_logo: "https://cdn.test/logo-plain.png" };
+      renderPanel(makeStore(sections, { logo: "https://cdn.test/page-logo.png" }));
+      await user.click(screen.getByRole("button", { name: /Instagram export/ }));
+      expect(screen.getByText("Drawn at the bottom left of the images. Without one, your page logo is used.")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Create images" }));
+      expect(renderDayPosters).toHaveBeenCalledWith(expect.objectContaining({
+        sources: { logo: "https://cdn.test/logo-plain.png", background: undefined },
+      }));
+    });
+
     it("asks to open the preview when none is mounted, and can't create without a day", async () => {
       const user = userEvent.setup();
       document.getElementById("preview-root")?.remove();

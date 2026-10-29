@@ -111,6 +111,8 @@ export interface PublicSchedule {
   /** Competition logo under the app-home scoreboard (Teams & scores). */
   competitionLogo?: string;
   competitionLogoAlt?: string;
+  /** Logo for the visitor's share image (and the admin's Instagram export) instead of the page logo. */
+  exportLogo?: string;
 }
 
 export interface ScheduleContentInput {
@@ -130,6 +132,8 @@ export interface ScheduleContentInput {
   competition_logo_alt?: string;
   /** Editor-only: background photo of the admin's per-day Instagram export (not rendered publicly). */
   export_background?: string;
+  /** Logo drawn on the share image and the Instagram export instead of the page logo. */
+  export_logo?: string;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -248,6 +252,7 @@ export function toSchedule(content: ScheduleContentInput): PublicSchedule {
     teamGlow: content.team_glow === true,
     competitionLogo: nonEmpty(content.competition_logo),
     competitionLogoAlt: nonEmpty(content.competition_logo_alt),
+    exportLogo: nonEmpty(content.export_logo),
   };
 }
 
@@ -315,19 +320,74 @@ export function columnCount(
 }
 
 export interface ScheduleRow {
-  /** Start time shared by the row (or the first item's time when it has none). */
+  /** Start time of the row's first session (or its time label when it has no start). */
   start: string;
   items: PublicScheduleSession[];
 }
 
 /**
+ * Longest start-time stagger (minutes, inclusive) at which a session that starts
+ * while a row's sessions are still running still joins that row: a 18:30 class
+ * beside a 18:00-19:00 one shares the row; a later start gets its own row.
+ */
+export const ROW_STAGGER_MAX_MINUTES = 30;
+
+/**
+ * Longest end-time gap the renderers draw (see {@link rowEndGapMinutes}): a 2h
+ * party beside a 1h class would otherwise leave a huge hole under the class.
+ */
+export const ROW_END_GAP_MAX_MINUTES = 60;
+
+export interface GroupRowsOptions {
+  /**
+   * Also merge a session into the previous row when it starts at most this
+   * many minutes after the row and every session in the row is still running
+   * (known `end` after its start). 0 (default) = only exact same-start sessions.
+   */
+  staggerMinutes?: number;
+}
+
+/** Minutes from the row's start to a session's start (0 when equal, earlier, or unknown). */
+export function rowOffsetMinutes(row: ScheduleRow, session: PublicScheduleSession): number {
+  const rowStart = sortMinutes(row.start);
+  const start = sortMinutes(session.start);
+  return rowStart === undefined || start === undefined ? 0 : Math.max(0, start - rowStart);
+}
+
+/**
+ * Minutes from a session's end to the latest known end in its row (0 when the
+ * session or no row item has an end); the app grid shortens the card from the
+ * bottom by it, so a 10:15-11:00 card beside a 10:00-11:30 one is misaligned at both edges.
+ */
+export function rowEndGapMinutes(row: ScheduleRow, session: PublicScheduleSession): number {
+  const end = sortMinutes(session.end);
+  if (end === undefined) return 0;
+  const latest = Math.max(...row.items.map((item) => sortMinutes(item.end) ?? -Infinity));
+  return Number.isFinite(latest) ? Math.max(0, latest - end) : 0;
+}
+
+/** True when `session` starts at most `limit` minutes into the row while all its sessions still run. */
+function staggersInto(row: ScheduleRow, session: PublicScheduleSession, limit: number): boolean {
+  const offset = rowOffsetMinutes(row, session);
+  const start = sortMinutes(session.start);
+  if (offset <= 0 || offset > limit || start === undefined) return false;
+  return row.items.every((item) => {
+    const end = sortMinutes(item.end);
+    return end !== undefined && start < end;
+  });
+}
+
+/**
  * Group consecutive sessions into grid rows: sessions sharing a start time sit
  * side by side, an all-rooms session always gets its own row, and a room never
- * holds two cards in one row.
+ * holds two cards in one row. With `staggerMinutes`, a session that starts up to
+ * that much later while the row's sessions are still running joins the row too
+ * (its card is drawn offset by {@link rowOffsetMinutes}).
  */
 export function groupRows(
   sessions: readonly PublicScheduleSession[],
   rooms: readonly PublicScheduleRoom[],
+  { staggerMinutes = 0 }: GroupRowsOptions = {},
 ): ScheduleRow[] {
   const rows: ScheduleRow[] = [];
   for (const session of sessions) {
@@ -336,12 +396,94 @@ export function groupRows(
     const fits = last
       && session.roomId !== ALL_ROOMS
       && last.items.every((item) => item.roomId !== ALL_ROOMS)
-      && last.start === start
+      && (last.start === start || (staggerMinutes > 0 && staggersInto(last, session, staggerMinutes)))
       && !last.items.some((item) => roomColumn(item, rooms) === roomColumn(session, rooms));
     if (fits) last.items.push(session);
     else rows.push({ start, items: [session] });
   }
   return rows;
+}
+
+/** A row's start in minutes (see {@link sortMinutes}); undefined for an untimed row. */
+export function rowStartMinutes(row: ScheduleRow): number | undefined {
+  return sortMinutes(row.start);
+}
+
+/** A row's latest known end in minutes; undefined when no session has an end. */
+export function rowEndMinutes(row: ScheduleRow): number | undefined {
+  const ends = row.items.map((item) => sortMinutes(item.end)).filter((m): m is number => m !== undefined);
+  return ends.length ? Math.max(...ends) : undefined;
+}
+
+/** True when every session in the row starts together (a lone session does). */
+export function rowIsSynchronized(row: ScheduleRow): boolean {
+  return row.items.every((item) => (item.start ?? sessionTime(item)) === row.start);
+}
+
+/** Minutes the previous row's latest end runs past the next row's start (0 when it ends first, or unknown). */
+export function rowOverlapMinutes(prev: ScheduleRow, next: ScheduleRow): number {
+  const end = rowEndMinutes(prev);
+  const start = rowStartMinutes(next);
+  return end === undefined || start === undefined ? 0 : Math.max(0, end - start);
+}
+
+/**
+ * Rows chained into blocks, the unit the renderers label: a staggered row (its
+ * sessions do not all start together) that starts before the previous row's
+ * latest end continues that row's block, so back-to-back staggered slots read as
+ * one continuous timeline under a single time range; a synchronized row — the
+ * next time everything starts together — or a clean break starts a new block.
+ */
+export function groupBlocks(rows: readonly ScheduleRow[]): ScheduleRow[][] {
+  const blocks: ScheduleRow[][] = [];
+  for (const row of rows) {
+    const last = blocks.at(-1);
+    const prev = last?.at(-1);
+    if (last && prev && !rowIsSynchronized(row) && rowOverlapMinutes(prev, row) > 0) last.push(row);
+    else blocks.push([row]);
+  }
+  return blocks;
+}
+
+/**
+ * The time on top of a block: a lone synchronized row keeps {@link rowTime};
+ * a staggered or chained block shows its span, first start to latest end
+ * ("18:00-20:45"), each card then printing its own time.
+ */
+export function blockTime(block: readonly ScheduleRow[]): string {
+  const first = block[0];
+  if (!first) return "";
+  if (block.length === 1 && rowIsSynchronized(first)) return rowTime(first);
+  let latest: PublicScheduleSession | undefined;
+  for (const item of block.flatMap((row) => row.items)) {
+    const end = sortMinutes(item.end);
+    if (end !== undefined && (latest === undefined || end > (sortMinutes(latest.end) ?? -1))) latest = item;
+  }
+  return latest?.end ? `${first.start}-${latest.end}` : first.start;
+}
+
+/** The room columns a block uses (see {@link roomColumn}), ascending; every row of the block is laid out on them. */
+export function blockColumns(block: readonly ScheduleRow[], rooms: readonly PublicScheduleRoom[]): number[] {
+  return [...new Set(block.flatMap((row) => row.items.map((item) => roomColumn(item, rooms))))].sort((a, b) => a - b);
+}
+
+/**
+ * How many minutes the next row of a block may rise into the previous one so
+ * that, in every room, the two cards sit exactly their break apart: the rows'
+ * time overlap, limited so no room's next card touches its previous card. The
+ * renderers add their start-label height above every card of a chained row, so
+ * that label never needs extra room here.
+ */
+export function rowRiseMinutes(prev: ScheduleRow, next: ScheduleRow, rooms: readonly PublicScheduleRoom[]): number {
+  let rise = rowOverlapMinutes(prev, next);
+  for (const item of next.items) {
+    const above = prev.items.find((p) => roomColumn(p, rooms) === roomColumn(item, rooms));
+    if (!above) continue;
+    const top = rowOffsetMinutes(next, item);
+    const bottom = Math.min(ROW_END_GAP_MAX_MINUTES, rowEndGapMinutes(prev, above));
+    rise = Math.min(rise, bottom + top);
+  }
+  return rise;
 }
 
 /**
@@ -353,7 +495,7 @@ export function rowItemsByRoom(row: ScheduleRow, rooms: readonly PublicScheduleR
   return [...row.items].sort((a, b) => roomColumn(a, rooms) - roomColumn(b, rooms));
 }
 
-/** A row's time label: the shared full time when every item agrees, else the start. */
+/** A row's time label: the shared full time when every item agrees, else the row's start. */
 export function rowTime(row: ScheduleRow): string {
   const times = row.items.map(sessionTime);
   return times.every((t) => t === times[0]) ? (times[0] ?? row.start) : row.start;

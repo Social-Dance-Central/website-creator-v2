@@ -12,16 +12,25 @@
  *    and its date in small type;
  *  - a TABLE in plain time order (no category bands): one row per TIME SLOT — a
  *    fixed-width time cell on the left (time range centred both ways) and one
- *    content cell per session in that slot. Sessions that start at the same time
+ *    content cell per session in that slot (see "Staggered rows" below for how a
+ *    slot can span several rows). Sessions that start at the same time
  *    in different rooms share a row, side by side in room order (the public grid's
  *    `groupRows` rule: an all-rooms session always gets its own row), so three
- *    parallel workshops take one row, not three. A cell shows the title, the
- *    artists, a muted "place · track" line (the place only when the schedule has
- *    several rooms or the session its own location) and the category as a
- *    coloured pill tag — on the right of a full-width cell, under the text in a
- *    narrow (shared) one;
- *  - footer: the page logo (or the app name) left, "Powered by Social Dance
- *    Central" with the SDC symbol right.
+ *    parallel workshops take one row, not three. As in the app grid, a session
+ *    starting less than 30 min into a row whose sessions are still running joins
+ *    it too (`ROW_STAGGER_MAX_MINUTES`): its cell starts lower by the gap, a cell
+ *    that ends before the row's latest end stops higher (3px per minute at full
+ *    scale), and every cell of such a row prints its own time under the artists.
+ *    The time column of such a block is split into one segment per start time,
+ *    each from where its cells begin to the next start — a timeline legend —
+ *    instead of one time per row.
+ *    A cell shows the title, the artists, a muted "place · track" line (the place
+ *    only when the schedule has several rooms or the session its own location)
+ *    and the category as a coloured pill tag — on the right of a full-width cell,
+ *    under the text in a narrow (shared) one;
+ *  - footer: the export logo (`export_logo`, else the page logo; full size, ~30% of
+ *    the width, as in the app header; or the app name) left, the Social Dance
+ *    Central logo — the one in the app's footer — right.
  *
  * FIT: a poster is EXACTLY width×height. `layoutDayPoster` lays the day out at a
  * scale factor and binary-searches the largest scale (≤ 1, ≥ MIN_SCALE — the
@@ -36,7 +45,6 @@
  * and fonts in the preview's document and paints each page to a PNG.
  */
 import {
-  POWERED_BY_LOGO,
   canvasFont,
   canvasMeasure,
   contain,
@@ -52,17 +60,29 @@ import {
   type CanvasTheme,
   type ImageSize,
   type MeasureText,
+  POWERED_BY_LOGO,
 } from "@/lib/public/schedule-canvas";
 import {
+  blockColumns,
+  blockTime,
+  groupBlocks,
   groupRows,
+  ROW_END_GAP_MAX_MINUTES,
+  ROW_STAGGER_MAX_MINUTES,
+  roomColumn,
+  rowEndGapMinutes,
   rowItemsByRoom,
-  rowTime,
+  rowIsSynchronized,
+  rowOffsetMinutes,
+  rowRiseMinutes,
   sessionPlace,
   sessionsForDay,
+  sessionTime,
   type PublicSchedule,
   type PublicScheduleCategory,
   type PublicScheduleDay,
   type PublicScheduleSession,
+  type ScheduleRow,
 } from "@/lib/public/schedule";
 
 export type PosterFormat = "story" | "post";
@@ -82,6 +102,11 @@ export const POSTER_SIZES: Readonly<Record<PosterFormat, PosterSize>> = {
 export const MIN_SCALE = 0.55;
 
 export type PosterImageKey = "logo" | "background" | "poweredBy";
+
+/** The Social Dance Central logo drawn bottom right, as in the app's footer (shared with the share image). */
+export const SDC_LOGO = POWERED_BY_LOGO;
+/** Its box: about the app footer's proportion (h-7 on a phone) scaled to the poster. */
+const SDC_LOGO_BOX = { w: 240, h: 96 };
 
 export interface PosterInput {
   day: PublicScheduleDay;
@@ -129,13 +154,35 @@ export function posterDate(iso: string | undefined): string {
 export type PosterRow = PublicScheduleSession[];
 
 /**
- * The day's table rows in time order: the public grid's concurrency rule (same
- * start, different rooms share a row; an all-rooms session is alone), each row in
- * room order. Categories do not split the table — they are shown as pills.
+ * A block: the table's unit — one time cell on the left spanning its rows. A lone
+ * synchronized row, or a run of overlapping staggered rows that read as one
+ * continuous timeline (the public grid's `groupBlocks`), laid out on the block's
+ * shared room columns.
  */
-export function dayRows(input: PosterInput): PosterRow[] {
+export interface PosterBlock {
+  /** Rows in time order, each row's items in room order; `start` is the row's first start. */
+  rows: ScheduleRow[];
+  /** The room columns (see `roomColumn`) every row of the block is laid out on. */
+  columns: number[];
+}
+
+/**
+ * The day's blocks in time order: the public grid's concurrency rule (same start —
+ * or a start up to 30 min into a still-running row — in different rooms shares a
+ * row; an all-rooms session is alone), overlapping staggered rows chained into one
+ * block. Categories do not split the table — they are shown as pills.
+ */
+export function dayBlocks(input: PosterInput): PosterBlock[] {
   const { rooms } = input.schedule;
-  return groupRows(input.sessions, rooms).map((row) => rowItemsByRoom(row, rooms));
+  return groupBlocks(groupRows(input.sessions, rooms, { staggerMinutes: ROW_STAGGER_MAX_MINUTES })).map((rows) => ({
+    rows: rows.map((row) => ({ start: row.start, items: rowItemsByRoom(row, rooms) })),
+    columns: blockColumns(rows, rooms),
+  }));
+}
+
+/** The day's table rows in time order (the blocks flattened), each in room order. */
+export function dayRows(input: PosterInput): PosterRow[] {
+  return dayBlocks(input).flatMap((block) => block.rows.map((row) => row.items));
 }
 
 /** `text` cut to `width` with an ellipsis (unchanged when it already fits). */
@@ -172,6 +219,10 @@ const TITLE_FONT = (k: Metrics, t: CanvasTheme) => canvasFont(800, k.m(30), t.bo
 const ARTISTS_FONT = (k: Metrics, t: CanvasTheme) => canvasFont(500, k.m(26), t.bodyFont);
 const META_FONT = (k: Metrics, t: CanvasTheme) => canvasFont(500, k.m(21), t.bodyFont);
 const PILL_FONT = (k: Metrics, t: CanvasTheme) => canvasFont(700, k.m(20), t.bodyFont);
+/** A cell's own time, printed only in a misaligned row (the time cell then shows the row's first start). */
+const CELL_TIME_FONT = (k: Metrics, t: CanvasTheme) => canvasFont(700, k.m(22), t.bodyFont);
+/** Vertical misalignment per minute at full scale (the app grid uses 2px/min on a phone). */
+const STAGGER_PX_PER_MINUTE = 3;
 
 const lineH = (px: number) => Math.round(px * 1.18);
 const ROW_GAP = 10;
@@ -195,8 +246,13 @@ interface CellPlan {
   w: number;
   title: string[];
   artists: string[];
+  /** The session's own time, only in a misaligned row (starts/ends differ). */
+  time: string[];
   /** "Place · Track" (either part may be missing; no line when both are). */
   meta: string[];
+  /** Pixels the cell starts below the row top (a later start) / stops above the row bottom (an earlier end). */
+  top: number;
+  bottom: number;
   pill?: Pill;
   /** The pill sits right of the text (wide cell) rather than under it (narrow cell). */
   pillAside: boolean;
@@ -209,11 +265,27 @@ interface CellPlan {
 }
 
 interface RowPlan {
+  /** Top of the row within its block (a chained row rises into the one above by their overlap). */
+  y: number;
   height: number;
-  time: string[];
-  timeW: number;
   cells: CellPlan[];
 }
+
+/** One segment of a block's time column: its text, from `y` for `h` pixels (block-relative). */
+interface TimeMark {
+  y: number;
+  h: number;
+  lines: string[];
+}
+
+interface BlockPlan {
+  height: number;
+  timeW: number;
+  marks: TimeMark[];
+  rows: RowPlan[];
+}
+
+
 
 /** Content cells' x and width: the width right of the time cell shared equally, the last cell absorbing rounding. */
 function cellSlots(k: Metrics, timeW: number, n: number): { x: number; w: number }[] {
@@ -244,8 +316,15 @@ function metaOf(input: PosterInput, session: PublicScheduleSession): string {
   return [showPlace ? sessionPlace(session, schedule) : "", session.track ?? ""].filter(Boolean).join(" · ");
 }
 
-/** Wrap and clamp one session's content cell (title ≤4 lines, artists ≤2, meta 1) and place its pill. */
-function planCell(input: PosterInput, k: Metrics, session: PublicScheduleSession, slot: { x: number; w: number }, wide: boolean): CellPlan {
+/** Wrap and clamp one session's content cell (title ≤4 lines, artists ≤2, own time 1, meta 1) and place its pill. */
+function planCell(
+  input: PosterInput,
+  k: Metrics,
+  session: PublicScheduleSession,
+  slot: { x: number; w: number },
+  wide: boolean,
+  edges: { top: number; bottom: number; ownTime: boolean } = { top: 0, bottom: 0, ownTime: false },
+): CellPlan {
   const { theme } = input;
   const innerW = slot.w - k.m(CELL_PAD) * 2;
   // A wide cell keeps the pill on its right (up to a third of the width); a narrow one stacks it under the text.
@@ -256,32 +335,94 @@ function planCell(input: PosterInput, k: Metrics, session: PublicScheduleSession
   const artists = session.artists.trim()
     ? clamp(wrapText(session.artists, textW, ARTISTS_FONT(k, theme), k.measure), 2, ARTISTS_FONT(k, theme), textW, k.measure)
     : [];
+  const ownTime = edges.ownTime ? sessionTime(session) : "";
+  const time = ownTime ? clamp(wrapText(ownTime, textW, CELL_TIME_FONT(k, theme), k.measure), 1, CELL_TIME_FONT(k, theme), textW, k.measure) : [];
   const metaText = metaOf(input, session);
   const meta = metaText ? clamp(wrapText(metaText, textW, META_FONT(k, theme), k.measure), 1, META_FONT(k, theme), textW, k.measure) : [];
   const textH =
     title.length * lineH(k.m(30)) +
     (artists.length ? k.m(4) + artists.length * lineH(k.m(26)) : 0) +
+    (time.length ? k.m(4) + time.length * lineH(k.m(22)) : 0) +
     (meta.length ? k.m(4) + meta.length * lineH(k.m(21)) : 0);
   const blockH = pill && !pillAside ? textH + k.m(PILL_GAP) + k.m(PILL_H) : Math.max(textH, pill ? k.m(PILL_H) : 0);
-  return { session, x: slot.x, w: slot.w, title, artists, meta, pill, pillAside, textW, textH, blockH };
+  return { session, x: slot.x, w: slot.w, title, artists, time, meta, top: edges.top, bottom: edges.bottom, pill, pillAside, textW, textH, blockH };
 }
 
 /**
- * Wrap and clamp one table row at scale `k.s`: the time cell (the row's shared
- * time) and one content cell per concurrent session; the row is as tall as its
- * tallest cell.
+ * Wrap and clamp one table row at scale `k.s` on its block's columns: one content
+ * cell per session in its room's slot (a room the row does not use leaves an empty
+ * slot). Misaligned row: a later start lowers the cell top (at least the start
+ * label's height, which sits in that gap), an earlier end raises its bottom; every
+ * cell of a misaligned row, or of a chained block, prints its own time. The row is
+ * as tall as its tallest cell plus that cell's edges.
  */
-function planRow(input: PosterInput, k: Metrics, row: PosterRow): RowPlan {
-  const { theme } = input;
+function planRow(input: PosterInput, k: Metrics, row: ScheduleRow, columns: number[], chained: boolean): RowPlan {
+  const { rooms } = input.schedule;
   const timeW = Math.round(CONTENT_W * TIME_SHARE);
   const pad = k.m(CELL_PAD);
-  const tf = TIME_FONT(k, theme);
-  const time = clamp(wrapText(rowTime({ start: row[0]?.start ?? "", items: row }), timeW - pad * 2, tf, k.measure), 3, tf, timeW - pad * 2, k.measure);
-  const slots = cellSlots(k, timeW, Math.max(1, row.length));
-  const cells = row.map((session, i) => planCell(input, k, session, slots[i] ?? { x: PAD + timeW, w: 0 }, row.length === 1));
-  const timeH = time.length * lineH(k.m(34));
-  const height = Math.max(timeH, ...cells.map((c) => c.blockH)) + pad * 2;
-  return { height, time, timeW, cells };
+  const slots = cellSlots(k, timeW, Math.max(1, columns.length));
+  const tops = row.items.map((session) => k.m(rowOffsetMinutes(row, session) * STAGGER_PX_PER_MINUTE));
+  const bottoms = row.items.map((session) => k.m(Math.min(ROW_END_GAP_MAX_MINUTES, rowEndGapMinutes(row, session)) * STAGGER_PX_PER_MINUTE));
+  const ownTime = chained || tops.some((t) => t > 0) || bottoms.some((b) => b > 0);
+  const cells = row.items.map((session, i) => {
+    const slot = slots[Math.max(0, columns.indexOf(roomColumn(session, rooms)))] ?? { x: PAD + timeW, w: 0 };
+    return planCell(input, k, session, slot, columns.length === 1, { top: tops[i] ?? 0, bottom: bottoms[i] ?? 0, ownTime });
+  });
+  const height = Math.max(0, ...cells.map((c) => c.blockH + pad * 2 + c.top + c.bottom));
+  return { y: 0, height, cells };
+}
+
+/**
+ * The time column's segments. A lone synchronized row: one segment with its time.
+ * A staggered or chained block: one segment per distinct start time, from where
+ * those cells begin to the next start (the last one to the block's bottom), so the
+ * column reads as a timeline legend beside the misaligned cells.
+ */
+function timeMarks(input: PosterInput, k: Metrics, block: PosterBlock, rows: RowPlan[], height: number): TimeMark[] {
+  const tf = TIME_FONT(k, input.theme);
+  const textW = Math.round(CONTENT_W * TIME_SHARE) - k.m(CELL_PAD) * 2;
+  const wrap = (text: string) => clamp(wrapText(text, textW, tf, k.measure), 3, tf, textW, k.measure);
+  const first = block.rows[0];
+  const single = block.rows.length === 1 && first !== undefined && rowIsSynchronized(first);
+  const starts = new Map<string, number>();
+  if (!single) {
+    for (const row of rows) for (const cell of row.cells) {
+      const start = cell.session.start;
+      if (!start) continue;
+      const top = row.y + cell.top;
+      const seen = starts.get(start);
+      if (seen === undefined || top < seen) starts.set(start, top);
+    }
+  }
+  const sorted = [...starts.entries()].sort((a, b) => a[1] - b[1]);
+  if (sorted.length === 0) return [{ y: 0, h: height, lines: wrap(blockTime(block.rows)) }];
+  return sorted.map(([start, y], i) => ({ y, h: (sorted[i + 1]?.[1] ?? height) - y, lines: wrap(start) }));
+}
+
+/**
+ * Lay out one block: the rows stacked — a chained row rising into the one above by
+ * their time overlap, so in every room the two cards sit exactly their break apart
+ * — and the time column's segments beside them.
+ */
+function planBlock(input: PosterInput, k: Metrics, block: PosterBlock): BlockPlan {
+  const { rooms } = input.schedule;
+  const timeW = Math.round(CONTENT_W * TIME_SHARE);
+  const pad = k.m(CELL_PAD);
+  const rows: RowPlan[] = [];
+  let y = 0;
+  block.rows.forEach((row, r) => {
+    const prev = block.rows[r - 1];
+    const rise = prev ? k.m(rowRiseMinutes(prev, row, rooms) * STAGGER_PX_PER_MINUTE) : 0;
+    const plan = planRow(input, k, row, block.columns, block.rows.length > 1);
+    y -= rise;
+    rows.push({ ...plan, y });
+    y += plan.height;
+  });
+  // A single time must fit its cell; a legend's segments are as tall as the cells make them.
+  const probe = timeMarks(input, k, block, rows, y);
+  const single = probe.length === 1 && probe[0]?.y === 0;
+  const height = single ? Math.max((probe[0]?.lines.length ?? 0) * lineH(k.m(34)) + pad * 2, y) : y;
+  return { height, timeW, marks: single ? [{ y: 0, h: height, lines: probe[0]?.lines ?? [] }] : probe, rows };
 }
 
 interface PosterGeometry {
@@ -297,15 +438,22 @@ interface PosterGeometry {
   titleFont: number;
 }
 
-function geometry(size: PosterSize): PosterGeometry {
+/** Footer logo box with a logo: about 30% of the width, as prominent as the app header's. */
+const LOGO_BOX = { w: 320, h: 170 };
+/** Footer box for the app-name text when the page has no logo. */
+const NAME_BOX = { w: 260, h: 72 };
+
+function geometry(size: PosterSize, hasLogo: boolean): PosterGeometry {
   const story = size.height >= 1700;
   const footerY = size.height - (story ? 110 : 64);
+  const logoBox = hasLogo ? LOGO_BOX : NAME_BOX;
   return {
     size,
     top: story ? 120 : 72,
     footerY,
-    limit: footerY - 96,
-    logoBox: { w: 260, h: 72 },
+    // The table stops above the footer's logo (or name) plus a margin.
+    limit: footerY - logoBox.h - 24,
+    logoBox,
     titleFont: story ? 112 : 96,
   };
 }
@@ -341,20 +489,20 @@ function layoutHeader(input: PosterInput, k: Metrics, geo: PosterGeometry, label
   return { ops, bottom: y + k.m(36) };
 }
 
-/** Height of a page's rows at scale `k.s`. */
-function rowsHeight(input: PosterInput, k: Metrics, rows: PosterRow[]): number {
-  return rows.reduce((h, row, j) => h + (j > 0 ? k.m(ROW_GAP) : 0) + planRow(input, k, row).height, 0);
+/** Height of a page's blocks at scale `k.s`. */
+function blocksHeight(input: PosterInput, k: Metrics, blocks: PosterBlock[]): number {
+  return blocks.reduce((h, block, j) => h + (j > 0 ? k.m(ROW_GAP) : 0) + planBlock(input, k, block).height, 0);
 }
 
 /** Greedy pagination at scale `k.s`: as many rows per page as fit under the header (always at least one). */
-function paginate(input: PosterInput, k: Metrics, rows: PosterRow[], avail: number): PosterRow[][] {
-  const pages: PosterRow[][] = [];
-  let current: PosterRow[] = [];
-  for (const row of rows) {
-    const trial = [...current, row];
-    if (current.length > 0 && rowsHeight(input, k, trial) > avail) {
+function paginate(input: PosterInput, k: Metrics, blocks: PosterBlock[], avail: number): PosterBlock[][] {
+  const pages: PosterBlock[][] = [];
+  let current: PosterBlock[] = [];
+  for (const block of blocks) {
+    const trial = [...current, block];
+    if (current.length > 0 && blocksHeight(input, k, trial) > avail) {
       pages.push(current);
-      current = [row];
+      current = [block];
     } else {
       current = trial;
     }
@@ -365,7 +513,7 @@ function paginate(input: PosterInput, k: Metrics, rows: PosterRow[], avail: numb
 
 /** Paint ops for one page: backdrop, header, table, footer. */
 function composePage(
-  input: PosterInput, k: Metrics, geo: PosterGeometry, rows: PosterRow[], label: string,
+  input: PosterInput, k: Metrics, geo: PosterGeometry, blocks: PosterBlock[], label: string,
 ): CanvasLayout {
   const { theme, images = {} } = input;
   const { width, height } = geo.size;
@@ -382,28 +530,39 @@ function composePage(
     ops.push({ kind: "text", x: x + pill.w / 2, y: top + h / 2 + k.m(7), text: pill.text, font: PILL_FONT(k, theme), fill: "#ffffff", align: "center" });
   };
 
-  rows.forEach((sessions, j) => {
+  blocks.forEach((posterBlock, j) => {
     if (j > 0) y += k.m(ROW_GAP);
-    const row = planRow(input, k, sessions);
-    // Left: the time cell, its text centred both ways.
-    ops.push({ kind: "rect", x: PAD, y, w: row.timeW, h: row.height, r: k.m(14), fill: theme.card, alpha: 0.92 });
+    const block = planBlock(input, k, posterBlock);
+    // Left: the time column — one cell per segment (a lone time, or one start time per
+    // segment of a staggered block), separated like the content cells, text centred.
     const tf = TIME_FONT(k, theme);
-    const tTop = y + (row.height - row.time.length * lineH(k.m(34))) / 2;
-    row.time.forEach((l, n) => {
-      ops.push({ kind: "text", x: PAD + row.timeW / 2, y: tTop + n * lineH(k.m(34)) + k.m(34) * 0.9, text: l, font: tf, fill: theme.cardText, align: "center" });
+    const half = Math.round(k.m(CELL_GAP) / 2);
+    block.marks.forEach((mark, n) => {
+      const top = y + mark.y + (n > 0 ? half : 0);
+      const h = mark.h - (n > 0 ? half : 0) - (n < block.marks.length - 1 ? half : 0);
+      ops.push({ kind: "rect", x: PAD, y: top, w: block.timeW, h, r: k.m(14), fill: theme.card, alpha: 0.92 });
+      const textH = mark.lines.length * lineH(k.m(34));
+      if (textH > h) return;
+      const tTop = top + (h - textH) / 2;
+      mark.lines.forEach((l, i) => {
+        ops.push({ kind: "text", x: PAD + block.timeW / 2, y: tTop + i * lineH(k.m(34)) + k.m(34) * 0.9, text: l, font: tf, fill: theme.cardText, align: "center" });
+      });
     });
-    // Right: one content cell per concurrent session, centred text, vertically centred in the row.
-    for (const cell of row.cells) {
-      ops.push({ kind: "rect", x: cell.x, y, w: cell.w, h: row.height, r: k.m(14), fill: theme.card, alpha: 0.92 });
-      const inner = row.height - pad * 2;
+    // Right: one content cell per session, centred text, vertically centred in the cell —
+    // which spans its row minus its top/bottom misalignment.
+    for (const row of block.rows) for (const cell of row.cells) {
+      const cellY = y + row.y + cell.top;
+      const cellH = row.height - cell.top - cell.bottom;
+      ops.push({ kind: "rect", x: cell.x, y: cellY, w: cell.w, h: cellH, r: k.m(14), fill: theme.card, alpha: 0.92 });
+      const inner = cellH - pad * 2;
       const mid = cell.x + pad + cell.textW / 2;
       let ty: number;
       if (cell.pill && cell.pillAside) {
         // Text column on the left, pill vertically centred on the right.
-        ty = y + pad + Math.max(0, (inner - cell.textH) / 2);
-        drawPill(cell.pill, cell.x + cell.w - pad - cell.pill.w, y + (row.height - k.m(PILL_H)) / 2);
+        ty = cellY + pad + Math.max(0, (inner - cell.textH) / 2);
+        drawPill(cell.pill, cell.x + cell.w - pad - cell.pill.w, cellY + (cellH - k.m(PILL_H)) / 2);
       } else {
-        ty = y + pad + Math.max(0, (inner - cell.blockH) / 2);
+        ty = cellY + pad + Math.max(0, (inner - cell.blockH) / 2);
       }
       for (const l of cell.title) {
         ops.push({ kind: "text", x: mid, y: ty + k.m(30) * 0.9, text: l, font: TITLE_FONT(k, theme), fill: theme.cardText, align: "center" });
@@ -416,6 +575,13 @@ function composePage(
           ty += lineH(k.m(26));
         }
       }
+      if (cell.time.length) {
+        ty += k.m(4);
+        for (const l of cell.time) {
+          ops.push({ kind: "text", x: mid, y: ty + k.m(22) * 0.9, text: l, font: CELL_TIME_FONT(k, theme), fill: theme.cardText, align: "center" });
+          ty += lineH(k.m(22));
+        }
+      }
       if (cell.meta.length) {
         ty += k.m(4);
         for (const l of cell.meta) {
@@ -425,7 +591,7 @@ function composePage(
       }
       if (cell.pill && !cell.pillAside) drawPill(cell.pill, mid - cell.pill.w / 2, ty + k.m(PILL_GAP));
     }
-    y += row.height;
+    y += block.height;
   });
 
   const backdrop: CanvasOp[] = [];
@@ -438,8 +604,7 @@ function composePage(
   }
   backdrop.push({ kind: "glow", x: width / 2, y: geo.top + 120, r: 620, color: theme.glow, alpha: 0.35 });
 
-  // Footer: the logo (or the app name) left, "Powered by Social Dance Central" + symbol right.
-  const footerFont = canvasFont(600, 24, theme.bodyFont);
+  // Footer: the logo (or the app name) left, the Social Dance Central logo right.
   const footer: CanvasOp[] = [];
   if (images.logo) {
     const box = contain(images.logo, geo.logoBox.w, geo.logoBox.h);
@@ -449,12 +614,9 @@ function composePage(
     const [first] = clamp(wrapText(input.eyebrow.toUpperCase(), width / 2 - PAD, f, k.measure), 1, f, width / 2 - PAD, k.measure);
     if (first) footer.push({ kind: "text", x: PAD, y: geo.footerY, text: first, font: f, fill: theme.accent, align: "left" });
   }
-  const powered = "Powered by Social Dance Central";
-  footer.push({ kind: "text", x: width - PAD, y: geo.footerY, text: powered, font: footerFont, fill: theme.muted, align: "right" });
   if (images.poweredBy) {
-    const icon = contain(images.poweredBy, 40, 40);
-    const x = width - PAD - k.measure(powered, footerFont) - 12 - icon.width;
-    footer.push({ kind: "image", key: "poweredBy", x, y: geo.footerY - icon.height + 8, w: icon.width, h: icon.height, alpha: 0.8 });
+    const box = contain(images.poweredBy, SDC_LOGO_BOX.w, SDC_LOGO_BOX.h);
+    footer.push({ kind: "image", key: "poweredBy", x: width - PAD - box.width, y: geo.footerY + 8 - box.height, w: box.width, h: box.height });
   }
   return { width, height, ops: [...backdrop, ...headerOps, ...ops, ...footer] };
 }
@@ -466,13 +628,13 @@ function composePage(
  * that page count.
  */
 export function layoutDayPoster(input: PosterInput, measure: MeasureText, size: PosterSize): DayPosterLayout {
-  const geo = geometry(size);
-  const rows = dayRows(input);
+  const geo = geometry(size, Boolean(input.images?.logo));
+  const blocks = dayBlocks(input);
   const base = input.day.label.toUpperCase();
   const avail = (k: Metrics) => geo.limit - layoutHeader(input, k, geo, base).bottom;
   const pagesAt = (s: number) => {
     const k = metrics(s, measure);
-    return paginate(input, k, rows, avail(k));
+    return paginate(input, k, blocks, avail(k));
   };
 
   const floorCount = pagesAt(MIN_SCALE).length;
@@ -491,10 +653,10 @@ export function layoutDayPoster(input: PosterInput, measure: MeasureText, size: 
     scale = Math.floor(lo * 1000) / 1000;
   }
   const k = metrics(scale, measure);
-  const split = paginate(input, k, rows, avail(k));
-  const pages = split.map<PosterPage>((pageRows, index) => {
+  const split = paginate(input, k, blocks, avail(k));
+  const pages = split.map<PosterPage>((pageBlocks, index) => {
     const label = split.length > 1 ? `${base} ${String(index + 1)}/${String(split.length)}` : base;
-    return { index, count: split.length, label, layout: composePage(input, k, geo, pageRows, label) };
+    return { index, count: split.length, label, layout: composePage(input, k, geo, pageBlocks, label) };
   });
   return { pages, scale };
 }
@@ -502,6 +664,7 @@ export function layoutDayPoster(input: PosterInput, measure: MeasureText, size: 
 /* ───────────────────────────── rendering ───────────────────────────── */
 
 export interface PosterSources {
+  /** The export logo, else the page logo (the panel resolves it); absent → the app name. */
   logo?: string;
   /** The admin's uploaded background (`export_background`); absent → theme gradient. */
   background?: string;
@@ -544,7 +707,7 @@ export async function renderDayPosters(options: RenderPostersOptions): Promise<P
   const [logo, background, poweredBy] = await Promise.all([
     loadImage(doc, options.sources.logo),
     loadImage(doc, options.sources.background),
-    loadImage(doc, POWERED_BY_LOGO),
+    loadImage(doc, SDC_LOGO),
   ]);
   const loaded: Partial<Record<PosterImageKey, HTMLImageElement>> = {};
   if (logo) loaded.logo = logo;

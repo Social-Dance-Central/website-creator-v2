@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule-share-image.ts",
   "purpose": "My schedule plugin's share image: a visitor's bookmarked sessions as a 1080-wide Instagram story in the festival-app look (theme gradient + glow or a tinted team/hero photo, logo or app name, title, optional team row, frosted day headers, time-column cards, Powered-by footer), painted with Canvas 2D into a PNG, kept clear of Instagram's UI bands and scaled to stay 9:16 before growing taller.",
   "confidence": "verified",
-  "reviewed_hash": "988e979c4cf1",
+  "reviewed_hash": "bb99b7d4323b",
   "symbols": {
     "clearOf": {
       "purpose": "The same colour at alpha 0 (gradient end stop without a grey fringe).",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-share-image.ts" language="ts" blast_radius="medium" current_hash="988e979c4cf1" review_status="verified">
+<file_context path="src/lib/public/schedule-share-image.ts" language="ts" blast_radius="medium" current_hash="bb99b7d4323b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -60,6 +60,7 @@
 - No DOM rect reads: html2canvas captured the BCR template mid dialog entrance animation on fast iPhones (WebKit advances animation time between synchronous getBoundingClientRect calls → cards drifting left); a layout from pure ops cannot be affected.
 - Instagram covers the top/bottom bands of a story with its own UI (STORY_SAFE_TOP/BOTTOM = 250): header, cards and footer stay inside; a long list is scaled down to STORY_FIT_MIN_SCALE to remain 9:16 and only then does the image grow taller.
 - Every weight ≤ 700 (BOLD): the exported site loads only the 400–700 faces (google-fonts.ts), so `fonts.load` and the canvas agree on the face.
+Footer (2026-10-29): no "Powered by Social Dance Central" text any more — the SDC wordmark (`POWERED_BY_LOGO` = /branding/sdc-logo.png, the app footer's) is drawn bottom right in SDC_LOGO_BOX 240×96, bottom-aligned with the site-address baseline. `sources.logo` is the schedule's `exportLogo` when set (ScheduleSection overrides `shareImages.logo`), else the page logo.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
