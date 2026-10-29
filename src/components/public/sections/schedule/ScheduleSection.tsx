@@ -92,18 +92,23 @@ function categoryColor(category: PublicScheduleCategory | undefined): string {
   return category?.color ?? FALLBACK_CATEGORY_COLOR;
 }
 
+/** Uncoloured tag background: translucent ink on category cards; on team cards (artwork
+ *  behind, card ink) a near-solid card colour so the text stays readable over the image. */
+const PLAIN_TAG = "bg-current/15";
+const PLAIN_TAG_ON_TEAM = "bg-card/85";
+
 /**
  * The level badge (original app: a pill in the level colour with white text).
  * A level without a colour gets a translucent pill in the surrounding ink so it
  * stays readable on both category (white ink) and team (card ink) cards.
  */
-function LevelBadge({ level, className }: { level: PublicScheduleLevel; className?: string }) {
+function LevelBadge({ level, className, plainClassName = PLAIN_TAG }: { level: PublicScheduleLevel; className?: string; plainClassName?: string }) {
   return (
     <span
       data-session-level={level.id}
       className={cn(
         "inline-flex max-w-full items-center truncate rounded-full px-2 py-0.5 font-semibold leading-none",
-        level.color ? "text-white" : "bg-current/15",
+        level.color ? "text-white" : plainClassName,
         className,
       )}
       style={level.color ? { backgroundColor: level.color, textShadow: READABLE_SHADOW } : undefined}
@@ -275,9 +280,22 @@ function SessionCard({ session, photos, category, level, team, teamGlow, compact
           </p>
         )}
         {showTime && !isWide && time && <p className={cn("mt-0.5 text-[11px] opacity-70", ink)}>{time}</p>}
-        {level && (
-          <p className={cn("mt-1 flex", ink)}>
-            <LevelBadge level={level} className={compact ? "text-[9px]" : "text-[10px]"} />
+        {/* Tag row (original app: level pill + type): the level in its colour, the
+            category/type as a translucent pill in the card ink. */}
+        {(level || category?.label.trim()) && (
+          <p className={cn("mt-1 flex flex-wrap gap-1", ink, compact ? "text-[9px]" : "text-[10px]")}>
+            {level && <LevelBadge level={level} plainClassName={team ? PLAIN_TAG_ON_TEAM : PLAIN_TAG} />}
+            {category?.label.trim() && (
+              <span
+                data-session-category={category.id}
+                className={cn(
+                  "inline-flex max-w-full items-center truncate rounded-full px-2 py-0.5 font-semibold leading-none",
+                  team ? PLAIN_TAG_ON_TEAM : PLAIN_TAG,
+                )}
+              >
+                {category.label}
+              </span>
+            )}
           </p>
         )}
       </div>
