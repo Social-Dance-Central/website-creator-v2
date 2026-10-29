@@ -49,7 +49,10 @@ module.exports = [
     // +4 KB / +4 KB (2026-10-29, #593): staggered rows + continuous blocks in the app
     // grid (block grouping, rise, start labels, export logo on the share image).
     // Local clean build 803.32 KB; CI measured 842.10 KB against the 842 collab cap.
-    limit: collaborationBuild ? "846 KB" : "810 KB",
+    // +6 KB / +6 KB (2026-10-29): Instagram export layout config (zod schema + parser,
+    // Layout upload/template/remove UI in the panel, es/en strings). Local clean
+    // build 807.29 KB.
+    limit: collaborationBuild ? "852 KB" : "816 KB",
   },
   {
     path: "dist/assets/*.css",

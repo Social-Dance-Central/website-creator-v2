@@ -55,9 +55,12 @@ Fixes preview fidelity: the editor preview never loaded brand fonts before; Live
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
 - <- src/components/editor/panels/TypographyEditor.tsx::CustomFontField (calls, medium)
 - <- src/hooks/public/use-theme-fonts.ts::useThemeFonts (calls, medium)
+- <- src/lib/editor/schedule-poster.ts::loadLayoutGoogleFonts (calls, medium)
+- <- src/lib/editor/schedule-poster.ts::withLayoutFonts (calls, medium)
 - <- src/components/editor/LivePreview.tsx (imports, medium)
 - <- src/components/editor/panels/TypographyEditor.tsx (imports, medium)
 - <- src/hooks/public/use-theme-fonts.ts (imports, medium)
+- <- src/lib/editor/schedule-poster.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

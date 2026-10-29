@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/InstagramExport.tsx",
   "purpose": "Body of the Schedule tab's Instagram export group: background upload (export_background), Story/Post format, per-day chips, create (lazy-imported renderer), thumbnails with download / share and Download all.",
   "confidence": "heuristic",
-  "reviewed_hash": "3c3c661a1e0d",
+  "reviewed_hash": "8c6030f256b8",
   "symbols": {
     "InstagramExport": {
       "purpose": "Controls and results for the per-day Instagram images; clears results when background, format or days change.",
@@ -23,13 +23,14 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/InstagramExport.tsx" language="tsx" blast_radius="medium" current_hash="3c3c661a1e0d" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/InstagramExport.tsx" language="tsx" blast_radius="medium" current_hash="8c6030f256b8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - The renderer (`lib/editor/schedule-poster`) is `await import()`ed in the click handler. It needs the preview's themed root (`findPreviewThemeRoot`); with no preview mounted the admin is asked to open it (no silent fallback to the editor window's chrome theme/fonts).
 - Footer address comes from the page's canonical URL; omitted when unset. Share buttons only where `navigator.canShare({files})`.
 `exportLogo`/`onLogoChange` (2026-10-29): a second ImageUpload ("Logo") stores `export_logo` on the schedule section; the panel resolves `logo = export_logo || page.logo` before passing it, so the poster never sees both. Use case: a logo variant without a tagline ("presents") for the images.
+Layout (2026-10-29): FieldRow "Layout" with Stock/Custom status (`[data-export-layout]`), "Upload JSON…" (hidden file input, read via FileReader — jsdom has no File.text — parsed by parsePosterLayout; dropped keys listed in a role=status line, invalid JSON in a role=alert), "Template" (downloads the current or default layout JSON) and "Remove". The normalised layout is stored as `export_layout` and passed to renderDayPosters as `layout`.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -48,6 +49,9 @@
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/editor/shared/ToggleChip.tsx::ToggleChip (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
+- -> src/lib/editor/poster-layout.ts::parsePosterLayout (calls, medium)
+- -> src/lib/editor/poster-layout.ts::posterLayoutJson (calls, medium)
+- -> src/lib/editor/poster-layout.ts::posterLayoutOf (calls, medium)
 - -> src/lib/editor/preview-root.ts::findPreviewThemeRoot (calls, medium)
 - -> src/lib/editor/schedule-poster.ts::renderDayPosters (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
@@ -55,6 +59,7 @@
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/ToggleChip.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
+- -> src/lib/editor/poster-layout.ts (imports, medium)
 - -> src/lib/editor/preview-root.ts (imports, medium)
 - -> src/lib/editor/schedule-poster.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)

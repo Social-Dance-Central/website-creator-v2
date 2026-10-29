@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sessionsForDay, toSchedule } from "@/lib/public/schedule";
 import type { CanvasOp, CanvasTheme, MeasureText } from "@/lib/public/schedule-canvas";
+import { parsePosterLayout } from "../poster-layout";
 import {
   MIN_SCALE,
   POSTER_SIZES,
@@ -412,6 +413,98 @@ describe("layoutDayPoster: structure", () => {
     expect(without.some((op) => op.kind === "scrim")).toBe(false);
   });
 
+});
+
+describe("layoutDayPoster: layout config", () => {
+  const friday = (layout: PosterInput["layout"]) => ({
+    ...build([
+      { id: "tour", title: "Neon City Tour", artists: "Amsterdam", start: "15:00", end: "17:30", roomId: "all", categoryId: "adv" },
+      { id: "boost", title: "Boost", artists: "Aaron", start: "18:00", end: "19:00", roomId: "r2", categoryId: "ws" },
+      { id: "dance", title: "Add Dance", artists: "Diego", start: "18:30", end: "19:30", roomId: "r1", categoryId: "ws" },
+      { id: "move", title: "Movement", artists: "Ale", start: "19:15", end: "20:45", roomId: "r2", categoryId: "ws", track: "Styles" },
+      { id: "rumble", title: "Rumble", artists: "Mads", start: "21:00", end: "22:00", roomId: "r1", categoryId: "ws" },
+      { id: "party", title: "Party", artists: "DJ", start: "22:15", end: "04:00", roomId: "all", categoryId: "party" },
+    ]),
+    layout,
+  });
+  const L = (over: Record<string, unknown>) => parsePosterLayout(over).layout;
+
+  it("'rows' mode: one row per start, cells fixed to their room column, a lone room-1 class in the left half, all-rooms full width", () => {
+    const ops = pageOps(friday(L({ grid: { mode: "rows" } })));
+    const all = cells(ops);
+    // Every row: a time cell + its cells, no block merging → 6 time cells + 6 content cells.
+    expect(all).toHaveLength(12);
+    const content = (title: string) => {
+      const t = texts(ops).find((x) => x.text === title);
+      return all.find((c) => c.x > 72 + 200 && t && t.y > c.y && t.y < c.y + c.h);
+    };
+    const boost = content("Boost");
+    const dance = content("Add Dance");
+    const tour = content("Neon City Tour");
+    const rumble = content("Rumble");
+    if (!boost || !dance || !tour || !rumble) throw new Error("cells");
+    // Room 2 takes the right half, room 1 the left half, both of the same width; all-rooms spans the width.
+    expect(boost.x).toBeGreaterThan(dance.x);
+    expect(boost.x + boost.w).toBe(72 + 936);
+    expect(dance.w).toBe(boost.w);
+    expect(rumble.x).toBe(dance.x);
+    expect(rumble.w).toBe(dance.w);
+    expect(tour.x + tour.w).toBe(72 + 936);
+    expect(tour.w).toBeGreaterThan(dance.w * 1.9);
+    // Rows in time order, no rise, no own-time line (the time column says it all).
+    expect(boost.y).toBeLessThan(dance.y);
+    expect(dance.y).toBeGreaterThanOrEqual(boost.y + boost.h);
+    expect(textOf(ops)).not.toContain("18:00");
+    expect(textOf(ops)).toContain("18:00-19:00");
+  });
+
+  it("bands: a full-width bar with the group's label where the group of the category changes; track headers per column", () => {
+    const ops = pageOps(friday(L({
+      grid: { mode: "rows" },
+      bands: { groups: [{ label: "Special adventure", categories: ["adv"] }, { label: "Workshops", categories: ["ws", "party"] }], fill: "#4a1a6b" },
+      trackHeaders: { enabled: true, fill: "#4a1a6b" },
+    })));
+    const bars = ops.filter((op): op is Extract<CanvasOp, { kind: "rect" }> => op.kind === "rect" && op.fill === "#4a1a6b");
+    // Two bands (adventure, then workshops — the party stays in the workshops group) + one track bar.
+    expect(bars.filter((b) => b.w === 936)).toHaveLength(2);
+    expect(textOf(ops)).toEqual(expect.arrayContaining(["SPECIAL ADVENTURE", "WORKSHOPS", "STYLES"]));
+    const band = (text: string) => texts(ops).find((x) => x.text === text);
+    expect(band("SPECIAL ADVENTURE")?.align).toBe("left");
+    expect(band("SPECIAL ADVENTURE")?.y).toBeLessThan(band("WORKSHOPS")?.y ?? 0);
+    // The track bar sits in room 2's column (right half) just above the Movement cell.
+    const track = bars.find((b) => b.w < 936);
+    const move = texts(ops).find((x) => x.text === "Movement");
+    expect(track && move ? track.x + track.w === 72 + 936 && track.y < move.y : false).toBe(true);
+  });
+
+  it("text time column with a spaced separator, outlined cards without pills, a day-only glowing header, no footer, solid background", () => {
+    const ops = pageOps({ ...friday(L({
+      header: { title: "", showDate: false, glow: true, dayColor: "#dff6ff" },
+      timeColumn: { style: "text", separator: " - " },
+      cell: { style: "outline", border: "#7a2fa0", fill: "#0a0a14", showPill: false, showPlace: false },
+      footer: { logos: false },
+      background: { color: "#050510" },
+    })), images: { logo: { width: 502, height: 287 }, poweredBy: { width: 1920, height: 901 } } });
+    expect(textOf(ops)).not.toContain("SCHEDULE");
+    expect(textOf(ops)).not.toContain("27 NOVEMBER");
+    expect(texts(ops).find((x) => x.text === "FRIDAY")?.fill).toBe("#dff6ff");
+    expect(ops.filter((op) => op.kind === "glow")).toHaveLength(1); // the day's glow, no backdrop glow on a solid colour
+    expect(ops[0]).toMatchObject({ kind: "rect", fill: "#050510", w: 1080 });
+    // Times read "18:00 - 19:00" in the column as plain text (no 0.92-alpha time cells) and no pills.
+    expect(textOf(ops)).toContain("18:00 - 19:00");
+    expect(cells(ops)).toHaveLength(0);
+    expect(pills(ops)).toHaveLength(0);
+    const outlined = ops.filter((op): op is Extract<CanvasOp, { kind: "rect" }> => op.kind === "rect" && op.stroke === "#7a2fa0");
+    expect(outlined.length).toBeGreaterThanOrEqual(6);
+    expect(outlined[0]?.fill).toBe("#0a0a14");
+    expect(ops.some((op) => op.kind === "image")).toBe(false);
+  });
+
+  it("swaps the theme fonts for the layout's Google Fonts families", () => {
+    const ops = pageOps(friday(L({ fonts: { heading: "Oswald", body: "Nunito Sans" } })));
+    expect(texts(ops).find((x) => x.text === "FRIDAY")?.font).toContain("Oswald");
+    expect(texts(ops).find((x) => x.text === "Boost")?.font).toContain("Nunito Sans");
+  });
 });
 
 describe("layoutDayPoster: fit", () => {
