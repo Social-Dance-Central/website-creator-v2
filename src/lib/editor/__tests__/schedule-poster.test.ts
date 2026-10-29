@@ -3,9 +3,8 @@ import { sessionsForDay, toSchedule } from "@/lib/public/schedule";
 import type { CanvasOp, CanvasTheme, MeasureText } from "@/lib/public/schedule-canvas";
 import {
   MIN_SCALE,
-  OTHER_BAND,
   POSTER_SIZES,
-  groupByCategory,
+  dayRows,
   layoutDayPoster,
   posterDate,
   type PosterFormat,
@@ -17,7 +16,7 @@ const measure: MeasureText = (text, font) => text.length * Number(/(\d+)px/.exec
 
 const theme: CanvasTheme = { background: "rgb(0, 0, 0)", gradientEnd: "rgb(17, 17, 17)", glow: "rgb(0, 255, 255)", card: "rgb(17, 17, 17)", text: "#fff", cardText: "#eee", muted: "#999", accent: "#f0f", headingFont: "H", bodyFont: "B" };
 
-interface RawSession { id: string; title: string; artists?: string; start: string; end?: string; roomId?: string; categoryId?: string; location?: string }
+interface RawSession { id: string; title: string; artists?: string; start: string; end?: string; roomId?: string; categoryId?: string; location?: string; track?: string }
 
 const CATEGORIES = [
   { id: "ws", label: "Workshops", color: "#4B36A0" },
@@ -58,8 +57,9 @@ const texts = (ops: CanvasOp[]) => ops.flatMap((op) => (op.kind === "text" ? [op
 const textOf = (ops: CanvasOp[]) => texts(ops).map((t) => t.text);
 const cells = (ops: CanvasOp[]) =>
   ops.filter((op): op is Extract<CanvasOp, { kind: "rect" }> => op.kind === "rect" && op.alpha === 0.92);
-const bands = (ops: CanvasOp[]) =>
-  ops.filter((op): op is Extract<CanvasOp, { kind: "rect" }> => op.kind === "rect" && op.w === 936 && op.alpha !== 0.92);
+/** Category pills: fully opaque rounded rects that are not cells (r = h / 2). */
+const pills = (ops: CanvasOp[]) =>
+  ops.filter((op): op is Extract<CanvasOp, { kind: "rect" }> => op.kind === "rect" && op.alpha === undefined && op.r === op.h / 2);
 const pageOps = (input: PosterInput, format: PosterFormat = "post", page = 0) =>
   layoutDayPoster(input, measure, POSTER_SIZES[format]).pages[page]?.layout.ops ?? [];
 
@@ -85,35 +85,88 @@ describe("layoutDayPoster: structure", () => {
     expect(name?.y).toBeGreaterThan(1200);
   });
 
-  it("groups by category in order of the earliest session, uncategorised last as Other", () => {
-    const groups = groupByCategory(build([
+  it("lists the day in plain time order across categories, with no category bands", () => {
+    const input = build([
       { id: "a", title: "A", start: "09:00", categoryId: "party" },
       { id: "b", title: "B", start: "10:00" },
       { id: "c", title: "C", start: "11:00", categoryId: "ws" },
       { id: "d", title: "D", start: "12:00", categoryId: "party" },
       { id: "e", title: "E", start: "08:00", categoryId: "adv" },
-    ]));
-    expect(groups.map((g) => g.label)).toEqual(["Special adventure", "Party", "Workshops", OTHER_BAND]);
-    expect(groups.find((g) => g.label === "Party")?.sessions.map((s) => s.id)).toEqual(["a", "d"]);
-
-    const ops = pageOps(build([
-      { id: "b", title: "B", start: "10:00" },
-      { id: "c", title: "C", start: "11:00", categoryId: "ws" },
-    ]));
-    expect(textOf(ops)).toEqual(expect.arrayContaining(["WORKSHOPS", "OTHER"]));
-    expect(textOf(ops).indexOf("WORKSHOPS")).toBeLessThan(textOf(ops).indexOf("OTHER"));
-    // Full-width, centred, uppercase band labels.
-    expect(bands(ops)).toHaveLength(2);
-    expect(texts(ops).find((x) => x.text === "WORKSHOPS")?.align).toBe("center");
+    ]);
+    expect(dayRows(input).map((r) => r.map((x) => x.id))).toEqual([["e"], ["a"], ["b"], ["c"], ["d"]]);
+    const ops = pageOps(input);
+    const titles = texts(ops).filter((t) => /^[A-E]$/.test(t.text));
+    expect(titles.map((t) => t.text)).toEqual(["E", "A", "B", "C", "D"]);
+    for (let i = 1; i < titles.length; i++) expect(titles[i]?.y ?? 0).toBeGreaterThan(titles[i - 1]?.y ?? 0);
+    expect(textOf(ops)).not.toContain("WORKSHOPS");
+    expect(textOf(ops)).not.toContain("OTHER");
+    expect(ops.some((op) => op.kind === "rect" && op.w === 936)).toBe(false);
+    expect(cells(ops)).toHaveLength(10); // 5 rows × (time cell + content cell)
   });
 
-  it("draws no bands at all when no session that day has a category", () => {
-    const input = build(many(4, false));
-    expect(groupByCategory(input)).toHaveLength(1);
-    const ops = pageOps(input);
-    expect(bands(ops)).toHaveLength(0);
+  it("draws no pills and no 'Other' label when no session that day has a category", () => {
+    const ops = pageOps(build(many(4, false)));
+    expect(pills(ops)).toHaveLength(0);
     expect(textOf(ops)).not.toContain("OTHER");
     expect(cells(ops)).toHaveLength(8); // 4 rows × (time cell + content cell)
+  });
+
+  it("tags each session with its category as a pill in the category colour (accent when it has none), none without a category", () => {
+    const ops = pageOps(build([
+      { id: "a", title: "A", start: "10:00", categoryId: "ws" },
+      { id: "b", title: "B", start: "11:00", categoryId: "adv" },
+      { id: "c", title: "C", start: "12:00" },
+    ]));
+    const tags = pills(ops);
+    expect(tags).toHaveLength(2);
+    expect(tags[0]?.fill).toBe("#4B36A0");
+    expect(tags[1]?.fill).toBe(theme.accent);
+    const label = texts(ops).find((x) => x.text === "Workshops");
+    expect(label?.fill).toBe("#ffffff");
+    expect(label?.align).toBe("center");
+    expect(label?.x).toBe((tags[0]?.x ?? 0) + (tags[0]?.w ?? 0) / 2);
+    expect(textOf(ops)).toContain("Special adventure");
+    // On a full-width cell the pill sits at the right edge, inside the cell, vertically centred.
+    const [, content] = cells(ops);
+    const pill = tags[0];
+    if (!content || !pill) throw new Error("cells");
+    expect(pill.x + pill.w).toBe(content.x + content.w - 16);
+    expect(pill.x).toBeGreaterThan(content.x + content.w / 2);
+    expect(Math.abs(pill.y + pill.h / 2 - (content.y + content.h / 2))).toBeLessThan(1);
+    // The title is centred in the column left of the pill, not under it.
+    const title = texts(ops).find((x) => x.text === "A");
+    expect((title?.x ?? 0) + 15).toBeLessThan(pill.x);
+  });
+
+  it("stacks the pill under the text in a narrow (shared) cell", () => {
+    const rooms = [{ id: "r1", name: "Room 1" }, { id: "r2", name: "Room 2" }, { id: "r3", name: "Room 3" }];
+    const ops = pageOps(build([
+      { id: "a", title: "A", start: "10:00", roomId: "r1", categoryId: "ws" },
+      { id: "b", title: "B", start: "10:00", roomId: "r2", categoryId: "party" },
+      { id: "c", title: "C", start: "10:00", roomId: "r3", categoryId: "adv" },
+    ], { rooms }));
+    const tags = pills(ops);
+    expect(tags).toHaveLength(3);
+    const [, c1, c2, c3] = cells(ops);
+    const meta = texts(ops).find((x) => x.text === "Room 1");
+    const pill = tags[0];
+    if (!c1 || !c2 || !c3 || !pill || !meta) throw new Error("cells");
+    expect(pill.x + pill.w / 2).toBe(c1.x + c1.w / 2);
+    expect(pill.y).toBeGreaterThan(meta.y);
+    expect(pill.y + pill.h).toBeLessThanOrEqual(c1.y + c1.h - 16);
+    expect(tags.map((t) => t.fill)).toEqual(["#4B36A0", "#762D76", theme.accent]);
+  });
+
+  it("writes a muted 'place · track' line under the artists; only the track with one room, nothing without either", () => {
+    const multi = pageOps(build([{ id: "a", title: "A", artists: "Ana", start: "10:00", roomId: "r2", track: "Partner" }]));
+    const meta = texts(multi).find((x) => x.text === "Room 2 · Partner");
+    expect(meta?.fill).toBe(theme.muted);
+    expect(meta?.y).toBeGreaterThan(texts(multi).find((x) => x.text === "Ana")?.y ?? 0);
+    const oneRoom = build([{ id: "a", title: "A", start: "10:00", track: "Partner" }], { rooms: [{ id: "r1", name: "Room 1" }] });
+    expect(textOf(pageOps(oneRoom))).toContain("Partner");
+    expect(textOf(pageOps(oneRoom))).not.toContain("Room 1 · Partner");
+    const bare = build([{ id: "a", title: "A", start: "10:00" }], { rooms: [{ id: "r1", name: "Room 1" }] });
+    expect(texts(pageOps(bare)).filter((x) => x.fill === theme.muted && x.y < 1200)).toHaveLength(1); // the date only
   });
 
   it("makes each session a row of two cells: a fixed-width time cell with the time centred both ways, and a centred content cell", () => {
@@ -138,12 +191,103 @@ describe("layoutDayPoster: structure", () => {
     const title = texts(ops).find((x) => x.text === "Hear it");
     const artists = texts(ops).find((x) => x.text === "Jaden");
     expect(title?.align).toBe("center");
-    expect(title?.x).toBe(content.x + content.w / 2);
-    expect(artists?.x).toBe(content.x + content.w / 2);
+    // Centred in the text column left of the category pill (the pill takes the cell's right edge).
+    const pill = pills(ops)[0];
+    expect(pill).toBeDefined();
+    expect(title?.x).toBe(content.x + 16 + ((pill?.x ?? 0) - 12 - (content.x + 16)) / 2);
+    expect(artists?.x).toBe(title?.x);
     expect(artists?.y).toBeGreaterThan(title?.y ?? 0);
     // Artists in a lighter weight than the title.
     expect(title?.font).toMatch(/^800 /);
     expect(artists?.font).toMatch(/^500 /);
+  });
+
+  it("puts sessions that start at the same time in different rooms side by side on ONE row, in room order", () => {
+    const ops = pageOps(build([
+      { id: "c", title: "Zouk", artists: "Cat", start: "10:00", end: "11:00", roomId: "r3", categoryId: "ws" },
+      { id: "a", title: "Bachata", artists: "Ana", start: "10:00", end: "11:00", roomId: "r1", categoryId: "ws" },
+      { id: "b", title: "Salsa", artists: "Bea", start: "10:00", end: "11:00", roomId: "r2", categoryId: "ws" },
+      { id: "d", title: "Kizomba", artists: "Dan", start: "11:00", end: "12:00", roomId: "r1", categoryId: "ws" },
+    ], { rooms: [{ id: "r1", name: "Room 1" }, { id: "r2", name: "Room 2" }, { id: "r3", name: "Room 3" }] }));
+    const all = cells(ops);
+    // 2 rows: [time | Bachata | Salsa | Zouk] and [time | Kizomba].
+    expect(all).toHaveLength(6);
+    const [time, c1, c2, c3, time2, c4] = all;
+    if (!time || !c1 || !c2 || !c3 || !time2 || !c4) throw new Error("cells");
+    for (const c of [c1, c2, c3]) {
+      expect(c.y).toBe(time.y);
+      expect(c.h).toBe(time.h);
+    }
+    expect(c1.x).toBeGreaterThan(time.x + time.w);
+    expect(c2.x).toBeGreaterThan(c1.x + c1.w);
+    expect(c3.x).toBeGreaterThan(c2.x + c2.w);
+    expect(c3.x + c3.w).toBe(72 + 936);
+    expect(c1.w).toBe(c2.w);
+    expect(Math.abs(c3.w - c1.w)).toBeLessThanOrEqual(2);
+    expect(time2.y).toBeGreaterThan(time.y + time.h);
+    expect(c4.x + c4.w).toBe(72 + 936);
+
+    const t = texts(ops);
+    const titleX = (text: string) => t.find((x) => x.text === text)?.x ?? -1;
+    expect(titleX("Bachata")).toBe(c1.x + c1.w / 2);
+    expect(titleX("Salsa")).toBe(c2.x + c2.w / 2);
+    expect(titleX("Zouk")).toBe(c3.x + c3.w / 2);
+    // Alone in its row: wide cell, so the pill sits on the right and the title centres in the column left of it.
+    expect(titleX("Kizomba")).toBeLessThan(c4.x + c4.w / 2);
+    expect(titleX("Kizomba")).toBeGreaterThan(c4.x);
+    // One shared time cell for the slot; every cell names its room.
+    expect(t.filter((x) => x.text === "10:00-11:00")).toHaveLength(1);
+    expect(textOf(ops)).toEqual(expect.arrayContaining(["Room 1", "Room 2", "Room 3"]));
+  });
+
+  it("keeps an all-rooms session and a second session in the same room on their own rows; different categories do share one", () => {
+    const ops = pageOps(build([
+      { id: "a", title: "A", start: "10:00", roomId: "r1", categoryId: "ws" },
+      { id: "b", title: "B", start: "10:00", roomId: "all", categoryId: "ws" },
+      { id: "c", title: "C", start: "11:00", roomId: "r1", categoryId: "ws" },
+      { id: "d", title: "D", start: "11:00", roomId: "r1", categoryId: "ws" },
+      { id: "e", title: "E", start: "12:00", roomId: "r1", categoryId: "ws" },
+      { id: "f", title: "F", start: "12:00", roomId: "r2", categoryId: "party" },
+    ]));
+    // a | b | c | d on their own rows (4 × 2 cells), e+f one row (1 time + 2 cells).
+    expect(cells(ops)).toHaveLength(11);
+    expect(new Set(cells(ops).map((c) => c.y)).size).toBe(5);
+    const e = texts(ops).find((x) => x.text === "E");
+    const f = texts(ops).find((x) => x.text === "F");
+    expect(e?.y).toBe(f?.y);
+  });
+
+  it("fits a day of three parallel workshop tracks on one image where one-per-row would split it", () => {
+    const rooms = [{ id: "r1", name: "Room 1" }, { id: "r2", name: "Room 2" }, { id: "r3", name: "Room 3" }];
+    const sessions: RawSession[] = [];
+    for (let h = 0; h < 7; h++) {
+      for (const [i, room] of rooms.entries()) {
+        const at = (x: number) => `${String(x).padStart(2, "0")}:00`;
+        sessions.push({ id: `s${String(h)}-${String(i)}`, title: `Workshop ${String(h)}${String(i)}`, artists: "Ana & Leo", start: at(10 + h), end: at(11 + h), roomId: room.id, categoryId: "ws" });
+      }
+    }
+    const { pages, scale } = layoutDayPoster(build(sessions, { rooms }), measure, POSTER_SIZES.post);
+    expect(pages).toHaveLength(1);
+    expect(scale).toBeGreaterThanOrEqual(MIN_SCALE);
+    const ops = pages[0]?.layout.ops ?? [];
+    expect(cells(ops)).toHaveLength(7 * 4);
+    expect(textOf(ops).filter((t) => t.startsWith("Workshop "))).toHaveLength(21);
+  });
+
+  it("cuts a single word wider than a narrow cell with an ellipsis instead of overflowing it", () => {
+    const rooms = [{ id: "r1", name: "Room 1" }, { id: "r2", name: "Room 2" }, { id: "r3", name: "Room 3" }];
+    const word = "Supercalifragilisticexpialidocious";
+    const ops = pageOps(build([
+      { id: "a", title: word, start: "10:00", roomId: "r1", categoryId: "ws" },
+      { id: "b", title: "B", start: "10:00", roomId: "r2", categoryId: "ws" },
+      { id: "c", title: "C", start: "10:00", roomId: "r3", categoryId: "ws" },
+    ], { rooms }));
+    const cell = cells(ops)[1];
+    const line = texts(ops).find((x) => x.text.startsWith("Supercali"));
+    expect(cell && line).toBeTruthy();
+    if (!cell || !line) return;
+    expect(line.text.endsWith("…")).toBe(true);
+    expect(measure(line.text, line.font)).toBeLessThanOrEqual(cell.w);
   });
 
   it("wraps a long title over several centred lines and grows both cells to match", () => {
@@ -189,17 +333,6 @@ describe("layoutDayPoster: structure", () => {
     expect(without.some((op) => op.kind === "scrim")).toBe(false);
   });
 
-  it("tints a band with its category colour (white text), or frosts it when the category has none", () => {
-    const ops = pageOps(build([
-      { id: "a", title: "A", start: "10:00", categoryId: "ws" },
-      { id: "b", title: "B", start: "11:00", categoryId: "adv" },
-    ]));
-    const [first, second] = bands(ops);
-    expect(first?.fill).toBe("#4B36A0");
-    expect(second?.alpha).toBe(0.72); // no colour → frosted card
-    expect(second?.stroke).toBe(theme.cardText);
-    expect(texts(ops).find((x) => x.text === "SPECIAL ADVENTURE")?.fill).toBe(theme.cardText);
-  });
 });
 
 describe("layoutDayPoster: fit", () => {
@@ -236,17 +369,6 @@ describe("layoutDayPoster: fit", () => {
     const titles = pages.flatMap((p) => textOf(p.layout.ops)).filter((t) => t.startsWith("Workshop number"));
     expect(titles).toHaveLength(40);
     expect(new Set(titles).size).toBe(40);
-  });
-
-  it("repeats the category band at the top of the next page with (cont.) when its rows continue", () => {
-    const sessions = many(40).map((s) => ({ ...s, categoryId: "ws" }));
-    const { pages } = layoutDayPoster(build(sessions), measure, POSTER_SIZES.post);
-    expect(pages.length).toBeGreaterThan(1);
-    expect(textOf(pages[0]?.layout.ops ?? [])).toContain("WORKSHOPS");
-    expect(textOf(pages[0]?.layout.ops ?? [])).not.toContain("WORKSHOPS (cont.)");
-    for (const page of pages.slice(1)) {
-      expect(textOf(page.layout.ops)).toContain("WORKSHOPS (cont.)");
-    }
   });
 
   it("never draws outside the canvas or into the footer, whatever the content", () => {

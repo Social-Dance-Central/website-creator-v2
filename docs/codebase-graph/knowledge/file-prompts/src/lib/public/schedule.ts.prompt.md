@@ -103,6 +103,8 @@ Levels (`levels`, PublicScheduleLevel: label + optional badge colour) are the or
 - <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
 - <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
 - <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
+- <- src/lib/editor/schedule-poster.ts::dayRows (calls, medium)
+- <- src/lib/editor/schedule-poster.ts::metaOf (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::planRow (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::renderDayPosters (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::layoutStory (calls, medium)

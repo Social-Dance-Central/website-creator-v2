@@ -250,6 +250,9 @@ function applyAppHarness(page: Page): Page {
   const search = new URLSearchParams(window.location.search);
   const extraFriday = Math.min(80, Math.max(0, Number(search.get("friday")) || 0));
   const exportBackground = search.get("export_bg") ?? "";
+  // Sample levels, spread pseudo-randomly over the sessions (stable per index so screenshots don't shuffle).
+  const SAMPLE_LEVELS = ["open", "inter", "adv-lvl"] as const;
+  const randomLevel = (i: number) => SAMPLE_LEVELS[(i * 7 + 3) % SAMPLE_LEVELS.length] ?? "open";
   const stressSessions = Array.from({ length: extraFriday }, (_, i) => {
     const minutes = 8 * 60 + i * 20;
     const at = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
@@ -257,6 +260,7 @@ function applyAppHarness(page: Page): Page {
       id: `x${String(i)}`, dayId: "fri", title: `Stress workshop ${String(i + 1)}: bachata footwork and musicality`,
       artists: i % 3 === 0 ? "Ana & Leo" : "Kim", start: at(minutes), end: at(minutes + 15),
       roomId: i % 4 === 0 ? "all" : i % 2 === 0 ? "r1" : "r2", categoryId: i % 5 === 0 ? "party" : "ws",
+      levelId: randomLevel(i),
     };
   });
   const node = (id: string, label: string, sort: number, extra: Record<string, unknown> = {}) =>
@@ -307,8 +311,8 @@ function applyAppHarness(page: Page): Page {
         sessions: [
           { id: "f1", dayId: "fri", title: "Musicality from scratch", artists: "Ana & Leo", start: "18:00", end: "18:55", roomId: "r1", categoryId: "ws", levelId: "open" },
           { id: "f2", dayId: "fri", title: "Spins & turns", artists: "Kim", start: "18:00", end: "18:55", roomId: "r2", categoryId: "ws", teamId: "pir", levelId: "adv-lvl" },
-          { id: "f0", dayId: "fri", title: "Magical City Tour Through Amsterdam: Meet in Front of Central Station (14:30 at CanDance)", artists: "Your local guide", start: "14:30", end: "17:30", roomId: "all", categoryId: "adv" },
-          { id: "f3", dayId: "fri", title: "Welcome party", artists: "DJ Nova", start: "22:00", roomId: "all", categoryId: "party" },
+          { id: "f0", dayId: "fri", title: "Magical City Tour Through Amsterdam: Meet in Front of Central Station (14:30 at CanDance)", artists: "Your local guide", start: "14:30", end: "17:30", roomId: "all", categoryId: "adv", levelId: "open" },
+          { id: "f3", dayId: "fri", title: "Welcome party", artists: "DJ Nova", start: "22:00", roomId: "all", categoryId: "party", levelId: "inter" },
           { id: "s1", dayId: "sat", title: "Bachata sensual flow", artists: "Daniel & Desirée", start: "11:00", end: "12:00", roomId: "r1", categoryId: "ws", levelId: "inter" },
           { id: "s2", dayId: "sat", title: "Ladies styling", artists: "Lisa", start: "12:15", end: "13:15", roomId: "r2", categoryId: "ws", levelId: "open" },
           ...stressSessions,

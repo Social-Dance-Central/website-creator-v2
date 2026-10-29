@@ -10,12 +10,16 @@
  * LAYOUT (top to bottom):
  *  - header, centred: "SCHEDULE", then the day ("FRIDAY", "FRIDAY 1/2" when split)
  *    and its date in small type;
- *  - a TABLE grouped by category: a full-width category band (uppercase label,
- *    ordered by each category's earliest session), then one row per session — a
- *    fixed-width time cell on the left (time range centred both ways) and a
- *    content cell on the right (title, artists, and the place when the schedule
- *    has several rooms or the session its own location). No bands at all when no
- *    session that day has a category; sessions without one go in a last "Other" band;
+ *  - a TABLE in plain time order (no category bands): one row per TIME SLOT — a
+ *    fixed-width time cell on the left (time range centred both ways) and one
+ *    content cell per session in that slot. Sessions that start at the same time
+ *    in different rooms share a row, side by side in room order (the public grid's
+ *    `groupRows` rule: an all-rooms session always gets its own row), so three
+ *    parallel workshops take one row, not three. A cell shows the title, the
+ *    artists, a muted "place · track" line (the place only when the schedule has
+ *    several rooms or the session its own location) and the category as a
+ *    coloured pill tag — on the right of a full-width cell, under the text in a
+ *    narrow (shared) one;
  *  - footer: the page logo (or the app name) left, "Powered by Social Dance
  *    Central" with the SDC symbol right.
  *
@@ -23,8 +27,7 @@
  * scale factor and binary-searches the largest scale (≤ 1, ≥ MIN_SCALE — the
  * readability floor) at which everything fits on one image. If it still does not
  * fit at the floor, the day is split into pages ("FRIDAY 1/2", "2/2", …) in the
- * same style, packed greedily at one common scale; a category whose rows continue
- * on the next page repeats its band there with " (cont.)". Text never shrinks below
+ * same style, packed greedily at one common scale. Text never shrinks below
  * the floor and nothing is drawn outside the canvas (long titles, artists and
  * places are clamped to a few lines with an ellipsis).
  *
@@ -51,8 +54,10 @@ import {
   type MeasureText,
 } from "@/lib/public/schedule-canvas";
 import {
+  groupRows,
+  rowItemsByRoom,
+  rowTime,
   sessionPlace,
-  sessionTime,
   sessionsForDay,
   type PublicSchedule,
   type PublicScheduleCategory,
@@ -83,7 +88,7 @@ export interface PosterInput {
   /** The day's sessions in schedule order (`sessionsForDay`). */
   sessions: PublicScheduleSession[];
   schedule: PublicSchedule;
-  /** A category's band colour (already resolved); undefined → the frosted theme band. */
+  /** A category's pill colour (already resolved); undefined → the theme accent. */
   categoryColor?: (category: PublicScheduleCategory) => string | undefined;
   theme: CanvasTheme;
   /** App / festival name: the footer's left side when there is no logo. */
@@ -112,7 +117,6 @@ const CONTENT_W = 1080 - PAD * 2;
 /** The time cell's share of the table width. */
 const TIME_SHARE = 0.28;
 const MONTHS = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
-export const OTHER_BAND = "Other";
 
 /** "27 NOVEMBER" for an ISO `YYYY-MM-DD` day date; "" when there is none. */
 export function posterDate(iso: string | undefined): string {
@@ -121,48 +125,34 @@ export function posterDate(iso: string | undefined): string {
   return m && month ? `${String(Number(m[2]))} ${month}` : "";
 }
 
-/** A category band's sessions. `label` null = no band is drawn (no session has a category). */
-interface Group {
-  key: string;
-  label: string | null;
-  category?: PublicScheduleCategory;
-  sessions: PublicScheduleSession[];
+/** The sessions sharing one table row (one time slot), in room order. */
+export type PosterRow = PublicScheduleSession[];
+
+/**
+ * The day's table rows in time order: the public grid's concurrency rule (same
+ * start, different rooms share a row; an all-rooms session is alone), each row in
+ * room order. Categories do not split the table — they are shown as pills.
+ */
+export function dayRows(input: PosterInput): PosterRow[] {
+  const { rooms } = input.schedule;
+  return groupRows(input.sessions, rooms).map((row) => rowItemsByRoom(row, rooms));
 }
 
-/** Sessions by category, bands ordered by each category's earliest session; uncategorised last as "Other". */
-export function groupByCategory(input: PosterInput): Group[] {
-  const known = new Map(input.schedule.categories.map((c) => [c.id, c]));
-  const byKey = new Map<string, Group>();
-  const order: string[] = [];
-  let other: Group | undefined;
-  for (const session of input.sessions) {
-    const category = session.categoryId ? known.get(session.categoryId) : undefined;
-    if (category) {
-      let group = byKey.get(category.id);
-      if (!group) {
-        group = { key: category.id, label: category.label.trim() || OTHER_BAND, category, sessions: [] };
-        byKey.set(category.id, group);
-        order.push(category.id);
-      }
-      group.sessions.push(session);
-    } else {
-      other ??= { key: "other", label: OTHER_BAND, sessions: [] };
-      other.sessions.push(session);
-    }
-  }
-  const groups = order.flatMap((k) => byKey.get(k) ?? []);
-  // No categories that day: just the rows, no bands.
-  if (groups.length === 0) return other ? [{ ...other, label: null }] : [];
-  return other ? [...groups, other] : groups;
+/** `text` cut to `width` with an ellipsis (unchanged when it already fits). */
+function ellipsize(text: string, f: string, width: number, measure: MeasureText): string {
+  if (measure(text, f) <= width) return text;
+  let out = `${text}…`;
+  while (out.length > 2 && measure(out, f) > width) out = `${out.slice(0, -2).trimEnd()}…`;
+  return out;
 }
 
-/** At most `max` lines; the last one ends in an ellipsis when text was dropped. */
+/**
+ * At most `max` lines; the last one ends in an ellipsis when text was dropped.
+ * A line wider than `width` (a single long word in a narrow cell) is cut too.
+ */
 function clamp(lines: string[], max: number, f: string, width: number, measure: MeasureText): string[] {
-  if (lines.length <= max) return lines;
-  const kept = lines.slice(0, max);
-  let last = `${kept[max - 1] ?? ""}…`;
-  while (last.length > 2 && measure(last, f) > width) last = `${last.slice(0, -2).trimEnd()}…`;
-  kept[max - 1] = last;
+  const kept = lines.slice(0, max).map((l) => ellipsize(l, f, width, measure));
+  if (lines.length > max) kept[max - 1] = ellipsize(`${lines[max - 1] ?? ""}…`, f, width, measure);
   return kept;
 }
 
@@ -180,60 +170,118 @@ function metrics(s: number, measure: MeasureText): Metrics {
 const TIME_FONT = (k: Metrics, t: CanvasTheme) => canvasFont(800, k.m(34), t.bodyFont);
 const TITLE_FONT = (k: Metrics, t: CanvasTheme) => canvasFont(800, k.m(30), t.bodyFont);
 const ARTISTS_FONT = (k: Metrics, t: CanvasTheme) => canvasFont(500, k.m(26), t.bodyFont);
-const PLACE_FONT = (k: Metrics, t: CanvasTheme) => canvasFont(500, k.m(21), t.bodyFont);
-const BAND_FONT = (k: Metrics, t: CanvasTheme) => canvasFont(800, k.m(30), t.headingFont);
+const META_FONT = (k: Metrics, t: CanvasTheme) => canvasFont(500, k.m(21), t.bodyFont);
+const PILL_FONT = (k: Metrics, t: CanvasTheme) => canvasFont(700, k.m(20), t.bodyFont);
 
 const lineH = (px: number) => Math.round(px * 1.18);
-const BAND_H = 56;
-const BAND_GAP = 10;
 const ROW_GAP = 10;
 const CELL_GAP = 10;
-const BAND_BREAK = 22;
 const CELL_PAD = 16;
+const PILL_H = 36;
+const PILL_PAD_X = 16;
+const PILL_GAP = 12;
 
-interface RowPlan {
-  session: PublicScheduleSession;
-  height: number;
-  time: string[];
-  title: string[];
-  artists: string[];
-  place: string[];
-  timeW: number;
-  contentW: number;
+/** The category tag drawn on a cell. */
+interface Pill {
+  text: string;
+  fill: string;
+  w: number;
 }
 
-/** Wrap and clamp one session row's two cells and compute the row height at scale `k.s`. */
-function planRow(input: PosterInput, k: Metrics, session: PublicScheduleSession): RowPlan {
-  const { theme, schedule } = input;
+/** One session's content cell: wrapped, clamped text and its x / width in the row. */
+interface CellPlan {
+  session: PublicScheduleSession;
+  x: number;
+  w: number;
+  title: string[];
+  artists: string[];
+  /** "Place · Track" (either part may be missing; no line when both are). */
+  meta: string[];
+  pill?: Pill;
+  /** The pill sits right of the text (wide cell) rather than under it (narrow cell). */
+  pillAside: boolean;
+  /** Width of the text lines' column. */
+  textW: number;
+  /** Height of the text lines alone. */
+  textH: number;
+  /** Height of the whole block (text, plus the pill when it is under the text), without the cell padding. */
+  blockH: number;
+}
+
+interface RowPlan {
+  height: number;
+  time: string[];
+  timeW: number;
+  cells: CellPlan[];
+}
+
+/** Content cells' x and width: the width right of the time cell shared equally, the last cell absorbing rounding. */
+function cellSlots(k: Metrics, timeW: number, n: number): { x: number; w: number }[] {
   const gap = k.m(CELL_GAP);
-  const timeW = Math.round(CONTENT_W * TIME_SHARE);
-  const contentW = CONTENT_W - timeW - gap;
-  const pad = k.m(CELL_PAD);
-  const time = clamp(wrapText(sessionTime(session), timeW - pad * 2, TIME_FONT(k, theme), k.measure), 3, TIME_FONT(k, theme), timeW - pad * 2, k.measure);
-  const textW = contentW - pad * 2;
+  const start = PAD + timeW + gap;
+  const total = PAD + CONTENT_W - start;
+  const w = Math.floor((total - gap * (n - 1)) / n);
+  return Array.from({ length: n }, (_, i) => {
+    const x = start + i * (w + gap);
+    return { x, w: i === n - 1 ? PAD + CONTENT_W - x : w };
+  });
+}
+
+/** The session's category pill (label in the category colour, else the accent); none without a category. */
+function pillOf(input: PosterInput, k: Metrics, session: PublicScheduleSession, maxW: number): Pill | undefined {
+  const category = session.categoryId ? input.schedule.categories.find((c) => c.id === session.categoryId) : undefined;
+  const label = category?.label.trim();
+  if (!category || !label) return undefined;
+  const f = PILL_FONT(k, input.theme);
+  const text = ellipsize(label, f, maxW - k.m(PILL_PAD_X) * 2, k.measure);
+  return { text, fill: input.categoryColor?.(category) ?? input.theme.accent, w: Math.round(k.measure(text, f)) + k.m(PILL_PAD_X) * 2 };
+}
+
+/** The muted meta line: the place (several rooms or an own location) and the track, dot-separated. */
+function metaOf(input: PosterInput, session: PublicScheduleSession): string {
+  const { schedule } = input;
+  const showPlace = schedule.rooms.length > 1 || Boolean(session.location);
+  return [showPlace ? sessionPlace(session, schedule) : "", session.track ?? ""].filter(Boolean).join(" · ");
+}
+
+/** Wrap and clamp one session's content cell (title ≤4 lines, artists ≤2, meta 1) and place its pill. */
+function planCell(input: PosterInput, k: Metrics, session: PublicScheduleSession, slot: { x: number; w: number }, wide: boolean): CellPlan {
+  const { theme } = input;
+  const innerW = slot.w - k.m(CELL_PAD) * 2;
+  // A wide cell keeps the pill on its right (up to a third of the width); a narrow one stacks it under the text.
+  const pill = pillOf(input, k, session, wide ? Math.floor(innerW / 3) : innerW);
+  const pillAside = Boolean(pill) && wide;
+  const textW = pill && pillAside ? innerW - pill.w - k.m(PILL_GAP) : innerW;
   const title = clamp(wrapText(session.title, textW, TITLE_FONT(k, theme), k.measure), 4, TITLE_FONT(k, theme), textW, k.measure);
   const artists = session.artists.trim()
     ? clamp(wrapText(session.artists, textW, ARTISTS_FONT(k, theme), k.measure), 2, ARTISTS_FONT(k, theme), textW, k.measure)
     : [];
-  // The place only when it adds information: several rooms, or the session's own location.
-  const showPlace = schedule.rooms.length > 1 || Boolean(session.location);
-  const place = showPlace
-    ? clamp(wrapText(sessionPlace(session, schedule), textW, PLACE_FONT(k, theme), k.measure), 1, PLACE_FONT(k, theme), textW, k.measure)
-    : [];
-  const contentH =
+  const metaText = metaOf(input, session);
+  const meta = metaText ? clamp(wrapText(metaText, textW, META_FONT(k, theme), k.measure), 1, META_FONT(k, theme), textW, k.measure) : [];
+  const textH =
     title.length * lineH(k.m(30)) +
     (artists.length ? k.m(4) + artists.length * lineH(k.m(26)) : 0) +
-    (place.length ? k.m(4) + place.length * lineH(k.m(21)) : 0);
-  const timeH = time.length * lineH(k.m(34));
-  return { session, height: Math.max(contentH, timeH) + pad * 2, time, title, artists, place, timeW, contentW };
+    (meta.length ? k.m(4) + meta.length * lineH(k.m(21)) : 0);
+  const blockH = pill && !pillAside ? textH + k.m(PILL_GAP) + k.m(PILL_H) : Math.max(textH, pill ? k.m(PILL_H) : 0);
+  return { session, x: slot.x, w: slot.w, title, artists, meta, pill, pillAside, textW, textH, blockH };
 }
 
-/** A run of consecutive rows of one group on one page; the band shows above it. */
-interface Segment {
-  group: Group;
-  sessions: PublicScheduleSession[];
-  /** The group's rows started on an earlier page: " (cont.)". */
-  cont: boolean;
+/**
+ * Wrap and clamp one table row at scale `k.s`: the time cell (the row's shared
+ * time) and one content cell per concurrent session; the row is as tall as its
+ * tallest cell.
+ */
+function planRow(input: PosterInput, k: Metrics, row: PosterRow): RowPlan {
+  const { theme } = input;
+  const timeW = Math.round(CONTENT_W * TIME_SHARE);
+  const pad = k.m(CELL_PAD);
+  const tf = TIME_FONT(k, theme);
+  const time = clamp(wrapText(rowTime({ start: row[0]?.start ?? "", items: row }), timeW - pad * 2, tf, k.measure), 3, tf, timeW - pad * 2, k.measure);
+  const slots = cellSlots(k, timeW, Math.max(1, row.length));
+  const cells = row.map((session, i) => planCell(input, k, session, slots[i] ?? { x: PAD + timeW, w: 0 }, row.length === 1));
+  const timeH = time.length * lineH(k.m(34));
+  const height = Math.max(timeH, ...cells.map((c) => c.blockH)) + pad * 2;
+  return { height, time, timeW, cells };
 }
 
 interface PosterGeometry {
@@ -293,44 +341,22 @@ function layoutHeader(input: PosterInput, k: Metrics, geo: PosterGeometry, label
   return { ops, bottom: y + k.m(36) };
 }
 
-/** Heights of a page's segments at scale `k.s`. */
-function segmentsHeight(input: PosterInput, k: Metrics, segments: Segment[]): number {
-  let h = 0;
-  segments.forEach((seg, i) => {
-    if (i > 0) h += k.m(BAND_BREAK);
-    if (seg.group.label !== null) h += k.m(BAND_H) + k.m(BAND_GAP);
-    seg.sessions.forEach((s, j) => {
-      if (j > 0) h += k.m(ROW_GAP);
-      h += planRow(input, k, s).height;
-    });
-  });
-  return h;
+/** Height of a page's rows at scale `k.s`. */
+function rowsHeight(input: PosterInput, k: Metrics, rows: PosterRow[]): number {
+  return rows.reduce((h, row, j) => h + (j > 0 ? k.m(ROW_GAP) : 0) + planRow(input, k, row).height, 0);
 }
 
-/** `session` appended to `page`: onto the last segment when it is the same group, else a new segment. */
-function addRow(page: Segment[], group: Group, session: PublicScheduleSession, cont: boolean): Segment[] {
-  const last = page.at(-1);
-  return last && last.group === group
-    ? [...page.slice(0, -1), { ...last, sessions: [...last.sessions, session] }]
-    : [...page, { group, sessions: [session], cont }];
-}
-
-/** Greedy pagination at scale `k.s`: as many rows per page as fit under the header. */
-function paginate(input: PosterInput, k: Metrics, groups: Group[], avail: number): Segment[][] {
-  const pages: Segment[][] = [];
-  let current: Segment[] = [];
-  const started = new Set<string>();
-  for (const group of groups) {
-    for (const session of group.sessions) {
-      const cont = started.has(group.key);
-      const trial = addRow(current, group, session, cont);
-      if (current.length > 0 && segmentsHeight(input, k, trial) > avail) {
-        pages.push(current);
-        current = addRow([], group, session, cont);
-      } else {
-        current = trial;
-      }
-      started.add(group.key);
+/** Greedy pagination at scale `k.s`: as many rows per page as fit under the header (always at least one). */
+function paginate(input: PosterInput, k: Metrics, rows: PosterRow[], avail: number): PosterRow[][] {
+  const pages: PosterRow[][] = [];
+  let current: PosterRow[] = [];
+  for (const row of rows) {
+    const trial = [...current, row];
+    if (current.length > 0 && rowsHeight(input, k, trial) > avail) {
+      pages.push(current);
+      current = [row];
+    } else {
+      current = trial;
     }
   }
   if (current.length > 0 || pages.length === 0) pages.push(current);
@@ -339,7 +365,7 @@ function paginate(input: PosterInput, k: Metrics, groups: Group[], avail: number
 
 /** Paint ops for one page: backdrop, header, table, footer. */
 function composePage(
-  input: PosterInput, k: Metrics, geo: PosterGeometry, segments: Segment[], label: string,
+  input: PosterInput, k: Metrics, geo: PosterGeometry, rows: PosterRow[], label: string,
 ): CanvasLayout {
   const { theme, images = {} } = input;
   const { width, height } = geo.size;
@@ -348,67 +374,58 @@ function composePage(
   const headerOps = header.ops;
   let y = header.bottom;
   const ops: CanvasOp[] = [];
-  const gap = k.m(CELL_GAP);
-  const timeW = Math.round(CONTENT_W * TIME_SHARE);
-  const contentW = CONTENT_W - timeW - gap;
   const pad = k.m(CELL_PAD);
 
-  segments.forEach((seg, i) => {
-    if (i > 0) y += k.m(BAND_BREAK);
-    if (seg.group.label !== null) {
-      const text = `${seg.group.label.toUpperCase()}${seg.cont ? " (cont.)" : ""}`;
-      const color = seg.group.category ? input.categoryColor?.(seg.group.category) : undefined;
-      const bandH = k.m(BAND_H);
-      // Subtle: the category colour as a tinted band with light text, else the frosted theme band.
-      ops.push(color
-        ? { kind: "rect", x: PAD, y, w: CONTENT_W, h: bandH, r: k.m(12), fill: color, alpha: 0.9 }
-        : { kind: "rect", x: PAD, y, w: CONTENT_W, h: bandH, r: k.m(12), fill: theme.card, alpha: 0.72, stroke: theme.cardText });
-      const f = BAND_FONT(k, theme);
-      const lines = clamp(wrapText(text, CONTENT_W - pad * 2, f, k.measure), 1, f, CONTENT_W - pad * 2, k.measure);
-      ops.push({ kind: "text", x: PAD + CONTENT_W / 2, y: y + bandH / 2 + k.m(11), text: lines[0] ?? text, font: f, fill: color ? "#ffffff" : theme.cardText, align: "center" });
-      y += bandH + k.m(BAND_GAP);
-    }
-    seg.sessions.forEach((session, j) => {
-      if (j > 0) y += k.m(ROW_GAP);
-      const row = planRow(input, k, session);
-      // Left: the time cell, its text centred both ways.
-      ops.push({ kind: "rect", x: PAD, y, w: row.timeW, h: row.height, r: k.m(14), fill: theme.card, alpha: 0.92 });
-      const tf = TIME_FONT(k, theme);
-      const tLines = row.time.length;
-      const tTop = y + (row.height - tLines * lineH(k.m(34))) / 2;
-      row.time.forEach((l, n) => {
-        ops.push({ kind: "text", x: PAD + row.timeW / 2, y: tTop + n * lineH(k.m(34)) + k.m(34) * 0.9, text: l, font: tf, fill: theme.cardText, align: "center" });
-      });
-      // Right: the content cell, centred text.
-      const cx = PAD + row.timeW + gap;
-      ops.push({ kind: "rect", x: cx, y, w: contentW, h: row.height, r: k.m(14), fill: theme.card, alpha: 0.92 });
-      const contentH = row.height - pad * 2;
-      const own =
-        row.title.length * lineH(k.m(30)) +
-        (row.artists.length ? k.m(4) + row.artists.length * lineH(k.m(26)) : 0) +
-        (row.place.length ? k.m(4) + row.place.length * lineH(k.m(21)) : 0);
-      let ty = y + pad + Math.max(0, (contentH - own) / 2);
-      const mid = cx + contentW / 2;
-      for (const l of row.title) {
+  const drawPill = (pill: Pill, x: number, top: number) => {
+    const h = k.m(PILL_H);
+    ops.push({ kind: "rect", x, y: top, w: pill.w, h, r: h / 2, fill: pill.fill });
+    ops.push({ kind: "text", x: x + pill.w / 2, y: top + h / 2 + k.m(7), text: pill.text, font: PILL_FONT(k, theme), fill: "#ffffff", align: "center" });
+  };
+
+  rows.forEach((sessions, j) => {
+    if (j > 0) y += k.m(ROW_GAP);
+    const row = planRow(input, k, sessions);
+    // Left: the time cell, its text centred both ways.
+    ops.push({ kind: "rect", x: PAD, y, w: row.timeW, h: row.height, r: k.m(14), fill: theme.card, alpha: 0.92 });
+    const tf = TIME_FONT(k, theme);
+    const tTop = y + (row.height - row.time.length * lineH(k.m(34))) / 2;
+    row.time.forEach((l, n) => {
+      ops.push({ kind: "text", x: PAD + row.timeW / 2, y: tTop + n * lineH(k.m(34)) + k.m(34) * 0.9, text: l, font: tf, fill: theme.cardText, align: "center" });
+    });
+    // Right: one content cell per concurrent session, centred text, vertically centred in the row.
+    for (const cell of row.cells) {
+      ops.push({ kind: "rect", x: cell.x, y, w: cell.w, h: row.height, r: k.m(14), fill: theme.card, alpha: 0.92 });
+      const inner = row.height - pad * 2;
+      const mid = cell.x + pad + cell.textW / 2;
+      let ty: number;
+      if (cell.pill && cell.pillAside) {
+        // Text column on the left, pill vertically centred on the right.
+        ty = y + pad + Math.max(0, (inner - cell.textH) / 2);
+        drawPill(cell.pill, cell.x + cell.w - pad - cell.pill.w, y + (row.height - k.m(PILL_H)) / 2);
+      } else {
+        ty = y + pad + Math.max(0, (inner - cell.blockH) / 2);
+      }
+      for (const l of cell.title) {
         ops.push({ kind: "text", x: mid, y: ty + k.m(30) * 0.9, text: l, font: TITLE_FONT(k, theme), fill: theme.cardText, align: "center" });
         ty += lineH(k.m(30));
       }
-      if (row.artists.length) {
+      if (cell.artists.length) {
         ty += k.m(4);
-        for (const l of row.artists) {
+        for (const l of cell.artists) {
           ops.push({ kind: "text", x: mid, y: ty + k.m(26) * 0.9, text: l, font: ARTISTS_FONT(k, theme), fill: theme.cardText, align: "center" });
           ty += lineH(k.m(26));
         }
       }
-      if (row.place.length) {
+      if (cell.meta.length) {
         ty += k.m(4);
-        for (const l of row.place) {
-          ops.push({ kind: "text", x: mid, y: ty + k.m(21) * 0.9, text: l, font: PLACE_FONT(k, theme), fill: theme.muted, align: "center" });
+        for (const l of cell.meta) {
+          ops.push({ kind: "text", x: mid, y: ty + k.m(21) * 0.9, text: l, font: META_FONT(k, theme), fill: theme.muted, align: "center" });
           ty += lineH(k.m(21));
         }
       }
-      y += row.height;
-    });
+      if (cell.pill && !cell.pillAside) drawPill(cell.pill, mid - cell.pill.w / 2, ty + k.m(PILL_GAP));
+    }
+    y += row.height;
   });
 
   const backdrop: CanvasOp[] = [];
@@ -450,12 +467,12 @@ function composePage(
  */
 export function layoutDayPoster(input: PosterInput, measure: MeasureText, size: PosterSize): DayPosterLayout {
   const geo = geometry(size);
-  const groups = groupByCategory(input);
+  const rows = dayRows(input);
   const base = input.day.label.toUpperCase();
   const avail = (k: Metrics) => geo.limit - layoutHeader(input, k, geo, base).bottom;
   const pagesAt = (s: number) => {
     const k = metrics(s, measure);
-    return paginate(input, k, groups, avail(k));
+    return paginate(input, k, rows, avail(k));
   };
 
   const floorCount = pagesAt(MIN_SCALE).length;
@@ -474,10 +491,10 @@ export function layoutDayPoster(input: PosterInput, measure: MeasureText, size: 
     scale = Math.floor(lo * 1000) / 1000;
   }
   const k = metrics(scale, measure);
-  const split = paginate(input, k, groups, avail(k));
-  const pages = split.map<PosterPage>((segments, index) => {
+  const split = paginate(input, k, rows, avail(k));
+  const pages = split.map<PosterPage>((pageRows, index) => {
     const label = split.length > 1 ? `${base} ${String(index + 1)}/${String(split.length)}` : base;
-    return { index, count: split.length, label, layout: composePage(input, k, geo, segments, label) };
+    return { index, count: split.length, label, layout: composePage(input, k, geo, pageRows, label) };
   });
   return { pages, scale };
 }
@@ -499,7 +516,7 @@ export interface RenderPostersOptions {
   /** App / festival name (the footer's left side when there is no logo). */
   eyebrow: string;
   sources: PosterSources;
-  /** A category's colour as a CSS colour (may be a `var(...)`); undefined → the frosted theme band. */
+  /** A category's colour as a CSS colour (may be a `var(...)`); undefined → the theme accent. */
   cssCategoryColor?: (category: PublicScheduleCategory) => string | undefined;
 }
 

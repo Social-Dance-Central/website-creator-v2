@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/editor/__tests__/schedule-poster.test.ts",
-  "purpose": "Covers layoutDayPoster: default post size, SCHEDULE/day/date header, category bands (order, Other, none without categories), two-cell rows with the time centred, place line rules, footer logo/name, background vs gradient, exact size, scale shrink then split, '(cont.)' band repeat, no overflow, clamping; plus posterDate.",
+  "purpose": "Covers layoutDayPoster: default post size, SCHEDULE/day/date header, plain time order across categories with no bands, category pills (colour / accent fallback / none; aside in a wide cell, stacked in a narrow one), 'place · track' meta line rules, two-cell rows with the time centred, concurrent sessions side by side in room order with one shared time cell (all-rooms / same-room stay separate, different categories merge; 3 tracks × 7 slots fit one image; narrow-cell long word ellipsized), footer logo/name, background vs gradient, exact size, scale shrink then split, no overflow, clamping; plus posterDate.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],
