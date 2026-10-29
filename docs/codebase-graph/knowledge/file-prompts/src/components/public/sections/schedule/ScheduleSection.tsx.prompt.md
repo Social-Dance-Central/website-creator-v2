@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleSection.tsx",
   "purpose": "Public festival-app Schedule section and owner of all its UI: always-visible Share button on top, day tabs, Level/Category filter row, room grid of session cards (category/team colours, level badge, artist photos, bookmarked ring), session popup, my-schedule/edit modes (eye + bookmark buttons portalled into the app header's actions slot, else an inline pill), share dialog, first-visit tutorial, sticky legend.",
   "confidence": "verified",
-  "reviewed_hash": "fa1b2ba3e303",
+  "reviewed_hash": "15709dac2ccb",
   "symbols": {
     "categoryColor": {
       "purpose": "Card colour of a category, falling back to the theme primary.",
@@ -39,12 +39,13 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="fa1b2ba3e303" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="15709dac2ccb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 A generic festival timetable styled from the page theme: heading font via var(--font-heading), accent/glow/card/muted theme tokens. Data rules live in src/lib/public/schedule.ts.
-Levels and filters (ported from the Bachata Czech Republic app): each session's level renders as a LevelBadge (coloured pill, or translucent in the card ink when the level has no colour) on the card and in the popup's meta row. Under the day tabs a filter row (`[data-schedule-filters]`) holds a Level and a Category FilterSelect — native `<select>`s dressed as pills (the phone picker, export-safe, never leaves the themed root) — each shown only when `schedule.showFilters` and it has options. Filters apply to the grid AND the my-schedule list; a stale choice (deleted level) is treated as All; NoMatch is the empty state while filtering.
+Levels and filters (ported from the Bachata Czech Republic app): each session's level renders as a LevelBadge (coloured pill, or translucent in the card ink when the level has no colour) on the card and in the popup's meta row. Under the day tabs a filter row (`[data-schedule-filters]`) holds a Level and a Category FilterSelect — a pill trigger with an in-app `role=listbox` dropped under it (absolute inside the section, themed; one open at a time, Escape/outside tap closes; never the browser's native picker, which ignores the theme) — each shown only when `schedule.showFilters` and it has options. Filters apply to the grid AND the my-schedule list; a stale choice (deleted level) is treated as All; NoMatch is the empty state while filtering.
+Legend pinning: the root is a flex column whose min-height is measured (useLayoutEffect, in the root's own window) as the viewport height below its top edge, with the legend `mt-auto`, so the sticky legend sits at the bottom of the screen even when a day or a filter leaves little/no content.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -54,7 +55,7 @@ Levels and filters (ported from the Bachata Czech Republic app): each session's 
 - [fn] gridColumns — Inline grid-template-columns style for N equal room columns. [verified]
 - [fn] categoryColor — Card colour of a category, falling back to the theme primary. [verified]
 - [fn] LevelBadge — The level badge (original app: a pill in the level colour with white text). [docstring]
-- [fn] FilterSelect — One filter dropdown: a native `<select>` (the phone's own picker, works on exported static sites, never leaves the themed root) dressed as a pill with a chevron and, when a coloured option is chosen, its colour dot. [docstring]
+- [fn] FilterSelect — One filter dropdown, as in the original app: a pill trigger and an in-app listbox dropped under it (absolute, inside the section — never the browser's native picker, which ignores the site theme). [docstring]
 - [fn] HalfBodyPhoto — One artist's photo cropped to the upper half of the body: the image is drawn at twice the slot's height (natural width), top-aligned and centred, and the slot clips the rest — always exactly the top half, whatever the… [docstring]
 - [fn] popupPhotoHeight — Popup photo heights: the artists' relative sizes, normalised so the largest fills the band (nothing overflows or gets its head clipped). [docstring]
 - [fn] SessionCard — One session card (artists/title/time), coloured by category, with a bookmark marker; opens the popup. [verified]

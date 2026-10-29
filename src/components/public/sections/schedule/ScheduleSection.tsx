@@ -15,7 +15,7 @@
  * from the page theme (heading font, accent, glow, card colours). The data model
  * and all ordering rules live in `src/lib/public/schedule.ts`. Export-safe.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Bookmark, ChevronDown, Clock, MapPin, SlidersHorizontal } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -92,18 +92,23 @@ function categoryColor(category: PublicScheduleCategory | undefined): string {
   return category?.color ?? FALLBACK_CATEGORY_COLOR;
 }
 
+/** Uncoloured tag background: translucent ink on category cards; on team cards (artwork
+ *  behind, card ink) a near-solid card colour so the text stays readable over the image. */
+const PLAIN_TAG = "bg-current/15";
+const PLAIN_TAG_ON_TEAM = "bg-card/85";
+
 /**
  * The level badge (original app: a pill in the level colour with white text).
  * A level without a colour gets a translucent pill in the surrounding ink so it
  * stays readable on both category (white ink) and team (card ink) cards.
  */
-function LevelBadge({ level, className }: { level: PublicScheduleLevel; className?: string }) {
+function LevelBadge({ level, className, plainClassName = PLAIN_TAG }: { level: PublicScheduleLevel; className?: string; plainClassName?: string }) {
   return (
     <span
       data-session-level={level.id}
       className={cn(
         "inline-flex max-w-full items-center truncate rounded-full px-2 py-0.5 font-semibold leading-none",
-        level.color ? "text-white" : "bg-current/15",
+        level.color ? "text-white" : plainClassName,
         className,
       )}
       style={level.color ? { backgroundColor: level.color, textShadow: READABLE_SHADOW } : undefined}
@@ -114,45 +119,95 @@ function LevelBadge({ level, className }: { level: PublicScheduleLevel; classNam
 }
 
 interface FilterSelectProps {
-  /** Accessible name and the "All …" option ("All levels"). */
+  /** Accessible name of the trigger and list ("Level"); `allLabel` is the "All …" option. */
   label: string;
   allLabel: string;
   value: string;
   options: readonly { id: string; label: string; color?: string }[];
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   onChange: (id: string) => void;
 }
 
 /**
- * One filter dropdown: a native `<select>` (the phone's own picker, works on
- * exported static sites, never leaves the themed root) dressed as a pill with a
- * chevron and, when a coloured option is chosen, its colour dot.
+ * One filter dropdown, as in the original app: a pill trigger and an in-app
+ * listbox dropped under it (absolute, inside the section — never the browser's
+ * native picker, which ignores the site theme). Styled from the theme (card,
+ * accent). The parent keeps a single open dropdown; Escape or a tap outside
+ * closes it.
  */
-function FilterSelect({ label, allLabel, value, options, onChange }: FilterSelectProps) {
+function FilterSelect({ label, allLabel, value, options, open, onOpenChange, onChange }: FilterSelectProps) {
   const chosen = options.find((o) => o.id === value);
-  return (
-    <label
-      className={cn(
-        "relative flex min-w-0 flex-1 items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm transition-colors focus-within:outline-2 focus-within:outline-offset-2",
-        chosen ? "border-accent bg-accent/15 font-bold text-foreground" : "border-white/10 bg-muted font-medium text-foreground",
-      )}
-    >
-      {chosen?.color && (
-        <span className="h-3 w-3 shrink-0 rounded-full border-2 border-white/50" style={{ backgroundColor: chosen.color }} aria-hidden />
-      )}
-      <span className="pointer-events-none min-w-0 flex-1 truncate" aria-hidden>{chosen?.label || allLabel}</span>
-      <ChevronDown className="h-4 w-4 shrink-0 opacity-70" aria-hidden />
-      <select
-        aria-label={label}
-        value={value}
-        onChange={(e) => { onChange(e.target.value); }}
-        className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0"
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const doc = ref.current?.ownerDocument ?? document;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) onOpenChange(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onOpenChange(false);
+    };
+    doc.addEventListener("pointerdown", onPointerDown);
+    doc.addEventListener("keydown", onKeyDown);
+    return () => {
+      doc.removeEventListener("pointerdown", onPointerDown);
+      doc.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, onOpenChange]);
+  const pick = (id: string) => {
+    onChange(id);
+    onOpenChange(false);
+  };
+  const option = (id: string, text: string, color?: string) => {
+    const selected = id === value;
+    return (
+      <button
+        key={id || "__all"}
+        type="button"
+        role="option"
+        aria-selected={selected}
+        onClick={() => { pick(id); }}
+        className={cn(
+          "flex w-full cursor-pointer items-center gap-2 px-4 py-3 text-left text-sm transition-colors hover:bg-foreground/5",
+          selected ? "bg-accent/15 font-semibold text-foreground" : "text-card-foreground",
+        )}
       >
-        <option value="">{allLabel}</option>
-        {options.map((o) => (
-          <option key={o.id} value={o.id}>{o.label}</option>
-        ))}
-      </select>
-    </label>
+        {color && <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden />}
+        <span className="min-w-0 flex-1">{text}</span>
+      </button>
+    );
+  };
+  return (
+    <div ref={ref} className="relative min-w-0 flex-1">
+      <button
+        type="button"
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => { onOpenChange(!open); }}
+        className={cn(
+          "flex w-full cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+          chosen ? "border-accent bg-accent/15 font-bold text-foreground" : "border-white/10 bg-muted font-medium text-foreground",
+        )}
+      >
+        {chosen?.color && (
+          <span className="h-3 w-3 shrink-0 rounded-full border-2 border-white/50" style={{ backgroundColor: chosen.color }} aria-hidden />
+        )}
+        <span className="min-w-0 flex-1 truncate text-left">{chosen?.label || allLabel}</span>
+        <ChevronDown className={cn("h-4 w-4 shrink-0 opacity-70 transition-transform motion-reduce:transition-none", open && "rotate-180")} aria-hidden />
+      </button>
+      {open && (
+        <div
+          role="listbox"
+          aria-label={label}
+          className="absolute left-0 right-0 top-full z-30 mt-1 overflow-hidden rounded-xl border border-white/10 bg-card text-card-foreground shadow-lg"
+        >
+          {option("", allLabel)}
+          {options.map((o) => option(o.id, o.label, o.color))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -275,9 +330,22 @@ function SessionCard({ session, photos, category, level, team, teamGlow, compact
           </p>
         )}
         {showTime && !isWide && time && <p className={cn("mt-0.5 text-[11px] opacity-70", ink)}>{time}</p>}
-        {level && (
-          <p className={cn("mt-1 flex", ink)}>
-            <LevelBadge level={level} className={compact ? "text-[9px]" : "text-[10px]"} />
+        {/* Tag row (original app: level pill + type): the level in its colour, the
+            category/type as a translucent pill in the card ink. */}
+        {(level || category?.label.trim()) && (
+          <p className={cn("mt-1 flex flex-wrap gap-1", ink, compact ? "text-[9px]" : "text-[10px]")}>
+            {level && <LevelBadge level={level} plainClassName={team ? PLAIN_TAG_ON_TEAM : PLAIN_TAG} />}
+            {category?.label.trim() && (
+              <span
+                data-session-category={category.id}
+                className={cn(
+                  "inline-flex max-w-full items-center truncate rounded-full px-2 py-0.5 font-semibold leading-none",
+                  team ? PLAIN_TAG_ON_TEAM : PLAIN_TAG,
+                )}
+              >
+                {category.label}
+              </span>
+            )}
           </p>
         )}
       </div>
@@ -430,6 +498,8 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
   // Filter row (original app: Level + Type dropdowns): "" = All.
   const [levelFilter, setLevelFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
+  // Which filter dropdown is open (one at a time, like the original app).
+  const [openFilter, setOpenFilter] = useState<"level" | "category" | null>(null);
   const { mode, toggleMine, toggleEdit } = useScheduleMode();
   const [openSessionId, setOpenSessionId] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
@@ -448,6 +518,27 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
     setShareOpen(true);
   };
   const { bookmarked, toggle } = useScheduleBookmarks(sectionId);
+
+  // Legend always at the bottom of the screen: the root is at least as tall as
+  // the viewport below its top edge, so with few cards (or a filter leaving
+  // none) the legend is pushed to the bottom; on long days `sticky` pins it.
+  // Measured in the root's own window (the editor preview is an iframe).
+  const showLegend = schedule.showLegend && categories.some((c) => !c.hideInLegend && c.label.trim());
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root || !showLegend) return;
+    const win = root.ownerDocument.defaultView ?? window;
+    const apply = () => {
+      const top = root.getBoundingClientRect().top + win.scrollY;
+      root.style.minHeight = `${String(Math.max(0, Math.round(win.innerHeight - top)))}px`;
+    };
+    apply();
+    win.addEventListener("resize", apply);
+    return () => {
+      win.removeEventListener("resize", apply);
+      root.style.minHeight = "";
+    };
+  }, [showLegend]);
 
   // First-visit tutorial: opened after mount (never during render), once per visitor.
   const [tutorialOpen, setTutorialOpen] = useState(false);
@@ -524,7 +615,7 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
     session.teamId ? teamById.get(session.teamId) : undefined;
 
   return (
-    <div ref={rootRef} data-schedule className="relative">
+    <div ref={rootRef} data-schedule className="relative flex flex-col">
       {enableBookmarks && (
         // Where the original app had it: top of the schedule, above the day tabs, always visible.
         <div className="mb-4 flex justify-center">
@@ -590,13 +681,15 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
       )}
 
       {(levelOptions.length > 0 || categoryOptions.length > 0) && (
-        <div data-schedule-filters className="mx-auto mb-4 flex max-w-md gap-2">
+        <div data-schedule-filters className="mx-auto mb-4 flex w-full max-w-md gap-2">
           {levelOptions.length > 0 && (
             <FilterSelect
               label="Level"
               allLabel="All levels"
               value={activeLevel}
               options={levelOptions}
+              open={openFilter === "level"}
+              onOpenChange={(o) => { setOpenFilter(o ? "level" : null); }}
               onChange={setLevelFilter}
             />
           )}
@@ -606,6 +699,8 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
               allLabel="All categories"
               value={activeCategory}
               options={categoryOptions}
+              open={openFilter === "category"}
+              onOpenChange={(o) => { setOpenFilter(o ? "category" : null); }}
               onChange={setCategoryFilter}
             />
           )}
@@ -613,7 +708,7 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
       )}
 
       {showMySchedule ? (
-        <div className="mx-auto max-w-md space-y-3">
+        <div className="mx-auto w-full max-w-md space-y-3">
           <h2
             className="text-center text-sm uppercase tracking-widest text-muted-foreground"
             style={HEADING_FONT}
@@ -728,10 +823,11 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
         </>
       )}
 
+      {schedule.showLegend && legend.length > 0 && <div className="h-6 shrink-0" aria-hidden />}
       {schedule.showLegend && legend.length > 0 && (
         <div
           data-schedule-legend
-          className="sticky bottom-0 z-10 -mx-3 mt-6 border-t border-white/10 bg-background/95 px-3 py-3 backdrop-blur-md"
+          className="sticky bottom-0 z-10 -mx-3 mt-auto border-t border-white/10 bg-background/95 px-3 py-3 backdrop-blur-md"
         >
           <ul className="mx-auto grid max-w-md grid-cols-3 gap-x-3 gap-y-2 text-[10px]">
             {legend.map((c) => (
