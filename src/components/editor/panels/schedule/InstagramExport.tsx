@@ -2,7 +2,9 @@
  * @file InstagramExport.tsx
  * @description Body of the Schedule tab's "Instagram export" group: the admin picks
  * a background photo (stored in the schedule section as `export_background`), an
- * optional logo for the images (`export_logo`, else the page logo), a format (Story 1080×1920 or Post 1080×1350) and the days, then creates one poster
+ * optional logo for the images (`export_logo`, else the page logo), optionally a
+ * layout JSON (`export_layout`: the festival's own poster look, see
+ * `src/lib/editor/poster-layout.ts`; a template can be downloaded), a format (Story 1080×1920 or Post 1080×1350) and the days, then creates one poster
  * image per day (more than one when a day is too long to stay readable on a single
  * image) and downloads them one by one or all at once, or shares them where the
  * device supports sharing files. The poster renderer is heavy (canvas layout, fonts)
@@ -10,15 +12,16 @@
  * chunk. It draws in the live preview's document (`findPreviewThemeRoot`) so the page's
  * own theme and web fonts are used; with no preview mounted it asks the admin to open it.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Download, Images, Loader2, Share2 } from "lucide-react";
+import { Download, FileJson, Images, Loader2, Share2, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { ToggleChip } from "@/components/editor/shared/ToggleChip";
 import { findPreviewThemeRoot } from "@/lib/editor/preview-root";
+import { DEFAULT_POSTER_LAYOUT, parsePosterLayout, posterLayoutJson, posterLayoutOf } from "@/lib/editor/poster-layout";
 import type { PublicSchedule } from "@/lib/public/schedule";
 import type { PosterFormat, PosterImage } from "@/lib/editor/schedule-poster";
 
@@ -33,6 +36,9 @@ interface InstagramExportProps {
   /** The saved export-only logo URL ("" = none → the page logo). */
   exportLogo: string;
   onLogoChange: (url: string) => void;
+  /** The saved layout JSON (validated on upload); undefined = the stock look. */
+  exportLayout?: Record<string, unknown>;
+  onLayoutChange: (layout: Record<string, unknown> | undefined) => void;
   /** App / festival name (the footer's left side when there is no logo). */
   appName: string;
   logo?: string;
@@ -56,9 +62,42 @@ function triggerDownload(result: Result) {
 }
 
 export function InstagramExport({
-  pageId, pageSlug, schedule, background, onBackgroundChange, exportLogo, onLogoChange, appName, logo,
+  pageId, pageSlug, schedule, background, onBackgroundChange, exportLogo, onLogoChange, exportLayout, onLayoutChange, appName, logo,
 }: InstagramExportProps) {
   const { t } = useTranslation("editor");
+  const layoutInputRef = useRef<HTMLInputElement>(null);
+  const [layoutNotes, setLayoutNotes] = useState<string[]>([]);
+  const [layoutError, setLayoutError] = useState<string | null>(null);
+
+  // A layout file: parsed, validated (bad keys dropped and listed), then saved on the section.
+  const handleLayoutFile = async (file: File | undefined) => {
+    if (!file) return;
+    setLayoutError(null);
+    setLayoutNotes([]);
+    try {
+      const text = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => { resolve(typeof reader.result === "string" ? reader.result : ""); };
+        reader.onerror = () => { reject(new Error("read")); };
+        reader.readAsText(file);
+      });
+      const parsed = parsePosterLayout(JSON.parse(text) as unknown);
+      onLayoutChange(parsed.layout as unknown as Record<string, unknown>);
+      setLayoutNotes(parsed.errors);
+      discard();
+    } catch {
+      setLayoutError(t("That file is not valid JSON."));
+    }
+  };
+  const downloadLayout = () => {
+    const blob = new Blob([posterLayoutJson(exportLayout ? posterLayoutOf(exportLayout) : DEFAULT_POSTER_LAYOUT)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${pageSlug || "schedule"}-poster-layout.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
   const [format, setFormat] = useState<PosterFormat>("post");
   const [skipped, setSkipped] = useState<ReadonlySet<string>>(() => new Set());
   const [busy, setBusy] = useState(false);
@@ -95,6 +134,7 @@ export function InstagramExport({
         eyebrow: appName,
         sources: { logo, background: background || undefined },
         cssCategoryColor: (category) => category.color,
+        layout: exportLayout ? posterLayoutOf(exportLayout) : undefined,
       });
       setResults(posters.map((p) => ({
         ...p,
@@ -144,6 +184,42 @@ export function InstagramExport({
       <p className="text-[11.5px] text-chrome-ink-3">
         {t("Drawn at the bottom left of the images. Without one, your page logo is used.")}
       </p>
+
+      <FieldRow label={t("Layout")} help={t("A JSON file with your festival's poster look: bands, columns, time column, card style, fonts, footer. Download the template, edit it, upload it back.")}>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs text-chrome-ink-3" data-export-layout={exportLayout ? "custom" : "stock"}>
+            {exportLayout ? t("Custom layout") : t("Stock layout")}
+          </span>
+          <Button variant="secondary" size="sm" onClick={() => { layoutInputRef.current?.click(); }} aria-label={t("Upload a layout JSON file")}>
+            <Upload className="mr-1.5 h-3.5 w-3.5" />
+            {t("Upload JSON…")}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={downloadLayout} aria-label={t("Download the layout template")}>
+            <FileJson className="mr-1.5 h-3.5 w-3.5" />
+            {t("Template")}
+          </Button>
+          {exportLayout && (
+            <Button variant="ghost" size="sm" onClick={() => { onLayoutChange(undefined); setLayoutNotes([]); discard(); }} aria-label={t("Remove the custom layout")}>
+              <X className="mr-1.5 h-3.5 w-3.5" />
+              {t("Remove")}
+            </Button>
+          )}
+          <input
+            ref={layoutInputRef}
+            type="file"
+            accept=".json,application/json"
+            className="hidden"
+            aria-label={t("Layout JSON file")}
+            onChange={(e) => { void handleLayoutFile(e.target.files?.[0]); e.target.value = ""; }}
+          />
+        </div>
+      </FieldRow>
+      {layoutError && <p role="alert" className="text-xs text-destructive">{layoutError}</p>}
+      {layoutNotes.length > 0 && (
+        <p role="status" className="text-[11.5px] text-chrome-ink-3">
+          {t("Some settings were ignored:")} {layoutNotes.join("; ")}
+        </p>
+      )}
 
       <FieldRow label={t("Format")}>
         <ChromeSegmented

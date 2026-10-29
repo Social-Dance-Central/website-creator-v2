@@ -92,6 +92,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::ARTISTS_FONT (calls, medium)
+- <- src/lib/editor/schedule-poster.ts::BAND_FONT (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::CELL_TIME_FONT (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::composePage (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::layoutHeader (calls, medium)
@@ -102,6 +103,7 @@
 - <- src/lib/editor/schedule-poster.ts::TIME_FONT (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::timeMarks (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::TITLE_FONT (calls, medium)
+- <- src/lib/editor/schedule-poster.ts::TRACK_FONT (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::layoutStory (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::renderStoryImage (calls, medium)
 - <- src/lib/editor/schedule-poster.ts (imports, medium)

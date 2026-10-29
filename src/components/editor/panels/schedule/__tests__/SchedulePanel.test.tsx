@@ -344,6 +344,35 @@ describe("SchedulePanel", () => {
       }));
     });
 
+    it("uploads a layout JSON (validated, bad keys reported), passes it to the renderer, and can remove it", async () => {
+      const user = userEvent.setup();
+      const store = makeStore(seeded());
+      renderPanel(store);
+      await user.click(screen.getByRole("button", { name: /Instagram export/ }));
+      expect(screen.getByText("Stock layout")).toBeInTheDocument();
+      const file = new File([JSON.stringify({ grid: { mode: "rows" }, timeColumn: { separator: " - " }, header: { glow: "yes" } })], "layout.json", { type: "application/json" });
+      await user.upload(screen.getByLabelText("Layout JSON file"), file);
+      expect(await screen.findByText("Custom layout")).toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveTextContent("header.glow");
+      await user.click(screen.getByRole("button", { name: "Create images" }));
+      expect(renderDayPosters).toHaveBeenCalledWith(expect.objectContaining({
+        layout: expect.objectContaining({ grid: expect.objectContaining({ mode: "rows" }), timeColumn: expect.objectContaining({ separator: " - " }) }),
+      }));
+      // Saved on the section, normalised.
+      const section = store.getState().page?.sections?.find((x) => x.type === "schedule");
+      expect((section?.content as { export_layout?: { grid?: { mode?: string } } }).export_layout?.grid?.mode).toBe("rows");
+      await user.click(screen.getByRole("button", { name: "Remove the custom layout" }));
+      expect(screen.getByText("Stock layout")).toBeInTheDocument();
+    });
+
+    it("rejects a file that is not JSON", async () => {
+      const user = userEvent.setup();
+      renderPanel(makeStore(seeded()));
+      await user.click(screen.getByRole("button", { name: /Instagram export/ }));
+      await user.upload(screen.getByLabelText("Layout JSON file"), new File(["{nope"], "layout.json", { type: "application/json" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent("not valid JSON");
+    });
+
     it("asks to open the preview when none is mounted, and can't create without a day", async () => {
       const user = userEvent.setup();
       document.getElementById("preview-root")?.remove();
