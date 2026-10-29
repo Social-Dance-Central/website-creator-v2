@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-editor-publish.ts",
   "purpose": "Coordinate safe publish, export only a current projection, and surface the worker's sanitized actionable outcome to the editor.",
   "confidence": "verified",
-  "reviewed_hash": "012825a77249",
+  "reviewed_hash": "d66d61d852df",
   "symbols": {
     "useEditorPublish": {
       "purpose": "Coordinate snapshot-safe save-before-export, publishing busy state, and sanitized actionable outcome notifications.",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="012825a77249" review_status="verified">
+<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="d66d61d852df" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,6 +38,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] isCollabPublishReady — Verify every live collaboration predicate required at an export boundary. [docstring]
 - [fn] flushCollabProjection — C4b publish barrier (flag-ON): force the collab SERVER to flush the live authoritative Y.Doc and project it → normalized rows BEFORE export reads them. [docstring]
+- [fn] describeFlushFailure — Human-readable toast description for a failed publish flush. [docstring]
 - [fn] useEditorPublish (exported) — Coordinate snapshot-safe save-before-export, publishing busy state, and sanitized actionable outcome notifications. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -82,7 +83,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Save before publishing and verify the current page still matches the submitted snapshot. Reuse one export hook for starting and monitoring; expose its pause/error/Check again state to the layout without starting a second job.
-- In collaboration mode, require both the provider's live `synced` bit and connected/sticky status, zero pending changes, healthy durability, and a known authority epoch. Revalidate page id, authority epoch, and every sync predicate after protected-repository work and again after the server flush; do not require Page object identity because synchronized collaborator edits legitimately re-materialize it. Protected queries share one 15-second signal; the auth promise is bounded with `awaitWithSignal`. Pass the server-read repository only as a rolling-deployment hint for the prior export server; current servers independently resolve and validate it.
+- In collaboration mode, require both the provider's live `synced` bit and connected/sticky status, zero pending changes, healthy durability, and a known authority epoch. Revalidate page id, authority epoch, and every sync predicate after protected-repository work and again after the server flush; do not require Page object identity because synchronized collaborator edits legitimately re-materialize it. Protected-repository queries share one 15-second signal; the server flush gets its OWN 60-second signal (`COLLAB_FLUSH_TIMEOUT_MS`) because the collab server reads + projects the whole page under 30-second operation deadlines and large gallery pages exceeded a shared 15-second budget, failing publish deterministically. The auth promise is bounded with `awaitWithSignal`. `flushCollabProjection` returns a typed outcome (no-token / timed-out / network / rejected with HTTP status + server `reason`) and the toast description names that cause via `describeFlushFailure`. Pass the server-read repository only as a rolling-deployment hint for the prior export server; current servers independently resolve and validate it.
 - In legacy mode, retain snapshot-safe `savePage` ordering and identity checks before export.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
@@ -94,6 +95,7 @@ Save before publishing and verify the current page still matches the submitted s
 - Failed-job errors returned by useExport have already crossed the server's user-facing error boundary; prefer that actionable text (for example, a public-repository block) and retain the generic fallback when no detail exists.
 - This hook reads the shared editor store through its parameter; the explicit shares_data_with edge records coupling the scanner cannot infer.
 - Never rely on service-role projection or the Y.Doc baseline for `github_repo_name`; export validates the normalized protected column, so every collaboration publish must await the authenticated admin RPC and use only the separate normalized read for old-server compatibility.
+- Do not shrink the flush budget below the collab server's operation deadline or share it with the repository RPCs; the server keeps flushing after a client abort, so a too-short budget turns a slow-but-successful flush into a user-visible failure on every retry.
 - Protected-setting queues are user-scoped. Always pass the authenticated user id; a page id alone can replay a failed admin draft after account switching in the same browser tab.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
@@ -104,7 +106,7 @@ Save before publishing and verify the current page still matches the submitted s
 - src/hooks/editor/__tests__/use-editor-publish.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run: `npx vitest run src/hooks/editor/__tests__/use-editor-publish.test.ts src/hooks/editor/__tests__/use-editor-publish.collab.test.ts src/components/editor/__tests__/EditorLayout.test.tsx`. Collaboration coverage includes an indefinitely pending protected-setting write and verifies the deadline releases publishing state without flushing/exporting.
+Run: `npx vitest run src/hooks/editor/__tests__/use-editor-publish.test.ts src/hooks/editor/__tests__/use-editor-publish.collab.test.ts src/components/editor/__tests__/EditorLayout.test.tsx`. Collaboration coverage includes an indefinitely pending protected-setting write and verifies the deadline releases publishing state without flushing/exporting. A separate case asserts two `AbortSignal.timeout` calls (15 000 then 60 000), that the repository deadline does not abort the in-flight flush, and that each failure kind (timeout, network, no token, non-JSON rejection body) yields its descriptive toast.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

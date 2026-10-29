@@ -193,14 +193,74 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
   });
 
   it("aborts (no export) when the flush endpoint returns non-ok", async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, json: async () => ({ ok: false, reason: "empty-sections" }) }) as never;
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 409,
+      statusText: "Conflict",
+      json: async () => ({ ok: false, reason: "empty-sections" }),
+    }) as never;
     const store = makeStore("synced");
     const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
 
     await act(async () => { await result.current.handlePublish(); });
 
     expect(exportState.startExport).not.toHaveBeenCalled();
-    expect(toast.error).toHaveBeenCalledWith("Couldn't sync before publishing");
+    // The server's status + reason reach the user so a failed publish is diagnosable.
+    expect(toast.error).toHaveBeenCalledWith("Couldn't sync before publishing", {
+      description: "The collaboration server rejected the flush (409: empty-sections).",
+    });
+  });
+
+  it("falls back to the status text when the flush rejection body is not JSON", async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 502,
+      statusText: "Bad Gateway",
+      json: async () => { throw new SyntaxError("not json"); },
+    }) as never;
+    const store = makeStore("synced");
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    await act(async () => { await result.current.handlePublish(); });
+
+    expect(exportState.startExport).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith("Couldn't sync before publishing", {
+      description: "The collaboration server rejected the flush (502: Bad Gateway).",
+    });
+  });
+
+  it("gives the flush its own budget, separate from the repository RPCs, and reports a timeout", async () => {
+    const repoDeadline = new AbortController();
+    const flushDeadline = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, "timeout")
+      .mockReturnValueOnce(repoDeadline.signal)
+      .mockReturnValueOnce(flushDeadline.signal);
+    globalThis.fetch = vi.fn().mockImplementation((_url: string, init: RequestInit) => (
+      new Promise((_resolve, reject) => {
+        init.signal!.addEventListener("abort", () => { reject(new DOMException("aborted", "AbortError")); });
+      })
+    )) as never;
+    const store = makeStore("synced");
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    let publishing!: Promise<void>;
+    act(() => { publishing = result.current.handlePublish(); });
+    await vi.waitFor(() => { expect(globalThis.fetch).toHaveBeenCalledOnce(); });
+    // The repository budget expiring must NOT abort an in-flight flush.
+    repoDeadline.abort();
+    expect(vi.mocked(globalThis.fetch).mock.calls[0]![1]!.signal).toBe(flushDeadline.signal);
+    flushDeadline.abort();
+    await act(async () => { await publishing; });
+
+    expect(timeout).toHaveBeenCalledTimes(2);
+    expect(timeout).toHaveBeenNthCalledWith(1, 15_000);
+    expect(timeout).toHaveBeenNthCalledWith(2, 60_000);
+    timeout.mockRestore();
+    expect(exportState.startExport).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith("Couldn't sync before publishing", {
+      description: "The collaboration server took more than 60 s to flush this page. Wait a moment and try again.",
+    });
+    expect(result.current.isPublishing).toBe(false);
   });
 
   it("waits for the protected repository write and aborts if it fails", async () => {
@@ -253,7 +313,9 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
     await act(async () => { await result.current.handlePublish(); });
 
     expect(exportState.startExport).not.toHaveBeenCalled();
-    expect(toast.error).toHaveBeenCalledWith("Couldn't sync before publishing");
+    expect(toast.error).toHaveBeenCalledWith("Couldn't sync before publishing", {
+      description: "Couldn't reach the collaboration server. Check your connection and try again.",
+    });
   });
 
   it("aborts (no export) when there is no Supabase access token", async () => {
@@ -265,7 +327,9 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
 
     expect(globalThis.fetch).not.toHaveBeenCalled();
     expect(exportState.startExport).not.toHaveBeenCalled();
-    expect(toast.error).toHaveBeenCalledWith("Couldn't sync before publishing");
+    expect(toast.error).toHaveBeenCalledWith("Couldn't sync before publishing", {
+      description: "Your session couldn't be verified. Reload the editor and sign in again.",
+    });
   });
 
   it("does not call the flag-off savePage path when the collab slice is present", async () => {

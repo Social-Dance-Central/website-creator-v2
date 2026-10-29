@@ -14,7 +14,25 @@ import type { EditorStoreApi } from "@/store/editor-store";
 import { getCollabStore, type CollabState } from "@/store/editor-store.shared";
 import { useAuthStore } from "@/store/auth-store";
 
-const COLLAB_PUBLISH_TIMEOUT_MS = 15_000;
+/** Budget for the small repository RPCs that run before the flush. */
+const COLLAB_REPOSITORY_TIMEOUT_MS = 15_000;
+/**
+ * Budget for the server flush itself. The collab server runs the full-page read
+ * (`get_full_page_service`) + `save_full_page_service` write under its own 30 s
+ * operation deadline, with a separate 30 s deadline for persisting the binary, so
+ * the client must outlast those or it aborts a flush the server is about to
+ * commit. On large pages (thousands of gallery entries) the read alone exceeded
+ * the previous shared 15 s budget, which made publish fail deterministically.
+ */
+const COLLAB_FLUSH_TIMEOUT_MS = 60_000;
+
+/** Why {@link flushCollabProjection} did not get a committed projection. */
+type FlushFailure =
+  | { kind: "no-token" }
+  | { kind: "timed-out" }
+  | { kind: "network" }
+  | { kind: "rejected"; status: number; reason: string };
+type FlushOutcome = { ok: true } | ({ ok: false } & FlushFailure);
 
 /** Verify every live collaboration predicate required at an export boundary. */
 function isCollabPublishReady(state: CollabState, authorityEpoch: number): boolean {
@@ -30,36 +48,73 @@ function isCollabPublishReady(state: CollabState, authorityEpoch: number): boole
  * C4b publish barrier (flag-ON): force the collab SERVER to flush the live
  * authoritative Y.Doc and project it → normalized rows BEFORE export reads them.
  * POSTs to the same-host `/api/flush` endpoint with the Supabase access token +
- * page id. Returns `true` only when the projection committed (HTTP 2xx). Any
- * missing token, network error, or non-2xx (auth/abort/projection-failure) ⇒
- * `false`, so the caller ABORTS publish and never exports stale/partial data.
+ * page id. Returns `{ ok: true }` only when the projection committed (HTTP 2xx).
+ * Any missing token, timeout, network error, or non-2xx (auth/abort/projection
+ * failure) ⇒ `{ ok: false, kind }` so the caller ABORTS publish, never exports
+ * stale/partial data, and can tell the user WHY (the previous boolean hid it).
  */
 async function flushCollabProjection(
   pageId: string,
   authorityEpoch: number,
   signal: AbortSignal,
-): Promise<boolean> {
+): Promise<FlushOutcome> {
+  let token: string | undefined;
   try {
     const { data } = await awaitWithSignal(
       getSupabaseClient().auth.getSession(),
       signal,
       "Collaboration authentication timed out",
     );
-    const token = data.session?.access_token;
-    if (!token) return false;
-    // Path mirrors server/collab `FLUSH_PATH`; the client can't import server code.
-    const params = new URLSearchParams({
-      pageId,
-      authorityEpoch: String(authorityEpoch),
-    });
-    const res = await fetch(`${resolveCollabHttpUrl()}/api/flush?${params.toString()}`, {
+    token = data.session?.access_token;
+  } catch {
+    return { ok: false, kind: signal.aborted ? "timed-out" : "no-token" };
+  }
+  if (!token) return { ok: false, kind: "no-token" };
+  // Path mirrors server/collab `FLUSH_PATH`; the client can't import server code.
+  const params = new URLSearchParams({
+    pageId,
+    authorityEpoch: String(authorityEpoch),
+  });
+  let res: Response;
+  try {
+    res = await fetch(`${resolveCollabHttpUrl()}/api/flush?${params.toString()}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
       signal,
     });
-    return res.ok;
   } catch {
-    return false;
+    return { ok: false, kind: signal.aborted ? "timed-out" : "network" };
+  }
+  if (res.ok) return { ok: true };
+  // The server answers `{ ok: false, reason }` (e.g. "stale-generation",
+  // "save-failed"); fall back to the status text for non-JSON bodies.
+  let reason = "";
+  try {
+    const body = (await res.json()) as { reason?: unknown };
+    if (typeof body.reason === "string") reason = body.reason;
+  } catch {
+    // Non-JSON error body (proxy / gateway page).
+  }
+  return { ok: false, kind: "rejected", status: res.status, reason: reason || res.statusText || "unknown" };
+}
+
+/** Human-readable toast description for a failed publish flush. */
+function describeFlushFailure(failure: FlushFailure): string {
+  switch (failure.kind) {
+    case "no-token":
+      return i18nextEditor.t("Your session couldn't be verified. Reload the editor and sign in again.");
+    case "timed-out":
+      return i18nextEditor.t(
+        "The collaboration server took more than {{seconds}} s to flush this page. Wait a moment and try again.",
+        { seconds: Math.round(COLLAB_FLUSH_TIMEOUT_MS / 1000) },
+      );
+    case "network":
+      return i18nextEditor.t("Couldn't reach the collaboration server. Check your connection and try again.");
+    case "rejected":
+      return i18nextEditor.t(
+        "The collaboration server rejected the flush ({{status}}: {{reason}}).",
+        { status: failure.status, reason: failure.reason },
+      );
   }
 }
 
@@ -79,7 +134,7 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
     setIsSavingForPublish(true);
     try {
       if (collab) {
-        const signal = AbortSignal.timeout(COLLAB_PUBLISH_TIMEOUT_MS);
+        const signal = AbortSignal.timeout(COLLAB_REPOSITORY_TIMEOUT_MS);
         // C4b barrier: (1) block until fully synced, (2) force-flush+project on
         // the server, (3) export only after the projection commits.
         //
@@ -117,8 +172,17 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
           toast.error(i18nextEditor.t("Still syncing — try again in a moment"));
           return;
         }
-        if (!await flushCollabProjection(page.id, authorityEpoch, signal)) {
-          toast.error(i18nextEditor.t("Couldn't sync before publishing"));
+        // The flush gets its OWN budget: the repository RPCs above must not eat
+        // into the time the server needs to read + project a large page.
+        const flushed = await flushCollabProjection(
+          page.id,
+          authorityEpoch,
+          AbortSignal.timeout(COLLAB_FLUSH_TIMEOUT_MS),
+        );
+        if (!flushed.ok) {
+          toast.error(i18nextEditor.t("Couldn't sync before publishing"), {
+            description: describeFlushFailure(flushed),
+          });
           return;
         }
         // A local/remote edit or reconnect can race the flush itself. Export
