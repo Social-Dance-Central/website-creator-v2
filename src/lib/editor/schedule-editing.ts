@@ -11,6 +11,7 @@ import type {
   Page,
   ScheduleCategory,
   ScheduleDay,
+  ScheduleLevel,
   ScheduleTeam,
   ScheduleArtist,
   ScheduleRoom,
@@ -22,6 +23,7 @@ export interface ScheduleContent {
   days: ScheduleDay[];
   rooms: ScheduleRoom[];
   categories: ScheduleCategory[];
+  levels: ScheduleLevel[];
   sessions: ScheduleSession[];
   teams: ScheduleTeam[];
   artists: ScheduleArtist[];
@@ -44,6 +46,7 @@ export function readScheduleContent(content: Record<string, unknown>): ScheduleC
     days: records<ScheduleDay>(content.days),
     rooms: records<ScheduleRoom>(content.rooms),
     categories: records<ScheduleCategory>(content.categories),
+    levels: records<ScheduleLevel>(content.levels),
     sessions: records<ScheduleSession>(content.sessions),
     teams: records<ScheduleTeam>(content.teams),
     artists: records<ScheduleArtist>(content.artists),
@@ -68,12 +71,17 @@ export function nextPaletteColor(used: readonly (string | undefined)[]): string 
 /** Generic starter categories (renamed, recoloured or deleted in the editor). */
 export const STARTER_CATEGORIES: readonly string[] = ["Workshop", "Social", "Party"];
 
-/** Content for a brand-new schedule: one day, one room, the starter categories. */
+/** Generic starter levels (the original app's Open Level / Intermediate / …, trimmed to the common three). */
+export const STARTER_LEVELS: readonly string[] = ["Open level", "Intermediate", "Advanced"];
+
+/** Content for a brand-new schedule: one day, one room, the starter categories and levels. */
 export function starterScheduleContent(newId: () => string = () => crypto.randomUUID()): ScheduleContent {
   return {
     days: [{ id: newId(), label: "Day 1", date: "" }],
     rooms: [{ id: newId(), name: "Room 1" }],
     categories: STARTER_CATEGORIES.map((label, i) => ({ id: newId(), label, color: SCHEDULE_PALETTE[i] })),
+    // Level colours continue the palette after the categories so no two starter items share one.
+    levels: STARTER_LEVELS.map((label, i) => ({ id: newId(), label, color: SCHEDULE_PALETTE[STARTER_CATEGORIES.length + i] })),
     sessions: [],
     teams: [],
     artists: [],
@@ -110,6 +118,14 @@ export function removeDayPatch(content: ScheduleContent, dayId: string): Pick<Sc
   };
 }
 
+/** Patch removing a level and unlinking its sessions (they stay in the schedule). */
+export function removeLevelPatch(content: ScheduleContent, levelId: string): Pick<ScheduleContent, "levels" | "sessions"> {
+  return {
+    levels: content.levels.filter((l) => l.id !== levelId),
+    sessions: content.sessions.map((s) => (s.levelId === levelId ? { ...s, levelId: "" } : s)),
+  };
+}
+
 /** Patch removing a team and unlinking its sessions (they stay in the schedule). */
 export function removeTeamPatch(content: ScheduleContent, teamId: string): Pick<ScheduleContent, "teams" | "sessions"> {
   return {
@@ -118,7 +134,7 @@ export function removeTeamPatch(content: ScheduleContent, teamId: string): Pick<
   };
 }
 
-/** Row meta for the session list: "10:00-11:00 · Room 1 · Workshop". */
+/** Row meta for the session list: "10:00-11:00 · Room 1 · Workshop · Open level". */
 export function sessionRowMeta(session: ScheduleSession, content: ScheduleContent, allRoomsLabel: string): string {
   const time = session.timeLabel?.trim()
     || (session.start && session.end ? `${session.start}-${session.end}` : session.start ?? "");
@@ -127,5 +143,6 @@ export function sessionRowMeta(session: ScheduleSession, content: ScheduleConten
     : allRoomsLabel;
   const category = content.categories.find((c) => c.id === session.categoryId)?.label;
   const team = content.teams.find((f) => f.id === session.teamId)?.name;
-  return [time, room, team ?? category].filter(Boolean).join(" · ");
+  const level = content.levels.find((l) => l.id === session.levelId)?.label;
+  return [time, room, team ?? category, level].filter(Boolean).join(" · ");
 }

@@ -292,6 +292,11 @@ function applyAppHarness(page: Page): Page {
           { id: "party", label: "Party", color: "#762D76" },
           { id: "adv", label: "Special adventure", color: "#B5410F" },
         ],
+        levels: [
+          { id: "open", label: "Open level", color: "#15803D" },
+          { id: "inter", label: "Intermediate", color: "#B45309" },
+          { id: "adv-lvl", label: "Advanced" },
+        ],
         teams: [
           { id: "ele", name: "Eledancers", color: "#21B7B7", points: 120 },
           // Same-origin art so the share image can draw it (the media CDN has no CORS).
@@ -300,12 +305,12 @@ function applyAppHarness(page: Page): Page {
         ],
         // Sessions to bookmark for the My schedule plugin's share image.
         sessions: [
-          { id: "f1", dayId: "fri", title: "Musicality from scratch", artists: "Ana & Leo", start: "18:00", end: "18:55", roomId: "r1", categoryId: "ws" },
-          { id: "f2", dayId: "fri", title: "Spins & turns", artists: "Kim", start: "18:00", end: "18:55", roomId: "r2", categoryId: "ws", teamId: "pir" },
+          { id: "f1", dayId: "fri", title: "Musicality from scratch", artists: "Ana & Leo", start: "18:00", end: "18:55", roomId: "r1", categoryId: "ws", levelId: "open" },
+          { id: "f2", dayId: "fri", title: "Spins & turns", artists: "Kim", start: "18:00", end: "18:55", roomId: "r2", categoryId: "ws", teamId: "pir", levelId: "adv-lvl" },
           { id: "f0", dayId: "fri", title: "Magical City Tour Through Amsterdam: Meet in Front of Central Station (14:30 at CanDance)", artists: "Your local guide", start: "14:30", end: "17:30", roomId: "all", categoryId: "adv" },
           { id: "f3", dayId: "fri", title: "Welcome party", artists: "DJ Nova", start: "22:00", roomId: "all", categoryId: "party" },
-          { id: "s1", dayId: "sat", title: "Bachata sensual flow", artists: "Daniel & Desirée", start: "11:00", end: "12:00", roomId: "r1", categoryId: "ws" },
-          { id: "s2", dayId: "sat", title: "Ladies styling", artists: "Lisa", start: "12:15", end: "13:15", roomId: "r2", categoryId: "ws" },
+          { id: "s1", dayId: "sat", title: "Bachata sensual flow", artists: "Daniel & Desirée", start: "11:00", end: "12:00", roomId: "r1", categoryId: "ws", levelId: "inter" },
+          { id: "s2", dayId: "sat", title: "Ladies styling", artists: "Lisa", start: "12:15", end: "13:15", roomId: "r2", categoryId: "ws", levelId: "open" },
           ...stressSessions,
         ],
         ...(exportBackground ? { export_background: exportBackground } : {}),

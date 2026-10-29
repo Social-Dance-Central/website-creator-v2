@@ -3,6 +3,7 @@ import {
   ALL_ROOMS,
   columnCount,
   dayTabParts,
+  filterSessions,
   groupRows,
   initialDayId,
   localIsoDate,
@@ -61,6 +62,40 @@ describe("toSchedule", () => {
     expect(schedule.allRoomsLabel).toBe("Main Room");
     expect(schedule.showLegend).toBe(false);
     expect(schedule.enableBookmarks).toBe(false);
+  });
+
+  it("normalizes levels and keeps a session's level only when it exists", () => {
+    const schedule = toSchedule({
+      ...base,
+      levels: [{ id: "open", label: "Open level", color: " #15803D " }, { label: "Advanced" }, "junk"],
+      sessions: [session({ id: "a", levelId: "open" }), session({ id: "b", levelId: "gone" }), session({ id: "c" })],
+    });
+    expect(schedule.levels).toEqual([
+      { id: "open", label: "Open level", color: "#15803D" },
+      { id: "level-1", label: "Advanced", color: undefined },
+    ]);
+    expect(schedule.sessions.map((s) => s.levelId)).toEqual(["open", undefined, undefined]);
+    expect(schedule.showFilters).toBe(true);
+    expect(toSchedule({ show_filters: false }).showFilters).toBe(false);
+  });
+
+  it("filters sessions by level and category, unset filters matching everything", () => {
+    const schedule = toSchedule({
+      ...base,
+      levels: [{ id: "open", label: "Open level" }, { id: "inter", label: "Intermediate" }],
+      sessions: [
+        session({ id: "a", levelId: "open", categoryId: "ws" }),
+        session({ id: "b", levelId: "inter", categoryId: "ws" }),
+        session({ id: "c", categoryId: "ev" }),
+      ],
+    });
+    const ids = (filters: Parameters<typeof filterSessions>[1]) => filterSessions(schedule.sessions, filters).map((s) => s.id);
+    expect(ids({})).toEqual(["a", "b", "c"]);
+    expect(ids({ levelId: "open" })).toEqual(["a"]);
+    expect(ids({ categoryId: "ws" })).toEqual(["a", "b"]);
+    expect(ids({ levelId: "inter", categoryId: "ws" })).toEqual(["b"]);
+    // A session without a level never matches a level filter.
+    expect(ids({ levelId: "open", categoryId: "ev" })).toEqual([]);
   });
 
   it("reads the competition logo, treating blanks as unset", () => {

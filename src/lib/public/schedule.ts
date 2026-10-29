@@ -38,6 +38,14 @@ export interface PublicScheduleCategory {
   hideInLegend: boolean;
 }
 
+/** A level: coloured badge on its sessions and an option of the Level filter. */
+export interface PublicScheduleLevel {
+  id: string;
+  label: string;
+  /** Badge colour; unset → a neutral translucent badge. */
+  color?: string;
+}
+
 export interface PublicScheduleTeam {
   id: string;
   name: string;
@@ -74,6 +82,8 @@ export interface PublicScheduleSession {
   /** A room id, or {@link ALL_ROOMS}. Unknown/missing rooms resolve to ALL_ROOMS. */
   roomId: string;
   categoryId?: string;
+  /** Set only when the level exists. */
+  levelId?: string;
   /** Set only when the team exists. */
   teamId?: string;
   track?: string;
@@ -86,12 +96,15 @@ export interface PublicSchedule {
   days: PublicScheduleDay[];
   rooms: PublicScheduleRoom[];
   categories: PublicScheduleCategory[];
+  levels: PublicScheduleLevel[];
   sessions: PublicScheduleSession[];
   teams: PublicScheduleTeam[];
   /** Artists with a photo (photo-less entries are dropped). */
   artists: PublicScheduleArtist[];
   allRoomsLabel: string;
   showLegend: boolean;
+  /** Level + category filter dropdowns above the grid. */
+  showFilters: boolean;
   enableBookmarks: boolean;
   /** Halos and pulsing emblems in team colours (opt-in look). */
   teamGlow: boolean;
@@ -104,11 +117,13 @@ export interface ScheduleContentInput {
   days?: unknown[];
   rooms?: unknown[];
   categories?: unknown[];
+  levels?: unknown[];
   sessions?: unknown[];
   teams?: unknown[];
   artists?: unknown[];
   all_rooms_label?: string;
   show_legend?: boolean;
+  show_filters?: boolean;
   enable_bookmarks?: boolean;
   team_glow?: boolean;
   competition_logo?: string;
@@ -161,6 +176,11 @@ export function toSchedule(content: ScheduleContentInput): PublicSchedule {
         }]
       : [],
   );
+  const levels = (content.levels ?? []).flatMap((item, i) =>
+    isRecord(item)
+      ? [{ id: itemId(item, "level", i), label: str(item.label) ?? "", color: nonEmpty(item.color) }]
+      : [],
+  );
   const teams = (content.teams ?? []).flatMap((item, i) => {
     if (!isRecord(item)) return [];
     const name = str(item.name) ?? "";
@@ -191,6 +211,7 @@ export function toSchedule(content: ScheduleContentInput): PublicSchedule {
     }];
   });
   const roomIds = new Set(rooms.map((r) => r.id));
+  const levelIds = new Set(levels.map((l) => l.id));
   const teamIds = new Set(teams.map((f) => f.id));
   const sessions = (content.sessions ?? []).flatMap((item, i) => {
     if (!isRecord(item)) return [];
@@ -205,6 +226,7 @@ export function toSchedule(content: ScheduleContentInput): PublicSchedule {
       timeLabel: nonEmpty(item.timeLabel),
       roomId: roomId && roomIds.has(roomId) ? roomId : ALL_ROOMS,
       categoryId: nonEmpty(item.categoryId),
+      levelId: levelIds.has(str(item.levelId) ?? "") ? str(item.levelId) : undefined,
       teamId: teamIds.has(str(item.teamId) ?? "") ? str(item.teamId) : undefined,
       track: nonEmpty(item.track),
       location: nonEmpty(item.location),
@@ -215,11 +237,13 @@ export function toSchedule(content: ScheduleContentInput): PublicSchedule {
     days,
     rooms,
     categories,
+    levels,
     sessions,
     teams,
     artists,
     allRoomsLabel: nonEmpty(content.all_rooms_label) ?? "Main Room",
     showLegend: content.show_legend !== false,
+    showFilters: content.show_filters !== false,
     enableBookmarks: content.enable_bookmarks !== false,
     teamGlow: content.team_glow === true,
     competitionLogo: nonEmpty(content.competition_logo),
@@ -250,6 +274,23 @@ export function sessionsForDay(
     })
     .sort((a, b) => a.key - b.key || a.index - b.index)
     .map(({ session }) => session);
+}
+
+/** The visitor's filter choices; `undefined` = "All". */
+export interface ScheduleFilters {
+  levelId?: string;
+  categoryId?: string;
+}
+
+/** Sessions matching every chosen filter (a session without a level/category only matches "All"). */
+export function filterSessions(
+  sessions: readonly PublicScheduleSession[],
+  filters: ScheduleFilters,
+): PublicScheduleSession[] {
+  return sessions.filter(
+    (s) => (!filters.levelId || s.levelId === filters.levelId)
+      && (!filters.categoryId || s.categoryId === filters.categoryId),
+  );
 }
 
 /** The time shown for a session: its label override, `start-end`, or `start`. */

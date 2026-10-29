@@ -15,6 +15,7 @@ import type {
   scheduleDaySchema,
   scheduleRoomSchema,
   scheduleCategorySchema,
+  scheduleLevelSchema,
   scheduleSessionSchema,
   scheduleTeamSchema,
   scheduleArtistSchema,
@@ -38,6 +39,7 @@ export type PricingTier = z.infer<typeof pricingTierSchema>;
 export type ScheduleDay = z.infer<typeof scheduleDaySchema>;
 export type ScheduleRoom = z.infer<typeof scheduleRoomSchema>;
 export type ScheduleCategory = z.infer<typeof scheduleCategorySchema>;
+export type ScheduleLevel = z.infer<typeof scheduleLevelSchema>;
 export type ScheduleSession = z.infer<typeof scheduleSessionSchema>;
 export type ScheduleTeam = z.infer<typeof scheduleTeamSchema>;
 export type ScheduleArtist = z.infer<typeof scheduleArtistSchema>;

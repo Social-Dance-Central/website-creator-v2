@@ -28,10 +28,14 @@ const schedule = toSchedule({
     { id: "party", label: "Party", color: "#762D76" },
     { id: "ev", label: "Special Event", color: "#363E63", hideInLegend: true },
   ],
+  levels: [
+    { id: "open", label: "Open level", color: "#15803D" },
+    { id: "inter", label: "Intermediate" },
+  ],
   sessions: [
     { id: "fri-party", dayId: "fri", title: "Neon Party", artists: "DJ Kim", start: "22:00", roomId: ALL_ROOMS, categoryId: "party" },
-    { id: "sat-a", dayId: "sat", title: "Hear it", artists: "Jaden", start: "10:00", end: "11:00", roomId: "r1", categoryId: "ws", track: "Musicality", description: "<p>Listen closely.</p>" },
-    { id: "sat-b", dayId: "sat", title: "Spins", artists: "Lisa & Annika", start: "10:00", end: "11:00", roomId: "r2", categoryId: "ws" },
+    { id: "sat-a", dayId: "sat", title: "Hear it", artists: "Jaden", start: "10:00", end: "11:00", roomId: "r1", categoryId: "ws", levelId: "open", track: "Musicality", description: "<p>Listen closely.</p>" },
+    { id: "sat-b", dayId: "sat", title: "Spins", artists: "Lisa & Annika", start: "10:00", end: "11:00", roomId: "r2", categoryId: "ws", levelId: "inter" },
   ],
 });
 
@@ -97,12 +101,68 @@ describe("ScheduleSection", () => {
     expect(within(legend).queryByText("Special Event")).not.toBeInTheDocument();
   });
 
+  it("shows each session's level as a badge, coloured when the level has a colour", () => {
+    render(<ScheduleSection schedule={schedule} sectionId="s1" />);
+    const hearIt = screen.getByRole("button", { name: /Hear it/ });
+    const badge = hearIt.querySelector("[data-session-level]") as HTMLElement;
+    expect(badge).toHaveTextContent("Open level");
+    expect(badge).toHaveStyle({ backgroundColor: "#15803D" });
+    // No colour → a translucent badge in the card's ink, no inline background.
+    const spins = screen.getByRole("button", { name: /Spins/ }).querySelector("[data-session-level]") as HTMLElement;
+    expect(spins).toHaveTextContent("Intermediate");
+    expect(spins.style.backgroundColor).toBe("");
+  });
+
+  it("filters the day by level and by category, with an empty state when nothing matches", async () => {
+    const user = userEvent.setup();
+    render(<ScheduleSection schedule={schedule} sectionId="s1" />);
+    const level = screen.getByRole("combobox", { name: "Level" });
+    const category = screen.getByRole("combobox", { name: "Category" });
+    expect(within(level).getAllByRole("option").map((o) => o.textContent)).toEqual(["All levels", "Open level", "Intermediate"]);
+    expect(within(category).getAllByRole("option").map((o) => o.textContent)).toEqual(["All categories", "Workshop", "Party", "Special Event"]);
+
+    await user.selectOptions(level, "inter");
+    expect(screen.getByRole("button", { name: /Spins/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Hear it/ })).not.toBeInTheDocument();
+    // The pill shows the chosen option.
+    expect(level.closest("label")).toHaveTextContent("Intermediate");
+
+    await user.selectOptions(category, "party");
+    expect(screen.getByText("No sessions match your filters")).toBeInTheDocument();
+    // Filters survive a day switch and still apply there.
+    await user.click(screen.getByRole("tab", { name: "Friday" }));
+    expect(screen.getByText("No sessions match your filters")).toBeInTheDocument();
+    await user.selectOptions(level, "");
+    expect(screen.getByRole("button", { name: /Neon Party/ })).toBeInTheDocument();
+  });
+
+  it("applies the filters to my schedule too", async () => {
+    localStorage.setItem(scheduleBookmarksKey("s1"), JSON.stringify(["sat-a", "sat-b"]));
+    const user = userEvent.setup();
+    render(<ScheduleSection schedule={schedule} sectionId="s1" />);
+    await user.click(screen.getByRole("button", { name: /^My schedule/ }));
+    expect(screen.getAllByRole("button", { name: /Hear it|Spins/ })).toHaveLength(2);
+    await user.selectOptions(screen.getByRole("combobox", { name: "Level" }), "open");
+    expect(screen.getByRole("button", { name: /Hear it/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Spins/ })).not.toBeInTheDocument();
+  });
+
+  it("hides the filter row when turned off, and the level dropdown without levels", () => {
+    const { unmount } = render(<ScheduleSection schedule={{ ...schedule, showFilters: false }} sectionId="s1" />);
+    expect(document.querySelector("[data-schedule-filters]")).toBeNull();
+    unmount();
+    render(<ScheduleSection schedule={{ ...schedule, levels: [] }} sectionId="s1" />);
+    expect(screen.queryByRole("combobox", { name: "Level" })).not.toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Category" })).toBeInTheDocument();
+  });
+
   it("opens a session popup and bookmarks it on the device", async () => {
     const user = userEvent.setup();
     render(<ScheduleSection schedule={schedule} sectionId="s1" />);
     await user.click(screen.getByRole("button", { name: /Hear it/ }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("Workshop · Musicality")).toBeInTheDocument();
+    expect(within(dialog).getByText("Open level")).toHaveAttribute("data-session-level", "open");
     expect(within(dialog).getByText("Listen closely.")).toBeInTheDocument();
     expect(within(dialog).getByText("Room 1")).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: /Add to my schedule/ }));

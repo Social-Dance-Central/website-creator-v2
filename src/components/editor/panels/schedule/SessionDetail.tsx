@@ -17,6 +17,7 @@ import { sessionRowMeta, type ScheduleContent } from "@/lib/editor/schedule-edit
 import type { ScheduleSession } from "@/types";
 
 const NO_CATEGORY = "__none__";
+const NO_LEVEL = "__none__";
 const NO_TEAM = "__none__";
 
 interface SessionDetailProps {
@@ -35,6 +36,9 @@ export function SessionDetail({ session, content, allRoomsLabel, pageId, onBack,
   const categoryValue = session.categoryId && content.categories.some((c) => c.id === session.categoryId)
     ? session.categoryId
     : NO_CATEGORY;
+  const levelValue = session.levelId && content.levels.some((l) => l.id === session.levelId)
+    ? session.levelId
+    : NO_LEVEL;
   const teamValue = session.teamId && content.teams.some((f) => f.id === session.teamId)
     ? session.teamId
     : NO_TEAM;
@@ -143,6 +147,39 @@ export function SessionDetail({ session, content, allRoomsLabel, pageId, onBack,
             </SelectContent>
           </Select>
         </FieldRow>
+        {content.levels.length > 0 && (
+          <FieldRow label={t("Level (optional)")} help={t("Shown as a badge on the card and used by the Level filter.")}>
+            <Select
+              value={levelValue}
+              onValueChange={(v) => { onChange({ levelId: v && v !== NO_LEVEL ? v : "" }); }}
+            >
+              <SelectTrigger className="h-9 w-full">
+                <SelectValue>
+                  {(value) => {
+                    const level = content.levels.find((l) => l.id === value);
+                    return level ? (
+                      <span className="flex items-center gap-2">
+                        <span className="h-3 w-3 rounded-full" style={{ backgroundColor: level.color }} aria-hidden />
+                        {level.label}
+                      </span>
+                    ) : t("None");
+                  }}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_LEVEL}>{t("None")}</SelectItem>
+                {content.levels.map((l, i) => (
+                  <SelectItem key={l.id ?? String(i)} value={l.id ?? ""}>
+                    <span className="flex items-center gap-2">
+                      <span className="h-3 w-3 rounded-full" style={{ backgroundColor: l.color }} aria-hidden />
+                      {l.label || t("Level {{n}}", { n: i + 1 })}
+                    </span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FieldRow>
+        )}
         {content.teams.length > 0 && (
           <FieldRow label={t("Team (optional)")} help={t("A team's own session: shown with its colours and listed on its card.")}>
             <Select

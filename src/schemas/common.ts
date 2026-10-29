@@ -148,6 +148,14 @@ export const scheduleCategorySchema = z.object({
   hideInLegend: z.boolean().optional(),
 }).loose();
 
+/** Schedule: a level ("Open level", "Intermediate"…) — a coloured badge on
+ *  its sessions' cards and popup, and an option of the public Level filter. */
+export const scheduleLevelSchema = z.object({
+  id: z.string().optional(),
+  label: z.string(),
+  color: z.string().optional(),
+}).loose();
+
 /** Schedule: an artist photo, shown on every session whose artist names
  *  include `name` (or one of its comma-separated `aliases`). `size` scales the
  *  photo relative to the others (percent, default 100) so artists whose photos
@@ -197,6 +205,8 @@ export const scheduleSessionSchema = z.object({
   timeLabel: z.string().optional(),
   roomId: z.string().optional(),
   categoryId: z.string().optional(),
+  /** Level badge (see scheduleLevelSchema). */
+  levelId: z.string().optional(),
   /** A team's own session: styled with the team and listed on its card. */
   teamId: z.string().optional(),
   track: z.string().optional(),

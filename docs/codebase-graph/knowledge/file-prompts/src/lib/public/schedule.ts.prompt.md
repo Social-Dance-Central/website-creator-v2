@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/schedule.ts",
-  "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content (teams with points, artist photos) and derive day order, grid rows, columns, labels and the initial day.",
+  "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content (levels, teams with points, artist photos, display flags) and derive day order, grid rows, columns, labels, the initial day and the level/category filtering.",
   "confidence": "verified",
-  "reviewed_hash": "59f082e04c45",
+  "reviewed_hash": "02fa65e994cd",
   "symbols": {
     "isRecord": {
       "purpose": "True for a plain (non-array) object.",
@@ -43,11 +43,12 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="59f082e04c45" review_status="verified">
+<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="02fa65e994cd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and the editor's Schedule tab (ordering + labels). Exported sites render page JSON raw, so toSchedule is the tolerance layer for partial/legacy items. It also carries schedule-wide Teams & scores settings: `teamGlow` and the optional `competitionLogo` / `competitionLogoAlt` (blank = unset) that AppScoreboard draws under the cards. Artists carry `scale` (stored `size` percent / 100, default 1, clamped to ARTIST_SIZE_MIN–MAX = 50–200) so the renderer can size photos relative to one another.
+Levels (`levels`, PublicScheduleLevel: label + optional badge colour) are the original app's "Level"; a session's `levelId` is kept only when that level exists (like teamId). `showFilters` (stored `show_filters`, default true) toggles the public Level/Category filter row; `filterSessions` is the pure filter (unset = All; a session without a level/category only matches All).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -61,6 +62,7 @@ Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and
 - [fn] toSchedule (exported) — Normalize a schedule section's stored content. [docstring]
 - [fn] sortMinutes (exported) — Minutes since midnight for `HH:MM`, with pre-06:00 times pushed past midnight. [docstring]
 - [fn] sessionsForDay (exported) — One day's sessions in display order (see file header for the rules). [docstring]
+- [fn] filterSessions (exported) — Sessions matching every chosen filter (a session without a level/category only matches "All"). [docstring]
 - [fn] sessionTime (exported) — The time shown for a session: its label override, `start-end`, or `start`. [docstring]
 - [fn] roomColumn (exported) — 1-based grid column of a session's room (0 for an all-rooms session). [docstring]
 - [fn] columnCount (exported) — Number of room columns a day needs: the right-most room it uses (min 1). [docstring]

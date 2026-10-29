@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/SchedulePanel.tsx",
   "purpose": "Editor Schedule tab (app mode): edit the page's Schedule section — sessions (master/detail), days, rooms, categories, teams with points (Teams & scores plugin only, with Publish scores), artist photos, display options (bookmarks switch only with the My schedule plugin) and the Instagram export (per-day timetable images).",
   "confidence": "verified",
-  "reviewed_hash": "f6ab18f32d7e",
+  "reviewed_hash": "879db7724de3",
   "symbols": {
     "createSchedulePage": {
       "purpose": "Add a 'Schedule' page node with a free slug plus a schedule section (starter content) under it, and preview it.",
@@ -27,11 +27,12 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="f6ab18f32d7e" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="879db7724de3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Writes go through storeApi.updateSectionContent (default language), the same collaborative path as Sections-tab content editors. Sessions use ObjectRow + SessionDetail because festivals have dozens; days/rooms/categories use ChromeItemList.
+Levels group (GraduationCap): ChromeItemList of levels with name + "Badge colour" ColorField; new levels take the next palette colour not used by categories or levels; deleting one goes through removeLevelPatch (sessions keep going, unlinked). Display group has the "Level and category filters" switch (`show_filters`, default on).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -69,6 +70,7 @@ Writes go through storeApi.updateSectionContent (default language), the same col
 - -> src/lib/editor/schedule-editing.ts::nextPaletteColor (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::readScheduleContent (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::removeDayPatch (calls, medium)
+- -> src/lib/editor/schedule-editing.ts::removeLevelPatch (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::removeTeamPatch (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::scheduleSections (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::sessionRowMeta (calls, medium)
@@ -85,8 +87,7 @@ Writes go through storeApi.updateSectionContent (default language), the same col
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSlider.tsx (imports, medium)
-- -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
-- …and 19 more — query the graph parts for the full list
+- …and 20 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

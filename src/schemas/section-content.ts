@@ -17,6 +17,7 @@ import {
   scheduleDaySchema,
   scheduleRoomSchema,
   scheduleCategorySchema,
+  scheduleLevelSchema,
   scheduleSessionSchema,
   scheduleTeamSchema,
   scheduleArtistSchema,
@@ -272,6 +273,8 @@ export const scheduleContentSchema = z.object({
   days: z.array(scheduleDaySchema).optional(),
   rooms: z.array(scheduleRoomSchema).optional(),
   categories: z.array(scheduleCategorySchema).optional(),
+  /** Levels: badge on the card + the public Level filter (original app's "Open Level", "Intermediate"…). */
+  levels: z.array(scheduleLevelSchema).optional(),
   sessions: z.array(scheduleSessionSchema).optional(),
   teams: z.array(scheduleTeamSchema).optional(),
   /** Artist photos matched to sessions by name (session cards show the upper half). */
@@ -280,6 +283,8 @@ export const scheduleContentSchema = z.object({
   all_rooms_label: z.string().optional(),
   /** Category legend pinned to the bottom (default on). */
   show_legend: z.boolean().optional(),
+  /** Level + category filter dropdowns above the grid (default on; each shows only when it has options). */
+  show_filters: z.boolean().optional(),
   /** "My schedule" bookmarks, stored on the visitor's device (default on). */
   enable_bookmarks: z.boolean().optional(),
   /** Glowing team colours: halos on team cards and a pulsing emblem (default off). */

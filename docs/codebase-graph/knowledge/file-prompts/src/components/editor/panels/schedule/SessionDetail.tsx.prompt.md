@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/SessionDetail.tsx",
   "purpose": "Schedule tab detail form for one session (title, artists, times, time text, room, category, track, place, description, delete).",
   "confidence": "heuristic",
-  "reviewed_hash": "d07f90832183",
+  "reviewed_hash": "8e8e003e0ad4",
   "symbols": {
     "SessionDetail": {
       "purpose": "Render the session form; every change is written immediately through onChange.",
@@ -19,10 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/SessionDetail.tsx" language="tsx" blast_radius="medium" current_hash="d07f90832183" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/SessionDetail.tsx" language="tsx" blast_radius="medium" current_hash="8e8e003e0ad4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+"Level (optional)" Select (colour dot + label, None = "") appears only while the schedule has levels; writes `levelId`.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
