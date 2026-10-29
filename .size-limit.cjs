@@ -42,7 +42,11 @@ module.exports = [
     // +2 KB / +2 KB (2026-10-28): Install banner app plugin (phone-only install card,
     // 5 ui-strings × 8 languages, early beforeinstallprompt capture); local default
     // build 797.6 KB left too little room for CI's ~1.5-1.8 KB larger measurement.
-    limit: collaborationBuild ? "838 KB" : "802 KB",
+    // +4 KB / +4 KB (2026-10-29): schedule levels + Level/Category filter row (level
+    // badge, native-select filter pills, editor Levels group + session Level select,
+    // es/en strings) on top of the Instagram export rework (#588/#590). Local clean
+    // builds 801.05 / 837.64 KB; CI measured 802.86 KB against the 802 cap.
+    limit: collaborationBuild ? "842 KB" : "806 KB",
   },
   {
     path: "dist/assets/*.css",

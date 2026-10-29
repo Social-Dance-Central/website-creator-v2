@@ -6,7 +6,7 @@
   "path": "src/lib/editor/schedule-editing.ts",
   "purpose": "Pure helpers for the editor Schedule tab: find schedule sections, starter content, new-session defaults, day deletion patch and session row meta.",
   "confidence": "heuristic",
-  "reviewed_hash": "f852bc236f9b",
+  "reviewed_hash": "462ef71661d9",
   "symbols": {
     "records": {
       "purpose": "Keep only object items of a stored list.",
@@ -19,11 +19,12 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-editing.ts" language="ts" blast_radius="medium" current_hash="f852bc236f9b" review_status="verified">
+<file_context path="src/lib/editor/schedule-editing.ts" language="ts" blast_radius="medium" current_hash="462ef71661d9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Every helper returns new values; callers write them via updateSectionContent (collaborative path).
+Levels: `levels` in ScheduleContent/readScheduleContent; STARTER_LEVELS (Open level / Intermediate / Advanced) coloured with the palette entries after the starter categories; removeLevelPatch unlinks sessions; sessionRowMeta appends the level label last.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -33,11 +34,12 @@ Every helper returns new values; callers write them via updateSectionContent (co
 - [fn] scheduleSections (exported) — The page's schedule sections, in page order. [docstring]
 - [fn] readScheduleContent (exported) — Read the editable lists out of a schedule section's content bag. [docstring]
 - [fn] nextPaletteColor (exported) — The first palette colour not already used, cycling when all are taken. [docstring]
-- [fn] starterScheduleContent (exported) — Content for a brand-new schedule: one day, one room, the starter categories. [docstring]
+- [fn] starterScheduleContent (exported) — Content for a brand-new schedule: one day, one room, the starter categories and levels. [docstring]
 - [fn] newSession (exported) — A new session for `dayId`: starts when the day's last session ends, in the first room, with the first category — the common "next slot" case. [docstring]
 - [fn] removeDayPatch (exported) — Patch removing a day and every session on it (orphans would never render). [docstring]
+- [fn] removeLevelPatch (exported) — Patch removing a level and unlinking its sessions (they stay in the schedule). [docstring]
 - [fn] removeTeamPatch (exported) — Patch removing a team and unlinking its sessions (they stay in the schedule). [docstring]
-- [fn] sessionRowMeta (exported) — Row meta for the session list: "10:00-11:00 · Room 1 · Workshop". [docstring]
+- [fn] sessionRowMeta (exported) — Row meta for the session list: "10:00-11:00 · Room 1 · Workshop · Open level". [docstring]
 <!-- AUTO:END owns -->
 </owns>
 

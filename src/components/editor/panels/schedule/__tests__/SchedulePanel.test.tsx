@@ -218,6 +218,36 @@ describe("SchedulePanel", () => {
     vi.unstubAllGlobals();
   });
 
+  it("adds a level and assigns it to a session; the filters switch is a display option", async () => {
+    const user = userEvent.setup();
+    const store = makeStore(seeded());
+    renderPanel(store);
+    // No level yet → the session form has no Level field.
+    await user.click(screen.getByRole("button", { name: /^Sessions/ }));
+    await user.click(screen.getByText("All Artists · Opening"));
+    expect(screen.queryByRole("combobox", { name: /Level/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "All sessions" }));
+
+    await user.click(screen.getByRole("button", { name: /^Levels/ }));
+    await user.click(screen.getByRole("button", { name: /Add level/ }));
+    await user.type(screen.getByLabelText("Level 1 name"), "Open level");
+    const level = scheduleContent(store).levels[0];
+    // The first colour not used by a category (the seeded Workshop isn't a palette colour).
+    expect(level).toMatchObject({ label: "Open level", color: SCHEDULE_PALETTE[0] });
+
+    await user.click(screen.getByRole("button", { name: /^Sessions/ }));
+    await user.click(screen.getByText("All Artists · Opening"));
+    await user.click(screen.getByRole("combobox", { name: /Level/ }));
+    await user.click(await screen.findByRole("option", { name: "Open level" }));
+    expect(scheduleContent(store).sessions.find((s) => s.id === "a")?.levelId).toBe(level?.id);
+    expect(screen.getByText("20:00-21:00 · Room 1 · Workshop · Open level")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "All sessions" }));
+
+    await user.click(screen.getByRole("button", { name: /Display/ }));
+    await user.click(screen.getByRole("switch", { name: "Level and category filters" }));
+    expect(scheduleSections(store.getState().page)[0]?.content).toMatchObject({ show_filters: false });
+  });
+
   it("adds a team and assigns it to a session", async () => {
     const user = userEvent.setup();
     const store = makeStore(seeded(), { app_teams: true });

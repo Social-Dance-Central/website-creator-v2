@@ -22,6 +22,7 @@ const ITEM_ARRAY_KEYS = new Set([
   "days",
   "rooms",
   "categories",
+  "levels",
   "sessions",
   "teams",
   "artists",

@@ -1,8 +1,8 @@
 /**
  * @file SchedulePanel.tsx
  * @description The Schedule tab (app mode): edits the festival schedule stored in
- * the page's Schedule section — days, rooms, categories, sessions and display
- * options. With no schedule yet it offers to create a "Schedule" page holding one.
+ * the page's Schedule section — days, rooms, categories, levels, sessions and
+ * display options (legend, filters, bookmarks). With no schedule yet it offers to create a "Schedule" page holding one.
  * A session opens a detail form (master → detail, like the Blog tab) because a
  * festival has dozens of them. Teams (and the team glow switch) only show while
  * Admin → App mode → Teams & scores is on; stored teams are kept either way.
@@ -11,7 +11,7 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, CalendarPlus, Clock, DoorOpen, Eye, Images, Palette, Plus, Radio, Settings2, Shield, UserRound } from "lucide-react";
+import { CalendarDays, CalendarPlus, Clock, DoorOpen, Eye, GraduationCap, Images, Palette, Plus, Radio, Settings2, Shield, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/editor/shared/PanelSection";
@@ -35,6 +35,7 @@ import {
   nextPaletteColor,
   readScheduleContent,
   removeDayPatch,
+  removeLevelPatch,
   removeTeamPatch,
   scheduleSections,
   SCHEDULE_PALETTE,
@@ -362,6 +363,57 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
           />
         </PanelGroup>
 
+        <PanelGroup
+          title={t("Levels")}
+          icon={GraduationCap}
+          summary={content.levels.length > 0 ? t("{{count}} levels", { count: content.levels.length }) : t("Optional")}
+        >
+          <ChromeItemList
+            items={content.levels}
+            getKey={(l, i) => l.id ?? String(i)}
+            onReorder={(from, to) => { update({ levels: reorder(content.levels, from, to) }); }}
+            onAdd={() => {
+              update({
+                levels: [
+                  ...content.levels,
+                  { id: crypto.randomUUID(), label: "", color: nextPaletteColor([...content.categories, ...content.levels].map((x) => x.color)) },
+                ],
+              });
+            }}
+            addLabel={t("Add level")}
+            emptyLabel={t("No levels yet")}
+            renderItem={(l, index) => {
+              const patch = (p: Record<string, unknown>) => {
+                update({ levels: content.levels.map((x, i) => (i === index ? { ...x, ...p } : x)) });
+              };
+              return {
+                icon: <GraduationCap />,
+                label: l.label || t("Level {{n}}", { n: index + 1 }),
+                onDelete: () => { update({ ...removeLevelPatch(content, l.id ?? "") }); },
+                name: (
+                  <InlineTitleInput
+                    value={l.label}
+                    onChange={(e) => { patch({ label: e.target.value }); }}
+                    placeholder={t("Level name")}
+                    aria-label={t("Level {{n}} name", { n: index + 1 })}
+                  />
+                ),
+                control: (
+                  <ColorField
+                    label={t("Badge colour")}
+                    value={l.color}
+                    defaultValue={SCHEDULE_PALETTE[0] ?? "#4F46E5"}
+                    onChange={(color) => { patch({ color }); }}
+                  />
+                ),
+              };
+            }}
+          />
+          <p className="mt-2 text-[11.5px] text-chrome-ink-3">
+            {t("Optional: Open level, Intermediate, Advanced… A session's level shows as a badge on its card and in the popup, and visitors can filter the schedule by it. Deleting a level keeps its sessions.")}
+          </p>
+        </PanelGroup>
+
         {teamsOn && (
         <PanelGroup
           title={t("Teams")}
@@ -568,7 +620,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
         <PanelGroup
           title={t("Display")}
           icon={Settings2}
-          summary={[schedule.showLegend ? t("Legend") : null, app.mySchedule && schedule.enableBookmarks ? t("Bookmarks") : null]
+          summary={[schedule.showLegend ? t("Legend") : null, schedule.showFilters ? t("Filters") : null, app.mySchedule && schedule.enableBookmarks ? t("Bookmarks") : null]
             .filter(Boolean)
             .join(" · ") || t("Plain")}
         >
@@ -585,6 +637,12 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
               help={t("Pinned to the bottom of the schedule.")}
               checked={schedule.showLegend}
               onChange={(on) => { update({ show_legend: on }); }}
+            />
+            <ChromeSwitchRow
+              label={t("Level and category filters")}
+              help={t("Dropdowns under the day tabs that narrow the schedule. Each one appears only when there is something to pick.")}
+              checked={schedule.showFilters}
+              onChange={(on) => { update({ show_filters: on }); }}
             />
             {teamsOn && (
               <ChromeSwitchRow

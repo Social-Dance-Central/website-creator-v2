@@ -1981,6 +1981,7 @@
   {"source": "src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel", "target": "src/lib/editor/schedule-editing.ts::nextPaletteColor", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel", "target": "src/lib/editor/schedule-editing.ts::readScheduleContent", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel", "target": "src/lib/editor/schedule-editing.ts::removeDayPatch", "relationship": "calls", "criticality": "medium"},
+  {"source": "src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel", "target": "src/lib/editor/schedule-editing.ts::removeLevelPatch", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel", "target": "src/lib/editor/schedule-editing.ts::removeTeamPatch", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel", "target": "src/lib/editor/schedule-editing.ts::scheduleSections", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel", "target": "src/lib/editor/schedule-editing.ts::sessionRowMeta", "relationship": "calls", "criticality": "medium"},

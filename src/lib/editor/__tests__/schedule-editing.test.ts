@@ -6,6 +6,7 @@ import {
   nextPaletteColor,
   readScheduleContent,
   removeDayPatch,
+  removeLevelPatch,
   removeTeamPatch,
   scheduleSections,
   sessionRowMeta,
@@ -22,8 +23,9 @@ const content = readScheduleContent({
   days: [{ id: "fri", label: "Friday" }, { id: "sat", label: "Saturday" }],
   rooms: [{ id: "r1", name: "Room 1" }],
   categories: [{ id: "ws", label: "Workshop", color: "#4B36A0" }],
+  levels: [{ id: "open", label: "Open level" }],
   sessions: [
-    { id: "a", dayId: "fri", title: "A", start: "10:00", end: "11:00", roomId: "r1", categoryId: "ws" },
+    { id: "a", dayId: "fri", title: "A", start: "10:00", end: "11:00", roomId: "r1", categoryId: "ws", levelId: "open" },
     { id: "b", dayId: "sat", title: "B", start: "12:00", roomId: ALL_ROOMS },
   ],
 });
@@ -46,6 +48,7 @@ describe("schedule editing", () => {
       days: [{ label: "Fri" }],
       rooms: [],
       categories: [],
+      levels: [],
       sessions: [],
       teams: [],
       artists: [],
@@ -58,7 +61,10 @@ describe("schedule editing", () => {
     expect(starter.rooms).toEqual([{ id: "id-2", name: "Room 1" }]);
     expect(starter.categories.map((c) => c.label)).toEqual(["Workshop", "Social", "Party"]);
     expect(starter.categories.map((c) => c.color)).toEqual(SCHEDULE_PALETTE.slice(0, 3));
-    expect(new Set([...starter.days, ...starter.rooms, ...starter.categories].map((i) => i.id)).size).toBe(5);
+    expect(starter.levels.map((l) => l.label)).toEqual(["Open level", "Intermediate", "Advanced"]);
+    // Level colours continue the palette so no starter item shares a colour.
+    expect(starter.levels.map((l) => l.color)).toEqual(SCHEDULE_PALETTE.slice(3, 6));
+    expect(new Set([...starter.days, ...starter.rooms, ...starter.categories, ...starter.levels].map((i) => i.id)).size).toBe(8);
   });
 
   it("picks the next unused neutral colour", () => {
@@ -100,8 +106,14 @@ describe("schedule editing", () => {
       .toBe("10:00 · Main · Piroufae");
   });
 
+  it("removes a level and unlinks its sessions", () => {
+    const patch = removeLevelPatch(content, "open");
+    expect(patch.levels).toEqual([]);
+    expect(patch.sessions.map((s) => s.levelId)).toEqual(["", undefined]);
+  });
+
   it("describes a session row", () => {
-    expect(sessionRowMeta(content.sessions[0]!, content, "Main Room")).toBe("10:00-11:00 · Room 1 · Workshop");
+    expect(sessionRowMeta(content.sessions[0]!, content, "Main Room")).toBe("10:00-11:00 · Room 1 · Workshop · Open level");
     expect(sessionRowMeta(content.sessions[1]!, content, "Main Room")).toBe("12:00 · Main Room");
     expect(sessionRowMeta({ ...content.sessions[1]!, timeLabel: "After shows" }, content, "Hall")).toBe("After shows · Hall");
   });

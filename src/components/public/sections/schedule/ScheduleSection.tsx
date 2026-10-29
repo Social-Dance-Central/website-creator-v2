@@ -7,14 +7,17 @@
  * app header's generic actions slot when the page has one, else an inline pill),
  * and a category legend pinned to the
  * bottom. Session cards show their artists' photos (Schedule tab → Artists)
- * cropped to the upper half of the body; the popup shows them whole.
+ * cropped to the upper half of the body; the popup shows them whole. Sessions
+ * carry an optional level (coloured badge on the card and popup); a filter row
+ * under the day tabs — Level and Category dropdowns, as in the original app —
+ * narrows the grid and the my-schedule list (Display → "Filters").
  * A generic festival-app schedule screen, styled
  * from the page theme (heading font, accent, glow, card colours). The data model
  * and all ordering rules live in `src/lib/public/schedule.ts`. Export-safe.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Bookmark, Clock, MapPin } from "lucide-react";
+import { Bookmark, ChevronDown, Clock, MapPin, SlidersHorizontal } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { SafeHtml } from "@/components/shared/SafeHtml";
@@ -32,6 +35,7 @@ import {
   ALL_ROOMS,
   columnCount,
   dayTabParts,
+  filterSessions,
   groupRows,
   initialDayId,
   rowItemsByRoom,
@@ -43,6 +47,7 @@ import {
   type PublicSchedule,
   type PublicScheduleArtist,
   type PublicScheduleCategory,
+  type PublicScheduleLevel,
   type PublicScheduleTeam,
   type PublicScheduleSession,
 } from "@/lib/public/schedule";
@@ -87,6 +92,70 @@ function categoryColor(category: PublicScheduleCategory | undefined): string {
   return category?.color ?? FALLBACK_CATEGORY_COLOR;
 }
 
+/**
+ * The level badge (original app: a pill in the level colour with white text).
+ * A level without a colour gets a translucent pill in the surrounding ink so it
+ * stays readable on both category (white ink) and team (card ink) cards.
+ */
+function LevelBadge({ level, className }: { level: PublicScheduleLevel; className?: string }) {
+  return (
+    <span
+      data-session-level={level.id}
+      className={cn(
+        "inline-flex max-w-full items-center truncate rounded-full px-2 py-0.5 font-semibold leading-none",
+        level.color ? "text-white" : "bg-current/15",
+        className,
+      )}
+      style={level.color ? { backgroundColor: level.color, textShadow: READABLE_SHADOW } : undefined}
+    >
+      {level.label}
+    </span>
+  );
+}
+
+interface FilterSelectProps {
+  /** Accessible name and the "All …" option ("All levels"). */
+  label: string;
+  allLabel: string;
+  value: string;
+  options: readonly { id: string; label: string; color?: string }[];
+  onChange: (id: string) => void;
+}
+
+/**
+ * One filter dropdown: a native `<select>` (the phone's own picker, works on
+ * exported static sites, never leaves the themed root) dressed as a pill with a
+ * chevron and, when a coloured option is chosen, its colour dot.
+ */
+function FilterSelect({ label, allLabel, value, options, onChange }: FilterSelectProps) {
+  const chosen = options.find((o) => o.id === value);
+  return (
+    <label
+      className={cn(
+        "relative flex min-w-0 flex-1 items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm transition-colors focus-within:outline-2 focus-within:outline-offset-2",
+        chosen ? "border-accent bg-accent/15 font-bold text-foreground" : "border-white/10 bg-muted font-medium text-foreground",
+      )}
+    >
+      {chosen?.color && (
+        <span className="h-3 w-3 shrink-0 rounded-full border-2 border-white/50" style={{ backgroundColor: chosen.color }} aria-hidden />
+      )}
+      <span className="pointer-events-none min-w-0 flex-1 truncate" aria-hidden>{chosen?.label || allLabel}</span>
+      <ChevronDown className="h-4 w-4 shrink-0 opacity-70" aria-hidden />
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(e) => { onChange(e.target.value); }}
+        className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0"
+      >
+        <option value="">{allLabel}</option>
+        {options.map((o) => (
+          <option key={o.id} value={o.id}>{o.label}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 
 /**
  * One artist's photo cropped to the upper half of the body: the image is drawn
@@ -125,6 +194,7 @@ interface SessionCardProps {
   /** Artist photos for this session (sessionArtists). */
   photos: PublicScheduleArtist[];
   category: PublicScheduleCategory | undefined;
+  level: PublicScheduleLevel | undefined;
   team: PublicScheduleTeam | undefined;
   /** Halo in the team colour (schedule's team glow setting). */
   teamGlow: boolean;
@@ -141,7 +211,7 @@ interface SessionCardProps {
 /** The bookmarked ring (original app: ring-2 ring-primary ring-offset-2), as a box-shadow so it composes with the team glow. */
 const BOOKMARK_RING = "0 0 0 2px var(--background), 0 0 0 4px var(--primary)";
 
-function SessionCard({ session, photos, category, team, teamGlow, compact, showTime, room, bookmarked, editing = false, onOpen }: SessionCardProps) {
+function SessionCard({ session, photos, category, level, team, teamGlow, compact, showTime, room, bookmarked, editing = false, onOpen }: SessionCardProps) {
   const time = sessionTime(session);
   const heading = session.artists || session.title;
   const subtitle = session.artists ? session.title : "";
@@ -205,6 +275,11 @@ function SessionCard({ session, photos, category, team, teamGlow, compact, showT
           </p>
         )}
         {showTime && !isWide && time && <p className={cn("mt-0.5 text-[11px] opacity-70", ink)}>{time}</p>}
+        {level && (
+          <p className={cn("mt-1 flex", ink)}>
+            <LevelBadge level={level} className={compact ? "text-[9px]" : "text-[10px]"} />
+          </p>
+        )}
       </div>
       {/* Image area, always reserved so cards in a row line up: artist photos
           (half body), else the team emblem. */}
@@ -225,6 +300,7 @@ interface SessionDialogProps {
   container: HTMLElement | undefined;
   schedule: PublicSchedule;
   category: PublicScheduleCategory | undefined;
+  level: PublicScheduleLevel | undefined;
   team: PublicScheduleTeam | undefined;
   bookmarked: boolean;
   enableBookmarks: boolean;
@@ -237,6 +313,7 @@ function SessionDialog({
   container,
   schedule,
   category,
+  level,
   team,
   bookmarked,
   enableBookmarks,
@@ -305,6 +382,11 @@ function SessionDialog({
               <MapPin className="h-4 w-4" aria-hidden />
               {sessionPlace(session, schedule)}
             </span>
+            {level && (
+              <span className="flex items-center text-foreground">
+                <LevelBadge level={level} className="text-[11px]" />
+              </span>
+            )}
           </div>
 
           <DialogDescription render={<div />} className="text-sm leading-relaxed text-foreground/90">
@@ -331,9 +413,23 @@ function SessionDialog({
   );
 }
 
+/** Empty state when the level/category filters leave nothing (original app wording). */
+function NoMatch() {
+  return (
+    <div data-schedule-empty className="py-10 text-center text-muted-foreground">
+      <SlidersHorizontal className="mx-auto mb-4 h-12 w-12" aria-hidden />
+      <p className="font-medium">No sessions match your filters</p>
+      <p className="mt-2 text-sm">Try another level or category</p>
+    </div>
+  );
+}
+
 export default function ScheduleSection({ schedule, sectionId, shareEyebrow = "", shareImages, tutorial = false }: ScheduleSectionProps) {
-  const { days, rooms, categories, enableBookmarks } = schedule;
+  const { days, rooms, categories, levels, enableBookmarks } = schedule;
   const [selectedDayId, setSelectedDayId] = useState(() => initialDayId(days, new Date()));
+  // Filter row (original app: Level + Type dropdowns): "" = All.
+  const [levelFilter, setLevelFilter] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
   const { mode, toggleMine, toggleEdit } = useScheduleMode();
   const [openSessionId, setOpenSessionId] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
@@ -392,12 +488,23 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
   const editing = inHeader && mode === "edit";
 
   const day = days.find((d) => d.id === selectedDayId) ?? days[0];
-  const daySessions = useMemo(
+  const allDaySessions = useMemo(
     () => (day ? sessionsForDay(schedule.sessions, day.id) : []),
     [schedule.sessions, day],
   );
+  // Each dropdown shows only while it has options; a stale choice (the level was deleted) is ignored.
+  const levelOptions = schedule.showFilters ? levels.filter((l) => l.label.trim()) : [];
+  const categoryOptions = schedule.showFilters ? categories.filter((c) => c.label.trim()) : [];
+  const activeLevel = levelOptions.some((l) => l.id === levelFilter) ? levelFilter : "";
+  const activeCategory = categoryOptions.some((c) => c.id === categoryFilter) ? categoryFilter : "";
+  const filtering = activeLevel !== "" || activeCategory !== "";
+  const daySessions = useMemo(
+    () => filterSessions(allDaySessions, { levelId: activeLevel || undefined, categoryId: activeCategory || undefined }),
+    [allDaySessions, activeLevel, activeCategory],
+  );
   const rows = useMemo(() => groupRows(daySessions, rooms), [daySessions, rooms]);
   const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
+  const levelById = useMemo(() => new Map(levels.map((l) => [l.id, l])), [levels]);
   const teamById = useMemo(() => new Map(schedule.teams.map((f) => [f.id, f])), [schedule.teams]);
 
   if (!day) {
@@ -411,6 +518,8 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
   const myDaySessions = daySessions.filter((s) => bookmarked.has(s.id));
   const categoryOf = (session: PublicScheduleSession) =>
     session.categoryId ? categoryById.get(session.categoryId) : undefined;
+  const levelOf = (session: PublicScheduleSession) =>
+    session.levelId ? levelById.get(session.levelId) : undefined;
   const teamOf = (session: PublicScheduleSession) =>
     session.teamId ? teamById.get(session.teamId) : undefined;
 
@@ -480,6 +589,29 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
         </div>
       )}
 
+      {(levelOptions.length > 0 || categoryOptions.length > 0) && (
+        <div data-schedule-filters className="mx-auto mb-4 flex max-w-md gap-2">
+          {levelOptions.length > 0 && (
+            <FilterSelect
+              label="Level"
+              allLabel="All levels"
+              value={activeLevel}
+              options={levelOptions}
+              onChange={setLevelFilter}
+            />
+          )}
+          {categoryOptions.length > 0 && (
+            <FilterSelect
+              label="Category"
+              allLabel="All categories"
+              value={activeCategory}
+              options={categoryOptions}
+              onChange={setCategoryFilter}
+            />
+          )}
+        </div>
+      )}
+
       {showMySchedule ? (
         <div className="mx-auto max-w-md space-y-3">
           <h2
@@ -489,7 +621,9 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
             My {day.label}
           </h2>
           {myDaySessions.length === 0 ? (
-            inHeader ? (
+            filtering ? (
+              <NoMatch />
+            ) : inHeader ? (
               <div data-schedule-empty className="py-10 text-center text-muted-foreground">
                 <Bookmark className="mx-auto mb-4 h-12 w-12" aria-hidden />
                 <p className="font-medium">
@@ -514,6 +648,7 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
                   session={session}
                   photos={sessionArtists(session, schedule)}
                   category={categoryOf(session)}
+                  level={levelOf(session)}
                   team={teamOf(session)}
                   teamGlow={schedule.teamGlow}
                   compact={false}
@@ -528,9 +663,13 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
       ) : (
         <>
           {daySessions.length === 0 && (
-            <p className="rounded-2xl bg-muted p-6 text-center text-sm text-muted-foreground">
-              No sessions on {day.label} yet.
-            </p>
+            filtering ? (
+              <NoMatch />
+            ) : (
+              <p className="rounded-2xl bg-muted p-6 text-center text-sm text-muted-foreground">
+                No sessions on {day.label} yet.
+              </p>
+            )
           )}
 
           <div className="space-y-4">
@@ -568,6 +707,7 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
                             session={session}
                             photos={sessionArtists(session, schedule)}
                             category={categoryOf(session)}
+                            level={levelOf(session)}
                             team={teamOf(session)}
                             teamGlow={schedule.teamGlow}
                             compact={rowCols >= 3}
@@ -609,6 +749,7 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
         container={popupContainer}
         schedule={schedule}
         category={openedSession ? categoryOf(openedSession) : undefined}
+        level={openedSession ? levelOf(openedSession) : undefined}
         team={openedSession ? teamOf(openedSession) : undefined}
         bookmarked={openedSession ? bookmarked.has(openedSession.id) : false}
         enableBookmarks={enableBookmarks}
