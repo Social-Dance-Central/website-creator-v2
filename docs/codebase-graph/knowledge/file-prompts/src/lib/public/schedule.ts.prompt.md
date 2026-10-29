@@ -130,6 +130,7 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 - <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
 - <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::dayBlocks (calls, medium)
+- <- src/lib/editor/schedule-poster.ts::dayItems (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::metaOf (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::planBlock (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::planCell (calls, medium)

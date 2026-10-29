@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/SchedulePanel.tsx",
   "purpose": "Editor Schedule tab (app mode): edit the page's Schedule section — sessions (master/detail), days, rooms, categories, teams with points (Teams & scores plugin only, with Publish scores), artist photos, display options (bookmarks switch only with the My schedule plugin) and the Instagram export (per-day timetable images).",
   "confidence": "verified",
-  "reviewed_hash": "9f0f49a46de0",
+  "reviewed_hash": "2dc1fb4930ff",
   "symbols": {
     "createSchedulePage": {
       "purpose": "Add a 'Schedule' page node with a free slug plus a schedule section (starter content) under it, and preview it.",
@@ -27,13 +27,14 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="9f0f49a46de0" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="2dc1fb4930ff" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Writes go through storeApi.updateSectionContent (default language), the same collaborative path as Sections-tab content editors. Sessions use ObjectRow + SessionDetail because festivals have dozens; days/rooms/categories use ChromeItemList.
 Levels group (GraduationCap): ChromeItemList of levels with name + "Badge colour" ColorField; new levels take the next palette colour not used by categories or levels; deleting one goes through removeLevelPatch (sessions keep going, unlinked). Display group has the "Level and category filters" switch (`show_filters`, default on).
 Instagram export group also reads `export_logo` (raw content) and passes `exportLogo` + `logo={exportLogo || page.logo}` to InstagramExport.
+Instagram export group also reads `export_layout` (object) and passes `exportLayout` + `onLayoutChange` to InstagramExport.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

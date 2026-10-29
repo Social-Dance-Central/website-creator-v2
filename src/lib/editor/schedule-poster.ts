@@ -62,9 +62,12 @@ import {
   type MeasureText,
   POWERED_BY_LOGO,
 } from "@/lib/public/schedule-canvas";
+import { DEFAULT_POSTER_LAYOUT, type PosterLayout } from "./poster-layout";
+import { googleFontsHref, sanitizeFontFamily } from "@/lib/public/google-fonts";
 import {
   blockColumns,
   blockTime,
+  columnCount,
   groupBlocks,
   groupRows,
   ROW_END_GAP_MAX_MINUTES,
@@ -78,6 +81,7 @@ import {
   sessionPlace,
   sessionsForDay,
   sessionTime,
+  ALL_ROOMS,
   type PublicSchedule,
   type PublicScheduleCategory,
   type PublicScheduleDay,
@@ -120,6 +124,16 @@ export interface PosterInput {
   eyebrow: string;
   /** Sizes of the images that loaded; missing ones are left out of the layout. */
   images?: Partial<Record<PosterImageKey, ImageSize>>;
+  /** The festival's poster layout (`export_layout`); unset = the stock look. */
+  layout?: PosterLayout;
+}
+
+/** The input's layout, defaulting to the stock look. */
+const lay = (input: PosterInput): PosterLayout => input.layout ?? DEFAULT_POSTER_LAYOUT;
+
+/** "18:00-19:00" with the layout's separator ("18:00 - 19:00"); other labels untouched. */
+function withSeparator(text: string, separator: string): string {
+  return separator === "-" ? text : text.replace(/^(\d{1,2}:\d{2})-(\d{1,2}:\d{2})$/, `$1${separator}$2`);
 }
 
 export interface PosterPage {
@@ -139,8 +153,6 @@ export interface DayPosterLayout {
 
 const PAD = 72;
 const CONTENT_W = 1080 - PAD * 2;
-/** The time cell's share of the table width. */
-const TIME_SHARE = 0.28;
 const MONTHS = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
 
 /** "27 NOVEMBER" for an ISO `YYYY-MM-DD` day date; "" when there is none. */
@@ -174,10 +186,60 @@ export interface PosterBlock {
  */
 export function dayBlocks(input: PosterInput): PosterBlock[] {
   const { rooms } = input.schedule;
+  const { grid } = lay(input);
+  if (grid.mode === "rows") {
+    // One row per start time, every cell fixed to its room's column (a lone room-1 class
+    // keeps the left half); an all-rooms session spans the width.
+    return groupRows(input.sessions, rooms).map((row) => {
+      const items = rowItemsByRoom(row, rooms);
+      const allRooms = items.some((item) => item.roomId === ALL_ROOMS);
+      const cols = Math.max(grid.minColumns, columnCount(items, rooms));
+      return { rows: [{ start: row.start, items }], columns: allRooms ? [0] : Array.from({ length: cols }, (_, i) => i + 1) };
+    });
+  }
   return groupBlocks(groupRows(input.sessions, rooms, { staggerMinutes: ROW_STAGGER_MAX_MINUTES })).map((rows) => ({
     rows: rows.map((row) => ({ start: row.start, items: rowItemsByRoom(row, rooms) })),
     columns: blockColumns(rows, rooms),
   }));
+}
+
+/** The band group a session belongs to (its category's group label), if the layout has one. */
+function groupOf(input: PosterInput, session: PublicScheduleSession): string | undefined {
+  const id = session.categoryId;
+  if (!id) return undefined;
+  return lay(input).bands.groups.find((g) => g.categories.includes(id))?.label;
+}
+
+/** A table item: a block, with the band drawn above it (the group changed) and/or per-column track headers. */
+export interface PosterItem {
+  block: PosterBlock;
+  /** Band label above this block (uppercased by the layout when drawn). */
+  band?: string;
+  /** Track header per block column (undefined = no bar in that column); set only where a track block starts. */
+  tracks?: (string | undefined)[];
+}
+
+/** The day's blocks with their bands and track headers, in time order. */
+export function dayItems(input: PosterInput): PosterItem[] {
+  const L = lay(input);
+  let group: string | undefined;
+  let inTracks = false;
+  return dayBlocks(input).map((block) => {
+    const item: PosterItem = { block };
+    const sessions = block.rows.flatMap((row) => row.items);
+    const label = sessions.map((x) => groupOf(input, x)).find((g) => g !== undefined);
+    if (L.bands.groups.length > 0 && label !== undefined && label !== group) {
+      item.band = label;
+      group = label;
+    }
+    const hasTracks = sessions.some((x) => x.track);
+    if (L.trackHeaders.enabled && hasTracks && !inTracks) {
+      const first = block.rows[0];
+      item.tracks = block.columns.map((col) => first?.items.find((x) => roomColumn(x, input.schedule.rooms) === col)?.track);
+    }
+    inTracks = hasTracks;
+    return item;
+  });
 }
 
 /** The day's table rows in time order (the blocks flattened), each in room order. */
@@ -214,20 +276,35 @@ function metrics(s: number, measure: MeasureText): Metrics {
   return { s, m: (n) => Math.round(n * s), measure };
 }
 
-const TIME_FONT = (k: Metrics, t: CanvasTheme) => canvasFont(800, k.m(34), t.bodyFont);
-const TITLE_FONT = (k: Metrics, t: CanvasTheme) => canvasFont(800, k.m(30), t.bodyFont);
-const ARTISTS_FONT = (k: Metrics, t: CanvasTheme) => canvasFont(500, k.m(26), t.bodyFont);
-const META_FONT = (k: Metrics, t: CanvasTheme) => canvasFont(500, k.m(21), t.bodyFont);
-const PILL_FONT = (k: Metrics, t: CanvasTheme) => canvasFont(700, k.m(20), t.bodyFont);
+const TIME_FONT = (k: Metrics, i: PosterInput) => canvasFont(800, k.m(lay(i).timeColumn.size), i.theme.bodyFont);
+const TITLE_FONT = (k: Metrics, i: PosterInput) => canvasFont(800, k.m(lay(i).cell.titleSize), i.theme.bodyFont);
+const ARTISTS_FONT = (k: Metrics, i: PosterInput) => canvasFont(500, k.m(lay(i).cell.artistsSize), i.theme.bodyFont);
+const META_FONT = (k: Metrics, i: PosterInput) => canvasFont(500, k.m(21), i.theme.bodyFont);
+const PILL_FONT = (k: Metrics, i: PosterInput) => canvasFont(700, k.m(20), i.theme.bodyFont);
 /** A cell's own time, printed only in a misaligned row (the time cell then shows the row's first start). */
-const CELL_TIME_FONT = (k: Metrics, t: CanvasTheme) => canvasFont(700, k.m(22), t.bodyFont);
+const CELL_TIME_FONT = (k: Metrics, i: PosterInput) => canvasFont(700, k.m(22), i.theme.bodyFont);
+/** A category band's label font (layout `bands.size`, heading family). */
+const BAND_FONT = (k: Metrics, i: PosterInput) => canvasFont(700, k.m(lay(i).bands.size), i.theme.headingFont);
+/** A track header's label font (layout `trackHeaders.size`, heading family). */
+const TRACK_FONT = (k: Metrics, i: PosterInput) => canvasFont(700, k.m(lay(i).trackHeaders.size), i.theme.headingFont);
+
+/** The layout's spacing at scale `k.s`. */
+function spacing(k: Metrics, input: PosterInput) {
+  const L = lay(input);
+  return {
+    rowGap: k.m(L.grid.rowGap),
+    cellGap: k.m(L.grid.cellGap),
+    pad: k.m(L.cell.padding),
+    radius: k.m(L.cell.radius),
+    timeW: Math.round(CONTENT_W * L.timeColumn.width),
+    bandH: k.m(L.bands.size * 1.5 + 16),
+    trackH: k.m(L.trackHeaders.size * 1.4 + 10),
+  };
+}
 /** Vertical misalignment per minute at full scale (the app grid uses 2px/min on a phone). */
 const STAGGER_PX_PER_MINUTE = 3;
 
 const lineH = (px: number) => Math.round(px * 1.18);
-const ROW_GAP = 10;
-const CELL_GAP = 10;
-const CELL_PAD = 16;
 const PILL_H = 36;
 const PILL_PAD_X = 16;
 const PILL_GAP = 12;
@@ -288,8 +365,7 @@ interface BlockPlan {
 
 
 /** Content cells' x and width: the width right of the time cell shared equally, the last cell absorbing rounding. */
-function cellSlots(k: Metrics, timeW: number, n: number): { x: number; w: number }[] {
-  const gap = k.m(CELL_GAP);
+function cellSlots(gap: number, timeW: number, n: number): { x: number; w: number }[] {
   const start = PAD + timeW + gap;
   const total = PAD + CONTENT_W - start;
   const w = Math.floor((total - gap * (n - 1)) / n);
@@ -304,7 +380,7 @@ function pillOf(input: PosterInput, k: Metrics, session: PublicScheduleSession, 
   const category = session.categoryId ? input.schedule.categories.find((c) => c.id === session.categoryId) : undefined;
   const label = category?.label.trim();
   if (!category || !label) return undefined;
-  const f = PILL_FONT(k, input.theme);
+  const f = PILL_FONT(k, input);
   const text = ellipsize(label, f, maxW - k.m(PILL_PAD_X) * 2, k.measure);
   return { text, fill: input.categoryColor?.(category) ?? input.theme.accent, w: Math.round(k.measure(text, f)) + k.m(PILL_PAD_X) * 2 };
 }
@@ -312,8 +388,9 @@ function pillOf(input: PosterInput, k: Metrics, session: PublicScheduleSession, 
 /** The muted meta line: the place (several rooms or an own location) and the track, dot-separated. */
 function metaOf(input: PosterInput, session: PublicScheduleSession): string {
   const { schedule } = input;
-  const showPlace = schedule.rooms.length > 1 || Boolean(session.location);
-  return [showPlace ? sessionPlace(session, schedule) : "", session.track ?? ""].filter(Boolean).join(" · ");
+  const { cell } = lay(input);
+  const showPlace = cell.showPlace && (schedule.rooms.length > 1 || Boolean(session.location));
+  return [showPlace ? sessionPlace(session, schedule) : "", cell.showTrack ? session.track ?? "" : ""].filter(Boolean).join(" · ");
 }
 
 /** Wrap and clamp one session's content cell (title ≤4 lines, artists ≤2, own time 1, meta 1) and place its pill. */
@@ -325,23 +402,23 @@ function planCell(
   wide: boolean,
   edges: { top: number; bottom: number; ownTime: boolean } = { top: 0, bottom: 0, ownTime: false },
 ): CellPlan {
-  const { theme } = input;
-  const innerW = slot.w - k.m(CELL_PAD) * 2;
+  const L = lay(input);
+  const innerW = slot.w - spacing(k, input).pad * 2;
   // A wide cell keeps the pill on its right (up to a third of the width); a narrow one stacks it under the text.
-  const pill = pillOf(input, k, session, wide ? Math.floor(innerW / 3) : innerW);
+  const pill = L.cell.showPill ? pillOf(input, k, session, wide ? Math.floor(innerW / 3) : innerW) : undefined;
   const pillAside = Boolean(pill) && wide;
   const textW = pill && pillAside ? innerW - pill.w - k.m(PILL_GAP) : innerW;
-  const title = clamp(wrapText(session.title, textW, TITLE_FONT(k, theme), k.measure), 4, TITLE_FONT(k, theme), textW, k.measure);
-  const artists = session.artists.trim()
-    ? clamp(wrapText(session.artists, textW, ARTISTS_FONT(k, theme), k.measure), 2, ARTISTS_FONT(k, theme), textW, k.measure)
+  const title = clamp(wrapText(session.title, textW, TITLE_FONT(k, input), k.measure), 4, TITLE_FONT(k, input), textW, k.measure);
+  const artists = L.cell.showArtists && session.artists.trim()
+    ? clamp(wrapText(session.artists, textW, ARTISTS_FONT(k, input), k.measure), 2, ARTISTS_FONT(k, input), textW, k.measure)
     : [];
-  const ownTime = edges.ownTime ? sessionTime(session) : "";
-  const time = ownTime ? clamp(wrapText(ownTime, textW, CELL_TIME_FONT(k, theme), k.measure), 1, CELL_TIME_FONT(k, theme), textW, k.measure) : [];
+  const ownTime = edges.ownTime ? withSeparator(sessionTime(session), L.timeColumn.separator) : "";
+  const time = ownTime ? clamp(wrapText(ownTime, textW, CELL_TIME_FONT(k, input), k.measure), 1, CELL_TIME_FONT(k, input), textW, k.measure) : [];
   const metaText = metaOf(input, session);
-  const meta = metaText ? clamp(wrapText(metaText, textW, META_FONT(k, theme), k.measure), 1, META_FONT(k, theme), textW, k.measure) : [];
+  const meta = metaText ? clamp(wrapText(metaText, textW, META_FONT(k, input), k.measure), 1, META_FONT(k, input), textW, k.measure) : [];
   const textH =
-    title.length * lineH(k.m(30)) +
-    (artists.length ? k.m(4) + artists.length * lineH(k.m(26)) : 0) +
+    title.length * lineH(k.m(L.cell.titleSize)) +
+    (artists.length ? k.m(4) + artists.length * lineH(k.m(L.cell.artistsSize)) : 0) +
     (time.length ? k.m(4) + time.length * lineH(k.m(22)) : 0) +
     (meta.length ? k.m(4) + meta.length * lineH(k.m(21)) : 0);
   const blockH = pill && !pillAside ? textH + k.m(PILL_GAP) + k.m(PILL_H) : Math.max(textH, pill ? k.m(PILL_H) : 0);
@@ -358,12 +435,14 @@ function planCell(
  */
 function planRow(input: PosterInput, k: Metrics, row: ScheduleRow, columns: number[], chained: boolean): RowPlan {
   const { rooms } = input.schedule;
-  const timeW = Math.round(CONTENT_W * TIME_SHARE);
-  const pad = k.m(CELL_PAD);
-  const slots = cellSlots(k, timeW, Math.max(1, columns.length));
-  const tops = row.items.map((session) => k.m(rowOffsetMinutes(row, session) * STAGGER_PX_PER_MINUTE));
-  const bottoms = row.items.map((session) => k.m(Math.min(ROW_END_GAP_MAX_MINUTES, rowEndGapMinutes(row, session)) * STAGGER_PX_PER_MINUTE));
-  const ownTime = chained || tops.some((t) => t > 0) || bottoms.some((b) => b > 0);
+  const L = lay(input);
+  const { pad, timeW, cellGap } = spacing(k, input);
+  const slots = cellSlots(cellGap, timeW, Math.max(1, columns.length));
+  // "rows" mode never misaligns (one row per start, no end gaps).
+  const misalign = L.grid.mode === "blocks";
+  const tops = row.items.map((session) => (misalign ? k.m(rowOffsetMinutes(row, session) * STAGGER_PX_PER_MINUTE) : 0));
+  const bottoms = row.items.map((session) => (misalign ? k.m(Math.min(ROW_END_GAP_MAX_MINUTES, rowEndGapMinutes(row, session)) * STAGGER_PX_PER_MINUTE) : 0));
+  const ownTime = L.cell.showTime && (chained || tops.some((t) => t > 0) || bottoms.some((b) => b > 0));
   const cells = row.items.map((session, i) => {
     const slot = slots[Math.max(0, columns.indexOf(roomColumn(session, rooms)))] ?? { x: PAD + timeW, w: 0 };
     return planCell(input, k, session, slot, columns.length === 1, { top: tops[i] ?? 0, bottom: bottoms[i] ?? 0, ownTime });
@@ -379,9 +458,11 @@ function planRow(input: PosterInput, k: Metrics, row: ScheduleRow, columns: numb
  * column reads as a timeline legend beside the misaligned cells.
  */
 function timeMarks(input: PosterInput, k: Metrics, block: PosterBlock, rows: RowPlan[], height: number): TimeMark[] {
-  const tf = TIME_FONT(k, input.theme);
-  const textW = Math.round(CONTENT_W * TIME_SHARE) - k.m(CELL_PAD) * 2;
-  const wrap = (text: string) => clamp(wrapText(text, textW, tf, k.measure), 3, tf, textW, k.measure);
+  const tf = TIME_FONT(k, input);
+  const { timeW, pad } = spacing(k, input);
+  const sep = lay(input).timeColumn.separator;
+  const textW = timeW - pad * 2;
+  const wrap = (text: string) => clamp(wrapText(withSeparator(text, sep), textW, tf, k.measure), 3, tf, textW, k.measure);
   const first = block.rows[0];
   const single = block.rows.length === 1 && first !== undefined && rowIsSynchronized(first);
   const starts = new Map<string, number>();
@@ -406,8 +487,8 @@ function timeMarks(input: PosterInput, k: Metrics, block: PosterBlock, rows: Row
  */
 function planBlock(input: PosterInput, k: Metrics, block: PosterBlock): BlockPlan {
   const { rooms } = input.schedule;
-  const timeW = Math.round(CONTENT_W * TIME_SHARE);
-  const pad = k.m(CELL_PAD);
+  const { timeW, pad } = spacing(k, input);
+  const timeSize = lay(input).timeColumn.size;
   const rows: RowPlan[] = [];
   let y = 0;
   block.rows.forEach((row, r) => {
@@ -421,7 +502,7 @@ function planBlock(input: PosterInput, k: Metrics, block: PosterBlock): BlockPla
   // A single time must fit its cell; a legend's segments are as tall as the cells make them.
   const probe = timeMarks(input, k, block, rows, y);
   const single = probe.length === 1 && probe[0]?.y === 0;
-  const height = single ? Math.max((probe[0]?.lines.length ?? 0) * lineH(k.m(34)) + pad * 2, y) : y;
+  const height = single ? Math.max((probe[0]?.lines.length ?? 0) * lineH(k.m(timeSize)) + pad * 2, y) : y;
   return { height, timeW, marks: single ? [{ y: 0, h: height, lines: probe[0]?.lines ?? [] }] : probe, rows };
 }
 
@@ -443,16 +524,19 @@ const LOGO_BOX = { w: 320, h: 170 };
 /** Footer box for the app-name text when the page has no logo. */
 const NAME_BOX = { w: 260, h: 72 };
 
-function geometry(size: PosterSize, hasLogo: boolean): PosterGeometry {
+/** What the footer holds: the festival logo, the app name, or nothing (layout `footer.logos: false`). */
+type FooterKind = "logo" | "name" | "none";
+
+function geometry(size: PosterSize, footer: FooterKind): PosterGeometry {
   const story = size.height >= 1700;
   const footerY = size.height - (story ? 110 : 64);
-  const logoBox = hasLogo ? LOGO_BOX : NAME_BOX;
+  const logoBox = footer === "logo" ? LOGO_BOX : NAME_BOX;
   return {
     size,
     top: story ? 120 : 72,
     footerY,
-    // The table stops above the footer's logo (or name) plus a margin.
-    limit: footerY - logoBox.h - 24,
+    // The table stops above the footer's logo (or name) plus a margin; with no footer, above the bottom margin.
+    limit: footer === "none" ? footerY : footerY - logoBox.h - 24,
     logoBox,
     titleFont: story ? 112 : 96,
   };
@@ -473,36 +557,49 @@ function layoutHeader(input: PosterInput, k: Metrics, geo: PosterGeometry, label
     }
     return { size, f };
   };
-  const title = fit("SCHEDULE", geo.titleFont, 800);
-  ops.push({ kind: "text", x: cx, y: y + title.size, text: "SCHEDULE", font: title.f, fill: theme.text, align: "center" });
-  y += Math.round(title.size * 1.12) + k.m(6);
-  const day = fit(label, 64, 800);
-  ops.push({ kind: "text", x: cx, y: y + day.size, text: label, font: day.f, fill: theme.accent, align: "center" });
+  const H = lay(input).header;
+  const titleText = H.title.trim();
+  if (titleText) {
+    const title = fit(H.uppercase ? titleText.toUpperCase() : titleText, geo.titleFont, 800);
+    ops.push({ kind: "text", x: cx, y: y + title.size, text: H.uppercase ? titleText.toUpperCase() : titleText, font: title.f, fill: H.titleColor ?? theme.text, align: "center" });
+    y += Math.round(title.size * 1.12) + k.m(6);
+  }
+  const dayText = H.uppercase ? label.toUpperCase() : label;
+  const day = fit(dayText, H.daySize, 800);
+  if (H.glow) ops.push({ kind: "glow", x: cx, y: y + day.size * 0.6, r: Math.max(220, k.measure(dayText, day.f) * 0.8), color: H.dayColor ?? theme.accent, alpha: 0.45 });
+  ops.push({ kind: "text", x: cx, y: y + day.size, text: dayText, font: day.f, fill: H.dayColor ?? theme.accent, align: "center" });
   y += Math.round(day.size * 1.12);
-  const date = posterDate(input.day.date);
+  const date = H.showDate ? posterDate(input.day.date) : "";
   if (date) {
     const df = canvasFont(600, k.m(28), theme.bodyFont);
     y += k.m(6);
-    ops.push({ kind: "text", x: cx, y: y + k.m(28), text: date, font: df, fill: theme.muted, align: "center" });
+    ops.push({ kind: "text", x: cx, y: y + k.m(28), text: date, font: df, fill: H.dateColor ?? theme.muted, align: "center" });
     y += lineH(k.m(28));
   }
   return { ops, bottom: y + k.m(36) };
 }
 
-/** Height of a page's blocks at scale `k.s`. */
-function blocksHeight(input: PosterInput, k: Metrics, blocks: PosterBlock[]): number {
-  return blocks.reduce((h, block, j) => h + (j > 0 ? k.m(ROW_GAP) : 0) + planBlock(input, k, block).height, 0);
+/** Height of one item's band and track headers (with their gaps) at scale `k.s`. */
+function headersHeight(input: PosterInput, k: Metrics, item: PosterItem): number {
+  const { bandH, trackH, rowGap } = spacing(k, input);
+  return (item.band !== undefined ? bandH + rowGap : 0) + (item.tracks ? trackH + rowGap : 0);
+}
+
+/** Height of a page's items at scale `k.s`. */
+function blocksHeight(input: PosterInput, k: Metrics, items: PosterItem[]): number {
+  const { rowGap } = spacing(k, input);
+  return items.reduce((h, item, j) => h + (j > 0 ? rowGap : 0) + headersHeight(input, k, item) + planBlock(input, k, item.block).height, 0);
 }
 
 /** Greedy pagination at scale `k.s`: as many rows per page as fit under the header (always at least one). */
-function paginate(input: PosterInput, k: Metrics, blocks: PosterBlock[], avail: number): PosterBlock[][] {
-  const pages: PosterBlock[][] = [];
-  let current: PosterBlock[] = [];
-  for (const block of blocks) {
-    const trial = [...current, block];
+function paginate(input: PosterInput, k: Metrics, items: PosterItem[], avail: number): PosterItem[][] {
+  const pages: PosterItem[][] = [];
+  let current: PosterItem[] = [];
+  for (const item of items) {
+    const trial = [...current, item];
     if (current.length > 0 && blocksHeight(input, k, trial) > avail) {
       pages.push(current);
-      current = [block];
+      current = [item];
     } else {
       current = trial;
     }
@@ -513,39 +610,68 @@ function paginate(input: PosterInput, k: Metrics, blocks: PosterBlock[], avail: 
 
 /** Paint ops for one page: backdrop, header, table, footer. */
 function composePage(
-  input: PosterInput, k: Metrics, geo: PosterGeometry, blocks: PosterBlock[], label: string,
+  input: PosterInput, k: Metrics, geo: PosterGeometry, items: PosterItem[], label: string,
 ): CanvasLayout {
   const { theme, images = {} } = input;
+  const L = lay(input);
   const { width, height } = geo.size;
   const header = layoutHeader(input, k, geo, label);
   // Top-aligned: the header sits in the same place on every day's image of the series.
   const headerOps = header.ops;
   let y = header.bottom;
   const ops: CanvasOp[] = [];
-  const pad = k.m(CELL_PAD);
+  const { pad, radius, rowGap, cellGap, bandH, trackH, timeW } = spacing(k, input);
+  const cellText = L.cell.text ?? theme.cardText;
+  const cellMuted = L.cell.mutedText ?? theme.muted;
+  const timeSize = L.timeColumn.size;
+  /** A card: filled (translucent theme card) or outlined (solid fill, stroked border). */
+  const card = (x: number, top: number, w: number, h: number): CanvasOp =>
+    L.cell.style === "outline"
+      ? { kind: "rect", x, y: top, w, h, r: radius, fill: L.cell.fill ?? theme.background, stroke: L.cell.border ?? theme.accent }
+      : { kind: "rect", x, y: top, w, h, r: radius, fill: L.cell.fill ?? theme.card, alpha: 0.92 };
 
   const drawPill = (pill: Pill, x: number, top: number) => {
     const h = k.m(PILL_H);
     ops.push({ kind: "rect", x, y: top, w: pill.w, h, r: h / 2, fill: pill.fill });
-    ops.push({ kind: "text", x: x + pill.w / 2, y: top + h / 2 + k.m(7), text: pill.text, font: PILL_FONT(k, theme), fill: "#ffffff", align: "center" });
+    ops.push({ kind: "text", x: x + pill.w / 2, y: top + h / 2 + k.m(7), text: pill.text, font: PILL_FONT(k, input), fill: "#ffffff", align: "center" });
   };
 
-  blocks.forEach((posterBlock, j) => {
-    if (j > 0) y += k.m(ROW_GAP);
+  items.forEach((item, j) => {
+    if (j > 0) y += rowGap;
+    const posterBlock = item.block;
+    // A category band: a full-width bar with the festival's label, left-aligned.
+    if (item.band !== undefined) {
+      const text = L.bands.uppercase ? item.band.toUpperCase() : item.band;
+      ops.push({ kind: "rect", x: PAD, y, w: CONTENT_W, h: bandH, r: k.m(4), fill: L.bands.fill ?? theme.accent });
+      ops.push({ kind: "text", x: PAD + pad, y: y + bandH / 2 + k.m(L.bands.size) * 0.36, text: ellipsize(text, BAND_FONT(k, input), CONTENT_W - pad * 2, k.measure), font: BAND_FONT(k, input), fill: L.bands.text ?? "#ffffff", align: "left" });
+      y += bandH + rowGap;
+    }
+    // Track headers: a small bar per column where a track block starts.
+    if (item.tracks) {
+      const slots = cellSlots(cellGap, timeW, Math.max(1, posterBlock.columns.length));
+      item.tracks.forEach((track, i) => {
+        const slot = slots[i];
+        if (!track || !slot) return;
+        const text = L.trackHeaders.uppercase ? track.toUpperCase() : track;
+        ops.push({ kind: "rect", x: slot.x, y, w: slot.w, h: trackH, r: k.m(4), fill: L.trackHeaders.fill ?? theme.accent });
+        ops.push({ kind: "text", x: slot.x + slot.w / 2, y: y + trackH / 2 + k.m(L.trackHeaders.size) * 0.36, text: ellipsize(text, TRACK_FONT(k, input), slot.w - pad, k.measure), font: TRACK_FONT(k, input), fill: L.trackHeaders.text ?? "#ffffff", align: "center" });
+      });
+      y += trackH + rowGap;
+    }
     const block = planBlock(input, k, posterBlock);
-    // Left: the time column — one cell per segment (a lone time, or one start time per
-    // segment of a staggered block), separated like the content cells, text centred.
-    const tf = TIME_FONT(k, theme);
-    const half = Math.round(k.m(CELL_GAP) / 2);
+    // Left: the time column — one cell (or plain text) per segment (a lone time, or one
+    // start time per segment of a staggered block), separated like the content cells.
+    const tf = TIME_FONT(k, input);
+    const half = Math.round(cellGap / 2);
     block.marks.forEach((mark, n) => {
       const top = y + mark.y + (n > 0 ? half : 0);
       const h = mark.h - (n > 0 ? half : 0) - (n < block.marks.length - 1 ? half : 0);
-      ops.push({ kind: "rect", x: PAD, y: top, w: block.timeW, h, r: k.m(14), fill: theme.card, alpha: 0.92 });
-      const textH = mark.lines.length * lineH(k.m(34));
+      if (L.timeColumn.style === "cell") ops.push({ kind: "rect", x: PAD, y: top, w: block.timeW, h, r: radius, fill: L.cell.fill ?? theme.card, alpha: 0.92 });
+      const textH = mark.lines.length * lineH(k.m(timeSize));
       if (textH > h) return;
       const tTop = top + (h - textH) / 2;
       mark.lines.forEach((l, i) => {
-        ops.push({ kind: "text", x: PAD + block.timeW / 2, y: tTop + i * lineH(k.m(34)) + k.m(34) * 0.9, text: l, font: tf, fill: theme.cardText, align: "center" });
+        ops.push({ kind: "text", x: PAD + block.timeW / 2, y: tTop + i * lineH(k.m(timeSize)) + k.m(timeSize) * 0.9, text: l, font: tf, fill: L.timeColumn.color ?? (L.timeColumn.style === "cell" ? theme.cardText : theme.text), align: "center" });
       });
     });
     // Right: one content cell per session, centred text, vertically centred in the cell —
@@ -553,7 +679,7 @@ function composePage(
     for (const row of block.rows) for (const cell of row.cells) {
       const cellY = y + row.y + cell.top;
       const cellH = row.height - cell.top - cell.bottom;
-      ops.push({ kind: "rect", x: cell.x, y: cellY, w: cell.w, h: cellH, r: k.m(14), fill: theme.card, alpha: 0.92 });
+      ops.push(card(cell.x, cellY, cell.w, cellH));
       const inner = cellH - pad * 2;
       const mid = cell.x + pad + cell.textW / 2;
       let ty: number;
@@ -565,27 +691,27 @@ function composePage(
         ty = cellY + pad + Math.max(0, (inner - cell.blockH) / 2);
       }
       for (const l of cell.title) {
-        ops.push({ kind: "text", x: mid, y: ty + k.m(30) * 0.9, text: l, font: TITLE_FONT(k, theme), fill: theme.cardText, align: "center" });
-        ty += lineH(k.m(30));
+        ops.push({ kind: "text", x: mid, y: ty + k.m(L.cell.titleSize) * 0.9, text: l, font: TITLE_FONT(k, input), fill: cellText, align: "center" });
+        ty += lineH(k.m(L.cell.titleSize));
       }
       if (cell.artists.length) {
         ty += k.m(4);
         for (const l of cell.artists) {
-          ops.push({ kind: "text", x: mid, y: ty + k.m(26) * 0.9, text: l, font: ARTISTS_FONT(k, theme), fill: theme.cardText, align: "center" });
-          ty += lineH(k.m(26));
+          ops.push({ kind: "text", x: mid, y: ty + k.m(L.cell.artistsSize) * 0.9, text: l, font: ARTISTS_FONT(k, input), fill: cellText, align: "center" });
+          ty += lineH(k.m(L.cell.artistsSize));
         }
       }
       if (cell.time.length) {
         ty += k.m(4);
         for (const l of cell.time) {
-          ops.push({ kind: "text", x: mid, y: ty + k.m(22) * 0.9, text: l, font: CELL_TIME_FONT(k, theme), fill: theme.cardText, align: "center" });
+          ops.push({ kind: "text", x: mid, y: ty + k.m(22) * 0.9, text: l, font: CELL_TIME_FONT(k, input), fill: cellText, align: "center" });
           ty += lineH(k.m(22));
         }
       }
       if (cell.meta.length) {
         ty += k.m(4);
         for (const l of cell.meta) {
-          ops.push({ kind: "text", x: mid, y: ty + k.m(21) * 0.9, text: l, font: META_FONT(k, theme), fill: theme.muted, align: "center" });
+          ops.push({ kind: "text", x: mid, y: ty + k.m(21) * 0.9, text: l, font: META_FONT(k, input), fill: cellMuted, align: "center" });
           ty += lineH(k.m(21));
         }
       }
@@ -599,14 +725,18 @@ function composePage(
     backdrop.push({ kind: "image", key: "background", x: 0, y: 0, w: width, h: height });
     // The same graded scrim as the share image: darker where header and footer text sit.
     backdrop.push({ kind: "scrim", x: 0, y: 0, w: width, h: height, color: theme.background, stops: [[0, 0.85], [0.3, 0.6], [0.7, 0.35], [1, 0.8]] });
+  } else if (L.background.color) {
+    backdrop.push({ kind: "rect", x: 0, y: 0, w: width, h: height, r: 0, fill: L.background.color });
   } else {
     backdrop.push({ kind: "gradient", x: 0, y: 0, w: width, h: height, from: theme.background, to: theme.gradientEnd });
   }
-  backdrop.push({ kind: "glow", x: width / 2, y: geo.top + 120, r: 620, color: theme.glow, alpha: 0.35 });
+  if (!L.background.color) backdrop.push({ kind: "glow", x: width / 2, y: geo.top + 120, r: 620, color: theme.glow, alpha: 0.35 });
 
-  // Footer: the logo (or the app name) left, the Social Dance Central logo right.
+  // Footer: the logo (or the app name) left, the Social Dance Central logo right — unless the layout drops them.
   const footer: CanvasOp[] = [];
-  if (images.logo) {
+  if (!L.footer.logos) {
+    // no footer
+  } else if (images.logo) {
     const box = contain(images.logo, geo.logoBox.w, geo.logoBox.h);
     footer.push({ kind: "image", key: "logo", x: PAD, y: geo.footerY + 8 - box.height, w: box.width, h: box.height });
   } else if (input.eyebrow.trim()) {
@@ -614,7 +744,7 @@ function composePage(
     const [first] = clamp(wrapText(input.eyebrow.toUpperCase(), width / 2 - PAD, f, k.measure), 1, f, width / 2 - PAD, k.measure);
     if (first) footer.push({ kind: "text", x: PAD, y: geo.footerY, text: first, font: f, fill: theme.accent, align: "left" });
   }
-  if (images.poweredBy) {
+  if (L.footer.logos && images.poweredBy) {
     const box = contain(images.poweredBy, SDC_LOGO_BOX.w, SDC_LOGO_BOX.h);
     footer.push({ kind: "image", key: "poweredBy", x: width - PAD - box.width, y: geo.footerY + 8 - box.height, w: box.width, h: box.height });
   }
@@ -627,14 +757,16 @@ function composePage(
  * fewest pages at MIN_SCALE, re-grown to the largest common scale that keeps
  * that page count.
  */
-export function layoutDayPoster(input: PosterInput, measure: MeasureText, size: PosterSize): DayPosterLayout {
-  const geo = geometry(size, Boolean(input.images?.logo));
-  const blocks = dayBlocks(input);
-  const base = input.day.label.toUpperCase();
+export function layoutDayPoster(raw: PosterInput, measure: MeasureText, size: PosterSize): DayPosterLayout {
+  const input = withLayoutFonts(raw);
+  const L = lay(input);
+  const geo = geometry(size, !L.footer.logos ? "none" : input.images?.logo ? "logo" : "name");
+  const items = dayItems(input);
+  const base = input.day.label;
   const avail = (k: Metrics) => geo.limit - layoutHeader(input, k, geo, base).bottom;
   const pagesAt = (s: number) => {
     const k = metrics(s, measure);
-    return paginate(input, k, blocks, avail(k));
+    return paginate(input, k, items, avail(k));
   };
 
   const floorCount = pagesAt(MIN_SCALE).length;
@@ -653,12 +785,38 @@ export function layoutDayPoster(input: PosterInput, measure: MeasureText, size: 
     scale = Math.floor(lo * 1000) / 1000;
   }
   const k = metrics(scale, measure);
-  const split = paginate(input, k, blocks, avail(k));
-  const pages = split.map<PosterPage>((pageBlocks, index) => {
+  const split = paginate(input, k, items, avail(k));
+  const pages = split.map<PosterPage>((pageItems, index) => {
     const label = split.length > 1 ? `${base} ${String(index + 1)}/${String(split.length)}` : base;
-    return { index, count: split.length, label, layout: composePage(input, k, geo, pageBlocks, label) };
+    return { index, count: split.length, label: label.toUpperCase(), layout: composePage(input, k, geo, pageItems, label) };
   });
   return { pages, scale };
+}
+
+/** The input with the layout's Google Fonts families (sanitised) in place of the theme's. */
+function withLayoutFonts(input: PosterInput): PosterInput {
+  const { fonts } = lay(input);
+  const heading = fonts.heading ? sanitizeFontFamily(fonts.heading) : "";
+  const body = fonts.body ? sanitizeFontFamily(fonts.body) : "";
+  if (!heading && !body) return input;
+  return { ...input, theme: { ...input.theme, headingFont: heading || input.theme.headingFont, bodyFont: body || input.theme.bodyFont } };
+}
+
+/** Load the layout's Google Fonts into `doc` (once per family), waiting for the stylesheet (bounded). */
+export async function loadLayoutGoogleFonts(doc: Document, layout: PosterLayout, timeoutMs = 6000): Promise<void> {
+  const families = [layout.fonts.heading, layout.fonts.body].map((f) => (f ? sanitizeFontFamily(f) : "")).filter(Boolean);
+  const href = googleFontsHref(Array.from(new Set(families)));
+  if (!href || doc.querySelector(`link[data-poster-font="${CSS.escape(href)}"]`)) return;
+  const link = doc.createElement("link");
+  link.rel = "stylesheet";
+  link.href = href;
+  link.setAttribute("data-poster-font", href);
+  await new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, timeoutMs);
+    link.onload = () => { clearTimeout(timer); resolve(); };
+    link.onerror = () => { clearTimeout(timer); resolve(); };
+    doc.head.appendChild(link);
+  });
 }
 
 /* ───────────────────────────── rendering ───────────────────────────── */
@@ -681,6 +839,8 @@ export interface RenderPostersOptions {
   sources: PosterSources;
   /** A category's colour as a CSS colour (may be a `var(...)`); undefined → the theme accent. */
   cssCategoryColor?: (category: PublicScheduleCategory) => string | undefined;
+  /** The festival's poster layout (`export_layout`); unset = the stock look. */
+  layout?: PosterLayout;
 }
 
 export interface PosterImage {
@@ -704,10 +864,12 @@ export async function renderDayPosters(options: RenderPostersOptions): Promise<P
   const doc = root.ownerDocument;
   const size = POSTER_SIZES[format];
   const theme = readCanvasTheme(root);
+  const layout = options.layout ?? DEFAULT_POSTER_LAYOUT;
   const [logo, background, poweredBy] = await Promise.all([
     loadImage(doc, options.sources.logo),
     loadImage(doc, options.sources.background),
     loadImage(doc, SDC_LOGO),
+    loadLayoutGoogleFonts(doc, layout),
   ]);
   const loaded: Partial<Record<PosterImageKey, HTMLImageElement>> = {};
   if (logo) loaded.logo = logo;
@@ -728,6 +890,7 @@ export async function renderDayPosters(options: RenderPostersOptions): Promise<P
       theme,
       eyebrow: options.eyebrow,
       images: sizes,
+      layout,
     };
     // Load the fonts this day draws with, then lay out with the real metrics.
     await loadLayoutFonts(doc, layoutDayPoster(input, measure, size).pages.flatMap((p) => p.layout.ops));
