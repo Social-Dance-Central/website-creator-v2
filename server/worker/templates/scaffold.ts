@@ -56,7 +56,7 @@ CMD ["node", "server.js"]
 // `CMD ["node", "server.js"]` is the start command, so the site builds even with no
 // config file present. Applying this file (from the export repo root:
 // `npm install railway && railway config apply`) additionally pins the healthcheck and
-// preserves the operator-set canonical-host env — it is the forward-compatible
+// preserves every operator-set env var server.js reads — it is the forward-compatible
 // replacement an operator adopts per project.
 export const EXPORT_RAILWAY_IAC = `import { defineRailway, preserve, project, service } from "railway/iac";
 
@@ -73,6 +73,10 @@ export default defineRailway(() => {
       // Operator-set canonical-host redirect overrides — preserved on apply.
       CANONICAL_HOST: preserve(),
       CANONICAL_HOST_EXCLUDE: preserve(),
+      // Contact-form email (Resend) — set by hand in Railway; without preserve() an
+      // apply would delete them and silently turn form emails off.
+      RESEND_API_KEY: preserve(),
+      RESEND_FROM_EMAIL: preserve(),
       // Festival app backend (app mode; editor Admin -> App backend). Secrets set by
       // hand in the Railway dashboard, never in the repo: the festival Supabase
       // project's service key and the push (VAPID) private key; optional subject.
