@@ -146,6 +146,91 @@ describe("layoutDayPoster: structure", () => {
     expect(artists?.font).toMatch(/^500 /);
   });
 
+  it("puts sessions that start at the same time in different rooms side by side on ONE row, in room order", () => {
+    const ops = pageOps(build([
+      { id: "c", title: "Zouk", artists: "Cat", start: "10:00", end: "11:00", roomId: "r3", categoryId: "ws" },
+      { id: "a", title: "Bachata", artists: "Ana", start: "10:00", end: "11:00", roomId: "r1", categoryId: "ws" },
+      { id: "b", title: "Salsa", artists: "Bea", start: "10:00", end: "11:00", roomId: "r2", categoryId: "ws" },
+      { id: "d", title: "Kizomba", artists: "Dan", start: "11:00", end: "12:00", roomId: "r1", categoryId: "ws" },
+    ], { rooms: [{ id: "r1", name: "Room 1" }, { id: "r2", name: "Room 2" }, { id: "r3", name: "Room 3" }] }));
+    const all = cells(ops);
+    // 2 rows: [time | Bachata | Salsa | Zouk] and [time | Kizomba].
+    expect(all).toHaveLength(6);
+    const [time, c1, c2, c3, time2, c4] = all;
+    if (!time || !c1 || !c2 || !c3 || !time2 || !c4) throw new Error("cells");
+    for (const c of [c1, c2, c3]) {
+      expect(c.y).toBe(time.y);
+      expect(c.h).toBe(time.h);
+    }
+    expect(c1.x).toBeGreaterThan(time.x + time.w);
+    expect(c2.x).toBeGreaterThan(c1.x + c1.w);
+    expect(c3.x).toBeGreaterThan(c2.x + c2.w);
+    expect(c3.x + c3.w).toBe(72 + 936);
+    expect(c1.w).toBe(c2.w);
+    expect(Math.abs(c3.w - c1.w)).toBeLessThanOrEqual(2);
+    expect(time2.y).toBeGreaterThan(time.y + time.h);
+    expect(c4.x + c4.w).toBe(72 + 936);
+
+    const t = texts(ops);
+    const titleX = (text: string) => t.find((x) => x.text === text)?.x ?? -1;
+    expect(titleX("Bachata")).toBe(c1.x + c1.w / 2);
+    expect(titleX("Salsa")).toBe(c2.x + c2.w / 2);
+    expect(titleX("Zouk")).toBe(c3.x + c3.w / 2);
+    expect(titleX("Kizomba")).toBe(c4.x + c4.w / 2);
+    // One shared time cell for the slot; every cell names its room.
+    expect(t.filter((x) => x.text === "10:00-11:00")).toHaveLength(1);
+    expect(textOf(ops)).toEqual(expect.arrayContaining(["Room 1", "Room 2", "Room 3"]));
+    expect(bands(ops)).toHaveLength(1);
+  });
+
+  it("keeps an all-rooms session, a second session in the same room, and another category on their own rows", () => {
+    const ops = pageOps(build([
+      { id: "a", title: "A", start: "10:00", roomId: "r1", categoryId: "ws" },
+      { id: "b", title: "B", start: "10:00", roomId: "all", categoryId: "ws" },
+      { id: "c", title: "C", start: "11:00", roomId: "r1", categoryId: "ws" },
+      { id: "d", title: "D", start: "11:00", roomId: "r1", categoryId: "ws" },
+      { id: "e", title: "E", start: "12:00", roomId: "r1", categoryId: "ws" },
+      { id: "f", title: "F", start: "12:00", roomId: "r2", categoryId: "party" },
+    ]));
+    // Six rows of two cells: nothing merged.
+    expect(cells(ops)).toHaveLength(12);
+    const ys = new Set(cells(ops).map((c) => c.y));
+    expect(ys.size).toBe(6);
+  });
+
+  it("fits a day of three parallel workshop tracks on one image where one-per-row would split it", () => {
+    const rooms = [{ id: "r1", name: "Room 1" }, { id: "r2", name: "Room 2" }, { id: "r3", name: "Room 3" }];
+    const sessions: RawSession[] = [];
+    for (let h = 0; h < 7; h++) {
+      for (const [i, room] of rooms.entries()) {
+        const at = (x: number) => `${String(x).padStart(2, "0")}:00`;
+        sessions.push({ id: `s${String(h)}-${String(i)}`, title: `Workshop ${String(h)}${String(i)}`, artists: "Ana & Leo", start: at(10 + h), end: at(11 + h), roomId: room.id, categoryId: "ws" });
+      }
+    }
+    const { pages, scale } = layoutDayPoster(build(sessions, { rooms }), measure, POSTER_SIZES.post);
+    expect(pages).toHaveLength(1);
+    expect(scale).toBeGreaterThanOrEqual(MIN_SCALE);
+    const ops = pages[0]?.layout.ops ?? [];
+    expect(cells(ops)).toHaveLength(7 * 4);
+    expect(textOf(ops).filter((t) => t.startsWith("Workshop "))).toHaveLength(21);
+  });
+
+  it("cuts a single word wider than a narrow cell with an ellipsis instead of overflowing it", () => {
+    const rooms = [{ id: "r1", name: "Room 1" }, { id: "r2", name: "Room 2" }, { id: "r3", name: "Room 3" }];
+    const word = "Supercalifragilisticexpialidocious";
+    const ops = pageOps(build([
+      { id: "a", title: word, start: "10:00", roomId: "r1", categoryId: "ws" },
+      { id: "b", title: "B", start: "10:00", roomId: "r2", categoryId: "ws" },
+      { id: "c", title: "C", start: "10:00", roomId: "r3", categoryId: "ws" },
+    ], { rooms }));
+    const cell = cells(ops)[1];
+    const line = texts(ops).find((x) => x.text.startsWith("Supercali"));
+    expect(cell && line).toBeTruthy();
+    if (!cell || !line) return;
+    expect(line.text.endsWith("…")).toBe(true);
+    expect(measure(line.text, line.font)).toBeLessThanOrEqual(cell.w);
+  });
+
   it("wraps a long title over several centred lines and grows both cells to match", () => {
     const long = "Magical City Tour Through Amsterdam: Meet in Front of Central Station (14:30 at CanDance)";
     const ops = pageOps(build([{ id: "a", title: long, artists: "Guide", start: "14:30", categoryId: "adv" }]));

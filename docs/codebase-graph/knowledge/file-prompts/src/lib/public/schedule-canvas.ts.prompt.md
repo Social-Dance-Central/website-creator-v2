@@ -95,6 +95,7 @@
 - <- src/lib/editor/schedule-poster.ts::composePage (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::layoutHeader (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::PLACE_FONT (calls, medium)
+- <- src/lib/editor/schedule-poster.ts::planCell (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::planRow (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::renderDayPosters (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::TIME_FONT (calls, medium)
