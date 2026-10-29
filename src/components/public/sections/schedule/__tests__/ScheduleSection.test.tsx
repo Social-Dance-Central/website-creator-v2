@@ -111,6 +111,9 @@ describe("ScheduleSection", () => {
     const spins = screen.getByRole("button", { name: /Spins/ }).querySelector("[data-session-level]") as HTMLElement;
     expect(spins).toHaveTextContent("Intermediate");
     expect(spins.style.backgroundColor).toBe("");
+    // The category/type tag sits next to the level (every card, level or not).
+    expect(hearIt.querySelector("[data-session-category]")).toHaveTextContent("Workshop");
+    expect(screen.getByRole("button", { name: /Spins/ }).querySelector("[data-session-category]")).toHaveTextContent("Workshop");
   });
 
   it("filters the day by level and by category with in-app dropdowns, with an empty state when nothing matches", async () => {
