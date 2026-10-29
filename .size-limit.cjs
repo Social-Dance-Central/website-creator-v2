@@ -46,7 +46,10 @@ module.exports = [
     // badge, native-select filter pills, editor Levels group + session Level select,
     // es/en strings) on top of the Instagram export rework (#588/#590). Local clean
     // builds 801.05 / 837.64 KB; CI measured 802.86 KB against the 802 cap.
-    limit: collaborationBuild ? "842 KB" : "806 KB",
+    // +4 KB / +4 KB (2026-10-29, #593): staggered rows + continuous blocks in the app
+    // grid (block grouping, rise, start labels, export logo on the share image).
+    // Local clean build 803.32 KB; CI measured 842.10 KB against the 842 collab cap.
+    limit: collaborationBuild ? "846 KB" : "810 KB",
   },
   {
     path: "dist/assets/*.css",
