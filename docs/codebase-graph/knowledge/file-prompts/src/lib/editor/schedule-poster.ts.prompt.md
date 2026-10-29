@@ -6,7 +6,7 @@
   "path": "src/lib/editor/schedule-poster.ts",
   "purpose": "Admin Instagram export: pure `layoutDayPoster` lays a day out as a timetable (SCHEDULE + day header; rows in plain time order, one per time slot = a time cell + one content cell per concurrent session side by side in room order via the public grid's `groupRows`; each cell: title, artists, muted 'place · track' line and the category as a coloured pill tag — right of a wide cell, under the text in a narrow one; logo/Powered-by footer) in exactly width×height — largest scale ≥ the readability floor, else paginated 'FRIDAY 1/2' — plus `renderDayPosters` that paints PNGs in the preview's document.",
   "confidence": "heuristic",
-  "reviewed_hash": "6926fff3c702",
+  "reviewed_hash": "dc2837d77f8f",
   "symbols": {
     "ARTISTS_FONT": {
       "purpose": "Artists font (lighter) at the current scale.",
@@ -87,7 +87,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-poster.ts" language="ts" blast_radius="medium" current_hash="6926fff3c702" review_status="verified">
+<file_context path="src/lib/editor/schedule-poster.ts" language="ts" blast_radius="medium" current_hash="dc2837d77f8f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -97,13 +97,18 @@
 Staggered rows (2026-10-29): `dayRows` groups with `{ staggerMinutes: ROW_STAGGER_MAX_MINUTES }` like the app grid, so a session starting ≤30 min into a still-running row shares it. `planRow` builds the model row from the EARLIEST start (`modelRow`, room order ≠ time order), lowers a later cell by `rowOffsetMinutes × STAGGER_PX_PER_MINUTE` (3px/min at full scale, never under the start label's height) and raises an earlier-ending cell's bottom by `rowEndGapMinutes` (capped at ROW_END_GAP_MAX_MINUTES); the row height includes those edges, so pagination/fit account for them. In a misaligned row every cell prints its own time (CELL_TIME_FONT line under the artists) and a lowered cell prints its start time left-aligned in the gap above it; the time cell shows the row's first start only.
 Blocks: `dayBlocks` (PosterBlock = model rows in room order + shared `columns`) is the table/pagination unit; `dayRows` is kept for tests as the flattened rows. `planBlock` makes ONE time cell spanning the block (`blockTime`), lays each row on the block columns (`planRow` places a cell in its room's slot, empty slots undrawn) and lets a chained row rise by `rowRiseMinutes`. NO small start labels above cells (owner, 2026-10-29): instead `timeMarks` splits the block's time column into one segment per distinct start (`TimeMark` y/h block-relative, from where those cells begin to the next start; a lone synchronized row keeps one segment with its time), drawn as separate rounded cells with a CELL_GAP between, text centred and skipped when the segment is shorter than it — never split a block across pages.
 Footer (2026-10-29): left = `sources.logo` (the panel passes `export_logo` || page.logo) in LOGO_BOX 320×170 (`geometry(size, hasLogo)` lowers the table limit); right = SDC_LOGO `/branding/sdc-logo.png` (the app footer's wordmark, image key "poweredBy") in SDC_LOGO_BOX 240×96, bottom-aligned with the left logo. The "Powered by Social Dance Central" text is gone (owner request); the share image (schedule-share-image) still has its own powered-by line.
+Layout config (2026-10-29): `PosterInput.layout` (default DEFAULT_POSTER_LAYOUT via `lay()`) drives everything: `dayBlocks` has a "rows" mode (one row per start, cells fixed to room columns, `minColumns`, all-rooms full width, no misalignment); `dayItems` wraps blocks with category `band`s (bands.groups: label per category list; a band where the group changes) and per-column `tracks` headers (trackHeaders.enabled, where a track block starts) — both counted in `blocksHeight`/pagination and drawn in composePage; `spacing()` resolves gaps/padding/radius/time width; time column `style: text` draws no rects and `separator` rewrites "18:00-19:00" (`withSeparator`); cell `style: outline` = solid fill + stroke, `showArtists/showTime/showPlace/showTrack/showPill` prune lines; header title/date/glow/colours/daySize; `background.color` = solid backdrop without the theme glow; `footer.logos: false` = no logos and the table may run to the bottom margin (`geometry(size, "none")`); `fonts` = Google Fonts families (`withLayoutFonts` swaps theme fonts; `loadLayoutGoogleFonts` injects the css2 link into the preview document before rendering).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] lay — The input's layout, defaulting to the stock look. [docstring]
+- [fn] withSeparator — "18:00-19:00" with the layout's separator ("18:00 - 19:00"); other labels untouched. [docstring]
 - [fn] posterDate (exported) — "27 NOVEMBER" for an ISO `YYYY-MM-DD` day date; "" when there is none. [docstring]
 - [fn] dayBlocks (exported) — The day's blocks in time order: the public grid's concurrency rule (same start — or a start up to 30 min into a still-running row — in different rooms shares a row; an all-rooms session is alone), overlapping staggere… [docstring]
+- [fn] groupOf — The band group a session belongs to (its category's group label), if the layout has one. [docstring]
+- [fn] dayItems (exported) — The day's blocks with their bands and track headers, in time order. [docstring]
 - [fn] dayRows (exported) — The day's rows in time order: `groupRows` (same start, different rooms share a row; all-rooms alone) then `rowItemsByRoom`; categories never split the table. [verified]
 - [fn] ellipsize — Cut text to a width with an ellipsis; unchanged when it fits. [verified]
 - [fn] clamp — At most `max` lines (last gets an ellipsis when text was dropped) and every kept line cut to the width (a single long word in a narrow cell). [verified]
@@ -114,6 +119,9 @@ Footer (2026-10-29): left = `sources.logo` (the panel passes `export_logo` || pa
 - [fn] META_FONT — Meta ('place · track') line font at the current scale. [verified]
 - [fn] PILL_FONT — Category pill label font at the current scale. [verified]
 - [fn] CELL_TIME_FONT — A cell's own time, printed only in a misaligned row (the time cell then shows the row's first start). [docstring]
+- [fn] BAND_FONT — A category band's label font (layout `bands.size`, heading family). [docstring]
+- [fn] TRACK_FONT — A track header's label font (layout `trackHeaders.size`, heading family). [docstring]
+- [fn] spacing — The layout's spacing at scale `k.s`. [docstring]
 - [fn] lineH — Line height for a font size. [verified]
 - [fn] cellSlots — x/width of n content cells sharing the width right of the time cell equally (gap between; last absorbs rounding so the row ends at PAD+CONTENT_W). [verified]
 - [fn] pillOf — The session's category pill: label (ellipsized to the max width) in the resolved category colour, else the theme accent; none without a category. [verified]
@@ -124,10 +132,13 @@ Footer (2026-10-29): left = `sources.logo` (the panel passes `export_logo` || pa
 - [fn] planBlock — Lay out one block: the rows stacked — a chained row rising into the one above by their time overlap, so in every room the two cards sit exactly their break apart — and the time column's segments beside them. [docstring]
 - [fn] geometry — Per-format safe areas: header top, footer baseline, content limit, logo box and day-label size. [verified]
 - [fn] layoutHeader — The header ("SCHEDULE", the day, its date), centred, from `geo.top`. [docstring]
+- [fn] headersHeight — Height of one item's band and track headers (with their gaps) at scale `k.s`. [docstring]
 - [fn] blocksHeight — Height of a page's blocks at scale k.s (block heights plus ROW_GAP between blocks). [verified]
 - [fn] paginate — Greedy pagination at scale `k.s`: as many rows per page as fit under the header (always at least one). [docstring]
 - [fn] composePage — Paint ops for one page: backdrop, header, table, footer. [docstring]
 - [fn] layoutDayPoster (exported) — Lay out one day as exactly `size`-sized poster page(s). [docstring]
+- [fn] withLayoutFonts — The input with the layout's Google Fonts families (sanitised) in place of the theme's. [docstring]
+- [fn] loadLayoutGoogleFonts (exported) — Load the layout's Google Fonts into `doc` (once per family), waiting for the stylesheet (bounded). [docstring]
 - [fn] slugOf — Filename-safe stem of an image label. [verified]
 - [fn] renderDayPosters (exported) — Render every selected day (and page) to PNG, drawing in the preview's document so its web fonts are used. [docstring]
 <!-- AUTO:END owns -->
@@ -135,6 +146,8 @@ Footer (2026-10-29): left = `sources.logo` (the panel passes `export_logo` || pa
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/google-fonts.ts::googleFontsHref (calls, medium)
+- -> src/lib/public/google-fonts.ts::sanitizeFontFamily (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::canvasFont (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::canvasMeasure (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::contain (calls, medium)
@@ -147,6 +160,7 @@ Footer (2026-10-29): left = `sources.logo` (the panel passes `export_logo` || pa
 - -> src/lib/public/schedule-canvas.ts::wrapText (calls, medium)
 - -> src/lib/public/schedule.ts::blockColumns (calls, medium)
 - -> src/lib/public/schedule.ts::blockTime (calls, medium)
+- -> src/lib/public/schedule.ts::columnCount (calls, medium)
 - -> src/lib/public/schedule.ts::groupBlocks (calls, medium)
 - -> src/lib/public/schedule.ts::groupRows (calls, medium)
 - -> src/lib/public/schedule.ts::roomColumn (calls, medium)
@@ -158,6 +172,8 @@ Footer (2026-10-29): left = `sources.logo` (the panel passes `export_logo` || pa
 - -> src/lib/public/schedule.ts::sessionPlace (calls, medium)
 - -> src/lib/public/schedule.ts::sessionsForDay (calls, medium)
 - -> src/lib/public/schedule.ts::sessionTime (calls, medium)
+- -> src/lib/editor/poster-layout.ts (imports, medium)
+- -> src/lib/public/google-fonts.ts (imports, medium)
 - -> src/lib/public/schedule-canvas.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 <!-- AUTO:END depends_on -->

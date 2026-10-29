@@ -297,6 +297,8 @@ export const scheduleContentSchema = z.object({
   export_background: z.string().optional(),
   /** Logo drawn on the Instagram export images instead of the page logo (empty = page logo). */
   export_logo: z.string().optional(),
+  /** The festival's Instagram export layout (see `src/lib/editor/poster-layout.ts`); absent = the stock look. */
+  export_layout: z.record(z.string(), z.unknown()).optional(),
 }).loose();
 
 /** Festival app: one card per team of the page's schedule (see scheduleContentSchema). */
