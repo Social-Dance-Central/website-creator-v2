@@ -4,7 +4,16 @@ import {
   columnCount,
   dayTabParts,
   filterSessions,
+  blockColumns,
+  blockTime,
+  groupBlocks,
   groupRows,
+  ROW_STAGGER_MAX_MINUTES,
+  rowIsSynchronized,
+  rowOverlapMinutes,
+  rowRiseMinutes,
+  rowEndGapMinutes,
+  rowOffsetMinutes,
   initialDayId,
   localIsoDate,
   rankTeams,
@@ -40,6 +49,8 @@ describe("toSchedule", () => {
     const schedule = toSchedule({ ...base, sessions: [session({ id: "a", start: "10:00", end: "11:00" })] });
     expect(schedule.allRoomsLabel).toBe("Main Room");
     expect(schedule.showLegend).toBe(true);
+    expect(schedule.exportLogo).toBeUndefined();
+    expect(toSchedule({ ...base, export_logo: " https://cdn.test/plain.png " }).exportLogo).toBe("https://cdn.test/plain.png");
     expect(schedule.enableBookmarks).toBe(true);
     expect(schedule.categories[1]).toEqual({ id: "ev", label: "Event", color: undefined, hideInLegend: true });
     expect(schedule.sessions[0]).toMatchObject({ id: "a", artists: "", start: "10:00", end: "11:00", roomId: "r1" });
@@ -149,8 +160,92 @@ describe("grid", () => {
     const rows = groupRows(day, rooms);
     expect(rows.map((r) => r.items.map((s) => s.id))).toEqual([["a", "b"], ["c"], ["lunch"], ["d", "e"]]);
     expect(rowTime(rows[0]!)).toBe("10:00-11:00");
-    // Different end times: the row shows the shared start.
+    // Different end times: the row shows the shared start; the 13:45 card ends 15 min before 14:00.
     expect(rowTime(rows[3]!)).toBe("13:00");
+    expect(rows[3]!.items.map((s) => rowEndGapMinutes(rows[3]!, s))).toEqual([15, 0]);
+  });
+
+  it("with a stagger limit, a session starting ≤30 min into a running row joins it, offset by the gap", () => {
+    const staggered = toSchedule({
+      ...base,
+      sessions: [
+        session({ id: "a", start: "10:00", end: "11:30", roomId: "r1" }),
+        session({ id: "b", start: "10:15", end: "11:45", roomId: "r2" }),
+        session({ id: "c", start: "10:25", end: "11:00", roomId: "r3" }),
+        // Same start as "c" but room r3 is taken → its own row.
+        session({ id: "c2", start: "10:25", end: "11:00", roomId: "r3" }),
+        // Starts after "c" ended → not concurrent with the whole row → its own row.
+        session({ id: "late", start: "12:00", end: "13:00", roomId: "r1" }),
+        session({ id: "near", start: "12:20", end: "13:00", roomId: "r2" }),
+        // 30 min still merges (the limit is inclusive); an all-rooms session is never merged.
+        session({ id: "x", start: "14:00", end: "15:30", roomId: "r1" }),
+        session({ id: "y", start: "14:30", end: "15:30", roomId: "r2" }),
+        session({ id: "z", start: "14:40", end: "15:00", roomId: ALL_ROOMS }),
+        // 31 min: a new row.
+        session({ id: "p", start: "15:00", end: "15:45", roomId: "r1" }),
+        session({ id: "q", start: "15:31", end: "15:45", roomId: "r2" }),
+        // No end on the row's session → unknown overlap → separate rows.
+        session({ id: "open", start: "16:00", roomId: "r1" }),
+        session({ id: "soon", start: "16:10", end: "17:00", roomId: "r2" }),
+      ],
+    });
+    const list = sessionsForDay(staggered.sessions, "sat");
+    expect(groupRows(list, staggered.rooms).map((r) => r.items.map((s) => s.id)))
+      .toEqual([["a"], ["b"], ["c"], ["c2"], ["late"], ["near"], ["x"], ["y"], ["z"], ["p"], ["q"], ["open"], ["soon"]]);
+    const rows = groupRows(list, staggered.rooms, { staggerMinutes: ROW_STAGGER_MAX_MINUTES });
+    expect(rows.map((r) => r.items.map((s) => s.id)))
+      .toEqual([["a", "b", "c"], ["c2"], ["late", "near"], ["x", "y"], ["z"], ["p"], ["q"], ["open"], ["soon"]]);
+    expect(rows[0]!.start).toBe("10:00");
+    expect(rowTime(rows[0]!)).toBe("10:00");
+    expect(rows[0]!.items.map((s) => rowOffsetMinutes(rows[0]!, s))).toEqual([0, 15, 25]);
+    expect(rowOffsetMinutes(rows[2]!, rows[2]!.items[1]!)).toBe(20);
+    // Ends differ too: the gap to the row's latest end (11:45), for the bottom misalignment.
+    expect(rows[0]!.items.map((s) => rowEndGapMinutes(rows[0]!, s))).toEqual([15, 0, 45]);
+    // An open-ended session has no gap and is ignored as a row end.
+    expect(rowEndGapMinutes(rows[7]!, rows[7]!.items[0]!)).toBe(0);
+  });
+
+  it("chains overlapping staggered rows into one block with a time span, columns shared, rows rising by their overlap", () => {
+    const bb = toSchedule({
+      ...base,
+      sessions: [
+        // Bachata Beyond Friday: rooms staggered by 30 min, slots 15 min apart.
+        session({ id: "boost", start: "18:00", end: "19:00", roomId: "r2" }),
+        session({ id: "dance", start: "18:30", end: "19:30", roomId: "r1" }),
+        session({ id: "move", start: "19:15", end: "20:45", roomId: "r2" }),
+        session({ id: "touch", start: "19:45", end: "20:45", roomId: "r1" }),
+        session({ id: "rumble", start: "21:00", end: "22:00", roomId: "r1" }),
+        // A synchronized slot that still overlaps the row before it starts a new block.
+        session({ id: "x", start: "22:30", end: "23:30", roomId: "r1" }),
+        session({ id: "y", start: "23:00", end: "23:30", roomId: "r2" }),
+        session({ id: "p", start: "23:15", end: "23:45", roomId: "r1" }),
+        session({ id: "q", start: "23:15", end: "23:45", roomId: "r3" }),
+      ],
+    });
+    const rows = groupRows(sessionsForDay(bb.sessions, "sat"), bb.rooms, { staggerMinutes: ROW_STAGGER_MAX_MINUTES });
+    expect(rows.map((r) => r.items.map((s) => s.id))).toEqual([["boost", "dance"], ["move", "touch"], ["rumble"], ["x", "y"], ["p", "q"]]);
+    const blocks = groupBlocks(rows);
+    expect(blocks.map((b) => b.map((r) => r.start))).toEqual([["18:00", "19:15"], ["21:00"], ["22:30"], ["23:15"]]);
+    expect(blocks.map(blockTime)).toEqual(["18:00-20:45", "21:00-22:00", "22:30-23:30", "23:15-23:45"]);
+    expect(blockColumns(blocks[0]!, bb.rooms)).toEqual([1, 2]);
+    expect(blockColumns(blocks[3]!, bb.rooms)).toEqual([1, 3]);
+    expect(rowIsSynchronized(rows[0]!)).toBe(false);
+    expect(rowIsSynchronized(rows[4]!)).toBe(true);
+    // 19:15 starts 15 min before the 18:00 row's latest end (19:30); every room then sits
+    // exactly its break apart: room 2 ends 30 min early + 0 offset − 15 = 15 min; room 1 0 + 30 − 15 = 15.
+    expect(rowOverlapMinutes(rows[0]!, rows[1]!)).toBe(15);
+    expect(rowRiseMinutes(rows[0]!, rows[1]!, bb.rooms)).toBe(15);
+    // The rise is capped by the tightest room: with the 18:00 card running to 19:30 too, room 2's cards would touch.
+    const tight = toSchedule({ ...base, sessions: [
+      session({ id: "a", start: "18:00", end: "19:30", roomId: "r2" }),
+      session({ id: "b", start: "18:30", end: "19:30", roomId: "r1" }),
+      session({ id: "c", start: "19:15", end: "20:45", roomId: "r2" }),
+      session({ id: "d", start: "19:45", end: "20:45", roomId: "r1" }),
+    ] });
+    const tightRows = groupRows(sessionsForDay(tight.sessions, "sat"), tight.rooms, { staggerMinutes: ROW_STAGGER_MAX_MINUTES });
+    expect(rowRiseMinutes(tightRows[0]!, tightRows[1]!, tight.rooms)).toBe(0);
+    // No overlap → no rise.
+    expect(rowRiseMinutes(rows[1]!, rows[2]!, bb.rooms)).toBe(0);
   });
 
   it("uses as many columns as the right-most room in use", () => {

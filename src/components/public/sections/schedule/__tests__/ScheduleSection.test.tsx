@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
@@ -81,6 +81,77 @@ describe("ScheduleSection", () => {
     const trio = screen.getByRole("button", { name: /First/ }).closest("[data-schedule-row-cols]");
     expect(trio).toHaveAttribute("data-schedule-row-cols", "3");
     expect([...trio!.querySelectorAll("[data-schedule-session]")].map((c) => c.getAttribute("data-schedule-session"))).toEqual(["a", "b", "c"]);
+  });
+
+  it("puts a workshop starting a little later beside the running one, its card pushed down by the gap and shortened by its earlier end", () => {
+    const staggered = toSchedule({
+      days: [{ id: "d", label: "Day" }],
+      rooms: [{ id: "r1", name: "Room 1" }, { id: "r2", name: "Room 2" }, { id: "r3", name: "Room 3" }],
+      sessions: [
+        { id: "a", dayId: "d", title: "First", artists: "", start: "10:00", end: "11:30", roomId: "r1" },
+        { id: "b", dayId: "d", title: "Second", artists: "", start: "10:15", end: "11:45", roomId: "r2" },
+        { id: "c", dayId: "d", title: "Third", artists: "", start: "10:25", end: "11:00", roomId: "r3" },
+        { id: "late", dayId: "d", title: "Later", artists: "", start: "10:31", end: "12:00", roomId: "r1" },
+      ],
+    });
+    render(<ScheduleSection schedule={staggered} sectionId="s1" />);
+    const first = screen.getByRole("button", { name: /First/ });
+    const row = first.closest("[data-schedule-row-cols]")!;
+    expect(row).toHaveAttribute("data-schedule-row-cols", "3");
+    // The block on top shows its span (first start to latest end); the two later cards are offset
+    // 2px per minute and carry their own start time in the gap above them.
+    expect(within(row.parentElement as HTMLElement).getByText("10:00-11:45")).toBeInTheDocument();
+    expect(first.parentElement).not.toHaveAttribute("data-schedule-offset-min");
+    expect(first.parentElement!.querySelector("[data-schedule-start-label]")).toBeNull();
+    expect([...row.querySelectorAll("[data-schedule-start-label]")].map((l) => l.textContent)).toEqual(["10:15", "10:25"]);
+    const second = screen.getByRole("button", { name: /Second/ }).parentElement!;
+    expect(second).toHaveAttribute("data-schedule-offset-min", "15");
+    expect(second).toHaveStyle({ paddingTop: "30px" });
+    const third = screen.getByRole("button", { name: /Third/ }).parentElement!;
+    expect(third).toHaveStyle({ paddingTop: "50px" });
+    // Bottoms follow the ends: 11:45 is the latest, so 11:30 stops 30px and 11:00 90px short of it.
+    expect(first.parentElement).toHaveAttribute("data-schedule-end-gap-min", "15");
+    expect(first.parentElement).toHaveStyle({ paddingBottom: "30px" });
+    expect(second).not.toHaveAttribute("data-schedule-end-gap-min");
+    expect(third).toHaveAttribute("data-schedule-end-gap-min", "45");
+    expect(third).toHaveStyle({ paddingBottom: "90px" });
+    // Even at three columns each card prints its own time, since they differ.
+    expect(within(row as HTMLElement).getByText("10:15-11:45")).toBeInTheDocument();
+    expect(within(row as HTMLElement).getByText("10:25-11:00")).toBeInTheDocument();
+    // The same-start Saturday pair in the main fixture shares an end → no bottom gap (see the first test).
+    // 31 minutes later is a new row (30 would still share it).
+    expect(screen.getByRole("button", { name: /Later/ }).closest("[data-schedule-row-cols]"))
+      .toHaveAttribute("data-schedule-row-cols", "1");
+  });
+
+  it("chains overlapping staggered rows into one block: one time span on top, a small start time on every card but the first", () => {
+    const bb = toSchedule({
+      days: [{ id: "d", label: "Friday" }],
+      rooms: [{ id: "r1", name: "Room 1" }, { id: "r2", name: "Room 2" }],
+      sessions: [
+        { id: "boost", dayId: "d", title: "Boost", artists: "Aaron", start: "18:00", end: "19:00", roomId: "r2" },
+        { id: "dance", dayId: "d", title: "Add Dance", artists: "Diego", start: "18:30", end: "19:30", roomId: "r1" },
+        { id: "move", dayId: "d", title: "Movement", artists: "Ale", start: "19:15", end: "20:45", roomId: "r2" },
+        { id: "touch", dayId: "d", title: "Touch", artists: "Lisa", start: "19:45", end: "20:45", roomId: "r1" },
+        { id: "rumble", dayId: "d", title: "Rumble", artists: "Mads", start: "21:00", end: "22:00", roomId: "r1" },
+      ],
+    });
+    render(<ScheduleSection schedule={bb} sectionId="s1" />);
+    const block = screen.getByRole("button", { name: /Boost/ }).closest("[data-schedule-block]")!;
+    expect(block).toHaveAttribute("data-schedule-block", "2");
+    expect(within(block as HTMLElement).getByText("18:00-20:45")).toBeInTheDocument();
+    expect([...block.querySelectorAll("[data-schedule-start-label]")].map((l) => l.textContent)).toEqual(["18:30", "19:45", "19:15"]); // room order: Room 1 then Room 2 per row
+    // The second row rises by the 15-min overlap (2px/min) and is shifted down by the 20px label band.
+    const second = screen.getByRole("button", { name: /Movement/ }).closest("[data-schedule-row-cols]")!;
+    expect(second).toHaveAttribute("data-schedule-row-rise-min", "15");
+    expect(second).toHaveStyle({ marginTop: "-30px" });
+    expect(screen.getByRole("button", { name: /Movement/ }).parentElement).toHaveStyle({ paddingTop: "20px" });
+    expect(screen.getByRole("button", { name: /Touch/ }).parentElement).toHaveStyle({ paddingTop: "80px" });
+    // A clean break → its own block, with the plain time and no small labels.
+    const rumble = screen.getByRole("button", { name: /Rumble/ }).closest("[data-schedule-block]")!;
+    expect(rumble).toHaveAttribute("data-schedule-block", "1");
+    expect(within(rumble as HTMLElement).getAllByText("21:00-22:00").length).toBeGreaterThan(0); // block time + the card's own
+    expect(rumble.querySelector("[data-schedule-start-label]")).toBeNull();
   });
 
   it("switches day; an all-rooms session spans the grid", async () => {
@@ -267,6 +338,25 @@ describe("ScheduleSection", () => {
     expect(within(dialog).queryByRole("button", { name: "Share" })).not.toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: "Download" })).toBeInTheDocument();
     expect(localStorage.getItem("schedule-share-name")).toBe("Ana");
+  });
+
+  it("draws the schedule's export logo on the story image instead of the page logo", async () => {
+    const user = userEvent.setup();
+    localStorage.setItem(scheduleBookmarksKey("s1"), JSON.stringify(["sat-a"]));
+    const withLogo = toSchedule({ days: [{ id: "sat", label: "Saturday" }], sessions: [{ id: "sat-a", dayId: "sat", title: "Hear it", artists: "", start: "10:00", roomId: ALL_ROOMS }], export_logo: "https://cdn.test/plain.png" });
+    URL.createObjectURL = vi.fn(() => "blob:story");
+    URL.revokeObjectURL = vi.fn();
+    render(
+      <div data-theme-root>
+        <ScheduleSection schedule={withLogo} sectionId="s1" shareImages={{ logo: "https://cdn.test/page.png", background: "https://cdn.test/hero.jpg" }} />
+      </div>,
+    );
+    await user.click(screen.getByRole("button", { name: "Share my schedule" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.type(within(dialog).getByRole("textbox", { name: "Your name" }), "Ana");
+    await user.click(within(dialog).getByRole("button", { name: "Create image" }));
+    await waitFor(() => { expect(renderStoryImage).toHaveBeenCalled(); });
+    expect(renderStoryImage).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.objectContaining({ logo: "https://cdn.test/plain.png" }));
   });
 
   it("lets me pick my team for the image: its background, emblem and colour", async () => {

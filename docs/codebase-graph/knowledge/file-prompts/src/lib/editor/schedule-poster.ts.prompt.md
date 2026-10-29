@@ -6,10 +6,14 @@
   "path": "src/lib/editor/schedule-poster.ts",
   "purpose": "Admin Instagram export: pure `layoutDayPoster` lays a day out as a timetable (SCHEDULE + day header; rows in plain time order, one per time slot = a time cell + one content cell per concurrent session side by side in room order via the public grid's `groupRows`; each cell: title, artists, muted 'place · track' line and the category as a coloured pill tag — right of a wide cell, under the text in a narrow one; logo/Powered-by footer) in exactly width×height — largest scale ≥ the readability floor, else paginated 'FRIDAY 1/2' — plus `renderDayPosters` that paints PNGs in the preview's document.",
   "confidence": "heuristic",
-  "reviewed_hash": "a675c655cadf",
+  "reviewed_hash": "6926fff3c702",
   "symbols": {
     "ARTISTS_FONT": {
       "purpose": "Artists font (lighter) at the current scale.",
+      "confidence": "verified"
+    },
+    "blocksHeight": {
+      "purpose": "Height of a page's blocks at scale k.s (block heights plus ROW_GAP between blocks).",
       "confidence": "verified"
     },
     "cellSlots": {
@@ -64,10 +68,6 @@
       "purpose": "Plan one table row at a scale: the slot's shared time (`rowTime`, ≤3 lines) and one content cell per session (`planCell`, wide only when alone); the row is as tall as its tallest cell.",
       "confidence": "verified"
     },
-    "rowsHeight": {
-      "purpose": "Height of a page's rows at a scale (rows and gaps).",
-      "confidence": "verified"
-    },
     "slugOf": {
       "purpose": "Filename-safe stem of an image label.",
       "confidence": "verified"
@@ -87,19 +87,23 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-poster.ts" language="ts" blast_radius="medium" current_hash="a675c655cadf" review_status="verified">
+<file_context path="src/lib/editor/schedule-poster.ts" language="ts" blast_radius="medium" current_hash="6926fff3c702" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - Editor-only (lib/editor), loaded on click from InstagramExport via dynamic import so it stays out of the initial editor chunk.
 - Layout follows last year's printed posts: title SCHEDULE, day below, then the table in plain time order (NO category bands — owner decision, PR after #588): rows of [time cell | content cell ×N], N = the sessions starting at the same time in different rooms (public grid's `groupRows` rule, room order), so three parallel workshops are ONE row; an all-rooms session or a second session in the same room starts a new row. The category is a coloured pill tag on the cell (like the visitor app's cards), the track goes in the muted 'place · track' line; festival identity (logo or name) lives in the footer.
 - Fit: one page at the largest scale in [MIN_SCALE, 1]; else greedy pages at the floor, regrown to the largest common scale keeping that page count. A page always holds at least one row and nothing is drawn past the footer limit. Top-aligned so the header is in the same place on every day's image.
+Staggered rows (2026-10-29): `dayRows` groups with `{ staggerMinutes: ROW_STAGGER_MAX_MINUTES }` like the app grid, so a session starting ≤30 min into a still-running row shares it. `planRow` builds the model row from the EARLIEST start (`modelRow`, room order ≠ time order), lowers a later cell by `rowOffsetMinutes × STAGGER_PX_PER_MINUTE` (3px/min at full scale, never under the start label's height) and raises an earlier-ending cell's bottom by `rowEndGapMinutes` (capped at ROW_END_GAP_MAX_MINUTES); the row height includes those edges, so pagination/fit account for them. In a misaligned row every cell prints its own time (CELL_TIME_FONT line under the artists) and a lowered cell prints its start time left-aligned in the gap above it; the time cell shows the row's first start only.
+Blocks: `dayBlocks` (PosterBlock = model rows in room order + shared `columns`) is the table/pagination unit; `dayRows` is kept for tests as the flattened rows. `planBlock` makes ONE time cell spanning the block (`blockTime`), lays each row on the block columns (`planRow` places a cell in its room's slot, empty slots undrawn) and lets a chained row rise by `rowRiseMinutes`. NO small start labels above cells (owner, 2026-10-29): instead `timeMarks` splits the block's time column into one segment per distinct start (`TimeMark` y/h block-relative, from where those cells begin to the next start; a lone synchronized row keeps one segment with its time), drawn as separate rounded cells with a CELL_GAP between, text centred and skipped when the segment is shorter than it — never split a block across pages.
+Footer (2026-10-29): left = `sources.logo` (the panel passes `export_logo` || page.logo) in LOGO_BOX 320×170 (`geometry(size, hasLogo)` lowers the table limit); right = SDC_LOGO `/branding/sdc-logo.png` (the app footer's wordmark, image key "poweredBy") in SDC_LOGO_BOX 240×96, bottom-aligned with the left logo. The "Powered by Social Dance Central" text is gone (owner request); the share image (schedule-share-image) still has its own powered-by line.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] posterDate (exported) — "27 NOVEMBER" for an ISO `YYYY-MM-DD` day date; "" when there is none. [docstring]
+- [fn] dayBlocks (exported) — The day's blocks in time order: the public grid's concurrency rule (same start — or a start up to 30 min into a still-running row — in different rooms shares a row; an all-rooms session is alone), overlapping staggere… [docstring]
 - [fn] dayRows (exported) — The day's rows in time order: `groupRows` (same start, different rooms share a row; all-rooms alone) then `rowItemsByRoom`; categories never split the table. [verified]
 - [fn] ellipsize — Cut text to a width with an ellipsis; unchanged when it fits. [verified]
 - [fn] clamp — At most `max` lines (last gets an ellipsis when text was dropped) and every kept line cut to the width (a single long word in a narrow cell). [verified]
@@ -109,15 +113,18 @@
 - [fn] ARTISTS_FONT — Artists font (lighter) at the current scale. [verified]
 - [fn] META_FONT — Meta ('place · track') line font at the current scale. [verified]
 - [fn] PILL_FONT — Category pill label font at the current scale. [verified]
+- [fn] CELL_TIME_FONT — A cell's own time, printed only in a misaligned row (the time cell then shows the row's first start). [docstring]
 - [fn] lineH — Line height for a font size. [verified]
 - [fn] cellSlots — x/width of n content cells sharing the width right of the time cell equally (gap between; last absorbs rounding so the row ends at PAD+CONTENT_W). [verified]
 - [fn] pillOf — The session's category pill: label (ellipsized to the max width) in the resolved category colour, else the theme accent; none without a category. [verified]
 - [fn] metaOf — The muted meta line: place (only with several rooms or an own location) and track, joined with ' · '. [verified]
 - [fn] planCell — Wrap and clamp one session's content cell (title ≤4 lines, artists ≤2, meta 1) and place its pill: aside (≤ a third of the width) in a wide cell, stacked under the text in a narrow one. [verified]
 - [fn] planRow — Plan one table row at a scale: the slot's shared time (`rowTime`, ≤3 lines) and one content cell per session (`planCell`, wide only when alone); the row is as tall as its tallest cell. [verified]
+- [fn] timeMarks — The time column's segments. [docstring]
+- [fn] planBlock — Lay out one block: the rows stacked — a chained row rising into the one above by their time overlap, so in every room the two cards sit exactly their break apart — and the time column's segments beside them. [docstring]
 - [fn] geometry — Per-format safe areas: header top, footer baseline, content limit, logo box and day-label size. [verified]
 - [fn] layoutHeader — The header ("SCHEDULE", the day, its date), centred, from `geo.top`. [docstring]
-- [fn] rowsHeight — Height of a page's rows at a scale (rows and gaps). [verified]
+- [fn] blocksHeight — Height of a page's blocks at scale k.s (block heights plus ROW_GAP between blocks). [verified]
 - [fn] paginate — Greedy pagination at scale `k.s`: as many rows per page as fit under the header (always at least one). [docstring]
 - [fn] composePage — Paint ops for one page: backdrop, header, table, footer. [docstring]
 - [fn] layoutDayPoster (exported) — Lay out one day as exactly `size`-sized poster page(s). [docstring]
@@ -138,11 +145,19 @@
 - -> src/lib/public/schedule-canvas.ts::renderLayoutToPng (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::resolveCssColor (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::wrapText (calls, medium)
+- -> src/lib/public/schedule.ts::blockColumns (calls, medium)
+- -> src/lib/public/schedule.ts::blockTime (calls, medium)
+- -> src/lib/public/schedule.ts::groupBlocks (calls, medium)
 - -> src/lib/public/schedule.ts::groupRows (calls, medium)
+- -> src/lib/public/schedule.ts::roomColumn (calls, medium)
+- -> src/lib/public/schedule.ts::rowEndGapMinutes (calls, medium)
+- -> src/lib/public/schedule.ts::rowIsSynchronized (calls, medium)
 - -> src/lib/public/schedule.ts::rowItemsByRoom (calls, medium)
-- -> src/lib/public/schedule.ts::rowTime (calls, medium)
+- -> src/lib/public/schedule.ts::rowOffsetMinutes (calls, medium)
+- -> src/lib/public/schedule.ts::rowRiseMinutes (calls, medium)
 - -> src/lib/public/schedule.ts::sessionPlace (calls, medium)
 - -> src/lib/public/schedule.ts::sessionsForDay (calls, medium)
+- -> src/lib/public/schedule.ts::sessionTime (calls, medium)
 - -> src/lib/public/schedule-canvas.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 <!-- AUTO:END depends_on -->

@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule.ts",
   "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content (levels, teams with points, artist photos, display flags) and derive day order, grid rows, columns, labels, the initial day and the level/category filtering.",
   "confidence": "verified",
-  "reviewed_hash": "02fa65e994cd",
+  "reviewed_hash": "361833f49aff",
   "symbols": {
     "isRecord": {
       "purpose": "True for a plain (non-array) object.",
@@ -20,8 +20,16 @@
       "purpose": "Teams sorted by points, highest first; ties keep editor order.",
       "confidence": "verified"
     },
+    "rowEndGapMinutes": {
+      "purpose": "Minutes from a session's end to the latest known end in its row (0 when unknown); the app grid shortens the card's bottom by it.",
+      "confidence": "verified"
+    },
     "rowItemsByRoom": {
       "purpose": "A row's sessions in room order; the renderer gives each one an equal column (1 = full width, 2 = halves, 3 = thirds).",
+      "confidence": "verified"
+    },
+    "rowOffsetMinutes": {
+      "purpose": "Minutes from a row's start to a session's start (0 when equal/earlier/unknown); the app grid pushes a staggered card down by it.",
       "confidence": "verified"
     },
     "scheduleFromSections": {
@@ -30,6 +38,10 @@
     },
     "sessionArtists": {
       "purpose": "Artist photos for a session: splits its artist names on & , + / and, matches name/aliases case-insensitively, in written order, no repeats.",
+      "confidence": "verified"
+    },
+    "staggersInto": {
+      "purpose": "True when a session starts >0 and <limit minutes into the row while every row session is still running (known end after the start).",
       "confidence": "verified"
     },
     "str": {
@@ -43,12 +55,15 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="02fa65e994cd" review_status="verified">
+<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="361833f49aff" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and the editor's Schedule tab (ordering + labels). Exported sites render page JSON raw, so toSchedule is the tolerance layer for partial/legacy items. It also carries schedule-wide Teams & scores settings: `teamGlow` and the optional `competitionLogo` / `competitionLogoAlt` (blank = unset) that AppScoreboard draws under the cards. Artists carry `scale` (stored `size` percent / 100, default 1, clamped to ARTIST_SIZE_MIN–MAX = 50–200) so the renderer can size photos relative to one another.
 Levels (`levels`, PublicScheduleLevel: label + optional badge colour) are the original app's "Level"; a session's `levelId` is kept only when that level exists (like teamId). `showFilters` (stored `show_filters`, default true) toggles the public Level/Category filter row; `filterSessions` is the pure filter (unset = All; a session without a level/category only matches All).
+Row grouping: `groupRows` merges exact same-start sessions by default; with `{ staggerMinutes }` (the app grid passes ROW_STAGGER_MAX_MINUTES = 30) a session that starts up to 30 min (inclusive — Bachata Beyond staggers rooms by exactly 30 min) later while every session in the previous row is still running (known `end` after its start) joins that row too, so overlapping workshops in different rooms show as parallel cards; `rowOffsetMinutes` gives the renderer the gap to offset the later card's top and `rowEndGapMinutes` (to the row's latest known end) the gap to pull its bottom up, so both edges of a row reflect the real times. The Instagram poster (schedule-poster) passes the same option, so app and export agree. ROW_END_GAP_MAX_MINUTES (60) caps the drawn end gap in both renderers.
+Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts before the previous row's latest end (`rowOverlapMinutes` > 0) chains into the previous block; a synchronized row or a clean break starts a new one. Renderers label BLOCKS, not rows: `blockTime` = rowTime for a lone synchronized row, else "first start-latest end"; every row of a block is laid out on `blockColumns` (union of room columns) and a chained row rises into the one above by `rowRiseMinutes` (the time overlap, limited so no room's next card touches the card above; renderers add their start-label band above every card of a chained row, so the label needs no reserve here), so in every room two cards sit exactly their break apart ("continuous, not a jump").
+`exportLogo` (stored `export_logo`, trimmed, optional): the logo for the visitor's share image and the admin's Instagram export instead of the page logo — public (exported sites read it), unlike the editor-only `export_background`.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -66,9 +81,20 @@ Levels (`levels`, PublicScheduleLevel: label + optional badge colour) are the or
 - [fn] sessionTime (exported) — The time shown for a session: its label override, `start-end`, or `start`. [docstring]
 - [fn] roomColumn (exported) — 1-based grid column of a session's room (0 for an all-rooms session). [docstring]
 - [fn] columnCount (exported) — Number of room columns a day needs: the right-most room it uses (min 1). [docstring]
+- [fn] rowOffsetMinutes (exported) — Minutes from a row's start to a session's start (0 when equal/earlier/unknown); the app grid pushes a staggered card down by it. [verified]
+- [fn] rowEndGapMinutes (exported) — Minutes from a session's end to the latest known end in its row (0 when unknown); the app grid shortens the card's bottom by it. [verified]
+- [fn] staggersInto — True when a session starts >0 and <limit minutes into the row while every row session is still running (known end after the start). [verified]
 - [fn] groupRows (exported) — Group consecutive sessions into grid rows: sessions sharing a start time sit side by side, an all-rooms session always gets its own row, and a room never holds two cards in one row. [docstring]
+- [fn] rowStartMinutes (exported) — A row's start in minutes (see {@link sortMinutes}); undefined for an untimed row. [docstring]
+- [fn] rowEndMinutes (exported) — A row's latest known end in minutes; undefined when no session has an end. [docstring]
+- [fn] rowIsSynchronized (exported) — True when every session in the row starts together (a lone session does). [docstring]
+- [fn] rowOverlapMinutes (exported) — Minutes the previous row's latest end runs past the next row's start (0 when it ends first, or unknown). [docstring]
+- [fn] groupBlocks (exported) — Rows chained into blocks, the unit the renderers label: a staggered row (its sessions do not all start together) that starts before the previous row's latest end continues that row's block, so back-to-back staggered s… [docstring]
+- [fn] blockTime (exported) — The time on top of a block: a lone synchronized row keeps {@link rowTime}; a staggered or chained block shows its span, first start to latest end ("18:00-20:45"), each card then printing its own time. [docstring]
+- [fn] blockColumns (exported) — The room columns a block uses (see {@link roomColumn}), ascending; every row of the block is laid out on them. [docstring]
+- [fn] rowRiseMinutes (exported) — How many minutes the next row of a block may rise into the previous one so that, in every room, the two cards sit exactly their break apart: the rows' time overlap, limited so no room's next card touches its previous … [docstring]
 - [fn] rowItemsByRoom (exported) — A row's sessions in room order; the renderer gives each one an equal column (1 = full width, 2 = halves, 3 = thirds). [verified]
-- [fn] rowTime (exported) — A row's time label: the shared full time when every item agrees, else the start. [docstring]
+- [fn] rowTime (exported) — A row's time label: the shared full time when every item agrees, else the row's start. [docstring]
 - [fn] sessionPlace (exported) — Where a session happens: its location override, the all-rooms label, or its room. [docstring]
 - [fn] localIsoDate (exported) — Local `YYYY-MM-DD` for a date (not UTC — the festival day is the visitor's day). [docstring]
 - [fn] initialDayId (exported) — The day to open on: today's festival day if there is one, else the first day. [docstring]
@@ -103,10 +129,13 @@ Levels (`levels`, PublicScheduleLevel: label + optional badge colour) are the or
 - <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
 - <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
 - <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::dayRows (calls, medium)
+- <- src/lib/editor/schedule-poster.ts::dayBlocks (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::metaOf (calls, medium)
+- <- src/lib/editor/schedule-poster.ts::planBlock (calls, medium)
+- <- src/lib/editor/schedule-poster.ts::planCell (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::planRow (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::renderDayPosters (calls, medium)
+- <- src/lib/editor/schedule-poster.ts::timeMarks (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::layoutStory (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::myScheduleDays (calls, medium)
 - <- src/components/editor/panels/schedule/InstagramExport.tsx (imports, medium)
@@ -141,12 +170,13 @@ Levels (`levels`, PublicScheduleLevel: label + optional badge colour) are the or
 - Pure + export-safe (src/lib/public, auto-collected); type-only imports.
 - Times before 06:00 sort after midnight (DAY_ROLLOVER_MINUTES); an untimed session inherits the sort key of the session before it, so authored placement is kept.
 - A session whose roomId is unknown/missing resolves to ALL_ROOMS (spans every column) instead of disappearing.
-- groupRows never puts two cards in one room column and never shares a row with an all-rooms session.
+- groupRows never puts two cards in one room column and never shares a row with an all-rooms session; a staggered merge (opt-in) requires offset in (0, staggerMinutes] AND a known end on every row session that is after the new start — an open-ended session never gets a staggered neighbour. Only the LAST row is considered (consecutive grouping).
 - initialDayId compares LOCAL dates (localIsoDate), not UTC.
 - Teams: `teams` normalize with fullName falling back to name; a session's teamId is kept only when that team exists.
 - scheduleFromSections picks the FIRST schedule section by sort_order — the page's single festival data source for the Teams and Session list sections.
 - toSessionListItems drops unknown kinds.
 - Generic, event-agnostic model. Teams are an optional layer on top of the schedule (empty `teams` = feature off). `team_glow` (default false) opts into halos and pulsing emblems.
+- groupBlocks only chains STAGGERED rows: a synchronized row always starts a block, even when it overlaps the previous one (owner: "until the next time all workshops start together").
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

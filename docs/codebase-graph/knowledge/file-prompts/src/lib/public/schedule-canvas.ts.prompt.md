@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule-canvas.ts",
   "purpose": "Canvas 2D primitives shared by every schedule image (visitor story and admin day posters): draw-op types, text wrapping, theme reading from the themed root, CORS-safe image loading with a cache-busting param, font preloading with sample text under a timeout, uniform op scaling, painter and PNG encoding on a post-font-load canvas.",
   "confidence": "heuristic",
-  "reviewed_hash": "ff8edfe84d27",
+  "reviewed_hash": "e4baa7dc4800",
   "symbols": {
     "canvasFont": {
       "purpose": "CSS font shorthand for a canvas context (weight, px size, family).",
@@ -47,13 +47,14 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-canvas.ts" language="ts" blast_radius="medium" current_hash="ff8edfe84d27" review_status="verified">
+<file_context path="src/lib/public/schedule-canvas.ts" language="ts" blast_radius="medium" current_hash="e4baa7dc4800" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - Export-safe (public lib): used by the share image on exported sites and, via `lib/editor/schedule-poster.ts`, by the admin export.
 - `loadImage` requests remote images with `cors=1` appended so a browser-cached copy from a pre-CORS no-`crossOrigin` load (no ACAO header) cannot fail or taint the canvas.
 - `renderLayoutToPng` measures and paints on a canvas created AFTER `loadLayoutFonts` settles: WebKit keeps a context's first resolution of a font string, so a context that measured before the load keeps the fallback face's metrics while painting with the web font (misaligned text). `loadLayoutFonts` passes the drawn text as the sample (WebKit 27 fetches only the unicode-range subsets the DOM needs) and gives up after FONT_LOAD_TIMEOUT_MS so a face that never settles can't leave a dialog on "Creating…".
+`POWERED_BY_LOGO` now points at the SDC WORDMARK (/branding/sdc-logo.png, 1920×901), shared by the share image and the Instagram poster footers; the symbol (/branding/sdc-symbol.png) is no longer used by the canvases.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -91,14 +92,15 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::ARTISTS_FONT (calls, medium)
+- <- src/lib/editor/schedule-poster.ts::CELL_TIME_FONT (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::composePage (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::layoutHeader (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::META_FONT (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::PILL_FONT (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::planCell (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::planRow (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::renderDayPosters (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::TIME_FONT (calls, medium)
+- <- src/lib/editor/schedule-poster.ts::timeMarks (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::TITLE_FONT (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::layoutStory (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::renderStoryImage (calls, medium)

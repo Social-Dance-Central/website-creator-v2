@@ -240,6 +240,77 @@ describe("layoutDayPoster: structure", () => {
     expect(textOf(ops)).toEqual(expect.arrayContaining(["Room 1", "Room 2", "Room 3"]));
   });
 
+  it("shares a row with a session starting ≤30 min into it: its cell lowered, an earlier end raised, the time column split per start", () => {
+    const ops = pageOps(build([
+      { id: "a", title: "Boost", artists: "Aaron", start: "18:00", end: "19:00", roomId: "r2", categoryId: "ws" },
+      { id: "b", title: "Add Dance", artists: "Diego", start: "18:30", end: "19:30", roomId: "r1", categoryId: "ws" },
+      { id: "c", title: "Rumble", artists: "Mads", start: "21:00", end: "22:00", roomId: "r1", categoryId: "ws" },
+    ]));
+    expect(dayRows(build([
+      { id: "a", title: "A", start: "18:00", end: "19:00", roomId: "r2" },
+      { id: "b", title: "B", start: "18:30", end: "19:30", roomId: "r1" },
+      { id: "c", title: "C", start: "19:01", end: "20:00", roomId: "r2" },
+    ])).map((r) => r.map((x) => x.id))).toEqual([["b", "a"], ["c"]]);
+    const all = cells(ops);
+    // Time column [18:00 | 18:30] + Add Dance (r1) + Boost (r2); then [time | Rumble].
+    expect(all).toHaveLength(6);
+    const [mark1, mark2, lowered, early] = all;
+    if (!mark1 || !mark2 || !lowered || !early) throw new Error("cells");
+    // The later start sits 30 min × 3px lower; the earlier end stops 30 min × 3px short of the row bottom.
+    expect(early.y).toBe(mark1.y);
+    expect(lowered.y).toBe(early.y + 90);
+    expect(early.y + early.h).toBe(lowered.y + lowered.h - 90);
+    // The legend: "18:00" from the top to where the 18:30 cell begins, "18:30" from there to the bottom (a cell gap between).
+    expect(mark1.y + mark1.h).toBe(lowered.y - 5);
+    expect(mark2.y).toBe(lowered.y + 5);
+    expect(mark2.y + mark2.h).toBe(lowered.y + lowered.h);
+    const t = texts(ops);
+    const mark = (text: string) => t.find((x) => x.text === text && x.align === "center" && x.x === mark1.x + mark1.w / 2);
+    expect(mark("18:00")?.y).toBeLessThan(mark1.y + mark1.h);
+    expect(mark("18:30")?.y).toBeGreaterThan(mark2.y);
+    expect(textOf(ops)).not.toContain("18:00-19:30");
+    // No small start labels above the cells; each cell prints its own time.
+    expect(t.some((x) => x.align === "left" && x.text === "18:30")).toBe(false);
+    expect(textOf(ops)).toEqual(expect.arrayContaining(["18:30-19:30", "18:00-19:00"]));
+    expect(t.filter((x) => x.text === "21:00-22:00")).toHaveLength(1);
+  });
+
+  it("chains overlapping staggered rows into one block: a time legend per start, shared room columns, the next row rising by the overlap", () => {
+    // Bachata Beyond Friday: rooms staggered by 30 min, slots 15 min apart, then a clean break.
+    const ops = pageOps(build([
+      { id: "boost", title: "Boost", artists: "Aaron", start: "18:00", end: "19:00", roomId: "r2", categoryId: "ws" },
+      { id: "dance", title: "Add Dance", artists: "Diego", start: "18:30", end: "19:30", roomId: "r1", categoryId: "ws" },
+      { id: "move", title: "Movement", artists: "Ale", start: "19:15", end: "20:45", roomId: "r2", categoryId: "ws" },
+      { id: "touch", title: "Touch", artists: "Lisa", start: "19:45", end: "20:45", roomId: "r1", categoryId: "ws" },
+      { id: "rumble", title: "Rumble", artists: "Mads", start: "21:00", end: "22:00", roomId: "r1", categoryId: "ws" },
+    ]));
+    const all = cells(ops);
+    // [18:00 | 18:30 | 19:15 | 19:45] + Add Dance, Boost, Touch, Movement; then [time | Rumble]: 4 + 4 + 2 cells.
+    expect(all).toHaveLength(10);
+    const [m1, m2, m3, m4, dance, boost, touch, move, time2] = all;
+    if (!m1 || !m2 || !m3 || !m4 || !dance || !boost || !touch || !move || !time2) throw new Error("cells");
+    expect(textOf(ops)).toEqual(expect.arrayContaining(["18:00", "18:30", "19:15", "19:45", "21:00-22:00", "18:00-19:00", "19:15-20:45"]));
+    expect(textOf(ops)).not.toContain("18:00-20:45");
+    // The legend tiles the block: each segment starts where its cells start (a cell gap between segments).
+    expect(m1.y).toBe(boost.y);
+    expect(m2.y).toBe(dance.y + 5);
+    expect(m3.y).toBe(move.y + 5);
+    expect(m4.y).toBe(touch.y + 5);
+    expect(m4.y + m4.h).toBe(touch.y + touch.h);
+    // Room 1 keeps the left slot in both rows, room 2 the right one.
+    expect(dance.x).toBe(touch.x);
+    expect(boost.x).toBe(move.x);
+    expect(time2.y).toBeGreaterThan(m4.y + m4.h);
+    // Each room's two cards sit exactly their 15-min break apart (3px/min): the second row rose by the 15-min overlap.
+    expect(move.y - (boost.y + boost.h)).toBe(45);
+    expect(touch.y - (dance.y + dance.h)).toBe(45);
+    // Segment texts are centred in their segment.
+    const mark = (text: string) => texts(ops).find((x) => x.text === text && x.align === "center" && x.x === m1.x + m1.w / 2);
+    expect(mark("19:15")?.y).toBeGreaterThan(m3.y);
+    expect(mark("19:15")?.y).toBeLessThan(m3.y + m3.h);
+    expect(texts(ops).some((x) => x.align === "left" && /^\d\d:\d\d$/.test(x.text))).toBe(false);
+  });
+
   it("keeps an all-rooms session and a second session in the same room on their own rows; different categories do share one", () => {
     const ops = pageOps(build([
       { id: "a", title: "A", start: "10:00", roomId: "r1", categoryId: "ws" },
@@ -312,15 +383,23 @@ describe("layoutDayPoster: structure", () => {
     expect(place?.align).toBe("center");
   });
 
-  it("puts the logo (else the name) on the footer's left and Powered by + the SDC symbol on its right", () => {
-    const withLogo = pageOps({ ...build(many(2)), images: { logo: { width: 400, height: 100 }, poweredBy: { width: 64, height: 64 } } });
+  it("puts the logo (else the name) on the footer's left and the Social Dance Central logo on its right", () => {
+    const withLogo = pageOps({ ...build(many(2)), images: { logo: { width: 400, height: 100 }, poweredBy: { width: 1920, height: 901 } } });
     const logo = withLogo.find((op) => op.kind === "image" && op.key === "logo");
     expect(logo && logo.kind === "image" ? logo.x : 0).toBe(72);
+    // The logo is drawn full size — about 30% of the width (a 4:1 logo fills the 320px box) — and the table stops above it.
+    expect(logo && logo.kind === "image" ? [logo.w, logo.h] : []).toEqual([320, 80]);
+    const tall = pageOps({ ...build(many(2)), images: { logo: { width: 502, height: 287 } } }).find((op) => op.kind === "image" && op.key === "logo");
+    expect(tall && tall.kind === "image" ? tall.h : 0).toBe(170);
+    const logoTop = (tall && tall.kind === "image" ? tall.y : 0);
+    for (const op of pageOps({ ...build(many(12)), images: { logo: { width: 502, height: 287 } } })) {
+      if (op.kind === "rect") expect(op.y + op.h).toBeLessThanOrEqual(logoTop - 24 + 1);
+    }
     expect(textOf(withLogo)).not.toContain("FEST 2026");
-    expect(withLogo.some((op) => op.kind === "image" && op.key === "poweredBy")).toBe(true);
-    const powered = texts(withLogo).find((x) => x.text === "Powered by Social Dance Central");
-    expect(powered?.align).toBe("right");
-    expect(powered?.x).toBe(1080 - 72);
+    // The SDC logo (the app footer's) sits bottom right, bottom-aligned with the page logo; no "Powered by" text.
+    const sdc = withLogo.find((op) => op.kind === "image" && op.key === "poweredBy");
+    expect(sdc && sdc.kind === "image" ? [sdc.x + sdc.w, sdc.h, sdc.y + sdc.h] : []).toEqual([1080 - 72, 96, (logo && logo.kind === "image" ? logo.y + logo.h : 0)]);
+    expect(textOf(withLogo).some((x) => x.startsWith("Powered by"))).toBe(false);
   });
 
   it("uses the uploaded background under the share image's scrim, else the theme gradient", () => {

@@ -1,8 +1,8 @@
 /**
  * @file InstagramExport.tsx
  * @description Body of the Schedule tab's "Instagram export" group: the admin picks
- * a background photo (stored in the schedule section as `export_background`), a
- * format (Story 1080×1920 or Post 1080×1350) and the days, then creates one poster
+ * a background photo (stored in the schedule section as `export_background`), an
+ * optional logo for the images (`export_logo`, else the page logo), a format (Story 1080×1920 or Post 1080×1350) and the days, then creates one poster
  * image per day (more than one when a day is too long to stay readable on a single
  * image) and downloads them one by one or all at once, or shares them where the
  * device supports sharing files. The poster renderer is heavy (canvas layout, fonts)
@@ -30,6 +30,9 @@ interface InstagramExportProps {
   /** The saved background photo URL ("" = none → theme gradient). */
   background: string;
   onBackgroundChange: (url: string) => void;
+  /** The saved export-only logo URL ("" = none → the page logo). */
+  exportLogo: string;
+  onLogoChange: (url: string) => void;
   /** App / festival name (the footer's left side when there is no logo). */
   appName: string;
   logo?: string;
@@ -53,7 +56,7 @@ function triggerDownload(result: Result) {
 }
 
 export function InstagramExport({
-  pageId, pageSlug, schedule, background, onBackgroundChange, appName, logo,
+  pageId, pageSlug, schedule, background, onBackgroundChange, exportLogo, onLogoChange, appName, logo,
 }: InstagramExportProps) {
   const { t } = useTranslation("editor");
   const [format, setFormat] = useState<PosterFormat>("post");
@@ -131,6 +134,15 @@ export function InstagramExport({
       />
       <p className="text-[11.5px] text-chrome-ink-3">
         {t("Shown under a dark tint so the sessions stay readable. Without one, the images use your theme's gradient.")}
+      </p>
+      <ImageUpload
+        label={t("Logo")}
+        value={exportLogo}
+        onChange={(url) => { onLogoChange(url); }}
+        pageId={pageId}
+      />
+      <p className="text-[11.5px] text-chrome-ink-3">
+        {t("Drawn at the bottom left of the images. Without one, your page logo is used.")}
       </p>
 
       <FieldRow label={t("Format")}>

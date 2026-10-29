@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/InstagramExport.tsx",
   "purpose": "Body of the Schedule tab's Instagram export group: background upload (export_background), Story/Post format, per-day chips, create (lazy-imported renderer), thumbnails with download / share and Download all.",
   "confidence": "heuristic",
-  "reviewed_hash": "8e81089aa42d",
+  "reviewed_hash": "3c3c661a1e0d",
   "symbols": {
     "InstagramExport": {
       "purpose": "Controls and results for the per-day Instagram images; clears results when background, format or days change.",
@@ -23,12 +23,13 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/InstagramExport.tsx" language="tsx" blast_radius="medium" current_hash="8e81089aa42d" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/InstagramExport.tsx" language="tsx" blast_radius="medium" current_hash="3c3c661a1e0d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - The renderer (`lib/editor/schedule-poster`) is `await import()`ed in the click handler. It needs the preview's themed root (`findPreviewThemeRoot`); with no preview mounted the admin is asked to open it (no silent fallback to the editor window's chrome theme/fonts).
 - Footer address comes from the page's canonical URL; omitted when unset. Share buttons only where `navigator.canShare({files})`.
+`exportLogo`/`onLogoChange` (2026-10-29): a second ImageUpload ("Logo") stores `export_logo` on the schedule section; the panel resolves `logo = export_logo || page.logo` before passing it, so the poster never sees both. Use case: a logo variant without a tagline ("presents") for the images.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

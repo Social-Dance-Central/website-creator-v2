@@ -6,7 +6,7 @@
   "path": "src/pages/DevEditorPreview.tsx",
   "purpose": "Mount EditorLayout with an in-memory sample page for DEV-only visual inspection of editor chrome without Supabase auth.",
   "confidence": "verified",
-  "reviewed_hash": "4367ae08ffe5",
+  "reviewed_hash": "27ed4c5cb9e1",
   "symbols": {
     "DevEditorPreview": {
       "purpose": "default export dev harness component",
@@ -19,12 +19,13 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" blast_radius="low" current_hash="4367ae08ffe5" review_status="verified">
+<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" blast_radius="low" current_hash="27ed4c5cb9e1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - This route is gated behind `import.meta.env.DEV` in App.tsx and is unreachable in production builds.
 - The SAMPLE_PAGE fixture intentionally uses a non-blue (forest-green) theme to exercise the card glow color-tracking fix.
+`?page_url=<url>` (2026-10-29): fetches a page export (`{ page }` or a bare page) and replaces the sample page in the store once loaded — drop a real export under git-ignored `.context/` (Vite serves it at `/.context/<file>`) to check a change against real festival data, e.g. `?app=1&tab=schedule&slug=workshops&page_url=/.context/x.json`.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -33,7 +34,7 @@
 - [fn] buildGallerySection — Perf harness: append `?gallery=600` (optionally `&layout=masonry|grid|justified|strip` and `&fit=contain|cover`) to inject a large enhanced-gallery section so the progressive-loading / lazy-image behaviour can be eyeb… [docstring]
 - [fn] buildTicketTailorSection — Perf harness: append `?tickettailor=1` to inject a TicketTailor section below the existing sample sections (so it starts below the fold) — used to eyeball the lazy, scroll-triggered widget-script injection (useInView … [docstring]
 - [fn] applyAppHarness — App-mode harness: append `?app=1` to turn the sample into a festival app with Teams & scores on — five menu pages (one external), a Workshops page holding a Schedule with three scored teams and two days of sessions (b… [docstring]
-- [fn] buildPageMenuDemo — Page-menu harness: `?pagemenu=1` adds an "Info" page with "Venue" and "FAQ" sub-pages. [docstring]
+- [fn] buildPageMenuDemo — Real-page harness: `?page_url=<url>` replaces the sample with a page export (`{ page }`, as downloaded from the editor, or a bare page object) once it has loaded — e.g. [docstring]
 - [fn] DevEditorPreview (exported) — default export dev harness component [verified]
 <!-- AUTO:END owns -->
 </owns>

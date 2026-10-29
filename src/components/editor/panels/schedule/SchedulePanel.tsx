@@ -127,6 +127,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
   };
 
   const exportBackground = typeof raw.export_background === "string" ? raw.export_background : "";
+  const exportLogo = typeof raw.export_logo === "string" ? raw.export_logo : "";
   const editingSession = content.sessions.find((s) => s.id === editingSessionId);
   if (editingSession) {
     return (
@@ -674,8 +675,10 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
             schedule={teamsOn ? schedule : { ...schedule, teams: [] }}
             background={exportBackground}
             onBackgroundChange={(url) => { update({ export_background: url }); }}
+            exportLogo={exportLogo}
+            onLogoChange={(url) => { update({ export_logo: url }); }}
             appName={app.name}
-            logo={page.logo}
+            logo={exportLogo || page.logo}
           />
         </PanelGroup>
       </PanelList>
