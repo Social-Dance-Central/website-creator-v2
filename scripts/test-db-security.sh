@@ -105,4 +105,14 @@ wait "$db_test_writer_pid" || {
 }
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/concurrent-section-assertions.sql"
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/collab-authority.sql"
+
+# Festival app-backend schema (supabase-app/): its own database in the same
+# disposable cluster, never mixed with the editor schema. setup.sql runs twice
+# because admins may paste it again; it must be idempotent.
+"${db_test_psql[@]}" -c "CREATE DATABASE app_test"
+db_test_app_psql=("${db_test_psql[@]:0:${#db_test_psql[@]}-1}" app_test)
+"${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/bootstrap.sql"
+"${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
+"${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
+"${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/rls.sql"
 echo "Database security tests passed (disposable PostgreSQL cluster)."

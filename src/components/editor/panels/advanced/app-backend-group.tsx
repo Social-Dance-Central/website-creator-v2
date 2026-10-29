@@ -1,0 +1,435 @@
+/**
+ * @file app-backend-group.tsx
+ * @description Builds AdvancedPanel's "App backend" PanelGroup (admin-only, shown
+ * only in app mode): connects a festival app to its OWN Supabase project
+ * (supabase-app/README.md). The page stores only the public half — project URL,
+ * anon key, push public key (all admin-only on the collab server); secrets never
+ * touch the editor:
+ * - push keys are generated in the browser (WebCrypto) and the private key is
+ *   shown once for the admin to copy into the published app's Railway variables;
+ * - the service key is pasted straight into Railway;
+ * - "Check setup" asks the PUBLISHED app (`/api/v1/app-backend/health`) from the
+ *   browser — no editor-server proxy, so no SSRF surface and no editor dependency.
+ * Returned as a plain `<PanelGroup>` element for the same reason as
+ * `ownership-group.tsx`; the stateful body is a component.
+ */
+import { useEffect, useState } from "react";
+import { CheckCircle2, CircleDashed, Copy, ExternalLink, KeyRound, Loader2, ServerCog, XCircle, AlertTriangle } from "lucide-react";
+import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { PanelGroup, PanelEyebrow } from "@/components/editor/shared/PanelGroup";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { i18nextEditor } from "@/i18n/i18n";
+import { useAuthStore } from "@/store/auth-store";
+import { classifySupabaseKey, isPublicAnonKey, isVapidPublicKey, parseAppBackendUrl } from "@shared/app-backend";
+import { withFirstOrganizer } from "@/lib/editor/app-backend-setup";
+import { generateVapidKeyPair, type VapidKeyPair } from "@/lib/editor/vapid-keys";
+import type { Page } from "@/types";
+
+const t = (key: string, options?: Record<string, unknown>) => i18nextEditor.t(key, options);
+const SUPABASE_DASHBOARD = "https://supabase.com/dashboard";
+const allowLocalDev = import.meta.env.DEV;
+
+export function buildAppBackendGroup(page: Page, updatePage: (updates: Partial<Page>) => void) {
+  const url = parseAppBackendUrl(page.app_backend_url ?? "", { allowLocalDev });
+  return (
+    <PanelGroup
+      key="app-backend"
+      id="app-backend"
+      title={t("App backend")}
+      summary={url.ok ? new URL(url.origin).hostname.split(".")[0] ?? t("Connected") : t("Not connected")}
+      icon={ServerCog}
+    >
+      <AppBackendSettings page={page} updatePage={updatePage} />
+    </PanelGroup>
+  );
+}
+
+function copy(text: string, done: string): void {
+  void navigator.clipboard.writeText(text).then(
+    () => { toast.success(done); },
+    () => { toast.error(t("Couldn't copy to the clipboard")); },
+  );
+}
+
+function urlError(raw: string): string | undefined {
+  const result = parseAppBackendUrl(raw, { allowLocalDev });
+  if (result.ok || result.reason === "empty") return undefined;
+  if (result.reason === "has_path") return t("Use only the project address, without a path: https://<ref>.supabase.co");
+  return t("Enter the project URL from Supabase → Project Settings → API: https://<ref>.supabase.co");
+}
+
+function anonKeyError(raw: string): string | undefined {
+  if (!raw.trim() || isPublicAnonKey(raw)) return undefined;
+  if (classifySupabaseKey(raw) === "secret") {
+    return t("This is a SECRET key. Never paste it here: this value is published with the app. Use the anon / publishable key.");
+  }
+  return t("This doesn't look like a Supabase anon / publishable key.");
+}
+
+function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (updates: Partial<Page>) => void }) {
+  const email = useAuthStore((state) => state.user?.email ?? null);
+  const [setupSql, setSetupSql] = useState<string | null>(null);
+  const [urlDraft, setUrlDraft] = useState(page.app_backend_url ?? "");
+  const [keyDraft, setKeyDraft] = useState(page.app_backend_anon_key ?? "");
+  const [pendingKeys, setPendingKeys] = useState<VapidKeyPair | null>(null);
+  const [confirmRegenerate, setConfirmRegenerate] = useState(false);
+
+  // Follow remote edits (another admin, undo) while the field isn't being edited.
+  useEffect(() => { setUrlDraft(page.app_backend_url ?? ""); }, [page.app_backend_url]);
+  useEffect(() => { setKeyDraft(page.app_backend_anon_key ?? ""); }, [page.app_backend_anon_key]);
+
+  // The setup SQL is a lazy chunk, loaded when this group opens so the copy
+  // itself stays synchronous (clipboard writes need the click's user activation).
+  useEffect(() => {
+    let active = true;
+    void import("../../../../../supabase-app/setup.sql?raw").then((mod) => { if (active) setSetupSql(mod.default); });
+    return () => { active = false; };
+  }, []);
+
+  const pushKey = page.app_push_public_key ?? "";
+  const hasPushKeys = isVapidPublicKey(pushKey);
+
+  const generate = async () => {
+    try {
+      setPendingKeys(await generateVapidKeyPair());
+    } catch {
+      toast.error(t("This browser couldn't generate push keys."));
+    }
+  };
+
+  const steps = [
+    t("Create a Supabase project for this festival."),
+    t("Turn on anonymous sign-ins (Authentication → Sign In / Providers) and keep Email on for organizers; add {{token}} to the Magic Link email template so organizers get a code.", { token: "{{ .Token }}" }),
+    t("Copy the setup SQL and run it in the project's SQL editor."),
+    t("Paste the project URL and the public (anon) key below."),
+    t("Generate push keys. Copy the private key and the project's service key into the app's Railway variables."),
+    t("Publish the site, then check the setup."),
+  ];
+
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-chrome-ink-3">
+        {t("The festival's own Supabase project stores attendees' push subscriptions, synced bookmarks, announcements and live scores. The editor keeps only public settings; secret keys go straight into the published app's Railway variables.")}
+      </p>
+      <a
+        href={SUPABASE_DASHBOARD}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1 text-xs font-semibold text-chrome-accent-ink hover:underline"
+      >
+        {t("Open the Supabase dashboard")}
+        <ExternalLink className="h-3 w-3" aria-hidden />
+      </a>
+      <ol className="list-decimal space-y-1 pl-5 text-xs text-chrome-ink-2">
+        {steps.map((step) => <li key={step}>{step}</li>)}
+      </ol>
+
+      <PanelEyebrow>{t("Database")}</PanelEyebrow>
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        className="w-full"
+        disabled={!setupSql}
+        onClick={() => { if (setupSql) copy(withFirstOrganizer(setupSql, email), t("Setup SQL copied")); }}
+      >
+        <Copy className="mr-2 h-4 w-4" aria-hidden />
+        {t("Copy setup SQL")}
+      </Button>
+      <p className="text-[11px] text-chrome-ink-3">
+        {email
+          ? t("Creates the tables with row-level security and makes {{email}} the first organizer (organizers sign in with an email code to post announcements).", { email })
+          : t("Creates the tables with row-level security. Edit the last line to add the first organizer's email.")}
+      </p>
+
+      <PanelEyebrow>{t("Connection (public)")}</PanelEyebrow>
+      <FieldRow label={t("Project URL")} help={t("Supabase → Project Settings → API.")} error={urlError(urlDraft)}>
+        <Input
+          value={urlDraft}
+          placeholder="https://abcdefghijklmnopqrst.supabase.co"
+          spellCheck={false}
+          autoComplete="off"
+          onChange={(e) => {
+            const value = e.target.value;
+            setUrlDraft(value);
+            const parsed = parseAppBackendUrl(value, { allowLocalDev });
+            if (parsed.ok) updatePage({ app_backend_url: parsed.origin });
+            else if (parsed.reason === "empty") updatePage({ app_backend_url: "" });
+          }}
+          onBlur={() => {
+            const parsed = parseAppBackendUrl(urlDraft, { allowLocalDev });
+            if (parsed.ok) setUrlDraft(parsed.origin);
+          }}
+        />
+      </FieldRow>
+      <FieldRow
+        label={t("Public (anon) key")}
+        help={t("The anon / publishable key. It is public and is published with the app.")}
+        error={anonKeyError(keyDraft)}
+      >
+        <Input
+          value={keyDraft}
+          placeholder="sb_publishable_…"
+          spellCheck={false}
+          autoComplete="off"
+          className="font-mono text-xs"
+          onChange={(e) => {
+            const value = e.target.value;
+            setKeyDraft(value);
+            // Never store a secret-shaped (or unrecognisable) key: it would be published.
+            if (isPublicAnonKey(value)) updatePage({ app_backend_anon_key: value.trim() });
+            else if (!value.trim()) updatePage({ app_backend_anon_key: "" });
+          }}
+          onBlur={() => { if (isPublicAnonKey(keyDraft)) setKeyDraft(keyDraft.trim()); }}
+        />
+      </FieldRow>
+
+      <PanelEyebrow>{t("Push keys")}</PanelEyebrow>
+      {pendingKeys ? (
+        <div role="alert" className="space-y-2 rounded-chrome border border-chrome-warn bg-chrome-warn-bg p-3 text-xs text-chrome-ink">
+          <p className="flex items-start gap-2 font-semibold text-chrome-warn">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            {t("Copy the private key into the app's Railway variables now. It is shown only once and is never saved.")}
+          </p>
+          <FieldRow label="VAPID_PRIVATE_KEY">
+            <Input readOnly value={pendingKeys.privateKey} className="font-mono text-xs" onFocus={(e) => { e.currentTarget.select(); }} />
+          </FieldRow>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              onClick={() => { copy(`VAPID_PRIVATE_KEY=${pendingKeys.privateKey}`, t("Private key copied")); }}
+            >
+              <Copy className="mr-2 h-4 w-4" aria-hidden />
+              {t("Copy for Railway")}
+            </Button>
+          </div>
+          <p className="text-chrome-ink-2">
+            {t("The public key is saved on this page and published with the app, so Railway only needs the private key.")}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => {
+                updatePage({ app_push_public_key: pendingKeys.publicKey });
+                setPendingKeys(null);
+                toast.success(t("Push public key saved. Publish the site after updating Railway."));
+              }}
+            >
+              {t("I saved it in Railway: use these keys")}
+            </Button>
+            <Button type="button" size="sm" variant="ghost" onClick={() => { setPendingKeys(null); }}>
+              {t("Discard")}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <p className="flex items-center gap-2 text-xs text-chrome-ink-2">
+            <KeyRound className="h-4 w-4 shrink-0 text-chrome-ink-3" aria-hidden />
+            {hasPushKeys
+              ? t("Public key {{prefix}}…", { prefix: pushKey.slice(0, 16) })
+              : t("No push keys yet.")}
+          </p>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            className="w-full"
+            onClick={() => { if (hasPushKeys) setConfirmRegenerate(true); else void generate(); }}
+          >
+            {hasPushKeys ? t("Regenerate push keys") : t("Generate push keys")}
+          </Button>
+        </>
+      )}
+      <AlertDialog open={confirmRegenerate} onOpenChange={setConfirmRegenerate}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("Regenerate push keys?")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("Every phone that already allowed notifications stops receiving them until the new private key is in Railway and the site is published again; attendees then have to allow notifications again.")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { void generate(); }}>{t("Regenerate")}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <PanelEyebrow>{t("Railway variables (published app)")}</PanelEyebrow>
+      <ul className="space-y-1 text-[11px] text-chrome-ink-2">
+        <li><code className="font-mono">APP_SUPABASE_SERVICE_KEY</code> — {t("the project's service_role / secret key (secret)")}</li>
+        <li><code className="font-mono">VAPID_PRIVATE_KEY</code> — {t("the push private key from above (secret)")}</li>
+        <li><code className="font-mono">VAPID_SUBJECT</code> — {t("optional contact, e.g. mailto:team@festival.com")}</li>
+      </ul>
+
+      <PanelEyebrow>{t("Check setup")}</PanelEyebrow>
+      <SetupCheck canonicalUrl={page.canonical_url ?? ""} />
+    </div>
+  );
+}
+
+// ── Check setup ────────────────────────────────────────────────────────────────
+
+type CheckStatus = "ok" | "fail" | "skip";
+interface CheckItem { id: string; status: CheckStatus; code: string; message: string; detail?: string }
+type CheckState =
+  | { status: "idle" }
+  | { status: "checking" }
+  | { status: "done"; items: CheckItem[] }
+  | { status: "error"; message: string };
+
+function siteOrigin(raw: string): string | null {
+  try {
+    const url = new URL(raw.trim());
+    return url.protocol === "https:" || url.protocol === "http:" ? url.origin : null;
+  } catch {
+    return null;
+  }
+}
+
+function isCheckItem(value: unknown): value is CheckItem {
+  if (typeof value !== "object" || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return typeof v.id === "string" && typeof v.code === "string" && typeof v.message === "string"
+    && (v.status === "ok" || v.status === "fail" || v.status === "skip")
+    && (v.detail === undefined || typeof v.detail === "string");
+}
+
+/** Translated label per checklist item (unknown ids keep the published app's id). */
+function itemLabel(id: string): string {
+  switch (id) {
+    case "config": return t("Backend settings in the published app");
+    case "service_key": return t("Service key (Railway)");
+    case "anon_key": return t("Public key");
+    case "anonymous_sign_ins": return t("Anonymous sign-ins");
+    case "email_sign_in": return t("Email sign-in for organizers");
+    case "schema": return t("Database schema");
+    case "rls": return t("Row-level security");
+    case "push_keys": return t("Push keys");
+    default: return id;
+  }
+}
+
+/** Translated guidance per outcome; falls back to the app's English message. */
+function itemMessage(item: CheckItem): string | null {
+  if (item.status === "ok") {
+    if (item.id === "config") return item.detail ?? null;
+    if (item.id === "schema" && item.detail) return t("Version {{version}}", { version: item.detail });
+    return null;
+  }
+  const detail = item.detail ?? "";
+  switch (`${item.id}:${item.code}`) {
+    case "config:not_configured": return t("Save the project URL and public key above (with app mode on), then publish again.");
+    case "service_key:missing": return t("Set APP_SUPABASE_SERVICE_KEY in the app's Railway variables, then redeploy.");
+    case "service_key:not_secret": return t("APP_SUPABASE_SERVICE_KEY holds a public key. Use the service_role / secret key.");
+    case "anonymous_sign_ins:disabled": return t("Turn on anonymous sign-ins in Supabase → Authentication → Sign In / Providers.");
+    case "anonymous_sign_ins:unknown": return t("Couldn't confirm. Check Supabase → Authentication → Sign In / Providers.");
+    case "email_sign_in:disabled": return t("Turn on the Email provider so organizers can sign in with a code.");
+    case "schema:missing":
+    case "rls:missing_tables":
+    case "rls:missing_function": return t("Run the setup SQL in the project's SQL editor.");
+    case "schema:outdated": return t("Run the latest setup SQL (the project is at version {{version}}).", { version: detail });
+    case "schema:newer": return t("Publish the site again: the project is at a newer version ({{version}}).", { version: detail });
+    case "rls:disabled": return t("Row-level security is off on: {{tables}}. Run the setup SQL again.", { tables: detail });
+    case "push_keys:missing_public": return t("Generate push keys above, then publish again.");
+    case "push_keys:missing_private": return t("Set VAPID_PRIVATE_KEY in the app's Railway variables, then redeploy.");
+    case "push_keys:invalid_private": return t("VAPID_PRIVATE_KEY is not a valid push private key.");
+    case "push_keys:mismatch": return t("VAPID_PRIVATE_KEY doesn't match this site's push public key. Use the pair from the same generation, then publish again.");
+    case "push_keys:invalid_subject": return t("VAPID_SUBJECT must be a mailto: address or an https:// URL.");
+  }
+  switch (item.code) {
+    case "rejected": return t("The project rejected this key.");
+    case "timeout":
+    case "network": return t("The project didn't answer.");
+    case "redirect":
+    case "http_error": return t("Unexpected answer from the project ({{detail}}).", { detail });
+    case "skipped": return t("Waiting on an item above.");
+    default: return item.message;
+  }
+}
+
+function SetupCheck({ canonicalUrl }: { canonicalUrl: string }) {
+  const [site, setSite] = useState(() => siteOrigin(canonicalUrl) ?? "");
+  const [state, setState] = useState<CheckState>({ status: "idle" });
+  const origin = siteOrigin(site);
+
+  const run = async () => {
+    if (!origin) return;
+    setState({ status: "checking" });
+    try {
+      const res = await fetch(`${origin}/api/v1/app-backend/health`, {
+        cache: "no-store",
+        credentials: "omit",
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (res.status === 429) { setState({ status: "error", message: t("Too many checks. Try again in a few minutes.") }); return; }
+      const body = (await res.json().catch(() => null)) as { items?: unknown } | null;
+      const items = Array.isArray(body?.items) ? body.items.filter(isCheckItem) : [];
+      if (!res.ok || items.length === 0) {
+        setState({ status: "error", message: t("This published site doesn't have the check yet. Publish it again, then retry.") });
+        return;
+      }
+      setState({ status: "done", items });
+    } catch {
+      setState({ status: "error", message: t("Couldn't reach the published site. Is it published at this address?") });
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <FieldRow
+        label={t("Published site address")}
+        help={t("The app checks its own setup. Defaults to the site's canonical URL (SEO).")}
+        error={site.trim() && !origin ? t("Enter the address, e.g. https://app.festival.com") : undefined}
+      >
+        <Input value={site} placeholder="https://app.festival.com" spellCheck={false} onChange={(e) => { setSite(e.target.value); }} />
+      </FieldRow>
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        className="w-full"
+        disabled={!origin || state.status === "checking"}
+        onClick={() => { void run(); }}
+      >
+        {state.status === "checking" && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}
+        {t("Check setup")}
+      </Button>
+      {state.status === "error" && <p role="alert" className="text-xs text-chrome-danger">{state.message}</p>}
+      {state.status === "done" && (
+        <ul className="space-y-1.5" aria-label={t("Setup checklist")}>
+          {state.items.map((item) => {
+            const message = itemMessage(item);
+            const Icon = item.status === "ok" ? CheckCircle2 : item.status === "fail" ? XCircle : CircleDashed;
+            const tone = item.status === "ok" ? "text-chrome-confirm" : item.status === "fail" ? "text-chrome-danger" : "text-chrome-ink-3";
+            return (
+              <li key={item.id} className="flex items-start gap-2 text-xs">
+                <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${tone}`} aria-label={item.status === "ok" ? t("Passed") : item.status === "fail" ? t("Failed") : t("Skipped")} />
+                <span>
+                  <span className="font-semibold text-chrome-ink">{itemLabel(item.id)}</span>
+                  {message && <span className="block break-words text-chrome-ink-3">{message}</span>}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}

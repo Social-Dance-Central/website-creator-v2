@@ -18,6 +18,7 @@ import {
   extractFormRecipients,
   stripFormSubmitOnlyFields,
   generateWebapp,
+  withPublicAppBackendFields,
 } from "../webapp-generator.js";
 
 describe("sanitizeForExport", () => {
@@ -227,9 +228,59 @@ describe("generateWebapp Railway deploy config (IaC, not legacy CaC)", () => {
       const iac = output.files.find((f) => f.path === ".railway/railway.ts");
       expect(iac?.content).toContain('from "railway/iac"');
       expect(iac?.content).toContain("defineRailway");
+      // The published app's secrets are preserved on apply (set by hand in Railway).
+      for (const name of ["APP_SUPABASE_SERVICE_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"]) {
+        expect(iac?.content).toContain(name + ": preserve()");
+      }
     } finally {
       rmSync(project, { recursive: true, force: true });
     }
+  });
+});
+
+describe("generateWebapp app backend (public settings only)", () => {
+  const REF_URL = "https://abcdefghijklmnopqrst.supabase.co";
+  async function serverJs(page: Record<string, unknown>): Promise<string> {
+    const project = mkdtempSync(join(tmpdir(), "app-backend-"));
+    try {
+      const output = await generateWebapp(
+        {
+          pageData: { id: "site", slug: "site", title: "App fixture", default_language: "en", sections: [], ...page },
+          supabaseUrl: "https://example.supabase.co",
+          supabaseAnonKey: "fixture",
+        },
+        project,
+      );
+      expect(output.success).toBe(true);
+      return output.files.find((f) => f.path === "server.js")?.content ?? "";
+    } finally {
+      rmSync(project, { recursive: true, force: true });
+    }
+  }
+
+  it("bakes the festival project's public URL + anon key for app sites", async () => {
+    const js = await serverJs({ app_mode: true, app_notifications: true, app_backend_url: REF_URL + "/", app_backend_anon_key: "sb_publishable_abc" });
+    expect(js).toContain('"url":"' + REF_URL + '"');
+    expect(js).toContain('"anonKey":"sb_publishable_abc"');
+    expect(js).toContain('"notifications":true');
+  });
+
+  it("never bakes a secret-shaped key, an invalid URL, or anything for a non-app site", async () => {
+    expect(await serverJs({ app_mode: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_secret_leak" })).toContain("const APP_BACKEND = {};");
+    expect(await serverJs({ app_mode: true, app_backend_url: "https://evil.example", app_backend_anon_key: "sb_publishable_abc" })).toContain("const APP_BACKEND = {};");
+    expect(await serverJs({ app_mode: false, app_backend_url: REF_URL, app_backend_anon_key: "sb_publishable_abc" })).toContain("const APP_BACKEND = {};");
+  });
+});
+
+describe("withPublicAppBackendFields (client pageData)", () => {
+  const url = "https://abcdefghijklmnopqrst.supabase.co";
+  it("keeps only validated public app-backend values", () => {
+    expect(withPublicAppBackendFields({ title: "x", app_backend_url: url + "/", app_backend_anon_key: "sb_publishable_a", app_push_public_key: "bad" }))
+      .toEqual({ title: "x", app_backend_url: url, app_backend_anon_key: "sb_publishable_a" });
+  });
+
+  it("drops every app-backend field when the key is secret-shaped", () => {
+    expect(withPublicAppBackendFields({ title: "x", app_backend_url: url, app_backend_anon_key: "sb_secret_leak" })).toEqual({ title: "x" });
   });
 });
 

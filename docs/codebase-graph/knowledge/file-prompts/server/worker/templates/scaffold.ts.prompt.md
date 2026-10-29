@@ -6,8 +6,12 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "283d8774d8f1",
+  "reviewed_hash": "e5b73a6f245c",
   "symbols": {
+    "AppBackendServerConfig": {
+      "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
+      "confidence": "verified"
+    },
     "AppBuildInfo": {
       "purpose": "Per-export facts baked into an app's index.html as window.__SDC_APP__: buildId, builtAt, liveScores.",
       "confidence": "verified"
@@ -147,7 +151,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="283d8774d8f1" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="e5b73a6f245c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -251,6 +255,7 @@ Read the maintained export-package manifest and lockfile; never inherit root dep
 - server.js `/api/live-scores` proxies LIVE_SCORES_URL (5th SCAFFOLD marker; "" → 404) with a 5s memo + one shared in-flight fetch and a `?b=` 10s bucket to bound CDN staleness; never-published → 204; upstream failure → last good copy; `Cache-Control: no-store`.
 - version.json is served `no-cache` alongside .html/sw.js/.webmanifest.
 - App mode with app_install_banner !== false (App mode admin setting): appHead captures beforeinstallprompt (preventDefault) into window.__sdcInstallPrompt for AppInstallBanner.
+- generateServerJs's 6th marker APP_BACKEND bakes only public values; the exported .railway/railway.ts preserve()s the app's secrets (APP_SUPABASE_SERVICE_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT) so a config apply never deletes them.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -273,6 +278,7 @@ Static/public template changes require republishing existing customer sites. Kee
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/worker/templates/__tests__/app-backend-health.test.ts
 - server/worker/templates/__tests__/business-type-parity.test.ts
 - server/worker/templates/__tests__/export-route-parity.test.ts
 - server/worker/templates/__tests__/generated-project.test.ts

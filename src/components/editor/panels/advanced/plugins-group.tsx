@@ -32,6 +32,13 @@ function pluginCopy(id: AppPluginId): { label: string; help: string } {
           "Visitors bookmark sessions to build their own schedule and share it as an Instagram story image.",
         ),
       };
+    case "notifications":
+      return {
+        label: i18nextEditor.t("Notifications"),
+        help: i18nextEditor.t(
+          "Announcements inbox, push notifications and reminders 10 minutes before bookmarked sessions. Needs the festival's app backend (App backend group below).",
+        ),
+      };
   }
 }
 

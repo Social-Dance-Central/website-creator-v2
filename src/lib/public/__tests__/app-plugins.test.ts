@@ -40,8 +40,23 @@ describe("app plugins", () => {
   });
 
   it("are admin-only on the collab server, like app mode itself", () => {
+    // Admin-only = app mode (+ its own Admin setting) + every plugin switch + the
+    // app backend's public settings — nothing more, nothing less.
+    const appMode = ["app_mode", "app_install_banner"];
+    const pluginSwitches = APP_PLUGINS.map((p) => p.field);
+    const appBackendPublicSettings = ["app_backend_url", "app_backend_anon_key", "app_push_public_key"];
     expect([...ADMIN_ONLY_PAGE_FIELDS].sort()).toEqual(
-      ["app_mode", "app_install_banner", ...APP_PLUGINS.map((p) => p.field)].sort(),
+      [...appMode, ...pluginSwitches, ...appBackendPublicSettings].sort(),
     );
+  });
+
+  it("keep the festival time zone editable by site owners (not admin-only)", () => {
+    expect(ADMIN_ONLY_PAGE_FIELDS.has("app_timezone")).toBe(false);
+  });
+
+  it("keep notifications off by default and only inside app mode", () => {
+    expect(isPluginEnabled({ app_mode: true }, "notifications")).toBe(false);
+    expect(isPluginEnabled({ app_mode: true, app_notifications: true }, "notifications")).toBe(true);
+    expect(isPluginEnabled({ app_mode: false, app_notifications: true }, "notifications")).toBe(false);
   });
 });

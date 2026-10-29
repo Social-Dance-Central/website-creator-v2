@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
   "purpose": "Wire advanced admin controls, including durable conflict-aware protected GitHub repository editing with Retry/Revert recovery.",
   "confidence": "verified",
-  "reviewed_hash": "ef695b8fdcf0",
+  "reviewed_hash": "a1016f85d334",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="ef695b8fdcf0" review_status="verified">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="a1016f85d334" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,7 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/panels/advanced/app-backend-group.tsx::buildAppBackendGroup (calls, medium)
 - -> src/components/editor/panels/advanced/app-mode-group.tsx::buildAppModeGroup (calls, medium)
 - -> src/components/editor/panels/advanced/clone-page-group.tsx::buildClonePageGroup (calls, medium)
 - -> src/components/editor/panels/advanced/collaborators-group.tsx::buildCollaboratorsGroup (calls, medium)
@@ -61,6 +62,7 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 - -> src/lib/supabase/queries.ts::stagePageGithubRepository (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> src/store/editor-store.shared.ts::isCollabEditor (calls, medium)
+- -> src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/app-mode-group.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/clone-page-group.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/collaborators-group.tsx (imports, medium)
@@ -73,9 +75,7 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 - -> src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/tracking-settings-groups.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/use-clone-page.ts (imports, medium)
-- -> src/components/editor/panels/advanced/use-collaborators.ts (imports, medium)
-- -> src/components/editor/panels/advanced/use-full-page-transfer.ts (imports, medium)
-- …and 10 more — query the graph parts for the full list
+- …and 12 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -107,6 +107,7 @@ Debounce repo names and cache probes by user/name. Bound requests and distinguis
 - Ownership transfer calls transferPageOwnership then updatePage({ owner_id }) locally on success to keep local state consistent without a full page reload.
 - GitHub repo check is debounced 500ms and cancelled on component unmount or repoName change to avoid stale responses. It always receives `page.id` so the server can enforce page-scoped repository authorization.
 - In collaboration mode the GitHub field loads separately from normalized storage into local component state and never enters the shared Y.Doc. Every change is synchronously staged in the protected-setting queue under the current auth user plus page, blur drains it through the authenticated admin RPC, and a failed blur reloads the authoritative value without overwriting newer typing. Missing auth never stages or synchronously throws from the input handler. Legacy mode only mirrors the field into the editor snapshot; its normal revision-checked full-page save persists the field, avoiding a side-write that would advance the database revision behind the editor baseline.
+- App mode on → Plugins and App backend groups (app-backend-group.tsx) follow the App mode group; both are hidden otherwise.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

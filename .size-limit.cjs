@@ -42,7 +42,13 @@ module.exports = [
     // +2 KB / +2 KB (2026-10-28): Install banner app plugin (phone-only install card,
     // 5 ui-strings × 8 languages, early beforeinstallprompt capture); local default
     // build 797.6 KB left too little room for CI's ~1.5-1.8 KB larger measurement.
-    limit: collaborationBuild ? "838 KB" : "802 KB",
+    // +16 KB / +17 KB (2026-10-29): festival app backend (N1) — Admin → App backend
+    // group (setup steps, public connection fields, browser VAPID generation, Check
+    // setup checklist), Settings → App time zone picker, ~90 es/en strings, and the
+    // lazily-loaded setup.sql chunk (~4.2 KB) for "Copy setup SQL". Measured locally
+    // against origin/main: 801.05 -> 814.49 KB / 837.64 -> 851.13 KB (+13.4 / +13.5);
+    // main already sat ~1 KB under (or, at CI's +1.5-1.8 KB, over) both caps.
+    limit: collaborationBuild ? "855 KB" : "818 KB",
   },
   {
     path: "dist/assets/*.css",

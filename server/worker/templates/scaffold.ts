@@ -10,6 +10,16 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getLogger } from "../../shared/logger.js";
 
+/** Public app-backend settings baked into server.js (see generateServerJs). */
+export interface AppBackendServerConfig {
+  url: string;
+  anonKey: string;
+  pushPublicKey: string;
+  notifications: boolean;
+  expectedSchemaVersion: number;
+  tables: readonly string[];
+}
+
 // Explicit, reviewed export manifest and lockfile. Never inherit new editor dependencies.
 const exportPackageDir = join(process.cwd(), "server/worker/export-package");
 export function generatePackageJson(): string {
@@ -63,6 +73,12 @@ export default defineRailway(() => {
       // Operator-set canonical-host redirect overrides — preserved on apply.
       CANONICAL_HOST: preserve(),
       CANONICAL_HOST_EXCLUDE: preserve(),
+      // Festival app backend (app mode; editor Admin -> App backend). Secrets set by
+      // hand in the Railway dashboard, never in the repo: the festival Supabase
+      // project's service key and the push (VAPID) private key; optional subject.
+      APP_SUPABASE_SERVICE_KEY: preserve(),
+      VAPID_PRIVATE_KEY: preserve(),
+      VAPID_SUBJECT: preserve(),
     },
   });
 
@@ -259,6 +275,9 @@ const EXPRESS_SERVER_TEMPLATE = EXPRESS_SERVER_RAW.slice(
  * address). An empty list means the site has no form recipient configured (no mail sent).
  * `liveScoresUrl` is the public media URL of the app's live scoreboard JSON, which
  * server.js proxies as `/api/live-scores`; "" (websites, Teams & scores off) disables it.
+ * `appBackend` is the festival app backend's PUBLIC config (project URL, anon key, VAPID
+ * public key, expected schema version + tables) for `/api/v1/app-backend/health`; `{}`
+ * (websites, no valid backend) reports "not configured". Never pass a secret here.
  */
 export function generateServerJs(
   canonicalHost = "",
@@ -266,12 +285,13 @@ export function generateServerJs(
   allowedRecipients: string[] = [],
   formConfigs: Record<string, Record<string, unknown>> = {},
   liveScoresUrl = "",
+  appBackend: AppBackendServerConfig | Record<string, never> = {},
 ): string {
   const normalizedRecipients = Array.from(
     new Set(allowedRecipients.map((e) => e.trim().toLowerCase()).filter(Boolean)),
   );
-  // Single pass over the template with one regex matching all five markers, substituted
-  // from a lookup table — defense-in-depth against marker re-scanning: five SEQUENTIAL
+  // Single pass over the template with one regex matching every marker, substituted
+  // from a lookup table — defense-in-depth against marker re-scanning: SEQUENTIAL
   // .replace() calls would each re-scan the growing string, so an earlier substituted
   // value that happens to contain a later marker's literal text (e.g. `/*SCAFFOLD:FORM_CONFIGS*/
   // {}`) would get hijacked and substituted again. Not reachable today (page_slug is
@@ -289,6 +309,7 @@ export function generateServerJs(
     ALLOWED_RECIPIENTS: JSON.stringify(normalizedRecipients),
     FORM_CONFIGS: JSON.stringify(formConfigs),
     LIVE_SCORES_URL: JSON.stringify(liveScoresUrl),
+    APP_BACKEND: JSON.stringify(appBackend),
   };
   return EXPRESS_SERVER_TEMPLATE.replace(
     /\/\*SCAFFOLD:(\w+)\*\/ (?:""|\[\]|\{\})/g,
