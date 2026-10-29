@@ -35,7 +35,7 @@
         "src/contexts/",
         "src/hooks/"
       ],
-      "node_count": 131,
+      "node_count": 132,
       "edge_count": 280
     },
     {
@@ -69,7 +69,7 @@
       "api_endpoint": 19,
       "class": 9,
       "file": 972,
-      "function": 1626
+      "function": 1627
     },
     "edges_by_relationship": {
       "calls": 2655,
