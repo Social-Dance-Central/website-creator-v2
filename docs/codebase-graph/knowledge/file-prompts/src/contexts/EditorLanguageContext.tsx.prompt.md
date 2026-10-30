@@ -125,6 +125,7 @@
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.floating-cta.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.page-title.test.tsx
+- src/components/editor/panels/sections/__tests__/use-section-detail-fields.test.tsx
 - src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx
 - src/contexts/__tests__/EditorLanguageContext.test.tsx
 <!-- AUTO:END test-files -->
