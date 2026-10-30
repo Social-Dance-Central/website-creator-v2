@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- src/components/public/PublicLanguageContext.tsx
 - src/components/public/sections/FormSection.tsx
 - src/types/index.ts
 <!-- AUTO:END covers -->

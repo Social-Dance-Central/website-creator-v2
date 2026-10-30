@@ -39,7 +39,8 @@ export type UiStringKey =
   | "installAppAndroid"
   | "installAppIos"
   | "installAppButton"
-  | "installAppDismiss";
+  | "installAppDismiss"
+  | "formSubmitAnother";
 
 /** English is always present and acts as the fallback for every key. */
 type LangTable = { en: string } & Record<string, string>;
@@ -447,6 +448,18 @@ const UI_STRINGS: Record<UiStringKey, LangTable> = {
     it: "Installa",
     pt: "Instalar",
     nl: "Installeren",
+  },
+  // Form section (FormSection.tsx): default label of the post-submit reset
+  // button. Editors can override it per section via `resetLabel`.
+  formSubmitAnother: {
+    en: "Submit Another Response",
+    es: "Enviar otra respuesta",
+    ca: "Envia una altra resposta",
+    fr: "Envoyer une autre réponse",
+    de: "Weitere Antwort senden",
+    it: "Invia un'altra risposta",
+    pt: "Enviar outra resposta",
+    nl: "Nog een antwoord versturen",
   },
   installAppDismiss: {
     en: "Not now",

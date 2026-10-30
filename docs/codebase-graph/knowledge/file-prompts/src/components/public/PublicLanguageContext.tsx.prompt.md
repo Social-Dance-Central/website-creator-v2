@@ -48,12 +48,14 @@
 - <- src/components/public/sections/BlogSection.tsx::BlogCard (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogListCard (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogSection (calls, medium)
+- <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
 - <- src/components/public/AppInstallBanner.tsx (imports, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
 - <- src/components/public/PageChrome.tsx (imports, medium)
 - <- src/components/public/sections/BlogSection.tsx (imports, medium)
+- <- src/components/public/sections/FormSection.tsx (imports, medium)
 - <- src/components/public/sections/PricingSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -66,6 +68,7 @@
 - shares_data_with <- src/components/public/CookieConsent.tsx (medium)
 - shares_data_with <- src/components/public/PageChrome.tsx (medium)
 - shares_data_with <- src/components/public/sections/BlogSection.tsx (medium)
+- shares_data_with <- src/components/public/sections/FormSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/PricingSection.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
@@ -89,6 +92,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/sections/__tests__/BlogSection.test.tsx
+- src/components/public/sections/__tests__/FormSection.behavior.test.tsx
 - src/components/public/sections/__tests__/PricingSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

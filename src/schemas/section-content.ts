@@ -177,6 +177,8 @@ export const formContentSchema = z.object({
   fields: z.array(formFieldSchema).optional(),
   submitLabel: z.string().optional(),
   successMessage: z.string().optional(),
+  /** Label of the "submit another response" button shown after a successful send. */
+  resetLabel: z.string().optional(),
   notificationEmail: z.union([z.email(), z.literal("")]).optional(),
   emailSubject: z.string().optional(),
   spamProtection: spamProtectionSchema.optional(),

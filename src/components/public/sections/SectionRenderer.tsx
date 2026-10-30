@@ -364,6 +364,7 @@ export function SectionRenderer({
             fields={toFormFields(readArr(c, "fields"))}
             submitLabel={readStr(c, "submitLabel")}
             successMessage={readStr(c, "successMessage")}
+            resetLabel={readStr(c, "resetLabel")}
             pageId={pageId}
             sectionId={section.id}
             spamProtection={toSpamProtection(readRaw(c, "spamProtection"))}
