@@ -302,6 +302,12 @@ describe("AdvancedPanel", () => {
       await openGroup("Plugins");
       expect(screen.getByRole("switch", { name: "Teams & scores" })).not.toBeChecked();
       expect(screen.getByRole("switch", { name: "My schedule" })).toBeChecked();
+      expect(screen.getByRole("switch", { name: "Notifications" })).not.toBeChecked();
+    });
+
+    it("offers the App backend group only in app mode", () => {
+      renderPanel();
+      expect(screen.queryByText("App backend")).not.toBeInTheDocument();
     });
 
     it("writes the plugin's own page field", async () => {

@@ -225,7 +225,10 @@ export const SETTINGS_JSONB_FIELDS = [
   "app_home_layout", "app_menu_style", "app_menu_depth", "app_header_style", "app_footer_style",
   "app_title_glow", "app_name", "app_short_name", "app_icon", "app_theme_color", "app_splash_color",
   // App-mode plugin switches (Admin → App mode → Plugins; src/lib/public/app-plugins.ts).
-  "app_teams", "app_my_schedule", "app_install_banner",
+  "app_teams", "app_my_schedule", "app_notifications", "app_install_banner",
+  // App backend public settings (Admin → App backend; admin-only on the collab
+  // server) and the festival time zone (Settings → App).
+  "app_backend_url", "app_backend_anon_key", "app_push_public_key", "app_timezone",
   "nav_dropdown_parent_link",
   // Navbar personalisation (Branding → Navbar). Flat nav_* fields; nav colours
   // proper (color_nav / color_nav_text) ride in COLOR_DB_KEYS above.

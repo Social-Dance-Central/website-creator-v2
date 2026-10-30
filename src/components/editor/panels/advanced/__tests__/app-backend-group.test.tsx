@@ -1,0 +1,122 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { PanelList } from "@/components/editor/shared/PanelList";
+import { buildAppBackendGroup } from "../app-backend-group";
+import { useAuthStore } from "@/store/auth-store";
+import type { Page } from "@/types";
+
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("@/lib/editor/vapid-keys", () => ({
+  generateVapidKeyPair: vi.fn().mockResolvedValue({ publicKey: `B${"A".repeat(86)}`, privateKey: "P".repeat(43) }),
+}));
+
+const REF_URL = "https://abcdefghijklmnopqrst.supabase.co";
+const SECRET_JWT = `x.${Buffer.from(JSON.stringify({ role: "service_role" })).toString("base64url")}.y`;
+
+function renderGroup(overrides: Partial<Page> = {}, updatePage = vi.fn()) {
+  const page = { id: "p1", app_mode: true, ...overrides } as unknown as Page;
+  render(<PanelList scope="app-backend-test">{buildAppBackendGroup(page, updatePage)}</PanelList>);
+  return { updatePage };
+}
+
+async function open() {
+  await userEvent.click(screen.getByText("App backend"));
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  localStorage.clear();
+  useAuthStore.setState({ user: { id: "u1", email: "Admin@Fest.es" } } as never);
+  vi.unstubAllGlobals();
+});
+
+describe("App backend group", () => {
+  it("summarises the connection by project ref", () => {
+    renderGroup({ app_backend_url: REF_URL });
+    expect(screen.getByText("abcdefghijklmnopqrst")).toBeInTheDocument();
+  });
+
+  it("commits only a valid Supabase project URL, normalised to its origin", async () => {
+    const { updatePage } = renderGroup();
+    await open();
+    const input = screen.getByLabelText("Project URL");
+    fireEvent.change(input, { target: { value: "https://example.com" } });
+    expect(updatePage).not.toHaveBeenCalled();
+    expect(screen.getByText(/Enter the project URL/)).toBeInTheDocument();
+    fireEvent.change(input, { target: { value: `${REF_URL}/` } });
+    expect(updatePage).toHaveBeenLastCalledWith({ app_backend_url: REF_URL });
+  });
+
+  it("never stores a secret key as the public key", async () => {
+    const { updatePage } = renderGroup();
+    await open();
+    const input = screen.getByLabelText("Public (anon) key");
+    fireEvent.change(input, { target: { value: "sb_secret_abc" } });
+    fireEvent.change(input, { target: { value: SECRET_JWT } });
+    expect(updatePage).not.toHaveBeenCalled();
+    expect(screen.getByText(/This is a SECRET key/)).toBeInTheDocument();
+    fireEvent.change(input, { target: { value: "sb_publishable_abc" } });
+    expect(updatePage).toHaveBeenLastCalledWith({ app_backend_anon_key: "sb_publishable_abc" });
+  });
+
+  it("shows the generated private key once and saves only the public key", async () => {
+    const { updatePage } = renderGroup();
+    await open();
+    await userEvent.click(screen.getByRole("button", { name: "Generate push keys" }));
+    expect(await screen.findByDisplayValue("P".repeat(43))).toBeInTheDocument();
+    expect(updatePage).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: /use these keys/ }));
+    expect(updatePage).toHaveBeenCalledWith({ app_push_public_key: `B${"A".repeat(86)}` });
+    expect(updatePage.mock.calls.flat().some((u) => JSON.stringify(u).includes("P".repeat(43)))).toBe(false);
+    expect(screen.queryByDisplayValue("P".repeat(43))).not.toBeInTheDocument();
+  });
+
+  it("asks before regenerating existing push keys", async () => {
+    renderGroup({ app_push_public_key: `B${"A".repeat(86)}` });
+    await open();
+    await userEvent.click(screen.getByRole("button", { name: "Regenerate push keys" }));
+    expect(await screen.findByText("Regenerate push keys?")).toBeInTheDocument();
+  });
+
+  it("copies the setup SQL with the admin as first organizer", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    renderGroup();
+    await open();
+    const button = screen.getByRole("button", { name: "Copy setup SQL" });
+    await waitFor(() => { expect(button).toBeEnabled(); });
+    await userEvent.click(button);
+    const sql = String(writeText.mock.calls[0]?.[0]);
+    expect(sql).toContain("create table if not exists public.push_subscriptions");
+    expect(sql.trimEnd().endsWith("insert into public.app_organizers (email) values ('admin@fest.es') on conflict (email) do nothing;")).toBe(true);
+  });
+
+  it("checks the PUBLISHED site's health endpoint and renders the checklist", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      configured: true,
+      items: [
+        { id: "config", status: "ok", code: "ok", message: "ok", detail: REF_URL },
+        { id: "service_key", status: "fail", code: "missing", message: "x" },
+        { id: "schema", status: "skip", code: "skipped", message: "x" },
+      ],
+    }), { status: 200, headers: { "content-type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    renderGroup({ canonical_url: "https://app.fest.es/some/page" });
+    await open();
+    await userEvent.click(screen.getByRole("button", { name: "Check setup" }));
+    expect(await screen.findByText("Service key (Railway)")).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith("https://app.fest.es/api/v1/app-backend/health", expect.objectContaining({ credentials: "omit" }));
+    expect(screen.getByText(/Set APP_SUPABASE_SERVICE_KEY/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Failed")).toBeInTheDocument();
+    expect(screen.getByLabelText("Skipped")).toBeInTheDocument();
+  });
+
+  it("explains when the published site has no health endpoint yet", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("<html>", { status: 404 })));
+    renderGroup({ canonical_url: "https://app.fest.es" });
+    await open();
+    await userEvent.click(screen.getByRole("button", { name: "Check setup" }));
+    expect(await screen.findByText(/doesn't have the check yet/)).toBeInTheDocument();
+  });
+});

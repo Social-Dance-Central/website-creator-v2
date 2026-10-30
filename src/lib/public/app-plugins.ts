@@ -18,10 +18,10 @@
  * registry (which `@/types` builds on) imports `AppPluginId` from here.
  */
 
-export type AppPluginId = "teams" | "my_schedule";
+export type AppPluginId = "teams" | "my_schedule" | "notifications";
 
 /** The Page fields that hold a plugin's on/off switch. */
-export type AppPluginField = "app_teams" | "app_my_schedule";
+export type AppPluginField = "app_teams" | "app_my_schedule" | "app_notifications";
 
 export interface AppPluginDef {
   id: AppPluginId;
@@ -35,6 +35,8 @@ export const APP_PLUGINS: readonly AppPluginDef[] = [
   { id: "teams", field: "app_teams", defaultOn: false },
   /** Session bookmarks ("my schedule") and the share-to-Instagram story image. On by default: bookmarks predate the plugin. */
   { id: "my_schedule", field: "app_my_schedule", defaultOn: true },
+  /** Announcements inbox, push notifications and bookmark reminders, backed by the festival's own app backend (Admin → App backend). Off by default. */
+  { id: "notifications", field: "app_notifications", defaultOn: false },
 ];
 
 const BY_ID = new Map(APP_PLUGINS.map((p) => [p.id, p]));

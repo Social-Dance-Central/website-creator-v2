@@ -49,6 +49,8 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
+- <- src/components/editor/panels/advanced/app-backend-group.tsx::AppBackendSettings (calls, medium)
+- <- src/components/editor/panels/advanced/app-backend-group.tsx::buildAppBackendGroup (calls, medium)
 - <- src/components/editor/panels/advanced/app-mode-group.tsx::buildAppModeGroup (calls, medium)
 - <- src/components/editor/panels/advanced/clone-page-group.tsx::buildClonePageGroup (calls, medium)
 - <- src/components/editor/panels/advanced/collaborators-group.tsx::buildCollaboratorsGroup (calls, medium)
@@ -86,9 +88,7 @@
 - <- src/components/editor/panels/sections/navigation-group.tsx::buildNavigationGroup (calls, medium)
 - <- src/components/editor/panels/sections/title-subtitle-group.tsx::buildTitleSubtitleGroup (calls, medium)
 - <- src/components/editor/panels/sections/type-layout-group.tsx::buildTypeLayoutGroup (calls, medium)
-- <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
-- <- src/components/editor/panels/settings/app-settings-groups.tsx::buildAppSettingsGroups (calls, medium)
-- …and 64 more — query the graph parts for the full list
+- …and 67 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

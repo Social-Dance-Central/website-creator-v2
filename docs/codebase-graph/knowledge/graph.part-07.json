@@ -3,6 +3,7 @@
 "part": "graph.part-07.json",
 "scopes": ["scripts/"],
 "nodes": [
+  {"id": "scripts/__tests__/app-setup-sql.test.ts", "type": "file", "purpose": "Static guards on supabase-app: setup.sql freshness, tables = APP_BACKEND_TABLES, RLS + revokes, no client writes on service tables, organizer-only writes.", "shared_globals": [], "language": "ts", "confidence": "heuristic"},
   {"id": "scripts/__tests__/migrate-media-prefixes.test.ts", "type": "file", "purpose": "Unit tests for the PURE helpers of the media-prefix migration script: media-URL extraction/dedupe, own/variant/foreign classification, newKey derivation, hash + numeric-counter collision disambiguation, move-plan batch-collision resolution, cross-page shared-reference detection (incl. og_image_url-only and translation-only references), the async R2 destination-key resolver (in-memory exists predicate — no network), longest-first URL rewrite (rewriteJsonValue/rewriteStringValue don't mangle a variant URL of the original), variantDeletionKeys selecting only the original + its own variants (never a sibling prefix), plus the two-phase deferred-delete logic: deletableOldKeys (exclusive-only), delete-keys base64 round-trip + malformed-payload rejection + DELETE-AFTER-REPUBLISH block, partitionKeysBySharing safety re-check (refuses a still-referenced key), and parseArgs mode routing (migrate vs. standalone delete).", "shared_globals": [], "language": "ts", "confidence": "verified"},
   {"id": "scripts/__tests__/section-scaffold.test.ts", "type": "file", "purpose": "Verify section scaffolding argument validation, complete registration output, and no-write behavior on invalid markers.", "shared_globals": [], "language": "ts", "confidence": "verified"},
   {"id": "scripts/backfill-image-variants.ts", "type": "file", "purpose": "Run explicit operator maintenance with shared send-side queue policy.", "shared_globals": [], "language": "ts", "confidence": "verified"},
@@ -152,6 +153,8 @@
   {"id": "scripts/wordpress-import/seed.ts::main", "type": "function", "purpose": "Orchestrate the seed: ensure owner, replace any prior same-slug page, optionally migrate media to R2 and rewrite, insert pages_v2, save via save_full_page_service, and upsert blog_posts.", "shared_globals": [], "language": "ts", "parent": "scripts/wordpress-import/seed.ts", "exported": false, "confidence": "verified"}
 ],
 "edges": [
+  {"source": "scripts/__tests__/app-setup-sql.test.ts", "target": "server/shared/app-backend.ts", "relationship": "imports", "criticality": "low"},
+  {"source": "scripts/__tests__/app-setup-sql.test.ts", "target": "src/lib/editor/app-backend-setup.ts", "relationship": "imports", "criticality": "low"},
   {"source": "scripts/__tests__/migrate-media-prefixes.test.ts", "target": "scripts/migrate-media-prefixes.ts", "relationship": "imports", "criticality": "low"},
   {"source": "scripts/__tests__/section-scaffold.test.ts", "target": "scripts/section-scaffold.ts", "relationship": "imports", "criticality": "low"},
   {"source": "scripts/backfill-image-variants.ts", "target": "server/shared/image-variants.ts", "relationship": "imports", "criticality": "medium"},

@@ -52,7 +52,12 @@ module.exports = [
     // +6 KB / +6 KB (2026-10-29): Instagram export layout config (zod schema + parser,
     // Layout upload/template/remove UI in the panel, es/en strings). Local clean
     // build 807.29 KB.
-    limit: collaborationBuild ? "852 KB" : "816 KB",
+    // +16 KB / +17 KB (2026-10-29): festival app backend (N1) — Admin → App backend
+    // group (setup steps, public connection fields, browser VAPID generation, Check
+    // setup checklist), Settings → App time zone picker, ~90 es/en strings, and the
+    // lazily-loaded setup.sql chunk (~4.2 KB) for "Copy setup SQL". Measured locally
+    // against its base: 801.05 -> 814.49 KB / 837.64 -> 851.13 KB (+13.4 / +13.5).
+    limit: collaborationBuild ? "869 KB" : "832 KB",
   },
   {
     path: "dist/assets/*.css",

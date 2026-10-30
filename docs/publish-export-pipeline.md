@@ -149,6 +149,30 @@ So the exported site builds via the Dockerfile's `npm ci && npm run build` → *
 #### Exported `server.js` canonicalises the host (apex ↔ www) with a 301
 `generateServerJs(canonicalHost)` bakes a **canonical-host redirect** into every exported `server.js`. `canonicalHost` is derived at export time from the page's **Canonical URL** (editor SEO panel → `page.canonical_url`, same precedence as `index.html`: `siteConfig.canonicalUrl ?? pageData.canonical_url`), so a site whose Canonical URL is `https://www.example.com/` automatically 301-redirects `example.com/*` → `https://www.example.com/*`. This fixes the duplicate-URL SEO problem where both apex and `www` serve `200` (search engines/AI crawlers otherwise index two URLs for the same page). Override at runtime with the **`CANONICAL_HOST`** env var on the exported site's Railway service (e.g. `CANONICAL_HOST=www.example.com`); leave the Canonical URL blank **and** the env unset to disable the redirect. The middleware is deliberately narrow — it only 301s **GET/HEAD** requests to a **different** host, and **skips** `/api/*` (health check must stay `200`, form POSTs must not be rewritten) and Railway's own `*.railway.app` hosts (internal health checks + the default deploy domain). Note this is a same-origin **app-level** redirect: it does **not** require Cloudflare proxying, unlike a Cloudflare Redirect Rule.
 
+#### Festival app backend: `GET /api/v1/app-backend/health`
+App-mode sites can have their own Supabase project, the "app backend". See `supabase-app/README.md`.
+
+At export, `generateServerJs` bakes that backend's **public** settings into `APP_BACKEND` in `server.js`:
+- the project URL
+- the anon key
+- the VAPID public key
+- the expected schema version and the list of tables
+
+Only values that pass `resolveAppBackendConfig` (`server/shared/app-backend.ts`) are baked: an `https://<ref>.supabase.co` URL and a publishable key. If they don't pass, `APP_BACKEND` is `{}`.
+
+The secrets live only in the site's own Railway variables:
+- `APP_SUPABASE_SERVICE_KEY` (secret)
+- `VAPID_PRIVATE_KEY` (secret)
+- `VAPID_SUBJECT` (optional, not secret)
+
+All three are `preserve()`d in the exported `.railway/railway.ts`. `server.js` reads them with bracket notation, because Railpack treats dot-notation reads as build secrets.
+
+The health route is what the editor's **Check setup** calls from the browser. It:
+- returns ok/fail codes only, never secrets or upstream bodies;
+- touches only the festival project, never the editor;
+- sends `Access-Control-Allow-Origin: *` because it is read-only and holds no credentials;
+- caches its result for 30s and allows 30 requests per IP every 15 minutes.
+
 #### `@shared/*` imports: the export only knows `@` → `src/`
 The **editor** resolves `@shared/*` to `server/shared/` via a Vite alias in the repo's `vite.config.ts`. The **export scaffold's** `vite.config.ts`/`tsconfig.json` define **only** `@` → `src/` — there is no `@shared` alias, and `server/shared/` is **not** a collected tree. So a collected `src/` file that imports `@shared/*` ships a dangling import and the exported `vite build` dies with:
 

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/plugins-group.tsx",
   "purpose": "Build AdvancedPanel's admin-only Plugins PanelGroup (shown in app mode): one ChromeSwitchRow per APP_PLUGINS entry writing the plugin's own Page field.",
   "confidence": "verified",
-  "reviewed_hash": "1fc271578979",
+  "reviewed_hash": "2bf41b59dff3",
   "symbols": {
     "buildPluginsGroup": {
       "purpose": "Return the Plugins <PanelGroup> (summary '{{count}} on', one switch per plugin, checked = pluginSwitch).",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/plugins-group.tsx" language="tsx" blast_radius="medium" current_hash="1fc271578979" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/plugins-group.tsx" language="tsx" blast_radius="medium" current_hash="2bf41b59dff3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -68,6 +68,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Returned as a plain `<PanelGroup>` element (PanelList needs direct children); AdvancedPanel mounts it only when `page.app_mode === true`.
 - Switches show `pluginSwitch` (stored value or default), not the live gate, so turning app mode off/on keeps the admin's choices visible.
+- `pluginCopy` is an exhaustive switch over AppPluginId: a new plugin fails typecheck until its label/help are added here (Notifications points admins at the App backend group).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
