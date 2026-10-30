@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { t as uiString } from "@/lib/public/ui-strings";
 import { track } from "@/lib/public/analytics";
 import { DEFAULT_SPAM_PROTECTION } from "@/lib/public/section-items";
 import type { FormField, SpamProtection } from "@/types";
@@ -24,6 +26,11 @@ interface FormSectionProps {
   fields?: FormField[];
   submitLabel?: string;
   successMessage?: string;
+  /**
+   * Label of the button that returns to the form after a successful send.
+   * Empty/undefined falls back to a built-in translation in the page language.
+   */
+  resetLabel?: string;
   // Notification recipient/subject and page title are resolved server-side
   // by pageId/sectionId at submit time — never passed to (or used by) this
   // client component.
@@ -42,11 +49,14 @@ export default function FormSection({
   fields: normalizedFields = [],
   submitLabel = "Submit",
   successMessage = "Thank you! Your submission has been received.",
+  resetLabel,
   pageId,
   sectionId,
   spamProtection = DEFAULT_SPAM_PROTECTION,
 }: FormSectionProps) {
   const previewDoc = usePreviewDocument();
+  const lang = usePublicLanguageCode();
+  const resetButtonLabel = resetLabel?.trim() || uiString("formSubmitAnother", lang);
 
   // Unique prefix so label/control ids stay distinct when the same form
   // (or multiple forms sharing field ids) renders more than once per page.
@@ -179,7 +189,7 @@ export default function FormSection({
           }}
           className="mt-4 bg-white/10 border-current hover:bg-white/20"
         >
-          Submit Another Response
+          {resetButtonLabel}
         </Button>
       </div>
     );

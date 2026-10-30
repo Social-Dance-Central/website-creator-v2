@@ -180,6 +180,7 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
   const formDescription = typeof content.formDescription === "string" ? content.formDescription : "";
   const submitLabel = typeof content.submitLabel === "string" ? content.submitLabel : "Submit";
   const successMessage = typeof content.successMessage === "string" ? content.successMessage : "Thank you! Your submission has been received.";
+  const resetLabel = typeof content.resetLabel === "string" ? content.resetLabel : "";
   const notificationEmail = typeof content.notificationEmail === "string" ? content.notificationEmail : "";
   const emailSubject = typeof content.emailSubject === "string" ? content.emailSubject : "";
   const spamProtection: SpamProtection = typeof content.spamProtection === "object" && content.spamProtection !== null
@@ -318,6 +319,17 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
           placeholder="Thank you for your submission!"
           rows={2}
           onKeyDown={(e) => { e.stopPropagation(); }}
+        />
+      </FieldRow>
+
+      <FieldRow
+        label={t("Submit another button label")}
+        help={t("Shown after a successful submission. Leave empty to use the built-in label in the page language.")}
+      >
+        <Input
+          value={resetLabel}
+          onChange={(e) => { onContentChange({ resetLabel: e.target.value }); }}
+          placeholder="Submit Another Response"
         />
       </FieldRow>
 
