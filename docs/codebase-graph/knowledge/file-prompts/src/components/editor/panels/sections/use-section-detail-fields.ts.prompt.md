@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/use-section-detail-fields.ts",
   "purpose": "Translation-aware field derivation + writers hook for DetailView.",
   "confidence": "verified",
-  "reviewed_hash": "9aa87f5158bc",
+  "reviewed_hash": "4ef42e49c0b9",
   "symbols": {
     "useSectionDetailFields": {
       "purpose": "Hook: translation-aware field derivation + writers, and the type-change guard, for DetailView.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/use-section-detail-fields.ts" language="ts" blast_radius="medium" current_hash="9aa87f5158bc" review_status="verified">
+<file_context path="src/components/editor/panels/sections/use-section-detail-fields.ts" language="ts" blast_radius="medium" current_hash="4ef42e49c0b9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -70,7 +70,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/editor/panels/sections/__tests__/use-section-detail-fields.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->
