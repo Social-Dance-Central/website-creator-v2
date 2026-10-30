@@ -20,6 +20,27 @@ export interface AppBackendServerConfig {
   tables: readonly string[];
 }
 
+/** The look of the server-rendered wristband profile page (`/<wristband id>`), see express-server.mjs. */
+export interface ProfilePageConfig {
+  siteName: string;
+  lang: string;
+  /** CSS colours (already resolved from the page's HSL triplets). */
+  background: string;
+  text: string;
+  accent: string;
+}
+
+/** The profile page's look from the page: app name (or title), language and the site's own colours. */
+export function profilePageConfig(pageData: Record<string, unknown>): ProfilePageConfig {
+  return {
+    siteName: toStr(pageData.app_name) || toStr(pageData.title, "App"),
+    lang: toStr(pageData.default_language, "en"),
+    background: toCssColor(toStr(pageData.color_background, "25 33% 95%")),
+    text: toCssColor(toStr(pageData.color_text, "0 0% 20%"), "hsl(0 0% 20%)"),
+    accent: toCssColor(toStr(pageData.color_primary, "222 90% 53%"), "hsl(222 90% 53%)"),
+  };
+}
+
 // Explicit, reviewed export manifest and lockfile. Never inherit new editor dependencies.
 const exportPackageDir = join(process.cwd(), "server/worker/export-package");
 export function generatePackageJson(): string {
@@ -282,6 +303,9 @@ const EXPRESS_SERVER_TEMPLATE = EXPRESS_SERVER_RAW.slice(
  * `appBackend` is the festival app backend's PUBLIC config (project URL, anon key, VAPID
  * public key, expected schema version + tables) for `/api/v1/app-backend/health`; `{}`
  * (websites, no valid backend) reports "not configured". Never pass a secret here.
+ * `profilePage` is the look of the wristband profile page server.js renders at
+ * `/<wristband id>` when the app backend is configured (`{}` otherwise — the route then
+ * falls through to the page routes).
  */
 export function generateServerJs(
   canonicalHost = "",
@@ -290,6 +314,7 @@ export function generateServerJs(
   formConfigs: Record<string, Record<string, unknown>> = {},
   liveScoresUrl = "",
   appBackend: AppBackendServerConfig | Record<string, never> = {},
+  profilePage: ProfilePageConfig | Record<string, never> = {},
 ): string {
   const normalizedRecipients = Array.from(
     new Set(allowedRecipients.map((e) => e.trim().toLowerCase()).filter(Boolean)),
@@ -314,6 +339,7 @@ export function generateServerJs(
     FORM_CONFIGS: JSON.stringify(formConfigs),
     LIVE_SCORES_URL: JSON.stringify(liveScoresUrl),
     APP_BACKEND: JSON.stringify(appBackend),
+    PROFILE_PAGE: JSON.stringify(profilePage),
   };
   return EXPRESS_SERVER_TEMPLATE.replace(
     /\/\*SCAFFOLD:(\w+)\*\/ (?:""|\[\]|\{\})/g,
@@ -379,6 +405,10 @@ import { serializeHead } from "@/lib/public/head-serialize";
 
 export function getRoutes(): string[] {
   const routes: string[] = ["/"];
+  // The management screen (wristband scanner) exists only with an app backend
+  // (pageData keeps its public connection; see withPublicAppBackendFields).
+  const app = pageData as { app_mode?: boolean; app_backend_url?: string; app_backend_anon_key?: string };
+  if (app.app_mode === true && app.app_backend_url && app.app_backend_anon_key) routes.push("/manage");
 
   const childPages =
     (pageData as { child_pages?: Array<{ slug?: string }> }).child_pages ?? [];
@@ -1402,7 +1432,7 @@ ${generateGoogleTagsSnippet(pageData)}
 
 // ── App.tsx generator ─────────────────────────────────────────────────────────
 
-export function generateAppTsx(pageData: Record<string, unknown>, hasBlog: boolean): string {
+export function generateAppTsx(pageData: Record<string, unknown>, hasBlog: boolean, hasManage = false): string {
   // Page-to-page fade duration (ms) from the editor's Animation → Page Transition
   // control: "sharp" → 400, "none" → 0 (disabled), everything else (incl. unset) →
   // 800 ("relaxing", the default). PageTransition treats <= 0 as no fade.
@@ -1414,7 +1444,7 @@ import { Toaster } from "sonner";
 import Index from "@/pages/Index";
 import SectionPage from "@/pages/SectionPage";
 import NotFound from "@/pages/NotFound";
-import { ScrollManager } from "@/components/public/ScrollManager";
+${hasManage ? 'import Manage from "@/pages/Manage";\n' : ""}import { ScrollManager } from "@/components/public/ScrollManager";
 import { SiteNavigateProvider } from "@/components/public/SiteNavigateContext";
 import { BlogPostsProvider } from "@/components/public/blog/BlogPostsContext";
 import { blogPosts } from "@/data/blogData";
@@ -1533,6 +1563,7 @@ function App() {
           <PageTransition durationMs={${transitionMs}}>
             <Routes>
               <Route path="/" element={<Index />} />
+  ${hasManage ? '            <Route path="/manage" element={<Manage />} />' : ""}
               <Route path="/:slug" element={<SectionPage />} />
   ${hasBlog ? '            <Route path="/blog" element={<Blog />} />\n            <Route path="/blog/:slug" element={<BlogPost />} />' : ""}
               <Route path="*" element={<NotFound />} />
@@ -1555,6 +1586,19 @@ import { PublicLanding } from "@/components/public/PublicLanding";
 
 export default function Index() {
   return <PublicLanding page={pageData} />;
+}`;
+
+/**
+ * The management screen (`/manage`, app backend only): organizers sign in and scan
+ * wristbands. Prerendered as a neutral shell (ManageApp renders nothing session-bound
+ * before mount) so cold loads at the venue get HTML at once; server.js serves the
+ * prerendered dist/manage/index.html like any other route.
+ */
+export const MANAGE_PAGE = `import { pageData } from "@/data/pageData";
+import { ManageApp } from "@/components/public/manage/ManageApp";
+
+export default function Manage() {
+  return <ManageApp page={pageData} />;
 }`;
 
 export const SECTION_PAGE = `import { useParams } from "react-router";

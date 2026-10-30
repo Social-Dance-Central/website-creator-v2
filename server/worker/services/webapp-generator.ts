@@ -53,8 +53,10 @@ import {
   INDEX_PAGE,
   SECTION_PAGE,
   NOT_FOUND_PAGE,
+  MANAGE_PAGE,
   BLOG_PAGE,
   BLOG_POST_PAGE,
+  profilePageConfig,
 } from "../templates/scaffold.js";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -490,7 +492,16 @@ export async function generateWebapp(
       : {};
     files.push({
       path: "server.js",
-      content: generateServerJs(canonicalHost, canonicalHostExclude, allowedRecipients, formConfigs, liveScoresUrl, appBackend),
+      content: generateServerJs(
+        canonicalHost,
+        canonicalHostExclude,
+        allowedRecipients,
+        formConfigs,
+        liveScoresUrl,
+        appBackend,
+        // The wristband profile page (`/<wristband id>`) exists only with a backend to ask.
+        appBackendPublic ? profilePageConfig(pageRecord) : {},
+      ),
       encoding: "utf8",
     });
 
@@ -564,11 +575,14 @@ export async function generateWebapp(
     getLogger().info("step 5: generating App and pages");
 
     const hasBlog = (input.blogData?.length ?? 0) > 0;
-    const appTsx = generateAppTsx(rewrittenPageData, hasBlog);
+    const appTsx = generateAppTsx(rewrittenPageData, hasBlog, appBackendPublic !== null);
     files.push({ path: "src/App.tsx", content: appTsx, encoding: "utf8" });
     files.push({ path: "src/pages/Index.tsx", content: INDEX_PAGE, encoding: "utf8" });
     files.push({ path: "src/pages/SectionPage.tsx", content: SECTION_PAGE, encoding: "utf8" });
     files.push({ path: "src/pages/NotFound.tsx", content: NOT_FOUND_PAGE, encoding: "utf8" });
+    // The management screen (organizer sign-in + wristband scanner) needs the
+    // festival project to talk to; sites without one get no /manage route at all.
+    if (appBackendPublic) files.push({ path: "src/pages/Manage.tsx", content: MANAGE_PAGE, encoding: "utf8" });
 
     if (hasBlog) {
       files.push({ path: "src/pages/Blog.tsx", content: BLOG_PAGE, encoding: "utf8" });

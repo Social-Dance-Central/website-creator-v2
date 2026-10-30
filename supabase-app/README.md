@@ -8,7 +8,9 @@ Supabase project that belongs to that festival. It stores attendee data:
 - synced bookmarks ("my schedule"), and the reminders already sent for them
 - announcements (the in-app inbox) and their delivery logs
 - live team scores (Teams & scores)
-- the list of **organizers**, who can write announcements and scores
+- **attendees** (schema 2): the people behind tickets and wristbands — name, ticket id,
+  the id printed in the QR code on their wristband, and an optional public profile
+- the list of **organizers**, who can write announcements and scores, and manage attendees
 
 > **This is not the editor's database.** Files under `supabase/migrations/` apply
 > automatically to the editor's own Supabase on every deploy. The files in this
@@ -24,6 +26,7 @@ page: the project URL, the anon key and the push public key. It never stores a s
 | Path | What |
 |---|---|
 | `migrations/0001_init.sql` | Schema version 1: every table, row-level security (RLS) policy, grant and helper function. Safe to run again. |
+| `migrations/0002_attendees.sql` | Schema version 2: `attendees` (tickets, wristbands, public profile fields) and `public_profile()`. |
 | `setup.sql` | **Generated.** Every migration concatenated, ending with a first-organizer line. Rebuild it with `node scripts/build-app-setup-sql.mjs`. The vitest drift test fails if it is stale. |
 | `tests/` | Real-PostgreSQL authorization tests. `npm run test:db:security` runs them in their own database. |
 
@@ -59,13 +62,32 @@ line filled in with the signed-in admin's email.
 
    The check never returns secrets.
 
+## Wristbands and the management screen (schema 2)
+
+Each wristband carries a QR code whose text is a link to the published app:
+`HTTPS://<app host>/<wristband id>` (uppercase so the QR stays in its compact alphanumeric
+mode; the id rules live in `src/lib/public/wristband-id.ts`: 8 Crockford base32 characters,
+the last one a check character). The same text serves two readers:
+
+- **A phone camera** opens the link. The published app's `server.js` answers `GET /<wristband id>`
+  with a small server-rendered **public profile page** (name, photo, bio, Instagram, website) from
+  `public_profile()` below — nothing else, and nothing for a private or unknown id (404).
+- **The management screen** at `/manage` in the published app (organizers only). An organizer
+  signs in with an emailed code, loads the attendee list once, and scans wristbands with the
+  phone camera (native `BarcodeDetector`, jsQR fallback): a known wristband shows who wears it,
+  a new one asks which attendee (or a new one) to attach it to. The scanner only extracts the id
+  from the link. Attendees can also be added, searched and edited there.
+
+Attendee writes go straight from the organizer's phone to the project with the organizer's own
+JWT, so the `attendees` RLS policies (`is_app_organizer()`) are the whole authorization.
+
 ## Security model
 
 | Who | How they authenticate | Can |
 |---|---|---|
-| Visitor without a session (`anon`) | public anon key | read published announcements, live scores, schema version |
+| Visitor without a session (`anon`) | public anon key | read published announcements, live scores, schema version; look up one **public profile** by exact wristband id (`public_profile()`) |
 | Attendee (anonymous user, role `authenticated`) | anonymous sign-in | the above; read, insert and delete **their own** bookmarks and push subscriptions; (re)claim a push endpoint they present (`register_push_subscription`) |
-| Organizer | email code; a **confirmed**, **non-anonymous** user whose email is in `app_organizers` (`is_app_organizer()`) | the above; read every announcement, including scheduled ones; insert, update and delete announcements (`title`, `body`, `url`, `publish_at` only); write live scores; read delivery logs |
+| Organizer | email code; a **confirmed**, **non-anonymous** user whose email is in `app_organizers` (`is_app_organizer()`) | the above; read every announcement, including scheduled ones; insert, update and delete announcements (`title`, `body`, `url`, `publish_at` only); write live scores; read delivery logs; read, insert, update and delete **attendees** (not their bookkeeping columns) |
 | App server (`server.js`) | `APP_SUPABASE_SERVICE_KEY` (bypasses RLS) | everything: sending pushes, writing delivery logs and reminder bookkeeping |
 
 - RLS is on for every table. Supabase's default `ALL` grants to `anon` and `authenticated` are revoked and replaced with the minimal grants above.

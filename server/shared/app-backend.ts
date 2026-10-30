@@ -3,7 +3,8 @@
  * @description Pure, dependency-free rules for a festival app's "app backend": the
  * separate Supabase project (one per festival, never the editor's own) that holds
  * attendee data — anonymous attendee identities, push subscriptions, synced
- * bookmarks, announcements and delivery logs.
+ * bookmarks, announcements and delivery logs, and (schema 2) the attendee list
+ * with ticket and wristband ids behind the wristband QR codes.
  *
  * The editor only ever stores the PUBLIC half of the connection on the page
  * (`app_backend_url`, `app_backend_anon_key`, `app_push_public_key`); secrets (the
@@ -18,7 +19,7 @@
  */
 
 /** `app_schema_version` the editor expects the festival project to be at (supabase-app/migrations). */
-export const EXPECTED_APP_SCHEMA_VERSION = 1;
+export const EXPECTED_APP_SCHEMA_VERSION = 2;
 
 /** Every table the app schema creates; the health check requires RLS on each one. */
 export const APP_BACKEND_TABLES = [
@@ -31,6 +32,7 @@ export const APP_BACKEND_TABLES = [
   "reminders_sent",
   "live_scores",
   "live_scores_meta",
+  "attendees",
 ] as const;
 
 /** Hosted Supabase project URLs: `https://<20-char project ref>.supabase.co`. */

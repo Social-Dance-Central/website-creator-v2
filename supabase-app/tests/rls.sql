@@ -73,7 +73,18 @@ BEGIN
     NOT has_function_privilege('anon', 'public.register_push_subscription(text,text,text,text)', 'EXECUTE'),
     'anon cannot register push subscriptions');
   PERFORM test_support.assert_true(
-    (SELECT max(version) FROM public.app_schema_version) = 1, 'schema version 1 recorded');
+    (SELECT max(version) FROM public.app_schema_version) = 2, 'schema version 2 recorded');
+  -- Attendees (schema 2): organizers only; the trigger owns the timestamps and created_by.
+  PERFORM test_support.assert_true(
+    NOT has_table_privilege('anon', 'public.attendees', 'SELECT,INSERT,UPDATE,DELETE'), 'anon has no access to attendees');
+  PERFORM test_support.assert_true(
+    NOT has_column_privilege('authenticated', 'public.attendees', 'created_by', 'INSERT,UPDATE')
+    AND NOT has_column_privilege('authenticated', 'public.attendees', 'created_at', 'INSERT,UPDATE')
+    AND NOT has_column_privilege('authenticated', 'public.attendees', 'updated_at', 'INSERT,UPDATE')
+    AND NOT has_column_privilege('authenticated', 'public.attendees', 'wristband_attached_at', 'INSERT,UPDATE'),
+    'organizers cannot set attendee bookkeeping columns');
+  PERFORM test_support.assert_true(
+    has_function_privilege('anon', 'public.public_profile(text)', 'EXECUTE'), 'anon may look up a public profile');
 END;
 $$;
 
@@ -85,7 +96,7 @@ INSERT INTO public.announcements (id, title, publish_at) VALUES
 INSERT INTO public.announcement_deliveries (announcement_id, sent, failed)
   VALUES ('b0000000-0000-4000-8000-000000000001', 10, 1);
 SELECT test_support.assert_true(
-  (SELECT count(*) = 9 AND bool_and(rls_enabled) FROM public.app_rls_status()), 'app_rls_status reports every table with RLS on');
+  (SELECT count(*) = 10 AND bool_and(rls_enabled) FROM public.app_rls_status()), 'app_rls_status reports every table with RLS on');
 RESET ROLE;
 
 -- Visitors without a session: published announcements only, nothing else.
@@ -194,6 +205,87 @@ BEGIN
   END;
 END;
 $$;
+
+-- ── Attendees, tickets and wristbands (schema 2) ─────────────────────────────
+-- Organizer: adds attendees, attaches wristbands; ids must be canonical and unique.
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
+INSERT INTO public.attendees (id, name, email, ticket_id, instagram) VALUES
+  ('c0000000-0000-4000-8000-000000000001', 'Ana Dancer', 'ana@fest.test', 'TT-1001', 'ana.dances'),
+  ('c0000000-0000-4000-8000-000000000002', 'Private Pete', NULL, 'TT-1002', NULL),
+  ('c0000000-0000-4000-8000-000000000003', 'No Band Yet', NULL, 'TT-1003', NULL);
+SELECT test_support.assert_true(
+  (SELECT wristband_attached_at IS NULL AND created_by = 'a0000000-0000-4000-8000-000000000003'
+   FROM public.attendees WHERE id = 'c0000000-0000-4000-8000-000000000001'),
+  'new attendee: no wristband yet, created_by defaults to the organizer');
+UPDATE public.attendees SET wristband_id = '7K3M9QX2' WHERE id = 'c0000000-0000-4000-8000-000000000001';
+UPDATE public.attendees SET wristband_id = 'ABCDEFG0', profile_public = false WHERE id = 'c0000000-0000-4000-8000-000000000002';
+SELECT test_support.assert_true(
+  (SELECT wristband_attached_at IS NOT NULL AND updated_at >= created_at FROM public.attendees WHERE id = 'c0000000-0000-4000-8000-000000000001'),
+  'attaching a wristband stamps wristband_attached_at');
+SELECT test_support.assert_denied($q$UPDATE public.attendees SET created_by = NULL$q$);
+SELECT test_support.assert_denied($q$UPDATE public.attendees SET wristband_attached_at = now()$q$);
+SELECT test_support.assert_denied($q$INSERT INTO public.attendees (name, created_by) VALUES ('x', 'a0000000-0000-4000-8000-000000000004')$q$);
+DO $$
+BEGIN
+  BEGIN
+    UPDATE public.attendees SET wristband_id = '7K3M9QX2' WHERE id = 'c0000000-0000-4000-8000-000000000003';
+    RAISE EXCEPTION 'duplicate wristband accepted';
+  EXCEPTION WHEN unique_violation THEN NULL;
+  END;
+  BEGIN
+    UPDATE public.attendees SET wristband_id = '7k3m9qx2' WHERE id = 'c0000000-0000-4000-8000-000000000003';
+    RAISE EXCEPTION 'lowercase wristband id accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  BEGIN
+    UPDATE public.attendees SET wristband_id = '7K3M9QXU' WHERE id = 'c0000000-0000-4000-8000-000000000003';
+    RAISE EXCEPTION 'wristband id outside the alphabet accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO public.attendees (name, ticket_id) VALUES ('Dup Ticket', 'TT-1001');
+    RAISE EXCEPTION 'duplicate ticket accepted';
+  EXCEPTION WHEN unique_violation THEN NULL;
+  END;
+  BEGIN
+    UPDATE public.attendees SET photo_url = 'javascript:alert(1)' WHERE id = 'c0000000-0000-4000-8000-000000000001';
+    RAISE EXCEPTION 'javascript: photo url accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+END;
+$$;
+SELECT test_support.assert_true((SELECT count(*) = 3 FROM public.attendees), 'organizer reads every attendee');
+-- Detaching clears the attach timestamp; re-attaching sets a new one.
+UPDATE public.attendees SET wristband_id = NULL WHERE id = 'c0000000-0000-4000-8000-000000000002';
+SELECT test_support.assert_true(
+  (SELECT wristband_attached_at IS NULL FROM public.attendees WHERE id = 'c0000000-0000-4000-8000-000000000002'), 'detaching clears wristband_attached_at');
+UPDATE public.attendees SET wristband_id = 'ABCDEFG0' WHERE id = 'c0000000-0000-4000-8000-000000000002';
+-- Signed-in non-organizers see nothing and write nothing.
+SELECT test_support.act('a0000000-0000-4000-8000-000000000004', false);
+SELECT test_support.assert_true((SELECT count(*) = 0 FROM public.attendees), 'unlisted user sees no attendees');
+SELECT test_support.assert_denied($q$INSERT INTO public.attendees (name) VALUES ('nope')$q$);
+UPDATE public.attendees SET name = 'hacked';
+DELETE FROM public.attendees;
+-- Anonymous attendees see nothing either, but may open a public profile.
+SELECT test_support.act('a0000000-0000-4000-8000-000000000001', true);
+SELECT test_support.assert_true((SELECT count(*) = 0 FROM public.attendees), 'attendee sees no attendees');
+SELECT test_support.assert_true((SELECT name = 'Ana Dancer' FROM public.public_profile('7K3M9QX2')), 'attendee opens a public profile');
+RESET ROLE;
+SELECT test_support.assert_true(
+  (SELECT count(*) = 3 AND bool_and(name <> 'hacked') FROM public.attendees), 'non-organizer updates/deletes on attendees were no-ops');
+
+-- Visitors: only the public fields of a public profile, by exact id (any case); never the table.
+SET ROLE anon;
+SELECT test_support.assert_denied($q$SELECT * FROM public.attendees$q$);
+SELECT test_support.assert_true(
+  (SELECT name = 'Ana Dancer' AND instagram = 'ana.dances' AND photo_url IS NULL FROM public.public_profile('7k3m9qx2')), 'anon reads a public profile (case-insensitive id)');
+SELECT test_support.assert_true((SELECT count(*) = 0 FROM public.public_profile('ABCDEFG0')), 'a private profile is not served');
+SELECT test_support.assert_true((SELECT count(*) = 0 FROM public.public_profile('ZZZZZZZZ')), 'an unknown wristband is not served');
+SELECT test_support.assert_true(
+  (SELECT count(*) = 0 FROM information_schema.columns
+   WHERE table_schema = 'public' AND table_name = 'public_profile'), 'public_profile exposes no table');
+RESET ROLE;
 
 -- Re-running the setup is safe (idempotent) — exercised by the runner applying it twice.
 SELECT 'app schema RLS tests passed';

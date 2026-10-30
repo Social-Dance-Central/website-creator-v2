@@ -270,12 +270,14 @@ describe("generateWebapp app backend (public settings only)", () => {
     expect(js).toContain('"url":"' + REF_URL + '"');
     expect(js).toContain('"anonKey":"sb_publishable_abc"');
     expect(js).toContain('"notifications":true');
+    expect(js).toContain('const PROFILE_PAGE = {"siteName":"App fixture","lang":"en"');
   });
 
   it("never bakes a secret-shaped key, an invalid URL, or anything for a non-app site", async () => {
     expect(await serverJs({ app_mode: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_secret_leak" })).toContain("const APP_BACKEND = {};");
     expect(await serverJs({ app_mode: true, app_backend_url: "https://evil.example", app_backend_anon_key: "sb_publishable_abc" })).toContain("const APP_BACKEND = {};");
     expect(await serverJs({ app_mode: false, app_backend_url: REF_URL, app_backend_anon_key: "sb_publishable_abc" })).toContain("const APP_BACKEND = {};");
+    expect(await serverJs({ app_mode: false, app_backend_url: REF_URL, app_backend_anon_key: "sb_publishable_abc" })).toContain("const PROFILE_PAGE = {};");
   });
 });
 
