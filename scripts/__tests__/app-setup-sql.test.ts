@@ -1,4 +1,5 @@
 // @vitest-environment node
+/* eslint-disable security/detect-non-literal-regexp -- patterns are built from the schema's own table names, not input */
 /**
  * Static guards on the festival app-backend schema (supabase-app/). The real
  * authorization behaviour is exercised against PostgreSQL by
