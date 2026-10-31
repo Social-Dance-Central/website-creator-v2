@@ -1,0 +1,209 @@
+/**
+ * @file use-push-notifications.ts
+ * @description The attendee side of the Notifications plugin, ported from the
+ * original festival app's useNotifications: the app-level notification state
+ * (browser permission combined with the attendee's own opt-out, because a
+ * browser permission stays "granted" forever), enabling — permission prompt,
+ * Web Push subscription with the site's VAPID public key, registration in the
+ * festival project under an anonymous session — and disabling. Two localStorage
+ * flags: the first-visit banner is done after any answer, and the opt-out set by
+ * the bell. iPhones can only receive push from the installed (home-screen) app,
+ * so in Safari the banner stays hidden and the bell explains. Export-safe.
+ */
+import { useCallback, useEffect, useRef, useState } from "react";
+import { applicationServerKey, createAttendeeApi, type AttendeeApi } from "@/lib/public/attendee-api";
+import type { AppBackendPublic } from "@/lib/public/organizer-api";
+
+export const NOTIFICATION_BANNER_DONE_KEY = "notification-banner-done";
+export const NOTIFICATION_OPTED_OUT_KEY = "notification-opted-out";
+
+export type PushState = "unsupported" | "denied" | "granted" | "default";
+export type PushOutcome = "enabled" | "disabled" | "blocked" | "failed" | "install_first";
+
+function readFlag(key: string): boolean {
+  try {
+    return localStorage.getItem(key) === "true";
+  } catch {
+    return false;
+  }
+}
+function writeFlag(key: string, on: boolean): void {
+  try {
+    if (on) localStorage.setItem(key, "true");
+    else localStorage.removeItem(key);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export function pushSupported(): boolean {
+  return typeof window !== "undefined" && "Notification" in window && "serviceWorker" in navigator && "PushManager" in window;
+}
+
+export function isIosNonStandalone(nav: { userAgent: string; standalone?: boolean; maxTouchPoints?: number }, standaloneMedia: boolean): boolean {
+  const ios = /iPhone|iPad|iPod/.test(nav.userAgent) || (/Macintosh/.test(nav.userAgent) && (nav.maxTouchPoints ?? 0) > 1);
+  return ios && !(standaloneMedia || nav.standalone === true);
+}
+
+/** Browser permission filtered through the attendee's opt-out. */
+export function appPushState(): PushState {
+  if (!pushSupported()) return "unsupported";
+  const permission = Notification.permission;
+  if (permission === "denied") return "denied";
+  if (permission === "granted") return readFlag(NOTIFICATION_OPTED_OUT_KEY) ? "default" : "granted";
+  return "default";
+}
+
+export interface UsePushNotificationsOptions {
+  backend: AppBackendPublic;
+  /** The site's VAPID public key (Admin → App backend → Push keys). */
+  publicKey: string;
+  /** Test seam. */
+  api?: AttendeeApi;
+}
+
+export interface PushNotifications {
+  state: PushState;
+  /** First visit, not yet answered, and the device can receive push. */
+  shouldPrompt: boolean;
+  isIosNonStandalone: boolean;
+  busy: boolean;
+  /** What the last enable/disable attempt ended in (for the UI's short message). */
+  outcome: PushOutcome | null;
+  enable: () => Promise<void>;
+  disable: () => Promise<void>;
+  dismiss: () => void;
+  clearOutcome: () => void;
+}
+
+export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePushNotificationsOptions): PushNotifications {
+  // Decided after mount (hydration-safe): the prerendered HTML has no browser state.
+  const [state, setState] = useState<PushState>("default");
+  const [bannerDone, setBannerDone] = useState(true);
+  const [iosWeb, setIosWeb] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [outcome, setOutcome] = useState<PushOutcome | null>(null);
+  const apiRef = useRef<AttendeeApi | null>(apiProp ?? null);
+  const cooldown = useRef(false);
+
+  const api = (): AttendeeApi => {
+    apiRef.current ??= createAttendeeApi(backend);
+    return apiRef.current;
+  };
+
+  useEffect(() => {
+    const current = appPushState();
+    setState(current);
+    setBannerDone(readFlag(NOTIFICATION_BANNER_DONE_KEY));
+    setIosWeb(isIosNonStandalone(navigator as Navigator & { standalone?: boolean }, window.matchMedia("(display-mode: standalone)").matches));
+    if (current !== "granted") return;
+    // Already subscribed: refresh the registration (new session after a reinstall, last_seen_at).
+    let cancelled = false;
+    void navigator.serviceWorker.ready
+      .then((registration) => registration.pushManager.getSubscription())
+      .then(async (subscription) => {
+        if (cancelled) return;
+        if (!subscription) {
+          // Permission without a subscription (storage cleared): subscribe again silently.
+          const registration = await navigator.serviceWorker.ready;
+          subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: applicationServerKey(publicKey) });
+        }
+        const json = subscription.toJSON();
+        if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) return;
+        await api().registerPushSubscription({ endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth } }, navigator.userAgent);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount only; backend/publicKey are build-time constants of the page
+  }, []);
+
+  const guard = (): boolean => {
+    if (cooldown.current || busy) return false;
+    cooldown.current = true;
+    setTimeout(() => {
+      cooldown.current = false;
+    }, 3000);
+    return true;
+  };
+
+  const enable = useCallback(async () => {
+    if (!guard()) return;
+    writeFlag(NOTIFICATION_BANNER_DONE_KEY, true);
+    setBannerDone(true);
+    if (iosWeb) {
+      setOutcome("install_first");
+      return;
+    }
+    if (!pushSupported()) {
+      setState("unsupported");
+      setOutcome("failed");
+      return;
+    }
+    writeFlag(NOTIFICATION_OPTED_OUT_KEY, false);
+    setBusy(true);
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        setState(appPushState());
+        setOutcome(permission === "denied" ? "blocked" : "failed");
+        return;
+      }
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = (await registration.pushManager.getSubscription())
+        ?? (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: applicationServerKey(publicKey) }));
+      const json = subscription.toJSON();
+      if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) throw new Error("subscription incomplete");
+      await api().registerPushSubscription({ endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth } }, navigator.userAgent);
+      setState("granted");
+      setOutcome("enabled");
+    } catch {
+      setState(appPushState());
+      setOutcome("failed");
+    } finally {
+      setBusy(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- guard/api read refs
+  }, [busy, iosWeb, publicKey]);
+
+  const disable = useCallback(async () => {
+    if (!guard()) return;
+    writeFlag(NOTIFICATION_OPTED_OUT_KEY, true);
+    setState("default");
+    setBusy(true);
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if (subscription) {
+        await api().removePushSubscription(subscription.endpoint).catch(() => undefined);
+        await subscription.unsubscribe();
+      }
+      setOutcome("disabled");
+    } catch {
+      setOutcome("disabled");
+    } finally {
+      setBusy(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- guard/api read refs
+  }, [busy]);
+
+  const dismiss = useCallback(() => {
+    writeFlag(NOTIFICATION_BANNER_DONE_KEY, true);
+    setBannerDone(true);
+  }, []);
+
+  return {
+    state,
+    shouldPrompt: state === "default" && !bannerDone && !iosWeb,
+    isIosNonStandalone: iosWeb,
+    busy,
+    outcome,
+    enable,
+    disable,
+    dismiss,
+    clearOutcome: () => {
+      setOutcome(null);
+    },
+  };
+}

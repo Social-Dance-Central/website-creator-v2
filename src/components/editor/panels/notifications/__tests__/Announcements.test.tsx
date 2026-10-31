@@ -1,0 +1,174 @@
+/**
+ * The announcement composer inside NotificationsPanel (Notifications plugin on,
+ * push keys published, organizer signed in): subscribers + prune, send now via the
+ * published app's dispatch route, scheduling, history and delete, against a fake
+ * organizer API and a mocked published app.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { axe } from "vitest-axe";
+import "vitest-axe/extend-expect";
+import { NotificationsPanel } from "../NotificationsPanel";
+import { publishedOrigin } from "../Announcements";
+import { useAuthStore } from "@/store/auth-store";
+import type { Announcement, OrganizerApi, OrganizerSession } from "@/lib/public/organizer-api";
+import type { Page } from "@/types";
+
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), message: vi.fn() }));
+vi.mock("sonner", () => ({ toast }));
+
+const page = (over: Partial<Page> = {}) =>
+  ({
+    id: "p1",
+    title: "Festival",
+    app_mode: true,
+    app_notifications: true,
+    app_backend_url: "https://abcdefghijklmnopqrst.supabase.co",
+    app_backend_anon_key: "sb_publishable_anon",
+    app_push_public_key: "B" + "A".repeat(86),
+    canonical_url: "https://app.festival.test/",
+    ...over,
+  }) as unknown as Page;
+
+const signed: OrganizerSession = { accessToken: "tok", refreshToken: "r", expiresAt: 9e9, email: "org@fest.test" };
+
+function fakeApi(initial: OrganizerSession | null) {
+  let session = initial;
+  const listeners = new Set<(s: OrganizerSession | null) => void>();
+  const announcements: Announcement[] = [
+    { id: "n1", title: "Doors open", body: "Registration on the first floor.", url: null, publish_at: "2026-11-27T17:00:00Z", created_at: "2026-11-27T16:00:00Z", sent_at: "2026-11-27T17:00:10Z", announcement_deliveries: [{ sent: 118, failed: 2, finished_at: "2026-11-27T17:00:20Z" }] },
+    { id: "n2", title: "Secret afterparty", body: null, url: "/schedule", publish_at: "2099-01-01T00:00:00Z", created_at: "2026-11-27T16:00:00Z", sent_at: null, announcement_deliveries: [] },
+  ];
+  const api = {
+    get session() { return session; },
+    onSession: (fn: (s: OrganizerSession | null) => void) => { listeners.add(fn); return () => listeners.delete(fn); },
+    requestCode: vi.fn(async () => undefined),
+    verifyCode: vi.fn(async (email: string) => {
+      session = { ...signed, email };
+      listeners.forEach((fn) => { fn(session); });
+      return session;
+    }),
+    signOut: vi.fn(async () => { session = null; listeners.forEach((fn) => { fn(null); }); }),
+    accessToken: vi.fn(async () => "tok"),
+    pushStats: vi.fn(async () => ({ subscribers: 120, stale: 2 })),
+    listAnnouncements: vi.fn(async () => [...announcements]),
+    createAnnouncement: vi.fn(async (input: { title: string; body?: string | null; url?: string | null; publish_at?: string }) => {
+      const row: Announcement = { id: `n${String(announcements.length + 1)}`, title: input.title.trim(), body: input.body ?? null, url: input.url ?? null, publish_at: input.publish_at ?? new Date().toISOString(), created_at: new Date().toISOString(), sent_at: null, announcement_deliveries: [] };
+      announcements.unshift(row);
+      return row;
+    }),
+    deleteAnnouncement: vi.fn(async (id: string) => { const i = announcements.findIndex((a) => a.id === id); if (i >= 0) announcements.splice(i, 1); }),
+    listCodes: vi.fn(async () => []),
+    listAttendees: vi.fn(async () => []),
+  };
+  return { api: api as unknown as OrganizerApi, mocks: api };
+}
+
+const renderPanel = (p: Page, api: OrganizerApi) => render(<NotificationsPanel page={p} updatePage={vi.fn()} api={api} />);
+
+beforeEach(() => {
+  useAuthStore.setState({ isAdmin: true, user: { id: "u1", email: "admin@fest.test" } } as never);
+  vi.stubGlobal("fetch", vi.fn(async (input: string | URL | Request) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+    if (url.endsWith("/api/v1/announcements/dispatch")) return new Response(JSON.stringify({ ok: true, results: [{ id: "n3", sent: 118, failed: 2 }] }), { status: 200 });
+    if (url.endsWith("/api/v1/push/prune")) return new Response(JSON.stringify({ ok: true, removed: 2, remaining: 118 }), { status: 200 });
+    return new Response("{}", { status: 404 });
+  }));
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
+
+describe("Announcements in the Notifications tab", () => {
+  it("asks for push keys, then for the festival sign-in, before showing the composer", async () => {
+    const user = userEvent.setup();
+    const { api } = fakeApi(null);
+    const { unmount } = renderPanel(page({ app_push_public_key: "" }), api);
+    // Groups start collapsed: open the Notifications group to read its status line.
+    await user.click(screen.getByRole("button", { name: /^Notifications/ }));
+    expect(screen.getByText(/Generate push keys in Admin/)).toBeInTheDocument();
+    expect(screen.queryByText("Festival sign-in")).not.toBeInTheDocument();
+    unmount();
+
+    renderPanel(page(), api);
+    // PanelList remembers the open group for the scope: open it only if it is closed.
+    if (!screen.queryByText(/Sign in to the festival project below/)) await user.click(screen.getByRole("button", { name: /^Notifications/ }));
+    expect(screen.getByText(/Sign in to the festival project below/)).toBeInTheDocument();
+    expect(screen.getByText("Festival sign-in")).toBeInTheDocument();
+    expect(screen.queryByText("New announcement")).not.toBeInTheDocument();
+    await user.click(screen.getByText("Festival sign-in"));
+    expect(screen.getByText(/Code lists and announcements live in the festival's own project/)).toBeInTheDocument();
+  });
+
+  it("shows subscribers and history, sends now through the published app, and cleans stale subscriptions", async () => {
+    const user = userEvent.setup();
+    const { api, mocks } = fakeApi(signed);
+    renderPanel(page(), api);
+    // Groups start collapsed: the subscriber count shows in the group summary.
+    expect(await screen.findByText("120 phones")).toBeInTheDocument();
+
+    await user.click(screen.getByText("History"));
+    expect(screen.getByText("Doors open")).toBeInTheDocument();
+    expect(screen.getByText(/118 delivered · 2 failed/)).toBeInTheDocument();
+    expect(screen.getByText(/Scheduled for/)).toBeInTheDocument();
+
+    await user.click(screen.getByText("New announcement"));
+    await user.type(screen.getByLabelText("Title"), "Workshop moved");
+    await user.type(screen.getByLabelText("Message"), "Room B");
+    await user.click(screen.getByRole("button", { name: "Send to all subscribers" }));
+    await waitFor(() => { expect(mocks.createAnnouncement).toHaveBeenCalledWith({ title: "Workshop moved", body: "Room B", url: "", publish_at: undefined }); });
+    await waitFor(() => { expect(toast.success).toHaveBeenCalledWith("Sent to 118 phones (2 failed)."); });
+    const dispatch = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.find((c) => String(c[0]).endsWith("/api/v1/announcements/dispatch"));
+    expect(dispatch?.[0]).toBe("https://app.festival.test/api/v1/announcements/dispatch");
+    expect((dispatch?.[1] as RequestInit).headers).toEqual({ Authorization: "Bearer tok" });
+
+    await user.click(screen.getByText("Subscribers"));
+    expect(screen.getByText("120")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Clean stale subscriptions" }));
+    await waitFor(() => { expect(toast.success).toHaveBeenCalledWith("Removed 2 stale subscriptions."); });
+  });
+
+  it("schedules for later with a future time and lets the organizer delete it", async () => {
+    const user = userEvent.setup();
+    const { api, mocks } = fakeApi(signed);
+    renderPanel(page(), api);
+    await screen.findByText("120 phones");
+    await user.click(screen.getByText("New announcement"));
+    await user.type(screen.getByLabelText("Title"), "Afterparty");
+    await user.click(screen.getByRole("radio", { name: "Schedule" }));
+    const at = screen.getByLabelText("Send at");
+    await user.clear(at);
+    await user.type(at, "2099-01-02T22:30");
+    await user.click(screen.getByRole("button", { name: "Schedule announcement" }));
+    await waitFor(() => { expect(mocks.createAnnouncement).toHaveBeenCalled(); });
+    expect((mocks.createAnnouncement.mock.calls[0]?.[0] as { publish_at: string }).publish_at).toBe(new Date("2099-01-02T22:30").toISOString());
+    expect(fetch).not.toHaveBeenCalledWith(expect.stringContaining("/dispatch"), expect.anything());
+
+    await user.click(screen.getByText("History"));
+    const history = screen.getByRole("list");
+    await user.click(within(history).getByRole("button", { name: "Delete “Afterparty”" }));
+    await waitFor(() => { expect(mocks.deleteAnnouncement).toHaveBeenCalledWith("n3"); });
+  });
+
+  it("explains when the site has no canonical URL (the app's timer sends instead)", async () => {
+    const user = userEvent.setup();
+    const { api } = fakeApi(signed);
+    renderPanel(page({ canonical_url: "" }), api);
+    await screen.findByText("120 phones");
+    await user.click(screen.getByText("New announcement"));
+    await user.type(screen.getByLabelText("Title"), "Hi");
+    await user.click(screen.getByRole("button", { name: "Send to all subscribers" }));
+    await waitFor(() => { expect(toast.message).toHaveBeenCalledWith("Saved. The app sends it within a minute.", expect.anything()); });
+    expect(publishedOrigin("https://app.festival.test/x")).toBe("https://app.festival.test");
+    expect(publishedOrigin("not a url")).toBeNull();
+  });
+
+  it("has no axe violations", async () => {
+    const { api } = fakeApi(signed);
+    const { container } = renderPanel(page(), api);
+    await screen.findByText("120 phones");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});

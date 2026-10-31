@@ -1,0 +1,137 @@
+import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { axe } from "vitest-axe";
+import "vitest-axe/extend-expect";
+import { AppNotifications } from "../AppNotifications";
+import { NotificationPopup } from "../NotificationPopup";
+import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
+import type * as PushModule from "@/hooks/public/use-push-notifications";
+import type { PushNotifications } from "@/hooks/public/use-push-notifications";
+
+const pushState = vi.hoisted(() => ({ current: null as PushNotifications | null }));
+vi.mock("@/hooks/public/use-push-notifications", async (importOriginal) => ({
+  ...(await importOriginal<typeof PushModule>()),
+  usePushNotifications: () => pushState.current,
+}));
+
+function push(over: Partial<PushNotifications> = {}): PushNotifications {
+  return {
+    state: "default",
+    shouldPrompt: true,
+    isIosNonStandalone: false,
+    busy: false,
+    outcome: null,
+    enable: vi.fn(async () => undefined),
+    disable: vi.fn(async () => undefined),
+    dismiss: vi.fn(),
+    clearOutcome: vi.fn(),
+    ...over,
+  };
+}
+
+const backend = { url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "k" };
+
+function renderApp(p: PushNotifications, { home = true, lang = "en" } = {}) {
+  pushState.current = p;
+  return render(
+    <PublicLanguageProvider value={lang}>
+      <AppNotifications backend={backend} publicKey={"B" + "A".repeat(86)} appName="BB26" home={home} />
+    </PublicLanguageProvider>,
+  );
+}
+
+let listeners: Record<string, ((e: MessageEvent) => void)[]>;
+beforeEach(() => {
+  localStorage.clear();
+  listeners = {};
+  Object.defineProperty(navigator, "serviceWorker", {
+    configurable: true,
+    value: {
+      addEventListener: (type: string, fn: (e: MessageEvent) => void) => { (listeners[type] ??= []).push(fn); },
+      removeEventListener: () => undefined,
+    },
+  });
+  Object.defineProperty(navigator, "userAgent", { configurable: true, value: "Mozilla/5.0 (Linux; Android 14) Chrome/130 Mobile" });
+  window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+});
+afterEach(() => {
+  vi.useRealTimers();
+  window.history.replaceState(null, "", "/");
+});
+
+describe("AppNotifications", () => {
+  it("shows the first-visit prompt once the install banner is out of the way; Enable and Not now call the hook", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const p = push();
+    renderApp(p);
+    // Android with the install banner not yet dismissed → the banner owns the bottom edge.
+    expect(screen.queryByText("Stay updated!")).not.toBeInTheDocument();
+    localStorage.setItem("app-install-banner-dismissed", String(Date.now()));
+    await act(async () => { await vi.advanceTimersByTimeAsync(2100); });
+    expect(screen.getByText("Stay updated!")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Enable" }));
+    expect(p.enable).toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Not now" }));
+    expect(p.dismiss).toHaveBeenCalled();
+  });
+
+  it("shows the bell on the home screen only, toggling on/off, with the outcome in the chosen language", async () => {
+    const user = userEvent.setup();
+    const off = push({ shouldPrompt: false, outcome: "install_first" });
+    const { unmount } = renderApp(off, { lang: "es" });
+    const bell = screen.getByRole("button", { name: "Activar notificaciones" });
+    expect(bell).toHaveAttribute("aria-pressed", "false");
+    await user.click(bell);
+    expect(off.enable).toHaveBeenCalled();
+    expect(screen.getByRole("status")).toHaveTextContent(/iPhone/);
+    unmount();
+
+    const on = push({ state: "granted", shouldPrompt: false });
+    renderApp(on);
+    await user.click(screen.getByRole("button", { name: /Notifications are on/ }));
+    expect(on.disable).toHaveBeenCalled();
+
+    renderApp(push({ shouldPrompt: false }), { home: false });
+    expect(screen.queryByRole("button", { name: "Turn on notifications" })).not.toBeInTheDocument();
+  });
+
+  it("hides the bell when the browser cannot do push", () => {
+    renderApp(push({ state: "unsupported", shouldPrompt: false }));
+    expect(screen.queryByRole("button", { name: /notifications/i })).not.toBeInTheDocument();
+  });
+
+  it("has no axe violations", async () => {
+    localStorage.setItem("app-install-banner-dismissed", String(Date.now()));
+    Object.defineProperty(navigator, "userAgent", { configurable: true, value: "Mozilla/5.0 (X11; Linux x86_64) Chrome/130" });
+    const { container } = renderApp(push());
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("NotificationPopup", () => {
+  const renderPopup = () => render(<PublicLanguageProvider value="en"><NotificationPopup appName="BB26" /></PublicLanguageProvider>);
+
+  it("opens from the URL the service worker used to launch the app, and cleans the address bar", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, "", "/schedule?ntitle=Doors+open&nbody=Now");
+    renderPopup();
+    const dialog = screen.getByRole("dialog", { name: "Announcement" });
+    expect(dialog).toHaveTextContent("Doors open");
+    expect(dialog).toHaveTextContent("Now");
+    expect(window.location.search).toBe("");
+    await user.click(screen.getByRole("button", { name: "Got it!" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("opens for a push received while the app is open and for a tapped notification; falls back to the app name", () => {
+    renderPopup();
+    act(() => { listeners.message?.forEach((fn) => { fn({ data: { type: "PUSH_RECEIVED", title: "", body: "Hello" } } as MessageEvent); }); });
+    expect(screen.getByRole("dialog")).toHaveTextContent("BB26");
+    act(() => { listeners.message?.forEach((fn) => { fn({ data: { type: "NOTIFICATION_CLICK", title: "Later", body: "" } } as MessageEvent); }); });
+    expect(screen.getByRole("dialog")).toHaveTextContent("Later");
+    act(() => { listeners.message?.forEach((fn) => { fn({ data: { type: "OTHER" } } as MessageEvent); }); });
+    expect(screen.getByRole("dialog")).toHaveTextContent("Later");
+  });
+});

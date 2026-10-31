@@ -9,6 +9,10 @@
  * download it as CSV, open a print sheet of QR codes (save as PDF), or delete it
  * before printing.
  *
+ * With the Notifications plugin on (and push keys generated), the same sign-in
+ * unlocks the announcement composer (Announcements.tsx): subscribers, a new
+ * announcement sent now or scheduled, and the history with delivery counts.
+ *
  * The plugin switches write the same admin-only fields as Admin → Plugins (the
  * collab server reverts them for non-admins), so they are read-only here for
  * page editors, and locked until the app backend is valid. Codes are written
@@ -17,7 +21,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Bell, Download, KeyRound, Link2, LogOut, Printer, QrCode, Trash2 } from "lucide-react";
+import { Bell, Clock, Download, KeyRound, Link2, LogOut, Printer, QrCode, Send, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,6 +50,8 @@ import {
 } from "@/lib/public/organizer-api";
 import { batchFileName, buildCodesCsv, buildPrintSheetHtml, parsePrintBaseUrl } from "@/lib/public/wristband-print";
 import { resolveAppBackendConfig } from "@shared/app-backend";
+import { isPushPublicKey } from "@/lib/public/app-config";
+import { Compose, History, Subscribers, publishedOrigin, subscribersSummary, useAnnouncements } from "./Announcements";
 import type { Page } from "@/types";
 
 const allowLocalDev = import.meta.env.DEV;
@@ -81,6 +87,14 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
     [apiProp, backend],
   );
   const wristbandsOn = page.app_mode === true && pluginSwitch(page, "wristbands") && backend !== null;
+  const notificationsOn = page.app_mode === true && pluginSwitch(page, "notifications") && backend !== null;
+  const hasPushKey = isPushPublicKey(page.app_push_public_key);
+  const session = useOptionalOrganizerSession(api);
+  // The composer needs the plugin, published push keys and a signed-in organizer.
+  const announcementsReady = notificationsOn && hasPushKey && api !== null && session !== null;
+  const siteOrigin = publishedOrigin(page.canonical_url);
+  const announcements = useAnnouncements(announcementsReady ? api : null);
+  const [when, setWhen] = useState<"now" | "later">("now");
 
   /** Header switch for a plugin group: admin-only, locked until the app backend is valid. */
   const pluginToggle = (id: AppPluginId, label: string) => ({
@@ -108,9 +122,12 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
           {t("Announcements inbox, push notifications and reminders 10 minutes before bookmarked sessions.")}
         </p>
         {lockNote && <p className="mt-1.5 text-[11px] text-chrome-ink-3">{lockNote}</p>}
-        <p className="mt-1.5 text-[11px] text-chrome-ink-3">
-          {t("Writing announcements and push messages from the editor comes next; for now this switch prepares the app.")}
-        </p>
+        {notificationsOn && !hasPushKey && (
+          <p className="mt-1.5 text-[11px] text-chrome-ink-3">{t("Generate push keys in Admin → App backend, then publish, to send announcements.")}</p>
+        )}
+        {notificationsOn && hasPushKey && !session && (
+          <p className="mt-1.5 text-[11px] text-chrome-ink-3">{t("Sign in to the festival project below to write announcements.")}</p>
+        )}
       </PanelGroup>
 
       <PanelGroup
@@ -127,9 +144,24 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
       </PanelGroup>
 
       {/* Direct children: PanelList only registers groups it can see. */}
-      {wristbandsOn && api && (
+      {(wristbandsOn || (notificationsOn && hasPushKey)) && api && (
         <PanelGroup id="festival-sign-in" title={t("Festival sign-in")} icon={KeyRound} summary={api.session ? t("Signed in") : t("Signed out")}>
           <FestivalSignIn api={api} />
+        </PanelGroup>
+      )}
+      {announcementsReady && (
+        <PanelGroup id="subscribers" title={t("Subscribers")} icon={Users} summary={subscribersSummary(announcements.stats, t)}>
+          <Subscribers api={api} state={announcements} siteOrigin={siteOrigin} />
+        </PanelGroup>
+      )}
+      {announcementsReady && (
+        <PanelGroup id="new-announcement" title={t("New announcement")} icon={Send} summary={when === "now" ? t("Send now") : t("Scheduled")}>
+          <Compose api={api} state={announcements} siteOrigin={siteOrigin} when={when} onWhenChange={setWhen} />
+        </PanelGroup>
+      )}
+      {announcementsReady && (
+        <PanelGroup id="history" title={t("History")} icon={Clock} summary={announcements.history ? t("{{count}} announcements", { count: announcements.history.length }) : "—"}>
+          <History api={api} state={announcements} />
         </PanelGroup>
       )}
       {wristbandsOn && api && (
@@ -185,7 +217,7 @@ function FestivalSignIn({ api }: { api: OrganizerApi }) {
   return (
     <div className="space-y-2">
       <p className="text-[11px] text-chrome-ink-3">
-        {t("Code lists live in the festival's own project. Sign in with an organizer email: we email you a one-time code.")}
+        {t("Code lists and announcements live in the festival's own project. Sign in with an organizer email: we email you a one-time code.")}
       </p>
       {step === "email" ? (
         <FieldRow label={t("Organizer email")} error={error}>
@@ -218,6 +250,20 @@ function FestivalSignIn({ api }: { api: OrganizerApi }) {
       </div>
     </div>
   );
+}
+
+/** Like useOrganizerSession, for a client that may not exist yet (no backend). */
+function useOptionalOrganizerSession(api: OrganizerApi | null): OrganizerSession | null {
+  const [session, setSession] = useState<OrganizerSession | null>(api?.session ?? null);
+  useEffect(() => {
+    if (!api) {
+      setSession(null);
+      return;
+    }
+    setSession(api.session);
+    return api.onSession(setSession);
+  }, [api]);
+  return session;
 }
 
 function useOrganizerSession(api: OrganizerApi): OrganizerSession | null {
