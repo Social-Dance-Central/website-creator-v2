@@ -22,9 +22,9 @@ GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION auth.jwt() TO anon, authenticated, service_role;
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 
--- Supabase's explicit API-role grants: new public tables/functions are open to
--- the client roles unless a migration revokes them.
-ALTER DEFAULT PRIVILEGES IN SCHEMA public
-  GRANT ALL ON TABLES TO anon, authenticated, service_role;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public
-  GRANT EXECUTE ON FUNCTIONS TO anon, authenticated, service_role;
+-- Behave like a CURRENT Supabase project: new public tables are NOT granted to
+-- the API roles automatically ("Tables not exposed to Data and GraphQL API
+-- automatically", enforced on all projects from 2026-10-30). Every privilege the
+-- app needs — including service_role's, the published app server — must come
+-- from supabase-app/migrations explicitly. Functions keep PostgreSQL's default
+-- EXECUTE-to-PUBLIC, which the migrations revoke where it matters.

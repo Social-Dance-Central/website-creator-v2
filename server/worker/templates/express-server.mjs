@@ -382,6 +382,9 @@ async function appBackendHealth(config, env, deps) {
     else if (found !== null && found < expected) add("schema", "fail", "outdated", "The app schema is out of date (version " + found + ", expected " + expected + "). Run the latest setup SQL.", String(found));
     else if (found !== null) add("schema", "fail", "newer", "The app schema (version " + found + ") is newer than this site expects (" + expected + "). Republish the site.", String(found));
     else if (version.status === 200 || version.status === 404) add("schema", "fail", "missing", "The app tables are missing. Run the setup SQL in the project's SQL editor.");
+    // The key passed the auth check above, so a 403 here is a missing table grant
+    // (Supabase no longer grants new tables to service_role automatically).
+    else if (version.status === 403) add("schema", "fail", "no_access", "The service key may not read the app tables. Run the latest setup SQL in the project's SQL editor.", "HTTP 403");
     else httpFail("schema", version, "Schema");
 
     if (rls.status === 200 && Array.isArray(rls.json)) {
