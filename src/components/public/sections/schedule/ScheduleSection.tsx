@@ -807,7 +807,7 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
                           <h3
                             key={col}
                             style={HEADING_FONT}
-                            className="rounded-lg border border-accent/40 bg-accent/10 px-1 py-1.5 text-center text-[10px] font-bold uppercase tracking-wider text-accent"
+                            className="flex items-center justify-center rounded-lg border border-accent/40 bg-accent/10 px-1 py-1.5 text-center text-[10px] font-bold uppercase tracking-wider text-accent"
                           >
                             {s.track}
                           </h3>
