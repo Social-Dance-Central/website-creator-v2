@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorSidebar.tsx",
   "purpose": "Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer links + footer information), Pages, Sections, Blog, Design, Analytics, Settings, and admin-only Advanced panels.",
   "confidence": "verified",
-  "reviewed_hash": "be2b2ee13731",
+  "reviewed_hash": "70682c30b9ea",
   "symbols": {
     "ctaSummary": {
       "purpose": "Count enabled hero, footer and floating CTA placements for the sidebar summary.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" blast_radius="medium" current_hash="be2b2ee13731" review_status="verified">
+<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" blast_radius="medium" current_hash="70682c30b9ea" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -74,7 +74,6 @@
 - -> src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
 - -> src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - -> src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
-- -> src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
 - -> src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
 - -> src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
 - -> src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
@@ -93,7 +92,7 @@
 - -> src/constants/editor-tabs.ts::editorTabsFor (calls, medium)
 - -> src/constants/editor-tabs.ts::resolveEditorTab (calls, medium)
 - -> src/lib/editor/format.ts::pluralize (calls, medium)
-- -> src/lib/public/app-plugins.ts::isPluginEnabled (calls, medium)
+- -> src/lib/lazy-with-reload.ts::lazyWithReload (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
@@ -104,7 +103,8 @@
 - -> src/components/editor/panels/CTAPanel.tsx (imports, medium)
 - -> src/components/editor/panels/DesignPanel.tsx (imports, medium)
 - -> src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
-- …and 20 more — query the graph parts for the full list
+- -> src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
+- …and 19 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

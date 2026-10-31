@@ -121,20 +121,17 @@ describe("EditorSidebar", () => {
       expect(screen.getByText("No schedule yet")).toBeInTheDocument();
     });
 
-    it("adds a Notifications tab after Schedule while the plugin is on, and lands on its panel", async () => {
-      useUIStore.setState({ activeTab: "notifications" });
-      renderSidebar(makePage({ app_mode: true, app_notifications: true }));
-      const tabs = screen.getAllByRole("tab").map((t) => t.textContent);
-      expect(tabs.indexOf("Notifications")).toBe(tabs.indexOf("Schedule") + 1);
-      // No app backend on this page: the panel points to Admin → App backend.
-      expect(await screen.findByText("Set up the app backend first")).toBeInTheDocument();
+    it("adds a Notifications tab right after Schedule in app mode only", () => {
+      renderSidebar(makePage({ app_mode: true }));
+      const names = screen.getAllByRole("tab").map((tab) => tab.textContent);
+      expect(names.indexOf("Notifications")).toBe(names.indexOf("Schedule") + 1);
     });
 
-    it("shows no Notifications tab while the plugin is off, mapping a persisted one onto Schedule", () => {
+    it("falls back to Personalise when app mode is off but Notifications was persisted", () => {
       useUIStore.setState({ activeTab: "notifications" });
-      renderSidebar(makePage({ app_mode: true }));
+      renderSidebar(makePage());
       expect(screen.queryByRole("tab", { name: "Notifications" })).not.toBeInTheDocument();
-      expect(screen.getByRole("tab", { name: "Schedule" })).toHaveAttribute("aria-selected", "true");
+      expect(screen.getByRole("tab", { name: "Personalise" })).toHaveAttribute("aria-selected", "true");
     });
 
     it("falls back to the Blog panel when app mode is off but Schedule was persisted", () => {

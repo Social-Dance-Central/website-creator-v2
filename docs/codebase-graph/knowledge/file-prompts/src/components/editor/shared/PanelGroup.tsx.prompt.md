@@ -73,7 +73,7 @@
 - <- src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
 - <- src/components/editor/panels/NavbarEditor.tsx::NavbarEditor (calls, medium)
-- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::Workspace (calls, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
 - <- src/components/editor/panels/pages/advanced-seo-group.tsx::buildAdvancedSeoGroup (calls, medium)
 - <- src/components/editor/panels/pages/floating-cta-group.tsx::buildFloatingCtaGroup (calls, medium)
 - <- src/components/editor/panels/pages/NodeSlugInput.tsx::NodeSlugInput (calls, medium)

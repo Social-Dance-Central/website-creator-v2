@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ORGANIZER_SESSION_KEY,
   OrganizerApiError,
+  organizerSessionKey,
   appBackendFromPage,
   createOrganizerApi,
   loadOrganizerSession,
@@ -33,8 +34,9 @@ function fetchMock(handler: (call: Call) => Response | Promise<Response>) {
   return { fn: fn as unknown as typeof fetch, calls };
 }
 
+const KEY = organizerSessionKey(URL_);
 function signedIn(expiresAt = Math.floor(Date.now() / 1000) + 3600) {
-  saveOrganizerSession({ accessToken: "tok", refreshToken: "ref", expiresAt, email: "org@fest.test" });
+  saveOrganizerSession({ accessToken: "tok", refreshToken: "ref", expiresAt, email: "org@fest.test" }, KEY);
 }
 
 beforeEach(() => {
@@ -48,9 +50,15 @@ describe("appBackendFromPage / session storage", () => {
     expect(appBackendFromPage({})).toBeNull();
   });
 
+  it("keeps one session per festival project", () => {
+    expect(organizerSessionKey("https://abcdefghijklmnopqrst.supabase.co")).toBe("sdc-organizer-session:abcdefghijklmnopqrst.supabase.co");
+    signedIn(123);
+    expect(loadOrganizerSession(organizerSessionKey("https://otherprojectrefxxxxxx.supabase.co"))).toBeNull();
+  });
+
   it("round-trips the session and ignores garbage", () => {
     expect(loadOrganizerSession()).toBeNull();
-    signedIn(123);
+    saveOrganizerSession({ accessToken: "tok", refreshToken: "ref", expiresAt: 123, email: "org@fest.test" });
     expect(loadOrganizerSession()).toEqual({ accessToken: "tok", refreshToken: "ref", expiresAt: 123, email: "org@fest.test" });
     localStorage.setItem(ORGANIZER_SESSION_KEY, "{not json");
     expect(loadOrganizerSession()).toBeNull();
@@ -80,7 +88,7 @@ describe("sign-in with an emailed code", () => {
     expect(JSON.parse(calls[1]?.init.body ?? "")).toEqual({ type: "email", email: "org@fest.test", token: "123456" });
     expect(session).toEqual({ accessToken: "at", refreshToken: "rt", expiresAt: Math.floor(NOW / 1000) + 3600, email: "org@fest.test" });
     expect(api.session).toEqual(session);
-    expect(loadOrganizerSession()).toEqual(session);
+    expect(loadOrganizerSession(KEY)).toEqual(session);
     expect(seen).toEqual([session]);
   });
 
@@ -102,7 +110,7 @@ describe("sign-in with an emailed code", () => {
     expect(api.session).not.toBeNull();
     await api.signOut();
     expect(api.session).toBeNull();
-    expect(loadOrganizerSession()).toBeNull();
+    expect(loadOrganizerSession(KEY)).toBeNull();
     expect(calls[0]?.url).toBe(URL_ + "/auth/v1/logout");
     expect(calls[0]?.init.headers.Authorization).toBe("Bearer tok");
   });
@@ -209,6 +217,72 @@ describe("attendees", () => {
   });
 });
 
+describe("wristband codes", () => {
+  const code = (id: string, batch = "Batch 1") => ({ id, batch, base_url: "https://social.fest.test", created_at: "2026-10-31T00:00:00Z" });
+
+  it("generates exactly the requested count, regenerating codes that already exist", async () => {
+    signedIn();
+    const ids = ["AAAAAAAA", "BBBBBBBB", "CCCCCCCC", "DDDDDDDD"];
+    let next = 0;
+    const { fn, calls } = fetchMock(({ init }) => {
+      const sent = JSON.parse(init.body ?? "[]") as Array<{ id: string; batch: string; base_url: string }>;
+      // "BBBBBBBB" already exists in the project: ignore-duplicates drops it from the answer.
+      return json(sent.filter((r) => r.id !== "BBBBBBBB").map((r) => code(r.id, r.batch)));
+    });
+    const api = createOrganizerApi(backend, { fetch: fn, newCode: () => ids[next++] ?? "ZZZZZZZZ" });
+    const created = await api.createCodes(" Batch 1 ", "https://social.fest.test", 3);
+    expect(created.map((c) => c.id)).toEqual(["AAAAAAAA", "CCCCCCCC", "DDDDDDDD"]);
+    expect(calls).toHaveLength(2);
+    expect(calls[0]?.url).toContain("/rest/v1/wristband_codes?on_conflict=id&select=");
+    expect(calls[0]?.init.headers.Prefer).toBe("return=representation,resolution=ignore-duplicates");
+    expect(JSON.parse(calls[0]?.init.body ?? "")).toEqual([
+      { id: "AAAAAAAA", batch: "Batch 1", base_url: "https://social.fest.test" },
+      { id: "BBBBBBBB", batch: "Batch 1", base_url: "https://social.fest.test" },
+      { id: "CCCCCCCC", batch: "Batch 1", base_url: "https://social.fest.test" },
+    ]);
+    expect(JSON.parse(calls[1]?.init.body ?? "")).toEqual([{ id: "DDDDDDDD", batch: "Batch 1", base_url: "https://social.fest.test" }]);
+  });
+
+  it("sends large batches in chunks of 500 and never repeats a code within a batch", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(({ init }) => json((JSON.parse(init.body ?? "[]") as Array<{ id: string }>).map((r) => code(r.id))));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    const created = await api.createCodes("Big", "https://social.fest.test", 1200);
+    expect(created).toHaveLength(1200);
+    expect(new Set(created.map((c) => c.id)).size).toBe(1200);
+    expect(calls.map((c) => (JSON.parse(c.init.body ?? "[]") as unknown[]).length)).toEqual([500, 500, 200]);
+  });
+
+  it("validates the batch name, count and address before calling", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(() => json([]));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    await expect(api.createCodes(" ", "https://social.fest.test", 10)).rejects.toMatchObject({ kind: "invalid" });
+    await expect(api.createCodes("B", "https://social.fest.test", 0)).rejects.toMatchObject({ kind: "invalid" });
+    await expect(api.createCodes("B", "https://social.fest.test", 5001)).rejects.toMatchObject({ kind: "invalid" });
+    await expect(api.createCodes("B", "http://social.fest.test", 10)).rejects.toMatchObject({ kind: "invalid" });
+    await expect(api.createCodes("B", "https://social.fest.test/x", 10)).rejects.toMatchObject({ kind: "invalid" });
+    expect(calls).toHaveLength(0);
+  });
+
+  it("gives up instead of looping forever when nothing new can be stored", async () => {
+    signedIn();
+    const api = createOrganizerApi(backend, { fetch: fetchMock(() => json([])).fn });
+    await expect(api.createCodes("B", "https://social.fest.test", 2)).rejects.toMatchObject({ kind: "server" });
+  });
+
+  it("lists codes oldest first and deletes a whole batch", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(({ init }) => (init.method === "DELETE" ? new Response(null, { status: 204 }) : json([code("AAAAAAAA")])));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect(await api.listCodes()).toEqual([code("AAAAAAAA")]);
+    expect(calls[0]?.url).toContain("/rest/v1/wristband_codes?select=id,batch,base_url,created_at&order=created_at.asc,id.asc");
+    await api.deleteBatch("Main, VIP");
+    expect(calls[1]?.init.method).toBe("DELETE");
+    expect(calls[1]?.url).toBe(`${URL_}/rest/v1/wristband_codes?batch=eq.Main%2C%20VIP`);
+  });
+});
+
 describe("announcements (Notifications tab)", () => {
   it("lists, creates, deletes announcements and reads push stats with the organizer token", async () => {
     signedIn();
@@ -238,13 +312,5 @@ describe("announcements (Notifications tab)", () => {
 
     await expect(api.pushStats()).resolves.toEqual({ subscribers: 12, stale: 1 });
     await expect(api.accessToken()).resolves.toBe("tok");
-  });
-
-  it("keeps one organizer session per storage key", () => {
-    saveOrganizerSession({ accessToken: "a", refreshToken: "r", expiresAt: 1, email: "a@fest.test" }, "sdc-organizer-session:one");
-    expect(loadOrganizerSession("sdc-organizer-session:one")?.email).toBe("a@fest.test");
-    expect(loadOrganizerSession()).toBeNull();
-    const api = createOrganizerApi(backend, { fetch: fetchMock(() => json({})).fn, storageKey: "sdc-organizer-session:one" });
-    expect(api.session?.email).toBe("a@fest.test");
   });
 });

@@ -59,15 +59,15 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
-- <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx::buildPluginsGroup (calls, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
 - <- src/components/editor/panels/sections/DetailView.tsx::DetailView (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
 - <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - <- src/components/editor/AddSectionDialog.tsx (imports, medium)
 - <- src/components/editor/EditorLayout.tsx (imports, medium)
-- <- src/components/editor/EditorSidebar.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/sections/DetailView.tsx (imports, medium)
 - <- src/components/editor/panels/sections/type-layout-group.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)

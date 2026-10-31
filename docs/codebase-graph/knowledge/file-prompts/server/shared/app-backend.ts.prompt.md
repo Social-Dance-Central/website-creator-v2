@@ -6,7 +6,7 @@
   "path": "server/shared/app-backend.ts",
   "purpose": "Pure, browser-safe rules for a festival's app backend: Supabase URL guard, key classification, VAPID key shape, schema version/tables, bakeable public config.",
   "confidence": "verified",
-  "reviewed_hash": "7571c8db8bb3",
+  "reviewed_hash": "4b744381df42",
   "symbols": {
     "APP_BACKEND_TABLES": {
       "purpose": "Every table supabase-app creates; the health check requires RLS on each.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/app-backend.ts" language="ts" blast_radius="medium" current_hash="7571c8db8bb3" review_status="verified">
+<file_context path="server/shared/app-backend.ts" language="ts" blast_radius="medium" current_hash="4b744381df42" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -63,9 +63,11 @@ The editor stores only the PUBLIC half of a festival's Supabase connection on th
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::buildAppBackendGroup (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::urlError (calls, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx::buildPluginsGroup (calls, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

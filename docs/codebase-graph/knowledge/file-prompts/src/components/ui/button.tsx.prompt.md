@@ -68,9 +68,11 @@
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
-- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
-- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::OrganizerSignIn (calls, medium)
-- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::Workspace (calls, medium)
+- <- src/components/editor/panels/notifications/Announcements.tsx::Compose (calls, medium)
+- <- src/components/editor/panels/notifications/Announcements.tsx::History (calls, medium)
+- <- src/components/editor/panels/notifications/Announcements.tsx::Subscribers (calls, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::CodeLists (calls, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::FestivalSignIn (calls, medium)
 - <- src/components/editor/panels/pages/sections-on-page-group.tsx::buildSectionsOnPageGroup (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
 - <- src/components/editor/panels/schedule/InstagramExport.tsx::InstagramExport (calls, medium)
@@ -84,9 +86,7 @@
 - <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx::EnhancedGalleryEditor (calls, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx::FormEditor (calls, medium)
-- <- src/components/editor/section-editors/FormEditor.tsx::SortableField (calls, medium)
-- <- src/components/editor/section-editors/GalleryUploadTile.tsx::GalleryUploadTile (calls, medium)
-- …and 95 more — query the graph parts for the full list
+- …and 98 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

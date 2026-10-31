@@ -6,7 +6,7 @@
  * Settings, and an admin-only Advanced panel.
  */
 
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { i18nextEditor } from "@/i18n/i18n";
 import { pluralize } from "@/lib/editor/format";
@@ -18,8 +18,7 @@ import { useAuthStore } from "@/store";
 import { EditorLanguageChip } from "./shared/EditorLanguageChip";
 import { BlogPanel } from "./panels/BlogPanel";
 import { SchedulePanel } from "./panels/schedule/SchedulePanel";
-import { NotificationsPanel } from "./panels/notifications/NotificationsPanel";
-import { isPluginEnabled } from "@/lib/public/app-plugins";
+import { lazyWithReload } from "@/lib/lazy-with-reload";
 import { SettingsPanel } from "./panels/SettingsPanel";
 import { AdvancedPanel } from "./panels/AdvancedPanel";
 import {
@@ -49,6 +48,11 @@ import {
 } from "lucide-react";
 import type { Page } from "@/types";
 import type { EditorStoreApi, UpdatePage } from "@/store";
+
+// App-mode only and rarely opened: its own chunk keeps it out of every editor load.
+const NotificationsPanel = lazyWithReload(() =>
+  import("./panels/notifications/NotificationsPanel").then((m) => ({ default: m.NotificationsPanel })),
+);
 
 // ── Personalise-tab group summaries (computed inline; presentation-only) ───────
 
@@ -142,10 +146,8 @@ export function EditorSidebar({
   // App-mode sites swap the Blog tab for the Schedule tab; a persisted tab that
   // this site doesn't show is mapped onto its counterpart.
   const appMode = page?.app_mode === true;
-  // The Notifications tab rides along while the plugin is on (Admin → App mode → Plugins).
-  const notificationsOn = page ? isPluginEnabled(page, "notifications") : false;
-  const tabs = editorTabsFor(appMode, notificationsOn);
-  const activeTab = resolveEditorTab(storedTab, appMode, notificationsOn);
+  const tabs = editorTabsFor(appMode);
+  const activeTab = resolveEditorTab(storedTab, appMode);
 
   // Forwards both patch forms; panels that derive values from the page must use
   // the recipe form so they read-modify-write against the live page, not a
@@ -324,11 +326,13 @@ export function EditorSidebar({
             </PanelErrorBoundary>
           </TabsContent>
           <TabsContent value="notifications" className="m-0 px-3 py-4">
-            {/* App mode + Notifications plugin: the organizer's announcements
-                (compose, send now or schedule, history, subscribers). */}
+            {/* App mode only: the Notifications and QR code wristbands plugins, and the
+                wristband code lists for the printer (festival project). */}
             <PanelErrorBoundary key={activeTab}>
               {page ? (
-                <NotificationsPanel page={page} />
+                <Suspense fallback={<PlaceholderPanel name={t("Notifications")} />}>
+                  <NotificationsPanel page={page} updatePage={updatePage} />
+                </Suspense>
               ) : (
                 <PlaceholderPanel name={t("Notifications")} />
               )}

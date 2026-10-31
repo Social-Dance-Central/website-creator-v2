@@ -6,7 +6,7 @@
   "path": "src/constants/editor-tabs.ts",
   "purpose": "Declare the editor sidebar's tab registry (EDITOR_TABS + the admin tab) and derive the EditorTab union and isEditorTab narrowing guard from it.",
   "confidence": "verified",
-  "reviewed_hash": "bf477e071eae",
+  "reviewed_hash": "0dcb03974430",
   "symbols": {
     "EDITOR_ADMIN_TAB": {
       "purpose": "The admin-only tab, rendered after a divider but still a legal activeTab value.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/editor-tabs.ts" language="ts" blast_radius="medium" current_hash="bf477e071eae" review_status="verified">
+<file_context path="src/constants/editor-tabs.ts" language="ts" blast_radius="medium" current_hash="0dcb03974430" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

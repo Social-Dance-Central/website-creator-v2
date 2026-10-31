@@ -1,403 +1,490 @@
 /**
  * @file NotificationsPanel.tsx
- * @description The Notifications tab (app mode + Notifications plugin): the
- * organizer's announcement panel, ported from the original festival app's admin
- * page. The organizer signs in to the festival's own app backend with an emailed
- * code (same organizer list as the app's /manage screen), then sees how many
- * phones are subscribed, writes an announcement (title, message, optional link)
- * and sends it now or schedules it, and reads the history with delivery counts.
- * Announcements are rows in the festival project; "send now" also asks the
- * published app's server to push them straight away (otherwise its minute timer
- * does). Nothing here touches the editor's own database.
+ * @description The app-mode "Notifications" tab (next to Schedule): the
+ * Notifications plugin and the QR code wristbands plugin, and — with wristbands
+ * on — everything needed to send wristbands to the printer: sign in to the
+ * festival's own Supabase project (emailed code, organizers only), the address
+ * printed in every QR code (`app_wristband_url`), and the code lists: generate a
+ * batch (stored in the project's `wristband_codes`, unique across batches),
+ * download it as CSV, open a print sheet of QR codes (save as PDF), or delete it
+ * before printing.
+ *
+ * With the Notifications plugin on (and push keys generated), the same sign-in
+ * unlocks the announcement composer (Announcements.tsx): subscribers, a new
+ * announcement sent now or scheduled, and the history with delivery counts.
+ *
+ * The plugin switches write the same admin-only fields as Admin → Plugins (the
+ * collab server reverts them for non-admins), so they are read-only here for
+ * page editors, and locked until the app backend is valid. Codes are written
+ * with the organizer's own session in the festival project; the editor's
+ * server is never involved.
  */
-import { useEffect, useMemo, useState, type SyntheticEvent } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Bell, Clock, Download, KeyRound, Link2, LogOut, Printer, QrCode, Send, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
-import { BellOff, Clock, LogOut, RefreshCw, Send, Trash2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { EmptyState } from "@/components/editor/shared/PanelSection";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { PanelList } from "@/components/editor/shared/PanelList";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
-import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
-import { isPushPublicKey } from "@/lib/public/app-config";
+import { useAuthStore } from "@/store/auth-store";
+import { appPlugin, pluginSwitch, type AppPluginId } from "@/lib/public/app-plugins";
 import {
-  appBackendFromPage,
-  createOrganizerApi,
+  MAX_CODES_PER_BATCH,
   OrganizerApiError,
-  type Announcement,
+  createOrganizerApi,
   type OrganizerApi,
   type OrganizerSession,
-  type PushStats,
+  type WristbandCode,
 } from "@/lib/public/organizer-api";
-import { useUIStore } from "@/store/ui-store";
+import { batchFileName, buildCodesCsv, buildPrintSheetHtml, parsePrintBaseUrl } from "@/lib/public/wristband-print";
+import { resolveAppBackendConfig } from "@shared/app-backend";
+import { isPushPublicKey } from "@/lib/public/app-config";
+import { Compose, History, Subscribers, publishedOrigin, subscribersSummary, useAnnouncements } from "./Announcements";
 import type { Page } from "@/types";
 
-interface NotificationsPanelProps {
+const allowLocalDev = import.meta.env.DEV;
+
+export interface NotificationsPanelProps {
   page: Page;
-  /** Test seam. */
-  api?: OrganizerApi;
-  /** Test seam: the published app's origin (default: from the canonical URL). */
-  siteOrigin?: string | null;
+  updatePage: (updates: Partial<Page>) => void;
+  /** Test seam: a client for the page's festival project is the default. */
+  api?: OrganizerApi | null;
 }
 
-/** The published app's origin from the site's canonical URL (null when unset or invalid). */
-export function publishedOrigin(canonicalUrl: string | undefined | null): string | null {
-  const value = (canonicalUrl ?? "").trim();
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" || url.protocol === "http:" ? url.origin : null;
-  } catch {
-    return null;
-  }
+function describeError(error: unknown, fallback: string): string {
+  return error instanceof OrganizerApiError || error instanceof Error ? error.message || fallback : fallback;
 }
 
-function describe(error: unknown): string {
-  if (error instanceof OrganizerApiError) return error.message;
-  return error instanceof Error ? error.message : "Something went wrong.";
+function download(name: string, type: string, text: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => { URL.revokeObjectURL(url); }, 10_000);
 }
 
-/** `datetime-local` value (local time) for a Date. */
-function toLocalInput(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-export function NotificationsPanel({ page, api: apiProp, siteOrigin: siteOriginProp }: NotificationsPanelProps) {
+export function NotificationsPanel({ page, updatePage, api: apiProp }: NotificationsPanelProps) {
   const { t } = useTranslation("editor");
-  const backend = useMemo(() => appBackendFromPage(page), [page]);
+  const isAdmin = useAuthStore((state) => state.isAdmin);
+  const backend = useMemo(() => resolveAppBackendConfig(page, { allowLocalDev }), [page]);
+  const api = useMemo(
+    () => (apiProp !== undefined ? apiProp : backend ? createOrganizerApi({ url: backend.url, anonKey: backend.anonKey }) : null),
+    [apiProp, backend],
+  );
+  const wristbandsOn = page.app_mode === true && pluginSwitch(page, "wristbands") && backend !== null;
+  const notificationsOn = page.app_mode === true && pluginSwitch(page, "notifications") && backend !== null;
   const hasPushKey = isPushPublicKey(page.app_push_public_key);
-  const siteOrigin = siteOriginProp === undefined ? publishedOrigin(page.canonical_url) : siteOriginProp;
-  const api = useMemo(() => {
-    if (apiProp) return apiProp;
-    if (!backend) return null;
-    let host = backend.url;
-    try {
-      host = new URL(backend.url).host;
-    } catch {
-      /* keep */
-    }
-    return createOrganizerApi(backend, { storageKey: `sdc-organizer-session:${host}` });
-  }, [apiProp, backend]);
-  const [session, setSession] = useState<OrganizerSession | null>(null);
-  useEffect(() => {
-    if (!api) return;
-    setSession(api.session);
-    return api.onSession(setSession);
-  }, [api]);
+  const session = useOptionalOrganizerSession(api);
+  // The composer needs the plugin, published push keys and a signed-in organizer.
+  const announcementsReady = notificationsOn && hasPushKey && api !== null && session !== null;
+  const siteOrigin = publishedOrigin(page.canonical_url);
+  const announcements = useAnnouncements(announcementsReady ? api : null);
+  const [when, setWhen] = useState<"now" | "later">("now");
 
-  if (!backend || !hasPushKey || !api) {
-    return (
-      <EmptyState
-        icon={BellOff}
-        title={t("Set up the app backend first")}
-        description={t("Notifications need the festival's app backend and push keys: Admin → App backend. Then publish the site.")}
-        action={
-          <Button size="sm" onClick={() => { useUIStore.getState().setActiveTab("advanced"); }}>
-            {t("Open Admin")}
-          </Button>
-        }
-      />
-    );
-  }
+  /** Header switch for a plugin group: admin-only, locked until the app backend is valid. */
+  const pluginToggle = (id: AppPluginId, label: string) => ({
+    checked: pluginSwitch(page, id),
+    onChange: (checked: boolean) => { updatePage({ [appPlugin(id).field]: checked }); },
+    label,
+    disabled: !backend || !isAdmin,
+  });
+  const lockNote = !backend
+    ? t("Set up the app backend first (Admin → App backend).")
+    : !isAdmin
+      ? t("Only Social Dance Central admins can switch this.")
+      : null;
 
   return (
-    <div className="flex flex-col gap-3">
-      {session ? (
-        <div className="flex items-center gap-2 text-[11.5px] text-chrome-ink-3">
-          <span className="truncate">{t("Signed in as {{email}}", { email: session.email })}</span>
-          <Button variant="secondary" size="sm" className="ml-auto" onClick={() => { void api.signOut(); }}>
-            <LogOut className="mr-1 h-3.5 w-3.5" />
-            {t("Sign out")}
-          </Button>
-        </div>
-      ) : null}
-      {!session ? (
-        <OrganizerSignIn api={api} />
-      ) : (
-        <Workspace api={api} siteOrigin={siteOrigin} />
+    <PanelList scope="notifications">
+      <PanelGroup
+        id="notifications"
+        title={t("Notifications")}
+        icon={Bell}
+        summary={pluginSwitch(page, "notifications") ? t("On") : t("Off")}
+        toggle={pluginToggle("notifications", t("Notifications"))}
+      >
+        <p className="text-[11px] text-chrome-ink-2">
+          {t("Announcements inbox, push notifications and reminders 10 minutes before bookmarked sessions.")}
+        </p>
+        {lockNote && <p className="mt-1.5 text-[11px] text-chrome-ink-3">{lockNote}</p>}
+        {notificationsOn && !hasPushKey && (
+          <p className="mt-1.5 text-[11px] text-chrome-ink-3">{t("Generate push keys in Admin → App backend, then publish, to send announcements.")}</p>
+        )}
+        {notificationsOn && hasPushKey && !session && (
+          <p className="mt-1.5 text-[11px] text-chrome-ink-3">{t("Sign in to the festival project below to write announcements.")}</p>
+        )}
+      </PanelGroup>
+
+      <PanelGroup
+        id="wristbands"
+        title={t("QR code wristbands")}
+        icon={QrCode}
+        summary={wristbandsOn ? t("On") : t("Off")}
+        toggle={pluginToggle("wristbands", t("QR code wristbands"))}
+      >
+        <p className="text-[11px] text-chrome-ink-2">
+          {t("Organizers scan wristbands at /manage in the app; the same QR code opens the attendee's public profile.")}
+        </p>
+        {lockNote && <p className="mt-1.5 text-[11px] text-chrome-ink-3">{lockNote}</p>}
+      </PanelGroup>
+
+      {/* Direct children: PanelList only registers groups it can see. */}
+      {(wristbandsOn || (notificationsOn && hasPushKey)) && api && (
+        <PanelGroup id="festival-sign-in" title={t("Festival sign-in")} icon={KeyRound} summary={api.session ? t("Signed in") : t("Signed out")}>
+          <FestivalSignIn api={api} />
+        </PanelGroup>
       )}
-    </div>
+      {announcementsReady && (
+        <PanelGroup id="subscribers" title={t("Subscribers")} icon={Users} summary={subscribersSummary(announcements.stats, t)}>
+          <Subscribers api={api} state={announcements} siteOrigin={siteOrigin} />
+        </PanelGroup>
+      )}
+      {announcementsReady && (
+        <PanelGroup id="new-announcement" title={t("New announcement")} icon={Send} summary={when === "now" ? t("Send now") : t("Scheduled")}>
+          <Compose api={api} state={announcements} siteOrigin={siteOrigin} when={when} onWhenChange={setWhen} />
+        </PanelGroup>
+      )}
+      {announcementsReady && (
+        <PanelGroup id="history" title={t("History")} icon={Clock} summary={announcements.history ? t("{{count}} announcements", { count: announcements.history.length }) : "—"}>
+          <History api={api} state={announcements} />
+        </PanelGroup>
+      )}
+      {wristbandsOn && api && (
+        <PanelGroup id="wristband-address" title={t("Wristband address")} icon={Link2} summary={page.app_wristband_url ? page.app_wristband_url.replace(/^https:\/\//, "") : t("Not set")}>
+          <WristbandAddress page={page} updatePage={updatePage} />
+        </PanelGroup>
+      )}
+      {wristbandsOn && api && (
+        <PanelGroup id="code-lists" title={t("Code lists")} icon={Printer} summary={t("For the printer")}>
+          <CodeLists api={api} page={page} />
+        </PanelGroup>
+      )}
+    </PanelList>
   );
 }
 
-function OrganizerSignIn({ api }: { api: OrganizerApi }) {
+/** Email → code sign-in to the festival project (organizers listed in app_organizers). */
+function FestivalSignIn({ api }: { api: OrganizerApi }) {
   const { t } = useTranslation("editor");
-  const [email, setEmail] = useState("");
+  const editorEmail = useAuthStore((state) => state.user?.email ?? "");
+  const session = useOrganizerSession(api);
+  const [email, setEmail] = useState(editorEmail);
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | undefined>();
 
-  const submit = async (event: SyntheticEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  if (session) {
+    return (
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <span className="min-w-0 truncate text-chrome-ink-2">{t("Signed in as {{email}}", { email: session.email })}</span>
+        <Button type="button" variant="ghost" size="sm" onClick={() => { void api.signOut(); }}>
+          <LogOut className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+          {t("Sign out")}
+        </Button>
+      </div>
+    );
+  }
+
+  const run = async (action: () => Promise<unknown>, after?: () => void) => {
     setBusy(true);
-    setError(null);
+    setError(undefined);
     try {
-      if (step === "email") {
-        await api.requestCode(email);
-        setStep("code");
-      } else {
-        await api.verifyCode(email, code);
-      }
+      await action();
+      after?.();
     } catch (err) {
-      setError(describe(err));
+      setError(describeError(err, t("Something went wrong.")));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <form onSubmit={(e) => { void submit(e); }} className="space-y-3 rounded-chrome border border-chrome-line bg-chrome-surface-2 p-3">
-      <div>
-        <p className="text-[13px] font-bold text-chrome-ink">{t("Organizer sign-in")}</p>
-        <p className="text-[11.5px] text-chrome-ink-3">
-          {step === "email"
-            ? t("Announcements are sent from the festival's app backend. Sign in with an organizer email: we'll email you a one-time code.")
-            : t("Enter the code we sent to {{email}}.", { email: email.trim().toLowerCase() })}
-        </p>
-      </div>
+    <div className="space-y-2">
+      <p className="text-[11px] text-chrome-ink-3">
+        {t("Code lists and announcements live in the festival's own project. Sign in with an organizer email: we email you a one-time code.")}
+      </p>
       {step === "email" ? (
-        <FieldRow label={t("Email")}>
-          <Input type="email" inputMode="email" autoComplete="email" required value={email} onChange={(e) => { setEmail(e.target.value); }} />
+        <FieldRow label={t("Organizer email")} error={error}>
+          <Input type="email" value={email} onChange={(e) => { setEmail(e.target.value); }} autoComplete="email" />
         </FieldRow>
       ) : (
-        <FieldRow label={t("Code")}>
-          <Input inputMode="numeric" autoComplete="one-time-code" required value={code} onChange={(e) => { setCode(e.target.value); }} className="tracking-[0.3em]" />
+        <FieldRow label={t("Code from the email")} help={t("Sent to {{email}}.", { email: email.trim().toLowerCase() })} error={error}>
+          <Input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => { setCode(e.target.value); }} />
         </FieldRow>
       )}
-      {error && <p role="alert" className="text-[11.5px] text-chrome-danger">{error}</p>}
-      <div className="flex items-center gap-2">
-        <Button type="submit" size="sm" disabled={busy}>
-          {step === "email" ? t("Send code") : t("Sign in")}
-        </Button>
-        {step === "code" && (
-          <Button type="button" size="sm" variant="secondary" onClick={() => { setStep("email"); }}>
-            {t("Change email")}
+      <div className="flex gap-2">
+        {step === "email" ? (
+          <Button type="button" size="sm" disabled={busy || !email.trim()} onClick={() => { void run(() => api.requestCode(email), () => { setStep("code"); }); }}>
+            {t("Send code")}
           </Button>
+        ) : (
+          <>
+            <Button type="button" size="sm" disabled={busy || !code.trim()} onClick={() => { void run(() => api.verifyCode(email, code)); }}>
+              {t("Sign in")}
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => { setStep("email"); setCode(""); setError(undefined); }}>
+              {t("Change email")}
+            </Button>
+          </>
         )}
       </div>
-    </form>
+    </div>
   );
 }
 
-type DispatchResult = { ok: true; results: { id: string; sent: number; failed: number }[] } | { ok: false; error?: string };
-
-/** Ask the published app's server to send due announcements now (organizer bearer). */
-async function dispatchNow(api: OrganizerApi, siteOrigin: string): Promise<DispatchResult> {
-  const token = await api.accessToken();
-  const res = await fetch(`${siteOrigin}/api/v1/announcements/dispatch`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}` },
-    credentials: "omit",
-    signal: AbortSignal.timeout(60_000),
-  });
-  if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
-  return (await res.json()) as DispatchResult;
+/** Like useOrganizerSession, for a client that may not exist yet (no backend). */
+function useOptionalOrganizerSession(api: OrganizerApi | null): OrganizerSession | null {
+  const [session, setSession] = useState<OrganizerSession | null>(api?.session ?? null);
+  useEffect(() => {
+    if (!api) {
+      setSession(null);
+      return;
+    }
+    setSession(api.session);
+    return api.onSession(setSession);
+  }, [api]);
+  return session;
 }
 
-function Workspace({ api, siteOrigin }: { api: OrganizerApi; siteOrigin: string | null }) {
-  const { t, i18n } = useTranslation("editor");
-  const [stats, setStats] = useState<PushStats | null>(null);
-  const [history, setHistory] = useState<Announcement[] | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [url, setUrl] = useState("");
-  const [when, setWhen] = useState<"now" | "later">("now");
-  const [at, setAt] = useState(() => toLocalInput(new Date(Date.now() + 60 * 60 * 1000)));
-  const [sending, setSending] = useState(false);
-  const [cleaning, setCleaning] = useState(false);
-
-  const load = async () => {
-    setLoadError(null);
-    try {
-      const [s, h] = await Promise.all([api.pushStats(), api.listAnnouncements()]);
-      setStats(s);
-      setHistory(h);
-    } catch (err) {
-      setLoadError(describe(err));
-    }
-  };
+function useOrganizerSession(api: OrganizerApi): OrganizerSession | null {
+  const [session, setSession] = useState<OrganizerSession | null>(api.session);
   useEffect(() => {
-    void load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per signed-in api
+    setSession(api.session);
+    return api.onSession(setSession);
   }, [api]);
+  return session;
+}
 
-  const formatDate = (iso: string) =>
-    new Date(iso).toLocaleString(i18n.language, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+/** The https address printed in every QR code, saved on the page. */
+function WristbandAddress({ page, updatePage }: { page: Page; updatePage: (updates: Partial<Page>) => void }) {
+  const { t } = useTranslation("editor");
+  const [draft, setDraft] = useState(page.app_wristband_url ?? "");
+  useEffect(() => { setDraft(page.app_wristband_url ?? ""); }, [page.app_wristband_url]);
+  const parsed = parsePrintBaseUrl(draft);
+  const error = !parsed.ok && parsed.reason !== "empty"
+    ? parsed.reason === "not_https"
+      ? t("Use an https address.")
+      : parsed.reason === "has_path"
+        ? t("Use only the address, without a path: https://social.example.com")
+        : t("This isn't a valid address.")
+    : undefined;
 
-  const send = async (event: SyntheticEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!title.trim()) {
-      toast.error(t("Enter a title."));
+  const commit = () => {
+    if (!draft.trim()) {
+      if (page.app_wristband_url) updatePage({ app_wristband_url: undefined });
       return;
     }
-    const scheduled = when === "later";
-    const publishAt = scheduled ? new Date(at) : null;
-    if (scheduled && (!publishAt || Number.isNaN(publishAt.getTime()) || publishAt.getTime() < Date.now() - 60_000)) {
-      toast.error(t("Pick a time in the future."));
-      return;
+    if (parsed.ok && parsed.origin !== page.app_wristband_url) {
+      updatePage({ app_wristband_url: parsed.origin });
+      setDraft(parsed.origin);
     }
-    setSending(true);
-    try {
-      await api.createAnnouncement({ title, body, url, publish_at: publishAt ? publishAt.toISOString() : undefined });
-      setTitle("");
-      setBody("");
-      setUrl("");
-      if (publishAt) {
-        toast.success(t("Scheduled for {{time}}. The app sends it then.", { time: formatDate(publishAt.toISOString()) }));
-      } else if (siteOrigin) {
-        try {
-          const result = await dispatchNow(api, siteOrigin);
-          const sent = result.ok ? result.results.reduce((n, r) => n + r.sent, 0) : 0;
-          const failed = result.ok ? result.results.reduce((n, r) => n + r.failed, 0) : 0;
-          if (result.ok) toast.success(t("Sent to {{sent}} phones{{failed}}.", { sent, failed: failed ? t(" ({{count}} failed)", { count: failed }) : "" }));
-          else toast.message(t("Saved. The app sends it within a minute."), { description: t("The app's server could not send right away: {{error}}", { error: result.error ?? "" }) });
-        } catch {
-          toast.message(t("Saved. The app sends it within a minute."), { description: t("The published app at {{origin}} didn't answer.", { origin: siteOrigin }) });
-        }
-      } else {
-        toast.message(t("Saved. The app sends it within a minute."), { description: t("Set the site's canonical URL (Settings → SEO) so the editor can ask the app to send right away.") });
-      }
-      await load();
-    } catch (err) {
-      toast.error(describe(err));
-    } finally {
-      setSending(false);
-    }
-  };
-
-  const clean = async () => {
-    if (!siteOrigin) return;
-    setCleaning(true);
-    try {
-      const token = await api.accessToken();
-      const res = await fetch(`${siteOrigin}/api/v1/push/prune`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, credentials: "omit", signal: AbortSignal.timeout(60_000) });
-      const result = (await res.json().catch(() => null)) as { ok?: boolean; removed?: number; remaining?: number | null } | null;
-      if (!res.ok || !result?.ok) throw new Error(`HTTP ${String(res.status)}`);
-      toast.success(result.removed ? t("Removed {{count}} stale subscriptions.", { count: result.removed }) : t("No stale subscriptions."));
-      await load();
-    } catch {
-      toast.error(t("The published app at {{origin}} didn't answer.", { origin: siteOrigin }));
-    } finally {
-      setCleaning(false);
-    }
-  };
-
-  const remove = async (announcement: Announcement) => {
-    try {
-      await api.deleteAnnouncement(announcement.id);
-      setHistory((h) => (h ? h.filter((a) => a.id !== announcement.id) : h));
-    } catch (err) {
-      toast.error(describe(err));
-    }
-  };
-
-  const status = (a: Announcement): string => {
-    const delivery = a.announcement_deliveries?.[0];
-    if (a.sent_at && delivery) {
-      return t("Sent {{time}} · {{sent}} delivered · {{failed}} failed", { time: formatDate(a.sent_at), sent: delivery.sent, failed: delivery.failed });
-    }
-    if (a.sent_at) return t("Sending… {{time}}", { time: formatDate(a.sent_at) });
-    if (new Date(a.publish_at).getTime() > Date.now()) return t("Scheduled for {{time}}", { time: formatDate(a.publish_at) });
-    return t("Waiting for the app to send it (within a minute).");
   };
 
   return (
-    <PanelList scope="notifications" toolbar={false}>
-      <PanelGroup
-        title={t("Subscribers")}
-        icon={Users}
-        summary={stats ? t("{{count}} phones", { count: stats.subscribers }) : "—"}
+    <div className="space-y-2">
+      <FieldRow
+        label={t("Address in the QR code")}
+        help={t("Printed on every wristband: phones open https://<address>/<code>. Use the app's final domain; printed codes can't be changed.")}
+        error={error}
       >
-        <div className="space-y-2">
-          <p className="text-[24px] font-bold leading-none text-chrome-accent" aria-live="polite">{stats ? stats.subscribers : "—"}</p>
-          <p className="text-[11.5px] text-chrome-ink-3">
-            {stats && stats.stale > 0
-              ? t("{{count}} of them failed the last two sends (app removed or data cleared). Clean them to keep the count accurate.", { count: stats.stale })
-              : t("Phones that allowed notifications in the app. Subscriptions the push service rejects are dropped automatically.")}
-          </p>
-          <div className="flex gap-2">
-            <Button type="button" size="sm" variant="secondary" onClick={() => { void load(); }}>
-              <RefreshCw className="mr-1 h-3.5 w-3.5" />
-              {t("Refresh")}
-            </Button>
-            <Button type="button" size="sm" variant="outline" disabled={cleaning || !siteOrigin} onClick={() => { void clean(); }}>
-              <Trash2 className="mr-1 h-3.5 w-3.5" />
-              {cleaning ? t("Cleaning…") : t("Clean stale subscriptions")}
-            </Button>
-          </div>
-          {loadError && <p role="alert" className="text-[11.5px] text-chrome-danger">{loadError}</p>}
-        </div>
-      </PanelGroup>
+        <Input
+          value={draft}
+          placeholder="https://social.example.com"
+          onChange={(e) => { setDraft(e.target.value); }}
+          onBlur={commit}
+          onKeyDown={(e) => { if (e.key === "Enter") commit(); }}
+        />
+      </FieldRow>
+      {parsed.ok && parsed.temporary && (
+        <p role="alert" className="rounded-chrome border border-chrome-warn bg-chrome-warn-bg p-2 text-[11px] text-chrome-ink">
+          {t("This is a temporary hosting address. Connect the app's own domain (for example social.yourfestival.com) before printing, or every wristband will depend on it.")}
+        </p>
+      )}
+    </div>
+  );
+}
 
-      <PanelGroup title={t("New announcement")} icon={Send} summary={when === "now" ? t("Send now") : t("Scheduled")}>
-        <form onSubmit={(e) => { void send(e); }} className="space-y-3">
-          <FieldRow label={t("Title")}>
-            <Input value={title} maxLength={200} onChange={(e) => { setTitle(e.target.value); }} placeholder={t("Doors open at 8")} />
-          </FieldRow>
-          <FieldRow label={t("Message")}>
-            <Textarea value={body} rows={4} maxLength={4000} onChange={(e) => { setBody(e.target.value); }} placeholder={t("What attendees should know")} aria-label={t("Message")} />
-          </FieldRow>
-          <FieldRow label={t("Link (optional)")} help={t("Opens when the notification is tapped: a page of the app (/schedule) or an https link.")}>
-            <Input value={url} onChange={(e) => { setUrl(e.target.value); }} placeholder="/schedule" spellCheck={false} />
-          </FieldRow>
-          <ChromeSegmented
-            ariaLabel={t("When")}
-            value={when}
-            onChange={(v) => { setWhen(v === "later" ? "later" : "now"); }}
-            options={[{ value: "now", label: t("Send now") }, { value: "later", label: t("Schedule") }]}
-          />
-          {when === "later" && (
-            <FieldRow label={t("Send at")} help={t("Your local time. The app sends it within a minute of this time.")}>
-              <Input type="datetime-local" value={at} onChange={(e) => { setAt(e.target.value); }} aria-label={t("Send at")} />
-            </FieldRow>
-          )}
-          <Button type="submit" size="sm" className="w-full" disabled={sending}>
-            <Send className="mr-1 h-4 w-4" />
-            {sending ? t("Sending…") : when === "now" ? t("Send to all subscribers") : t("Schedule announcement")}
-          </Button>
-          {!siteOrigin && (
-            <p className="text-[11.5px] text-chrome-ink-3">
-              {t("Set the site's canonical URL (Settings → SEO) so the editor can ask the app to send right away.")}
-            </p>
-          )}
-        </form>
-      </PanelGroup>
+interface Batch {
+  name: string;
+  codes: WristbandCode[];
+  attached: number;
+}
 
-      <PanelGroup title={t("History")} icon={Clock} summary={history ? t("{{count}} announcements", { count: history.length }) : "—"}>
-        {!history ? (
-          <p className="text-[12px] text-chrome-ink-3">{t("Loading…")}</p>
-        ) : history.length === 0 ? (
-          <p className="text-[12px] text-chrome-ink-3">{t("No announcements sent yet.")}</p>
-        ) : (
-          <ul className="space-y-2">
-            {history.map((a) => {
-              const scheduled = !a.sent_at && new Date(a.publish_at).getTime() > Date.now();
-              return (
-                <li key={a.id} className="rounded-chrome border border-chrome-line bg-chrome-surface-2 p-2.5">
-                  <div className="flex items-start gap-2">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[12.5px] font-bold text-chrome-ink">{a.title}</p>
-                      {a.body && <p className="line-clamp-3 whitespace-pre-line text-[11.5px] text-chrome-ink-2">{a.body}</p>}
-                      <p className="mt-1 text-[11px] text-chrome-ink-3">{status(a)}</p>
-                    </div>
-                    {scheduled && (
-                      <Button type="button" size="sm" variant="ghost" aria-label={t("Delete “{{title}}”", { title: a.title })} onClick={() => { void remove(a); }}>
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </PanelGroup>
-    </PanelList>
+/** Generate batches and hand them to the printer. */
+function CodeLists({ api, page }: { api: OrganizerApi; page: Page }) {
+  const { t } = useTranslation("editor");
+  const session = useOrganizerSession(api);
+  const [codes, setCodes] = useState<WristbandCode[] | null>(null);
+  const [attachedIds, setAttachedIds] = useState<ReadonlySet<string>>(new Set());
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [batchName, setBatchName] = useState("");
+  const [count, setCount] = useState("100");
+  const [busy, setBusy] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState<Batch | null>(null);
+  const address = parsePrintBaseUrl(page.app_wristband_url ?? "");
+
+  const reload = useCallback(async () => {
+    setLoadError(null);
+    try {
+      const [list, attendees] = await Promise.all([api.listCodes(), api.listAttendees()]);
+      setCodes(list);
+      setAttachedIds(new Set(attendees.map((a) => a.wristband_id).filter((id): id is string => !!id)));
+    } catch (err) {
+      setLoadError(describeError(err, t("Couldn't load the code lists.")));
+    }
+  }, [api, t]);
+
+  useEffect(() => {
+    if (session) void reload();
+    else setCodes(null);
+  }, [session, reload]);
+
+  const batches = useMemo<Batch[]>(() => {
+    const byName = new Map<string, WristbandCode[]>();
+    for (const code of codes ?? []) {
+      const list = byName.get(code.batch) ?? [];
+      list.push(code);
+      byName.set(code.batch, list);
+    }
+    return [...byName.entries()].map(([name, list]) => ({ name, codes: list, attached: list.filter((c) => attachedIds.has(c.id)).length })).reverse();
+  }, [codes, attachedIds]);
+
+  if (!session) {
+    return <p className="text-[11px] text-chrome-ink-3">{t("Sign in to the festival project above to generate and download code lists.")}</p>;
+  }
+
+  const suggestedName = t("Batch {{n}}", { n: batches.length + 1 });
+  const howMany = Number(count);
+  const countError = count.trim() && (!Number.isInteger(howMany) || howMany < 1 || howMany > MAX_CODES_PER_BATCH)
+    ? t("Choose between 1 and {{max}} codes.", { max: MAX_CODES_PER_BATCH })
+    : undefined;
+
+  const generate = async () => {
+    if (!address.ok) return;
+    setBusy(true);
+    try {
+      const created = await api.createCodes(batchName.trim() || suggestedName, address.origin, howMany);
+      toast.success(t("{{count}} codes generated", { count: created.length }));
+      setBatchName("");
+      await reload();
+    } catch (err) {
+      toast.error(describeError(err, t("Couldn't generate the codes.")));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const printSheet = async (batch: Batch) => {
+    // Open the tab inside the click (popup blockers), fill it once the QR codes are drawn.
+    const tab = window.open("", "_blank");
+    try {
+      const html = await buildPrintSheetHtml(batch.codes, { title: `${page.app_name || page.title || ""} · ${batch.name}`.replace(/^ · /, "") });
+      if (tab) tab.location.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+      else download(batchFileName(batch.name, "html"), "text/html", html);
+    } catch (err) {
+      tab?.close();
+      toast.error(describeError(err, t("Couldn't build the print sheet.")));
+    }
+  };
+
+  const remove = async (batch: Batch) => {
+    try {
+      await api.deleteBatch(batch.name);
+      toast.success(t("Batch deleted"));
+      await reload();
+    } catch (err) {
+      toast.error(describeError(err, t("Couldn't delete the batch.")));
+    }
+  };
+
+  return (
+    <div className="space-y-3">
+      {!address.ok && <p className="text-[11px] text-chrome-ink-3">{t("Set the address in the QR code above before generating codes.")}</p>}
+      <div className="space-y-2">
+        <FieldRow label={t("Batch name")} help={t("For example the wristband order or the ticket type.")}>
+          <Input value={batchName} placeholder={suggestedName} maxLength={80} onChange={(e) => { setBatchName(e.target.value); }} />
+        </FieldRow>
+        <FieldRow label={t("Number of codes")} error={countError}>
+          <Input type="number" inputMode="numeric" min={1} max={MAX_CODES_PER_BATCH} value={count} onChange={(e) => { setCount(e.target.value); }} />
+        </FieldRow>
+        <Button type="button" size="sm" className="w-full" disabled={busy || !address.ok || !!countError || !count.trim()} onClick={() => { void generate(); }}>
+          <QrCode className="mr-2 h-4 w-4" aria-hidden />
+          {busy ? t("Generating…") : t("Generate codes")}
+        </Button>
+      </div>
+
+      {loadError && <p role="alert" className="text-[11px] text-chrome-danger">{loadError}</p>}
+      {codes && batches.length === 0 && <p className="text-[11px] text-chrome-ink-3">{t("No code lists yet.")}</p>}
+      <ul className="space-y-2" aria-label={t("Code lists")}>
+        {batches.map((batch) => (
+          <li key={batch.name} className="rounded-chrome border border-chrome-line p-2" data-testid="code-batch">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="min-w-0 truncate text-[12.5px] font-semibold text-chrome-ink">{batch.name}</span>
+              <span className="shrink-0 text-[11px] text-chrome-ink-3">
+                {t("{{count}} codes · {{attached}} attached", { count: batch.codes.length, attached: batch.attached })}
+              </span>
+            </div>
+            <p className="truncate text-[11px] text-chrome-ink-3">{batch.codes[0]?.base_url.replace(/^https:\/\//, "")}</p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              <Button type="button" variant="secondary" size="sm" onClick={() => { download(batchFileName(batch.name, "csv"), "text/csv", buildCodesCsv(batch.codes)); }}>
+                <Download className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+                {t("CSV")}
+              </Button>
+              <Button type="button" variant="secondary" size="sm" onClick={() => { void printSheet(batch); }}>
+                <Printer className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+                {t("Print sheet")}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={batch.attached > 0}
+                title={batch.attached > 0 ? t("Some of these wristbands are already attached to attendees.") : undefined}
+                onClick={() => { setConfirmDelete(batch); }}
+                aria-label={t("Delete {{name}}", { name: batch.name })}
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden />
+              </Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="text-[11px] text-chrome-ink-3">
+        {t("Send the CSV to printers that create the QR codes themselves (print the qr_text column as the QR, the code under it). Send the print sheet, saved as PDF, to printers that want the artwork.")}
+      </p>
+
+      <AlertDialog open={confirmDelete !== null} onOpenChange={(open) => { if (!open) setConfirmDelete(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("Delete {{name}}?", { name: confirmDelete?.name ?? "" })}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("Its {{count}} codes stop being recognised as yours. Only do this if the batch was never printed.", { count: confirmDelete?.codes.length ?? 0 })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { if (confirmDelete) void remove(confirmDelete); setConfirmDelete(null); }}>
+              {t("Delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
   );
 }

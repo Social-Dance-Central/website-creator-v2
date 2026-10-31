@@ -61,7 +61,7 @@
 - <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
-- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::Workspace (calls, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
 - <- src/components/editor/panels/pages/PageDetail.tsx::PageDetail (calls, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
 - <- src/components/editor/panels/sections/DetailView.tsx::DetailView (calls, medium)

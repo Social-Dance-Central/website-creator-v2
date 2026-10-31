@@ -4,8 +4,8 @@
 ```json
 {
   "path": "src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx",
-  "purpose": "Tests of the editor's Notifications tab: sign-in, subscribers + prune, send now via the app's dispatch route, scheduling + delete, no-canonical-URL path, axe.",
-  "confidence": "heuristic",
+  "purpose": "Verify the Notifications tab: plugin locking, admin-only switches, festival sign-in, address validation, batch generation, CSV and deletion.",
+  "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -19,6 +19,7 @@
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/panels/notifications/NotificationsPanel.tsx
 - src/lib/public/organizer-api.ts
+- src/store/auth-store.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>

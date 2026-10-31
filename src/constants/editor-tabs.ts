@@ -31,8 +31,8 @@ export const EDITOR_ADMIN_TAB = { value: "advanced", label: "Admin" } as const;
 export const EDITOR_SCHEDULE_TAB = { value: "schedule", label: "Schedule" } as const;
 
 /**
- * App mode with the Notifications plugin on: the organizer's announcement panel
- * (compose, send, history), right after the Schedule tab.
+ * App-mode only, right after Schedule: notifications and QR code wristbands
+ * (the plugins' switches and the wristband code lists for the printer).
  */
 export const EDITOR_NOTIFICATIONS_TAB = { value: "notifications", label: "Notifications" } as const;
 
@@ -56,31 +56,23 @@ export function isEditorTab(value: unknown): value is EditorTab {
 }
 
 /**
- * The strip's tabs for a site: in app mode the Blog tab becomes the Schedule tab,
- * followed by the Notifications tab while that plugin is on.
+ * The strip's tabs for a site: in app mode the Blog tab becomes the Schedule
+ * tab, followed by the Notifications tab.
  */
-export function editorTabsFor(appMode: boolean, notifications = false): readonly { value: EditorTab; label: string }[] {
+export function editorTabsFor(appMode: boolean): readonly { value: EditorTab; label: string }[] {
   if (!appMode) return EDITOR_TABS;
-  const tabs: { value: EditorTab; label: string }[] = [];
-  for (const tab of EDITOR_TABS) {
-    if (tab.value !== "blog") {
-      tabs.push(tab);
-      continue;
-    }
-    tabs.push(EDITOR_SCHEDULE_TAB);
-    if (notifications) tabs.push(EDITOR_NOTIFICATIONS_TAB);
-  }
-  return tabs;
+  return EDITOR_TABS.flatMap((tab): { value: EditorTab; label: string }[] =>
+    tab.value === "blog" ? [EDITOR_SCHEDULE_TAB, EDITOR_NOTIFICATIONS_TAB] : [tab],
+  );
 }
 
 /**
  * Map a (possibly persisted) active tab onto the tabs this site actually shows,
- * so switching app mode or the Notifications plugin on/off never leaves the
- * sidebar on a hidden tab.
+ * so switching app mode on/off never leaves the sidebar on a hidden tab.
  */
-export function resolveEditorTab(tab: EditorTab, appMode: boolean, notifications = false): EditorTab {
+export function resolveEditorTab(tab: EditorTab, appMode: boolean): EditorTab {
   if (appMode && tab === "blog") return EDITOR_SCHEDULE_TAB.value;
-  if (!appMode && (tab === EDITOR_SCHEDULE_TAB.value || tab === EDITOR_NOTIFICATIONS_TAB.value)) return "blog";
-  if (appMode && !notifications && tab === EDITOR_NOTIFICATIONS_TAB.value) return EDITOR_SCHEDULE_TAB.value;
+  if (!appMode && tab === EDITOR_SCHEDULE_TAB.value) return "blog";
+  if (!appMode && tab === EDITOR_NOTIFICATIONS_TAB.value) return "content";
   return tab;
 }

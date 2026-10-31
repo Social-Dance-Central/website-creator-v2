@@ -1,4 +1,4 @@
--- Festival app backend — schema version 4: organizer push statistics.
+-- Festival app backend — schema version 5: organizer push statistics.
 --
 -- The editor's Notifications tab shows how many phones are subscribed and how
 -- many subscriptions keep failing ("stale": the push service rejected the last
@@ -9,7 +9,7 @@
 
 begin;
 
-insert into public.app_schema_version (version) values (4) on conflict (version) do nothing;
+insert into public.app_schema_version (version) values (5) on conflict (version) do nothing;
 
 create or replace function public.organizer_push_stats()
 returns table (subscribers bigint, stale bigint)
