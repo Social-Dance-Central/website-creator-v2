@@ -180,6 +180,7 @@
 - src/components/public/navigation/__tests__/NavigationHeader.test.tsx
 - src/components/public/navigation/__tests__/build-nav-items.test.ts
 - src/components/public/navigation/__tests__/language-switcher-slots.test.tsx
+- src/components/public/notifications/__tests__/AppNotifications.test.tsx
 - src/components/public/sections/__tests__/BlogSection.test.tsx
 - src/components/public/sections/__tests__/ButtonSection.test.tsx
 - src/components/public/sections/__tests__/FormSection.a11y.test.tsx

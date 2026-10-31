@@ -264,4 +264,29 @@ describe("PublicLanding — app mode look options", () => {
     expect(document.querySelector("[data-app-footer]")).toBeNull();
     expect(document.querySelector("footer")).not.toBeNull();
   });
+
+  describe("notifications bell in the editor preview", () => {
+    const withNotifications = (over: Partial<Page> = {}) => makePage({
+      app_notifications: true,
+      app_backend_url: "https://abcdefghijklmnopqrst.supabase.co",
+      app_backend_anon_key: "sb_publishable_x",
+      app_push_public_key: "B" + "A".repeat(86),
+      social_links: [{ platform: "instagram", url: "https://instagram.com/x" }],
+      ...over,
+    } as Partial<Page>);
+
+    it("draws a still bell in the compact footer's icon row", async () => {
+      wrap(<PublicLanding page={withNotifications()} isPreview />);
+      const bell = await screen.findByRole("button", { name: "Turn on notifications" });
+      expect(document.querySelector("[data-app-footer]")).toContainElement(bell);
+      expect(bell).toHaveAttribute("aria-pressed", "false");
+      // Preview only: no first-visit prompt.
+      expect(screen.queryByText("Stay updated!")).toBeNull();
+    });
+
+    it("draws nothing while the plugin is not live (no backend)", () => {
+      wrap(<PublicLanding page={withNotifications({ app_backend_url: "" })} isPreview />);
+      expect(screen.queryByRole("button", { name: "Turn on notifications" })).toBeNull();
+    });
+  });
 });
