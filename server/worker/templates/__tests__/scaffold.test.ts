@@ -1720,7 +1720,9 @@ describe("generateIndexHtml — app mode (installable app)", () => {
     expect(html).toContain('<link rel="manifest" href="/manifest.webmanifest" />');
     expect(html).toContain('<meta name="apple-mobile-web-app-capable" content="yes" />');
     expect(html).toContain('<meta name="apple-mobile-web-app-title" content="BB &lt;26&gt;" />');
-    expect(html).toContain('<link rel="apple-touch-icon" href="/app-icons/apple-touch-icon.png" />');
+    expect(html).toContain('<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />');
+    // iOS reads the touch icon before the manifest.
+    expect(html.indexOf("apple-touch-icon")).toBeLessThan(html.indexOf("manifest.webmanifest"));
     expect(html).toContain('<meta name="theme-color" content="#080B17" />');
     expect(html).toContain('navigator.serviceWorker.register("/sw.js")');
     // Outside the per-route region the prerender rewrites.
