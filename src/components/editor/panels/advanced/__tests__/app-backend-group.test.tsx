@@ -32,6 +32,26 @@ beforeEach(() => {
 });
 
 describe("App backend group", () => {
+  it("gives copyable SMTP settings and the code template for organizer sign-in emails", async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    renderGroup({ app_name: "Bachata Beyond" });
+    await open();
+    const section = screen.getByTestId("sign-in-email-setup");
+    expect(section).toHaveTextContent("noreply@socialdancecentral.com");
+    expect(section).toHaveTextContent("Bachata Beyond · Social Dance Central");
+    expect(section).toHaveTextContent("smtp.resend.com");
+    expect(section).toHaveTextContent("465");
+    expect(section).toHaveTextContent("Confirm signup");
+    expect(section).toHaveTextContent("Magic Link");
+    await userEvent.click(screen.getByRole("button", { name: "Copy Host" }));
+    expect(writeText).toHaveBeenLastCalledWith("smtp.resend.com");
+    await userEvent.click(screen.getByRole("button", { name: "Copy subject" }));
+    expect(writeText).toHaveBeenLastCalledWith("Your Bachata Beyond sign-in code");
+    await userEvent.click(screen.getByRole("button", { name: "Copy email body" }));
+    expect(writeText).toHaveBeenLastCalledWith(expect.stringContaining("{{ .Token }}"));
+  });
+
   it("explains where to get the service key and where it goes", async () => {
     renderGroup();
     await open();

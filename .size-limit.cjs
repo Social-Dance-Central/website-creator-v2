@@ -57,7 +57,11 @@ module.exports = [
     // setup checklist), Settings → App time zone picker, ~90 es/en strings, and the
     // lazily-loaded setup.sql chunk (~4.2 KB) for "Copy setup SQL". Measured locally
     // against its base: 801.05 -> 814.49 KB / 837.64 -> 851.13 KB (+13.4 / +13.5).
-    limit: collaborationBuild ? "869 KB" : "832 KB",
+    // +3 KB / +3 KB (2026-10-31): App backend "Organizer sign-in emails" (Resend SMTP
+    // copy rows, code-template copy buttons, es/en strings) plus #600/#602/#603 on top
+    // of N1. Local clean builds 830.01 / 866.74 KB; CI measures ~1.5-1.8 KB more,
+    // which would cross the 832 / 869 caps.
+    limit: collaborationBuild ? "872 KB" : "835 KB",
   },
   {
     path: "dist/assets/*.css",
