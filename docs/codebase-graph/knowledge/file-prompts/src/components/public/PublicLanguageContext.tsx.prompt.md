@@ -44,6 +44,9 @@
 - <- src/components/public/AppInstallBanner.tsx::AppInstallBanner (calls, medium)
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
+- <- src/components/public/notifications/NotificationBell.tsx::NotificationBell (calls, medium)
+- <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
+- <- src/components/public/notifications/NotificationPrompt.tsx::NotificationPrompt (calls, medium)
 - <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogCard (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogListCard (calls, medium)
@@ -53,6 +56,9 @@
 - <- src/components/public/AppInstallBanner.tsx (imports, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
+- <- src/components/public/notifications/NotificationBell.tsx (imports, medium)
+- <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
+- <- src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
 - <- src/components/public/PageChrome.tsx (imports, medium)
 - <- src/components/public/sections/BlogSection.tsx (imports, medium)
 - <- src/components/public/sections/FormSection.tsx (imports, medium)
@@ -67,6 +73,9 @@
 - shares_data_with <- src/components/public/CookieBanner.tsx (medium)
 - shares_data_with <- src/components/public/CookieConsent.tsx (medium)
 - shares_data_with <- src/components/public/PageChrome.tsx (medium)
+- shares_data_with <- src/components/public/notifications/NotificationBell.tsx (medium)
+- shares_data_with <- src/components/public/notifications/NotificationPopup.tsx (medium)
+- shares_data_with <- src/components/public/notifications/NotificationPrompt.tsx (medium)
 - shares_data_with <- src/components/public/sections/BlogSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/FormSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/PricingSection.tsx (medium)
@@ -91,6 +100,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/notifications/__tests__/AppNotifications.test.tsx
 - src/components/public/sections/__tests__/BlogSection.test.tsx
 - src/components/public/sections/__tests__/FormSection.behavior.test.tsx
 - src/components/public/sections/__tests__/PricingSection.test.tsx

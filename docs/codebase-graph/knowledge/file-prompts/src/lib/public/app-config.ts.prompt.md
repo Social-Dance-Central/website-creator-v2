@@ -6,7 +6,7 @@
   "path": "src/lib/public/app-config.ts",
   "purpose": "Resolve a page's app_* settings into one normalized AppConfig with defaults (app-mode look/install, the Teams & scores and My schedule plugin gates via app-plugins.ts, plus the site-wide title glow), shared by public renderers and editor panels.",
   "confidence": "verified",
-  "reviewed_hash": "f54f74e43b95",
+  "reviewed_hash": "7362ee994ec4",
   "symbols": {
     "pick": {
       "purpose": "Return value when it is one of the allowed enum strings, else the fallback.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="f54f74e43b95" review_status="verified">
+<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="7362ee994ec4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,6 +38,7 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] pick — Return value when it is one of the allowed enum strings, else the fallback. [verified]
+- [fn] isPushPublicKey (exported) — The VAPID public key shape PushManager accepts: 65-byte uncompressed P-256 point, base64url (87 chars, starts with "B"). [docstring]
 - [fn] resolveAppConfig (exported) — Normalize page.app_* settings into AppConfig (enabled, homeLayout, menuStyle, menuDepth, headerStyle, footerStyle, titleGlow, teams, name, shortName, icon, themeColor). [verified]
 - [fn] showsPageTitle (exported) — Whether a sub-page shows its visible title: the node's show_page_title, else app mode. [verified]
 <!-- AUTO:END owns -->
@@ -46,8 +47,10 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/public/app-plugins.ts::isPluginEnabled (calls, medium)
+- -> src/lib/public/organizer-api.ts::appBackendFromPage (calls, medium)
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
 - -> src/lib/public/app-plugins.ts (imports, medium)
+- -> src/lib/public/organizer-api.ts (imports, medium)
 - -> src/lib/public/rich-text.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -56,6 +59,7 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
 - <- src/components/editor/panels/pages/page-title-group.tsx::buildPageTitleGroup (calls, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
 - <- src/components/editor/panels/sections/content-group.tsx::buildContentGroup (calls, medium)
@@ -64,6 +68,7 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/pages/page-title-group.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
 - <- src/components/editor/panels/sections/content-group.tsx (imports, medium)

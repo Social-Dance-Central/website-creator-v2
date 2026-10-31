@@ -96,6 +96,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/constants/__tests__/editor-tabs.test.ts
 - src/store/__tests__/ui-store.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

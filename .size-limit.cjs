@@ -67,7 +67,12 @@ module.exports = [
     // encoder chunk ~4 KB; ~60 es/en strings). Local clean builds 847.01 / 883.67 KB
     // (CI ~1.5-1.8 KB more). The panel is its own chunk, so the editor's startup
     // bundle does not carry it.
-    limit: collaborationBuild ? "889 KB" : "852 KB",
+    // +10 KB / +10 KB (2026-10-31): Notifications plugin v1 ported from the BCR app —
+    // attendee anonymous session + push subscription client, the push hook, prompt /
+    // bell / popup, 13 ui-strings × 8 languages, and the announcement composer in
+    // the Notifications tab (compose, schedule, history; es/en). Local clean builds
+    // after merging the wristband code lists: 857.87 / 894.71 KB (CI ~1.5-1.8 KB more).
+    limit: collaborationBuild ? "899 KB" : "862 KB",
   },
   {
     path: "dist/assets/*.css",

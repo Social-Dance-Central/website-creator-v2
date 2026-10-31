@@ -73,7 +73,11 @@ BEGIN
     NOT has_function_privilege('anon', 'public.register_push_subscription(text,text,text,text)', 'EXECUTE'),
     'anon cannot register push subscriptions');
   PERFORM test_support.assert_true(
-    (SELECT max(version) FROM public.app_schema_version) = 4, 'schema version 4 recorded');
+    (SELECT max(version) FROM public.app_schema_version) = 5, 'schema version 5 recorded');
+  PERFORM test_support.assert_true(
+    NOT has_function_privilege('anon', 'public.organizer_push_stats()', 'EXECUTE')
+    AND has_function_privilege('authenticated', 'public.organizer_push_stats()', 'EXECUTE'),
+    'organizer_push_stats is for signed-in callers only (it answers organizers)');
   -- Attendees (schema 2): organizers only; the trigger owns the timestamps and created_by.
   PERFORM test_support.assert_true(
     NOT has_table_privilege('anon', 'public.attendees', 'SELECT,INSERT,UPDATE,DELETE'), 'anon has no access to attendees');
@@ -126,6 +130,7 @@ SELECT test_support.assert_true(NOT public.is_app_organizer(), 'an anonymous att
 SELECT test_support.assert_true((SELECT count(*) FROM public.announcements) = 1, 'attendee sees only published announcements');
 SELECT test_support.assert_denied($q$INSERT INTO public.announcements (title) VALUES ('fake news')$q$);
 SELECT test_support.assert_true((SELECT count(*) FROM public.announcement_deliveries) = 0, 'attendee cannot read delivery logs');
+SELECT test_support.assert_true((SELECT count(*) FROM public.organizer_push_stats()) = 0, 'attendee gets no push statistics');
 SELECT test_support.assert_denied($q$SELECT * FROM public.reminders_sent$q$);
 SELECT test_support.assert_denied($q$SELECT * FROM public.app_organizers$q$);
 SELECT test_support.assert_denied($q$SELECT * FROM public.app_rls_status()$q$);
@@ -169,6 +174,10 @@ SELECT test_support.assert_true(
 UPDATE public.announcements SET title = 'Doors open at 8' WHERE id = 'b0000000-0000-4000-8000-000000000001';
 SELECT test_support.assert_denied($q$UPDATE public.announcements SET sent_at = now()$q$);
 SELECT test_support.assert_true((SELECT sent = 10 FROM public.announcement_deliveries), 'organizer reads delivery logs');
+SELECT test_support.assert_true(
+  (SELECT subscribers = 1 AND stale = 0 FROM public.organizer_push_stats()),
+  'organizer counts push subscriptions without reading them');
+SELECT test_support.assert_true((SELECT count(*) FROM public.push_subscriptions) = 0, 'organizer still cannot read the subscription rows themselves');
 SELECT test_support.assert_denied($q$INSERT INTO public.announcement_deliveries (announcement_id) VALUES ('b0000000-0000-4000-8000-000000000002')$q$);
 DELETE FROM public.announcements WHERE id = 'b0000000-0000-4000-8000-000000000002';
 SELECT test_support.assert_denied($q$SELECT * FROM public.app_organizers$q$);

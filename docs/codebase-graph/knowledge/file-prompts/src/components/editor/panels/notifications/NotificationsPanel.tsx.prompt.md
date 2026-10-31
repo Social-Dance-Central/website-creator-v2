@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/notifications/NotificationsPanel.tsx",
   "purpose": "Render the app-mode Notifications tab: Notifications and QR code wristbands plugin header switches, festival sign-in, the QR address field, and wristband code lists (generate, CSV, print sheet, delete).",
   "confidence": "verified",
-  "reviewed_hash": "00ec3157a352",
+  "reviewed_hash": "8641787a5c95",
   "symbols": {
     "CodeLists": {
       "purpose": "Generate batches into wristband_codes and offer CSV / print sheet / delete per batch, with attached counts.",
@@ -28,6 +28,10 @@
       "purpose": "Tab root: plugin groups (admin-only, locked without a valid app backend) plus the wristband groups when the plugin is on.",
       "confidence": "verified"
     },
+    "useOptionalOrganizerSession": {
+      "purpose": "Session of a client that may be null (no backend yet).",
+      "confidence": "verified"
+    },
     "useOrganizerSession": {
       "purpose": "Subscribe to the organizer session of an OrganizerApi.",
       "confidence": "verified"
@@ -43,10 +47,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="00ec3157a352" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="8641787a5c95" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, push keys published and an organizer signed in (`announcementsReady`), the Festival sign-in group also appears and three more groups — Subscribers, New announcement, History — render from `Announcements.tsx`; the Notifications group body shows which prerequisite is missing.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -56,6 +61,7 @@
 - [fn] download — Save text as a file through a temporary blob link. [verified]
 - [fn] NotificationsPanel (exported) — Tab root: plugin groups (admin-only, locked without a valid app backend) plus the wristband groups when the plugin is on. [verified]
 - [fn] FestivalSignIn — Email → one-time code sign-in to the festival project (organizers only). [verified]
+- [fn] useOptionalOrganizerSession — Session of a client that may be null (no backend yet). [verified]
 - [fn] useOrganizerSession — Subscribe to the organizer session of an OrganizerApi. [verified]
 - [fn] WristbandAddress — Edit and validate app_wristband_url (https origin), warning about temporary hosting addresses. [verified]
 - [fn] CodeLists — Generate batches into wristband_codes and offer CSV / print sheet / delete per batch, with attached counts. [verified]
@@ -65,6 +71,12 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/app-backend.ts::resolveAppBackendConfig (calls, medium)
+- -> src/components/editor/panels/notifications/Announcements.tsx::Compose (calls, medium)
+- -> src/components/editor/panels/notifications/Announcements.tsx::History (calls, medium)
+- -> src/components/editor/panels/notifications/Announcements.tsx::publishedOrigin (calls, medium)
+- -> src/components/editor/panels/notifications/Announcements.tsx::Subscribers (calls, medium)
+- -> src/components/editor/panels/notifications/Announcements.tsx::subscribersSummary (calls, medium)
+- -> src/components/editor/panels/notifications/Announcements.tsx::useAnnouncements (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
@@ -78,6 +90,7 @@
 - -> src/components/ui/alert-dialog.tsx::AlertDialogTitle (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
+- -> src/lib/public/app-config.ts::isPushPublicKey (calls, medium)
 - -> src/lib/public/app-plugins.ts::appPlugin (calls, medium)
 - -> src/lib/public/app-plugins.ts::pluginSwitch (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
@@ -88,17 +101,16 @@
 - -> src/lib/public/wristband-print.ts::parsePrintBaseUrl (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> server/shared/app-backend.ts (imports, medium)
+- -> src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelList.tsx (imports, medium)
 - -> src/components/ui/alert-dialog.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
+- -> src/lib/public/app-config.ts (imports, medium)
 - -> src/lib/public/app-plugins.ts (imports, medium)
-- -> src/lib/public/organizer-api.ts (imports, medium)
-- -> src/lib/public/wristband-print.ts (imports, medium)
-- -> src/store/auth-store.ts (imports, medium)
-- -> src/types/index.ts (imports, medium)
+- …and 4 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -127,6 +139,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/panels/notifications/__tests__/Announcements.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

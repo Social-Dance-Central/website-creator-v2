@@ -10,6 +10,7 @@
  */
 
 import { isPluginEnabled } from "@/lib/public/app-plugins";
+import { appBackendFromPage, type AppBackendPublic } from "@/lib/public/organizer-api";
 import { toPlainText } from "@/lib/public/rich-text";
 import type { Page } from "@/types";
 
@@ -40,6 +41,12 @@ export interface AppConfig {
   mySchedule: boolean;
   /** App mode setting (Admin → App mode, on by default): phone-only "add to home screen" banner. */
   installBanner: boolean;
+  /** Notifications plugin, live only with a published app backend AND push keys: prompt, bell, popup. */
+  notifications: boolean;
+  /** The festival app backend the page was published with (null without one). */
+  backend: AppBackendPublic | null;
+  /** The site's VAPID public key ("" until generated in Admin → App backend). */
+  pushPublicKey: string;
   /** Installed-app name (manifest `name`). */
   name: string;
   /** Home-screen label (manifest `short_name`), ≤ 12 chars recommended. */
@@ -55,9 +62,16 @@ export interface AppConfig {
 const pick = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T =>
   typeof value === "string" && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
 
+/** The VAPID public key shape PushManager accepts: 65-byte uncompressed P-256 point, base64url (87 chars, starts with "B"). */
+export function isPushPublicKey(value: unknown): value is string {
+  return typeof value === "string" && /^B[A-Za-z0-9_-]{86}$/.test(value.trim());
+}
+
 export function resolveAppConfig(page: Partial<Page>): AppConfig {
   const title = toPlainText(page.title ?? "").trim();
   const name = page.app_name?.trim() || title || "App";
+  const backend = appBackendFromPage(page);
+  const pushPublicKey = isPushPublicKey(page.app_push_public_key) ? page.app_push_public_key.trim() : "";
   return {
     enabled: page.app_mode === true,
     homeLayout: pick(page.app_home_layout, ["stacked", "overlay"], "stacked"),
@@ -69,6 +83,9 @@ export function resolveAppConfig(page: Partial<Page>): AppConfig {
     teams: isPluginEnabled(page, "teams"),
     mySchedule: isPluginEnabled(page, "my_schedule"),
     installBanner: page.app_mode === true && page.app_install_banner !== false,
+    notifications: isPluginEnabled(page, "notifications") && backend !== null && pushPublicKey !== "",
+    backend,
+    pushPublicKey,
     name,
     shortName: page.app_short_name?.trim() || name.slice(0, 12),
     icon: page.app_icon?.trim() || undefined,
