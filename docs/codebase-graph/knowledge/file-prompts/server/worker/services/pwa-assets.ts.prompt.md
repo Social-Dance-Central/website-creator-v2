@@ -6,10 +6,10 @@
   "path": "server/worker/services/pwa-assets.ts",
   "purpose": "Emit the app-mode PWA export files: manifest.webmanifest, an offline service worker (sw.js), version.json and sharp-resized home-screen icons.",
   "confidence": "verified",
-  "reviewed_hash": "d30770875c44",
+  "reviewed_hash": "e5d89c4ad112",
   "symbols": {
     "buildIcons": {
-      "purpose": "Resize the icon bytes into the 192/512/maskable/apple-touch PNG InMemoryFiles; the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos.",
+      "purpose": "Resize the icon bytes into the 192/512/maskable PNGs under app-icons/ plus the flattened 180px iOS icon at the root (apple-touch-icon.png + -precomposed); the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos.",
       "confidence": "verified"
     },
     "buildManifest": {
@@ -21,7 +21,7 @@
       "confidence": "verified"
     },
     "buildServiceWorker": {
-      "purpose": "Versioned offline worker: network-first navigations with a 4s cached fallback (immediate offline), cache-first same-origin static assets.",
+      "purpose": "Versioned offline worker: network-first navigations with a 4s cached fallback (immediate offline), cache-first same-origin static assets; home-screen icons (app-icons/, apple-touch-icon*) bypass it.",
       "confidence": "verified"
     },
     "resolvePwaConfig": {
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="d30770875c44" review_status="verified">
+<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="e5d89c4ad112" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -57,10 +57,10 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 - [fn] stripTags — Strip HTML tags from a stored rich-text title. [verified]
 - [fn] resolvePwaConfig (exported) — Server-side mirror of resolveAppConfig's install fields (name, shortName, colours, icon ref with logo fallback). [verified]
 - [fn] buildManifest (exported) — Serialize the web manifest; icons listed only when generated. [verified]
-- [fn] buildServiceWorker (exported) — Versioned offline worker: network-first navigations with a 4s cached fallback (immediate offline), cache-first same-origin static assets. [verified]
+- [fn] buildServiceWorker (exported) — Versioned offline worker: network-first navigations with a 4s cached fallback (immediate offline), cache-first same-origin static assets; home-screen icons (app-icons/, apple-touch-icon*) bypass it. [verified]
 - [fn] buildPushHandlers — Push handlers (Notifications plugin): a push message from the app's own server (server.js, Web Push with the site's VAPID keys) becomes an OS notification, and every open window is told about it so the app can show it… [docstring]
 - [fn] iconBackground — sharp needs a plain colour; anything that is not hex (hsl()/named) falls back to black. [docstring]
-- [fn] buildIcons — Resize the icon bytes into the 192/512/maskable/apple-touch PNG InMemoryFiles; the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos. [verified]
+- [fn] buildIcons — Resize the icon bytes into the 192/512/maskable PNGs under app-icons/ plus the flattened 180px iOS icon at the root (apple-touch-icon.png + -precomposed); the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos. [verified]
 - [fn] buildPwaFiles (exported) — Return manifest + sw + icons for app-mode pages (no-op for websites); icon failure is a non-fatal warning. [verified]
 <!-- AUTO:END owns -->
 </owns>

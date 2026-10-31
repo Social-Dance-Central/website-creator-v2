@@ -167,13 +167,16 @@ describe("pwa-assets", () => {
       "public/app-icons/icon-192.png",
       "public/app-icons/icon-512.png",
       "public/app-icons/icon-maskable-512.png",
-      "public/app-icons/apple-touch-icon.png",
+      "public/apple-touch-icon.png",
+      "public/apple-touch-icon-precomposed.png",
     ]);
     expect(JSON.parse(result.files.find((f) => f.path === "public/version.json")?.content ?? "")).toEqual({ build: "v1" });
     expect(result.files.find((f) => f.path === "public/sw.js")?.content).toContain('const CACHE = "app-v1";');
     const icon512 = result.files.find((f) => f.path.endsWith("icon-512.png"));
     const meta = await sharp(Buffer.from(icon512?.content ?? "", "base64")).metadata();
     expect([meta.width, meta.height]).toEqual([512, 512]);
+    const touch = await sharp(Buffer.from(result.files.find((f) => f.path === "public/apple-touch-icon.png")?.content ?? "", "base64")).metadata();
+    expect([touch.width, touch.height, touch.hasAlpha]).toEqual([180, 180, false]);
   });
 
   it("keeps opaque artwork full-bleed in the maskable icon and pads only transparent logos", async () => {
@@ -234,7 +237,17 @@ describe("pwa-assets", () => {
         });
         return responded;
       };
-      return { navigate, errorResponse };
+      /** Whether the worker answers a same-origin GET for `path` itself. */
+      const fetchPath = (path: string) => {
+        let handled = false;
+        listeners.fetch?.({
+          request: { method: "GET", url: `https://app.test${path}`, mode: "no-cors" },
+          respondWith: () => { handled = true; },
+          waitUntil: () => undefined,
+        });
+        return handled;
+      };
+      return { navigate, fetchPath, errorResponse };
     }
 
     it("answers with the network page when it arrives in time", async () => {
@@ -261,6 +274,14 @@ describe("pwa-assets", () => {
       await vi.advanceTimersByTimeAsync(10_000);
       arrive(page);
       await expect(response).resolves.toBe(page);
+    });
+
+    it("leaves the home-screen icons to the network", () => {
+      const { fetchPath } = loadWorker(() => Promise.resolve({}), {});
+      expect(fetchPath("/apple-touch-icon.png")).toBe(false);
+      expect(fetchPath("/apple-touch-icon-precomposed.png")).toBe(false);
+      expect(fetchPath("/app-icons/icon-192.png")).toBe(false);
+      expect(fetchPath("/branding/logo.png")).toBe(true);
     });
 
     it("answers offline from the cache, or with a network error when nothing is cached", async () => {
