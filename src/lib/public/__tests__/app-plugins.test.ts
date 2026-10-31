@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { APP_PLUGINS, enabledPlugins, isPluginEnabled, pluginSwitch } from "../app-plugins";
+import { APP_PLUGINS, appPlugin, enabledPlugins, isPluginEnabled, pluginSwitch } from "../app-plugins";
 import { resolveAppConfig } from "../app-config";
 import { SETTINGS_JSONB_FIELDS } from "@shared/page-adapter";
 import { ADMIN_ONLY_PAGE_FIELDS } from "../../../../server/collab/admin-only-fields";
@@ -52,6 +52,15 @@ describe("app plugins", () => {
 
   it("keep the festival time zone editable by site owners (not admin-only)", () => {
     expect(ADMIN_ONLY_PAGE_FIELDS.has("app_timezone")).toBe(false);
+  });
+
+  it("marks the backend-bound plugins and keeps wristbands off by default, only inside app mode", () => {
+    expect(appPlugin("wristbands")).toMatchObject({ field: "app_wristbands", defaultOn: false, needsBackend: true });
+    expect(appPlugin("notifications").needsBackend).toBe(true);
+    expect(appPlugin("teams").needsBackend).toBeUndefined();
+    expect(isPluginEnabled({ app_mode: true }, "wristbands")).toBe(false);
+    expect(isPluginEnabled({ app_mode: true, app_wristbands: true }, "wristbands")).toBe(true);
+    expect(isPluginEnabled({ app_mode: false, app_wristbands: true }, "wristbands")).toBe(false);
   });
 
   it("keep notifications off by default and only inside app mode", () => {

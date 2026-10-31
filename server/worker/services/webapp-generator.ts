@@ -490,6 +490,10 @@ export async function generateWebapp(
         tables: APP_BACKEND_TABLES,
       }
       : {};
+    // QR code wristbands plugin (mirror of isPluginEnabled(page, "wristbands"), off by
+    // default): the /manage screen and the /<wristband id> profile page ship only with the
+    // plugin on AND a valid backend to talk to (the Admin switch is locked without one).
+    const wristbandsOn = appBackendPublic !== null && pageRecord.app_wristbands === true;
     files.push({
       path: "server.js",
       content: generateServerJs(
@@ -499,8 +503,7 @@ export async function generateWebapp(
         formConfigs,
         liveScoresUrl,
         appBackend,
-        // The wristband profile page (`/<wristband id>`) exists only with a backend to ask.
-        appBackendPublic ? profilePageConfig(pageRecord) : {},
+        wristbandsOn ? profilePageConfig(pageRecord) : {},
       ),
       encoding: "utf8",
     });
@@ -575,14 +578,14 @@ export async function generateWebapp(
     getLogger().info("step 5: generating App and pages");
 
     const hasBlog = (input.blogData?.length ?? 0) > 0;
-    const appTsx = generateAppTsx(rewrittenPageData, hasBlog, appBackendPublic !== null);
+    const appTsx = generateAppTsx(rewrittenPageData, hasBlog, wristbandsOn);
     files.push({ path: "src/App.tsx", content: appTsx, encoding: "utf8" });
     files.push({ path: "src/pages/Index.tsx", content: INDEX_PAGE, encoding: "utf8" });
     files.push({ path: "src/pages/SectionPage.tsx", content: SECTION_PAGE, encoding: "utf8" });
     files.push({ path: "src/pages/NotFound.tsx", content: NOT_FOUND_PAGE, encoding: "utf8" });
-    // The management screen (organizer sign-in + wristband scanner) needs the
-    // festival project to talk to; sites without one get no /manage route at all.
-    if (appBackendPublic) files.push({ path: "src/pages/Manage.tsx", content: MANAGE_PAGE, encoding: "utf8" });
+    // The management screen (organizer sign-in + wristband scanner): QR code
+    // wristbands plugin on, with a festival project to talk to.
+    if (wristbandsOn) files.push({ path: "src/pages/Manage.tsx", content: MANAGE_PAGE, encoding: "utf8" });
 
     if (hasBlog) {
       files.push({ path: "src/pages/Blog.tsx", content: BLOG_PAGE, encoding: "utf8" });

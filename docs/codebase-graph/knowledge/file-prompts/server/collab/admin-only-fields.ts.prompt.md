@@ -6,7 +6,7 @@
   "path": "server/collab/admin-only-fields.ts",
   "purpose": "Server-side enforcement of admin-only page fields (app_mode, plugin switches, app-backend public settings): a page-meta Y.Map observer reverting non-admin changes.",
   "confidence": "verified",
-  "reviewed_hash": "9929cb1cdfcc",
+  "reviewed_hash": "804a0af46881",
   "symbols": {
     "connectionOrigin": {
       "purpose": "Narrow a Yjs transaction origin to Hocuspocus's {source:'connection', connection} shape (else null).",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/admin-only-fields.ts" language="ts" blast_radius="medium" current_hash="9929cb1cdfcc" review_status="verified">
+<file_context path="server/collab/admin-only-fields.ts" language="ts" blast_radius="medium" current_hash="804a0af46881" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

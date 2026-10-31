@@ -6,7 +6,7 @@
   "path": "src/lib/public/app-plugins.ts",
   "purpose": "Registry of app-mode plugins (Teams & scores, My schedule): one optional boolean Page field each, with defaults, and the isPluginEnabled/enabledPlugins gates every editor/public/export site reads.",
   "confidence": "verified",
-  "reviewed_hash": "861be2f0b9a3",
+  "reviewed_hash": "7b2a29e344a9",
   "symbols": {
     "appPlugin": {
       "purpose": "Look up a plugin definition by id (throws on an unknown id).",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/app-plugins.ts" language="ts" blast_radius="high" current_hash="861be2f0b9a3" review_status="verified">
+<file_context path="src/lib/public/app-plugins.ts" language="ts" blast_radius="high" current_hash="7b2a29e344a9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -1373,7 +1373,7 @@ describe("generateServerJs", () => {
     const js = generateServerJs("", [], [], {}, "", {}, { siteName: "Fest", lang: "es", background: "hsl(0 0% 100%)", text: "#333", accent: "#1b62f3" });
     expect(js).toContain('const PROFILE_PAGE = {"siteName":"Fest","lang":"es","background":"hsl(0 0% 100%)","text":"#333","accent":"#1b62f3"};');
     expect(js).toContain('app.get("/:wristbandId"');
-    expect(js).toContain("if (!APP_BACKEND.url || !APP_BACKEND.anonKey) return next();");
+    expect(js).toContain("if (!APP_BACKEND.url || !APP_BACKEND.anonKey || !PROFILE_PAGE.siteName) return next();");
     expect(generateServerJs()).toContain("const PROFILE_PAGE = {};");
   });
 
