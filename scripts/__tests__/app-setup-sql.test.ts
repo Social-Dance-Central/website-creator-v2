@@ -1,0 +1,103 @@
+// @vitest-environment node
+/* eslint-disable security/detect-non-literal-regexp -- patterns are built from the schema's own table names, not input */
+/**
+ * Static guards on the festival app-backend schema (supabase-app/). The real
+ * authorization behaviour is exercised against PostgreSQL by
+ * supabase-app/tests/rls.sql (npm run test:db:security); these checks are cheap
+ * text rules that run with the normal suite.
+ */
+import { describe, expect, it } from "vitest";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { APP_BACKEND_TABLES, EXPECTED_APP_SCHEMA_VERSION } from "../../server/shared/app-backend";
+import { buildAppSetupSql, FIRST_ORGANIZER_PLACEHOLDER } from "../build-app-setup-sql.mjs";
+import { FIRST_ORGANIZER_PLACEHOLDER as EDITOR_PLACEHOLDER } from "../../src/lib/editor/app-backend-setup";
+
+const dir = join(process.cwd(), "supabase-app");
+const migrations = readdirSync(join(dir, "migrations")).filter((f) => f.endsWith(".sql")).sort();
+const sql = migrations.map((f) => readFileSync(join(dir, "migrations", f), "utf8")).join("\n").toLowerCase();
+const createdTables = [...sql.matchAll(/create table if not exists public\.(\w+)/g)].map((m) => m[1]);
+
+/** Tables no client role may touch at all (app server / SQL editor only). */
+const SERVICE_ONLY = ["app_organizers", "reminders_sent"];
+/** Tables clients may read (under RLS) but never write. */
+const CLIENT_READ_ONLY = ["app_schema_version", "announcement_deliveries"];
+
+function grantsTo(table: string, role: "anon" | "authenticated"): string[] {
+  const out: string[] = [];
+  for (const m of sql.matchAll(/grant ([^;]+?) on (?:table )?([^;]+?) to ([^;]+);/g)) {
+    const tables = (m[2] ?? "").split(",").map((t) => t.trim());
+    const roles = (m[3] ?? "").split(",").map((r) => r.trim());
+    if (tables.includes(`public.${table}`) && roles.includes(role)) out.push((m[1] ?? "").trim());
+  }
+  return out;
+}
+
+describe("supabase-app schema", () => {
+  it("bundles every migration into the committed setup.sql (run node scripts/build-app-setup-sql.mjs)", () => {
+    expect(readFileSync(join(dir, "setup.sql"), "utf8")).toBe(buildAppSetupSql(dir));
+  });
+
+  it("ends setup.sql with the first-organizer line the editor fills in", () => {
+    expect(EDITOR_PLACEHOLDER).toBe(FIRST_ORGANIZER_PLACEHOLDER);
+    expect(readFileSync(join(dir, "setup.sql"), "utf8").trimEnd().endsWith(FIRST_ORGANIZER_PLACEHOLDER)).toBe(true);
+  });
+
+  it("creates exactly the tables the health check expects", () => {
+    expect([...createdTables].sort()).toEqual([...APP_BACKEND_TABLES].sort());
+  });
+
+  it("records the schema version the editor expects", () => {
+    expect(sql).toContain(`insert into public.app_schema_version (version) values (${String(EXPECTED_APP_SCHEMA_VERSION)})`);
+  });
+
+  it.each(APP_BACKEND_TABLES)("enables RLS on %s and revokes Supabase's default client grants", (table) => {
+    expect(sql).toMatch(new RegExp(`alter table public\\.${table} enable row level security`));
+    expect(sql).toMatch(new RegExp(`revoke all on [^;]*public\\.${table}\\b[^;]* from anon, authenticated`));
+  });
+
+  it.each(SERVICE_ONLY)("gives client roles no privileges or policies on service-only %s", (table) => {
+    expect(grantsTo(table, "anon")).toEqual([]);
+    expect(grantsTo(table, "authenticated")).toEqual([]);
+    expect(sql).not.toMatch(new RegExp(`create policy \\w+ on public\\.${table}\\b`));
+  });
+
+  it.each(CLIENT_READ_ONLY)("never grants write privileges on %s to client roles", (table) => {
+    for (const role of ["anon", "authenticated"] as const) {
+      for (const grant of grantsTo(table, role)) expect(grant).toBe("select");
+    }
+  });
+
+  it.each(APP_BACKEND_TABLES)("never grants write privileges on %s to anon (signed-out visitors)", (table) => {
+    for (const grant of grantsTo(table, "anon")) expect(grant).toBe("select");
+  });
+
+  it("lets only organizers write announcements and live scores", () => {
+    for (const table of ["announcements", "live_scores", "live_scores_meta"]) {
+      const writes = [...sql.matchAll(new RegExp(`create policy \\w+ on public\\.${table}\\s+for (insert|update|delete)[^;]*;`, "g"))];
+      expect(writes.length, table).toBe(3);
+      for (const w of writes) expect(w[0]).toContain("public.is_app_organizer()");
+    }
+  });
+
+  it("defines an organizer as a confirmed, non-anonymous, listed user", () => {
+    const fn = /create or replace function public\.is_app_organizer\(\)[\s\S]*?\$\$;/.exec(sql)?.[0] ?? "";
+    expect(fn).toContain("security definer");
+    expect(fn).toContain("set search_path = public, pg_temp");
+    expect(fn).toContain("'is_anonymous'");
+    expect(fn).toContain("email_confirmed_at is not null");
+    expect(fn).toContain("coalesce(u.is_anonymous, false) = false");
+    expect(fn).toContain("public.app_organizers");
+  });
+
+  it("pins search_path on every function and keeps SECURITY DEFINER ones off anon", () => {
+    const fns = [...sql.matchAll(/create or replace function public\.(\w+)\([\s\S]*?\$\$;/g)];
+    expect(fns.length).toBeGreaterThan(0);
+    for (const fn of fns) {
+      expect(fn[0], fn[1]).toMatch(/set search_path = /);
+      if (fn[0].includes("security definer")) {
+        expect(sql, fn[1]).toMatch(new RegExp(`revoke all on function public\\.${fn[1] ?? ""}\\([^)]*\\) from public, anon`));
+      }
+    }
+  });
+});

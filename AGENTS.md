@@ -137,6 +137,11 @@ the only thing that establishes ordering — always use a timestamp later than e
 [`supabase/README.md`](supabase/README.md) is the generated index of which migration currently owns
 each function, policy, and enum.
 
+**Festival app backends are a different database.** The schema for a festival's own Supabase
+project (attendees, push subscriptions, announcements, organizers) lives in `supabase-app/`. An
+admin runs it by hand in each festival's project, never in the editor's. Never put it in
+`supabase/migrations/`. See [`supabase-app/README.md`](supabase-app/README.md).
+
 **Migrations auto-apply on deploy.** There is no manual `supabase db push` step in the pipeline — a
 merged migration runs against the environment automatically. (Some older migration file headers still
 say "APPLY MANUALLY"; that is stale — ignore it.) So a broken or skipped migration is a silent

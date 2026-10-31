@@ -372,3 +372,36 @@ describe("business geo + opening hours survive save → load → pageSchema.pars
     expect(parsed.business_opening_hours).toEqual(hours);
   });
 });
+
+describe("app backend public settings + festival time zone survive save → load → pageSchema.parse", () => {
+  const values = {
+    app_notifications: true,
+    app_backend_url: "https://abcdefghijklmnopqrst.supabase.co",
+    app_backend_anon_key: "sb_publishable_abc123",
+    app_push_public_key: `B${"A".repeat(86)}`,
+    app_timezone: "Europe/Madrid",
+  };
+  const original = {
+    id: "page-1",
+    owner_id: "owner-1",
+    slug: "test-slug",
+    status: "draft",
+    default_language: "en",
+    hero_layout: "centered",
+    social_links: [],
+    sections: [],
+    ...values,
+  } as unknown as Page;
+
+  const roundTripped = rpcResponseToAppPage(
+    writesToRpc(appPageToDbWrites(original)),
+  ) as unknown as Record<string, unknown>;
+
+  it("is stored in the settings jsonb registry, not dropped", () => {
+    expect(SETTINGS_JSONB_FIELDS).toEqual(expect.arrayContaining(Object.keys(values)));
+  });
+
+  it("keeps the exact values through the strict page parse (editor reload path)", () => {
+    expect(pageSchema.parse(roundTripped)).toMatchObject(values);
+  });
+});

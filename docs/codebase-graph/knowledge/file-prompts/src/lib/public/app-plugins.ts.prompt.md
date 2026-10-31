@@ -6,7 +6,7 @@
   "path": "src/lib/public/app-plugins.ts",
   "purpose": "Registry of app-mode plugins (Teams & scores, My schedule): one optional boolean Page field each, with defaults, and the isPluginEnabled/enabledPlugins gates every editor/public/export site reads.",
   "confidence": "verified",
-  "reviewed_hash": "27584c5cf223",
+  "reviewed_hash": "861be2f0b9a3",
   "symbols": {
     "appPlugin": {
       "purpose": "Look up a plugin definition by id (throws on an unknown id).",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/app-plugins.ts" language="ts" blast_radius="high" current_hash="27584c5cf223" review_status="verified">
+<file_context path="src/lib/public/app-plugins.ts" language="ts" blast_radius="high" current_hash="861be2f0b9a3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -85,6 +85,7 @@
 - Import-free on purpose: `src/constants/section-types.ts` imports `AppPluginId` from here and `@/types` builds on section-types, so importing `@/types` here creates an import cycle (graph ratchet).
 - Never read `page.app_teams` / `page.app_my_schedule` directly — go through `isPluginEnabled` / `resolveAppConfig` so app mode and defaults apply.
 - A new plugin = add to `AppPluginId`/`AppPluginField`/`APP_PLUGINS`, the Page schema + SETTINGS_JSONB_FIELDS, and its copy in `plugins-group.tsx` (exhaustive switch).
+- `notifications` (app_notifications, off by default) gates the announcements inbox / push / bookmark reminders; it needs the festival app backend (Admin → App backend, server/shared/app-backend.ts). The export mirrors it inline (`app_notifications === true`) in webapp-generator.ts.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

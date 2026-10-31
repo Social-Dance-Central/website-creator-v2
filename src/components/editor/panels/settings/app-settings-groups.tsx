@@ -6,10 +6,12 @@
  *    Pages → page → Page title)
  *  - "App install" — name, home-screen name, icon and theme colour used to make the
  *    exported site installable on phones (manifest + icons + offline worker).
+ *  - "Time zone"   — the festival's IANA time zone (`app_timezone`), used to schedule
+ *    bookmark reminders; editable by site owners (not admin-only).
  * Defaults come from resolveAppConfig so the panel shows exactly what renders.
  * Returned as plain `<PanelGroup>` elements (PanelList needs direct children).
  */
-import { LayoutGrid, Smartphone } from "lucide-react";
+import { Clock, LayoutGrid, Smartphone } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
@@ -17,6 +19,7 @@ import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { ColorField } from "@/components/editor/shared/ColorField";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { i18nextEditor } from "@/i18n/i18n";
+import { TimeZoneField } from "./TimeZoneField";
 import {
   resolveAppConfig,
   type AppFooterStyle,
@@ -156,6 +159,16 @@ export function buildAppSettingsGroups(page: Page, updatePage: (updates: Partial
       <p className="text-[11px] text-chrome-ink-3">
         {t("Background behind the app icon while the installed app opens (Android). Defaults to the page background. Phones pick up a change on the next app update; reinstall to see it at once.")}
       </p>
+    </PanelGroup>,
+
+    <PanelGroup
+      key="app-timezone"
+      id="app-timezone"
+      title={t("Time zone")}
+      summary={page.app_timezone || t("Not set")}
+      icon={Clock}
+    >
+      <TimeZoneField value={page.app_timezone} onChange={(zone) => { updatePage({ app_timezone: zone }); }} />
     </PanelGroup>,
   ];
 }

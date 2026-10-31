@@ -56,9 +56,11 @@
 - <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx::handleLogout (calls, medium)
+- <- src/components/editor/panels/advanced/app-backend-group.tsx::AppBackendSettings (calls, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
+- <- src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
 - <- src/hooks/editor/use-editor-publish.ts (imports, medium)
 - <- src/lib/editor/server-state.ts (imports, medium)
@@ -72,6 +74,7 @@
 - shares_data_with <- src/components/editor/EditorSidebar.tsx (medium)
 - shares_data_with <- src/components/editor/EditorToolbar.tsx (medium)
 - shares_data_with <- src/components/editor/panels/AdvancedPanel.tsx (medium)
+- shares_data_with <- src/components/editor/panels/advanced/app-backend-group.tsx (medium)
 - shares_data_with <- src/pages/DevEditorPreview.tsx (medium)
 - shares_data_with <- src/pages/Edit.tsx (medium)
 <!-- AUTO:END shared_state -->
@@ -93,6 +96,7 @@ Permission changes still require server authorization; client admin flags are pr
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/EditorLayout.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
+- src/components/editor/panels/advanced/__tests__/app-backend-group.test.tsx
 - src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
 - src/store/__tests__/auth-store.test.ts
 <!-- AUTO:END test-files -->

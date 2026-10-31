@@ -54,6 +54,8 @@
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
 - <- src/components/editor/PageSelector.tsx::PageSelector (calls, medium)
 - <- src/components/editor/PanelErrorBoundary.tsx::PanelErrorFallback (calls, medium)
+- <- src/components/editor/panels/advanced/app-backend-group.tsx::AppBackendSettings (calls, medium)
+- <- src/components/editor/panels/advanced/app-backend-group.tsx::SetupCheck (calls, medium)
 - <- src/components/editor/panels/advanced/clone-page-group.tsx::buildClonePageGroup (calls, medium)
 - <- src/components/editor/panels/advanced/collaborators-group.tsx::buildCollaboratorsGroup (calls, medium)
 - <- src/components/editor/panels/advanced/color-maintenance-group.tsx::buildColorMaintenanceGroup (calls, medium)
@@ -84,9 +86,7 @@
 - <- src/components/editor/section-editors/ScheduleEditor.tsx::ScheduleEditor (calls, medium)
 - <- src/components/editor/section-editors/TeamsEditor.tsx::TeamsEditor (calls, medium)
 - <- src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
-- <- src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
-- <- src/components/editor/shared/DividerSelector.tsx::DividerSelector (calls, medium)
-- …and 86 more — query the graph parts for the full list
+- …and 89 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

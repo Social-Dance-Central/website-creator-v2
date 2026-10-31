@@ -30,6 +30,7 @@ import { buildFaviconIcoFile } from "./favicon-asset.js";
 import { buildPwaFiles } from "./pwa-assets.js";
 import { mediaPublicUrlForKey } from "../../shared/r2-media.js";
 import { liveScoresKeyForPage } from "../../shared/media-keys.js";
+import { APP_BACKEND_TABLES, EXPECTED_APP_SCHEMA_VERSION, resolveAppBackendConfig } from "../../shared/app-backend.js";
 import {
   PACKAGE_JSON,
   PACKAGE_LOCK_JSON,
@@ -52,8 +53,10 @@ import {
   INDEX_PAGE,
   SECTION_PAGE,
   NOT_FOUND_PAGE,
+  MANAGE_PAGE,
   BLOG_PAGE,
   BLOG_POST_PAGE,
+  profilePageConfig,
 } from "../templates/scaffold.js";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -289,8 +292,28 @@ export function stripFormSubmitOnlyFields(pageData: Record<string, unknown>): Re
   return cloned;
 }
 
+/**
+ * The app-backend fields ship in the client bundle only as the validated public
+ * config (resolveAppBackendConfig): a raw value that is not a Supabase URL /
+ * publishable key / VAPID public key — e.g. a secret key smuggled in through a
+ * full-page JSON import — is dropped instead of being published.
+ */
+export function withPublicAppBackendFields(pageData: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...pageData };
+  delete out.app_backend_url;
+  delete out.app_backend_anon_key;
+  delete out.app_push_public_key;
+  const config = resolveAppBackendConfig(pageData, { allowLocalDev: env.NODE_ENV !== "production" });
+  if (config) {
+    out.app_backend_url = config.url;
+    out.app_backend_anon_key = config.anonKey;
+    if (config.pushPublicKey) out.app_push_public_key = config.pushPublicKey;
+  }
+  return out;
+}
+
 function generatePageDataFile(pageData: Record<string, unknown>): InMemoryFile {
-  const stripped = stripFormSubmitOnlyFields(pageData);
+  const stripped = withPublicAppBackendFields(stripFormSubmitOnlyFields(pageData));
   const sanitized = sanitizeForExport(stripped) as Record<string, unknown>;
   const content = `// Auto-generated - do not edit
 import type { Page } from "@/types";
@@ -451,9 +474,34 @@ export async function generateWebapp(
       isR2Configured() && pageRecord.app_mode === true && pageRecord.app_teams === true && typeof pageRecord.id === "string"
         ? mediaPublicUrlForKey(liveScoresKeyForPage(pageRecord.id))
         : "";
+    // App mode: the festival app backend's PUBLIC settings, for server.js's
+    // /api/v1/app-backend/health (the editor's "Check setup"). Only values that pass
+    // @shared/app-backend are baked (never a secret-shaped key); the secrets are the
+    // site's own Railway variables. Local CLI gateway URLs only outside production.
+    const appBackendPublic = pageRecord.app_mode === true
+      ? resolveAppBackendConfig(pageRecord, { allowLocalDev: env.NODE_ENV !== "production" })
+      : null;
+    const appBackend = appBackendPublic
+      ? {
+        ...appBackendPublic,
+        // Mirror of isPluginEnabled(page, "notifications") (off by default).
+        notifications: pageRecord.app_notifications === true,
+        expectedSchemaVersion: EXPECTED_APP_SCHEMA_VERSION,
+        tables: APP_BACKEND_TABLES,
+      }
+      : {};
     files.push({
       path: "server.js",
-      content: generateServerJs(canonicalHost, canonicalHostExclude, allowedRecipients, formConfigs, liveScoresUrl),
+      content: generateServerJs(
+        canonicalHost,
+        canonicalHostExclude,
+        allowedRecipients,
+        formConfigs,
+        liveScoresUrl,
+        appBackend,
+        // The wristband profile page (`/<wristband id>`) exists only with a backend to ask.
+        appBackendPublic ? profilePageConfig(pageRecord) : {},
+      ),
       encoding: "utf8",
     });
 
@@ -527,11 +575,14 @@ export async function generateWebapp(
     getLogger().info("step 5: generating App and pages");
 
     const hasBlog = (input.blogData?.length ?? 0) > 0;
-    const appTsx = generateAppTsx(rewrittenPageData, hasBlog);
+    const appTsx = generateAppTsx(rewrittenPageData, hasBlog, appBackendPublic !== null);
     files.push({ path: "src/App.tsx", content: appTsx, encoding: "utf8" });
     files.push({ path: "src/pages/Index.tsx", content: INDEX_PAGE, encoding: "utf8" });
     files.push({ path: "src/pages/SectionPage.tsx", content: SECTION_PAGE, encoding: "utf8" });
     files.push({ path: "src/pages/NotFound.tsx", content: NOT_FOUND_PAGE, encoding: "utf8" });
+    // The management screen (organizer sign-in + wristband scanner) needs the
+    // festival project to talk to; sites without one get no /manage route at all.
+    if (appBackendPublic) files.push({ path: "src/pages/Manage.tsx", content: MANAGE_PAGE, encoding: "utf8" });
 
     if (hasBlog) {
       files.push({ path: "src/pages/Blog.tsx", content: BLOG_PAGE, encoding: "utf8" });
