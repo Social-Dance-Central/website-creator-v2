@@ -705,7 +705,6 @@ function AttendeeForm({
   const [wristband, setWristband] = useState(attendee?.wristband_id ?? "");
   const [instagram, setInstagram] = useState(attendee?.instagram ?? "");
   const [notes, setNotes] = useState(attendee?.notes ?? "");
-  const [isPublic, setIsPublic] = useState(attendee?.profile_public ?? true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -719,7 +718,8 @@ function AttendeeForm({
       setBusy(false);
       return;
     }
-    const input = { name, email, ticket_id: ticket, wristband_id: band ?? null, instagram, notes, profile_public: isPublic };
+    // Never profile_public: profiles are private unless the attendee makes theirs public.
+    const input = { name, email, ticket_id: ticket, wristband_id: band ?? null, instagram, notes };
     try {
       onDone(attendee ? await api.updateAttendee(attendee.id, input) : await api.createAttendee(input));
     } catch (err) {
@@ -771,12 +771,11 @@ function AttendeeForm({
       {field("att-wristband", "Wristband code", wristband, setWristband, { autoCapitalize: "characters", autoCorrect: "off", spellCheck: false })}
       {field("att-instagram", "Instagram", instagram, setInstagram, { autoCapitalize: "none", autoCorrect: "off", placeholder: "handle without @" })}
       {field("att-notes", "Notes (organizers only)", notes, setNotes)}
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={isPublic} onChange={(e) => {
-              setIsPublic(e.target.checked);
-            }} className="h-4 w-4" />
-        Public profile (the wristband link shows their name and links)
-      </label>
+      <p className="text-sm" data-testid="att-profile-status">
+        {attendee?.profile_public
+          ? "Profile: Public — the attendee made it public (the wristband link shows their name and links)."
+          : "Profile: Private — the attendee can make it public once attendee sign-in is available."}
+      </p>
       {error && (
         <p className="text-sm text-red-700" role="alert">
           {error}

@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/public/notifications/NotificationPopup.tsx",
-  "purpose": "In-app announcement popup (Notifications plugin): opens from `?ntitle&nbody` the service worker used to launch the app (then cleans the URL), or from the worker's PUSH_RECEIVED / NOTIFICATION_CLICK messages while the app is open.",
+  "purpose": "In-app announcement popup (Notifications plugin): opens for the published announcement whose `?nid=<uuid>` the service worker used to launch the app (loaded from the festival project, then the URL is cleaned), or from the worker's PUSH_RECEIVED / NOTIFICATION_CLICK messages while the app is open.",
   "confidence": "verified",
-  "reviewed_hash": "c66240dbbcd8",
+  "reviewed_hash": "50cc60c793d3",
   "symbols": {
     "NotificationPopup": {
-      "purpose": "Modal with the announcement title/body; fed by the launch URL params and the service worker's messages.",
+      "purpose": "Modal with the announcement title/body; fed by the published announcement named in `?nid` and by the service worker's messages (never by text in the URL).",
       "confidence": "verified"
     }
   },
@@ -19,25 +19,28 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/NotificationPopup.tsx" language="tsx" blast_radius="medium" current_hash="c66240dbbcd8" review_status="verified">
+<file_context path="src/components/public/notifications/NotificationPopup.tsx" language="tsx" blast_radius="medium" current_hash="50cc60c793d3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-In-app announcement popup (Notifications plugin): opens from `?ntitle&nbody` the service worker used to launch the app (then cleans the URL), or from the worker's PUSH_RECEIVED / NOTIFICATION_CLICK messages while the app is open.
+In-app announcement popup (Notifications plugin): opens for the published announcement whose `?nid=<uuid>` the service worker used to launch the app (loaded from the festival project, then the URL is cleaned), or from the worker's PUSH_RECEIVED / NOTIFICATION_CLICK messages while the app is open.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] NotificationPopup (exported) — Modal with the announcement title/body; fed by the launch URL params and the service worker's messages. [verified]
+- [fn] NotificationPopup (exported) — Modal with the announcement title/body; fed by the published announcement named in `?nid` and by the service worker's messages (never by text in the URL). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
+- -> src/lib/public/attendee-api.ts::fetchPublishedAnnouncement (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- -> src/lib/public/attendee-api.ts (imports, medium)
+- -> src/lib/public/organizer-api.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -58,14 +61,16 @@ In-app announcement popup (Notifications plugin): opens from `?ntitle&nbody` the
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Message names must match the service worker built by pwa-assets.ts (PUSH_RECEIVED, NOTIFICATION_CLICK) and the query params `ntitle`/`nbody`.
+- Message names must match the service worker built by pwa-assets.ts (PUSH_RECEIVED, NOTIFICATION_CLICK) and the query param `nid`.
 - Plain fixed overlay inside the themed root (no portal) so theme variables and the heading font apply; a tap outside or 'Got it!' closes.
+- Needs the page's app backend (`backend` prop): the `nid` announcement is read with the anon key (fetchPublishedAnnouncement); nothing renders when it is unknown, scheduled or unreachable.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Reading the URL params happens once on mount; the app's router never sees them (history.replaceState).
+- Never render title/body taken from the URL (SEC-APP-10): anyone can craft a link to the festival's domain. Legacy `ntitle`/`nbody` are only stripped.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

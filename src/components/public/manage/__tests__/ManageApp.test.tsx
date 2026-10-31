@@ -219,7 +219,7 @@ describe("ManageApp", () => {
   });
 
   it("lists, searches, adds and edits attendees", async () => {
-    const api = fakeApi(signed, [attendee(), attendee({ id: "a2", name: "Bea Follower", ticket_id: "TT-2", wristband_id: null, email: null })]);
+    const api = fakeApi(signed, [attendee(), attendee({ id: "a2", name: "Bea Follower", ticket_id: "TT-2", wristband_id: null, email: null, profile_public: false })]);
     const user = userEvent.setup();
     render(<ManageApp page={page} api={api} />);
     await user.click(await screen.findByRole("button", { name: /Attendees/ }));
@@ -228,6 +228,9 @@ describe("ManageApp", () => {
     expect(screen.queryByText("Ana Dancer")).not.toBeInTheDocument();
     expect(screen.getByText("Bea Follower")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Bea Follower/ }));
+    // Organizers cannot make a profile public: read-only status, no checkbox (SEC-APP-6).
+    expect(screen.getByTestId("att-profile-status")).toHaveTextContent("Profile: Private — the attendee can make it public once attendee sign-in is available.");
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
     await user.type(screen.getByLabelText("Wristband code"), "bad code");
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("not valid");
@@ -238,7 +241,8 @@ describe("ManageApp", () => {
     await waitFor(() => {
       expect(api.updateAttendee).toHaveBeenCalled();
     });
-    expect(api.updateAttendee.mock.calls[0]?.[1]).toMatchObject({ wristband_id: NEW_ID, instagram: "@bea", profile_public: true });
+    expect(api.updateAttendee.mock.calls[0]?.[1]).toMatchObject({ wristband_id: NEW_ID, instagram: "@bea" });
+    expect(api.updateAttendee.mock.calls[0]?.[1]).not.toHaveProperty("profile_public");
     expect(await screen.findByText(NEW_ID)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /Add/ }));
@@ -248,6 +252,7 @@ describe("ManageApp", () => {
       expect(api.createAttendee).toHaveBeenCalled();
     });
     expect(api.createAttendee.mock.calls[0]?.[0]).toMatchObject({ name: "Dani", wristband_id: null });
+    expect(api.createAttendee.mock.calls[0]?.[0]).not.toHaveProperty("profile_public");
   });
 
   it("tells an organizer who is not listed why the list is empty", async () => {

@@ -73,7 +73,17 @@ BEGIN
     NOT has_function_privilege('anon', 'public.register_push_subscription(text,text,text,text)', 'EXECUTE'),
     'anon cannot register push subscriptions');
   PERFORM test_support.assert_true(
-    (SELECT max(version) FROM public.app_schema_version) = 5, 'schema version 5 recorded');
+    (SELECT max(version) FROM public.app_schema_version) = 6, 'schema version 6 recorded');
+  -- Schema 6: profiles are private by default, and organizers cannot publish them.
+  PERFORM test_support.assert_true(
+    (SELECT column_default FROM information_schema.columns
+     WHERE table_schema = 'public' AND table_name = 'attendees' AND column_name = 'profile_public') = 'false',
+    'profile_public defaults to false');
+  PERFORM test_support.assert_true(
+    NOT has_column_privilege('authenticated', 'public.attendees', 'profile_public', 'INSERT')
+    AND NOT has_column_privilege('authenticated', 'public.attendees', 'profile_public', 'UPDATE')
+    AND has_column_privilege('authenticated', 'public.attendees', 'name', 'INSERT,UPDATE'),
+    'organizers write attendees but never profile_public');
   PERFORM test_support.assert_true(
     NOT has_function_privilege('anon', 'public.organizer_push_stats()', 'EXECUTE')
     AND has_function_privilege('authenticated', 'public.organizer_push_stats()', 'EXECUTE'),
@@ -123,9 +133,35 @@ RESET ROLE;
 SET ROLE authenticated;
 SELECT test_support.act('a0000000-0000-4000-8000-000000000001', true);
 INSERT INTO public.bookmarks (session_id) VALUES ('s-1'), ('s-2');
-INSERT INTO public.push_subscriptions (endpoint, p256dh, auth) VALUES ('https://push.example/a', 'p', 'x');
+INSERT INTO public.push_subscriptions (endpoint, p256dh, auth) VALUES ('https://fcm.googleapis.com/fcm/send/a', 'p', 'x');
 SELECT test_support.assert_denied($q$INSERT INTO public.bookmarks (user_id, session_id) VALUES ('a0000000-0000-4000-8000-000000000002', 'forged')$q$);
-SELECT test_support.assert_denied($q$INSERT INTO public.push_subscriptions (user_id, endpoint, p256dh, auth) VALUES ('a0000000-0000-4000-8000-000000000002', 'https://push.example/forged', 'p', 'x')$q$);
+SELECT test_support.assert_denied($q$INSERT INTO public.push_subscriptions (user_id, endpoint, p256dh, auth) VALUES ('a0000000-0000-4000-8000-000000000002', 'https://fcm.googleapis.com/fcm/send/forged', 'p', 'x')$q$);
+-- Schema 6: only the browsers' push services are accepted as endpoints (no blind SSRF).
+INSERT INTO public.push_subscriptions (endpoint, p256dh, auth) VALUES
+  ('https://updates.push.services.mozilla.com/wpush/v2/a', 'p', 'x'),
+  ('https://web.push.apple.com/a', 'p', 'x'),
+  ('https://wns2-by3p.notify.windows.com/w/?token=a', 'p', 'x');
+DO $$
+DECLARE bad text;
+BEGIN
+  FOREACH bad IN ARRAY ARRAY[
+    'https://push.example/a', 'https://169.254.169.254/latest/meta-data/', 'https://fcm.googleapis.com.evil.test/x',
+    'https://fcm.googleapis.com@evil.test/x', 'https://evilpush.apple.com/x', 'https://web.push.apple.com:8443/x'
+  ] LOOP
+    BEGIN
+      INSERT INTO public.push_subscriptions (endpoint, p256dh, auth) VALUES (bad, 'p', 'x');
+      RAISE EXCEPTION 'non-push-service endpoint accepted: %', bad;
+    EXCEPTION WHEN check_violation THEN NULL;
+    END;
+    BEGIN
+      PERFORM public.register_push_subscription(bad, 'p', 'x');
+      RAISE EXCEPTION 'register_push_subscription accepted: %', bad;
+    EXCEPTION WHEN check_violation THEN NULL;
+    END;
+  END LOOP;
+END;
+$$;
+DELETE FROM public.push_subscriptions WHERE endpoint <> 'https://fcm.googleapis.com/fcm/send/a';
 SELECT test_support.assert_true(NOT public.is_app_organizer(), 'an anonymous attendee is not an organizer');
 SELECT test_support.assert_true((SELECT count(*) FROM public.announcements) = 1, 'attendee sees only published announcements');
 SELECT test_support.assert_denied($q$INSERT INTO public.announcements (title) VALUES ('fake news')$q$);
@@ -142,12 +178,12 @@ SELECT test_support.assert_true((SELECT count(*) FROM public.bookmarks) = 0, 'B 
 SELECT test_support.assert_true((SELECT count(*) FROM public.push_subscriptions) = 0, 'B cannot see A''s subscriptions');
 DELETE FROM public.bookmarks WHERE session_id = 's-1';
 UPDATE public.push_subscriptions SET failed_count = 99;
-SELECT public.register_push_subscription('https://push.example/a', 'p2', 'y', 'test-agent');
-SELECT test_support.assert_true((SELECT count(*) FROM public.push_subscriptions WHERE endpoint = 'https://push.example/a') = 1, 'B reclaimed the endpoint');
+SELECT public.register_push_subscription('https://fcm.googleapis.com/fcm/send/a', 'p2', 'y', 'test-agent');
+SELECT test_support.assert_true((SELECT count(*) FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/a') = 1, 'B reclaimed the endpoint');
 RESET ROLE;
 SELECT test_support.assert_true((SELECT count(*) FROM public.bookmarks WHERE user_id = 'a0000000-0000-4000-8000-000000000001') = 2, 'B''s delete did not touch A''s bookmarks');
 SELECT test_support.assert_true(
-  (SELECT user_id = 'a0000000-0000-4000-8000-000000000002' AND failed_count = 0 FROM public.push_subscriptions WHERE endpoint = 'https://push.example/a'),
+  (SELECT user_id = 'a0000000-0000-4000-8000-000000000002' AND failed_count = 0 FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/a'),
   'the endpoint now belongs to B and B''s blind UPDATE did not touch A''s row');
 
 -- Not organizers: a signed-in unlisted user, a listed but unconfirmed email, a listed anonymous user.
@@ -211,14 +247,19 @@ SELECT test_support.assert_true(
   (SELECT title FROM public.announcements WHERE id = 'b0000000-0000-4000-8000-000000000001') = 'Doors open at 8',
   'organizer writes landed');
 
--- Content checks reject unsafe links.
+-- Content checks reject unsafe links (schema 6: also links that only look like a path).
 DO $$
+DECLARE bad text;
 BEGIN
-  BEGIN
-    INSERT INTO public.announcements (title, url) VALUES ('x', 'javascript:alert(1)');
-    RAISE EXCEPTION 'javascript: url accepted';
-  EXCEPTION WHEN check_violation THEN NULL;
-  END;
+  FOREACH bad IN ARRAY ARRAY['javascript:alert(1)', '//evil.test/p', '/\evil.test/p', '/' || chr(9) || '/evil.test/p', '/x' || chr(10) || 'y', 'http://evil.test/'] LOOP
+    BEGIN
+      INSERT INTO public.announcements (title, url) VALUES ('x', bad);
+      RAISE EXCEPTION 'unsafe url accepted: %', bad;
+    EXCEPTION WHEN check_violation THEN NULL;
+    END;
+  END LOOP;
+  INSERT INTO public.announcements (title, url) VALUES ('ok path', '/schedule?day=fri#sat'), ('ok link', 'https://tickets.example/bb26');
+  DELETE FROM public.announcements WHERE title IN ('ok path', 'ok link');
 END;
 $$;
 
@@ -235,7 +276,12 @@ SELECT test_support.assert_true(
    FROM public.attendees WHERE id = 'c0000000-0000-4000-8000-000000000001'),
   'new attendee: no wristband yet, created_by defaults to the organizer');
 UPDATE public.attendees SET wristband_id = '7K3M9QX2' WHERE id = 'c0000000-0000-4000-8000-000000000001';
-UPDATE public.attendees SET wristband_id = 'ABCDEFG0', profile_public = false WHERE id = 'c0000000-0000-4000-8000-000000000002';
+UPDATE public.attendees SET wristband_id = 'ABCDEFG0' WHERE id = 'c0000000-0000-4000-8000-000000000002';
+-- Schema 6: new profiles are private; organizers can neither publish nor pre-set them.
+SELECT test_support.assert_true(
+  (SELECT count(*) = 3 AND bool_and(NOT profile_public) FROM public.attendees), 'new attendee profiles are private by default');
+SELECT test_support.assert_denied($q$UPDATE public.attendees SET profile_public = true WHERE id = 'c0000000-0000-4000-8000-000000000001'$q$);
+SELECT test_support.assert_denied($q$INSERT INTO public.attendees (name, profile_public) VALUES ('Eager Org', true)$q$);
 SELECT test_support.assert_true(
   (SELECT wristband_attached_at IS NOT NULL AND updated_at >= created_at FROM public.attendees WHERE id = 'c0000000-0000-4000-8000-000000000001'),
   'attaching a wristband stamps wristband_attached_at');
@@ -277,6 +323,14 @@ UPDATE public.attendees SET wristband_id = NULL WHERE id = 'c0000000-0000-4000-8
 SELECT test_support.assert_true(
   (SELECT wristband_attached_at IS NULL FROM public.attendees WHERE id = 'c0000000-0000-4000-8000-000000000002'), 'detaching clears wristband_attached_at');
 UPDATE public.attendees SET wristband_id = 'ABCDEFG0' WHERE id = 'c0000000-0000-4000-8000-000000000002';
+-- A private profile is never served, not even its name.
+RESET ROLE;
+SET ROLE anon;
+SELECT test_support.assert_true((SELECT count(*) = 0 FROM public.public_profile('7K3M9QX2')), 'a default (private) profile is not served');
+RESET ROLE;
+-- Ana makes her profile public (stands in for the future attendee opt-in; no client role may do this yet).
+UPDATE public.attendees SET profile_public = true WHERE id = 'c0000000-0000-4000-8000-000000000001';
+SET ROLE authenticated;
 -- Signed-in non-organizers see nothing and write nothing.
 SELECT test_support.act('a0000000-0000-4000-8000-000000000004', false);
 SELECT test_support.assert_true((SELECT count(*) = 0 FROM public.attendees), 'unlisted user sees no attendees');

@@ -5,9 +5,12 @@
  * Supabase session per browser — no account, no email — kept in localStorage,
  * and the two calls the Notifications plugin needs: registering this browser's
  * push subscription (`register_push_subscription`, which re-claims the endpoint
- * after a reinstall) and removing it. Plain `fetch` with the PUBLIC anon key the
- * page was published with; row-level security scopes every row to the session.
- * Export-safe: no editor imports, no SDK.
+ * after a reinstall) and removing it. Only endpoints of the browsers' known push
+ * services are registered (`isAllowedPushEndpoint`, mirrored by the app server and
+ * the schema-6 CHECK). `fetchPublishedAnnouncement` reads one published
+ * announcement without any session (the popup a tapped notification opens). Plain
+ * `fetch` with the PUBLIC anon key the page was published with; row-level security
+ * scopes every row to the session. Export-safe: no editor imports, no SDK.
  */
 
 import type { AppBackendPublic } from "./organizer-api";
@@ -53,6 +56,57 @@ interface Deps {
 }
 
 const TIMEOUT_MS = 15000;
+
+/**
+ * The browsers' push services: FCM (Chrome, Edge on Android, Samsung, Opera),
+ * Mozilla autopush (Firefox), Apple (Safari) and Windows WNS. The app server only
+ * ever sends to these, so any other endpoint is refused before it is stored. Keep
+ * in step with PUSH_ENDPOINT_RE in server/worker/templates/express-server.mjs and the
+ * push_subscriptions_endpoint_push_service CHECK in supabase-app/migrations/0006_push_hardening.sql.
+ */
+export const PUSH_ENDPOINT_RE =
+  // eslint-disable-next-line security/detect-unsafe-regex -- linear: every repeated label ends with a literal "." its class excludes, so there is no ambiguous split; inputs are capped at 1024 chars; kept verbatim to match the SQL.
+  /^https:\/\/(fcm\.googleapis\.com|([a-z0-9-]+\.)+push\.services\.mozilla\.com|([a-z0-9-]+\.)+push\.apple\.com|([a-z0-9-]+\.)+notify\.windows\.com)(:443)?\//;
+
+export function isAllowedPushEndpoint(endpoint: unknown): endpoint is string {
+  return typeof endpoint === "string" && endpoint.length <= 1024 && PUSH_ENDPOINT_RE.test(endpoint);
+}
+
+/** A published announcement as the popup shows it. */
+export interface PublishedAnnouncement {
+  id: string;
+  title: string;
+  body: string | null;
+}
+
+const ANNOUNCEMENT_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * One PUBLISHED announcement by id, read with the public anon key and no session
+ * (row-level security serves anon only announcements whose publish time has come).
+ * Null for a malformed id, an unknown or scheduled announcement, or any failure.
+ */
+export async function fetchPublishedAnnouncement(
+  backend: AppBackendPublic,
+  id: string,
+  deps: Pick<Deps, "fetch"> = {},
+): Promise<PublishedAnnouncement | null> {
+  if (!ANNOUNCEMENT_ID_RE.test(id)) return null;
+  const doFetch = deps.fetch ?? ((input, init) => fetch(input, init));
+  try {
+    const res = await doFetch(`${backend.url}/rest/v1/announcements?select=id,title,body&id=eq.${encodeURIComponent(id)}&limit=1`, {
+      headers: { apikey: backend.anonKey, Accept: "application/json" },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok) return null;
+    const rows = await readBody(res);
+    const row = (Array.isArray(rows) ? rows[0] : null) as Record<string, unknown> | null | undefined;
+    if (!row || typeof row.title !== "string" || typeof row.id !== "string" || row.id.toLowerCase() !== id.toLowerCase()) return null;
+    return { id: row.id, title: row.title, body: typeof row.body === "string" ? row.body : null };
+  } catch {
+    return null;
+  }
+}
 
 function safeStorage(): Pick<Storage, "getItem" | "setItem" | "removeItem"> | null {
   try {
@@ -170,6 +224,7 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
 
     /** Store (or re-claim) this browser's push subscription for the signed-in attendee. */
     async registerPushSubscription(subscription: PushSubscriptionInput, userAgent?: string): Promise<void> {
+      if (!isAllowedPushEndpoint(subscription.endpoint)) throw new AttendeeApiError(400, "This browser's push service is not supported.");
       const { status, body } = await authed("/rest/v1/rpc/register_push_subscription", {
         method: "POST",
         body: JSON.stringify({

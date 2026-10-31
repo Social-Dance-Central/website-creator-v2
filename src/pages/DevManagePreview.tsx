@@ -36,7 +36,7 @@ function fakeBackend(): typeof fetch {
       const bandMatch = /wristband_id=eq\.([^&]+)/.exec(url);
       if (init?.method === "POST") {
         if (body.wristband_id && rows.some((r) => r.wristband_id === body.wristband_id)) return json({ code: "23505", message: "duplicate key" }, 409);
-        const row: Attendee = { id: `a${String(rows.length + 1)}`, name: "", email: null, ticket_id: null, wristband_id: null, profile_public: true, photo_url: null, bio: null, instagram: null, website: null, notes: null, wristband_attached_at: null, updated_at: new Date().toISOString(), ...body };
+        const row: Attendee = { id: `a${String(rows.length + 1)}`, name: "", email: null, ticket_id: null, wristband_id: null, profile_public: false, photo_url: null, bio: null, instagram: null, website: null, notes: null, wristband_attached_at: null, updated_at: new Date().toISOString(), ...body };
         rows.push(row);
         return json([row]);
       }

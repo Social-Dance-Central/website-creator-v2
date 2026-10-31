@@ -1,15 +1,21 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NOTIFICATION_BANNER_DONE_KEY, NOTIFICATION_OPTED_OUT_KEY, appPushState, isIosNonStandalone, usePushNotifications } from "../use-push-notifications";
-import type { AttendeeApi } from "@/lib/public/attendee-api";
+import { applicationServerKey, type AttendeeApi } from "@/lib/public/attendee-api";
 
 const backend = { url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "sb_publishable_anon" };
 const publicKey = "B" + "A".repeat(86);
 
-interface FakeSubscription { endpoint: string; toJSON: () => { endpoint: string; keys: { p256dh: string; auth: string } }; unsubscribe: () => Promise<boolean> }
+interface FakeSubscription {
+  endpoint: string;
+  options?: { applicationServerKey: ArrayBuffer | null };
+  toJSON: () => { endpoint: string; keys: { p256dh: string; auth: string } };
+  unsubscribe: () => Promise<boolean>;
+}
 
 function installBrowser(permission: NotificationPermission, existing: FakeSubscription | null = null, answer: NotificationPermission = permission) {
-  const subscription: FakeSubscription = existing ?? {
+  // What pushManager.subscribe() hands out: always a fresh subscription.
+  const subscription: FakeSubscription = {
     endpoint: "https://push.example/new",
     toJSON: () => ({ endpoint: "https://push.example/new", keys: { p256dh: "p", auth: "a" } }),
     unsubscribe: vi.fn(async () => true),
@@ -97,6 +103,64 @@ describe("usePushNotifications", () => {
     expect(result.current.outcome).toBe("disabled");
     expect(localStorage.getItem(NOTIFICATION_OPTED_OUT_KEY)).toBe("true");
     expect(appPushState()).toBe("default");
+  });
+
+  it("replaces a subscription made with a regenerated (old) push key instead of re-registering it", async () => {
+    const oldKey = new Uint8Array([4, 9, 9, 9]).buffer;
+    const existing: FakeSubscription = {
+      endpoint: "https://fcm.googleapis.com/fcm/send/old",
+      options: { applicationServerKey: oldKey },
+      toJSON: () => ({ endpoint: "https://fcm.googleapis.com/fcm/send/old", keys: { p256dh: "p", auth: "a" } }),
+      unsubscribe: vi.fn(async () => true),
+    };
+    const { pushManager } = installBrowser("granted", existing);
+    const api = fakeApi();
+    renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    await waitFor(() => { expect(api.registerPushSubscription).toHaveBeenCalled(); });
+    expect(api.removePushSubscription).toHaveBeenCalledWith("https://fcm.googleapis.com/fcm/send/old");
+    expect(existing.unsubscribe).toHaveBeenCalled();
+    expect(pushManager.subscribe).toHaveBeenCalledTimes(1);
+    const key = (pushManager.subscribe.mock.calls[0] as unknown as [{ applicationServerKey: Uint8Array }])[0].applicationServerKey;
+    expect(key[0]).toBe(4);
+    expect(key).toHaveLength(65);
+    // Only the NEW subscription is registered; the old endpoint never is.
+    expect(api.registerPushSubscription).toHaveBeenCalledTimes(1);
+    expect(api.registerPushSubscription).toHaveBeenCalledWith({ endpoint: "https://push.example/new", keys: { p256dh: "p", auth: "a" } }, navigator.userAgent);
+  });
+
+  it("keeps and refreshes a subscription made with the current push key", async () => {
+    const currentKey = applicationServerKey(publicKey).buffer;
+    const existing: FakeSubscription = {
+      endpoint: "https://fcm.googleapis.com/fcm/send/current",
+      options: { applicationServerKey: currentKey },
+      toJSON: () => ({ endpoint: "https://fcm.googleapis.com/fcm/send/current", keys: { p256dh: "p", auth: "a" } }),
+      unsubscribe: vi.fn(async () => true),
+    };
+    const { pushManager } = installBrowser("granted", existing);
+    const api = fakeApi();
+    renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    await waitFor(() => { expect(api.registerPushSubscription).toHaveBeenCalled(); });
+    expect(pushManager.subscribe).not.toHaveBeenCalled();
+    expect(existing.unsubscribe).not.toHaveBeenCalled();
+    expect(api.removePushSubscription).not.toHaveBeenCalled();
+    expect(api.registerPushSubscription).toHaveBeenCalledWith({ endpoint: "https://fcm.googleapis.com/fcm/send/current", keys: { p256dh: "p", auth: "a" } }, navigator.userAgent);
+  });
+
+  it("enable() also replaces an old-key subscription", async () => {
+    const existing: FakeSubscription = {
+      endpoint: "https://fcm.googleapis.com/fcm/send/old",
+      options: { applicationServerKey: new Uint8Array([4, 1]).buffer },
+      toJSON: () => ({ endpoint: "https://fcm.googleapis.com/fcm/send/old", keys: { p256dh: "p", auth: "a" } }),
+      unsubscribe: vi.fn(async () => true),
+    };
+    const { pushManager } = installBrowser("default", existing, "granted");
+    const api = fakeApi();
+    const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    await waitFor(() => { expect(result.current.shouldPrompt).toBe(true); });
+    await act(async () => { await result.current.enable(); });
+    expect(existing.unsubscribe).toHaveBeenCalled();
+    expect(pushManager.subscribe).toHaveBeenCalledTimes(1);
+    expect(api.registerPushSubscription).toHaveBeenCalledWith({ endpoint: "https://push.example/new", keys: { p256dh: "p", auth: "a" } }, navigator.userAgent);
   });
 
   it("never prompts in Safari on iPhone and explains on enable (push needs the installed app)", async () => {

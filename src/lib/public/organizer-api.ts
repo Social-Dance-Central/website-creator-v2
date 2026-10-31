@@ -142,8 +142,11 @@ export interface PushStats {
 
 const ANNOUNCEMENT_COLUMNS = "id,title,body,url,publish_at,created_at,sent_at,announcement_deliveries(sent,failed,finished_at)";
 
-/** The columns organizers write. */
-export type AttendeeInput = Partial<Pick<Attendee, "name" | "email" | "ticket_id" | "wristband_id" | "profile_public" | "photo_url" | "bio" | "instagram" | "website" | "notes">>;
+/**
+ * The columns organizers write. Never `profile_public`: a profile is private unless
+ * the attendee makes it public (schema 6 revokes the organizers' grant on it).
+ */
+export type AttendeeInput = Partial<Pick<Attendee, "name" | "email" | "ticket_id" | "wristband_id" | "photo_url" | "bio" | "instagram" | "website" | "notes">>;
 
 const ATTENDEE_COLUMNS = "id,name,email,ticket_id,wristband_id,profile_public,photo_url,bio,instagram,website,notes,wristband_attached_at,updated_at";
 /** Supabase's PostgREST caps a response at 1000 rows: page through with Range. */
@@ -490,6 +493,5 @@ function cleanInput(input: AttendeeInput): AttendeeInput {
   if (input.instagram !== undefined) out.instagram = text(input.instagram)?.replace(/^@/, "") ?? null;
   if (input.website !== undefined) out.website = text(input.website) ?? null;
   if (input.notes !== undefined) out.notes = text(input.notes) ?? null;
-  if (input.profile_public !== undefined) out.profile_public = input.profile_public;
   return out;
 }

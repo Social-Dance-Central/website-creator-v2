@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/attendee-api.ts",
-  "purpose": "Published app's attendee client for the festival app backend: anonymous Supabase session per browser (kept in localStorage per project) and the push-subscription register/remove calls, with plain fetch and the public anon key.",
+  "purpose": "Published app's attendee client for the festival app backend: anonymous Supabase session per browser (kept in localStorage per project), the push-subscription register/remove calls (browser push services only), and a session-less read of one published announcement, with plain fetch and the public anon key.",
   "confidence": "verified",
-  "reviewed_hash": "40bbdcb77604",
+  "reviewed_hash": "44fa74f91a2e",
   "symbols": {
     "applicationServerKey": {
       "purpose": "base64url VAPID public key → ArrayBuffer-backed bytes for PushManager.subscribe.",
@@ -22,6 +22,14 @@
     },
     "createAttendeeApi": {
       "purpose": "Attendee client: ensureSession (anonymous sign-up/refresh) + register/remove push subscription.",
+      "confidence": "verified"
+    },
+    "fetchPublishedAnnouncement": {
+      "purpose": "One published announcement by uuid with the anon key and no session (RLS serves anon only publish_at <= now()); null for a malformed id, unknown/scheduled id or any failure.",
+      "confidence": "verified"
+    },
+    "isAllowedPushEndpoint": {
+      "purpose": "True only for an https endpoint of a browser push service (FCM, Mozilla autopush, Apple, Windows WNS), ≤1024 chars.",
       "confidence": "verified"
     },
     "readBody": {
@@ -43,11 +51,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="medium" current_hash="40bbdcb77604" review_status="verified">
+<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="medium" current_hash="44fa74f91a2e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Published app's attendee client for the festival app backend: anonymous Supabase session per browser (kept in localStorage per project) and the push-subscription register/remove calls, with plain fetch and the public anon key.
+Published app's attendee client for the festival app backend: anonymous Supabase session per browser (kept in localStorage per project), the push-subscription register/remove calls (browser push services only), and a session-less read of one published announcement, with plain fetch and the public anon key.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -55,6 +63,8 @@ Published app's attendee client for the festival app backend: anonymous Supabase
 <!-- AUTO:BEGIN owns -->
 - [fn] attendeeSessionKey (exported) — localStorage key, one per festival project host. [verified]
 - [class] AttendeeApiError (exported) — Error with the HTTP status of the failing call (0 = no connection). [verified]
+- [fn] isAllowedPushEndpoint (exported) — True only for an https endpoint of a browser push service (FCM, Mozilla autopush, Apple, Windows WNS), ≤1024 chars. [verified]
+- [fn] fetchPublishedAnnouncement (exported) — One published announcement by uuid with the anon key and no session (RLS serves anon only publish_at <= now()); null for a malformed id, unknown/scheduled id or any failure. [verified]
 - [fn] safeStorage — localStorage or null when unavailable. [verified]
 - [fn] readBody — Response body as JSON when possible, else text/null. [verified]
 - [fn] sessionFrom — Parse a GoTrue session payload into AttendeeSession (null when incomplete). [verified]
@@ -72,7 +82,10 @@ Published app's attendee client for the festival app backend: anonymous Supabase
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
+- <- src/hooks/public/use-push-notifications.ts::subscriptionForKey (calls, medium)
 - <- src/hooks/public/use-push-notifications.ts::usePushNotifications (calls, medium)
+- <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
 - <- src/hooks/public/use-push-notifications.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -96,11 +109,14 @@ Published app's attendee client for the festival app backend: anonymous Supabase
 <!-- SEMANTIC:BEGIN danger-zones -->
 - register_push_subscription is a SECURITY DEFINER RPC that re-claims an endpoint owned by an older anonymous user: never replace it with a plain INSERT, reinstalls would fail with a unique violation.
 - The anon key is public by design; never add a secret here — this file ships in the exported app bundle.
+- PUSH_ENDPOINT_RE must stay byte-identical to PUSH_ENDPOINT_RE in server/worker/templates/express-server.mjs and the push_subscriptions_endpoint_push_service CHECK in supabase-app/migrations/0006_push_hardening.sql (scripts/__tests__/app-setup-sql.test.ts enforces it); registerPushSubscription refuses anything else before any request.
+- fetchPublishedAnnouncement is what keeps the notification popup from showing URL-supplied text: never fall back to title/body from the URL.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- scripts/__tests__/app-setup-sql.test.ts
 - src/hooks/public/__tests__/use-push-notifications.test.tsx
 - src/lib/public/__tests__/attendee-api.test.ts
 <!-- AUTO:END test-files -->

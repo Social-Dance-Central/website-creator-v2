@@ -6,7 +6,7 @@
   "path": "src/pages/DevManagePreview.tsx",
   "purpose": "Dev-only harness (/dev/manage): mounts ManageApp against an in-memory fake of the festival project's Auth + REST endpoints so the flows can be eyeballed without Supabase or a camera.",
   "confidence": "verified",
-  "reviewed_hash": "b3e85af365b9",
+  "reviewed_hash": "0bf479bd73a5",
   "symbols": {
     "DevManagePreview": {
       "purpose": "Page component wiring the fake api into ManageApp with a green-themed partial page.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevManagePreview.tsx" language="tsx" blast_radius="low" current_hash="b3e85af365b9" review_status="verified">
+<file_context path="src/pages/DevManagePreview.tsx" language="tsx" blast_radius="low" current_hash="0bf479bd73a5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

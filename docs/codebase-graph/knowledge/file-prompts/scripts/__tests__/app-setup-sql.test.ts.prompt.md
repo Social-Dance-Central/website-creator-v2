@@ -19,6 +19,7 @@
 <!-- AUTO:BEGIN covers -->
 - server/shared/app-backend.ts
 - src/lib/editor/app-backend-setup.ts
+- src/lib/public/attendee-api.ts
 <!-- AUTO:END covers -->
 </covers>
 

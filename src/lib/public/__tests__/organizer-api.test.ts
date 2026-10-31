@@ -178,10 +178,11 @@ describe("attendees", () => {
     expect(JSON.parse(calls[0]?.init.body ?? "")).toEqual({ name: "Ana", email: "ana@x.test", ticket_id: null, instagram: "ana" });
     expect(created.name).toBe("Ana");
 
-    await api.updateAttendee("a1", { notes: "VIP", profile_public: false });
+    // profile_public is the attendee's choice: an organizer write never carries it (SEC-APP-6).
+    await api.updateAttendee("a1", { notes: "VIP", profile_public: true } as unknown as Parameters<typeof api.updateAttendee>[1]);
     expect(calls[1]?.init.method).toBe("PATCH");
     expect(calls[1]?.url).toContain("/rest/v1/attendees?id=eq.a1&select=");
-    expect(JSON.parse(calls[1]?.init.body ?? "")).toEqual({ notes: "VIP", profile_public: false });
+    expect(JSON.parse(calls[1]?.init.body ?? "")).toEqual({ notes: "VIP" });
 
     const gone = createOrganizerApi(backend, { fetch: fetchMock(() => json([])).fn });
     await expect(gone.updateAttendee("zzz", { name: "x" })).rejects.toMatchObject({ kind: "forbidden" });

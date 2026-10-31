@@ -6,10 +6,10 @@
   "path": "src/components/public/manage/ManageApp.tsx",
   "purpose": "Render the published app's /manage screen: organizer sign-in, wristband scan with local lookup + attach/add flow, and the attendee list editor, themed with the site tokens.",
   "confidence": "verified",
-  "reviewed_hash": "7c1b4ca3d99a",
+  "reviewed_hash": "dd1cdcddd14f",
   "symbols": {
     "AttendeeForm": {
-      "purpose": "Create/edit form (name, ticket, email, wristband, instagram, notes, public profile) with delete.",
+      "purpose": "Create/edit form (name, ticket, email, wristband, instagram, notes) with delete; the profile's public/private state is read-only (only the attendee may publish it, never sent by organizers).",
       "confidence": "verified"
     },
     "AttendeesPanel": {
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ManageApp.tsx" language="tsx" blast_radius="medium" current_hash="7c1b4ca3d99a" review_status="verified">
+<file_context path="src/components/public/manage/ManageApp.tsx" language="tsx" blast_radius="medium" current_hash="dd1cdcddd14f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -74,7 +74,7 @@ Renders 'Loading…' until mounted so the prerendered /manage shell hydrates cle
 - [fn] ScanPanel — Camera + manual code box; resolves a scan locally into attached/new/unknown. [verified]
 - [fn] ScanResult — Result card: wearer, or pick/create the attendee to attach a new wristband to. [verified]
 - [fn] AttendeesPanel — Searchable attendee list with add/reload, opening the form. [verified]
-- [fn] AttendeeForm — Create/edit form (name, ticket, email, wristband, instagram, notes, public profile) with delete. [verified]
+- [fn] AttendeeForm — Create/edit form (name, ticket, email, wristband, instagram, notes) with delete; the profile's public/private state is read-only (only the attendee may publish it, never sent by organizers). [verified]
 <!-- AUTO:END owns -->
 </owns>
 

@@ -6,7 +6,7 @@
   "path": "server/worker/services/pwa-assets.ts",
   "purpose": "Emit the app-mode PWA export files: manifest.webmanifest, an offline service worker (sw.js), version.json and sharp-resized home-screen icons.",
   "confidence": "verified",
-  "reviewed_hash": "622921644dd4",
+  "reviewed_hash": "d30770875c44",
   "symbols": {
     "buildIcons": {
       "purpose": "Resize the icon bytes into the 192/512/maskable/apple-touch PNG InMemoryFiles; the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="622921644dd4" review_status="verified">
+<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="d30770875c44" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -105,6 +105,7 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Cross-origin media (R2 CDN) is not cached offline by the worker.
 - Keep resolvePwaConfig defaults in sync with src/lib/public/app-config.ts.
+- Push handlers: a notification only opens a path of the app (sameOriginPath resolves the link with `new URL(url, origin)` and compares origins — never a prefix/`indexOf` test, `//host`, `/\host` and `https://<origin>.host` all pass those); a tap that opens the app passes only `?nid=<uuid>`, never the announcement text (NotificationPopup loads it). The generated worker is a TS template literal: no backslashes or `${` in its source.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
