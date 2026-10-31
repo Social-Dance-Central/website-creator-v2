@@ -320,6 +320,20 @@ describe("AdvancedPanel", () => {
       expect(updatePage).not.toHaveBeenCalled();
     });
 
+    it("keeps a backend-bound plugin that is already ON switchable OFF when the backend is invalid", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(makePage({ app_mode: true, app_notifications: true, app_wristbands: false }), updatePage);
+      await openGroup("Plugins");
+      const notifications = screen.getByRole("switch", { name: "Notifications" });
+      expect(notifications).toBeChecked();
+      expect(notifications).not.toHaveAttribute("data-disabled");
+      await user.click(notifications);
+      expect(updatePage).toHaveBeenCalledWith({ app_notifications: false });
+      // An OFF plugin stays locked.
+      expect(screen.getByRole("switch", { name: "QR code wristbands" })).toHaveAttribute("data-disabled");
+    });
+
     it("unlocks them with a valid app backend and writes the plugin's field", async () => {
       const user = userEvent.setup();
       const updatePage = vi.fn();

@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/panels/settings/TimeZoneField.tsx
+- src/i18n/i18n.ts
 <!-- AUTO:END covers -->
 </covers>
 

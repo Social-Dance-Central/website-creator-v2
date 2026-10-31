@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { act, render, screen, fireEvent } from "@testing-library/react";
 import { TimeZoneField } from "../TimeZoneField";
+import { activateEditorLocale } from "@/i18n/i18n";
 
 describe("TimeZoneField", () => {
   it("offers every IANA zone and commits only real zone names (or clearing)", () => {
@@ -25,5 +26,22 @@ describe("TimeZoneField", () => {
       "placeholder",
       Intl.DateTimeFormat().resolvedOptions().timeZone,
     );
+  });
+
+  it("is a labelled combobox described by its help text", () => {
+    render(<TimeZoneField value={undefined} onChange={vi.fn()} />);
+    const input = screen.getByRole("combobox", { name: "Festival time zone" });
+    expect(input).toHaveAccessibleDescription(/Bookmark reminders need the festival's time zone/);
+  });
+
+  it("re-renders its label and help when the editor language changes", async () => {
+    render(<TimeZoneField value={undefined} onChange={vi.fn()} />);
+    try {
+      await act(async () => { await activateEditorLocale("es"); });
+      expect(screen.getByRole("combobox", { name: "Zona horaria del festival" })).toBeInTheDocument();
+      expect(screen.queryByText(/Bookmark reminders need/)).not.toBeInTheDocument();
+    } finally {
+      await act(async () => { await activateEditorLocale("en"); });
+    }
   });
 });

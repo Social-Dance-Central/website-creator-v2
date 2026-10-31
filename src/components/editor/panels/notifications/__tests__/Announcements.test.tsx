@@ -5,13 +5,14 @@
  * organizer API and a mocked published app.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "vitest-axe";
 import "vitest-axe/extend-expect";
 import { NotificationsPanel } from "../NotificationsPanel";
 import { publishedOrigin } from "../Announcements";
 import { useAuthStore } from "@/store/auth-store";
+import { activateEditorLocale } from "@/i18n/i18n";
 import type { Announcement, OrganizerApi, OrganizerSession } from "@/lib/public/organizer-api";
 import type { Page } from "@/types";
 
@@ -67,7 +68,13 @@ function fakeApi(initial: OrganizerSession | null) {
 
 const renderPanel = (p: Page, api: OrganizerApi) => render(<NotificationsPanel page={p} updatePage={vi.fn()} api={api} />);
 
+const BACKEND_URL = "https://abcdefghijklmnopqrst.supabase.co";
+/** The organizer has confirmed this address for the festival project (trust anchor). */
+const trust = (origin: string) => { window.localStorage.setItem(`sdc-editor:app-origin:${BACKEND_URL}`, origin); };
+const dispatchCalls = () => (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.filter((c) => String(c[0]).includes("/api/v1/"));
+
 beforeEach(() => {
+  window.localStorage.clear();
   useAuthStore.setState({ isAdmin: true, user: { id: "u1", email: "admin@fest.test" } } as never);
   vi.stubGlobal("fetch", vi.fn(async (input: string | URL | Request) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
@@ -104,6 +111,7 @@ describe("Announcements in the Notifications tab", () => {
 
   it("shows subscribers and history, sends now through the published app, and cleans stale subscriptions", async () => {
     const user = userEvent.setup();
+    trust("https://app.festival.test");
     const { api, mocks } = fakeApi(signed);
     renderPanel(page(), api);
     // Groups start collapsed: the subscriber count shows in the group summary.
@@ -119,7 +127,7 @@ describe("Announcements in the Notifications tab", () => {
     await user.type(screen.getByLabelText("Message"), "Room B");
     await user.click(screen.getByRole("button", { name: "Send to all subscribers" }));
     await waitFor(() => { expect(mocks.createAnnouncement).toHaveBeenCalledWith({ title: "Workshop moved", body: "Room B", url: "", publish_at: undefined }); });
-    await waitFor(() => { expect(toast.success).toHaveBeenCalledWith("Sent to 118 phones (2 failed)."); });
+    await waitFor(() => { expect(toast.success).toHaveBeenCalledWith("Sent. 118 delivered, 2 failed."); });
     const dispatch = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.find((c) => String(c[0]).endsWith("/api/v1/announcements/dispatch"));
     expect(dispatch?.[0]).toBe("https://app.festival.test/api/v1/announcements/dispatch");
     expect((dispatch?.[1] as RequestInit).headers).toEqual({ Authorization: "Bearer tok" });
@@ -150,6 +158,102 @@ describe("Announcements in the Notifications tab", () => {
     const history = screen.getByRole("list");
     await user.click(within(history).getByRole("button", { name: "Delete “Afterparty”" }));
     await waitFor(() => { expect(mocks.deleteAnnouncement).toHaveBeenCalledWith("n3"); });
+  });
+
+  it("says 'Sent to N phones.' when nothing failed", async () => {
+    const user = userEvent.setup();
+    trust("https://app.festival.test");
+    vi.mocked(fetch).mockImplementation(async () => new Response(JSON.stringify({ ok: true, results: [{ id: "n3", sent: 120, failed: 0 }] }), { status: 200 }));
+    const { api } = fakeApi(signed);
+    renderPanel(page(), api);
+    await screen.findByText("120 phones");
+    await user.click(screen.getByText("New announcement"));
+    await user.type(screen.getByLabelText("Title"), "Hi");
+    await user.click(screen.getByRole("button", { name: "Send to all subscribers" }));
+    await waitFor(() => { expect(toast.success).toHaveBeenCalledWith("Sent to 120 phones."); });
+  });
+
+  it("reports the result as complete Spanish sentences", async () => {
+    const user = userEvent.setup();
+    trust("https://app.festival.test");
+    await act(async () => { await activateEditorLocale("es"); });
+    try {
+      const { api } = fakeApi(signed);
+      renderPanel(page(), api);
+      await screen.findByText("120 móviles");
+      await user.click(screen.getByText("Nuevo aviso"));
+      await user.type(screen.getByLabelText("Título"), "Hola");
+      await user.click(screen.getByRole("button", { name: "Enviar a todos los suscriptores" }));
+      await waitFor(() => { expect(toast.success).toHaveBeenCalledWith("Enviado. 118 entregados, 2 han fallado."); });
+    } finally {
+      await act(async () => { await activateEditorLocale("en"); });
+    }
+  });
+
+  it("asks the organizer to confirm the app's address before ever sending the sign-in there", async () => {
+    const user = userEvent.setup();
+    const { api } = fakeApi(signed);
+    renderPanel(page(), api);
+    await screen.findByText("120 phones");
+    await user.click(screen.getByText("New announcement"));
+    await user.type(screen.getByLabelText("Title"), "Hi");
+    expect(screen.getByText(/your organizer sign-in is sent to https:\/\/app\.festival\.test/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Send to all subscribers" }));
+    await waitFor(() => { expect(toast.message).toHaveBeenCalled(); });
+    // Saved for the app's own timer, but the token went nowhere.
+    expect(dispatchCalls()).toHaveLength(0);
+
+    await user.click(screen.getByRole("button", { name: "This is my app's address" }));
+    await user.type(screen.getByLabelText("Title"), "Again");
+    await user.click(screen.getByRole("button", { name: "Send to all subscribers" }));
+    await waitFor(() => { expect(dispatchCalls()).toHaveLength(1); });
+    expect(String(dispatchCalls()[0]?.[0])).toBe("https://app.festival.test/api/v1/announcements/dispatch");
+    expect(window.localStorage.getItem(`sdc-editor:app-origin:${BACKEND_URL}`)).toBe("https://app.festival.test");
+  });
+
+  it("does not send the sign-in to a repointed canonical URL (neither send now nor clean)", async () => {
+    const user = userEvent.setup();
+    trust("https://app.festival.test");
+    const { api, mocks } = fakeApi(signed);
+    // A page editor changed the canonical URL to an attacker's https site.
+    renderPanel(page({ canonical_url: "https://evil.test/" }), api);
+    await screen.findByText("120 phones");
+
+    await user.click(screen.getByText("Subscribers"));
+    expect(screen.getByText(/changed from https:\/\/app\.festival\.test to https:\/\/evil\.test/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Clean stale subscriptions" })).toBeDisabled();
+
+    await user.click(screen.getByText("New announcement"));
+    await user.type(screen.getByLabelText("Title"), "Hi");
+    await user.click(screen.getByRole("button", { name: "Send to all subscribers" }));
+    await waitFor(() => { expect(mocks.createAnnouncement).toHaveBeenCalled(); });
+    expect(mocks.accessToken).not.toHaveBeenCalled();
+    expect(dispatchCalls()).toHaveLength(0);
+    expect(fetch).not.toHaveBeenCalledWith(expect.stringContaining("evil.test"), expect.anything());
+  });
+
+  it("refuses a plain http canonical URL with a clear message and never sends the sign-in", async () => {
+    const user = userEvent.setup();
+    trust("http://app.festival.test");
+    const { api, mocks } = fakeApi(signed);
+    renderPanel(page({ canonical_url: "http://app.festival.test/" }), api);
+    await screen.findByText("120 phones");
+    await user.click(screen.getByText("Subscribers"));
+    expect(screen.getByText(/must be an https address/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Clean stale subscriptions" })).toBeDisabled();
+    await user.click(screen.getByText("New announcement"));
+    await user.type(screen.getByLabelText("Title"), "Hi");
+    await user.click(screen.getByRole("button", { name: "Send to all subscribers" }));
+    await waitFor(() => { expect(toast.message).toHaveBeenCalledWith("Saved. The app sends it within a minute.", expect.objectContaining({ description: expect.stringMatching(/https address/) })); });
+    expect(mocks.accessToken).not.toHaveBeenCalled();
+    expect(dispatchCalls()).toHaveLength(0);
+  });
+
+  it("only accepts https origins as the published app", () => {
+    expect(publishedOrigin("http://app.festival.test")).toBeNull();
+    expect(publishedOrigin("ftp://app.festival.test")).toBeNull();
+    expect(publishedOrigin("javascript:alert(1)")).toBeNull();
+    expect(publishedOrigin("https://app.festival.test/a?b=1")).toBe("https://app.festival.test");
   });
 
   it("explains when the site has no canonical URL (the app's timer sends instead)", async () => {
