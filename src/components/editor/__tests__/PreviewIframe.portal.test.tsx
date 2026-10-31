@@ -18,7 +18,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { render } from "@testing-library/react";
-import { PreviewIframe } from "../PreviewIframe";
+import { PreviewIframe, isSrcDocDocument } from "../PreviewIframe";
 
 // ── syncHead effect tests via a synthetic Document ────────────────────────────
 //
@@ -242,5 +242,36 @@ describe("PreviewIframe IS_JSDOM branch (additional spot-checks)", () => {
     );
     const div = container.firstElementChild as HTMLElement;
     expect(div.className).toContain("overflow-auto");
+  });
+});
+
+// ── isSrcDocDocument ─────────────────────────────────────────────────────────
+//
+// The portal must only mount into the srcdoc document (URL "about:srcdoc"). The
+// iframe's initial about:blank document is also readyState "complete", and
+// mounting into it rendered the page into a document the srcdoc navigation then
+// discarded — the source of the preview's "removeChild" NotFoundError crash.
+describe("isSrcDocDocument", () => {
+  it("rejects a missing document", () => {
+    expect(isSrcDocDocument(null)).toBe(false);
+    expect(isSrcDocDocument(undefined)).toBe(false);
+  });
+
+  it("rejects the initial about:blank document even when it has a body", () => {
+    const blank = document.implementation.createHTMLDocument("");
+    expect(blank.body).not.toBeNull();
+    expect(blank.URL).toBe("about:blank");
+    expect(isSrcDocDocument(blank)).toBe(false);
+  });
+
+  it("rejects a srcdoc document whose body has not been parsed yet", () => {
+    const doc = { URL: "about:srcdoc", body: null } as unknown as Document;
+    expect(isSrcDocDocument(doc)).toBe(false);
+  });
+
+  it("accepts the parsed srcdoc document", () => {
+    const body = document.createElement("body");
+    const doc = { URL: "about:srcdoc", body } as unknown as Document;
+    expect(isSrcDocDocument(doc)).toBe(true);
   });
 });

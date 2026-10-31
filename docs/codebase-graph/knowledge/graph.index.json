@@ -9,7 +9,7 @@
       "scopes": [
         "src/components/editor/"
       ],
-      "node_count": 575,
+      "node_count": 576,
       "edge_count": 2733
     },
     {
@@ -69,7 +69,7 @@
       "api_endpoint": 19,
       "class": 11,
       "file": 1000,
-      "function": 1706
+      "function": 1707
     },
     "edges_by_relationship": {
       "calls": 2723,

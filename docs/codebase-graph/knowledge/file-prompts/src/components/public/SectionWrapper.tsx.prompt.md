@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionWrapper.tsx",
   "purpose": "Render each page section's background, card chrome, entrance animation, divider, and preview edit button based on layout type and per-section effect/background config.",
   "confidence": "verified",
-  "reviewed_hash": "c3c3e9a6be67",
+  "reviewed_hash": "17323eeb4e4c",
   "symbols": {
     "getBackgroundStyle": {
       "purpose": "verified",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" blast_radius="medium" current_hash="c3c3e9a6be67" review_status="verified">
+<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" blast_radius="medium" current_hash="17323eeb4e4c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -101,6 +101,7 @@
 - `selfPadded` (set by SectionBlock for a full-width `hero` with no visible section title): the wrapper adds no top padding, no bottom padding except an explicit "large" (`selfPaddedBottomPadClass`), and no side inset — the hero layout owns its symmetric padding, min-height and container.
 - `compactTop` (boxed block whose top would collapse — first under the navbar or after a "minimal" block; from buildSectionBlocks) → `topPadClass(collapseTop, "standard", true)`; `collapseTop` wins. A `card` layout (not `flushToNav`) passes `boxed` to `bottomPadClass`, so its own "minimal" keeps a compact bottom inset too.
 - Anchor landing: both section roots use `scroll-mt-[var(--nav-offset,4rem)]` — the real sticky-navbar height published by NavigationHeader (4rem fallback before it measures / in prerendered HTML).
+- Preview Edit button placement (editor only, `isPreview && onEditSection`): in the FULL-WIDTH branch the button rides in a zero-height STICKY rail (`[data-section-edit-rail]`, `sticky top-[var(--nav-offset,4rem)] z-20 h-0`) so it stays reachable just below a tall sticky navbar while the section scrolls under it; unstuck it sits at the same top-2/right-2 spot as before. The two card boxes (card-grid and `layout === "card"`) keep the plain absolute button: they are `overflow-hidden`, which makes them the sticky element's scroll container, so a rail there would never move. A `<section>` with a video/image layer is also `overflow-hidden` and simply degrades to the old absolute placement.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

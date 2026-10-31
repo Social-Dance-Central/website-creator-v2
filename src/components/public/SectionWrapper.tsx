@@ -386,6 +386,21 @@ export function SectionWrapper({
         Edit
       </button>
     ) : null;
+  // Full-width sections: the button rides in a zero-height STICKY rail pinned just
+  // below the site's sticky navbar (`--nav-offset`, published by NavigationHeader
+  // inside the preview document). A tall sticky header used to cover the
+  // top-right corner of any section scrolled under it — the only place the Edit
+  // control lived — and swallow the clicks. Sticky needs a scrolling ancestor, so
+  // the rail is only used where no `overflow-hidden` box sits between it and the
+  // preview scrollport; card boxes keep the plain absolute button.
+  const stickyEditButton = editButton ? (
+    <div
+      data-section-edit-rail
+      className="pointer-events-none sticky top-[var(--nav-offset,4rem)] z-20 h-0 w-full"
+    >
+      <div className="pointer-events-auto absolute inset-x-0 top-0 h-0">{editButton}</div>
+    </div>
+  ) : null;
 
   const hasImageBg =
     (backgroundType === "image" && !!backgroundImage) || backgroundType === "video";
@@ -505,7 +520,7 @@ export function SectionWrapper({
                 color: hasImageBg ? "white" : toCSS(textColor),
               }}
             >
-              {editButton}
+              {stickyEditButton}
               {children}
             </div>
           )}
