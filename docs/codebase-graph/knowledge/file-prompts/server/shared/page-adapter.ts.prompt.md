@@ -6,7 +6,7 @@
   "path": "server/shared/page-adapter.ts",
   "purpose": "Adapt database page snapshots and own the browser/worker-shared serializer for the Admin full-page import envelope.",
   "confidence": "verified",
-  "reviewed_hash": "79a3f2fcfd13",
+  "reviewed_hash": "c0f6b3a98c04",
   "symbols": {
     "DbSection": {
       "purpose": "Raw DB section row shape as returned by Supabase.",
@@ -59,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-adapter.ts" language="ts" blast_radius="high" current_hash="79a3f2fcfd13" review_status="verified">
+<file_context path="server/shared/page-adapter.ts" language="ts" blast_radius="high" current_hash="c0f6b3a98c04" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -124,6 +124,7 @@ Footbar (`footer_*`, ~24 optional keys covering footer background/spacing/layout
 - The section-level `design` jsonb has its own registry, `SECTION_DESIGN_FIELDS` (also defined in this file, same pattern as the two above). `dbSectionToApp` unpacks it here via `...Object.fromEntries(SECTION_DESIGN_FIELDS.map((k) => [k, design[k]]))`, spread BEFORE the card-grid-migration overrides so the migrated post-migration values win for the subset of fields the migration touches (gradient_start/end, overlay_opacity, card_background_*, card_gradient_*, card_overlay_opacity). `appSectionToDb` (write, `src/lib/supabase/adapters.ts`) loops the identical imported array to build the `design` object. Because both sides import the same array, the two lists cannot diverge by construction — no separate parity test is needed, just the round-trip guard (`src/lib/supabase/__tests__/adapters.roundtrip.test.ts`, "SECTION_DESIGN_FIELDS" describe block) proving every field survives save → load.
 - The module uses `.js` extension on the `color-tokens` import (`COLOR_DB_KEYS from "./color-tokens.js"`) for compatibility with the server tsc ESM build.
 - Translations round-trip: page-level per-locale fields are rebuilt by spreading `hero_content` wholesale (plus SEO from the `meta_title`/`meta_description` columns), and section-level overrides are folded from `sections[].translations` into `translations[locale].sections[sectionId]` ({content, label, description}). This is the mirror of `appPageToDbWrites` in `src/lib/supabase/adapters.ts` (which packs the same shape for `save_full_page`'s `p_translations`) — the two must stay symmetric or per-language content silently drops on save/reload.
+- App backend public settings (`app_backend_url`, `app_backend_anon_key`, `app_push_public_key`) and `app_timezone` ride in SETTINGS_JSONB_FIELDS like every app setting; never add a SECRET here — festival secrets live only in the published app's Railway variables.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

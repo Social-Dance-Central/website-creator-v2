@@ -115,6 +115,13 @@ describe("FormEditor", () => {
       expect(lastCall.submitLabel).toContain("o");
     });
 
+    it("calls onContentChange with updated resetLabel", async () => {
+      const { onContentChange } = setup({ resetLabel: "" });
+      await userEvent.type(screen.getByPlaceholderText("Submit Another Response"), "x");
+      const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { resetLabel: string };
+      expect(lastCall.resetLabel).toBe("x");
+    });
+
     it("shows email subject field when notification email is filled", () => {
       setup({ notificationEmail: "test@example.com", emailSubject: "" });
       expect(screen.getByPlaceholderText("New Form Submission")).toBeInTheDocument();

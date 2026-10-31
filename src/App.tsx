@@ -25,6 +25,15 @@ const devEditorPreviewRoute = import.meta.env.DEV
         .then((module: { default: ComponentType }) => ({ Component: module.default }))}
     />
   : null;
+// Dev-only harness for the published app's management screen (wristband scanner).
+const DEV_MANAGE_PREVIEW_PATH = "/src/pages/DevManagePreview.tsx";
+const devManagePreviewRoute = import.meta.env.DEV
+  ? <Route
+      path="/dev/manage"
+      lazy={() => import(/* @vite-ignore */ DEV_MANAGE_PREVIEW_PATH)
+        .then((module: { default: ComponentType }) => ({ Component: module.default }))}
+    />
+  : null;
 
 const router = createBrowserRouter(createRoutesFromElements(
   <Route element={<><Toaster /><ScrollManager /><Outlet /></>}>
@@ -34,6 +43,7 @@ const router = createBrowserRouter(createRoutesFromElements(
         <Route path="/edit" element={<Edit />} />
         <Route path="/edit/:pageId" element={<Edit />} />
         {devEditorPreviewRoute}
+        {devManagePreviewRoute}
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/p/:slug" element={<PagePreview />} />

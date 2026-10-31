@@ -324,6 +324,24 @@ export const pageSchema = z.object({
   // App mode setting (Admin → App mode, admin-only): phone-only "add to home
   // screen" banner, never on desktop. On by default (unset = on).
   app_install_banner: z.boolean().optional(),
+  // Notifications: announcements inbox, push + bookmark reminders. Off by default.
+  app_notifications: z.boolean().optional(),
+  app_wristbands: z.boolean().optional(),
+  // App backend (Admin → App backend, admin-only): the PUBLIC half of the festival's
+  // own Supabase project — URL, anon/publishable key, VAPID public key. All public
+  // by design (baked into the published app); the secrets (service key, VAPID
+  // private key) are never stored here, only as the app's Railway env vars.
+  // Deliberately bounded strings, not format refinements: a refine failure here
+  // would fail BOTH the strict and lenient page parse and the page would not load.
+  // Format is enforced where values enter and leave: the Admin UI commits only
+  // values that pass @shared/app-backend, and the export bakes only those
+  // (resolveAppBackendConfig).
+  app_backend_url: z.string().max(200).optional(),
+  app_backend_anon_key: z.string().max(2048).optional(),
+  app_push_public_key: z.string().max(128).optional(),
+  // Festival time zone (IANA, e.g. "Europe/Madrid") used to schedule bookmark
+  // reminders; unset = not configured (reminders need it). Settings → App.
+  app_timezone: z.string().max(64).optional(),
   app_name: z.string().optional(),
   app_short_name: z.string().optional(),
   app_icon: z.string().optional(),

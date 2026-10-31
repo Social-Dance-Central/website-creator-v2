@@ -14,7 +14,10 @@ import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { i18nextEditor } from "@/i18n/i18n";
 import { APP_PLUGINS, pluginSwitch, type AppPluginId } from "@/lib/public/app-plugins";
+import { resolveAppBackendConfig } from "@shared/app-backend";
 import type { Page } from "@/types";
+
+const allowLocalDev = import.meta.env.DEV;
 
 function pluginCopy(id: AppPluginId): { label: string; help: string } {
   switch (id) {
@@ -32,10 +35,27 @@ function pluginCopy(id: AppPluginId): { label: string; help: string } {
           "Visitors bookmark sessions to build their own schedule and share it as an Instagram story image.",
         ),
       };
+    case "notifications":
+      return {
+        label: i18nextEditor.t("Notifications"),
+        help: i18nextEditor.t(
+          "Announcements inbox, push notifications and reminders 10 minutes before bookmarked sessions. Needs the festival's app backend (App backend group below).",
+        ),
+      };
+    case "wristbands":
+      return {
+        label: i18nextEditor.t("QR code wristbands"),
+        help: i18nextEditor.t(
+          "Organizers sign in at /manage on the published app, scan the QR code on each wristband and attach it to an attendee. The same QR code opens the attendee's public profile page. Needs the festival's app backend (App backend group below).",
+        ),
+      };
   }
 }
 
 export function buildPluginsGroup(page: Page, updatePage: (updates: Partial<Page>) => void) {
+  // Plugins that live in the festival's app backend cannot be switched on until the
+  // backend's public settings are valid (same rule the export applies).
+  const backendOk = resolveAppBackendConfig(page, { allowLocalDev }) !== null;
   const onCount = APP_PLUGINS.filter((p) => pluginSwitch(page, p.id)).length;
   return (
     <PanelGroup
@@ -50,12 +70,14 @@ export function buildPluginsGroup(page: Page, updatePage: (updates: Partial<Page
       <div className="mt-3 space-y-3">
         {APP_PLUGINS.map((plugin) => {
           const { label, help } = pluginCopy(plugin.id);
+          const locked = plugin.needsBackend === true && !backendOk;
           return (
             <ChromeSwitchRow
               key={plugin.id}
               label={label}
-              help={help}
+              help={locked ? `${help} ${i18nextEditor.t("Set up the app backend first.")}` : help}
               checked={pluginSwitch(page, plugin.id)}
+              disabled={locked}
               onChange={(checked) => { updatePage({ [plugin.field]: checked }); }}
             />
           );

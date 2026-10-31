@@ -10,6 +10,37 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getLogger } from "../../shared/logger.js";
 
+/** Public app-backend settings baked into server.js (see generateServerJs). */
+export interface AppBackendServerConfig {
+  url: string;
+  anonKey: string;
+  pushPublicKey: string;
+  notifications: boolean;
+  expectedSchemaVersion: number;
+  tables: readonly string[];
+}
+
+/** The look of the server-rendered wristband profile page (`/<wristband id>`), see express-server.mjs. */
+export interface ProfilePageConfig {
+  siteName: string;
+  lang: string;
+  /** CSS colours (already resolved from the page's HSL triplets). */
+  background: string;
+  text: string;
+  accent: string;
+}
+
+/** The profile page's look from the page: app name (or title), language and the site's own colours. */
+export function profilePageConfig(pageData: Record<string, unknown>): ProfilePageConfig {
+  return {
+    siteName: toStr(pageData.app_name) || toStr(pageData.title, "App"),
+    lang: toStr(pageData.default_language, "en"),
+    background: toCssColor(toStr(pageData.color_background, "25 33% 95%")),
+    text: toCssColor(toStr(pageData.color_text, "0 0% 20%"), "hsl(0 0% 20%)"),
+    accent: toCssColor(toStr(pageData.color_primary, "222 90% 53%"), "hsl(222 90% 53%)"),
+  };
+}
+
 // Explicit, reviewed export manifest and lockfile. Never inherit new editor dependencies.
 const exportPackageDir = join(process.cwd(), "server/worker/export-package");
 export function generatePackageJson(): string {
@@ -46,7 +77,7 @@ CMD ["node", "server.js"]
 // `CMD ["node", "server.js"]` is the start command, so the site builds even with no
 // config file present. Applying this file (from the export repo root:
 // `npm install railway && railway config apply`) additionally pins the healthcheck and
-// preserves the operator-set canonical-host env — it is the forward-compatible
+// preserves every operator-set env var server.js reads — it is the forward-compatible
 // replacement an operator adopts per project.
 export const EXPORT_RAILWAY_IAC = `import { defineRailway, preserve, project, service } from "railway/iac";
 
@@ -63,6 +94,16 @@ export default defineRailway(() => {
       // Operator-set canonical-host redirect overrides — preserved on apply.
       CANONICAL_HOST: preserve(),
       CANONICAL_HOST_EXCLUDE: preserve(),
+      // Contact-form email (Resend) — set by hand in Railway; without preserve() an
+      // apply would delete them and silently turn form emails off.
+      RESEND_API_KEY: preserve(),
+      RESEND_FROM_EMAIL: preserve(),
+      // Festival app backend (app mode; editor Admin -> App backend). Secrets set by
+      // hand in the Railway dashboard, never in the repo: the festival Supabase
+      // project's service key and the push (VAPID) private key; optional subject.
+      APP_SUPABASE_SERVICE_KEY: preserve(),
+      VAPID_PRIVATE_KEY: preserve(),
+      VAPID_SUBJECT: preserve(),
     },
   });
 
@@ -259,6 +300,12 @@ const EXPRESS_SERVER_TEMPLATE = EXPRESS_SERVER_RAW.slice(
  * address). An empty list means the site has no form recipient configured (no mail sent).
  * `liveScoresUrl` is the public media URL of the app's live scoreboard JSON, which
  * server.js proxies as `/api/live-scores`; "" (websites, Teams & scores off) disables it.
+ * `appBackend` is the festival app backend's PUBLIC config (project URL, anon key, VAPID
+ * public key, expected schema version + tables) for `/api/v1/app-backend/health`; `{}`
+ * (websites, no valid backend) reports "not configured". Never pass a secret here.
+ * `profilePage` is the look of the wristband profile page server.js renders at
+ * `/<wristband id>` when the QR code wristbands plugin is on with an app backend (`{}`
+ * otherwise — the route then falls through to the page routes).
  */
 export function generateServerJs(
   canonicalHost = "",
@@ -266,12 +313,14 @@ export function generateServerJs(
   allowedRecipients: string[] = [],
   formConfigs: Record<string, Record<string, unknown>> = {},
   liveScoresUrl = "",
+  appBackend: AppBackendServerConfig | Record<string, never> = {},
+  profilePage: ProfilePageConfig | Record<string, never> = {},
 ): string {
   const normalizedRecipients = Array.from(
     new Set(allowedRecipients.map((e) => e.trim().toLowerCase()).filter(Boolean)),
   );
-  // Single pass over the template with one regex matching all five markers, substituted
-  // from a lookup table — defense-in-depth against marker re-scanning: five SEQUENTIAL
+  // Single pass over the template with one regex matching every marker, substituted
+  // from a lookup table — defense-in-depth against marker re-scanning: SEQUENTIAL
   // .replace() calls would each re-scan the growing string, so an earlier substituted
   // value that happens to contain a later marker's literal text (e.g. `/*SCAFFOLD:FORM_CONFIGS*/
   // {}`) would get hijacked and substituted again. Not reachable today (page_slug is
@@ -289,6 +338,8 @@ export function generateServerJs(
     ALLOWED_RECIPIENTS: JSON.stringify(normalizedRecipients),
     FORM_CONFIGS: JSON.stringify(formConfigs),
     LIVE_SCORES_URL: JSON.stringify(liveScoresUrl),
+    APP_BACKEND: JSON.stringify(appBackend),
+    PROFILE_PAGE: JSON.stringify(profilePage),
   };
   return EXPRESS_SERVER_TEMPLATE.replace(
     /\/\*SCAFFOLD:(\w+)\*\/ (?:""|\[\]|\{\})/g,
@@ -354,6 +405,10 @@ import { serializeHead } from "@/lib/public/head-serialize";
 
 export function getRoutes(): string[] {
   const routes: string[] = ["/"];
+  // The management screen (wristband scanner): QR code wristbands plugin on, with an
+  // app backend (pageData keeps its public connection; see withPublicAppBackendFields).
+  const app = pageData as { app_mode?: boolean; app_wristbands?: boolean; app_backend_url?: string; app_backend_anon_key?: string };
+  if (app.app_mode === true && app.app_wristbands === true && app.app_backend_url && app.app_backend_anon_key) routes.push("/manage");
 
   const childPages =
     (pageData as { child_pages?: Array<{ slug?: string }> }).child_pages ?? [];
@@ -1377,7 +1432,7 @@ ${generateGoogleTagsSnippet(pageData)}
 
 // ── App.tsx generator ─────────────────────────────────────────────────────────
 
-export function generateAppTsx(pageData: Record<string, unknown>, hasBlog: boolean): string {
+export function generateAppTsx(pageData: Record<string, unknown>, hasBlog: boolean, hasManage = false): string {
   // Page-to-page fade duration (ms) from the editor's Animation → Page Transition
   // control: "sharp" → 400, "none" → 0 (disabled), everything else (incl. unset) →
   // 800 ("relaxing", the default). PageTransition treats <= 0 as no fade.
@@ -1389,7 +1444,7 @@ import { Toaster } from "sonner";
 import Index from "@/pages/Index";
 import SectionPage from "@/pages/SectionPage";
 import NotFound from "@/pages/NotFound";
-import { ScrollManager } from "@/components/public/ScrollManager";
+${hasManage ? 'import Manage from "@/pages/Manage";\n' : ""}import { ScrollManager } from "@/components/public/ScrollManager";
 import { SiteNavigateProvider } from "@/components/public/SiteNavigateContext";
 import { BlogPostsProvider } from "@/components/public/blog/BlogPostsContext";
 import { blogPosts } from "@/data/blogData";
@@ -1508,6 +1563,7 @@ function App() {
           <PageTransition durationMs={${transitionMs}}>
             <Routes>
               <Route path="/" element={<Index />} />
+  ${hasManage ? '            <Route path="/manage" element={<Manage />} />' : ""}
               <Route path="/:slug" element={<SectionPage />} />
   ${hasBlog ? '            <Route path="/blog" element={<Blog />} />\n            <Route path="/blog/:slug" element={<BlogPost />} />' : ""}
               <Route path="*" element={<NotFound />} />
@@ -1530,6 +1586,19 @@ import { PublicLanding } from "@/components/public/PublicLanding";
 
 export default function Index() {
   return <PublicLanding page={pageData} />;
+}`;
+
+/**
+ * The management screen (`/manage`, app backend only): organizers sign in and scan
+ * wristbands. Prerendered as a neutral shell (ManageApp renders nothing session-bound
+ * before mount) so cold loads at the venue get HTML at once; server.js serves the
+ * prerendered dist/manage/index.html like any other route.
+ */
+export const MANAGE_PAGE = `import { pageData } from "@/data/pageData";
+import { ManageApp } from "@/components/public/manage/ManageApp";
+
+export default function Manage() {
+  return <ManageApp page={pageData} />;
 }`;
 
 export const SECTION_PAGE = `import { useParams } from "react-router";

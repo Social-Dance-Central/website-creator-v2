@@ -38,6 +38,7 @@ const sectionContentOverrideSchema = z.object({
   formDescription: z.string().optional(),
   submitLabel: z.string().optional(),
   successMessage: z.string().optional(),
+  resetLabel: z.string().optional(),
   // Countdown / gallery-overlay / raw-block translatable text fields (section-content.ts).
   countdownExpiredText: z.string().optional(),
   enhancedGalleryOverlayText: z.string().optional(),

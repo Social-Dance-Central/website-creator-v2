@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/settings/app-settings-groups.tsx",
   "purpose": "Build the Settings tab's app-mode PanelGroups: App layout (home layout, menu style, header, footer, title glow) and App install (name, short name, icon, theme colour).",
   "confidence": "verified",
-  "reviewed_hash": "9fe4149e78c6",
+  "reviewed_hash": "477b4cd8f10f",
   "symbols": {
     "buildAppSettingsGroups": {
       "purpose": "Return the two app-mode PanelGroups; values shown via resolveAppConfig defaults.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/settings/app-settings-groups.tsx" language="tsx" blast_radius="medium" current_hash="9fe4149e78c6" review_status="verified">
+<file_context path="src/components/editor/panels/settings/app-settings-groups.tsx" language="tsx" blast_radius="medium" current_hash="477b4cd8f10f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,7 @@ Only mounted by SettingsPanel when page.app_mode === true. The app_mode switch i
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/panels/settings/TimeZoneField.tsx::TimeZoneField (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
@@ -42,6 +43,7 @@ Only mounted by SettingsPanel when page.app_mode === true. The app_mode switch i
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
+- -> src/components/editor/panels/settings/TimeZoneField.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/ColorField.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
@@ -72,6 +74,7 @@ Only mounted by SettingsPanel when page.app_mode === true. The app_mode switch i
 <!-- SEMANTIC:BEGIN invariants -->
 - Writes only app_* page settings via updatePage.
 - App install group: Loading screen colour (app_splash_color) after Theme colour; default shown = page background.
+- Third group "Time zone" (TimeZoneField → `app_timezone`): editable by site owners, unset by default; bookmark reminders need it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

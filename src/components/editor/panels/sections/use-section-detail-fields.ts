@@ -53,7 +53,11 @@ export function useSectionDetailFields(
 
   const displayLabel = getTranslatedSectionField(page, section.id, "label") ?? "";
   const displayDescription = getTranslatedSectionField(page, section.id, "description") ?? "";
-  const defaultContent = section.content as Record<string, unknown>;
+  // `content` is required by the schema, but a section can still reach the
+  // panel without it (legacy rows, a patch that deleted the key, a Yjs map
+  // missing it). Treat that as "no content" instead of crashing on
+  // `Object.keys(undefined)` (Sentry 157198889).
+  const defaultContent = ((section as { content?: unknown }).content ?? {}) as Record<string, unknown>;
   const content = isDefaultLanguage
     ? defaultContent
     : Object.fromEntries(

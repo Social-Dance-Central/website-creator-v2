@@ -1,0 +1,115 @@
+# Festival app backend (`supabase-app/`)
+
+Each festival app (a site in **app mode**) can have its own **app backend**: a separate
+Supabase project that belongs to that festival. It stores attendee data:
+
+- anonymous attendee identities (Supabase anonymous sign-ins; no account, no email)
+- push subscriptions (standard VAPID Web Push)
+- synced bookmarks ("my schedule"), and the reminders already sent for them
+- announcements (the in-app inbox) and their delivery logs
+- live team scores (Teams & scores)
+- **attendees** (schema 2): the people behind tickets and wristbands — name, ticket id,
+  the id printed in the QR code on their wristband, and an optional public profile
+- the list of **organizers**, who can write announcements and scores, and manage attendees
+
+> **This is not the editor's database.** Files under `supabase/migrations/` apply
+> automatically to the editor's own Supabase on every deploy. The files in this
+> folder never run there. An SDC admin runs them by hand in each festival's project.
+
+The published app never calls the editor. Attendees' phones talk to the festival
+project with its public key, and the app's own server (`server.js`) talks to it with
+the service key. The editor stores only the public half of the connection on the
+page: the project URL, the anon key and the push public key. It never stores a secret.
+
+## Contents
+
+| Path | What |
+|---|---|
+| `migrations/0001_init.sql` | Schema version 1: every table, row-level security (RLS) policy, grant and helper function. Safe to run again. |
+| `migrations/0002_attendees.sql` | Schema version 2: `attendees` (tickets, wristbands, public profile fields) and `public_profile()`. |
+| `migrations/0003_service_role_grants.sql` | Schema version 3: explicit table privileges for `service_role` (the app server). Needed since Supabase stopped granting new public tables to the API roles automatically (enforced on all projects from 2026-10-30). |
+| `setup.sql` | **Generated.** Every migration concatenated, ending with a first-organizer line. Rebuild it with `node scripts/build-app-setup-sql.mjs`. The vitest drift test fails if it is stale. |
+| `tests/` | Real-PostgreSQL authorization tests. `npm run test:db:security` runs them in their own database. |
+
+The editor's **Copy setup SQL** button copies `setup.sql`, with the first-organizer
+line filled in with the signed-in admin's email.
+
+## Set up a festival project
+
+1. **Create a project** at [supabase.com/dashboard](https://supabase.com/dashboard). Use one project per festival, in a region close to the attendees.
+2. **Enable anonymous sign-ins** under Authentication → Sign In / Providers → *Allow anonymous sign-ins*.
+3. **Enable Email sign-in for organizers.** The Email provider is on by default; keep it on.
+   - Organizers sign in with a one-time **code**, not a link. Edit Authentication → Emails → *Magic Link* so the template includes the code: `{{ .Token }}`.
+   - The code is checked in place (`verifyOtp`), so no redirect URL is involved. You do **not** need to add the editor's origin under Authentication → URL Configuration.
+4. **Run the setup SQL.** In the editor, go to Admin → App backend → *Copy setup SQL*. Paste it into the project's SQL Editor and run it. It creates the tables with RLS on, and makes you the first organizer.
+   - To add more organizers later: `insert into public.app_organizers (email) values ('someone@example.com');`
+5. **Paste the public settings** in Admin → App backend: the *Project URL* (`https://<ref>.supabase.co`) and the *anon / publishable key*. Both are public by design and are built into the published app.
+   - The editor refuses a secret key in the public-key field.
+6. **Generate push keys** in Admin → App backend. The private key is shown **once**. Copy it, together with the project's service key, into the published app's **Railway variables**:
+   - `APP_SUPABASE_SERVICE_KEY`: the project's secret key. In Supabase: Project Settings → API Keys → **Secret keys**, copy the default key (`sb_secret_…`) or create one; projects without that tab use Legacy API keys → `service_role`. In Railway: the app's service → Variables → New Variable, paste without quotes; Railway redeploys. **Secret.**
+   - `VAPID_PRIVATE_KEY`: the push private key. **Secret.**
+   - `VAPID_SUBJECT` (optional): `mailto:you@example.com`. Not secret.
+
+   Only the push public key is saved on the page.
+7. **Publish** the site, then press **Check setup**. The editor calls the published app's `GET /api/v1/app-backend/health` and shows a checklist:
+   - backend configured
+   - service key valid
+   - public key valid
+   - anonymous sign-ins on
+   - email sign-in on
+   - schema version
+   - RLS on every app table
+   - push key pair matches
+
+   The check never returns secrets.
+
+## Wristbands and the management screen (schema 2)
+
+Switched on per app by an SDC admin: Admin → App mode → Plugins → **QR code wristbands**. The
+switch stays locked until the App backend group below holds a valid project URL and anon key,
+and the export only ships the screen and the profile page when both the plugin and the backend
+are set.
+
+Each wristband carries a QR code whose text is a link to the published app:
+`HTTPS://<app host>/<wristband id>` (uppercase so the QR stays in its compact alphanumeric
+mode; the id rules live in `src/lib/public/wristband-id.ts`: 8 Crockford base32 characters,
+the last one a check character). The same text serves two readers:
+
+- **A phone camera** opens the link. The published app's `server.js` answers `GET /<wristband id>`
+  with a small server-rendered **public profile page** (name, photo, bio, Instagram, website) from
+  `public_profile()` below — nothing else, and nothing for a private or unknown id (404).
+- **The management screen** at `/manage` in the published app (organizers only). An organizer
+  signs in with an emailed code, loads the attendee list once, and scans wristbands with the
+  phone camera (native `BarcodeDetector`, jsQR fallback): a known wristband shows who wears it,
+  a new one asks which attendee (or a new one) to attach it to. The scanner only extracts the id
+  from the link. Attendees can also be added, searched and edited there.
+
+Attendee writes go straight from the organizer's phone to the project with the organizer's own
+JWT, so the `attendees` RLS policies (`is_app_organizer()`) are the whole authorization.
+
+## Security model
+
+| Who | How they authenticate | Can |
+|---|---|---|
+| Visitor without a session (`anon`) | public anon key | read published announcements, live scores, schema version; look up one **public profile** by exact wristband id (`public_profile()`) |
+| Attendee (anonymous user, role `authenticated`) | anonymous sign-in | the above; read, insert and delete **their own** bookmarks and push subscriptions; (re)claim a push endpoint they present (`register_push_subscription`) |
+| Organizer | email code; a **confirmed**, **non-anonymous** user whose email is in `app_organizers` (`is_app_organizer()`) | the above; read every announcement, including scheduled ones; insert, update and delete announcements (`title`, `body`, `url`, `publish_at` only); write live scores; read delivery logs; read, insert, update and delete **attendees** (not their bookkeeping columns) |
+| App server (`server.js`) | `APP_SUPABASE_SERVICE_KEY` (bypasses RLS) | everything: sending pushes, writing delivery logs and reminder bookkeeping |
+
+- RLS is on for every table. Supabase's default `ALL` grants to `anon` and `authenticated` are revoked and replaced with the minimal grants above.
+- `app_organizers`, `reminders_sent` and `app_rls_status()` are service-role only.
+- Organizers cannot set `sent_at` or `created_by` (column-level grants).
+- Anonymous sign-ins make accounts cheap, so per-attendee rows are capped by triggers: 1000 bookmarks and 10 push subscriptions per attendee.
+- `is_app_organizer()` reads `auth.users`, so an unconfirmed sign-up that only claims an organizer's address does not count. The same applies to a forged `is_anonymous` claim.
+
+## Changing the schema
+
+Add `migrations/000N_<name>.sql`. It must be idempotent and must
+`insert into public.app_schema_version (version) values (N)`.
+Grant every new table explicitly to each role that needs it, **including `service_role`**: Supabase no longer grants new public tables automatically, and the test database (`tests/bootstrap.sql`) behaves the same way. Then:
+
+1. Bump `EXPECTED_APP_SCHEMA_VERSION` in `server/shared/app-backend.ts`. If you add a table, also add it to `APP_BACKEND_TABLES`.
+2. Rebuild `setup.sql` with `node scripts/build-app-setup-sql.mjs`.
+3. Extend `tests/rls.sql` and `scripts/__tests__/app-setup-sql.test.ts`.
+
+Published apps report `outdated` until the festival project runs the new setup SQL, and `newer` when the project is ahead of the published app.

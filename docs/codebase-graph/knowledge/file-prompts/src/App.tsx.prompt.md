@@ -6,7 +6,7 @@
   "path": "src/App.tsx",
   "purpose": "Provide the shared query cache and data-router routes supporting unsaved-navigation guards.",
   "confidence": "verified",
-  "reviewed_hash": "668730fd88c0",
+  "reviewed_hash": "b38c98b260b3",
   "symbols": {
     "App": {
       "purpose": "Root component: sets up QueryClient, BrowserRouter, Toaster, and all editor/public routes including DEV-only /dev/editor.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/App.tsx" language="tsx" blast_radius="medium" current_hash="668730fd88c0" review_status="verified">
+<file_context path="src/App.tsx" language="tsx" blast_radius="medium" current_hash="b38c98b260b3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -1,0 +1,210 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  ORGANIZER_SESSION_KEY,
+  OrganizerApiError,
+  appBackendFromPage,
+  createOrganizerApi,
+  loadOrganizerSession,
+  saveOrganizerSession,
+  type Attendee,
+} from "../organizer-api";
+import { wristbandCheckChar } from "../wristband-id";
+
+const URL_ = "https://abcdefghijklmnopqrst.supabase.co";
+const backend = { url: URL_, anonKey: "sb_publishable_anon" };
+const ID = "7K3M9QX" + wristbandCheckChar("7K3M9QX");
+const NOW = 1_700_000_000_000;
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+const href = (input: string | URL | Request): string => (input instanceof Request ? input.url : input.toString());
+type Call = { url: string; init: { method?: string; body?: string; headers: Record<string, string> } };
+
+function attendee(over: Partial<Attendee> = {}): Attendee {
+  return { id: "a1", name: "Ana", email: null, ticket_id: "TT-1", wristband_id: null, profile_public: true, photo_url: null, bio: null, instagram: null, website: null, notes: null, wristband_attached_at: null, updated_at: "2026-10-30T00:00:00Z", ...over };
+}
+
+function fetchMock(handler: (call: Call) => Response | Promise<Response>) {
+  const calls: Call[] = [];
+  const fn = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+    const call = { url: href(input), init: { method: init?.method, body: typeof init?.body === "string" ? init.body : undefined, headers: (init?.headers ?? {}) as Record<string, string> } };
+    calls.push(call);
+    return handler(call);
+  });
+  return { fn: fn as unknown as typeof fetch, calls };
+}
+
+function signedIn(expiresAt = Math.floor(Date.now() / 1000) + 3600) {
+  saveOrganizerSession({ accessToken: "tok", refreshToken: "ref", expiresAt, email: "org@fest.test" });
+}
+
+beforeEach(() => {
+  localStorage.clear();
+});
+
+describe("appBackendFromPage / session storage", () => {
+  it("reads the public backend from the page and tolerates missing values", () => {
+    expect(appBackendFromPage({ app_backend_url: URL_ + "/", app_backend_anon_key: "k" })).toEqual({ url: URL_, anonKey: "k" });
+    expect(appBackendFromPage({ app_backend_url: URL_ })).toBeNull();
+    expect(appBackendFromPage({})).toBeNull();
+  });
+
+  it("round-trips the session and ignores garbage", () => {
+    expect(loadOrganizerSession()).toBeNull();
+    signedIn(123);
+    expect(loadOrganizerSession()).toEqual({ accessToken: "tok", refreshToken: "ref", expiresAt: 123, email: "org@fest.test" });
+    localStorage.setItem(ORGANIZER_SESSION_KEY, "{not json");
+    expect(loadOrganizerSession()).toBeNull();
+    localStorage.setItem(ORGANIZER_SESSION_KEY, JSON.stringify({ accessToken: 1 }));
+    expect(loadOrganizerSession()).toBeNull();
+    saveOrganizerSession(null);
+    expect(localStorage.getItem(ORGANIZER_SESSION_KEY)).toBeNull();
+  });
+});
+
+describe("sign-in with an emailed code", () => {
+  it("requests a code, then exchanges it for a session that is stored and announced", async () => {
+    const { fn, calls } = fetchMock(({ url }) => {
+      if (url.endsWith("/auth/v1/otp")) return json({});
+      if (url.endsWith("/auth/v1/verify")) return json({ access_token: "at", refresh_token: "rt", expires_in: 3600, user: { email: "org@fest.test" } });
+      throw new Error("unexpected " + url);
+    });
+    const api = createOrganizerApi(backend, { fetch: fn, now: () => NOW });
+    const seen: unknown[] = [];
+    api.onSession((s) => seen.push(s));
+    await api.requestCode("  Org@Fest.test ");
+    expect(calls[0]?.url).toBe(URL_ + "/auth/v1/otp");
+    expect(calls[0]?.init.headers.apikey).toBe("sb_publishable_anon");
+    expect(JSON.parse(calls[0]?.init.body ?? "")).toEqual({ email: "org@fest.test", create_user: true });
+
+    const session = await api.verifyCode("Org@Fest.test", "123 456");
+    expect(JSON.parse(calls[1]?.init.body ?? "")).toEqual({ type: "email", email: "org@fest.test", token: "123456" });
+    expect(session).toEqual({ accessToken: "at", refreshToken: "rt", expiresAt: Math.floor(NOW / 1000) + 3600, email: "org@fest.test" });
+    expect(api.session).toEqual(session);
+    expect(loadOrganizerSession()).toEqual(session);
+    expect(seen).toEqual([session]);
+  });
+
+  it("rejects a bad address or empty code before calling, and turns a refused code into a clear error", async () => {
+    const { fn } = fetchMock(() => json({ error_code: "otp_expired", msg: "Token has expired or is invalid" }, 403));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    await expect(api.requestCode("nope")).rejects.toMatchObject({ kind: "invalid" });
+    await expect(api.verifyCode("org@fest.test", " ")).rejects.toMatchObject({ kind: "invalid" });
+    await expect(api.verifyCode("org@fest.test", "000000")).rejects.toMatchObject({ kind: "invalid", message: expect.stringContaining("wrong or has expired") });
+    expect(api.session).toBeNull();
+  });
+
+  it("signs out locally first, then tells the project (best effort)", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(() => {
+      throw new TypeError("offline");
+    });
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect(api.session).not.toBeNull();
+    await api.signOut();
+    expect(api.session).toBeNull();
+    expect(loadOrganizerSession()).toBeNull();
+    expect(calls[0]?.url).toBe(URL_ + "/auth/v1/logout");
+    expect(calls[0]?.init.headers.Authorization).toBe("Bearer tok");
+  });
+});
+
+describe("attendees", () => {
+  it("lists every attendee through 1000-row pages with the organizer's token", async () => {
+    signedIn();
+    const page1 = Array.from({ length: 1000 }, (_, i) => attendee({ id: `p${String(i)}`, name: `N${String(i)}` }));
+    const { fn, calls } = fetchMock(({ init }) => (init.headers.Range === "0-999" ? json(page1) : json([attendee({ id: "last" })])));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    const rows = await api.listAttendees();
+    expect(rows).toHaveLength(1001);
+    expect(calls[0]?.url).toContain("/rest/v1/attendees?select=");
+    expect(calls[0]?.url).toContain("order=name.asc");
+    expect(calls[0]?.init.headers.Authorization).toBe("Bearer tok");
+    expect(calls[0]?.init.headers.apikey).toBe("sb_publishable_anon");
+    expect(calls[1]?.init.headers.Range).toBe("1000-1999");
+  });
+
+  it("refreshes an expiring token once before a call, and signs out when the refresh is refused", async () => {
+    signedIn(Math.floor(NOW / 1000) + 30);
+    const { fn, calls } = fetchMock(({ url }) => {
+      if (url.includes("grant_type=refresh_token")) return json({ access_token: "fresh", refresh_token: "ref2", expires_at: Math.floor(NOW / 1000) + 3600 });
+      return json([]);
+    });
+    const api = createOrganizerApi(backend, { fetch: fn, now: () => NOW });
+    await api.listAttendees();
+    expect(JSON.parse(calls[0]?.init.body ?? "")).toEqual({ refresh_token: "ref" });
+    expect(calls[1]?.init.headers.Authorization).toBe("Bearer fresh");
+    expect(api.session?.refreshToken).toBe("ref2");
+
+    signedIn(Math.floor(NOW / 1000) - 10);
+    const refused = createOrganizerApi(backend, { fetch: fetchMock(() => json({ error: "invalid_grant" }, 400)).fn, now: () => NOW });
+    await expect(refused.listAttendees()).rejects.toMatchObject({ kind: "auth" });
+    expect(refused.session).toBeNull();
+  });
+
+  it("signs out on a 401 from REST and maps PostgREST errors by kind", async () => {
+    signedIn();
+    const { fn } = fetchMock(() => json({ message: "JWT expired" }, 401));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    await expect(api.listAttendees()).rejects.toMatchObject({ kind: "auth" });
+    expect(api.session).toBeNull();
+
+    signedIn();
+    const forbidden = createOrganizerApi(backend, { fetch: fetchMock(() => json({ code: "42501", message: "new row violates row-level security policy" }, 403)).fn });
+    await expect(forbidden.createAttendee({ name: "x" })).rejects.toMatchObject({ kind: "forbidden" });
+    signedIn();
+    const invalid = createOrganizerApi(backend, { fetch: fetchMock(() => json({ code: "23514", message: "check constraint" }, 400)).fn });
+    await expect(invalid.createAttendee({ name: "" })).rejects.toMatchObject({ kind: "invalid", code: "23514" });
+    signedIn();
+    const offline = createOrganizerApi(backend, { fetch: fetchMock(() => { throw new TypeError("Failed to fetch"); }).fn });
+    await expect(offline.listAttendees()).rejects.toMatchObject({ kind: "network" });
+    await expect(createOrganizerApi(backend, { fetch: fn }).listAttendees()).rejects.toMatchObject({ kind: "auth" });
+  });
+
+  it("creates and updates attendees with cleaned input and returns the saved row", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(({ init }) => json([attendee({ ...(JSON.parse(init.body ?? "{}") as object) })]));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    const created = await api.createAttendee({ name: "  Ana  ", email: " Ana@X.test ", ticket_id: "", instagram: "@ana" });
+    expect(calls[0]?.init.method).toBe("POST");
+    expect(calls[0]?.init.headers.Prefer).toBe("return=representation");
+    expect(JSON.parse(calls[0]?.init.body ?? "")).toEqual({ name: "Ana", email: "ana@x.test", ticket_id: null, instagram: "ana" });
+    expect(created.name).toBe("Ana");
+
+    await api.updateAttendee("a1", { notes: "VIP", profile_public: false });
+    expect(calls[1]?.init.method).toBe("PATCH");
+    expect(calls[1]?.url).toContain("/rest/v1/attendees?id=eq.a1&select=");
+    expect(JSON.parse(calls[1]?.init.body ?? "")).toEqual({ notes: "VIP", profile_public: false });
+
+    const gone = createOrganizerApi(backend, { fetch: fetchMock(() => json([])).fn });
+    await expect(gone.updateAttendee("zzz", { name: "x" })).rejects.toMatchObject({ kind: "forbidden" });
+  });
+
+  it("attaches a wristband, and names the current wearer on a duplicate", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(({ url, init }) => {
+      if (init.method === "PATCH") return json([attendee({ wristband_id: ID, wristband_attached_at: "2026-10-30T10:00:00Z" })]);
+      if (url.includes(`wristband_id=eq.${ID}`)) return json([attendee({ id: "other", name: "Bea" })]);
+      throw new Error("unexpected " + url);
+    });
+    const api = createOrganizerApi(backend, { fetch: fn });
+    const attached = await api.attachWristband("a1", ID);
+    expect(attached.wristband_id).toBe(ID);
+    expect(JSON.parse(calls[0]?.init.body ?? "")).toEqual({ wristband_id: ID });
+    await expect(api.attachWristband("a1", "not-an-id")).rejects.toMatchObject({ kind: "invalid" });
+
+    const dup = createOrganizerApi(backend, {
+      fetch: fetchMock(({ url, init }) => {
+        if (init.method === "PATCH") return json({ code: "23505", message: "duplicate key value violates unique constraint" }, 409);
+        if (url.includes("wristband_id=eq.")) return json([attendee({ id: "other", name: "Bea" })]);
+        throw new Error("unexpected " + url);
+      }).fn,
+    });
+    await expect(dup.attachWristband("a1", ID)).rejects.toMatchObject({ kind: "conflict", message: "This wristband is already attached to Bea." });
+
+    expect(await api.findByWristband(ID)).toMatchObject({ name: "Bea" });
+    const detached = await api.detachWristband("a1");
+    expect(JSON.parse(calls[calls.length - 1]?.init.body ?? "")).toEqual({ wristband_id: null });
+    expect(detached).toBeTruthy();
+    expect(new OrganizerApiError("server", 500, "x")).toBeInstanceOf(Error);
+  });
+});

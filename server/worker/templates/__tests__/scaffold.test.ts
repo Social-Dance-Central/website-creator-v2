@@ -20,6 +20,7 @@ vi.mock("../../config/env.js", () => ({
 }));
 
 import {
+  profilePageConfig,
   generatePackageJson,
   generateSitemapXml,
   generateRobotsTxt,
@@ -1366,6 +1367,20 @@ describe("generateServerJs", () => {
     expect(js).toContain('const LIVE_SCORES_URL = "https://media.example.com/pages/p1/live/scores.json";');
     expect(js).toContain('app.get("/api/live-scores"');
     expect(generateServerJs()).toContain('const LIVE_SCORES_URL = "";');
+  });
+
+  it("bakes the wristband profile page's look and serves /<wristband id> only with an app backend", () => {
+    const js = generateServerJs("", [], [], {}, "", {}, { siteName: "Fest", lang: "es", background: "hsl(0 0% 100%)", text: "#333", accent: "#1b62f3" });
+    expect(js).toContain('const PROFILE_PAGE = {"siteName":"Fest","lang":"es","background":"hsl(0 0% 100%)","text":"#333","accent":"#1b62f3"};');
+    expect(js).toContain('app.get("/:wristbandId"');
+    expect(js).toContain("if (!APP_BACKEND.url || !APP_BACKEND.anonKey || !PROFILE_PAGE.siteName) return next();");
+    expect(generateServerJs()).toContain("const PROFILE_PAGE = {};");
+  });
+
+  it("derives the profile page's look from the page (app name, language, colours)", () => {
+    expect(profilePageConfig({ title: "Site", app_name: "Fest App", default_language: "es", color_background: "0 0% 100%", color_text: "0 0% 20%", color_primary: "#ff0000" }))
+      .toEqual({ siteName: "Fest App", lang: "es", background: "hsl(0 0% 100%)", text: "hsl(0 0% 20%)", accent: "#ff0000" });
+    expect(profilePageConfig({ title: "Site" })).toEqual({ siteName: "Site", lang: "en", background: "hsl(25 33% 95%)", text: "hsl(0 0% 20%)", accent: "hsl(222 90% 53%)" });
   });
 
   it("never caches version.json (the installed app's update check)", () => {

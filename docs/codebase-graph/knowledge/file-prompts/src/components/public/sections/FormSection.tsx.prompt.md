@@ -6,14 +6,14 @@
   "path": "src/components/public/sections/FormSection.tsx",
   "purpose": "Submit public form values by saved page and section identity.",
   "confidence": "verified",
-  "reviewed_hash": "44ccce2170bc",
+  "reviewed_hash": "36c3aab54cc7",
   "symbols": {
     "cls": {
       "purpose": "Joins truthy class strings into a single className string.",
       "confidence": "verified"
     },
     "FormSection": {
-      "purpose": "Public section renderer; renders the pre-normalised fields, runs client validation plus honeypot/time spam checks, and posts only formData, pageId and sectionId (notificationEmail, emailSubject and pageTitle are still accepted as props but deliberately unread).",
+      "purpose": "Public section renderer; renders the pre-normalised fields, runs client validation plus honeypot/time spam checks, and posts only formData, pageId and sectionId (notificationEmail, emailSubject and pageTitle are still accepted as props but deliberately unread). The post-submit reset button uses the editor's `resetLabel` when set, else the built-in `formSubmitAnother` ui-string in the page language.",
       "confidence": "verified"
     }
   },
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" blast_radius="medium" current_hash="44ccce2170bc" review_status="verified">
+<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" blast_radius="medium" current_hash="36c3aab54cc7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,13 +33,14 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] cls — Joins truthy class strings into a single className string. [verified]
-- [fn] FormSection (exported) — Public section renderer; renders the pre-normalised fields, runs client validation plus honeypot/time spam checks, and posts only formData, pageId and sectionId (notificationEmail, emailSubject and pageTitle are still accepted as props but deliberately unread). [verified]
+- [fn] FormSection (exported) — Public section renderer; renders the pre-normalised fields, runs client validation plus honeypot/time spam checks, and posts only formData, pageId and sectionId (notificationEmail, emailSubject and pageTitle are still accepted as props but deliberately unread). The post-submit reset button uses the editor's `resetLabel` when set, else the built-in `formSubmitAnother` ui-string in the page language. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/PreviewDocumentContext.tsx::usePreviewDocument (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/checkbox.tsx::Checkbox (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
@@ -51,7 +52,9 @@
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/lib/public/analytics.ts::track (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/checkbox.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
@@ -60,6 +63,7 @@
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/lib/public/analytics.ts (imports, medium)
 - -> src/lib/public/section-items.ts (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -74,6 +78,7 @@
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/components/public/PreviewDocumentContext.tsx (medium)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

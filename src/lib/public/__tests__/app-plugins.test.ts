@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { APP_PLUGINS, enabledPlugins, isPluginEnabled, pluginSwitch } from "../app-plugins";
+import { APP_PLUGINS, appPlugin, enabledPlugins, isPluginEnabled, pluginSwitch } from "../app-plugins";
 import { resolveAppConfig } from "../app-config";
 import { SETTINGS_JSONB_FIELDS } from "@shared/page-adapter";
 import { ADMIN_ONLY_PAGE_FIELDS } from "../../../../server/collab/admin-only-fields";
@@ -40,8 +40,32 @@ describe("app plugins", () => {
   });
 
   it("are admin-only on the collab server, like app mode itself", () => {
+    // Admin-only = app mode (+ its own Admin setting) + every plugin switch + the
+    // app backend's public settings — nothing more, nothing less.
+    const appMode = ["app_mode", "app_install_banner"];
+    const pluginSwitches = APP_PLUGINS.map((p) => p.field);
+    const appBackendPublicSettings = ["app_backend_url", "app_backend_anon_key", "app_push_public_key"];
     expect([...ADMIN_ONLY_PAGE_FIELDS].sort()).toEqual(
-      ["app_mode", "app_install_banner", ...APP_PLUGINS.map((p) => p.field)].sort(),
+      [...appMode, ...pluginSwitches, ...appBackendPublicSettings].sort(),
     );
+  });
+
+  it("keep the festival time zone editable by site owners (not admin-only)", () => {
+    expect(ADMIN_ONLY_PAGE_FIELDS.has("app_timezone")).toBe(false);
+  });
+
+  it("marks the backend-bound plugins and keeps wristbands off by default, only inside app mode", () => {
+    expect(appPlugin("wristbands")).toMatchObject({ field: "app_wristbands", defaultOn: false, needsBackend: true });
+    expect(appPlugin("notifications").needsBackend).toBe(true);
+    expect(appPlugin("teams").needsBackend).toBeUndefined();
+    expect(isPluginEnabled({ app_mode: true }, "wristbands")).toBe(false);
+    expect(isPluginEnabled({ app_mode: true, app_wristbands: true }, "wristbands")).toBe(true);
+    expect(isPluginEnabled({ app_mode: false, app_wristbands: true }, "wristbands")).toBe(false);
+  });
+
+  it("keep notifications off by default and only inside app mode", () => {
+    expect(isPluginEnabled({ app_mode: true }, "notifications")).toBe(false);
+    expect(isPluginEnabled({ app_mode: true, app_notifications: true }, "notifications")).toBe(true);
+    expect(isPluginEnabled({ app_mode: false, app_notifications: true }, "notifications")).toBe(false);
   });
 });

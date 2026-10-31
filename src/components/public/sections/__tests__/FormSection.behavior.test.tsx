@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, fireEvent, waitFor, act, screen } from "@testing-library/react";
 import FormSection from "../FormSection";
+import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
 import type { FormField } from "@/types";
 
 afterEach(() => {
@@ -226,6 +227,49 @@ describe("FormSection — successful submission", () => {
     fireEvent.click(resetBtn);
 
     expect(screen.getByRole("button", { name: "Submit" })).toBeTruthy();
+  });
+
+  it("uses the editor-provided resetLabel for the post-submit button", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) }),
+    );
+
+    render(
+      <FormSection
+        fields={[{ id: "name", label: "Name", type: "text", required: true }]}
+        resetLabel="Enviar otra"
+        spamProtection={{ enableHoneypot: false, enableTimeCheck: false }}
+      />,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText("Name"), { target: { value: "Fay" } });
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+
+    expect(await screen.findByRole("button", { name: "Enviar otra" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Submit Another Response" })).toBeNull();
+  });
+
+  it("falls back to the page-language built-in label when resetLabel is blank", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) }),
+    );
+
+    render(
+      <PublicLanguageProvider value="es">
+        <FormSection
+          fields={[{ id: "name", label: "Name", type: "text", required: true }]}
+          resetLabel="   "
+          spamProtection={{ enableHoneypot: false, enableTimeCheck: false }}
+        />
+      </PublicLanguageProvider>,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText("Name"), { target: { value: "Gil" } });
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+
+    expect(await screen.findByRole("button", { name: "Enviar otra respuesta" })).toBeTruthy();
   });
 });
 

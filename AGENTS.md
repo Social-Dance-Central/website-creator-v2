@@ -124,6 +124,13 @@ chrome-devtools tools. Query params (read the file for the exact list):
 - `?open=<scope>:<groupId>` — pre-open one `PanelList` group, e.g. `?open=personalise:Main hero section`
 - `?gallery=N&layout=&fit=` — inject a large enhanced-gallery section to eyeball progressive loading
 - `?tickettailor=1` — inject a below-the-fold TicketTailor section (override with `&tt_url=`)
+- `?app=1&tab=schedule&slug=workshops` — the festival-app sample (menu pages, Workshops page with a
+  Schedule, teams); `&friday=N` adds N stress sessions, `&export_bg=<url>` pre-sets the Instagram
+  export background
+- `?page_url=<url>` — replace the sample with a real page export (`{ page }` JSON as downloaded from
+  the editor, or a bare page). Drop the file under git-ignored `.context/` — Vite serves it at
+  `/.context/<file>` — to check a change against real festival data, e.g.
+  `?app=1&tab=schedule&slug=workshops&page_url=/.context/bachata-beyond.json`
 
 The sample page is intentionally Forest-green themed but keeps a stale blue `color_glow`, so any
 accidental fallback to a default/blue token is immediately visible as a color that doesn't belong.
@@ -136,6 +143,11 @@ Migrations are plain SQL under `supabase/migrations/`, named
 the only thing that establishes ordering — always use a timestamp later than every existing file.
 [`supabase/README.md`](supabase/README.md) is the generated index of which migration currently owns
 each function, policy, and enum.
+
+**Festival app backends are a different database.** The schema for a festival's own Supabase
+project (attendees, push subscriptions, announcements, organizers) lives in `supabase-app/`. An
+admin runs it by hand in each festival's project, never in the editor's. Never put it in
+`supabase/migrations/`. See [`supabase-app/README.md`](supabase-app/README.md).
 
 **Migrations auto-apply on deploy.** There is no manual `supabase db push` step in the pipeline — a
 merged migration runs against the environment automatically. (Some older migration file headers still

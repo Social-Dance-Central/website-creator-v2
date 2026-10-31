@@ -1,8 +1,8 @@
 /**
  * @file admin-only-fields.ts
  * @description Server-side enforcement for the page fields only an SDC admin may
- * change: app mode and the app-mode plugin switches (Admin → App mode →
- * Plugins). The editor hides those switches from non-admins, but that is
+ * change: app mode, the app-mode plugin switches (Admin → App mode →
+ * Plugins) and the app backend's public settings (Admin → App backend). The editor hides those switches from non-admins, but that is
  * convenience only — the collab connection is the sole write path and the
  * projection writes with the service role, so no database trigger can see who
  * made a change. Instead every loaded document gets an observer on its page-meta
@@ -11,13 +11,24 @@
  *
  * Keep ADMIN_ONLY_PAGE_FIELDS in step with `src/lib/public/app-plugins.ts`
  * (`app_mode`, its Admin settings such as `app_install_banner`, and every plugin
- * `field`); `src/lib/public/__tests__/app-plugins.test.ts` fails when one is missing.
+ * `field`) and with the app-backend public settings (`app_backend_url`,
+ * `app_backend_anon_key`, `app_push_public_key`);
+ * `src/lib/public/__tests__/app-plugins.test.ts` fails when one is missing.
  */
 import type * as Y from "yjs";
 import { META_KEY } from "../shared/page-ydoc.js";
 import { getLogger } from "../shared/logger.js";
 
-export const ADMIN_ONLY_PAGE_FIELDS: ReadonlySet<string> = new Set(["app_mode", "app_teams", "app_my_schedule", "app_install_banner"]);
+export const ADMIN_ONLY_PAGE_FIELDS: ReadonlySet<string> = new Set([
+  // App mode and its own Admin setting.
+  "app_mode", "app_install_banner",
+  // Plugin switches (one per APP_PLUGINS entry).
+  "app_teams", "app_my_schedule", "app_notifications", "app_wristbands",
+  // App backend public settings (Admin → App backend): which festival project the
+  // published app talks to and its push public key. A site owner changing these
+  // could point attendees' data at another project.
+  "app_backend_url", "app_backend_anon_key", "app_push_public_key",
+]);
 
 /** Transaction origin of the server's own reverts (persisted like any other change). */
 export const ADMIN_FIELD_REVERT_ORIGIN = { source: "local", context: { adminFieldRevert: true } } as const;

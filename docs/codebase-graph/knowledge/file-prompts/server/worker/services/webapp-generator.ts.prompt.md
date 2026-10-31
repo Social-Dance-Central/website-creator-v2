@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "991cc28ccb1d",
+  "reviewed_hash": "7d472e20a717",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="991cc28ccb1d" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="7d472e20a717" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -71,6 +71,7 @@
 - [fn] deepClone — Recursively rebuilds arrays/objects so the result shares no references with `value`. [docstring]
 - [fn] stripSubmitOnlyFields — Returns `content` with the submit-only fields (recipient email, email subject) omitted — resolved server-side instead, from server.js's own ALLOWED_RECIPIENTS/FORM_CONFIGS (see extractFormRecipients above). [docstring]
 - [fn] stripFormSubmitOnlyFields (exported) — Deep-clone `pageData` and strip submit-only form config (recipient email, email subject) from every form section's `content` — including per-language translation overrides and the raw section copies carried on `child_… [docstring]
+- [fn] withPublicAppBackendFields (exported) — The app-backend fields ship in the client bundle only as the validated public config (resolveAppBackendConfig): a raw value that is not a Supabase URL / publishable key / VAPID public key — e.g. [docstring]
 - [fn] generatePageDataFile — Emit src/data/pageData.ts with sanitized page data typed as Page [verified]
 - [fn] generateBlogDataFile — Emit src/data/blogData.ts with sanitized blog posts typed as BlogPost[] plus blogData alias [verified]
 - [fn] collectIndexCss — Read src/index.css from project root into an InMemoryFile, or return null if absent [verified]
@@ -82,6 +83,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/app-backend.ts::resolveAppBackendConfig (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/media-keys.ts::liveScoresKeyForPage (calls, medium)
 - -> server/shared/r2-media.ts::mediaPublicUrlForKey (calls, medium)
@@ -107,6 +109,8 @@
 - -> server/worker/templates/scaffold.ts::generateRobotsTxt (calls, medium)
 - -> server/worker/templates/scaffold.ts::generateServerJs (calls, medium)
 - -> server/worker/templates/scaffold.ts::generateSitemapXml (calls, medium)
+- -> server/worker/templates/scaffold.ts::profilePageConfig (calls, medium)
+- -> server/shared/app-backend.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/media-keys.ts (imports, medium)
 - -> server/shared/r2-media.ts (imports, medium)
@@ -142,6 +146,8 @@ Ship the committed export manifest and lockfile, Node 24 Dockerfile, Railway Doc
 - The blocked-file list lives in `EXPORT_MANIFEST.blockedFiles`, not inline here: every export exception belongs in the manifest.
 - One buildId/builtAt per export (start of generateWebapp) feeds buildPwaFiles(version), generateIndexHtml(appBuild) and thus sw.js, version.json and window.__SDC_APP__.
 - liveScoresUrl (server.js /api/live-scores target) is set only when R2 is configured, app_mode and app_teams are true (mirror of isPluginEnabled("teams")), and pageData.id is a string.
+- server.js gets the festival app backend's PUBLIC config only for app-mode pages and only via resolveAppBackendConfig (https://<ref>.supabase.co + publishable key; local CLI gateway only outside production); otherwise `{}`. Never pass a secret into generateServerJs.
+- Client pageData.ts carries the app-backend fields only through withPublicAppBackendFields (validated public config or nothing), so a secret smuggled into app_backend_anon_key is never published.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/collab/admin-only-fields.ts",
-  "purpose": "Server-side enforcement of admin-only page fields (app_mode + app-mode plugin switches): a page-meta Y.Map observer that reverts such changes when they come from a non-admin collab connection.",
+  "purpose": "Server-side enforcement of admin-only page fields (app_mode, plugin switches, app-backend public settings): a page-meta Y.Map observer reverting non-admin changes.",
   "confidence": "verified",
-  "reviewed_hash": "015da2d1f269",
+  "reviewed_hash": "804a0af46881",
   "symbols": {
     "connectionOrigin": {
       "purpose": "Narrow a Yjs transaction origin to Hocuspocus's {source:'connection', connection} shape (else null).",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/admin-only-fields.ts" language="ts" blast_radius="medium" current_hash="015da2d1f269" review_status="verified">
+<file_context path="server/collab/admin-only-fields.ts" language="ts" blast_radius="medium" current_hash="804a0af46881" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -64,7 +64,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Fails closed: anything but `context.isAdmin === true` is a non-admin. Server-originated transactions (load, authority repair, the revert itself) are never touched.
-- ADMIN_ONLY_PAGE_FIELDS must equal `app_mode` + every `APP_PLUGINS[].field` (src/lib/public/app-plugins.ts); enforced by src/lib/public/__tests__/app-plugins.test.ts.
+- ADMIN_ONLY_PAGE_FIELDS must equal `app_mode` + `app_install_banner` + every `APP_PLUGINS[].field` (src/lib/public/app-plugins.ts) + the app-backend public settings (`app_backend_url`, `app_backend_anon_key`, `app_push_public_key`); enforced by src/lib/public/__tests__/app-plugins.test.ts. `app_timezone` is deliberately NOT admin-only.
 - Reverts only the protected keys — the rest of the same client update is kept.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

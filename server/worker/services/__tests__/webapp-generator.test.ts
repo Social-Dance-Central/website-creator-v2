@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it, expect, vi } from "vitest";
@@ -18,6 +18,7 @@ import {
   extractFormRecipients,
   stripFormSubmitOnlyFields,
   generateWebapp,
+  withPublicAppBackendFields,
 } from "../webapp-generator.js";
 
 describe("sanitizeForExport", () => {
@@ -227,9 +228,76 @@ describe("generateWebapp Railway deploy config (IaC, not legacy CaC)", () => {
       const iac = output.files.find((f) => f.path === ".railway/railway.ts");
       expect(iac?.content).toContain('from "railway/iac"');
       expect(iac?.content).toContain("defineRailway");
+      // Every env var the exported server.js reads is set by hand in Railway, so each
+      // must be preserved on apply — an unlisted one is DELETED by `railway config apply`
+      // (RESEND_API_KEY once was). PORT is injected by Railway itself.
+      const serverJs = readFileSync(join(process.cwd(), "server/worker/templates/express-server.mjs"), "utf8");
+      const read = new Set(
+        [...serverJs.matchAll(/(?:process\.env|\benv)(?:\.([A-Z][A-Z0-9_]+)|\["([A-Z][A-Z0-9_]+)"\])/g)]
+          .map((m) => m[1] ?? m[2])
+          .filter((name): name is string => Boolean(name) && name !== "PORT"),
+      );
+      expect([...read].sort()).toEqual(expect.arrayContaining(["APP_SUPABASE_SERVICE_KEY", "RESEND_API_KEY", "VAPID_PRIVATE_KEY"]));
+      for (const name of read) expect(iac?.content).toContain(name + ": preserve()");
     } finally {
       rmSync(project, { recursive: true, force: true });
     }
+  });
+});
+
+describe("generateWebapp app backend (public settings only)", () => {
+  const REF_URL = "https://abcdefghijklmnopqrst.supabase.co";
+  async function serverJs(page: Record<string, unknown>): Promise<string> {
+    const project = mkdtempSync(join(tmpdir(), "app-backend-"));
+    try {
+      const output = await generateWebapp(
+        {
+          pageData: { id: "site", slug: "site", title: "App fixture", default_language: "en", sections: [], ...page },
+          supabaseUrl: "https://example.supabase.co",
+          supabaseAnonKey: "fixture",
+        },
+        project,
+      );
+      expect(output.success).toBe(true);
+      return output.files.find((f) => f.path === "server.js")?.content ?? "";
+    } finally {
+      rmSync(project, { recursive: true, force: true });
+    }
+  }
+
+  it("bakes the festival project's public URL + anon key for app sites", async () => {
+    const js = await serverJs({ app_mode: true, app_notifications: true, app_backend_url: REF_URL + "/", app_backend_anon_key: "sb_publishable_abc" });
+    expect(js).toContain('"url":"' + REF_URL + '"');
+    expect(js).toContain('"anonKey":"sb_publishable_abc"');
+    expect(js).toContain('"notifications":true');
+    expect(js).toContain("const PROFILE_PAGE = {};");
+  });
+
+  it("ships the wristband profile page only with the QR code wristbands plugin on", async () => {
+    const js = await serverJs({ app_mode: true, app_wristbands: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_publishable_abc" });
+    expect(js).toContain('const PROFILE_PAGE = {"siteName":"App fixture","lang":"en"');
+    // Plugin on but no valid backend: nothing to ask, so nothing ships.
+    expect(await serverJs({ app_mode: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_publishable_abc" })).toContain("const PROFILE_PAGE = {};");
+    expect(await serverJs({ app_mode: true, app_wristbands: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_secret_leak" })).toContain("const PROFILE_PAGE = {};");
+  });
+
+  it("never bakes a secret-shaped key, an invalid URL, or anything for a non-app site", async () => {
+    expect(await serverJs({ app_mode: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_secret_leak" })).toContain("const APP_BACKEND = {};");
+    expect(await serverJs({ app_mode: true, app_backend_url: "https://evil.example", app_backend_anon_key: "sb_publishable_abc" })).toContain("const APP_BACKEND = {};");
+    expect(await serverJs({ app_mode: false, app_backend_url: REF_URL, app_backend_anon_key: "sb_publishable_abc" })).toContain("const APP_BACKEND = {};");
+    expect(await serverJs({ app_mode: false, app_backend_url: REF_URL, app_backend_anon_key: "sb_publishable_abc" })).toContain("const PROFILE_PAGE = {};");
+  });
+});
+
+describe("withPublicAppBackendFields (client pageData)", () => {
+  const url = "https://abcdefghijklmnopqrst.supabase.co";
+  it("keeps only validated public app-backend values", () => {
+    expect(withPublicAppBackendFields({ title: "x", app_backend_url: url + "/", app_backend_anon_key: "sb_publishable_a", app_push_public_key: "bad" }))
+      .toEqual({ title: "x", app_backend_url: url, app_backend_anon_key: "sb_publishable_a" });
+  });
+
+  it("drops every app-backend field when the key is secret-shaped", () => {
+    expect(withPublicAppBackendFields({ title: "x", app_backend_url: url, app_backend_anon_key: "sb_secret_leak" })).toEqual({ title: "x" });
   });
 });
 
