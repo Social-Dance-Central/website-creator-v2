@@ -1081,6 +1081,7 @@
   "Nest one level deeper": "Anidar un nivel más",
   "Nest under (optional)": "Anidar bajo (opcional)",
   "Never paste this key into the editor or share it: it bypasses every access rule in the project. The anon / publishable key is the public one.": "No pegues nunca esta clave en el editor ni la compartas: se salta todas las reglas de acceso del proyecto. La clave anon / publishable es la pública.",
+  "New codes point to {{address}}/<code>.": "Los códigos nuevos apuntan a {{address}}/<código>.",
   "New Form Submission": "Nuevo envío de formulario",
   "New Page": "Nueva página",
   "New Post": "Nueva entrada",

@@ -15,7 +15,7 @@
  * with the organizer's own session in the festival project; the editor's
  * server is never involved.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Bell, Download, KeyRound, Link2, LogOut, Printer, QrCode, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -225,11 +225,26 @@ function useOrganizerSession(api: OrganizerApi): OrganizerSession | null {
   return session;
 }
 
-/** The https address printed in every QR code, saved on the page. */
+/**
+ * The https address printed in every QR code, saved on the page as soon as the
+ * field holds a valid address. Saving must not wait for blur: on macOS, Firefox
+ * and Safari don't move focus when a button is clicked, so opening another
+ * group (which unmounts this field) never fired blur and the address was lost.
+ */
 function WristbandAddress({ page, updatePage }: { page: Page; updatePage: (updates: Partial<Page>) => void }) {
   const { t } = useTranslation("editor");
-  const [draft, setDraft] = useState(page.app_wristband_url ?? "");
-  useEffect(() => { setDraft(page.app_wristband_url ?? ""); }, [page.app_wristband_url]);
+  const saved = page.app_wristband_url ?? "";
+  const [draft, setDraft] = useState(saved);
+  // The value this field last wrote. A page value that differs came from
+  // elsewhere (another editor, undo) and replaces the draft; our own writes don't,
+  // so normalisation ("social.x" → "https://social.x") never rewrites what is being typed.
+  const lastWritten = useRef(saved);
+  useEffect(() => {
+    if (saved !== lastWritten.current) {
+      lastWritten.current = saved;
+      setDraft(saved);
+    }
+  }, [saved]);
   const parsed = parsePrintBaseUrl(draft);
   const error = !parsed.ok && parsed.reason !== "empty"
     ? parsed.reason === "not_https"
@@ -239,15 +254,22 @@ function WristbandAddress({ page, updatePage }: { page: Page; updatePage: (updat
         : t("This isn't a valid address.")
     : undefined;
 
-  const commit = () => {
-    if (!draft.trim()) {
-      if (page.app_wristband_url) updatePage({ app_wristband_url: undefined });
-      return;
-    }
-    if (parsed.ok && parsed.origin !== page.app_wristband_url) {
-      updatePage({ app_wristband_url: parsed.origin });
-      setDraft(parsed.origin);
-    }
+  const save = (value: string) => {
+    const result = parsePrintBaseUrl(value);
+    const next = !value.trim() ? "" : result.ok ? result.origin : null;
+    if (next === null || next === saved) return;
+    lastWritten.current = next;
+    updatePage({ app_wristband_url: next || undefined });
+  };
+
+  const change = (value: string) => {
+    setDraft(value);
+    save(value);
+  };
+
+  /** Show the stored form once the user is done (Enter / leaving the field). */
+  const tidy = () => {
+    if (parsed.ok && draft !== parsed.origin) setDraft(parsed.origin);
   };
 
   return (
@@ -260,9 +282,9 @@ function WristbandAddress({ page, updatePage }: { page: Page; updatePage: (updat
         <Input
           value={draft}
           placeholder="https://social.example.com"
-          onChange={(e) => { setDraft(e.target.value); }}
-          onBlur={commit}
-          onKeyDown={(e) => { if (e.key === "Enter") commit(); }}
+          onChange={(e) => { change(e.target.value); }}
+          onBlur={tidy}
+          onKeyDown={(e) => { if (e.key === "Enter") tidy(); }}
         />
       </FieldRow>
       {parsed.ok && parsed.temporary && (
@@ -369,7 +391,13 @@ function CodeLists({ api, page }: { api: OrganizerApi; page: Page }) {
 
   return (
     <div className="space-y-3">
-      {!address.ok && <p className="text-[11px] text-chrome-ink-3">{t("Set the address in the QR code above before generating codes.")}</p>}
+      {address.ok ? (
+        <p className="text-[11px] text-chrome-ink-3" data-testid="codes-point-to">
+          {t("New codes point to {{address}}/<code>.", { address: address.origin })}
+        </p>
+      ) : (
+        <p className="text-[11px] text-chrome-ink-3">{t("Set the address in the QR code above before generating codes.")}</p>
+      )}
       <div className="space-y-2">
         <FieldRow label={t("Batch name")} help={t("For example the wristband order or the ticket type.")}>
           <Input value={batchName} placeholder={suggestedName} maxLength={80} onChange={(e) => { setBatchName(e.target.value); }} />
