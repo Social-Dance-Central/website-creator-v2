@@ -40,7 +40,20 @@ export type UiStringKey =
   | "installAppIos"
   | "installAppButton"
   | "installAppDismiss"
-  | "formSubmitAnother";
+  | "formSubmitAnother"
+  | "notifyPromptTitle"
+  | "notifyPromptBody"
+  | "notifyEnable"
+  | "notifyEnabling"
+  | "notifyBellOn"
+  | "notifyBellOff"
+  | "notifyEnabled"
+  | "notifyDisabled"
+  | "notifyBlocked"
+  | "notifyFailed"
+  | "notifyInstallFirst"
+  | "notifyGotIt"
+  | "notifyPopupLabel";
 
 /** English is always present and acts as the fallback for every key. */
 type LangTable = { en: string } & Record<string, string>;
@@ -470,6 +483,139 @@ const UI_STRINGS: Record<UiStringKey, LangTable> = {
     it: "Non ora",
     pt: "Agora não",
     nl: "Niet nu",
+  },
+
+  // Notifications plugin (AppNotifications.tsx): first-visit banner, the bell on the
+  // app home and the popup an announcement opens.
+  notifyPromptTitle: {
+    en: "Stay updated!",
+    es: "¡Mantente al día!",
+    ca: "Estigues al dia!",
+    fr: "Restez informé !",
+    de: "Bleib auf dem Laufenden!",
+    it: "Resta aggiornato!",
+    pt: "Fique por dentro!",
+    nl: "Blijf op de hoogte!",
+  },
+  notifyPromptBody: {
+    en: "Get festival reminders and announcements.",
+    es: "Recibe avisos y recordatorios del festival.",
+    ca: "Rep avisos i recordatoris del festival.",
+    fr: "Recevez les rappels et annonces du festival.",
+    de: "Erhalte Erinnerungen und Ankündigungen zum Festival.",
+    it: "Ricevi promemoria e annunci del festival.",
+    pt: "Receba lembretes e avisos do festival.",
+    nl: "Ontvang herinneringen en aankondigingen van het festival.",
+  },
+  notifyEnable: {
+    en: "Enable",
+    es: "Activar",
+    ca: "Activa",
+    fr: "Activer",
+    de: "Aktivieren",
+    it: "Attiva",
+    pt: "Ativar",
+    nl: "Inschakelen",
+  },
+  notifyEnabling: {
+    en: "Enabling…",
+    es: "Activando…",
+    ca: "Activant…",
+    fr: "Activation…",
+    de: "Wird aktiviert…",
+    it: "Attivazione…",
+    pt: "Ativando…",
+    nl: "Inschakelen…",
+  },
+  notifyBellOn: {
+    en: "Notifications are on. Tap to turn them off.",
+    es: "Las notificaciones están activadas. Toca para desactivarlas.",
+    ca: "Les notificacions estan activades. Toca per desactivar-les.",
+    fr: "Les notifications sont activées. Touchez pour les désactiver.",
+    de: "Benachrichtigungen sind an. Tippen zum Ausschalten.",
+    it: "Le notifiche sono attive. Tocca per disattivarle.",
+    pt: "As notificações estão ativadas. Toque para desativar.",
+    nl: "Meldingen staan aan. Tik om ze uit te zetten.",
+  },
+  notifyBellOff: {
+    en: "Turn on notifications",
+    es: "Activar notificaciones",
+    ca: "Activa les notificacions",
+    fr: "Activer les notifications",
+    de: "Benachrichtigungen einschalten",
+    it: "Attiva le notifiche",
+    pt: "Ativar notificações",
+    nl: "Meldingen inschakelen",
+  },
+  notifyEnabled: {
+    en: "Notifications enabled. You'll receive festival updates.",
+    es: "Notificaciones activadas. Recibirás las novedades del festival.",
+    ca: "Notificacions activades. Rebràs les novetats del festival.",
+    fr: "Notifications activées. Vous recevrez les nouvelles du festival.",
+    de: "Benachrichtigungen aktiviert. Du erhältst Festival-Updates.",
+    it: "Notifiche attivate. Riceverai le novità del festival.",
+    pt: "Notificações ativadas. Você receberá as novidades do festival.",
+    nl: "Meldingen ingeschakeld. Je ontvangt festivalupdates.",
+  },
+  notifyDisabled: {
+    en: "Notifications disabled.",
+    es: "Notificaciones desactivadas.",
+    ca: "Notificacions desactivades.",
+    fr: "Notifications désactivées.",
+    de: "Benachrichtigungen deaktiviert.",
+    it: "Notifiche disattivate.",
+    pt: "Notificações desativadas.",
+    nl: "Meldingen uitgeschakeld.",
+  },
+  notifyBlocked: {
+    en: "Notifications are blocked. Allow them in your browser settings.",
+    es: "Las notificaciones están bloqueadas. Permítelas en los ajustes del navegador.",
+    ca: "Les notificacions estan bloquejades. Permet-les a la configuració del navegador.",
+    fr: "Les notifications sont bloquées. Autorisez-les dans les réglages du navigateur.",
+    de: "Benachrichtigungen sind blockiert. Erlaube sie in den Browser-Einstellungen.",
+    it: "Le notifiche sono bloccate. Consentile nelle impostazioni del browser.",
+    pt: "As notificações estão bloqueadas. Permita-as nas configurações do navegador.",
+    nl: "Meldingen zijn geblokkeerd. Sta ze toe in je browserinstellingen.",
+  },
+  notifyFailed: {
+    en: "Couldn't enable notifications. Please try again.",
+    es: "No se han podido activar las notificaciones. Inténtalo de nuevo.",
+    ca: "No s'han pogut activar les notificacions. Torna-ho a provar.",
+    fr: "Impossible d'activer les notifications. Réessayez.",
+    de: "Benachrichtigungen konnten nicht aktiviert werden. Bitte erneut versuchen.",
+    it: "Impossibile attivare le notifiche. Riprova.",
+    pt: "Não foi possível ativar as notificações. Tente novamente.",
+    nl: "Meldingen konden niet worden ingeschakeld. Probeer het opnieuw.",
+  },
+  notifyInstallFirst: {
+    en: "On iPhone, add the app to your Home Screen first (Share → Add to Home Screen), then turn on notifications from there.",
+    es: "En iPhone, añade primero la app a la pantalla de inicio (Compartir → Añadir a pantalla de inicio) y activa las notificaciones desde ahí.",
+    ca: "A l'iPhone, afegeix primer l'app a la pantalla d'inici (Compartir → Afegeix a la pantalla d'inici) i activa-hi les notificacions.",
+    fr: "Sur iPhone, ajoutez d'abord l'app à l'écran d'accueil (Partager → Sur l'écran d'accueil), puis activez les notifications depuis là.",
+    de: "Auf dem iPhone zuerst die App zum Home-Bildschirm hinzufügen (Teilen → Zum Home-Bildschirm) und dort die Benachrichtigungen einschalten.",
+    it: "Su iPhone aggiungi prima l'app alla schermata Home (Condividi → Aggiungi alla schermata Home), poi attiva le notifiche da lì.",
+    pt: "No iPhone, adicione primeiro o app à Tela de Início (Compartilhar → Adicionar à Tela de Início) e ative as notificações a partir dali.",
+    nl: "Zet op een iPhone eerst de app op je beginscherm (Deel → Zet op beginscherm) en schakel daar de meldingen in.",
+  },
+  notifyGotIt: {
+    en: "Got it!",
+    es: "¡Entendido!",
+    ca: "Entesos!",
+    fr: "Compris !",
+    de: "Alles klar!",
+    it: "Capito!",
+    pt: "Entendi!",
+    nl: "Begrepen!",
+  },
+  notifyPopupLabel: {
+    en: "Announcement",
+    es: "Aviso",
+    ca: "Avís",
+    fr: "Annonce",
+    de: "Ankündigung",
+    it: "Annuncio",
+    pt: "Aviso",
+    nl: "Aankondiging",
   },
 };
 

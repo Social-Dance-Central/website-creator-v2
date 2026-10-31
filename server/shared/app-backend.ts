@@ -19,7 +19,7 @@
  */
 
 /** `app_schema_version` the editor expects the festival project to be at (supabase-app/migrations). */
-export const EXPECTED_APP_SCHEMA_VERSION = 3;
+export const EXPECTED_APP_SCHEMA_VERSION = 4;
 
 /** Every table the app schema creates; the health check requires RLS on each one. */
 export const APP_BACKEND_TABLES = [

@@ -61,7 +61,12 @@ module.exports = [
     // copy rows, code-template copy buttons, es/en strings) plus #600/#602/#603 on top
     // of N1. Local clean builds 830.01 / 866.74 KB; CI measures ~1.5-1.8 KB more,
     // which would cross the 832 / 869 caps.
-    limit: collaborationBuild ? "872 KB" : "835 KB",
+    // +13 KB / +13 KB (2026-10-31): Notifications plugin v1 ported from the BCR app —
+    // attendee anonymous session + push subscription client, the push hook, prompt /
+    // bell / popup, 13 ui-strings × 8 languages, and the editor's Notifications tab
+    // (organizer sign-in, compose, schedule, history). Local clean builds 843.73 /
+    // 880.37 KB; CI measures ~1.5-1.8 KB more.
+    limit: collaborationBuild ? "885 KB" : "848 KB",
   },
   {
     path: "dist/assets/*.css",

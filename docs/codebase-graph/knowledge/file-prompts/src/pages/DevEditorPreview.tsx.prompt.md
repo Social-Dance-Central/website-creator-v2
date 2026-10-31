@@ -6,10 +6,18 @@
   "path": "src/pages/DevEditorPreview.tsx",
   "purpose": "Mount EditorLayout with an in-memory sample page for DEV-only visual inspection of editor chrome without Supabase auth.",
   "confidence": "verified",
-  "reviewed_hash": "27ed4c5cb9e1",
+  "reviewed_hash": "debb96afc209",
   "symbols": {
+    "applyAppHarness": {
+      "purpose": "`?app` turns the sample page into a festival app (schedule, teams, levels, stress sessions, `?notifications` fake backend) for the dev harness.",
+      "confidence": "verified"
+    },
     "DevEditorPreview": {
       "purpose": "default export dev harness component",
+      "confidence": "verified"
+    },
+    "installFakeNotificationsBackend": {
+      "purpose": "Wraps window.fetch with an in-memory festival project + app push routes for the two fake origins (dev only).",
       "confidence": "verified"
     }
   },
@@ -19,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" blast_radius="low" current_hash="27ed4c5cb9e1" review_status="verified">
+<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" blast_radius="low" current_hash="debb96afc209" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,7 +41,8 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] buildGallerySection — Perf harness: append `?gallery=600` (optionally `&layout=masonry|grid|justified|strip` and `&fit=contain|cover`) to inject a large enhanced-gallery section so the progressive-loading / lazy-image behaviour can be eyeb… [docstring]
 - [fn] buildTicketTailorSection — Perf harness: append `?tickettailor=1` to inject a TicketTailor section below the existing sample sections (so it starts below the fold) — used to eyeball the lazy, scroll-triggered widget-script injection (useInView … [docstring]
-- [fn] applyAppHarness — App-mode harness: append `?app=1` to turn the sample into a festival app with Teams & scores on — five menu pages (one external), a Workshops page holding a Schedule with three scored teams and two days of sessions (b… [docstring]
+- [fn] installFakeNotificationsBackend — Wraps window.fetch with an in-memory festival project + app push routes for the two fake origins (dev only). [verified]
+- [fn] applyAppHarness — `?app` turns the sample page into a festival app (schedule, teams, levels, stress sessions, `?notifications` fake backend) for the dev harness. [verified]
 - [fn] buildPageMenuDemo — Real-page harness: `?page_url=<url>` replaces the sample with a page export (`{ page }`, as downloaded from the editor, or a bare page object) once it has loaded — e.g. [docstring]
 - [fn] DevEditorPreview (exported) — default export dev harness component [verified]
 <!-- AUTO:END owns -->

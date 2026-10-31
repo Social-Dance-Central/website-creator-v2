@@ -18,6 +18,8 @@ import { useAuthStore } from "@/store";
 import { EditorLanguageChip } from "./shared/EditorLanguageChip";
 import { BlogPanel } from "./panels/BlogPanel";
 import { SchedulePanel } from "./panels/schedule/SchedulePanel";
+import { NotificationsPanel } from "./panels/notifications/NotificationsPanel";
+import { isPluginEnabled } from "@/lib/public/app-plugins";
 import { SettingsPanel } from "./panels/SettingsPanel";
 import { AdvancedPanel } from "./panels/AdvancedPanel";
 import {
@@ -140,8 +142,10 @@ export function EditorSidebar({
   // App-mode sites swap the Blog tab for the Schedule tab; a persisted tab that
   // this site doesn't show is mapped onto its counterpart.
   const appMode = page?.app_mode === true;
-  const tabs = editorTabsFor(appMode);
-  const activeTab = resolveEditorTab(storedTab, appMode);
+  // The Notifications tab rides along while the plugin is on (Admin → App mode → Plugins).
+  const notificationsOn = page ? isPluginEnabled(page, "notifications") : false;
+  const tabs = editorTabsFor(appMode, notificationsOn);
+  const activeTab = resolveEditorTab(storedTab, appMode, notificationsOn);
 
   // Forwards both patch forms; panels that derive values from the page must use
   // the recipe form so they read-modify-write against the live page, not a
@@ -316,6 +320,17 @@ export function EditorSidebar({
                 <SchedulePanel page={page} storeApi={storeApi} />
               ) : (
                 <PlaceholderPanel name={t("Schedule")} />
+              )}
+            </PanelErrorBoundary>
+          </TabsContent>
+          <TabsContent value="notifications" className="m-0 px-3 py-4">
+            {/* App mode + Notifications plugin: the organizer's announcements
+                (compose, send now or schedule, history, subscribers). */}
+            <PanelErrorBoundary key={activeTab}>
+              {page ? (
+                <NotificationsPanel page={page} />
+              ) : (
+                <PlaceholderPanel name={t("Notifications")} />
               )}
             </PanelErrorBoundary>
           </TabsContent>

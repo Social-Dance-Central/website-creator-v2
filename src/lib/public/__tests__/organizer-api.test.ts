@@ -208,3 +208,43 @@ describe("attendees", () => {
     expect(new OrganizerApiError("server", 500, "x")).toBeInstanceOf(Error);
   });
 });
+
+describe("announcements (Notifications tab)", () => {
+  it("lists, creates, deletes announcements and reads push stats with the organizer token", async () => {
+    signedIn();
+    const row = { id: "n1", title: "Doors open", body: "Now", url: null, publish_at: "2026-11-27T17:00:00Z", created_at: "2026-11-27T16:00:00Z", sent_at: null, announcement_deliveries: [] };
+    const { fn, calls } = fetchMock(({ url, init }) => {
+      if (url.includes("/rest/v1/rpc/organizer_push_stats")) return json([{ subscribers: 12, stale: 1 }]);
+      if (url.includes("/rest/v1/announcements")) {
+        if (init.method === "POST") return json([{ ...row, title: (JSON.parse(init.body ?? "{}") as { title: string }).title }]);
+        if (init.method === "DELETE") return new Response(null, { status: 204 });
+        return json([row]);
+      }
+      return json({}, 404);
+    });
+    const api = createOrganizerApi(backend, { fetch: fn });
+    await expect(api.listAnnouncements()).resolves.toEqual([row]);
+    expect(calls[0]?.url).toContain("announcement_deliveries(sent,failed,finished_at)");
+    expect(calls[0]?.init.headers.Authorization).toBe("Bearer tok");
+
+    const created = await api.createAnnouncement({ title: "  Secret afterparty ", body: " Room 2 ", url: "", publish_at: "2026-11-28T01:00:00Z" });
+    expect(created.title).toBe("Secret afterparty");
+    expect(JSON.parse(calls[1]?.init.body ?? "{}")).toEqual({ title: "Secret afterparty", body: "Room 2", url: null, publish_at: "2026-11-28T01:00:00Z" });
+    await expect(api.createAnnouncement({ title: "  " })).rejects.toMatchObject({ kind: "invalid" });
+
+    await api.deleteAnnouncement("n1");
+    expect(calls.at(-1)?.url).toContain("/announcements?id=eq.n1");
+    expect(calls.at(-1)?.init.method).toBe("DELETE");
+
+    await expect(api.pushStats()).resolves.toEqual({ subscribers: 12, stale: 1 });
+    await expect(api.accessToken()).resolves.toBe("tok");
+  });
+
+  it("keeps one organizer session per storage key", () => {
+    saveOrganizerSession({ accessToken: "a", refreshToken: "r", expiresAt: 1, email: "a@fest.test" }, "sdc-organizer-session:one");
+    expect(loadOrganizerSession("sdc-organizer-session:one")?.email).toBe("a@fest.test");
+    expect(loadOrganizerSession()).toBeNull();
+    const api = createOrganizerApi(backend, { fetch: fetchMock(() => json({})).fn, storageKey: "sdc-organizer-session:one" });
+    expect(api.session?.email).toBe("a@fest.test");
+  });
+});

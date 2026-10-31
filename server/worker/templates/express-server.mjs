@@ -8,7 +8,7 @@
 // site-specific value (canonical host, canonical-host path excludes, the
 // form-notification recipient allowlist, the per-section form configs, the
 // app's live-scores URL, the app backend's public settings and the wristband
-// profile page's look)
+// profile page's look). With the Notifications plugin it also sends Web Push.
 // before shipping it as server.js. The placeholder defaults ("", [], {}) are
 // only ever seen if this file is read without going through generateServerJs.
 // Exercise changes with server/worker/templates/__tests__/scaffold.test.ts
@@ -457,6 +457,214 @@ app.get("/api/v1/app-backend/health", async function (req, res) {
   }
   if (!appBackendHealthMemo.body) return res.status(500).json({ error: "Health check failed" });
   res.json(appBackendHealthMemo.body);
+});
+
+// ---APP_PUSH_START---
+// Notifications plugin (Admin → App mode → Plugins): push notifications from THIS server
+// to the attendees' phones, with the site's own VAPID keys, through the browsers' push
+// services (standard Web Push — no third-party messaging service). Organizers write
+// announcements into the festival project from the editor's Notifications tab; this
+// server sends every announcement whose publish time has come (a minute-by-minute
+// timer, plus POST /api/v1/announcements/dispatch for "send now") and logs the result
+// in announcement_deliveries. Subscriptions the push service no longer knows (404/410)
+// are removed on the spot; other failures count up, and POST /api/v1/push/prune drops
+// the ones that failed twice. Both routes need an organizer's bearer token (verified
+// against the festival project), never a password. Self-contained (deps injected) so
+// the scaffold tests run the exact shipped code with a mocked fetch and web-push.
+const PUSH_TTL_SECONDS = 6 * 60 * 60;
+const PUSH_CONCURRENCY = 16;
+const PUSH_PAGE_SIZE = 1000;
+const PUSH_BATCH = 10;
+
+function pushConfigured(config, env) {
+  return !!(config && config.notifications === true && typeof config.url === "string" && config.url && config.anonKey && config.pushPublicKey
+    && String(env["APP_SUPABASE_SERVICE_KEY"] || "").trim() && String(env["VAPID_PRIVATE_KEY"] || "").trim());
+}
+
+function pushHeaders(key, extra) {
+  const headers = { apikey: key, Authorization: "Bearer " + key, Accept: "application/json", "Content-Type": "application/json" };
+  return Object.assign(headers, extra || {});
+}
+
+/** One time-boxed call to the festival project: { status, json, headers } (status 0 = unreachable). */
+async function pushCall(deps, url, init) {
+  try {
+    const res = await deps.fetch(url, Object.assign({ redirect: "manual", signal: AbortSignal.timeout(15000) }, init));
+    const text = (await res.text()).slice(0, 1048576);
+    let json = null;
+    try { json = text ? JSON.parse(text) : null; } catch { json = null; }
+    return { status: res.status, json: json, headers: res.headers };
+  } catch (error) {
+    return { status: 0, json: null, headers: null, error: error && error.name === "TimeoutError" ? "timeout" : "network" };
+  }
+}
+
+/** Is the bearer token a signed-in ORGANIZER of the festival project? (attendees are anonymous → false). */
+async function verifyOrganizer(config, token, deps) {
+  const value = String(token || "").trim();
+  if (!value) return { ok: false, status: 401 };
+  const r = await pushCall(deps, config.url + "/rest/v1/rpc/is_app_organizer", {
+    method: "POST",
+    headers: { apikey: config.anonKey, Authorization: "Bearer " + value, Accept: "application/json", "Content-Type": "application/json" },
+    body: "{}",
+  });
+  if (r.status === 0) return { ok: false, status: 503 };
+  if (r.status === 401) return { ok: false, status: 401 };
+  if (r.status !== 200) return { ok: false, status: 403 };
+  return r.json === true ? { ok: true } : { ok: false, status: 403 };
+}
+
+/** Every push subscription row (paged, PostgREST caps a page at 1000). */
+async function loadSubscriptions(config, serviceKey, deps) {
+  const rows = [];
+  for (let from = 0; ; from += PUSH_PAGE_SIZE) {
+    const r = await pushCall(deps, config.url + "/rest/v1/push_subscriptions?select=id,endpoint,p256dh,auth,failed_count&order=created_at.asc", {
+      headers: pushHeaders(serviceKey, { Range: from + "-" + (from + PUSH_PAGE_SIZE - 1), "Range-Unit": "items" }),
+    });
+    if (r.status !== 200 && r.status !== 206) throw new Error("subscriptions: HTTP " + r.status);
+    const page = Array.isArray(r.json) ? r.json : [];
+    rows.push(...page);
+    if (page.length < PUSH_PAGE_SIZE) return rows;
+  }
+}
+
+/** Send one announcement to every subscription; drops dead endpoints, counts the rest. */
+async function sendToAll(config, env, announcement, deps) {
+  const serviceKey = String(env["APP_SUPABASE_SERVICE_KEY"] || "").trim();
+  const vapidDetails = {
+    subject: String(env["VAPID_SUBJECT"] || "").trim() || "mailto:noreply@socialdancecentral.com",
+    publicKey: config.pushPublicKey,
+    privateKey: String(env["VAPID_PRIVATE_KEY"] || "").trim(),
+  };
+  const payload = JSON.stringify({ id: announcement.id, title: announcement.title, body: announcement.body || "", url: announcement.url || "/" });
+  const subscriptions = await loadSubscriptions(config, serviceKey, deps);
+  const summary = { total: subscriptions.length, sent: 0, failed: 0, removed: 0 };
+  let next = 0;
+  const worker = async function () {
+    while (next < subscriptions.length) {
+      const sub = subscriptions[next++];
+      try {
+        await deps.webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payload, { vapidDetails: vapidDetails, TTL: PUSH_TTL_SECONDS, urgency: "high" });
+        summary.sent += 1;
+      } catch (error) {
+        const status = error && typeof error.statusCode === "number" ? error.statusCode : 0;
+        summary.failed += 1;
+        const target = config.url + "/rest/v1/push_subscriptions?id=eq." + encodeURIComponent(sub.id);
+        if (status === 404 || status === 410) {
+          summary.removed += 1;
+          await pushCall(deps, target, { method: "DELETE", headers: pushHeaders(serviceKey, { Prefer: "return=minimal" }) });
+        } else {
+          await pushCall(deps, target, { method: "PATCH", headers: pushHeaders(serviceKey, { Prefer: "return=minimal" }), body: JSON.stringify({ failed_count: (Number(sub.failed_count) || 0) + 1 }) });
+        }
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(PUSH_CONCURRENCY, subscriptions.length) }, worker));
+  return summary;
+}
+
+/**
+ * Send every announcement whose publish_at has come and that no one sent yet. Each one
+ * is claimed first (sent_at set only where still null, representation returned), so two
+ * server instances never send the same announcement twice.
+ */
+async function dispatchDueAnnouncements(config, env, deps) {
+  const serviceKey = String(env["APP_SUPABASE_SERVICE_KEY"] || "").trim();
+  const nowIso = new Date(deps.now ? deps.now() : Date.now()).toISOString();
+  const due = await pushCall(deps, config.url + "/rest/v1/announcements?select=id,title,body,url,publish_at&sent_at=is.null&publish_at=lte." + encodeURIComponent(nowIso) + "&order=publish_at.asc&limit=" + PUSH_BATCH, {
+    headers: pushHeaders(serviceKey),
+  });
+  if (due.status !== 200 || !Array.isArray(due.json)) return { ok: false, error: due.status === 0 ? due.error : "http_" + due.status, results: [] };
+  const results = [];
+  for (const announcement of due.json) {
+    const claim = await pushCall(deps, config.url + "/rest/v1/announcements?id=eq." + encodeURIComponent(announcement.id) + "&sent_at=is.null", {
+      method: "PATCH",
+      headers: pushHeaders(serviceKey, { Prefer: "return=representation" }),
+      body: JSON.stringify({ sent_at: nowIso }),
+    });
+    if (claim.status !== 200 || !Array.isArray(claim.json) || claim.json.length === 0) continue;
+    let summary;
+    try {
+      summary = await sendToAll(config, env, announcement, deps);
+    } catch (error) {
+      summary = { total: 0, sent: 0, failed: 0, removed: 0, error: error && error.message ? error.message : "send failed" };
+    }
+    await pushCall(deps, config.url + "/rest/v1/announcement_deliveries", {
+      method: "POST",
+      headers: pushHeaders(serviceKey, { Prefer: "resolution=merge-duplicates,return=minimal" }),
+      body: JSON.stringify({ announcement_id: announcement.id, sent: summary.sent, failed: summary.failed, finished_at: new Date().toISOString() }),
+    });
+    results.push({ id: announcement.id, title: announcement.title, total: summary.total, sent: summary.sent, failed: summary.failed, removed: summary.removed });
+  }
+  return { ok: true, results: results };
+}
+
+/** Drop subscriptions that failed the last two sends; answer with what is left. */
+async function pruneSubscriptions(config, env, deps) {
+  const serviceKey = String(env["APP_SUPABASE_SERVICE_KEY"] || "").trim();
+  const gone = await pushCall(deps, config.url + "/rest/v1/push_subscriptions?failed_count=gte.2&select=id", {
+    method: "DELETE",
+    headers: pushHeaders(serviceKey, { Prefer: "return=representation" }),
+  });
+  if (gone.status !== 200) return { ok: false, error: gone.status === 0 ? gone.error : "http_" + gone.status };
+  const left = await pushCall(deps, config.url + "/rest/v1/push_subscriptions?select=id", {
+    headers: pushHeaders(serviceKey, { Range: "0-0", "Range-Unit": "items", Prefer: "count=exact" }),
+  });
+  const range = left.headers && typeof left.headers.get === "function" ? left.headers.get("content-range") || "" : "";
+  const remaining = /\/(\d+)$/.test(range) ? Number(/\/(\d+)$/.exec(range)[1]) : null;
+  return { ok: true, removed: Array.isArray(gone.json) ? gone.json.length : 0, remaining: remaining };
+}
+// ---APP_PUSH_END---
+
+const PUSH_ON = pushConfigured(APP_BACKEND, process.env);
+let webpushLib = null;
+if (PUSH_ON) {
+  try { webpushLib = (await import("web-push")).default; } catch (error) { console.error("[push] web-push unavailable:", error && error.message); }
+}
+const pushDeps = { fetch: fetch, webpush: webpushLib };
+let dispatchPending = null;
+function runDispatch() {
+  if (!PUSH_ON || !webpushLib) return Promise.resolve({ ok: false, error: "not_configured", results: [] });
+  if (!dispatchPending) {
+    dispatchPending = dispatchDueAnnouncements(APP_BACKEND, process.env, pushDeps)
+      .catch(function (error) { return { ok: false, error: error && error.message ? error.message : "failed", results: [] }; })
+      .finally(function () { dispatchPending = null; });
+  }
+  return dispatchPending;
+}
+if (PUSH_ON && webpushLib) {
+  // Scheduled announcements: checked every minute; the first pass shortly after boot.
+  setTimeout(function () { runDispatch().catch(function () {}); }, 10000).unref();
+  setInterval(function () { runDispatch().catch(function () {}); }, 60000).unref();
+}
+// The editor calls these cross-origin with the organizer's bearer token: allow the preflight.
+function pushCors(req, res, next) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Max-Age", "600");
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method === "OPTIONS") return res.status(204).end();
+  next();
+}
+async function organizerOnly(req, res) {
+  if (!PUSH_ON) { res.status(404).json({ error: "Notifications are not enabled on this site." }); return false; }
+  if (healthRateLimited(req.ip)) { res.status(429).json({ error: "Too many requests" }); return false; }
+  const auth = String(req.headers.authorization || "");
+  const token = auth.indexOf("Bearer ") === 0 ? auth.slice(7) : "";
+  const who = await verifyOrganizer(APP_BACKEND, token, pushDeps);
+  if (!who.ok) { res.status(who.status).json({ error: who.status === 401 ? "Sign in as an organizer." : who.status === 403 ? "Only organizers can do this." : "The festival project could not be reached." }); return false; }
+  return true;
+}
+app.options("/api/v1/announcements/dispatch", pushCors);
+app.post("/api/v1/announcements/dispatch", pushCors, async function (req, res) {
+  if (!(await organizerOnly(req, res))) return;
+  res.json(await runDispatch());
+});
+app.options("/api/v1/push/prune", pushCors);
+app.post("/api/v1/push/prune", pushCors, async function (req, res) {
+  if (!(await organizerOnly(req, res))) return;
+  res.json(await pruneSubscriptions(APP_BACKEND, process.env, pushDeps));
 });
 
 // Wristband profiles (app backend schema 2). The QR code printed on a festival

@@ -62,6 +62,8 @@
 - <- src/components/editor/panels/FooterInfoEditor.tsx::OpeningHoursField (calls, medium)
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx::LanguageSwitcherAppearance (calls, medium)
 - <- src/components/editor/panels/NavbarEditor.tsx::NavbarEditor (calls, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::OrganizerSignIn (calls, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::Workspace (calls, medium)
 - <- src/components/editor/panels/pages/page-title-group.tsx::buildPageTitleGroup (calls, medium)
 - <- src/components/editor/panels/schedule/InstagramExport.tsx::InstagramExport (calls, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
@@ -80,9 +82,7 @@
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx::EnhancedGalleryEditor (calls, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx::FormEditor (calls, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx::SortableField (calls, medium)
-- <- src/components/editor/section-editors/GalleryUploadTile.tsx::GalleryUploadTile (calls, medium)
-- <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
-- …and 81 more — query the graph parts for the full list
+- …and 84 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

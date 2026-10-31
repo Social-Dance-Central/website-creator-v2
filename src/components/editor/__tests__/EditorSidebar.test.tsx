@@ -121,6 +121,22 @@ describe("EditorSidebar", () => {
       expect(screen.getByText("No schedule yet")).toBeInTheDocument();
     });
 
+    it("adds a Notifications tab after Schedule while the plugin is on, and lands on its panel", async () => {
+      useUIStore.setState({ activeTab: "notifications" });
+      renderSidebar(makePage({ app_mode: true, app_notifications: true }));
+      const tabs = screen.getAllByRole("tab").map((t) => t.textContent);
+      expect(tabs.indexOf("Notifications")).toBe(tabs.indexOf("Schedule") + 1);
+      // No app backend on this page: the panel points to Admin → App backend.
+      expect(await screen.findByText("Set up the app backend first")).toBeInTheDocument();
+    });
+
+    it("shows no Notifications tab while the plugin is off, mapping a persisted one onto Schedule", () => {
+      useUIStore.setState({ activeTab: "notifications" });
+      renderSidebar(makePage({ app_mode: true }));
+      expect(screen.queryByRole("tab", { name: "Notifications" })).not.toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: "Schedule" })).toHaveAttribute("aria-selected", "true");
+    });
+
     it("falls back to the Blog panel when app mode is off but Schedule was persisted", () => {
       useUIStore.setState({ activeTab: "schedule" });
       renderSidebar(makePage());

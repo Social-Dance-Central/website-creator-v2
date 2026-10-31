@@ -56,7 +56,9 @@ Mounted by PageChrome when app mode is on and its Install banner setting (app_in
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/notifications/NotificationPrompt.tsx::installBannerShowing (calls, medium)
 - <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
+- <- src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
 - <- src/components/public/PageChrome.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

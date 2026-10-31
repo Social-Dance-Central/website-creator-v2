@@ -36,9 +36,9 @@ export interface OrganizerSession {
 
 export const ORGANIZER_SESSION_KEY = "sdc-organizer-session";
 
-export function loadOrganizerSession(): OrganizerSession | null {
+export function loadOrganizerSession(key = ORGANIZER_SESSION_KEY): OrganizerSession | null {
   try {
-    const raw = localStorage.getItem(ORGANIZER_SESSION_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<OrganizerSession>;
     if (typeof parsed.accessToken !== "string" || typeof parsed.refreshToken !== "string" || typeof parsed.email !== "string") return null;
@@ -48,10 +48,10 @@ export function loadOrganizerSession(): OrganizerSession | null {
   }
 }
 
-export function saveOrganizerSession(session: OrganizerSession | null): void {
+export function saveOrganizerSession(session: OrganizerSession | null, key = ORGANIZER_SESSION_KEY): void {
   try {
-    if (session) localStorage.setItem(ORGANIZER_SESSION_KEY, JSON.stringify(session));
-    else localStorage.removeItem(ORGANIZER_SESSION_KEY);
+    if (session) localStorage.setItem(key, JSON.stringify(session));
+    else localStorage.removeItem(key);
   } catch {
     /* private mode: the session lasts the page */
   }
@@ -89,6 +89,37 @@ export interface Attendee {
   updated_at: string;
 }
 
+/** An announcement row with its delivery log (Notifications plugin). */
+export interface Announcement {
+  id: string;
+  title: string;
+  body: string | null;
+  url: string | null;
+  /** ISO; in the future = scheduled. */
+  publish_at: string;
+  created_at: string;
+  /** Set by the app server once the push fan-out ran. */
+  sent_at: string | null;
+  announcement_deliveries: { sent: number; failed: number; finished_at: string | null }[] | null;
+}
+
+/** What an organizer writes (the app server owns created_by and sent_at). */
+export interface AnnouncementInput {
+  title: string;
+  body?: string | null;
+  url?: string | null;
+  /** ISO; omitted = now. */
+  publish_at?: string;
+}
+
+/** organizer_push_stats(): subscribed phones and the ones that keep failing. */
+export interface PushStats {
+  subscribers: number;
+  stale: number;
+}
+
+const ANNOUNCEMENT_COLUMNS = "id,title,body,url,publish_at,created_at,sent_at,announcement_deliveries(sent,failed,finished_at)";
+
 /** The columns organizers write. */
 export type AttendeeInput = Partial<Pick<Attendee, "name" | "email" | "ticket_id" | "wristband_id" | "profile_public" | "photo_url" | "bio" | "instagram" | "website" | "notes">>;
 
@@ -100,6 +131,8 @@ const TIMEOUT_MS = 15000;
 interface Deps {
   fetch?: typeof fetch;
   now?: () => number;
+  /** localStorage key of the session (default ORGANIZER_SESSION_KEY; the editor scopes it per festival project). */
+  storageKey?: string;
 }
 
 type Json = Record<string, unknown>;
@@ -140,12 +173,13 @@ function errorFrom(status: number, body: unknown, fallback: string): OrganizerAp
 export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
   const doFetch = deps.fetch ?? ((input, init) => fetch(input, init));
   const now = deps.now ?? (() => Date.now());
-  let session: OrganizerSession | null = loadOrganizerSession();
+  const storageKey = deps.storageKey ?? ORGANIZER_SESSION_KEY;
+  let session: OrganizerSession | null = loadOrganizerSession(storageKey);
   const listeners = new Set<(session: OrganizerSession | null) => void>();
 
   const setSession = (next: OrganizerSession | null) => {
     session = next;
-    saveOrganizerSession(next);
+    saveOrganizerSession(next, storageKey);
     for (const listener of listeners) listener(next);
   };
 
@@ -242,6 +276,43 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
      * Every attendee, by name. Also the organizer check: a signed-in address that is
      * not listed in app_organizers sees an empty list, which the UI reports as such.
      */
+    /** A fresh access token for the app's own server (announcement dispatch, prune). */
+    async accessToken(): Promise<string> {
+      return (await ensureFresh()).accessToken;
+    },
+
+    /** Newest 50 announcements (scheduled ones included) with their delivery logs. */
+    async listAnnouncements(): Promise<Announcement[]> {
+      const { data } = await rest(`/announcements?select=${ANNOUNCEMENT_COLUMNS}&order=publish_at.desc&limit=50`);
+      return Array.isArray(data) ? (data as Announcement[]) : [];
+    },
+
+    async createAnnouncement(input: AnnouncementInput): Promise<Announcement> {
+      const title = input.title.trim();
+      if (!title) throw new OrganizerApiError("invalid", 400, "Enter a title.");
+      const body: Record<string, unknown> = { title, body: input.body?.trim() || null, url: input.url?.trim() || null };
+      if (input.publish_at) body.publish_at = input.publish_at;
+      const { data } = await rest(`/announcements?select=${ANNOUNCEMENT_COLUMNS}`, {
+        method: "POST",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify(body),
+      });
+      const row = Array.isArray(data) ? (data[0] as Announcement | undefined) : undefined;
+      if (!row) throw new OrganizerApiError("server", 200, "The announcement was not returned.");
+      return row;
+    },
+
+    async deleteAnnouncement(id: string): Promise<void> {
+      await rest(`/announcements?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+    },
+
+    async pushStats(): Promise<PushStats> {
+      const { data } = await rest("/rpc/organizer_push_stats", { method: "POST", body: "{}" });
+      const row = Array.isArray(data) ? (data[0] as Partial<PushStats> | undefined) : undefined;
+      const count = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" ? Number(v) || 0 : 0);
+      return { subscribers: count(row?.subscribers), stale: count(row?.stale) };
+    },
+
     async listAttendees(): Promise<Attendee[]> {
       const all: Attendee[] = [];
       for (let from = 0; ; from += PAGE_SIZE) {

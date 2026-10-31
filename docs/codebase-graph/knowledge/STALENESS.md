@@ -11,7 +11,7 @@
 > carry no `reviewed_hash`, never go stale, and are excluded from the counts below. `--stamp` on a test path is
 > a no-op. Their purposes are still gated by the empty-purpose ratchet.
 
-**578** verified · **0** stale (allowed 0) · **0** unreviewed (allowed 0) · 578 tracked files (+ 422 untracked test files = 1000 total)
+**585** verified · **0** stale (allowed 0) · **0** unreviewed (allowed 0) · 585 tracked files (+ 428 untracked test files = 1013 total)
 **Semantic debt:** 0 empty purposes (allowed 0) · 0 import cycles (allowed 0)
 
 ## Stale
