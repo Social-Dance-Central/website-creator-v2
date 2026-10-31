@@ -6,7 +6,7 @@
   "path": "server/collab/collab-server.ts",
   "purpose": "Construct the Hocuspocus server with version fencing, fail-closed auth (authenticated-only per-user/page connect throttling — no pre-auth IP-keyed connect limiter, reverted H2), bounded HTTP/socket traffic, durability recovery, readiness, and publish flush.",
   "confidence": "verified",
-  "reviewed_hash": "c2103d7eca03",
+  "reviewed_hash": "9d97f52084dd",
   "symbols": {
     "authenticatedPresence": {
       "purpose": "Derive a trusted awareness identity from a server-validated Supabase user, including a safe display name and deterministic palette color.",
@@ -45,7 +45,7 @@
       "confidence": "verified"
     },
     "makeBeforeHandleMessage": {
-      "purpose": "Periodically revalidate the authenticated token and user_can_edit_page grant before accepting another inbound message, closing revoked sessions fail-closed.",
+      "purpose": "Periodically revalidate the authenticated token and user_can_edit_page grant before accepting another inbound message, closing revoked sessions fail-closed, and re-resolve the admin role (SEC-PUB-6) onto both the hook context and the connection's own context.",
       "confidence": "verified"
     },
     "makeFlushHandler": {
@@ -69,7 +69,7 @@
       "confidence": "verified"
     },
     "makeOnTokenSync": {
-      "purpose": "Validate a refreshed provider token and replace the cached connection identity and authorization timestamp.",
+      "purpose": "Validate a refreshed provider token and replace the cached connection identity and authorization timestamp; mirrors the freshly resolved admin role onto the Hocuspocus connection's own context.",
       "confidence": "verified"
     },
     "makeRateLimitedAuthorize": {
@@ -103,7 +103,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="c2103d7eca03" review_status="verified">
+<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="9d97f52084dd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -129,14 +129,16 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - [fn] repairAuthorityMetadata — Keep server-owned generation/schema metadata out of client control. [docstring]
 - [fn] makeOnChangeValidateAuthority (exported) — Close a client that attempted to mutate server-owned Y.Doc metadata. [docstring]
 - [class] UnauthorizedError — Generic auth-failure error thrown by onAuthenticate/makeFlushHandler; carries no internal detail — the real reason is logged server-side only. [verified]
+- [fn] resolveIsAdmin — Resolve whether `userId` is an SDC admin (`user_roles`), for the admin-only page fields (admin-only-fields.ts). [docstring]
+- [fn] applyAdminRole — Copy a freshly resolved admin role onto the connection's context. [docstring]
 - [fn] makeAuthorizePage (exported) — Build the `onAuthenticate` gate. [docstring]
 - [fn] makeOnAuthenticate (exported) — Build the onAuthenticate gate: validate the room UUID, validate the token via client.auth.getUser (never trust claims unvalidated), then authorize via the SECURITY DEFINER user_can_edit_page RPC. Fails closed on any step. [verified]
 - [fn] deriveClientKey (exported) — Derive a rate-limit key from an inbound connection/request's client IP: trust the Railway-edge-overwritten X-Real-IP header only when trustRailwayProxy is true, else use the socket peer, else fall back to a shared "unknown" bucket. Used only by makeOnRequest's HTTP session/flush rate limiting — the websocket connect path is throttled per authenticated user/page instead (see makeRateLimitedAuthorize); a pre-auth IP-keyed connect throttle was tried and reverted (H2) because X-Real-IP is the shared Cloudflare edge IP behind the Cloudflare→Railway proxy chain, collapsing every user into one bucket. [verified]
 - [fn] makeRateLimitedAuthorize (exported) — Bound authenticated websocket room joins per `${userId}:${pageId}` AFTER authorize() succeeds and before room allocation, throttling a genuine per-user reconnect storm without punishing unrelated users. NOTE: a pre-auth, IP-keyed connect throttle ahead of authorize() was tried (H2) but reverted — behind the Cloudflare→Railway proxy chain X-Real-IP is the shared Cloudflare edge IP, so every user collapsed into one bucket and legitimate collab connects were rejected in prod ("Failed to load page"); unauthenticated-flood protection belongs at the edge (Cloudflare WS rate limiting) instead. [verified]
-- [fn] makeBeforeHandleMessage (exported) — Periodically revalidate the authenticated token and user_can_edit_page grant before accepting another inbound message, closing revoked sessions fail-closed. [verified]
+- [fn] makeBeforeHandleMessage (exported) — Periodically revalidate the authenticated token and user_can_edit_page grant before accepting another inbound message, closing revoked sessions fail-closed, and re-resolve the admin role (SEC-PUB-6) onto both the hook context and the connection's own context. [verified]
 - [fn] makeBeforeHandleAwareness (exported) — Sanitize inbound awareness so a connection can only ever present its OWN authenticated identity — WITHOUT closing the socket and WITHOUT dropping a legitimate presence frame. [docstring]
 - [fn] makeActiveConnectionReauthorization (exported) — Reauthorize idle sockets too, so revoked users cannot keep receiving peers' updates. [docstring]
-- [fn] makeOnTokenSync (exported) — Validate a refreshed provider token and replace the cached connection identity and authorization timestamp. [verified]
+- [fn] makeOnTokenSync (exported) — Validate a refreshed provider token and replace the cached connection identity and authorization timestamp; mirrors the freshly resolved admin role onto the Hocuspocus connection's own context. [verified]
 - [fn] makeOnLoadDocument (exported) — Build onLoadDocument: hydrate the room's Y.Doc in place via Y.applyUpdate from the injected load fn (C3a loadOrHydrateYDoc). [verified]
 - [fn] createPageOperationSerializer (exported) — Serialize every durable operation for a page, including store hooks and publish flushes. [docstring]
 - [fn] makeOnStoreDocument (exported) — Persist the full encoded Y.Doc first with bounded backoff; exhausted failures are broadcast and rethrown so Hocuspocus retains the document, while later projection failures remain non-fatal. [verified]
@@ -190,6 +192,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - The authenticated `/api/session` bootstrap resolves the authority epoch + Y.Doc schema (via the injected `resolveSessionAuthority`, defaulting to the same-named `document-persistence` fn) before a provider opens a room. The warm path reads the epoch from the indexed `authority_epoch` column WITHOUT loading/decoding the whole Y.Doc; a cold or stale-schema page still falls through to a full hydrate/activate/migrate. This shape must be preserved — a stale-schema page MUST take the fallthrough or the client would receive a pre-migration epoch and loop reconnecting. Room names are `<page UUID>:<epoch>:v<schema>`; older/newer wire formats are rejected before authentication so incompatible CRDT models never exchange updates.
 - Authentication fails closed: parse the generation room, validate the token server-side, authorize through `user_can_edit_page`, then compare the active epoch. Specific failure reasons stay server-side.
 - `beforeHandleMessage` repeats token validation and `user_can_edit_page` after `COLLAB_REAUTHORIZE_MS`; an independent per-socket timer applies the same check to idle sessions so revoked users stop receiving peer updates. The lifecycle requests a fresh provider token immediately and periodically, and `onTokenSync` accepts only server-validated replacements before updating the timer's cached context.
+- The admin role (`isAdmin`, read by the admin-only-fields guard from the transaction origin's `connection.context`) is resolved by `resolveIsAdmin` at authentication AND on every reauthorization (SEC-PUB-6), so a demoted admin loses admin-field rights on a live connection. A failed/timed-out lookup resolves to non-admin without revoking edit access. Hocuspocus keeps the ORIGINAL context object on `connection.context` while a token sync gives hooks a new one, so `applyAdminRole` writes both; the idle reauthorization timer therefore passes the connection through.
 - Authentication derives presence id/name/color from the validated Supabase user. `beforeHandleAwareness` SANITIZES rather than closes, and NEVER drops a legitimate frame — both failure modes were shipped and reverted. A thrown awareness hook makes Hocuspocus close the socket, and because the browser Y.Doc keeps its clientID across auto-reconnect a close loops into a connect→close→reconnect storm; and clients here emit MULTI-ID awareness frames as the steady state (a stable client ID plus a rotating one), so any "ambiguous ⇒ drop" heuristic drops every frame and the room never accumulates presence (empty collaborator banner). The hook therefore only strips client IDs owned by ANOTHER live connection (anti-hijack — a client can't overwrite a peer's presence) and OVERWRITES the client-supplied `user` on every remaining state with this connection's authenticated identity (anti-forge — a client can't present as a different user); it never throws and never drops a non-foreign state. It only delete()s or set()s keys already in the frame, so it can't add a meta-less key that would make `encodeAwarenessUpdate` throw. `derivePresenceList` dedupes by user id on the client, so the several client IDs one connection carries collapse to a single avatar. Deleting/replacing in the states map is honoured because Hocuspocus re-encodes the update from that map after the hook. Server-internal awareness writes with no connection context pass through.
 - The websocket server caps one inbound frame at 16 MiB by default (`DEFAULT_MAX_WEBSOCKET_PAYLOAD_BYTES`); callers may lower or raise the explicit `maxPayloadBytes` option (index.ts wires it from `COLLAB_MAX_WEBSOCKET_PAYLOAD_BYTES`). If a page's initial full Y.Doc sync exceeds this, `ws` rejects the frame and closes the socket (1009) before anything persists — the page silently cannot save, so the cap must exceed the largest legitimate doc.
 - Keepalive: an `unref()`'d interval broadcasts a no-op stateless payload (`COLLAB_KEEPALIVE_PAYLOAD`, `{type:"keepalive"}` — deliberately NOT `sync-health`, so the client ignores it) to every live room every `COLLAB_KEEPALIVE_INTERVAL_MS` (20s). Hocuspocus sends no application ping, and a HocuspocusProvider force-reconnects after 30s of receiving nothing; the sub-30s keepalive keeps an idle/solo editor's socket from idle-reconnecting (a sync-status flicker + a fresh Y.Doc clientID each reconnect). `sweepCollabKeepalive` is a pure exported helper; a room throwing mid-teardown never aborts the sweep. (Independent: the server still reaps a client that has SENT nothing for `timeout`=60s.)

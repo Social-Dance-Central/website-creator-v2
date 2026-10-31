@@ -40,7 +40,7 @@ import {
   persistYDoc,
   resolveSessionAuthority,
 } from "./document-persistence.js";
-import { guardAdminOnlyFields } from "./admin-only-fields.js";
+import { AUTHORITY_REPAIR_ORIGIN, guardAdminOnlyFields } from "./admin-only-fields.js";
 import { projectYDocToNormalized, type ProjectionResult } from "./projection.js";
 import { captureCollabOnce } from "./telemetry.js";
 import { getLogger } from "../shared/logger.js";
@@ -449,7 +449,7 @@ function repairAuthorityMetadata(
   document.transact(() => {
     authority.set(AUTHORITY_EPOCH_KEY, room.authorityEpoch);
     authority.set(AUTHORITY_SCHEMA_KEY, CURRENT_YDOC_SCHEMA_VERSION);
-  }, "server-authority-repair");
+  }, AUTHORITY_REPAIR_ORIGIN);
   return initialized ? "initialized" : "repaired";
 }
 
@@ -480,6 +480,55 @@ class UnauthorizedError extends Error {
   constructor() {
     super("Unauthorized");
     this.name = "UnauthorizedError";
+  }
+}
+
+/**
+ * Resolve whether `userId` is an SDC admin (`user_roles`), for the admin-only
+ * page fields (admin-only-fields.ts). Never throws: a failed or timed-out lookup
+ * resolves to `false` (fail closed to a non-admin; editing rights are separate).
+ * Used at authentication and again on every periodic reauthorization, so a
+ * demoted admin loses admin-field rights on a live connection.
+ */
+async function resolveIsAdmin(
+  client: SupabaseClient,
+  ids: { pageId: string; userId: string },
+  operationTimeoutMs: number,
+): Promise<boolean> {
+  const log = getLogger();
+  try {
+    const { data, error } = await withServerDeadline(
+      (signal) => executeAbortableQuery(
+        client.from("user_roles").select("role").eq("user_id", ids.userId).eq("role", "admin").maybeSingle(),
+        signal,
+      ),
+      operationTimeoutMs,
+      "admin role lookup",
+    ) as { data: unknown; error: { message: string } | null };
+    if (error) log.warn({ ...ids, err: error.message }, "collab admin role lookup failed");
+    return !error && data != null;
+  } catch (err) {
+    log.warn({ ...ids, err }, "collab admin role lookup threw");
+    return false;
+  }
+}
+
+/**
+ * Copy a freshly resolved admin role onto the connection's context. Hocuspocus
+ * keeps the context object the connection was created with on
+ * `connection.context` (what the admin-field guard reads from the transaction
+ * origin), while a token sync swaps the hook payload's context for a new object;
+ * update both so the guard sees the current role.
+ */
+function applyAdminRole(
+  context: CollabContext,
+  connection: { context?: unknown } | undefined,
+  isAdmin: boolean,
+): void {
+  context.isAdmin = isAdmin;
+  const live = connection?.context;
+  if (typeof live === "object" && live !== null && live !== context) {
+    (live as { isAdmin?: unknown }).isAdmin = isAdmin;
   }
 }
 
@@ -571,21 +620,7 @@ export function makeAuthorizePage(deps: {
 
     // d. Admin role, for the admin-only page fields (admin-only-fields.ts). Fails
     // closed to a non-admin: the connection is still allowed to edit the page.
-    let isAdmin = false;
-    try {
-      const { data, error } = await withServerDeadline(
-        (signal) => executeAbortableQuery(
-          client.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle(),
-          signal,
-        ),
-        operationTimeoutMs,
-        "admin role lookup",
-      ) as { data: unknown; error: { message: string } | null };
-      if (error) log.warn({ pageId, userId, err: error.message }, "collab admin role lookup failed");
-      isAdmin = !error && data != null;
-    } catch (err) {
-      log.warn({ pageId, userId, err }, "collab admin role lookup threw");
-    }
+    const isAdmin = await resolveIsAdmin(client, { pageId, userId }, operationTimeoutMs);
 
     // e. Success — attach the authenticated user to the connection context.
     log.info({ pageId, userId, isAdmin }, "collab page auth granted");
@@ -699,7 +734,7 @@ export function makeBeforeHandleMessage(deps: {
   return async function beforeHandleMessage(payload: {
     documentName: string;
     context: CollabContext;
-    connection?: { close: (event?: CloseEvent) => void };
+    connection?: { close: (event?: CloseEvent) => void; context?: unknown };
   }): Promise<void> {
     const { documentName, context } = payload;
     if (rateLimiter) {
@@ -746,6 +781,13 @@ export function makeBeforeHandleMessage(deps: {
         "authority revalidation",
       );
       if (activeEpoch !== context.authorityEpoch) throw new UnauthorizedError();
+      // Re-resolve the admin role too (SEC-PUB-6): a demoted admin must lose the
+      // admin-only page fields on a live connection, not keep them until reconnect.
+      applyAdminRole(
+        context,
+        payload.connection,
+        await resolveIsAdmin(client, { pageId: context.pageId, userId: context.userId }, operationTimeoutMs),
+      );
       context.authorizedAt = checkedAt;
     } catch (err) {
       getLogger().warn(
@@ -838,6 +880,8 @@ export function makeActiveConnectionReauthorization(
     connection: {
       close: (event?: CloseEvent) => void;
       requestToken?: () => void;
+      /** Hocuspocus's own context object (read by the admin-field guard). */
+      context?: unknown;
     };
     timer: ReturnType<typeof setInterval>;
     lastTokenRequestAt: number;
@@ -869,6 +913,7 @@ export function makeActiveConnectionReauthorization(
         void reauthorize({
           documentName: record.documentName,
           context: record.context,
+          connection: record.connection,
         }).catch(() => {
           clearInterval(timer);
           active.delete(payload.socketId);
@@ -900,8 +945,12 @@ export function makeOnTokenSync(
     token: string;
     documentName: string;
     socketId: string;
+    connection?: { context?: unknown };
   }): Promise<CollabContext> {
     const context = await authorize({ token: payload.token, documentName: payload.documentName });
+    // The fresh context carries a freshly resolved admin role; mirror it onto the
+    // connection's own context, which the admin-field guard reads.
+    applyAdminRole(context, payload.connection, context.isAdmin);
     onAuthorized?.(payload.socketId, context);
     return context;
   };

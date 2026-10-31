@@ -55,6 +55,7 @@
 - <- server/collab/collab-server.ts::makeOnStoreDocument (calls, medium)
 - <- server/collab/collab-server.ts::makePersistenceRecoveryScheduler (calls, medium)
 - <- server/collab/collab-server.ts::makeRateLimitedAuthorize (calls, medium)
+- <- server/collab/collab-server.ts::resolveIsAdmin (calls, medium)
 - <- server/collab/index.ts (calls, medium)
 - <- server/collab/index.ts::assertShutdownGrace (calls, medium)
 - <- server/collab/index.ts::main (calls, medium)
@@ -83,8 +84,7 @@
 - <- server/worker/index.ts::startHealthServer (calls, medium)
 - <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
 - <- server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
-- <- server/worker/jobs/push-to-github.ts::handlePushToGitHub (calls, medium)
-- …and 44 more — query the graph parts for the full list
+- …and 45 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
