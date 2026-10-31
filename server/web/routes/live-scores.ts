@@ -21,9 +21,13 @@ const router = Router();
 const liveScoresSchema = z.object({
   pageId: z.guid(),
   /** Team id → points (the Schedule section's `teams[].points`). */
+  // Public-ish body of up to 10mb: check the key count against `unknown` (which never
+  // fails per entry) and only `pipe` into the real schema once in bounds, so a huge map
+  // of invalid values cannot build a per-entry issue list (same idiom as forms.ts).
   points: z
-    .record(z.string().min(1).max(80), z.number().min(-1e9).max(1e9))
-    .refine((points) => Object.keys(points).length <= 200, "Too many teams"),
+    .record(z.string(), z.unknown())
+    .refine((points) => Object.keys(points).length <= 200, "Too many teams")
+    .pipe(z.record(z.string().min(1).max(80), z.number().min(-1e9).max(1e9))),
 });
 
 /** Short edge/browser cache: phones poll through server.js, which busts it every 10s. */

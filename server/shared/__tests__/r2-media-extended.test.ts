@@ -57,6 +57,11 @@ vi.mock("@aws-sdk/s3-request-presigner", () => ({
 const mockFetch = vi.fn();
 vi.stubGlobal("fetch", mockFetch);
 
+const { warnSpy } = vi.hoisted(() => ({ warnSpy: vi.fn() }));
+vi.mock("../logger.js", () => ({
+  getLogger: () => ({ warn: warnSpy, info: vi.fn(), error: vi.fn(), debug: vi.fn() }),
+}));
+
 import {
   getMediaObject,
   getMediaObjectStream,
@@ -278,6 +283,51 @@ describe("purgeMediaCdnCache: credentials present", () => {
     await expect(
       purgeMediaCdnCache(["https://cdn.example.com/vid.mp4"]),
     ).resolves.toBeUndefined();
+  });
+
+  it("aborts a hung Cloudflare call after the per-batch timeout and carries on (SEC-PUB-4)", async () => {
+    // AbortSignal.timeout is not driven by vitest's fake timers, so hand out
+    // controllable signals and record the requested budget.
+    const controllers: AbortController[] = [];
+    const timeoutSpy = vi.spyOn(AbortSignal, "timeout").mockImplementation(() => {
+      const controller = new AbortController();
+      controllers.push(controller);
+      return controller.signal;
+    });
+    try {
+      // A fetch that never settles on its own: only the abort signal can end it.
+      mockFetch.mockImplementation(
+        (_url: string, init: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            init.signal?.addEventListener("abort", () => { reject(new Error("aborted")); });
+          }),
+      );
+      const urls = Array.from({ length: 31 }, (_, i) => `https://cdn.example.com/${String(i)}.webp`);
+      const done = purgeMediaCdnCache(urls);
+
+      await vi.waitFor(() => { expect(mockFetch).toHaveBeenCalledTimes(1); });
+      expect(timeoutSpy).toHaveBeenCalledWith(10_000);
+      controllers[0]?.abort(new Error("timed out")); // first batch times out...
+      await vi.waitFor(() => { expect(mockFetch).toHaveBeenCalledTimes(2); }); // ...the next still runs
+      controllers[1]?.abort(new Error("timed out"));
+      await expect(done).resolves.toBeUndefined();
+      expect(warnSpy).toHaveBeenCalledWith(expect.objectContaining({ err: expect.anything() }), "CDN purge failed");
+    } finally {
+      timeoutSpy.mockRestore();
+      mockFetch.mockReset();
+    }
+  });
+
+  it("truncates a huge error body in the log", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: false,
+      status: 500,
+      text: () => Promise.resolve("x".repeat(100_000)),
+    });
+    await purgeMediaCdnCache(["https://cdn.example.com/vid.mp4"]);
+    const call = warnSpy.mock.calls.find((c) => c[1] === "CDN purge returned non-OK response");
+    expect(call).toBeDefined();
+    expect((call?.[0] as { body: string }).body).toHaveLength(500);
   });
 });
 
