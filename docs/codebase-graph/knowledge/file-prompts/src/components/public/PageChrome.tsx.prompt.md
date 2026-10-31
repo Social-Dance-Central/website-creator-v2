@@ -6,7 +6,7 @@
   "path": "src/components/public/PageChrome.tsx",
   "purpose": "Compose public-page providers, theme variables, navigation, one main landmark, footer, language controls and tracker-gated consent UI.",
   "confidence": "verified",
-  "reviewed_hash": "73aeb2457eca",
+  "reviewed_hash": "1c027e8fdcdf",
   "symbols": {
     "PageChrome": {
       "purpose": "Render the shared public-page shell around host-owned content and CTA slots, preserving supplied navigation and language context.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="73aeb2457eca" review_status="verified">
+<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="1c027e8fdcdf" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,6 +44,7 @@
 - -> src/components/public/navigation/AppHeader.tsx::AppHeader (calls, medium)
 - -> src/components/public/navigation/header-actions-slot.tsx::HeaderActionsSlotProvider (calls, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
+- -> src/components/public/notifications/AppNotifications.tsx::AppNotifications (calls, medium)
 - -> src/components/public/PreviewNavContext.tsx (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (calls, medium)
 - -> src/components/public/SiteBaseUrlContext.tsx (calls, medium)
@@ -61,6 +62,7 @@
 - -> src/components/public/navigation/header-actions-slot.tsx (imports, medium)
 - -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)
+- -> src/components/public/notifications/AppNotifications.tsx (imports, medium)
 - -> src/components/public/PreviewNavContext.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/SiteBaseUrlContext.tsx (imports, medium)

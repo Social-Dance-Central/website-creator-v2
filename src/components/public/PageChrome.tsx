@@ -37,6 +37,7 @@ import { FooterSection } from "./FooterSection";
 import { AppFooter } from "./AppFooter";
 import { AppHeader } from "./navigation/AppHeader";
 import { AppInstallBanner } from "./AppInstallBanner";
+import { AppNotifications } from "./notifications/AppNotifications";
 import { HeaderActionsSlotProvider } from "./navigation/header-actions-slot";
 import { resolveAppConfig } from "@/lib/public/app-config";
 import { CookieConsent } from "./CookieConsent";
@@ -177,6 +178,11 @@ export function PageChrome({
 
       {/* Install banner (App mode setting): phones only, decided after mount; never in the editor preview. */}
       {!isPreview && app.enabled && app.installBanner && <AppInstallBanner appName={app.shortName} />}
+
+      {/* Notifications plugin: first-visit prompt, home bell and announcement popup; never in the editor preview. */}
+      {!isPreview && isApp && app.notifications && app.backend && (
+        <AppNotifications backend={app.backend} publicKey={app.pushPublicKey} appName={app.name} home={appScreen === "home"} />
+      )}
 
       {!hideFooter && useCompactFooter && appScreen === "home" && <AppFooter page={page} />}
       {!hideFooter && !useCompactFooter && (

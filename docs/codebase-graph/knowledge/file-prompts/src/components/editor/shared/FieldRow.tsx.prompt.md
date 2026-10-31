@@ -62,6 +62,7 @@
 - <- src/components/editor/panels/FooterInfoEditor.tsx::OpeningHoursField (calls, medium)
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx::LanguageSwitcherAppearance (calls, medium)
 - <- src/components/editor/panels/NavbarEditor.tsx::NavbarEditor (calls, medium)
+- <- src/components/editor/panels/notifications/Announcements.tsx::Compose (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::CodeLists (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::FestivalSignIn (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::WristbandAddress (calls, medium)
@@ -81,8 +82,7 @@
 - <- src/components/editor/section-editors/DetailsEditor.tsx::DetailsEditor (calls, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx::EnhancedGalleryEditor (calls, medium)
-- <- src/components/editor/section-editors/FormEditor.tsx::FormEditor (calls, medium)
-- …and 85 more — query the graph parts for the full list
+- …and 87 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

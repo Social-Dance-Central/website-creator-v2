@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings.ts",
   "purpose": "Provide t() for translating baked-in UI-chrome strings (pricing labels, period suffixes) keyed by UiStringKey and ISO 639-1 language code.",
   "confidence": "verified",
-  "reviewed_hash": "919c91fc8cf8",
+  "reviewed_hash": "6932263b0507",
   "symbols": {
     "t": {
       "purpose": "Translate a UiStringKey to the given lang with fallback to English.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings.ts" language="ts" blast_radius="high" current_hash="919c91fc8cf8" review_status="verified">
+<file_context path="src/lib/public/ui-strings.ts" language="ts" blast_radius="high" current_hash="6932263b0507" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,6 +49,9 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - <- src/components/public/AppInstallBanner.tsx::AppInstallBanner (calls, medium)
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
+- <- src/components/public/notifications/NotificationBell.tsx::NotificationBell (calls, medium)
+- <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
+- <- src/components/public/notifications/NotificationPrompt.tsx::NotificationPrompt (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogSection (calls, medium)
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::getPeriodLabel (calls, medium)
@@ -56,6 +59,9 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - <- src/components/public/AppInstallBanner.tsx (imports, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
+- <- src/components/public/notifications/NotificationBell.tsx (imports, medium)
+- <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
+- <- src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
 - <- src/components/public/sections/BlogSection.tsx (imports, medium)
 - <- src/components/public/sections/FormSection.tsx (imports, medium)
 - <- src/components/public/sections/PricingSection.tsx (imports, medium)

@@ -111,6 +111,37 @@ export const MAX_CODES_PER_BATCH = 5000;
 const CODE_COLUMNS = "id,batch,base_url,created_at";
 const INSERT_CHUNK = 500;
 
+/** An announcement row with its delivery log (Notifications plugin). */
+export interface Announcement {
+  id: string;
+  title: string;
+  body: string | null;
+  url: string | null;
+  /** ISO; in the future = scheduled. */
+  publish_at: string;
+  created_at: string;
+  /** Set by the app server once the push fan-out ran. */
+  sent_at: string | null;
+  announcement_deliveries: { sent: number; failed: number; finished_at: string | null }[] | null;
+}
+
+/** What an organizer writes (the app server owns created_by and sent_at). */
+export interface AnnouncementInput {
+  title: string;
+  body?: string | null;
+  url?: string | null;
+  /** ISO; omitted = now. */
+  publish_at?: string;
+}
+
+/** organizer_push_stats(): subscribed phones and the ones that keep failing. */
+export interface PushStats {
+  subscribers: number;
+  stale: number;
+}
+
+const ANNOUNCEMENT_COLUMNS = "id,title,body,url,publish_at,created_at,sent_at,announcement_deliveries(sent,failed,finished_at)";
+
 /** The columns organizers write. */
 export type AttendeeInput = Partial<Pick<Attendee, "name" | "email" | "ticket_id" | "wristband_id" | "profile_public" | "photo_url" | "bio" | "instagram" | "website" | "notes">>;
 
@@ -269,6 +300,43 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
      * Every attendee, by name. Also the organizer check: a signed-in address that is
      * not listed in app_organizers sees an empty list, which the UI reports as such.
      */
+    /** A fresh access token for the app's own server (announcement dispatch, prune). */
+    async accessToken(): Promise<string> {
+      return (await ensureFresh()).accessToken;
+    },
+
+    /** Newest 50 announcements (scheduled ones included) with their delivery logs. */
+    async listAnnouncements(): Promise<Announcement[]> {
+      const { data } = await rest(`/announcements?select=${ANNOUNCEMENT_COLUMNS}&order=publish_at.desc&limit=50`);
+      return Array.isArray(data) ? (data as Announcement[]) : [];
+    },
+
+    async createAnnouncement(input: AnnouncementInput): Promise<Announcement> {
+      const title = input.title.trim();
+      if (!title) throw new OrganizerApiError("invalid", 400, "Enter a title.");
+      const body: Record<string, unknown> = { title, body: input.body?.trim() || null, url: input.url?.trim() || null };
+      if (input.publish_at) body.publish_at = input.publish_at;
+      const { data } = await rest(`/announcements?select=${ANNOUNCEMENT_COLUMNS}`, {
+        method: "POST",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify(body),
+      });
+      const row = Array.isArray(data) ? (data[0] as Announcement | undefined) : undefined;
+      if (!row) throw new OrganizerApiError("server", 200, "The announcement was not returned.");
+      return row;
+    },
+
+    async deleteAnnouncement(id: string): Promise<void> {
+      await rest(`/announcements?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+    },
+
+    async pushStats(): Promise<PushStats> {
+      const { data } = await rest("/rpc/organizer_push_stats", { method: "POST", body: "{}" });
+      const row = Array.isArray(data) ? (data[0] as Partial<PushStats> | undefined) : undefined;
+      const count = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" ? Number(v) || 0 : 0);
+      return { subscribers: count(row?.subscribers), stale: count(row?.stale) };
+    },
+
     async listAttendees(): Promise<Attendee[]> {
       const all: Attendee[] = [];
       for (let from = 0; ; from += PAGE_SIZE) {

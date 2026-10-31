@@ -50,6 +50,75 @@ describe("pwa-assets", () => {
     expect(sw).toContain('request.mode === "navigate"');
   });
 
+  it("adds push handlers only for the Notifications plugin", async () => {
+    expect(buildServiceWorker("v")).not.toContain('addEventListener("push"');
+    const sw = buildServiceWorker("v", { appName: "BB26", icon: "/app-icons/icon-192.png" });
+    expect(sw).toContain('addEventListener("push"');
+    expect(sw).toContain('addEventListener("notificationclick"');
+    expect(sw).toContain('"title":"BB26"');
+    const off = await buildPwaFiles({ ...ctx, version: "v", pageData: { app_mode: true, title: "x", color_background: "#000" } });
+    expect(off.files.find((f) => f.path === "public/sw.js")?.content).not.toContain('addEventListener("push"');
+    const on = await buildPwaFiles({ ...ctx, version: "v", pageData: { app_mode: true, app_notifications: true, title: "x", color_background: "#000" } });
+    expect(on.files.find((f) => f.path === "public/sw.js")?.content).toContain('addEventListener("push"');
+  });
+
+  describe("push handlers", () => {
+    interface Listener { (event: { data: { json: () => unknown } | null; waitUntil: (p: Promise<unknown>) => void }): void }
+    interface ClickListener { (event: { notification: { close: () => void; data: Record<string, string> }; waitUntil: (p: Promise<unknown>) => void }): void }
+    function loadPushWorker(windows: { focus: () => Promise<void>; postMessage: (m: unknown) => void }[]) {
+      const listeners: Record<string, unknown> = {};
+      const shown: { title: string; options: Record<string, unknown> }[] = [];
+      const opened: string[] = [];
+      const self = {
+        location: { origin: "https://app.test" },
+        skipWaiting: () => undefined,
+        clients: { claim: () => Promise.resolve(), matchAll: () => Promise.resolve(windows), openWindow: (href: string) => { opened.push(href); return Promise.resolve(null); } },
+        registration: { showNotification: (title: string, options: Record<string, unknown>) => { shown.push({ title, options }); return Promise.resolve(); } },
+        addEventListener: (type: string, fn: unknown) => { listeners[type] = fn; },
+      };
+      // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluating the generated worker source
+      new Function("self", "caches", "fetch", "Response", "URL", buildServiceWorker("t", { appName: "BB26", icon: "/app-icons/icon-192.png" }))(
+        self, { open: () => Promise.resolve({ add: () => Promise.resolve() }), keys: () => Promise.resolve([]) }, () => Promise.reject(new Error("offline")), {}, URL,
+      );
+      return { push: listeners.push as Listener, click: listeners.notificationclick as ClickListener, shown, opened };
+    }
+
+    it("shows the announcement as an OS notification and tells open windows about it", async () => {
+      const posted: unknown[] = [];
+      const { push, shown } = loadPushWorker([{ focus: () => Promise.resolve(), postMessage: (m) => posted.push(m) }]);
+      let pending: Promise<unknown> | undefined;
+      push({ data: { json: () => ({ id: "a1", title: "Doors open", body: "Now", url: "/schedule" }) }, waitUntil: (p) => { pending = p; } });
+      await pending;
+      expect(shown).toEqual([{ title: "Doors open", options: { body: "Now", data: { id: "a1", title: "Doors open", body: "Now", url: "/schedule" }, tag: "a1", renotify: true, icon: "/app-icons/icon-192.png", badge: "/app-icons/icon-192.png" } }]);
+      expect(posted).toEqual([{ type: "PUSH_RECEIVED", title: "Doors open", body: "Now", url: "/schedule" }]);
+    });
+
+    it("falls back to the app name and never opens a foreign URL", async () => {
+      const { push, shown } = loadPushWorker([]);
+      let pending: Promise<unknown> | undefined;
+      push({ data: { json: () => ({ body: "x", url: "https://evil.test/phish" }) }, waitUntil: (p) => { pending = p; } });
+      await pending;
+      expect(shown[0]?.title).toBe("BB26");
+      expect((shown[0]?.options.data as { url: string }).url).toBe("/");
+    });
+
+    it("tapping the notification focuses an open window, or opens the app with the announcement in the URL", async () => {
+      const posted: unknown[] = [];
+      const focus = vi.fn(() => Promise.resolve());
+      const withWindow = loadPushWorker([{ focus, postMessage: (m) => posted.push(m) }]);
+      let pending: Promise<unknown> | undefined;
+      withWindow.click({ notification: { close: () => undefined, data: { title: "Doors open", body: "Now", url: "/schedule" } }, waitUntil: (p) => { pending = p; } });
+      await pending;
+      expect(focus).toHaveBeenCalled();
+      expect(posted).toEqual([{ type: "NOTIFICATION_CLICK", title: "Doors open", body: "Now", url: "/schedule" }]);
+
+      const closed = loadPushWorker([]);
+      closed.click({ notification: { close: () => undefined, data: { title: "Doors open", body: "Now", url: "/schedule" } }, waitUntil: (p) => { pending = p; } });
+      await pending;
+      expect(closed.opened).toEqual(["https://app.test/schedule?ntitle=Doors+open&nbody=Now"]);
+    });
+  });
+
   it("emits manifest, worker and resized icons for an app", async () => {
     const result = await buildPwaFiles({
       ...ctx,

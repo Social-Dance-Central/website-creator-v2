@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend used by /manage: organizer email-code sign-in (GoTrue REST), stored session with refresh, and attendee CRUD/wristband attach over PostgREST with the public anon key.",
   "confidence": "verified",
-  "reviewed_hash": "c782e34e84d7",
+  "reviewed_hash": "9196dce2291f",
   "symbols": {
     "errorFrom": {
       "purpose": "Translate an Auth/PostgREST error response into an OrganizerApiError by status and code.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="medium" current_hash="c782e34e84d7" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="9196dce2291f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -68,18 +68,30 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/notifications/Announcements.tsx::Compose (calls, medium)
+- <- src/components/editor/panels/notifications/Announcements.tsx::dispatchNow (calls, medium)
+- <- src/components/editor/panels/notifications/Announcements.tsx::History (calls, medium)
+- <- src/components/editor/panels/notifications/Announcements.tsx::Subscribers (calls, medium)
+- <- src/components/editor/panels/notifications/Announcements.tsx::useAnnouncements (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::CodeLists (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::FestivalSignIn (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::useOptionalOrganizerSession (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::useOrganizerSession (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::AttendeeForm (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::ManageApp (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::ScanResult (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::SignIn (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::Workspace (calls, medium)
+- <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - <- src/pages/DevManagePreview.tsx::DevManagePreview (calls, medium)
+- <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/public/manage/ManageApp.tsx (imports, medium)
+- <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
+- <- src/hooks/public/use-push-notifications.ts (imports, medium)
+- <- src/lib/public/app-config.ts (imports, medium)
+- <- src/lib/public/attendee-api.ts (imports, medium)
 - <- src/pages/DevManagePreview.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -102,6 +114,7 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/panels/notifications/__tests__/Announcements.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
 - src/components/public/manage/__tests__/ManageApp.test.tsx
 - src/lib/public/__tests__/organizer-api.test.ts
