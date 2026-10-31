@@ -170,6 +170,44 @@ describe("SectionWrapper — edit button in preview mode", () => {
     expect(getByRole("button", { name: "Edit section" })).toBeTruthy();
   });
 
+  it("pins the full-width edit button in a sticky rail just below the navbar offset", () => {
+    // A tall sticky navbar used to cover the top-right Edit button of any section
+    // scrolled under it. In full-width layout the button rides in a zero-height
+    // sticky rail offset by the navbar's published height (--nav-offset).
+    const { container, getByRole } = render(
+      <SectionWrapper
+        {...DEFAULT_PROPS}
+        layout="full-width"
+        isPreview={true}
+        onEditSection={vi.fn()}
+      />,
+    );
+    const rail = container.querySelector("[data-section-edit-rail]");
+    expect(rail).not.toBeNull();
+    expect(rail?.className).toContain("sticky");
+    expect(rail?.className).toContain("top-[var(--nav-offset,4rem)]");
+    expect(rail?.className).toContain("h-0");
+    expect(rail?.contains(getByRole("button", { name: "Edit section" }))).toBe(true);
+  });
+
+  it("keeps the plain absolute edit button inside overflow-hidden card boxes", () => {
+    // Sticky needs a scrolling ancestor; the card box clips with overflow-hidden,
+    // so the rail would never move there and the original placement is kept.
+    for (const layout of ["card", "card-half"] as const) {
+      const { container, getByRole, unmount } = render(
+        <SectionWrapper
+          {...DEFAULT_PROPS}
+          layout={layout}
+          isPreview={true}
+          onEditSection={vi.fn()}
+        />,
+      );
+      expect(container.querySelector("[data-section-edit-rail]")).toBeNull();
+      expect(getByRole("button", { name: "Edit section" }).className).toContain("absolute");
+      unmount();
+    }
+  });
+
   it("calls onEditSection with the section id when the edit button is clicked", () => {
     const onEdit = vi.fn();
     const { getByRole } = render(

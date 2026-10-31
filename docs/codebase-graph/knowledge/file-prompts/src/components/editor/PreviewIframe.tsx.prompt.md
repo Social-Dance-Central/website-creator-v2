@@ -6,10 +6,14 @@
   "path": "src/components/editor/PreviewIframe.tsx",
   "purpose": "Mount children into an isolated iframe via React createPortal, mirroring parent stylesheets via MutationObserver, to provide a sandboxed live preview at configurable viewport widths.",
   "confidence": "verified",
-  "reviewed_hash": "5cbd08b3f0d3",
+  "reviewed_hash": "958abc8594d0",
   "symbols": {
     "IframePortal": {
       "purpose": "Inner component: owns the real iframe element, sets up MutationObserver, portals children into iframe body via createPortal wrapped in PreviewDocumentProvider",
+      "confidence": "verified"
+    },
+    "isSrcDocDocument": {
+      "purpose": "Type guard: true only for the parsed srcdoc document (URL about:srcdoc with a body) — the sole valid portal target; the iframe's initial about:blank document is rejected",
       "confidence": "verified"
     },
     "keyForNode": {
@@ -35,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/PreviewIframe.tsx" language="tsx" blast_radius="medium" current_hash="5cbd08b3f0d3" review_status="verified">
+<file_context path="src/components/editor/PreviewIframe.tsx" language="tsx" blast_radius="medium" current_hash="958abc8594d0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,6 +50,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] keyForNode — Compute a stable deduplication key for a head element (link href or style content hash) [verified]
 - [fn] syncHead — Clone/remove stylesheet/preconnect/preload nodes from parent head into iframe head [verified]
+- [fn] isSrcDocDocument (exported) — Type guard: true only for the parsed srcdoc document (URL about:srcdoc with a body) — the sole valid portal target; the iframe's initial about:blank document is rejected [verified]
 - [fn] IframePortal — Inner component: owns the real iframe element, sets up MutationObserver, portals children into iframe body via createPortal wrapped in PreviewDocumentProvider [verified]
 - [fn] PreviewIframe (exported) — Public wrapper: renders IframePortal in browser, plain div in JSDOM test environment [verified]
 <!-- AUTO:END owns -->
@@ -82,6 +87,8 @@
 - IframePortal is wrapped in `/* v8 ignore start/stop */`: vitest's jsdom VM always reports a jsdom UA, so the portal branch can never execute under coverage — keep the pragma when editing, and keep syncHead/keyForNode OUTSIDE the ignored range.
 - LOAD-BEARING: the iframe uses `srcDoc` (a minimal same-origin document), NOT `src="about:blank"`. A srcDoc document inherits the editor's real URL as its referrer, so nested third-party embeds (e.g. VideoSection's youtube-nocookie iframe with referrerPolicy="strict-origin-when-cross-origin") send a usable Referer and render in preview as they do on the exported site. Reverting to about:blank reintroduces YouTube "Error 153" (blank embeds in preview only).
 - LOAD-BEARING: setIframeRef mounts the portal on the iframe `load` event (listener left attached, no { once }), because the srcDoc navigation discards the transient initial document body. Mounting eagerly into the pre-parse body (the old about:blank behaviour) leaves the portal attached to a replaced document → the whole preview renders blank.
+- LOAD-BEARING: the eager (pre-load) mount is gated by `isSrcDocDocument` (URL === "about:srcdoc" AND a body), NOT by `readyState === "complete"` alone. The iframe's initial about:blank document is already "complete" when the ref callback runs, so a readiness-only check mounted the whole page into about:blank first and re-mounted it on the srcdoc load — React then unmounted nodes from a torn-down document, surfacing as the preview's `NotFoundError: Failed to execute 'removeChild' on 'Node'` crash (EditorErrorBoundary "Try again"). The `load` handler itself stays unconditional so a browser reporting a different srcdoc URL still mounts.
+- The srcDoc markup carries `<html translate="no">` + `<meta name="google" content="notranslate">`: browser page-translation rewrites text nodes behind React's back inside portalled trees (the other classic removeChild NotFoundError source). Editor-only; the exported site is untouched.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -90,7 +97,7 @@
 - lines 140-150: createPortal call — the portal target is iframe body; if mountNode becomes stale (iframe remounted) while the portal still exists, React will throw. The callback ref pattern (setIframeRef) mitigates this by resetting mountNode to null on unmount.
 - lines 120-132: MutationObserver — observes document.head with subtree+characterData; high-frequency style changes (e.g., Tailwind JIT) will trigger many syncHead calls. Currently acceptable but could become a perf issue with large style sheets.
 - lines 32-42: keyForNode — style nodes without an id are keyed by content length + 64-char prefix; if two different style blocks share the same prefix and length, one will be skipped (hash collision risk, low probability in practice).
-- setIframeRef callback — uses a cast to write innerRef.current directly; this bypasses React's ref write protection and is intentional but must not be changed without understanding the dual-ref (internal + external via useImperativeHandle) pattern. It also owns the srcDoc load-mount timing (mount on `load`; eager init only when readyState === "complete").
+- setIframeRef callback — uses a cast to write innerRef.current directly; this bypasses React's ref write protection and is intentional but must not be changed without understanding the dual-ref (internal + external via useImperativeHandle) pattern. It also owns the srcDoc load-mount timing (mount on `load`; eager init only when `isSrcDocDocument` AND readyState === "complete" — never relax this back to readiness alone).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -102,7 +109,7 @@
 <!-- SEMANTIC:BEGIN testing-notes -->
 Test files: src/components/editor/__tests__/PreviewIframe.test.tsx + PreviewIframe.portal.test.tsx
 Run: `npx vitest run src/components/editor/__tests__/PreviewIframe`
-Key scenarios: in JSDOM renders plain div (no iframe element); size prop maps to correct width class; children are rendered and accessible in test DOM; PreviewDocumentProvider value is the container document. The portal test exercises syncHead/keyForNode add/dedupe/remove semantics via mirrored helpers — the real IframePortal branch is unreachable in vitest (jsdom UA) and is v8-ignored in the source.
+Key scenarios: in JSDOM renders plain div (no iframe element); size prop maps to correct width class; children are rendered and accessible in test DOM; PreviewDocumentProvider value is the container document. The portal test exercises syncHead/keyForNode add/dedupe/remove semantics via mirrored helpers — the real IframePortal branch is unreachable in vitest (jsdom UA) and is v8-ignored in the source. `isSrcDocDocument` is exported (outside the v8-ignored range) and unit-tested directly: null/undefined, a jsdom about:blank document with a body, a body-less about:srcdoc doc all → false; a parsed about:srcdoc doc → true.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

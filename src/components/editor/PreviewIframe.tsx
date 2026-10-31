@@ -68,6 +68,20 @@ function syncHead(targetDoc: Document): void {
 const IS_JSDOM =
   typeof navigator !== "undefined" && /jsdom/i.test(navigator.userAgent);
 
+/**
+ * The document the preview must portal into. An `<iframe srcdoc>` first exposes
+ * the browser's initial `about:blank` document (already `readyState ===
+ * "complete"`), then replaces it once the srcdoc navigation commits. Only the
+ * replacement — whose URL is `about:srcdoc` per the HTML spec — is a valid
+ * portal target: mounting into the transient initial body renders the whole
+ * page once into a document that is about to be discarded, and React later
+ * unmounts/moves those nodes from a torn-down tree (the "Failed to execute
+ * 'removeChild' on 'Node'" preview crash).
+ */
+export function isSrcDocDocument(doc: Document | null | undefined): doc is Document {
+  return !!doc?.body && doc.URL === "about:srcdoc";
+}
+
 /* v8 ignore start */
 // IframePortal requires a real browser context (callback-ref iframe init,
 // syncHead stylesheet cloning, MutationObserver head-sync). jsdom's iframe
@@ -117,9 +131,13 @@ function IframePortal({
       // if we also init eagerly below. load fires reliably for srcdoc docs.
       iframe.addEventListener("load", initDoc);
       // Cover the race where the srcDoc document is already fully parsed by the
-      // time this ref callback runs (no further load event would arrive).
+      // time this ref callback runs (no further load event would arrive). The
+      // initial about:blank document also reports readyState "complete", so the
+      // check must be on the document's identity (about:srcdoc), not readiness:
+      // mounting into about:blank here used to double-render the page and left
+      // React holding nodes of a replaced document.
       if (
-        iframe.contentDocument?.body &&
+        isSrcDocDocument(iframe.contentDocument) &&
         iframe.contentDocument.readyState === "complete"
       ) {
         initDoc();
@@ -153,7 +171,11 @@ function IframePortal({
         // send a usable Referer and hit YouTube "Error 153". A srcDoc document
         // inherits the parent origin/URL as its referrer, so embeds render in
         // preview the same way they do on the exported site.
-        srcDoc="<!doctype html><html><head></head><body></body></html>"
+        // `translate="no"` + the notranslate meta keep browser page-translation
+        // (Chrome's prompt on a foreign-language site) from rewriting the preview
+        // DOM behind React's back — the other classic source of "removeChild"
+        // NotFoundError crashes in portalled trees.
+        srcDoc='<!doctype html><html translate="no"><head><meta name="google" content="notranslate"></head><body></body></html>'
         className={`${widthClass} max-w-full h-full border-0 bg-background mx-auto block`}
       />
       {mountNode &&
