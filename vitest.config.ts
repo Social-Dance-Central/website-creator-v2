@@ -31,8 +31,10 @@ export default defineConfig({
       provider: "v8",
       include: ["src/**", "server/**"],
       // Global lines floor — fails `test:coverage` (and therefore CI) on
-      // regression. Set ~3pts under the measured ~88.9% so routine refactors
-      // have headroom; raise it as coverage grows. Lines only (not per-file):
+      // regression. Measured 85.87% on 2026-10-31 (it was 85.12% before the
+      // schedule-canvas / attendee-api / editor tests of audit PR 0.6), so the
+      // floor sits under 1pt of headroom: do not let it be lowered, and raise it
+      // as coverage grows. Lines only (not per-file):
       // src/** still includes some untested client files, so a per-file floor
       // would fail immediately.
       thresholds: { lines: 85 },
