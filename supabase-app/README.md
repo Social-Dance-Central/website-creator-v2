@@ -64,6 +64,11 @@ line filled in with the signed-in admin's email.
 
 ## Wristbands and the management screen (schema 2)
 
+Switched on per app by an SDC admin: Admin → App mode → Plugins → **QR code wristbands**. The
+switch stays locked until the App backend group below holds a valid project URL and anon key,
+and the export only ships the screen and the profile page when both the plugin and the backend
+are set.
+
 Each wristband carries a QR code whose text is a link to the published app:
 `HTTPS://<app host>/<wristband id>` (uppercase so the QR stays in its compact alphanumeric
 mode; the id rules live in `src/lib/public/wristband-id.ts`: 8 Crockford base32 characters,

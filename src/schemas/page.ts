@@ -326,6 +326,7 @@ export const pageSchema = z.object({
   app_install_banner: z.boolean().optional(),
   // Notifications: announcements inbox, push + bookmark reminders. Off by default.
   app_notifications: z.boolean().optional(),
+  app_wristbands: z.boolean().optional(),
   // App backend (Admin → App backend, admin-only): the PUBLIC half of the festival's
   // own Supabase project — URL, anon/publishable key, VAPID public key. All public
   // by design (baked into the published app); the secrets (service key, VAPID

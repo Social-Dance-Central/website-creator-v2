@@ -18,16 +18,22 @@
  * registry (which `@/types` builds on) imports `AppPluginId` from here.
  */
 
-export type AppPluginId = "teams" | "my_schedule" | "notifications";
+export type AppPluginId = "teams" | "my_schedule" | "notifications" | "wristbands";
 
 /** The Page fields that hold a plugin's on/off switch. */
-export type AppPluginField = "app_teams" | "app_my_schedule" | "app_notifications";
+export type AppPluginField = "app_teams" | "app_my_schedule" | "app_notifications" | "app_wristbands";
 
 export interface AppPluginDef {
   id: AppPluginId;
   field: AppPluginField;
   /** Value of an unset field. */
   defaultOn: boolean;
+  /**
+   * The plugin stores its data in the festival's own app backend (Admin → App
+   * backend), so it can only be switched on — and only ships — with a valid
+   * backend configured. The Admin switch and the export both read this.
+   */
+  needsBackend?: boolean;
 }
 
 export const APP_PLUGINS: readonly AppPluginDef[] = [
@@ -36,7 +42,9 @@ export const APP_PLUGINS: readonly AppPluginDef[] = [
   /** Session bookmarks ("my schedule") and the share-to-Instagram story image. On by default: bookmarks predate the plugin. */
   { id: "my_schedule", field: "app_my_schedule", defaultOn: true },
   /** Announcements inbox, push notifications and bookmark reminders, backed by the festival's own app backend (Admin → App backend). Off by default. */
-  { id: "notifications", field: "app_notifications", defaultOn: false },
+  { id: "notifications", field: "app_notifications", defaultOn: false, needsBackend: true },
+  /** QR code wristbands: the organizer management screen (/manage) with the camera scanner, the attendee list and the public /<wristband id> profile page. Off by default. */
+  { id: "wristbands", field: "app_wristbands", defaultOn: false, needsBackend: true },
 ];
 
 const BY_ID = new Map(APP_PLUGINS.map((p) => [p.id, p]));

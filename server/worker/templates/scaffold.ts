@@ -304,8 +304,8 @@ const EXPRESS_SERVER_TEMPLATE = EXPRESS_SERVER_RAW.slice(
  * public key, expected schema version + tables) for `/api/v1/app-backend/health`; `{}`
  * (websites, no valid backend) reports "not configured". Never pass a secret here.
  * `profilePage` is the look of the wristband profile page server.js renders at
- * `/<wristband id>` when the app backend is configured (`{}` otherwise — the route then
- * falls through to the page routes).
+ * `/<wristband id>` when the QR code wristbands plugin is on with an app backend (`{}`
+ * otherwise — the route then falls through to the page routes).
  */
 export function generateServerJs(
   canonicalHost = "",
@@ -405,10 +405,10 @@ import { serializeHead } from "@/lib/public/head-serialize";
 
 export function getRoutes(): string[] {
   const routes: string[] = ["/"];
-  // The management screen (wristband scanner) exists only with an app backend
-  // (pageData keeps its public connection; see withPublicAppBackendFields).
-  const app = pageData as { app_mode?: boolean; app_backend_url?: string; app_backend_anon_key?: string };
-  if (app.app_mode === true && app.app_backend_url && app.app_backend_anon_key) routes.push("/manage");
+  // The management screen (wristband scanner): QR code wristbands plugin on, with an
+  // app backend (pageData keeps its public connection; see withPublicAppBackendFields).
+  const app = pageData as { app_mode?: boolean; app_wristbands?: boolean; app_backend_url?: string; app_backend_anon_key?: string };
+  if (app.app_mode === true && app.app_wristbands === true && app.app_backend_url && app.app_backend_anon_key) routes.push("/manage");
 
   const childPages =
     (pageData as { child_pages?: Array<{ slug?: string }> }).child_pages ?? [];

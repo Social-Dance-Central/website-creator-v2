@@ -463,7 +463,8 @@ app.get("/api/v1/app-backend/health", async function (req, res) {
 // the server from the festival project's `public_profile()` RPC with the PUBLIC anon
 // key — no client bundle, so it loads on the venue's weak wifi, and it never reveals
 // more than the RPC returns (a public profile's name, photo, bio and links; nothing
-// for private or unknown ids). PROFILE_PAGE is the site's look (name, colours, lang).
+// for private or unknown ids). PROFILE_PAGE is the site's look (name, colours, lang);
+// it is `{}` unless the QR code wristbands plugin is on, which switches the route off.
 const PROFILE_PAGE = /*SCAFFOLD:PROFILE_PAGE*/ {};
 
 // ---WRISTBAND_PROFILE_START---
@@ -595,7 +596,7 @@ function profileRateLimited(ip) {
 }
 const distPath = path.join(__dirname, "dist");
 app.get("/:wristbandId", async function (req, res, next) {
-  if (!APP_BACKEND.url || !APP_BACKEND.anonKey) return next();
+  if (!APP_BACKEND.url || !APP_BACKEND.anonKey || !PROFILE_PAGE.siteName) return next();
   const id = normalizeWristbandId(req.params.wristbandId);
   if (!id) return next();
   const slug = String(req.params.wristbandId).replace(/^\/+|\/+$/g, "");

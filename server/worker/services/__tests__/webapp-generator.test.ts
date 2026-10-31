@@ -270,7 +270,15 @@ describe("generateWebapp app backend (public settings only)", () => {
     expect(js).toContain('"url":"' + REF_URL + '"');
     expect(js).toContain('"anonKey":"sb_publishable_abc"');
     expect(js).toContain('"notifications":true');
+    expect(js).toContain("const PROFILE_PAGE = {};");
+  });
+
+  it("ships the wristband profile page only with the QR code wristbands plugin on", async () => {
+    const js = await serverJs({ app_mode: true, app_wristbands: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_publishable_abc" });
     expect(js).toContain('const PROFILE_PAGE = {"siteName":"App fixture","lang":"en"');
+    // Plugin on but no valid backend: nothing to ask, so nothing ships.
+    expect(await serverJs({ app_mode: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_publishable_abc" })).toContain("const PROFILE_PAGE = {};");
+    expect(await serverJs({ app_mode: true, app_wristbands: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_secret_leak" })).toContain("const PROFILE_PAGE = {};");
   });
 
   it("never bakes a secret-shaped key, an invalid URL, or anything for a non-app site", async () => {

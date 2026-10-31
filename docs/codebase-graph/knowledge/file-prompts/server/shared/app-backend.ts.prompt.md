@@ -62,8 +62,10 @@ The editor stores only the PUBLIC half of a festival's Supabase connection on th
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::AppBackendSettings (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::buildAppBackendGroup (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::urlError (calls, medium)
+- <- src/components/editor/panels/advanced/plugins-group.tsx::buildPluginsGroup (calls, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
+- <- src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

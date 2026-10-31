@@ -23,7 +23,7 @@ export const ADMIN_ONLY_PAGE_FIELDS: ReadonlySet<string> = new Set([
   // App mode and its own Admin setting.
   "app_mode", "app_install_banner",
   // Plugin switches (one per APP_PLUGINS entry).
-  "app_teams", "app_my_schedule", "app_notifications",
+  "app_teams", "app_my_schedule", "app_notifications", "app_wristbands",
   // App backend public settings (Admin → App backend): which festival project the
   // published app talks to and its push public key. A site owner changing these
   // could point attendees' data at another project.

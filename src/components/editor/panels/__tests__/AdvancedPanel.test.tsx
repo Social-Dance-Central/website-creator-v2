@@ -303,6 +303,32 @@ describe("AdvancedPanel", () => {
       expect(screen.getByRole("switch", { name: "Teams & scores" })).not.toBeChecked();
       expect(screen.getByRole("switch", { name: "My schedule" })).toBeChecked();
       expect(screen.getByRole("switch", { name: "Notifications" })).not.toBeChecked();
+      expect(screen.getByRole("switch", { name: "QR code wristbands" })).not.toBeChecked();
+    });
+
+    it("locks the backend-bound plugins until the app backend's public settings are valid", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(makePage({ app_mode: true }), updatePage);
+      await openGroup("Plugins");
+      // Base UI's Switch marks the state with data-disabled, not the native attribute.
+      expect(screen.getByRole("switch", { name: "QR code wristbands" })).toHaveAttribute("data-disabled");
+      expect(screen.getByRole("switch", { name: "Notifications" })).toHaveAttribute("data-disabled");
+      expect(screen.getByRole("switch", { name: "Teams & scores" })).not.toHaveAttribute("data-disabled");
+      expect(screen.getAllByText(/Set up the app backend first/)).toHaveLength(2);
+      await user.click(screen.getByRole("switch", { name: "QR code wristbands" }));
+      expect(updatePage).not.toHaveBeenCalled();
+    });
+
+    it("unlocks them with a valid app backend and writes the plugin's field", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(makePage({ app_mode: true, app_backend_url: "https://abcdefghijklmnopqrst.supabase.co", app_backend_anon_key: "sb_publishable_abc" }), updatePage);
+      await openGroup("Plugins");
+      const wristbands = screen.getByRole("switch", { name: "QR code wristbands" });
+      expect(wristbands).not.toHaveAttribute("data-disabled");
+      await user.click(wristbands);
+      expect(updatePage).toHaveBeenCalledWith({ app_wristbands: true });
     });
 
     it("offers the App backend group only in app mode", () => {
