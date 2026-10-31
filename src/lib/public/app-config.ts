@@ -9,7 +9,8 @@
  * Export-safe: pure, no React / store / editor imports.
  */
 
-import { isPluginEnabled } from "@/lib/public/app-plugins";
+import { enabledPlugins, isPluginEnabled } from "@/lib/public/app-plugins";
+import { sectionTypeRenders } from "@/constants/section-types";
 import { appBackendFromPage, type AppBackendPublic } from "@/lib/public/organizer-api";
 import { toPlainText } from "@/lib/public/rich-text";
 import type { Page } from "@/types";
@@ -102,4 +103,16 @@ export function resolveAppConfig(page: Partial<Page>): AppConfig {
 export function showsPageTitle(app: Pick<AppConfig, "enabled">, nodeContent: Record<string, unknown> | undefined): boolean {
   const own = nodeContent?.show_page_title;
   return typeof own === "boolean" ? own : app.enabled;
+}
+
+/**
+ * `sections` without the ones whose type renders nothing on this page (see
+ * `sectionTypeRenders`): app-only types (schedule, teams, session list, page menu)
+ * drop out while app mode — or their plugin — is off, so the page renderers emit no
+ * empty wrapper or stray title for them.
+ */
+export function withRenderableTypes<S extends { type: string }>(sections: readonly S[], page: Partial<Page>): S[] {
+  const plugins = enabledPlugins(page);
+  const appMode = page.app_mode === true;
+  return sections.filter((s) => sectionTypeRenders(s.type, appMode, plugins));
 }

@@ -122,6 +122,20 @@ describe("ScheduleSection with the app header controls", () => {
     expect(screen.getByRole("button", { name: "Edit bookmarks" })).toBeInTheDocument();
   });
 
+  it("counts only bookmarks whose session still exists (deleted sessions' ids stay in storage)", async () => {
+    localStorage.setItem(scheduleBookmarksKey("s1"), JSON.stringify(["b", "deleted-1", "deleted-2"]));
+    render(<Page />);
+    expect(await screen.findByRole("button", { name: "Show my schedule only (1 bookmarked)" })).toBeInTheDocument();
+    expect(document.querySelector("[data-schedule-header-count]")).toHaveTextContent(/^1$/);
+  });
+
+  it("shows no count when every stored bookmark's session is gone", async () => {
+    localStorage.setItem(scheduleBookmarksKey("s1"), JSON.stringify(["deleted-1"]));
+    render(<Page />);
+    expect(await screen.findByRole("button", { name: "Show my schedule only" })).toBeInTheDocument();
+    expect(document.querySelector("[data-schedule-header-count]")).toBeNull();
+  });
+
   it("shows the header buttons without a count while nothing is bookmarked", async () => {
     render(<Page />);
     expect(await screen.findByRole("button", { name: "Show my schedule only" })).toBeInTheDocument();

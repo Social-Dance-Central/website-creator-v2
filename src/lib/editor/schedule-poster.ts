@@ -430,17 +430,18 @@ function planCell(
  * cell per session in its room's slot (a room the row does not use leaves an empty
  * slot). Misaligned row: a later start lowers the cell top (at least the start
  * label's height, which sits in that gap), an earlier end raises its bottom; every
- * cell of a misaligned row, or of a chained block, prints its own time. The row is
- * as tall as its tallest cell plus that cell's edges.
+ * cell of a misaligned row, or of a chained block, prints its own time. `gapAbove`
+ * lowers every cell of a chained row below the block's first (see {@link planBlock}).
+ * The row is as tall as its tallest cell plus that cell's edges.
  */
-function planRow(input: PosterInput, k: Metrics, row: ScheduleRow, columns: number[], chained: boolean): RowPlan {
+function planRow(input: PosterInput, k: Metrics, row: ScheduleRow, columns: number[], chained: boolean, gapAbove = 0): RowPlan {
   const { rooms } = input.schedule;
   const L = lay(input);
   const { pad, timeW, cellGap } = spacing(k, input);
   const slots = cellSlots(cellGap, timeW, Math.max(1, columns.length));
   // "rows" mode never misaligns (one row per start, no end gaps).
   const misalign = L.grid.mode === "blocks";
-  const tops = row.items.map((session) => (misalign ? k.m(rowOffsetMinutes(row, session) * STAGGER_PX_PER_MINUTE) : 0));
+  const tops = row.items.map((session) => gapAbove + (misalign ? k.m(rowOffsetMinutes(row, session) * STAGGER_PX_PER_MINUTE) : 0));
   const bottoms = row.items.map((session) => (misalign ? k.m(Math.min(ROW_END_GAP_MAX_MINUTES, rowEndGapMinutes(row, session)) * STAGGER_PX_PER_MINUTE) : 0));
   const ownTime = L.cell.showTime && (chained || tops.some((t) => t > 0) || bottoms.some((b) => b > 0));
   const cells = row.items.map((session, i) => {
@@ -482,19 +483,22 @@ function timeMarks(input: PosterInput, k: Metrics, block: PosterBlock, rows: Row
 
 /**
  * Lay out one block: the rows stacked — a chained row rising into the one above by
- * their time overlap, so in every room the two cards sit exactly their break apart
- * — and the time column's segments beside them.
+ * their time overlap, so in every room the two cards sit their break apart — and
+ * the time column's segments beside them. Like the app grid (which puts its start
+ * label there), every cell of a chained row below the first is lowered by a fixed
+ * gap — the layout's row gap — so back-to-back sessions in one room (no break)
+ * never touch: `rowRiseMinutes` assumes that gap.
  */
 function planBlock(input: PosterInput, k: Metrics, block: PosterBlock): BlockPlan {
   const { rooms } = input.schedule;
-  const { timeW, pad } = spacing(k, input);
+  const { timeW, pad, rowGap } = spacing(k, input);
   const timeSize = lay(input).timeColumn.size;
   const rows: RowPlan[] = [];
   let y = 0;
   block.rows.forEach((row, r) => {
     const prev = block.rows[r - 1];
     const rise = prev ? k.m(rowRiseMinutes(prev, row, rooms) * STAGGER_PX_PER_MINUTE) : 0;
-    const plan = planRow(input, k, row, block.columns, block.rows.length > 1);
+    const plan = planRow(input, k, row, block.columns, block.rows.length > 1, r > 0 ? rowGap : 0);
     y -= rise;
     rows.push({ ...plan, y });
     y += plan.height;

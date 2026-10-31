@@ -79,6 +79,7 @@ Visitor-side only; nothing is sent to a server. Export-safe (src/hooks/public).
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/sections/__tests__/SectionRenderer.extra.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.header.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.test.tsx
 <!-- AUTO:END test-files -->

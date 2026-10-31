@@ -63,7 +63,9 @@
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
 - <- src/components/editor/panels/sections/DetailView.tsx::DetailView (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
+- <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
 - <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
+- <- src/lib/public/app-config.ts::withRenderableTypes (calls, medium)
 - <- src/components/editor/AddSectionDialog.tsx (imports, medium)
 - <- src/components/editor/EditorLayout.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
@@ -71,6 +73,7 @@
 - <- src/components/editor/panels/sections/DetailView.tsx (imports, medium)
 - <- src/components/editor/panels/sections/type-layout-group.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+- <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
 - <- src/constants/section-types.ts (imports, medium)
 - <- src/lib/public/app-config.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

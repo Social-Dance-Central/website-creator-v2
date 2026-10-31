@@ -510,7 +510,15 @@ function NoMatch() {
 
 export default function ScheduleSection({ schedule, sectionId, shareEyebrow = "", shareImages, tutorial = false }: ScheduleSectionProps) {
   const { days, rooms, categories, levels, enableBookmarks } = schedule;
-  const [selectedDayId, setSelectedDayId] = useState(() => initialDayId(days, new Date()));
+  // undefined = no tab chosen yet → the first day. That is what the publish-time
+  // prerender shows, so the hydrating render must show it too; today's festival day
+  // is picked after mount (before paint), never during render.
+  const [selectedDayId, setSelectedDayId] = useState<string | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (selectedDayId !== undefined) return;
+    const today = initialDayId(days, new Date());
+    if (today !== undefined && today !== days[0]?.id) setSelectedDayId(today);
+  }, [days, selectedDayId]);
   // Filter row (original app: Level + Type dropdowns): "" = All.
   const [levelFilter, setLevelFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -629,6 +637,8 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
   const legend = categories.filter((c) => !c.hideInLegend && c.label.trim());
   const showMySchedule = enableBookmarks && mySchedule;
   const myDaySessions = daySessions.filter((s) => bookmarked.has(s.id));
+  // Stored ids of sessions since deleted stay in the visitor's storage; never count them.
+  const bookmarkCount = schedule.sessions.filter((s) => bookmarked.has(s.id)).length;
   const categoryOf = (session: PublicScheduleSession) =>
     session.categoryId ? categoryById.get(session.categoryId) : undefined;
   const levelOf = (session: PublicScheduleSession) =>
@@ -665,8 +675,8 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
           >
             <Bookmark className={cn("h-4 w-4", mySchedule && "fill-current")} aria-hidden />
             My schedule
-            {bookmarked.size > 0 && (
-              <span className="rounded-full bg-current/15 px-1.5 text-xs tabular-nums">{bookmarked.size}</span>
+            {bookmarkCount > 0 && (
+              <span className="rounded-full bg-current/15 px-1.5 text-xs tabular-nums">{bookmarkCount}</span>
             )}
           </button>
         </div>
@@ -744,7 +754,7 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
               <div data-schedule-empty className="py-10 text-center text-muted-foreground">
                 <Bookmark className="mx-auto mb-4 h-12 w-12" aria-hidden />
                 <p className="font-medium">
-                  No bookmarked sessions{bookmarked.size > 0 ? ` on ${day.label}` : ""}
+                  No bookmarked sessions{bookmarkCount > 0 ? ` on ${day.label}` : ""}
                 </p>
                 <p className="mt-2 text-sm">
                   Tap <Bookmark className="inline h-4 w-4" aria-hidden /> in the header to start bookmarking
@@ -930,7 +940,7 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
       />
 
       {headerHost && createPortal(
-        <ScheduleHeaderButtons mode={mode} count={bookmarked.size} onToggleMine={toggleMine} onToggleEdit={toggleEdit} />,
+        <ScheduleHeaderButtons mode={mode} count={bookmarkCount} onToggleMine={toggleMine} onToggleEdit={toggleEdit} />,
         headerHost,
       )}
 
