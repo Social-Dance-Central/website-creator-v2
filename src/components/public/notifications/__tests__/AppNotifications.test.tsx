@@ -122,6 +122,26 @@ describe("AppNotifications", () => {
     expect(bell.style.color).toBe("var(--heading-color)");
   });
 
+  it("shows the outcome bubble above the footer row, opening rightwards from the bell, in readable 16px text", async () => {
+    pushState.current = push({ state: "granted", shouldPrompt: false, outcome: "enabled" });
+    const page = { social_links: [{ platform: "instagram", url: "https://instagram.com/bb" }] } as unknown as Page;
+    render(
+      <PublicLanguageProvider value="en">
+        <AppFooterSlotProvider available>
+          <AppNotifications backend={backend} publicKey={"B" + "A".repeat(86)} appName="BB26" home />
+          <AppFooter page={page} />
+        </AppFooterSlotProvider>
+      </PublicLanguageProvider>,
+    );
+    const bubble = await screen.findByRole("status");
+    expect(bubble).toHaveTextContent("Notifications enabled");
+    // Laid out against the icon row (the positioned ancestor): left edge on the bell, moved left only when the row is short.
+    expect(bubble.closest(".relative")).toBe(screen.getByRole("link", { name: "instagram" }).parentElement);
+    expect(bubble.style.left).toContain("min(0px");
+    expect(bubble).toHaveClass("text-base");
+    expect(bubble.style.color).toBe("var(--heading-color)");
+  });
+
   it("keeps the footer up for the bell alone when there is no badge and no socials", async () => {
     pushState.current = push({ shouldPrompt: false });
     render(

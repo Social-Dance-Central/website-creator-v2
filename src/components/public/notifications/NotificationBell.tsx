@@ -5,12 +5,15 @@
  * app footer it sits in the footer's row of round social buttons and looks like
  * them (portalled into the footer's actions slot, app-footer-slot); otherwise it
  * floats top-right. Either way the on state is
- * told by the icon only, never a primary-colour fill. Shows a short outcome line
- * next to it (enabled, blocked, the iPhone "install first" hint) that fades
- * after a few seconds. The editor preview draws it still, in the off state
+ * told by the icon only, never a primary-colour fill. After a tap a short
+ * outcome bubble (enabled, blocked, the iPhone "install first" hint) shows for a
+ * few seconds, in the app's own look (page background, heading colour, hairline
+ * border, the glass menu's shadow) at 16px for readability. In the footer it
+ * sits above the icon row, opening rightwards from the bell (first in the row)
+ * with a tail pointing at it. The editor preview draws it still, in the off state
  * (PREVIEW_PUSH), since the plugin itself never runs there. Export-safe.
  */
-import { useEffect, useId } from "react";
+import { useEffect, useId, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Bell, BellOff } from "lucide-react";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
@@ -26,6 +29,17 @@ const OUTCOME_KEY: Record<PushOutcome, "notifyEnabled" | "notifyDisabled" | "not
   failed: "notifyFailed",
   install_first: "notifyInstallFirst",
 };
+
+// The outcome bubble: the app's look (cf. the glass menu pills and footer buttons), solid for contrast.
+const BUBBLE_STYLE: CSSProperties = {
+  backgroundColor: "var(--background)",
+  color: "var(--heading-color)",
+  border: "1px solid color-mix(in srgb, var(--heading-color) 25%, transparent)",
+  boxShadow: "0 6px 20px rgba(0,0,0,0.35)",
+};
+const BUBBLE_WIDTH = "min(16rem, 100vw - 3rem)";
+const BUBBLE_CLASS =
+  "rounded-2xl px-4 py-3 text-base font-medium leading-snug animate-in fade-in slide-in-from-bottom-1 duration-200 motion-reduce:animate-none";
 
 const noop = () => Promise.resolve();
 
@@ -65,12 +79,12 @@ export function NotificationBell({ push }: { push: PushNotifications }) {
   }, [push.outcome, push.clearOutcome]);
   if (!supported) return null;
   const label = on ? t("notifyBellOn", lang) : t("notifyBellOff", lang);
+  const message = push.outcome ? t(OUTCOME_KEY[push.outcome], lang) : null;
   const bell = (
     <div
       data-notification-bell
-      className={inFooter
-        ? "relative"
-        : "fixed right-3 top-[max(12px,env(safe-area-inset-top))] z-40 flex flex-col items-end gap-2"}
+      // In the footer the wrapper stays unpositioned so the bubble lays out against the whole icon row.
+      className={inFooter ? undefined : "fixed right-3 top-[max(12px,env(safe-area-inset-top))] z-40 flex flex-col items-end gap-2"}
     >
       <button
         type="button"
@@ -86,14 +100,34 @@ export function NotificationBell({ push }: { push: PushNotifications }) {
       >
         {on ? <Bell aria-hidden /> : <BellOff aria-hidden />}
       </button>
-      {push.outcome && (
-        <p
-          role="status"
-          className={`${inFooter ? "absolute bottom-full right-0 mb-2 w-max " : ""}max-w-[16rem] rounded-xl border border-border bg-card/95 px-3 py-2 text-xs text-card-foreground shadow-lg`}
-        >
-          {t(OUTCOME_KEY[push.outcome], lang)}
+      {message && (inFooter ? (
+        <>
+          {/* Above the row, left edge on the bell (first in the row) so it opens rightwards;
+              it may run 12px past the last icon into the footer's padding, and only moves
+              left of the bell when the row is too short for it (few socials). */}
+          <p
+            role="status"
+            className={`absolute bottom-full z-20 mb-3 ${BUBBLE_CLASS}`}
+            style={{ ...BUBBLE_STYLE, width: BUBBLE_WIDTH, left: `min(0px, calc(100% + 0.75rem - ${BUBBLE_WIDTH}))` }}
+          >
+            {message}
+          </p>
+          {/* Tail over the bubble's bottom edge, centred on the bell (first 40px button of the row). */}
+          <span
+            aria-hidden
+            className="absolute bottom-full left-[14px] z-20 mb-1.5 h-3 w-3 rotate-45 animate-in fade-in duration-200 motion-reduce:animate-none"
+            style={{
+              backgroundColor: BUBBLE_STYLE.backgroundColor,
+              borderRight: BUBBLE_STYLE.border,
+              borderBottom: BUBBLE_STYLE.border,
+            }}
+          />
+        </>
+      ) : (
+        <p role="status" className={`max-w-[min(20rem,calc(100vw-1.5rem))] ${BUBBLE_CLASS}`} style={BUBBLE_STYLE}>
+          {message}
         </p>
-      )}
+      ))}
     </div>
   );
   // In the footer: nothing until the footer's slot has mounted (no floating flash).
