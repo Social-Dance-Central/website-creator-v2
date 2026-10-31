@@ -277,6 +277,21 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
         <li><code className="font-mono">VAPID_PRIVATE_KEY</code> — {t("the push private key from above (secret)")}</li>
         <li><code className="font-mono">VAPID_SUBJECT</code> — {t("optional contact, e.g. mailto:team@festival.com")}</li>
       </ul>
+      <details className="text-[11px] text-chrome-ink-2" data-testid="service-key-howto">
+        <summary className="cursor-pointer font-semibold text-chrome-ink">
+          {t("How to get APP_SUPABASE_SERVICE_KEY")}
+        </summary>
+        <ol className="mt-1.5 list-decimal space-y-1 pl-4">
+          <li>{t("Open the festival's project at supabase.com/dashboard.")}</li>
+          <li>{t("Go to Project Settings → API Keys.")}</li>
+          <li>{t("Under Secret keys, copy the default key (it starts with sb_secret_), or create a new one named after the app. Projects without that tab: open Legacy API keys and copy the service_role key.")}</li>
+          <li>{t("In Railway, open the published app's service → Variables → New Variable. Name it APP_SUPABASE_SERVICE_KEY, paste the key without quotes or spaces, and save. Railway redeploys the app.")}</li>
+          <li>{t("Press Check setup below. Service key should turn green.")}</li>
+        </ol>
+        <p className="mt-1.5">
+          {t("Never paste this key into the editor or share it: it bypasses every access rule in the project. The anon / publishable key is the public one.")}
+        </p>
+      </details>
 
       <PanelEyebrow>{t("Check setup")}</PanelEyebrow>
       <SetupCheck canonicalUrl={page.canonical_url ?? ""} />
@@ -341,6 +356,7 @@ function itemMessage(item: CheckItem): string | null {
     case "anonymous_sign_ins:disabled": return t("Turn on anonymous sign-ins in Supabase → Authentication → Sign In / Providers.");
     case "anonymous_sign_ins:unknown": return t("Couldn't confirm. Check Supabase → Authentication → Sign In / Providers.");
     case "email_sign_in:disabled": return t("Turn on the Email provider so organizers can sign in with a code.");
+    case "schema:no_access": return t("The app server may not read the app tables. Run the latest setup SQL (Copy setup SQL above) in the project's SQL editor.");
     case "schema:missing":
     case "rls:missing_tables":
     case "rls:missing_function": return t("Run the setup SQL in the project's SQL editor.");

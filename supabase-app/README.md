@@ -27,6 +27,7 @@ page: the project URL, the anon key and the push public key. It never stores a s
 |---|---|
 | `migrations/0001_init.sql` | Schema version 1: every table, row-level security (RLS) policy, grant and helper function. Safe to run again. |
 | `migrations/0002_attendees.sql` | Schema version 2: `attendees` (tickets, wristbands, public profile fields) and `public_profile()`. |
+| `migrations/0003_service_role_grants.sql` | Schema version 3: explicit table privileges for `service_role` (the app server). Needed since Supabase stopped granting new public tables to the API roles automatically (enforced on all projects from 2026-10-30). |
 | `setup.sql` | **Generated.** Every migration concatenated, ending with a first-organizer line. Rebuild it with `node scripts/build-app-setup-sql.mjs`. The vitest drift test fails if it is stale. |
 | `tests/` | Real-PostgreSQL authorization tests. `npm run test:db:security` runs them in their own database. |
 
@@ -45,7 +46,7 @@ line filled in with the signed-in admin's email.
 5. **Paste the public settings** in Admin → App backend: the *Project URL* (`https://<ref>.supabase.co`) and the *anon / publishable key*. Both are public by design and are built into the published app.
    - The editor refuses a secret key in the public-key field.
 6. **Generate push keys** in Admin → App backend. The private key is shown **once**. Copy it, together with the project's service key, into the published app's **Railway variables**:
-   - `APP_SUPABASE_SERVICE_KEY`: the project's `service_role` / secret key (Project Settings → API keys). **Secret.**
+   - `APP_SUPABASE_SERVICE_KEY`: the project's secret key. In Supabase: Project Settings → API Keys → **Secret keys**, copy the default key (`sb_secret_…`) or create one; projects without that tab use Legacy API keys → `service_role`. In Railway: the app's service → Variables → New Variable, paste without quotes; Railway redeploys. **Secret.**
    - `VAPID_PRIVATE_KEY`: the push private key. **Secret.**
    - `VAPID_SUBJECT` (optional): `mailto:you@example.com`. Not secret.
 
@@ -104,7 +105,8 @@ JWT, so the `attendees` RLS policies (`is_app_organizer()`) are the whole author
 ## Changing the schema
 
 Add `migrations/000N_<name>.sql`. It must be idempotent and must
-`insert into public.app_schema_version (version) values (N)`. Then:
+`insert into public.app_schema_version (version) values (N)`.
+Grant every new table explicitly to each role that needs it, **including `service_role`**: Supabase no longer grants new public tables automatically, and the test database (`tests/bootstrap.sql`) behaves the same way. Then:
 
 1. Bump `EXPECTED_APP_SCHEMA_VERSION` in `server/shared/app-backend.ts`. If you add a table, also add it to `APP_BACKEND_TABLES`.
 2. Rebuild `setup.sql` with `node scripts/build-app-setup-sql.mjs`.

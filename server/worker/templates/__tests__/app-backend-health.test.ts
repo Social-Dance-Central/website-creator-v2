@@ -120,6 +120,9 @@ describe("app backend health (published server.js)", () => {
     expect((await run({ fetch: project({ version: () => json({ code: "PGRST205" }, 404) }) })).byId.schema?.code).toBe("missing");
     expect((await run({ fetch: project({ version: () => json([{ version: 0 }]) }) })).byId.schema?.code).toBe("outdated");
     expect((await run({ fetch: project({ version: () => json([{ version: 99 }]) }) })).byId.schema?.code).toBe("newer");
+    // Key accepted by Auth, but no table grant (current Supabase projects): name it.
+    const noAccess = (await run({ fetch: project({ version: () => json({ code: "42501", message: "permission denied for table app_schema_version" }, 403) }) })).byId.schema;
+    expect(noAccess).toMatchObject({ status: "fail", code: "no_access", detail: "HTTP 403" });
   });
 
   it("names app tables without RLS or missing", async () => {

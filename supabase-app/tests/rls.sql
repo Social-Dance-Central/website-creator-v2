@@ -73,7 +73,7 @@ BEGIN
     NOT has_function_privilege('anon', 'public.register_push_subscription(text,text,text,text)', 'EXECUTE'),
     'anon cannot register push subscriptions');
   PERFORM test_support.assert_true(
-    (SELECT max(version) FROM public.app_schema_version) = 2, 'schema version 2 recorded');
+    (SELECT max(version) FROM public.app_schema_version) = 3, 'schema version 3 recorded');
   -- Attendees (schema 2): organizers only; the trigger owns the timestamps and created_by.
   PERFORM test_support.assert_true(
     NOT has_table_privilege('anon', 'public.attendees', 'SELECT,INSERT,UPDATE,DELETE'), 'anon has no access to attendees');
@@ -85,6 +85,13 @@ BEGIN
     'organizers cannot set attendee bookkeeping columns');
   PERFORM test_support.assert_true(
     has_function_privilege('anon', 'public.public_profile(text)', 'EXECUTE'), 'anon may look up a public profile');
+  -- The app server (service_role) needs explicit table privileges on current projects (schema 3).
+  FOR t IN SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+           WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p') LOOP
+    PERFORM test_support.assert_true(
+      has_table_privilege('service_role', 'public.' || t, 'SELECT,INSERT,UPDATE,DELETE'),
+      'service_role lacks table privileges on ' || t);
+  END LOOP;
 END;
 $$;
 

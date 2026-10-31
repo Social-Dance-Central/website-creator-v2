@@ -32,6 +32,17 @@ beforeEach(() => {
 });
 
 describe("App backend group", () => {
+  it("explains where to get the service key and where it goes", async () => {
+    renderGroup();
+    await open();
+    const howto = screen.getByTestId("service-key-howto");
+    expect(howto).toHaveTextContent("How to get APP_SUPABASE_SERVICE_KEY");
+    expect(howto).toHaveTextContent("Project Settings → API Keys");
+    expect(howto).toHaveTextContent("sb_secret_");
+    expect(howto).toHaveTextContent("service_role");
+    expect(howto).toHaveTextContent("Variables → New Variable");
+  });
+
   it("summarises the connection by project ref", () => {
     renderGroup({ app_backend_url: REF_URL });
     expect(screen.getByText("abcdefghijklmnopqrst")).toBeInTheDocument();
