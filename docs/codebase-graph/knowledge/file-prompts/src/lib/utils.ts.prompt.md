@@ -80,8 +80,8 @@
 - <- src/components/editor/shared/RoleBadge.tsx::RoleBadge (calls, medium)
 - <- src/components/editor/shared/ToggleChip.tsx::ToggleChip (calls, medium)
 - <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
-- <- src/components/public/notifications/NotificationBell.tsx::NotificationBell (calls, medium)
-- …and 158 more — query the graph parts for the full list
+- <- src/components/public/PageMenu.tsx::PageMenu (calls, medium)
+- …and 156 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

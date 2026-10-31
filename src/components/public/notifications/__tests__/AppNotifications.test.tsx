@@ -6,6 +6,9 @@ import "vitest-axe/extend-expect";
 import { AppNotifications } from "../AppNotifications";
 import { NotificationPopup } from "../NotificationPopup";
 import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
+import { AppFooter } from "@/components/public/AppFooter";
+import { AppFooterSlotProvider } from "@/components/public/app-footer-slot";
+import type { Page } from "@/types";
 import type * as PushModule from "@/hooks/public/use-push-notifications";
 import type { PushNotifications } from "@/hooks/public/use-push-notifications";
 
@@ -95,6 +98,49 @@ describe("AppNotifications", () => {
 
     renderApp(push({ shouldPrompt: false }), { home: false });
     expect(screen.queryByRole("button", { name: "Turn on notifications" })).not.toBeInTheDocument();
+  });
+
+  it("puts the bell in the compact footer's icon row with the social buttons' look, never a primary fill", async () => {
+    pushState.current = push({ state: "granted", shouldPrompt: false });
+    const page = { social_links: [{ platform: "instagram", url: "https://instagram.com/bb" }] } as unknown as Page;
+    render(
+      <PublicLanguageProvider value="en">
+        <AppFooterSlotProvider available>
+          <AppNotifications backend={backend} publicKey={"B" + "A".repeat(86)} appName="BB26" home />
+          <AppFooter page={page} />
+        </AppFooterSlotProvider>
+      </PublicLanguageProvider>,
+    );
+    const bell = await screen.findByRole("button", { name: /Notifications are on/ });
+    const row = screen.getByRole("link", { name: "instagram" }).parentElement;
+    expect(row).toContainElement(bell);
+    // First in the row, ahead of the social links.
+    expect(row?.querySelector("a, button")).toBe(bell);
+    expect(bell.closest("[data-notification-bell]")).not.toHaveClass("fixed");
+    expect(bell).toHaveAttribute("aria-pressed", "true");
+    expect(bell.className).not.toMatch(/bg-primary/);
+    expect(bell.style.color).toBe("var(--heading-color)");
+  });
+
+  it("keeps the footer up for the bell alone when there is no badge and no socials", async () => {
+    pushState.current = push({ shouldPrompt: false });
+    render(
+      <PublicLanguageProvider value="en">
+        <AppFooterSlotProvider available>
+          <AppNotifications backend={backend} publicKey={"B" + "A".repeat(86)} appName="BB26" home />
+          <AppFooter page={{ show_footer_branding: false } as unknown as Page} />
+        </AppFooterSlotProvider>
+      </PublicLanguageProvider>,
+    );
+    const bell = await screen.findByRole("button", { name: "Turn on notifications" });
+    expect(bell.closest("footer")).not.toBeNull();
+  });
+
+  it("floating bell keeps the same neutral look when on", () => {
+    renderApp(push({ state: "granted", shouldPrompt: false }));
+    const bell = screen.getByRole("button", { name: /Notifications are on/ });
+    expect(bell.closest("[data-notification-bell]")).toHaveClass("fixed");
+    expect(bell.className).not.toMatch(/bg-primary/);
   });
 
   it("hides the bell when the browser cannot do push", () => {

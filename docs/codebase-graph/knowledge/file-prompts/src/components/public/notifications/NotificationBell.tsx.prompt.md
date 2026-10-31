@@ -4,12 +4,20 @@
 ```json
 {
   "path": "src/components/public/notifications/NotificationBell.tsx",
-  "purpose": "The bell on the app home (Notifications plugin): toggles push on/off through the hook and shows the last outcome (enabled, blocked, iPhone install hint) for a few seconds.",
+  "purpose": "The bell on the app home (Notifications plugin): toggles push on/off through the hook, sits in the compact footer's icon row (app-footer-slot) or floats top-right, and shows the last outcome for a few seconds; the editor preview draws it still via PREVIEW_PUSH.",
   "confidence": "verified",
-  "reviewed_hash": "bb6cbd6d8b0c",
+  "reviewed_hash": "23f8477c186e",
   "symbols": {
+    "noop": {
+      "purpose": "Resolved-promise no-op used for PREVIEW_PUSH's enable/disable.",
+      "confidence": "verified"
+    },
     "NotificationBell": {
-      "purpose": "Fixed top-right toggle (on → disable, off → enable) with a short auto-clearing outcome line; hidden when push is unsupported.",
+      "purpose": "Toggle (on → disable, off → enable; Bell/BellOff icon, never a primary fill) portalled into the footer slot when available, else fixed top-right; auto-clearing outcome line; hidden when push is unsupported.",
+      "confidence": "verified"
+    },
+    "PREVIEW_PUSH": {
+      "purpose": "Static off-state PushNotifications for the editor preview's still bell (PageChrome, isPreview): no-op actions, never prompts.",
       "confidence": "verified"
     }
   },
@@ -19,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/NotificationBell.tsx" language="tsx" blast_radius="medium" current_hash="bb6cbd6d8b0c" review_status="verified">
+<file_context path="src/components/public/notifications/NotificationBell.tsx" language="tsx" blast_radius="medium" current_hash="23f8477c186e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,20 +37,22 @@ The bell on the app home (Notifications plugin): toggles push on/off through the
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] NotificationBell (exported) — Fixed top-right toggle (on → disable, off → enable) with a short auto-clearing outcome line; hidden when push is unsupported. [verified]
+- [fn] noop — Resolved-promise no-op used for PREVIEW_PUSH's enable/disable. [verified]
+- [fn] NotificationBell (exported) — Toggle (on → disable, off → enable; Bell/BellOff icon, never a primary fill) portalled into the footer slot when available, else fixed top-right; auto-clearing outcome line; hidden when push is unsupported. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/app-footer-slot.tsx::useAppFooterSlot (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/hooks/public/use-push-notifications.ts (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
-- -> src/lib/utils.ts::cn (calls, medium)
+- -> src/components/public/app-footer-slot.tsx (imports, medium)
+- -> src/components/public/AppFooter.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/hooks/public/use-push-notifications.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
-- -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -50,13 +60,16 @@ The bell on the app home (Notifications plugin): toggles push on/off through the
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/notifications/AppNotifications.tsx::AppNotifications (calls, medium)
+- <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
 - <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
+- <- src/components/public/PageChrome.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
+- shares_data_with -> src/components/public/app-footer-slot.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
