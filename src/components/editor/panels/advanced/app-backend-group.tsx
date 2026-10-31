@@ -453,12 +453,15 @@ function SignInEmailSetup({ appName }: { appName: string }) {
 
         <p className="flex items-center gap-1.5 font-semibold text-chrome-ink">
           <Mail className="h-3.5 w-3.5" aria-hidden />
-          {t("2. Send a code, not a link")}
+          {t("2. Send a code, not a link (two templates)")}
         </p>
-        <ol className="list-decimal space-y-1 pl-5">
-          <li>{t("In Supabase, open Authentication → Emails → Templates → Confirm signup (the first sign-in of each organizer uses it).")}</li>
-          <li>{t("Paste the subject and the body below, and save.")}</li>
-          <li>{t("Do the same in the Magic Link template (every later sign-in uses it).")}</li>
+        <p className="text-chrome-ink-3">
+          {t("Supabase uses a different template the first time an email signs in and every time after that. Update both, or organizers get a code once and a link from then on.")}
+        </p>
+        <ol className="list-decimal space-y-1 pl-5" data-testid="template-steps">
+          <li>{t("In Supabase, open Authentication → Emails → Templates.")}</li>
+          <li>{t("Confirm signup: paste the subject and the body below, and save. Used the first time each organizer signs in.")}</li>
+          <li>{t("Magic Link: paste the same subject and body, and save. Used for every sign-in after the first.")}</li>
         </ol>
         <div className="flex gap-2">
           <Button type="button" variant="secondary" size="sm" className="flex-1" onClick={() => { copy(template.subject, t("Subject copied")); }}>
@@ -471,8 +474,16 @@ function SignInEmailSetup({ appName }: { appName: string }) {
           </Button>
         </div>
         <p className="text-chrome-ink-3">
-          {t("The body shows the code ({{token}}) in large type. A link-only email means the template still has the default text.", { token: "{{ .Token }}" })}
+          {t("The body shows the code ({{token}}) in large type.", { token: "{{ .Token }}" })}
         </p>
+        <div className="rounded-chrome border border-chrome-line p-2" data-testid="template-troubleshooting">
+          <p className="font-semibold text-chrome-ink">{t("Got a link instead of a code?")}</p>
+          <ul className="mt-1 list-disc space-y-0.5 pl-4">
+            <li>{t("\"Confirm your email address\": the Confirm signup template still has the default text.")}</li>
+            <li>{t("\"Your sign-in link\" or \"Magic Link\": the Magic Link template still has the default text.")}</li>
+          </ul>
+          <p className="mt-1">{t("Paste the body into that template, save, wait a minute and request a new code. Ignore the link.")}</p>
+        </div>
       </div>
     </>
   );

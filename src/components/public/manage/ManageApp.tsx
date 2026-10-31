@@ -177,6 +177,9 @@ function SignIn({ api }: { api: OrganizerApi }) {
       ) : (
         <>
           <p className="mt-1 text-sm text-muted-foreground">Enter the code we sent to {email.trim().toLowerCase()}.</p>
+          <p className="mt-1 text-xs text-muted-foreground" data-testid="link-instead-of-code">
+            Got a link instead of a code? Ask a Social Dance Central admin to update the festival's Magic Link and Confirm signup email templates. The link won't sign you in here.
+          </p>
           <label className="mt-4 block text-sm font-medium" htmlFor="manage-code">
             Code
           </label>

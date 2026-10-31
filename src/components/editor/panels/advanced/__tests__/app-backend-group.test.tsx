@@ -42,8 +42,13 @@ describe("App backend group", () => {
     expect(section).toHaveTextContent("Bachata Beyond · Social Dance Central");
     expect(section).toHaveTextContent("smtp.resend.com");
     expect(section).toHaveTextContent("465");
-    expect(section).toHaveTextContent("Confirm signup");
-    expect(section).toHaveTextContent("Magic Link");
+    const steps = screen.getByTestId("template-steps");
+    expect(steps).toHaveTextContent("Confirm signup");
+    expect(steps).toHaveTextContent("Magic Link");
+    expect(steps).toHaveTextContent("every sign-in after the first");
+    const help = screen.getByTestId("template-troubleshooting");
+    expect(help).toHaveTextContent('"Confirm your email address": the Confirm signup template');
+    expect(help).toHaveTextContent('"Your sign-in link" or "Magic Link": the Magic Link template');
     await userEvent.click(screen.getByRole("button", { name: "Copy Host" }));
     expect(writeText).toHaveBeenLastCalledWith("smtp.resend.com");
     await userEvent.click(screen.getByRole("button", { name: "Copy subject" }));

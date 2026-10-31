@@ -90,6 +90,7 @@ describe("ManageApp", () => {
     await user.type(await screen.findByLabelText("Email"), "Org@Fest.test");
     await user.click(screen.getByRole("button", { name: "Send code" }));
     expect(api.requestCode).toHaveBeenCalledWith("Org@Fest.test");
+    expect(await screen.findByTestId("link-instead-of-code")).toHaveTextContent("Magic Link and Confirm signup");
     await user.type(await screen.findByLabelText("Code"), "123456");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     expect(api.verifyCode).toHaveBeenCalledWith("Org@Fest.test", "123456");
