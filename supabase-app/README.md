@@ -39,19 +39,37 @@ line filled in with the signed-in admin's email.
 1. **Create a project** at [supabase.com/dashboard](https://supabase.com/dashboard). Use one project per festival, in a region close to the attendees.
 2. **Enable anonymous sign-ins** under Authentication → Sign In / Providers → *Allow anonymous sign-ins*.
 3. **Enable Email sign-in for organizers.** The Email provider is on by default; keep it on.
-   - Organizers sign in with a one-time **code**, not a link. Edit Authentication → Emails → *Magic Link* so the template includes the code: `{{ .Token }}`.
    - The code is checked in place (`verifyOtp`), so no redirect URL is involved. You do **not** need to add the editor's origin under Authentication → URL Configuration.
-4. **Run the setup SQL.** In the editor, go to Admin → App backend → *Copy setup SQL*. Paste it into the project's SQL Editor and run it. It creates the tables with RLS on, and makes you the first organizer.
+4. **Send organizer emails from Social Dance Central.** Supabase's built-in email only reaches members of your Supabase organization and sends 2 emails per hour, so other organizers would never get their code. Admin → App backend → *Organizer sign-in emails* has copy buttons for every value.
+   - In [Resend → API keys](https://resend.com/api-keys), create a key named after the festival with *Sending access* for `socialdancecentral.com`.
+   - In Supabase, Authentication → Emails → **SMTP Settings** → *Enable custom SMTP*:
+
+     | Field | Value |
+     |---|---|
+     | Sender email | `noreply@socialdancecentral.com` |
+     | Sender name | `<App name> · Social Dance Central` |
+     | Host | `smtp.resend.com` |
+     | Port | `465` |
+     | Username | `resend` |
+     | Password | the Resend API key (enter it in Supabase only) |
+
+   - Supabase then allows 30 emails per hour. Raise it under Authentication → Rate Limits if many organizers sign in at once.
+5. **Send a code, not a link.** Supabase's default templates contain only a link. In Authentication → Emails → **Templates**, paste the subject and body from *Copy subject* / *Copy email body* (the body contains `{{ .Token }}`) into **both**:
+   - **Confirm signup**: the first sign-in of each organizer email creates the user and uses this template.
+   - **Magic Link**: every later sign-in uses this one.
+
+   An email that says "Confirm your email address" with only a link means *Confirm signup* still has the default text.
+6. **Run the setup SQL.** In the editor, go to Admin → App backend → *Copy setup SQL*. Paste it into the project's SQL Editor and run it. It creates the tables with RLS on, and makes you the first organizer.
    - To add more organizers later: `insert into public.app_organizers (email) values ('someone@example.com');`
-5. **Paste the public settings** in Admin → App backend: the *Project URL* (`https://<ref>.supabase.co`) and the *anon / publishable key*. Both are public by design and are built into the published app.
+7. **Paste the public settings** in Admin → App backend: the *Project URL* (`https://<ref>.supabase.co`) and the *anon / publishable key*. Both are public by design and are built into the published app.
    - The editor refuses a secret key in the public-key field.
-6. **Generate push keys** in Admin → App backend. The private key is shown **once**. Copy it, together with the project's service key, into the published app's **Railway variables**:
+8. **Generate push keys** in Admin → App backend. The private key is shown **once**. Copy it, together with the project's service key, into the published app's **Railway variables**:
    - `APP_SUPABASE_SERVICE_KEY`: the project's secret key. In Supabase: Project Settings → API Keys → **Secret keys**, copy the default key (`sb_secret_…`) or create one; projects without that tab use Legacy API keys → `service_role`. In Railway: the app's service → Variables → New Variable, paste without quotes; Railway redeploys. **Secret.**
    - `VAPID_PRIVATE_KEY`: the push private key. **Secret.**
    - `VAPID_SUBJECT` (optional): `mailto:you@example.com`. Not secret.
 
    Only the push public key is saved on the page.
-7. **Publish** the site, then press **Check setup**. The editor calls the published app's `GET /api/v1/app-backend/health` and shows a checklist:
+9. **Publish** the site, then press **Check setup**. The editor calls the published app's `GET /api/v1/app-backend/health` and shows a checklist:
    - backend configured
    - service key valid
    - public key valid

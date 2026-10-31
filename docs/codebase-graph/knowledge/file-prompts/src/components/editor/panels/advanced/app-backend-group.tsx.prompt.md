@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/app-backend-group.tsx",
   "purpose": "Admin → App backend PanelGroup: festival Supabase setup steps, Copy setup SQL, public URL/anon key, browser VAPID keys, Check setup via the published app.",
   "confidence": "verified",
-  "reviewed_hash": "3af64e7a8287",
+  "reviewed_hash": "f3aa9d465bba",
   "symbols": {
     "anonKeyError": {
       "purpose": "Inline error for a non-publishable key draft; louder when it is a secret key.",
@@ -24,6 +24,10 @@
       "purpose": "Write text to the clipboard with a success/error toast.",
       "confidence": "verified"
     },
+    "CopyValue": {
+      "purpose": "One copyable setting row: label above, mono value and a copy button.",
+      "confidence": "verified"
+    },
     "isCheckItem": {
       "purpose": "Type guard for one checklist item from the published app's health JSON.",
       "confidence": "verified"
@@ -38,6 +42,10 @@
     },
     "SetupCheck": {
       "purpose": "Fetches <published site>/api/v1/app-backend/health from the browser (no credentials) and renders the checklist.",
+      "confidence": "verified"
+    },
+    "SignInEmailSetup": {
+      "purpose": "Organizer sign-in emails section: Resend SMTP values to paste into Supabase and copy buttons for the Confirm signup / Magic Link code template.",
       "confidence": "verified"
     },
     "siteOrigin": {
@@ -59,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="3af64e7a8287" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="f3aa9d465bba" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -79,6 +87,8 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 - [fn] isCheckItem — Type guard for one checklist item from the published app's health JSON. [verified]
 - [fn] itemLabel — Translated label per checklist item id. [verified]
 - [fn] itemMessage — Translated guidance per item outcome (id:code), falling back to the app's English message. [verified]
+- [fn] CopyValue — One copyable setting row: label above, mono value and a copy button. [verified]
+- [fn] SignInEmailSetup — Organizer sign-in emails section: Resend SMTP values to paste into Supabase and copy buttons for the Confirm signup / Magic Link code template. [verified]
 - [fn] SetupCheck — Fetches <published site>/api/v1/app-backend/health from the browser (no credentials) and renders the checklist. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -102,6 +112,8 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 - -> src/components/ui/alert-dialog.tsx::AlertDialogTitle (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
+- -> src/lib/editor/app-backend-email.ts::signInCodeEmail (calls, medium)
+- -> src/lib/editor/app-backend-email.ts::signInSenderName (calls, medium)
 - -> src/lib/editor/app-backend-setup.ts::withFirstOrganizer (calls, medium)
 - -> src/lib/editor/vapid-keys.ts::generateVapidKeyPair (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
@@ -112,6 +124,7 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
+- -> src/lib/editor/app-backend-email.ts (imports, medium)
 - -> src/lib/editor/app-backend-setup.ts (imports, medium)
 - -> src/lib/editor/vapid-keys.ts (imports, medium)
 - -> src/store/auth-store.ts (imports, medium)
