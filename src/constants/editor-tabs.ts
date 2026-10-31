@@ -30,16 +30,24 @@ export const EDITOR_ADMIN_TAB = { value: "advanced", label: "Admin" } as const;
  */
 export const EDITOR_SCHEDULE_TAB = { value: "schedule", label: "Schedule" } as const;
 
+/**
+ * App-mode only, right after Schedule: notifications and QR code wristbands
+ * (the plugins' switches and the wristband code lists for the printer).
+ */
+export const EDITOR_NOTIFICATIONS_TAB = { value: "notifications", label: "Notifications" } as const;
+
 /** Every value the sidebar can select, admin and app-mode tabs included. */
 export type EditorTab =
   | (typeof EDITOR_TABS)[number]["value"]
   | typeof EDITOR_ADMIN_TAB.value
-  | typeof EDITOR_SCHEDULE_TAB.value;
+  | typeof EDITOR_SCHEDULE_TAB.value
+  | typeof EDITOR_NOTIFICATIONS_TAB.value;
 
 const EDITOR_TAB_VALUES = new Set<string>([
   ...EDITOR_TABS.map((t) => t.value),
   EDITOR_ADMIN_TAB.value,
   EDITOR_SCHEDULE_TAB.value,
+  EDITOR_NOTIFICATIONS_TAB.value,
 ]);
 
 /** Narrow an untyped tab value (persisted state, base-ui callbacks) to a known tab. */
@@ -47,11 +55,15 @@ export function isEditorTab(value: unknown): value is EditorTab {
   return typeof value === "string" && EDITOR_TAB_VALUES.has(value);
 }
 
-/** The strip's tabs for a site: in app mode the Blog tab becomes the Schedule tab. */
+/**
+ * The strip's tabs for a site: in app mode the Blog tab becomes the Schedule
+ * tab, followed by the Notifications tab.
+ */
 export function editorTabsFor(appMode: boolean): readonly { value: EditorTab; label: string }[] {
-  return appMode
-    ? EDITOR_TABS.map((tab) => (tab.value === "blog" ? EDITOR_SCHEDULE_TAB : tab))
-    : EDITOR_TABS;
+  if (!appMode) return EDITOR_TABS;
+  return EDITOR_TABS.flatMap((tab): { value: EditorTab; label: string }[] =>
+    tab.value === "blog" ? [EDITOR_SCHEDULE_TAB, EDITOR_NOTIFICATIONS_TAB] : [tab],
+  );
 }
 
 /**
@@ -61,5 +73,6 @@ export function editorTabsFor(appMode: boolean): readonly { value: EditorTab; la
 export function resolveEditorTab(tab: EditorTab, appMode: boolean): EditorTab {
   if (appMode && tab === "blog") return EDITOR_SCHEDULE_TAB.value;
   if (!appMode && tab === EDITOR_SCHEDULE_TAB.value) return "blog";
+  if (!appMode && tab === EDITOR_NOTIFICATIONS_TAB.value) return "content";
   return tab;
 }

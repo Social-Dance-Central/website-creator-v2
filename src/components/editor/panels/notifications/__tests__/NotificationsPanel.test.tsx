@@ -1,0 +1,152 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { NotificationsPanel } from "../NotificationsPanel";
+import { useAuthStore } from "@/store/auth-store";
+import type { OrganizerApi, OrganizerSession, WristbandCode, Attendee } from "@/lib/public/organizer-api";
+import type { Page } from "@/types";
+
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+
+const BACKEND = { app_backend_url: "https://abcdefghijklmnopqrst.supabase.co", app_backend_anon_key: "sb_publishable_abc" };
+const page = (over: Partial<Page> = {}) => ({ id: "p1", title: "Fest", app_name: "Bachata Beyond", app_mode: true, ...over }) as Page;
+const code = (id: string, batch: string): WristbandCode => ({ id, batch, base_url: "https://social.fest.test", created_at: "2026-10-31T00:00:00Z" });
+const signed: OrganizerSession = { accessToken: "t", refreshToken: "r", expiresAt: 9e9, email: "org@fest.test" };
+
+function fakeApi(session: OrganizerSession | null, codes: WristbandCode[] = [], attached: string[] = []) {
+  let current = session;
+  const listeners = new Set<(s: OrganizerSession | null) => void>();
+  const store = [...codes];
+  const api = {
+    get session() {
+      return current;
+    },
+    onSession: (l: (s: OrganizerSession | null) => void) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    requestCode: vi.fn(() => Promise.resolve()),
+    verifyCode: vi.fn((email: string) => {
+      current = { ...signed, email };
+      listeners.forEach((l) => { l(current); });
+      return Promise.resolve(current);
+    }),
+    signOut: vi.fn(() => {
+      current = null;
+      listeners.forEach((l) => { l(null); });
+      return Promise.resolve();
+    }),
+    listCodes: vi.fn(() => Promise.resolve([...store])),
+    listAttendees: vi.fn(() => Promise.resolve(attached.map((id, i) => ({ id: `a${String(i)}`, wristband_id: id }) as Attendee))),
+    createCodes: vi.fn((batch: string, baseUrl: string, count: number) => {
+      const made = Array.from({ length: count }, (_, i) => ({ ...code(`N${String(i).padStart(7, "0")}`, batch), base_url: baseUrl }));
+      store.push(...made);
+      return Promise.resolve(made);
+    }),
+    deleteBatch: vi.fn((batch: string) => {
+      for (let i = store.length - 1; i >= 0; i -= 1) if (store[i]?.batch === batch) store.splice(i, 1);
+      return Promise.resolve();
+    }),
+  };
+  return api as unknown as OrganizerApi & typeof api;
+}
+
+beforeEach(() => {
+  useAuthStore.setState({ isAdmin: true, user: { id: "u1", email: "Admin@Fest.test" } } as never);
+});
+
+describe("NotificationsPanel", () => {
+  it("locks both plugin switches until the app backend is valid", async () => {
+    render(<NotificationsPanel page={page()} updatePage={vi.fn()} api={null} />);
+    expect(screen.getByRole("switch", { name: "QR code wristbands" })).toHaveAttribute("data-disabled");
+    expect(screen.getByRole("switch", { name: "Notifications" })).toHaveAttribute("data-disabled");
+    expect(screen.queryByText("Code lists")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByText("QR code wristbands"));
+    expect(screen.getByText(/Set up the app backend first/)).toBeInTheDocument();
+  });
+
+  it("lets admins switch QR code wristbands on; page editors only see it", async () => {
+    const updatePage = vi.fn();
+    const { unmount } = render(<NotificationsPanel page={page(BACKEND)} updatePage={updatePage} api={fakeApi(null)} />);
+    await userEvent.click(screen.getByRole("switch", { name: "QR code wristbands" }));
+    expect(updatePage).toHaveBeenCalledWith({ app_wristbands: true });
+    unmount();
+    useAuthStore.setState({ isAdmin: false });
+    render(<NotificationsPanel page={page(BACKEND)} updatePage={vi.fn()} api={fakeApi(null)} />);
+    expect(screen.getByRole("switch", { name: "QR code wristbands" })).toHaveAttribute("data-disabled");
+    await userEvent.click(screen.getByText("QR code wristbands"));
+    expect(screen.getByText(/Only Social Dance Central admins can switch this/)).toBeInTheDocument();
+  });
+
+  it("signs in to the festival project with an emailed code before showing code lists", async () => {
+    const api = fakeApi(null);
+    render(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true })} updatePage={vi.fn()} api={api} />);
+    await userEvent.click(screen.getByText("Code lists"));
+    expect(screen.getByText(/Sign in to the festival project above/)).toBeInTheDocument();
+    await userEvent.click(screen.getByText("Festival sign-in"));
+    expect(screen.getByLabelText("Organizer email")).toHaveValue("Admin@Fest.test");
+    await userEvent.click(screen.getByRole("button", { name: "Send code" }));
+    expect(api.requestCode).toHaveBeenCalledWith("Admin@Fest.test");
+    await userEvent.type(screen.getByLabelText("Code from the email"), "123456");
+    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(api.verifyCode).toHaveBeenCalledWith("Admin@Fest.test", "123456");
+    expect(await screen.findByText("Signed in as Admin@Fest.test")).toBeInTheDocument();
+    await userEvent.click(screen.getByText("Code lists"));
+    expect(await screen.findByText("No code lists yet.")).toBeInTheDocument();
+  });
+
+  it("validates and saves the address printed in the QR code, warning about temporary hosts", async () => {
+    const updatePage = vi.fn();
+    render(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true })} updatePage={updatePage} api={fakeApi(signed)} />);
+    await userEvent.click(screen.getByText("Wristband address"));
+    const field = screen.getByLabelText("Address in the QR code");
+    await userEvent.type(field, "http://social.fest.test");
+    expect(screen.getByText("Use an https address.")).toBeInTheDocument();
+    await userEvent.clear(field);
+    await userEvent.type(field, "fest-production.up.railway.app{Enter}");
+    expect(updatePage).toHaveBeenLastCalledWith({ app_wristband_url: "https://fest-production.up.railway.app" });
+    expect(screen.getByRole("alert")).toHaveTextContent("temporary hosting address");
+  });
+
+  it("generates a batch with the saved address, lists it with its attached count, and offers CSV", async () => {
+    const api = fakeApi(signed, [code("7K3M9QX2", "Batch 1"), code("ZZZZZZZF", "Batch 1")], ["7K3M9QX2"]);
+    const createObjectURL = vi.fn(() => "blob:csv");
+    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    render(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true, app_wristband_url: "https://social.fest.test" })} updatePage={vi.fn()} api={api} />);
+    await userEvent.click(screen.getByText("Code lists"));
+    const first = await screen.findByTestId("code-batch");
+    expect(first).toHaveTextContent("Batch 1");
+    expect(first).toHaveTextContent("2 codes · 1 attached");
+    expect(within(first).getByRole("button", { name: "Delete Batch 1" })).toBeDisabled();
+    await userEvent.click(within(first).getByRole("button", { name: "CSV" }));
+    expect(createObjectURL).toHaveBeenCalled();
+    expect(click).toHaveBeenCalled();
+
+    expect(screen.getByLabelText("Batch name")).toHaveAttribute("placeholder", "Batch 2");
+    await userEvent.clear(screen.getByLabelText("Number of codes"));
+    await userEvent.type(screen.getByLabelText("Number of codes"), "3");
+    await userEvent.click(screen.getByRole("button", { name: "Generate codes" }));
+    expect(api.createCodes).toHaveBeenCalledWith("Batch 2", "https://social.fest.test", 3);
+    await waitFor(() => { expect(screen.getAllByTestId("code-batch")).toHaveLength(2); });
+    expect(screen.getAllByTestId("code-batch")[0]).toHaveTextContent("Batch 2");
+  });
+
+  it("blocks generation without an address and with an out-of-range count", async () => {
+    render(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true })} updatePage={vi.fn()} api={fakeApi(signed)} />);
+    await userEvent.click(screen.getByText("Code lists"));
+    await screen.findByText("No code lists yet.");
+    expect(screen.getByRole("button", { name: "Generate codes" })).toBeDisabled();
+    expect(screen.getByText(/Set the address in the QR code above/)).toBeInTheDocument();
+  });
+
+  it("deletes an unprinted batch after confirmation", async () => {
+    const api = fakeApi(signed, [code("ZZZZZZZF", "Spare")]);
+    render(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true, app_wristband_url: "https://social.fest.test" })} updatePage={vi.fn()} api={api} />);
+    await userEvent.click(screen.getByText("Code lists"));
+    await userEvent.click(within(await screen.findByTestId("code-batch")).getByRole("button", { name: "Delete Spare" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Delete" }));
+    expect(api.deleteBatch).toHaveBeenCalledWith("Spare");
+    expect(await screen.findByText("No code lists yet.")).toBeInTheDocument();
+  });
+});

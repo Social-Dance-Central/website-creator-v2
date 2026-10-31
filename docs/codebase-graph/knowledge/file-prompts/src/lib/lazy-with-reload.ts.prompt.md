@@ -72,9 +72,11 @@ the page once to pick up the fresh bundle.
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/EditorSidebar.tsx (calls, medium)
 - <- src/components/editor/section-editors/SectionEditorRegistry.tsx (calls, medium)
 - <- src/components/public/sections/section-loaders.ts (calls, medium)
 - <- src/main.tsx (calls, medium)
+- <- src/components/editor/EditorSidebar.tsx (imports, medium)
 - <- src/components/editor/section-editors/SectionEditorRegistry.tsx (imports, medium)
 - <- src/components/public/sections/section-loaders.ts (imports, medium)
 - <- src/main.tsx (imports, medium)

@@ -218,6 +218,9 @@ function SignIn({ api }: { api: OrganizerApi }) {
 function Workspace({ api, session }: { api: OrganizerApi; session: OrganizerSession }) {
   const [tab, setTab] = useState<Tab>("scan");
   const [attendees, setAttendees] = useState<Attendee[] | null>(null);
+  // Codes generated in the editor's Notifications tab (schema 4). Empty when none
+  // were generated, or on a project without the registry: then nothing is flagged.
+  const [registered, setRegistered] = useState<ReadonlySet<string>>(new Set());
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -225,7 +228,9 @@ function Workspace({ api, session }: { api: OrganizerApi; session: OrganizerSess
     setLoading(true);
     setLoadError(null);
     try {
-      setAttendees(await api.listAttendees());
+      const [list, codes] = await Promise.all([api.listAttendees(), api.listCodes().catch(() => [])]);
+      setAttendees(list);
+      setRegistered(new Set(codes.map((c) => c.id)));
     } catch (err) {
       setLoadError(describe(err));
     } finally {
@@ -288,7 +293,7 @@ function Workspace({ api, session }: { api: OrganizerApi; session: OrganizerSess
         </p>
       )}
       {tab === "scan" ? (
-        <ScanPanel api={api} attendees={attendees ?? []} onSaved={upsert} />
+        <ScanPanel api={api} attendees={attendees ?? []} registered={registered} onSaved={upsert} />
       ) : (
         <AttendeesPanel
           api={api}
@@ -312,7 +317,17 @@ type ScanState =
   | { kind: "new"; id: string }
   | { kind: "done"; id: string; attendee: Attendee };
 
-function ScanPanel({ api, attendees, onSaved }: { api: OrganizerApi; attendees: Attendee[]; onSaved: (row: Attendee) => void }) {
+function ScanPanel({
+  api,
+  attendees,
+  registered,
+  onSaved,
+}: {
+  api: OrganizerApi;
+  attendees: Attendee[];
+  registered: ReadonlySet<string>;
+  onSaved: (row: Attendee) => void;
+}) {
   const [camera, setCamera] = useState(false);
   const [scan, setScan] = useState<ScanState>({ kind: "idle" });
   const [manual, setManual] = useState("");
@@ -341,6 +356,7 @@ function ScanPanel({ api, attendees, onSaved }: { api: OrganizerApi; attendees: 
       {sheetOpen && (
         <ScanResult
           scan={scan}
+          unregistered={scan.kind === "new" && registered.size > 0 && !registered.has(scan.id)}
           attendees={attendees}
           api={api}
           onSaved={(row, id) => {
@@ -391,12 +407,15 @@ function ScanPanel({ api, attendees, onSaved }: { api: OrganizerApi; attendees: 
 
 function ScanResult({
   scan,
+  unregistered,
   attendees,
   api,
   onSaved,
   onClose,
 }: {
   scan: Exclude<ScanState, { kind: "idle" }>;
+  /** A valid code that isn't in any generated batch (possibly copied or from another event). */
+  unregistered: boolean;
   attendees: Attendee[];
   api: OrganizerApi;
   onSaved: (row: Attendee, id: string) => void;
@@ -471,6 +490,11 @@ function ScanResult({
           {scan.kind === "new" && (
             <>
               <p className="font-semibold">New wristband {scan.id}</p>
+              {unregistered && (
+                <p className="mt-1 rounded-lg bg-amber-100 px-2 py-1 text-sm text-amber-900" role="alert">
+                  This code isn't from any of your printed batches. Check the wristband before attaching it.
+                </p>
+              )}
               <p className="mt-1 text-sm text-muted-foreground">Who is wearing it?</p>
             </>
           )}

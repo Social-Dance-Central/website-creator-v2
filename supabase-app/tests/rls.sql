@@ -73,7 +73,7 @@ BEGIN
     NOT has_function_privilege('anon', 'public.register_push_subscription(text,text,text,text)', 'EXECUTE'),
     'anon cannot register push subscriptions');
   PERFORM test_support.assert_true(
-    (SELECT max(version) FROM public.app_schema_version) = 3, 'schema version 3 recorded');
+    (SELECT max(version) FROM public.app_schema_version) = 4, 'schema version 4 recorded');
   -- Attendees (schema 2): organizers only; the trigger owns the timestamps and created_by.
   PERFORM test_support.assert_true(
     NOT has_table_privilege('anon', 'public.attendees', 'SELECT,INSERT,UPDATE,DELETE'), 'anon has no access to attendees');
@@ -103,7 +103,7 @@ INSERT INTO public.announcements (id, title, publish_at) VALUES
 INSERT INTO public.announcement_deliveries (announcement_id, sent, failed)
   VALUES ('b0000000-0000-4000-8000-000000000001', 10, 1);
 SELECT test_support.assert_true(
-  (SELECT count(*) = 10 AND bool_and(rls_enabled) FROM public.app_rls_status()), 'app_rls_status reports every table with RLS on');
+  (SELECT count(*) = 11 AND bool_and(rls_enabled) FROM public.app_rls_status()), 'app_rls_status reports every table with RLS on');
 RESET ROLE;
 
 -- Visitors without a session: published announcements only, nothing else.
@@ -293,6 +293,70 @@ SELECT test_support.assert_true(
   (SELECT count(*) = 0 FROM information_schema.columns
    WHERE table_schema = 'public' AND table_name = 'public_profile'), 'public_profile exposes no table');
 RESET ROLE;
+
+-- ── Generated wristband codes (schema 4) ───────────────────────────────────────
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
+INSERT INTO public.wristband_codes (id, batch, base_url) VALUES
+  ('7K3M9QX2', 'Batch 1', 'https://social.fest.test'),
+  ('ZZZZZZZF', 'Batch 1', 'https://social.fest.test');
+SELECT test_support.assert_true(
+  (SELECT count(*) = 2 AND bool_and(created_by = 'a0000000-0000-4000-8000-000000000003') FROM public.wristband_codes),
+  'organizer generates codes; created_by defaults to them');
+SELECT test_support.assert_denied($q$INSERT INTO public.wristband_codes (id, batch, base_url, created_by) VALUES ('ABCDEFGN', 'x', 'https://social.fest.test', NULL)$q$);
+SELECT test_support.assert_denied($q$UPDATE public.wristband_codes SET batch = 'renamed'$q$);
+-- The app inserts batches with ON CONFLICT DO NOTHING (PostgREST ignore-duplicates) and
+-- regenerates whatever collided: allowed for organizers, and a collision returns no row.
+DO $$
+DECLARE inserted int;
+BEGIN
+  WITH ins AS (
+    INSERT INTO public.wristband_codes (id, batch, base_url)
+    VALUES ('7K3M9QX2', 'Batch 2', 'https://social.fest.test'), ('ABCDEFGN', 'Batch 2', 'https://social.fest.test')
+    ON CONFLICT (id) DO NOTHING RETURNING id
+  ) SELECT count(*) INTO inserted FROM ins;
+  PERFORM test_support.assert_true(inserted = 1, 'ignore-duplicates insert returns only the new code');
+END;
+$$;
+DELETE FROM public.wristband_codes WHERE id = 'ABCDEFGN';
+DO $$
+BEGIN
+  BEGIN
+    INSERT INTO public.wristband_codes (id, batch, base_url) VALUES ('7K3M9QX2', 'Batch 2', 'https://social.fest.test');
+    RAISE EXCEPTION 'duplicate code accepted';
+  EXCEPTION WHEN unique_violation THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO public.wristband_codes (id, batch, base_url) VALUES ('7k3m9qx3', 'Batch 2', 'https://social.fest.test');
+    RAISE EXCEPTION 'lowercase code accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO public.wristband_codes (id, batch, base_url) VALUES ('ABCDEFGN', 'Batch 2', 'http://social.fest.test');
+    RAISE EXCEPTION 'non-https base url accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO public.wristband_codes (id, batch, base_url) VALUES ('ABCDEFGN', 'Batch 2', 'https://social.fest.test/path');
+    RAISE EXCEPTION 'base url with a path accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+END;
+$$;
+DELETE FROM public.wristband_codes WHERE id = 'ZZZZZZZF';
+-- Non-organizers and attendees see and write nothing.
+SELECT test_support.act('a0000000-0000-4000-8000-000000000004', false);
+SELECT test_support.assert_true((SELECT count(*) = 0 FROM public.wristband_codes), 'unlisted user sees no codes');
+SELECT test_support.assert_denied($q$INSERT INTO public.wristband_codes (id, batch, base_url) VALUES ('ABCDEFGN', 'x', 'https://social.fest.test')$q$);
+DELETE FROM public.wristband_codes;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000001', true);
+SELECT test_support.assert_true((SELECT count(*) = 0 FROM public.wristband_codes), 'attendee sees no codes');
+RESET ROLE;
+SET ROLE anon;
+SELECT test_support.assert_denied($q$SELECT * FROM public.wristband_codes$q$);
+RESET ROLE;
+SELECT test_support.assert_true(
+  (SELECT count(*) = 1 AND min(id) = '7K3M9QX2' FROM public.wristband_codes), 'organizer delete landed; non-organizer delete was a no-op');
 
 -- Re-running the setup is safe (idempotent) — exercised by the runner applying it twice.
 SELECT 'app schema RLS tests passed';

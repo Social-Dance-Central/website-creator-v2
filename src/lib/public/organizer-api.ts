@@ -11,7 +11,7 @@
  * on their phone through the festival. Export-safe: no editor imports.
  */
 
-import { WRISTBAND_ID_PATTERN } from "./wristband-id";
+import { WRISTBAND_ID_PATTERN, generateWristbandId } from "./wristband-id";
 
 export interface AppBackendPublic {
   /** `https://<ref>.supabase.co` */
@@ -36,9 +36,17 @@ export interface OrganizerSession {
 
 export const ORGANIZER_SESSION_KEY = "sdc-organizer-session";
 
-export function loadOrganizerSession(): OrganizerSession | null {
+/**
+ * Sessions are kept per festival project: the editor can be signed in to several
+ * festivals' projects in one browser (one per app page).
+ */
+export function organizerSessionKey(backendUrl: string): string {
+  return `${ORGANIZER_SESSION_KEY}:${backendUrl.replace(/^https?:\/\//, "")}`;
+}
+
+export function loadOrganizerSession(key: string = ORGANIZER_SESSION_KEY): OrganizerSession | null {
   try {
-    const raw = localStorage.getItem(ORGANIZER_SESSION_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<OrganizerSession>;
     if (typeof parsed.accessToken !== "string" || typeof parsed.refreshToken !== "string" || typeof parsed.email !== "string") return null;
@@ -48,10 +56,10 @@ export function loadOrganizerSession(): OrganizerSession | null {
   }
 }
 
-export function saveOrganizerSession(session: OrganizerSession | null): void {
+export function saveOrganizerSession(session: OrganizerSession | null, key: string = ORGANIZER_SESSION_KEY): void {
   try {
-    if (session) localStorage.setItem(ORGANIZER_SESSION_KEY, JSON.stringify(session));
-    else localStorage.removeItem(ORGANIZER_SESSION_KEY);
+    if (session) localStorage.setItem(key, JSON.stringify(session));
+    else localStorage.removeItem(key);
   } catch {
     /* private mode: the session lasts the page */
   }
@@ -89,6 +97,20 @@ export interface Attendee {
   updated_at: string;
 }
 
+/** A generated wristband code (schema 4 registry). */
+export interface WristbandCode {
+  id: string;
+  batch: string;
+  /** `https://<app host>` printed in the code's QR. */
+  base_url: string;
+  created_at: string;
+}
+
+/** Largest batch generated in one go (printers take a CSV of this size easily). */
+export const MAX_CODES_PER_BATCH = 5000;
+const CODE_COLUMNS = "id,batch,base_url,created_at";
+const INSERT_CHUNK = 500;
+
 /** The columns organizers write. */
 export type AttendeeInput = Partial<Pick<Attendee, "name" | "email" | "ticket_id" | "wristband_id" | "profile_public" | "photo_url" | "bio" | "instagram" | "website" | "notes">>;
 
@@ -100,6 +122,8 @@ const TIMEOUT_MS = 15000;
 interface Deps {
   fetch?: typeof fetch;
   now?: () => number;
+  /** Test seam for code generation. */
+  newCode?: () => string;
 }
 
 type Json = Record<string, unknown>;
@@ -139,13 +163,15 @@ function errorFrom(status: number, body: unknown, fallback: string): OrganizerAp
  */
 export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
   const doFetch = deps.fetch ?? ((input, init) => fetch(input, init));
+  const newCode = deps.newCode ?? (() => generateWristbandId());
   const now = deps.now ?? (() => Date.now());
-  let session: OrganizerSession | null = loadOrganizerSession();
+  const sessionKey = organizerSessionKey(backend.url);
+  let session: OrganizerSession | null = loadOrganizerSession(sessionKey);
   const listeners = new Set<(session: OrganizerSession | null) => void>();
 
   const setSession = (next: OrganizerSession | null) => {
     session = next;
-    saveOrganizerSession(next);
+    saveOrganizerSession(next, sessionKey);
     for (const listener of listeners) listener(next);
   };
 
@@ -197,6 +223,7 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
 
   /** Rows from a REST answer (anything else is treated as none). */
   const rows = (data: unknown): Attendee[] => (Array.isArray(data) ? (data as Attendee[]) : []);
+  const codeRows = (data: unknown): WristbandCode[] => (Array.isArray(data) ? (data as WristbandCode[]) : []);
 
   return {
     get session() {
@@ -308,10 +335,76 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     async detachWristband(attendeeId: string): Promise<Attendee> {
       return this.updateAttendee(attendeeId, { wristband_id: null });
     },
+
+    /** Every generated code, oldest first (1000-row pages). */
+    async listCodes(): Promise<WristbandCode[]> {
+      const all: WristbandCode[] = [];
+      for (let from = 0; ; from += PAGE_SIZE) {
+        const { data } = await rest(`/wristband_codes?select=${CODE_COLUMNS}&order=created_at.asc,id.asc`, {
+          headers: { Range: `${String(from)}-${String(from + PAGE_SIZE - 1)}`, "Range-Unit": "items" },
+        });
+        const page = codeRows(data);
+        all.push(...page);
+        if (page.length < PAGE_SIZE) break;
+      }
+      return all;
+    },
+
+    /**
+     * Generate `count` new codes for `batch`, printed with `baseUrl`. Codes are
+     * random; the project's primary key guarantees uniqueness across every batch:
+     * inserts skip codes that already exist (ignore-duplicates) and the shortfall
+     * is regenerated until the batch is complete.
+     */
+    async createCodes(batch: string, baseUrl: string, count: number): Promise<WristbandCode[]> {
+      const label = batch.trim();
+      if (!label || label.length > 80) throw new OrganizerApiError("invalid", 400, "Give the batch a name (up to 80 characters).");
+      if (!Number.isInteger(count) || count < 1 || count > MAX_CODES_PER_BATCH) {
+        throw new OrganizerApiError("invalid", 400, `Choose between 1 and ${String(MAX_CODES_PER_BATCH)} codes.`);
+      }
+      if (!isHttpsOrigin(baseUrl)) throw new OrganizerApiError("invalid", 400, "The address must be an https address without a path.");
+      const created: WristbandCode[] = [];
+      const tried = new Set<string>();
+      for (let round = 0; created.length < count; round += 1) {
+        if (round > 20) throw new OrganizerApiError("server", 0, "Couldn't generate enough unique codes. Try again.");
+        const wanted = Math.min(INSERT_CHUNK, count - created.length);
+        const ids: string[] = [];
+        while (ids.length < wanted) {
+          const id = newCode();
+          if (!tried.has(id)) {
+            tried.add(id);
+            ids.push(id);
+          }
+        }
+        const { data } = await rest(`/wristband_codes?on_conflict=id&select=${CODE_COLUMNS}`, {
+          method: "POST",
+          headers: { Prefer: "return=representation,resolution=ignore-duplicates" },
+          body: JSON.stringify(ids.map((id) => ({ id, batch: label, base_url: baseUrl }))),
+        });
+        created.push(...codeRows(data));
+      }
+      return created;
+    },
+
+    /** Remove every code of a batch (before it is printed). */
+    async deleteBatch(batch: string): Promise<void> {
+      await rest(`/wristband_codes?batch=eq.${encodeURIComponent(batch)}`, { method: "DELETE" });
+    },
   };
 }
 
 export type OrganizerApi = ReturnType<typeof createOrganizerApi>;
+
+/** `https://host[:port]` and nothing else (mirrors the wristband_codes.base_url check). */
+function isHttpsOrigin(value: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return false;
+  }
+  return url.protocol === "https:" && `https://${url.host}` === value && /^[a-z0-9.-]+$/.test(url.hostname);
+}
 
 /** Trim strings; an empty string becomes null so a cleared field clears the column. */
 function cleanInput(input: AttendeeInput): AttendeeInput {
