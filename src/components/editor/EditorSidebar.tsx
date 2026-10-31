@@ -6,7 +6,7 @@
  * Settings, and an admin-only Advanced panel.
  */
 
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { i18nextEditor } from "@/i18n/i18n";
 import { pluralize } from "@/lib/editor/format";
@@ -18,6 +18,7 @@ import { useAuthStore } from "@/store";
 import { EditorLanguageChip } from "./shared/EditorLanguageChip";
 import { BlogPanel } from "./panels/BlogPanel";
 import { SchedulePanel } from "./panels/schedule/SchedulePanel";
+import { lazyWithReload } from "@/lib/lazy-with-reload";
 import { SettingsPanel } from "./panels/SettingsPanel";
 import { AdvancedPanel } from "./panels/AdvancedPanel";
 import {
@@ -47,6 +48,11 @@ import {
 } from "lucide-react";
 import type { Page } from "@/types";
 import type { EditorStoreApi, UpdatePage } from "@/store";
+
+// App-mode only and rarely opened: its own chunk keeps it out of every editor load.
+const NotificationsPanel = lazyWithReload(() =>
+  import("./panels/notifications/NotificationsPanel").then((m) => ({ default: m.NotificationsPanel })),
+);
 
 // ── Personalise-tab group summaries (computed inline; presentation-only) ───────
 
@@ -316,6 +322,19 @@ export function EditorSidebar({
                 <SchedulePanel page={page} storeApi={storeApi} />
               ) : (
                 <PlaceholderPanel name={t("Schedule")} />
+              )}
+            </PanelErrorBoundary>
+          </TabsContent>
+          <TabsContent value="notifications" className="m-0 px-3 py-4">
+            {/* App mode only: the Notifications and QR code wristbands plugins, and the
+                wristband code lists for the printer (festival project). */}
+            <PanelErrorBoundary key={activeTab}>
+              {page ? (
+                <Suspense fallback={<PlaceholderPanel name={t("Notifications")} />}>
+                  <NotificationsPanel page={page} updatePage={updatePage} />
+                </Suspense>
+              ) : (
+                <PlaceholderPanel name={t("Notifications")} />
               )}
             </PanelErrorBoundary>
           </TabsContent>

@@ -55,9 +55,12 @@ Import-free and export-safe. The exported server.js carries a copy of normalizeW
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/manage/ManageApp.tsx::AttendeeForm (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::ScanPanel (calls, medium)
+- <- src/lib/public/organizer-api.ts::createOrganizerApi (calls, medium)
+- <- src/lib/public/wristband-print.ts::codeQrText (calls, medium)
 - <- src/pages/DevManagePreview.tsx::fakeBackend (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx (imports, medium)
 - <- src/lib/public/organizer-api.ts (imports, medium)
+- <- src/lib/public/wristband-print.ts (imports, medium)
 - <- src/pages/DevManagePreview.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -82,6 +85,7 @@ Import-free and export-safe. The exported server.js carries a copy of normalizeW
 <!-- AUTO:BEGIN test-files -->
 - src/lib/public/__tests__/organizer-api.test.ts
 - src/lib/public/__tests__/wristband-id.test.ts
+- src/lib/public/__tests__/wristband-print.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

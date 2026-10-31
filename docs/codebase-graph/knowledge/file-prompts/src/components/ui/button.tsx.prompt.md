@@ -68,6 +68,8 @@
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::CodeLists (calls, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::FestivalSignIn (calls, medium)
 - <- src/components/editor/panels/pages/sections-on-page-group.tsx::buildSectionsOnPageGroup (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
 - <- src/components/editor/panels/schedule/InstagramExport.tsx::InstagramExport (calls, medium)
@@ -84,9 +86,7 @@
 - <- src/components/editor/section-editors/FormEditor.tsx::SortableField (calls, medium)
 - <- src/components/editor/section-editors/GalleryUploadTile.tsx::GalleryUploadTile (calls, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
-- <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
-- <- src/components/editor/section-editors/ScheduleEditor.tsx::ScheduleEditor (calls, medium)
-- …and 91 more — query the graph parts for the full list
+- …and 94 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

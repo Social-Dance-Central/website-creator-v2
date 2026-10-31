@@ -28,7 +28,7 @@ function attendee(over: Partial<Attendee> = {}): Attendee {
   return { id: "a1", name: "Ana Dancer", email: "ana@x.test", ticket_id: "TT-1", wristband_id: ID, profile_public: true, photo_url: null, bio: null, instagram: null, website: null, notes: null, wristband_attached_at: null, updated_at: "2026-10-30T00:00:00Z", ...over };
 }
 
-function fakeApi(initial: OrganizerSession | null, rows: Attendee[]) {
+function fakeApi(initial: OrganizerSession | null, rows: Attendee[], codes: string[] = []) {
   let session = initial;
   const listeners = new Set<(s: OrganizerSession | null) => void>();
   const set = (next: OrganizerSession | null) => {
@@ -56,6 +56,7 @@ function fakeApi(initial: OrganizerSession | null, rows: Attendee[]) {
       return Promise.resolve();
     }),
     listAttendees: vi.fn(() => Promise.resolve(rows)),
+    listCodes: vi.fn(() => Promise.resolve(codes.map((id) => ({ id, batch: "Batch 1", base_url: "https://social.fest.test", created_at: "" })))),
     createAttendee: vi.fn((input: Partial<Attendee>) => Promise.resolve(attendee({ id: "new", wristband_id: null, ticket_id: null, email: null, ...input }))),
     updateAttendee: vi.fn((id: string, input: Partial<Attendee>) => Promise.resolve(attendee({ ...rows.find((r) => r.id === id), ...input }))),
     deleteAttendee: vi.fn(() => Promise.resolve()),
@@ -180,6 +181,30 @@ describe("ManageApp", () => {
     await user.click(within(result).getByRole("button", { name: "Add and attach" }));
     expect(api.createAttendee).toHaveBeenCalledWith({ name: "Carla", ticket_id: "TT-9", wristband_id: NEW_ID });
     expect(await screen.findByText("Carla")).toBeInTheDocument();
+  });
+
+  it("flags a valid code that is not from any generated batch, but still allows attaching it", async () => {
+    const api = fakeApi(signed, [attendee({ wristband_id: null })], [ID]);
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await screen.findByRole("button", { name: /Start camera/ });
+    await waitFor(() => { expect(api.listCodes).toHaveBeenCalled(); });
+    await user.type(screen.getByLabelText("Wristband code"), NEW_ID);
+    await user.click(screen.getByRole("button", { name: "Look up" }));
+    const result = await screen.findByTestId("scan-result");
+    expect(within(result).getByRole("alert")).toHaveTextContent("isn't from any of your printed batches");
+    expect(within(result).getByRole("button", { name: /Ana Dancer/ })).toBeEnabled();
+  });
+
+  it("does not flag codes from a generated batch, nor anything when no batch exists", async () => {
+    const api = fakeApi(signed, [attendee({ wristband_id: null })], [NEW_ID]);
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await screen.findByRole("button", { name: /Start camera/ });
+    await waitFor(() => { expect(api.listCodes).toHaveBeenCalled(); });
+    await user.type(screen.getByLabelText("Wristband code"), NEW_ID);
+    await user.click(screen.getByRole("button", { name: "Look up" }));
+    expect(within(await screen.findByTestId("scan-result")).queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("rejects text that is not a wristband code", async () => {

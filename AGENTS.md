@@ -119,7 +119,7 @@ npm run dev   # Express + Vite on http://localhost:8080; no Supabase/.env needed
 Open `http://localhost:8080/dev/editor?tab=design&chrome-theme=dark` and screenshot it with the
 chrome-devtools tools. Query params (read the file for the exact list):
 
-- `?tab=<content|pages|sections|blog|design|analytics|settings|advanced>` — deep-link a sidebar tab
+- `?tab=<content|pages|sections|blog|schedule|notifications|design|analytics|settings|advanced>` — deep-link a sidebar tab (`schedule`/`notifications` need app mode, e.g. `&app=1`)
 - `?chrome-theme=dark|light` — preview the chrome dark/light toggle
 - `?open=<scope>:<groupId>` — pre-open one `PanelList` group, e.g. `?open=personalise:Main hero section`
 - `?gallery=N&layout=&fit=` — inject a large enhanced-gallery section to eyeball progressive loading

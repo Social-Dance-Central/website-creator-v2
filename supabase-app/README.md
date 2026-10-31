@@ -27,6 +27,7 @@ page: the project URL, the anon key and the push public key. It never stores a s
 |---|---|
 | `migrations/0001_init.sql` | Schema version 1: every table, row-level security (RLS) policy, grant and helper function. Safe to run again. |
 | `migrations/0002_attendees.sql` | Schema version 2: `attendees` (tickets, wristbands, public profile fields) and `public_profile()`. |
+| `migrations/0004_wristband_codes.sql` | Schema version 4: `wristband_codes`, the registry of generated wristband codes (unique across batches; organizers only). |
 | `migrations/0003_service_role_grants.sql` | Schema version 3: explicit table privileges for `service_role` (the app server). Needed since Supabase stopped granting new public tables to the API roles automatically (enforced on all projects from 2026-10-30). |
 | `setup.sql` | **Generated.** Every migration concatenated, ending with a first-organizer line. Rebuild it with `node scripts/build-app-setup-sql.mjs`. The vitest drift test fails if it is stale. |
 | `tests/` | Real-PostgreSQL authorization tests. `npm run test:db:security` runs them in their own database. |
@@ -80,6 +81,19 @@ line filled in with the signed-in admin's email.
    - push key pair matches
 
    The check never returns secrets.
+
+## Generating wristband codes for the printer (schema 4)
+
+In the editor, open the app's **Notifications** tab (next to Schedule), switch on **QR code wristbands** (admins), then:
+
+1. **Festival sign-in**: sign in with an organizer email (the code arrives by email, see steps 4–5 above).
+2. **Wristband address**: the https address printed in every QR code, e.g. `https://social.yourfestival.com`. Use the app's final domain: printed codes can't change. A hosting address such as `*.up.railway.app` is flagged.
+3. **Code lists**: name a batch, choose how many codes (up to 5,000) and press **Generate codes**. Every code is stored in `wristband_codes` first, so no code is ever issued twice. For each batch:
+   - **CSV** (`code,qr_text,batch`) for printers that create the QR codes: print `qr_text` as the QR code and `code` under it.
+   - **Print sheet**: an A4 grid of ready-made QR codes (error correction level Q, quiet zone included) with the code under each. Print it or *Save as PDF* for printers that want artwork.
+   - **Delete** removes a batch that was never printed (disabled once any of its wristbands is attached).
+
+The `/manage` scanner then warns when a valid-looking code isn't from any generated batch.
 
 ## Wristbands and the management screen (schema 2)
 

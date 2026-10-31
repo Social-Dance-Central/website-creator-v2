@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend used by /manage: organizer email-code sign-in (GoTrue REST), stored session with refresh, and attendee CRUD/wristband attach over PostgREST with the public anon key.",
   "confidence": "verified",
-  "reviewed_hash": "ac5667c3c566",
+  "reviewed_hash": "c782e34e84d7",
   "symbols": {
     "errorFrom": {
       "purpose": "Translate an Auth/PostgREST error response into an OrganizerApiError by status and code.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="medium" current_hash="ac5667c3c566" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="medium" current_hash="c782e34e84d7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,18 +46,21 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] appBackendFromPage (exported) — The backend the page was published with, or null for sites without one. [docstring]
+- [fn] organizerSessionKey (exported) — Sessions are kept per festival project: the editor can be signed in to several festivals' projects in one browser (one per app page). [docstring]
 - [fn] loadOrganizerSession (exported) — Read the organizer session from localStorage, tolerating garbage. [verified]
 - [fn] saveOrganizerSession (exported) — Persist or clear the organizer session in localStorage (best effort). [verified]
 - [class] OrganizerApiError (exported) — Error with a UI-facing kind (network/auth/forbidden/conflict/invalid/server), HTTP status and Postgres code. [verified]
 - [fn] readBody — Parse a response body as JSON, falling back to text/null. [verified]
 - [fn] errorFrom — Translate an Auth/PostgREST error response into an OrganizerApiError by status and code. [verified]
 - [fn] createOrganizerApi (exported) — Organizer client for one app backend. [docstring]
+- [fn] isHttpsOrigin — `https://host[:port]` and nothing else (mirrors the wristband_codes.base_url check). [docstring]
 - [fn] cleanInput — Trim strings; an empty string becomes null so a cleared field clears the column. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/wristband-id.ts::generateWristbandId (calls, medium)
 - -> src/lib/public/wristband-id.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -65,12 +68,17 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::CodeLists (calls, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::FestivalSignIn (calls, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::useOrganizerSession (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::AttendeeForm (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::ManageApp (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::ScanResult (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::SignIn (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::Workspace (calls, medium)
 - <- src/pages/DevManagePreview.tsx::DevManagePreview (calls, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/public/manage/ManageApp.tsx (imports, medium)
 - <- src/pages/DevManagePreview.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -94,6 +102,7 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
 - src/components/public/manage/__tests__/ManageApp.test.tsx
 - src/lib/public/__tests__/organizer-api.test.ts
 <!-- AUTO:END test-files -->

@@ -61,7 +61,13 @@ module.exports = [
     // copy rows, code-template copy buttons, es/en strings) plus #600/#602/#603 on top
     // of N1. Local clean builds 830.01 / 866.74 KB; CI measures ~1.5-1.8 KB more,
     // which would cross the 832 / 869 caps.
-    limit: collaborationBuild ? "872 KB" : "835 KB",
+    // +17 KB / +17 KB (2026-10-31): Notifications tab with the wristband code lists
+    // (lazy NotificationsPanel chunk: plugin switches, festival sign-in, QR address,
+    // batch generator; organizer client; CSV + print-sheet module; lazy `uqr` QR
+    // encoder chunk ~4 KB; ~60 es/en strings). Local clean builds 847.01 / 883.67 KB
+    // (CI ~1.5-1.8 KB more). The panel is its own chunk, so the editor's startup
+    // bundle does not carry it.
+    limit: collaborationBuild ? "889 KB" : "852 KB",
   },
   {
     path: "dist/assets/*.css",

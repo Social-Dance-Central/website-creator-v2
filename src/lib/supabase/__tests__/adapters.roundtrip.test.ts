@@ -377,6 +377,7 @@ describe("app backend public settings + festival time zone survive save → load
   const values = {
     app_notifications: true,
     app_wristbands: true,
+    app_wristband_url: "https://social.bachatabeyond.com",
     app_backend_url: "https://abcdefghijklmnopqrst.supabase.co",
     app_backend_anon_key: "sb_publishable_abc123",
     app_push_public_key: `B${"A".repeat(86)}`,

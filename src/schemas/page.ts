@@ -327,6 +327,8 @@ export const pageSchema = z.object({
   // Notifications: announcements inbox, push + bookmark reminders. Off by default.
   app_notifications: z.boolean().optional(),
   app_wristbands: z.boolean().optional(),
+  /** The https address printed in wristband QR codes (Notifications tab). */
+  app_wristband_url: z.string().max(200).optional(),
   // App backend (Admin → App backend, admin-only): the PUBLIC half of the festival's
   // own Supabase project — URL, anon/publishable key, VAPID public key. All public
   // by design (baked into the published app); the secrets (service key, VAPID

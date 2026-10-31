@@ -28,6 +28,8 @@ function fakeBackend(): typeof fetch {
     if (url.endsWith("/auth/v1/otp")) return json({});
     if (url.endsWith("/auth/v1/verify")) return json({ access_token: "dev", refresh_token: "dev", expires_in: 3600, user: { email: parsed.email } });
     if (url.includes("/auth/v1/logout")) return json({});
+    // One generated batch (editor → Notifications → Code lists); "ZZZZZZZF" is flagged as foreign.
+    if (url.includes("/rest/v1/wristband_codes")) return json(["7K3M9QX2", "ABCDEFGN"].map((id) => ({ id, batch: "Batch 1", base_url: "https://social.example.com", created_at: new Date().toISOString() })));
     if (url.includes("/rest/v1/attendees")) {
       const body: Partial<Attendee> = parsed;
       const idMatch = /id=eq\.([^&]+)/.exec(url);
