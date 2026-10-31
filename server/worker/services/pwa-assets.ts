@@ -11,8 +11,11 @@
  *  - `version.json` — `{ build }`, the same id index.html bakes in; the app re-checks
  *    it whenever it comes back to the foreground and reloads onto a newer publish
  *  - `app-icons/*.png` — 192, 512, maskable 512 (opaque artwork full-bleed; a transparent
- *    logo inside the 80% safe zone on the background colour) and the 180px apple-touch-icon, resized with sharp from the app
- *    icon (falls back to the logo).
+ *    logo inside the 80% safe zone on the background colour), resized with sharp from the app
+ *    icon (falls back to the logo)
+ *  - `apple-touch-icon.png` + `apple-touch-icon-precomposed.png` — the 180px iOS icon at the
+ *    site root, the conventional names iOS also asks for. Without them iOS 26's Add to Home
+ *    Screen showed a letter tile instead of the icon.
  * The matching <head> tags + SW registration are emitted by generateIndexHtml.
  * Never fatal: an unusable icon only drops the icon files (with a warning).
  */
@@ -27,7 +30,8 @@ export const PWA_ICON_PATHS = {
   icon192: "/app-icons/icon-192.png",
   icon512: "/app-icons/icon-512.png",
   maskable512: "/app-icons/icon-maskable-512.png",
-  appleTouch: "/app-icons/apple-touch-icon.png",
+  appleTouch: "/apple-touch-icon.png",
+  appleTouchPrecomposed: "/apple-touch-icon-precomposed.png",
 } as const;
 
 export interface PwaConfig {
@@ -125,6 +129,9 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // Home-screen icons go straight to the network: the phone fetches them when the app is
+  // added, and a cached or failed copy there leaves iOS with a letter tile.
+  if (url.pathname.startsWith("/app-icons/") || url.pathname.startsWith("/apple-touch-icon")) return;
 
   // Pages: network first (fresh content). On a weak connection the cached copy (or the
   // home screen) answers after NAV_TIMEOUT instead of a long blank wait, and offline it
@@ -255,6 +262,7 @@ async function buildIcons(bytes: Buffer, config: PwaConfig): Promise<InMemoryFil
     file(PWA_ICON_PATHS.icon512, await square(512)),
     file(PWA_ICON_PATHS.maskable512, maskable),
     file(PWA_ICON_PATHS.appleTouch, appleTouch),
+    file(PWA_ICON_PATHS.appleTouchPrecomposed, appleTouch),
   ];
 }
 
