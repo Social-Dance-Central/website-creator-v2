@@ -224,7 +224,11 @@ function FestivalSignIn({ api }: { api: OrganizerApi }) {
           <Input type="email" value={email} onChange={(e) => { setEmail(e.target.value); }} autoComplete="email" />
         </FieldRow>
       ) : (
-        <FieldRow label={t("Code from the email")} help={t("Sent to {{email}}.", { email: email.trim().toLowerCase() })} error={error}>
+        <FieldRow
+          label={t("Code from the email")}
+          help={t("Sent to {{email}}. Got a link instead of a code? Update Supabase's Magic Link and Confirm signup templates (Admin → App backend → Organizer sign-in emails).", { email: email.trim().toLowerCase() })}
+          error={error}
+        >
           <Input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => { setCode(e.target.value); }} />
         </FieldRow>
       )}

@@ -87,6 +87,7 @@ describe("NotificationsPanel", () => {
     expect(screen.getByLabelText("Organizer email")).toHaveValue("Admin@Fest.test");
     await userEvent.click(screen.getByRole("button", { name: "Send code" }));
     expect(api.requestCode).toHaveBeenCalledWith("Admin@Fest.test");
+    expect(screen.getByText(/Got a link instead of a code\? Update Supabase's Magic Link and Confirm signup templates/)).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText("Code from the email"), "123456");
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(api.verifyCode).toHaveBeenCalledWith("Admin@Fest.test", "123456");

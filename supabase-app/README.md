@@ -57,11 +57,18 @@ line filled in with the signed-in admin's email.
      | Password | the Resend API key (enter it in Supabase only) |
 
    - Supabase then allows 30 emails per hour. Raise it under Authentication → Rate Limits if many organizers sign in at once.
-5. **Send a code, not a link.** Supabase's default templates contain only a link. In Authentication → Emails → **Templates**, paste the subject and body from *Copy subject* / *Copy email body* (the body contains `{{ .Token }}`) into **both**:
+5. **Send a code, not a link: update TWO templates.** Supabase uses a different email template the first time an email signs in and every time after that, and both defaults contain only a link. In Authentication → Emails → **Templates**, paste the subject and body from *Copy subject* / *Copy email body* (the body contains `{{ .Token }}`) into **both**:
    - **Confirm signup**: the first sign-in of each organizer email creates the user and uses this template.
-   - **Magic Link**: every later sign-in uses this one.
+   - **Magic Link**: every later sign-in uses this one. Forget it and organizers get a code once, then only links.
 
-   An email that says "Confirm your email address" with only a link means *Confirm signup* still has the default text.
+   Got a link instead of a code? The email's title tells you which template is still the default:
+
+   | Email says | Template to fix |
+   |---|---|
+   | "Confirm your email address" | Confirm signup |
+   | "Your sign-in link" / "Magic Link" | Magic Link |
+
+   Paste the body into that template, save, wait a minute (Supabase blocks repeat requests for the same email) and request a new code.
 6. **Run the setup SQL.** In the editor, go to Admin → App backend → *Copy setup SQL*. Paste it into the project's SQL Editor and run it. It creates the tables with RLS on, and makes you the first organizer.
    - To add more organizers later: `insert into public.app_organizers (email) values ('someone@example.com');`
 7. **Paste the public settings** in Admin → App backend: the *Project URL* (`https://<ref>.supabase.co`) and the *anon / publishable key*. Both are public by design and are built into the published app.
