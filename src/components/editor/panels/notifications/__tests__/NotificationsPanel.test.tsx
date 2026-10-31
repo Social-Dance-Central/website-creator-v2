@@ -116,6 +116,7 @@ describe("NotificationsPanel", () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
     render(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true, app_wristband_url: "https://social.fest.test" })} updatePage={vi.fn()} api={api} />);
     await userEvent.click(screen.getByText("Code lists"));
+    expect(screen.getByTestId("codes-point-to")).toHaveTextContent("New codes point to https://social.fest.test/<code>.");
     const first = await screen.findByTestId("code-batch");
     expect(first).toHaveTextContent("Batch 1");
     expect(first).toHaveTextContent("2 codes · 1 attached");
@@ -131,6 +132,31 @@ describe("NotificationsPanel", () => {
     expect(api.createCodes).toHaveBeenCalledWith("Batch 2", "https://social.fest.test", 3);
     await waitFor(() => { expect(screen.getAllByTestId("code-batch")).toHaveLength(2); });
     expect(screen.getAllByTestId("code-batch")[0]).toHaveTextContent("Batch 2");
+  });
+
+  it("saves the address while typing, without Enter or leaving the field (Firefox/Safari on macOS)", async () => {
+    const updatePage = vi.fn();
+    const { rerender } = render(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true })} updatePage={updatePage} api={fakeApi(signed)} />);
+    await userEvent.click(screen.getByText("Wristband address"));
+    const field = screen.getByLabelText("Address in the QR code");
+    await userEvent.type(field, "social.fest.test");
+    expect(updatePage).toHaveBeenLastCalledWith({ app_wristband_url: "https://social.fest.test" });
+    // Our own save coming back as the page value doesn't rewrite what is being typed.
+    rerender(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true, app_wristband_url: "https://social.fest.test" })} updatePage={updatePage} api={fakeApi(signed)} />);
+    expect(field).toHaveValue("social.fest.test");
+    // Pressing Enter shows the stored form; clearing the field removes the address.
+    await userEvent.type(field, "{Enter}");
+    expect(field).toHaveValue("https://social.fest.test");
+    await userEvent.clear(field);
+    expect(updatePage).toHaveBeenLastCalledWith({ app_wristband_url: undefined });
+  });
+
+  it("takes an address changed elsewhere (another editor, undo)", async () => {
+    const { rerender } = render(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true, app_wristband_url: "https://a.fest.test" })} updatePage={vi.fn()} api={fakeApi(signed)} />);
+    await userEvent.click(screen.getByText("Wristband address"));
+    expect(screen.getByLabelText("Address in the QR code")).toHaveValue("https://a.fest.test");
+    rerender(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true, app_wristband_url: "https://b.fest.test" })} updatePage={vi.fn()} api={fakeApi(signed)} />);
+    expect(screen.getByLabelText("Address in the QR code")).toHaveValue("https://b.fest.test");
   });
 
   it("blocks generation without an address and with an out-of-range count", async () => {
