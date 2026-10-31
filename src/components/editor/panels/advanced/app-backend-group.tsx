@@ -14,7 +14,7 @@
  * `ownership-group.tsx`; the stateful body is a component.
  */
 import { useEffect, useState } from "react";
-import { CheckCircle2, CircleDashed, Copy, ExternalLink, KeyRound, Loader2, ServerCog, XCircle, AlertTriangle } from "lucide-react";
+import { CheckCircle2, CircleDashed, Copy, ExternalLink, KeyRound, Loader2, Mail, ServerCog, XCircle, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -34,11 +34,13 @@ import { i18nextEditor } from "@/i18n/i18n";
 import { useAuthStore } from "@/store/auth-store";
 import { classifySupabaseKey, isPublicAnonKey, isVapidPublicKey, parseAppBackendUrl } from "@shared/app-backend";
 import { withFirstOrganizer } from "@/lib/editor/app-backend-setup";
+import { SIGN_IN_EMAIL_SMTP, signInCodeEmail, signInSenderName } from "@/lib/editor/app-backend-email";
 import { generateVapidKeyPair, type VapidKeyPair } from "@/lib/editor/vapid-keys";
 import type { Page } from "@/types";
 
 const t = (key: string, options?: Record<string, unknown>) => i18nextEditor.t(key, options);
 const SUPABASE_DASHBOARD = "https://supabase.com/dashboard";
+const RESEND_API_KEYS = "https://resend.com/api-keys";
 const allowLocalDev = import.meta.env.DEV;
 
 export function buildAppBackendGroup(page: Page, updatePage: (updates: Partial<Page>) => void) {
@@ -111,7 +113,8 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
 
   const steps = [
     t("Create a Supabase project for this festival."),
-    t("Turn on anonymous sign-ins (Authentication → Sign In / Providers) and keep Email on for organizers; add {{token}} to the Magic Link email template so organizers get a code.", { token: "{{ .Token }}" }),
+    t("Turn on anonymous sign-ins (Authentication → Sign In / Providers) and keep Email on for organizers."),
+    t("Set up organizer sign-in emails: Social Dance Central's email (SMTP) and the code templates (see Organizer sign-in emails below)."),
     t("Copy the setup SQL and run it in the project's SQL editor."),
     t("Paste the project URL and the public (anon) key below."),
     t("Generate push keys. Copy the private key and the project's service key into the app's Railway variables."),
@@ -153,6 +156,8 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
           ? t("Creates the tables with row-level security and makes {{email}} the first organizer (organizers sign in with an email code to post announcements).", { email })
           : t("Creates the tables with row-level security. Edit the last line to add the first organizer's email.")}
       </p>
+
+      <SignInEmailSetup appName={page.app_name || page.title || ""} />
 
       <PanelEyebrow>{t("Connection (public)")}</PanelEyebrow>
       <FieldRow label={t("Project URL")} help={t("Supabase → Project Settings → API.")} error={urlError(urlDraft)}>
@@ -378,6 +383,99 @@ function itemMessage(item: CheckItem): string | null {
     case "skipped": return t("Waiting on an item above.");
     default: return item.message;
   }
+}
+
+/** One copyable setting: the label above, the value in mono with a copy button (fits the narrow sidebar). */
+function CopyValue({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="py-1">
+      <div className="text-chrome-ink-3">{label}</div>
+      <div className="flex items-center justify-between gap-1">
+        <code className="min-w-0 break-words font-mono text-chrome-ink">{value}</code>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-6 w-6 shrink-0 p-0"
+          aria-label={t("Copy {{label}}", { label })}
+          onClick={() => { copy(value, t("{{label}} copied", { label })); }}
+        >
+          <Copy className="h-3.5 w-3.5" aria-hidden />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Organizers sign in to /manage with an emailed code. Supabase's built-in email
+ * only reaches members of the Supabase organization (2 per hour) and its default
+ * templates send a link, so every festival project needs Social Dance Central's
+ * SMTP settings and the code template. The Resend key goes into Supabase only.
+ */
+function SignInEmailSetup({ appName }: { appName: string }) {
+  const template = signInCodeEmail(appName);
+  return (
+    <>
+      <PanelEyebrow>{t("Organizer sign-in emails")}</PanelEyebrow>
+      <div className="space-y-2 text-[11px] text-chrome-ink-2" data-testid="sign-in-email-setup">
+        <p className="text-chrome-ink-3">
+          {t("Organizers sign in with a code sent by email. Supabase's own email only reaches members of your Supabase team (2 per hour) and sends a link instead of a code, so set both of these in every festival project.")}
+        </p>
+
+        <p className="flex items-center gap-1.5 font-semibold text-chrome-ink">
+          <Mail className="h-3.5 w-3.5" aria-hidden />
+          {t("1. Send from Social Dance Central's email")}
+        </p>
+        <ol className="list-decimal space-y-1 pl-5">
+          <li>
+            {t("In Resend, create an API key named after this festival, with Sending access for socialdancecentral.com. Copy it.")}{" "}
+            <a href={RESEND_API_KEYS} target="_blank" rel="noopener noreferrer" className="font-semibold text-chrome-accent-ink hover:underline">
+              {t("Open Resend API keys")}
+            </a>
+          </li>
+          <li>{t("In Supabase, open Authentication → Emails → SMTP Settings, turn on Enable custom SMTP and fill in:")}</li>
+        </ol>
+        <div className="divide-y divide-chrome-line rounded-md border border-chrome-line px-2">
+          <CopyValue label={t("Sender email")} value={SIGN_IN_EMAIL_SMTP.senderEmail} />
+          <CopyValue label={t("Sender name")} value={signInSenderName(appName)} />
+          <CopyValue label={t("Host")} value={SIGN_IN_EMAIL_SMTP.host} />
+          <CopyValue label={t("Port")} value={SIGN_IN_EMAIL_SMTP.port} />
+          <CopyValue label={t("Username")} value={SIGN_IN_EMAIL_SMTP.username} />
+          <div className="py-1">
+            <div className="text-chrome-ink-3">{t("Password")}</div>
+            <div className="text-chrome-ink">{t("the Resend API key from step 1 (paste it in Supabase only, never here)")}</div>
+          </div>
+        </div>
+        <p className="text-chrome-ink-3">
+          {t("Save. Supabase then allows 30 emails per hour; raise it under Authentication → Rate Limits if many organizers sign in at once.")}
+        </p>
+
+        <p className="flex items-center gap-1.5 font-semibold text-chrome-ink">
+          <Mail className="h-3.5 w-3.5" aria-hidden />
+          {t("2. Send a code, not a link")}
+        </p>
+        <ol className="list-decimal space-y-1 pl-5">
+          <li>{t("In Supabase, open Authentication → Emails → Templates → Confirm signup (the first sign-in of each organizer uses it).")}</li>
+          <li>{t("Paste the subject and the body below, and save.")}</li>
+          <li>{t("Do the same in the Magic Link template (every later sign-in uses it).")}</li>
+        </ol>
+        <div className="flex gap-2">
+          <Button type="button" variant="secondary" size="sm" className="flex-1" onClick={() => { copy(template.subject, t("Subject copied")); }}>
+            <Copy className="mr-2 h-4 w-4" aria-hidden />
+            {t("Copy subject")}
+          </Button>
+          <Button type="button" variant="secondary" size="sm" className="flex-1" onClick={() => { copy(template.body, t("Email body copied")); }}>
+            <Copy className="mr-2 h-4 w-4" aria-hidden />
+            {t("Copy email body")}
+          </Button>
+        </div>
+        <p className="text-chrome-ink-3">
+          {t("The body shows the code ({{token}}) in large type. A link-only email means the template still has the default text.", { token: "{{ .Token }}" })}
+        </p>
+      </div>
+    </>
+  );
 }
 
 function SetupCheck({ canonicalUrl }: { canonicalUrl: string }) {
