@@ -18,11 +18,21 @@ BEGIN
   RAISE EXCEPTION 'Expected SQLSTATE 42501 from: %', statement;
 END;
 $$;
--- Act as a signed-in user: auth.uid() + the JWT's is_anonymous claim.
-CREATE FUNCTION test_support.act(uid uuid, anonymous boolean)
+-- Act as a signed-in user with the session GoTrue issues: auth.uid(), the JWT's
+-- is_anonymous claim and its amr (how the session was established). An anonymous
+-- sign-in carries [{"method":"anonymous"}]; everyone else here signed in with an
+-- emailed code, [{"method":"otp"}] (the shape GoTrue v2.197 puts in the token).
+CREATE FUNCTION test_support.act_amr(uid uuid, anonymous boolean, amr jsonb)
 RETURNS void LANGUAGE sql AS $$
   SELECT set_config('request.jwt.claim.sub', uid::text, false),
-         set_config('request.jwt.claims', jsonb_build_object('sub', uid, 'is_anonymous', anonymous)::text, false);
+         set_config('request.jwt.claims',
+           (jsonb_build_object('sub', uid, 'is_anonymous', anonymous)
+             || CASE WHEN amr IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('amr', amr) END)::text, false);
+$$;
+CREATE FUNCTION test_support.act(uid uuid, anonymous boolean)
+RETURNS void LANGUAGE sql AS $$
+  SELECT test_support.act_amr(uid, anonymous, jsonb_build_array(jsonb_build_object(
+    'method', CASE WHEN anonymous THEN 'anonymous' ELSE 'otp' END, 'timestamp', 1793571369)));
 $$;
 GRANT USAGE ON SCHEMA test_support TO anon, authenticated, service_role;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA test_support TO anon, authenticated, service_role;
@@ -73,7 +83,7 @@ BEGIN
     NOT has_function_privilege('anon', 'public.register_push_subscription(text,text,text,text)', 'EXECUTE'),
     'anon cannot register push subscriptions');
   PERFORM test_support.assert_true(
-    (SELECT max(version) FROM public.app_schema_version) = 7, 'schema version 7 recorded');
+    (SELECT max(version) FROM public.app_schema_version) = 8, 'schema version 8 recorded');
   -- Schema 6: profiles are private by default, and organizers cannot publish them.
   PERFORM test_support.assert_true(
     (SELECT column_default FROM information_schema.columns
@@ -198,6 +208,28 @@ SELECT test_support.act('a0000000-0000-4000-8000-000000000006', true);
 SELECT test_support.assert_true(NOT public.is_app_organizer(), 'anonymous user is never an organizer');
 SELECT test_support.act('a0000000-0000-4000-8000-000000000006', false);
 SELECT test_support.assert_true(NOT public.is_app_organizer(), 'a forged is_anonymous=false claim does not beat auth.users');
+-- Schema 8: only a session established with an emailed code makes a listed,
+-- confirmed user an organizer. A password session for the same account (someone
+-- pre-registered the address with a password, or signed it up while "Confirm
+-- email" was off) is not, nor is a session without an amr claim or one that only
+-- passed a second factor.
+SELECT test_support.act_amr('a0000000-0000-4000-8000-000000000003', false, '[{"method":"password","timestamp":1793571371}]');
+SELECT test_support.assert_true(NOT public.is_app_organizer(), 'a password session for an organizer email is not an organizer');
+SELECT test_support.assert_true((SELECT count(*) FROM public.announcements) = 1, 'a password session sees only published announcements');
+SELECT test_support.assert_denied($q$INSERT INTO public.announcements (title) VALUES ('phish')$q$);
+SELECT test_support.assert_true((SELECT count(*) FROM public.organizer_push_stats()) = 0, 'a password session gets no push statistics');
+SELECT test_support.act_amr('a0000000-0000-4000-8000-000000000003', false, '[{"method":"totp","timestamp":2},{"method":"password","timestamp":1}]');
+SELECT test_support.assert_true(NOT public.is_app_organizer(), 'a password + second-factor session is not an organizer');
+SELECT test_support.act_amr('a0000000-0000-4000-8000-000000000003', false, NULL);
+SELECT test_support.assert_true(NOT public.is_app_organizer(), 'a session without an amr claim is not an organizer');
+SELECT test_support.act_amr('a0000000-0000-4000-8000-000000000003', false, '"otp"');
+SELECT test_support.assert_true(NOT public.is_app_organizer(), 'a malformed amr claim is not an organizer');
+SELECT test_support.act_amr('a0000000-0000-4000-8000-000000000006', false, '[{"method":"anonymous","timestamp":1}]');
+SELECT test_support.assert_true(NOT public.is_app_organizer(), 'an anonymous session that later set an organizer email is not an organizer');
+SELECT test_support.act('a0000000-0000-4000-8000-000000000004', false);
+SELECT test_support.assert_true(NOT public.is_app_organizer(), 'a code session for an unlisted email is not an organizer');
+SELECT test_support.act_amr('a0000000-0000-4000-8000-000000000003', false, '[{"method":"otp","timestamp":1793571369},{"method":"totp","timestamp":1793571400}]');
+SELECT test_support.assert_true(public.is_app_organizer(), 'a code session that also passed a second factor is still an organizer');
 
 -- The organizer: full announcement management + delivery logs, but not sent_at.
 SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
@@ -334,6 +366,12 @@ SET ROLE authenticated;
 -- Signed-in non-organizers see nothing and write nothing.
 SELECT test_support.act('a0000000-0000-4000-8000-000000000004', false);
 SELECT test_support.assert_true((SELECT count(*) = 0 FROM public.attendees), 'unlisted user sees no attendees');
+SELECT test_support.assert_denied($q$INSERT INTO public.attendees (name) VALUES ('nope')$q$);
+UPDATE public.attendees SET name = 'hacked';
+DELETE FROM public.attendees;
+-- Schema 8: the organizer's own account, signed in with a password, gets no attendee data either.
+SELECT test_support.act_amr('a0000000-0000-4000-8000-000000000003', false, '[{"method":"password","timestamp":1793571371}]');
+SELECT test_support.assert_true((SELECT count(*) = 0 FROM public.attendees), 'a password session for an organizer email sees no attendees');
 SELECT test_support.assert_denied($q$INSERT INTO public.attendees (name) VALUES ('nope')$q$);
 UPDATE public.attendees SET name = 'hacked';
 DELETE FROM public.attendees;

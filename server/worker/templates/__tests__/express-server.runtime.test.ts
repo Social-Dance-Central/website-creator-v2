@@ -572,7 +572,7 @@ describe("express-server runtime: /api/v1/app-backend/health", () => {
     const body = res.body as { configured: boolean; items: { id: string; status: string; code: string }[]; checkedAt: string };
     expect(body.configured).toBe(false);
     expect(body.items[0]).toMatchObject({ id: "config", status: "fail", code: "not_configured" });
-    expect(body.items.map((i) => i.id)).toEqual(["config", "service_key", "anon_key", "anonymous_sign_ins", "email_sign_in", "schema", "rls", "push_keys"]);
+    expect(body.items.map((i) => i.id)).toEqual(["config", "service_key", "anon_key", "anonymous_sign_ins", "email_sign_in", "email_confirm", "schema", "rls", "push_keys"]);
     expect(site.calls).toHaveLength(0);
   });
 
@@ -582,7 +582,7 @@ describe("express-server runtime: /api/v1/app-backend/health", () => {
       env: { ...SECRETS },
       handler: ({ url }) => {
         if (url.includes("/auth/v1/admin/users")) return json({ users: [] });
-        if (url.includes("/auth/v1/settings")) return json({ external: { anonymous_users: true, email: true } });
+        if (url.includes("/auth/v1/settings")) return json({ external: { anonymous_users: true, email: true }, mailer_autoconfirm: false });
         if (url.includes("/rest/v1/app_schema_version")) return json([{ version: 7 }]);
         if (url.includes("/rest/v1/rpc/app_rls_status")) return json([{ table_name: "t1", rls_enabled: true }]);
         return json({}, 500);
@@ -593,7 +593,7 @@ describe("express-server runtime: /api/v1/app-backend/health", () => {
     expect(body.configured).toBe(true);
     expect(body.items.map((i) => [i.id, i.status])).toEqual([
       ["config", "ok"], ["service_key", "ok"], ["anon_key", "ok"], ["anonymous_sign_ins", "ok"],
-      ["email_sign_in", "ok"], ["schema", "ok"], ["rls", "ok"], ["push_keys", "ok"],
+      ["email_sign_in", "ok"], ["email_confirm", "ok"], ["schema", "ok"], ["rls", "ok"], ["push_keys", "ok"],
     ]);
     expect(res.text).not.toContain(SECRETS.APP_SUPABASE_SERVICE_KEY);
     expect(res.text).not.toContain(VAPID_PRIVATE);
@@ -604,6 +604,24 @@ describe("express-server runtime: /api/v1/app-backend/health", () => {
     clockOffset = 31000;
     await site.api.get("/api/v1/app-backend/health");
     expect(site.calls.length).toBeGreaterThan(callsAfterFirst);
+  });
+
+  it("fails the checklist while the festival project has Confirm email off (mailer_autoconfirm)", async () => {
+    const site = await startSite({
+      appBackend: BACKEND,
+      env: { ...SECRETS },
+      handler: ({ url }) => {
+        if (url.includes("/auth/v1/admin/users")) return json({ users: [] });
+        if (url.includes("/auth/v1/settings")) return json({ external: { anonymous_users: true, email: true }, mailer_autoconfirm: true });
+        if (url.includes("/rest/v1/app_schema_version")) return json([{ version: 7 }]);
+        if (url.includes("/rest/v1/rpc/app_rls_status")) return json([{ table_name: "t1", rls_enabled: true }]);
+        return json({}, 500);
+      },
+    });
+    const res = await site.api.get("/api/v1/app-backend/health");
+    const body = res.body as { items: { id: string; status: string; code: string; message: string }[] };
+    expect(body.items.filter((i) => i.status !== "ok").map((i) => [i.id, i.code])).toEqual([["email_confirm", "autoconfirm"]]);
+    expect(body.items.find((i) => i.id === "email_confirm")?.message).toMatch(/Turn on Confirm email/);
   });
 
   it("rate-limits per IP (30 per window)", async () => {

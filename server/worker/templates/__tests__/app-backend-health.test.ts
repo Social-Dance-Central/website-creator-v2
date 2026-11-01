@@ -48,7 +48,7 @@ function project(overrides: Overrides = {}) {
     expect(url.startsWith(`${URL_}/`)).toBe(true);
     expect(init?.redirect).toBe("manual");
     if (url.includes("/auth/v1/admin/users")) return (overrides.users ?? (() => json({ users: [] })))();
-    if (url.endsWith("/auth/v1/settings")) return (overrides.settings ?? (() => json({ external: { anonymous_users: true, email: true } })))();
+    if (url.endsWith("/auth/v1/settings")) return (overrides.settings ?? (() => json({ external: { anonymous_users: true, email: true }, mailer_autoconfirm: false })))();
     if (url.includes("/rest/v1/app_schema_version")) return (overrides.version ?? (() => json([{ version: EXPECTED_APP_SCHEMA_VERSION }])))();
     if (url.endsWith("/rest/v1/rpc/app_rls_status")) {
       return (overrides.rls ?? (() => json(APP_BACKEND_TABLES.map((t) => ({ table_name: t, rls_enabled: true })))))();
@@ -68,7 +68,7 @@ describe("app backend health (published server.js)", () => {
   it("passes every item for a fully set-up festival project", async () => {
     const { result, byId } = await run();
     expect(result).toMatchObject({ configured: true, notifications: true, expectedSchemaVersion: EXPECTED_APP_SCHEMA_VERSION });
-    expect(Object.keys(byId)).toEqual(["config", "service_key", "anon_key", "anonymous_sign_ins", "email_sign_in", "schema", "rls", "push_keys"]);
+    expect(Object.keys(byId)).toEqual(["config", "service_key", "anon_key", "anonymous_sign_ins", "email_sign_in", "email_confirm", "schema", "rls", "push_keys"]);
     for (const item of result.items) expect(item.status, item.id).toBe("ok");
   });
 
@@ -114,6 +114,18 @@ describe("app backend health (published server.js)", () => {
     const { byId } = await run({ fetch: project({ settings: () => json({ external: { anonymous_users: false, email: false } }) }) });
     expect(byId.anonymous_sign_ins?.code).toBe("disabled");
     expect(byId.email_sign_in?.code).toBe("disabled");
+  });
+
+  it("fails when Confirm email is off (mailer_autoconfirm): anyone could register an organizer's address", async () => {
+    const off = await run({ fetch: project({ settings: () => json({ external: { anonymous_users: true, email: true }, mailer_autoconfirm: true }) }) });
+    expect(off.byId.email_confirm).toMatchObject({ status: "fail", code: "autoconfirm" });
+    expect(off.byId.email_confirm?.message).toContain("Turn on Confirm email");
+    // Everything else still passes: only this item fails.
+    expect(off.result.items.filter((i) => i.status !== "ok").map((i) => i.id)).toEqual(["email_confirm"]);
+    const unknown = await run({ fetch: project({ settings: () => json({ external: { anonymous_users: true, email: true } }) }) });
+    expect(unknown.byId.email_confirm).toMatchObject({ status: "fail", code: "unknown" });
+    const noKey = await run({ fetch: project({ settings: () => json({ message: "Invalid API key" }, 401) }) });
+    expect(noKey.byId.email_confirm?.status).toBe("skip");
   });
 
   it("detects a missing, outdated or newer schema", async () => {

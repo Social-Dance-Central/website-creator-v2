@@ -32,8 +32,9 @@ page: the project URL, the anon key and the push public key. It never stores a s
 | `migrations/0005_push_stats.sql` | Schema version 5: `organizer_push_stats()` — subscriber / stale-subscription counts for the editor's Notifications tab (organizers only). |
 | `migrations/0006_push_hardening.sql` | Schema version 6: push endpoints limited to the browsers' push services; announcement links that leave the app (`//…`, `/\…`, control characters) rejected; wristband profiles **private by default**, organizers can no longer make them public, and a **one-time** backfill makes existing profiles private when upgrading from schema 5 or earlier. |
 | `migrations/0007_session_reminders.sql` | Schema version 7: **bookmark reminders**. Bookmarks are keyed `<schedule section id>/<session id>` (check added NOT VALID), indexed by session, and `claim_session_reminders()` (app server only) records each (attendee, session) reminder once in `reminders_sent` and returns only the new rows, so a reminder is never sent twice. Grants re-stated for every role. |
+| `migrations/0008_organizer_code_sign_in.sql` | Schema version 8: **organizers must sign in with an emailed code.** `is_app_organizer()` also requires the current session's `amr` claim to contain `otp`, so a password sign-in for an organizer's address (pre-registered by someone else, or signed up while *Confirm email* was off) is never an organizer. |
 | `setup.sql` | **Generated.** Every migration concatenated, ending with a first-organizer line. Rebuild it with `node scripts/build-app-setup-sql.mjs`. CI runs the script with `--check` and the vitest drift test fails if it is stale. |
-| `tests/` | Real-PostgreSQL authorization tests. `npm run test:db:security` runs them in their own database: `rls.sql` after a fresh setup (applied twice), `rerun.sql` after a third run on real data, `upgrade-from-5*.sql` for a schema-5 project and `upgrade-from-6*.sql` for a schema-6 project, each upgraded to the current setup. |
+| `tests/` | Real-PostgreSQL authorization tests. `npm run test:db:security` runs them in their own database: `rls.sql` after a fresh setup (applied twice), `rerun.sql` after a third run on real data, `upgrade-from-5*.sql`, `upgrade-from-6*.sql` and `upgrade-from-7*.sql` for a project at that schema, each upgraded to the current setup. |
 
 The editor's **Copy setup SQL** button copies `setup.sql`, with the first-organizer
 line filled in with the signed-in admin's email.
@@ -43,6 +44,7 @@ line filled in with the signed-in admin's email.
 1. **Create a project** at [supabase.com/dashboard](https://supabase.com/dashboard). Use one project per festival, in a region close to the attendees.
 2. **Enable anonymous sign-ins** under Authentication → Sign In / Providers → *Allow anonymous sign-ins*.
 3. **Enable Email sign-in for organizers.** The Email provider is on by default; keep it on.
+   - Keep **Confirm email** on (Authentication → Sign In / Providers → Email). With it off, anyone can sign up an organizer's address with a password, or an attendee can put it on their account, without access to the mailbox. *Check setup* fails while it is off.
    - The code is checked in place (`verifyOtp`), so no redirect URL is involved. You do **not** need to add the editor's origin under Authentication → URL Configuration.
 4. **Send organizer emails from Social Dance Central.** Supabase's built-in email only reaches members of your Supabase organization and sends 2 emails per hour, so other organizers would never get their code. Admin → App backend → *Organizer sign-in emails* has copy buttons for every value.
    - In [Resend → API keys](https://resend.com/api-keys), create a key named after the festival with *Sending access* for `socialdancecentral.com`.
@@ -86,6 +88,7 @@ line filled in with the signed-in admin's email.
    - public key valid
    - anonymous sign-ins on
    - email sign-in on
+   - Confirm email on
    - schema version
    - RLS on every app table
    - push key pair matches
@@ -156,7 +159,7 @@ The unused `live_scores` / `live_scores_meta` tables are kept (live scores still
 |---|---|---|
 | Visitor without a session (`anon`) | public anon key | read published announcements, live scores, schema version; look up one **public profile** by exact wristband id (`public_profile()`) |
 | Attendee (anonymous user, role `authenticated`) | anonymous sign-in | the above; read, insert and delete **their own** bookmarks and push subscriptions; (re)claim a push endpoint they present (`register_push_subscription`) |
-| Organizer | email code; a **confirmed**, **non-anonymous** user whose email is in `app_organizers` (`is_app_organizer()`) | the above; read every announcement, including scheduled ones; insert, update and delete announcements (`title`, `body`, `url`, `publish_at` only); write live scores; read delivery logs; read, insert, update and delete **attendees** (not their bookkeeping columns, and never `profile_public`) |
+| Organizer | email code only: a **confirmed**, **non-anonymous** user whose email is in `app_organizers`, in a session started with an emailed code (`is_app_organizer()`, schema 8) | the above; read every announcement, including scheduled ones; insert, update and delete announcements (`title`, `body`, `url`, `publish_at` only); write live scores; read delivery logs; read, insert, update and delete **attendees** (not their bookkeeping columns, and never `profile_public`) |
 | App server (`server.js`) | `APP_SUPABASE_SERVICE_KEY` (bypasses RLS) | everything: sending pushes, writing delivery logs and reminder bookkeeping (`claim_session_reminders()`, service role only) |
 
 - RLS is on for every table. Supabase's default `ALL` grants to `anon` and `authenticated` are revoked and replaced with the minimal grants above.
@@ -165,6 +168,7 @@ The unused `live_scores` / `live_scores_meta` tables are kept (live scores still
 - Push subscriptions only accept endpoints of the browsers' push services (FCM, Mozilla, Apple, Windows), and the app server never sends anywhere else.
 - Anonymous sign-ins make accounts cheap, so per-attendee rows are capped by triggers: 1000 bookmarks and 10 push subscriptions per attendee.
 - `is_app_organizer()` reads `auth.users`, so an unconfirmed sign-up that only claims an organizer's address does not count. The same applies to a forged `is_anonymous` claim.
+- **Organizers must sign in with a code** (schema 8). A confirmed email does not prove that the person signing in controls the mailbox: if someone signs up an organizer's address with a password before the organizer's first sign-in, Supabase confirms the address when the organizer later signs in with a code and keeps that password. So `is_app_organizer()` also requires the current session to have been started with an emailed code: the access token's `amr` claim contains `{"method": "otp"}` (it survives token refreshes). A password sign-in (`"password"`) or an anonymous attendee who later added an email (`"anonymous"`) is never an organizer, even for a listed address. A user who has a password is not refused as such, so nobody can lock an organizer out by pre-registering their address.
 
 ## Changing the schema
 

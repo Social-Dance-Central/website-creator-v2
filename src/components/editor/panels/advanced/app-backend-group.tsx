@@ -151,7 +151,7 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
 
   const steps = [
     t("Create a Supabase project for this festival."),
-    t("Turn on anonymous sign-ins (Authentication → Sign In / Providers) and keep Email on for organizers."),
+    t("Turn on anonymous sign-ins (Authentication → Sign In / Providers) and keep Email and Confirm email on for organizers."),
     t("Set up organizer sign-in emails: Social Dance Central's email (SMTP) and the code templates (see Organizer sign-in emails below)."),
     t("Copy the setup SQL and run it in the project's SQL editor."),
     t("Paste the project URL and the public (anon) key below."),
@@ -397,6 +397,7 @@ function itemLabel(id: string): string {
     case "anon_key": return t("Public key");
     case "anonymous_sign_ins": return t("Anonymous sign-ins");
     case "email_sign_in": return t("Email sign-in for organizers");
+    case "email_confirm": return t("Confirm email");
     case "schema": return t("Database schema");
     case "rls": return t("Row-level security");
     case "push_keys": return t("Push keys");
@@ -419,6 +420,8 @@ function itemMessage(item: CheckItem): string | null {
     case "anonymous_sign_ins:disabled": return t("Turn on anonymous sign-ins in Supabase → Authentication → Sign In / Providers.");
     case "anonymous_sign_ins:unknown": return t("Couldn't confirm. Check Supabase → Authentication → Sign In / Providers.");
     case "email_sign_in:disabled": return t("Turn on the Email provider so organizers can sign in with a code.");
+    case "email_confirm:autoconfirm": return t("Turn on Confirm email in Supabase → Authentication → Sign In / Providers → Email. While it's off, anyone can register an organizer's email address.");
+    case "email_confirm:unknown": return t("Couldn't confirm. Check Confirm email in Supabase → Authentication → Sign In / Providers → Email.");
     case "schema:no_access": return t("The app server may not read the app tables. Run the latest setup SQL (Copy setup SQL above) in the project's SQL editor.");
     case "schema:missing":
     case "rls:missing_tables":

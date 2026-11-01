@@ -181,6 +181,22 @@ describe("App backend group", () => {
     expect(screen.getByLabelText("Skipped")).toBeInTheDocument();
   });
 
+  it("fails the checklist with the fix when the festival project has Confirm email off", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      configured: true,
+      items: [
+        { id: "email_sign_in", status: "ok", code: "ok", message: "ok" },
+        { id: "email_confirm", status: "fail", code: "autoconfirm", message: "x" },
+      ],
+    }), { status: 200, headers: { "content-type": "application/json" } })));
+    renderGroup({ app_published_url: "https://app.fest.es" });
+    await open();
+    await userEvent.click(screen.getByRole("button", { name: "Check setup" }));
+    expect(await screen.findByText("Confirm email")).toBeInTheDocument();
+    expect(screen.getByText(/Turn on Confirm email in Supabase → Authentication → Sign In \/ Providers → Email/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Failed")).toBeInTheDocument();
+  });
+
   it("explains when the published site has no health endpoint yet", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("<html>", { status: 404 })));
     renderGroup({ app_published_url: "https://app.fest.es" });
