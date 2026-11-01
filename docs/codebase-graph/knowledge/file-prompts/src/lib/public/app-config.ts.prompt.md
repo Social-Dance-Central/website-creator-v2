@@ -6,7 +6,7 @@
   "path": "src/lib/public/app-config.ts",
   "purpose": "Resolve a page's app_* settings into one normalized AppConfig with defaults (app-mode look/install, the Teams & scores and My schedule plugin gates via app-plugins.ts, plus the site-wide title glow), shared by public renderers and editor panels.",
   "confidence": "verified",
-  "reviewed_hash": "207d90e8a57f",
+  "reviewed_hash": "887b53107c16",
   "symbols": {
     "pick": {
       "purpose": "Return value when it is one of the allowed enum strings, else the fallback.",
@@ -27,11 +27,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="207d90e8a57f" review_status="verified">
+<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="887b53107c16" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Single source of app-mode defaults: stacked home, theme buttons, all-pages home menu, app header, compact footer, no glow, teams off. Header/footer/menu/teams only apply in app mode (owner decision: the admin App mode toggle is what makes a site an app); only the title glow is site-wide (with showsPageTitle). server/worker/services/pwa-assets.ts mirrors the install fields server-side (resolvePwaConfig).
+Single source of app-mode defaults: stacked home, theme buttons, all-pages home menu, app header, compact footer, no glow, teams off. Header/footer/menu/teams only apply in app mode (owner decision: the admin App mode toggle is what makes a site an app); only the title glow is site-wide (with showsPageTitle). Plugin flags come from the plugin contract (`resolveAppPlugins(...).ready`, @shared/app-plugins; `wristbands` included) and name / short name / icon / colours from `resolveAppIdentity(page).inApp` (@shared/app-identity), which also feeds the manifest (pwa-assets.ts) and the export head (scaffold.ts) with their own explicit fields.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -47,17 +47,17 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
+- -> server/shared/app-plugins.ts::enabledPlugins (calls, medium)
+- -> server/shared/app-plugins.ts::resolveAppPlugins (calls, medium)
 - -> server/shared/session-reminders.ts::isValidTimeZone (calls, medium)
 - -> src/constants/section-types.ts::sectionTypeRenders (calls, medium)
-- -> src/lib/public/app-plugins.ts::enabledPlugins (calls, medium)
-- -> src/lib/public/app-plugins.ts::isPluginEnabled (calls, medium)
 - -> src/lib/public/organizer-api.ts::appBackendFromPage (calls, medium)
-- -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
+- -> server/shared/app-identity.ts (imports, medium)
 - -> server/shared/session-reminders.ts (imports, medium)
 - -> src/constants/section-types.ts (imports, medium)
 - -> src/lib/public/app-plugins.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
-- -> src/lib/public/rich-text.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -65,6 +65,7 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/advanced/plugins-group.tsx::buildPluginsGroup (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
 - <- src/components/editor/panels/pages/page-title-group.tsx::buildPageTitleGroup (calls, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
@@ -74,6 +75,7 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
+- <- src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/pages/page-title-group.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
@@ -113,7 +115,9 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/lib/public/__tests__/app-config.characterization.test.ts
 - src/lib/public/__tests__/app-config.test.ts
+- src/lib/public/__tests__/app-identity-parity.test.ts
 - src/lib/public/__tests__/app-plugins.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

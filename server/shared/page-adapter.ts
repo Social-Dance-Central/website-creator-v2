@@ -21,6 +21,7 @@
  */
 
 import { COLOR_DB_KEYS } from "./color-tokens.js";
+import { APP_PLUGIN_FIELDS } from "./app-plugins.js";
 
 /** Stable discriminator for the Admin tab's whole-page import/export format. */
 export const FULL_PAGE_EXPORT_KIND = "full-page-v2" as const;
@@ -224,8 +225,10 @@ export const SETTINGS_JSONB_FIELDS = [
   "app_mode",
   "app_home_layout", "app_menu_style", "app_menu_depth", "app_header_style", "app_footer_style",
   "app_title_glow", "app_name", "app_short_name", "app_icon", "app_theme_color", "app_splash_color",
-  // App-mode plugin switches (Admin → App mode → Plugins; src/lib/public/app-plugins.ts).
-  "app_teams", "app_my_schedule", "app_notifications", "app_wristbands", "app_wristband_url", "app_install_banner",
+  // App-mode plugin switches (Admin → App mode → Plugins), derived from the plugin
+  // registry (server/shared/app-plugins.ts), then the wristband address and the
+  // install-banner setting.
+  ...APP_PLUGIN_FIELDS, "app_wristband_url", "app_install_banner",
   // App backend public settings (Admin → App backend; admin-only on the collab
   // server) and the festival time zone (Settings → App).
   "app_backend_url", "app_backend_anon_key", "app_push_public_key", "app_timezone",

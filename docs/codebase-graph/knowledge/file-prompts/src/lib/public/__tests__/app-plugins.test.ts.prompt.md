@@ -21,6 +21,7 @@
 - server/shared/page-adapter.ts
 - src/lib/public/app-config.ts
 - src/lib/public/app-plugins.ts
+- src/schemas/page.ts
 <!-- AUTO:END covers -->
 </covers>
 

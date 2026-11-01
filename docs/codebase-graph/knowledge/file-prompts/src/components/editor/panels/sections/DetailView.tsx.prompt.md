@@ -34,6 +34,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/app-plugins.ts::enabledPlugins (calls, medium)
 - -> src/components/editor/panels/sections/background-group.tsx::buildBackgroundGroup (calls, medium)
 - -> src/components/editor/panels/sections/card-background-group.tsx::buildCardBackgroundGroup (calls, medium)
 - -> src/components/editor/panels/sections/content-group.tsx::buildContentGroup (calls, medium)
@@ -50,7 +51,6 @@
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/lib/colors.ts::hslToHex (calls, medium)
-- -> src/lib/public/app-plugins.ts::enabledPlugins (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getAllowedLayouts (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/components/editor/panels/sections/background-group.tsx (imports, medium)

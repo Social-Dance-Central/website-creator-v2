@@ -3,6 +3,7 @@ import { APP_PLUGINS, appPlugin, enabledPlugins, isPluginEnabled, pluginSwitch }
 import { resolveAppConfig } from "../app-config";
 import { SETTINGS_JSONB_FIELDS } from "@shared/page-adapter";
 import { ADMIN_ONLY_PAGE_FIELDS } from "../../../../server/collab/admin-only-fields";
+import { pageSchema } from "@/schemas/page";
 
 describe("app plugins", () => {
   it("are all off outside app mode, whatever their switch says", () => {
@@ -37,6 +38,17 @@ describe("app plugins", () => {
 
   it("store every switch in page_settings.settings", () => {
     for (const p of APP_PLUGINS) expect(SETTINGS_JSONB_FIELDS).toContain(p.field);
+  });
+
+  it("validate every switch as an optional boolean on the page schema (derived from the registry)", () => {
+    const shape = pageSchema.shape as unknown as Record<string, { safeParse: (v: unknown) => { success: boolean } } | undefined>;
+    for (const p of APP_PLUGINS) {
+      const field = shape[p.field];
+      expect(field, p.field).toBeDefined();
+      expect(field?.safeParse(true).success, p.field).toBe(true);
+      expect(field?.safeParse(undefined).success, p.field).toBe(true);
+      expect(field?.safeParse("yes").success, p.field).toBe(false);
+    }
   });
 
   it("are admin-only on the collab server, like app mode itself", () => {

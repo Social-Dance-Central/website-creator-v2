@@ -44,7 +44,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
+- -> server/shared/plain-text.ts::toPlainText (calls, medium)
 - -> src/lib/public/rich-text.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

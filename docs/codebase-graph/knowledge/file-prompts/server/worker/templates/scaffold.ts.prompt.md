@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "164e90bd0b39",
+  "reviewed_hash": "4b944d98cb76",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -151,7 +151,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="164e90bd0b39" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="4b944d98cb76" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -193,8 +193,6 @@
 - [fn] generateJsonLdSchemas — Emits WebSite + Organization/LocalBusiness (with PostalAddress, geo and openingHoursSpecification) + DanceEvent JSON-LD blocks for the CSR shell. [verified]
 - [fn] toStr — Coerces unknown to string with fallback. [verified]
 - [fn] generateCrawlerFallback — Produces noscript HTML for crawlers with the title (as a non-heading <p><strong>, never an <h1>), tagline, nav, and copyright. [verified]
-- [fn] isSafeCssFunction — True when `v` is a safe `rgb()/rgba()/hsl()/hsla()` call: starts with one of those keywords, contains exactly one `(` and one `)` (rules out nested calls like `url(...)`), ends with `)`, and the interior is digits/sep… [docstring]
-- [fn] toCssColor (exported) — Coerce a stored background color (hex/rgb/hsl/named or legacy bare HSL triplet) into a valid CSS color for the document background + theme-color. [verified]
 - [fn] generateIndexHtml (exported) — Generates index.html. The per-route-variable SEO tags (title, description, canonical/og:url, OG/Twitter, JSON-LD) live inside a <!--ROUTE_HEAD:START/END--> region that the prerender overwrites per route; charset/viewport/favicon/theme-color/preconnects, the dynamic-url <script>, and analytics stay OUTSIDE. canonicalBase now runs through normalizeSiteBaseUrl. [verified]
 - [fn] generateAppTsx (exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true. [verified]
 <!-- AUTO:END owns -->
@@ -202,7 +200,11 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
+- -> server/shared/css-color.ts::toCssColor (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/app-identity.ts (imports, medium)
+- -> server/shared/css-color.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/worker/services/reminder-plan.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -213,10 +215,8 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/services/favicon-asset.ts::resolveFaviconBytes (calls, medium)
 - <- server/worker/services/favicon-asset.ts::resolveImageRefBytes (calls, medium)
-- <- server/worker/services/pwa-assets.ts::resolvePwaConfig (calls, medium)
 - <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - <- server/worker/services/favicon-asset.ts (imports, medium)
-- <- server/worker/services/pwa-assets.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -281,11 +281,14 @@ Static/public template changes require republishing existing customer sites. Kee
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/worker/services/__tests__/app-plugins-export.characterization.test.ts
+- server/worker/services/__tests__/manage-route-parity.test.ts
 - server/worker/templates/__tests__/app-backend-health.test.ts
 - server/worker/templates/__tests__/business-type-parity.test.ts
 - server/worker/templates/__tests__/export-route-parity.test.ts
 - server/worker/templates/__tests__/generated-project.test.ts
 - server/worker/templates/__tests__/scaffold.test.ts
+- src/lib/public/__tests__/app-identity-parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Test file: `server/worker/templates/__tests__/scaffold.test.ts`

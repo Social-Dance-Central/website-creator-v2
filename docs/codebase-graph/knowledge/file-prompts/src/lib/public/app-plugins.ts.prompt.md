@@ -4,34 +4,17 @@
 ```json
 {
   "path": "src/lib/public/app-plugins.ts",
-  "purpose": "Registry of app-mode plugins (Teams & scores, My schedule): one optional boolean Page field each, with defaults, and the isPluginEnabled/enabledPlugins gates every editor/public/export site reads.",
+  "purpose": "Public re-export of the app-plugin contract in server/shared/app-plugins.ts, kept so existing @/lib/public/app-plugins imports work.",
   "confidence": "verified",
-  "reviewed_hash": "7b2a29e344a9",
-  "symbols": {
-    "appPlugin": {
-      "purpose": "Look up a plugin definition by id (throws on an unknown id).",
-      "confidence": "verified"
-    },
-    "enabledPlugins": {
-      "purpose": "Set of live plugin ids for a page; always empty outside app mode.",
-      "confidence": "verified"
-    },
-    "isPluginEnabled": {
-      "purpose": "Live gate: app_mode on AND the plugin switch on.",
-      "confidence": "verified"
-    },
-    "pluginSwitch": {
-      "purpose": "The stored switch (or the plugin default when unset), ignoring app mode — what the Admin toggle shows.",
-      "confidence": "verified"
-    }
-  },
+  "reviewed_hash": "1881eb92ef6b",
+  "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/app-plugins.ts" language="ts" blast_radius="high" current_hash="7b2a29e344a9" review_status="verified">
+<file_context path="src/lib/public/app-plugins.ts" language="ts" blast_radius="high" current_hash="1881eb92ef6b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,30 +25,19 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] appPlugin (exported) — Look up a plugin definition by id (throws on an unknown id). [verified]
-- [fn] pluginSwitch (exported) — The stored switch (or the plugin default when unset), ignoring app mode — what the Admin toggle shows. [verified]
-- [fn] isPluginEnabled (exported) — Live gate: app_mode on AND the plugin switch on. [verified]
-- [fn] enabledPlugins (exported) — Set of live plugin ids for a page; always empty outside app mode. [verified]
+(none detected)
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/app-plugins.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
-- <- src/components/editor/panels/advanced/plugins-group.tsx::buildPluginsGroup (calls, medium)
-- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
-- <- src/components/editor/panels/sections/DetailView.tsx::DetailView (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
-- <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
-- <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
-- <- src/lib/public/app-config.ts::withRenderableTypes (calls, medium)
 - <- src/components/editor/AddSectionDialog.tsx (imports, medium)
 - <- src/components/editor/EditorLayout.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
@@ -101,6 +73,8 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/panels/advanced/__tests__/plugins-group.test.ts
+- src/lib/public/__tests__/app-config.characterization.test.ts
 - src/lib/public/__tests__/app-plugins.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

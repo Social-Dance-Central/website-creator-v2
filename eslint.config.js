@@ -31,13 +31,13 @@ const CHROME_TOKEN_SELECTORS = [
 // exported static sites; the rest (e.g. shared/r2-media, which drags in @aws-sdk
 // and reads process.env) would either break the export or leak server config into
 // client JS. Allow-list style: everything under @shared/* is banned except the
-// three vetted modules. Re-included by every later block that overrides
+// vetted modules listed below. Re-included by every later block that overrides
 // no-restricted-imports for files inside src/ (flat config REPLACES, not merges).
 const SHARED_IMPORT_PATTERNS = [
   {
-    group: ["@shared/*", "!@shared/app-backend", "!@shared/color-tokens", "!@shared/image-variants", "!@shared/page-adapter", "!@shared/page-normalization", "!@shared/page-ydoc", "!@shared/save-full-page-payload", "!@shared/section-enums", "!@shared/session-reminders"],
+    group: ["@shared/*", "!@shared/app-backend", "!@shared/app-identity", "!@shared/app-plugins", "!@shared/color-tokens", "!@shared/image-variants", "!@shared/page-adapter", "!@shared/page-normalization", "!@shared/page-ydoc", "!@shared/plain-text", "!@shared/save-full-page-payload", "!@shared/section-enums", "!@shared/session-reminders"],
     message:
-      "Only @shared/app-backend, @shared/color-tokens, @shared/image-variants, @shared/page-adapter, @shared/page-normalization, @shared/page-ydoc, @shared/save-full-page-payload, @shared/section-enums and @shared/session-reminders are browser/export-safe (pure, dependency-free). Other shared/ modules are server-only (e.g. @shared/r2-media pulls @aws-sdk + process.env into the client bundle) — move the pure part into an allowed module or call the server.",
+      "Only @shared/app-backend, @shared/app-identity, @shared/app-plugins, @shared/color-tokens, @shared/image-variants, @shared/page-adapter, @shared/page-normalization, @shared/page-ydoc, @shared/plain-text, @shared/save-full-page-payload, @shared/section-enums and @shared/session-reminders are browser/export-safe (pure, dependency-free). Other shared/ modules are server-only (e.g. @shared/r2-media pulls @aws-sdk + process.env into the client bundle) — move the pure part into an allowed module or call the server.",
   },
 ];
 

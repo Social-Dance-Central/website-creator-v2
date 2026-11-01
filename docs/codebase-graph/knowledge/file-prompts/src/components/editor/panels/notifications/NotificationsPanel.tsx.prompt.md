@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/notifications/NotificationsPanel.tsx",
   "purpose": "Render the app-mode Notifications tab: Notifications and QR code wristbands plugin header switches, festival sign-in, the QR address field, and wristband code lists (generate, CSV, print sheet, delete).",
   "confidence": "verified",
-  "reviewed_hash": "a3fccaa79266",
+  "reviewed_hash": "dbe28f9d6332",
   "symbols": {
     "CodeLists": {
       "purpose": "Generate batches into wristband_codes and offer CSV / print sheet / delete per batch, with attached counts.",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="a3fccaa79266" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="dbe28f9d6332" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -71,6 +71,8 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/app-backend.ts::resolveAppBackendConfig (calls, medium)
+- -> server/shared/app-plugins.ts::appPlugin (calls, medium)
+- -> server/shared/app-plugins.ts::resolveAppPlugins (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx::Compose (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx::forgetLegacyTrustedOrigins (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx::History (calls, medium)
@@ -92,8 +94,6 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/lib/public/app-config.ts::isPushPublicKey (calls, medium)
-- -> src/lib/public/app-plugins.ts::appPlugin (calls, medium)
-- -> src/lib/public/app-plugins.ts::pluginSwitch (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/lib/public/organizer-api.ts::createOrganizerApi (calls, medium)
 - -> src/lib/public/wristband-print.ts::batchFileName (calls, medium)

@@ -47,12 +47,12 @@ The enhanced-gallery overlay label is the first bug those readers surfaced and t
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/app-plugins.ts::enabledPlugins (calls, medium)
 - -> src/components/public/navigation/build-nav-items.ts::pageMenuParentId (calls, medium)
 - -> src/components/public/sections/section-loaders.ts (calls, medium)
 - -> src/components/public/sections/section-loaders.ts::warmSectionChunks (calls, medium)
 - -> src/constants/section-types.ts::sectionTypeRenders (calls, medium)
 - -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
-- -> src/lib/public/app-plugins.ts::enabledPlugins (calls, medium)
 - -> src/lib/public/coerce.ts::toStringArray (calls, medium)
 - -> src/lib/public/schedule.ts::scheduleFromContent (calls, medium)
 - -> src/lib/public/schedule.ts::scheduleFromSections (calls, medium)
