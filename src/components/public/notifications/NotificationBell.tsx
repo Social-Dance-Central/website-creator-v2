@@ -7,14 +7,16 @@
  * floats top-right. Either way the on state is
  * told by the icon only, never a primary-colour fill. After a tap a short
  * outcome bubble (enabled, blocked, the iPhone "install first" hint) shows for a
- * few seconds, in the app's own look (page background, heading colour, hairline
- * border, the glass menu's shadow) at 16px for readability. In the footer it
- * sits above the icon row, opening rightwards from the bell (first in the row)
- * with a tail pointing at it. The editor preview draws it still, in the off state
+ * few seconds as a Base UI anchored toast (positioning, collision handling, the
+ * arrow, auto-dismiss and the live-region announcement come from the library),
+ * in the app's own look (page background, heading colour, hairline border, the
+ * glass menu's shadow) at 16px for readability. In the footer it sits above the
+ * bell, opening rightwards (align start) over the other icons. The editor preview draws it still, in the off state
  * (PREVIEW_PUSH), since the plugin itself never runs there. Export-safe.
  */
-import { useEffect, useId, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
+import { Toast } from "@base-ui/react/toast";
 import { Bell, BellOff } from "lucide-react";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { t } from "@/lib/public/ui-strings";
@@ -37,9 +39,34 @@ const BUBBLE_STYLE: CSSProperties = {
   border: "1px solid color-mix(in srgb, var(--heading-color) 25%, transparent)",
   boxShadow: "0 6px 20px rgba(0,0,0,0.35)",
 };
-const BUBBLE_WIDTH = "min(16rem, 100vw - 3rem)";
 const BUBBLE_CLASS =
-  "rounded-2xl px-4 py-3 text-base font-medium leading-snug animate-in fade-in slide-in-from-bottom-1 duration-200 motion-reduce:animate-none";
+  "w-max max-w-[min(16rem,calc(100vw-1.5rem))] rounded-2xl px-4 py-3 text-base font-medium leading-snug " +
+  "transition-[opacity,transform] duration-200 data-[starting-style]:translate-y-1 data-[starting-style]:opacity-0 " +
+  "data-[ending-style]:opacity-0 motion-reduce:transition-none";
+// The library positions the arrow; this draws it as a bordered square half-tucked under the bubble's edge.
+const ARROW_CLASS =
+  "h-3 w-3 rotate-45 bg-[var(--background)] border-[color-mix(in_srgb,var(--heading-color)_25%,transparent)] " +
+  "data-[side=top]:-bottom-1.5 data-[side=top]:border-b data-[side=top]:border-r " +
+  "data-[side=bottom]:-top-1.5 data-[side=bottom]:border-l data-[side=bottom]:border-t";
+
+/** Renders the bell's outcome toasts (inside the bell's Toast.Provider), portalled into the themed root. */
+function OutcomeToasts({ container }: { container: HTMLElement | null }) {
+  const { toasts } = Toast.useToastManager();
+  return (
+    <Toast.Portal container={container ?? undefined}>
+      <Toast.Viewport>
+        {toasts.map((toast) => (
+          <Toast.Positioner key={toast.id} toast={toast} className="z-50">
+            <Toast.Root toast={toast} data-notification-outcome className={BUBBLE_CLASS} style={BUBBLE_STYLE}>
+              <Toast.Arrow className={ARROW_CLASS} />
+              <Toast.Description />
+            </Toast.Root>
+          </Toast.Positioner>
+        ))}
+      </Toast.Viewport>
+    </Toast.Portal>
+  );
+}
 
 const noop = () => Promise.resolve();
 
@@ -71,23 +98,43 @@ export function NotificationBell({ push }: { push: PushNotifications }) {
     slotWant?.(id);
     return () => { slotUnwant?.(id); };
   }, [inFooter, supported, slotWant, slotUnwant, id]);
+  // Each outcome becomes one anchored toast on the bell (the hook's outcome is only the trigger).
+  const [toasts] = useState(() => Toast.createToastManager());
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [themeRoot, setThemeRoot] = useState<HTMLElement | null>(null);
+  const { outcome, clearOutcome } = push;
+  // The toasts portal into the themed root so they keep the site's colours and fonts.
+  const slotElement = slot?.element ?? null;
   useEffect(() => {
-    if (!push.outcome) return;
-    const timer = window.setTimeout(push.clearOutcome, push.outcome === "install_first" ? 9000 : 4000);
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [push.outcome, push.clearOutcome]);
+    setThemeRoot(buttonRef.current?.closest<HTMLElement>("[data-theme-root]") ?? null);
+  }, [supported, inFooter, slotElement]);
+  useEffect(() => {
+    // Waits for the button (in the footer it mounts once the slot exists) so the toast has its anchor.
+    if (!outcome || !buttonRef.current) return;
+    toasts.add({
+      description: t(OUTCOME_KEY[outcome], lang),
+      timeout: outcome === "install_first" ? 9000 : 4000,
+      positionerProps: {
+        anchor: buttonRef.current,
+        side: inFooter ? "top" : "bottom",
+        align: inFooter ? "start" : "end",
+        sideOffset: 10,
+        collisionPadding: 12,
+        // Keeps the arrow off the bubble's rounded corners.
+        arrowPadding: 18,
+      },
+    });
+    clearOutcome();
+  }, [outcome, clearOutcome, toasts, lang, inFooter, slotElement]);
   if (!supported) return null;
   const label = on ? t("notifyBellOn", lang) : t("notifyBellOff", lang);
-  const message = push.outcome ? t(OUTCOME_KEY[push.outcome], lang) : null;
   const bell = (
     <div
       data-notification-bell
-      // In the footer the wrapper stays unpositioned so the bubble lays out against the whole icon row.
-      className={inFooter ? undefined : "fixed right-3 top-[max(12px,env(safe-area-inset-top))] z-40 flex flex-col items-end gap-2"}
+      className={inFooter ? undefined : "fixed right-3 top-[max(12px,env(safe-area-inset-top))] z-40"}
     >
       <button
+        ref={buttonRef}
         type="button"
         onClick={() => { void (on ? push.disable() : push.enable()); }}
         disabled={push.busy}
@@ -101,37 +148,15 @@ export function NotificationBell({ push }: { push: PushNotifications }) {
       >
         {on ? <Bell aria-hidden /> : <BellOff aria-hidden />}
       </button>
-      {message && (inFooter ? (
-        <>
-          {/* Above the row, left edge on the bell (first in the row) so it opens rightwards;
-              it may run 12px past the last icon into the footer's padding, and only moves
-              left of the bell when the row is too short for it (few socials). */}
-          <p
-            role="status"
-            className={`absolute bottom-full z-20 mb-3 ${BUBBLE_CLASS}`}
-            style={{ ...BUBBLE_STYLE, width: BUBBLE_WIDTH, left: `min(0px, calc(100% + 0.75rem - ${BUBBLE_WIDTH}))` }}
-          >
-            {message}
-          </p>
-          {/* Tail over the bubble's bottom edge, centred on the bell (first 40px button of the row). */}
-          <span
-            aria-hidden
-            className="absolute bottom-full left-[14px] z-20 mb-1.5 h-3 w-3 rotate-45 animate-in fade-in duration-200 motion-reduce:animate-none"
-            style={{
-              backgroundColor: BUBBLE_STYLE.backgroundColor,
-              borderRight: BUBBLE_STYLE.border,
-              borderBottom: BUBBLE_STYLE.border,
-            }}
-          />
-        </>
-      ) : (
-        <p role="status" className={`max-w-[min(20rem,calc(100vw-1.5rem))] ${BUBBLE_CLASS}`} style={BUBBLE_STYLE}>
-          {message}
-        </p>
-      ))}
     </div>
   );
-  // In the footer: nothing until the footer's slot has mounted (no floating flash).
-  if (inFooter) return slot.element ? createPortal(bell, slot.element) : null;
-  return bell;
+  return (
+    <>
+      {/* In the footer: nothing until the footer's slot has mounted (no floating flash). */}
+      {inFooter ? (slot.element ? createPortal(bell, slot.element) : null) : bell}
+      <Toast.Provider toastManager={toasts} limit={1}>
+        <OutcomeToasts container={themeRoot} />
+      </Toast.Provider>
+    </>
+  );
 }

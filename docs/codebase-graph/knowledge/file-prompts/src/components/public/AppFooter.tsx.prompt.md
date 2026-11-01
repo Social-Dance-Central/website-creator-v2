@@ -6,7 +6,7 @@
   "path": "src/components/public/AppFooter.tsx",
   "purpose": "Render the compact app-mode footer: SDC logo badge with no Powered-by text (honours show_footer_branding) plus round social-link buttons and the app-footer-slot actions target (notifications bell).",
   "confidence": "verified",
-  "reviewed_hash": "3ca17079928c",
+  "reviewed_hash": "87ed099b7329",
   "symbols": {
     "APP_FOOTER_ICON_CLASS": {
       "purpose": "Round 40px footer icon button classes, shared by social links and slot fillers.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppFooter.tsx" language="tsx" blast_radius="medium" current_hash="3ca17079928c" review_status="verified">
+<file_context path="src/components/public/AppFooter.tsx" language="tsx" blast_radius="medium" current_hash="87ed099b7329" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

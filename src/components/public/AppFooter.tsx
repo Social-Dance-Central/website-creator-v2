@@ -54,8 +54,7 @@ export function AppFooter({ page }: AppFooterProps) {
         ) : (
           <span />
         )}
-        {/* relative: the positioning context for slot fillers' popovers (the bell's outcome bubble). */}
-        <div className="relative flex gap-3">
+        <div className="flex gap-3">
           {/* Plugin buttons (e.g. the notifications bell) portal in here, ahead of the socials. */}
           <AppFooterSlotTarget />
           {socials.map((link: SocialLink) => (

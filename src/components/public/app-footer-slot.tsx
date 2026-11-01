@@ -11,9 +11,6 @@
  * - `AppFooterSlotTarget` (AppFooter) is the empty container (display: contents,
  *   so portalled buttons join the row's flex gap); its element is captured with a
  *   callback ref, so it only exists after mount.
- * - The row is `position: relative`, so a filler's popover can be laid out
- *   against the whole icon row (the bell's outcome bubble opens rightwards
- *   over the socials) — fillers keep their own wrapper unpositioned for that.
  * - `wanted`: a filler registers itself so the footer still renders when it has
  *   neither badge nor socials of its own (`want` / `unwant`).
  * Export-safe: React only.

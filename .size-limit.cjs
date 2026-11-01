@@ -83,7 +83,10 @@ module.exports = [
     // +2 KB / +2 KB (2026-11-01): session reminders (bookmark sync hook + attendee
     // bookmark calls, Intl time-zone helpers in @shared/session-reminders, es/en
     // strings) on top of #621. CI measured 867.36 KB against the 867 KB cap.
-    limit: collaborationBuild ? "906 KB" : "869 KB",
+    // +8 KB / +8 KB (2026-11-01): the notifications bell's outcome bubble is a Base UI
+    // anchored toast (Toast + its Floating UI positioner) instead of hand-placed CSS.
+    // Local clean builds: main 867.29 KB → 874.46 KB (+7.17 KB); CI ~1.5-1.8 KB more.
+    limit: collaborationBuild ? "914 KB" : "877 KB",
   },
   {
     path: "dist/assets/*.css",
