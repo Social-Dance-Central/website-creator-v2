@@ -114,7 +114,7 @@ Published app's attendee client for the festival app backend: anonymous Supabase
 <!-- SEMANTIC:BEGIN danger-zones -->
 - register_push_subscription is a SECURITY DEFINER RPC that re-claims an endpoint owned by an older anonymous user: never replace it with a plain INSERT, reinstalls would fail with a unique violation.
 - The anon key is public by design; never add a secret here — this file ships in the exported app bundle.
-- PUSH_ENDPOINT_RE must stay byte-identical to PUSH_ENDPOINT_RE in server/worker/templates/express-server.mjs and the push_subscriptions_endpoint_push_service CHECK in supabase-app/migrations/0006_push_hardening.sql (scripts/__tests__/app-setup-sql.test.ts enforces it); registerPushSubscription refuses anything else before any request.
+- PUSH_ENDPOINT_RE must stay byte-identical to PUSH_ENDPOINT_RE in server/worker/templates/server/push.mjs and the push_subscriptions_endpoint_push_service CHECK in supabase-app/migrations/0006_push_hardening.sql (scripts/__tests__/app-setup-sql.test.ts enforces it); registerPushSubscription refuses anything else before any request.
 - fetchPublishedAnnouncement is what keeps the notification popup from showing URL-supplied text: never fall back to title/body from the URL.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>

@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/worker/templates/__tests__/app-push.test.ts",
-  "purpose": "Tests of the exported server's push fan-out (lifted from express-server.mjs): config gate, organizer verification, claim + send + prune with mocked fetch/web-push.",
+  "purpose": "Tests of the exported server's push fan-out (lifted from templates/server/push.mjs): config gate, organizer verification, claim + send + prune with mocked fetch/web-push.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

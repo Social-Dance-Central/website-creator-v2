@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/shared/__tests__/html-escape.test.ts",
-  "purpose": "Pins the five escaped characters of the shared escapeHtml and that the inline copy in express-server.mjs is the only other escaper and escapes identically.",
+  "purpose": "Pins the five escaped characters of the shared escapeHtml and that the inline copy in templates/server/forms.mjs is the only other escaper and escapes identically.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

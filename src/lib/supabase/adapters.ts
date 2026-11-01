@@ -13,15 +13,7 @@ import type { DbSectionForSave, PageDbWrites } from "@shared/save-full-page-payl
 
 // Re-export the DB-side interfaces so existing editor importers keep working.
 // The implementation + types are single-sourced in server/shared/page-adapter.ts.
-export type {
-  DbSection,
-  RpcPageRow,
-  RpcSettingsRow,
-  RpcSectionEntry,
-  RpcTranslationRow,
-  RpcBlogPost,
-  RpcFullPage,
-} from "@shared/page-adapter";
+export type { DbSection, RpcFullPage } from "@shared/page-adapter";
 
 // ---------------------------------------------------------------------------
 // Save-side DB types — single-sourced in @shared/save-full-page-payload (so the

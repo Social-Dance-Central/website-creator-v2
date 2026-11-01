@@ -93,7 +93,7 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - `zonedTimeToInstant` resolves DST like Temporal "compatible": a wall time in the spring-forward gap uses the pre-transition offset (02:30 → 03:30); a wall time in the fall-back overlap takes the EARLIER instant. Candidates are the offsets 12 h either side of the wall time.
-- `BOOKMARK_KEY_RE` must stay byte-identical to the 0007 CHECK and to `REMINDER_KEY_RE` in express-server.mjs (session-reminders.test.ts parity test).
+- `BOOKMARK_KEY_RE` must stay byte-identical to the 0007 CHECK and to `REMINDER_KEY_RE` in templates/server/reminders.mjs (session-reminders.test.ts parity test).
 - `DAY_ROLLOVER_MINUTES` is imported by src/lib/public/schedule.ts (`sortMinutes`), so the grid order and reminder dates agree.
 - `remindersReady` takes the plugin states structurally (no import of app-plugins) so the client and the export share one gate.
 - No imports, no Node globals: the file is copied into every exported site.

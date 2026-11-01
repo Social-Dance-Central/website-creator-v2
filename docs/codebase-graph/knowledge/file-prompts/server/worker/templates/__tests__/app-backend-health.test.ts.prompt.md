@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/worker/templates/__tests__/app-backend-health.test.ts",
-  "purpose": "Run the published server.js app-backend health checklist (lifted from express-server.mjs) against a mocked festival project.",
+  "purpose": "Run the published server.js app-backend health checklist (lifted from templates/server/app-backend-health.mjs) against a mocked festival project.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],
