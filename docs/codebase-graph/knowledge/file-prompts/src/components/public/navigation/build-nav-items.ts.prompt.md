@@ -101,6 +101,7 @@ Extracted from NavigationHeader's inline useMemo so the navbar and the app-mode 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/section-editors/__tests__/AppSectionEditors.test.tsx
 - src/components/public/navigation/__tests__/build-nav-items.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

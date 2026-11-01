@@ -56,6 +56,21 @@ jobs:
         run: npm run typecheck
       - name: Codebase graph freshness
         run: npm run graph:check
+      # supabase-app/setup.sql is generated from supabase-app/migrations; the
+      # PR-blocking `database-security` job tests the committed file, so a
+      # stale one would be tested instead of what the migrations really build.
+      - name: App setup.sql matches the bundled migrations
+        run: node scripts/build-app-setup-sql.mjs --check
+      # Cheap, deterministic drift guards (about 2 s, no DB, no network). These
+      # are guards, not the suite: the lint/test/coverage cost policy above is
+      # unchanged and the full suite still runs on push to main/prod only.
+      - name: Drift guards (export allowlist, SQL parity, app plugins)
+        run: >
+          npx vitest run
+          server/worker/services/__tests__/export-import-resolution.test.ts
+          src/schemas/__tests__/section-type-sql-parity.test.ts
+          scripts/__tests__/app-setup-sql.test.ts
+          src/lib/public/__tests__/app-plugins.test.ts
       - name: Build (collaboration disabled)
         run: VITE_YJS_EDITOR=false npm run build
       - name: Size limit (collaboration disabled)

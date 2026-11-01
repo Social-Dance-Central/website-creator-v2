@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/notifications/Announcements.tsx",
   "purpose": "Announcement composer of the Notifications tab (BCR admin-page port) as PanelGroup bodies for NotificationsPanel: Subscribers (count + stale prune through the published app), Compose (send now via the app's dispatch route, or schedule) and History (delivery counts, delete scheduled rows), sharing one useAnnouncements state.",
   "confidence": "verified",
-  "reviewed_hash": "1b1dd3ce8696",
+  "reviewed_hash": "ef730ccbce2d",
   "symbols": {
     "Compose": {
       "purpose": "Title / message / link form with Send now or Schedule.",
@@ -25,7 +25,11 @@
       "confidence": "verified"
     },
     "publishedOrigin": {
-      "purpose": "Origin of the published app from the canonical URL (null when unset/invalid).",
+      "purpose": "https origin of the published app from the canonical URL (null when unset, invalid or plain http).",
+      "confidence": "verified"
+    },
+    "readTrusted": {
+      "purpose": "The app origin the organizer confirmed for a festival project (localStorage), or null.",
       "confidence": "verified"
     },
     "Subscribers": {
@@ -43,6 +47,10 @@
     "useAnnouncements": {
       "purpose": "Stats + history loaded once per signed-in client, with reload and a history setter.",
       "confidence": "verified"
+    },
+    "useSendTarget": {
+      "purpose": "Where the organizer bearer may be sent: ready only for an https canonical origin the organizer confirmed for this project; unset, insecure or unconfirmed otherwise.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -51,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="1b1dd3ce8696" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="ef730ccbce2d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -61,7 +69,11 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] publishedOrigin (exported) — Origin of the published app from the canonical URL (null when unset/invalid). [verified]
+- [fn] publishedOrigin (exported) — https origin of the published app from the canonical URL (null when unset, invalid or plain http). [verified]
+- [fn] readTrusted — The app origin the organizer confirmed for a festival project (localStorage), or null. [verified]
+- [fn] useSendTarget (exported) — Where the organizer bearer may be sent: ready only for an https canonical origin the organizer confirmed for this project; unset, insecure or unconfirmed otherwise. [verified]
+- [fn] assertSafeOrigin — Never put the bearer token on a request to anything but a vetted https origin. [docstring]
+- [fn] SendTargetNotice — Why the editor can't ask the app to send right away (nothing when it can). [docstring]
 - [fn] describe — Message for an OrganizerApiError or Error. [verified]
 - [fn] toLocalInput — Date → datetime-local value. [verified]
 - [fn] dispatchNow — POST the app's dispatch route with the organizer bearer. [verified]

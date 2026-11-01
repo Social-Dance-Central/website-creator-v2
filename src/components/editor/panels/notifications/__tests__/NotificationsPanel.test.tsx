@@ -65,6 +65,22 @@ describe("NotificationsPanel", () => {
     expect(screen.getByText(/Set up the app backend first/)).toBeInTheDocument();
   });
 
+  it("lets an admin switch a plugin that is already ON off even when the backend is invalid", async () => {
+    const updatePage = vi.fn();
+    render(<NotificationsPanel page={page({ app_notifications: true, app_wristbands: false })} updatePage={updatePage} api={null} />);
+    const notifications = screen.getByRole("switch", { name: "Notifications" });
+    expect(notifications).not.toHaveAttribute("data-disabled");
+    await userEvent.click(notifications);
+    expect(updatePage).toHaveBeenCalledWith({ app_notifications: false });
+    expect(screen.getByRole("switch", { name: "QR code wristbands" })).toHaveAttribute("data-disabled");
+  });
+
+  it("keeps a plugin that is ON read-only for page editors", () => {
+    useAuthStore.setState({ isAdmin: false });
+    render(<NotificationsPanel page={page({ ...BACKEND, app_notifications: true })} updatePage={vi.fn()} api={fakeApi(null)} />);
+    expect(screen.getByRole("switch", { name: "Notifications" })).toHaveAttribute("data-disabled");
+  });
+
   it("lets admins switch QR code wristbands on; page editors only see it", async () => {
     const updatePage = vi.fn();
     const { unmount } = render(<NotificationsPanel page={page(BACKEND)} updatePage={updatePage} api={fakeApi(null)} />);

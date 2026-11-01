@@ -2,7 +2,8 @@
  * @file page-title-group.tsx
  * @description PageDetail's "Page title" PanelGroup (any site with a URL). Shows the
  * page name as a visible title (AppPageTitle) with an optional subtitle; both live
- * in the page node's content bag (`show_page_title`, `page_subtitle`). On by
+ * in the page node's content bag (`show_page_title`, `page_subtitle`; the subtitle
+ * is translatable, so PageDetail hands in the current language's value). On by
  * default in app mode, opt-in for websites (showsPageTitle). Also holds the
  * site-wide title glow (`app_title_glow`), since it only styles these titles.
  * Returned as a plain `<PanelGroup>` element (PanelList needs direct children).
@@ -20,14 +21,17 @@ interface PageTitleGroupArgs {
   page: Page;
   content: Record<string, unknown>;
   updateContent: (patch: Record<string, unknown>) => void;
+  /** The subtitle in the language being edited (falls back to the default language). */
+  subtitle: string;
+  /** Translation-aware writer: default language edits content, others store a translation. */
+  onSubtitleChange: (value: string) => void;
   updatePage: (updates: Partial<Page>) => void;
 }
 
-export function buildPageTitleGroup({ page, content, updateContent, updatePage }: PageTitleGroupArgs) {
+export function buildPageTitleGroup({ page, content, updateContent, subtitle, onSubtitleChange, updatePage }: PageTitleGroupArgs) {
   const t = (key: string) => i18nextEditor.t(key);
   const app = resolveAppConfig(page);
   const shown = showsPageTitle(app, content);
-  const subtitle = typeof content.page_subtitle === "string" ? content.page_subtitle : "";
   return (
     <PanelGroup
       key="page-title"
@@ -44,7 +48,7 @@ export function buildPageTitleGroup({ page, content, updateContent, updatePage }
         <Input
           id="page_subtitle"
           value={subtitle}
-          onChange={(e) => { updateContent({ page_subtitle: e.target.value }); }}
+          onChange={(e) => { onSubtitleChange(e.target.value); }}
         />
       </FieldRow>
       <ChromeSwitchRow

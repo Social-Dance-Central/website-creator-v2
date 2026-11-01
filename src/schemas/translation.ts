@@ -32,6 +32,8 @@ const sectionContentOverrideSchema = z.object({
   caption: z.string().optional(),
   altText: z.string().optional(),
   subtitle: z.string().optional(),
+  // Page-node (metadata) content: the visible page title's subtitle.
+  page_subtitle: z.string().optional(),
   buttonLabel: z.string().optional(),
   buttonSubtitle: z.string().optional(),
   formTitle: z.string().optional(),
