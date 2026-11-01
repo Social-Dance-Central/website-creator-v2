@@ -23,6 +23,7 @@ import {
   isValidTimeZone,
   sessionStartInstant,
 } from "../../shared/session-reminders.js";
+import { isPluginEnabled } from "../../shared/app-plugins.js";
 
 /** One remindable session, as server.js reads it. */
 export interface ReminderEntry {
@@ -98,11 +99,16 @@ function sectionPath(section: Rec, byId: Map<string, Rec>): string | null {
   return "/";
 }
 
-/** Whether the page publishes reminders at all (see the file header). */
+/**
+ * Whether the page publishes reminders at all (see the file header): the Notifications
+ * and My schedule plugins `enabled` (server/shared/app-plugins.ts) and a valid time
+ * zone. The backend is checked by the caller (webapp-generator only builds a plan with
+ * a valid one); the push key is NOT — the client's `resolveAppConfig().reminders` also
+ * requires it (an open owner question, kept as-is by the plugin-contract refactor).
+ */
 export function remindersEnabled(page: Rec): boolean {
-  return page.app_mode === true
-    && page.app_notifications === true
-    && page.app_my_schedule !== false
+  return isPluginEnabled(page, "notifications")
+    && isPluginEnabled(page, "my_schedule")
     && isValidTimeZone(page.app_timezone);
 }
 

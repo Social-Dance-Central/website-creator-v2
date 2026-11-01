@@ -260,27 +260,67 @@ them produces a setting that saves and reloads in the editor and does nothing on
 1. **Schema** — add the field to `src/schemas/page.ts`.
 2. **Persistence** — add the key to `SETTINGS_JSONB_FIELDS` in `server/shared/page-adapter.ts` so it
    packs into and unpacks from `page_settings.settings`.
-3. **Editor control** — add the control to `src/components/editor/panels/AdvancedPanel.tsx` using the
-   shared chrome kit in `src/components/editor/shared/` (see
-   `docs/editor-chrome-design-system.md`). Do not hand-roll an equivalent control.
+3. **Editor control** — add the control to the panel group that owns the setting: Advanced/Admin
+   groups live in `src/components/editor/panels/advanced/*-group(s).tsx` (assembled by
+   `AdvancedPanel.tsx`), the Settings → App groups in
+   `src/components/editor/panels/settings/app-settings-groups.tsx`, the app tabs in
+   `panels/schedule/` and `panels/notifications/`. Use the shared chrome kit in
+   `src/components/editor/shared/` (see `docs/editor-chrome-design-system.md`). Do not hand-roll
+   an equivalent control.
 4. **Consumption** — read the setting in `src/lib/public/` or in the public component that renders
    it. This is the step that is silently skippable, so verify it renders before moving on.
 5. **Export inclusion** — if step 4 added a *new* module under `src/lib/`, add it to
-   `EXPORT_MANIFEST.rootLibFiles` in `server/worker/config/export-manifest.ts`. The export
-   file-collector only walks fixed directories; an unlisted root lib module is simply absent from the
-   generated site and the build fails there, not here.
+   `EXPORT_MANIFEST.rootLibFiles` in `server/worker/config/export-manifest.ts`; if public code now
+   imports a `server/shared` module (`@shared/*`), add that file — and every `server/shared` file it
+   imports — to `EXPORT_MANIFEST.sharedRegistryFiles`, and allow it in the `@shared/*` allow-list
+   in `eslint.config.js`. The export file-collector only walks fixed directories; an unlisted
+   module is simply absent from the generated site and the build fails there, not here.
 6. **Round-trip test** — extend `src/lib/supabase/__tests__/adapters.roundtrip.test.ts`.
 
 Keep the consuming code in `src/lib/public/` free of editor and server dependencies: the same module
 is compiled into every exported customer site.
+
+## Add an app plugin
+
+App-mode plugins (Admin → App mode → Plugins) have one contract: `server/shared/app-plugins.ts`.
+Every gate reads `resolveAppPlugins(page, { backendOk, pushKeyOk })` — `switch` (the stored flag,
+unset = `defaultOn`; what the Admin toggle shows), `enabled` (`switch` + app mode) and `ready`
+(`enabled` + the plugin's needs met) — or `isPluginEnabled` / `enabledPlugins` (the `enabled`
+level). Never read the raw `app_<plugin>` field.
+
+1. **Registry entry** — add `{ id, field: "app_<id>", defaultOn, needsBackend?, needsPushKey? }` to
+   `PLUGIN_DEFS` in `server/shared/app-plugins.ts`.
+2. **Derived fields (automatic, verify)** — `AppPluginId` / `AppPluginField`, the switch in
+   `SETTINGS_JSONB_FIELDS` (`server/shared/page-adapter.ts`), in `ADMIN_ONLY_PAGE_FIELDS`
+   (`server/collab/admin-only-fields.ts`) and the `pageSchema` boolean (`src/schemas/page.ts`) all
+   come from the registry. `server/shared/__tests__/app-plugins.test.ts` and
+   `src/lib/public/__tests__/app-plugins.test.ts` check them.
+3. **Editor copy** — add the label and help text to `PLUGIN_COPY` in
+   `src/components/editor/panels/advanced/plugins-group.tsx` (a `Record<AppPluginId, …>`: a missing
+   entry is a type error) and the strings to the editor locales.
+4. **Resolver usage** — gate the feature on the right level: the editor on `switch` (toggles) and
+   `ready` (unlocking the plugin's tools); the client through `resolveAppConfig` (add a flag that
+   reads `ready`); the export in `server/worker/services/webapp-generator.ts` through its single
+   `resolveAppPlugins` call. A section type the plugin owns declares `plugin: "<id>"` in
+   `src/constants/section-types.ts`.
+5. **Admin-only SQL trigger** — the `protect_page_settings_admin_fields` key list cannot be derived:
+   add a migration re-declaring the trigger function with the new `app_<id>` key, or
+   `server/collab/__tests__/admin-only-fields-sql-parity.test.ts` fails.
+6. **Tests** — extend the characterization matrices
+   (`server/worker/services/__tests__/app-plugins-export.characterization.test.ts`,
+   `src/lib/public/__tests__/app-config.characterization.test.ts`) with the new plugin and
+   re-record them once (`-u`), reviewing that only the new plugin's combinations changed.
 
 ## General conventions
 
 - Preserve user changes in a dirty worktree and avoid unrelated edits.
 - Prefer narrow domain imports over adding more dependencies on broad barrel files.
 - Keep public/export code free of editor/server-only dependencies.
-- Module boundaries are lint-enforced: `src/` may import only `@shared/color-tokens`,
-  `@shared/image-variants`, or `@shared/page-adapter` from `server/shared`; public/export-safe
+- Module boundaries are lint-enforced: `src/` may import from `server/shared` only the
+  browser-safe modules allow-listed in `eslint.config.js` (`SHARED_IMPORT_PATTERNS`: today
+  `app-backend`, `app-identity`, `app-plugins`, `color-tokens`, `image-variants`, `page-adapter`,
+  `page-normalization`, `page-ydoc`, `plain-text`, `save-full-page-payload`, `section-enums` and
+  `session-reminders`); public/export-safe
   directories (`src/components/public`, `src/lib/public`, `src/hooks/public`,
   `src/components/shared`) may not import the store, editor code, Supabase, zustand/zundo/immer, or
   tanstack.

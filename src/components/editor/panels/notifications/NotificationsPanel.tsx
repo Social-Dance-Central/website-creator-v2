@@ -39,7 +39,7 @@ import { PanelList } from "@/components/editor/shared/PanelList";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { useAuthStore } from "@/store/auth-store";
-import { appPlugin, pluginSwitch, type AppPluginId } from "@/lib/public/app-plugins";
+import { appPlugin, resolveAppPlugins, type AppPluginId } from "@/lib/public/app-plugins";
 import {
   MAX_CODES_PER_BATCH,
   OrganizerApiError,
@@ -93,12 +93,16 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
     () => (apiProp !== undefined ? apiProp : backend ? createOrganizerApi({ url: backend.url, anonKey: backend.anonKey }) : null),
     [apiProp, backend],
   );
-  const wristbandsOn = page.app_mode === true && pluginSwitch(page, "wristbands") && backend !== null;
-  const notificationsOn = page.app_mode === true && pluginSwitch(page, "notifications") && backend !== null;
   const hasPushKey = isPushPublicKey(page.app_push_public_key);
+  // The plugin contract (server/shared/app-plugins.ts): the header switches show
+  // `switch`; the groups below unlock on `ready` (app mode + switch + needs met).
+  const plugins = resolveAppPlugins(page, { backendOk: backend !== null, pushKeyOk: hasPushKey });
+  const wristbandsOn = plugins.wristbands.ready;
+  // Plugin live with its backend; the push key is checked on its own below, to say what is missing.
+  const notificationsOn = plugins.notifications.enabled && backend !== null;
   const session = useOptionalOrganizerSession(api);
-  // The composer needs the plugin, published push keys and a signed-in organizer.
-  const announcementsReady = notificationsOn && hasPushKey && api !== null && session !== null;
+  // The composer needs the plugin ready (backend + published push keys) and a signed-in organizer.
+  const announcementsReady = plugins.notifications.ready && api !== null && session !== null;
   // "Send now" / "Clean" send the organizer's token only to the admin-set published
   // app address (Admin → App backend), never to the editable canonical URL.
   const sendTarget = resolveSendTarget(page.app_published_url);
@@ -108,12 +112,12 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
 
   /** Header switch for a plugin group: admin-only, locked until the app backend is valid. */
   const pluginToggle = (id: AppPluginId, label: string) => ({
-    checked: pluginSwitch(page, id),
+    checked: plugins[id].switch,
     onChange: (checked: boolean) => { updatePage({ [appPlugin(id).field]: checked }); },
     label,
     // A plugin that is already on can always be switched off, even when the backend
     // settings later became invalid; only switching ON needs a valid backend.
-    disabled: (!backend && !pluginSwitch(page, id)) || !isAdmin,
+    disabled: (!backend && !plugins[id].switch) || !isAdmin,
   });
   const lockNote = !backend
     ? t("Set up the app backend first (Admin → App backend).")
@@ -127,7 +131,7 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
         id="notifications"
         title={t("Notifications")}
         icon={Bell}
-        summary={pluginSwitch(page, "notifications") ? t("On") : t("Off")}
+        summary={plugins.notifications.switch ? t("On") : t("Off")}
         toggle={pluginToggle("notifications", t("Notifications"))}
       >
         <p className="text-[11px] text-chrome-ink-2">

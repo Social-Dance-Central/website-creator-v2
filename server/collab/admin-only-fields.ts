@@ -18,14 +18,16 @@
  * `__tests__/admin-only-fields-sql-parity.test.ts` fails when that trigger's key
  * list and ADMIN_ONLY_PAGE_FIELDS differ — change both together.
  *
- * Keep ADMIN_ONLY_PAGE_FIELDS in step with `src/lib/public/app-plugins.ts`
- * (`app_mode`, its Admin settings such as `app_install_banner`, and every plugin
- * `field`) and with the app-backend settings (`app_backend_url`,
- * `app_backend_anon_key`, `app_push_public_key`, `app_published_url`);
- * `src/lib/public/__tests__/app-plugins.test.ts` fails when one is missing.
+ * The plugin switches are derived from the plugin registry
+ * (`APP_PLUGIN_FIELDS`, server/shared/app-plugins.ts), so a new plugin is admin-only
+ * here automatically; the other keys (`app_mode`, its Admin setting
+ * `app_install_banner`, and the app-backend settings `app_backend_url`,
+ * `app_backend_anon_key`, `app_push_public_key`, `app_published_url`) stay explicit.
+ * `src/lib/public/__tests__/app-plugins.test.ts` pins the full list.
  */
 import type * as Y from "yjs";
 import { META_KEY } from "../shared/page-ydoc.js";
+import { APP_PLUGIN_FIELDS } from "../shared/app-plugins.js";
 import { getLogger } from "../shared/logger.js";
 
 // `app_wristband_url` and `app_timezone` are intentionally NOT admin-only (owner
@@ -34,8 +36,8 @@ import { getLogger } from "../shared/logger.js";
 export const ADMIN_ONLY_PAGE_FIELDS: ReadonlySet<string> = new Set([
   // App mode and its own Admin setting.
   "app_mode", "app_install_banner",
-  // Plugin switches (one per APP_PLUGINS entry).
-  "app_teams", "app_my_schedule", "app_notifications", "app_wristbands",
+  // Plugin switches: one per APP_PLUGINS entry, derived from the registry.
+  ...APP_PLUGIN_FIELDS,
   // App backend public settings (Admin → App backend): which festival project the
   // published app talks to and its push public key. A site owner changing these
   // could point attendees' data at another project.

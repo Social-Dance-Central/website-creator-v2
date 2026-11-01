@@ -35,6 +35,7 @@ Known high-cognitive-load file. `SortableSectionRow` owns most per-section editi
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/app-plugins.ts::enabledPlugins (calls, medium)
 - -> src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
 - -> src/components/editor/panels/sections/DetailView.tsx::DetailView (calls, medium)
 - -> src/components/editor/panels/sections/SectionGroupList.tsx::SectionGroupList (calls, medium)
@@ -45,7 +46,6 @@ Known high-cognitive-load file. `SortableSectionRow` owns most per-section editi
 - -> src/components/editor/panels/sections/use-sections-dnd.ts::useSectionsDnd (calls, medium)
 - -> src/components/editor/panels/sections/use-sections-list.ts::useSectionsList (calls, medium)
 - -> src/lib/page-nodes.ts::isPageNodeSection (calls, medium)
-- -> src/lib/public/app-plugins.ts::enabledPlugins (calls, medium)
 - -> src/components/editor/AddSectionDialog.tsx (imports, medium)
 - -> src/components/editor/panels/sections/DetailView.tsx (imports, medium)
 - -> src/components/editor/panels/sections/SectionGroupList.tsx (imports, medium)

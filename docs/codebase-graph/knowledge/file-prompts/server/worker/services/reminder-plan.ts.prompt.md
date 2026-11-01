@@ -6,7 +6,7 @@
   "path": "server/worker/services/reminder-plan.ts",
   "purpose": "Builds the bookmark-reminder plan baked into server.js: each schedule session's start instant in app_timezone, localized text and same-origin page path.",
   "confidence": "docstring",
-  "reviewed_hash": "49703473c112",
+  "reviewed_hash": "1e22fe861516",
   "symbols": {
     "cut": {
       "purpose": "Cuts a string to N code points with a trailing ellipsis.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/reminder-plan.ts" language="ts" blast_radius="medium" current_hash="49703473c112" review_status="verified">
+<file_context path="server/worker/services/reminder-plan.ts" language="ts" blast_radius="medium" current_hash="1e22fe861516" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,16 +53,18 @@ Called by webapp-generator.ts when the page has a valid app backend; the result 
 - [fn] itemId — toSchedule's ids: the stored id, else positional (`session-3`). [docstring]
 - [fn] routeSlug — The page slug a route-owning, shown section serves (mirror of PAGE_SLUG_PATTERN), else null. [verified]
 - [fn] sectionPath — The path a section renders on: its own page, its parent page, or the main page; null = nowhere. [docstring]
-- [fn] remindersEnabled (exported) — Whether the page publishes reminders at all (see the file header). [docstring]
+- [fn] remindersEnabled (exported) — Whether the page publishes reminders at all (see the file header): the Notifications and My schedule plugins `enabled` (server/shared/app-plugins.ts) and a valid time zone. [docstring]
 - [fn] buildReminderPlan (exported) — Every remindable session of the page, soonest first; empty when reminders are off. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/app-plugins.ts::isPluginEnabled (calls, medium)
 - -> server/shared/session-reminders.ts::bookmarkKey (calls, medium)
 - -> server/shared/session-reminders.ts::isValidTimeZone (calls, medium)
 - -> server/shared/session-reminders.ts::sessionStartInstant (calls, medium)
+- -> server/shared/app-plugins.ts (imports, medium)
 - -> server/shared/session-reminders.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -84,7 +86,7 @@ Called by webapp-generator.ts when the page has a valid app backend; the result 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Off (empty plan) unless app_mode, app_notifications === true, app_my_schedule !== false and a valid app_timezone — the same gate as resolveAppConfig().reminders on the client.
+- Off (empty plan) unless the Notifications and My schedule plugins are `enabled` (isPluginEnabled, server/shared/app-plugins.ts) and app_timezone is valid; webapp-generator only builds a plan with a valid backend. Unlike resolveAppConfig().reminders on the client it does not require a push key (open owner question).
 - Mirrors toSchedule's positional ids (`session-<i>`, `day-<i>`, `room-<i>`) and sessionPlace (location → room name → all-rooms label, default "Main Room").
 - Keys are `<section id>/<session id>` (bookmarkKey); sessions without a key, a start time or a dated day are skipped.
 - Text: title = session title (≤120 chars) or the app name; body = localized "Starts at {time}" + " · place" (≤80 chars); languages mirror the Notifications ui-strings set with t()'s fallback.

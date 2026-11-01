@@ -44,6 +44,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/app-plugins.ts::enabledPlugins (calls, medium)
 - -> src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
 - -> src/components/editor/BackupRecoveryDialog.tsx::BackupRecoveryDialog (calls, medium)
 - -> src/components/editor/DiscardChangesDialog.tsx::DiscardChangesDialog (calls, medium)
@@ -72,7 +73,6 @@
 - -> src/i18n/EditorI18nProvider.tsx::EditorI18nProvider (calls, medium)
 - -> src/lib/editor/history.ts::trackSaveMarker (calls, medium)
 - -> src/lib/editor/history.ts::unsavedCount (calls, medium)
-- -> src/lib/public/app-plugins.ts::enabledPlugins (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/store/chrome-theme.ts (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
