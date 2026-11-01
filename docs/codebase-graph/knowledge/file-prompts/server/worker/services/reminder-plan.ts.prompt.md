@@ -115,6 +115,7 @@ Called by webapp-generator.ts with its one plugin context ({backendOk, pushKeyOk
 <!-- AUTO:BEGIN test-files -->
 - server/worker/services/__tests__/reminder-plan.test.ts
 - server/worker/templates/__tests__/express-server.runtime.test.ts
+- server/worker/templates/__tests__/server-template.test.ts
 - src/lib/public/__tests__/app-identity-parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
