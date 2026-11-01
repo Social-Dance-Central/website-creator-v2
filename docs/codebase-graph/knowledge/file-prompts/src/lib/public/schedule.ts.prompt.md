@@ -124,41 +124,46 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
+- <- src/components/editor/panels/schedule/ScheduleSessionsGroup.tsx::SessionsGroupBody (calls, medium)
 - <- src/components/editor/panels/sections/content-group.tsx::buildContentGroup (calls, medium)
 - <- src/components/editor/section-editors/SessionListEditor.tsx::sessionOptionLabel (calls, medium)
 - <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleDayGrid.tsx::ScheduleDayGrid (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleMyList.tsx::ScheduleMyList (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection (calls, medium)
-- <- src/components/public/sections/schedule/ScheduleSection.tsx::SessionCard (calls, medium)
-- <- src/components/public/sections/schedule/ScheduleSection.tsx::SessionDialog (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleSessionCard.tsx::SessionCard (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx::SessionDialog (calls, medium)
 - <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
 - <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
 - <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::metaOf (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::planCell (calls, medium)
+- <- src/lib/editor/schedule-poster/layout.ts::metaOf (calls, medium)
+- <- src/lib/editor/schedule-poster/layout.ts::planCell (calls, medium)
 - <- src/lib/public/schedule-plan.ts::planScheduleDay (calls, medium)
 - <- src/lib/public/schedule-plan.ts::trackHeaders (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::layoutStory (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::myScheduleDays (calls, medium)
 - <- src/components/editor/panels/schedule/InstagramExport.tsx (imports, medium)
+- <- src/components/editor/panels/schedule/ScheduleArtistsGroup.tsx (imports, medium)
+- <- src/components/editor/panels/schedule/ScheduleDisplayGroup.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
+- <- src/components/editor/panels/schedule/ScheduleSessionsGroup.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SessionDetail.tsx (imports, medium)
 - <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
 - <- src/components/editor/section-editors/section-editor-props.ts (imports, medium)
 - <- src/components/editor/section-editors/SessionListEditor.tsx (imports, medium)
 - <- src/components/public/AppScoreboard.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
+- <- src/components/public/sections/schedule/schedule-style.ts (imports, medium)
+- <- src/components/public/sections/schedule/ScheduleDayGrid.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ScheduleLegend.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ScheduleMyList.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleSection.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ScheduleSessionCard.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
-- <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
-- <- src/components/public/sections/SessionListSection.tsx (imports, medium)
-- <- src/components/public/sections/TeamsSection.tsx (imports, medium)
-- <- src/hooks/public/use-live-scores.ts (imports, medium)
-- <- src/lib/editor/schedule-editing.ts (imports, medium)
-- <- src/lib/editor/schedule-poster.ts (imports, medium)
-- <- src/lib/public/festival-style.ts (imports, medium)
-- <- src/lib/public/schedule-plan.ts (imports, medium)
-- <- src/lib/public/schedule-share-image.ts (imports, medium)
+- <- src/components/public/sections/schedule/use-schedule-lookups.ts (imports, medium)
+- …and 11 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -203,6 +208,7 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 - src/hooks/public/__tests__/use-live-scores.test.ts
 - src/lib/editor/__tests__/schedule-editing.test.ts
 - src/lib/editor/__tests__/schedule-poster.golden.test.ts
+- src/lib/editor/__tests__/schedule-poster.measure-count.test.ts
 - src/lib/editor/__tests__/schedule-poster.test.ts
 - src/lib/public/__tests__/schedule-plan.test.ts
 - src/lib/public/__tests__/schedule-share-image.test.ts

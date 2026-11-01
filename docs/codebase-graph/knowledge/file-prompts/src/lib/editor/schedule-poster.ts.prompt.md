@@ -4,89 +4,21 @@
 ```json
 {
   "path": "src/lib/editor/schedule-poster.ts",
-  "purpose": "Admin Instagram export: pure `layoutDayPoster` lays a day out as a timetable (SCHEDULE + day header; rows in plain time order, one per time slot = a time cell + one content cell per concurrent session side by side in room order via the public grid's `groupRows`; each cell: title, artists, muted 'place · track' line and the category as a coloured pill tag — right of a wide cell, under the text in a narrow one; logo/Powered-by footer) in exactly width×height — largest scale ≥ the readability floor, else paginated 'FRIDAY 1/2' — plus `renderDayPosters` that paints PNGs in the preview's document.",
-  "confidence": "heuristic",
-  "reviewed_hash": "2b6c9ac9b7aa",
-  "symbols": {
-    "ARTISTS_FONT": {
-      "purpose": "Artists font (lighter) at the current scale.",
-      "confidence": "verified"
-    },
-    "blocksHeight": {
-      "purpose": "Height of a page's blocks at scale k.s (block heights plus ROW_GAP between blocks).",
-      "confidence": "verified"
-    },
-    "cellSlots": {
-      "purpose": "x/width of n content cells sharing the width right of the time cell equally (gap between; last absorbs rounding so the row ends at PAD+CONTENT_W).",
-      "confidence": "verified"
-    },
-    "clamp": {
-      "purpose": "At most `max` lines (last gets an ellipsis when text was dropped) and every kept line cut to the width (a single long word in a narrow cell).",
-      "confidence": "verified"
-    },
-    "ellipsize": {
-      "purpose": "Cut text to a width with an ellipsis; unchanged when it fits.",
-      "confidence": "verified"
-    },
-    "geometry": {
-      "purpose": "Per-format safe areas: header top, footer baseline, content limit, logo box and day-label size.",
-      "confidence": "verified"
-    },
-    "lineH": {
-      "purpose": "Line height for a font size.",
-      "confidence": "verified"
-    },
-    "META_FONT": {
-      "purpose": "Meta ('place · track') line font at the current scale.",
-      "confidence": "verified"
-    },
-    "metaOf": {
-      "purpose": "The muted meta line: place (only with several rooms or an own location) and track, joined with ' · '.",
-      "confidence": "verified"
-    },
-    "metrics": {
-      "purpose": "Scale helper: rounds base px values by the scale factor.",
-      "confidence": "verified"
-    },
-    "PILL_FONT": {
-      "purpose": "Category pill label font at the current scale.",
-      "confidence": "verified"
-    },
-    "pillOf": {
-      "purpose": "The session's category pill: label (ellipsized to the max width) in the resolved category colour, else the site's primary colour; none without a category.",
-      "confidence": "verified"
-    },
-    "planCell": {
-      "purpose": "Wrap and clamp one session's content cell (title ≤4 lines, artists ≤2, meta 1) and place its pill: aside (≤ a third of the width) in a wide cell, stacked under the text in a narrow one.",
-      "confidence": "verified"
-    },
-    "planRow": {
-      "purpose": "Plan one table row at a scale: the slot's shared time (`rowTime`, ≤3 lines) and one content cell per session (`planCell`, wide only when alone); the row is as tall as its tallest cell.",
-      "confidence": "verified"
-    },
-    "slugOf": {
-      "purpose": "Filename-safe stem of an image label.",
-      "confidence": "verified"
-    },
-    "TIME_FONT": {
-      "purpose": "Time-cell font at the current scale.",
-      "confidence": "verified"
-    },
-    "TITLE_FONT": {
-      "purpose": "Session title font (bold) at the current scale.",
-      "confidence": "verified"
-    }
-  },
+  "purpose": "Public entry of the admin's Instagram schedule export (editor-only, loaded on click from InstagramExport): documents the poster design and re-exports the API (layoutDayPoster, renderDayPosters, dayItems, posterDate, sizes/types) from the schedule-poster/ modules - model, time-column, layout, paint, fit, render - so importers do not change.",
+  "confidence": "verified",
+  "reviewed_hash": "ddf4f5d8e027",
+  "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-poster.ts" language="ts" blast_radius="medium" current_hash="2b6c9ac9b7aa" review_status="verified">
+<file_context path="src/lib/editor/schedule-poster.ts" language="ts" blast_radius="medium" current_hash="ddf4f5d8e027" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Split (2026-11-01, ARCH-SCHED-9/16) into src/lib/editor/schedule-poster/: model.ts (inputs, sizes, dayItems, metrics, fonts, text helpers), time-column.ts, layout.ts (planCell/planRow/timeMarks/planBlock + paginate; planBlock cached per scale), paint.ts (geometry, header, composePage), fit.ts (layoutDayPoster), render.ts (fonts + PNG). The notes below describe the whole poster wherever the code now lives; schedule-poster.golden snapshot is the guard.
 - Editor-only (lib/editor), loaded on click from InstagramExport via dynamic import so it stays out of the initial editor chunk.
 - Layout follows last year's printed posts: title SCHEDULE, day below, then the table in plain time order (NO category bands — owner decision, PR after #588): rows of [time cell | content cell ×N], N = the sessions starting at the same time in different rooms (public grid's `groupRows` rule, room order), so three parallel workshops are ONE row; an all-rooms session or a second session in the same room starts a new row. The category is a coloured pill tag on the cell (like the visitor app's cards), the track goes in the muted 'place · track' line; festival identity (logo or name) lives in the footer.
 - Fit: one page at the largest scale in [MIN_SCALE, 1]; else greedy pages at the floor, regrown to the largest common scale keeping that page count. A page always holds at least one row and nothing is drawn past the footer limit. Top-aligned so the header is in the same place on every day's image.
@@ -99,71 +31,15 @@ Layout config (2026-10-29): `PosterInput.layout` (default DEFAULT_POSTER_LAYOUT 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] lay — The input's layout, defaulting to the stock look. [docstring]
-- [fn] withSeparator — "18:00-19:00" with the layout's separator ("18:00 - 19:00"); other labels untouched. [docstring]
-- [fn] posterDate (exported) — "27 NOVEMBER" for an ISO `YYYY-MM-DD` day date; "" when there is none. [docstring]
-- [fn] groupOf — The band group a session belongs to (its category's group label), if the layout has one. [docstring]
-- [fn] dayItems (exported) — The day's blocks in time order, from the plan shared with the app grid: the layout's grid ("blocks": staggered rows chained into blocks; "rows": one row per start, cells fixed to their room's column), track headers (r… [docstring]
-- [fn] ellipsize — Cut text to a width with an ellipsis; unchanged when it fits. [verified]
-- [fn] clamp — At most `max` lines (last gets an ellipsis when text was dropped) and every kept line cut to the width (a single long word in a narrow cell). [verified]
-- [fn] metrics — Scale helper: rounds base px values by the scale factor. [verified]
-- [fn] timeSizeOf — The time font size at full scale: the layout's explicit `timeColumn.size`, else {@link DEFAULT_TIME_SIZE} capped at the title size. [docstring]
-- [fn] TIME_FONT — Time-cell font at the current scale. [verified]
-- [fn] TITLE_FONT — Session title font (bold) at the current scale. [verified]
-- [fn] ARTISTS_FONT — Artists font (lighter) at the current scale. [verified]
-- [fn] META_FONT — Meta ('place · track') line font at the current scale. [verified]
-- [fn] PILL_FONT — Category pill label font at the current scale. [verified]
-- [fn] CELL_TIME_FONT — A cell's own time, printed only in a misaligned row (the time cell then shows the row's first start). [docstring]
-- [fn] BAND_FONT — A category band's label font (layout `bands.size`, heading family). [docstring]
-- [fn] TRACK_FONT — A track header's label font (layout `trackHeaders.size`, heading family). [docstring]
-- [fn] timeLabels — The time labels the day's time column can draw: a lone row's time, else each block's distinct starts. [docstring]
-- [fn] timeColumnWidth — The time column's width. [docstring]
-- [fn] timeLines — One time label as lines: a range stacks start over end when the column is auto (the narrowest form) or the range does not fit on one line; any other label wraps by words. [docstring]
-- [fn] spacing — The layout's spacing at scale `k.s`. [docstring]
-- [fn] lineH — Line height for a font size. [verified]
-- [fn] cellSlots — x/width of n content cells sharing the width right of the time cell equally (gap between; last absorbs rounding so the row ends at PAD+CONTENT_W). [verified]
-- [fn] pillOf — The session's category pill: label (ellipsized to the max width) in the resolved category colour, else the site's primary colour; none without a category. [verified]
-- [fn] metaOf — The muted meta line: place (only with several rooms or an own location) and track, joined with ' · '. [verified]
-- [fn] planCell — Wrap and clamp one session's content cell (title ≤4 lines, artists ≤2, meta 1) and place its pill: aside (≤ a third of the width) in a wide cell, stacked under the text in a narrow one. [verified]
-- [fn] planRow — Plan one table row at a scale: the slot's shared time (`rowTime`, ≤3 lines) and one content cell per session (`planCell`, wide only when alone); the row is as tall as its tallest cell. [verified]
-- [fn] timeMarks — The time column's segments. [docstring]
-- [fn] planBlock — Lay out one block: the rows stacked — a chained row rising into the one above by their time overlap, so in every room the two cards sit their break apart — and the time column's segments beside them. [docstring]
-- [fn] geometry — Per-format safe areas: header top, footer baseline, content limit, logo box and day-label size. [verified]
-- [fn] layoutHeader — The header ("SCHEDULE", the day, its date), centred, from `geo.top`. [docstring]
-- [fn] headersHeight — Height of one item's band and track headers (with their gaps) at scale `k.s`. [docstring]
-- [fn] blocksHeight — Height of a page's blocks at scale k.s (block heights plus ROW_GAP between blocks). [verified]
-- [fn] paginate — Greedy pagination at scale `k.s`: as many rows per page as fit under the header (always at least one). [docstring]
-- [fn] composePage — Paint ops for one page: backdrop, header, table, footer. [docstring]
-- [fn] layoutDayPoster (exported) — Lay out one day as exactly `size`-sized poster page(s). [docstring]
-- [fn] withLayoutFonts — The input with the layout's Google Fonts families (sanitised) in place of the theme's. [docstring]
-- [fn] loadLayoutGoogleFonts (exported) — Load the layout's Google Fonts into `doc` (once per family), waiting for the stylesheet (bounded). [docstring]
-- [fn] slugOf — Filename-safe stem of an image label. [verified]
-- [fn] renderDayPosters (exported) — Render every selected day (and page) to PNG, drawing in the preview's document so its web fonts are used. [docstring]
+(none detected)
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/public/google-fonts.ts::googleFontsHref (calls, medium)
-- -> src/lib/public/google-fonts.ts::sanitizeFontFamily (calls, medium)
-- -> src/lib/public/schedule-canvas.ts::canvasFont (calls, medium)
-- -> src/lib/public/schedule-canvas.ts::canvasMeasure (calls, medium)
-- -> src/lib/public/schedule-canvas.ts::contain (calls, medium)
-- -> src/lib/public/schedule-canvas.ts::imageSizes (calls, medium)
-- -> src/lib/public/schedule-canvas.ts::loadImage (calls, medium)
-- -> src/lib/public/schedule-canvas.ts::loadLayoutFonts (calls, medium)
-- -> src/lib/public/schedule-canvas.ts::readCanvasTheme (calls, medium)
-- -> src/lib/public/schedule-canvas.ts::renderLayoutToPng (calls, medium)
-- -> src/lib/public/schedule-canvas.ts::resolveCssColor (calls, medium)
-- -> src/lib/public/schedule-canvas.ts::wrapText (calls, medium)
-- -> src/lib/public/schedule-plan.ts::planScheduleDay (calls, medium)
-- -> src/lib/public/schedule.ts::sessionPlace (calls, medium)
-- -> src/lib/public/schedule.ts::sessionTime (calls, medium)
-- -> src/lib/editor/poster-layout.ts (imports, medium)
-- -> src/lib/public/google-fonts.ts (imports, medium)
-- -> src/lib/public/schedule-canvas.ts (imports, medium)
-- -> src/lib/public/schedule-plan.ts (imports, medium)
-- -> src/lib/public/schedule.ts (imports, medium)
+- -> src/lib/editor/schedule-poster/fit.ts (imports, medium)
+- -> src/lib/editor/schedule-poster/model.ts (imports, medium)
+- -> src/lib/editor/schedule-poster/render.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -196,6 +72,7 @@ Layout config (2026-10-29): `PosterInput.layout` (default DEFAULT_POSTER_LAYOUT 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/lib/editor/__tests__/schedule-poster.golden.test.ts
+- src/lib/editor/__tests__/schedule-poster.measure-count.test.ts
 - src/lib/editor/__tests__/schedule-poster.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

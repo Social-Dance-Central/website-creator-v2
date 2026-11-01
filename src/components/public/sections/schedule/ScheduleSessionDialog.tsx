@@ -1,0 +1,155 @@
+/**
+ * @file ScheduleSessionDialog.tsx
+ * @description The Schedule section's session popup: the artists' whole photos (or
+ * the team emblem) over the category/team backdrop, eyebrow, title, artists, time,
+ * place, level badge, rich-text description and the add/remove "my schedule"
+ * button. Portalled into the page's themed root so it inherits theme variables.
+ * Renders nothing without a session. Export-safe.
+ */
+import { Bookmark, Clock, MapPin } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { SafeHtml } from "@/components/shared/SafeHtml";
+import { cn } from "@/lib/utils";
+import { teamColor, neonGlowStyle } from "@/lib/public/festival-style";
+import {
+  sessionArtists,
+  sessionPlace,
+  sessionTime,
+  type PublicSchedule,
+  type PublicScheduleArtist,
+  type PublicScheduleCategory,
+  type PublicScheduleLevel,
+  type PublicScheduleTeam,
+  type PublicScheduleSession,
+} from "@/lib/public/schedule";
+import { HEADING_FONT, categoryColor } from "./schedule-style";
+import { LevelBadge } from "./ScheduleSessionCard";
+
+/**
+ * Popup photo heights: the artists' relative sizes, normalised so the largest
+ * fills the band (nothing overflows or gets its head clipped).
+ */
+function popupPhotoHeight(artist: PublicScheduleArtist, photos: readonly PublicScheduleArtist[]): string {
+  const max = Math.max(...photos.map((p) => p.scale));
+  return `${String(Math.round((artist.scale / max) * 1000) / 10)}%`;
+}
+
+interface SessionDialogProps {
+  session: PublicScheduleSession | null;
+  /** The page's themed root, so the popup inherits theme variables and fonts. */
+  container: HTMLElement | undefined;
+  schedule: PublicSchedule;
+  category: PublicScheduleCategory | undefined;
+  level: PublicScheduleLevel | undefined;
+  team: PublicScheduleTeam | undefined;
+  bookmarked: boolean;
+  enableBookmarks: boolean;
+  onClose: () => void;
+  onToggleBookmark: () => void;
+}
+
+export function SessionDialog({
+  session,
+  container,
+  schedule,
+  category,
+  level,
+  team,
+  bookmarked,
+  enableBookmarks,
+  onClose,
+  onToggleBookmark,
+}: SessionDialogProps) {
+  if (!session) return null;
+  const photos = sessionArtists(session, schedule);
+  const eyebrow = [team ? team.fullName : category?.label, session.track].filter(Boolean).join(" · ");
+  const time = sessionTime(session);
+  return (
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent
+        container={container}
+        overlayClassName="bg-black/80 supports-backdrop-filter:backdrop-blur-none"
+        className="w-[calc(100%-2rem)] max-w-md gap-0 overflow-hidden rounded-2xl border border-white/10 bg-card p-0 text-foreground sm:max-w-md"
+      >
+        <div
+          className="relative bg-cover bg-center px-6 pb-4 pt-8"
+          style={
+            team
+              ? { backgroundImage: team.background ? `url(${team.background})` : undefined }
+              : { backgroundColor: categoryColor(category) }
+          }
+        >
+          {team && <div className="absolute inset-0 bg-black/45" aria-hidden />}
+          <div className="relative z-10 flex h-56 items-end justify-center gap-1">
+            {photos.length > 0 ? photos.map((artist) => (
+              <img
+                key={artist.id}
+                src={artist.photo}
+                alt={artist.name}
+                data-artist-photo={artist.id}
+                className="max-h-full min-w-0 flex-1 object-contain object-bottom"
+                style={{ height: popupPhotoHeight(artist, photos) }}
+              />
+            )) : team?.emblem && (
+              <img
+                src={team.emblem}
+                alt={`${team.fullName} emblem`}
+                className={cn("max-h-full w-auto object-contain", schedule.teamGlow && "animate-neon-pulse")}
+                style={schedule.teamGlow ? neonGlowStyle(teamColor(team)) : undefined}
+              />
+            )}
+          </div>
+        </div>
+        <div className="space-y-4 px-6 pb-6 pt-4">
+          <div>
+            {eyebrow && (
+              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{eyebrow}</p>
+            )}
+            <DialogTitle className="mt-1 text-xl font-bold uppercase leading-tight" style={HEADING_FONT}>
+              {session.title}
+            </DialogTitle>
+            {session.artists && <p className="mt-1 text-lg font-semibold text-accent">{session.artists}</p>}
+          </div>
+
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+            {time && (
+              <span className="flex items-center gap-1.5">
+                <Clock className="h-4 w-4" aria-hidden />
+                {time}
+              </span>
+            )}
+            <span className="flex items-center gap-1.5">
+              <MapPin className="h-4 w-4" aria-hidden />
+              {sessionPlace(session, schedule)}
+            </span>
+            {level && (
+              <span className="flex items-center text-foreground">
+                <LevelBadge level={level} className="text-[11px]" />
+              </span>
+            )}
+          </div>
+
+          <DialogDescription render={<div />} className="text-sm leading-relaxed text-foreground/90">
+            {session.description ? (
+              <SafeHtml html={session.description} mode="permissive" className="rich-text [&_p]:mb-2" />
+            ) : (
+              "More details coming soon."
+            )}
+          </DialogDescription>
+
+          {enableBookmarks && (
+            <Button
+              onClick={onToggleBookmark}
+              variant={bookmarked ? "secondary" : "default"}
+              className="h-auto w-full rounded-full py-4 font-bold uppercase tracking-wide"
+            >
+              <Bookmark className={cn("mr-2 h-5 w-5", bookmarked && "fill-current")} aria-hidden />
+              {bookmarked ? "Remove from my schedule" : "Add to my schedule"}
+            </Button>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

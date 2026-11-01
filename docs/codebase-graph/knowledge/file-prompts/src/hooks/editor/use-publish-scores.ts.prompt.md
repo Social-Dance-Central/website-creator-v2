@@ -45,7 +45,9 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
+- <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx::TeamsGroupBody (calls, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
+- <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

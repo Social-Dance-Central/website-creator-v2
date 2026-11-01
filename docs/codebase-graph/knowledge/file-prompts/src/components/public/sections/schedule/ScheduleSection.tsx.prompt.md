@@ -6,30 +6,10 @@
   "path": "src/components/public/sections/schedule/ScheduleSection.tsx",
   "purpose": "Public festival-app Schedule section and owner of all its UI: always-visible Share button on top, day tabs, Level/Category filter row, room grid of session cards (category/team colours, level badge, artist photos, bookmarked ring), session popup, my-schedule/edit modes (eye + bookmark buttons portalled into the app header's actions slot, else an inline pill), share dialog, first-visit tutorial, sticky legend.",
   "confidence": "verified",
-  "reviewed_hash": "68a003ae2089",
+  "reviewed_hash": "ebd1402484c4",
   "symbols": {
-    "categoryColor": {
-      "purpose": "Card colour of a category, falling back to the theme primary.",
-      "confidence": "verified"
-    },
-    "gridColumns": {
-      "purpose": "Inline grid-template-columns style for N equal room columns.",
-      "confidence": "verified"
-    },
     "ScheduleSection": {
-      "purpose": "Render the schedule for a normalized PublicSchedule, scoped to a section id for bookmarks.",
-      "confidence": "verified"
-    },
-    "SessionCard": {
-      "purpose": "One session card (artists/title/time), coloured by category, with a bookmark marker; opens the popup.",
-      "confidence": "verified"
-    },
-    "SessionDialog": {
-      "purpose": "Session popup: category/track eyebrow, title, artists, time, place, description and the bookmark toggle; portals into the preview iframe when present.",
-      "confidence": "verified"
-    },
-    "tutorialSeen": {
-      "purpose": "Whether the first-visit tutorial was already dismissed (localStorage flag or in-memory fallback); unreadable storage counts as seen so it never nags.",
+      "purpose": "Render the schedule for a normalized PublicSchedule, scoped to a section id for bookmarks: owns the state (selected day, filters, open popup, share, tutorial) and composes the sibling pieces.",
       "confidence": "verified"
     }
   },
@@ -39,10 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="68a003ae2089" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="ebd1402484c4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Split (2026-11-01, ARCH-SCHED-9): this file is the composition + public props only. FilterSelect/ScheduleFilterBar -> ScheduleFilterBar.tsx; SessionCard/LevelBadge/HalfBodyPhoto -> ScheduleSessionCard.tsx; SessionDialog -> ScheduleSessionDialog.tsx; the block/row/card grid -> ScheduleDayGrid.tsx; the my-schedule list -> ScheduleMyList.tsx (NoMatch -> ScheduleNoMatch.tsx); legend + min-height hook -> ScheduleLegend.tsx; header actions slot claim -> use-schedule-header-slot.ts; first-visit tutorial state -> use-schedule-tutorial.ts; id lookups -> use-schedule-lookups.ts; shared constants (HEADING_FONT, GRID_PLAN, STAGGER_PX_PER_MINUTE, START_LABEL_PX, categoryColor) -> schedule-style.ts. Behaviour is unchanged (SectionRenderer.schedule-golden snapshot is the guard); the details below describe the whole feature, wherever the code now lives.
 A generic festival timetable styled from the page theme: heading font via var(--font-heading), accent/glow/card/muted theme tokens. Data rules live in src/lib/public/schedule.ts.
 Levels and filters (ported from the Bachata Czech Republic app): each session's level renders as a LevelBadge (coloured pill, or translucent in the card ink when the level has no colour) on the card and in the popup's meta row. Under the day tabs a filter row (`[data-schedule-filters]`) holds a Level and a Category FilterSelect — a pill trigger with an in-app `role=listbox` dropped under it (absolute inside the section, themed; one open at a time, Escape/outside tap closes; never the browser's native picker, which ignores the theme) — each shown only when `schedule.showFilters` and it has options. Filters apply to the grid AND the my-schedule list; a stale choice (deleted level) is treated as All; NoMatch is the empty state while filtering.
 Staggered rows: the grid groups with `groupRows(…, { staggerMinutes: ROW_STAGGER_MAX_MINUTES })`, so a workshop starting ≤30 min into a running row (another room) sits beside it as a parallel card instead of on its own row; its wrapper gets `data-schedule-offset-min` and a padding-top of `rowOffsetMinutes × STAGGER_PX_PER_MINUTE` (2px/min, ≤ 60px, never under START_LABEL_PX = 20) with the card's own start time printed in that gap (`[data-schedule-start-label]`, the row label is the first start); in any multi-card row a card ending before the row's latest end gets `data-schedule-end-gap-min` and a padding-bottom of `rowEndGapMinutes` (capped at END_GAP_MAX_MINUTES = 60) × 2px, so both edges are misaligned by the real time gaps. The row label is the first start, and every card in a misaligned row prints its own time even at 3+ columns (where times are otherwise hidden).
@@ -56,61 +37,53 @@ Bookmark count (ARCH-SCHED-18): the pill / header badge / empty-state count only
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] tutorialSeen — Whether the first-visit tutorial was already dismissed (localStorage flag or in-memory fallback); unreadable storage counts as seen so it never nags. [verified]
-- [fn] gridColumns — Inline grid-template-columns style for N equal room columns. [verified]
-- [fn] categoryColor — Card colour of a category, falling back to the theme primary. [verified]
-- [fn] LevelBadge — The level badge (original app: a pill in the level colour with white text). [docstring]
-- [fn] FilterSelect — One filter dropdown, as in the original app: a pill trigger and an in-app listbox dropped under it (absolute, inside the section — never the browser's native picker, which ignores the site theme). [docstring]
-- [fn] HalfBodyPhoto — One artist's photo cropped to the upper half of the body: the image is drawn at twice the slot's height (natural width), top-aligned and centred, and the slot clips the rest — always exactly the top half, whatever the… [docstring]
-- [fn] popupPhotoHeight — Popup photo heights: the artists' relative sizes, normalised so the largest fills the band (nothing overflows or gets its head clipped). [docstring]
-- [fn] SessionCard — One session card (artists/title/time), coloured by category, with a bookmark marker; opens the popup. [verified]
-- [fn] SessionDialog — Session popup: category/track eyebrow, title, artists, time, place, description and the bookmark toggle; portals into the preview iframe when present. [verified]
-- [fn] NoMatch — Empty state when the level/category filters leave nothing (original app wording). [docstring]
-- [fn] ScheduleSection (exported) — Render the schedule for a normalized PublicSchedule, scoped to a section id for bookmarks. [verified]
+- [fn] ScheduleSection (exported) — Render the schedule for a normalized PublicSchedule, scoped to a section id for bookmarks: owns the state (selected day, filters, open popup, share, tutorial) and composes the sibling pieces. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/public/navigation/header-actions-slot.tsx::useHeaderActionsSlot (calls, medium)
+- -> src/components/public/sections/schedule/schedule-style.ts::categoryColor (calls, medium)
+- -> src/components/public/sections/schedule/ScheduleDayGrid.tsx::ScheduleDayGrid (calls, medium)
+- -> src/components/public/sections/schedule/ScheduleFilterBar.tsx::ScheduleFilterBar (calls, medium)
 - -> src/components/public/sections/schedule/ScheduleHeaderButtons.tsx::ScheduleHeaderButtons (calls, medium)
+- -> src/components/public/sections/schedule/ScheduleLegend.tsx::legendCategories (calls, medium)
+- -> src/components/public/sections/schedule/ScheduleLegend.tsx::ScheduleLegend (calls, medium)
+- -> src/components/public/sections/schedule/ScheduleLegend.tsx::useScheduleLegendMinHeight (calls, medium)
+- -> src/components/public/sections/schedule/ScheduleMyList.tsx::ScheduleMyList (calls, medium)
+- -> src/components/public/sections/schedule/ScheduleSessionDialog.tsx::SessionDialog (calls, medium)
 - -> src/components/public/sections/schedule/ScheduleTutorial.tsx::ScheduleTutorial (calls, medium)
 - -> src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
+- -> src/components/public/sections/schedule/use-schedule-header-slot.ts::useScheduleHeaderSlot (calls, medium)
+- -> src/components/public/sections/schedule/use-schedule-lookups.ts::useScheduleLookups (calls, medium)
 - -> src/components/public/sections/schedule/use-schedule-mode.ts::useScheduleMode (calls, medium)
+- -> src/components/public/sections/schedule/use-schedule-tutorial.ts::useScheduleTutorial (calls, medium)
 - -> src/components/public/social-icons.tsx::getSocialIcon (calls, medium)
-- -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
-- -> src/components/ui/dialog.tsx::Dialog (calls, medium)
-- -> src/components/ui/dialog.tsx::DialogContent (calls, medium)
-- -> src/components/ui/dialog.tsx::DialogDescription (calls, medium)
-- -> src/components/ui/dialog.tsx::DialogTitle (calls, medium)
 - -> src/hooks/public/use-schedule-bookmarks.ts::useScheduleBookmarks (calls, medium)
-- -> src/lib/public/festival-style.ts::glow (calls, medium)
-- -> src/lib/public/festival-style.ts::neonGlowStyle (calls, medium)
 - -> src/lib/public/festival-style.ts::teamColor (calls, medium)
-- -> src/lib/public/schedule-plan.ts::categoryColour (calls, medium)
 - -> src/lib/public/schedule-plan.ts::planScheduleDay (calls, medium)
 - -> src/lib/public/schedule.ts::dayTabParts (calls, medium)
 - -> src/lib/public/schedule.ts::initialDayId (calls, medium)
-- -> src/lib/public/schedule.ts::sessionArtists (calls, medium)
-- -> src/lib/public/schedule.ts::sessionPlace (calls, medium)
-- -> src/lib/public/schedule.ts::sessionTime (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
-- -> src/components/public/navigation/header-actions-slot.tsx (imports, medium)
+- -> src/components/public/sections/schedule/schedule-style.ts (imports, medium)
+- -> src/components/public/sections/schedule/ScheduleDayGrid.tsx (imports, medium)
+- -> src/components/public/sections/schedule/ScheduleFilterBar.tsx (imports, medium)
 - -> src/components/public/sections/schedule/ScheduleHeaderButtons.tsx (imports, medium)
+- -> src/components/public/sections/schedule/ScheduleLegend.tsx (imports, medium)
+- -> src/components/public/sections/schedule/ScheduleMyList.tsx (imports, medium)
+- -> src/components/public/sections/schedule/ScheduleSessionDialog.tsx (imports, medium)
 - -> src/components/public/sections/schedule/ScheduleTutorial.tsx (imports, medium)
 - -> src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
+- -> src/components/public/sections/schedule/use-schedule-header-slot.ts (imports, medium)
+- -> src/components/public/sections/schedule/use-schedule-lookups.ts (imports, medium)
 - -> src/components/public/sections/schedule/use-schedule-mode.ts (imports, medium)
+- -> src/components/public/sections/schedule/use-schedule-tutorial.ts (imports, medium)
 - -> src/components/public/social-icons.tsx (imports, medium)
-- -> src/components/shared/SafeHtml.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
-- -> src/components/ui/dialog.tsx (imports, medium)
 - -> src/hooks/public/use-schedule-bookmarks.ts (imports, medium)
 - -> src/lib/public/festival-style.ts (imports, medium)
-- -> src/lib/public/schedule-plan.ts (imports, medium)
-- -> src/lib/public/schedule-share-image.ts (imports, medium)
-- -> src/lib/public/schedule.ts (imports, medium)
-- -> src/lib/utils.ts (imports, medium)
+- …and 4 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -123,7 +96,7 @@ Bookmark count (ARCH-SCHED-18): the pill / header badge / empty-state count only
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> src/components/public/navigation/header-actions-slot.tsx (medium)
+(none detected)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

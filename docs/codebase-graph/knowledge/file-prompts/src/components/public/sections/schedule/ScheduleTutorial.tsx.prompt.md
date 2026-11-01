@@ -60,6 +60,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleSection.tsx (imports, medium)
+- <- src/components/public/sections/schedule/use-schedule-tutorial.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -55,7 +55,8 @@ Every key optional (zod `prefault({})` per group) so a file holds only overrides
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/schedule/InstagramExport.tsx::InstagramExport (calls, medium)
 - <- src/components/editor/panels/schedule/InstagramExport.tsx (imports, medium)
-- <- src/lib/editor/schedule-poster.ts (imports, medium)
+- <- src/lib/editor/schedule-poster/model.ts (imports, medium)
+- <- src/lib/editor/schedule-poster/render.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
