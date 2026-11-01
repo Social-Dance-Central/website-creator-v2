@@ -80,7 +80,10 @@ module.exports = [
     // endpoints in the subscribe path, key-mismatch resubscribe, id-only notification
     // popup that loads the published announcement) on top of the other Wave 0 PRs.
     // Local clean build 863 KB against the 864 KB cap; CI measures ~1.5 KB more.
-    limit: collaborationBuild ? "904 KB" : "867 KB",
+    // +2 KB / +2 KB (2026-11-01): session reminders (bookmark sync hook + attendee
+    // bookmark calls, Intl time-zone helpers in @shared/session-reminders, es/en
+    // strings) on top of #621. CI measured 867.36 KB against the 867 KB cap.
+    limit: collaborationBuild ? "906 KB" : "869 KB",
   },
   {
     path: "dist/assets/*.css",
