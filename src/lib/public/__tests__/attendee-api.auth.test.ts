@@ -195,6 +195,51 @@ describe("attendee api: refresh on expiry", () => {
     expect(error).toMatchObject({ status: 0, message: "No connection." });
     expect(stored(storage)).toMatchObject({ userId: "u1" });
   });
+
+  it.each([
+    ["429", () => json({ msg: "Too many requests" }, 429), 429],
+    ["503", () => new Response("<html>Service Unavailable</html>", { status: 503 }), 503],
+    ["502", () => json({ message: "An invalid response was received from the upstream server" }, 502), 502],
+    ["400 without an invalid-grant error", () => json({ error_code: "validation_failed", msg: "x" }, 400), 400],
+  ])("keeps the session (and its bookmarks) when the refresh fails transiently: %s (SEC-APP-6)", async (_name, answer, status) => {
+    const storage = memoryStorage({ [attendeeSessionKey(backend)]: expired });
+    const { fn, calls } = scriptedFetch(answer);
+    const api = createAttendeeApi(backend, { fetch: fn, storage, now });
+
+    await expect(api.ensureSession()).rejects.toMatchObject({ status });
+    // No new anonymous user: the bookmarks and subscription stay under u1.
+    expect(calls.map((c) => c.path.split("?")[0])).toEqual(["/auth/v1/token"]);
+    expect(stored(storage)).toMatchObject({ userId: "u1", refreshToken: "ref-old" });
+    expect(api.session).toMatchObject({ userId: "u1" });
+  });
+
+  it("shares one refresh between concurrent calls (single-flight)", async () => {
+    const storage = memoryStorage({ [attendeeSessionKey(backend)]: expired });
+    const { fn, calls } = scriptedFetch(async (path) => {
+      await Promise.resolve();
+      if (path.startsWith("/auth/v1/token")) return json(authBody("renewed", "u1"));
+      return json([]);
+    });
+    const api = createAttendeeApi(backend, { fetch: fn, storage, now });
+
+    const sessions = await Promise.all([api.ensureSession(), api.ensureSession(), api.listBookmarks().then(() => api.ensureSession())]);
+    expect(sessions.map((s) => s.accessToken)).toEqual(["renewed", "renewed", "renewed"]);
+    expect(calls.filter((c) => c.path.startsWith("/auth/v1/token"))).toHaveLength(1);
+  });
+
+  it("creates one anonymous user for concurrent first calls", async () => {
+    const { fn, calls } = scriptedFetch(async (path) => {
+      await Promise.resolve();
+      if (path === "/auth/v1/signup") return json(authBody("first", "u9"));
+      return json([]);
+    });
+    const api = createAttendeeApi(backend, { fetch: fn, storage: memoryStorage(), now });
+
+    const [a, b] = await Promise.all([api.ensureSession(), api.ensureSession()]);
+    expect(a.userId).toBe("u9");
+    expect(b.userId).toBe("u9");
+    expect(calls.filter((c) => c.path === "/auth/v1/signup")).toHaveLength(1);
+  });
 });
 
 describe("attendee api: removing a subscription", () => {

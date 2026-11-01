@@ -3,7 +3,9 @@
  * @description In-app popup for an announcement (Notifications plugin), as in
  * the original festival app. Opens in three cases: the push arrived while the
  * app was open (the service worker posts PUSH_RECEIVED), the attendee tapped the
- * OS notification with the app open (NOTIFICATION_CLICK), or the tap opened the
+ * OS notification of an announcement with the app open (NOTIFICATION_CLICK; the
+ * app also moves to the notification's page in place, through react-router when
+ * available, and a reminder's tap only opens its schedule page), or the tap opened the
  * app fresh with `?nid=<announcement id>` in the URL (read once, then removed from
  * the address bar). In that last case the popup shows only what the festival
  * project serves as a PUBLISHED announcement with that id — never text from the
@@ -11,9 +13,10 @@
  * announcement (the old `?ntitle=…&nbody=…` parameters are ignored and removed).
  * Export-safe; rendered inside the themed root.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bell, X } from "lucide-react";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { useSiteNavigate } from "@/components/public/SiteNavigateContext";
 import { fetchPublishedAnnouncement } from "@/lib/public/attendee-api";
 import type { AppBackendPublic } from "@/lib/public/app-backend-public";
 import { t } from "@/lib/public/ui-strings";
@@ -24,10 +27,31 @@ interface Announcement {
 }
 
 const LAUNCH_PARAMS = ["nid", "ntitle", "nbody"];
+const ANNOUNCEMENT_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * A notification link as a path of this app (path + query + hash), or null when it is not one: the
+ * service worker already resolves links to app paths, and this re-checks what arrives by message.
+ */
+function appPath(url: unknown): string | null {
+  if (typeof url !== "string" || !url.startsWith("/")) return null;
+  try {
+    const resolved = new URL(url, window.location.origin);
+    return resolved.origin === window.location.origin ? resolved.pathname + resolved.search + resolved.hash : null;
+  } catch {
+    return null;
+  }
+}
 
 export function NotificationPopup({ appName, backend }: { appName: string; backend: AppBackendPublic }) {
   const lang = usePublicLanguageCode();
   const [announcement, setAnnouncement] = useState<Announcement | null>(null);
+  // react-router's in-app navigate (null outside the published app's router: full navigation then).
+  const navigate = useSiteNavigate();
+  const navigateRef = useRef(navigate);
+  useEffect(() => {
+    navigateRef.current = navigate;
+  }, [navigate]);
 
   useEffect(() => {
     let cancelled = false;
@@ -54,9 +78,24 @@ export function NotificationPopup({ appName, backend }: { appName: string; backe
       };
     }
     const onMessage = (event: MessageEvent) => {
-      const data = event.data as { type?: string; title?: string; body?: string } | null;
-      if (!data || (data.type !== "PUSH_RECEIVED" && data.type !== "NOTIFICATION_CLICK")) return;
-      setAnnouncement({ title: data.title || appName, body: data.body ?? "" });
+      const data = event.data as { type?: string; id?: unknown; title?: string; body?: string; url?: unknown } | null;
+      if (!data) return;
+      if (data.type === "PUSH_RECEIVED") {
+        setAnnouncement({ title: data.title || appName, body: data.body ?? "" });
+        return;
+      }
+      if (data.type !== "NOTIFICATION_CLICK") return;
+      // The tapped notification's page of the app (an announcement's link, a reminder's schedule page).
+      const path = appPath(data.url);
+      if (path && path !== window.location.pathname + window.location.search + window.location.hash) {
+        if (navigateRef.current) navigateRef.current(path);
+        else window.location.assign(path);
+      }
+      // An announcement also shows as the popup; a reminder only opens its page. (A worker from
+      // before the id was posted sends none: keep showing the popup then.)
+      if (data.id === undefined || (typeof data.id === "string" && ANNOUNCEMENT_ID_RE.test(data.id))) {
+        setAnnouncement({ title: data.title || appName, body: data.body ?? "" });
+      }
     };
     navigator.serviceWorker.addEventListener("message", onMessage);
     return () => {

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/notifications/Announcements.tsx",
   "purpose": "Announcement composer of the Notifications tab (BCR admin-page port) as PanelGroup bodies for NotificationsPanel: Subscribers (count + stale prune through the published app), Compose (send now via the app's dispatch route, or schedule) and History (delivery counts, delete scheduled rows), sharing one useAnnouncements state.",
   "confidence": "verified",
-  "reviewed_hash": "f8657179f390",
+  "reviewed_hash": "c32931792fd7",
   "symbols": {
     "assertSafeOrigin": {
       "purpose": "Re-checks the origin with parsePublishedAppUrl right before the access token is read; throws otherwise.",
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="f8657179f390" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="c32931792fd7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

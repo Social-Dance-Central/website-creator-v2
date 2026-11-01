@@ -268,7 +268,7 @@ export function Compose({ api, state, target, when, onWhenChange }: { api: Organ
       <FieldRow label={t("Message")}>
         <Textarea value={body} rows={4} maxLength={4000} onChange={(e) => { setBody(e.target.value); }} placeholder={t("What attendees should know")} aria-label={t("Message")} />
       </FieldRow>
-      <FieldRow label={t("Link (optional)")} help={t("Opens when the notification is tapped: a page of the app (/schedule) or an https link.")}>
+      <FieldRow label={t("Link (optional)")} help={t("Opens when the notification is tapped: a page of the app (/schedule), or an https link, which opens in the browser.")}>
         <Input value={url} onChange={(e) => { setUrl(e.target.value); }} placeholder="/schedule" spellCheck={false} />
       </FieldRow>
       <ChromeSegmented

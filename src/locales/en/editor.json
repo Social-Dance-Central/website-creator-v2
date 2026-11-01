@@ -1211,7 +1211,7 @@
   "Open URL": "Open URL",
   "Opening hours": "Opening hours",
   "Opens": "Opens",
-  "Opens when the notification is tapped: a page of the app (/schedule) or an https link.": "Opens when the notification is tapped: a page of the app (/schedule) or an https link.",
+  "Opens when the notification is tapped: a page of the app (/schedule), or an https link, which opens in the browser.": "Opens when the notification is tapped: a page of the app (/schedule), or an https link, which opens in the browser.",
   "Optimal": "Optimal",
   "Option {{n}}": "Option {{n}}",
   "Optional": "Optional",

@@ -45,6 +45,34 @@ export function removeStorageItem(key: string, storage: StorageLike | null = bro
   }
 }
 
+/** A storage whose keys can be listed (`localStorage`). */
+export type EnumerableStorage = Pick<Storage, "key" | "length" | "removeItem">;
+
+/**
+ * Remove every key that starts with `prefix` and return the removed keys. Keys are collected first
+ * (removing while indexing would skip entries). Any storage error (blocked or absent `localStorage`)
+ * ends the sweep quietly with what was removed so far.
+ */
+export function removeStorageItemsWithPrefix(prefix: string, storage?: EnumerableStorage | null): string[] {
+  const removed: string[] = [];
+  try {
+    const target = storage === undefined ? (typeof localStorage === "undefined" ? null : localStorage) : storage;
+    if (!target || !prefix) return removed;
+    const keys: string[] = [];
+    for (let i = 0; i < target.length; i += 1) {
+      const key = target.key(i);
+      if (key !== null && key.startsWith(prefix)) keys.push(key);
+    }
+    for (const key of keys) {
+      target.removeItem(key);
+      removed.push(key);
+    }
+  } catch {
+    // Safari private mode / blocked storage: nothing (more) to remove
+  }
+  return removed;
+}
+
 export function getStorageItem<T>(key: string, schema: z.ZodType<T>): T | null {
   try {
     const raw = readStorageString(key);

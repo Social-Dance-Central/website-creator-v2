@@ -6,7 +6,7 @@
   "path": "src/lib/storage.ts",
   "purpose": "Provide safe localStorage wrappers that catch exceptions, parse/validate via Zod, and return null on any failure.",
   "confidence": "verified",
-  "reviewed_hash": "6fd381e894d6",
+  "reviewed_hash": "dbd0c61d9cb1",
   "symbols": {
     "getStorageItem": {
       "purpose": "type-safe localStorage getter with Zod schema validation; returns null on missing/invalid/parse-error",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/storage.ts" language="ts" blast_radius="high" current_hash="6fd381e894d6" review_status="verified">
+<file_context path="src/lib/storage.ts" language="ts" blast_radius="high" current_hash="dbd0c61d9cb1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,6 +40,7 @@
 - [fn] readStorageString (exported) — The raw string stored under `key`; null when missing, unavailable or the read throws. [docstring]
 - [fn] writeStorageString (exported) — Store a raw string; false when storage is unavailable or the write throws. [docstring]
 - [fn] removeStorageItem (exported) — localStorage remover that silently swallows Safari private-mode SecurityError [verified]
+- [fn] removeStorageItemsWithPrefix (exported) — Remove every key that starts with `prefix` and return the removed keys. [docstring]
 - [fn] getStorageItem (exported) — type-safe localStorage getter with Zod schema validation; returns null on missing/invalid/parse-error [verified]
 - [fn] setStorageItem (exported) — localStorage setter that JSON-serialises value; returns false on QuotaExceeded or Safari private-mode error [verified]
 <!-- AUTO:END owns -->
@@ -76,6 +77,7 @@
 - <- src/lib/public/app-backend-client.ts::loadStoredSession (calls, medium)
 - <- src/lib/public/app-backend-client.ts::saveStoredSession (calls, medium)
 - <- src/lib/public/attendee-api.ts::createAttendeeApi (calls, medium)
+- <- src/lib/public/organizer-api.ts::forgetOrganizerSessions (calls, medium)
 - <- src/components/editor/shared/PanelList.tsx (imports, medium)
 - <- src/components/public/AppInstallBanner.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
@@ -87,6 +89,7 @@
 - <- src/lib/cookie-consent.ts (imports, medium)
 - <- src/lib/public/app-backend-client.ts (imports, medium)
 - <- src/lib/public/attendee-api.ts (imports, medium)
+- <- src/lib/public/organizer-api.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

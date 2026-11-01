@@ -7,7 +7,10 @@
  * stored-session codec (localStorage, errors swallowed) and the 60 s-skew "is this token about to
  * expire" check. What differs stays in the facades: the error class they throw, the identity field
  * of their session (`email` / `userId`) and what they do when a refresh is refused (organizer: sign
- * out; attendee: sign in anonymously again). Export-safe: no editor imports, no SDK.
+ * out; attendee: sign in anonymously again). The transport decides WHEN a refresh counts as refused
+ * (`classifyRefreshAnswer`: only a 400/401 invalid-grant answer; 429, 5xx and network errors keep the
+ * session) and gives both facades `singleFlight`, so concurrent calls share one refresh. Export-safe: no
+ * editor imports, no SDK.
  */
 
 import type { AppBackendPublic } from "./app-backend-public";
@@ -81,6 +84,56 @@ export function createBackendCall(
 /** The GoTrue refresh-token grant. */
 export function refreshTokenRequest(refreshToken: string): { path: string; init: BackendCallInit } {
   return { path: "/auth/v1/token?grant_type=refresh_token", init: { method: "POST", body: JSON.stringify({ refresh_token: refreshToken }) } };
+}
+
+/**
+ * GoTrue's error ids for a refresh token that will never work again: the token (or its session, or its
+ * user) is gone, was rotated away, or was revoked by a sign-out. Older GoTrue answers only the OAuth
+ * `error: "invalid_grant"`; newer versions also send one of these `error_code`s.
+ */
+const REVOKED_REFRESH_CODES = new Set([
+  "refresh_token_not_found",
+  "refresh_token_already_used",
+  "session_not_found",
+  "session_expired",
+  "user_not_found",
+  "user_banned",
+]);
+
+export type RefreshVerdict = "ok" | "revoked" | "unavailable";
+
+/**
+ * What a refresh-token answer means: `"ok"` (200: parse the new tokens), `"revoked"` (400/401 with an
+ * invalid-grant style error: the session is over, sign out or start again) or `"unavailable"` (anything
+ * else: 429, 5xx, a gateway page, an unexpected 4xx; the stored session stays and the caller gets a
+ * retryable error). Only a definite "this token is gone" ends a session: a door phone must not be
+ * signed out, and an attendee must not be re-created (orphaning their bookmarks), on a hiccup.
+ */
+export function classifyRefreshAnswer(status: number, body: unknown): RefreshVerdict {
+  if (status === 200) return "ok";
+  if (status !== 400 && status !== 401) return "unavailable";
+  const b = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
+  if (b.error === "invalid_grant") return "revoked";
+  if (typeof b.error_code === "string" && REVOKED_REFRESH_CODES.has(b.error_code)) return "revoked";
+  // GoTrue builds that send only a message ("Invalid Refresh Token: Refresh Token Not Found").
+  const message = [b.msg, b.message, b.error_description].find((v) => typeof v === "string");
+  return typeof message === "string" && /invalid refresh token|refresh token not found/i.test(message) ? "revoked" : "unavailable";
+}
+
+/**
+ * Wrap `task` so concurrent callers share ONE run: while it is in flight every call gets the same
+ * promise; once it settles the next call starts a new run. Used for the token refresh (a refresh token
+ * is single-use: a second parallel refresh with it could be refused and end the session) and the
+ * attendee's first anonymous sign-in (two parallel sign-ins would create two users).
+ */
+export function singleFlight<T>(task: () => Promise<T>): () => Promise<T> {
+  let inFlight: Promise<T> | null = null;
+  return () => {
+    inFlight ??= task().finally(() => {
+      inFlight = null;
+    });
+    return inFlight;
+  };
 }
 
 /** True while the token is more than `TOKEN_REFRESH_SKEW_SECONDS` from expiring. `expiresAt` is epoch seconds. */

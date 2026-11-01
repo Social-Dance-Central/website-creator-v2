@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect, vi, afterEach } from "vitest";
 import sharp from "sharp";
-import { buildManifest, buildPwaFiles, buildServiceWorker, resolvePwaConfig } from "../pwa-assets.js";
+import { SW_MAX_CACHED_PAGES, buildManifest, buildPwaFiles, buildServiceWorker, resolvePwaConfig } from "../pwa-assets.js";
 
 const ctx = { projectRoot: process.cwd(), exportDir: "/tmp/does-not-matter", mediaFiles: [] };
 
@@ -95,10 +95,10 @@ describe("pwa-assets", () => {
       expect(posted).toEqual([{ type: "PUSH_RECEIVED", title: "Doors open", body: "Now", url: "/schedule" }]);
     });
 
-    it("falls back to the app name and never opens a foreign URL", async () => {
+    it("falls back to the app name, and to the app's home for an unusable link", async () => {
       const { push, shown } = loadPushWorker([]);
       let pending: Promise<unknown> | undefined;
-      push({ data: { json: () => ({ body: "x", url: "https://evil.test/phish" }) }, waitUntil: (p) => { pending = p; } });
+      push({ data: { json: () => ({ body: "x", url: "http://evil.test/phish" }) }, waitUntil: (p) => { pending = p; } });
       await pending;
       expect(shown[0]?.title).toBe("BB26");
       expect((shown[0]?.options.data as { url: string }).url).toBe("/");
@@ -108,10 +108,13 @@ describe("pwa-assets", () => {
       ["protocol-relative", "//evil.test/p"],
       ["backslash path", "/\\evil.test/p"],
       ["tab-smuggled slashes", "/\t/evil.test/p"],
-      ["origin-prefixed host", "https://app.test.evil.test/p"],
       ["origin with credentials", "https://app.test@evil.test/p"],
+      ["https with credentials", "https://user:pass@tickets.test/p"],
+      ["plain http", "http://tickets.test/p"],
+      ["leading space before https", " https://tickets.test/p"],
       ["other scheme", "javascript:alert(1)"],
-    ])("never opens a foreign URL: %s", async (_name, url) => {
+      ["data URL", "data:text/html,<script>alert(1)</script>"],
+    ])("never opens a disguised or non-https link: %s", async (_name, url) => {
       const { push, click, shown, opened } = loadPushWorker([]);
       let pending: Promise<unknown> | undefined;
       push({ data: { json: () => ({ title: "x", url }) }, waitUntil: (p) => { pending = p; } });
@@ -131,7 +134,32 @@ describe("pwa-assets", () => {
       expect((shown[0]?.options.data as { url: string }).url).toBe("/schedule?day=fri#sat");
     });
 
-    it("tapping the notification focuses an open window, or opens the app with only the announcement id in the URL", async () => {
+    it("opens an external https link in the browser, with or without an app window open (SEC-APP-4)", async () => {
+      for (const url of ["https://tickets.test/buy?x=1#t", "https://app.test.evil.test/p"]) {
+        const { push, shown } = loadPushWorker([]);
+        let pending: Promise<unknown> | undefined;
+        push({ data: { json: () => ({ id: "a1", title: "Tickets", url }) }, waitUntil: (p) => { pending = p; } });
+        await pending;
+        expect((shown[0]?.options.data as { url: string }).url).toBe(url);
+      }
+      const posted: unknown[] = [];
+      const focus = vi.fn(() => Promise.resolve());
+      const withWindow = loadPushWorker([{ focus, postMessage: (m) => posted.push(m) }]);
+      let pending: Promise<unknown> | undefined;
+      const id = "b0000000-0000-4000-8000-000000000001";
+      withWindow.click({ notification: { close: () => undefined, data: { id, title: "Tickets", body: "", url: "https://tickets.test/buy" } }, waitUntil: (p) => { pending = p; } });
+      await pending;
+      expect(withWindow.opened).toEqual(["https://tickets.test/buy"]);
+      expect(posted).toEqual([]);
+      expect(focus).not.toHaveBeenCalled();
+      const closed = loadPushWorker([]);
+      closed.click({ notification: { close: () => undefined, data: { id, title: "Tickets", body: "", url: "https://tickets.test/buy" } }, waitUntil: (p) => { pending = p; } });
+      await pending;
+      // The announcement id never travels to another site.
+      expect(closed.opened).toEqual(["https://tickets.test/buy"]);
+    });
+
+    it("tapping the notification focuses an open window and tells it the page and the announcement, or opens the app with only the announcement id in the URL", async () => {
       const id = "b0000000-0000-4000-8000-000000000001";
       const posted: unknown[] = [];
       const focus = vi.fn(() => Promise.resolve());
@@ -140,7 +168,12 @@ describe("pwa-assets", () => {
       withWindow.click({ notification: { close: () => undefined, data: { id, title: "Doors open", body: "Now", url: "/schedule" } }, waitUntil: (p) => { pending = p; } });
       await pending;
       expect(focus).toHaveBeenCalled();
-      expect(posted).toEqual([{ type: "NOTIFICATION_CLICK", title: "Doors open", body: "Now", url: "/schedule" }]);
+      expect(posted).toEqual([{ type: "NOTIFICATION_CLICK", id, title: "Doors open", body: "Now", url: "/schedule" }]);
+      expect(withWindow.opened).toEqual([]);
+      // A reminder (not an announcement id): the page only, no announcement.
+      withWindow.click({ notification: { close: () => undefined, data: { id: "reminder:sec/s1", title: "Bachata", body: "19:10", url: "/workshops" } }, waitUntil: (p) => { pending = p; } });
+      await pending;
+      expect(posted[1]).toEqual({ type: "NOTIFICATION_CLICK", id: "", title: "Bachata", body: "19:10", url: "/workshops" });
 
       const closed = loadPushWorker([]);
       closed.click({ notification: { close: () => undefined, data: { id, title: "Doors open", body: "Now", url: "/schedule" } }, waitUntil: (p) => { pending = p; } });
@@ -218,12 +251,20 @@ describe("pwa-assets", () => {
         location: { origin: "https://app.test" },
         addEventListener: (type: string, fn: (event: FetchEvent) => void) => { listeners[type] = fn; },
       };
+      // One ordered store for every cache name: put() moves a key to the end (like the Cache API).
+      const store = new Map<string, unknown>(Object.entries(cached));
+      const opened: string[] = [];
+      const keyOf = (req: { url: string } | string) => (typeof req === "string" ? req : new URL(req.url).pathname);
       const caches = {
-        match: (req: { url: string } | string) => {
-          const key = typeof req === "string" ? req : new URL(req.url).pathname;
-          return Promise.resolve(cached[key]);
+        match: (req: { url: string } | string) => Promise.resolve(store.get(keyOf(req))),
+        open: (name: string) => {
+          opened.push(name);
+          return Promise.resolve({
+            put: (req: { url: string } | string, value: unknown) => { store.delete(keyOf(req)); store.set(keyOf(req), value); return Promise.resolve(); },
+            keys: () => Promise.resolve([...store.keys()].map((path) => ({ url: `https://app.test${path}` }))),
+            delete: (req: { url: string }) => Promise.resolve(store.delete(keyOf(req))),
+          });
         },
-        open: () => Promise.resolve({ put: () => Promise.resolve() }),
       };
       const errorResponse = { error: true };
       // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluating the generated worker source
@@ -249,8 +290,81 @@ describe("pwa-assets", () => {
         });
         return handled;
       };
-      return { navigate, fetchPath, errorResponse };
+      return { navigate, fetchPath, errorResponse, store, opened };
     }
+
+    /** A network page; `control` = its Cache-Control header. */
+    const pageResponse = (name: string, control = "") => {
+      const page: { name: string; ok: true; clone: () => unknown; headers: { get: (h: string) => string | null } } = {
+        name, ok: true, clone: () => page, headers: { get: (h) => (h.toLowerCase() === "cache-control" ? control || null : null) },
+      };
+      return page;
+    };
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    it("never keeps an attendee's /<wristband id> profile, and never answers it from the cache (SEC-PUB-4)", async () => {
+      const profile = pageResponse("profile");
+      const online = loadWorker(() => Promise.resolve(profile), {});
+      for (const path of ["/7K3M9QX2", "/7k3m-9qx2", "/7K3M9QX2/"]) {
+        await expect(online.navigate(path)).resolves.toBe(profile);
+      }
+      await settle();
+      expect([...online.store.keys()]).toEqual([]);
+      // A copy cached by an older worker is not served either: offline shows the home page.
+      const home = { home: true };
+      const offline = loadWorker(() => Promise.reject(new Error("offline")), { "/": home, "/7K3M9QX2": { stale: "profile" } });
+      await expect(offline.navigate("/7K3M9QX2")).resolves.toBe(home);
+      // A page slug that only looks like an id (wrong check character) is still a page.
+      const page = pageResponse("page");
+      const pages = loadWorker(() => Promise.resolve(page), {});
+      await pages.navigate("/7K3M9QX3");
+      await pages.navigate("/partners");
+      await settle();
+      expect([...pages.store.keys()]).toEqual(["/7K3M9QX3", "/partners"]);
+    });
+
+    it("keys pages by path: a ?nid= or any query string never makes a new entry", async () => {
+      const page = pageResponse("schedule");
+      const { navigate, store, opened } = loadWorker(() => Promise.resolve(page), {});
+      await navigate("/schedule?nid=b0000000-0000-4000-8000-000000000001");
+      await navigate("/schedule?utm_source=x");
+      await navigate("/schedule");
+      await settle();
+      expect([...store.keys()]).toEqual(["/schedule"]);
+      expect(opened).toEqual(["app-t-pages", "app-t-pages", "app-t-pages"]);
+      // ...and a query-string visit is answered from that entry offline.
+      const offline = loadWorker(() => Promise.reject(new Error("offline")), { "/schedule": page });
+      await expect(offline.navigate("/schedule?nid=b0000000-0000-4000-8000-000000000001")).resolves.toBe(page);
+    });
+
+    it("does not keep a response marked no-store or private", async () => {
+      const { navigate, store } = loadWorker(() => Promise.resolve(pageResponse("x", "private, no-store")), {});
+      await navigate("/account");
+      const priv = loadWorker(() => Promise.resolve(pageResponse("x", "private, max-age=0")), {});
+      await priv.navigate("/account");
+      await settle();
+      expect([...store.keys()]).toEqual([]);
+      expect([...priv.store.keys()]).toEqual([]);
+    });
+
+    it(`keeps at most ${String(SW_MAX_CACHED_PAGES)} pages (the most recently loaded) plus the home page`, async () => {
+      let n = 0;
+      const { navigate, store } = loadWorker(() => Promise.resolve(pageResponse(`p${String(n)}`)), { "/": { home: true } });
+      for (n = 0; n < SW_MAX_CACHED_PAGES + 5; n += 1) {
+        await navigate(`/p${String(n)}`);
+        await settle();
+      }
+      // Revisiting an old page refreshes it instead of evicting it next.
+      await navigate("/p5");
+      await navigate("/p40");
+      await settle();
+      const keys = [...store.keys()];
+      expect(keys).toContain("/");
+      expect(keys.filter((k) => k !== "/")).toHaveLength(SW_MAX_CACHED_PAGES);
+      expect(keys).not.toContain("/p0");
+      expect(keys).not.toContain("/p6");
+      expect(keys.slice(-2)).toEqual(["/p5", "/p40"]);
+    });
 
     it("answers with the network page when it arrives in time", async () => {
       const page = { ok: true, clone: () => page };
