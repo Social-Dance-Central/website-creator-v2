@@ -11,12 +11,16 @@ import { scheduleBookmarksKey } from "@/hooks/public/use-schedule-bookmarks";
 import { ALL_ROOMS, toSchedule } from "@/lib/public/schedule";
 import { renderStoryImage } from "@/lib/public/schedule-share-image";
 import type * as ShareImage from "@/lib/public/schedule-share-image";
+import type * as Canvas from "@/lib/public/schedule-canvas";
 
 // jsdom has no canvas: stub the painter, keep the pure layout helpers real.
 vi.mock("@/lib/public/schedule-share-image", async (importOriginal) => ({
   ...(await importOriginal<typeof ShareImage>()),
   renderStoryImage: vi.fn(() => Promise.resolve(new Blob(["png"], { type: "image/png" }))),
-  readStoryTheme: vi.fn(() => ({ background: "#000", gradientEnd: "#111", glow: "#0ff", card: "#111", text: "#fff", cardText: "#eee", muted: "#999", accent: "#f0f", headingFont: "H", bodyFont: "B" })),
+}));
+vi.mock("@/lib/public/schedule-canvas", async (importOriginal) => ({
+  ...(await importOriginal<typeof Canvas>()),
+  readCanvasTheme: vi.fn(() => ({ background: "#000", gradientEnd: "#111", glow: "#0ff", card: "#111", text: "#fff", cardText: "#eee", muted: "#999", accent: "#f0f", headingFont: "H", bodyFont: "B" })),
   resolveCssColor: vi.fn((_root: HTMLElement, color: string) => color),
 }));
 

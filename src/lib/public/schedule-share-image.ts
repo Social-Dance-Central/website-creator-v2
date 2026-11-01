@@ -21,18 +21,12 @@
  * layout to the shared painter. Export-safe.
  */
 import {
-  FONT_LOAD_TIMEOUT_MS,
   POWERED_BY_LOGO,
   canvasFont,
-  clearOf,
-  colorAt,
   contain,
-  fontSamples,
   imageSizes,
   loadImage,
-  readCanvasTheme,
   renderLayoutToPng,
-  resolveCssColor,
   scaleOps,
   wrapText,
   type CanvasLayout,
@@ -48,10 +42,6 @@ import {
   type PublicScheduleDay,
   type PublicScheduleSession,
 } from "@/lib/public/schedule";
-
-// Shared canvas primitives, re-exported under this module's long-standing names.
-export { FONT_LOAD_TIMEOUT_MS, POWERED_BY_LOGO, clearOf, colorAt, fontSamples, resolveCssColor, scaleOps, wrapText };
-export const readStoryTheme = readCanvasTheme;
 
 export const STORY_WIDTH = 1080;
 export const STORY_MIN_HEIGHT = 1920;

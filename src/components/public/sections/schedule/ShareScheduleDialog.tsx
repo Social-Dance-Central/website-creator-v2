@@ -19,11 +19,10 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { PublicSchedule, PublicScheduleSession } from "@/lib/public/schedule";
+import { readCanvasTheme, resolveCssColor } from "@/lib/public/schedule-canvas";
 import {
   myScheduleDays,
-  readStoryTheme,
   renderStoryImage,
-  resolveCssColor,
   storyTitle,
   type StoryImageSources,
 } from "@/lib/public/schedule-share-image";
@@ -128,7 +127,7 @@ export default function ShareScheduleDialog({
         days,
         schedule,
         colorOf: (s) => resolveCssColor(container, sessionColor(s)),
-        theme: readStoryTheme(container),
+        theme: readCanvasTheme(container),
         team: team ? { name: team.fullName, color: resolveCssColor(container, teamColor(team)) } : undefined,
       }, container.ownerDocument, {
         ...images,

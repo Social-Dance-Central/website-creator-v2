@@ -116,6 +116,8 @@ export interface PublicSchedule {
   competitionLogoAlt?: string;
   /** Logo for the visitor's share image (and the admin's Instagram export) instead of the page logo. */
   exportLogo?: string;
+  /** The festival's IANA time zone (`app_timezone`): "today" is its date there; unset → the visitor's date. */
+  timeZone?: string;
 }
 
 export interface ScheduleContentInput {
@@ -147,6 +149,11 @@ function str(value: unknown): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
+/** A stored list, or [] for anything that is not an array (raw exported page JSON). */
+function list(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : [];
+}
+
 /** A finite number from a number or numeric string, else 0. */
 function points(value: unknown): number {
   const n = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
@@ -163,17 +170,22 @@ function itemId(item: Record<string, unknown>, prefix: string, index: number): s
   return nonEmpty(item.id) ?? `${prefix}-${String(index)}`;
 }
 
-/** Normalize a schedule section's stored content. Never throws. */
+/**
+ * Normalize a schedule section's stored content with every feature on. Never throws.
+ * Production code builds schedules with {@link scheduleFromContent} (or
+ * {@link scheduleFromSections}), which apply the app's plugin switches; this raw
+ * form is for tests and fixtures.
+ */
 export function toSchedule(content: ScheduleContentInput): PublicSchedule {
-  const days = (content.days ?? []).flatMap((item, i) =>
+  const days = list(content.days).flatMap((item, i) =>
     isRecord(item)
       ? [{ id: itemId(item, "day", i), label: str(item.label) ?? "", date: nonEmpty(item.date) }]
       : [],
   );
-  const rooms = (content.rooms ?? []).flatMap((item, i) =>
+  const rooms = list(content.rooms).flatMap((item, i) =>
     isRecord(item) ? [{ id: itemId(item, "room", i), name: str(item.name) ?? "" }] : [],
   );
-  const categories = (content.categories ?? []).flatMap((item, i) =>
+  const categories = list(content.categories).flatMap((item, i) =>
     isRecord(item)
       ? [{
           id: itemId(item, "category", i),
@@ -183,12 +195,12 @@ export function toSchedule(content: ScheduleContentInput): PublicSchedule {
         }]
       : [],
   );
-  const levels = (content.levels ?? []).flatMap((item, i) =>
+  const levels = list(content.levels).flatMap((item, i) =>
     isRecord(item)
       ? [{ id: itemId(item, "level", i), label: str(item.label) ?? "", color: nonEmpty(item.color) }]
       : [],
   );
-  const teams = (content.teams ?? []).flatMap((item, i) => {
+  const teams = list(content.teams).flatMap((item, i) => {
     if (!isRecord(item)) return [];
     const name = str(item.name) ?? "";
     return [{
@@ -203,7 +215,7 @@ export function toSchedule(content: ScheduleContentInput): PublicSchedule {
       points: points(item.points),
     }];
   });
-  const artists = (content.artists ?? []).flatMap((item, i) => {
+  const artists = list(content.artists).flatMap((item, i) => {
     if (!isRecord(item)) return [];
     const name = str(item.name)?.trim() ?? "";
     const photo = nonEmpty(item.photo);
@@ -220,7 +232,7 @@ export function toSchedule(content: ScheduleContentInput): PublicSchedule {
   const roomIds = new Set(rooms.map((r) => r.id));
   const levelIds = new Set(levels.map((l) => l.id));
   const teamIds = new Set(teams.map((f) => f.id));
-  const sessions = (content.sessions ?? []).flatMap((item, i) => {
+  const sessions = list(content.sessions).flatMap((item, i) => {
     if (!isRecord(item)) return [];
     const roomId = str(item.roomId);
     return [{
@@ -257,6 +269,29 @@ export function toSchedule(content: ScheduleContentInput): PublicSchedule {
     competitionLogoAlt: nonEmpty(content.competition_logo_alt),
     exportLogo: nonEmpty(content.export_logo),
   };
+}
+
+/** What the app's plugin switches (`resolveAppConfig`) let a schedule show. */
+export interface ScheduleFeatures {
+  /** Teams & scores: off → no teams, and no session keeps a team. */
+  teams: boolean;
+  /** My schedule: off → no bookmarks (and no share image), whatever the section says. */
+  mySchedule: boolean;
+  /** The festival's IANA time zone (`app_timezone`), for the day to open on. */
+  timeZone?: string;
+}
+
+/**
+ * THE way to build a schedule from a Schedule section's stored `content` (any
+ * shape — raw exported JSON included). Reads the whole content bag, so a new field
+ * reaches every renderer; the plugin switches are applied here, once: Teams off
+ * drops the teams and with them every session's `teamId`, My schedule off turns
+ * bookmarks off. Pure; callers memoize it on the content's identity.
+ */
+export function scheduleFromContent(content: unknown, { teams, mySchedule, timeZone }: ScheduleFeatures): PublicSchedule {
+  const bag = isRecord(content) ? (content as ScheduleContentInput) : {};
+  const schedule = toSchedule(teams ? bag : { ...bag, teams: [] });
+  return { ...schedule, enableBookmarks: mySchedule && schedule.enableBookmarks, timeZone: nonEmpty(timeZone) };
 }
 
 /** Minutes since midnight for `HH:MM`, with pre-06:00 times pushed past midnight. */
@@ -367,6 +402,11 @@ export function rowEndGapMinutes(row: ScheduleRow, session: PublicScheduleSessio
   if (end === undefined) return 0;
   const latest = Math.max(...row.items.map((item) => sortMinutes(item.end) ?? -Infinity));
   return Number.isFinite(latest) ? Math.max(0, latest - end) : 0;
+}
+
+/** The end gap the renderers draw: {@link rowEndGapMinutes} capped at {@link ROW_END_GAP_MAX_MINUTES}. */
+export function shownEndGapMinutes(row: ScheduleRow, session: PublicScheduleSession): number {
+  return Math.min(ROW_END_GAP_MAX_MINUTES, rowEndGapMinutes(row, session));
 }
 
 /** True when `session` starts at most `limit` minutes into the row while all its sessions still run. */
@@ -484,7 +524,7 @@ export function rowRiseMinutes(prev: ScheduleRow, next: ScheduleRow, rooms: read
     const above = prev.items.find((p) => roomColumn(p, rooms) === roomColumn(item, rooms));
     if (!above) continue;
     const top = rowOffsetMinutes(next, item);
-    const bottom = Math.min(ROW_END_GAP_MAX_MINUTES, rowEndGapMinutes(prev, above));
+    const bottom = shownEndGapMinutes(prev, above);
     rise = Math.min(rise, bottom + top);
   }
   return rise;
@@ -548,18 +588,17 @@ interface SectionLike {
 /**
  * The page's festival data: the first Schedule section (page order), normalized.
  * Teams and session lists read it from here, so the schedule stays the single
- * source of truth. Returns an empty schedule when the page has none.
- * `teams: false` (Teams & scores off) drops the teams, so no session keeps a team.
+ * source of truth. Returns an empty schedule when the page has none. The plugin
+ * switches apply as in {@link scheduleFromContent}.
  */
 export function scheduleFromSections(
   sections: readonly SectionLike[] | undefined,
-  { teams = true }: { teams?: boolean } = {},
+  features: ScheduleFeatures,
 ): PublicSchedule {
   const section = [...(sections ?? [])]
     .filter((s) => s.type === "schedule")
     .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))[0];
-  const content = isRecord(section?.content) ? (section.content as ScheduleContentInput) : {};
-  return toSchedule(teams ? content : { ...content, teams: [] });
+  return scheduleFromContent(section?.content, features);
 }
 
 export const ARTIST_SIZE_MIN = 50;

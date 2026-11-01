@@ -6,16 +6,8 @@
   "path": "src/lib/public/schedule-share-image.ts",
   "purpose": "My schedule plugin's share image: a visitor's bookmarked sessions as a 1080-wide Instagram story in the festival-app look (theme gradient + glow or a tinted team/hero photo, logo or app name, title, optional team row, frosted day headers, time-column cards, Powered-by footer), painted with Canvas 2D into a PNG, kept clear of Instagram's UI bands and scaled to stay 9:16 before growing taller.",
   "confidence": "verified",
-  "reviewed_hash": "80c9bc8a6a90",
+  "reviewed_hash": "dc93c5e154f0",
   "symbols": {
-    "clearOf": {
-      "purpose": "The same colour at alpha 0 (gradient end stop without a grey fringe).",
-      "confidence": "verified"
-    },
-    "colorAt": {
-      "purpose": "A computed rgb()/rgba() colour at a given alpha (transparent if unparsable).",
-      "confidence": "verified"
-    },
     "layoutStory": {
       "purpose": "Pure layout: backdrop (gradient or photo+scrim, glow), header (logo or app name, title, team row, day list), frosted day headers, time-column session cards, footer; centres short lists; returns draw ops + height; centres content between the safe bands, scales long lists down (to STORY_FIT_MIN_SCALE) before growing taller.",
       "confidence": "verified"
@@ -24,24 +16,12 @@
       "purpose": "Bookmarked sessions grouped by day in schedule order (sessionsForDay); empty days dropped.",
       "confidence": "verified"
     },
-    "readStoryTheme": {
-      "purpose": "Resolve background/gradient-end/glow/card/text/card-text/muted/accent colours and fonts from the themed root via a probe element.",
-      "confidence": "verified"
-    },
     "renderStoryImage": {
       "purpose": "Load logo/background/emblem (CORS, skipped if blocked) and the same-origin SDC symbol, preload fonts in the root's document, lay out, paint, encode PNG.",
       "confidence": "verified"
     },
-    "resolveCssColor": {
-      "purpose": "Resolve any CSS colour (incl. var()) to a concrete colour inside the themed root.",
-      "confidence": "verified"
-    },
     "storyTitle": {
       "purpose": "Possessive uppercase title (\"ANA'S SCHEDULE\" / \"JAMES' SCHEDULE\" / \"MY SCHEDULE\").",
-      "confidence": "verified"
-    },
-    "wrapText": {
-      "purpose": "Greedy word wrap to a max width; an over-long single word stays whole.",
       "confidence": "verified"
     }
   },
@@ -51,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-share-image.ts" language="ts" blast_radius="medium" current_hash="80c9bc8a6a90" review_status="verified">
+<file_context path="src/lib/public/schedule-share-image.ts" language="ts" blast_radius="medium" current_hash="dc93c5e154f0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

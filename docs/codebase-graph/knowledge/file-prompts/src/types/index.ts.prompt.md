@@ -193,6 +193,8 @@
 - src/components/public/sections/__tests__/PricingSection.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.extra.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.malformed.test.tsx
+- src/components/public/sections/__tests__/SectionRenderer.schedule-golden.test.tsx
+- src/components/public/sections/__tests__/SectionRenderer.schedule-memo.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.test.tsx
 - src/contexts/__tests__/EditorLanguageContext.test.tsx
 - src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts

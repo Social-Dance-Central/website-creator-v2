@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ShareScheduleDialog.tsx",
   "purpose": "My schedule plugin dialog: visitor name and (when the schedule has teams, i.e. Teams & scores on) team picker, both remembered in localStorage; create the story image, then share via the Web Share API (Instagram → Story) or download; resized CDN backdrop, error detail shown, Download hidden in an installed iOS app (where it would trap the visitor).",
   "confidence": "verified",
-  "reviewed_hash": "4a315ddc339e",
+  "reviewed_hash": "9fac7f24a61d",
   "symbols": {
     "describeError": {
       "purpose": "Short error detail (DOMException name + message) for the error line.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ShareScheduleDialog.tsx" language="tsx" blast_radius="medium" current_hash="4a315ddc339e" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ShareScheduleDialog.tsx" language="tsx" blast_radius="medium" current_hash="9fac7f24a61d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -69,8 +69,8 @@
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/lib/public/festival-style.ts::teamColor (calls, medium)
 - -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
+- -> src/lib/public/schedule-canvas.ts::readCanvasTheme (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::resolveCssColor (calls, medium)
-- -> src/lib/public/schedule-share-image.ts (calls, medium)
 - -> src/lib/public/schedule-share-image.ts::myScheduleDays (calls, medium)
 - -> src/lib/public/schedule-share-image.ts::renderStoryImage (calls, medium)
 - -> src/lib/public/schedule-share-image.ts::storyTitle (calls, medium)
@@ -80,6 +80,7 @@
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/lib/public/festival-style.ts (imports, medium)
 - -> src/lib/public/image-cdn.ts (imports, medium)
+- -> src/lib/public/schedule-canvas.ts (imports, medium)
 - -> src/lib/public/schedule-share-image.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)

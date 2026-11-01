@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { sessionsForDay, toSchedule } from "@/lib/public/schedule";
+import { toSchedule } from "@/lib/public/schedule";
 import type { CanvasOp, CanvasTheme, MeasureText } from "@/lib/public/schedule-canvas";
 import { parsePosterLayout } from "../poster-layout";
 import {
   MIN_SCALE,
   POSTER_SIZES,
-  dayRows,
+  dayItems,
   layoutDayPoster,
   posterDate,
   type PosterFormat,
@@ -35,7 +35,7 @@ function build(sessions: RawSession[], extra: Record<string, unknown> = {}): Pos
   });
   const day = schedule.days[0];
   if (!day) throw new Error("no day");
-  return { day, sessions: sessionsForDay(schedule.sessions, day.id), schedule, theme, eyebrow: "Fest 2026", categoryColor: (c) => c.color };
+  return { day, schedule, theme, eyebrow: "Fest 2026", categoryColor: (c) => c.color };
 }
 
 /** `n` sessions 20 minutes apart, cycling the categories. */
@@ -53,6 +53,10 @@ function many(n: number, withCategories = true): RawSession[] {
     };
   });
 }
+
+/** The table's rows in time order (the plan's blocks flattened), each a list of session ids in room order. */
+const dayRows = (input: PosterInput) =>
+  dayItems(input).flatMap((item) => item.block.rows.map((row) => row.cells.map((cell) => cell.session)));
 
 const texts = (ops: CanvasOp[]) => ops.flatMap((op) => (op.kind === "text" ? [op] : []));
 const textOf = (ops: CanvasOp[]) => texts(ops).map((t) => t.text);

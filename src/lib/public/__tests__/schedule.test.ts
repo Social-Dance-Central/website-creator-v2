@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { DAY_ROLLOVER_MINUTES } from "@shared/session-reminders";
 import {
@@ -20,6 +22,7 @@ import {
   rankTeams,
   sessionArtists,
   rowTime,
+  scheduleFromContent,
   scheduleFromSections,
   sessionDayLabel,
   sessionPlace,
@@ -31,6 +34,8 @@ import {
   toSessionListItems,
   type PublicScheduleSession,
 } from "../schedule";
+
+const ALL_ON = { teams: true, mySchedule: true } as const;
 
 const base = {
   days: [
@@ -356,13 +361,13 @@ describe("teams", () => {
       { type: "schedule", sort_order: 9, content: { days: [{ id: "late", label: "Late" }] } },
       { type: "schedule", sort_order: 3, content },
     ];
-    expect(scheduleFromSections(sections).teams[0]?.id).toBe("pir");
-    expect(scheduleFromSections(undefined).days).toEqual([]);
+    expect(scheduleFromSections(sections, ALL_ON).teams[0]?.id).toBe("pir");
+    expect(scheduleFromSections(undefined, ALL_ON).days).toEqual([]);
   });
 
   it("drops teams and session team links when teams are off", () => {
     const sections = [{ type: "schedule", sort_order: 0, content }];
-    const schedule = scheduleFromSections(sections, { teams: false });
+    const schedule = scheduleFromSections(sections, { teams: false, mySchedule: true });
     expect(schedule.teams).toEqual([]);
     expect(schedule.sessions.every((s) => s.teamId === undefined)).toBe(true);
   });
@@ -451,5 +456,66 @@ describe("artists", () => {
     expect(sessionArtists({ artists: "All Artists" }, schedule)).toEqual([]);
     expect(sessionArtists({ artists: "Ola & Ola" }, schedule).map((a) => a.id)).toEqual(["ola"]);
     expect(sessionArtists({ artists: "Olaf" }, schedule)).toEqual([]);
+  });
+});
+
+describe("scheduleFromContent (the one schedule normalizer)", () => {
+  const content = {
+    days: [{ id: "sat", label: "Saturday" }],
+    rooms: [{ id: "r1", name: "Room 1" }],
+    teams: [{ id: "pir", name: "Piroufae" }],
+    sessions: [{ id: "s", dayId: "sat", title: "Styling", start: "16:15", roomId: "r1", teamId: "pir" }],
+    enable_bookmarks: true,
+    export_logo: "https://cdn.test/export-logo.png",
+    competition_logo: "https://cdn.test/cup.png",
+  };
+
+  it("reads the whole content bag, so every field reaches the renderers", () => {
+    const schedule = scheduleFromContent(content, ALL_ON);
+    expect(schedule).toEqual({ ...toSchedule(content), timeZone: undefined });
+    expect(schedule.exportLogo).toBe("https://cdn.test/export-logo.png");
+    expect(schedule.competitionLogo).toBe("https://cdn.test/cup.png");
+  });
+
+  it("Teams & scores off: no teams, and no session keeps its team", () => {
+    const schedule = scheduleFromContent(content, { teams: false, mySchedule: true });
+    expect(schedule.teams).toEqual([]);
+    expect(schedule.sessions[0]?.teamId).toBeUndefined();
+    expect(scheduleFromContent(content, ALL_ON).sessions[0]?.teamId).toBe("pir");
+  });
+
+  it("My schedule off: no bookmarks whatever the section says; on: the section decides", () => {
+    expect(scheduleFromContent(content, { teams: true, mySchedule: false }).enableBookmarks).toBe(false);
+    expect(scheduleFromContent({ ...content, enable_bookmarks: false }, ALL_ON).enableBookmarks).toBe(false);
+    expect(scheduleFromContent(content, ALL_ON).enableBookmarks).toBe(true);
+  });
+
+  it("carries the festival's time zone for the day to open on", () => {
+    expect(scheduleFromContent(content, { ...ALL_ON, timeZone: "Europe/Prague" }).timeZone).toBe("Europe/Prague");
+    expect(scheduleFromContent(content, { ...ALL_ON, timeZone: " " }).timeZone).toBeUndefined();
+  });
+
+  it("never throws on raw exported JSON: missing content, or lists that are not arrays", () => {
+    expect(scheduleFromContent(undefined, ALL_ON).days).toEqual([]);
+    expect(scheduleFromContent([1, 2], ALL_ON).sessions).toEqual([]);
+    const odd = scheduleFromContent({ days: "fri", rooms: { r1: 1 }, sessions: 3, teams: null, artists: "x" }, ALL_ON);
+    expect([odd.days, odd.rooms, odd.sessions, odd.teams, odd.artists]).toEqual([[], [], [], [], []]);
+  });
+
+  it("is the only normalizer production code calls (toSchedule is for tests and fixtures)", () => {
+    const root = path.resolve(import.meta.dirname, "../../..");
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          if (entry.name !== "__tests__" && entry.name !== "test") walk(full);
+        } else if (/\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) && /\btoSchedule\(/.test(readFileSync(full, "utf8"))) {
+          offenders.push(path.relative(root, full));
+        }
+      }
+    };
+    walk(root);
+    expect(offenders).toEqual(["lib/public/schedule.ts"]);
   });
 });

@@ -8,7 +8,7 @@
  * visual change.
  */
 import { describe, expect, it } from "vitest";
-import { sessionsForDay, toSchedule } from "@/lib/public/schedule";
+import { toSchedule } from "@/lib/public/schedule";
 import type { CanvasTheme, MeasureText } from "@/lib/public/schedule-canvas";
 import { parsePosterLayout } from "../poster-layout";
 import { POSTER_SIZES, layoutDayPoster, type PosterFormat, type PosterInput } from "../schedule-poster";
@@ -36,7 +36,6 @@ function input(dayId: string, layout: unknown, withLogo: boolean): PosterInput {
   if (!day) throw new Error("no day");
   return {
     day,
-    sessions: sessionsForDay(schedule.sessions, day.id),
     schedule,
     theme,
     eyebrow: "Bachata Beyond 2026",
