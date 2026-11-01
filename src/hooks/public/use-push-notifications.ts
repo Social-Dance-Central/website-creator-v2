@@ -109,11 +109,36 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
   const [outcome, setOutcome] = useState<PushOutcome | null>(null);
   const apiRef = useRef<AttendeeApi | null>(apiProp ?? null);
   const cooldown = useRef(false);
+  // `busy` mirrored in a ref so guard() can read it without being re-created per render.
+  const busyRef = useRef(false);
+  // backend/publicKey are build-time constants of the page: callbacks read the latest
+  // value through refs, so they stay stable and the mount effect really runs once.
+  const backendRef = useRef(backend);
+  const publicKeyRef = useRef(publicKey);
+  useEffect(() => {
+    backendRef.current = backend;
+    publicKeyRef.current = publicKey;
+  });
 
-  const api = (): AttendeeApi => {
-    apiRef.current ??= createAttendeeApi(backend);
+  const api = useCallback((): AttendeeApi => {
+    apiRef.current ??= createAttendeeApi(backendRef.current);
     return apiRef.current;
-  };
+  }, []);
+
+  const updateBusy = useCallback((value: boolean) => {
+    busyRef.current = value;
+    setBusy(value);
+  }, []);
+
+  /** Ignore a second tap while an attempt is running and for 3 s after the last one. */
+  const guard = useCallback((): boolean => {
+    if (cooldown.current || busyRef.current) return false;
+    cooldown.current = true;
+    setTimeout(() => {
+      cooldown.current = false;
+    }, 3000);
+    return true;
+  }, []);
 
   useEffect(() => {
     const current = appPushState();
@@ -128,7 +153,7 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
     void navigator.serviceWorker.ready
       .then(async (registration) => {
         if (cancelled) return;
-        const subscription = await subscriptionForKey(registration, publicKey, api);
+        const subscription = await subscriptionForKey(registration, publicKeyRef.current, api);
         const json = subscription.toJSON();
         if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) return;
         await api().registerPushSubscription({ endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth } }, navigator.userAgent);
@@ -138,17 +163,7 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount only; backend/publicKey are build-time constants of the page
-  }, []);
-
-  const guard = (): boolean => {
-    if (cooldown.current || busy) return false;
-    cooldown.current = true;
-    setTimeout(() => {
-      cooldown.current = false;
-    }, 3000);
-    return true;
-  };
+  }, [api]);
 
   const enable = useCallback(async () => {
     if (!guard()) return;
@@ -164,7 +179,7 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
       return;
     }
     writeFlag(NOTIFICATION_OPTED_OUT_KEY, false);
-    setBusy(true);
+    updateBusy(true);
     try {
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
@@ -173,7 +188,7 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
         return;
       }
       const registration = await navigator.serviceWorker.ready;
-      const subscription = await subscriptionForKey(registration, publicKey, api);
+      const subscription = await subscriptionForKey(registration, publicKeyRef.current, api);
       const json = subscription.toJSON();
       if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) throw new Error("subscription incomplete");
       await api().registerPushSubscription({ endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth } }, navigator.userAgent);
@@ -184,17 +199,16 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
       setState(appPushState());
       setOutcome("failed");
     } finally {
-      setBusy(false);
+      updateBusy(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- guard/api read refs
-  }, [busy, iosWeb, publicKey]);
+  }, [api, guard, iosWeb, updateBusy]);
 
   const disable = useCallback(async () => {
     if (!guard()) return;
     writeFlag(NOTIFICATION_OPTED_OUT_KEY, true);
     setState("default");
     setRegistered(false);
-    setBusy(true);
+    updateBusy(true);
     try {
       const registration = await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.getSubscription();
@@ -206,10 +220,9 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
     } catch {
       setOutcome("disabled");
     } finally {
-      setBusy(false);
+      updateBusy(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- guard/api read refs
-  }, [busy]);
+  }, [api, guard, updateBusy]);
 
   const dismiss = useCallback(() => {
     writeFlag(NOTIFICATION_BANNER_DONE_KEY, true);

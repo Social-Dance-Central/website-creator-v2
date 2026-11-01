@@ -36,7 +36,8 @@ describe("SectionRenderer schedule memoization", () => {
     });
     let view!: ReturnType<typeof render>;
     await act(async () => { view = render(<SectionRenderer {...props({})} />); });
-    await waitFor(() => { expect(view.container.querySelector('[data-schedule-session="s"]')).not.toBeNull(); });
+    // The schedule section is a lazy chunk: its first import can outlast waitFor's 1 s default when the suite is busy.
+    await waitFor(() => { expect(view.container.querySelector('[data-schedule-session="s"]')).not.toBeNull(); }, { timeout: 10_000 });
     const calls = () => vi.mocked(model.scheduleFromContent).mock.calls.length;
     const built = calls();
     // A parent re-render with new (equal) props: no rebuild.

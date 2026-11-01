@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/BlogPanel.tsx",
   "purpose": "Manage blog articles and explain how to configure the editable blog homepage through Pages and Sections.",
   "confidence": "verified",
-  "reviewed_hash": "6fbe6a8f0628",
+  "reviewed_hash": "a913eb16b291",
   "symbols": {
     "BlogPanel": {
       "purpose": "Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" blast_radius="medium" current_hash="6fbe6a8f0628" review_status="verified">
+<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" blast_radius="medium" current_hash="a913eb16b291" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -67,6 +67,7 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 - -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
@@ -93,14 +94,13 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 - -> src/components/editor/shared/ObjectRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelList.tsx (imports, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx (imports, medium)
 - -> src/components/ui/alert-dialog.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/switch.tsx (imports, medium)
-- -> src/components/ui/textarea.tsx (imports, medium)
-- -> src/lib/editor/format.ts (imports, medium)
-- …and 6 more — query the graph parts for the full list
+- …and 8 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

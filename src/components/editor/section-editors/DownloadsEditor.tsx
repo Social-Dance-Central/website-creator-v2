@@ -13,6 +13,7 @@ import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 import { Plus, Loader2, FileText } from "lucide-react";
 import { uploadFile, uploadErrorMessage, ALLOWED_FILE_TYPES } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 // Derived from the client's ALLOWED_FILE_TYPES (src/lib/media-upload.ts) so the
 // picker filter never drifts from what uploadFile() actually accepts — e.g.
@@ -118,9 +119,9 @@ export default function DownloadsEditor({ pageId, content, onContentChange }: Do
             ),
             control: (
               <div className="space-y-1.5">
-                <p className="truncate text-[11px] text-chrome-ink-3">{file.fileName}</p>
+                <PanelNote className="truncate">{file.fileName}</PanelNote>
                 {file.fileSize != null && file.fileSize > 0 && (
-                  <p className="text-[11px] text-chrome-ink-3">{formatFileSize(file.fileSize)}</p>
+                  <PanelNote>{formatFileSize(file.fileSize)}</PanelNote>
                 )}
                 <Textarea
                   value={file.description ?? ""}
@@ -199,9 +200,9 @@ export default function DownloadsEditor({ pageId, content, onContentChange }: Do
               }}
             />
             {uploadError && (
-              <p role="alert" className="text-[11px] text-chrome-danger">
+              <PanelNote tone="danger" role="alert">
                 {uploadError}
-              </p>
+              </PanelNote>
             )}
           </>
         ) : (

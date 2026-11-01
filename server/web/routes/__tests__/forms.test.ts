@@ -213,23 +213,22 @@ describe("POST /submit-form", () => {
 
   // M3: a Resend call that never settles must not hold the request (and its
   // rate-limit slot) open indefinitely — it's raced against a bounded timeout
-  // and treated like any other send failure. Real timers: mixing fake timers
-  // with supertest's real socket I/O hangs (Node's own request lifecycle
-  // depends on real timers), so this exercises the actual ~10s deadline.
-  it(
-    "500s via the existing failure path when Resend never resolves",
-    async () => {
-      envMock.RESEND_API_KEY = "re_key";
-      sendMock.mockImplementation(() => new Promise(() => { /* never settles */ }));
-      const res = await request(makeApp())
-        .post("/api/v1/submit-form")
-        .send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData: { name: "x" }, notificationEmail: "to@b.com" });
+  // and treated like any other send failure. The deadline is injectable
+  // (`app.locals.resendSendTimeoutMs`; production uses 10 s), so this drives the
+  // real timer path with a 25 ms deadline rather than waiting out the real one
+  // (fake timers hang supertest's real socket I/O).
+  it("500s via the existing failure path when Resend never resolves", async () => {
+    envMock.RESEND_API_KEY = "re_key";
+    sendMock.mockImplementation(() => new Promise(() => { /* never settles */ }));
+    const app = makeApp();
+    app.locals.resendSendTimeoutMs = 25;
+    const res = await request(app)
+      .post("/api/v1/submit-form")
+      .send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData: { name: "x" }, notificationEmail: "to@b.com" });
 
-      expect(res.status).toBe(500);
-      expect(res.body).toEqual({ success: false, error: "Failed to send notification email" });
-    },
-    15_000,
-  );
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ success: false, error: "Failed to send notification email" });
+  });
 });
 
 

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/PagesPanel.tsx",
   "purpose": "The Pages tab: a master -> detail editor over the page-node tree, assembling hooks + views from ./pages/* (store mirror, drag-and-drop, row actions, detail view).",
   "confidence": "verified",
-  "reviewed_hash": "eedd006c6c00",
+  "reviewed_hash": "7144ff628e78",
   "symbols": {
     "PagesPanel": {
       "purpose": "Manage the page-node tree, including filtering, creation, selection, drag reparenting and page detail editing.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" blast_radius="medium" current_hash="eedd006c6c00" review_status="verified">
+<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" blast_radius="medium" current_hash="7144ff628e78" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,6 +42,7 @@
 - -> src/components/editor/panels/pages/use-page-tree.ts::usePageTree (calls, medium)
 - -> src/components/editor/shared/ChromeSearchField.tsx::ChromeSearchField (calls, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/card.tsx::Card (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
@@ -56,6 +57,7 @@
 - -> src/components/editor/panels/pages/use-page-tree.ts (imports, medium)
 - -> src/components/editor/shared/ChromeSearchField.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/card.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)

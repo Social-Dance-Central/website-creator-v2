@@ -18,6 +18,7 @@ import { isValidCanonicalUrl } from "@/lib/public/url-utils";
 import type { PageNodeKind } from "@/lib/page-nodes";
 import type { Section } from "@/types";
 import { NodeSlugInput } from "./NodeSlugInput";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 export function buildPageSettingsGroup({
   node,
@@ -42,9 +43,9 @@ export function buildPageSettingsGroup({
   return (
     <PanelGroup key="page-settings" title={t("Page settings")} summary={pageSettingsSummary(node)}>
       {kind === "hidden" && (
-        <p className="rounded-chrome-sm bg-chrome-surface-3 px-2.5 py-2 text-[11px] text-chrome-ink-3">
+        <PanelNote className="rounded-chrome-sm bg-chrome-surface-3 px-2.5 py-2">
           {t("A hidden page isn’t shown in the navigation — it’s only reachable by its own direct URL below.")}
-        </p>
+        </PanelNote>
       )}
 
       {kind === "external" && (
@@ -67,14 +68,14 @@ export function buildPageSettingsGroup({
                   ? content.external_url.trim()
                   : `https://${content.external_url.trim()}`,
               ) && (
-                <p className="mt-1 flex items-center gap-1 text-[11px] text-chrome-danger">
+                <PanelNote tone="danger" className="mt-1 flex items-center gap-1">
                   <AlertCircle className="h-3 w-3 shrink-0" />
                   {t("Enter a valid web address, e.g. example.com or https://example.com")}
-                </p>
+                </PanelNote>
               )}
-            <p className="mt-1 text-[11px] text-chrome-ink-3">
+            <PanelNote className="mt-1">
               {t("Shown in the navigation menu. Opens this address instead of a page on your site.")}
-            </p>
+            </PanelNote>
           </div>
           <ChromeSwitchRow
             label={t("Open in a new tab")}

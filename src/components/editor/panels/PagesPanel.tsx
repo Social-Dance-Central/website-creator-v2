@@ -34,6 +34,7 @@ import { usePageTree } from "./pages/use-page-tree";
 import { usePageDnd } from "./pages/use-page-dnd";
 import { usePageActions } from "./pages/use-page-actions";
 import { useTranslation } from "react-i18next";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 interface PagesPanelProps {
   storeApi: EditorStoreApi;
@@ -98,9 +99,9 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
           {t("Add page")}
         </Button>
       </div>
-      <p className="mt-1 text-[11px] text-chrome-ink-3">
+      <PanelNote className="mt-1">
         {t("Pages, submenus & the navigation order. Assign sections to a page in the Sections tab.")}
-      </p>
+      </PanelNote>
 
       {/* Main (home) page — virtual root, always present, never deletable.
           Also hosts the optional "Home" navbar-link toggle for this page. */}

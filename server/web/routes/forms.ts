@@ -45,6 +45,16 @@ const DEFAULT_FROM_EMAIL = "noreply@socialdancecentral.com";
 const RESEND_SEND_TIMEOUT_MS = 10_000;
 
 /**
+ * The deadline for this request. Production always uses RESEND_SEND_TIMEOUT_MS; a
+ * test can shorten it by setting `app.locals.resendSendTimeoutMs` on its own app, so
+ * the "Resend never settles" path runs in milliseconds instead of waiting 10 s.
+ */
+function resendTimeoutMs(app: { locals: Record<string, unknown> }): number {
+  const override = app.locals.resendSendTimeoutMs;
+  return typeof override === "number" && override > 0 ? override : RESEND_SEND_TIMEOUT_MS;
+}
+
+/**
  * Reject if `p` doesn't settle within `ms` (mirrors the `withDeadline` helper in
  * server/shared/pg-boss-lifecycle.ts). The Resend SDK's per-request options
  * don't accept an AbortSignal, so the send is raced against a timer instead;
@@ -219,7 +229,7 @@ router.post(
           subject,
           html: htmlContent,
         }),
-        RESEND_SEND_TIMEOUT_MS,
+        resendTimeoutMs(req.app),
         "resend.emails.send",
       );
 

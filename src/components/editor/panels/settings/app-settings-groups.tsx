@@ -29,6 +29,7 @@ import {
   type AppMenuStyle,
 } from "@/lib/public/app-config";
 import type { Page } from "@/types";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 export function buildAppSettingsGroups(page: Page, updatePage: (updates: Partial<Page>) => void) {
   const t = (key: string) => i18nextEditor.t(key);
@@ -104,9 +105,9 @@ export function buildAppSettingsGroups(page: Page, updatePage: (updates: Partial
           ]}
         />
       </FieldRow>
-      <p className="text-[11px] text-chrome-ink-3">
+      <PanelNote>
         {t("Page titles and their glow: Pages → a page → Page title.")}
-      </p>
+      </PanelNote>
     </PanelGroup>,
 
     <PanelGroup
@@ -116,9 +117,9 @@ export function buildAppSettingsGroups(page: Page, updatePage: (updates: Partial
       summary={app.icon ? app.shortName : t("No icon yet")}
       icon={Smartphone}
     >
-      <p className="text-[11px] text-chrome-ink-3">
+      <PanelNote>
         {t("Published app sites can be installed on phones (Add to Home Screen) and work offline.")}
-      </p>
+      </PanelNote>
       <FieldRow label={t("App name")} htmlFor="app_name" help={t("Shown when installing. Defaults to the site title.")}>
         <Input
           id="app_name"
@@ -156,9 +157,9 @@ export function buildAppSettingsGroups(page: Page, updatePage: (updates: Partial
         onChange={(v) => { updatePage({ app_splash_color: v }); }}
         size="md"
       />
-      <p className="text-[11px] text-chrome-ink-3">
+      <PanelNote>
         {t("Background behind the app icon while the installed app opens (Android). Defaults to the page background. Phones pick up a change on the next app update; reinstall to see it at once.")}
-      </p>
+      </PanelNote>
     </PanelGroup>,
 
     <PanelGroup

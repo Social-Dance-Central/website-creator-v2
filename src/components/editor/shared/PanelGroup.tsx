@@ -21,6 +21,7 @@ import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
 import { PanelGroupContext } from "./panel-list-context";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 export type PanelGroupTone = "default" | "danger";
 export type BadgeTone = "neutral" | "success" | "warning" | "danger" | "accent";
@@ -152,9 +153,9 @@ export function PanelGroup({
           >
             {title}
           </span>
-          <span className="max-w-[45%] truncate text-[11px] text-chrome-ink-3">
+          <PanelNote as="span" className="max-w-[45%] truncate">
             {summary}
-          </span>
+          </PanelNote>
         </button>
         {badge && (
           <span

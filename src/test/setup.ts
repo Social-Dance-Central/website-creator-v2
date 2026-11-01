@@ -1,3 +1,4 @@
+import { appendFileSync } from "node:fs";
 import "@testing-library/jest-dom/vitest";
 // Initialise the editor i18next instance so react-i18next's `useTranslation`
 // resolves to it in component tests that render editor chrome without mounting
@@ -57,3 +58,37 @@ if (typeof globalThis.MouseEvent !== "undefined" && typeof globalThis.PointerEve
     }
   };
 }
+
+// Web Storage is shared by every test in a file (jsdom keeps one window per file), so
+// state a test persists — the editor's open PanelGroup (`editor:panel:<scope>:open`),
+// dismissed banners, … — leaks into the next test and makes it order-dependent: the
+// next "click the group header to open it" then CLOSES it. Start each test clean. Tests
+// that need seeded storage set it inside the test (or their own beforeEach, which runs
+// after this one).
+if (typeof globalThis.localStorage !== "undefined") {
+  beforeEach(() => {
+    globalThis.localStorage.clear();
+    globalThis.sessionStorage.clear();
+  });
+}
+
+// vitest.config.ts keeps `retry: 2` to absorb CPU-starvation blips, which also hides
+// real flakes. Make every test that only passed on a retry visible: a `[flaky]` line
+// on the test output and, in GitHub Actions, a bullet in the job summary. It never
+// fails the run — it is a prompt to fix the test, not a gate.
+beforeEach((context) => {
+  context.onTestFinished(({ task }) => {
+    const retries = task.result?.retryCount ?? 0;
+    if (task.result?.state !== "pass" || retries === 0) return;
+    const name = `${task.file.name} > ${task.name}`;
+    process.stderr.write(`[flaky] ${name} passed after ${String(retries)} ${retries === 1 ? "retry" : "retries"}\n`);
+    const summary = process.env.GITHUB_STEP_SUMMARY;
+    if (summary) {
+      try {
+        appendFileSync(summary, `- [flaky] \`${name}\` passed after ${String(retries)} ${retries === 1 ? "retry" : "retries"}\n`);
+      } catch {
+        /* the summary is best effort; never fail a test over it */
+      }
+    }
+  });
+});

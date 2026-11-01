@@ -52,6 +52,7 @@ import { batchFileName, buildCodesCsv, buildPrintSheetHtml, parsePrintBaseUrl } 
 import { isVapidPublicKey, resolveAppBackendConfig } from "@shared/app-backend";
 import { Compose, History, Subscribers, forgetLegacyTrustedOrigins, resolveSendTarget, subscribersSummary, useAnnouncements } from "./Announcements";
 import type { Page } from "@/types";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 const allowLocalDev = import.meta.env.DEV;
 
@@ -133,18 +134,18 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
         summary={plugins.notifications.switch ? t("On") : t("Off")}
         toggle={pluginToggle("notifications", t("Notifications"))}
       >
-        <p className="text-[11px] text-chrome-ink-2">
+        <PanelNote tone="strong">
           {t("Announcements inbox, push notifications and reminders 10 minutes before bookmarked sessions.")}
-        </p>
-        {lockNote && <p className="mt-1.5 text-[11px] text-chrome-ink-3">{lockNote}</p>}
+        </PanelNote>
+        {lockNote && <PanelNote className="mt-1.5">{lockNote}</PanelNote>}
         {notificationsOn && !page.app_timezone && (
-          <p className="mt-1.5 text-[11px] text-chrome-ink-3">{t("Session reminders are off until the festival time zone is set (Settings → Time zone).")}</p>
+          <PanelNote className="mt-1.5">{t("Session reminders are off until the festival time zone is set (Settings → Time zone).")}</PanelNote>
         )}
         {notificationsOn && !hasPushKey && (
-          <p className="mt-1.5 text-[11px] text-chrome-ink-3">{t("Generate push keys in Admin → App backend, then publish, to send announcements.")}</p>
+          <PanelNote className="mt-1.5">{t("Generate push keys in Admin → App backend, then publish, to send announcements.")}</PanelNote>
         )}
         {notificationsOn && hasPushKey && !session && (
-          <p className="mt-1.5 text-[11px] text-chrome-ink-3">{t("Sign in to the festival project below to write announcements.")}</p>
+          <PanelNote className="mt-1.5">{t("Sign in to the festival project below to write announcements.")}</PanelNote>
         )}
       </PanelGroup>
 
@@ -155,10 +156,10 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
         summary={wristbandsOn ? t("On") : t("Off")}
         toggle={pluginToggle("wristbands", t("QR code wristbands"))}
       >
-        <p className="text-[11px] text-chrome-ink-2">
+        <PanelNote tone="strong">
           {t("Organizers scan wristbands at /manage in the app; the same QR code opens the attendee's public profile.")}
-        </p>
-        {lockNote && <p className="mt-1.5 text-[11px] text-chrome-ink-3">{lockNote}</p>}
+        </PanelNote>
+        {lockNote && <PanelNote className="mt-1.5">{lockNote}</PanelNote>}
       </PanelGroup>
 
       {/* Direct children: PanelList only registers groups it can see. */}
@@ -234,9 +235,9 @@ function FestivalSignIn({ api }: { api: OrganizerApi }) {
 
   return (
     <div className="space-y-2">
-      <p className="text-[11px] text-chrome-ink-3">
+      <PanelNote>
         {t("Code lists and announcements live in the festival's own project. Sign in with an organizer email: we email you a one-time code.")}
-      </p>
+      </PanelNote>
       {step === "email" ? (
         <FieldRow label={t("Organizer email")} error={error}>
           <Input type="email" value={email} onChange={(e) => { setEmail(e.target.value); }} autoComplete="email" />
@@ -356,7 +357,7 @@ function WristbandAddress({ page, updatePage }: { page: Page; updatePage: (updat
         />
       </FieldRow>
       {parsed.ok && parsed.temporary && (
-        <p role="alert" className="rounded-chrome border border-chrome-warn bg-chrome-warn-bg p-2 text-[11px] text-chrome-ink">
+        <p role="alert" className="rounded-chrome border border-chrome-warn bg-chrome-warn-bg p-2 text-[length:var(--chrome-help-size)] text-chrome-ink">
           {t("This is a temporary hosting address. Connect the app's own domain (for example social.yourfestival.com) before printing, or every wristband will depend on it.")}
         </p>
       )}
@@ -410,7 +411,7 @@ function CodeLists({ api, page }: { api: OrganizerApi; page: Page }) {
   }, [codes, attachedIds]);
 
   if (!session) {
-    return <p className="text-[11px] text-chrome-ink-3">{t("Sign in to the festival project above to generate and download code lists.")}</p>;
+    return <PanelNote>{t("Sign in to the festival project above to generate and download code lists.")}</PanelNote>;
   }
 
   const suggestedName = t("Batch {{n}}", { n: batches.length + 1 });
@@ -460,11 +461,11 @@ function CodeLists({ api, page }: { api: OrganizerApi; page: Page }) {
   return (
     <div className="space-y-3">
       {address.ok ? (
-        <p className="text-[11px] text-chrome-ink-3" data-testid="codes-point-to">
+        <PanelNote data-testid="codes-point-to">
           {t("New codes point to {{address}}/<code>.", { address: address.origin })}
-        </p>
+        </PanelNote>
       ) : (
-        <p className="text-[11px] text-chrome-ink-3">{t("Set the address in the QR code above before generating codes.")}</p>
+        <PanelNote>{t("Set the address in the QR code above before generating codes.")}</PanelNote>
       )}
       <div className="space-y-2">
         <FieldRow label={t("Batch name")} help={t("For example the wristband order or the ticket type.")}>
@@ -479,18 +480,18 @@ function CodeLists({ api, page }: { api: OrganizerApi; page: Page }) {
         </Button>
       </div>
 
-      {loadError && <p role="alert" className="text-[11px] text-chrome-danger">{loadError}</p>}
-      {codes && batches.length === 0 && <p className="text-[11px] text-chrome-ink-3">{t("No code lists yet.")}</p>}
+      {loadError && <PanelNote tone="danger" role="alert">{loadError}</PanelNote>}
+      {codes && batches.length === 0 && <PanelNote>{t("No code lists yet.")}</PanelNote>}
       <ul className="space-y-2" aria-label={t("Code lists")}>
         {batches.map((batch) => (
           <li key={batch.name} className="rounded-chrome border border-chrome-line p-2" data-testid="code-batch">
             <div className="flex items-baseline justify-between gap-2">
               <span className="min-w-0 truncate text-[12.5px] font-semibold text-chrome-ink">{batch.name}</span>
-              <span className="shrink-0 text-[11px] text-chrome-ink-3">
+              <PanelNote as="span" className="shrink-0">
                 {t("{{count}} codes · {{attached}} attached", { count: batch.codes.length, attached: batch.attached })}
-              </span>
+              </PanelNote>
             </div>
-            <p className="truncate text-[11px] text-chrome-ink-3">{batch.codes[0]?.base_url.replace(/^https:\/\//, "")}</p>
+            <PanelNote className="truncate">{batch.codes[0]?.base_url.replace(/^https:\/\//, "")}</PanelNote>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               <Button type="button" variant="secondary" size="sm" onClick={() => { download(batchFileName(batch.name, "csv"), "text/csv", buildCodesCsv(batch.codes)); }}>
                 <Download className="mr-1.5 h-3.5 w-3.5" aria-hidden />
@@ -515,9 +516,9 @@ function CodeLists({ api, page }: { api: OrganizerApi; page: Page }) {
           </li>
         ))}
       </ul>
-      <p className="text-[11px] text-chrome-ink-3">
+      <PanelNote>
         {t("Send the CSV to printers that create the QR codes themselves (print the qr_text column as the QR, the code under it). Send the print sheet, saved as PDF, to printers that want the artwork.")}
-      </p>
+      </PanelNote>
 
       <AlertDialog open={confirmDelete !== null} onOpenChange={(open) => { if (!open) setConfirmDelete(null); }}>
         <AlertDialogContent>

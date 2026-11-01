@@ -102,6 +102,7 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - <- src/components/public/manage/ScanResult.tsx (imports, medium)
 - <- src/components/public/manage/SignIn.tsx (imports, medium)
 - <- src/components/public/manage/Workspace.tsx (imports, medium)
+- <- src/dev/fake-manage-backend.ts (imports, medium)
 - <- src/hooks/public/use-organizer-session.ts (imports, medium)
 - <- src/lib/public/manage-errors.ts (imports, medium)
 - <- src/pages/DevManagePreview.tsx (imports, medium)

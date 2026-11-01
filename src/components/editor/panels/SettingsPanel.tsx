@@ -15,6 +15,7 @@ import { LanguageSwitcherAppearance } from "./LanguageSwitcherAppearance";
 import { buildAppSettingsGroups } from "./settings/app-settings-groups";
 import { useTranslation } from "react-i18next";
 import type { Page } from "@/types";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 interface SettingsPanelProps {
   page: Page;
@@ -69,9 +70,9 @@ export function SettingsPanel({ page, updatePage }: SettingsPanelProps) {
           label: t('Show "Powered by Social Dance Central" badge'),
         }}
       >
-        <p className="text-[11px] text-chrome-ink-3">
+        <PanelNote>
           {t("Show the “Powered by Social Dance Central” badge in your site’s footer. Turn it off to hide the badge on the published site.")}
-        </p>
+        </PanelNote>
       </PanelGroup>
 
       <PanelGroup

@@ -26,6 +26,7 @@ import { getGradientCss } from "@/hooks/public/use-public-styles";
 import { useTranslation } from "react-i18next";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 interface ButtonEffectsEditorProps {
   page: Page;
@@ -221,7 +222,7 @@ export function ButtonEffectsEditor({ page, storeApi }: ButtonEffectsEditorProps
               >
                 {item.label}
               </button>
-              <span className="text-[11px] text-chrome-ink-3">{item.effect === "none" ? t("no animation") : item.effect}</span>
+              <PanelNote as="span">{item.effect === "none" ? t("no animation") : item.effect}</PanelNote>
             </div>
           ))}
         </div>

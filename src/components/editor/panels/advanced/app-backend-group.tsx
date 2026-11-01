@@ -22,6 +22,7 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, CircleDashed, Copy, ExternalLink, KeyRound, Loader2, Mail, ServerCog, XCircle, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -42,6 +43,7 @@ import { withFirstOrganizer } from "@/lib/editor/app-backend-setup";
 import { SIGN_IN_EMAIL_SMTP, signInCodeEmail, signInSenderName } from "@/lib/editor/app-backend-email";
 import { generateVapidKeyPair, type VapidKeyPair } from "@/lib/editor/vapid-keys";
 import type { Page } from "@/types";
+import { PanelNote, panelNoteClass } from "@/components/editor/shared/PanelNote";
 
 const t = (key: string, options?: Record<string, unknown>) => i18nextEditor.t(key, options);
 const SUPABASE_DASHBOARD = "https://supabase.com/dashboard";
@@ -187,11 +189,11 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
         <Copy className="mr-2 h-4 w-4" aria-hidden />
         {t("Copy setup SQL")}
       </Button>
-      <p className="text-[11px] text-chrome-ink-3">
+      <PanelNote>
         {email
           ? t("Creates the tables with row-level security and makes {{email}} the first organizer (organizers sign in with an email code to post announcements).", { email })
           : t("Creates the tables with row-level security. Edit the last line to add the first organizer's email.")}
-      </p>
+      </PanelNote>
 
       <SignInEmailSetup appName={page.app_name || page.title || ""} />
 
@@ -313,12 +315,12 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
       </AlertDialog>
 
       <PanelEyebrow>{t("Railway variables (published app)")}</PanelEyebrow>
-      <ul className="space-y-1 text-[11px] text-chrome-ink-2">
+      <ul className={cn("space-y-1", panelNoteClass("strong"))}>
         <li><code className="font-mono">APP_SUPABASE_SERVICE_KEY</code> — {t("the project's service_role / secret key (secret)")}</li>
         <li><code className="font-mono">VAPID_PRIVATE_KEY</code> — {t("the push private key from above (secret)")}</li>
         <li><code className="font-mono">VAPID_SUBJECT</code> — {t("optional contact, e.g. mailto:team@festival.com")}</li>
       </ul>
-      <details className="text-[11px] text-chrome-ink-2" data-testid="service-key-howto">
+      <details className={panelNoteClass("strong")} data-testid="service-key-howto">
         <summary className="cursor-pointer font-semibold text-chrome-ink">
           {t("How to get APP_SUPABASE_SERVICE_KEY")}
         </summary>
@@ -474,7 +476,7 @@ function SignInEmailSetup({ appName }: { appName: string }) {
   return (
     <>
       <PanelEyebrow>{t("Organizer sign-in emails")}</PanelEyebrow>
-      <div className="space-y-2 text-[11px] text-chrome-ink-2" data-testid="sign-in-email-setup">
+      <div className={cn("space-y-2", panelNoteClass("strong"))} data-testid="sign-in-email-setup">
         <p className="text-chrome-ink-3">
           {t("Organizers sign in with a code sent by email. Supabase's own email only reaches members of your Supabase team (2 per hour) and sends a link instead of a code, so set both of these in every festival project.")}
         </p>
@@ -575,11 +577,11 @@ function SetupCheck({ publishedUrl }: { publishedUrl: string }) {
 
   return (
     <div className="space-y-2">
-      <p className="text-[11px] text-chrome-ink-3">
+      <PanelNote>
         {origin
           ? t("The app at {{origin}} checks its own setup.", { origin })
           : t("Set the published app address above to check the setup.")}
-      </p>
+      </PanelNote>
       <Button
         type="button"
         variant="secondary"

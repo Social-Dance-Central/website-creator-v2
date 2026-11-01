@@ -14,7 +14,7 @@
  * editable `canonical_url` (see `resolveSendTarget`). Nothing here touches the
  * editor's own database.
  */
-import { useEffect, useState, type SyntheticEvent } from "react";
+import { useCallback, useEffect, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { RefreshCw, Send, Trash2 } from "lucide-react";
@@ -26,6 +26,7 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { OrganizerApiError, type Announcement, type OrganizerApi, type PushStats } from "@/lib/public/organizer-api";
 import { parsePublishedAppUrl } from "@shared/app-backend";
 import { useAuthStore } from "@/store/auth-store";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 const allowLocalDev = import.meta.env.DEV;
 
@@ -134,7 +135,7 @@ export function useAnnouncements(api: OrganizerApi | null): AnnouncementsState {
   const [stats, setStats] = useState<PushStats | null>(null);
   const [history, setHistory] = useState<Announcement[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const reload = async () => {
+  const reload = useCallback(async () => {
     if (!api) return;
     setLoadError(null);
     try {
@@ -144,11 +145,11 @@ export function useAnnouncements(api: OrganizerApi | null): AnnouncementsState {
     } catch (err) {
       setLoadError(describe(err));
     }
-  };
+  }, [api]);
+  // Once per client: `reload` only changes when `api` does.
   useEffect(() => {
     void reload();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per client
-  }, [api]);
+  }, [reload]);
   return { stats, history, loadError, reload, setHistory };
 }
 
@@ -318,7 +319,7 @@ export function History({ api, state }: { api: OrganizerApi; state: Announcement
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[12.5px] font-bold text-chrome-ink">{a.title}</p>
                 {a.body && <p className="line-clamp-3 whitespace-pre-line text-[11.5px] text-chrome-ink-2">{a.body}</p>}
-                <p className="mt-1 text-[11px] text-chrome-ink-3">{status(a)}</p>
+                <PanelNote className="mt-1">{status(a)}</PanelNote>
               </div>
               {scheduled && (
                 <Button type="button" size="sm" variant="ghost" aria-label={t("Delete “{{title}}”", { title: a.title })} onClick={() => { void remove(a); }}>
