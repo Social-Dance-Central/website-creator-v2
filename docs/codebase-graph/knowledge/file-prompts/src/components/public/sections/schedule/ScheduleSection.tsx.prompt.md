@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleSection.tsx",
   "purpose": "Public festival-app Schedule section and owner of all its UI: always-visible Share button on top, day tabs, Level/Category filter row, room grid of session cards (category/team colours, level badge, artist photos, bookmarked ring), session popup, my-schedule/edit modes (eye + bookmark buttons portalled into the app header's actions slot, else an inline pill), share dialog, first-visit tutorial, sticky legend.",
   "confidence": "verified",
-  "reviewed_hash": "2ece30c3ca41",
+  "reviewed_hash": "68a003ae2089",
   "symbols": {
     "categoryColor": {
       "purpose": "Card colour of a category, falling back to the theme primary.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="2ece30c3ca41" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="68a003ae2089" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
