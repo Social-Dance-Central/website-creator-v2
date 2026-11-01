@@ -283,6 +283,7 @@ Static/public template changes require republishing existing customer sites. Kee
 - server/worker/templates/__tests__/app-backend-health.test.ts
 - server/worker/templates/__tests__/business-type-parity.test.ts
 - server/worker/templates/__tests__/export-route-parity.test.ts
+- server/worker/templates/__tests__/express-server.runtime.test.ts
 - server/worker/templates/__tests__/generated-project.test.ts
 - server/worker/templates/__tests__/scaffold.test.ts
 - src/lib/public/__tests__/app-identity-parity.test.ts

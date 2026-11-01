@@ -1362,18 +1362,15 @@ describe("canonicalHostFromUrl", () => {
 // ── generateServerJs (exported site's Express server) ─────────────────────────
 
 describe("generateServerJs", () => {
-  it("bakes the live-scores URL for the /api/live-scores proxy (empty = disabled)", () => {
+  it("bakes the live-scores URL (empty = disabled; the proxy behaviour is in express-server.runtime.test.ts)", () => {
     const js = generateServerJs("", [], [], {}, "https://media.example.com/pages/p1/live/scores.json");
     expect(js).toContain('const LIVE_SCORES_URL = "https://media.example.com/pages/p1/live/scores.json";');
-    expect(js).toContain('app.get("/api/live-scores"');
     expect(generateServerJs()).toContain('const LIVE_SCORES_URL = "";');
   });
 
-  it("bakes the wristband profile page's look and serves /<wristband id> only with an app backend", () => {
+  it("bakes the wristband profile page's look (the route behaviour is in express-server.runtime.test.ts)", () => {
     const js = generateServerJs("", [], [], {}, "", {}, { siteName: "Fest", lang: "es", background: "hsl(0 0% 100%)", text: "#333", accent: "#1b62f3" });
     expect(js).toContain('const PROFILE_PAGE = {"siteName":"Fest","lang":"es","background":"hsl(0 0% 100%)","text":"#333","accent":"#1b62f3"};');
-    expect(js).toContain('app.get("/:wristbandId"');
-    expect(js).toContain("if (!APP_BACKEND.url || !APP_BACKEND.anonKey || !PROFILE_PAGE.siteName) return next();");
     expect(generateServerJs()).toContain("const PROFILE_PAGE = {};");
   });
 
@@ -1383,57 +1380,15 @@ describe("generateServerJs", () => {
     expect(profilePageConfig({ title: "Site" })).toEqual({ siteName: "Site", lang: "en", background: "hsl(25 33% 95%)", text: "hsl(0 0% 20%)", accent: "hsl(222 90% 53%)" });
   });
 
-  it("never caches version.json (the installed app's update check)", () => {
-    expect(generateServerJs()).toContain('filePath.endsWith("version.json")');
-  });
-
-  it("keeps the core server contract (health route, form API, SPA fallback, start)", () => {
-    const js = generateServerJs("www.example.com");
-    expect(js).toContain('app.get("/api/health"');
-    expect(js).toContain('app.post("/api/v1/submit-form"');
-    expect(js).toContain("app.listen(PORT");
-    // catch-all + immutable asset cache policy must survive
-    expect(js).toContain('app.get("*"');
-    expect(js).toContain("immutable");
-  });
-
-  it("trusts exactly one proxy hop so the form rate limiter buckets by real visitor IP", () => {
-    const js = generateServerJs("www.example.com");
-    // "1" (not "true") → req.ip is the address Railway appends to X-Forwarded-For,
-    // un-spoofable past the single trusted hop.
-    expect(js).toContain('app.set("trust proxy", 1)');
-  });
-
-  it("sets security headers on every response (helmet is not an export dependency)", () => {
-    const js = generateServerJs("www.example.com");
-    expect(js).toContain('res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");');
-    expect(js).toContain('res.setHeader("X-Content-Type-Options", "nosniff");');
-    expect(js).toContain('res.setHeader("X-Frame-Options", "SAMEORIGIN");');
-    expect(js).toContain('res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");');
-    // CSP is intentionally omitted so third-party embeds keep working.
-    expect(js).not.toContain("Content-Security-Policy");
-  });
-
   it("bakes the canonical host as the default, overridable by CANONICAL_HOST env", () => {
     const js = generateServerJs("www.example.com");
     expect(js).toContain('const CANONICAL_HOST = process.env.CANONICAL_HOST || "www.example.com";');
-    expect(js).toContain("res.redirect(301,");
   });
 
   it("ships a no-op default when no canonical host is provided", () => {
     const js = generateServerJs();
     // still emits the middleware, but the baked default is empty → disabled unless env set
     expect(js).toContain('const CANONICAL_HOST = process.env.CANONICAL_HOST || "";');
-    expect(js).toContain("res.redirect(301,");
-  });
-
-  it("only redirects safe navigations and never breaks health checks / APIs / Railway hosts", () => {
-    const js = generateServerJs("www.example.com");
-    expect(js).toContain('req.method === "GET" || req.method === "HEAD"');
-    expect(js).toContain('req.path.indexOf("/api/") !== 0');
-    expect(js).toContain('host.indexOf(".railway.app") === -1');
-    // guarded by host mismatch so the canonical host itself is never redirected
-    expect(js).toContain("host !== CANONICAL_HOST");
   });
 
   it("escapes the baked host so it cannot break out of the JS string literal", () => {
@@ -1464,29 +1419,14 @@ describe("generateServerJs", () => {
     expect(js).toContain(`const FORM_CONFIGS = ${JSON.stringify(formConfigs)};`);
   });
 
-  it("serves a real 404 (dist/404.html + status 404) for unknown paths, not the homepage shell", () => {
-    const js = generateServerJs("www.example.com");
-    // Unknown path → hard 404 with the prerendered 404 body.
-    expect(js).toContain("res.status(404).sendFile(\"404.html\"");
-    expect(js).toContain("res.status(404).send(\"Not found\")");
-    // The old soft-404 fallbacks (homepage shell + redirect-to-home) must be gone.
-    expect(js).not.toContain('res.redirect("/")');
-    expect(js).not.toMatch(/sendFile\("index\.html"[^)]*\)\s*,\s*\(err2\)/);
-  });
-
-  it("bakes the path excludes as the default, overridable by CANONICAL_HOST_EXCLUDE env", () => {
+  it("bakes the path excludes as the default (env override + skip behaviour: express-server.runtime.test.ts)", () => {
     const js = generateServerJs("clinicaando.es", ["/landing-suelo-pelvico-avanzada"]);
     // baked default is the JSON-stringified exclude list
     expect(js).toContain(': ["/landing-suelo-pelvico-avanzada"])');
-    // the env var overrides the baked list (comma-separated)
-    expect(js).toContain('process.env.CANONICAL_HOST_EXCLUDE.split(",")');
-    // and the middleware skips the redirect for an excluded path
-    expect(js).toContain("!CANONICAL_HOST_EXCLUDE.has(normPath)");
   });
 
   it("bakes an empty exclude list by default (no path exceptions)", () => {
     const js = generateServerJs("www.example.com");
-    expect(js).toContain("process.env.CANONICAL_HOST_EXCLUDE");
     // default baked list is empty → nothing is excluded from the canonical redirect
     expect(js).toContain(": [])");
   });
@@ -1501,37 +1441,6 @@ describe("generateServerJs", () => {
     const js = generateServerJs("www.example.com", [], ["  Owner@Example.com ", "owner@example.com"]);
     // normalized to a single lowercased entry
     expect(js).toContain('const ALLOWED_RECIPIENTS = new Set(["owner@example.com"]);');
-  });
-
-  it("rejects a client-supplied recipient that is not on the allowlist (no open relay)", () => {
-    const js = generateServerJs("www.example.com", [], ["owner@example.com"]);
-    expect(js).toContain("if (!ALLOWED_RECIPIENTS.has(recipient))");
-    expect(js).toContain('res.status(403).json({ error: "Recipient not allowed" })');
-    // the mail target is the validated recipient, never the raw request field
-    expect(js).toContain("to: recipient,");
-    expect(js).not.toContain("to: notificationEmail,");
-  });
-
-  it("escapes user-controlled field label/value and the form title in the email HTML", () => {
-    const js = generateServerJs("www.example.com", [], ["owner@example.com"]);
-    expect(js).toContain("function escapeHtml(value)");
-    expect(js).toContain("escapeHtml(label)");
-    expect(js).toContain("escapeHtml(displayValue)");
-    expect(js).toContain("const safeFormTitle = escapeHtml(");
-    // the old unescaped concatenation must be gone
-    expect(js).not.toContain('"<p><strong>" + label + ":</strong> " + displayValue');
-  });
-
-  it("rate-limits form submissions per IP and validates the body shape", () => {
-    const js = generateServerJs("www.example.com", [], ["owner@example.com"]);
-    expect(js).toContain("function formRateLimited(ip)");
-    expect(js).toContain("function sweepExpiredFormHits(now)");
-    expect(js).toContain("if (entry.count >= FORM_MAX) return true");
-    expect(js).toContain("if (entry.resetAt <= now) formHits.delete(key)");
-    expect(js).not.toContain("hits.push(now)");
-    expect(js).toContain("if (formRateLimited(req.ip))");
-    expect(js).toContain('res.status(429).json({ error: "Too many form submissions" })');
-    expect(js).toContain('res.status(400).json({ error: "Invalid form data" })');
   });
 
   it("keeps limiter state bounded when an IP continues after reaching the limit", () => {
@@ -1561,10 +1470,9 @@ describe("generateServerJs", () => {
     now.mockRestore();
   });
 
-  it("logs and succeeds without sending when no recipient is configured (empty allowlist)", () => {
+  it("bakes an empty recipient allowlist when no recipient is configured", () => {
     const js = generateServerJs("www.example.com");
     expect(js).toContain("const ALLOWED_RECIPIENTS = new Set([]);");
-    expect(js).toContain("ALLOWED_RECIPIENTS.size === 0");
   });
 
   // CB-1: String.prototype.replace() interprets $$, $&, $`, $' and $n as
