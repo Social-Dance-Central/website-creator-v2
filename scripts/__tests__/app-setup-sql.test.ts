@@ -81,14 +81,17 @@ describe("supabase-app schema", () => {
     }
   });
 
-  it("defines an organizer as a confirmed, non-anonymous, listed user", () => {
-    const fn = /create or replace function public\.is_app_organizer\(\)[\s\S]*?\$\$;/.exec(sql)?.[0] ?? "";
+  it("defines an organizer as a confirmed, non-anonymous, listed user signed in with an emailed code", () => {
+    // The LAST definition wins: setup.sql runs every migration in order and schema 8 redefines it.
+    const fn = [...sql.matchAll(/create or replace function public\.is_app_organizer\(\)[\s\S]*?\$\$;/g)].at(-1)?.[0] ?? "";
     expect(fn).toContain("security definer");
     expect(fn).toContain("set search_path = public, pg_temp");
     expect(fn).toContain("'is_anonymous'");
     expect(fn).toContain("email_confirmed_at is not null");
     expect(fn).toContain("coalesce(u.is_anonymous, false) = false");
     expect(fn).toContain("public.app_organizers");
+    // Schema 8: the current session must come from an email code (GoTrue amr "otp"), never a password.
+    expect(fn).toContain(`coalesce(auth.jwt() -> 'amr', '[]'::jsonb) @> '[{"method": "otp"}]'::jsonb`);
   });
 
   it("pins search_path on every function and keeps SECURITY DEFINER ones off anon", () => {
@@ -133,6 +136,23 @@ describe("supabase-app schema", () => {
       for (const name of ["push_subscriptions_endpoint_push_service", "announcements_url_check"]) {
         expect(v6).toMatch(new RegExp(`drop constraint if exists ${name};\\s*alter table public\\.\\w+ add constraint ${name} check \\([\\s\\S]*?\\) not valid;`));
       }
+    });
+  });
+
+  describe("schema 8 (organizers sign in with a code)", () => {
+    const v8 = readFileSync(join(dir, "migrations", "0008_organizer_code_sign_in.sql"), "utf8").toLowerCase();
+
+    it("keeps is_app_organizer a pinned SECURITY DEFINER function, closed to anon", () => {
+      const fn = /create or replace function public\.is_app_organizer\(\)[\s\S]*?\$\$;/.exec(v8)?.[0] ?? "";
+      expect(fn).toContain("security definer");
+      expect(fn).toContain("set search_path = public, pg_temp");
+      expect(v8).toContain("revoke all on function public.is_app_organizer() from public, anon, authenticated;");
+      expect(v8).toContain("grant execute on function public.is_app_organizer() to authenticated, service_role;");
+    });
+
+    it("is the last migration to define is_app_organizer", () => {
+      const definers = migrations.filter((f) => readFileSync(join(dir, "migrations", f), "utf8").toLowerCase().includes("create or replace function public.is_app_organizer()"));
+      expect(definers.at(-1)).toBe("0008_organizer_code_sign_in.sql");
     });
   });
 

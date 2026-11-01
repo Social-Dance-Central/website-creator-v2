@@ -2,7 +2,7 @@
 -- schema-6 festival project to schema 7 (bookmark reminders) does to its rows.
 DO $$
 BEGIN
-  IF (SELECT max(version) FROM public.app_schema_version) IS DISTINCT FROM 7 THEN
+  IF NOT EXISTS (SELECT 1 FROM public.app_schema_version WHERE version = 7) THEN
     RAISE EXCEPTION 'upgrade did not record schema 7';
   END IF;
   -- The key check is NOT VALID: rows stored before schema 7 do not abort the upgrade…

@@ -344,7 +344,7 @@ async function appBackendHealth(config, env, deps) {
   const anonKey = typeof config.anonKey === "string" ? config.anonKey : "";
   if (!(HOSTED.test(url) || LOCAL.test(url)) || !anonKey) {
     add("config", "fail", "not_configured", "This site was published without an app backend (Admin → App backend: project URL and public key), or app mode is off.");
-    ["service_key", "anon_key", "anonymous_sign_ins", "email_sign_in", "schema", "rls", "push_keys"].forEach(function (id) { skip(id, "Needs the app backend settings."); });
+    ["service_key", "anon_key", "anonymous_sign_ins", "email_sign_in", "email_confirm", "schema", "rls", "push_keys"].forEach(function (id) { skip(id, "Needs the app backend settings."); });
     return result;
   }
   result.configured = true;
@@ -373,10 +373,16 @@ async function appBackendHealth(config, env, deps) {
     else add("anonymous_sign_ins", "fail", "unknown", "Could not confirm anonymous sign-ins. Check Authentication → Sign In / Providers.");
     if (external.email === true) add("email_sign_in", "ok", "ok", "Email sign-in is enabled (organizers sign in with an emailed code).");
     else add("email_sign_in", "fail", "disabled", "Email sign-in is disabled. Enable the Email provider so organizers can sign in with a code.");
+    // "Confirm email" off (mailer_autoconfirm): a sign-up, or an attendee adding an email, is
+    // confirmed without proving the mailbox, so a stranger could register an organizer's address.
+    if (settings.json.mailer_autoconfirm === false) add("email_confirm", "ok", "ok", "Confirm email is on (a new address must be confirmed by email).");
+    else if (settings.json.mailer_autoconfirm === true) add("email_confirm", "fail", "autoconfirm", "Confirm email is off, so anyone can register an organizer's email address. Turn on Confirm email in Supabase → Authentication → Sign In / Providers → Email.");
+    else add("email_confirm", "fail", "unknown", "Could not confirm that Confirm email is on. Check Supabase → Authentication → Sign In / Providers → Email.");
   } else {
     httpFail("anon_key", settings, "Public key");
     skip("anonymous_sign_ins", "Needs a valid public key.");
     skip("email_sign_in", "Needs a valid public key.");
+    skip("email_confirm", "Needs a valid public key.");
   }
 
   // Schema version + RLS on every app table (both need the service key).
