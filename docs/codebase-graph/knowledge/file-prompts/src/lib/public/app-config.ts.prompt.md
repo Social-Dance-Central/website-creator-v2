@@ -6,7 +6,7 @@
   "path": "src/lib/public/app-config.ts",
   "purpose": "Resolve a page's app_* settings into one normalized AppConfig with defaults (app-mode look/install, the Teams & scores and My schedule plugin gates via app-plugins.ts, plus the site-wide title glow), shared by public renderers and editor panels.",
   "confidence": "verified",
-  "reviewed_hash": "7362ee994ec4",
+  "reviewed_hash": "710c0cdc8e07",
   "symbols": {
     "pick": {
       "purpose": "Return value when it is one of the allowed enum strings, else the fallback.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="7362ee994ec4" review_status="verified">
+<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="710c0cdc8e07" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,14 +41,18 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 - [fn] isPushPublicKey (exported) — The VAPID public key shape PushManager accepts: 65-byte uncompressed P-256 point, base64url (87 chars, starts with "B"). [docstring]
 - [fn] resolveAppConfig (exported) — Normalize page.app_* settings into AppConfig (enabled, homeLayout, menuStyle, menuDepth, headerStyle, footerStyle, titleGlow, teams, name, shortName, icon, themeColor). [verified]
 - [fn] showsPageTitle (exported) — Whether a sub-page shows its visible title: the node's show_page_title, else app mode. [verified]
+- [fn] withRenderableTypes (exported) — `sections` without the ones whose type renders nothing on this page (see `sectionTypeRenders`): app-only types (schedule, teams, session list, page menu) drop out while app mode — or their plugin — is off, so the page… [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/constants/section-types.ts::sectionTypeRenders (calls, medium)
+- -> src/lib/public/app-plugins.ts::enabledPlugins (calls, medium)
 - -> src/lib/public/app-plugins.ts::isPluginEnabled (calls, medium)
 - -> src/lib/public/organizer-api.ts::appBackendFromPage (calls, medium)
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
+- -> src/constants/section-types.ts (imports, medium)
 - -> src/lib/public/app-plugins.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 - -> src/lib/public/rich-text.ts (imports, medium)

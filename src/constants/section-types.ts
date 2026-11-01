@@ -71,12 +71,14 @@ export interface SectionTypeConfig {
   /**
    * When true, the type is offered by the add/change-section pickers only on pages in
    * app mode (festival-app features such as the schedule). Existing sections of the type
-   * keep rendering and editing if app mode is later turned off.
+   * stay in the editor if app mode is later turned off, but render nothing on the site
+   * or in the preview until it is turned back on (owner decision 2026-10-31; see
+   * {@link sectionTypeRenders}).
    */
   appModeOnly?: boolean;
   /**
    * The app-mode plugin (Admin → App mode → Plugins) that owns the type: it is
-   * offered only while that plugin is on. Implies app mode.
+   * offered — and renders — only while that plugin is on. Implies app mode.
    */
   plugin?: AppPluginId;
 }
@@ -145,6 +147,24 @@ export function sectionTypesByCategory(
       acc[key].push(s);
       return acc;
     }, {});
+}
+
+/**
+ * Whether a stored section of `type` renders (published site and editor preview).
+ * App-mode-only types render nothing while app mode is off — schedule, session list
+ * and page menu included, until the owner decides to bring them to regular sites —
+ * and plugin-owned types (teams) only while their plugin is on. Unknown types render.
+ * `plugins` is `enabledPlugins(page)` (always empty outside app mode).
+ */
+export function sectionTypeRenders(
+  type: string,
+  appMode: boolean,
+  plugins: ReadonlySet<AppPluginId>,
+): boolean {
+  const config = SECTION_TYPE_CONFIGS.find((s) => s.value === type);
+  if (!config) return true;
+  if (config.appModeOnly && !appMode) return false;
+  return !config.plugin || plugins.has(config.plugin);
 }
 
 /** Picker groups for a regular (non-app-mode) site. */

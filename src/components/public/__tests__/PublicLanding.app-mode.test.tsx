@@ -127,6 +127,18 @@ describe("PublicLanding — app mode", () => {
     expect(screen.queryByRole("navigation", { name: "App menu" })).toBeNull();
     expect(screen.getByTestId("section-renderer-about")).toBeTruthy();
   });
+
+  it("drops app-only sections (schedule, teams, session list, page menu) and their titles when app mode is off", () => {
+    const appOnly = ["schedule", "teams", "session_list", "page_menu"].map((type, i) =>
+      makeSection({ id: `app-${type}`, type, label: `App ${type}`, sort_order: 10 + i } as Partial<Section> & { id: string }));
+    wrap(<PublicLanding page={makePage({ app_mode: false, app_teams: true, sections: [...SECTIONS, ...appOnly] } as Partial<Page>)} />);
+    expect(screen.getByTestId("section-renderer-about")).toBeTruthy();
+    for (const section of appOnly) {
+      expect(screen.queryByTestId(`section-renderer-${section.id}`)).toBeNull();
+      expect(screen.queryByText(section.label)).toBeNull();
+      expect(document.getElementById(`section-${section.id}`)).toBeNull();
+    }
+  });
 });
 
 describe("PublicLanding — app mode look options", () => {

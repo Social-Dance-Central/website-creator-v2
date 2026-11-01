@@ -3,7 +3,7 @@
  * @description Page menu section: one full-width button per sub-page of a page
  * (default: the page this section sits on; or the site's top-level pages, or a
  * chosen page). App mode only (offered in the picker only for app-mode sites; an
- * existing one keeps rendering if app mode is turned off). Builds nested app
+ * existing one renders nothing while app mode is off). Builds nested app
  * menus: Home → "Info" → its sub-pages. Items come from the same navigation tree
  * as the navbar (buildPageMenuItems), rendering is the shared PageMenu.
  * Export-safe.

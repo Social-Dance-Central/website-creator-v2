@@ -471,8 +471,9 @@ export function blockColumns(block: readonly ScheduleRow[], rooms: readonly Publ
  * How many minutes the next row of a block may rise into the previous one so
  * that, in every room, the two cards sit exactly their break apart: the rows'
  * time overlap, limited so no room's next card touches its previous card. The
- * renderers add their start-label height above every card of a chained row, so
- * that label never needs extra room here.
+ * renderers add a fixed gap above every card of a chained row (the app grid: its
+ * start-label height; the poster: its row gap), so back-to-back cards (no break)
+ * still sit that gap apart and the label never needs extra room here.
  */
 export function rowRiseMinutes(prev: ScheduleRow, next: ScheduleRow, rooms: readonly PublicScheduleRoom[]): number {
   let rise = rowOverlapMinutes(prev, next);

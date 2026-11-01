@@ -302,14 +302,44 @@ describe("layoutDayPoster: structure", () => {
     expect(dance.x).toBe(touch.x);
     expect(boost.x).toBe(move.x);
     expect(time2.y).toBeGreaterThan(m4.y + m4.h);
-    // Each room's two cards sit exactly their 15-min break apart (3px/min): the second row rose by the 15-min overlap.
-    expect(move.y - (boost.y + boost.h)).toBe(45);
-    expect(touch.y - (dance.y + dance.h)).toBe(45);
+    // Each room's two cards sit their 15-min break apart (3px/min) plus the chained-row gap (the 10px row gap,
+    // as the app adds its start label): the second row rose by the 15-min overlap.
+    expect(move.y - (boost.y + boost.h)).toBe(45 + 10);
+    expect(touch.y - (dance.y + dance.h)).toBe(45 + 10);
     // Segment texts are centred in their segment.
     const mark = (text: string) => texts(ops).find((x) => x.text === text && x.align === "center" && x.x === m1.x + m1.w / 2);
     expect(mark("19:15")?.y).toBeGreaterThan(m3.y);
     expect(mark("19:15")?.y).toBeLessThan(m3.y + m3.h);
     expect(texts(ops).some((x) => x.align === "left" && /^\d\d:\d\d$/.test(x.text))).toBe(false);
+  });
+
+  it("never lets two cards of one room touch or overlap, even back-to-back sessions in a chained block", () => {
+    // Two rooms staggered by 30 min, each running back-to-back (no break): rows [A, B] and [C, D] chain.
+    const backToBack = build([
+      { id: "a", title: "A", start: "18:00", end: "19:00", roomId: "r1", categoryId: "ws" },
+      { id: "b", title: "B", start: "18:30", end: "19:30", roomId: "r2", categoryId: "ws" },
+      { id: "c", title: "C", start: "19:00", end: "20:00", roomId: "r1", categoryId: "ws" },
+      { id: "d", title: "D", start: "19:30", end: "20:30", roomId: "r2", categoryId: "ws" },
+    ]);
+    for (const format of ["post", "story"] as const) {
+      const ops = pageOps(backToBack, format);
+      // Content cells only (the time column sits at the left padding).
+      const content = cells(ops).filter((c) => c.x > 72);
+      expect(content).toHaveLength(4);
+      const byColumn = new Map<number, typeof content>();
+      for (const c of content) byColumn.set(c.x, [...(byColumn.get(c.x) ?? []), c]);
+      expect(byColumn.size).toBe(2);
+      for (const column of byColumn.values()) {
+        const sorted = [...column].sort((p, q) => p.y - q.y);
+        for (let i = 1; i < sorted.length; i++) {
+          const prev = sorted[i - 1];
+          const next = sorted[i];
+          if (!prev || !next) throw new Error("cells");
+          // No break between them: exactly the 10px chained-row gap, never 0 (touching) or less.
+          expect(next.y - (prev.y + prev.h)).toBe(10);
+        }
+      }
+    }
   });
 
   it("keeps an all-rooms session and a second session in the same room on their own rows; different categories do share one", () => {

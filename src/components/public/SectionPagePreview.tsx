@@ -30,7 +30,7 @@ import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { buildBottomCtaProps, buildFloatingCtaProps } from "@/lib/public/cta-props";
 import { findSubPageSection, parentPageSlug, subPageChildSections } from "@/lib/public/section-navigation";
 import { pageHasVisibleH1 } from "@/lib/public/page-h1";
-import { resolveAppConfig, showsPageTitle } from "@/lib/public/app-config";
+import { resolveAppConfig, showsPageTitle, withRenderableTypes } from "@/lib/public/app-config";
 import { AppPageTitle } from "./AppPageTitle";
 import type { Page, Section } from "@/types";
 
@@ -122,9 +122,10 @@ export function SectionPagePreview({
     [page],
   );
 
+  // The nav source: app-only types that render nothing (app mode off) get no nav link either.
   const allVisibleSections = useMemo(
-    () => sections.filter((s) => s.show).sort((a, b) => a.sort_order - b.sort_order),
-    [sections],
+    () => withRenderableTypes(sections.filter((s) => s.show).sort((a, b) => a.sort_order - b.sort_order), page ?? {}),
+    [sections, page],
   );
 
   const mainSection = useMemo(() => findSubPageSection(sections, slug), [sections, slug]);
@@ -136,10 +137,14 @@ export function SectionPagePreview({
 
   // Sections this sub-page renders (the anchor unless it is a structural metadata
   // node, then its hidden children) — also the source of the route's FAQPage JSON-LD.
+  // App-only types render nothing outside app mode, so they leave no empty wrapper.
   const routeSections = useMemo(() => {
     if (!mainSection) return [];
-    return mainSection.type === "metadata" ? childSections : [mainSection, ...childSections];
-  }, [mainSection, childSections]);
+    return withRenderableTypes(
+      mainSection.type === "metadata" ? childSections : [mainSection, ...childSections],
+      page ?? {},
+    );
+  }, [mainSection, childSections, page]);
 
   // Per-sub-page SEO <head>. This is what gives each exported sub-page its own
   // title / description (the exported SPA renders this component, which is the only

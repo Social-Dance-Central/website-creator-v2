@@ -6,7 +6,7 @@
   "path": "src/constants/section-types.ts",
   "purpose": "Define the canonical section-type registry (enum, config list, category map) that drives renderer↔editor dispatch and the Add Section dialog.",
   "confidence": "verified",
-  "reviewed_hash": "4a501c4c2081",
+  "reviewed_hash": "6fb5ffb318bc",
   "symbols": {
     "SECTION_CATEGORY": {
       "purpose": "Const-enum of the six section categories (content/media/venue/commerce/embed/layout).",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/section-types.ts" language="ts" blast_radius="high" current_hash="4a501c4c2081" review_status="verified">
+<file_context path="src/constants/section-types.ts" language="ts" blast_radius="high" current_hash="6fb5ffb318bc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,6 +53,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] sectionTypesByCategory (exported) — Picker groups: drops deprecated types, appModeOnly types unless app mode, plugin-owned types unless their plugin is in the passed enabledPlugins set. [verified]
+- [fn] sectionTypeRenders (exported) — Whether a stored section of `type` renders (published site and editor preview). [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -67,6 +68,8 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
 - <- src/components/editor/panels/sections/type-layout-group.tsx::buildTypeLayoutGroup (calls, medium)
+- <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
+- <- src/lib/public/app-config.ts::withRenderableTypes (calls, medium)
 - <- src/components/editor/AddSectionDialog.tsx (imports, medium)
 - <- src/components/editor/panels/sections/type-layout-group.tsx (imports, medium)
 - <- src/components/editor/panels/sectionTypeIcon.ts (imports, medium)
@@ -76,8 +79,10 @@
 - <- src/components/public/sections/section-loaders.ts (imports, medium)
 - <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
 - <- src/constants/defaults.ts (imports, medium)
+- <- src/lib/public/app-config.ts (imports, medium)
 - <- src/lib/section-layout-matrix.ts (imports, medium)
 - <- src/schemas/section-content.ts (imports, medium)
+- <- src/test/fixtures/all-sections-page.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -96,7 +101,7 @@
 - `SECTION_TYPES_BY_CATEGORY` is computed at module load time; its keys are the string values of `SECTION_CATEGORY`, not the enum keys.
 - The `"hero"` type is categorized as `"layout"` and must not produce a second `<h1>` (uses synthetic Page + `titleAs` prop in its renderer).
 - A type marked `deprecated: true` stays in `SECTION_TYPES` so existing sections keep rendering and editing, but is filtered out of `SECTION_TYPES_BY_CATEGORY` so it cannot be newly created.
-- `appModeOnly` types (schedule, teams, session_list) are offered by the pickers only on app-mode pages: pickers must call `sectionTypesByCategory(appMode)`; `SECTION_TYPES_BY_CATEGORY` is the regular-site set. Existing sections of those types still render/edit if app mode is turned off.
+- `appModeOnly` types (schedule, teams, session_list, page_menu) are offered by the pickers only on app-mode pages: pickers must call `sectionTypesByCategory(appMode)`; `SECTION_TYPES_BY_CATEGORY` is the regular-site set. Existing sections of those types stay editable if app mode is turned off but RENDER NOTHING (owner decision 2026-10-31, APP-CONSIST-6): `sectionTypeRenders(type, appMode, plugins)` is the single rule (app-only needs app mode; a `plugin` type needs its plugin), read by SectionRenderer (returns null) and, via `withRenderableTypes` (app-config.ts), by PublicLanding / SectionPagePreview (body + nav source, so no empty wrapper, stray title or nav link).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

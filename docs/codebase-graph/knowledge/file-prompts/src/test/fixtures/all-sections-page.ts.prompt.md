@@ -6,7 +6,7 @@
   "path": "src/test/fixtures/all-sections-page.ts",
   "purpose": "Build schema-driven single-section and all-section page fixtures for renderer exhaustiveness and prerender parity tests.",
   "confidence": "verified",
-  "reviewed_hash": "08fa9c557c9e",
+  "reviewed_hash": "77be335d9c59",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/test/fixtures/all-sections-page.ts" language="ts" blast_radius="low" current_hash="08fa9c557c9e" review_status="verified">
+<file_context path="src/test/fixtures/all-sections-page.ts" language="ts" blast_radius="low" current_hash="77be335d9c59" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -26,12 +26,14 @@
 - [fn] buildSection (exported) — Build a minimally-valid inline section of a given type (mirrors createNewSection). [docstring]
 - [fn] buildSingleSectionPage (exported) — A single-section page (used to isolate one type per test case). [docstring]
 - [fn] buildKitchenSinkPage (exported) — A page containing one inline section of EVERY type, plus one metadata-anchored child page ("child") with a body section — so both the home renderer (PublicLanding) and the sub-page renderer (SectionPagePreview) are ex… [docstring]
+- [fn] buildAppSubPage (exported) — An app-mode site (every plugin's stored switch on) with one page node whose hidden children are one section of every app-only type — the only place those types render, so the SSG gates prerender and hydrate them here. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/constants/defaults.ts (imports, medium)
+- -> src/constants/section-types.ts (imports, medium)
 - -> src/schemas/section.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

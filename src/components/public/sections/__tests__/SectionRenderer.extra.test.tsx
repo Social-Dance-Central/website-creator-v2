@@ -4,10 +4,22 @@
  * IMAGE, LOCATION, DETAILS, PRICING, HTML_BLOCK, BUTTON, SCRIPT-like types.
  */
 import { describe, it, expect, vi, beforeAll } from "vitest";
-import { render, act, waitFor } from "@testing-library/react";
+import { render, act, waitFor, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { SectionRenderer } from "@/components/public/sections/SectionRenderer";
 import { SECTION_TYPE } from "@/constants/section-types";
+import { scheduleBookmarksKey } from "@/hooks/public/use-schedule-bookmarks";
+import { renderStoryImage } from "@/lib/public/schedule-share-image";
+import type * as ShareImage from "@/lib/public/schedule-share-image";
 import type { Section, EffectiveColors, StyleSettings } from "@/types";
+
+// jsdom has no canvas: stub the share-image painter, keep the pure layout helpers real.
+vi.mock("@/lib/public/schedule-share-image", async (importOriginal) => ({
+  ...(await importOriginal<typeof ShareImage>()),
+  renderStoryImage: vi.fn(() => Promise.resolve(new Blob(["png"], { type: "image/png" }))),
+  readStoryTheme: vi.fn(() => ({ background: "#000", gradientEnd: "#111", glow: "#0ff", card: "#111", text: "#fff", cardText: "#eee", muted: "#999", accent: "#f0f", headingFont: "H", bodyFont: "B" })),
+  resolveCssColor: vi.fn((_root: HTMLElement, color: string) => color),
+}));
 
 beforeAll(() => {
   if (!("IntersectionObserver" in globalThis)) {
@@ -353,4 +365,89 @@ describe("SectionRenderer — festival sections", () => {
       expect(container).toHaveTextContent("The Piroufae Collective");
     });
   });
+});
+
+describe("SectionRenderer — schedule share image", () => {
+  it("draws the schedule's export logo (not the page logo) on a visitor's share image", async () => {
+    const user = userEvent.setup();
+    localStorage.setItem("schedule-tutorial-seen", "1");
+    localStorage.setItem(scheduleBookmarksKey("sched"), JSON.stringify(["styling"]));
+    URL.createObjectURL = vi.fn(() => "blob:story");
+    URL.revokeObjectURL = vi.fn();
+    const section = makeSection(SECTION_TYPE.SCHEDULE, { ...FESTIVAL_CONTENT, export_logo: "https://cdn.test/export-logo.png" }, { id: "sched" });
+    const page = { id: "p1", app_mode: true, logo: "https://cdn.test/page-logo.png", sections: [section] };
+    await act(async () => {
+      render(
+        <div data-theme-root>
+          <SectionRenderer section={section} page={page as never} effectiveColors={EFFECTIVE_COLORS} styleSettings={STYLE_SETTINGS} />
+        </div>,
+      );
+    });
+    await user.click(await screen.findByRole("button", { name: "Share my schedule" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.type(within(dialog).getByRole("textbox", { name: "Your name" }), "Ana");
+    await user.click(within(dialog).getByRole("button", { name: "Create image" }));
+    await waitFor(() => { expect(renderStoryImage).toHaveBeenCalled(); });
+    expect(renderStoryImage).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.anything(),
+      expect.objectContaining({ logo: "https://cdn.test/export-logo.png" }),
+    );
+    localStorage.clear();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// App-only types: nothing renders while app mode is off (owner decision 2026-10-31)
+// ---------------------------------------------------------------------------
+
+describe("SectionRenderer — app-only sections need app mode", () => {
+  const PAGE_MENU_CHILD = makeSection(SECTION_TYPE.ABOUT, {}, { id: "info", label: "Info", navigation_mode: "page", page_slug: "info" } as Partial<Section>);
+  const cases: { type: string; content: Record<string, unknown>; rendered: (el: HTMLElement) => boolean }[] = [
+    { type: SECTION_TYPE.SCHEDULE, content: FESTIVAL_CONTENT, rendered: (el) => el.querySelector('[data-schedule-session="styling"]') !== null },
+    { type: SECTION_TYPE.TEAMS, content: {}, rendered: (el) => el.querySelector('[data-team="pir"]') !== null },
+    {
+      type: SECTION_TYPE.SESSION_LIST,
+      content: { entries: [{ id: "e", kind: "team", sessionId: "styling" }] },
+      rendered: (el) => el.textContent.includes("The Piroufae Collective"),
+    },
+    {
+      type: SECTION_TYPE.PAGE_MENU,
+      content: { source: "__top__" },
+      rendered: (el) => el.querySelector("[data-page-menu]")?.textContent?.includes("Info") === true,
+    },
+  ];
+
+  async function renderApp(section: Section, pageExtra: Record<string, unknown>) {
+    const page = {
+      id: "p1",
+      ...pageExtra,
+      sections: [makeSection(SECTION_TYPE.SCHEDULE, FESTIVAL_CONTENT, { id: "sched" }), PAGE_MENU_CHILD, section],
+    };
+    let result!: ReturnType<typeof render>;
+    await act(async () => {
+      result = render(
+        <SectionRenderer section={section} page={page as never} effectiveColors={EFFECTIVE_COLORS} styleSettings={STYLE_SETTINGS} isPreview />,
+      );
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    return result;
+  }
+
+  for (const { type, content, rendered } of cases) {
+    it(`renders ${type} in app mode and nothing with app mode off`, async () => {
+      const section = makeSection(type, content, { id: `app-${type}` });
+      const on = await renderApp(section, { app_mode: true, app_teams: true });
+      await waitFor(() => {
+        expect(rendered(on.container)).toBe(true);
+      });
+      on.unmount();
+
+      // Same stored plugin switches, app mode off: no markup at all.
+      const off = await renderApp(section, { app_mode: false, app_teams: true });
+      expect(off.container).toBeEmptyDOMElement();
+    });
+  }
 });
