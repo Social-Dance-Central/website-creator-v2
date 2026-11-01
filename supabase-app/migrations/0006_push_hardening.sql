@@ -6,7 +6,7 @@
 --    (*.notify.windows.com). The app server POSTs to every stored endpoint, so
 --    any other https URL made it send blind requests to a host of the
 --    attendee's choosing. Mirrored by PUSH_ENDPOINT_RE in
---    server/worker/templates/express-server.mjs (which also deletes an older
+--    server/worker/templates/server/push.mjs (which also deletes an older
 --    row outside the list instead of sending to it) and in
 --    src/lib/public/attendee-api.ts. Added NOT VALID: new and updated rows are
 --    checked; rows stored before schema 6 are left for the server to drop.

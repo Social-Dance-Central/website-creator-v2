@@ -1,7 +1,7 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { escapeHtml } from "../html-escape.js";
+import { EXPRESS_SERVER_TEMPLATE } from "../../worker/templates/scaffold.js";
 
 describe("escapeHtml", () => {
   it("escapes ampersands", () => {
@@ -37,8 +37,8 @@ describe("escapeHtml", () => {
   });
 });
 
-describe("express-server.mjs inline escapeHtml mirrors the shared one", () => {
-  const template = readFileSync(new URL("../../worker/templates/express-server.mjs", import.meta.url), "utf8");
+describe("the exported server.js's inline escapeHtml (templates/server/forms.mjs) mirrors the shared one", () => {
+  const template = EXPRESS_SERVER_TEMPLATE;
   const startAt = template.indexOf("function escapeHtml(value) {");
   const source = template.slice(startAt, template.indexOf("\n}\n", startAt) + 3);
   // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluates our own template source, not input

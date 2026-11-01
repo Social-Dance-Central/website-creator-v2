@@ -77,7 +77,7 @@ interface Deps extends BackendDeps {
  * The browsers' push services: FCM (Chrome, Edge on Android, Samsung, Opera),
  * Mozilla autopush (Firefox), Apple (Safari) and Windows WNS. The app server only
  * ever sends to these, so any other endpoint is refused before it is stored. Keep
- * in step with PUSH_ENDPOINT_RE in server/worker/templates/express-server.mjs and the
+ * in step with PUSH_ENDPOINT_RE in server/worker/templates/server/push.mjs and the
  * push_subscriptions_endpoint_push_service CHECK in supabase-app/migrations/0006_push_hardening.sql.
  */
 export const PUSH_ENDPOINT_RE =

@@ -1,21 +1,21 @@
 // @vitest-environment node
 /**
  * Behaviour of the published app's GET /api/v1/app-backend/health. The checklist
- * function is lifted verbatim out of express-server.mjs (between its
+ * function is lifted verbatim out of the assembled server.js (between its
  * APP_BACKEND_HEALTH markers) and run with a mocked fetch, so these tests exercise
  * the exact code every exported server.js ships.
  */
 import { describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
 import { createECDH } from "node:crypto";
-import { generateServerJs, type AppBackendServerConfig } from "../scaffold.js";
+import { EXPRESS_SERVER_TEMPLATE, generateServerJs, type AppBackendServerConfig } from "../scaffold.js";
 import { APP_BACKEND_TABLES, EXPECTED_APP_SCHEMA_VERSION } from "../../../shared/app-backend.js";
 
 interface HealthItem { id: string; status: "ok" | "fail" | "skip"; code: string; message: string; detail?: string }
 interface HealthResult { configured: boolean; notifications: boolean; expectedSchemaVersion: number | null; items: HealthItem[] }
 type Health = (config: object, env: Record<string, string | undefined>, deps: { fetch: typeof fetch; createECDH: typeof createECDH }) => Promise<HealthResult>;
 
-const template = readFileSync(new URL("../express-server.mjs", import.meta.url), "utf8");
+// Cut from the assembled server.js (the part lives in ../server/app-backend-health.mjs).
+const template = EXPRESS_SERVER_TEMPLATE;
 const start = template.indexOf("// ---APP_BACKEND_HEALTH_START---");
 const end = template.indexOf("// ---APP_BACKEND_HEALTH_END---");
 // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluates our own template source, not input

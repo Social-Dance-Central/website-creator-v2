@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it, expect, vi } from "vitest";
@@ -231,7 +231,7 @@ describe("generateWebapp Railway deploy config (IaC, not legacy CaC)", () => {
       // Every env var the exported server.js reads is set by hand in Railway, so each
       // must be preserved on apply — an unlisted one is DELETED by `railway config apply`
       // (RESEND_API_KEY once was). PORT is injected by Railway itself.
-      const serverJs = readFileSync(join(process.cwd(), "server/worker/templates/express-server.mjs"), "utf8");
+      const serverJs = output.files.find((f) => f.path === "server.js")?.content ?? "";
       const read = new Set(
         [...serverJs.matchAll(/(?:process\.env|\benv)(?:\.([A-Z][A-Z0-9_]+)|\["([A-Z][A-Z0-9_]+)"\])/g)]
           .map((m) => m[1] ?? m[2])

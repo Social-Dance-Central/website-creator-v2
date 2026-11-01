@@ -4,7 +4,7 @@
 -- they bookmarked. The published app mirrors the attendee's device-local
 -- bookmarks into public.bookmarks (schema 1; until now unused) while their push
 -- subscription is registered, and the app server's minute timer claims and
--- sends the reminders (server/worker/templates/express-server.mjs,
+-- sends the reminders (server/worker/templates/server/reminders.mjs,
 -- dispatchDueReminders). Nothing here runs without the app server.
 --
 -- 1. Bookmark keys: `<schedule section id>/<session id>` — the published app

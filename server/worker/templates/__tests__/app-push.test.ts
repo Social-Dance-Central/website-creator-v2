@@ -1,12 +1,12 @@
 // @vitest-environment node
 /**
  * Behaviour of the published app's push fan-out (Notifications plugin). The
- * functions are lifted verbatim out of express-server.mjs (between its APP_PUSH
+ * functions are lifted verbatim out of the assembled server.js (between its APP_PUSH
  * markers) and run with a mocked fetch and web-push, so these tests exercise the
  * exact code every exported server.js ships.
  */
 import { describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
+import { EXPRESS_SERVER_TEMPLATE } from "../scaffold.js";
 
 interface Deps {
   fetch: typeof fetch;
@@ -33,7 +33,9 @@ interface PushModule {
   buildReminderPayload: (session: ReminderEntry) => string;
 }
 
-const template = readFileSync(new URL("../express-server.mjs", import.meta.url), "utf8");
+// Cut from the assembled server.js: the block spans ../server/push.mjs (both parts) and
+// ../server/reminders.mjs, which ships between them.
+const template = EXPRESS_SERVER_TEMPLATE;
 const start = template.indexOf("// ---APP_PUSH_START---");
 const end = template.indexOf("// ---APP_PUSH_END---");
 // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluates our own template source, not input
