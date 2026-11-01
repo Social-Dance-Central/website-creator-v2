@@ -48,6 +48,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/AppInstallBanner.tsx::AppInstallBanner (calls, medium)
+- <- src/components/public/AppMenu.tsx::AppMenu (calls, medium)
 - <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
 - <- src/components/public/AppScoreboard.tsx::TeamCard (calls, medium)
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
@@ -58,6 +59,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - <- src/components/public/notifications/NotificationPrompt.tsx::NotificationPrompt (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogSection (calls, medium)
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
+- <- src/components/public/sections/PageMenuSection.tsx::PageMenuSection (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::getPeriodLabel (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleDayGrid.tsx::ScheduleDayGrid (calls, medium)
@@ -73,21 +75,19 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
 - <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
 - <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
+- <- src/components/public/social-icons.tsx::socialPlatformLabel (calls, medium)
 - <- src/lib/editor/schedule-poster/model.ts::posterTitle (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::storyTitle (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::usesEnglishPossessive (calls, medium)
 - <- src/lib/public/schedule.ts::toSchedule (calls, medium)
 - <- src/components/public/AppInstallBanner.tsx (imports, medium)
+- <- src/components/public/AppMenu.tsx (imports, medium)
 - <- src/components/public/AppScoreboard.tsx (imports, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
 - <- src/components/public/navigation/AppHeader.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationBell.tsx (imports, medium)
-- <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
-- <- src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
-- <- src/components/public/sections/BlogSection.tsx (imports, medium)
-- <- src/components/public/sections/FormSection.tsx (imports, medium)
-- …and 17 more — query the graph parts for the full list
+- …and 23 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

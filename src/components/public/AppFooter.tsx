@@ -11,7 +11,8 @@
  */
 
 import type { CSSProperties } from "react";
-import { getSocialIcon, socialLinkAnchor } from "./social-icons";
+import { getSocialIcon, socialLinkAnchor, socialPlatformLabel } from "./social-icons";
+import { usePublicLanguageCode } from "./PublicLanguageContext";
 import { AppFooterSlotTarget, useAppFooterSlot } from "./app-footer-slot";
 import type { Page, SocialLink } from "@/types";
 
@@ -31,6 +32,7 @@ interface AppFooterProps {
 }
 
 export function AppFooter({ page }: AppFooterProps) {
+  const lang = usePublicLanguageCode();
   const socials = (page.social_links ?? []).filter((link: SocialLink) => getSocialIcon(link.platform));
   const showBranding = page.show_footer_branding !== false;
   const slotWanted = useAppFooterSlot()?.wanted === true;
@@ -61,7 +63,7 @@ export function AppFooter({ page }: AppFooterProps) {
             <a
               key={`${link.platform}-${link.url}`}
               {...socialLinkAnchor(link)}
-              aria-label={link.platform}
+              aria-label={socialPlatformLabel(link.platform, lang)}
               className={APP_FOOTER_ICON_CLASS}
               style={APP_FOOTER_ICON_STYLE}
             >

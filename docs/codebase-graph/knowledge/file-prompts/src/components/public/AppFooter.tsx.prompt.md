@@ -6,7 +6,7 @@
   "path": "src/components/public/AppFooter.tsx",
   "purpose": "Render the compact app-mode footer: SDC logo badge with no Powered-by text (honours show_footer_branding) plus round social-link buttons and the app-footer-slot actions target (notifications bell).",
   "confidence": "verified",
-  "reviewed_hash": "87ed099b7329",
+  "reviewed_hash": "94251822a0a8",
   "symbols": {
     "APP_FOOTER_ICON_CLASS": {
       "purpose": "Round 40px footer icon button classes, shared by social links and slot fillers.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppFooter.tsx" language="tsx" blast_radius="medium" current_hash="87ed099b7329" review_status="verified">
+<file_context path="src/components/public/AppFooter.tsx" language="tsx" blast_radius="medium" current_hash="94251822a0a8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,9 +45,12 @@ Used by PageChrome (stacked home) and PublicLanding (inside the overlay home). A
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/app-footer-slot.tsx::AppFooterSlotTarget (calls, medium)
 - -> src/components/public/app-footer-slot.tsx::useAppFooterSlot (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/public/social-icons.tsx::getSocialIcon (calls, medium)
 - -> src/components/public/social-icons.tsx::socialLinkAnchor (calls, medium)
+- -> src/components/public/social-icons.tsx::socialPlatformLabel (calls, medium)
 - -> src/components/public/app-footer-slot.tsx (imports, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/social-icons.tsx (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -66,6 +69,7 @@ Used by PageChrome (stacked home) and PublicLanding (inside the overlay home). A
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 - shares_data_with -> src/components/public/app-footer-slot.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
@@ -85,6 +89,7 @@ Used by PageChrome (stacked home) and PublicLanding (inside the overlay home). A
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/app-chrome-labels.test.tsx
 - src/components/public/notifications/__tests__/AppNotifications.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

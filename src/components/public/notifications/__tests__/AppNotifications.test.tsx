@@ -115,7 +115,7 @@ describe("AppNotifications", () => {
       </PublicLanguageProvider>,
     );
     const bell = await screen.findByRole("button", { name: /Notifications are on/ });
-    const row = screen.getByRole("link", { name: "instagram" }).parentElement;
+    const row = screen.getByRole("link", { name: "Instagram" }).parentElement;
     expect(row).toContainElement(bell);
     // First in the row, ahead of the social links.
     expect(row?.querySelector("a, button")).toBe(bell);

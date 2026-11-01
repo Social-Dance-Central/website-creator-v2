@@ -329,7 +329,7 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
         <Input
           value={resetLabel}
           onChange={(e) => { onContentChange({ resetLabel: e.target.value }); }}
-          placeholder="Submit Another Response"
+          placeholder={t("Built-in label in the page language")}
         />
       </FieldRow>
 

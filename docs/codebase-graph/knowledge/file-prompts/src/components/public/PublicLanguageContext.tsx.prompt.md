@@ -41,7 +41,9 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/AppFooter.tsx::AppFooter (calls, medium)
 - <- src/components/public/AppInstallBanner.tsx::AppInstallBanner (calls, medium)
+- <- src/components/public/AppMenu.tsx::AppMenu (calls, medium)
 - <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
 - <- src/components/public/AppScoreboard.tsx::TeamCard (calls, medium)
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
@@ -57,6 +59,7 @@
 - <- src/components/public/sections/BlogSection.tsx::BlogListCard (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogSection (calls, medium)
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
+- <- src/components/public/sections/PageMenuSection.tsx::PageMenuSection (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleDayGrid.tsx::ScheduleDayGrid (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleDayTabs.tsx::ScheduleDayTabs (calls, medium)
@@ -72,23 +75,22 @@
 - <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
 - <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
 - <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
+- <- src/components/public/AppFooter.tsx (imports, medium)
 - <- src/components/public/AppInstallBanner.tsx (imports, medium)
+- <- src/components/public/AppMenu.tsx (imports, medium)
 - <- src/components/public/AppScoreboard.tsx (imports, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
-- <- src/components/public/manage/manage-ui.ts (imports, medium)
-- <- src/components/public/manage/ManageApp.tsx (imports, medium)
-- <- src/components/public/navigation/AppHeader.tsx (imports, medium)
-- <- src/components/public/notifications/NotificationBell.tsx (imports, medium)
-- <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
-- …and 19 more — query the graph parts for the full list
+- …and 25 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - global: context:PublicLanguageContext
+- shares_data_with <- src/components/public/AppFooter.tsx (medium)
 - shares_data_with <- src/components/public/AppInstallBanner.tsx (medium)
+- shares_data_with <- src/components/public/AppMenu.tsx (medium)
 - shares_data_with <- src/components/public/AppScoreboard.tsx (medium)
 - shares_data_with <- src/components/public/CookieBanner.tsx (medium)
 - shares_data_with <- src/components/public/CookieConsent.tsx (medium)
@@ -101,6 +103,7 @@
 - shares_data_with <- src/components/public/notifications/NotificationPrompt.tsx (medium)
 - shares_data_with <- src/components/public/sections/BlogSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/FormSection.tsx (medium)
+- shares_data_with <- src/components/public/sections/PageMenuSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/PricingSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/SectionRenderer.tsx (medium)
 - shares_data_with <- src/components/public/sections/SessionListSection.tsx (medium)
@@ -137,7 +140,9 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/AppInstallBanner.test.tsx
 - src/components/public/__tests__/app-chrome-i18n.test.tsx
+- src/components/public/__tests__/app-chrome-labels.test.tsx
 - src/components/public/notifications/__tests__/AppNotifications.test.tsx
 - src/components/public/sections/__tests__/BlogSection.test.tsx
 - src/components/public/sections/__tests__/FormSection.behavior.test.tsx

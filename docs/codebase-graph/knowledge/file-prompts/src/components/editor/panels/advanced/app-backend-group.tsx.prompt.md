@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/app-backend-group.tsx",
   "purpose": "Admin → App backend PanelGroup: festival Supabase setup steps, Copy setup SQL, public URL/anon key, browser VAPID keys, Check setup via the published app.",
   "confidence": "verified",
-  "reviewed_hash": "0f8d08a6fba2",
+  "reviewed_hash": "9d29d6d58bf0",
   "symbols": {
     "anonKeyError": {
       "purpose": "Inline error for a non-publishable key draft; louder when it is a secret key.",
@@ -71,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="0f8d08a6fba2" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="9d29d6d58bf0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -105,6 +105,7 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 - -> server/shared/app-backend.ts::isVapidPublicKey (calls, medium)
 - -> server/shared/app-backend.ts::parseAppBackendUrl (calls, medium)
 - -> server/shared/app-backend.ts::parsePublishedAppUrl (calls, medium)
+- -> server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
@@ -127,6 +128,7 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> server/shared/app-backend.ts (imports, medium)
+- -> server/shared/app-identity.ts (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
@@ -138,8 +140,7 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 - -> src/lib/editor/app-backend-setup.ts (imports, medium)
 - -> src/lib/editor/vapid-keys.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
-- -> src/store/auth-store.ts (imports, medium)
-- -> src/types/index.ts (imports, medium)
+- …and 2 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

@@ -4,11 +4,12 @@
  * Opens the dialog, clicks a type from SECTION_TYPES_BY_CATEGORY,
  * asserts the onAdd callback receives the right payload.
  */
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
+import { activateEditorLocale } from "@/i18n/i18n";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AddSectionDialog } from "../AddSectionDialog";
-import { SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
+import { SECTION_TYPES, SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -51,6 +52,25 @@ describe("AddSectionDialog", () => {
       for (const st of firstCategory) {
         expect(screen.getByText(st.label)).toBeInTheDocument();
       }
+    });
+  });
+
+  describe("translation", () => {
+    afterEach(async () => { await activateEditorLocale("en"); });
+
+    it("shows the category, label and description of a tile in the editor language", async () => {
+      await activateEditorLocale("es");
+      render(<AddSectionDialog open appMode onAdd={vi.fn()} onOpenChange={vi.fn()} />);
+      // One of the four festival-app types whose descriptions were in no catalog.
+      expect(screen.getByText("Programa del festival por día y sala")).toBeInTheDocument();
+      expect(screen.getByText("Botones a subpáginas")).toBeInTheDocument();
+      expect(screen.queryByText("Festival timetable by day and room")).not.toBeInTheDocument();
+    });
+
+    it("has a Spanish translation for every section type's description", async () => {
+      const es = (await import("@/locales/es/editor.json")).default as Record<string, string>;
+      const all = SECTION_TYPES;
+      for (const st of all) expect(es[st.description]?.trim(), st.description).toBeTruthy();
     });
   });
 

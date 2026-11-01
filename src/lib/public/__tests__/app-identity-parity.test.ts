@@ -7,7 +7,12 @@
  * (Q7–Q10): no 12-character cut, plain text everywhere, trimmed names with blank values
  * ignored, one theme / splash colour rule. Every surface must show the same values.
  */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { ManageLayout } from "@/components/public/manage/ManageLayout";
 import { resolveAppConfig } from "../app-config";
 import { resolveAppIdentity, type AppIdentityPage } from "@shared/app-identity";
 import { resolvePwaConfig } from "../../../../server/worker/services/pwa-assets";
@@ -85,6 +90,34 @@ describe("app identity: one rule, every surface agrees", () => {
 
       expect(app.icon).toBe(identity.icon);
       expect(manifest.iconRef).toBe(identity.iconRef);
+    });
+  }
+});
+
+describe("app identity: the surfaces outside the config / manifest / head chain read the same rule", () => {
+  it("/manage header shows resolveAppIdentity(page).name for every case", () => {
+    for (const [label, page] of Object.entries(CASES)) {
+      const html = renderToStaticMarkup(
+        createElement(ManageLayout, { page: page as Partial<Page>, session: null, onSignOut: () => undefined, children: null }),
+      );
+      const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1];
+      expect(unescape(h1), label).toBe(resolveAppIdentity(page).name);
+    }
+  });
+
+  // The editor-only surfaces are heavy components (their behaviour is covered in their own
+  // tests); guard them here at the source: each resolves the name through the resolver and
+  // never re-derives it with a bare `||` / `??`.
+  const SURFACES = [
+    "src/components/public/manage/ManageLayout.tsx",
+    "src/components/editor/panels/advanced/app-backend-group.tsx", // sign-in email sender / subject
+    "src/components/editor/panels/notifications/NotificationsPanel.tsx", // print-sheet title
+  ];
+  for (const file of SURFACES) {
+    it(`${file} resolves the app name with resolveAppIdentity`, () => {
+      const source = readFileSync(resolve(__dirname, "../../../../", file), "utf8");
+      expect(source).toContain("resolveAppIdentity(page)");
+      expect(source).not.toMatch(/app_name\s*(\|\||\?\?)\s*(page\.)?title/);
     });
   }
 });

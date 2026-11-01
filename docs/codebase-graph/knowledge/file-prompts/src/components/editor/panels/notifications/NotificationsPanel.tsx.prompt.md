@@ -6,14 +6,10 @@
   "path": "src/components/editor/panels/notifications/NotificationsPanel.tsx",
   "purpose": "Render the app-mode Notifications tab: Notifications and QR code wristbands plugin header switches, festival sign-in, the QR address field, and wristband code lists (generate, CSV, print sheet, delete).",
   "confidence": "verified",
-  "reviewed_hash": "981dee42364a",
+  "reviewed_hash": "1e496c6ebe27",
   "symbols": {
     "CodeLists": {
       "purpose": "Generate batches into wristband_codes and offer CSV / print sheet / delete per batch, with attached counts.",
-      "confidence": "verified"
-    },
-    "describeError": {
-      "purpose": "Message for a failed organizer call (error message or a fallback).",
       "confidence": "verified"
     },
     "download": {
@@ -47,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="981dee42364a" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="1e496c6ebe27" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -57,7 +53,6 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] describeError — Message for a failed organizer call (error message or a fallback). [verified]
 - [fn] download — Save text as a file through a temporary blob link. [verified]
 - [fn] NotificationsPanel (exported) — Tab root: plugin groups (admin-only, locked without a valid app backend) plus the wristband groups when the plugin is on. [verified]
 - [fn] FestivalSignIn — Email → one-time code sign-in to the festival project (organizers only). [verified]
@@ -72,9 +67,12 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/app-backend.ts::isVapidPublicKey (calls, medium)
 - -> server/shared/app-backend.ts::resolveAppBackendConfig (calls, medium)
+- -> server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
 - -> server/shared/app-plugins.ts::appPlugin (calls, medium)
 - -> server/shared/app-plugins.ts::resolveAppPlugins (calls, medium)
+- -> src/components/editor/panels/advanced/plugins-group.tsx::pluginSwitchState (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx::Compose (calls, medium)
+- -> src/components/editor/panels/notifications/Announcements.tsx::describeError (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx::forgetLegacyTrustedOrigins (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx::History (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx::resolveSendTarget (calls, medium)
@@ -103,14 +101,11 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 - -> src/lib/public/organizer-api.ts::createOrganizerApi (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> server/shared/app-backend.ts (imports, medium)
+- -> server/shared/app-identity.ts (imports, medium)
+- -> src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
-- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
-- -> src/components/editor/shared/PanelList.tsx (imports, medium)
-- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
-- -> src/components/ui/alert-dialog.tsx (imports, medium)
-- -> src/components/ui/button.tsx (imports, medium)
-- …and 6 more — query the graph parts for the full list
+- …and 11 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

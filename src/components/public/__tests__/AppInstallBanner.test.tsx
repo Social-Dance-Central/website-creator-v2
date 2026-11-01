@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { PublicLanguageProvider } from "../PublicLanguageContext";
 import { AppInstallBanner, INSTALL_BANNER_DISMISSED_KEY, installPlatform } from "../AppInstallBanner";
 
 const ANDROID = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36";
@@ -75,6 +76,20 @@ describe("AppInstallBanner", () => {
     act(() => { vi.advanceTimersByTime(2500); });
     expect(screen.getByText(/Add to Home Screen/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Install" })).not.toBeInTheDocument();
+  });
+
+  it("iPhone: the Share icon has a translated accessible name and the app name is inserted literally", () => {
+    vi.useFakeTimers();
+    ua = IPHONE;
+    render(
+      <PublicLanguageProvider value="es">
+        <AppInstallBanner appName="Fiesta $& $1" />
+      </PublicLanguageProvider>,
+    );
+    act(() => { vi.advanceTimersByTime(2500); });
+    expect(screen.getByLabelText("Compartir")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Share")).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toHaveAttribute("aria-label", "Instala Fiesta $& $1");
   });
 
   it("'Not now' hides it and keeps it hidden on the next visit", async () => {

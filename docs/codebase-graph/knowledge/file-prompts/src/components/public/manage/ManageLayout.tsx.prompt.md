@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/ManageLayout.tsx",
   "purpose": "Themed phone-width shell of /manage: festival colours, header with the app name and the sign-out button.",
   "confidence": "heuristic",
-  "reviewed_hash": "2eaf9ea89509",
+  "reviewed_hash": "0b0104ea0b55",
   "symbols": {
     "ManageLayout": {
       "purpose": "Wraps the screens; shows sign-out only when a session exists.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ManageLayout.tsx" language="tsx" blast_radius="medium" current_hash="2eaf9ea89509" review_status="verified">
+<file_context path="src/components/public/manage/ManageLayout.tsx" language="tsx" blast_radius="medium" current_hash="0b0104ea0b55" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,9 +34,11 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/lib/public/theme-vars.ts::buildThemeVars (calls, medium)
+- -> server/shared/app-identity.ts (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
 - -> src/hooks/public/use-effective-colors.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
@@ -71,7 +73,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/lib/public/__tests__/app-identity-parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

@@ -6,6 +6,30 @@
 
 import { Music, MessageCircle, Pin, AtSign, Mail } from "lucide-react";
 import type { SocialLink } from "@/types";
+import { t } from "@/lib/public/ui-strings";
+
+/** Brand names are the same in every language. */
+const SOCIAL_BRAND_LABELS: Record<string, string> = {
+  facebook: "Facebook",
+  instagram: "Instagram",
+  twitter: "X (Twitter)",
+  youtube: "YouTube",
+  tiktok: "TikTok",
+  linkedin: "LinkedIn",
+  threads: "Threads",
+  pinterest: "Pinterest",
+  whatsapp: "WhatsApp",
+};
+
+/**
+ * The human accessible name of a social link ("Instagram", not the stored id
+ * "instagram"); "email" is a word, so it is translated. An unknown platform id is
+ * returned as stored.
+ */
+export function socialPlatformLabel(platform: string, lang: string | undefined): string {
+  if (platform === "email") return t("socialEmail", lang);
+  return SOCIAL_BRAND_LABELS[platform] ?? platform;
+}
 
 /**
  * Link attributes for a social link: `mailto:` for "email" (opens the mail app in

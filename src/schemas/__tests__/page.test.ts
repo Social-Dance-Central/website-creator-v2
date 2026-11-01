@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { pageSchema, lenientPageSchema } from "../page";
+import { pageSchema, lenientPageSchema, APP_IDENTITY_MAX } from "../page";
 import { buildSection } from "@/test/fixtures/all-sections-page";
 
 function minimalPage(overrides: Record<string, unknown> = {}) {
@@ -151,5 +151,52 @@ describe("pageSchema — business geo + opening hours", () => {
     expect(
       pageSchema.safeParse(minimalPage({ business_opening_hours: [{ days: ["Monday"] }] })).success,
     ).toBe(false);
+  });
+});
+
+describe("app identity field bounds (APP-CONSIST-11)", () => {
+  const long = (n: number) => "x".repeat(n);
+
+  it("keeps values within the bounds untouched", () => {
+    const fields = {
+      app_name: long(APP_IDENTITY_MAX.name),
+      app_short_name: long(APP_IDENTITY_MAX.shortName),
+      app_icon: `https://cdn.test/${long(APP_IDENTITY_MAX.icon - 17)}`,
+      app_theme_color: long(APP_IDENTITY_MAX.color),
+      app_splash_color: "#112233",
+    };
+    expect(pageSchema.parse(minimalPage(fields))).toMatchObject(fields);
+  });
+
+  it("degrades an over-long stored value instead of failing the page load (strict AND lenient)", () => {
+    const raw = minimalPage({
+      app_name: long(500),
+      app_short_name: long(500),
+      app_icon: `https://cdn.test/${long(5000)}`,
+      app_theme_color: long(500),
+      app_splash_color: long(500),
+    });
+    for (const schema of [pageSchema, lenientPageSchema]) {
+      const result = schema.safeParse(raw);
+      expect(result.success).toBe(true);
+      if (!result.success) continue;
+      // Free text is cut to the bound; URLs and colours (a cut would corrupt them) are dropped.
+      expect(result.data.app_name).toBe(long(APP_IDENTITY_MAX.name));
+      expect(result.data.app_short_name).toBe(long(APP_IDENTITY_MAX.shortName));
+      expect(result.data.app_icon).toBeUndefined();
+      expect(result.data.app_theme_color).toBeUndefined();
+      expect(result.data.app_splash_color).toBeUndefined();
+    }
+  });
+
+  it("never splits a surrogate pair when cutting a name", () => {
+    const result = pageSchema.parse(minimalPage({ app_name: "😀".repeat(100) }));
+    expect(Array.from(result.app_name ?? "")).toHaveLength(APP_IDENTITY_MAX.name);
+    expect(result.app_name).toBe("😀".repeat(APP_IDENTITY_MAX.name));
+  });
+
+  it("still accepts the fields unset and rejects non-strings", () => {
+    expect(pageSchema.parse(minimalPage()).app_name).toBeUndefined();
+    expect(pageSchema.safeParse(minimalPage({ app_name: 5 })).success).toBe(false);
   });
 });

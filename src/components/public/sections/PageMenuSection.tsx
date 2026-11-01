@@ -10,6 +10,8 @@
  */
 import { useMemo } from "react";
 import { PageMenu } from "@/components/public/PageMenu";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { t } from "@/lib/public/ui-strings";
 import { buildNavItems, buildPageMenuItems } from "@/components/public/navigation/build-nav-items";
 import type { AppMenuStyle } from "@/lib/public/app-config";
 import type { EffectiveColors, Page, Section, StyleSettings } from "@/types";
@@ -26,6 +28,7 @@ interface PageMenuSectionProps {
 }
 
 export default function PageMenuSection({ parentId, sections, ...rest }: PageMenuSectionProps) {
+  const lang = usePublicLanguageCode();
   const visible = useMemo(() => sections.filter((s) => s.show), [sections]);
   const items = useMemo(() => buildPageMenuItems(buildNavItems(visible), parentId), [visible, parentId]);
   return (
@@ -33,7 +36,7 @@ export default function PageMenuSection({ parentId, sections, ...rest }: PageMen
       {...rest}
       items={items}
       sections={visible}
-      ariaLabel="Page menu"
+      ariaLabel={t("pageMenuLabel", lang)}
       emptyHint="No sub-pages yet. Add pages under this one in the Pages tab (they need a URL)."
       dataAttrs={{ "data-page-menu": true }}
       className="px-0 py-0"

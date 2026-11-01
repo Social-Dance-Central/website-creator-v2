@@ -41,7 +41,7 @@ const TARGETS = [
   ["src/components/editor/panels/seo/SEOScorePanel.tsx", ["label", "hint"]],
   // external constant tables consumed via dynamic t()
   ["src/constants/editor-tabs.ts", ["label"]],
-  ["src/constants/section-types.ts", ["label", "category"]],
+  ["src/constants/section-types.ts", ["label", "category", "description"]],
   ["src/components/public/hero/hero-scroll-icons.ts", ["label"]],
   ["src/lib/editor/color-presets.ts", ["name"]],
   ["src/lib/public/schema-org.ts", ["label"]],

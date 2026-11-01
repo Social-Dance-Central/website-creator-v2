@@ -13,7 +13,7 @@ import { Puzzle } from "lucide-react";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { i18nextEditor } from "@/i18n/i18n";
-import { APP_PLUGINS, resolveAppPlugins, type AppPluginId } from "@/lib/public/app-plugins";
+import { APP_PLUGINS, appPlugin, resolveAppPlugins, type AppPluginId } from "@/lib/public/app-plugins";
 import { isVapidPublicKey, resolveAppBackendConfig } from "@shared/app-backend";
 import type { Page } from "@/types";
 
@@ -56,6 +56,21 @@ export function pluginCopy(id: AppPluginId): { label: string; help: string } {
   return PLUGIN_COPY[id]();
 }
 
+/**
+ * The ONE lock rule of a plugin's switch, shared by the Plugins group and the
+ * Notifications panel. `locked` = the plugin needs the app backend (read from the
+ * registry, never hard-coded per plugin) and the backend settings are not valid.
+ * `disabled` = locked AND currently off: locking only blocks switching ON, so a plugin
+ * that is already on stays switchable OFF when the backend settings later become invalid.
+ */
+export function pluginSwitchState(
+  id: AppPluginId,
+  ctx: { backendOk: boolean; switchedOn: boolean },
+): { locked: boolean; disabled: boolean } {
+  const locked = appPlugin(id).needsBackend === true && !ctx.backendOk;
+  return { locked, disabled: locked && !ctx.switchedOn };
+}
+
 export function buildPluginsGroup(page: Page, updatePage: (updates: Partial<Page>) => void) {
   // Plugins that live in the festival's app backend cannot be switched on until the
   // backend's public settings are valid (same rule the export applies).
@@ -76,17 +91,15 @@ export function buildPluginsGroup(page: Page, updatePage: (updates: Partial<Page
       <div className="mt-3 space-y-3">
         {APP_PLUGINS.map((plugin) => {
           const { label, help } = pluginCopy(plugin.id);
-          const locked = plugin.needsBackend === true && !backendOk;
           const checked = plugins[plugin.id].switch;
+          const { locked, disabled } = pluginSwitchState(plugin.id, { backendOk, switchedOn: checked });
           return (
             <ChromeSwitchRow
               key={plugin.id}
               label={label}
               help={locked ? `${help} ${i18nextEditor.t("Set up the app backend first.")}` : help}
               checked={checked}
-              // Locking only blocks switching ON: a plugin that is already on must stay
-              // switchable OFF when the backend settings later become invalid.
-              disabled={locked && !checked}
+              disabled={disabled}
               onChange={(checked) => { updatePage({ [plugin.field]: checked }); }}
             />
           );

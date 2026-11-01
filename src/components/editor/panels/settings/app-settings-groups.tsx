@@ -29,6 +29,7 @@ import {
   type AppMenuStyle,
 } from "@/lib/public/app-config";
 import type { Page } from "@/types";
+import { APP_IDENTITY_MAX } from "@/schemas/page";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 export function buildAppSettingsGroups(page: Page, updatePage: (updates: Partial<Page>) => void) {
@@ -125,6 +126,7 @@ export function buildAppSettingsGroups(page: Page, updatePage: (updates: Partial
           id="app_name"
           value={page.app_name ?? ""}
           placeholder={app.name}
+          maxLength={APP_IDENTITY_MAX.name}
           onChange={(e) => { updatePage({ app_name: e.target.value }); }}
         />
       </FieldRow>
@@ -133,7 +135,7 @@ export function buildAppSettingsGroups(page: Page, updatePage: (updates: Partial
           id="app_short_name"
           value={page.app_short_name ?? ""}
           placeholder={app.shortName}
-          maxLength={30}
+          maxLength={APP_IDENTITY_MAX.shortName}
           onChange={(e) => { updatePage({ app_short_name: e.target.value }); }}
         />
       </FieldRow>

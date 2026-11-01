@@ -6,6 +6,7 @@
  */
 import { useMemo, type ReactNode } from "react";
 import { LogOut } from "lucide-react";
+import { resolveAppIdentity } from "@shared/app-identity";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { buildThemeVars } from "@/lib/public/theme-vars";
 import type { OrganizerSession } from "@/lib/public/organizer-api";
@@ -26,7 +27,7 @@ export function ManageLayout({
 }) {
   const text = useManageText();
   const colors = useEffectiveColors(page);
-  const appName = page.app_name || page.title || "App";
+  const appName = resolveAppIdentity(page).name;
   const themeStyle = useMemo(
     () => ({ ...buildThemeVars(colors, { borderRadius: "12px", shadow: "none", fontHeading: "inherit" }), minHeight: "100vh" }),
     [colors],

@@ -20,6 +20,27 @@ const appPluginFields = Object.fromEntries(
   APP_PLUGIN_FIELDS.map((field) => [field, z.boolean().optional()]),
 ) as { [K in AppPluginField]: z.ZodOptional<z.ZodBoolean> };
 
+/** Length bounds of the app identity fields (the editor inputs use the same numbers). */
+export const APP_IDENTITY_MAX = { name: 60, shortName: 30, icon: 2048, color: 64 } as const;
+
+/**
+ * A bounded string that DEGRADES instead of failing. A strict `.max()` would make
+ * `pageSchema` (and `lenientPageSchema`, which extends it) reject the WHOLE page when one
+ * stored value is too long (a direct DB write, an older client without the UI cap, an
+ * import), and a page that fails validation does not load. So an over-long value is cut
+ * to `max` characters (`mode: "truncate"`, for free text such as names) or dropped to
+ * `undefined` (`mode: "drop"`, for values a cut would corrupt: URLs, colours).
+ */
+export const degradingString = (max: number, mode: "truncate" | "drop" = "truncate") =>
+  z
+    .string()
+    .transform((value) => {
+      const chars = Array.from(value); // by code point: never splits a surrogate pair
+      if (chars.length <= max) return value;
+      return mode === "truncate" ? chars.slice(0, max).join("") : undefined;
+    })
+    .optional();
+
 export const pageSchema = z.object({
   // Identity
   id: z.string(),
@@ -355,12 +376,15 @@ export const pageSchema = z.object({
   // the schedule's "today"; unset = reminders off, "today" = the visitor's date.
   // Settings → Time zone.
   app_timezone: z.string().max(64).optional(),
-  app_name: z.string().optional(),
-  app_short_name: z.string().optional(),
-  app_icon: z.string().optional(),
-  app_theme_color: z.string().optional(),
+  // The installed app's identity. Editable by non-admin editors and baked into the
+  // manifest, the iOS meta and the push title, so bounded (APP_IDENTITY_MAX) - but via
+  // degradingString, so an over-long stored value never stops the page from loading.
+  app_name: degradingString(APP_IDENTITY_MAX.name),
+  app_short_name: degradingString(APP_IDENTITY_MAX.shortName),
+  app_icon: degradingString(APP_IDENTITY_MAX.icon, "drop"),
+  app_theme_color: degradingString(APP_IDENTITY_MAX.color, "drop"),
   // Background of the installed app's launch (splash) screen; unset = the page background.
-  app_splash_color: z.string().optional(),
+  app_splash_color: degradingString(APP_IDENTITY_MAX.color, "drop"),
   // Opt-in: every dropdown also lists its parent page as the FIRST option, under the
   // parent's own name (visitors rarely click the parent label itself).
   nav_dropdown_parent_link: z.boolean().optional(),

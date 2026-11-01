@@ -6,7 +6,7 @@
   "path": "src/components/public/social-icons.tsx",
   "purpose": "Social platform icons and link attributes (mailto for the email platform) shared by the full footer (FooterSection) and the compact app-mode footer (AppFooter).",
   "confidence": "verified",
-  "reviewed_hash": "62e67ec0bf9f",
+  "reviewed_hash": "3fe927672ad8",
   "symbols": {
     "getSocialIcon": {
       "purpose": "verified",
@@ -14,6 +14,10 @@
     },
     "socialLinkAnchor": {
       "purpose": "href/target/rel for a social link: mailto: (same tab) for email, else https URL in a new tab.",
+      "confidence": "verified"
+    },
+    "socialPlatformLabel": {
+      "purpose": "Human accessible name of a social link (brand name, or the translated 'Email'), instead of the stored platform id.",
       "confidence": "verified"
     }
   },
@@ -23,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/social-icons.tsx" language="tsx" blast_radius="medium" current_hash="62e67ec0bf9f" review_status="verified">
+<file_context path="src/components/public/social-icons.tsx" language="tsx" blast_radius="medium" current_hash="3fe927672ad8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,6 +36,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] socialPlatformLabel (exported) — Human accessible name of a social link (brand name, or the translated 'Email'), instead of the stored platform id. [verified]
 - [fn] socialLinkAnchor (exported) — href/target/rel for a social link: mailto: (same tab) for email, else https URL in a new tab. [verified]
 - [fn] getSocialIcon (exported) — verified [verified]
 <!-- AUTO:END owns -->
@@ -39,6 +44,8 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -78,7 +85,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/__tests__/app-chrome-labels.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

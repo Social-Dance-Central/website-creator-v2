@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/plugins-group.tsx",
   "purpose": "Build AdvancedPanel's admin-only Plugins PanelGroup (shown in app mode): one ChromeSwitchRow per APP_PLUGINS entry writing the plugin's own Page field.",
   "confidence": "verified",
-  "reviewed_hash": "1a59c97de423",
+  "reviewed_hash": "3f5f7107bb45",
   "symbols": {
     "buildPluginsGroup": {
       "purpose": "Return the Plugins <PanelGroup> (summary '{{count}} on', one switch per plugin, checked = resolveAppPlugins(...).switch, locked ON without a valid backend for needsBackend plugins).",
@@ -14,6 +14,10 @@
     },
     "pluginCopy": {
       "purpose": "A plugin's translated label + help from PLUGIN_COPY.",
+      "confidence": "verified"
+    },
+    "pluginSwitchState": {
+      "purpose": "The one lock rule of a plugin switch (locked = registry needsBackend and backend invalid; disabled = locked and currently off).",
       "confidence": "verified"
     }
   },
@@ -23,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/plugins-group.tsx" language="tsx" blast_radius="medium" current_hash="1a59c97de423" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/plugins-group.tsx" language="tsx" blast_radius="medium" current_hash="3f5f7107bb45" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,6 +37,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] pluginCopy (exported) — A plugin's translated label + help from PLUGIN_COPY. [verified]
+- [fn] pluginSwitchState (exported) — The one lock rule of a plugin switch (locked = registry needsBackend and backend invalid; disabled = locked and currently off). [verified]
 - [fn] buildPluginsGroup (exported) — Return the Plugins <PanelGroup> (summary '{{count}} on', one switch per plugin, checked = resolveAppPlugins(...).switch, locked ON without a valid backend for needsBackend plugins). [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -41,6 +46,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/app-backend.ts::isVapidPublicKey (calls, medium)
 - -> server/shared/app-backend.ts::resolveAppBackendConfig (calls, medium)
+- -> server/shared/app-plugins.ts::appPlugin (calls, medium)
 - -> server/shared/app-plugins.ts::resolveAppPlugins (calls, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
@@ -57,7 +63,9 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

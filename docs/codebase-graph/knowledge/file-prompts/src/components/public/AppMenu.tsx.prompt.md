@@ -6,7 +6,7 @@
   "path": "src/components/public/AppMenu.tsx",
   "purpose": "Render the app-mode home menu: one full-width CTA button per site page / external link, in nav order, in place of the home sections when page.app_mode is on.",
   "confidence": "verified",
-  "reviewed_hash": "693dea9d4975",
+  "reviewed_hash": "00bb8bbfbe2c",
   "symbols": {
     "AppMenu": {
       "purpose": "App-mode home menu component; builds items via buildAppMenuItems(buildNavItems(sections)) and renders each as a CtaButtonView with an anchor from buildCtaAnchorProps.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppMenu.tsx" language="tsx" blast_radius="medium" current_hash="693dea9d4975" review_status="verified">
+<file_context path="src/components/public/AppMenu.tsx" language="tsx" blast_radius="medium" current_hash="00bb8bbfbe2c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,9 +39,13 @@ Mounted only by PublicLanding when `page.app_mode === true` (editor preview, hos
 - -> src/components/public/navigation/build-nav-items.ts::buildNavItems (calls, medium)
 - -> src/components/public/navigation/build-nav-items.ts::buildPageMenuItems (calls, medium)
 - -> src/components/public/PageMenu.tsx::PageMenu (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/components/public/navigation/build-nav-items.ts (imports, medium)
 - -> src/components/public/PageMenu.tsx (imports, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/lib/public/app-config.ts (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -56,7 +60,7 @@ Mounted only by PublicLanding when `page.app_mode === true` (editor preview, hos
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -77,7 +81,7 @@ Mounted only by PublicLanding when `page.app_mode === true` (editor preview, hos
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/__tests__/app-chrome-labels.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Covered through src/components/public/__tests__/PublicLanding.app-mode.test.tsx (menu items, hrefs, external new tab, preview navigation, empty state).

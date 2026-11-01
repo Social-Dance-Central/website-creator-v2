@@ -14,7 +14,7 @@
 import { useEffect, useState } from "react";
 import { Share, X } from "lucide-react";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
-import { t } from "@/lib/public/ui-strings";
+import { t, tf } from "@/lib/public/ui-strings";
 import { readStorageString, writeStorageString } from "@/lib/storage";
 
 export const INSTALL_BANNER_DISMISSED_KEY = "app-install-banner-dismissed";
@@ -123,7 +123,7 @@ export function AppInstallBanner({ appName, iconUrl = "/app-icons/icon-192.png" 
     <div
       data-app-install-banner={platform}
       role="dialog"
-      aria-label={t("installAppTitle", lang).replace("{name}", appName)}
+      aria-label={tf("installAppTitle", lang, { name: appName })}
       className="fixed inset-x-0 bottom-0 z-50 px-3"
       style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
     >
@@ -137,12 +137,12 @@ export function AppInstallBanner({ appName, iconUrl = "/app-icons/icon-192.png" 
           />
         )}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold">{t("installAppTitle", lang).replace("{name}", appName)}</p>
+          <p className="truncate text-sm font-bold">{tf("installAppTitle", lang, { name: appName })}</p>
           <p className="text-xs text-muted-foreground">
             {platform === "ios" ? (
               <>
                 {beforeShare}
-                <Share className="mx-0.5 inline h-3.5 w-3.5 align-[-2px]" aria-label="Share" />
+                <Share className="mx-0.5 inline h-3.5 w-3.5 align-[-2px]" aria-label={t("appShareIcon", lang)} />
                 {afterShare}
               </>
             ) : (

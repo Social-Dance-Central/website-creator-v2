@@ -38,6 +38,7 @@ import { PanelGroup, PanelEyebrow } from "@/components/editor/shared/PanelGroup"
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { i18nextEditor } from "@/i18n/i18n";
 import { useAuthStore } from "@/store/auth-store";
+import { resolveAppIdentity } from "@shared/app-identity";
 import { classifySupabaseKey, isPublicAnonKey, isVapidPublicKey, parseAppBackendUrl, parsePublishedAppUrl } from "@shared/app-backend";
 import { withFirstOrganizer } from "@/lib/editor/app-backend-setup";
 import { SIGN_IN_EMAIL_SMTP, signInCodeEmail, signInSenderName } from "@/lib/editor/app-backend-email";
@@ -195,7 +196,7 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
           : t("Creates the tables with row-level security. Edit the last line to add the first organizer's email.")}
       </PanelNote>
 
-      <SignInEmailSetup appName={page.app_name || page.title || ""} />
+      <SignInEmailSetup appName={resolveAppIdentity(page).name} />
 
       <PanelEyebrow>{t("Connection (public)")}</PanelEyebrow>
       <FieldRow label={t("Project URL")} help={t("Supabase → Project Settings → API.")} error={urlError(urlDraft)}>

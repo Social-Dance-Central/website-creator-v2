@@ -52,13 +52,14 @@ export function AddSectionDialog({
               types.filter(
                 (st) =>
                   !q ||
-                  st.label.toLowerCase().includes(q) ||
-                  st.description.toLowerCase().includes(q),
+                  t(st.label).toLowerCase().includes(q) ||
+                  t(st.description).toLowerCase().includes(q) ||
+                  st.label.toLowerCase().includes(q),
               ),
             ] as const,
         )
         .filter(([, types]) => types.length > 0),
-    [q, appMode, plugins],
+    [q, appMode, plugins, t],
   );
 
   const close = (v: boolean) => {
@@ -96,7 +97,7 @@ export function AddSectionDialog({
           {groups.map(([category, types]) => (
             <div key={category}>
               <p className="mb-2 text-[10.5px] font-bold tracking-wide text-chrome-ink-3 uppercase">
-                {category}
+                {t(category)}
               </p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {types.map((st) => {
@@ -116,10 +117,10 @@ export function AddSectionDialog({
                         <Icon className="size-3.5" strokeWidth={1.75} />
                       </span>
                       <span className="text-[11.5px] font-semibold text-chrome-ink">
-                        {st.label}
+                        {t(st.label)}
                       </span>
                       <span className="text-[10.5px] leading-tight text-chrome-ink-3">
-                        {st.description}
+                        {t(st.description)}
                       </span>
                     </button>
                   );

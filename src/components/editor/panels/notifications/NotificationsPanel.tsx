@@ -42,7 +42,6 @@ import { useAuthStore } from "@/store/auth-store";
 import { appPlugin, resolveAppPlugins, type AppPluginId } from "@/lib/public/app-plugins";
 import {
   MAX_CODES_PER_BATCH,
-  OrganizerApiError,
   createOrganizerApi,
   type OrganizerApi,
   type OrganizerSession,
@@ -50,7 +49,9 @@ import {
 } from "@/lib/public/organizer-api";
 import { batchFileName, buildCodesCsv, buildPrintSheetHtml, parsePrintBaseUrl } from "@/lib/editor/wristband-print";
 import { isVapidPublicKey, resolveAppBackendConfig } from "@shared/app-backend";
-import { Compose, History, Subscribers, forgetLegacyTrustedOrigins, resolveSendTarget, subscribersSummary, useAnnouncements } from "./Announcements";
+import { resolveAppIdentity } from "@shared/app-identity";
+import { pluginSwitchState } from "../advanced/plugins-group";
+import { Compose, History, describeError, Subscribers, forgetLegacyTrustedOrigins, resolveSendTarget, subscribersSummary, useAnnouncements } from "./Announcements";
 import type { Page } from "@/types";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 
@@ -61,10 +62,6 @@ export interface NotificationsPanelProps {
   updatePage: (updates: Partial<Page>) => void;
   /** Test seam: a client for the page's festival project is the default. */
   api?: OrganizerApi | null;
-}
-
-function describeError(error: unknown, fallback: string): string {
-  return error instanceof OrganizerApiError || error instanceof Error ? error.message || fallback : fallback;
 }
 
 function download(name: string, type: string, text: string): void {
@@ -115,9 +112,8 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
     checked: plugins[id].switch,
     onChange: (checked: boolean) => { updatePage({ [appPlugin(id).field]: checked }); },
     label,
-    // A plugin that is already on can always be switched off, even when the backend
-    // settings later became invalid; only switching ON needs a valid backend.
-    disabled: (!backend && !plugins[id].switch) || !isAdmin,
+    // The shared lock rule (a plugin already on can always be switched off); admin-only on top.
+    disabled: pluginSwitchState(id, { backendOk: backend !== null, switchedOn: plugins[id].switch }).disabled || !isAdmin,
   });
   const lockNote = !backend
     ? t("Set up the app backend first (Admin → App backend).")
@@ -439,7 +435,7 @@ function CodeLists({ api, page }: { api: OrganizerApi; page: Page }) {
     // Open the tab inside the click (popup blockers), fill it once the QR codes are drawn.
     const tab = window.open("", "_blank");
     try {
-      const html = await buildPrintSheetHtml(batch.codes, { title: `${page.app_name || page.title || ""} · ${batch.name}`.replace(/^ · /, "") });
+      const html = await buildPrintSheetHtml(batch.codes, { title: `${resolveAppIdentity(page).name} · ${batch.name}` });
       if (tab) tab.location.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
       else download(batchFileName(batch.name, "html"), "text/html", html);
     } catch (err) {
