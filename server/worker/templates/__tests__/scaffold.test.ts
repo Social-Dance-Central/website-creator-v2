@@ -121,7 +121,8 @@ interface GeneratedFormLimiter {
 
 function loadGeneratedFormLimiter(js: string): GeneratedFormLimiter {
   const start = js.indexOf("const FORM_WINDOW_MS");
-  const end = js.indexOf('app.post("/api/v1/submit-form"');
+  // The limiter block ends where the route's body parser (express.json) begins.
+  const end = js.indexOf("const FORM_BODY_LIMIT");
   if (start < 0 || end < 0) throw new Error("Generated form limiter not found");
 
   return runInNewContext(

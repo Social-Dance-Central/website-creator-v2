@@ -4,7 +4,11 @@
 -- page_settings directly over PostgREST must not be able to change app mode, a
 -- plugin switch or the festival app backend; admins and the service role (the
 -- collab projection / worker, auth.uid() NULL) can; every other setting stays
--- writable by owners and editors.
+-- writable by owners and editors. The trigger does not cover DELETE, so the
+-- client roles have no DELETE/TRUNCATE on page_settings at all
+-- (20261101150500_page_settings_revoke_client_delete.sql, re-audit N1): a
+-- non-admin cannot delete the row and re-insert it empty; deleting the page
+-- still cascades.
 --
 -- Self-contained (own BEGIN/ROLLBACK + inline RAISE assertions), following
 -- clone-page.sql: fixtures are seeded as the bootstrap superuser, writes run under
@@ -40,6 +44,32 @@ BEGIN
   EXECUTE statement;
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 1 THEN RAISE EXCEPTION '%: expected 1 updated row, got %', label, n; END IF;
+END;
+$$;
+
+-- Run `statement` and require a table-privilege denial (DELETE is revoked from
+-- the client roles, 20261101150500), not the trigger, not an RLS no-op, not success.
+CREATE FUNCTION admin_fields_test.expect_privilege_denied(statement text, label text)
+RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  BEGIN
+    EXECUTE statement;
+  EXCEPTION WHEN insufficient_privilege THEN
+    IF SQLERRM LIKE 'permission denied for table page_settings%' THEN RETURN; END IF;
+    RAISE EXCEPTION '%: expected a page_settings privilege denial, got 42501 "%"', label, SQLERRM;
+  END;
+  RAISE EXCEPTION '%: statement was allowed', label;
+END;
+$$;
+
+-- Run a DELETE and require it to have removed exactly one row.
+CREATE FUNCTION admin_fields_test.expect_deleted(statement text, label text)
+RETURNS void LANGUAGE plpgsql AS $$
+DECLARE n integer;
+BEGIN
+  EXECUTE statement;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION '%: expected 1 deleted row, got %', label, n; END IF;
 END;
 $$;
 
@@ -131,8 +161,23 @@ $q$, 'owner changes non-admin settings');
 INSERT INTO public.page_settings(page_id, settings)
 VALUES ('a2000000-0000-4000-8000-000000000002', '{}');
 
--- Moving the configured row onto another page counts as a new row.
+-- SEC-PUB-1: deleting the row (then re-inserting `{}`) is not a way around the
+-- trigger. The owner cannot DELETE their settings row at all.
+SELECT admin_fields_test.expect_privilege_denied($q$
+  DELETE FROM public.page_settings WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
+$q$, 'owner deletes the configured settings row');
+SELECT admin_fields_test.expect_privilege_denied($q$
+  DELETE FROM public.page_settings WHERE page_id = 'a2000000-0000-4000-8000-000000000002'
+$q$, 'owner deletes an unconfigured settings row');
+SELECT admin_fields_test.expect_privilege_denied($q$
+  TRUNCATE public.page_settings
+$q$, 'owner truncates page_settings');
+
+-- Moving the configured row onto another page counts as a new row. Free page 2's
+-- slot first (as the trusted seed role) so only the trigger can stop the move.
+RESET ROLE;
 DELETE FROM public.page_settings WHERE page_id = 'a2000000-0000-4000-8000-000000000002';
+SET LOCAL ROLE authenticated;
 SELECT admin_fields_test.expect_trigger_denied($q$
   UPDATE public.page_settings SET page_id = 'a2000000-0000-4000-8000-000000000002'
    WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
@@ -158,6 +203,9 @@ SELECT admin_fields_test.expect_updated($q$
   UPDATE public.page_settings SET settings = settings || '{"marker":"editor"}'
    WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
 $q$, 'editor changes a non-admin setting');
+SELECT admin_fields_test.expect_privilege_denied($q$
+  DELETE FROM public.page_settings WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
+$q$, 'editor deletes the configured settings row');
 
 ---------------------------------------------------------------------------
 -- Admin.
@@ -172,6 +220,11 @@ SELECT admin_fields_test.expect_updated($q$
   UPDATE public.page_settings SET settings = settings || '{"app_published_url":"https://app.festival.example"}'
    WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
 $q$, 'admin sets the published app address');
+-- Admins sign in as `authenticated` too, so a bare DELETE of the row is denied for
+-- them as well (nothing in the app needs it: deleting the page cascades, below).
+SELECT admin_fields_test.expect_privilege_denied($q$
+  DELETE FROM public.page_settings WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
+$q$, 'admin deletes the configured settings row');
 RESET ROLE;
 
 ---------------------------------------------------------------------------
@@ -183,7 +236,48 @@ SELECT admin_fields_test.expect_updated($q$
   UPDATE public.page_settings SET settings = settings || '{"app_mode":false,"app_backend_anon_key":"rotated"}'
    WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
 $q$, 'service role changes admin-only keys');
+-- The service role keeps DELETE (and creates page 2's row for the cascade check).
+INSERT INTO public.page_settings(page_id, settings)
+VALUES ('a2000000-0000-4000-8000-000000000002', '{"marker":"service"}');
+SELECT admin_fields_test.expect_deleted($q$
+  DELETE FROM public.page_settings WHERE page_id = 'a2000000-0000-4000-8000-000000000002'
+$q$, 'service role deletes a settings row');
+INSERT INTO public.page_settings(page_id, settings)
+VALUES ('a2000000-0000-4000-8000-000000000002', '{"marker":"cascade","app_mode":true}');
 RESET ROLE;
+
+---------------------------------------------------------------------------
+-- Deleting a page still removes its settings row: the pages_v2 FK cascade runs
+-- as the table owner, not with the (revoked) DELETE privilege of the caller.
+---------------------------------------------------------------------------
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000001', true);
+SELECT admin_fields_test.expect_deleted($q$
+  DELETE FROM public.pages_v2 WHERE id = 'a2000000-0000-4000-8000-000000000002'
+$q$, 'owner deletes their page');
+RESET ROLE;
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.page_settings
+              WHERE page_id = 'a2000000-0000-4000-8000-000000000002') THEN
+    RAISE EXCEPTION 'page delete did not cascade to page_settings';
+  END IF;
+END $$;
+
+-- The grants themselves: no client role may DELETE or TRUNCATE page_settings;
+-- the service role still may.
+DO $$
+BEGIN
+  IF has_table_privilege('authenticated', 'public.page_settings', 'DELETE')
+     OR has_table_privilege('anon', 'public.page_settings', 'DELETE')
+     OR has_table_privilege('authenticated', 'public.page_settings', 'TRUNCATE')
+     OR has_table_privilege('anon', 'public.page_settings', 'TRUNCATE') THEN
+    RAISE EXCEPTION 'anon/authenticated must not be able to DELETE or TRUNCATE page_settings';
+  END IF;
+  IF NOT has_table_privilege('service_role', 'public.page_settings', 'DELETE') THEN
+    RAISE EXCEPTION 'service_role must keep DELETE on page_settings';
+  END IF;
+END $$;
 
 -- Final state: only the allowed writes landed.
 DO $$

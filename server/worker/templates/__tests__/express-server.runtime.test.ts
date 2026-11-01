@@ -415,6 +415,79 @@ describe("express-server runtime: /api/v1/submit-form", () => {
   });
 });
 
+// ── request bodies (re-audit N3 / SEC-PUB-2) ─────────────────────────────────
+// server.js has no global body parser: only POST /api/v1/submit-form reads a body,
+// through a small JSON parser mounted AFTER its per-IP limiter.
+
+describe("express-server runtime: request bodies", () => {
+  const formConfigs = {
+    s1: { notificationEmail: "owner@example.com", formTitle: "Contact", fields: [{ id: "name", label: "Name", required: true }, { id: "message", label: "Message", required: false }] },
+  };
+  const FORM_BODY_LIMIT_BYTES = 64 * 1024;
+  const malformed = (bytes: number): string => `{"x":"${"a".repeat(bytes)}`; // never closes: invalid JSON
+  const postRaw = (site: Site, url: string, body: string, ip: string) =>
+    site.api.post(url).set("Content-Type", "application/json").set("X-Forwarded-For", ip).send(body);
+
+  it("never reads a body outside the form route: a large malformed JSON POST anywhere else is a plain 404", async () => {
+    const site = await startSite({ recipients: ["owner@example.com"], formConfigs });
+    // 1 MB of invalid JSON: a global parser answered 400 (parse failure) here.
+    for (const url of ["/anything", "/api/health", "/api/v1/unknown"]) {
+      const res = await postRaw(site, url, malformed(1024 * 1024), "203.0.113.40");
+      expect(res.status, url).toBe(404);
+      expect(res.text, url).not.toMatch(/SyntaxError|too large/i);
+    }
+    // Over the old 10 MB global limit: a global parser answered 413 here.
+    expect((await postRaw(site, "/anything", malformed(11 * 1024 * 1024), "203.0.113.40")).status).toBe(404);
+    expect(site.calls).toHaveLength(0);
+  });
+
+  it("caps the form body at 64 kB (413, as JSON) and answers malformed JSON with a JSON 400", async () => {
+    const site = await startSite({ recipients: ["owner@example.com"], formConfigs, env: { RESEND_API_KEY: "re_test" }, handler: () => json({ id: "m1" }) });
+    const tooLarge = await site.api.post("/api/v1/submit-form").set("X-Forwarded-For", "203.0.113.41")
+      .send({ sectionId: "s1", formData: { name: "x", message: "m".repeat(FORM_BODY_LIMIT_BYTES) } });
+    expect(tooLarge.status).toBe(413);
+    expect(tooLarge.body).toEqual({ error: "Form submission too large" });
+    const bad = await postRaw(site, "/api/v1/submit-form", "{not json", "203.0.113.42");
+    expect(bad.status).toBe(400);
+    expect(bad.body).toEqual({ error: "Invalid request body" });
+    expect(site.calls).toHaveLength(0);
+    // A real submission with a long message (well under the cap) still goes out.
+    const ok = await site.api.post("/api/v1/submit-form").set("X-Forwarded-For", "203.0.113.43")
+      .send({ sectionId: "s1", formData: { name: "Ana", message: "m".repeat(10_000) } });
+    expect(ok.status).toBe(200);
+    expect(ok.body).toEqual({ success: true });
+    expect(site.calls).toHaveLength(1);
+  });
+
+  it("rejects a client over its form budget BEFORE parsing its body (429, not 400/413)", async () => {
+    const site = await startSite({ recipients: ["owner@example.com"], formConfigs, env: { RESEND_API_KEY: "re_test" }, handler: () => json({}) });
+    for (let i = 0; i < 5; i += 1) {
+      expect((await site.api.post("/api/v1/submit-form").set("X-Forwarded-For", "203.0.113.44").send({ sectionId: "s1", formData: { name: "x" } })).status).toBe(200);
+    }
+    const malformedBody = await postRaw(site, "/api/v1/submit-form", "{not json", "203.0.113.44");
+    expect(malformedBody.status).toBe(429);
+    expect(malformedBody.body).toEqual({ error: "Too many form submissions" });
+    expect((await postRaw(site, "/api/v1/submit-form", malformed(FORM_BODY_LIMIT_BYTES * 2), "203.0.113.44")).status).toBe(429);
+  });
+
+  it("the organizer push endpoints read no body: any payload (even malformed) still dispatches and prunes", async () => {
+    const organizer: Handler = ({ url, method }) => {
+      if (url.endsWith("/rest/v1/rpc/is_app_organizer")) return json(true);
+      if (url.includes("/rest/v1/announcements?select=")) return json([]);
+      if (url.includes("/rest/v1/push_subscriptions?failed_count=gte.2") && method === "DELETE") return json([]);
+      if (url.includes("/rest/v1/push_subscriptions?select=id") && method === "GET") return json([], 200, { "content-range": "*/0" });
+      return json({}, 500);
+    };
+    const site = await startSite({ appBackend: BACKEND, env: { ...SECRETS }, handler: organizer });
+    const dispatch = await postRaw(site, "/api/v1/announcements/dispatch", malformed(1024), "203.0.113.45").set("Authorization", "Bearer organizer");
+    expect(dispatch.status).toBe(200);
+    expect(dispatch.body).toMatchObject({ ok: true });
+    const prune = await postRaw(site, "/api/v1/push/prune", malformed(1024), "203.0.113.45").set("Authorization", "Bearer organizer");
+    expect(prune.status).toBe(200);
+    expect(prune.body).toMatchObject({ ok: true });
+  });
+});
+
 // ── /api/live-scores ──────────────────────────────────────────────────────────
 
 describe("express-server runtime: /api/live-scores", () => {
