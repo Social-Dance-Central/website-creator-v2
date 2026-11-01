@@ -20,7 +20,7 @@
     "start:worker": "LD_PRELOAD=libjemalloc.so.2 MALLOC_CONF=background_thread:true,narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0 MALLOC_ARENA_MAX=2 NODE_ENV=production node --import ./server-dist/worker/instrument.js server-dist/worker/index.js",
     "start:collab": "NODE_ENV=production node --import ./server-dist/collab/instrument.js server-dist/collab/index.js",
     "start:all": "NODE_ENV=production node server/start-all.mjs",
-    "build": "NODE_ENV=production vite build && tsc -p tsconfig.server.json && cp server/worker/templates/prerender.mjs server-dist/worker/templates/prerender.mjs && cp server/worker/templates/express-server.mjs server-dist/worker/templates/express-server.mjs",
+    "build": "NODE_ENV=production vite build && tsc -p tsconfig.server.json && cp server/worker/templates/prerender.mjs server-dist/worker/templates/prerender.mjs && mkdir -p server-dist/worker/templates/server && cp server/worker/templates/server/*.mjs server-dist/worker/templates/server/",
     "i18n:extract": "i18next",
     "i18n:check": "i18next --fail-on-update && node scripts/check-i18n-complete.mjs",
     "lint": "eslint .",

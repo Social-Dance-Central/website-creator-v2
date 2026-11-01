@@ -1,0 +1,31 @@
+{
+  // Type-checks the exported site's server.js template modules
+  // (server/worker/templates/server/*.mjs: `// @ts-check` + JSDoc). Check-only:
+  // generateServerJs() (server/worker/templates/scaffold.ts) assembles them into the
+  // ONE untyped server.js every export ships, so nothing here is ever emitted.
+  // Its own small project (not tsconfig.server*.json) because it needs allowJs/checkJs
+  // and the export's runtime, not the editor's: Node + express (typed by @types/express;
+  // the export pins express 4, whose API this template sticks to) + web-push (not an
+  // editor dependency: server/worker/templates/server/web-push.d.ts).
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.server-template.tsbuildinfo",
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    // The parts defensively read `error && error.name` on whatever was thrown.
+    "useUnknownInCatchVariables": false,
+    // Not noUncheckedIndexedAccess: plain JS has no `!`, so every guarded index would
+    // need a runtime change to the shipped program (or a cast) just to satisfy tsc.
+    "noUnusedLocals": true,
+    // Not noUnusedParameters: Express handlers take (req, res, next) positionally.
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["server/worker/templates/server"]
+}

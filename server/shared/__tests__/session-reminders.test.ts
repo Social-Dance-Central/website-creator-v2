@@ -124,7 +124,7 @@ describe("bookmark keys", () => {
   it("matches the schema-7 CHECK and the app server's copy", () => {
     const migration = readFileSync(join(process.cwd(), "supabase-app/migrations/0007_session_reminders.sql"), "utf8");
     const inSql = /session_id ~ '([^']+)'/.exec(migration)?.[1];
-    const template = readFileSync(join(process.cwd(), "server/worker/templates/express-server.mjs"), "utf8");
+    const template = readFileSync(join(process.cwd(), "server/worker/templates/server/reminders.mjs"), "utf8");
     const inServer = /const REMINDER_KEY_RE = \/(.+)\/;/.exec(template)?.[1];
     const unescapeSlashes = (source: string | undefined) => (source ?? "").replace(/\\\//g, "/");
     expect(inSql).toBeTruthy();

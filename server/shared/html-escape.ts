@@ -4,8 +4,9 @@
  * scaffold generator, the web routes and the exported site's `src/lib/public/*` code can all use it
  * (browser/export-safe: allow-listed in `eslint.config.js`, listed in `EXPORT_MANIFEST.sharedRegistryFiles`).
  *
- * `express-server.mjs` is an untyped template shipped verbatim into customer sites, so it keeps ONE
- * inline copy of this function; `server/shared/__tests__/html-escape.test.ts` pins the two together.
+ * The exported site's server.js (assembled from `server/worker/templates/server/*.mjs`) is a
+ * standalone program that cannot import it, so it keeps ONE inline copy of this function (in
+ * `forms.mjs`); `server/shared/__tests__/html-escape.test.ts` pins the two together.
  */
 
 /** Escape `& < > " '` so a value can sit in HTML text or in a quoted attribute. */

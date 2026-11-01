@@ -338,6 +338,20 @@ published app (server.js, sw.js, the reminder plan, the client) gates on `ready`
   `.js` suffix happily and `tsconfig.server.json` adds `noUncheckedIndexedAccess`, so a change can
   pass the whole test suite and still fail the Railway deploy build. `npm run typecheck` covers both app and server without emitting JavaScript;
   `npm run build` also validates the production bundles and server output.
+- **The exported site's `server.js` is written as typed template modules.** One module per subsystem
+  lives in `server/worker/templates/server/*.mjs` (core, forms, live-scores, app-backend-health,
+  push, reminders, wristband-profile). Each file has `// @ts-check` and JSDoc, with shared types in
+  `types.d.ts`, and `tsconfig.server-template.json` checks them in `npm run typecheck`.
+  `assembleServerTemplate()` (`scaffold.ts`) joins them into ONE standalone program, in
+  `SERVER_TEMPLATE_PARTS` order, so all the modules share one top-level scope. The assembler drops
+  three kinds of line: module headers (sibling imports, `@import`), the `export ` keyword at the start
+  of a line, and type-only lines (a one-line `/** @type … */` / `/** @param … */` comment or a
+  `// @ts-expect-error <why>`). Always put a type on a line of its own. The full contract is in the
+  header of `core.mjs`. `server-js-snapshot.test.ts` pins the program byte for byte. If you mean to
+  change what customer sites run, re-record it with `-u` and review the diff.
+  `express-server.runtime.test.ts` covers behaviour. So do the block tests (`app-backend-health`,
+  `app-push`, `wristband-profile`), which cut their `// ---<NAME>_START---` … `_END---` block out of
+  the assembled program (`EXPRESS_SERVER_TEMPLATE`).
 - Add or update tests with behavioral changes.
 - Keep current architecture documentation separate from completed implementation history.
 

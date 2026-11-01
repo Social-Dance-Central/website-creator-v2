@@ -49,7 +49,7 @@ describe("wristband id pattern parity (TS, SQL, server template)", () => {
   });
 
   it("the exported server template validates ids with the same pattern and alphabet", () => {
-    const src = read("server/worker/templates/express-server.mjs");
+    const src = read("server/worker/templates/server/wristband-profile.mjs");
     const patterns = jsPatterns(src);
     expect(patterns.length).toBeGreaterThanOrEqual(1);
     for (const p of patterns) expect(p).toBe(expected);

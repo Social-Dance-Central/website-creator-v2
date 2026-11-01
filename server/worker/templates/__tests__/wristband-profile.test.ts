@@ -1,19 +1,20 @@
 // @vitest-environment node
 /**
  * Behaviour of the published app's wristband profile page (`/<wristband id>`). The
- * lookup + renderer are lifted verbatim out of express-server.mjs (between its
+ * lookup + renderer are lifted verbatim out of the assembled server.js (between its
  * WRISTBAND_PROFILE markers) and run with a mocked fetch, so these tests exercise
  * the exact code every exported server.js ships.
  */
 import { describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
+import { EXPRESS_SERVER_TEMPLATE } from "../scaffold.js";
 
 interface Profile { name: string; photoUrl: string; bio: string; instagram: string; website: string }
 type Lookup = (config: object, id: string, deps: { fetch: typeof fetch }) => Promise<{ status: "ok" | "none" | "error"; profile?: Profile; http?: number }>;
 type Render = (page: object, state: "ok" | "none" | "error", profile: Profile | null, id: string) => string;
 type Normalize = (raw: unknown) => string;
 
-const template = readFileSync(new URL("../express-server.mjs", import.meta.url), "utf8");
+// Cut from the assembled server.js (../server/wristband-profile.mjs; escapeHtml: ../server/forms.mjs).
+const template = EXPRESS_SERVER_TEMPLATE;
 const start = template.indexOf("// ---WRISTBAND_PROFILE_START---");
 const end = template.indexOf("// ---WRISTBAND_PROFILE_END---");
 // The renderer shares the template's single module-level `escapeHtml` (lifted verbatim, too).

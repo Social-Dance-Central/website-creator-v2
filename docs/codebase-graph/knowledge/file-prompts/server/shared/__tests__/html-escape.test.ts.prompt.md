@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - server/shared/html-escape.ts
+- server/worker/templates/scaffold.ts
 <!-- AUTO:END covers -->
 </covers>
 
