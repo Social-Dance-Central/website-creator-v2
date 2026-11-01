@@ -106,6 +106,7 @@
 - <- src/lib/editor/schedule-poster.ts::TRACK_FONT (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::layoutStory (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::renderStoryImage (calls, medium)
+- <- src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
 - <- src/lib/editor/schedule-poster.ts (imports, medium)
 - <- src/lib/public/schedule-share-image.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -130,9 +131,13 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/sections/__tests__/SectionRenderer.extra.test.tsx
+- src/components/public/sections/schedule/__tests__/ScheduleSection.test.tsx
+- src/lib/editor/__tests__/schedule-poster.golden.test.ts
 - src/lib/editor/__tests__/schedule-poster.test.ts
 - src/lib/public/__tests__/schedule-canvas.paint.test.ts
 - src/lib/public/__tests__/schedule-canvas.test.ts
+- src/lib/public/__tests__/schedule-share-image.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

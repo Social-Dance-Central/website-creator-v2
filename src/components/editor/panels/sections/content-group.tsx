@@ -62,7 +62,7 @@ export function buildContentGroup({
           hidden_location: s.hidden_location,
           show: s.show,
         }))}
-        schedule={section.type === "session_list" ? scheduleFromSections(page.sections, { teams: resolveAppConfig(page).teams }) : undefined}
+        schedule={section.type === "session_list" ? scheduleFromSections(page.sections, resolveAppConfig(page)) : undefined}
       />
     </PanelGroup>
   );

@@ -33,24 +33,11 @@ import { getSocialIcon } from "@/components/public/social-icons";
 import { teamColor, glow, neonGlowStyle } from "@/lib/public/festival-style";
 import {
   ALL_ROOMS,
-  columnCount,
   dayTabParts,
-  filterSessions,
-  blockColumns,
-  blockTime,
-  groupBlocks,
-  groupRows,
-  ROW_STAGGER_MAX_MINUTES,
-  ROW_END_GAP_MAX_MINUTES,
-  roomColumn,
-  rowEndGapMinutes,
-  rowOffsetMinutes,
-  rowRiseMinutes,
   initialDayId,
   sessionArtists,
   sessionPlace,
   sessionTime,
-  sessionsForDay,
   type PublicSchedule,
   type PublicScheduleArtist,
   type PublicScheduleCategory,
@@ -58,9 +45,10 @@ import {
   type PublicScheduleTeam,
   type PublicScheduleSession,
 } from "@/lib/public/schedule";
+import { categoryColour, planScheduleDay, type ScheduleDayPlanOptions } from "@/lib/public/schedule-plan";
 
 interface ScheduleSectionProps {
-  /** Normalized by `toSchedule` at the SectionRenderer boundary. */
+  /** Built by `scheduleFromContent` (memoized) at the SectionRenderer boundary. */
   schedule: PublicSchedule;
   /** Scopes the visitor's bookmarks to this schedule. */
   sectionId: string;
@@ -70,8 +58,6 @@ interface ScheduleSectionProps {
   shareImages?: StoryImageSources;
   /** Show the first-visit "Plan your schedule!" popup (public pages only — never the editor preview). */
   tutorial?: boolean;
-  /** The festival's IANA time zone (`app_timezone`): "today" is its date there; unset → the visitor's date. */
-  timeZone?: string;
 }
 
 /** Set when the dismissal could not be stored (private mode): don't nag again this session. */
@@ -91,7 +77,15 @@ const READABLE_SHADOW = "0 1px 3px rgb(0 0 0 / 0.55)";
 /** The inline "My schedule" pill (body font, like the day tabs). */
 const PILL = "flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors";
 const GLOW_SHADOW = "0 0 24px color-mix(in srgb, var(--glow-color) 35%, transparent)";
-const FALLBACK_CATEGORY_COLOR = "var(--primary)";
+/**
+ * The grid's plan options: track headers read from any row of a track block, and
+ * uncoloured sessions on the theme's primary (the poster differs on both — see
+ * `schedule-plan.ts`).
+ */
+const GRID_PLAN: Pick<ScheduleDayPlanOptions, "trackHeaders" | "fallbackColour"> = {
+  trackHeaders: "any-row",
+  fallbackColour: "var(--primary)",
+};
 
 /**
  * Vertical misalignment per minute: a card that starts after its row sits that
@@ -107,7 +101,7 @@ function gridColumns(count: number) {
 }
 
 function categoryColor(category: PublicScheduleCategory | undefined): string {
-  return category?.color ?? FALLBACK_CATEGORY_COLOR;
+  return categoryColour(category, GRID_PLAN);
 }
 
 /** Uncoloured tag background: translucent ink on category cards; on team cards (artwork
@@ -266,6 +260,8 @@ interface SessionCardProps {
   session: PublicScheduleSession;
   /** Artist photos for this session (sessionArtists). */
   photos: PublicScheduleArtist[];
+  /** Card colour without a team: the category's, else the grid's fallback. */
+  colour: string;
   category: PublicScheduleCategory | undefined;
   level: PublicScheduleLevel | undefined;
   team: PublicScheduleTeam | undefined;
@@ -284,7 +280,7 @@ interface SessionCardProps {
 /** The bookmarked ring (original app: ring-2 ring-primary ring-offset-2), as a box-shadow so it composes with the team glow. */
 const BOOKMARK_RING = "0 0 0 2px var(--background), 0 0 0 4px var(--primary)";
 
-function SessionCard({ session, photos, category, level, team, teamGlow, compact, showTime, room, bookmarked, editing = false, onOpen }: SessionCardProps) {
+function SessionCard({ session, photos, colour, category, level, team, teamGlow, compact, showTime, room, bookmarked, editing = false, onOpen }: SessionCardProps) {
   const time = sessionTime(session);
   const heading = session.artists || session.title;
   const subtitle = session.artists ? session.title : "";
@@ -309,7 +305,7 @@ function SessionCard({ session, photos, category, level, team, teamGlow, compact
       style={{
         ...(team
           ? { borderColor: teamColor(team) }
-          : { backgroundColor: categoryColor(category) }),
+          : { backgroundColor: colour }),
         boxShadow: [bookmarked && BOOKMARK_RING, team && teamGlow && glow(teamColor(team), 16, 33)].filter(Boolean).join(", ") || undefined,
       }}
     >
@@ -510,8 +506,8 @@ function NoMatch() {
   );
 }
 
-export default function ScheduleSection({ schedule, sectionId, shareEyebrow = "", shareImages, tutorial = false, timeZone }: ScheduleSectionProps) {
-  const { days, rooms, categories, levels, enableBookmarks } = schedule;
+export default function ScheduleSection({ schedule, sectionId, shareEyebrow = "", shareImages, tutorial = false }: ScheduleSectionProps) {
+  const { days, categories, levels, enableBookmarks, timeZone } = schedule;
   // undefined = no tab chosen yet → the first day. That is what the publish-time
   // prerender shows, so the hydrating render must show it too; today's festival day
   // is picked after mount (before paint), never during render.
@@ -605,36 +601,33 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
   const editing = inHeader && mode === "edit";
 
   const day = days.find((d) => d.id === selectedDayId) ?? days[0];
-  const allDaySessions = useMemo(
-    () => (day ? sessionsForDay(schedule.sessions, day.id) : []),
-    [schedule.sessions, day],
-  );
   // Each dropdown shows only while it has options; a stale choice (the level was deleted) is ignored.
   const levelOptions = schedule.showFilters ? levels.filter((l) => l.label.trim()) : [];
   const categoryOptions = schedule.showFilters ? categories.filter((c) => c.label.trim()) : [];
   const activeLevel = levelOptions.some((l) => l.id === levelFilter) ? levelFilter : "";
   const activeCategory = categoryOptions.some((c) => c.id === categoryFilter) ? categoryFilter : "";
   const filtering = activeLevel !== "" || activeCategory !== "";
-  const daySessions = useMemo(
-    () => filterSessions(allDaySessions, { levelId: activeLevel || undefined, categoryId: activeCategory || undefined }),
-    [allDaySessions, activeLevel, activeCategory],
+  // The day's blocks → rows → cards (stagger, chained blocks, offsets, end gaps, labels,
+  // track headers, colours): the plan shared with the admin's poster.
+  const dayId = day?.id;
+  const plan = useMemo(
+    () => (dayId === undefined
+      ? undefined
+      : planScheduleDay(schedule, dayId, {
+        ...GRID_PLAN,
+        filters: { levelId: activeLevel || undefined, categoryId: activeCategory || undefined },
+      })),
+    [schedule, dayId, activeLevel, activeCategory],
   );
-  // Sessions starting within 30 min of a running row share it (parallel workshops), their cards offset by the gap.
-  const rows = useMemo(
-    () => groupRows(daySessions, rooms, { staggerMinutes: ROW_STAGGER_MAX_MINUTES }),
-    [daySessions, rooms],
-  );
-  // Overlapping staggered rows chain into a block that reads as one continuous timeline under one time span.
-  const blocks = useMemo(() => groupBlocks(rows), [rows]);
   const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
   const levelById = useMemo(() => new Map(levels.map((l) => [l.id, l])), [levels]);
   const teamById = useMemo(() => new Map(schedule.teams.map((f) => [f.id, f])), [schedule.teams]);
 
-  if (!day) {
+  if (!day || !plan) {
     return <p className="text-muted-foreground">No schedule added yet</p>;
   }
 
-  const roomCount = columnCount(daySessions, rooms);
+  const { sessions: daySessions, columnCount: roomCount, blocks } = plan;
   const openedSession = schedule.sessions.find((s) => s.id === openSessionId) ?? null;
   const legend = categories.filter((c) => !c.hideInLegend && c.label.trim());
   const showMySchedule = enableBookmarks && mySchedule;
@@ -776,6 +769,7 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
                 <SessionCard
                   session={session}
                   photos={sessionArtists(session, schedule)}
+                  colour={categoryColor(categoryOf(session))}
                   category={categoryOf(session)}
                   level={levelOf(session)}
                   team={teamOf(session)}
@@ -802,108 +796,90 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
           )}
 
           <div className="space-y-4">
-            {blocks.map((block, b) => {
-              const columns = blockColumns(block, rooms);
-              const cols = columns.length;
-              const startsTrackBlock =
-                block.some((row) => row.items.some((s) => s.track)) && !blocks[b - 1]?.some((row) => row.items.some((s) => s.track));
-              const first = block[0];
-              const key = `${first?.start ?? ""}-${first?.items[0]?.id ?? String(b)}`;
+            {blocks.map((block) => {
+              const cols = block.columns.length;
               return (
-                <section key={key} data-schedule-block={block.length}>
-                  {startsTrackBlock && (
+                <section key={block.key} data-schedule-block={block.rows.length}>
+                  {block.tracks && (
                     <div className="mb-2 mt-2 grid gap-2" style={gridColumns(cols)}>
-                      {columns.map((col) => {
-                        const s = block.flatMap((row) => row.items).find((item) => roomColumn(item, rooms) === col && item.track);
-                        return s ? (
+                      {block.columns.map((col, i) => {
+                        const track = block.tracks?.[i];
+                        return track ? (
                           <h3
                             key={col}
                             style={HEADING_FONT}
                             className="flex items-center justify-center rounded-lg border border-accent/40 bg-accent/10 px-1 py-1.5 text-center text-[10px] font-bold uppercase tracking-wider text-accent"
                           >
-                            {s.track}
+                            {track}
                           </h3>
                         ) : <span key={col} aria-hidden />;
                       })}
                     </div>
                   )}
                   {/* One time on top of the block: a lone synchronized row's time, else the block's span. */}
-                  <p className="mb-1 text-sm font-semibold text-muted-foreground">{blockTime(block)}</p>
-                  {block.map((row, r) => {
-                    // Misaligned rows: a later start pushes the card down by its gap, an earlier
-                    // end pulls its bottom up; such rows (and every row of a chained block) print
-                    // each card's own time. A chained row rises into the one above by their time
-                    // overlap, so in every room the two cards sit exactly their break apart; every
-                    // card of a chained row carries the small start label, so the whole row is
-                    // shifted down by the label's height (holes stay proportional).
-                    const prev = block[r - 1];
-                    const rise = prev ? rowRiseMinutes(prev, row, rooms) : 0;
-                    const chainedRow = r > 0;
-                    const offsets = row.items.map((s) => rowOffsetMinutes(row, s));
-                    const endGaps = row.items.map((s) => Math.min(ROW_END_GAP_MAX_MINUTES, rowEndGapMinutes(row, s)));
-                    const misaligned = block.length > 1 || offsets.some((m) => m > 0) || endGaps.some((m) => m > 0);
-                    return (
-                      <div
-                        key={`${row.start}-${row.items[0]?.id ?? String(r)}`}
-                        className="grid gap-2"
-                        style={{ ...gridColumns(cols), marginTop: rise > 0 ? `${String(-rise * STAGGER_PX_PER_MINUTE)}px` : undefined }}
-                        data-schedule-row-cols={cols}
-                        data-schedule-row-rise-min={rise > 0 ? rise : undefined}
-                      >
-                        {columns.map((col) => {
-                          const idx = row.items.findIndex((s) => roomColumn(s, rooms) === col);
-                          const session = row.items[idx];
-                          if (!session) return <div key={col} aria-hidden />;
-                          const spansAll = session.roomId === ALL_ROOMS;
-                          const offset = offsets[idx] ?? 0;
-                          const endGap = endGaps[idx] ?? 0;
-                          // The small start time goes on every card but the one(s) at the block's start.
-                          const labelled = Boolean(session.start) && session.start !== first?.start;
-                          const paddingTop = chainedRow
-                            ? START_LABEL_PX + offset * STAGGER_PX_PER_MINUTE
-                            : offset > 0 ? Math.max(START_LABEL_PX, offset * STAGGER_PX_PER_MINUTE) : 0;
-                          return (
-                            <div
-                              key={session.id}
-                              // The paddings are transparent holes in the timeline; clicks fall through to whatever is under them.
-                              className="pointer-events-none relative"
-                              data-schedule-offset-min={offset > 0 ? offset : undefined}
-                              data-schedule-end-gap-min={endGap > 0 ? endGap : undefined}
-                              style={{
-                                paddingTop: paddingTop > 0 ? `${String(paddingTop)}px` : undefined,
-                                paddingBottom: endGap > 0 ? `${String(endGap * STAGGER_PX_PER_MINUTE)}px` : undefined,
-                              }}
-                            >
-                              {labelled && (
-                                // The card's start time, just above it (the block's time is the first start).
-                                <p
-                                  data-schedule-start-label
-                                  className="absolute left-1 text-xs font-semibold leading-5 text-muted-foreground"
-                                  style={{ top: `${String(paddingTop - START_LABEL_PX)}px` }}
-                                >
-                                  {session.start}
-                                </p>
-                              )}
-                              <SessionCard
-                                session={session}
-                                photos={sessionArtists(session, schedule)}
-                                category={categoryOf(session)}
-                                level={levelOf(session)}
-                                team={teamOf(session)}
-                                teamGlow={schedule.teamGlow}
-                                compact={cols >= 3}
-                                showTime={(cols < 3 || misaligned) && !spansAll}
-                                room={roomCount > 1 && !spansAll ? sessionPlace(session, schedule) : undefined}
-                                bookmarked={enableBookmarks && bookmarked.has(session.id)}
-                                editing={editing}
-                                onOpen={() => { if (editing) toggle(session.id); else openSession(session.id); }}
-                              />
-                            </div>
-                          );
-                        })}
-                      </div>
-                    );
-                  })}
+                  <p className="mb-1 text-sm font-semibold text-muted-foreground">{block.time}</p>
+                  {block.rows.map((row) => (
+                    // Misaligned rows: a later start pushes the card down by its offset, an earlier
+                    // end pulls its bottom up; their cards print their own time. A chained row rises
+                    // into the one above by the plan's rise, and every card of it carries the small
+                    // start label, so the whole row is shifted down by the label's height.
+                    <div
+                      key={row.key}
+                      className="grid gap-2"
+                      style={{ ...gridColumns(cols), marginTop: row.riseMinutes > 0 ? `${String(-row.riseMinutes * STAGGER_PX_PER_MINUTE)}px` : undefined }}
+                      data-schedule-row-cols={cols}
+                      data-schedule-row-rise-min={row.riseMinutes > 0 ? row.riseMinutes : undefined}
+                    >
+                      {block.columns.map((col, i) => {
+                        const cell = row.cells.find((c) => c.slot === i);
+                        if (!cell) return <div key={col} aria-hidden />;
+                        const { session, offsetMinutes: offset, endGapMinutes: endGap } = cell;
+                        const spansAll = session.roomId === ALL_ROOMS;
+                        const paddingTop = row.chained
+                          ? START_LABEL_PX + offset * STAGGER_PX_PER_MINUTE
+                          : offset > 0 ? Math.max(START_LABEL_PX, offset * STAGGER_PX_PER_MINUTE) : 0;
+                        return (
+                          <div
+                            key={session.id}
+                            // The paddings are transparent holes in the timeline; clicks fall through to whatever is under them.
+                            className="pointer-events-none relative"
+                            data-schedule-offset-min={offset > 0 ? offset : undefined}
+                            data-schedule-end-gap-min={endGap > 0 ? endGap : undefined}
+                            style={{
+                              paddingTop: paddingTop > 0 ? `${String(paddingTop)}px` : undefined,
+                              paddingBottom: endGap > 0 ? `${String(endGap * STAGGER_PX_PER_MINUTE)}px` : undefined,
+                            }}
+                          >
+                            {cell.startLabel && (
+                              // The card's start time, just above it (the block's time is the first start).
+                              <p
+                                data-schedule-start-label
+                                className="absolute left-1 text-xs font-semibold leading-5 text-muted-foreground"
+                                style={{ top: `${String(paddingTop - START_LABEL_PX)}px` }}
+                              >
+                                {cell.startLabel}
+                              </p>
+                            )}
+                            <SessionCard
+                              session={session}
+                              photos={sessionArtists(session, schedule)}
+                              colour={cell.colour}
+                              category={categoryOf(session)}
+                              level={levelOf(session)}
+                              team={teamOf(session)}
+                              teamGlow={schedule.teamGlow}
+                              compact={cols >= 3}
+                              showTime={(cols < 3 || row.misaligned) && !spansAll}
+                              room={roomCount > 1 && !spansAll ? sessionPlace(session, schedule) : undefined}
+                              bookmarked={enableBookmarks && bookmarked.has(session.id)}
+                              editing={editing}
+                              onOpen={() => { if (editing) toggle(session.id); else openSession(session.id); }}
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ))}
                 </section>
               );
             })}

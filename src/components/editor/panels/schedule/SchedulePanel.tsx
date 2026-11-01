@@ -9,7 +9,7 @@
  * Writes go through `updateSectionContent`, the same
  * collaborative path as the Sections tab's content editors (default language).
  */
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CalendarDays, CalendarPlus, Clock, DoorOpen, Eye, GraduationCap, Images, Palette, Plus, Radio, Settings2, Shield, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,7 +28,7 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { ObjectRow } from "@/components/editor/shared/ObjectRow";
 import { newPageNodeOverrides, assignToPageNodePatch } from "@/lib/page-nodes";
-import { ARTIST_SIZE_MAX, ARTIST_SIZE_MIN, sessionsForDay, toSchedule } from "@/lib/public/schedule";
+import { ARTIST_SIZE_MAX, ARTIST_SIZE_MIN, scheduleFromContent, sessionsForDay } from "@/lib/public/schedule";
 import { resolveAppConfig } from "@/lib/public/app-config";
 import {
   newSession,
@@ -99,6 +99,15 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
   const scores = usePublishScores(page.id);
 
   const section = sections.find((s) => s.id === chosenId) ?? sections[0];
+  const app = resolveAppConfig(page);
+  const teamsOn = app.teams;
+  // The public model of the edited content, as the app and the poster see it (Teams &
+  // scores off → no team data at all), rebuilt only when the content or a switch changes.
+  const sectionContent = section?.content;
+  const schedule = useMemo(
+    () => scheduleFromContent(sectionContent, { teams: teamsOn, mySchedule: app.mySchedule }),
+    [sectionContent, teamsOn, app.mySchedule],
+  );
   if (!section) {
     return (
       <EmptyState
@@ -117,9 +126,6 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
 
   const raw = section.content as Record<string, unknown>;
   const content = readScheduleContent(raw);
-  const schedule = toSchedule(raw);
-  const app = resolveAppConfig(page);
-  const teamsOn = app.teams;
   // What sessions see of the teams: none while Teams & scores is off.
   const sessionContent = teamsOn ? content : { ...content, teams: [] };
   const update = (patch: Record<string, unknown>) => {
@@ -675,7 +681,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
           <InstagramExport
             pageId={page.id}
             pageSlug={page.slug ?? ""}
-            schedule={teamsOn ? schedule : { ...schedule, teams: [] }}
+            schedule={schedule}
             background={exportBackground}
             onBackgroundChange={(url) => { update({ export_background: url }); }}
             exportLogo={exportLogo}

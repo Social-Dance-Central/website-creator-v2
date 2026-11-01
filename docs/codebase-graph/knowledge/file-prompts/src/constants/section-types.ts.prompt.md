@@ -118,6 +118,8 @@
 - src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx
 - src/components/public/sections/__tests__/HeroBlockSection.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.extra.test.tsx
+- src/components/public/sections/__tests__/SectionRenderer.schedule-golden.test.tsx
+- src/components/public/sections/__tests__/SectionRenderer.schedule-memo.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.test.tsx
 - src/constants/__tests__/section-types.test.ts
 <!-- AUTO:END test-files -->

@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleSection.tsx",
   "purpose": "Public festival-app Schedule section and owner of all its UI: always-visible Share button on top, day tabs, Level/Category filter row, room grid of session cards (category/team colours, level badge, artist photos, bookmarked ring), session popup, my-schedule/edit modes (eye + bookmark buttons portalled into the app header's actions slot, else an inline pill), share dialog, first-visit tutorial, sticky legend.",
   "confidence": "verified",
-  "reviewed_hash": "649c38a95442",
+  "reviewed_hash": "2ece30c3ca41",
   "symbols": {
     "categoryColor": {
       "purpose": "Card colour of a category, falling back to the theme primary.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="649c38a95442" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="2ece30c3ca41" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,7 +48,7 @@ Levels and filters (ported from the Bachata Czech Republic app): each session's 
 Staggered rows: the grid groups with `groupRows(…, { staggerMinutes: ROW_STAGGER_MAX_MINUTES })`, so a workshop starting ≤30 min into a running row (another room) sits beside it as a parallel card instead of on its own row; its wrapper gets `data-schedule-offset-min` and a padding-top of `rowOffsetMinutes × STAGGER_PX_PER_MINUTE` (2px/min, ≤ 60px, never under START_LABEL_PX = 20) with the card's own start time printed in that gap (`[data-schedule-start-label]`, the row label is the first start); in any multi-card row a card ending before the row's latest end gets `data-schedule-end-gap-min` and a padding-bottom of `rowEndGapMinutes` (capped at END_GAP_MAX_MINUTES = 60) × 2px, so both edges are misaligned by the real time gaps. The row label is the first start, and every card in a misaligned row prints its own time even at 3+ columns (where times are otherwise hidden).
 Legend pinning: the root is a flex column whose min-height is measured (useLayoutEffect, in the root's own window) as the viewport height below its top edge, with the legend `mt-auto`, so the sticky legend sits at the bottom of the screen even when a day or a filter leaves little/no content.
 Blocks (2026-10-29): the grid iterates `groupBlocks(rows)`; each `[data-schedule-block]` section prints ONE time (`blockTime`) on top, then its rows as grids on the block's shared `blockColumns` (empty cell for a room the row does not use; `[data-schedule-row-cols]` is now on the row grid). A chained row gets a negative margin-top of `rowRiseMinutes × 2px` (`data-schedule-row-rise-min`) so it rises into the row above by their overlap; card wrappers are `pointer-events-none` (SessionCard is `pointer-events-auto`) so the transparent padding holes never swallow taps on the card beneath. The small start label (`[data-schedule-start-label]`) goes on EVERY card whose start differs from the block's first start (owner: "only the first card has no small time"); a chained row (r > 0) pads every card by START_LABEL_PX + offset so holes stay proportional; the label sits at the BOTTOM of the padding, just above the card, so a rising row never covers it.
-Share dialog images: `schedule.exportLogo` overrides `shareImages.logo` (page logo) when set, background untouched (SectionRenderer must pass `export_logo` into toSchedule — it copies keys one by one).
+Share dialog images: `schedule.exportLogo` overrides `shareImages.logo` (page logo) when set, background untouched (SectionRenderer builds the schedule with `scheduleFromContent`, which reads the whole content bag). The grid renders `planScheduleDay` (lib/public/schedule-plan.ts, shared with the poster) with `trackHeaders: "any-row"` and `fallbackColour: var(--primary)` (GRID_PLAN), memoized on schedule identity + day + filters; pixel conversion (2px/min, START_LABEL_PX) stays here. "Today" uses `schedule.timeZone` (no separate prop).
 Hydration (2026-10-31, ARCH-SCHED-2): the selected day starts undefined (= days[0], what the publish-time prerender shows) and a useLayoutEffect switches to `initialDayId(days, new Date())` after mount; never pick "today" in a useState initializer (hydration mismatch on festival day 2+).
 Bookmark count (ARCH-SCHED-18): the pill / header badge / empty-state count only bookmarks whose session still exists (`bookmarkCount`), never `bookmarked.size` (deleted sessions' ids stay in storage).
 <!-- SEMANTIC:END purpose-notes -->
@@ -88,21 +88,12 @@ Bookmark count (ARCH-SCHED-18): the pill / header badge / empty-state count only
 - -> src/lib/public/festival-style.ts::glow (calls, medium)
 - -> src/lib/public/festival-style.ts::neonGlowStyle (calls, medium)
 - -> src/lib/public/festival-style.ts::teamColor (calls, medium)
-- -> src/lib/public/schedule.ts::blockColumns (calls, medium)
-- -> src/lib/public/schedule.ts::blockTime (calls, medium)
-- -> src/lib/public/schedule.ts::columnCount (calls, medium)
+- -> src/lib/public/schedule-plan.ts::categoryColour (calls, medium)
+- -> src/lib/public/schedule-plan.ts::planScheduleDay (calls, medium)
 - -> src/lib/public/schedule.ts::dayTabParts (calls, medium)
-- -> src/lib/public/schedule.ts::filterSessions (calls, medium)
-- -> src/lib/public/schedule.ts::groupBlocks (calls, medium)
-- -> src/lib/public/schedule.ts::groupRows (calls, medium)
 - -> src/lib/public/schedule.ts::initialDayId (calls, medium)
-- -> src/lib/public/schedule.ts::roomColumn (calls, medium)
-- -> src/lib/public/schedule.ts::rowEndGapMinutes (calls, medium)
-- -> src/lib/public/schedule.ts::rowOffsetMinutes (calls, medium)
-- -> src/lib/public/schedule.ts::rowRiseMinutes (calls, medium)
 - -> src/lib/public/schedule.ts::sessionArtists (calls, medium)
 - -> src/lib/public/schedule.ts::sessionPlace (calls, medium)
-- -> src/lib/public/schedule.ts::sessionsForDay (calls, medium)
 - -> src/lib/public/schedule.ts::sessionTime (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/public/navigation/header-actions-slot.tsx (imports, medium)
@@ -112,7 +103,14 @@ Bookmark count (ARCH-SCHED-18): the pill / header badge / empty-state count only
 - -> src/components/public/sections/schedule/use-schedule-mode.ts (imports, medium)
 - -> src/components/public/social-icons.tsx (imports, medium)
 - -> src/components/shared/SafeHtml.tsx (imports, medium)
-- …and 7 more — query the graph parts for the full list
+- -> src/components/ui/button.tsx (imports, medium)
+- -> src/components/ui/dialog.tsx (imports, medium)
+- -> src/hooks/public/use-schedule-bookmarks.ts (imports, medium)
+- -> src/lib/public/festival-style.ts (imports, medium)
+- -> src/lib/public/schedule-plan.ts (imports, medium)
+- -> src/lib/public/schedule-share-image.ts (imports, medium)
+- -> src/lib/public/schedule.ts (imports, medium)
+- -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

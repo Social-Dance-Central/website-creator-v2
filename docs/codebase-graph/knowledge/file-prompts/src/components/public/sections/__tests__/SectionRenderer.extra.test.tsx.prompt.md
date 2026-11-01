@@ -20,6 +20,7 @@
 - src/components/public/sections/SectionRenderer.tsx
 - src/constants/section-types.ts
 - src/hooks/public/use-schedule-bookmarks.ts
+- src/lib/public/schedule-canvas.ts
 - src/lib/public/schedule-share-image.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->

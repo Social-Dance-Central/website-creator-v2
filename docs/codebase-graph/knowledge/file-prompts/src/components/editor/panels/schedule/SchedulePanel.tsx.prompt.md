@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/SchedulePanel.tsx",
   "purpose": "Editor Schedule tab (app mode): edit the page's Schedule section — sessions (master/detail), days, rooms, categories, teams with points (Teams & scores plugin only, with Publish scores), artist photos, display options (bookmarks switch only with the My schedule plugin) and the Instagram export (per-day timetable images).",
   "confidence": "verified",
-  "reviewed_hash": "2dc1fb4930ff",
+  "reviewed_hash": "b64b24b451bb",
   "symbols": {
     "createSchedulePage": {
       "purpose": "Add a 'Schedule' page node with a free slug plus a schedule section (starter content) under it, and preview it.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="2dc1fb4930ff" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="b64b24b451bb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -80,8 +80,8 @@ Instagram export group also reads `export_layout` (object) and passes `exportLay
 - -> src/lib/page-nodes.ts::assignToPageNodePatch (calls, medium)
 - -> src/lib/page-nodes.ts::newPageNodeOverrides (calls, medium)
 - -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
+- -> src/lib/public/schedule.ts::scheduleFromContent (calls, medium)
 - -> src/lib/public/schedule.ts::sessionsForDay (calls, medium)
-- -> src/lib/public/schedule.ts::toSchedule (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/components/editor/panels/schedule/InstagramExport.tsx (imports, medium)

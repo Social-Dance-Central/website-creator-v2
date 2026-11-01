@@ -6,16 +6,14 @@ import {
   STORY_SAFE_BOTTOM,
   STORY_SAFE_TOP,
   STORY_WIDTH,
-  fontSamples,
   layoutStory,
   myScheduleDays,
-  scaleOps,
   storyTitle,
-  wrapText,
   type MeasureText,
   type StoryInput,
   type StoryOp,
 } from "../schedule-share-image";
+import { fontSamples, scaleOps, wrapText } from "../schedule-canvas";
 
 const schedule = toSchedule({
   days: [{ id: "fri", label: "Friday" }, { id: "sat", label: "Saturday" }, { id: "sun", label: "Sunday" }],
