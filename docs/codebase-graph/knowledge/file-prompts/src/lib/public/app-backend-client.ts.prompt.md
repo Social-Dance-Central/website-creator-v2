@@ -6,7 +6,7 @@
   "path": "src/lib/public/app-backend-client.ts",
   "purpose": "Shared transport of the published app's two festival-backend clients (organizer-api, attendee-api): timed anon-key fetch, body reading, GoTrue token-answer parser, stored-session codec and the 60 s refresh-skew check.",
   "confidence": "heuristic",
-  "reviewed_hash": "35e379514269",
+  "reviewed_hash": "8a1f135a0f52",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/app-backend-client.ts" language="ts" blast_radius="medium" current_hash="35e379514269" review_status="verified">
+<file_context path="src/lib/public/app-backend-client.ts" language="ts" blast_radius="medium" current_hash="8a1f135a0f52" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,6 +39,7 @@
 - -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> src/lib/storage.ts::removeStorageItem (calls, medium)
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
+- -> src/lib/public/app-backend-public.ts (imports, medium)
 - -> src/lib/storage.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

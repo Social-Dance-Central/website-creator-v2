@@ -33,13 +33,34 @@ const CHROME_TOKEN_SELECTORS = [
 // client JS. Allow-list style: everything under @shared/* is banned except the
 // vetted modules listed below. Re-included by every later block that overrides
 // no-restricted-imports for files inside src/ (flat config REPLACES, not merges).
-const SHARED_IMPORT_PATTERNS = [
+const SHARED_BANNED_MESSAGE =
+  "are browser/export-safe (pure, dependency-free). Other shared/ modules are server-only (e.g. @shared/r2-media pulls @aws-sdk + process.env into the client bundle) — move the pure part into an allowed module or call the server.";
+const sharedImportPatterns = (modules, extra = "") => [
   {
-    group: ["@shared/*", "!@shared/app-backend", "!@shared/app-identity", "!@shared/app-plugins", "!@shared/color-tokens", "!@shared/html-escape", "!@shared/image-variants", "!@shared/page-adapter", "!@shared/page-normalization", "!@shared/page-ydoc", "!@shared/plain-text", "!@shared/save-full-page-payload", "!@shared/section-enums", "!@shared/session-reminders"],
-    message:
-      "Only @shared/app-backend, @shared/app-identity, @shared/app-plugins, @shared/color-tokens, @shared/html-escape, @shared/image-variants, @shared/page-adapter, @shared/page-normalization, @shared/page-ydoc, @shared/plain-text, @shared/save-full-page-payload, @shared/section-enums and @shared/session-reminders are browser/export-safe (pure, dependency-free). Other shared/ modules are server-only (e.g. @shared/r2-media pulls @aws-sdk + process.env into the client bundle) — move the pure part into an allowed module or call the server.",
+    group: ["@shared/*", ...modules.map((name) => `!@shared/${name}`)],
+    message: `Only ${modules.map((name) => `@shared/${name}`).join(", ")} ${SHARED_BANNED_MESSAGE}${extra}`,
   },
 ];
+// Editor/client code (all of src/): the vetted pure modules.
+const EDITOR_SHARED_MODULES = [
+  "app-backend", "app-identity", "app-plugins", "color-tokens", "css-color", "html-escape", "image-variants",
+  "page-adapter", "page-normalization", "page-ydoc", "plain-text", "save-full-page-payload", "section-enums",
+  "session-reminders",
+];
+// Public/exported zone: EXACTLY the shared modules the export ships
+// (EXPORT_MANIFEST.sharedRegistryFiles, server/worker/config/export-manifest.ts). A
+// public file importing any other @shared/* module would pass lint and only break the
+// export build. Equality with the manifest is asserted by
+// server/worker/config/__tests__/export-shared-allowlist.test.ts — change both together.
+const EXPORT_SHARED_MODULES = [
+  "app-backend", "app-identity", "app-plugins", "color-tokens", "css-color", "html-escape", "image-variants",
+  "plain-text", "session-reminders",
+];
+const SHARED_IMPORT_PATTERNS = sharedImportPatterns(EDITOR_SHARED_MODULES);
+const PUBLIC_SHARED_IMPORT_PATTERNS = sharedImportPatterns(
+  EXPORT_SHARED_MODULES,
+  " The public zone is limited to what the export ships (EXPORT_MANIFEST.sharedRegistryFiles).",
+);
 
 // ── Module boundary: keep public/exported code free of editor & server deps ────
 // Everything under components/public, lib/public, hooks/public and
@@ -191,7 +212,7 @@ export default tseslint.config(
     rules: {
       "no-restricted-imports": [
         "error",
-        { patterns: [...SHARED_IMPORT_PATTERNS, ...PUBLIC_BOUNDARY_PATTERNS] },
+        { patterns: [...PUBLIC_SHARED_IMPORT_PATTERNS, ...PUBLIC_BOUNDARY_PATTERNS] },
       ],
     },
   },

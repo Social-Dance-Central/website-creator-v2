@@ -3,10 +3,10 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/lib/public/wristband-print.ts",
+  "path": "src/lib/editor/wristband-print.ts",
   "purpose": "Turn a batch of wristband codes into printer files: CSV (code, uppercase QR text, batch) and a self-contained A4 print sheet of level-Q QR SVGs (lazy uqr).",
   "confidence": "verified",
-  "reviewed_hash": "76d302dd958f",
+  "reviewed_hash": "fc9a760a3cb5",
   "symbols": {
     "batchFileName": {
       "purpose": "File-name-safe slug of a batch label.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/wristband-print.ts" language="ts" blast_radius="medium" current_hash="76d302dd958f" review_status="verified">
+<file_context path="src/lib/editor/wristband-print.ts" language="ts" blast_radius="medium" current_hash="fc9a760a3cb5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -98,7 +98,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/lib/public/__tests__/wristband-print.test.ts
+- src/lib/editor/__tests__/wristband-print.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

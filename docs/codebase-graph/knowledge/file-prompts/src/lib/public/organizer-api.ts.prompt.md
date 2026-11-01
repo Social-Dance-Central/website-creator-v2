@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend used by /manage: organizer email-code sign-in (GoTrue REST), stored session with refresh, and attendee CRUD/wristband attach over PostgREST with the public anon key.",
   "confidence": "verified",
-  "reviewed_hash": "84566ac66808",
+  "reviewed_hash": "886d76c3f8b7",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="84566ac66808" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="medium" current_hash="886d76c3f8b7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,7 +45,6 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] appBackendFromPage (exported) — The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build). [verified]
 - [fn] organizerSessionKey (exported) — Sessions are kept per festival project: the editor can be signed in to several festivals' projects in one browser (one per app page). [docstring]
 - [fn] loadOrganizerSession (exported) — Read the organizer session from localStorage, tolerating garbage. [verified]
 - [fn] saveOrganizerSession (exported) — Persist or clear the organizer session in localStorage (best effort). [verified]
@@ -59,7 +58,6 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> server/shared/app-backend.ts::resolveAppBackendConfig (calls, medium)
 - -> src/lib/public/app-backend-client.ts::createBackendCall (calls, medium)
 - -> src/lib/public/app-backend-client.ts::isTokenFresh (calls, medium)
 - -> src/lib/public/app-backend-client.ts::loadStoredSession (calls, medium)
@@ -67,8 +65,8 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - -> src/lib/public/app-backend-client.ts::refreshTokenRequest (calls, medium)
 - -> src/lib/public/app-backend-client.ts::saveStoredSession (calls, medium)
 - -> src/lib/public/wristband-id.ts::generateWristbandId (calls, medium)
-- -> server/shared/app-backend.ts (imports, medium)
 - -> src/lib/public/app-backend-client.ts (imports, medium)
+- -> src/lib/public/app-backend-public.ts (imports, medium)
 - -> src/lib/public/wristband-id.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -91,15 +89,10 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - <- src/components/public/manage/ManageApp.tsx::ScanResult (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::SignIn (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::Workspace (calls, medium)
-- <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - <- src/pages/DevManagePreview.tsx::DevManagePreview (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/public/manage/ManageApp.tsx (imports, medium)
-- <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
-- <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
-- <- src/hooks/public/use-push-notifications.ts (imports, medium)
-- <- src/lib/public/app-config.ts (imports, medium)
 - <- src/pages/DevManagePreview.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

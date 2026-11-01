@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { batchFileName, buildCodesCsv, buildPrintSheetHtml, codeQrText, parsePrintBaseUrl, renderCodeQrSvg } from "../wristband-print";
-import { parseWristbandScan } from "../wristband-id";
+import { parseWristbandScan } from "@/lib/public/wristband-id";
 
 const code = (id: string, batch = "Batch 1", base_url = "https://social.bachatabeyond.com") => ({ id, batch, base_url });
 

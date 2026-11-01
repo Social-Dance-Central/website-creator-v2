@@ -10,13 +10,10 @@
  * out; attendee: sign in anonymously again). Export-safe: no editor imports, no SDK.
  */
 
+import type { AppBackendPublic } from "./app-backend-public";
 import { readStorageString, removeStorageItem, writeStorageString, type StorageLike } from "../storage";
 
-export interface AppBackendPublic {
-  /** `https://<ref>.supabase.co` */
-  url: string;
-  anonKey: string;
-}
+export type { AppBackendPublic };
 
 /** Every request to the project is aborted after this long. */
 export const BACKEND_TIMEOUT_MS = 15000;

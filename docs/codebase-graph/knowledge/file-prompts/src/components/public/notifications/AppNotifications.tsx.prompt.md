@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/AppNotifications.tsx",
   "purpose": "Attendee-facing Notifications plugin mounted by PageChrome on app screens (never the editor preview): owns one usePushNotifications and renders the first-visit prompt, the home-screen bell and the announcement popup.",
   "confidence": "verified",
-  "reviewed_hash": "84e9b8dbdac5",
+  "reviewed_hash": "aeb36d41a775",
   "symbols": {
     "AppNotifications": {
       "purpose": "Owns usePushNotifications and renders the home bell, the first-visit prompt and the popup.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/AppNotifications.tsx" language="tsx" blast_radius="medium" current_hash="84e9b8dbdac5" review_status="verified">
+<file_context path="src/components/public/notifications/AppNotifications.tsx" language="tsx" blast_radius="medium" current_hash="aeb36d41a775" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,8 +46,8 @@ Attendee-facing Notifications plugin mounted by PageChrome on app screens (never
 - -> src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
 - -> src/hooks/public/use-bookmark-sync.ts (imports, medium)
 - -> src/hooks/public/use-push-notifications.ts (imports, medium)
+- -> src/lib/public/app-backend-public.ts (imports, medium)
 - -> src/lib/public/attendee-api.ts (imports, medium)
-- -> src/lib/public/organizer-api.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

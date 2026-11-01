@@ -15,7 +15,7 @@ import { useEffect, useState } from "react";
 import { Bell, X } from "lucide-react";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { fetchPublishedAnnouncement } from "@/lib/public/attendee-api";
-import type { AppBackendPublic } from "@/lib/public/organizer-api";
+import type { AppBackendPublic } from "@/lib/public/app-backend-public";
 import { t } from "@/lib/public/ui-strings";
 
 interface Announcement {

@@ -43,15 +43,15 @@
 - <- server/worker/templates/scaffold.ts::generateIndexHtml (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateSitemapXml (calls, medium)
 - <- src/lib/editor/app-backend-email.ts::signInCodeEmail (calls, medium)
+- <- src/lib/editor/wristband-print.ts::buildPrintSheetHtml (calls, medium)
 - <- src/lib/public/head-serialize.ts::metaName (calls, medium)
 - <- src/lib/public/head-serialize.ts::metaProperty (calls, medium)
 - <- src/lib/public/head-serialize.ts::serializeHead (calls, medium)
-- <- src/lib/public/wristband-print.ts::buildPrintSheetHtml (calls, medium)
 - <- server/web/routes/forms.ts (imports, medium)
 - <- server/worker/templates/scaffold.ts (imports, medium)
 - <- src/lib/editor/app-backend-email.ts (imports, medium)
+- <- src/lib/editor/wristband-print.ts (imports, medium)
 - <- src/lib/public/head-serialize.ts (imports, medium)
-- <- src/lib/public/wristband-print.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
