@@ -10,6 +10,7 @@
 import { canvasFont, type CanvasLayout, type CanvasTheme, type ImageSize, type MeasureText } from "@/lib/public/schedule-canvas";
 import { DEFAULT_POSTER_LAYOUT, type PosterLayout } from "../poster-layout";
 import { sanitizeFontFamily } from "@/lib/public/google-fonts";
+import { t } from "@/lib/public/ui-strings";
 import {
   type PublicSchedule,
   type PublicScheduleCategory,
@@ -49,6 +50,8 @@ export interface PosterInput {
   images?: Partial<Record<PosterImageKey, ImageSize>>;
   /** The festival's poster layout (`export_layout`); unset = the stock look. */
   layout?: PosterLayout;
+  /** The site's language: the date line and the stock "SCHEDULE" title are written in it (default English). */
+  language?: string;
 }
 
 /** The input's layout, defaulting to the stock look. */
@@ -76,13 +79,37 @@ export interface DayPosterLayout {
 
 export const PAD = 72;
 export const CONTENT_W = 1080 - PAD * 2;
-const MONTHS = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+/**
+ * "27 NOVEMBER" for an ISO `YYYY-MM-DD` day date; "" when there is none. In the
+ * site's language: "27 DE NOVIEMBRE", "27 DE NOVEMBRE"… (English keeps day-then-month,
+ * so the stock posters are unchanged). The date is formatted in UTC, so it never
+ * shifts with the admin's time zone.
+ */
+export function posterDate(iso: string | undefined, language = "en"): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso ?? "");
+  if (!m) return "";
+  const [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const at = new Date(Date.UTC(year, month - 1, day));
+  if (at.getUTCMonth() !== month - 1 || at.getUTCDate() !== day) return "";
+  const options: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", timeZone: "UTC" };
+  // "en" alone would give "November 27"; the poster has always read "27 NOVEMBER".
+  const locale = language.split("-")[0]?.toLowerCase() === "en" ? "en-GB" : language;
+  try {
+    return new Intl.DateTimeFormat(locale, options).format(at).toLocaleUpperCase(locale);
+  } catch {
+    // Not a valid language tag: fall back to English.
+    return new Intl.DateTimeFormat("en-GB", options).format(at).toUpperCase();
+  }
+}
 
-/** "27 NOVEMBER" for an ISO `YYYY-MM-DD` day date; "" when there is none. */
-export function posterDate(iso: string | undefined): string {
-  const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(iso ?? "");
-  const month = m ? MONTHS[Number(m[1]) - 1] : undefined;
-  return m && month ? `${String(Number(m[2]))} ${month}` : "";
+/**
+ * The header's title line. The stock "SCHEDULE" follows the site's language
+ * ("HORARIO"); a title the admin wrote themselves is drawn as written.
+ */
+export function posterTitle(title: string, language = "en"): string {
+  if (title !== DEFAULT_POSTER_LAYOUT.header.title) return title;
+  const translated = t("posterTitle", language);
+  return translated === t("posterTitle", "en") ? title : translated.toUpperCase();
 }
 
 /** The band group a session belongs to (its category's group label), if the layout has one. */

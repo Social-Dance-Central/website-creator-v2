@@ -42,6 +42,8 @@ interface InstagramExportProps {
   /** App / festival name (the footer's left side when there is no logo). */
   appName: string;
   logo?: string;
+  /** The site's language: the posters' date line and stock title are written in it. */
+  language?: string;
 }
 
 interface Result extends PosterImage {
@@ -62,7 +64,7 @@ function triggerDownload(result: Result) {
 }
 
 export function InstagramExport({
-  pageId, pageSlug, schedule, background, onBackgroundChange, exportLogo, onLogoChange, exportLayout, onLayoutChange, appName, logo,
+  pageId, pageSlug, schedule, background, onBackgroundChange, exportLogo, onLogoChange, exportLayout, onLayoutChange, appName, logo, language,
 }: InstagramExportProps) {
   const { t } = useTranslation("editor");
   const layoutInputRef = useRef<HTMLInputElement>(null);
@@ -132,6 +134,7 @@ export function InstagramExport({
         format,
         root,
         eyebrow: appName,
+        language,
         sources: { logo, background: background || undefined },
         cssCategoryColor: (category) => category.color,
         layout: exportLayout ? posterLayoutOf(exportLayout) : undefined,

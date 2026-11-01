@@ -46,6 +46,12 @@ const schedule = toSchedule({
   ],
 });
 
+/** Opens a select from the keyboard (Enter on the focused trigger): deterministic in jsdom, where a pointer press-and-release can close the popup again. */
+async function openSelect(user: ReturnType<typeof userEvent.setup>, trigger: HTMLElement) {
+  act(() => { trigger.focus(); });
+  await user.keyboard("{Enter}");
+}
+
 beforeEach(() => {
   localStorage.clear();
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -197,30 +203,33 @@ describe("ScheduleSection", () => {
   it("filters the day by level and by category with in-app dropdowns, with an empty state when nothing matches", async () => {
     const user = userEvent.setup();
     render(<ScheduleSection schedule={schedule} sectionId="s1" />);
-    const level = screen.getByRole("button", { name: "Level" });
-    const category = screen.getByRole("button", { name: "Category" });
+    const level = screen.getByRole("combobox", { name: /Level/ });
+    const category = screen.getByRole("combobox", { name: /Category/ });
     expect(level).toHaveTextContent("All levels");
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
 
-    // The list is an in-app listbox (no native picker), one open at a time.
-    await user.click(level);
+    // The list is an in-app listbox (no native picker); the trigger's name is "Level" + the choice.
+    await openSelect(user, level);
+    expect(level).toHaveAccessibleName("Level: All levels");
     expect(within(screen.getByRole("listbox", { name: "Level" })).getAllByRole("option").map((o) => o.textContent))
       .toEqual(["All levels", "Open level", "Intermediate"]);
-    await user.click(category);
-    expect(screen.queryByRole("listbox", { name: "Level" })).not.toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    await openSelect(user, category);
     expect(within(screen.getByRole("listbox", { name: "Category" })).getAllByRole("option").map((o) => o.textContent))
       .toEqual(["All categories", "Workshop", "Party", "Special Event"]);
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
 
-    await user.click(level);
+    await openSelect(user, level);
     await user.click(screen.getByRole("option", { name: "Intermediate" }));
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     expect(level).toHaveTextContent("Intermediate");
+    expect(level).toHaveAccessibleName("Level: Intermediate");
     expect(screen.getByRole("button", { name: /Spins/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Hear it/ })).not.toBeInTheDocument();
 
-    await user.click(category);
+    await openSelect(user, category);
     await user.click(screen.getByRole("option", { name: "Party" }));
     expect(screen.getByText("No sessions match your filters")).toBeInTheDocument();
     // The legend stays even with nothing to show.
@@ -228,7 +237,7 @@ describe("ScheduleSection", () => {
     // Filters survive a day switch and still apply there.
     await user.click(screen.getByRole("tab", { name: "Friday" }));
     expect(screen.getByText("No sessions match your filters")).toBeInTheDocument();
-    await user.click(level);
+    await openSelect(user, level);
     await user.click(screen.getByRole("option", { name: "All levels" }));
     expect(screen.getByRole("button", { name: /Neon Party/ })).toBeInTheDocument();
   });
@@ -239,7 +248,7 @@ describe("ScheduleSection", () => {
     render(<ScheduleSection schedule={schedule} sectionId="s1" />);
     await user.click(screen.getByRole("button", { name: /^My schedule/ }));
     expect(screen.getAllByRole("button", { name: /Hear it|Spins/ })).toHaveLength(2);
-    await user.click(screen.getByRole("button", { name: "Level" }));
+    await openSelect(user, screen.getByRole("combobox", { name: /Level/ }));
     await user.click(screen.getByRole("option", { name: "Open level" }));
     expect(screen.getByRole("button", { name: /Hear it/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Spins/ })).not.toBeInTheDocument();
@@ -250,8 +259,8 @@ describe("ScheduleSection", () => {
     expect(document.querySelector("[data-schedule-filters]")).toBeNull();
     unmount();
     render(<ScheduleSection schedule={{ ...schedule, levels: [] }} sectionId="s1" />);
-    expect(screen.queryByRole("button", { name: "Level" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Category" })).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: /Level/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: /Category/ })).toBeInTheDocument();
   });
 
   it("opens a session popup and bookmarks it on the device", async () => {

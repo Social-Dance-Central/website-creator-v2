@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/SchedulePanel.tsx",
   "purpose": "Editor Schedule tab (app mode): edit the page's Schedule section — sessions (master/detail), days, rooms, categories, teams with points (Teams & scores plugin only, with Publish scores), artist photos, display options (bookmarks switch only with the My schedule plugin) and the Instagram export (per-day timetable images).",
   "confidence": "verified",
-  "reviewed_hash": "4da4d971e337",
+  "reviewed_hash": "939e2502f6bc",
   "symbols": {
     "createSchedulePage": {
       "purpose": "Add a 'Schedule' page node with a free slug plus a schedule section (starter content) under it, and preview it.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="4da4d971e337" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="939e2502f6bc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

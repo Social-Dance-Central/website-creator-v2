@@ -126,7 +126,7 @@ chrome-devtools tools. Query params (read the file for the exact list):
 - `?tickettailor=1` — inject a below-the-fold TicketTailor section (override with `&tt_url=`)
 - `?app=1&tab=schedule&slug=workshops` — the festival-app sample (menu pages, Workshops page with a
   Schedule, teams); `&friday=N` adds N stress sessions, `&export_bg=<url>` pre-sets the Instagram
-  export background
+  export background; `&lang=es` sets the site language (the built-in app chrome is translated); `&dark=1` a dark theme
 - `?page_url=<url>` — replace the sample with a real page export (`{ page }` JSON as downloaded from
   the editor, or a bare page). Drop the file under git-ignored `.context/` — Vite serves it at
   `/.context/<file>` — to check a change against real festival data, e.g.

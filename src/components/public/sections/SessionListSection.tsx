@@ -6,6 +6,8 @@
  * such as a battles or competitions overview. Export-safe.
  */
 import { teamColor } from "@/lib/public/festival-style";
+import { t } from "@/lib/public/ui-strings";
+import { usePublicLanguageCode } from "../PublicLanguageContext";
 import {
   sessionPlace,
   sessionTime,
@@ -47,9 +49,10 @@ function toBlocks(items: PublicSessionListItem[], schedule: PublicSchedule): Blo
 }
 
 export default function SessionListSection({ schedule, items }: SessionListSectionProps) {
+  const lang = usePublicLanguageCode();
   const blocks = toBlocks(items, schedule);
   if (blocks.length === 0) {
-    return <p className="text-muted-foreground">No sessions listed yet</p>;
+    return <p className="text-muted-foreground">{t("sessionListEmpty", lang)}</p>;
   }
   const teamById = new Map(schedule.teams.map((f) => [f.id, f]));
   return (

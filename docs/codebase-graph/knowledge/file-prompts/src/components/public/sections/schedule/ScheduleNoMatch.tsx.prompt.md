@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleNoMatch.tsx",
   "purpose": "Empty state of the Schedule section when the level/category filters leave nothing (original app wording); shared by the day grid and the my-schedule list. Export-safe.",
   "confidence": "verified",
-  "reviewed_hash": "324f0911a73f",
+  "reviewed_hash": "386454262561",
   "symbols": {
     "NoMatch": {
       "purpose": "'No sessions match your filters' empty state.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleNoMatch.tsx" language="tsx" blast_radius="medium" current_hash="324f0911a73f" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleNoMatch.tsx" language="tsx" blast_radius="medium" current_hash="386454262561" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,7 +34,10 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -50,7 +53,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

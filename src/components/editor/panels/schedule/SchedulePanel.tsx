@@ -260,6 +260,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
             onLayoutChange={(layout) => { update({ export_layout: layout }); }}
             appName={app.name}
             logo={exportLogo || page.logo}
+            language={page.default_language}
           />
         </PanelGroup>
       </PanelList>

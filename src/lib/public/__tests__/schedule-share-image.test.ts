@@ -61,6 +61,19 @@ describe("storyTitle", () => {
     expect(storyTitle("James")).toBe("JAMES' SCHEDULE");
     expect(storyTitle("")).toBe("MY SCHEDULE");
   });
+
+  it("is written in the site's language", () => {
+    expect(storyTitle("Ana", "en")).toBe("ANA'S SCHEDULE");
+    expect(storyTitle("Ana", "es")).toBe("HORARIO DE ANA");
+    expect(storyTitle("", "es")).toBe("MI HORARIO");
+    expect(storyTitle("Joan", "ca")).toBe("HORARI DE JOAN");
+    expect(storyTitle("Ana", "ca")).toBe("HORARI D'ANA");
+    expect(storyTitle("Hugo", "fr")).toBe("PROGRAMME D'HUGO");
+    expect(storyTitle("Max", "de")).toBe("PROGRAMM VON MAX");
+    expect(storyTitle("", "de")).toBe("MEIN PROGRAMM");
+    // A language without a translation falls back to the English form.
+    expect(storyTitle("James", "ru")).toBe("JAMES' SCHEDULE");
+  });
 });
 
 describe("wrapText", () => {

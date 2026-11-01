@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleMyList.tsx",
   "purpose": "The Schedule section's 'my schedule' view: the visitor's bookmarked sessions of the selected day as a single column of cards under their time - place line, with the empty states (filters leave nothing; nothing bookmarked yet, with the app-header hint when the controls live there). Export-safe.",
   "confidence": "verified",
-  "reviewed_hash": "03b208d48810",
+  "reviewed_hash": "304b32029e86",
   "symbols": {
     "ScheduleMyList": {
       "purpose": "Render the bookmarked sessions of the selected day, or the right empty state.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleMyList.tsx" language="tsx" blast_radius="medium" current_hash="03b208d48810" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleMyList.tsx" language="tsx" blast_radius="medium" current_hash="304b32029e86" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,17 +34,22 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/public/sections/schedule/schedule-style.ts::categoryColor (calls, medium)
 - -> src/components/public/sections/schedule/ScheduleNoMatch.tsx::NoMatch (calls, medium)
 - -> src/components/public/sections/schedule/ScheduleSessionCard.tsx::SessionCard (calls, medium)
 - -> src/lib/public/schedule.ts::sessionArtists (calls, medium)
 - -> src/lib/public/schedule.ts::sessionPlace (calls, medium)
 - -> src/lib/public/schedule.ts::sessionTime (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> src/lib/public/ui-strings.ts::tf (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/sections/schedule/schedule-style.ts (imports, medium)
 - -> src/components/public/sections/schedule/ScheduleNoMatch.tsx (imports, medium)
 - -> src/components/public/sections/schedule/ScheduleSessionCard.tsx (imports, medium)
 - -> src/components/public/sections/schedule/use-schedule-lookups.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -58,7 +63,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

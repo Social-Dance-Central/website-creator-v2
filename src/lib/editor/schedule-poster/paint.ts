@@ -28,6 +28,7 @@ import {
   lay,
   lineH,
   posterDate,
+  posterTitle,
   timeSizeOf,
   type Metrics,
   type PosterInput,
@@ -91,7 +92,7 @@ export function layoutHeader(input: PosterInput, k: Metrics, geo: PosterGeometry
     return { size, f };
   };
   const H = lay(input).header;
-  const titleText = H.title.trim();
+  const titleText = posterTitle(H.title.trim(), input.language);
   if (titleText) {
     const title = fit(H.uppercase ? titleText.toUpperCase() : titleText, geo.titleFont, 800);
     ops.push({ kind: "text", x: cx, y: y + title.size, text: H.uppercase ? titleText.toUpperCase() : titleText, font: title.f, fill: H.titleColor ?? theme.text, align: "center" });
@@ -102,7 +103,7 @@ export function layoutHeader(input: PosterInput, k: Metrics, geo: PosterGeometry
   if (H.glow) ops.push({ kind: "glow", x: cx, y: y + day.size * 0.6, r: Math.max(220, k.measure(dayText, day.f) * 0.8), color: H.dayColor ?? theme.accent, alpha: 0.45 });
   ops.push({ kind: "text", x: cx, y: y + day.size, text: dayText, font: day.f, fill: H.dayColor ?? theme.accent, align: "center" });
   y += Math.round(day.size * 1.12);
-  const date = H.showDate ? posterDate(input.day.date) : "";
+  const date = H.showDate ? posterDate(input.day.date, input.language) : "";
   if (date) {
     const df = canvasFont(600, k.m(28), theme.bodyFont);
     y += k.m(6);

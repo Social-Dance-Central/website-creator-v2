@@ -13,7 +13,9 @@
  * markup with no other changes.
  */
 
-export type UiStringKey =
+import { APP_UI_STRINGS, type AppUiStringKey } from "./ui-strings-app";
+
+type BaseUiStringKey =
   | "mostPopular"
   | "perMonth"
   | "perYear"
@@ -55,10 +57,13 @@ export type UiStringKey =
   | "notifyGotIt"
   | "notifyPopupLabel";
 
+/** Every built-in UI string key (the festival-app ones live in ./ui-strings-app.ts). */
+export type UiStringKey = BaseUiStringKey | AppUiStringKey;
+
 /** English is always present and acts as the fallback for every key. */
 type LangTable = { en: string } & Record<string, string>;
 
-const UI_STRINGS: Record<UiStringKey, LangTable> = {
+const BASE_UI_STRINGS: Record<BaseUiStringKey, LangTable> = {
   mostPopular: {
     en: "Most Popular",
     ar: "الأكثر شيوعاً",
@@ -619,6 +624,8 @@ const UI_STRINGS: Record<UiStringKey, LangTable> = {
   },
 };
 
+const UI_STRINGS: Record<UiStringKey, LangTable> = { ...BASE_UI_STRINGS, ...APP_UI_STRINGS };
+
 /**
  * Translate a built-in UI string to `lang`, falling back to English when the
  * language (or that key for the language) has no entry. `lang` may be a full
@@ -633,4 +640,12 @@ export function t(key: UiStringKey, lang: string | undefined): string {
   const baseMatch = base ? table[base] : undefined;
   if (baseMatch) return baseMatch;
   return table.en;
+}
+
+/**
+ * `t()` for strings with `{placeholder}`s: each is replaced by the matching
+ * `vars` entry (a placeholder without one is left as written).
+ */
+export function tf(key: UiStringKey, lang: string | undefined, vars: Record<string, string | number>): string {
+  return t(key, lang).replace(/\{(\w+)\}/g, (whole, name: string) => (name in vars ? String(vars[name]) : whole));
 }

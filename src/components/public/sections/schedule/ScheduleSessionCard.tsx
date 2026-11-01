@@ -20,6 +20,8 @@ import {
   type PublicScheduleTeam,
   type PublicScheduleSession,
 } from "@/lib/public/schedule";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { tf } from "@/lib/public/ui-strings";
 import { HEADING_FONT, READABLE_SHADOW } from "./schedule-style";
 
 /** Uncoloured tag background: translucent ink on category cards; on team cards (artwork
@@ -96,6 +98,7 @@ interface SessionCardProps {
 const BOOKMARK_RING = "0 0 0 2px var(--background), 0 0 0 4px var(--primary)";
 
 export function SessionCard({ session, photos, colour, category, level, team, teamGlow, compact, showTime, room, bookmarked, editing = false, onOpen }: SessionCardProps) {
+  const lang = usePublicLanguageCode();
   const time = sessionTime(session);
   const heading = session.artists || session.title;
   const subtitle = session.artists ? session.title : "";
@@ -103,12 +106,20 @@ export function SessionCard({ session, photos, colour, category, level, team, te
   // Category cards sit on a saturated category colour → white text. Team cards sit
   // on the theme's card colour (light on light themes) → the card's own text colour.
   const ink = team ? "text-card-foreground" : "text-white";
-  const label = [session.title, session.artists && `with ${session.artists}`, time].filter(Boolean).join(", ");
+  // The accessible name carries everything the card shows: title, artists, time, room, level, category.
+  const label = [
+    session.title,
+    session.artists && tf("scheduleCardWith", lang, { artists: session.artists }),
+    time,
+    room,
+    level?.label.trim(),
+    category?.label.trim(),
+  ].filter(Boolean).join(", ");
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`${editing ? "Bookmark " : ""}${label}`}
+      aria-label={editing ? tf("scheduleCardBookmark", lang, { label }) : label}
       aria-pressed={editing ? bookmarked : undefined}
       data-schedule-session={session.id}
       data-team={team?.id}
@@ -184,7 +195,7 @@ export function SessionCard({ session, photos, colour, category, level, team, te
         {photos.length > 0
           ? photos.map((artist) => <HalfBodyPhoto key={artist.id} artist={artist} />)
           : team?.emblem && (
-            <img src={team.emblem} alt={`${team.fullName} emblem`} className="max-h-full w-auto object-contain" loading="lazy" />
+            <img src={team.emblem} alt={tf("scheduleEmblem", lang, { team: team.fullName })} className="max-h-full w-auto object-contain" loading="lazy" />
           )}
       </div>
     </button>

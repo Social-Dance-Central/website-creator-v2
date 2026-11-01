@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/ui-strings.ts",
-  "purpose": "Provide t() for translating baked-in UI-chrome strings (pricing labels, period suffixes) keyed by UiStringKey and ISO 639-1 language code.",
+  "purpose": "Provide t() / tf() for translating baked-in UI-chrome strings keyed by UiStringKey and ISO 639-1 language code (English fallback); tf() fills {placeholders}. Base keys live here (pricing, cookies, blog, install, notifications); the festival-app keys live in ui-strings-app.ts and are merged in.",
   "confidence": "verified",
-  "reviewed_hash": "6932263b0507",
+  "reviewed_hash": "228796d79ab2",
   "symbols": {
     "t": {
       "purpose": "Translate a UiStringKey to the given lang with fallback to English.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings.ts" language="ts" blast_radius="high" current_hash="6932263b0507" review_status="verified">
+<file_context path="src/lib/public/ui-strings.ts" language="ts" blast_radius="high" current_hash="228796d79ab2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,12 +34,13 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] t (exported) — Translate a UiStringKey to the given lang with fallback to English. [verified]
+- [fn] tf (exported) — `t()` for strings with `{placeholder}`s: each is replaced by the matching `vars` entry (a placeholder without one is left as written). [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/lib/public/ui-strings-app.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -47,8 +48,11 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/AppInstallBanner.tsx::AppInstallBanner (calls, medium)
+- <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
+- <- src/components/public/AppScoreboard.tsx::TeamCard (calls, medium)
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
+- <- src/components/public/navigation/AppHeader.tsx::AppHeader (calls, medium)
 - <- src/components/public/notifications/NotificationBell.tsx::NotificationBell (calls, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - <- src/components/public/notifications/NotificationPrompt.tsx::NotificationPrompt (calls, medium)
@@ -56,15 +60,34 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::getPeriodLabel (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleDayGrid.tsx::ScheduleDayGrid (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleDayTabs.tsx::ScheduleDayTabs (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleFilterBar.tsx::ScheduleFilterBar (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleHeaderButtons.tsx::ScheduleHeaderButtons (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleMyList.tsx::ScheduleMyList (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleNoMatch.tsx::NoMatch (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleSessionCard.tsx::SessionCard (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx::SessionDialog (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleTutorial.tsx::ScheduleTutorial (calls, medium)
+- <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
+- <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
+- <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
+- <- src/lib/editor/schedule-poster/model.ts::posterTitle (calls, medium)
+- <- src/lib/public/schedule-share-image.ts::storyTitle (calls, medium)
+- <- src/lib/public/schedule-share-image.ts::usesEnglishPossessive (calls, medium)
 - <- src/components/public/AppInstallBanner.tsx (imports, medium)
+- <- src/components/public/AppScoreboard.tsx (imports, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
+- <- src/components/public/navigation/AppHeader.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationBell.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
 - <- src/components/public/sections/BlogSection.tsx (imports, medium)
 - <- src/components/public/sections/FormSection.tsx (imports, medium)
 - <- src/components/public/sections/PricingSection.tsx (imports, medium)
+- …and 15 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

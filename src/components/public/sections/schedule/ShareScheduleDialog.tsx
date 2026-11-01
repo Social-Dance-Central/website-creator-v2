@@ -20,6 +20,8 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { PublicSchedule, PublicScheduleSession } from "@/lib/public/schedule";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { t, tf } from "@/lib/public/ui-strings";
 import { readCanvasTheme, resolveCssColor } from "@/lib/public/schedule-canvas";
 import {
   myScheduleDays,
@@ -87,6 +89,7 @@ export default function ShareScheduleDialog({
   eyebrow,
   images,
 }: ShareScheduleDialogProps) {
+  const lang = usePublicLanguageCode();
   const [name, setName] = useState("");
   const [teamId, setTeamId] = useState("");
   const [image, setImage] = useState<{ file: File; url: string } | null>(null);
@@ -116,7 +119,7 @@ export default function ShareScheduleDialog({
     store(TEAM_KEY, team?.id ?? "");
     try {
       const blob = await renderStoryImage({
-        title: storyTitle(name),
+        title: storyTitle(name, lang),
         eyebrow,
         days,
         schedule,
@@ -131,7 +134,7 @@ export default function ShareScheduleDialog({
       const file = new File([blob], `${slug(name)}-schedule.png`, { type: "image/png" });
       setImage({ file, url: URL.createObjectURL(blob) });
     } catch (err) {
-      setError(`Couldn't create the image. Please try again. (${describeError(err)})`);
+      setError(tf("shareError", lang, { detail: describeError(err) }));
     } finally {
       setBusy(false);
     }
@@ -144,7 +147,7 @@ export default function ShareScheduleDialog({
   const share = async () => {
     if (!image) return;
     try {
-      await navigator.share({ files: [image.file], title: storyTitle(name) });
+      await navigator.share({ files: [image.file], title: storyTitle(name, lang) });
     } catch {
       // Dismissed share sheet (AbortError) or unsupported target: nothing to do.
     }
@@ -166,30 +169,30 @@ export default function ShareScheduleDialog({
         className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md gap-4 overflow-y-auto rounded-2xl border border-white/10 bg-card p-6 text-foreground sm:max-w-md"
       >
         <DialogTitle className="text-xl font-bold uppercase" style={{ fontFamily: "var(--font-heading)" }}>
-          Share my schedule
+          {t("scheduleShare", lang)}
         </DialogTitle>
         <DialogDescription className="text-sm text-muted-foreground">
           {count === 0
-            ? "You haven't bookmarked any sessions yet. Bookmark some, then come back to share your schedule as an Instagram story image."
-            : `${count === 1 ? "1 session" : `${String(count)} sessions`} as an Instagram story image.`}
+            ? t("shareNone", lang)
+            : count === 1 ? t("shareCountOne", lang) : tf("shareCountMany", lang, { count })}
         </DialogDescription>
 
         <label className="block space-y-1.5 text-sm font-medium">
-          <span>Your name</span>
+          <span>{t("shareYourName", lang)}</span>
           <Input
             value={name}
             onChange={(e) => { setName(e.target.value); }}
-            placeholder="Optional"
+            placeholder={t("shareOptional", lang)}
             maxLength={40}
             autoComplete="given-name"
           />
         </label>
 
         {schedule.teams.length > 0 && (
-          <div role="radiogroup" aria-label="Your team" className="space-y-1.5">
-            <span className="block text-sm font-medium">Your team</span>
+          <div role="radiogroup" aria-label={t("shareYourTeam", lang)} className="space-y-1.5">
+            <span className="block text-sm font-medium">{t("shareYourTeam", lang)}</span>
             <div className="flex flex-wrap gap-2">
-              {[{ id: "", label: "No team", color: undefined as string | undefined }, ...schedule.teams.map((t) => ({ id: t.id, label: t.name, color: teamColor(t) }))].map((opt) => {
+              {[{ id: "", label: t("shareNoTeam", lang), color: undefined as string | undefined }, ...schedule.teams.map((t) => ({ id: t.id, label: t.name, color: teamColor(t) }))].map((opt) => {
                 const active = opt.id === (team?.id ?? "");
                 return (
                   <button
@@ -216,7 +219,7 @@ export default function ShareScheduleDialog({
         {image ? (
           <img
             src={image.url}
-            alt={`${storyTitle(name)} preview`}
+            alt={tf("sharePreviewAlt", lang, { title: storyTitle(name, lang) })}
             className="mx-auto max-h-[40dvh] w-auto rounded-lg border border-white/10 shadow-lg"
           />
         ) : (
@@ -225,7 +228,7 @@ export default function ShareScheduleDialog({
             disabled={busy || count === 0}
             className="h-auto w-full rounded-full py-4 font-bold uppercase tracking-wide"
           >
-            {busy ? "Creating…" : "Create image"}
+            {busy ? t("shareCreating", lang) : t("shareCreate", lang)}
           </Button>
         )}
 
@@ -239,7 +242,7 @@ export default function ShareScheduleDialog({
                 className="h-auto w-full rounded-full py-4 font-bold uppercase tracking-wide"
               >
                 <Share2 className="mr-2 h-5 w-5" aria-hidden />
-                Share
+                {t("shareShare", lang)}
               </Button>
             )}
             {canDownload && (
@@ -249,13 +252,11 @@ export default function ShareScheduleDialog({
                 className="h-auto w-full rounded-full py-4 font-bold uppercase tracking-wide"
               >
                 <Download className="mr-2 h-5 w-5" aria-hidden />
-                Download
+                {t("shareDownload", lang)}
               </Button>
             )}
             <p className="text-center text-xs text-muted-foreground">
-              {canShareFile
-                ? "Pick Instagram → Story in the share menu, or Save Image to keep it."
-                : "Then add it to your Instagram story from your photos or downloads."}
+              {t(canShareFile ? "shareHintShare" : "shareHintDownload", lang)}
             </p>
           </div>
         )}

@@ -87,7 +87,12 @@ module.exports = [
     // anchored toast (Toast + its Floating UI positioner) instead of hand-placed CSS:
     // +7.17 KB measured on a clean build of main (867.29 → 874.46 KB). With #624 merged
     // in, the local clean build is 875.3 KB; CI measures ~1.5-1.8 KB more.
-    limit: collaborationBuild ? "916 KB" : "879 KB",
+    // +6 KB / +6 KB (2026-11-01): Wave 3a: the festival-app chrome in 8 languages
+    // (~90 ui-strings x 8, lazy chunks of ScheduleSection / Teams / SessionList and the
+    // shared ui-strings module), the Level/Category dropdowns on the shared ui/select
+    // (base-ui, already in the Form chunk but now also pulled by Schedule) and the day
+    // tabs. Local clean build 882.53 KB against the 879 KB cap; CI measures ~1.5-1.8 KB more.
+    limit: collaborationBuild ? "922 KB" : "885 KB",
   },
   {
     path: "dist/assets/*.css",

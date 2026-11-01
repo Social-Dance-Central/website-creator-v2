@@ -10,6 +10,8 @@
 import { Bookmark, Eye } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { t } from "@/lib/public/ui-strings";
 import { getSocialIcon } from "@/components/public/social-icons";
 
 /** Site-neutral localStorage flag: the visitor has dismissed the tutorial. */
@@ -39,6 +41,7 @@ function Row({ icon, title, children }: { icon: React.ReactNode; title: string; 
 }
 
 export default function ScheduleTutorial({ open, onClose, container, inHeader }: ScheduleTutorialProps) {
+  const lang = usePublicLanguageCode();
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
       <DialogContent
@@ -47,25 +50,21 @@ export default function ScheduleTutorial({ open, onClose, container, inHeader }:
         className="w-[calc(100%-2rem)] max-w-sm gap-5 rounded-3xl border border-white/10 bg-card p-6 text-foreground sm:max-w-sm"
       >
         <DialogTitle className="text-xl font-bold uppercase" style={{ fontFamily: "var(--font-heading)" }}>
-          Plan your schedule!
+          {t("tutorialTitle", lang)}
         </DialogTitle>
         <DialogDescription render={<div />} className="space-y-4 text-foreground">
-          <Row icon={<Bookmark className="h-5 w-5" aria-hidden />} title="Bookmark sessions">
-            {inHeader
-              ? "Tap the bookmark in the header, then tap sessions to save them. You can also use “Add to my schedule” in a session."
-              : "Open a session and tap “Add to my schedule” to save it."}
+          <Row icon={<Bookmark className="h-5 w-5" aria-hidden />} title={t("tutorialBookmarkTitle", lang)}>
+            {t(inHeader ? "tutorialBookmarkHeader" : "tutorialBookmarkInline", lang)}
           </Row>
-          <Row icon={<Eye className="h-5 w-5" aria-hidden />} title="See only yours">
-            {inHeader
-              ? "Tap the eye to show just your bookmarked sessions."
-              : "Tap “My schedule” above the schedule to show just your bookmarked sessions."}
+          <Row icon={<Eye className="h-5 w-5" aria-hidden />} title={t("tutorialSeeTitle", lang)}>
+            {t(inHeader ? "tutorialSeeHeader" : "tutorialSeeInline", lang)}
           </Row>
-          <Row icon={getSocialIcon("instagram")} title="Share it">
-            Use “Share my schedule” to post it as an Instagram story.
+          <Row icon={getSocialIcon("instagram")} title={t("tutorialShareTitle", lang)}>
+            {t("tutorialShareBody", lang)}
           </Row>
         </DialogDescription>
         <Button onClick={onClose} className="h-auto w-full rounded-full py-4 font-bold">
-          Got it!
+          {t("notifyGotIt", lang)}
         </Button>
       </DialogContent>
     </Dialog>

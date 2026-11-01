@@ -23,6 +23,8 @@ import {
   type PublicScheduleTeam,
   type PublicScheduleSession,
 } from "@/lib/public/schedule";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { t, tf } from "@/lib/public/ui-strings";
 import { HEADING_FONT, categoryColor } from "./schedule-style";
 import { LevelBadge } from "./ScheduleSessionCard";
 
@@ -61,6 +63,7 @@ export function SessionDialog({
   onClose,
   onToggleBookmark,
 }: SessionDialogProps) {
+  const lang = usePublicLanguageCode();
   if (!session) return null;
   const photos = sessionArtists(session, schedule);
   const eyebrow = [team ? team.fullName : category?.label, session.track].filter(Boolean).join(" · ");
@@ -94,7 +97,7 @@ export function SessionDialog({
             )) : team?.emblem && (
               <img
                 src={team.emblem}
-                alt={`${team.fullName} emblem`}
+                alt={tf("scheduleEmblem", lang, { team: team.fullName })}
                 className={cn("max-h-full w-auto object-contain", schedule.teamGlow && "animate-neon-pulse")}
                 style={schedule.teamGlow ? neonGlowStyle(teamColor(team)) : undefined}
               />
@@ -134,7 +137,7 @@ export function SessionDialog({
             {session.description ? (
               <SafeHtml html={session.description} mode="permissive" className="rich-text [&_p]:mb-2" />
             ) : (
-              "More details coming soon."
+              t("scheduleMoreDetails", lang)
             )}
           </DialogDescription>
 
@@ -145,7 +148,7 @@ export function SessionDialog({
               className="h-auto w-full rounded-full py-4 font-bold uppercase tracking-wide"
             >
               <Bookmark className={cn("mr-2 h-5 w-5", bookmarked && "fill-current")} aria-hidden />
-              {bookmarked ? "Remove from my schedule" : "Add to my schedule"}
+              {t(bookmarked ? "scheduleRemove" : "scheduleAdd", lang)}
             </Button>
           )}
         </div>

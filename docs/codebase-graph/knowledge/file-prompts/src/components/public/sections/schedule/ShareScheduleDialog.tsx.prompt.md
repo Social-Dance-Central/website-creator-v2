@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ShareScheduleDialog.tsx",
   "purpose": "My schedule plugin dialog: visitor name and (when the schedule has teams, i.e. Teams & scores on) team picker, both remembered in localStorage; create the story image, then share via the Web Share API (Instagram → Story) or download; resized CDN backdrop, error detail shown, Download hidden in an installed iOS app (where it would trap the visitor).",
   "confidence": "verified",
-  "reviewed_hash": "b80d5b94b192",
+  "reviewed_hash": "fbf66ae88b3c",
   "symbols": {
     "describeError": {
       "purpose": "Short error detail (DOMException name + message) for the error line.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ShareScheduleDialog.tsx" language="tsx" blast_radius="medium" current_hash="b80d5b94b192" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ShareScheduleDialog.tsx" language="tsx" blast_radius="medium" current_hash="fbf66ae88b3c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -61,6 +61,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/dialog.tsx::Dialog (calls, medium)
 - -> src/components/ui/dialog.tsx::DialogContent (calls, medium)
@@ -74,9 +75,12 @@
 - -> src/lib/public/schedule-share-image.ts::myScheduleDays (calls, medium)
 - -> src/lib/public/schedule-share-image.ts::renderStoryImage (calls, medium)
 - -> src/lib/public/schedule-share-image.ts::storyTitle (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> src/lib/public/ui-strings.ts::tf (calls, medium)
 - -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/dialog.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
@@ -85,6 +89,7 @@
 - -> src/lib/public/schedule-canvas.ts (imports, medium)
 - -> src/lib/public/schedule-share-image.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/lib/storage.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -100,7 +105,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

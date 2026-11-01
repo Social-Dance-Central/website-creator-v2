@@ -15,6 +15,8 @@ import {
   type PublicScheduleDay,
   type PublicScheduleSession,
 } from "@/lib/public/schedule";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { t, tf } from "@/lib/public/ui-strings";
 import { HEADING_FONT, categoryColor } from "./schedule-style";
 import { SessionCard } from "./ScheduleSessionCard";
 import { NoMatch } from "./ScheduleNoMatch";
@@ -36,6 +38,7 @@ interface ScheduleMyListProps {
 }
 
 export function ScheduleMyList({ schedule, day, sessions, filtering, inHeader, bookmarkCount, lookups, onOpenSession }: ScheduleMyListProps) {
+  const lang = usePublicLanguageCode();
   const { categoryOf, levelOf, teamOf } = lookups;
   return (
     <div className="mx-auto w-full max-w-md space-y-3">
@@ -43,7 +46,7 @@ export function ScheduleMyList({ schedule, day, sessions, filtering, inHeader, b
         className="text-center text-sm uppercase tracking-widest text-muted-foreground"
         style={HEADING_FONT}
       >
-        My {day.label}
+        {tf("scheduleMyDay", lang, { day: day.label })}
       </h2>
       {sessions.length === 0 ? (
         filtering ? (
@@ -52,15 +55,15 @@ export function ScheduleMyList({ schedule, day, sessions, filtering, inHeader, b
           <div data-schedule-empty className="py-10 text-center text-muted-foreground">
             <Bookmark className="mx-auto mb-4 h-12 w-12" aria-hidden />
             <p className="font-medium">
-              No bookmarked sessions{bookmarkCount > 0 ? ` on ${day.label}` : ""}
+              {bookmarkCount > 0 ? tf("scheduleNoBookmarksOnDay", lang, { day: day.label }) : t("scheduleNoBookmarks", lang)}
             </p>
             <p className="mt-2 text-sm">
-              Tap <Bookmark className="inline h-4 w-4" aria-hidden /> in the header to start bookmarking
+              {`${t("scheduleTapBefore", lang)} `}<Bookmark className="inline h-4 w-4" aria-hidden />{` ${t("scheduleTapAfter", lang)}`}
             </p>
           </div>
         ) : (
           <p className="rounded-2xl bg-muted p-6 text-center text-sm text-muted-foreground">
-            No bookmarks for {day.label} yet. Tap any session and choose “Add to my schedule”.
+            {tf("scheduleNoBookmarksYet", lang, { day: day.label })}
           </p>
         )
       ) : (

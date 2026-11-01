@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/schedule/ScheduleSection.tsx",
-  "purpose": "Public festival-app Schedule section and owner of all its UI: always-visible Share button on top, day tabs, Level/Category filter row, room grid of session cards (category/team colours, level badge, artist photos, bookmarked ring), session popup, my-schedule/edit modes (eye + bookmark buttons portalled into the app header's actions slot, else an inline pill), share dialog, first-visit tutorial, sticky legend.",
+  "purpose": "Public festival-app Schedule section and owner of all its UI: always-visible Share button on top, ARIA day tabs (ScheduleDayTabs) controlling a tabpanel around the day's content, Level/Category filter row, room grid of session cards (category/team colours, level badge, artist photos, bookmarked ring), session popup, my-schedule/edit modes (eye + bookmark buttons portalled into the app header's actions slot, else an inline pill), share dialog, first-visit tutorial, sticky legend. All chrome strings come from ui-strings in the page language.",
   "confidence": "verified",
-  "reviewed_hash": "ebd1402484c4",
+  "reviewed_hash": "0678253dd712",
   "symbols": {
     "ScheduleSection": {
       "purpose": "Render the schedule for a normalized PublicSchedule, scoped to a section id for bookmarks: owns the state (selected day, filters, open popup, share, tutorial) and composes the sibling pieces.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="ebd1402484c4" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="0678253dd712" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,8 +43,12 @@ Bookmark count (ARCH-SCHED-18): the pill / header badge / empty-state count only
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/public/sections/schedule/schedule-style.ts::categoryColor (calls, medium)
 - -> src/components/public/sections/schedule/ScheduleDayGrid.tsx::ScheduleDayGrid (calls, medium)
+- -> src/components/public/sections/schedule/ScheduleDayTabs.tsx::dayPanelId (calls, medium)
+- -> src/components/public/sections/schedule/ScheduleDayTabs.tsx::dayTabId (calls, medium)
+- -> src/components/public/sections/schedule/ScheduleDayTabs.tsx::ScheduleDayTabs (calls, medium)
 - -> src/components/public/sections/schedule/ScheduleFilterBar.tsx::ScheduleFilterBar (calls, medium)
 - -> src/components/public/sections/schedule/ScheduleHeaderButtons.tsx::ScheduleHeaderButtons (calls, medium)
 - -> src/components/public/sections/schedule/ScheduleLegend.tsx::legendCategories (calls, medium)
@@ -63,11 +67,13 @@ Bookmark count (ARCH-SCHED-18): the pill / header badge / empty-state count only
 - -> src/hooks/public/use-schedule-bookmarks.ts::useScheduleBookmarks (calls, medium)
 - -> src/lib/public/festival-style.ts::teamColor (calls, medium)
 - -> src/lib/public/schedule-plan.ts::planScheduleDay (calls, medium)
-- -> src/lib/public/schedule.ts::dayTabParts (calls, medium)
 - -> src/lib/public/schedule.ts::initialDayId (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/sections/schedule/schedule-style.ts (imports, medium)
 - -> src/components/public/sections/schedule/ScheduleDayGrid.tsx (imports, medium)
+- -> src/components/public/sections/schedule/ScheduleDayTabs.tsx (imports, medium)
 - -> src/components/public/sections/schedule/ScheduleFilterBar.tsx (imports, medium)
 - -> src/components/public/sections/schedule/ScheduleHeaderButtons.tsx (imports, medium)
 - -> src/components/public/sections/schedule/ScheduleLegend.tsx (imports, medium)
@@ -77,13 +83,7 @@ Bookmark count (ARCH-SCHED-18): the pill / header badge / empty-state count only
 - -> src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
 - -> src/components/public/sections/schedule/use-schedule-header-slot.ts (imports, medium)
 - -> src/components/public/sections/schedule/use-schedule-lookups.ts (imports, medium)
-- -> src/components/public/sections/schedule/use-schedule-mode.ts (imports, medium)
-- -> src/components/public/sections/schedule/use-schedule-tutorial.ts (imports, medium)
-- -> src/components/public/social-icons.tsx (imports, medium)
-- -> src/components/ui/button.tsx (imports, medium)
-- -> src/hooks/public/use-schedule-bookmarks.ts (imports, medium)
-- -> src/lib/public/festival-style.ts (imports, medium)
-- …and 4 more — query the graph parts for the full list
+- …and 11 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -96,7 +96,7 @@ Bookmark count (ARCH-SCHED-18): the pill / header badge / empty-state count only
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -121,7 +121,9 @@ Bookmark count (ARCH-SCHED-18): the pill / header badge / empty-state count only
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/sections/schedule/__tests__/ScheduleSection.a11y.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.header.test.tsx
+- src/components/public/sections/schedule/__tests__/ScheduleSection.i18n.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleTutorial.test.tsx
 <!-- AUTO:END test-files -->

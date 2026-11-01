@@ -414,6 +414,12 @@ function applyAppHarness(page: Page): Page {
         canonical_url: FAKE_APP_ORIGIN,
       }
       : {}),
+    // `&lang=es`: the site's language, to check the built-in app chrome (ui-strings) in it.
+    ...(search.get("lang") ? { default_language: search.get("lang") as string, enabled_languages: [search.get("lang") as string] } : {}),
+    // `&dark=1`: a dark festival theme (the sample's light Forest theme leaves the app's white-ink cards unreadable).
+    ...(search.get("dark") != null
+      ? { color_primary: "#22C55E", color_secondary: "#1E293B", color_accent: "#F472B6", color_background: "#0B1020", color_text: "#F1F5F9", color_card: "#151B2E", color_gradient_end: "#1E1B4B", color_glow: "#22C55E" }
+      : {}),
     app_menu_style: "glass",
     app_home_layout: "overlay",
     // Wide display font + long team names: the tightest fit for the scoreboard.

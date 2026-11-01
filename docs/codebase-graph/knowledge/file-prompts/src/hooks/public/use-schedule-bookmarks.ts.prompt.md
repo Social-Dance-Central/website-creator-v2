@@ -86,6 +86,7 @@ Visitor-side only; nothing is sent to a server. Export-safe (src/hooks/public).
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/sections/__tests__/SectionRenderer.extra.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.header.test.tsx
+- src/components/public/sections/schedule/__tests__/ScheduleSection.i18n.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.test.tsx
 - src/hooks/public/__tests__/use-bookmark-sync.test.tsx
 <!-- AUTO:END test-files -->

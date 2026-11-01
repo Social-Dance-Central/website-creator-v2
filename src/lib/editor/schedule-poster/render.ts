@@ -60,6 +60,8 @@ export interface RenderPostersOptions {
   cssCategoryColor?: (category: PublicScheduleCategory) => string | undefined;
   /** The festival's poster layout (`export_layout`); unset = the stock look. */
   layout?: PosterLayout;
+  /** The site's language: the date line and the stock "SCHEDULE" title are written in it. */
+  language?: string;
 }
 
 export interface PosterImage {
@@ -109,6 +111,7 @@ export async function renderDayPosters(options: RenderPostersOptions): Promise<P
       eyebrow: options.eyebrow,
       images: sizes,
       layout,
+      language: options.language,
     };
     // Load the fonts this day draws with, then lay out with the real metrics.
     await loadLayoutFonts(doc, layoutDayPoster(input, measure, size).pages.flatMap((p) => p.layout.ops));
