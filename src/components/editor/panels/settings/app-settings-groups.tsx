@@ -145,14 +145,14 @@ export function buildAppSettingsGroups(page: Page, updatePage: (updates: Partial
       <ColorField
         label={t("Theme colour")}
         value={page.app_theme_color}
-        defaultValue={app.themeColor ?? "#000000"}
+        defaultValue={app.themeColor}
         onChange={(v) => { updatePage({ app_theme_color: v }); }}
         size="md"
       />
       <ColorField
         label={t("Loading screen colour")}
         value={page.app_splash_color}
-        defaultValue={app.splashColor ?? "#000000"}
+        defaultValue={app.splashColor}
         onChange={(v) => { updatePage({ app_splash_color: v }); }}
         size="md"
       />

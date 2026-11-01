@@ -11,6 +11,7 @@
  * on their phone through the festival. Export-safe: no editor imports.
  */
 
+import { resolveAppBackendConfig } from "@shared/app-backend";
 import { WRISTBAND_ID_PATTERN, generateWristbandId } from "./wristband-id";
 
 export interface AppBackendPublic {
@@ -19,11 +20,15 @@ export interface AppBackendPublic {
   anonKey: string;
 }
 
-/** The backend the page was published with, or null for sites without one. */
+/**
+ * The backend the page was published with, or null for sites without a VALID one: the
+ * same check as the export and the editor (`resolveAppBackendConfig`,
+ * @shared/app-backend) — a hosted Supabase project URL and a publishable anon key. The
+ * local Supabase CLI gateway only in a Vite dev build (never in a published app).
+ */
 export function appBackendFromPage(page: { app_backend_url?: unknown; app_backend_anon_key?: unknown }): AppBackendPublic | null {
-  const url = typeof page.app_backend_url === "string" ? page.app_backend_url.replace(/\/+$/, "") : "";
-  const anonKey = typeof page.app_backend_anon_key === "string" ? page.app_backend_anon_key : "";
-  return url && anonKey ? { url, anonKey } : null;
+  const config = resolveAppBackendConfig(page, { allowLocalDev: import.meta.env.DEV });
+  return config ? { url: config.url, anonKey: config.anonKey } : null;
 }
 
 export interface OrganizerSession {

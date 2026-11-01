@@ -286,7 +286,10 @@ App-mode plugins (Admin → App mode → Plugins) have one contract: `server/sha
 Every gate reads `resolveAppPlugins(page, { backendOk, pushKeyOk })` — `switch` (the stored flag,
 unset = `defaultOn`; what the Admin toggle shows), `enabled` (`switch` + app mode) and `ready`
 (`enabled` + the plugin's needs met) — or `isPluginEnabled` / `enabledPlugins` (the `enabled`
-level). Never read the raw `app_<plugin>` field.
+level). Never read the raw `app_<plugin>` field. `backendOk` / `pushKeyOk` always come from the one
+validator pair in `server/shared/app-backend.ts` (`resolveAppBackendConfig`, `isVapidPublicKey`),
+in the editor, the published app's client and the export alike; a feature that goes live in the
+published app (server.js, sw.js, the reminder plan, the client) gates on `ready`.
 
 1. **Registry entry** — add `{ id, field: "app_<id>", defaultOn, needsBackend?, needsPushKey? }` to
    `PLUGIN_DEFS` in `server/shared/app-plugins.ts`.
