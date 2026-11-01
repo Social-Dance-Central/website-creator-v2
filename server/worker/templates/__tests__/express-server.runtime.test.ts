@@ -1,0 +1,792 @@
+// @vitest-environment node
+/**
+ * Runtime harness for the exported site's Express server (express-server.mjs).
+ *
+ * The template ships verbatim as `server.js` in every exported site, so this test renders
+ * it EXACTLY as the generator does (generateServerJs: the real marker substitution),
+ * writes it into a temp "site" next to a real `dist/` (index.html, a page, hashed assets,
+ * version.json, sw.js, 404.html), imports it and drives it with real HTTP requests.
+ *
+ * Seams (the shipped file is untouched):
+ *  - the template always `listen()`s on import, so PORT=0 is set and the http server is
+ *    captured through `http.createServer`; the bound port is read from it;
+ *  - every outbound call (the festival's Supabase/REST project, the live-scores URL, Resend)
+ *    goes through the global `fetch`, which is replaced per site by a recorded fake;
+ *  - `web-push` is not an editor dependency (only the export package has it), so the temp
+ *    site gets a tiny fake `web-push` package whose `sendNotification` calls a test hook;
+ *  - the exported site runs on Express 4 (server/worker/export-package), the editor on
+ *    Express 5, so the temp site's `express` is linked to the pinned `express-4-export`.
+ *
+ * The marker-block unit tests (app-backend-health / app-push / wristband-profile) keep
+ * covering their functions in isolation; this file covers the ROUTES, ordering, headers
+ * and limiters that wire them together.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import http from "node:http";
+import { createECDH } from "node:crypto";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import type { AddressInfo } from "node:net";
+import request from "supertest";
+import { generateServerJs, type AppBackendServerConfig, type ProfilePageConfig } from "../scaffold.js";
+import type { ReminderPlan } from "../../services/reminder-plan.js";
+
+// ── fixtures ──────────────────────────────────────────────────────────────────
+
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
+
+const SUPABASE = "https://abcdefghijklmnopqrst.supabase.co";
+const PROFILE_PAGE: ProfilePageConfig = { siteName: "Fest <App>", lang: "es", background: "hsl(0 0% 100%)", text: "#333333", accent: "#1b62f3" };
+// Same Crockford alphabet + odd weights as src/lib/public/wristband-id.ts (not importable from the
+// server project); wristband-profile.test.ts and the app's own tests pin the contract.
+const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+const wristbandCheckChar = (body: string): string =>
+  ALPHABET.charAt([1, 3, 5, 7, 9, 11, 13].reduce((sum, weight, i) => sum + ALPHABET.indexOf(body.charAt(i)) * weight, 0) % 32);
+const ID_A = "7K3M9QX2"; // valid id (check character included)
+const ID_B = `ABCDEFG${wristbandCheckChar("ABCDEFG")}`;
+const ID_C = `HJKMNPQ${wristbandCheckChar("HJKMNPQ")}`; // valid but unknown to the project
+const SLUG_LIKE_PAGE = ID_B; // a page whose slug is a valid wristband id
+
+const ecdh = createECDH("prime256v1");
+ecdh.generateKeys();
+const VAPID_PRIVATE = ecdh.getPrivateKey().toString("base64url");
+const VAPID_PUBLIC = ecdh.getPublicKey().toString("base64url");
+
+const BACKEND: AppBackendServerConfig = {
+  url: SUPABASE,
+  anonKey: "sb_publishable_anon",
+  pushPublicKey: VAPID_PUBLIC,
+  notifications: true,
+  expectedSchemaVersion: 7,
+  tables: ["t1"],
+};
+const SECRETS = { APP_SUPABASE_SERVICE_KEY: "sb_secret_service", VAPID_PRIVATE_KEY: VAPID_PRIVATE };
+
+const DIST_FILES: Record<string, string> = {
+  "index.html": "<html><body>HOME</body></html>",
+  "404.html": "<html><body>NOT FOUND PAGE</body></html>",
+  "about/index.html": "<html><body>ABOUT</body></html>",
+  "assets/index-abc123.js": "console.log('app')",
+  "version.json": '{"v":1}',
+  "sw.js": "self.addEventListener('fetch',()=>{})",
+  "manifest.webmanifest": "{}",
+  "favicon.png": "png",
+};
+
+interface Call { url: string; method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal | null }
+type Handler = (call: Call) => Response | Promise<Response>;
+
+const json = (body: unknown, status = 200, headers: Record<string, string> = {}): Response =>
+  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
+
+interface SiteOptions {
+  canonicalHost?: string;
+  excludePaths?: string[];
+  recipients?: string[];
+  formConfigs?: Record<string, Record<string, unknown>>;
+  liveScoresUrl?: string;
+  appBackend?: AppBackendServerConfig | Record<string, never>;
+  profilePage?: ProfilePageConfig | Record<string, never>;
+  reminders?: ReminderPlan | Record<string, never>;
+  files?: Record<string, string>;
+  env?: Record<string, string>;
+  handler?: Handler;
+}
+
+interface Site {
+  /** supertest agent against the bound port. */
+  api: ReturnType<typeof request>;
+  port: number;
+  /** Every outbound call the server made through fetch. */
+  calls: Call[];
+  /** Replace the fake upstream. */
+  setHandler: (handler: Handler) => void;
+  /** Payloads handed to web-push's sendNotification. */
+  pushed: { subscription: { endpoint: string }; payload: string; options: Record<string, unknown> }[];
+}
+
+const dirs: string[] = [];
+const servers: http.Server[] = [];
+let clockOffset = 0;
+
+/** Fake web-push: the shipped file does `(await import("web-push")).default`. */
+const FAKE_WEB_PUSH = "module.exports = { sendNotification: function () { return globalThis.__sdcWebPush.apply(null, arguments); } };\n";
+
+async function startSite(options: SiteOptions = {}): Promise<Site> {
+  const dir = mkdtempSync(join(tmpdir(), "express-runtime-"));
+  dirs.push(dir);
+  writeFileSync(join(dir, "package.json"), '{"type":"module"}');
+  mkdirSync(join(dir, "node_modules", "web-push"), { recursive: true });
+  writeFileSync(join(dir, "node_modules", "web-push", "package.json"), '{"name":"web-push","main":"index.js"}');
+  writeFileSync(join(dir, "node_modules", "web-push", "index.js"), FAKE_WEB_PUSH);
+  symlinkSync(join(REPO_ROOT, "node_modules", "express-4-export"), join(dir, "node_modules", "express"), "dir");
+  for (const [name, content] of Object.entries({ ...DIST_FILES, [`${SLUG_LIKE_PAGE}/index.html`]: "<html><body>PAGE-WITH-ID-SLUG</body></html>", ...options.files })) {
+    const file = join(dir, "dist", name);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, content);
+  }
+  const serverFile = join(dir, "server.js");
+  writeFileSync(
+    serverFile,
+    generateServerJs(
+      options.canonicalHost ?? "",
+      options.excludePaths ?? [],
+      options.recipients ?? [],
+      options.formConfigs ?? {},
+      options.liveScoresUrl ?? "",
+      options.appBackend ?? {},
+      options.profilePage ?? {},
+      options.reminders ?? {},
+    ),
+  );
+
+  const calls: Call[] = [];
+  const pushed: Site["pushed"] = [];
+  let handler: Handler = options.handler ?? (() => json({ error: "unexpected outbound call" }, 500));
+  vi.stubGlobal("fetch", vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+    const call: Call = {
+      url: input instanceof Request ? input.url : input.toString(),
+      method: init?.method ?? "GET",
+      headers: (init?.headers ?? {}) as Record<string, string>,
+      body: typeof init?.body === "string" ? init.body : undefined,
+      signal: init?.signal,
+    };
+    calls.push(call);
+    return handler(call);
+  }));
+  (globalThis as { __sdcWebPush?: unknown }).__sdcWebPush = (subscription: { endpoint: string }, payload: string, opts: Record<string, unknown>) => {
+    pushed.push({ subscription, payload, options: opts });
+    return Promise.resolve({ statusCode: 201 });
+  };
+  vi.stubEnv("PORT", "0");
+  vi.stubEnv("RESEND_API_KEY", "");
+  vi.stubEnv("CANONICAL_HOST", "");
+  vi.stubEnv("CANONICAL_HOST_EXCLUDE", "");
+  vi.stubEnv("APP_SUPABASE_SERVICE_KEY", "");
+  vi.stubEnv("VAPID_PRIVATE_KEY", "");
+  for (const [key, value] of Object.entries(options.env ?? {})) vi.stubEnv(key, value);
+
+  const created: http.Server[] = [];
+  const original = http.createServer.bind(http) as (...args: unknown[]) => http.Server;
+  const spy = vi.spyOn(http, "createServer").mockImplementation(((...args: unknown[]) => {
+    const server = original(...args);
+    created.push(server);
+    return server;
+  }) as unknown as typeof http.createServer);
+  try {
+    await import(/* @vite-ignore */ serverFile);
+  } finally {
+    spy.mockRestore();
+  }
+  const server = created[0];
+  if (!server) throw new Error("the template did not create an http server");
+  servers.push(server);
+  if (!server.listening) await new Promise<void>((resolve) => server.once("listening", () => { resolve(); }));
+  const port = (server.address() as AddressInfo).port;
+  return {
+    api: request(`http://127.0.0.1:${port.toString()}`),
+    port,
+    calls,
+    setHandler: (next) => { handler = next; },
+    pushed,
+  };
+}
+
+beforeEach(() => {
+  clockOffset = 0;
+  const base = Date.now.bind(Date);
+  vi.spyOn(Date, "now").mockImplementation(() => base() + clockOffset);
+});
+
+afterEach(async () => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  delete (globalThis as { __sdcWebPush?: unknown }).__sdcWebPush;
+  for (const server of servers.splice(0)) {
+    server.closeAllConnections();
+    await new Promise<void>((resolve) => server.close(() => { resolve(); }));
+  }
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+const text = (call: Call | undefined): string => call?.body ?? "";
+
+// ── security headers + canonical host ─────────────────────────────────────────
+
+describe("express-server runtime: headers on every response", () => {
+  it("sets the security headers on pages, assets, API, 404s and redirects, and never a CSP", async () => {
+    const site = await startSite({ canonicalHost: "www.example.com" });
+    const responses = [
+      await site.api.get("/").set("Host", "www.example.com"),
+      await site.api.get("/assets/index-abc123.js").set("Host", "www.example.com"),
+      await site.api.get("/api/health").set("Host", "www.example.com"),
+      await site.api.get("/does-not-exist").set("Host", "www.example.com"),
+      await site.api.get("/about").set("Host", "example.com"), // 301 to the canonical host
+    ];
+    expect(responses.map((r) => r.status)).toEqual([200, 200, 200, 404, 301]);
+    for (const res of responses) {
+      expect(res.headers["strict-transport-security"]).toBe("max-age=31536000; includeSubDomains");
+      expect(res.headers["x-content-type-options"]).toBe("nosniff");
+      expect(res.headers["x-frame-options"]).toBe("SAMEORIGIN");
+      expect(res.headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+      expect(res.headers["content-security-policy"]).toBeUndefined();
+    }
+  });
+
+  it("answers /api/health", async () => {
+    const site = await startSite();
+    const res = await site.api.get("/api/health");
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ status: "ok" });
+  });
+});
+
+describe("express-server runtime: canonical host redirect", () => {
+  it("301s a GET/HEAD on another host to the canonical host keeping path and query", async () => {
+    const site = await startSite({ canonicalHost: "www.example.com" });
+    const get = await site.api.get("/about/?x=1").set("Host", "example.com");
+    expect(get.status).toBe(301);
+    expect(get.headers.location).toBe("https://www.example.com/about/?x=1");
+    expect((await site.api.head("/").set("Host", "example.com")).status).toBe(301);
+  });
+
+  it("never redirects the canonical host, APIs, form POSTs, Railway hosts or when unset", async () => {
+    const site = await startSite({ canonicalHost: "www.example.com" });
+    expect((await site.api.get("/").set("Host", "www.example.com")).status).toBe(200);
+    expect((await site.api.get("/api/health").set("Host", "example.com")).status).toBe(200);
+    expect((await site.api.post("/api/v1/submit-form").set("Host", "example.com").send({})).status).toBe(404);
+    expect((await site.api.get("/").set("Host", "site-production.up.railway.app")).status).toBe(200);
+    const open = await startSite();
+    expect((await open.api.get("/").set("Host", "anything.test")).status).toBe(200);
+  });
+
+  it("skips excluded paths (case-insensitive, trailing slash ignored) and honours the env overrides", async () => {
+    const baked = await startSite({ canonicalHost: "www.example.com", excludePaths: ["/Landing"] });
+    expect((await baked.api.get("/landing/").set("Host", "ads.example.org")).status).not.toBe(301);
+    expect((await baked.api.get("/other").set("Host", "ads.example.org")).status).toBe(301);
+
+    const overridden = await startSite({
+      canonicalHost: "www.example.com",
+      excludePaths: ["/landing"],
+      env: { CANONICAL_HOST: "other.example.net", CANONICAL_HOST_EXCLUDE: "/promo, /x" },
+    });
+    const redirect = await overridden.api.get("/landing").set("Host", "ads.example.org");
+    expect(redirect.status).toBe(301);
+    expect(redirect.headers.location).toBe("https://other.example.net/landing");
+    expect((await overridden.api.get("/promo").set("Host", "ads.example.org")).status).not.toBe(301);
+  });
+});
+
+// ── cache headers + static serving ────────────────────────────────────────────
+
+describe("express-server runtime: cache headers and static serving", () => {
+  it("never caches version.json, sw.js, the manifest or HTML (the installed app must see a new publish)", async () => {
+    const site = await startSite();
+    for (const url of ["/version.json", "/sw.js", "/manifest.webmanifest", "/", "/index.html", "/about/", "/404.html"]) {
+      const res = await site.api.get(url);
+      expect(res.status, url).toBe(200);
+      expect(res.headers["cache-control"], url).toBe("no-cache");
+    }
+    expect((await site.api.get("/version.json")).text).toBe('{"v":1}');
+  });
+
+  it("caches content-hashed assets for a year, immutable; other files are not marked immutable", async () => {
+    const site = await startSite();
+    const asset = await site.api.get("/assets/index-abc123.js");
+    expect(asset.status).toBe(200);
+    expect(asset.headers["cache-control"]).toBe("public, max-age=31536000, immutable");
+    const other = await site.api.get("/favicon.png");
+    expect(other.status).toBe(200);
+    expect(other.headers["cache-control"] ?? "").not.toContain("immutable");
+  });
+
+  it("serves a prerendered route directly and a hard 404 (dist/404.html, no-cache) for unknown paths", async () => {
+    const site = await startSite();
+    expect((await site.api.get("/about")).headers.location).toBe("/about/");
+    const unknown = await site.api.get("/nope/deeper");
+    expect(unknown.status).toBe(404);
+    expect(unknown.text).toContain("NOT FOUND PAGE");
+    expect(unknown.headers["cache-control"]).toBe("no-cache");
+    expect(unknown.text).not.toContain("HOME");
+  });
+
+  it("falls back to a plain 404 when dist has no 404.html", async () => {
+    const site = await startSite();
+    rmSync(join(dirs[dirs.length - 1] ?? "", "dist", "404.html"));
+    const res = await site.api.get("/nope");
+    expect(res.status).toBe(404);
+    expect(res.text).toBe("Not found");
+  });
+
+  it("does not let a request escape dist", async () => {
+    const site = await startSite();
+    const res = await site.api.get("/..%2f..%2fserver.js");
+    expect(res.status).toBe(404);
+    expect(res.text).not.toContain("express");
+  });
+});
+
+// ── form submission ───────────────────────────────────────────────────────────
+
+describe("express-server runtime: /api/v1/submit-form", () => {
+  const formConfigs = {
+    s1: {
+      notificationEmail: "Owner@Example.com",
+      emailSubject: "New message",
+      formTitle: "Contact <us>",
+      pageTitle: "Home",
+      fields: [{ id: "name", label: "Name <b>", required: true }, { id: "note", label: "Note", required: false }],
+    },
+    s2: { notificationEmail: "evil@attacker.test", formTitle: "Other", fields: [{ id: "name", label: "Name", required: false }] },
+    s3: { notificationEmail: "", formTitle: "Nowhere", fields: [{ id: "name", label: "Name", required: false }] },
+  };
+
+  it("emails only the baked recipient, with every user-controlled value HTML-escaped", async () => {
+    const site = await startSite({
+      recipients: ["owner@example.com"],
+      formConfigs,
+      env: { RESEND_API_KEY: "re_test", RESEND_FROM_EMAIL: "from@fest.test" },
+      handler: () => json({ id: "m1" }),
+    });
+    const res = await site.api.post("/api/v1/submit-form").send({ sectionId: "s1", formData: { name: "<script>alert(1)</script>", note: "hi" } });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ success: true });
+    expect(site.calls).toHaveLength(1);
+    const call = site.calls[0];
+    expect(call?.url).toBe("https://api.resend.com/emails");
+    expect(call?.headers.Authorization).toBe("Bearer re_test");
+    const mail = JSON.parse(text(call)) as { to: string; from: string; subject: string; html: string };
+    expect(mail.to).toBe("owner@example.com");
+    expect(mail.from).toBe("from@fest.test");
+    expect(mail.subject).toBe("New message");
+    expect(mail.html).toContain("Name &lt;b&gt;");
+    expect(mail.html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+    expect(mail.html).toContain("Contact &lt;us&gt;");
+    expect(mail.html).not.toContain("<script>");
+  });
+
+  it("refuses a recipient outside the allowlist (403), unknown sections (404) and a __proto__ section", async () => {
+    const site = await startSite({ recipients: ["owner@example.com"], formConfigs, env: { RESEND_API_KEY: "re_test" } });
+    const evil = await site.api.post("/api/v1/submit-form").send({ sectionId: "s2", formData: { name: "x" } });
+    expect(evil.status).toBe(403);
+    expect(evil.body).toEqual({ error: "Recipient not allowed" });
+    expect((await site.api.post("/api/v1/submit-form").send({ sectionId: "zzz", formData: {} })).status).toBe(404);
+    expect((await site.api.post("/api/v1/submit-form").send({ sectionId: "__proto__", formData: {} })).status).toBe(404);
+    expect(site.calls).toHaveLength(0);
+  });
+
+  it("validates the body (400) and succeeds without sending when no recipient is configured", async () => {
+    const site = await startSite({ recipients: ["owner@example.com"], formConfigs, env: { RESEND_API_KEY: "re_test" } });
+    const post = (body: unknown) => site.api.post("/api/v1/submit-form").send(body as object);
+    expect((await post({ sectionId: "s1", formData: [] })).body).toEqual({ error: "Invalid form data" });
+    expect((await post({ sectionId: "s1", formData: { name: "" } })).body).toEqual({ error: "Invalid form values" });
+    expect((await post({ sectionId: "s1", formData: { name: "x", unknownField: "y" } })).status).toBe(400);
+    expect((await post({ sectionId: "s3", formData: { name: "x" } })).body).toEqual({ success: true });
+    const none = await startSite({ formConfigs, env: { RESEND_API_KEY: "re_test" } });
+    expect((await none.api.post("/api/v1/submit-form").send({ sectionId: "s1", formData: { name: "x" } })).body).toEqual({ success: true });
+    expect(none.calls).toHaveLength(0);
+  });
+
+  it("answers 503 without a Resend key and 500 when Resend refuses", async () => {
+    const site = await startSite({ recipients: ["owner@example.com"], formConfigs });
+    expect((await site.api.post("/api/v1/submit-form").send({ sectionId: "s1", formData: { name: "x" } })).status).toBe(503);
+    const failing = await startSite({ recipients: ["owner@example.com"], formConfigs, env: { RESEND_API_KEY: "re_test" }, handler: () => new Response("nope", { status: 422 }) });
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect((await failing.api.post("/api/v1/submit-form").send({ sectionId: "s1", formData: { name: "x" } })).status).toBe(500);
+  });
+
+  it("rate-limits per client IP (5 per window), bucketing by the one trusted proxy hop", async () => {
+    const site = await startSite({ recipients: ["owner@example.com"], formConfigs, env: { RESEND_API_KEY: "re_test" }, handler: () => json({}) });
+    const send = (ip: string) => site.api.post("/api/v1/submit-form").set("X-Forwarded-For", ip).send({ sectionId: "s1", formData: { name: "x" } });
+    for (let i = 0; i < 5; i += 1) expect((await send("203.0.113.9")).status).toBe(200);
+    const blocked = await send("203.0.113.9");
+    expect(blocked.status).toBe(429);
+    expect(blocked.body).toEqual({ error: "Too many form submissions" });
+    expect((await send("203.0.113.10")).status).toBe(200);
+    // a spoofed leftmost entry cannot dodge the bucket: the proxy-appended (rightmost) one counts
+    expect((await send("198.51.100.1, 203.0.113.9")).status).toBe(429);
+    // the window expires
+    clockOffset = 15 * 60 * 1000 + 1;
+    expect((await send("203.0.113.9")).status).toBe(200);
+  });
+});
+
+// ── /api/live-scores ──────────────────────────────────────────────────────────
+
+describe("express-server runtime: /api/live-scores", () => {
+  const SCORES = "https://media.example.com/pages/p1/live/scores.json";
+
+  it("is a 404 (and never fetches) when the site has no live scores URL", async () => {
+    const site = await startSite();
+    const res = await site.api.get("/api/live-scores");
+    expect(res.status).toBe(404);
+    expect(res.headers["cache-control"]).toBe("no-store");
+    expect(site.calls).toHaveLength(0);
+  });
+
+  it("proxies the JSON, memoises it for 5 s (one upstream fetch) and re-fetches with a new bucket after", async () => {
+    clockOffset = 0;
+    const site = await startSite({ liveScoresUrl: SCORES, handler: () => json({ teams: [{ name: "A", points: 3 }] }) });
+    const first = await site.api.get("/api/live-scores");
+    expect(first.status).toBe(200);
+    expect(first.headers["content-type"]).toContain("application/json");
+    expect(first.headers["cache-control"]).toBe("no-store");
+    expect(first.body).toEqual({ teams: [{ name: "A", points: 3 }] });
+    await Promise.all([site.api.get("/api/live-scores"), site.api.get("/api/live-scores")]);
+    expect(site.calls).toHaveLength(1);
+    expect(site.calls[0]?.url).toMatch(/^https:\/\/media\.example\.com\/pages\/p1\/live\/scores\.json\?b=\d+$/);
+
+    site.setHandler(() => json({ teams: [{ name: "A", points: 9 }] }));
+    clockOffset = 11000;
+    const later = await site.api.get("/api/live-scores");
+    expect(later.body).toEqual({ teams: [{ name: "A", points: 9 }] });
+    expect(site.calls).toHaveLength(2);
+    expect(site.calls[1]?.url).not.toBe(site.calls[0]?.url); // the ?b= bucket moved on
+  });
+
+  it("answers 204 while nothing is published (upstream 404) and again when it is unpublished", async () => {
+    const site = await startSite({ liveScoresUrl: SCORES, handler: () => new Response("", { status: 404 }) });
+    expect((await site.api.get("/api/live-scores")).status).toBe(204);
+    site.setHandler(() => json({ teams: [] }));
+    clockOffset = 6000;
+    expect((await site.api.get("/api/live-scores")).status).toBe(200);
+    site.setHandler(() => new Response("", { status: 404 }));
+    clockOffset = 12000;
+    expect((await site.api.get("/api/live-scores")).status).toBe(204);
+  });
+
+  it("keeps serving the last good copy when the upstream errors or is unreachable", async () => {
+    const site = await startSite({ liveScoresUrl: SCORES, handler: () => json({ teams: [{ name: "A", points: 1 }] }) });
+    expect((await site.api.get("/api/live-scores")).status).toBe(200);
+    site.setHandler(() => new Response("boom", { status: 503 }));
+    clockOffset = 6000;
+    expect((await site.api.get("/api/live-scores")).body).toEqual({ teams: [{ name: "A", points: 1 }] });
+    site.setHandler(() => Promise.reject(new TypeError("fetch failed")));
+    clockOffset = 12000;
+    expect((await site.api.get("/api/live-scores")).body).toEqual({ teams: [{ name: "A", points: 1 }] });
+  });
+
+  it("gives up on a silent upstream after its 4 s budget (aborted via the fetch signal) and answers 204 if never published", async () => {
+    const site = await startSite({
+      liveScoresUrl: SCORES,
+      handler: (call) => new Promise<Response>((_resolve, reject) => {
+        call.signal?.addEventListener("abort", () => { reject(call.signal?.reason as Error); });
+      }),
+    });
+    const started = performance.now();
+    const res = await site.api.get("/api/live-scores");
+    const elapsed = performance.now() - started;
+    expect(res.status).toBe(204);
+    expect(site.calls[0]?.signal).toBeInstanceOf(AbortSignal);
+    expect(elapsed).toBeGreaterThanOrEqual(3500);
+    expect(elapsed).toBeLessThan(9000);
+  }, 20000);
+});
+
+// ── app-backend health ────────────────────────────────────────────────────────
+
+describe("express-server runtime: /api/v1/app-backend/health", () => {
+  it("reports an unconfigured backend with the checklist shape, open CORS and no-store", async () => {
+    const site = await startSite();
+    const res = await site.api.get("/api/v1/app-backend/health");
+    expect(res.status).toBe(200);
+    expect(res.headers["access-control-allow-origin"]).toBe("*");
+    expect(res.headers["cache-control"]).toBe("no-store");
+    const body = res.body as { configured: boolean; items: { id: string; status: string; code: string }[]; checkedAt: string };
+    expect(body.configured).toBe(false);
+    expect(body.items[0]).toMatchObject({ id: "config", status: "fail", code: "not_configured" });
+    expect(body.items.map((i) => i.id)).toEqual(["config", "service_key", "anon_key", "anonymous_sign_ins", "email_sign_in", "schema", "rls", "push_keys"]);
+    expect(site.calls).toHaveLength(0);
+  });
+
+  it("runs the full checklist against the festival project, memoises it 30 s and never leaks a secret", async () => {
+    const site = await startSite({
+      appBackend: BACKEND,
+      env: { ...SECRETS },
+      handler: ({ url }) => {
+        if (url.includes("/auth/v1/admin/users")) return json({ users: [] });
+        if (url.includes("/auth/v1/settings")) return json({ external: { anonymous_users: true, email: true } });
+        if (url.includes("/rest/v1/app_schema_version")) return json([{ version: 7 }]);
+        if (url.includes("/rest/v1/rpc/app_rls_status")) return json([{ table_name: "t1", rls_enabled: true }]);
+        return json({}, 500);
+      },
+    });
+    const res = await site.api.get("/api/v1/app-backend/health");
+    const body = res.body as { configured: boolean; items: { id: string; status: string }[]; checkedAt: string };
+    expect(body.configured).toBe(true);
+    expect(body.items.map((i) => [i.id, i.status])).toEqual([
+      ["config", "ok"], ["service_key", "ok"], ["anon_key", "ok"], ["anonymous_sign_ins", "ok"],
+      ["email_sign_in", "ok"], ["schema", "ok"], ["rls", "ok"], ["push_keys", "ok"],
+    ]);
+    expect(res.text).not.toContain(SECRETS.APP_SUPABASE_SERVICE_KEY);
+    expect(res.text).not.toContain(VAPID_PRIVATE);
+    const callsAfterFirst = site.calls.length;
+    const again = await site.api.get("/api/v1/app-backend/health");
+    expect((again.body as { checkedAt: string }).checkedAt).toBe(body.checkedAt);
+    expect(site.calls).toHaveLength(callsAfterFirst);
+    clockOffset = 31000;
+    await site.api.get("/api/v1/app-backend/health");
+    expect(site.calls.length).toBeGreaterThan(callsAfterFirst);
+  });
+
+  it("rate-limits per IP (30 per window)", async () => {
+    const site = await startSite();
+    const get = () => site.api.get("/api/v1/app-backend/health").set("X-Forwarded-For", "203.0.113.7");
+    for (let i = 0; i < 30; i += 1) expect((await get()).status).toBe(200);
+    const blocked = await get();
+    expect(blocked.status).toBe(429);
+    expect(blocked.headers["access-control-allow-origin"]).toBe("*");
+    expect((await site.api.get("/api/v1/app-backend/health").set("X-Forwarded-For", "203.0.113.8")).status).toBe(200);
+  });
+});
+
+// ── /:wristbandId ─────────────────────────────────────────────────────────────
+
+describe("express-server runtime: /:wristbandId", () => {
+  const profileRow = {
+    name: "Ana <img src=x onerror=alert(1)>",
+    photo_url: "https://cdn.example.com/a.jpg",
+    bio: "Loves <b>bachata</b> & more",
+    instagram: "ana.dance",
+    website: "https://ana.example.com/path",
+  };
+  const profileHandler: Handler = ({ url, body }) => {
+    if (url === `${SUPABASE}/rest/v1/rpc/public_profile`) {
+      return (JSON.parse(body ?? "{}") as { p_wristband_id: string }).p_wristband_id === ID_A ? json([profileRow]) : json([]);
+    }
+    return json({}, 500);
+  };
+  const profileSite = (extra: SiteOptions = {}) => startSite({ appBackend: BACKEND, profilePage: PROFILE_PAGE, handler: profileHandler, ...extra });
+
+  it("renders the escaped public profile with no-cache and noindex for a valid id", async () => {
+    const site = await profileSite();
+    const res = await site.api.get(`/${ID_A}`);
+    expect(res.status).toBe(200);
+    expect(res.headers["content-type"]).toContain("text/html");
+    expect(res.headers["cache-control"]).toBe("no-cache");
+    expect(res.headers["x-robots-tag"]).toBe("noindex");
+    expect(res.text).toContain('<meta name="robots" content="noindex" />');
+    expect(res.text).toContain("Ana &lt;img src=x onerror=alert(1)&gt;");
+    expect(res.text).toContain("Loves &lt;b&gt;bachata&lt;/b&gt; &amp; more");
+    expect(res.text).toContain('href="https://instagram.com/ana.dance"');
+    expect(res.text).toContain("Fest &lt;App&gt;");
+    expect(res.text).toContain('<html lang="es">');
+    expect(res.text).not.toContain("<img src=x");
+    expect(res.text).not.toContain("<script");
+    const lookup = site.calls[0];
+    expect(lookup?.headers.apikey).toBe(BACKEND.anonKey);
+    expect(JSON.parse(text(lookup))).toEqual({ p_wristband_id: ID_A });
+  });
+
+  it("canonicalises what was typed or scanned (lowercase, spaces) before the lookup", async () => {
+    const site = await profileSite();
+    const res = await site.api.get(`/${ID_A.toLowerCase()}`);
+    expect(res.status).toBe(200);
+    expect(JSON.parse(text(site.calls[0]))).toEqual({ p_wristband_id: ID_A });
+  });
+
+  it("answers 404 (generic page) for an unknown or private id and 503 when the backend is down", async () => {
+    const site = await profileSite();
+    const none = await site.api.get(`/${ID_C}`);
+    expect(none.status).toBe(404);
+    expect(none.text).toContain("This wristband has no public profile.");
+    expect(none.headers["x-robots-tag"]).toBe("noindex");
+    site.setHandler(() => Promise.reject(new TypeError("fetch failed")));
+    const down = await site.api.get(`/${ID_A}`);
+    expect(down.status).toBe(503);
+    expect(down.text).toContain("could not be loaded");
+    expect(down.headers["cache-control"]).toBe("no-cache");
+  });
+
+  it("pages win over ids: a page whose slug looks like a wristband id is served, with no lookup", async () => {
+    const site = await profileSite();
+    const res = await site.api.get(`/${SLUG_LIKE_PAGE}/`);
+    expect(res.status).toBe(200);
+    expect(res.text).toContain("PAGE-WITH-ID-SLUG");
+    expect(res.text).not.toContain("wristband");
+    expect(site.calls).toHaveLength(0);
+    // and without the trailing slash the static handler redirects to the page, still no lookup
+    const bare = await site.api.get(`/${SLUG_LIKE_PAGE}`);
+    expect(bare.status).toBe(301);
+    expect(bare.headers.location).toBe(`/${SLUG_LIKE_PAGE}/`);
+    expect(site.calls).toHaveLength(0);
+  });
+
+  it("falls through to the page routes for an invalid id (bad check character, wrong shape, page slugs)", async () => {
+    const site = await profileSite();
+    const badCheck = `${ID_A.slice(0, 7)}${ID_A.endsWith("2") ? "3" : "2"}`;
+    for (const url of [`/${badCheck}`, "/about", "/favicon.png", "/ABC", "/version.json"]) {
+      const res = await site.api.get(url);
+      expect((res.text as string | undefined) ?? "", url).not.toContain("wristband");
+      expect(res.headers["x-robots-tag"], url).toBeUndefined();
+    }
+    expect((await site.api.get(`/${badCheck}`)).status).toBe(404);
+    expect(site.calls).toHaveLength(0);
+  });
+
+  it("falls through when the backend or the profile page look is not configured", async () => {
+    for (const extra of [{ appBackend: {} }, { profilePage: {} }, { appBackend: { url: SUPABASE, anonKey: "" } as unknown as AppBackendServerConfig }]) {
+      const site = await profileSite(extra);
+      const res = await site.api.get(`/${ID_A}`);
+      expect(res.status).toBe(404);
+      expect(res.text).toContain("NOT FOUND PAGE");
+      expect(res.headers["x-robots-tag"]).toBeUndefined();
+      expect(site.calls).toHaveLength(0);
+    }
+  });
+
+  it("rate-limits the lookup per IP (120 per window) and the window expires", async () => {
+    const site = await profileSite();
+    const get = (ip: string) => site.api.get(`/${ID_A}`).set("X-Forwarded-For", ip);
+    for (let i = 0; i < 120; i += 1) expect((await get("203.0.113.5")).status).toBe(200);
+    const blocked = await get("203.0.113.5");
+    expect(blocked.status).toBe(429);
+    expect(blocked.text).toBe("Too many requests");
+    expect(blocked.headers["cache-control"]).toBe("no-cache");
+    expect(blocked.headers["x-robots-tag"]).toBe("noindex");
+    expect(site.calls).toHaveLength(120);
+    expect((await get("203.0.113.6")).status).toBe(200);
+    clockOffset = 10 * 60 * 1000 + 1;
+    expect((await get("203.0.113.5")).status).toBe(200);
+  });
+
+  it("bounds the limiter's memory: past 10k tracked IPs a NEW visitor is refused until old windows expire", async () => {
+    const site = await profileSite();
+    const ip = (n: number): string => ["10", ((n >> 16) & 255).toString(), ((n >> 8) & 255).toString(), (n & 255).toString()].join(".");
+    const agent = new http.Agent({ keepAlive: true, maxSockets: 32 });
+    const hit = (n: number) => new Promise<number>((resolve, reject) => {
+      http.get({ host: "127.0.0.1", port: site.port, path: `/${ID_A}`, agent, headers: { "x-forwarded-for": ip(n) } }, (res) => {
+        res.resume();
+        res.on("end", () => { resolve(res.statusCode ?? 0); });
+      }).on("error", reject);
+    });
+    const statuses: number[] = [];
+    for (let start = 0; start <= 10000; start += 250) {
+      const batch = await Promise.all(Array.from({ length: Math.min(250, 10001 - start) }, (_unused, i) => hit(start + i)));
+      statuses.push(...batch);
+    }
+    expect(statuses).toHaveLength(10001);
+    expect(statuses.every((s) => s === 200)).toBe(true);
+    // 10001 live entries: a brand-new IP is refused, a tracked one is still served
+    expect(await hit(20000)).toBe(429);
+    expect(await hit(5)).toBe(200);
+    // once the windows expire the sweep frees the table and the new IP gets in
+    clockOffset = 10 * 60 * 1000 + 1;
+    expect(await hit(20000)).toBe(200);
+    agent.destroy();
+  }, 60000);
+});
+
+// ── push endpoints ────────────────────────────────────────────────────────────
+
+describe("express-server runtime: organizer push endpoints", () => {
+  const project = (): Handler => ({ url, method, headers }) => {
+    if (url.endsWith("/rest/v1/rpc/is_app_organizer")) {
+      if (headers.Authorization === "Bearer organizer") return json(true);
+      if (headers.Authorization === "Bearer attendee") return json(false);
+      return json({ message: "JWT expired" }, 401);
+    }
+    if (url.includes("/rest/v1/announcements?select=")) {
+      return json([{ id: "a1", title: "Doors open", body: "Now", url: "/", publish_at: "2026-11-27T17:00:00Z" }]);
+    }
+    if (url.includes("/rest/v1/announcements?id=eq.a1") && method === "PATCH") return json([{ id: "a1" }]);
+    if (url.includes("/rest/v1/push_subscriptions?select=id,endpoint")) {
+      return json([{ id: "s1", endpoint: "https://fcm.googleapis.com/fcm/send/ok", p256dh: "p", auth: "a", failed_count: 0 }]);
+    }
+    if (url.endsWith("/rest/v1/announcement_deliveries")) return new Response(null, { status: 201 });
+    if (url.includes("/rest/v1/push_subscriptions?failed_count=gte.2") && method === "DELETE") return json([{ id: "dead" }]);
+    if (url.includes("/rest/v1/push_subscriptions?select=id") && method === "GET") return json([{ id: "s1" }], 206, { "content-range": "0-0/3" });
+    return json({}, 500);
+  };
+  const pushSite = (extra: SiteOptions = {}) => startSite({ appBackend: BACKEND, env: { ...SECRETS }, handler: project(), ...extra });
+  const dispatch = (site: Site, token?: string, ip = "203.0.113.20") => {
+    const req = site.api.post("/api/v1/announcements/dispatch").set("X-Forwarded-For", ip).send({});
+    return token === undefined ? req : req.set("Authorization", `Bearer ${token}`);
+  };
+
+  it("answers the browsers' preflight with exactly the intended CORS headers (open origin, no credentials)", async () => {
+    const site = await pushSite();
+    for (const url of ["/api/v1/announcements/dispatch", "/api/v1/push/prune"]) {
+      const res = await site.api.options(url).set("Origin", "https://editor.example.org").set("Access-Control-Request-Method", "POST");
+      expect(res.status, url).toBe(204);
+      expect(res.headers["access-control-allow-origin"], url).toBe("*");
+      expect(res.headers["access-control-allow-headers"], url).toBe("Authorization, Content-Type");
+      expect(res.headers["access-control-allow-methods"], url).toBe("POST, OPTIONS");
+      expect(res.headers["access-control-max-age"], url).toBe("600");
+      expect(res.headers["access-control-allow-credentials"], url).toBeUndefined();
+      expect(res.headers["cache-control"], url).toBe("no-store");
+    }
+    expect(site.calls).toHaveLength(0);
+  });
+
+  it("keeps the CORS headers on rejections so the editor can read the error", async () => {
+    const site = await pushSite();
+    const res = await dispatch(site);
+    expect(res.status).toBe(401);
+    expect(res.headers["access-control-allow-origin"]).toBe("*");
+    expect(res.headers["cache-control"]).toBe("no-store");
+  });
+
+  it("gates both routes on an organizer: no bearer 401 (no upstream call), bad bearer 401, attendee 403, backend down 503", async () => {
+    const site = await pushSite();
+    const none = await dispatch(site);
+    expect(none.status).toBe(401);
+    expect(site.calls).toHaveLength(0);
+    expect((await dispatch(site, "garbage")).status).toBe(401);
+    const attendee = await dispatch(site, "attendee");
+    expect(attendee.status).toBe(403);
+    expect(attendee.body).toEqual({ error: "Only organizers can do this." });
+    const prune = await site.api.post("/api/v1/push/prune").set("X-Forwarded-For", "203.0.113.21").set("Authorization", "Bearer attendee");
+    expect(prune.status).toBe(403);
+    expect(site.pushed).toHaveLength(0);
+    expect(site.calls.every((c) => !c.url.includes("announcements?") && !c.url.includes("push_subscriptions"))).toBe(true);
+    site.setHandler(() => Promise.reject(new TypeError("fetch failed")));
+    expect((await dispatch(site, "organizer")).status).toBe(503);
+  });
+
+  it("dispatches due announcements for a verified organizer (web-push called, delivery logged)", async () => {
+    const site = await pushSite();
+    const res = await dispatch(site, "organizer");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ ok: true, results: [{ id: "a1", title: "Doors open", total: 1, sent: 1, failed: 0, removed: 0 }] });
+    expect(site.pushed).toHaveLength(1);
+    expect(site.pushed[0]?.subscription.endpoint).toBe("https://fcm.googleapis.com/fcm/send/ok");
+    expect(JSON.parse(site.pushed[0]?.payload ?? "{}")).toMatchObject({ id: "a1", title: "Doors open" });
+    expect(site.pushed[0]?.options).toMatchObject({ vapidDetails: { publicKey: VAPID_PUBLIC, privateKey: VAPID_PRIVATE } });
+    const verify = site.calls.find((c) => c.url.endsWith("/rpc/is_app_organizer"));
+    expect(verify?.headers.Authorization).toBe("Bearer organizer");
+    expect(verify?.headers.apikey).toBe(BACKEND.anonKey);
+    expect(site.calls.some((c) => c.url.endsWith("/announcement_deliveries"))).toBe(true);
+  });
+
+  it("prunes failing subscriptions for a verified organizer", async () => {
+    const site = await pushSite();
+    const res = await site.api.post("/api/v1/push/prune").set("X-Forwarded-For", "203.0.113.22").set("Authorization", "Bearer organizer").send({});
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ ok: true, removed: 1, remaining: 3 });
+  });
+
+  it("is a 404 when the Notifications plugin is off or the push secrets are missing", async () => {
+    const off = await pushSite({ appBackend: { ...BACKEND, notifications: false } });
+    expect((await dispatch(off, "organizer")).status).toBe(404);
+    const noSecret = await pushSite({ env: { APP_SUPABASE_SERVICE_KEY: "sb_secret_service" } });
+    const res = await dispatch(noSecret, "organizer");
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: "Notifications are not enabled on this site." });
+    expect(noSecret.calls).toHaveLength(0);
+    // the preflight still succeeds so the editor sees the 404, not a CORS failure
+    expect((await noSecret.api.options("/api/v1/push/prune")).status).toBe(204);
+  });
+
+  it("rate-limits organizer attempts per IP (shared 30 per window with the health endpoint)", async () => {
+    const site = await pushSite();
+    for (let i = 0; i < 30; i += 1) expect((await dispatch(site, "attendee", "203.0.113.30")).status).toBe(403);
+    const blocked = await dispatch(site, "attendee", "203.0.113.30");
+    expect(blocked.status).toBe(429);
+    expect(blocked.headers["access-control-allow-origin"]).toBe("*");
+    expect((await dispatch(site, "attendee", "203.0.113.31")).status).toBe(403);
+  });
+});
