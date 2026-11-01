@@ -37,6 +37,7 @@ App mode (`page.app_mode === true`): the home body is replaced by the hero (no s
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/plain-text.ts::toPlainText (calls, medium)
 - -> src/components/public/AppFooter.tsx::AppFooter (calls, medium)
 - -> src/components/public/AppMenu.tsx::AppMenu (calls, medium)
 - -> src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
@@ -64,7 +65,6 @@ App mode (`page.app_mode === true`): the home body is replaced by the hero (no s
 - -> src/lib/public/cta-props.ts::buildFloatingCtaProps (calls, medium)
 - -> src/lib/public/hero-visibility.ts::isHeroEffectivelyVisible (calls, medium)
 - -> src/lib/public/page-h1.ts::pageHasVisibleH1 (calls, medium)
-- -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
 - -> src/lib/public/schedule.ts::scheduleFromSections (calls, medium)
 - -> src/lib/public/section-navigation.ts::mainPageSections (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)

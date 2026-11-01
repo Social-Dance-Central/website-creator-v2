@@ -3,6 +3,7 @@ import { sectionSchema, unknownSectionSchema, quarantinedSectionSchema } from ".
 import { socialLinkSchema, footerLinkSchema, focalPointSchema, openingHoursRowSchema } from "./common";
 import { translationSchema } from "./translation";
 import { COLOR_TOKENS } from "@shared/color-tokens";
+import { APP_PLUGIN_FIELDS, type AppPluginField } from "@shared/app-plugins";
 
 // Color fields are derived from the shared color-token registry (single source
 // of truth). The cast preserves the precise `color_*` keys on the inferred Page
@@ -10,6 +11,14 @@ import { COLOR_TOKENS } from "@shared/color-tokens";
 const colorFields = Object.fromEntries(
   COLOR_TOKENS.map((t) => [t.db, z.string().optional()]),
 ) as { [K in (typeof COLOR_TOKENS)[number]["db"]]: z.ZodOptional<z.ZodString> };
+
+// App-mode plugin switches (Admin → App mode → Plugins), one optional boolean per
+// plugin, derived from the plugin registry (server/shared/app-plugins.ts: what each
+// plugin does, its default). Read them through resolveAppPlugins / isPluginEnabled,
+// never raw.
+const appPluginFields = Object.fromEntries(
+  APP_PLUGIN_FIELDS.map((field) => [field, z.boolean().optional()]),
+) as { [K in AppPluginField]: z.ZodOptional<z.ZodBoolean> };
 
 export const pageSchema = z.object({
   // Identity
@@ -315,18 +324,11 @@ export const pageSchema = z.object({
   // site can show (Pages → page → Page title).
   app_title_glow: z.boolean().optional(),
   // App-mode plugins (Admin → App mode → Plugins), one switch each; unset = the
-  // plugin's default (src/lib/public/app-plugins.ts). Read through isPluginEnabled.
-  // Teams & scores: team-styled schedule cards, the Teams section and the
-  // home-screen scoreboard. Off by default.
-  app_teams: z.boolean().optional(),
-  // My schedule: session bookmarks + the share-to-Instagram story image. On by default.
-  app_my_schedule: z.boolean().optional(),
+  // plugin's default. Derived from the registry (appPluginFields above).
+  ...appPluginFields,
   // App mode setting (Admin → App mode, admin-only): phone-only "add to home
   // screen" banner, never on desktop. On by default (unset = on).
   app_install_banner: z.boolean().optional(),
-  // Notifications: announcements inbox, push + bookmark reminders. Off by default.
-  app_notifications: z.boolean().optional(),
-  app_wristbands: z.boolean().optional(),
   /** The https address printed in wristband QR codes (Notifications tab). */
   app_wristband_url: z.string().max(200).optional(),
   // App backend (Admin → App backend, admin-only): the PUBLIC half of the festival's

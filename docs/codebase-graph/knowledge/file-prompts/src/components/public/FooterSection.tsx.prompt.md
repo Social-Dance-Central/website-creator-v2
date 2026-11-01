@@ -34,6 +34,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/plain-text.ts::toPlainText (calls, medium)
 - -> src/components/public/BackgroundMedia.tsx::BackgroundMedia (calls, medium)
 - -> src/components/public/social-icons.tsx::getSocialIcon (calls, medium)
 - -> src/components/public/social-icons.tsx::socialLinkAnchor (calls, medium)
@@ -51,7 +52,6 @@
 - -> src/lib/public/footer-style.ts::getFooterPaddingY (calls, medium)
 - -> src/lib/public/footer-style.ts::getFooterSocialShapeRadius (calls, medium)
 - -> src/lib/public/footer-style.ts::getFooterTextAlignClass (calls, medium)
-- -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
 - -> src/components/public/BackgroundMedia.tsx (imports, medium)
 - -> src/components/public/social-icons.tsx (imports, medium)
 - -> src/lib/public/color-contrast.ts (imports, medium)

@@ -44,6 +44,7 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/plain-text.ts::toPlainText (calls, medium)
 - -> src/components/public/hero/HeroBackground.tsx::HeroBackground (calls, medium)
 - -> src/components/public/hero/HeroCTAButtons.tsx::HeroCTAButtons (calls, medium)
 - -> src/components/public/hero/HeroInfoLine.tsx::HeroInfoLine (calls, medium)
@@ -65,7 +66,6 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 - -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
 - -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
 - -> src/lib/public/image-cdn.ts::imgVariantRecoveryRef (calls, medium)
-- -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
 - -> src/components/public/hero/hero-scroll-icons.ts (imports, medium)
 - -> src/components/public/hero/HeroBackground.tsx (imports, medium)
 - -> src/components/public/hero/HeroCTAButtons.tsx (imports, medium)

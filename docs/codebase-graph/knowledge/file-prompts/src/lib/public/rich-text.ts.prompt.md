@@ -6,7 +6,7 @@
   "path": "src/lib/public/rich-text.ts",
   "purpose": "Provide richTextHtml() and toPlainText() to normalize subtitle/tagline fields that may contain Tiptap HTML or legacy inline markdown.",
   "confidence": "verified",
-  "reviewed_hash": "4601d4f687b7",
+  "reviewed_hash": "cde83ad2224d",
   "symbols": {
     "hasPlainText": {
       "purpose": "True when a value still has text after markup/markdown/&nbsp; stripping; used so section-title renderers skip empty headings and pageHasVisibleH1 agrees with them.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/rich-text.ts" language="ts" blast_radius="high" current_hash="4601d4f687b7" review_status="verified">
+<file_context path="src/lib/public/rich-text.ts" language="ts" blast_radius="high" current_hash="cde83ad2224d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,14 +37,15 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] richTextHtml (exported) — Pass HTML values through unchanged; upgrade legacy plain-text/markdown values via parseSimpleMarkdown so bold/italic/links still render. [verified]
-- [fn] toPlainText (exported) — Strip HTML tags and inline markdown to plain text for SEO meta, OG tags, schema.org, and alt text; regex-based, no DOM required. [verified]
 - [fn] hasPlainText (exported) — True when a value still has text after markup/markdown/&nbsp; stripping; used so section-title renderers skip empty headings and pageHasVisibleH1 agrees with them. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/plain-text.ts::toPlainText (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
+- -> server/shared/plain-text.ts (imports, medium)
 - -> src/lib/public/simple-markdown.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -52,25 +53,17 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/section-editors/PageMenuEditor.tsx::PageMenuEditor (calls, medium)
 - <- src/components/public/blog/BlogPostContent.tsx::BlogPostContent (calls, medium)
 - <- src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
-- <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)
-- <- src/components/public/hero/HeroMediaCard.tsx::HeroMediaCard (calls, medium)
-- <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
 - <- src/components/public/hero/layouts/CenteredLayout.tsx::CenteredLayout (calls, medium)
 - <- src/components/public/hero/layouts/LeftLayout.tsx::LeftLayout (calls, medium)
 - <- src/components/public/hero/layouts/MinimalLayout.tsx::MinimalLayout (calls, medium)
 - <- src/components/public/hero/layouts/StackedLayout.tsx::StackedLayout (calls, medium)
-- <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionBlock.tsx::SectionBlock (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogSection (calls, medium)
 - <- src/components/shared/RichTextContent.tsx::RichTextContent (calls, medium)
-- <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - <- src/lib/public/page-h1.ts::nonEmpty (calls, medium)
-- <- src/lib/public/schema-org.ts::buildSchemaOrgSchemas (calls, medium)
-- <- src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
 - <- src/components/editor/section-editors/PageMenuEditor.tsx (imports, medium)
 - <- src/components/public/blog/BlogPostContent.tsx (imports, medium)
 - <- src/components/public/CardGridRow.tsx (imports, medium)
@@ -86,7 +79,6 @@
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/components/public/sections/BlogSection.tsx (imports, medium)
 - <- src/components/shared/RichTextContent.tsx (imports, medium)
-- <- src/lib/public/app-config.ts (imports, medium)
 - <- src/lib/public/page-h1.ts (imports, medium)
 - <- src/lib/public/schema-org.ts (imports, medium)
 - <- src/lib/public/subpage-head.ts (imports, medium)
@@ -112,7 +104,7 @@
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Line 6 (HTML_TAG_RE): The regex is intentionally broad; a plain-text subtitle containing something like "a < b" (comparison) will be detected as HTML and passed through as-is rather than markdown-upgraded. Low probability in practice but worth noting.
-- Lines 27–37 (toPlainText): Only decodes five HTML entities; encoded characters like &mdash; or &rsquo; will appear as literal entity strings in plain text output fed to SEO tags.
+- toPlainText (now in server/shared/plain-text.ts, re-exported here): Only decodes five HTML entities; encoded characters like &mdash; or &rsquo; will appear as literal entity strings in plain text output fed to SEO tags.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

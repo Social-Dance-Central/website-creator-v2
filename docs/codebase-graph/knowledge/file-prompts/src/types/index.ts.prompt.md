@@ -216,7 +216,9 @@
 - src/lib/editor/__tests__/schedule-editing.test.ts
 - src/lib/editor/yjs/__tests__/page-ydoc.test.ts
 - src/lib/media/__tests__/external-media-urls.test.ts
+- src/lib/public/__tests__/app-config.characterization.test.ts
 - src/lib/public/__tests__/app-config.test.ts
+- src/lib/public/__tests__/app-identity-parity.test.ts
 - src/lib/public/__tests__/blog-post-schema.test.ts
 - src/lib/public/__tests__/cta-link.test.ts
 - src/lib/public/__tests__/head-serialize.test.ts

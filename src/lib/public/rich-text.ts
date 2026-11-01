@@ -1,4 +1,10 @@
 import { parseSimpleMarkdown } from "./simple-markdown";
+import { toPlainText } from "@shared/plain-text";
+
+// Strip HTML tags and inline markdown down to plain text (SEO meta, Open Graph,
+// JSON-LD, alt text, copyright lines). Lives in server/shared so the app identity
+// (@shared/app-identity) uses the same rule; re-exported here for public code.
+export { toPlainText };
 
 // Detects whether a stored value already contains HTML tags. RichTextEditor
 // (Tiptap) emits HTML; legacy titles/subtitles were plain text or inline
@@ -14,27 +20,6 @@ const HTML_TAG_RE = /<\/?[a-z][\s\S]*>/i;
 export function richTextHtml(value?: string | null): string {
   if (!value) return "";
   return HTML_TAG_RE.test(value) ? value : parseSimpleMarkdown(value);
-}
-
-/**
- * Strip HTML tags and inline markdown down to plain text. Used for contexts
- * that must not contain markup — SEO <meta> descriptions/titles, Open Graph
- * tags, schema.org JSON-LD, image alt text and copyright lines. Regex-based so
- * it runs in the static export path (no DOM required).
- */
-export function toPlainText(value?: string | null): string {
-  if (!value) return "";
-  return value
-    .replace(/<[^>]*>/g, "")
-    .replace(/\*\*(.+?)\*\*/g, "$1")
-    .replace(/\*(.+?)\*/g, "$1")
-    .replace(/\[(.+?)\]\(.+?\)/g, "$1")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
 /**

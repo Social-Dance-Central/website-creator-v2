@@ -32,6 +32,7 @@ import { buildReminderPlan } from "./reminder-plan.js";
 import { mediaPublicUrlForKey } from "../../shared/r2-media.js";
 import { liveScoresKeyForPage } from "../../shared/media-keys.js";
 import { APP_BACKEND_TABLES, EXPECTED_APP_SCHEMA_VERSION, resolveAppBackendConfig } from "../../shared/app-backend.js";
+import { resolveAppPlugins } from "../../shared/app-plugins.js";
 import {
   PACKAGE_JSON,
   PACKAGE_LOCK_JSON,
@@ -467,14 +468,7 @@ export async function generateWebapp(
         .filter(section => section.type === "form" && section.show !== false)
         .map(section => [String(section.id), section.content as Record<string, unknown> | undefined ?? {}]),
     );
-    // App mode + Teams & scores: server.js proxies the live scoreboard JSON that the
-    // editor's "Publish scores" writes to the media bucket (mirror of isPluginEnabled —
-    // the plugin is off by default). Needs R2; the no-R2 fallback has no live scores.
     const pageRecord = pageDataWithChildren as Record<string, unknown>;
-    const liveScoresUrl =
-      isR2Configured() && pageRecord.app_mode === true && pageRecord.app_teams === true && typeof pageRecord.id === "string"
-        ? mediaPublicUrlForKey(liveScoresKeyForPage(pageRecord.id))
-        : "";
     // App mode: the festival app backend's PUBLIC settings, for server.js's
     // /api/v1/app-backend/health (the editor's "Check setup"). Only values that pass
     // @shared/app-backend are baked (never a secret-shaped key); the secrets are the
@@ -482,19 +476,32 @@ export async function generateWebapp(
     const appBackendPublic = pageRecord.app_mode === true
       ? resolveAppBackendConfig(pageRecord, { allowLocalDev: env.NODE_ENV !== "production" })
       : null;
+    // Every plugin gate of the export, from the plugin contract (server/shared/app-plugins.ts).
+    const plugins = resolveAppPlugins(pageRecord, {
+      backendOk: appBackendPublic !== null,
+      pushKeyOk: (appBackendPublic?.pushPublicKey ?? "") !== "",
+    });
+    // App mode + Teams & scores: server.js proxies the live scoreboard JSON that the
+    // editor's "Publish scores" writes to the media bucket. Needs R2; the no-R2
+    // fallback has no live scores.
+    const liveScoresUrl =
+      isR2Configured() && plugins.teams.ready && typeof pageRecord.id === "string"
+        ? mediaPublicUrlForKey(liveScoresKeyForPage(pageRecord.id))
+        : "";
     const appBackend = appBackendPublic
       ? {
         ...appBackendPublic,
-        // Mirror of isPluginEnabled(page, "notifications") (off by default).
-        notifications: pageRecord.app_notifications === true,
+        // `enabled`, NOT `ready`: server.js has always been told "notifications on"
+        // without a valid push key (an open owner question; kept as-is by the refactor).
+        notifications: plugins.notifications.enabled,
         expectedSchemaVersion: EXPECTED_APP_SCHEMA_VERSION,
         tables: APP_BACKEND_TABLES,
       }
       : {};
-    // QR code wristbands plugin (mirror of isPluginEnabled(page, "wristbands"), off by
-    // default): the /manage screen and the /<wristband id> profile page ship only with the
-    // plugin on AND a valid backend to talk to (the Admin switch is locked without one).
-    const wristbandsOn = appBackendPublic !== null && pageRecord.app_wristbands === true;
+    // QR code wristbands plugin: the /manage screen and the /<wristband id> profile page
+    // ship only with the plugin on AND a valid backend to talk to (the Admin switch is
+    // locked without one).
+    const wristbandsOn = plugins.wristbands.ready;
     // Bookmark reminders (Notifications + My schedule + a festival time zone): every
     // session's start instant, computed here in the festival's zone, baked into server.js.
     const reminderPlan = appBackendPublic !== null ? buildReminderPlan(pageRecord) : null;

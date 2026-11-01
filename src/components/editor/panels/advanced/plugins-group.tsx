@@ -2,7 +2,7 @@
  * @file plugins-group.tsx
  * @description Builds AdvancedPanel's "Plugins" PanelGroup (admin-only, shown
  * only in app mode): one switch per app-mode plugin from the registry in
- * `src/lib/public/app-plugins.ts`. Like app mode itself, which plugins a site
+ * `server/shared/app-plugins.ts`. Like app mode itself, which plugins a site
  * gets is decided per client by SDC, not by the site owner; owners then use
  * the plugin (e.g. Teams in the Schedule tab). Switching a plugin off hides it
  * everywhere but keeps its data. The editor copy for each plugin lives here so
@@ -13,50 +13,57 @@ import { Puzzle } from "lucide-react";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { i18nextEditor } from "@/i18n/i18n";
-import { APP_PLUGINS, pluginSwitch, type AppPluginId } from "@/lib/public/app-plugins";
+import { APP_PLUGINS, resolveAppPlugins, type AppPluginId } from "@/lib/public/app-plugins";
+import { isPushPublicKey } from "@/lib/public/app-config";
 import { resolveAppBackendConfig } from "@shared/app-backend";
 import type { Page } from "@/types";
 
 const allowLocalDev = import.meta.env.DEV;
 
-function pluginCopy(id: AppPluginId): { label: string; help: string } {
-  switch (id) {
-    case "teams":
-      return {
-        label: i18nextEditor.t("Teams & scores"),
-        help: i18nextEditor.t(
-          "Teams in the Schedule tab, team-coloured sessions, the Teams section and a scoreboard above the home menu.",
-        ),
-      };
-    case "my_schedule":
-      return {
-        label: i18nextEditor.t("My schedule"),
-        help: i18nextEditor.t(
-          "Visitors bookmark sessions to build their own schedule and share it as an Instagram story image.",
-        ),
-      };
-    case "notifications":
-      return {
-        label: i18nextEditor.t("Notifications"),
-        help: i18nextEditor.t(
-          "Announcements inbox, push notifications and reminders 10 minutes before bookmarked sessions. Needs the festival's app backend (App backend group below).",
-        ),
-      };
-    case "wristbands":
-      return {
-        label: i18nextEditor.t("QR code wristbands"),
-        help: i18nextEditor.t(
-          "Organizers sign in at /manage on the published app, scan the QR code on each wristband and attach it to an attendee. The same QR code opens the attendee's public profile page. Needs the festival's app backend (App backend group below).",
-        ),
-      };
-  }
+/**
+ * Editor copy for every registry plugin. A `Record<AppPluginId, …>`, so a plugin
+ * added to server/shared/app-plugins.ts without copy here is a type error. Thunks:
+ * the strings are translated when the group renders, in the editor's language.
+ */
+const PLUGIN_COPY: Record<AppPluginId, () => { label: string; help: string }> = {
+  teams: () => ({
+    label: i18nextEditor.t("Teams & scores"),
+    help: i18nextEditor.t(
+      "Teams in the Schedule tab, team-coloured sessions, the Teams section and a scoreboard above the home menu.",
+    ),
+  }),
+  my_schedule: () => ({
+    label: i18nextEditor.t("My schedule"),
+    help: i18nextEditor.t(
+      "Visitors bookmark sessions to build their own schedule and share it as an Instagram story image.",
+    ),
+  }),
+  notifications: () => ({
+    label: i18nextEditor.t("Notifications"),
+    help: i18nextEditor.t(
+      "Announcements inbox, push notifications and reminders 10 minutes before bookmarked sessions. Needs the festival's app backend (App backend group below).",
+    ),
+  }),
+  wristbands: () => ({
+    label: i18nextEditor.t("QR code wristbands"),
+    help: i18nextEditor.t(
+      "Organizers sign in at /manage on the published app, scan the QR code on each wristband and attach it to an attendee. The same QR code opens the attendee's public profile page. Needs the festival's app backend (App backend group below).",
+    ),
+  }),
+};
+
+/** A plugin's editor label and help text (see PLUGIN_COPY). */
+export function pluginCopy(id: AppPluginId): { label: string; help: string } {
+  return PLUGIN_COPY[id]();
 }
 
 export function buildPluginsGroup(page: Page, updatePage: (updates: Partial<Page>) => void) {
   // Plugins that live in the festival's app backend cannot be switched on until the
   // backend's public settings are valid (same rule the export applies).
   const backendOk = resolveAppBackendConfig(page, { allowLocalDev }) !== null;
-  const onCount = APP_PLUGINS.filter((p) => pluginSwitch(page, p.id)).length;
+  // The plugin contract (server/shared/app-plugins.ts): these switches show `switch`.
+  const plugins = resolveAppPlugins(page, { backendOk, pushKeyOk: isPushPublicKey(page.app_push_public_key) });
+  const onCount = APP_PLUGINS.filter((p) => plugins[p.id].switch).length;
   return (
     <PanelGroup
       key="app-plugins"
@@ -71,7 +78,7 @@ export function buildPluginsGroup(page: Page, updatePage: (updates: Partial<Page
         {APP_PLUGINS.map((plugin) => {
           const { label, help } = pluginCopy(plugin.id);
           const locked = plugin.needsBackend === true && !backendOk;
-          const checked = pluginSwitch(page, plugin.id);
+          const checked = plugins[plugin.id].switch;
           return (
             <ChromeSwitchRow
               key={plugin.id}

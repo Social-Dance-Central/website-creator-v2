@@ -6,13 +6,15 @@
  * settings through here so the defaults can never drift between them.
  * The title glow is site-wide (it styles the visible page title any site can
  * show — see showsPageTitle); everything else only applies in app mode.
+ * Plugin flags come from the plugin contract (`resolveAppPlugins`, @shared/app-plugins)
+ * and the name / short name / colours from `resolveAppIdentity` (@shared/app-identity).
  * Export-safe: pure, no React / store / editor imports.
  */
 
-import { enabledPlugins, isPluginEnabled } from "@/lib/public/app-plugins";
+import { enabledPlugins, resolveAppPlugins } from "@/lib/public/app-plugins";
 import { sectionTypeRenders } from "@/constants/section-types";
 import { appBackendFromPage, type AppBackendPublic } from "@/lib/public/organizer-api";
-import { toPlainText } from "@/lib/public/rich-text";
+import { resolveAppIdentity } from "@shared/app-identity";
 import { isValidTimeZone } from "@shared/session-reminders";
 import type { Page } from "@/types";
 
@@ -45,6 +47,8 @@ export interface AppConfig {
   installBanner: boolean;
   /** Notifications plugin, live only with a published app backend AND push keys: prompt, bell, popup. */
   notifications: boolean;
+  /** QR code wristbands plugin, live only with a published app backend (/manage + profile pages). */
+  wristbands: boolean;
   /**
    * Session reminders: notifications + My schedule + a valid festival time zone
    * (`app_timezone`). The app then mirrors bookmarks to the backend and server.js
@@ -76,12 +80,13 @@ export function isPushPublicKey(value: unknown): value is string {
 }
 
 export function resolveAppConfig(page: Partial<Page>): AppConfig {
-  const title = toPlainText(page.title ?? "").trim();
-  const name = page.app_name?.trim() || title || "App";
   const backend = appBackendFromPage(page);
   const pushPublicKey = isPushPublicKey(page.app_push_public_key) ? page.app_push_public_key.trim() : "";
-  const notifications = isPluginEnabled(page, "notifications") && backend !== null && pushPublicKey !== "";
-  const mySchedule = isPluginEnabled(page, "my_schedule");
+  // The plugin contract (server/shared/app-plugins.ts): `ready` = app mode + switch + needs met.
+  const plugins = resolveAppPlugins(page, { backendOk: backend !== null, pushKeyOk: pushPublicKey !== "" });
+  const notifications = plugins.notifications.ready;
+  const mySchedule = plugins.my_schedule.ready;
+  const identity = resolveAppIdentity(page).inApp;
   return {
     enabled: page.app_mode === true,
     homeLayout: pick(page.app_home_layout, ["stacked", "overlay"], "stacked"),
@@ -90,18 +95,19 @@ export function resolveAppConfig(page: Partial<Page>): AppConfig {
     headerStyle: pick(page.app_header_style, ["app", "site"], "app"),
     footerStyle: pick(page.app_footer_style, ["compact", "full"], "compact"),
     titleGlow: page.app_title_glow === true,
-    teams: isPluginEnabled(page, "teams"),
+    teams: plugins.teams.ready,
     mySchedule,
     installBanner: page.app_mode === true && page.app_install_banner !== false,
     notifications,
+    wristbands: plugins.wristbands.ready,
     reminders: notifications && mySchedule && isValidTimeZone(page.app_timezone),
     backend,
     pushPublicKey,
-    name,
-    shortName: page.app_short_name?.trim() || name.slice(0, 12),
-    icon: page.app_icon?.trim() || undefined,
-    themeColor: page.app_theme_color?.trim() || page.color_background || undefined,
-    splashColor: page.app_splash_color?.trim() || page.color_background || undefined,
+    name: identity.name,
+    shortName: identity.shortName,
+    icon: identity.icon,
+    themeColor: identity.themeColor,
+    splashColor: identity.splashColor,
   };
 }
 

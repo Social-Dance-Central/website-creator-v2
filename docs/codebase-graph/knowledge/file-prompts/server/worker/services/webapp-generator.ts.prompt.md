@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "ad0467fee420",
+  "reviewed_hash": "52b12b447918",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="ad0467fee420" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="52b12b447918" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -84,6 +84,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/app-backend.ts::resolveAppBackendConfig (calls, medium)
+- -> server/shared/app-plugins.ts::resolveAppPlugins (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/media-keys.ts::liveScoresKeyForPage (calls, medium)
 - -> server/shared/r2-media.ts::mediaPublicUrlForKey (calls, medium)
@@ -112,6 +113,7 @@
 - -> server/worker/templates/scaffold.ts::generateSitemapXml (calls, medium)
 - -> server/worker/templates/scaffold.ts::profilePageConfig (calls, medium)
 - -> server/shared/app-backend.ts (imports, medium)
+- -> server/shared/app-plugins.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/media-keys.ts (imports, medium)
 - -> server/shared/r2-media.ts (imports, medium)
@@ -121,9 +123,7 @@
 - -> server/worker/services/favicon-asset.ts (imports, medium)
 - -> server/worker/services/file-collector.ts (imports, medium)
 - -> server/worker/services/media-embedder.ts (imports, medium)
-- -> server/worker/services/pwa-assets.ts (imports, medium)
-- -> server/worker/services/reminder-plan.ts (imports, medium)
-- …and 1 more — query the graph parts for the full list
+- …and 3 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -147,7 +147,7 @@ Ship the committed export manifest and lockfile, Node 24 Dockerfile, Railway Doc
 - Media strategy is expressed as `shouldEmbedMedia()` (the inverse of `isR2Configured()`), read from the VALIDATED worker env so this module and server/worker/jobs/generate-export.ts always pick the same sink. When R2 is configured nothing is embedded and the exported site keeps referencing R2/CDN URLs — which only resolve because generate-export uploaded every file.
 - The blocked-file list lives in `EXPORT_MANIFEST.blockedFiles`, not inline here: every export exception belongs in the manifest.
 - One buildId/builtAt per export (start of generateWebapp) feeds buildPwaFiles(version), generateIndexHtml(appBuild) and thus sw.js, version.json and window.__SDC_APP__.
-- liveScoresUrl (server.js /api/live-scores target) is set only when R2 is configured, app_mode and app_teams are true (mirror of isPluginEnabled("teams")), and pageData.id is a string.
+- Every plugin gate of the export comes from ONE `resolveAppPlugins(pageRecord, { backendOk: appBackendPublic !== null, pushKeyOk: VAPID key baked })` call: liveScoresUrl (R2 configured + `teams.ready` + string pageData.id), wristbandsOn (`wristbands.ready` → /manage, Manage.tsx, PROFILE_PAGE) and APP_BACKEND.notifications (`notifications.enabled` — deliberately NOT `ready`: historic output ignores the push key; owner question).
 - server.js gets the festival app backend's PUBLIC config only for app-mode pages and only via resolveAppBackendConfig (https://<ref>.supabase.co + publishable key; local CLI gateway only outside production); otherwise `{}`. Never pass a secret into generateServerJs.
 - Client pageData.ts carries the app-backend fields only through withPublicAppBackendFields (validated public config or nothing), so a secret smuggled into app_backend_anon_key is never published.
 - With a valid app backend, server.js also gets the bookmark-reminder plan (buildReminderPlan: session instants in app_timezone + localized text); `{}` when reminders are off or no session qualifies.
@@ -162,7 +162,9 @@ Manifest path validation is covered by the collector tests; the generator no lon
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/worker/services/__tests__/app-plugins-export.characterization.test.ts
 - server/worker/services/__tests__/export-import-resolution.test.ts
+- server/worker/services/__tests__/manage-route-parity.test.ts
 - server/worker/services/__tests__/sentry-export-safety.test.ts
 - server/worker/services/__tests__/webapp-generator.test.ts
 - server/worker/templates/__tests__/generated-project.test.ts
