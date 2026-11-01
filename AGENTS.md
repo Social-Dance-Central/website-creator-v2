@@ -37,7 +37,10 @@ npm run setup:local   # idempotent: starts Supabase, writes .env, seeds demo dat
 npm run dev:local     # Express + Vite on http://localhost:8080
 ```
 
-- Prerequisites: Node 24, Docker, and the Supabase CLI (`brew install supabase/tap/supabase`).
+- Prerequisites: Node 24, Docker, and the Supabase CLI (`brew install supabase/tap/supabase`). The CLI
+  is **global**, not an npm dependency: `npm run db:types` (which regenerates
+  `src/types/database.generated.ts` with `supabase gen types typescript --local`) and the local
+  stack scripts need it on your `PATH` and the local stack running.
 - Check an existing stack with `supabase status`; rerun `npm run setup:local` after a database reset.
 - For headless readiness checks, poll `http://localhost:8080/api/v1/health`.
 - Local sign-in links are captured by Mailpit at `http://127.0.0.1:54324`; headless clients can
@@ -68,6 +71,32 @@ Never edit generated AUTO spans. The maintenance contract is in
 `.claude/skills/codebase-knowledge-graph/SKILL.md` (`.agents/skills` is a symlink alias to
 `.claude/skills`).
 
+### Dev harness (`npm run dev` only, never in production)
+
+Dev-only routes are lazy-loaded behind `import.meta.env.DEV` in `src/App.tsx` (the `src/pages/Dev*.tsx`
+files). They need no Supabase session; both mount real components against in-memory data.
+
+- `/dev/editor` (`DevEditorPreview.tsx`) mounts the whole editor on a sample page. Query parameters,
+  combinable:
+  - `?tab=<content|pages|sections|blog|design|analytics|settings|advanced>`, `&slug=<page>` (open a
+    sub-page in the preview), `&open=<scope>:<group id>` (pre-open a panel group),
+    `&chrome-theme=dark|light`.
+  - `?app=1` turns the sample into a festival app (menu pages, a Schedule with teams, an email
+    footer). With it: `&friday=N` adds N extra Friday sessions, `&export_bg=<url>` pre-sets the
+    Instagram export background, and any `&app_<field>=<value>` sets an `app_*` page field
+    (`true`/`false` become booleans, e.g. `&app_menu_depth=top`).
+  - `?notifications=1` (with `?app=1`) switches the Notifications plugin on against a fake festival
+    backend, so the Notifications tab and the wristband code lists work end to end.
+  - `?pagemenu=1` adds an "Info" page with "Venue" and "FAQ" sub-pages; `?pagemenu=app` also turns
+    app mode on and adds Page menu sections (use `&slug=info` to look at the sub-pages).
+  - `?page_url=<url>` replaces the sample with a page export (a JSON under the ignored `.context/`
+    folder is served at `/.context/<file>`), to check a change against real data.
+  - Perf and embed knobs: `?gallery=600` (`&layout=masonry|grid|justified|strip`,
+    `&fit=contain|cover`), `?tickettailor=1` (`&tt_url=<tickettailor URL>`).
+- `/dev/manage` (`DevManagePreview.tsx`) mounts the published app's management screen (`ManageApp`)
+  against a fake festival project. Any emailed code signs in, and you type the wristband code in the
+  "Or type the wristband code" box instead of using a camera.
+
 ## Reuse the editor-chrome kit
 
 Before adding editor sidebar or panel UI, read `docs/editor-chrome-design-system.md`. Reuse the
@@ -87,6 +116,20 @@ The generator writes architecture-compatible renderer, editor, and test files an
 section constants, defaults, schemas, typed renderer/editor registries, and exhaustive layout
 matrix. It refuses existing types/files and validates every insertion point before writing, so a
 validation failure leaves the repository unchanged.
+
+The generator does **not** touch the database or the server mirror. Do these by hand:
+
+- **SQL enum.** Add `supabase/migrations/<timestamp>_add_<type>_section_type.sql` with
+  `ALTER TYPE section_type_v2 ADD VALUE IF NOT EXISTS '<type>';` (see "Adding an enum value" below).
+  Without it, saving a page that holds the new type fails with `22P02`.
+- **Server mirror.** Add the value to `SECTION_TYPE_VALUES` in `server/shared/section-enums.ts`
+  (the collab projection cannot import client code, so it keeps its own copy of the zod enum).
+- **App-only or plugin-owned types.** Set `appModeOnly` and/or `plugin: "<id>"` on the type's entry in
+  `src/constants/section-types.ts`; `sectionTypeRenders()` reads both, so a type hidden from regular
+  sites or from a plugin that is off is not rendered there.
+- **Parity tests.** `src/schemas/__tests__/section-type-sql-parity.test.ts` (zod ⊆ SQL enum, replays
+  the migrations as text) and `src/schemas/__tests__/section-enum-shared-parity.test.ts` (zod ==
+  `section-enums.ts`) must pass. The generator's printed `vitest` command includes both.
 
 After filling in the section's content fields and UI, run the targeted commands printed by the
 generator, followed by the full validation suite. New editor UI must use the shared chrome kit.
@@ -313,6 +356,47 @@ published app (server.js, sw.js, the reminder plan, the client) gates on `ready`
    (`server/worker/services/__tests__/app-plugins-export.characterization.test.ts`,
    `src/lib/public/__tests__/app-config.characterization.test.ts`) with the new plugin and
    re-record them once (`-u`), reviewing that only the new plugin's combinations changed.
+
+## Mirror contracts
+
+Some facts must be written twice because the two copies cannot import each other (SQL and TypeScript,
+or the editor and the exported `server.js`). Each has a parity test that reads the real files, so a
+one-sided edit fails the tests instead of failing in production. Change both halves in the same PR.
+
+| Contract | Copies | Parity test |
+|---|---|---|
+| Section type / layout / background enums | zod (`src/schemas/section.ts`) and `server/shared/section-enums.ts` and the SQL enums in `supabase/migrations/` | `section-enum-shared-parity.test.ts`, `section-type-sql-parity.test.ts` (`src/schemas/__tests__/`) |
+| App plugin admin-only fields | plugin registry (`server/shared/app-plugins.ts`) and the `protect_page_settings_admin_fields` SQL trigger key list | `server/collab/__tests__/admin-only-fields-sql-parity.test.ts` |
+| Wristband id alphabet and check character | `src/lib/public/wristband-id.ts`, the SQL `CHECK` constraints in `supabase-app/`, and `server/worker/templates/server/wristband-profile.mjs` | `src/lib/public/__tests__/wristband-id.sql-parity.test.ts` |
+| `setup.sql` | `supabase-app/migrations/*.sql` and the generated `supabase-app/setup.sql` | CI `node scripts/build-app-setup-sql.mjs --check`, `scripts/__tests__/app-setup-sql.test.ts` |
+| Exported `server.js` | typed template modules in `server/worker/templates/server/*.mjs`, joined by `assembleServerTemplate()` | `server-js-snapshot.test.ts`, `express-server.runtime.test.ts` |
+| Shared modules shipped in exports | `EXPORT_SHARED_MODULES` in `eslint.config.js` and `EXPORT_MANIFEST.sharedRegistryFiles` | `server/worker/config/__tests__/export-shared-allowlist.test.ts` |
+
+**Bumping the festival app backend (`supabase-app/`) schema** is a fixed sequence. Skip a step and the
+published app reports `outdated`, or `setup.sql` silently differs from what the tests ran:
+
+1. Add `supabase-app/migrations/000N_<name>.sql` (idempotent, grants every new table to every role
+   including `service_role`, inserts `app_schema_version` N).
+2. Rebuild the generated file: `node scripts/build-app-setup-sql.mjs` (CI runs it with `--check`).
+3. Bump `EXPECTED_APP_SCHEMA_VERSION` in `server/shared/app-backend.ts` (and `APP_BACKEND_TABLES` for a
+   new table).
+4. Extend `supabase-app/tests/rls.sql` for the new rights, and add an `upgrade-from-<N-1>` fixture and
+   test when the migration changes existing rows or behaviour; run `npm run test:db:security`.
+5. Update the table in `supabase-app/README.md`.
+
+## Dead code, dependencies and budgets
+
+- `npm run knip` reports unused files, exports and dependencies (config: `knip.json`). It runs on
+  `main`/`prod` pushes in the `lint` job, not on pull requests. Fix findings by deleting the code. If a
+  symbol is deliberately kept (documented API surface), tag its JSDoc `@public`; an unavoidable false
+  positive (a package used only by a config file) goes in `ignoreDependencies`.
+- Dependencies are pinned exactly. Do not import a package that is only present transitively; add it to
+  `package.json` (that is how `esbuild` and `@hocuspocus/common` were fixed).
+- One-off scripts (data migrations, incident recoveries) move to `scripts/archive/<yyyy-mm>-<name>/` in
+  the PR that applies them; see `scripts/archive/README.md`. Delete them after two release cycles.
+- `npm run size` and `npm run size:collab` check a startup (entry + static imports) budget, a total JS
+  budget and CSS. When one must be raised, keep real headroom and log the reason in
+  `docs/size-budget-history.md`, not in `.size-limit.cjs`.
 
 ## General conventions
 

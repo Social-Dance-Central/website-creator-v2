@@ -28,5 +28,5 @@
   // One-off WordPress-import migration tooling: mixes .ts DB glue with untyped .mjs
   // converter modules and runs via tsx (no typecheck). Behavior is covered by vitest;
   // excluded from the project typecheck like other operational scripts.
-  "exclude": ["scripts/wordpress-import"]
+  "exclude": ["scripts/wordpress-import", "scripts/archive"]
 }

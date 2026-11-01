@@ -6,6 +6,13 @@ file for the authoritative detail.
 - **`/dev/editor`** — dev-only route (`src/pages/DevEditorPreview.tsx`, gated behind
   `import.meta.env.DEV`) that mounts the editor against an in-memory sample page with no Supabase
   or auth, for local UI inspection.
+- **`/dev/manage`** — dev-only route (`src/pages/DevManagePreview.tsx`) that mounts the published
+  app's management screen (`ManageApp`) against an in-memory fake of a festival backend; any emailed
+  code is accepted and the wristband code can be typed instead of scanned. See AGENTS.md "Dev harness".
+- **App mode** — a page setting (`app_mode`) that publishes the site as an installable festival app
+  (home menu, schedule, optional plugins) instead of a regular website. App-only features are gated
+  by app mode (`appModeOnly` section types, the `app_*` page fields) and stay out of regular sites.
+  Contract: `server/shared/app-plugins.ts`, `docs/publish-export-pipeline.md`.
 - **Chrome / chrome tokens** — the editor app's own UI skin (toolbar, sidebar, panels), styled with
   `--chrome-*` CSS variables defined in `src/chrome.css` and scoped to `[data-editor]`. Editor-only;
   never shipped to an exported customer site. Contrast with site tokens.
@@ -16,6 +23,10 @@ file for the authoritative detail.
   (`server/worker/services/webapp-generator.ts` + `templates/scaffold.ts`) and uploads it to R2.
   Triggered by Publish; see `docs/publish-export-pipeline.md`.
 - **Export-safe** — see Public / export-safe.
+- **Festival app backend** — a festival's own Supabase project (not the editor's) holding attendee
+  data: anonymous identities, push subscriptions, bookmarks, announcements, attendees and wristband
+  codes, organizers. Its schema lives in `supabase-app/` and an SDC admin runs it by hand; the editor
+  stores only the public half of the connection on the page. See `supabase-app/README.md`.
 - **File-collector** — `server/worker/services/file-collector.ts`, the convention-based collector
   that recursively copies public components/hooks/lib code into an export, guided by
   `server/worker/config/export-manifest.ts` for exceptions.
@@ -44,6 +55,10 @@ file for the authoritative detail.
   "exactly one group open" for a set of `PanelGroup`s within a scope.
 - **pg-boss job** — a queued unit of async work (e.g. `generate-export`, `push-to-github`) processed
   by the worker via the `pgboss.*` Postgres tables; see `docs/publish-export-pipeline.md`.
+- **Plugin (app plugin)** — an admin-toggled feature of an app-mode site (`teams`, `my_schedule`,
+  `notifications`, `wristbands`), declared once in `PLUGIN_DEFS` (`server/shared/app-plugins.ts`).
+  Gates read `resolveAppPlugins`: `switch` (the stored flag), `enabled` (switch + app mode) and
+  `ready` (enabled + backend/push key present). See AGENTS.md "Add an app plugin".
 - **Prerender** — the SSR build step (`server/worker/templates/prerender.mjs`, driven during
   `npm run build`) that fills `#root` with real HTML for an exported site, ahead of hydration.
 - **Prompt file** — a per-source-file `.prompt.md` under
@@ -55,6 +70,9 @@ file for the authoritative detail.
   tanstack.
 - **Publish** — the editor action (`useEditorPublish`) that saves a page and then triggers an
   Export; see `docs/publish-export-pipeline.md` for the full status lifecycle.
+- **Published app address** — the https origin of the published festival app
+  (`app_published_url`, Admin → App backend, admin-only). The Notifications tab sends the organizer's
+  token only to this address, and Check setup calls its `/api/v1/app-backend/health`.
 - **R2** — Cloudflare R2, the object storage export artifacts and media are uploaded to
   (`server/shared/r2-media.ts`).
 - **Ratchet** — a committed, non-increasing budget (`ratchet.json`) for known knowledge-graph
@@ -62,6 +80,10 @@ file for the authoritative detail.
 - **Registry** — an exhaustive, typed lookup keyed by section type, e.g.
   `SectionEditorRegistry.tsx` (editor UI) and `section-loaders.ts` (public renderer chunks); a new
   section type fails typecheck until registered.
+- **Reminders (session reminders)** — a push sent 10 minutes before each session an attendee
+  bookmarked, when the Notifications and My schedule plugins are on and the festival time zone
+  (`app_timezone`) is set. The export bakes the plan into `server.js`; its minute timer claims each
+  reminder once via `claim_session_reminders()` (schema 7). See `supabase-app/README.md`.
 - **Section** — one content block in a page's `Section[]` tree, with a `type`, `layout`, and
   `content` payload; the unit `npm run new:section` scaffolds.
 - **Section editor** — the editor-side UI component for a section type, registered in
@@ -92,3 +114,8 @@ file for the authoritative detail.
   `content.images` key, testimonial `author`/`photo`, the card-grid line-background shim) are also
   removed. "Ported from v1" notes elsewhere are historical provenance only — nothing consumes v1
   data at runtime.
+- **Wristband** — the printed band an attendee wears. Its QR code is a link
+  `HTTPS://<app host>/<wristband id>` (id: 8 Crockford base32 characters, the last a check character;
+  `src/lib/public/wristband-id.ts`). A phone camera opens the public profile page; organizers scan it
+  in `/manage`. Codes are generated and stored in `wristband_codes` (schema 4) by the Notifications
+  tab; gated by the `wristbands` plugin.

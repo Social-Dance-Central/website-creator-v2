@@ -105,11 +105,6 @@ export function assignedSectionsSummary(count: number): string {
   return i18nextEditor.t("{{count}} assigned", { count: count.toString() });
 }
 
-/** A plain on/off summary, falling back to "Off". */
-export function onOffSummary(enabled: boolean | undefined): string {
-  return enabled ? i18nextEditor.t("On") : i18nextEditor.t("Off");
-}
-
 /** Fallback labels for a page node with no URL slug — matches PagesPanel's KIND_META. */
 const PAGE_KIND_LABEL: Record<PageNodeKind, string> = {
   page: "Sub-page",

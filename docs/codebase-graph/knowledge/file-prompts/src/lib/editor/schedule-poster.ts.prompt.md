@@ -6,7 +6,7 @@
   "path": "src/lib/editor/schedule-poster.ts",
   "purpose": "Public entry of the admin's Instagram schedule export (editor-only, loaded on click from InstagramExport): documents the poster design and re-exports the API (layoutDayPoster, renderDayPosters, dayItems, posterDate, sizes/types) from the schedule-poster/ modules - model, time-column, layout, paint, fit, render - so importers do not change.",
   "confidence": "verified",
-  "reviewed_hash": "6801c2cefa3c",
+  "reviewed_hash": "0aef6db9f64f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-poster.ts" language="ts" blast_radius="medium" current_hash="6801c2cefa3c" review_status="verified">
+<file_context path="src/lib/editor/schedule-poster.ts" language="ts" blast_radius="medium" current_hash="0aef6db9f64f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

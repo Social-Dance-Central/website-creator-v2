@@ -1,3 +1,6 @@
+// ARCHIVED one-off data migration (see scripts/archive/README.md).
+// Applied 2026-09 (PR #506, legacy-content cleanup) to prod; the read-time tolerance it replaced is gone.
+// Safe to re-run: yes (idempotent; dry-run by default, --apply writes). Not part of any CI or lint run.
 // Data migration: drop the legacy `github_repo_name` copy from page_settings.settings.
 //
 // The canonical home is the admin-guarded pages_v2.github_repo_name COLUMN. The
@@ -16,9 +19,9 @@
 // Dry-run by default; atomic --apply with a verify-or-rollback post-check. Idempotent.
 //
 // Usage:
-//   DATABASE_URL=... node scripts/migrate-drop-github-settings.mjs local            # dry-run
+//   DATABASE_URL=... node scripts/archive/2026-09-legacy-content-migrations/migrate-drop-github-settings.mjs local            # dry-run
 //   railway run --project 546b797c-5171-4d80-b38a-b2e3041e184d --environment \
-//     production --service worker -- node scripts/migrate-drop-github-settings.mjs prod --apply
+//     production --service worker -- node scripts/archive/2026-09-legacy-content-migrations/migrate-drop-github-settings.mjs prod --apply
 
 import { spawnSync } from "node:child_process";
 

@@ -62,7 +62,6 @@ export {
   POSTER_SIZES,
   dayItems,
   posterDate,
-  posterTitle,
   type DayPosterLayout,
   type PosterFormat,
   type PosterImageKey,
@@ -73,7 +72,6 @@ export {
 } from "./schedule-poster/model";
 export { layoutDayPoster } from "./schedule-poster/fit";
 export {
-  loadLayoutGoogleFonts,
   renderDayPosters,
   type PosterImage,
   type PosterSources,

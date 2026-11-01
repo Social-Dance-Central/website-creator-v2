@@ -41,6 +41,10 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=4096
         run: npm run lint
+      # Dead-code signal (unused files/exports/dependencies; config in knip.json).
+      # Push-only like the rest of this job: no extra PR-time cost.
+      - name: Dead code and unused dependencies (knip)
+        run: npm run knip
 
   # The PR gate: typecheck, graph and build+size run sequentially in a single
   # container to avoid paying the checkout + `npm ci` startup cost three times

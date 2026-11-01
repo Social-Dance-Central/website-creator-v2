@@ -48,7 +48,10 @@ export function writeStr<C>(
   return { [key]: val } as Partial<Pick<C, DeclaredKeys<C>>>;
 }
 
-/** Build a one-field content patch for a declared `z.number()` key. */
+/**
+ * Build a one-field content patch for a declared `z.number()` key.
+ * @public Symmetric with `readNum`/`writeStr` (knip: unused today).
+ */
 export function writeNum<C>(
   key: KeysOfKind<C, number>,
   val: number,
@@ -60,6 +63,7 @@ export function writeNum<C>(
  * Escape hatch: build a one-field patch for a DECLARED key without checking the
  * value's runtime type against the schema (mirrors `readRaw`). Use only where a
  * normalizer downstream of the store owns that check (e.g. an object-shaped field).
+ * @public Documented escape hatch (knip: unused today).
  */
 export function writeRaw<C>(
   key: DeclaredKeys<C>,

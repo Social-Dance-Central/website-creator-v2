@@ -6,14 +6,10 @@
   "path": "src/lib/cookie-consent.ts",
   "purpose": "Shared cookie-consent state and PostHog consent helpers: persists the visitor's analytics decision in localStorage and drives PostHog between anonymous (cookieless 'memory'), identified (localStorage+cookie), and opted-out modes. Used by CookieConsent (footer dialog) and CookieBanner (first-visit notice).",
   "confidence": "heuristic",
-  "reviewed_hash": "8ecab96b0464",
+  "reviewed_hash": "8b0fefe50fbd",
   "symbols": {
     "getBannerSeen": {
       "purpose": "Read and schema-validate the banner-seen storage record without checking its age.",
-      "confidence": "inferred"
-    },
-    "hasBannerBeenSeen": {
-      "purpose": "Report whether a valid banner-seen record exists; TTL decisions belong to shouldShowBanner.",
       "confidence": "inferred"
     },
     "markBannerSeen": {
@@ -31,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/cookie-consent.ts" language="ts" blast_radius="medium" current_hash="8ecab96b0464" review_status="verified">
+<file_context path="src/lib/cookie-consent.ts" language="ts" blast_radius="medium" current_hash="8b0fefe50fbd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,7 +42,6 @@
 - [fn] getActiveCookiePreferences (exported) — The stored preference only if it is still within the consent TTL. [docstring]
 - [fn] saveCookiePreferences (exported) — Persist the supplied preferences through the shared storage adapter without applying tracker side effects. [inferred]
 - [fn] getBannerSeen — Read and schema-validate the banner-seen storage record without checking its age. [inferred]
-- [fn] hasBannerBeenSeen (exported) — Report whether a valid banner-seen record exists; TTL decisions belong to shouldShowBanner. [inferred]
 - [fn] markBannerSeen (exported) — Persist the supplied timestamp as the banner-seen record. [inferred]
 - [fn] shouldShowBanner (exported) — Whether the first-visit banner should be shown. [docstring]
 - [fn] applyPosthogConsent (exported) — Push the current stored decision into PostHog. [docstring]

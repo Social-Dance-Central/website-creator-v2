@@ -16,6 +16,8 @@ const EXCLUDES = [
   "dist/**",
   "server-dist/**",
   "**/*.d.ts",
+  // Archived one-off scripts are unmaintained reference material (scripts/archive/README.md).
+  "scripts/archive/**",
 ];
 
 export interface ExportEntry {

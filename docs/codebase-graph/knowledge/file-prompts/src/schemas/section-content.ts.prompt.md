@@ -6,7 +6,7 @@
   "path": "src/schemas/section-content.ts",
   "purpose": "Define per-section-type Zod content schemas and export the sectionContentSchemaMap registry keyed by all SectionTypeValue values.",
   "confidence": "verified",
-  "reviewed_hash": "7e0223727cf3",
+  "reviewed_hash": "6ba2bcf2fc5a",
   "symbols": {
     "aboutContentSchema": {
       "purpose": "Zod schema for 'about' section: optional text, title, alignment.",
@@ -100,10 +100,6 @@
       "purpose": "Zod schema for 'ticket_tailor' section: optional ticketTailorShortcode, ticketTailorAlignment (blockAlignment), title, alignment.",
       "confidence": "verified"
     },
-    "unknownContentSchema": {
-      "purpose": "z.record(z.unknown()) fallback for unrecognised section content.",
-      "confidence": "verified"
-    },
     "videoContentSchema": {
       "purpose": "Zod schema for 'video' section: optional videoType, videoUrl, caption, title, alignment.",
       "confidence": "verified"
@@ -115,7 +111,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/section-content.ts" language="ts" blast_radius="medium" current_hash="7e0223727cf3" review_status="verified">
+<file_context path="src/schemas/section-content.ts" language="ts" blast_radius="medium" current_hash="6ba2bcf2fc5a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

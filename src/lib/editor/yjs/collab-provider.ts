@@ -45,6 +45,7 @@ export const COLLAB_HTTP_TIMEOUT_MS = 15_000;
  * default). Load-bearing: the collab server's keepalive interval MUST stay below
  * this (with margin) so an idle/solo editor never idle-reconnects — see
  * `COLLAB_KEEPALIVE_INTERVAL_MS` in server/collab/collab-server.ts.
+ * @public Documentation constant: referenced from prose, not imported (knip).
  */
 export const COLLAB_MESSAGE_RECONNECT_TIMEOUT_MS = 30_000;
 export { COLLAB_YDOC_SCHEMA_VERSION };

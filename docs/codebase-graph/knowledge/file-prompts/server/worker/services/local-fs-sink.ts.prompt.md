@@ -50,7 +50,6 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
 - <- server/worker/jobs/push-to-github.ts::handlePushToGitHub (calls, medium)
-- <- server/worker/services/export-artifact.ts::createExportArtifact (calls, medium)
 - <- server/worker/services/export-artifact.ts::loadExportArtifact (calls, medium)
 - <- server/worker/services/github-push.ts::pushToGitHub (calls, medium)
 - <- server/worker/jobs/generate-export.ts (imports, medium)

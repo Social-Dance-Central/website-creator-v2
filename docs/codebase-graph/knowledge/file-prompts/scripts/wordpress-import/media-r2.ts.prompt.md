@@ -50,11 +50,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- scripts/wordpress-import/apply-page-json.ts::main (calls, medium)
-- <- scripts/wordpress-import/improve-prod.ts::main (calls, medium)
 - <- scripts/wordpress-import/seed.ts::main (calls, medium)
-- <- scripts/wordpress-import/apply-page-json.ts (imports, medium)
-- <- scripts/wordpress-import/improve-prod.ts (imports, medium)
 - <- scripts/wordpress-import/seed.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
