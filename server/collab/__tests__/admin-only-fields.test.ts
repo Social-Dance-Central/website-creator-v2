@@ -53,6 +53,17 @@ describe("guardAdminOnlyFields", () => {
     expect(doc.getMap("meta").has("app_my_schedule")).toBe(false);
   });
 
+  it("reverts a non-admin repointing the published app address, and lets an admin set it (SEC-APP-2)", () => {
+    const doc = serverDoc();
+    clientEdit(doc, fromConnection(true), (meta) => { meta.set("app_published_url", "https://social.festival.test"); });
+    expect(doc.getMap("meta").get("app_published_url")).toBe("https://social.festival.test");
+
+    clientEdit(doc, fromConnection(false), (meta) => { meta.set("app_published_url", "https://evil.test"); });
+    expect(doc.getMap("meta").get("app_published_url")).toBe("https://social.festival.test");
+    clientEdit(doc, fromConnection(false), (meta) => { meta.delete("app_published_url"); });
+    expect(doc.getMap("meta").get("app_published_url")).toBe("https://social.festival.test");
+  });
+
   it("lets admins change them", () => {
     const doc = serverDoc();
     clientEdit(doc, fromConnection(true), (meta) => {

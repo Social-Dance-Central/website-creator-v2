@@ -71,6 +71,40 @@ export function parseAppBackendUrl(raw: string, options: { allowLocalDev?: boole
   return { ok: true, origin: `https://${host}`, local: false };
 }
 
+/** Same bound as `app_published_url` in src/schemas/page.ts. */
+export const PUBLISHED_APP_URL_MAX_LENGTH = 200;
+
+export type PublishedAppUrlResult =
+  | { ok: true; origin: string }
+  | { ok: false; reason: "empty" | "invalid" | "not_https" | "has_path" | "has_credentials" };
+
+/**
+ * Validate the published festival app's address (`app_published_url`, Admin → App
+ * backend) and normalise it to its origin. The editor sends the organizer's
+ * festival-project access token to this origin ("Send now" / "Clean"), so only
+ * `https:` qualifies — plain `http:` only for loopback with `allowLocalDev` — and
+ * nothing but an origin: no credentials, path, query or hash (a bare trailing slash
+ * is fine). The scheme must be explicit; any https host and port is allowed (a
+ * Railway `*.up.railway.app` address or the festival's own domain).
+ */
+export function parsePublishedAppUrl(raw: string, options: { allowLocalDev?: boolean } = {}): PublishedAppUrlResult {
+  const value = raw.trim();
+  if (!value) return { ok: false, reason: "empty" };
+  if (value.length > PUBLISHED_APP_URL_MAX_LENGTH || !/^[a-z][a-z0-9+.-]*:\/\//i.test(value)) return { ok: false, reason: "invalid" };
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return { ok: false, reason: "invalid" };
+  }
+  if (url.username || url.password) return { ok: false, reason: "has_credentials" };
+  if ((url.pathname !== "/" && url.pathname !== "") || url.search || url.hash) return { ok: false, reason: "has_path" };
+  if (url.protocol === "https:") return { ok: true, origin: url.origin };
+  const loopback = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+  if (options.allowLocalDev && url.protocol === "http:" && loopback) return { ok: true, origin: url.origin };
+  return { ok: false, reason: "not_https" };
+}
+
 export type SupabaseKeyKind = "publishable" | "secret" | "unknown";
 
 /**

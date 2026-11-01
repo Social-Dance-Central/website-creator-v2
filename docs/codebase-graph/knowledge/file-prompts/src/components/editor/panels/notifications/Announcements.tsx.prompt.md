@@ -6,8 +6,12 @@
   "path": "src/components/editor/panels/notifications/Announcements.tsx",
   "purpose": "Announcement composer of the Notifications tab (BCR admin-page port) as PanelGroup bodies for NotificationsPanel: Subscribers (count + stale prune through the published app), Compose (send now via the app's dispatch route, or schedule) and History (delivery counts, delete scheduled rows), sharing one useAnnouncements state.",
   "confidence": "verified",
-  "reviewed_hash": "ef730ccbce2d",
+  "reviewed_hash": "5374b96556f3",
   "symbols": {
+    "assertSafeOrigin": {
+      "purpose": "Re-checks the origin with parsePublishedAppUrl right before the access token is read; throws otherwise.",
+      "confidence": "verified"
+    },
     "Compose": {
       "purpose": "Title / message / link form with Send now or Schedule.",
       "confidence": "verified"
@@ -20,16 +24,20 @@
       "purpose": "POST the app's dispatch route with the organizer bearer.",
       "confidence": "verified"
     },
+    "forgetLegacyTrustedOrigins": {
+      "purpose": "Removes #619's per-browser 'sdc-editor:app-origin:*' confirmations from localStorage (never read any more).",
+      "confidence": "verified"
+    },
     "History": {
       "purpose": "Newest 50 announcements with status lines and Delete for scheduled ones.",
       "confidence": "verified"
     },
-    "publishedOrigin": {
-      "purpose": "https origin of the published app from the canonical URL (null when unset, invalid or plain http).",
+    "resolveSendTarget": {
+      "purpose": "Where the organizer bearer may be sent: ready only for the page's admin-only app_published_url when it parses as an https origin (parsePublishedAppUrl); unset otherwise. Never reads canonical_url.",
       "confidence": "verified"
     },
-    "readTrusted": {
-      "purpose": "The app origin the organizer confirmed for a festival project (localStorage), or null.",
+    "SendTargetNotice": {
+      "purpose": "Shows the unset-address sentence under Subscribers / Send now; nothing when the target is ready.",
       "confidence": "verified"
     },
     "Subscribers": {
@@ -48,8 +56,8 @@
       "purpose": "Stats + history loaded once per signed-in client, with reload and a history setter.",
       "confidence": "verified"
     },
-    "useSendTarget": {
-      "purpose": "Where the organizer bearer may be sent: ready only for an https canonical origin the organizer confirmed for this project; unset, insecure or unconfirmed otherwise.",
+    "useUnsetTargetMessage": {
+      "purpose": "Admin hint (set it in Admin → App backend) or, for non-admin organizers, 'ask an SDC admin' sentence when no published app address is set.",
       "confidence": "verified"
     }
   },
@@ -59,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="ef730ccbce2d" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="5374b96556f3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -69,11 +77,11 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] publishedOrigin (exported) — https origin of the published app from the canonical URL (null when unset, invalid or plain http). [verified]
-- [fn] readTrusted — The app origin the organizer confirmed for a festival project (localStorage), or null. [verified]
-- [fn] useSendTarget (exported) — Where the organizer bearer may be sent: ready only for an https canonical origin the organizer confirmed for this project; unset, insecure or unconfirmed otherwise. [verified]
-- [fn] assertSafeOrigin — Never put the bearer token on a request to anything but a vetted https origin. [docstring]
-- [fn] SendTargetNotice — Why the editor can't ask the app to send right away (nothing when it can). [docstring]
+- [fn] resolveSendTarget (exported) — Where the organizer bearer may be sent: ready only for the page's admin-only app_published_url when it parses as an https origin (parsePublishedAppUrl); unset otherwise. Never reads canonical_url. [verified]
+- [fn] forgetLegacyTrustedOrigins (exported) — Removes #619's per-browser 'sdc-editor:app-origin:*' confirmations from localStorage (never read any more). [verified]
+- [fn] assertSafeOrigin — Re-checks the origin with parsePublishedAppUrl right before the access token is read; throws otherwise. [verified]
+- [fn] useUnsetTargetMessage — Admin hint (set it in Admin → App backend) or, for non-admin organizers, 'ask an SDC admin' sentence when no published app address is set. [verified]
+- [fn] SendTargetNotice — Shows the unset-address sentence under Subscribers / Send now; nothing when the target is ready. [verified]
 - [fn] describe — Message for an OrganizerApiError or Error. [verified]
 - [fn] toLocalInput — Date → datetime-local value. [verified]
 - [fn] dispatchNow — POST the app's dispatch route with the organizer bearer. [verified]
@@ -87,18 +95,22 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/app-backend.ts::parsePublishedAppUrl (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
+- -> src/store/auth-store.ts (calls, medium)
+- -> server/shared/app-backend.ts (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
+- -> src/store/auth-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -112,14 +124,15 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/store/auth-store.ts (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Rendered only by NotificationsPanel when the plugin is on, push keys are published and an organizer session exists (announcementsReady).
-- 'Send now' = createAnnouncement (publish_at now) + POST `<canonical origin>/api/v1/announcements/dispatch` with the organizer bearer; a failed or missing origin falls back to the app's minute timer with an explanatory toast.
+- 'Send now' = createAnnouncement (publish_at now) + POST `<app_published_url origin>/api/v1/announcements/dispatch` with the organizer bearer; a failed or missing address falls back to the app's minute timer with an explanatory toast.
+- The organizer bearer goes ONLY to `app_published_url` (admin-only: collab ADMIN_ONLY_PAGE_FIELDS + DB trigger protect_page_settings_admin_fields). Never derive the target from `canonical_url` (any page editor can change it). Without a valid https address nothing is sent and Clean is disabled.
 - Scheduling validates a future local time and sends ISO `publish_at`; only unsent future rows get Delete.
 - Clean stale → POST `/api/v1/push/prune` (drops failed_count ≥ 2) then reloads stats.
 <!-- SEMANTIC:END invariants -->

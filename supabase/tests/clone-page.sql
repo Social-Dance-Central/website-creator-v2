@@ -74,11 +74,12 @@ INSERT INTO public.page_settings(
   '60000000-0000-4000-8000-000000000001',
   'Src Meta Title', 'Src Meta Desc', 'https://ex.test/og.png',
   'https://ex.test/fav.ico', 'G-SRC123', 'src.example.test',
-  -- App mode + a plugin switch (copied) and the festival app backend (stripped,
-  -- SEC-PUB-14: a clone must be connected to its own backend).
+  -- App mode + a plugin switch (copied) and the festival app backend + published
+  -- app address (stripped, SEC-PUB-14 / SEC-APP-2: a clone must be connected to its
+  -- own backend and its own published app).
   '{"marker":"src","app_mode":true,"app_teams":true,"app_wristband_url":"https://src.example.test/w",'
   '"app_backend_url":"https://src-festival.supabase.co","app_backend_anon_key":"src-anon-key",'
-  '"app_push_public_key":"src-push-key"}'
+  '"app_push_public_key":"src-push-key","app_published_url":"https://src-app.example.test"}'
 );
 
 -- Two sections that cross-reference each other by section id:
@@ -264,14 +265,15 @@ BEGIN
   PERFORM pg_temp.assert_columns_preserved('page_settings', j_src, j_clone,
     ARRAY['id','page_id','created_at','updated_at']);
 
-  -- page_settings.settings: the festival app backend is stripped (SEC-PUB-14);
+  -- page_settings.settings: the festival app backend and the published app's
+  -- address are stripped (SEC-PUB-14, SEC-APP-2);
   -- every other setting (marker, app mode, plugin switch, wristband address) is
   -- copied verbatim, and the source row keeps its backend.
-  IF (j_clone->'settings') ?| ARRAY['app_backend_url','app_backend_anon_key','app_push_public_key'] THEN
+  IF (j_clone->'settings') ?| ARRAY['app_backend_url','app_backend_anon_key','app_push_public_key','app_published_url'] THEN
     RAISE EXCEPTION 'clone_page copied the source app backend: %', j_clone->'settings';
   END IF;
   IF (j_clone->'settings') IS DISTINCT FROM
-     (j_src->'settings') - ARRAY['app_backend_url','app_backend_anon_key','app_push_public_key'] THEN
+     (j_src->'settings') - ARRAY['app_backend_url','app_backend_anon_key','app_push_public_key','app_published_url'] THEN
     RAISE EXCEPTION 'clone_page changed a non-backend setting: src % clone %', j_src->'settings', j_clone->'settings';
   END IF;
   IF (j_clone->'settings'->>'marker') IS DISTINCT FROM 'src'
@@ -280,7 +282,8 @@ BEGIN
      OR (j_clone->'settings'->>'app_wristband_url') IS DISTINCT FROM 'https://src.example.test/w' THEN
     RAISE EXCEPTION 'clone_page dropped a preserved setting: %', j_clone->'settings';
   END IF;
-  IF (j_src->'settings'->>'app_backend_url') IS DISTINCT FROM 'https://src-festival.supabase.co' THEN
+  IF (j_src->'settings'->>'app_backend_url') IS DISTINCT FROM 'https://src-festival.supabase.co'
+     OR (j_src->'settings'->>'app_published_url') IS DISTINCT FROM 'https://src-app.example.test' THEN
     RAISE EXCEPTION 'clone_page modified the SOURCE page settings: %', j_src->'settings';
   END IF;
 

@@ -13,14 +13,15 @@
  * Second layer: a site owner or editor can also write `page_settings` directly
  * over PostgREST, so the same keys are guarded in the database by the
  * `protect_page_settings_admin_fields` trigger
- * (supabase/migrations/20261031100000_page_settings_admin_only_fields.sql).
+ * (supabase/migrations/20261031100000_page_settings_admin_only_fields.sql; latest
+ * definition: 20261101130000_app_published_url_admin_only.sql).
  * `__tests__/admin-only-fields-sql-parity.test.ts` fails when that trigger's key
  * list and ADMIN_ONLY_PAGE_FIELDS differ — change both together.
  *
  * Keep ADMIN_ONLY_PAGE_FIELDS in step with `src/lib/public/app-plugins.ts`
  * (`app_mode`, its Admin settings such as `app_install_banner`, and every plugin
- * `field`) and with the app-backend public settings (`app_backend_url`,
- * `app_backend_anon_key`, `app_push_public_key`);
+ * `field`) and with the app-backend settings (`app_backend_url`,
+ * `app_backend_anon_key`, `app_push_public_key`, `app_published_url`);
  * `src/lib/public/__tests__/app-plugins.test.ts` fails when one is missing.
  */
 import type * as Y from "yjs";
@@ -39,6 +40,10 @@ export const ADMIN_ONLY_PAGE_FIELDS: ReadonlySet<string> = new Set([
   // published app talks to and its push public key. A site owner changing these
   // could point attendees' data at another project.
   "app_backend_url", "app_backend_anon_key", "app_push_public_key",
+  // The published app's address (Admin → App backend): the ONLY place the editor
+  // sends the organizer's festival access token ("Send now" / "Clean"). A page
+  // editor changing it could collect organizers' sign-ins.
+  "app_published_url",
 ]);
 
 /** Transaction origin of the server's own reverts (persisted like any other change). */

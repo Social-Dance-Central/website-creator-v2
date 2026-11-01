@@ -229,6 +229,9 @@ export const SETTINGS_JSONB_FIELDS = [
   // App backend public settings (Admin → App backend; admin-only on the collab
   // server) and the festival time zone (Settings → App).
   "app_backend_url", "app_backend_anon_key", "app_push_public_key", "app_timezone",
+  // The published app's https origin (Admin → App backend, admin-only): where the
+  // announcement composer may send the organizer's access token.
+  "app_published_url",
   "nav_dropdown_parent_link",
   // Navbar personalisation (Branding → Navbar). Flat nav_* fields; nav colours
   // proper (color_nav / color_nav_text) ride in COLOR_DB_KEYS above.
