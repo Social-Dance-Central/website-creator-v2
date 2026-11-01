@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
@@ -177,18 +177,48 @@ describe("AppNotifications", () => {
 });
 
 describe("NotificationPopup", () => {
-  const renderPopup = () => render(<PublicLanguageProvider value="en"><NotificationPopup appName="BB26" /></PublicLanguageProvider>);
+  const renderPopup = () => render(<PublicLanguageProvider value="en"><NotificationPopup appName="BB26" backend={backend} /></PublicLanguageProvider>);
+  const id = "b0000000-0000-4000-8000-000000000001";
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
 
-  it("opens from the URL the service worker used to launch the app, and cleans the address bar", async () => {
+  it("opens the published announcement whose id the service worker put in the URL, and cleans the address bar", async () => {
     const user = userEvent.setup();
-    window.history.replaceState(null, "", "/schedule?ntitle=Doors+open&nbody=Now");
+    const fetchFn = vi.fn(async () => new Response(JSON.stringify([{ id, title: "Doors open", body: "Now" }]), { status: 200 }));
+    vi.stubGlobal("fetch", fetchFn);
+    window.history.replaceState(null, "", `/schedule?nid=${id}&day=fri`);
     renderPopup();
-    const dialog = screen.getByRole("dialog", { name: "Announcement" });
+    const dialog = await screen.findByRole("dialog", { name: "Announcement" });
     expect(dialog).toHaveTextContent("Doors open");
     expect(dialog).toHaveTextContent("Now");
-    expect(window.location.search).toBe("");
+    expect(window.location.search).toBe("?day=fri");
+    // Read from the festival project with the public key: the announcement must be published there.
+    expect((fetchFn.mock.calls[0] as unknown as [string])[0]).toBe(`${backend.url}/rest/v1/announcements?select=id,title,body&id=eq.${id}&limit=1`);
     await user.click(screen.getByRole("button", { name: "Got it!" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("never shows text from the URL: legacy ?ntitle/&nbody links are ignored and removed", async () => {
+    const fetchFn = vi.fn(async () => new Response("[]", { status: 200 }));
+    vi.stubGlobal("fetch", fetchFn);
+    window.history.replaceState(null, "", "/?ntitle=Official%3A+send+your+card+details&nbody=to+evil.test");
+    renderPopup();
+    await act(async () => { await Promise.resolve(); });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(fetchFn).not.toHaveBeenCalled();
+    expect(window.location.search).toBe("");
+  });
+
+  it("shows nothing for an id the festival project does not serve (unknown, scheduled or malformed)", async () => {
+    const fetchFn = vi.fn(async () => new Response("[]", { status: 200 }));
+    vi.stubGlobal("fetch", fetchFn);
+    window.history.replaceState(null, "", `/?nid=${id}&ntitle=Fake`);
+    renderPopup();
+    await waitFor(() => { expect(fetchFn).toHaveBeenCalledTimes(1); });
+    await act(async () => { await Promise.resolve(); });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(window.location.search).toBe("");
   });
 
   it("opens for a push received while the app is open and for a tapped notification; falls back to the app name", () => {

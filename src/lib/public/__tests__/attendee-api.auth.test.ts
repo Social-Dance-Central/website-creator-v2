@@ -8,7 +8,7 @@ import { AttendeeApiError, attendeeSessionKey, createAttendeeApi } from "../atte
  * failure mapping and the storage fallbacks.
  */
 const backend = { url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "sb_publishable_anon" };
-const sub = { endpoint: "https://push.example/x", keys: { p256dh: "p", auth: "a" } };
+const sub = { endpoint: "https://fcm.googleapis.com/fcm/send/x", keys: { p256dh: "p", auth: "a" } };
 const NOW_S = 1_000_000;
 const now = () => NOW_S * 1000;
 

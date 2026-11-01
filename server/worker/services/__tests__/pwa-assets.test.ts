@@ -102,20 +102,53 @@ describe("pwa-assets", () => {
       expect((shown[0]?.options.data as { url: string }).url).toBe("/");
     });
 
-    it("tapping the notification focuses an open window, or opens the app with the announcement in the URL", async () => {
+    it.each([
+      ["protocol-relative", "//evil.test/p"],
+      ["backslash path", "/\\evil.test/p"],
+      ["tab-smuggled slashes", "/\t/evil.test/p"],
+      ["origin-prefixed host", "https://app.test.evil.test/p"],
+      ["origin with credentials", "https://app.test@evil.test/p"],
+      ["other scheme", "javascript:alert(1)"],
+    ])("never opens a foreign URL: %s", async (_name, url) => {
+      const { push, click, shown, opened } = loadPushWorker([]);
+      let pending: Promise<unknown> | undefined;
+      push({ data: { json: () => ({ title: "x", url }) }, waitUntil: (p) => { pending = p; } });
+      await pending;
+      expect((shown[0]?.options.data as { url: string }).url).toBe("/");
+      // Even a notification whose data skipped readPush (older worker) is re-checked on tap.
+      click({ notification: { close: () => undefined, data: { title: "x", url } }, waitUntil: (p) => { pending = p; } });
+      await pending;
+      expect(opened).toEqual(["https://app.test/"]);
+    });
+
+    it("keeps same-origin links as paths of the app", async () => {
+      const { push, shown } = loadPushWorker([]);
+      let pending: Promise<unknown> | undefined;
+      push({ data: { json: () => ({ title: "x", url: "https://app.test/schedule?day=fri#sat" }) }, waitUntil: (p) => { pending = p; } });
+      await pending;
+      expect((shown[0]?.options.data as { url: string }).url).toBe("/schedule?day=fri#sat");
+    });
+
+    it("tapping the notification focuses an open window, or opens the app with only the announcement id in the URL", async () => {
+      const id = "b0000000-0000-4000-8000-000000000001";
       const posted: unknown[] = [];
       const focus = vi.fn(() => Promise.resolve());
       const withWindow = loadPushWorker([{ focus, postMessage: (m) => posted.push(m) }]);
       let pending: Promise<unknown> | undefined;
-      withWindow.click({ notification: { close: () => undefined, data: { title: "Doors open", body: "Now", url: "/schedule" } }, waitUntil: (p) => { pending = p; } });
+      withWindow.click({ notification: { close: () => undefined, data: { id, title: "Doors open", body: "Now", url: "/schedule" } }, waitUntil: (p) => { pending = p; } });
       await pending;
       expect(focus).toHaveBeenCalled();
       expect(posted).toEqual([{ type: "NOTIFICATION_CLICK", title: "Doors open", body: "Now", url: "/schedule" }]);
 
       const closed = loadPushWorker([]);
-      closed.click({ notification: { close: () => undefined, data: { title: "Doors open", body: "Now", url: "/schedule" } }, waitUntil: (p) => { pending = p; } });
+      closed.click({ notification: { close: () => undefined, data: { id, title: "Doors open", body: "Now", url: "/schedule" } }, waitUntil: (p) => { pending = p; } });
       await pending;
-      expect(closed.opened).toEqual(["https://app.test/schedule?ntitle=Doors+open&nbody=Now"]);
+      expect(closed.opened).toEqual([`https://app.test/schedule?nid=${id}`]);
+      // Never the text itself, and nothing for an id that is not an announcement id.
+      const odd = loadPushWorker([]);
+      odd.click({ notification: { close: () => undefined, data: { id: "x&ntitle=Fake", title: "Doors open", body: "Now", url: "/schedule" } }, waitUntil: (p) => { pending = p; } });
+      await pending;
+      expect(odd.opened).toEqual(["https://app.test/schedule"]);
     });
   });
 

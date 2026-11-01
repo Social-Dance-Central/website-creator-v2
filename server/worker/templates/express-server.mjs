@@ -467,14 +467,84 @@ app.get("/api/v1/app-backend/health", async function (req, res) {
 // server sends every announcement whose publish time has come (a minute-by-minute
 // timer, plus POST /api/v1/announcements/dispatch for "send now") and logs the result
 // in announcement_deliveries. Subscriptions the push service no longer knows (404/410)
-// are removed on the spot; other failures count up, and POST /api/v1/push/prune drops
-// the ones that failed twice. Both routes need an organizer's bearer token (verified
-// against the festival project), never a password. Self-contained (deps injected) so
-// the scaffold tests run the exact shipped code with a mocked fetch and web-push.
+// are removed on the spot; only a push service REJECTING the message (400/401/403/413)
+// counts up — our own timeouts, network errors, 429 and 5xx never do — and
+// POST /api/v1/push/prune drops the ones that failed twice. Only the browsers' known
+// push services are ever contacted (PUSH_ENDPOINT_RE); any other stored endpoint is
+// deleted unsent. Every send and every pass is time-boxed, so one silent endpoint can
+// never wedge the dispatcher, and a failing pass logs one rate-limited line. Both
+// routes need an organizer's bearer token (verified against the festival project),
+// never a password. Self-contained (deps injected) so the scaffold tests run the exact
+// shipped code with a mocked fetch and web-push.
 const PUSH_TTL_SECONDS = 6 * 60 * 60;
 const PUSH_CONCURRENCY = 16;
 const PUSH_PAGE_SIZE = 1000;
 const PUSH_BATCH = 10;
+// web-push's socket timeout per send; the send itself is also abandoned a little later
+// (a push service that trickles bytes keeps the socket "active").
+const PUSH_SEND_TIMEOUT_MS = 10000;
+const PUSH_SEND_DEADLINE_MS = PUSH_SEND_TIMEOUT_MS + 5000;
+// A dispatch pass always settles within this, so the next timer tick can run again.
+const PUSH_PASS_DEADLINE_MS = 5 * 60 * 1000;
+// Web Push caps the encrypted record at 4096 bytes (FCM: 4 KB of payload); the JSON
+// payload stays well below that after encryption overhead. The body is cut by BYTES.
+const PUSH_PAYLOAD_MAX_BYTES = 3000;
+// At most one "[push] … failed" log line per this interval (the timer runs every minute).
+const PUSH_ERROR_LOG_INTERVAL_MS = 10 * 60 * 1000;
+// The browsers' push services: FCM (Chrome, Edge on Android, Samsung, Opera),
+// Mozilla autopush (Firefox: updates.push.services.mozilla.com), Apple (Safari:
+// web.push.apple.com) and Windows WNS (*.notify.windows.com). Anything else is not a
+// push service, so contacting it would be a blind request to an attacker-chosen host.
+// Mirror of PUSH_ENDPOINT_RE in src/lib/public/attendee-api.ts and of the
+// push_subscriptions_endpoint_push_service CHECK (supabase-app/migrations/0006_push_hardening.sql).
+const PUSH_ENDPOINT_RE = /^https:\/\/(fcm\.googleapis\.com|([a-z0-9-]+\.)+push\.services\.mozilla\.com|([a-z0-9-]+\.)+push\.apple\.com|([a-z0-9-]+\.)+notify\.windows\.com)(:443)?\//;
+
+function isAllowedPushEndpoint(endpoint) {
+  return typeof endpoint === "string" && endpoint.length <= 1024 && PUSH_ENDPOINT_RE.test(endpoint);
+}
+
+/** The push message as JSON, at most PUSH_PAYLOAD_MAX_BYTES (UTF-8): the body is cut with "…". */
+function buildPushPayload(announcement) {
+  const message = { id: announcement.id, title: announcement.title, body: announcement.body || "", url: announcement.url || "/" };
+  const size = function (m) { return Buffer.byteLength(JSON.stringify(m), "utf8"); };
+  if (size(message) <= PUSH_PAYLOAD_MAX_BYTES) return JSON.stringify(message);
+  // A link too long to travel even without the body: the tap opens the app instead.
+  if (size(Object.assign({}, message, { body: "…" })) > PUSH_PAYLOAD_MAX_BYTES) message.url = "/";
+  const chars = Array.from(message.body); // code points: never split a surrogate pair
+  const cut = function (n) { return Object.assign({}, message, { body: chars.slice(0, n).join("") + "…" }); };
+  let lo = 0;
+  let hi = chars.length;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (size(cut(mid)) <= PUSH_PAYLOAD_MAX_BYTES) lo = mid; else hi = mid - 1;
+  }
+  return JSON.stringify(cut(lo));
+}
+
+/**
+ * What a failed send means for the subscription: "gone" (404/410: delete it),
+ * "rejected" (the push service refused this message: counts toward pruning) or
+ * "transient" (timeout, network, 429, 5xx: our side or theirs, never the phone's fault).
+ */
+function pushFailureKind(error) {
+  const status = error && typeof error.statusCode === "number" ? error.statusCode : 0;
+  if (status === 404 || status === 410) return "gone";
+  if (status === 400 || status === 401 || status === 403 || status === 413) return "rejected";
+  return "transient";
+}
+
+/** Settles like `promise`, or rejects with a TimeoutError after `ms`. */
+function withPushDeadline(promise, ms) {
+  let timer = null;
+  const expired = new Promise(function (_resolve, reject) {
+    timer = setTimeout(function () { reject(Object.assign(new Error("timed out"), { name: "TimeoutError" })); }, ms);
+  });
+  return Promise.race([promise, expired]).finally(function () { clearTimeout(timer); });
+}
+
+function pushLimits(deps) {
+  return Object.assign({ sendTimeoutMs: PUSH_SEND_TIMEOUT_MS, sendDeadlineMs: PUSH_SEND_DEADLINE_MS, passDeadlineMs: PUSH_PASS_DEADLINE_MS }, deps && deps.limits);
+}
 
 function pushConfigured(config, env) {
   return !!(config && config.notifications === true && typeof config.url === "string" && config.url && config.anonKey && config.pushPublicKey
@@ -521,7 +591,7 @@ async function loadSubscriptions(config, serviceKey, deps) {
     const r = await pushCall(deps, config.url + "/rest/v1/push_subscriptions?select=id,endpoint,p256dh,auth,failed_count&order=created_at.asc", {
       headers: pushHeaders(serviceKey, { Range: from + "-" + (from + PUSH_PAGE_SIZE - 1), "Range-Unit": "items" }),
     });
-    if (r.status !== 200 && r.status !== 206) throw new Error("subscriptions: HTTP " + r.status);
+    if (r.status !== 200 && r.status !== 206) throw new Error("subscriptions_" + (r.status === 0 ? r.error : "http_" + r.status));
     const page = Array.isArray(r.json) ? r.json : [];
     rows.push(...page);
     if (page.length < PUSH_PAGE_SIZE) return rows;
@@ -536,24 +606,37 @@ async function sendToAll(config, env, announcement, deps) {
     publicKey: config.pushPublicKey,
     privateKey: String(env["VAPID_PRIVATE_KEY"] || "").trim(),
   };
-  const payload = JSON.stringify({ id: announcement.id, title: announcement.title, body: announcement.body || "", url: announcement.url || "/" });
+  const limits = pushLimits(deps);
+  const payload = buildPushPayload(announcement);
   const subscriptions = await loadSubscriptions(config, serviceKey, deps);
   const summary = { total: subscriptions.length, sent: 0, failed: 0, removed: 0 };
   let next = 0;
   const worker = async function () {
     while (next < subscriptions.length) {
       const sub = subscriptions[next++];
+      const target = config.url + "/rest/v1/push_subscriptions?id=eq." + encodeURIComponent(sub.id);
+      const remove = function () { return pushCall(deps, target, { method: "DELETE", headers: pushHeaders(serviceKey, { Prefer: "return=minimal" }) }); };
+      if (!isAllowedPushEndpoint(sub.endpoint)) {
+        // Not a browser push service (stored before schema 6 enforced the list): never contact it.
+        summary.failed += 1;
+        summary.removed += 1;
+        await remove();
+        continue;
+      }
       try {
-        await deps.webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payload, { vapidDetails: vapidDetails, TTL: PUSH_TTL_SECONDS, urgency: "high" });
+        await withPushDeadline(deps.webpush.sendNotification(
+          { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+          payload,
+          { vapidDetails: vapidDetails, TTL: PUSH_TTL_SECONDS, urgency: "high", timeout: limits.sendTimeoutMs },
+        ), limits.sendDeadlineMs);
         summary.sent += 1;
       } catch (error) {
-        const status = error && typeof error.statusCode === "number" ? error.statusCode : 0;
         summary.failed += 1;
-        const target = config.url + "/rest/v1/push_subscriptions?id=eq." + encodeURIComponent(sub.id);
-        if (status === 404 || status === 410) {
+        const kind = pushFailureKind(error);
+        if (kind === "gone") {
           summary.removed += 1;
-          await pushCall(deps, target, { method: "DELETE", headers: pushHeaders(serviceKey, { Prefer: "return=minimal" }) });
-        } else {
+          await remove();
+        } else if (kind === "rejected") {
           await pushCall(deps, target, { method: "PATCH", headers: pushHeaders(serviceKey, { Prefer: "return=minimal" }), body: JSON.stringify({ failed_count: (Number(sub.failed_count) || 0) + 1 }) });
         }
       }
@@ -574,29 +657,81 @@ async function dispatchDueAnnouncements(config, env, deps) {
   const due = await pushCall(deps, config.url + "/rest/v1/announcements?select=id,title,body,url,publish_at&sent_at=is.null&publish_at=lte." + encodeURIComponent(nowIso) + "&order=publish_at.asc&limit=" + PUSH_BATCH, {
     headers: pushHeaders(serviceKey),
   });
-  if (due.status !== 200 || !Array.isArray(due.json)) return { ok: false, error: due.status === 0 ? due.error : "http_" + due.status, results: [] };
+  if (due.status !== 200 || !Array.isArray(due.json)) return { ok: false, error: pushErrorCode("announcements", due), results: [] };
   const results = [];
+  const errors = [];
   for (const announcement of due.json) {
     const claim = await pushCall(deps, config.url + "/rest/v1/announcements?id=eq." + encodeURIComponent(announcement.id) + "&sent_at=is.null", {
       method: "PATCH",
       headers: pushHeaders(serviceKey, { Prefer: "return=representation" }),
       body: JSON.stringify({ sent_at: nowIso }),
     });
+    if (claim.status !== 200) errors.push(pushErrorCode("claim", claim));
+    // 200 with no row: another instance claimed it first.
     if (claim.status !== 200 || !Array.isArray(claim.json) || claim.json.length === 0) continue;
     let summary;
     try {
       summary = await sendToAll(config, env, announcement, deps);
     } catch (error) {
-      summary = { total: 0, sent: 0, failed: 0, removed: 0, error: error && error.message ? error.message : "send failed" };
+      const code = error && typeof error.message === "string" && /^subscriptions_[a-z0-9_]+$/.test(error.message) ? error.message : "send_failed";
+      errors.push(code);
+      summary = { total: 0, sent: 0, failed: 0, removed: 0 };
     }
-    await pushCall(deps, config.url + "/rest/v1/announcement_deliveries", {
+    const log = await pushCall(deps, config.url + "/rest/v1/announcement_deliveries", {
       method: "POST",
       headers: pushHeaders(serviceKey, { Prefer: "resolution=merge-duplicates,return=minimal" }),
       body: JSON.stringify({ announcement_id: announcement.id, sent: summary.sent, failed: summary.failed, finished_at: new Date().toISOString() }),
     });
+    if (log.status < 200 || log.status >= 300) errors.push(pushErrorCode("delivery_log", log));
     results.push({ id: announcement.id, title: announcement.title, total: summary.total, sent: summary.sent, failed: summary.failed, removed: summary.removed });
   }
-  return { ok: true, results: results };
+  return errors.length ? { ok: true, results: results, errors: errors } : { ok: true, results: results };
+}
+
+/** A log-safe code for a failed project call ("claim_http_401", "announcements_timeout"); never a key, token or URL. */
+function pushErrorCode(step, r) {
+  return step + "_" + (r.status === 0 ? r.error || "network" : "http_" + r.status);
+}
+
+/**
+ * The dispatcher behind the minute timer and "send now": at most one pass at a time,
+ * and every pass settles within passDeadlineMs (a pass still running then is left to
+ * finish on its own — announcements are claimed before sending, so nothing is sent
+ * twice). A failing pass logs ONE line of error codes, at most once per
+ * PUSH_ERROR_LOG_INTERVAL_MS (the passes in between are counted, not logged).
+ */
+function createDispatchRunner(config, env, deps) {
+  const limits = pushLimits(deps);
+  const log = deps.log || function (line) { console.error(line); };
+  const clock = deps.now || Date.now;
+  let pending = null;
+  let lastLogAt = null;
+  let unlogged = 0;
+  const report = function (result) {
+    const codes = !result.ok ? [result.error || "failed"] : result.errors || [];
+    if (!codes.length) return;
+    const now = clock();
+    if (lastLogAt !== null && now - lastLogAt < PUSH_ERROR_LOG_INTERVAL_MS) { unlogged += 1; return; }
+    const safe = Array.from(new Set(codes.map(function (c) { return /^[a-z0-9_]{1,60}$/.test(String(c)) ? String(c) : "error"; })));
+    log("[push] announcement dispatch failed: " + safe.join(", ") + (unlogged ? " (+" + unlogged + " failing passes not logged)" : ""));
+    lastLogAt = now;
+    unlogged = 0;
+  };
+  return function runDispatch() {
+    if (!pending) {
+      let timer = null;
+      const deadline = new Promise(function (resolve) {
+        timer = setTimeout(function () { resolve({ ok: false, error: "pass_deadline", results: [] }); }, limits.passDeadlineMs);
+      });
+      const pass = Promise.resolve()
+        .then(function () { return dispatchDueAnnouncements(config, env, deps); })
+        .catch(function () { return { ok: false, error: "failed", results: [] }; });
+      pending = Promise.race([pass, deadline])
+        .then(function (result) { report(result); return result; })
+        .finally(function () { clearTimeout(timer); pending = null; });
+    }
+    return pending;
+  };
 }
 
 /** Drop subscriptions that failed the last two sends; answer with what is left. */
@@ -622,16 +757,10 @@ if (PUSH_ON) {
   try { webpushLib = (await import("web-push")).default; } catch (error) { console.error("[push] web-push unavailable:", error && error.message); }
 }
 const pushDeps = { fetch: fetch, webpush: webpushLib };
-let dispatchPending = null;
-function runDispatch() {
-  if (!PUSH_ON || !webpushLib) return Promise.resolve({ ok: false, error: "not_configured", results: [] });
-  if (!dispatchPending) {
-    dispatchPending = dispatchDueAnnouncements(APP_BACKEND, process.env, pushDeps)
-      .catch(function (error) { return { ok: false, error: error && error.message ? error.message : "failed", results: [] }; })
-      .finally(function () { dispatchPending = null; });
-  }
-  return dispatchPending;
-}
+// One pass at a time, each time-boxed; a failing pass logs one rate-limited line (createDispatchRunner).
+const runDispatch = PUSH_ON && webpushLib
+  ? createDispatchRunner(APP_BACKEND, process.env, pushDeps)
+  : function () { return Promise.resolve({ ok: false, error: "not_configured", results: [] }); };
 if (PUSH_ON && webpushLib) {
   // Scheduled announcements: checked every minute; the first pass shortly after boot.
   setTimeout(function () { runDispatch().catch(function () {}); }, 10000).unref();

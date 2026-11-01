@@ -76,7 +76,11 @@ module.exports = [
     // for organizer token sends, translatable page subtitle, plural announcement
     // results, es/en strings) on top of #616/#618. Local clean build 860.58 KB; CI
     // measured 862.12 KB against the 862 KB cap.
-    limit: collaborationBuild ? "901 KB" : "864 KB",
+    // +3 KB / +3 KB (2026-11-01): Wave 0 push hardening (#613: allowlisted push
+    // endpoints in the subscribe path, key-mismatch resubscribe, id-only notification
+    // popup that loads the published announcement) on top of the other Wave 0 PRs.
+    // Local clean build 863 KB against the 864 KB cap; CI measures ~1.5 KB more.
+    limit: collaborationBuild ? "904 KB" : "867 KB",
   },
   {
     path: "dist/assets/*.css",

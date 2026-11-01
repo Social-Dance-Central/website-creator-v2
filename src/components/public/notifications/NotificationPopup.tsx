@@ -4,12 +4,18 @@
  * the original festival app. Opens in three cases: the push arrived while the
  * app was open (the service worker posts PUSH_RECEIVED), the attendee tapped the
  * OS notification with the app open (NOTIFICATION_CLICK), or the tap opened the
- * app fresh with `?ntitle=…&nbody=…` in the URL (read once, then removed from
- * the address bar). Export-safe; rendered inside the themed root.
+ * app fresh with `?nid=<announcement id>` in the URL (read once, then removed from
+ * the address bar). In that last case the popup shows only what the festival
+ * project serves as a PUBLISHED announcement with that id — never text from the
+ * URL, so a crafted link cannot pass attacker text off as an official
+ * announcement (the old `?ntitle=…&nbody=…` parameters are ignored and removed).
+ * Export-safe; rendered inside the themed root.
  */
 import { useEffect, useState } from "react";
 import { Bell, X } from "lucide-react";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { fetchPublishedAnnouncement } from "@/lib/public/attendee-api";
+import type { AppBackendPublic } from "@/lib/public/organizer-api";
 import { t } from "@/lib/public/ui-strings";
 
 interface Announcement {
@@ -17,27 +23,36 @@ interface Announcement {
   body: string;
 }
 
-export function NotificationPopup({ appName }: { appName: string }) {
+const LAUNCH_PARAMS = ["nid", "ntitle", "nbody"];
+
+export function NotificationPopup({ appName, backend }: { appName: string; backend: AppBackendPublic }) {
   const lang = usePublicLanguageCode();
   const [announcement, setAnnouncement] = useState<Announcement | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     // Case 1: opened from a notification while the app was closed.
     try {
       const url = new URL(window.location.href);
-      const title = url.searchParams.get("ntitle");
-      const body = url.searchParams.get("nbody");
-      if (title !== null || body !== null) {
-        setAnnouncement({ title: title || appName, body: body ?? "" });
-        url.searchParams.delete("ntitle");
-        url.searchParams.delete("nbody");
+      const id = url.searchParams.get("nid");
+      if (LAUNCH_PARAMS.some((p) => url.searchParams.has(p))) {
+        for (const p of LAUNCH_PARAMS) url.searchParams.delete(p);
         window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+      }
+      if (id) {
+        void fetchPublishedAnnouncement(backend, id).then((found) => {
+          if (!cancelled && found) setAnnouncement({ title: found.title || appName, body: found.body ?? "" });
+        });
       }
     } catch {
       /* ignore */
     }
     // Cases 2 + 3: messages from the service worker while the app is open.
-    if (!("serviceWorker" in navigator)) return;
+    if (!("serviceWorker" in navigator)) {
+      return () => {
+        cancelled = true;
+      };
+    }
     const onMessage = (event: MessageEvent) => {
       const data = event.data as { type?: string; title?: string; body?: string } | null;
       if (!data || (data.type !== "PUSH_RECEIVED" && data.type !== "NOTIFICATION_CLICK")) return;
@@ -45,9 +60,10 @@ export function NotificationPopup({ appName }: { appName: string }) {
     };
     navigator.serviceWorker.addEventListener("message", onMessage);
     return () => {
+      cancelled = true;
       navigator.serviceWorker.removeEventListener("message", onMessage);
     };
-  }, [appName]);
+  }, [appName, backend]);
 
   if (!announcement) return null;
   const close = () => {

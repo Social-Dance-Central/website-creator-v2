@@ -169,9 +169,13 @@ ${push ? buildPushHandlers(push) : ""}`;
  * (server.js, Web Push with the site's VAPID keys) becomes an OS notification, and
  * every open window is told about it so the app can show its in-app popup when the
  * attendee is looking at it. Tapping the notification focuses an open window (and
- * tells it which announcement was tapped) or opens the app with the announcement
- * in the URL (`?ntitle=…&nbody=…`), where NotificationPopup picks it up — the same
- * two paths the original festival app used.
+ * tells it which announcement was tapped) or opens the app with only the
+ * announcement's id in the URL (`?nid=<uuid>`); NotificationPopup then loads that
+ * PUBLISHED announcement from the festival project, so a crafted link can never show
+ * attacker text as an official announcement. A notification only ever opens a page of
+ * the app itself: the link is resolved against the worker's origin, and anything that
+ * lands elsewhere (`https://other`, `//other`, `/\other`, `https://<origin>.other`)
+ * becomes "/".
  */
 function buildPushHandlers(push: ServiceWorkerPushOptions): string {
   const defaults = JSON.stringify({ title: push.appName, icon: push.icon ?? null });
@@ -183,14 +187,26 @@ function readPush(event) {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : "" }; }
   const text = (v) => (typeof v === "string" ? v : "");
-  const url = text(data.url);
   return {
     id: text(data.id),
     title: text(data.title) || PUSH_DEFAULTS.title,
     body: text(data.body),
-    url: url && (url.indexOf("/") === 0 || url.indexOf(self.location.origin) === 0) ? url : "/",
+    url: sameOriginPath(text(data.url)),
   };
 }
+
+// The link as a path of this app, or "/" when it would leave the app's origin.
+function sameOriginPath(url) {
+  if (!url) return "/";
+  try {
+    const u = new URL(url, self.location.origin);
+    return u.origin === self.location.origin ? u.pathname + u.search + u.hash : "/";
+  } catch (e) {
+    return "/";
+  }
+}
+
+const ANNOUNCEMENT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 self.addEventListener("push", (event) => {
   const message = readPush(event);
@@ -214,9 +230,9 @@ self.addEventListener("notificationclick", (event) => {
         open.postMessage({ type: "NOTIFICATION_CLICK", title: message.title || "", body: message.body || "", url: message.url || "/" });
         return open.focus();
       }
-      const target = new URL(message.url || "/", self.location.origin);
-      target.searchParams.set("ntitle", message.title || "");
-      target.searchParams.set("nbody", message.body || "");
+      const target = new URL(sameOriginPath(message.url || "/"), self.location.origin);
+      // Only the id travels in the URL; the app loads the published announcement itself.
+      if (ANNOUNCEMENT_ID.test(message.id || "")) target.searchParams.set("nid", message.id);
       return self.clients.openWindow(target.href);
     }),
   );

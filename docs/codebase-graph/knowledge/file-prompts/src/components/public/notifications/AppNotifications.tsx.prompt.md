@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/AppNotifications.tsx",
   "purpose": "Attendee-facing Notifications plugin mounted by PageChrome on app screens (never the editor preview): owns one usePushNotifications and renders the first-visit prompt, the home-screen bell and the announcement popup.",
   "confidence": "verified",
-  "reviewed_hash": "e106e9fa3d1f",
+  "reviewed_hash": "b409d346a8a3",
   "symbols": {
     "AppNotifications": {
       "purpose": "Owns usePushNotifications and renders the home bell, the first-visit prompt and the popup.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/AppNotifications.tsx" language="tsx" blast_radius="medium" current_hash="e106e9fa3d1f" review_status="verified">
+<file_context path="src/components/public/notifications/AppNotifications.tsx" language="tsx" blast_radius="medium" current_hash="b409d346a8a3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

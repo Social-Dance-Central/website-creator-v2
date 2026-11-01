@@ -5,7 +5,9 @@
  * (browser permission combined with the attendee's own opt-out, because a
  * browser permission stays "granted" forever), enabling — permission prompt,
  * Web Push subscription with the site's VAPID public key, registration in the
- * festival project under an anonymous session — and disabling. Two localStorage
+ * festival project under an anonymous session — and disabling. A subscription
+ * made with a push key the site has since regenerated is replaced, never
+ * re-registered (it could not receive anything). Two localStorage
  * flags: the first-visit banner is done after any answer, and the opt-out set by
  * the bell. iPhones can only receive push from the installed (home-screen) app,
  * so in Safari the banner stays hidden and the bell explains. Export-safe.
@@ -54,6 +56,30 @@ export function appPushState(): PushState {
   return "default";
 }
 
+/**
+ * Was this subscription made with `key`? After "Regenerate push keys" the browser
+ * still holds a subscription for the OLD key, which can never receive this site's
+ * pushes. A browser that does not report the key keeps its subscription.
+ */
+export function subscribedWithKey(subscription: PushSubscription, key: Uint8Array): boolean {
+  const current = (subscription as { options?: { applicationServerKey?: ArrayBuffer | null } }).options?.applicationServerKey;
+  if (!current) return true;
+  const bytes = new Uint8Array(current);
+  return bytes.length === key.length && bytes.every((b, i) => b === key[i]);
+}
+
+/** This browser's subscription for the site's CURRENT push key; one made with an older key is replaced. */
+async function subscriptionForKey(registration: ServiceWorkerRegistration, publicKey: string, api: () => AttendeeApi): Promise<PushSubscription> {
+  const key = applicationServerKey(publicKey);
+  const existing = await registration.pushManager.getSubscription();
+  if (existing && subscribedWithKey(existing, key)) return existing;
+  if (existing) {
+    await api().removePushSubscription(existing.endpoint).catch(() => undefined);
+    await existing.unsubscribe().catch(() => false);
+  }
+  return registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+}
+
 export interface UsePushNotificationsOptions {
   backend: AppBackendPublic;
   /** The site's VAPID public key (Admin → App backend → Push keys). */
@@ -98,16 +124,13 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
     setIosWeb(isIosNonStandalone(navigator as Navigator & { standalone?: boolean }, window.matchMedia("(display-mode: standalone)").matches));
     if (current !== "granted") return;
     // Already subscribed: refresh the registration (new session after a reinstall, last_seen_at).
+    // Permission without a subscription (storage cleared), or a subscription made with a
+    // push key the site has since regenerated: subscribe again silently.
     let cancelled = false;
     void navigator.serviceWorker.ready
-      .then((registration) => registration.pushManager.getSubscription())
-      .then(async (subscription) => {
+      .then(async (registration) => {
         if (cancelled) return;
-        if (!subscription) {
-          // Permission without a subscription (storage cleared): subscribe again silently.
-          const registration = await navigator.serviceWorker.ready;
-          subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: applicationServerKey(publicKey) });
-        }
+        const subscription = await subscriptionForKey(registration, publicKey, api);
         const json = subscription.toJSON();
         if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) return;
         await api().registerPushSubscription({ endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth } }, navigator.userAgent);
@@ -151,8 +174,7 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
         return;
       }
       const registration = await navigator.serviceWorker.ready;
-      const subscription = (await registration.pushManager.getSubscription())
-        ?? (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: applicationServerKey(publicKey) }));
+      const subscription = await subscriptionForKey(registration, publicKey, api);
       const json = subscription.toJSON();
       if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) throw new Error("subscription incomplete");
       await api().registerPushSubscription({ endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth } }, navigator.userAgent);

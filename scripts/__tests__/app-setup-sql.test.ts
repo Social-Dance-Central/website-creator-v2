@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { APP_BACKEND_TABLES, EXPECTED_APP_SCHEMA_VERSION } from "../../server/shared/app-backend";
 import { buildAppSetupSql, FIRST_ORGANIZER_PLACEHOLDER } from "../build-app-setup-sql.mjs";
 import { FIRST_ORGANIZER_PLACEHOLDER as EDITOR_PLACEHOLDER } from "../../src/lib/editor/app-backend-setup";
+import { PUSH_ENDPOINT_RE } from "../../src/lib/public/attendee-api";
 
 const dir = join(process.cwd(), "supabase-app");
 const migrations = readdirSync(join(dir, "migrations")).filter((f) => f.endsWith(".sql")).sort();
@@ -99,5 +100,39 @@ describe("supabase-app schema", () => {
         expect(sql, fn[1]).toMatch(new RegExp(`revoke all on function public\\.${fn[1] ?? ""}\\([^)]*\\) from public, anon`));
       }
     }
+  });
+
+  describe("schema 6 (push and profile hardening)", () => {
+    const v6 = readFileSync(join(dir, "migrations", "0006_push_hardening.sql"), "utf8");
+
+    it("keeps the push-service allowlist identical in the database, the app server and the attendee client", () => {
+      const inSql = /endpoint ~ '([^']+)'/.exec(v6)?.[1];
+      const template = readFileSync(join(process.cwd(), "server/worker/templates/express-server.mjs"), "utf8");
+      const inServer = /const PUSH_ENDPOINT_RE = \/(.+)\/;/.exec(template)?.[1];
+      const unescapeSlashes = (source: string | undefined) => (source ?? "").replace(/\\\//g, "/");
+      expect(inSql).toBeTruthy();
+      expect(unescapeSlashes(inServer)).toBe(inSql);
+      expect(unescapeSlashes(PUSH_ENDPOINT_RE.source)).toBe(inSql);
+    });
+
+    it("makes profiles private by default and takes profile_public away from organizers", () => {
+      expect(v6).toContain("alter table public.attendees alter column profile_public set default false;");
+      expect(v6).toContain("revoke insert (profile_public), update (profile_public) on public.attendees from authenticated;");
+    });
+
+    it("backfills existing profiles to private only while upgrading from a schema before 6", () => {
+      const backfill = v6.indexOf("update public.attendees set profile_public = false");
+      const guard = v6.indexOf("if not exists (select 1 from public.app_schema_version where version >= 6) then");
+      const record = v6.indexOf("insert into public.app_schema_version (version) values (6)");
+      expect(guard).toBeGreaterThan(-1);
+      expect(guard).toBeLessThan(backfill);
+      expect(backfill).toBeLessThan(record);
+    });
+
+    it("adds its checks NOT VALID, so rows stored before schema 6 never abort the upgrade", () => {
+      for (const name of ["push_subscriptions_endpoint_push_service", "announcements_url_check"]) {
+        expect(v6).toMatch(new RegExp(`drop constraint if exists ${name};\\s*alter table public\\.\\w+ add constraint ${name} check \\([\\s\\S]*?\\) not valid;`));
+      }
+    });
   });
 });

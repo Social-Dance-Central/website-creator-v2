@@ -27,7 +27,7 @@ export function AppNotifications({ backend, publicKey, appName, home }: AppNotif
     <>
       {home && <NotificationBell push={push} />}
       <NotificationPrompt push={push} />
-      <NotificationPopup appName={appName} />
+      <NotificationPopup appName={appName} backend={backend} />
     </>
   );
 }

@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend used by /manage: organizer email-code sign-in (GoTrue REST), stored session with refresh, and attendee CRUD/wristband attach over PostgREST with the public anon key.",
   "confidence": "verified",
-  "reviewed_hash": "9196dce2291f",
+  "reviewed_hash": "1c9bb306d025",
   "symbols": {
     "errorFrom": {
       "purpose": "Translate an Auth/PostgREST error response into an OrganizerApiError by status and code.",
@@ -35,11 +35,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="9196dce2291f" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="1c9bb306d025" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival project (is_app_organizer) is the only authorization; a non-organizer simply sees an empty list. 401 clears the session; attach conflicts (23505) are re-described with the current wearer's name.
+No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival project (is_app_organizer) is the only authorization; a non-organizer simply sees an empty list. 401 clears the session; attach conflicts (23505) are re-described with the current wearer's name. AttendeeInput/cleanInput never carry `profile_public`: profiles are private by default and schema 6 revokes the organizers' column grant (a write including it would fail with 42501).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -89,6 +89,7 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/public/manage/ManageApp.tsx (imports, medium)
 - <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
+- <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
 - <- src/hooks/public/use-push-notifications.ts (imports, medium)
 - <- src/lib/public/app-config.ts (imports, medium)
 - <- src/lib/public/attendee-api.ts (imports, medium)
