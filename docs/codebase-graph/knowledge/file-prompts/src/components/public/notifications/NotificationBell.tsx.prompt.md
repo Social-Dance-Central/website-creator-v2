@@ -4,16 +4,20 @@
 ```json
 {
   "path": "src/components/public/notifications/NotificationBell.tsx",
-  "purpose": "The bell on the app home (Notifications plugin): toggles push on/off through the hook, sits in the compact footer's icon row (app-footer-slot) or floats top-right, and shows the last outcome for a few seconds; the editor preview draws it still via PREVIEW_PUSH.",
+  "purpose": "The bell on the app home (Notifications plugin): toggles push on/off through the hook, sits first in the compact footer's icon row (app-footer-slot) or floats top-right, and shows each outcome as a Base UI anchored toast on the bell; the editor preview draws it still via PREVIEW_PUSH.",
   "confidence": "verified",
-  "reviewed_hash": "bf149b4325f8",
+  "reviewed_hash": "46ada6a34fed",
   "symbols": {
     "noop": {
       "purpose": "Resolved-promise no-op used for PREVIEW_PUSH's enable/disable.",
       "confidence": "verified"
     },
     "NotificationBell": {
-      "purpose": "Toggle (on → disable, off → enable; Bell/BellOff icon, never a primary fill) portalled into the footer slot when available, else fixed top-right; auto-clearing outcome line; hidden when push is unsupported.",
+      "purpose": "Toggle (Bell/BellOff, never a primary fill) portalled into the footer slot when available, else fixed top-right; turns each push outcome into one anchored toast (side top/align start in the footer) and clears it on the hook; hidden when push is unsupported.",
+      "confidence": "verified"
+    },
+    "OutcomeToasts": {
+      "purpose": "Renders the bell's Base UI toasts (Positioner + Root + Arrow + Description) portalled into the themed root, styled like the app (page background, heading colour, 16px).",
       "confidence": "verified"
     },
     "PREVIEW_PUSH": {
@@ -27,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/NotificationBell.tsx" language="tsx" blast_radius="medium" current_hash="bf149b4325f8" review_status="verified">
+<file_context path="src/components/public/notifications/NotificationBell.tsx" language="tsx" blast_radius="medium" current_hash="46ada6a34fed" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,8 +41,9 @@ The bell on the app home (Notifications plugin): toggles push on/off through the
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] OutcomeToasts — Renders the bell's Base UI toasts (Positioner + Root + Arrow + Description) portalled into the themed root, styled like the app (page background, heading colour, 16px). [verified]
 - [fn] noop — Resolved-promise no-op used for PREVIEW_PUSH's enable/disable. [verified]
-- [fn] NotificationBell (exported) — Toggle (on → disable, off → enable; Bell/BellOff icon, never a primary fill) portalled into the footer slot when available, else fixed top-right; auto-clearing outcome line; hidden when push is unsupported. [verified]
+- [fn] NotificationBell (exported) — Toggle (Bell/BellOff, never a primary fill) portalled into the footer slot when available, else fixed top-right; turns each push outcome into one anchored toast (side top/align start in the footer) and clears it on the hook; hidden when push is unsupported. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
