@@ -3,8 +3,8 @@ import { ALL_ROOMS, toSchedule } from "../schedule";
 import { categoryColour, planScheduleDay, type ScheduleDayPlan, type ScheduleDayPlanOptions } from "../schedule-plan";
 import { FESTIVAL_SCHEDULE_CONTENT } from "@/test/fixtures/festival-schedule";
 
-const APP: ScheduleDayPlanOptions = { trackHeaders: "any-row", fallbackColour: "var(--primary)" };
-const POSTER: ScheduleDayPlanOptions = { trackHeaders: "first-row", fallbackColour: "#f0f", categoryColour: () => undefined };
+const APP: ScheduleDayPlanOptions = { primaryColour: "var(--primary)" };
+const POSTER: ScheduleDayPlanOptions = { primaryColour: "#0a84ff", categoryColour: () => undefined };
 
 const festival = toSchedule(FESTIVAL_SCHEDULE_CONTENT);
 
@@ -100,19 +100,17 @@ describe("planScheduleDay: the grid shared by the app and the poster", () => {
     expect(after?.time).toBe("00:30-07:00");
   });
 
-  it("reads track headers from any row (app) or the first row only (poster), or none", () => {
-    const sunday = (trackHeaders: ScheduleDayPlanOptions["trackHeaders"]) =>
-      planScheduleDay(festival, "sun", { ...APP, trackHeaders }).blocks[0]?.tracks;
-    expect(sunday("any-row")).toEqual(["Advanced", "Sensual"]);
-    expect(sunday("first-row")).toEqual([undefined, undefined]);
-    expect(sunday("off")).toBeUndefined();
+  it("reads each column's track header from any row of the block, only where a track block starts", () => {
+    expect(planScheduleDay(festival, "sun", APP).blocks[0]?.tracks).toEqual(["Advanced", "Sensual"]);
+    // The same plan for every renderer: the poster no longer reads the first row only.
+    expect(planScheduleDay(festival, "sun", POSTER).blocks[0]?.tracks).toEqual(["Advanced", "Sensual"]);
     // Only where a track block starts: the next track block right after it gets none.
     const fri = planScheduleDay(festival, "fri", APP);
     expect(fri.blocks[0]?.tracks).toEqual(["Musicality", "Partnerwork"]);
     expect(fri.blocks.slice(1).every((b) => b.tracks === undefined)).toBe(true);
   });
 
-  it("colours cells by category, else the renderer's fallback", () => {
+  it("colours cells by category, else the site's primary colour", () => {
     const plan = planScheduleDay(day([
       { id: "a", start: "10:00", categoryId: "ws" },
       { id: "b", start: "11:00", categoryId: "plain" },
@@ -120,7 +118,7 @@ describe("planScheduleDay: the grid shared by the app and the poster", () => {
     ]), "d", APP);
     expect(plan.blocks.map((b) => b.rows[0]?.cells[0]?.colour)).toEqual(["#4B36A0", "var(--primary)", "var(--primary)"]);
     const poster = planScheduleDay(day([{ id: "a", start: "10:00", categoryId: "ws" }]), "d", POSTER);
-    expect(poster.blocks[0]?.rows[0]?.cells[0]?.colour).toBe("#f0f");
+    expect(poster.blocks[0]?.rows[0]?.cells[0]?.colour).toBe("#0a84ff");
     expect(categoryColour(undefined, APP)).toBe("var(--primary)");
   });
 

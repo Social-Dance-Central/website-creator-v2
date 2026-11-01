@@ -104,7 +104,7 @@ export interface PosterInput {
   /** The day drawn: all of its sessions, in schedule order. */
   day: PublicScheduleDay;
   schedule: PublicSchedule;
-  /** A category's pill colour (already resolved); undefined → the theme accent. */
+  /** A category's pill colour (already resolved); undefined → the site's primary colour (`theme.primary`). */
   categoryColor?: (category: PublicScheduleCategory) => string | undefined;
   theme: CanvasTheme;
   /** App / festival name: the footer's left side when there is no logo. */
@@ -170,9 +170,9 @@ export interface PosterItem {
 /**
  * The day's blocks in time order, from the plan shared with the app grid: the
  * layout's grid ("blocks": staggered rows chained into blocks; "rows": one row per
- * start, cells fixed to their room's column), track headers read from a track
- * block's FIRST row when the layout turns them on (the app reads any row), pills in
- * the category colour else the theme accent (the app falls back to its primary).
+ * start, cells fixed to their room's column), track headers (read from any row of a
+ * track block, as in the app; a layout may turn them off with `trackHeaders.enabled:
+ * false`), pills in the category colour else the site's primary colour (as in the app).
  * Categories do not split the table — they are shown as pills (and bands).
  */
 export function dayItems(input: PosterInput): PosterItem[] {
@@ -180,13 +180,12 @@ export function dayItems(input: PosterInput): PosterItem[] {
   const plan = planScheduleDay(input.schedule, input.day.id, {
     grid: L.grid.mode,
     minColumns: L.grid.minColumns,
-    trackHeaders: L.trackHeaders.enabled ? "first-row" : "off",
     categoryColour: input.categoryColor ?? (() => undefined),
-    fallbackColour: input.theme.accent,
+    primaryColour: input.theme.primary,
   });
   let group: string | undefined;
   return plan.blocks.map((block) => {
-    const item: PosterItem = { block };
+    const item: PosterItem = { block: L.trackHeaders.enabled || !block.tracks ? block : { ...block, tracks: undefined } };
     const label = block.rows.flatMap((row) => row.cells).map((cell) => groupOf(input, cell.session)).find((g) => g !== undefined);
     if (L.bands.groups.length > 0 && label !== undefined && label !== group) {
       item.band = label;
@@ -324,7 +323,7 @@ function cellSlots(gap: number, timeW: number, n: number): { x: number; w: numbe
   });
 }
 
-/** The session's category pill (label in the plan's colour: the category's, else the accent); none without a category. */
+/** The session's category pill (label in the plan's colour: the category's, else the site's primary); none without a category. */
 function pillOf(input: PosterInput, k: Metrics, cell: PlannedCell, maxW: number): Pill | undefined {
   const { session } = cell;
   const category = session.categoryId ? input.schedule.categories.find((c) => c.id === session.categoryId) : undefined;
@@ -786,7 +785,7 @@ export interface RenderPostersOptions {
   /** App / festival name (the footer's left side when there is no logo). */
   eyebrow: string;
   sources: PosterSources;
-  /** A category's colour as a CSS colour (may be a `var(...)`); undefined → the theme accent. */
+  /** A category's colour as a CSS colour (may be a `var(...)`); undefined → the site's primary colour. */
   cssCategoryColor?: (category: PublicScheduleCategory) => string | undefined;
   /** The festival's poster layout (`export_layout`); unset = the stock look. */
   layout?: PosterLayout;

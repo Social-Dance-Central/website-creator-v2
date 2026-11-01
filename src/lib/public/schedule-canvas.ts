@@ -34,6 +34,8 @@ export interface CanvasTheme {
   cardText: string;
   muted: string;
   accent: string;
+  /** The site's primary colour: what an uncoloured category is drawn in (as in the app). */
+  primary: string;
   headingFont: string;
   bodyFont: string;
 }
@@ -156,6 +158,7 @@ export function readCanvasTheme(root: HTMLElement): CanvasTheme {
       cardText: read("var(--card-foreground, var(--foreground))", "#fff"),
       muted: read("var(--muted-foreground)", "#aaa"),
       accent: read("var(--accent)", "#fff"),
+      primary: read("var(--primary)", "#fff"),
       headingFont: family("var(--font-heading), sans-serif"),
       bodyFont: family("var(--font-body), sans-serif"),
     };

@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule-plan.ts",
   "purpose": "Pure, minutes-based presentation plan of one schedule day (blocks → rows → cells with offsets, capped end gaps, rises, chained/misaligned flags, start labels, track headers, colours) consumed by BOTH the app grid (ScheduleSection) and the admin poster (schedule-poster).",
   "confidence": "heuristic",
-  "reviewed_hash": "1adb85df417d",
+  "reviewed_hash": "f35f9882922b",
   "symbols": {
     "categoryColour": {
       "purpose": "A category's colour (resolver or its own colour), else the renderer's fallback colour; shared by the plan and the app's legend/dialog.",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "trackHeaders": {
-      "purpose": "Track header text per block column, read from any row of the block (app) or the first row only (poster).",
+      "purpose": "Track header text per block column, read from any row of the block (app and poster alike).",
       "confidence": "verified"
     }
   },
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-plan.ts" language="ts" blast_radius="medium" current_hash="1adb85df417d" review_status="verified">
+<file_context path="src/lib/public/schedule-plan.ts" language="ts" blast_radius="medium" current_hash="f35f9882922b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,7 +38,7 @@ Audit Wave 1 PR 1.3 (ARCH-SCHED-4/6): the ~30 lines of presentation rules the ap
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] categoryColour (exported) — A category's colour (resolver or its own colour), else the renderer's fallback colour; shared by the plan and the app's legend/dialog. [verified]
-- [fn] trackHeaders — Track header text per block column, read from any row of the block (app) or the first row only (poster). [verified]
+- [fn] trackHeaders — Track header text per block column, read from any row of the block (app and poster alike). [verified]
 - [fn] planScheduleDay (exported) — Lay out one day: filter + group rows (stagger ≤30 min) into blocks (or one row per start in the poster's "rows" grid) and compute every per-block/row/cell flag both renderers draw. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -83,7 +83,7 @@ Audit Wave 1 PR 1.3 (ARCH-SCHED-4/6): the ~30 lines of presentation rules the ap
 <!-- SEMANTIC:BEGIN invariants -->
 - Cells are in ROOM order (`rowItemsByRoom`) — the poster paints in that order; `slot` = index into the block's `columns` (max(0, indexOf)).
 - `key`s use the AUTHORED order (first row item) so the app's React keys are unchanged; `time` = `blockTime` over authored-order rows.
-- The renderers' current divergences are OPTIONS, not branches: `trackHeaders` ("any-row" app / "first-row" or "off" poster) and `fallbackColour` (app `var(--primary)`, poster theme accent). Changing a default changes a renderer's visuals — owner decision.
+- One rule for both renderers (2026-11-01, owner): track headers are read from ANY row of a track block (a renderer that does not want them ignores `tracks`; a poster layout may set `trackHeaders.enabled: false`), and a category without a colour is the site's PRIMARY (`primaryColour`: app `var(--primary)`, poster the resolved `theme.primary`).
 - `grid: "rows"` (poster layout): no stagger, each row its own block, columns 1..max(minColumns, right-most room) or [0] for all-rooms, offsets/end gaps forced to 0 → never misaligned.
 - `misaligned` = block has >1 row OR any cell offset/end gap > 0; `chained` = row index > 0 (renderers add their fixed start-label/row gap above every card of it).
 <!-- SEMANTIC:END invariants -->

@@ -17,7 +17,7 @@ import { FESTIVAL_SCHEDULE_CONTENT } from "@/test/fixtures/festival-schedule";
 /** 0.5em per character: deterministic stand-in for canvas measureText. */
 const measure: MeasureText = (text, font) => text.length * Number(/(\d+)px/.exec(font)?.[1] ?? 10) * 0.5;
 
-const theme: CanvasTheme = { background: "rgb(0, 0, 0)", gradientEnd: "rgb(17, 17, 17)", glow: "rgb(0, 255, 255)", card: "rgb(17, 17, 17)", text: "#fff", cardText: "#eee", muted: "#999", accent: "#f0f", headingFont: "H", bodyFont: "B" };
+const theme: CanvasTheme = { background: "rgb(0, 0, 0)", gradientEnd: "rgb(17, 17, 17)", glow: "rgb(0, 255, 255)", card: "rgb(17, 17, 17)", text: "#fff", cardText: "#eee", muted: "#999", accent: "#f0f", primary: "#0a84ff", headingFont: "H", bodyFont: "B" };
 
 const LAYOUTS: Record<string, unknown> = {
   stock: undefined,
@@ -59,10 +59,10 @@ describe("schedule poster golden (painted ops)", () => {
     }
   }
 
-  it("falls back to the theme accent for a category pill without a resolved colour", () => {
+  it("falls back to the site's primary colour for a category pill without a resolved colour", () => {
     const base = input("fri", undefined, true);
     const ops = layoutDayPoster({ ...base, categoryColor: undefined }, measure, POSTER_SIZES.post).pages.flatMap((p) => p.layout.ops);
     const pillFills = new Set(ops.flatMap((op) => (op.kind === "rect" && op.alpha === undefined && op.r === op.h / 2 ? [op.fill] : [])));
-    expect([...pillFills]).toEqual(["#f0f"]);
+    expect([...pillFills]).toEqual([theme.primary]);
   });
 });

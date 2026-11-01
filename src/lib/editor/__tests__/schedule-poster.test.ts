@@ -15,7 +15,7 @@ import {
 /** 0.5em per character: deterministic stand-in for canvas measureText. */
 const measure: MeasureText = (text, font) => text.length * Number(/(\d+)px/.exec(font)?.[1] ?? 10) * 0.5;
 
-const theme: CanvasTheme = { background: "rgb(0, 0, 0)", gradientEnd: "rgb(17, 17, 17)", glow: "rgb(0, 255, 255)", card: "rgb(17, 17, 17)", text: "#fff", cardText: "#eee", muted: "#999", accent: "#f0f", headingFont: "H", bodyFont: "B" };
+const theme: CanvasTheme = { background: "rgb(0, 0, 0)", gradientEnd: "rgb(17, 17, 17)", glow: "rgb(0, 255, 255)", card: "rgb(17, 17, 17)", text: "#fff", cardText: "#eee", muted: "#999", accent: "#f0f", primary: "#0a84ff", headingFont: "H", bodyFont: "B" };
 
 interface RawSession { id: string; title: string; artists?: string; start: string; end?: string; roomId?: string; categoryId?: string; location?: string; track?: string }
 
@@ -116,7 +116,7 @@ describe("layoutDayPoster: structure", () => {
     expect(cells(ops)).toHaveLength(8); // 4 rows × (time cell + content cell)
   });
 
-  it("tags each session with its category as a pill in the category colour (accent when it has none), none without a category", () => {
+  it("tags each session with its category as a pill in the category colour (the site's primary when it has none), none without a category", () => {
     const ops = pageOps(build([
       { id: "a", title: "A", start: "10:00", categoryId: "ws" },
       { id: "b", title: "B", start: "11:00", categoryId: "adv" },
@@ -125,7 +125,7 @@ describe("layoutDayPoster: structure", () => {
     const tags = pills(ops);
     expect(tags).toHaveLength(2);
     expect(tags[0]?.fill).toBe("#4B36A0");
-    expect(tags[1]?.fill).toBe(theme.accent);
+    expect(tags[1]?.fill).toBe(theme.primary);
     const label = texts(ops).find((x) => x.text === "Workshops");
     expect(label?.fill).toBe("#ffffff");
     expect(label?.align).toBe("center");
@@ -159,7 +159,7 @@ describe("layoutDayPoster: structure", () => {
     expect(pill.x + pill.w / 2).toBe(c1.x + c1.w / 2);
     expect(pill.y).toBeGreaterThan(meta.y);
     expect(pill.y + pill.h).toBeLessThanOrEqual(c1.y + c1.h - 16);
-    expect(tags.map((t) => t.fill)).toEqual(["#4B36A0", "#762D76", theme.accent]);
+    expect(tags.map((t) => t.fill)).toEqual(["#4B36A0", "#762D76", theme.primary]);
   });
 
   it("writes a muted 'place · track' line under the artists; only the track with one room, nothing without either", () => {
@@ -462,6 +462,34 @@ describe("layoutDayPoster: layout config", () => {
     layout,
   });
   const L = (over: Record<string, unknown>) => parsePosterLayout(over).layout;
+
+  it("track headers match the app: on by default, read from any row of the block (not only its first), off only when the layout says so", () => {
+    // Sunday of the festival fixture: the tracks sit on later rows of the block, none on its first.
+    const sunday = (layout?: PosterInput["layout"]) => {
+      const sessions = [
+        { id: "u1", title: "Warm-up", start: "11:00", end: "12:00", roomId: "r1", categoryId: "ws" },
+        { id: "u2", title: "Shadow", start: "11:30", end: "12:30", roomId: "r2", categoryId: "ws" },
+        { id: "u3", title: "Combos", start: "11:45", end: "13:00", roomId: "r1", categoryId: "ws", track: "Advanced" },
+        { id: "u4", title: "Sensual", start: "12:15", end: "13:15", roomId: "r2", categoryId: "ws", track: "Sensual" },
+      ];
+      return { ...build(sessions), layout };
+    };
+    const items = dayItems(sunday());
+    expect(items[0]?.block.rows.length).toBeGreaterThan(1);
+    expect(items[0]?.block.rows[0]?.cells.some((c) => c.session.track)).toBe(false);
+    expect(items[0]?.block.tracks).toEqual(["Advanced", "Sensual"]);
+    expect(textOf(pageOps(sunday()))).toEqual(expect.arrayContaining(["ADVANCED", "SENSUAL"]));
+    // A layout can still turn them off explicitly.
+    const off = L({ trackHeaders: { enabled: false } });
+    expect(dayItems(sunday(off))[0]?.block.tracks).toBeUndefined();
+    expect(textOf(pageOps(sunday(off)))).not.toContain("ADVANCED");
+  });
+
+  it("an uncoloured category is drawn in the site's primary colour, not the theme accent", () => {
+    const ops = pageOps(build([{ id: "a", title: "A", start: "10:00", categoryId: "adv" }]));
+    expect(pills(ops).map((t) => t.fill)).toEqual([theme.primary]);
+    expect(theme.primary).not.toBe(theme.accent);
+  });
 
   it("'rows' mode: one row per start, cells fixed to their room column, a lone room-1 class in the left half, all-rooms full width", () => {
     const ops = pageOps(friday(L({ grid: { mode: "rows" } })));

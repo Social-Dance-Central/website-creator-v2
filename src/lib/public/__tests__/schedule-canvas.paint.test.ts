@@ -286,6 +286,7 @@ describe("readCanvasTheme and resolveCssColor", () => {
     "var(--card-foreground, var(--foreground))": "rgb(240, 240, 240)",
     "var(--muted-foreground)": "rgb(150, 150, 150)",
     "var(--accent)": "rgb(200, 0, 100)",
+    "var(--primary)": "rgb(0, 120, 255)",
   };
   const families: Record<string, string> = {
     "var(--font-heading), sans-serif": "Playfair, sans-serif",
@@ -321,6 +322,7 @@ describe("readCanvasTheme and resolveCssColor", () => {
       cardText: "rgb(240, 240, 240)",
       muted: "rgb(150, 150, 150)",
       accent: "rgb(200, 0, 100)",
+      primary: "rgb(0, 120, 255)",
       headingFont: "Playfair, sans-serif",
       bodyFont: "Inter, sans-serif",
     });
