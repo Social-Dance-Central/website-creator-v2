@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-plan.ts" language="ts" blast_radius="medium" current_hash="f35f9882922b" review_status="verified">
+<file_context path="src/lib/public/schedule-plan.ts" language="ts" blast_radius="high" current_hash="f35f9882922b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -65,11 +65,14 @@ Audit Wave 1 PR 1.3 (ARCH-SCHED-4/6): the ~30 lines of presentation rules the ap
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/sections/schedule/ScheduleSection.tsx::categoryColor (calls, medium)
+- <- src/components/public/sections/schedule/schedule-style.ts::categoryColor (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::dayItems (calls, medium)
+- <- src/lib/editor/schedule-poster/model.ts::dayItems (calls, medium)
+- <- src/components/public/sections/schedule/schedule-style.ts (imports, medium)
+- <- src/components/public/sections/schedule/ScheduleDayGrid.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleSection.tsx (imports, medium)
-- <- src/lib/editor/schedule-poster.ts (imports, medium)
+- <- src/lib/editor/schedule-poster/layout.ts (imports, medium)
+- <- src/lib/editor/schedule-poster/model.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -53,7 +53,7 @@ Layout (2026-10-29): FieldRow "Layout" with Stock/Custom status (`[data-export-l
 - -> src/lib/editor/poster-layout.ts::posterLayoutJson (calls, medium)
 - -> src/lib/editor/poster-layout.ts::posterLayoutOf (calls, medium)
 - -> src/lib/editor/preview-root.ts::findPreviewThemeRoot (calls, medium)
-- -> src/lib/editor/schedule-poster.ts::renderDayPosters (calls, medium)
+- -> src/lib/editor/schedule-poster.ts (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)

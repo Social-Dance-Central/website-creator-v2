@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-canvas.ts" language="ts" blast_radius="medium" current_hash="bc3eff74bb91" review_status="verified">
+<file_context path="src/lib/public/schedule-canvas.ts" language="ts" blast_radius="high" current_hash="bc3eff74bb91" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -91,24 +91,29 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::ARTISTS_FONT (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::BAND_FONT (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::CELL_TIME_FONT (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::composePage (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::layoutHeader (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::META_FONT (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::PILL_FONT (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::planCell (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::renderDayPosters (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::TIME_FONT (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::timeColumnWidth (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::timeLines (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::TITLE_FONT (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::TRACK_FONT (calls, medium)
+- <- src/lib/editor/schedule-poster/layout.ts::planCell (calls, medium)
+- <- src/lib/editor/schedule-poster/model.ts::ARTISTS_FONT (calls, medium)
+- <- src/lib/editor/schedule-poster/model.ts::BAND_FONT (calls, medium)
+- <- src/lib/editor/schedule-poster/model.ts::CELL_TIME_FONT (calls, medium)
+- <- src/lib/editor/schedule-poster/model.ts::META_FONT (calls, medium)
+- <- src/lib/editor/schedule-poster/model.ts::PILL_FONT (calls, medium)
+- <- src/lib/editor/schedule-poster/model.ts::TIME_FONT (calls, medium)
+- <- src/lib/editor/schedule-poster/model.ts::TITLE_FONT (calls, medium)
+- <- src/lib/editor/schedule-poster/model.ts::TRACK_FONT (calls, medium)
+- <- src/lib/editor/schedule-poster/paint.ts::composePage (calls, medium)
+- <- src/lib/editor/schedule-poster/paint.ts::layoutHeader (calls, medium)
+- <- src/lib/editor/schedule-poster/render.ts::renderDayPosters (calls, medium)
+- <- src/lib/editor/schedule-poster/time-column.ts::timeColumnWidth (calls, medium)
+- <- src/lib/editor/schedule-poster/time-column.ts::timeLines (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::layoutStory (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::renderStoryImage (calls, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
-- <- src/lib/editor/schedule-poster.ts (imports, medium)
+- <- src/lib/editor/schedule-poster/fit.ts (imports, medium)
+- <- src/lib/editor/schedule-poster/layout.ts (imports, medium)
+- <- src/lib/editor/schedule-poster/model.ts (imports, medium)
+- <- src/lib/editor/schedule-poster/paint.ts (imports, medium)
+- <- src/lib/editor/schedule-poster/render.ts (imports, medium)
+- <- src/lib/editor/schedule-poster/time-column.ts (imports, medium)
 - <- src/lib/public/schedule-share-image.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -135,6 +140,7 @@
 - src/components/public/sections/__tests__/SectionRenderer.extra.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.test.tsx
 - src/lib/editor/__tests__/schedule-poster.golden.test.ts
+- src/lib/editor/__tests__/schedule-poster.measure-count.test.ts
 - src/lib/editor/__tests__/schedule-poster.test.ts
 - src/lib/public/__tests__/schedule-canvas.paint.test.ts
 - src/lib/public/__tests__/schedule-canvas.test.ts

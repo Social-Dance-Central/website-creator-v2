@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-editing.ts" language="ts" blast_radius="medium" current_hash="462ef71661d9" review_status="verified">
+<file_context path="src/lib/editor/schedule-editing.ts" language="ts" blast_radius="high" current_hash="462ef71661d9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,9 +55,18 @@ Levels: `levels` in ScheduleContent/readScheduleContent; STARTER_LEVELS (Open le
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx::createSchedulePage (calls, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
+- <- src/components/editor/panels/schedule/ScheduleSessionsGroup.tsx::SessionsGroupBody (calls, medium)
+- <- src/components/editor/panels/schedule/ScheduleStructureGroups.tsx::CategoriesGroupBody (calls, medium)
+- <- src/components/editor/panels/schedule/ScheduleStructureGroups.tsx::DaysGroupBody (calls, medium)
+- <- src/components/editor/panels/schedule/ScheduleStructureGroups.tsx::LevelsGroupBody (calls, medium)
+- <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx::TeamsGroupBody (calls, medium)
 - <- src/components/editor/panels/schedule/SessionDetail.tsx::SessionDetail (calls, medium)
 - <- src/components/editor/section-editors/ScheduleEditor.tsx::ScheduleEditor (calls, medium)
+- <- src/components/editor/panels/schedule/ScheduleArtistsGroup.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
+- <- src/components/editor/panels/schedule/ScheduleSessionsGroup.tsx (imports, medium)
+- <- src/components/editor/panels/schedule/ScheduleStructureGroups.tsx (imports, medium)
+- <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SessionDetail.tsx (imports, medium)
 - <- src/components/editor/section-editors/ScheduleEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

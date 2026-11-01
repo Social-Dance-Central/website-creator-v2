@@ -77,6 +77,8 @@
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
 - <- src/components/editor/panels/schedule/InstagramExport.tsx::InstagramExport (calls, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
+- <- src/components/editor/panels/schedule/ScheduleSessionsGroup.tsx::SessionsGroupBody (calls, medium)
+- <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx::TeamsGroupBody (calls, medium)
 - <- src/components/editor/panels/schedule/SessionDetail.tsx::SessionDetail (calls, medium)
 - <- src/components/editor/panels/sections/SectionGroupList.tsx::SectionGroupList (calls, medium)
 - <- src/components/editor/panels/sections/SectionsListHeader.tsx::SectionsListHeader (calls, medium)
@@ -84,9 +86,7 @@
 - <- src/components/editor/SaveRecovery.tsx::SaveRecovery (calls, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
-- <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx::EnhancedGalleryEditor (calls, medium)
-- <- src/components/editor/section-editors/FormEditor.tsx::FormEditor (calls, medium)
-- …and 98 more — query the graph parts for the full list
+- …and 103 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

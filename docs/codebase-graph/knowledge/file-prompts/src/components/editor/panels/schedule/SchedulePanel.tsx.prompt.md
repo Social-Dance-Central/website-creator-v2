@@ -6,18 +6,14 @@
   "path": "src/components/editor/panels/schedule/SchedulePanel.tsx",
   "purpose": "Editor Schedule tab (app mode): edit the page's Schedule section — sessions (master/detail), days, rooms, categories, teams with points (Teams & scores plugin only, with Publish scores), artist photos, display options (bookmarks switch only with the My schedule plugin) and the Instagram export (per-day timetable images).",
   "confidence": "verified",
-  "reviewed_hash": "b64b24b451bb",
+  "reviewed_hash": "4da4d971e337",
   "symbols": {
     "createSchedulePage": {
       "purpose": "Add a 'Schedule' page node with a free slug plus a schedule section (starter content) under it, and preview it.",
       "confidence": "verified"
     },
-    "reorder": {
-      "purpose": "Move one array item from index to index (new array).",
-      "confidence": "verified"
-    },
     "SchedulePanel": {
-      "purpose": "The Schedule tab body for a page.",
+      "purpose": "The Schedule tab body for a page: owns the state that survives opening a session detail and renders one PanelGroup per group around the sibling group bodies.",
       "confidence": "verified"
     }
   },
@@ -27,10 +23,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="b64b24b451bb" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="4da4d971e337" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Split (2026-11-01, ARCH-SCHED-9): the PanelGroup wrappers (title/icon/summary) MUST stay direct children of PanelList (it reads their props); each group's body is a sibling component: ScheduleSessionsGroup.tsx (SessionsGroupBody), ScheduleStructureGroups.tsx (Days/Rooms/Categories/Levels bodies), ScheduleTeamsGroup.tsx, ScheduleArtistsGroup.tsx, ScheduleDisplayGroup.tsx; the shared list editing (reorder/add/patchAt/removeAt as whole-list patches) is useScheduleList in use-schedule-list.ts. The selected day and the publish-scores state stay in SchedulePanel on purpose so they survive opening a session's detail view.
 Writes go through storeApi.updateSectionContent (default language), the same collaborative path as Sections-tab content editors. Sessions use ObjectRow + SessionDetail because festivals have dozens; days/rooms/categories use ChromeItemList.
 Levels group (GraduationCap): ChromeItemList of levels with name + "Badge colour" ColorField; new levels take the next palette colour not used by categories or levels; deleting one goes through removeLevelPatch (sessions keep going, unlinked). Display group has the "Level and category filters" switch (`show_filters`, default on).
 Instagram export group also reads `export_logo` (raw content) and passes `exportLogo` + `logo={exportLogo || page.logo}` to InstagramExport.
@@ -40,56 +37,55 @@ Instagram export group also reads `export_layout` (object) and passes `exportLay
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] reorder — Move one array item from index to index (new array). [verified]
 - [fn] freeSlug — A page slug for the new schedule page that no other page uses. [docstring]
 - [fn] createSchedulePage (exported) — Add a 'Schedule' page node with a free slug plus a schedule section (starter content) under it, and preview it. [verified]
-- [fn] SchedulePanel (exported) — The Schedule tab body for a page. [verified]
+- [fn] SchedulePanel (exported) — The Schedule tab body for a page: owns the state that survives opening a session detail and renders one PanelGroup per group around the sibling group bodies. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/panels/schedule/InstagramExport.tsx::InstagramExport (calls, medium)
+- -> src/components/editor/panels/schedule/ScheduleArtistsGroup.tsx::ArtistsGroupBody (calls, medium)
+- -> src/components/editor/panels/schedule/ScheduleDisplayGroup.tsx::DisplayGroupBody (calls, medium)
+- -> src/components/editor/panels/schedule/ScheduleSessionsGroup.tsx::SessionsGroupBody (calls, medium)
+- -> src/components/editor/panels/schedule/ScheduleStructureGroups.tsx::CategoriesGroupBody (calls, medium)
+- -> src/components/editor/panels/schedule/ScheduleStructureGroups.tsx::DaysGroupBody (calls, medium)
+- -> src/components/editor/panels/schedule/ScheduleStructureGroups.tsx::LevelsGroupBody (calls, medium)
+- -> src/components/editor/panels/schedule/ScheduleStructureGroups.tsx::RoomsGroupBody (calls, medium)
+- -> src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx::TeamsGroupBody (calls, medium)
 - -> src/components/editor/panels/schedule/SessionDetail.tsx::SessionDetail (calls, medium)
-- -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
-- -> src/components/editor/shared/ChromeSlider.tsx::ChromeSlider (calls, medium)
-- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
-- -> src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
-- -> src/components/editor/shared/DatePair.tsx::DateBox (calls, medium)
-- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
-- -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
-- -> src/components/editor/shared/InlineTitleInput.tsx::InlineTitleInput (calls, medium)
-- -> src/components/editor/shared/ObjectRow.tsx (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
 - -> src/components/editor/shared/PanelSection.tsx::EmptyState (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
-- -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/hooks/editor/use-publish-scores.ts (calls, medium)
 - -> src/hooks/editor/use-publish-scores.ts::usePublishScores (calls, medium)
-- -> src/lib/editor/schedule-editing.ts::newSession (calls, medium)
-- -> src/lib/editor/schedule-editing.ts::nextPaletteColor (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::readScheduleContent (calls, medium)
-- -> src/lib/editor/schedule-editing.ts::removeDayPatch (calls, medium)
-- -> src/lib/editor/schedule-editing.ts::removeLevelPatch (calls, medium)
-- -> src/lib/editor/schedule-editing.ts::removeTeamPatch (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::scheduleSections (calls, medium)
-- -> src/lib/editor/schedule-editing.ts::sessionRowMeta (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::starterScheduleContent (calls, medium)
 - -> src/lib/page-nodes.ts::assignToPageNodePatch (calls, medium)
 - -> src/lib/page-nodes.ts::newPageNodeOverrides (calls, medium)
 - -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - -> src/lib/public/schedule.ts::scheduleFromContent (calls, medium)
-- -> src/lib/public/schedule.ts::sessionsForDay (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/components/editor/panels/schedule/InstagramExport.tsx (imports, medium)
+- -> src/components/editor/panels/schedule/ScheduleArtistsGroup.tsx (imports, medium)
+- -> src/components/editor/panels/schedule/ScheduleDisplayGroup.tsx (imports, medium)
+- -> src/components/editor/panels/schedule/ScheduleSessionsGroup.tsx (imports, medium)
+- -> src/components/editor/panels/schedule/ScheduleStructureGroups.tsx (imports, medium)
+- -> src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx (imports, medium)
 - -> src/components/editor/panels/schedule/SessionDetail.tsx (imports, medium)
-- -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
-- -> src/components/editor/shared/ChromeSlider.tsx (imports, medium)
-- …and 20 more — query the graph parts for the full list
+- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
+- -> src/components/editor/shared/PanelList.tsx (imports, medium)
+- -> src/components/editor/shared/PanelSection.tsx (imports, medium)
+- -> src/components/ui/button.tsx (imports, medium)
+- -> src/hooks/editor/use-publish-scores.ts (imports, medium)
+- -> src/lib/editor/schedule-editing.ts (imports, medium)
+- -> src/lib/page-nodes.ts (imports, medium)
+- …and 5 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

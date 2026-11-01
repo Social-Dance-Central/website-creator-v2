@@ -55,10 +55,10 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/navigation/AppHeader.tsx::AppHeader (calls, medium)
 - <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
-- <- src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection (calls, medium)
+- <- src/components/public/sections/schedule/use-schedule-header-slot.ts::useScheduleHeaderSlot (calls, medium)
 - <- src/components/public/navigation/AppHeader.tsx (imports, medium)
 - <- src/components/public/PageChrome.tsx (imports, medium)
-- <- src/components/public/sections/schedule/ScheduleSection.tsx (imports, medium)
+- <- src/components/public/sections/schedule/use-schedule-header-slot.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -68,7 +68,7 @@
 - global: context:SlotElementSetter
 - shares_data_with <- src/components/public/PageChrome.tsx (medium)
 - shares_data_with <- src/components/public/navigation/AppHeader.tsx (medium)
-- shares_data_with <- src/components/public/sections/schedule/ScheduleSection.tsx (medium)
+- shares_data_with <- src/components/public/sections/schedule/use-schedule-header-slot.ts (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

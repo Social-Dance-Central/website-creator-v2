@@ -56,7 +56,8 @@
 - <- src/components/editor/panels/pages/page-settings-group.tsx::buildPageSettingsGroup (calls, medium)
 - <- src/components/editor/panels/pages/page-title-group.tsx::buildPageTitleGroup (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
-- <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
+- <- src/components/editor/panels/schedule/ScheduleDisplayGroup.tsx::DisplayGroupBody (calls, medium)
+- <- src/components/editor/panels/schedule/ScheduleStructureGroups.tsx::CategoriesGroupBody (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/components/editor/section-editors/BlogSectionEditor.tsx::BlogSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx::EnhancedGalleryEditor (calls, medium)
@@ -80,9 +81,8 @@
 - <- src/components/editor/panels/pages/page-settings-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/page-title-group.tsx (imports, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
-- <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
-- <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
-- …and 8 more — query the graph parts for the full list
+- <- src/components/editor/panels/schedule/ScheduleDisplayGroup.tsx (imports, medium)
+- …and 10 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
