@@ -16,7 +16,10 @@ describe("parsePosterLayout", () => {
     expect(errors).toEqual([]);
     expect(layout.header).toMatchObject({ title: "", glow: true, showDate: true, daySize: 64 });
     expect(layout.grid).toMatchObject({ mode: "rows", minColumns: 2, rowGap: 10 });
-    expect(layout.timeColumn).toMatchObject({ style: "text", separator: " - ", width: 0.28 });
+    expect(layout.timeColumn).toMatchObject({ style: "text", separator: " - " });
+    // Width and size are absent by default: the poster sizes the time column itself (auto).
+    expect(layout.timeColumn.width).toBeUndefined();
+    expect(layout.timeColumn.size).toBeUndefined();
     expect(layout.cell).toMatchObject({ style: "outline", border: "#7a2fa0", showTime: false, showArtists: true });
     expect(layout.bands.groups).toEqual([{ label: "Workshops", categories: ["ws"] }]);
     expect(layout.footer.logos).toBe(false);
@@ -47,5 +50,16 @@ describe("parsePosterLayout", () => {
     const json = posterLayoutJson();
     expect(json.endsWith("\n")).toBe(true);
     expect(parsePosterLayout(JSON.parse(json)).layout).toEqual(DEFAULT_POSTER_LAYOUT);
+  });
+
+  it("timeColumn.width and size are optional: absent = auto, an explicit value stays valid, a bad one falls back to auto", () => {
+    expect(parsePosterLayout({}).layout.timeColumn).toMatchObject({ style: "cell", separator: "-" });
+    expect(parsePosterLayout({}).layout.timeColumn.width).toBeUndefined();
+    const set = parsePosterLayout({ timeColumn: { width: 0.3, size: 30 } });
+    expect(set.errors).toEqual([]);
+    expect(set.layout.timeColumn).toMatchObject({ width: 0.3, size: 30 });
+    const bad = parsePosterLayout({ timeColumn: { width: 0.9 } });
+    expect(bad.errors).toHaveLength(1);
+    expect(bad.layout.timeColumn.width).toBeUndefined();
   });
 });

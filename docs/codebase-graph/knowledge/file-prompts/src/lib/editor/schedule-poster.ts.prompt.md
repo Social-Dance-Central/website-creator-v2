@@ -6,7 +6,7 @@
   "path": "src/lib/editor/schedule-poster.ts",
   "purpose": "Admin Instagram export: pure `layoutDayPoster` lays a day out as a timetable (SCHEDULE + day header; rows in plain time order, one per time slot = a time cell + one content cell per concurrent session side by side in room order via the public grid's `groupRows`; each cell: title, artists, muted 'place · track' line and the category as a coloured pill tag — right of a wide cell, under the text in a narrow one; logo/Powered-by footer) in exactly width×height — largest scale ≥ the readability floor, else paginated 'FRIDAY 1/2' — plus `renderDayPosters` that paints PNGs in the preview's document.",
   "confidence": "heuristic",
-  "reviewed_hash": "a20a6b52553e",
+  "reviewed_hash": "2b6c9ac9b7aa",
   "symbols": {
     "ARTISTS_FONT": {
       "purpose": "Artists font (lighter) at the current scale.",
@@ -83,7 +83,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-poster.ts" language="ts" blast_radius="medium" current_hash="a20a6b52553e" review_status="verified">
+<file_context path="src/lib/editor/schedule-poster.ts" language="ts" blast_radius="medium" current_hash="2b6c9ac9b7aa" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -107,6 +107,7 @@ Layout config (2026-10-29): `PosterInput.layout` (default DEFAULT_POSTER_LAYOUT 
 - [fn] ellipsize — Cut text to a width with an ellipsis; unchanged when it fits. [verified]
 - [fn] clamp — At most `max` lines (last gets an ellipsis when text was dropped) and every kept line cut to the width (a single long word in a narrow cell). [verified]
 - [fn] metrics — Scale helper: rounds base px values by the scale factor. [verified]
+- [fn] timeSizeOf — The time font size at full scale: the layout's explicit `timeColumn.size`, else {@link DEFAULT_TIME_SIZE} capped at the title size. [docstring]
 - [fn] TIME_FONT — Time-cell font at the current scale. [verified]
 - [fn] TITLE_FONT — Session title font (bold) at the current scale. [verified]
 - [fn] ARTISTS_FONT — Artists font (lighter) at the current scale. [verified]
@@ -115,6 +116,9 @@ Layout config (2026-10-29): `PosterInput.layout` (default DEFAULT_POSTER_LAYOUT 
 - [fn] CELL_TIME_FONT — A cell's own time, printed only in a misaligned row (the time cell then shows the row's first start). [docstring]
 - [fn] BAND_FONT — A category band's label font (layout `bands.size`, heading family). [docstring]
 - [fn] TRACK_FONT — A track header's label font (layout `trackHeaders.size`, heading family). [docstring]
+- [fn] timeLabels — The time labels the day's time column can draw: a lone row's time, else each block's distinct starts. [docstring]
+- [fn] timeColumnWidth — The time column's width. [docstring]
+- [fn] timeLines — One time label as lines: a range stacks start over end when the column is auto (the narrowest form) or the range does not fit on one line; any other label wraps by words. [docstring]
 - [fn] spacing — The layout's spacing at scale `k.s`. [docstring]
 - [fn] lineH — Line height for a font size. [verified]
 - [fn] cellSlots — x/width of n content cells sharing the width right of the time cell equally (gap between; last absorbs rounding so the row ends at PAD+CONTENT_W). [verified]

@@ -17,7 +17,8 @@
  *    (on by default, as in the app; `enabled: false` hides them);
  *  - grid: "blocks" (staggered rows chained into continuous blocks, the stock look) or
  *    "rows" (one row per start time, cells fixed to their room's column);
- *  - timeColumn: a card or plain text, the separator between start and end;
+ *  - timeColumn: a card or plain text, the separator between start and end, its width (auto by
+ *    default: as narrow as the time labels allow) and font size (small by default);
  *  - cell: filled or outlined cards, which lines they print;
  *  - fonts: Google Fonts families for headings/body (loaded on demand);
  *  - footer: whether the festival and Social Dance Central logos are drawn.
@@ -73,9 +74,13 @@ const schema = z.object({
     style: z.enum(["cell", "text"]).default("cell"),
     /** Between the start and the end ("18:00 - 19:00"). */
     separator: z.string().max(5).default("-"),
-    /** Share of the table width. */
-    width: z.number().min(0.12).max(0.4).default(0.28),
-    size: z.number().min(18).max(60).default(34),
+    /**
+     * Share of the table width. Absent = auto: as narrow as the day's time labels allow
+     * (a range stacks "21:00-" over "22:00"), the rest of the width goes to the sessions.
+     */
+    width: z.number().min(0.12).max(0.4).optional(),
+    /** Font size at full scale. Absent = 26, never above the session title size. */
+    size: z.number().min(18).max(60).optional(),
     color: color.optional(),
   }).prefault({}),
   cell: z.object({

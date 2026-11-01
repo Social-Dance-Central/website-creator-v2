@@ -181,17 +181,20 @@ describe("layoutDayPoster: structure", () => {
     expect(content).toBeDefined();
     if (!time || !content) return;
     expect(time.x).toBe(72);
-    expect(time.w).toBe(Math.round(936 * 0.28));
+    expect(time.w).toBeLessThan(Math.round(936 * 0.28)); // auto width: just the stacked range, not the old 28%
     expect(content.x).toBeGreaterThan(time.x + time.w); // a gap between the cells
     expect(content.x + content.w).toBe(72 + 936);
     expect(content.y).toBe(time.y);
     expect(content.h).toBe(time.h);
 
-    const t = texts(ops).find((x) => x.text === "18:00-20:00");
-    expect(t?.align).toBe("center");
-    expect(t?.x).toBe(time.x + time.w / 2);
-    // Vertically centred in the cell (the baseline sits a little below the middle).
-    expect(Math.abs((t?.y ?? 0) - (time.y + time.h / 2))).toBeLessThan(time.h / 4);
+    // The range is stacked on two lines, both centred in the cell, the pair vertically centred.
+    const start = texts(ops).find((x) => x.text === "18:00-");
+    const end = texts(ops).find((x) => x.text === "20:00");
+    expect(start?.align).toBe("center");
+    expect(start?.x).toBe(time.x + time.w / 2);
+    expect(end?.x).toBe(time.x + time.w / 2);
+    expect(end?.y).toBeGreaterThan(start?.y ?? 0);
+    expect(Math.abs(((start?.y ?? 0) + (end?.y ?? 0)) / 2 - (time.y + time.h / 2))).toBeLessThan(time.h / 4);
 
     const title = texts(ops).find((x) => x.text === "Hear it");
     const artists = texts(ops).find((x) => x.text === "Jaden");
@@ -241,7 +244,7 @@ describe("layoutDayPoster: structure", () => {
     expect(titleX("Kizomba")).toBeLessThan(c4.x + c4.w / 2);
     expect(titleX("Kizomba")).toBeGreaterThan(c4.x);
     // One shared time cell for the slot; every cell names its room.
-    expect(t.filter((x) => x.text === "10:00-11:00")).toHaveLength(1);
+    expect(t.filter((x) => x.text === "10:00-")).toHaveLength(1);
     expect(textOf(ops)).toEqual(expect.arrayContaining(["Room 1", "Room 2", "Room 3"]));
   });
 
@@ -277,7 +280,7 @@ describe("layoutDayPoster: structure", () => {
     // No small start labels above the cells; each cell prints its own time.
     expect(t.some((x) => x.align === "left" && x.text === "18:30")).toBe(false);
     expect(textOf(ops)).toEqual(expect.arrayContaining(["18:30-19:30", "18:00-19:00"]));
-    expect(t.filter((x) => x.text === "21:00-22:00")).toHaveLength(1);
+    expect(t.filter((x) => x.text === "21:00-")).toHaveLength(1);
   });
 
   it("chains overlapping staggered rows into one block: a time legend per start, shared room columns, the next row rising by the overlap", () => {
@@ -294,7 +297,7 @@ describe("layoutDayPoster: structure", () => {
     expect(all).toHaveLength(10);
     const [m1, m2, m3, m4, dance, boost, touch, move, time2] = all;
     if (!m1 || !m2 || !m3 || !m4 || !dance || !boost || !touch || !move || !time2) throw new Error("cells");
-    expect(textOf(ops)).toEqual(expect.arrayContaining(["18:00", "18:30", "19:15", "19:45", "21:00-22:00", "18:00-19:00", "19:15-20:45"]));
+    expect(textOf(ops)).toEqual(expect.arrayContaining(["18:00", "18:30", "19:15", "19:45", "21:00-", "22:00", "18:00-19:00", "19:15-20:45"]));
     expect(textOf(ops)).not.toContain("18:00-20:45");
     // The legend tiles the block: each segment starts where its cells start (a cell gap between segments).
     expect(m1.y).toBe(boost.y);
@@ -498,7 +501,7 @@ describe("layoutDayPoster: layout config", () => {
     expect(all).toHaveLength(12);
     const content = (title: string) => {
       const t = texts(ops).find((x) => x.text === title);
-      return all.find((c) => c.x > 72 + 200 && t && t.y > c.y && t.y < c.y + c.h);
+      return all.find((c) => c.x > 72 + 20 && t && t.y > c.y && t.y < c.y + c.h);
     };
     const boost = content("Boost");
     const dance = content("Add Dance");
@@ -508,7 +511,7 @@ describe("layoutDayPoster: layout config", () => {
     // Room 2 takes the right half, room 1 the left half, both of the same width; all-rooms spans the width.
     expect(boost.x).toBeGreaterThan(dance.x);
     expect(boost.x + boost.w).toBe(72 + 936);
-    expect(dance.w).toBe(boost.w);
+    expect(Math.abs(dance.w - boost.w)).toBeLessThanOrEqual(1); // the last cell absorbs the rounding
     expect(rumble.x).toBe(dance.x);
     expect(rumble.w).toBe(dance.w);
     expect(tour.x + tour.w).toBe(72 + 936);
@@ -517,7 +520,7 @@ describe("layoutDayPoster: layout config", () => {
     expect(boost.y).toBeLessThan(dance.y);
     expect(dance.y).toBeGreaterThanOrEqual(boost.y + boost.h);
     expect(textOf(ops)).not.toContain("18:00");
-    expect(textOf(ops)).toContain("18:00-19:00");
+    expect(textOf(ops)).toContain("18:00-");
   });
 
   it("bands: a full-width bar with the group's label where the group of the category changes; track headers per column", () => {

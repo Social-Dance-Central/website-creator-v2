@@ -224,7 +224,11 @@ function metrics(s: number, measure: MeasureText): Metrics {
   return { s, m: (n) => Math.round(n * s), measure };
 }
 
-const TIME_FONT = (k: Metrics, i: PosterInput) => canvasFont(800, k.m(lay(i).timeColumn.size), i.theme.bodyFont);
+/** The time column's default font size at full scale (never above the session title size). */
+const DEFAULT_TIME_SIZE = 26;
+/** The time font size at full scale: the layout's explicit `timeColumn.size`, else {@link DEFAULT_TIME_SIZE} capped at the title size. */
+const timeSizeOf = (i: PosterInput): number => lay(i).timeColumn.size ?? Math.min(DEFAULT_TIME_SIZE, lay(i).cell.titleSize);
+const TIME_FONT = (k: Metrics, i: PosterInput) => canvasFont(800, k.m(timeSizeOf(i)), i.theme.bodyFont);
 const TITLE_FONT = (k: Metrics, i: PosterInput) => canvasFont(800, k.m(lay(i).cell.titleSize), i.theme.bodyFont);
 const ARTISTS_FONT = (k: Metrics, i: PosterInput) => canvasFont(500, k.m(lay(i).cell.artistsSize), i.theme.bodyFont);
 const META_FONT = (k: Metrics, i: PosterInput) => canvasFont(500, k.m(21), i.theme.bodyFont);
@@ -236,6 +240,80 @@ const BAND_FONT = (k: Metrics, i: PosterInput) => canvasFont(700, k.m(lay(i).ban
 /** A track header's label font (layout `trackHeaders.size`, heading family). */
 const TRACK_FONT = (k: Metrics, i: PosterInput) => canvasFont(700, k.m(lay(i).trackHeaders.size), i.theme.headingFont);
 
+/** A time range ("21:00-22:00", "21:00 - 22:00") → its start, separator and end. */
+const TIME_RANGE = /^(\d{1,2}:\d{2})\s*([^\d\s]{1,5})\s*(\d{1,2}:\d{2})$/;
+/** An auto time column is never narrower than this share of the table width… */
+const AUTO_TIME_MIN = 0.09;
+/** …nor wider than this (the former fixed default; a longer label is wrapped or cut). */
+const AUTO_TIME_MAX = 0.28;
+
+/** The time labels the day's time column can draw: a lone row's time, else each block's distinct starts. */
+function timeLabels(input: PosterInput): string[] {
+  const labels = new Set<string>();
+  for (const { block } of dayItems(input)) {
+    const starts = block.single ? [] : block.rows.flatMap((row) => row.cells.map((cell) => cell.session.start)).filter((s): s is string => Boolean(s));
+    if (starts.length === 0) labels.add(block.time);
+    for (const start of starts) labels.add(start);
+  }
+  return [...labels].filter(Boolean);
+}
+
+const timeLabelCache = new WeakMap<PosterInput, string[]>();
+const timeWidthCache = new WeakMap<Metrics, WeakMap<PosterInput, number>>();
+
+/**
+ * The time column's width. An explicit `timeColumn.width` is that share of the table.
+ * Otherwise (auto) it is as narrow as the day's time labels allow: the widest line any
+ * label draws once a range is stacked on two lines ("21:00-" / "22:00") and a word label
+ * ("After class") is wrapped to at most two, plus the cell padding on both sides,
+ * between {@link AUTO_TIME_MIN} and {@link AUTO_TIME_MAX} of the table — the rest goes to the sessions.
+ */
+function timeColumnWidth(k: Metrics, input: PosterInput): number {
+  const L = lay(input);
+  if (L.timeColumn.width !== undefined) return Math.round(CONTENT_W * L.timeColumn.width);
+  let perInput = timeWidthCache.get(k);
+  if (!perInput) timeWidthCache.set(k, perInput = new WeakMap());
+  const cached = perInput.get(input);
+  if (cached !== undefined) return cached;
+  let labels = timeLabelCache.get(input);
+  if (!labels) timeLabelCache.set(input, labels = timeLabels(input));
+  const f = TIME_FONT(k, input);
+  let widest = 0;
+  for (const label of labels) {
+    const text = withSeparator(label, L.timeColumn.separator);
+    const range = TIME_RANGE.exec(text);
+    if (range) {
+      widest = Math.max(widest, k.measure(`${range[1] ?? ""}${range[2] ?? ""}`, f), k.measure(range[3] ?? "", f));
+      continue;
+    }
+    // The narrowest width that still wraps the label to two lines.
+    let lo = Math.max(0, ...text.split(/\s+/).map((w) => k.measure(w, f)));
+    let hi = Math.max(lo, k.measure(text, f));
+    if (wrapText(text, lo, f, k.measure).length > 2) {
+      while (hi - lo > 1) {
+        const mid = (lo + hi) / 2;
+        if (wrapText(text, mid, f, k.measure).length <= 2) hi = mid;
+        else lo = mid;
+      }
+      lo = hi;
+    }
+    widest = Math.max(widest, lo);
+  }
+  const width = Math.min(Math.round(CONTENT_W * AUTO_TIME_MAX), Math.max(Math.round(CONTENT_W * AUTO_TIME_MIN), Math.ceil(widest) + k.m(L.cell.padding) * 2 + 1));
+  perInput.set(input, width);
+  return width;
+}
+
+/**
+ * One time label as lines: a range stacks start over end when the column is auto (the
+ * narrowest form) or the range does not fit on one line; any other label wraps by words.
+ */
+function timeLines(text: string, auto: boolean, width: number, f: string, measure: MeasureText): string[] {
+  const range = TIME_RANGE.exec(text);
+  if (range && (auto || measure(text, f) > width)) return clamp([`${range[1] ?? ""}${range[2] ?? ""}`, range[3] ?? ""], 2, f, width, measure);
+  return clamp(wrapText(text, width, f, measure), 3, f, width, measure);
+}
+
 /** The layout's spacing at scale `k.s`. */
 function spacing(k: Metrics, input: PosterInput) {
   const L = lay(input);
@@ -244,7 +322,7 @@ function spacing(k: Metrics, input: PosterInput) {
     cellGap: k.m(L.grid.cellGap),
     pad: k.m(L.cell.padding),
     radius: k.m(L.cell.radius),
-    timeW: Math.round(CONTENT_W * L.timeColumn.width),
+    timeW: timeColumnWidth(k, input),
     bandH: k.m(L.bands.size * 1.5 + 16),
     trackH: k.m(L.trackHeaders.size * 1.4 + 10),
   };
@@ -411,7 +489,8 @@ function timeMarks(input: PosterInput, k: Metrics, block: PlannedBlock, rows: Ro
   const { timeW, pad } = spacing(k, input);
   const sep = lay(input).timeColumn.separator;
   const textW = timeW - pad * 2;
-  const wrap = (text: string) => clamp(wrapText(withSeparator(text, sep), textW, tf, k.measure), 3, tf, textW, k.measure);
+  const auto = lay(input).timeColumn.width === undefined;
+  const wrap = (text: string) => timeLines(withSeparator(text, sep), auto, textW, tf, k.measure);
   const starts = new Map<string, number>();
   if (!block.single) {
     for (const row of rows) for (const cell of row.cells) {
@@ -437,7 +516,7 @@ function timeMarks(input: PosterInput, k: Metrics, block: PlannedBlock, rows: Ro
  */
 function planBlock(input: PosterInput, k: Metrics, block: PlannedBlock): BlockPlan {
   const { timeW, pad } = spacing(k, input);
-  const timeSize = lay(input).timeColumn.size;
+  const timeSize = timeSizeOf(input);
   const rows: RowPlan[] = [];
   let y = 0;
   block.rows.forEach((row) => {
@@ -571,7 +650,7 @@ function composePage(
   const { pad, radius, rowGap, cellGap, bandH, trackH, timeW } = spacing(k, input);
   const cellText = L.cell.text ?? theme.cardText;
   const cellMuted = L.cell.mutedText ?? theme.muted;
-  const timeSize = L.timeColumn.size;
+  const timeSize = timeSizeOf(input);
   /** A card: filled (translucent theme card) or outlined (solid fill, stroked border). */
   const card = (x: number, top: number, w: number, h: number): CanvasOp =>
     L.cell.style === "outline"
