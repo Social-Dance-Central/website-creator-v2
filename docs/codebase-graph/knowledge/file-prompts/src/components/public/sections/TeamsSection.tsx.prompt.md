@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/TeamsSection.tsx",
   "purpose": "Public festival Teams section: one card per team of the page's schedule (artwork, emblem — pulsing only with team glow —, wordmark or name, tagline, optional session list).",
   "confidence": "heuristic",
-  "reviewed_hash": "2118f4d3bf05",
+  "reviewed_hash": "b7dfd558651f",
   "symbols": {
     "TeamsSection": {
       "purpose": "Render team cards from the page's schedule; showSessions lists each team's sessions (day, time, place).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/TeamsSection.tsx" language="tsx" blast_radius="medium" current_hash="2118f4d3bf05" review_status="verified">
+<file_context path="src/components/public/sections/TeamsSection.tsx" language="tsx" blast_radius="medium" current_hash="b7dfd558651f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,6 +39,7 @@ Generic: everything shown is entered in the editor. Reads teams/sessions via sch
 - -> src/lib/public/festival-style.ts::glow (calls, medium)
 - -> src/lib/public/festival-style.ts::neonGlowStyle (calls, medium)
 - -> src/lib/public/festival-style.ts::teamColor (calls, medium)
+- -> src/lib/public/schedule-images.ts::scheduleImage (calls, medium)
 - -> src/lib/public/schedule.ts::sessionDayLabel (calls, medium)
 - -> src/lib/public/schedule.ts::sessionPlace (calls, medium)
 - -> src/lib/public/schedule.ts::sessionsForTeam (calls, medium)
@@ -46,6 +47,7 @@ Generic: everything shown is entered in the editor. Reads teams/sessions via sch
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/lib/public/festival-style.ts (imports, medium)
+- -> src/lib/public/schedule-images.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->

@@ -6,7 +6,7 @@
   "path": "src/lib/editor/schedule-poster/paint.ts",
   "purpose": "Turns laid-out poster pages into paint ops: page geometry, the centred header, and composePage (backdrop, header, bands, track headers, time column cells/text, content cells with text lines and pills, footer logos/app name). Pure. Editor-only.",
   "confidence": "verified",
-  "reviewed_hash": "385783e614b3",
+  "reviewed_hash": "cb4ae76eaded",
   "symbols": {
     "geometry": {
       "purpose": "Per-format safe areas: header top, footer baseline, content limit, logo box and title size.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-poster/paint.ts" language="ts" blast_radius="medium" current_hash="385783e614b3" review_status="verified">
+<file_context path="src/lib/editor/schedule-poster/paint.ts" language="ts" blast_radius="medium" current_hash="cb4ae76eaded" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

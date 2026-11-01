@@ -7,7 +7,7 @@
  * Pure; the layout engine (`layout.ts`) and the painter (`paint.ts`) build on it.
  * Editor-only.
  */
-import { canvasFont, type CanvasLayout, type CanvasTheme, type ImageSize, type MeasureText } from "@/lib/public/schedule-canvas";
+import { MAX_CANVAS_FONT_WEIGHT, canvasFont, type CanvasLayout, type CanvasTheme, type ImageSize, type MeasureText } from "@/lib/public/schedule-canvas";
 import { DEFAULT_POSTER_LAYOUT, type PosterLayout } from "../poster-layout";
 import { sanitizeFontFamily } from "@/lib/public/google-fonts";
 // Aliased: the editor i18next extractor collects every `t(...)` call under src/lib/editor
@@ -193,8 +193,8 @@ export function metrics(s: number, measure: MeasureText): Metrics {
 const DEFAULT_TIME_SIZE = 26;
 /** The time font size at full scale: the layout's explicit `timeColumn.size`, else {@link DEFAULT_TIME_SIZE} capped at the title size. */
 export const timeSizeOf = (i: PosterInput): number => lay(i).timeColumn.size ?? Math.min(DEFAULT_TIME_SIZE, lay(i).cell.titleSize);
-export const TIME_FONT = (k: Metrics, i: PosterInput) => canvasFont(800, k.m(timeSizeOf(i)), i.theme.bodyFont);
-export const TITLE_FONT = (k: Metrics, i: PosterInput) => canvasFont(800, k.m(lay(i).cell.titleSize), i.theme.bodyFont);
+export const TIME_FONT = (k: Metrics, i: PosterInput) => canvasFont(MAX_CANVAS_FONT_WEIGHT, k.m(timeSizeOf(i)), i.theme.bodyFont);
+export const TITLE_FONT = (k: Metrics, i: PosterInput) => canvasFont(MAX_CANVAS_FONT_WEIGHT, k.m(lay(i).cell.titleSize), i.theme.bodyFont);
 export const ARTISTS_FONT = (k: Metrics, i: PosterInput) => canvasFont(500, k.m(lay(i).cell.artistsSize), i.theme.bodyFont);
 export const META_FONT = (k: Metrics, i: PosterInput) => canvasFont(500, k.m(21), i.theme.bodyFont);
 export const PILL_FONT = (k: Metrics, i: PosterInput) => canvasFont(700, k.m(20), i.theme.bodyFont);

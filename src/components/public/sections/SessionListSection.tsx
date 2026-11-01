@@ -7,6 +7,7 @@
  */
 import { teamColor } from "@/lib/public/festival-style";
 import { t } from "@/lib/public/ui-strings";
+import { scheduleImage } from "@/lib/public/schedule-images";
 import { usePublicLanguageCode } from "../PublicLanguageContext";
 import {
   sessionPlace,
@@ -83,7 +84,7 @@ export default function SessionListSection({ schedule, items }: SessionListSecti
               const color = team ? teamColor(team) : "var(--border)";
               return (
                 <li key={session.id} className="flex items-center gap-3 rounded-2xl border-2 bg-card p-3" style={{ borderColor: color }}>
-                  {team?.emblem && <img src={team.emblem} alt="" className="h-14 w-auto shrink-0" />}
+                  {team?.emblem && <img {...scheduleImage(team.emblem, "emblem")} alt="" className="h-14 w-auto shrink-0" />}
                   <div className="min-w-0">
                     <p
                       className="text-sm font-bold uppercase"

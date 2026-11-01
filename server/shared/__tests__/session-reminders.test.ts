@@ -6,9 +6,15 @@ import {
   BOOKMARK_KEY_RE,
   DAY_ROLLOVER_MINUTES,
   REMINDER_LEAD_MINUTES,
+  ALL_ROOMS,
+  DEFAULT_ALL_ROOMS_LABELS,
   addDays,
   bookmarkKey,
+  defaultAllRoomsLabel,
+  festivalDate,
   isValidTimeZone,
+  scheduleItemId,
+  sessionPlaceOf,
   sessionStartInstant,
   zonedIsoDate,
   zonedTimeToInstant,
@@ -134,5 +140,62 @@ describe("bookmark keys", () => {
 
   it("reminds 10 minutes ahead", () => {
     expect(REMINDER_LEAD_MINUTES).toBe(10);
+  });
+});
+
+describe("festivalDate (the festival 'today', ARCH-SCHED-1)", () => {
+  it("counts wall-clock times before the 06:00 rollover as the previous festival night", () => {
+    // Madrid is UTC+1 in November.
+    expect(festivalDate(Date.UTC(2026, 10, 27, 23, 30), "Europe/Madrid")).toBe("2026-11-27"); // Sat 00:30
+    expect(festivalDate(Date.UTC(2026, 10, 28, 4, 59), "Europe/Madrid")).toBe("2026-11-27"); // Sat 05:59
+    expect(festivalDate(Date.UTC(2026, 10, 28, 5, 0), "Europe/Madrid")).toBe("2026-11-28"); // Sat 06:00
+    expect(festivalDate(new Date(Date.UTC(2026, 10, 28, 5, 0)), "Europe/Madrid")).toBe("2026-11-28");
+    expect(festivalDate(Date.UTC(2026, 10, 28, 12, 0), "Asia/Tokyo")).toBe("2026-11-28");
+    expect(festivalDate(Date.UTC(2026, 10, 28, 12, 0), "America/Bogota")).toBe("2026-11-28");
+    // Rolls back across month and year ends.
+    expect(festivalDate(Date.UTC(2027, 0, 1, 1, 0), "UTC")).toBe("2026-12-31");
+  });
+
+  it("reads the wall clock, not 'minus six hours', across a DST change", () => {
+    // Spring forward at 01:00 UTC on 29 March: 04:00 UTC is 06:00 CEST; minus six absolute hours would still be the 28th.
+    expect(festivalDate(Date.UTC(2026, 2, 29, 3, 59), "Europe/Madrid")).toBe("2026-03-28");
+    expect(festivalDate(Date.UTC(2026, 2, 29, 4, 0), "Europe/Madrid")).toBe("2026-03-29");
+    // Fall back at 01:00 UTC on 25 October.
+    expect(festivalDate(Date.UTC(2026, 9, 25, 4, 59), "Europe/Madrid")).toBe("2026-10-24");
+    expect(festivalDate(Date.UTC(2026, 9, 25, 5, 0), "Europe/Madrid")).toBe("2026-10-25");
+  });
+
+  it("uses the runtime's own clock without a valid zone", () => {
+    expect(festivalDate(new Date(2026, 10, 28, 0, 30))).toBe("2026-11-27");
+    expect(festivalDate(new Date(2026, 10, 28, 6, 0), "")).toBe("2026-11-28");
+    expect(festivalDate(new Date(2026, 10, 28, 5, 59), "Mars/Olympus")).toBe("2026-11-27");
+  });
+});
+
+describe("shared schedule reading rules (ARCH-SCHED-4)", () => {
+  it("scheduleItemId: the stored id trimmed, else positional by list index", () => {
+    expect(scheduleItemId({ id: " abc " }, "session", 3)).toBe("abc");
+    expect(scheduleItemId({ id: "  " }, "session", 3)).toBe("session-3");
+    expect(scheduleItemId({}, "room", 0)).toBe("room-0");
+    expect(scheduleItemId({ id: 7 }, "day", 2)).toBe("day-2");
+  });
+
+  it("sessionPlaceOf: location, else the room, else the all-rooms label", () => {
+    const rooms = [{ id: "r1", name: " Room 1 " }, { id: "all", name: "Shadow" }];
+    expect(sessionPlaceOf({ location: " Beach ", roomId: "r1" }, rooms, "Main")).toBe("Beach");
+    expect(sessionPlaceOf({ roomId: "r1" }, rooms, "Main")).toBe("Room 1");
+    expect(sessionPlaceOf({ roomId: ALL_ROOMS }, rooms, "Main")).toBe("Main");
+    expect(sessionPlaceOf({ roomId: "gone" }, rooms, "Main")).toBe("Main");
+    expect(sessionPlaceOf({}, rooms, "Main")).toBe("Main");
+    expect(sessionPlaceOf({ location: "  ", roomId: "gone" }, rooms, "Main")).toBe("Main");
+  });
+
+  it("defaultAllRoomsLabel: exact language, base subtag, then English; every notification language has one", () => {
+    expect(defaultAllRoomsLabel("es")).toBe("Sala principal");
+    expect(defaultAllRoomsLabel("pt-BR")).toBe("Sala principal");
+    expect(defaultAllRoomsLabel("de")).toBe("Hauptsaal");
+    expect(defaultAllRoomsLabel("ja")).toBe("Main Room");
+    expect(defaultAllRoomsLabel(undefined)).toBe("Main Room");
+    expect(Object.keys(DEFAULT_ALL_ROOMS_LABELS).sort()).toEqual(["ca", "de", "en", "es", "fr", "it", "nl", "pt"]);
   });
 });

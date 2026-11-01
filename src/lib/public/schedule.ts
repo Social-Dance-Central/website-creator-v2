@@ -11,16 +11,25 @@
  * "After shows" stay where the organiser put them.
  *
  * "Today" is the festival's date in its time zone (`app_timezone`) when the page
- * has one, else the visitor's own date. The rollover hour and the time-zone math
- * live in `@shared/session-reminders`, shared with the export's bookmark reminders.
+ * has one, else the visitor's own date, with the same 06:00 night rollover as the
+ * ordering above (00:30 is still last night's day). The rollover hour, the time-zone
+ * math and the positional ids / place rule live in `@shared/session-reminders`,
+ * shared with the export's bookmark reminders.
  *
  * Pure; imports only the export-safe `@shared/session-reminders` → export-safe
  * (`src/lib/public`, auto-collected).
  */
-import { DAY_ROLLOVER_MINUTES, isValidTimeZone, zonedIsoDate } from "@shared/session-reminders";
+import {
+  ALL_ROOMS,
+  DAY_ROLLOVER_MINUTES,
+  festivalDate,
+  scheduleItemId,
+  sessionPlaceOf,
+} from "@shared/session-reminders";
+import { t } from "./ui-strings";
 
 /** `roomId` value for a session that spans every room (parties, shows). */
-export const ALL_ROOMS = "all";
+export { ALL_ROOMS };
 
 export interface PublicScheduleDay {
   id: string;
@@ -165,10 +174,8 @@ function nonEmpty(value: unknown): string | undefined {
   return s ? s : undefined;
 }
 
-/** Item id, falling back to a positional id for legacy items without one. */
-function itemId(item: Record<string, unknown>, prefix: string, index: number): string {
-  return nonEmpty(item.id) ?? `${prefix}-${String(index)}`;
-}
+/** Item id, falling back to a positional id for legacy items without one (the one shared rule, also used by the reminder plan). */
+const itemId = scheduleItemId;
 
 /**
  * Normalize a schedule section's stored content with every feature on. Never throws.
@@ -176,7 +183,7 @@ function itemId(item: Record<string, unknown>, prefix: string, index: number): s
  * {@link scheduleFromSections}), which apply the app's plugin switches; this raw
  * form is for tests and fixtures.
  */
-export function toSchedule(content: ScheduleContentInput): PublicSchedule {
+export function toSchedule(content: ScheduleContentInput, language?: string): PublicSchedule {
   const days = list(content.days).flatMap((item, i) =>
     isRecord(item)
       ? [{ id: itemId(item, "day", i), label: str(item.label) ?? "", date: nonEmpty(item.date) }]
@@ -260,7 +267,7 @@ export function toSchedule(content: ScheduleContentInput): PublicSchedule {
     sessions,
     teams,
     artists,
-    allRoomsLabel: nonEmpty(content.all_rooms_label) ?? "Main Room",
+    allRoomsLabel: nonEmpty(content.all_rooms_label) ?? t("scheduleAllRooms", language),
     showLegend: content.show_legend !== false,
     showFilters: content.show_filters !== false,
     enableBookmarks: content.enable_bookmarks !== false,
@@ -279,6 +286,8 @@ export interface ScheduleFeatures {
   mySchedule: boolean;
   /** The festival's IANA time zone (`app_timezone`), for the day to open on. */
   timeZone?: string;
+  /** The site language: the stock all-rooms label ("Main Room") is written in it. Unset → English. */
+  language?: string;
 }
 
 /**
@@ -288,9 +297,12 @@ export interface ScheduleFeatures {
  * drops the teams and with them every session's `teamId`, My schedule off turns
  * bookmarks off. Pure; callers memoize it on the content's identity.
  */
-export function scheduleFromContent(content: unknown, { teams, mySchedule, timeZone }: ScheduleFeatures): PublicSchedule {
+export function scheduleFromContent(
+  content: unknown,
+  { teams, mySchedule, timeZone, language }: ScheduleFeatures,
+): PublicSchedule {
   const bag = isRecord(content) ? (content as ScheduleContentInput) : {};
-  const schedule = toSchedule(teams ? bag : { ...bag, teams: [] });
+  const schedule = toSchedule(teams ? bag : { ...bag, teams: [] }, language);
   return { ...schedule, enableBookmarks: mySchedule && schedule.enableBookmarks, timeZone: nonEmpty(timeZone) };
 }
 
@@ -547,26 +559,33 @@ export function rowTime(row: ScheduleRow): string {
 
 /** Where a session happens: its location override, the all-rooms label, or its room. */
 export function sessionPlace(session: PublicScheduleSession, schedule: PublicSchedule): string {
-  if (session.location) return session.location;
-  if (session.roomId === ALL_ROOMS) return schedule.allRoomsLabel;
-  return schedule.rooms.find((r) => r.id === session.roomId)?.name ?? schedule.allRoomsLabel;
+  return sessionPlaceOf(session, schedule.rooms, schedule.allRoomsLabel);
 }
 
-/** Local `YYYY-MM-DD` for a date (not UTC — the festival day is the visitor's day). */
-export function localIsoDate(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * The day to open on: today's festival day if there is one, else the first day.
- * "Today" is the date in the festival's time zone when one is set (a visitor
- * abroad, or a phone still on home time, still opens on the festival's day),
- * else the visitor's local date.
+ * The day to open on. "Today" is the festival date ({@link festivalDate}): the
+ * date in the festival's time zone when one is set (a visitor abroad, or a phone
+ * still on home time, still opens on the festival's day), else the visitor's own
+ * date — and, like session ordering and reminders, the festival night runs until
+ * the 06:00 rollover, so 00:30 on Saturday is still Friday's night and keeps
+ * Friday's tab.
+ *
+ * Outside a day's date: between days (or before the festival) the next upcoming
+ * day opens, after the last day it is the LAST day (the festival is over; the
+ * final programme is what is worth showing, not day one). Days without a date
+ * are never matched; with no dated day at all the first day opens.
  */
 export function initialDayId(days: readonly PublicScheduleDay[], now: Date, timeZone?: string): string | undefined {
-  const today = isValidTimeZone(timeZone) ? zonedIsoDate(now, timeZone) : localIsoDate(now);
-  return (days.find((d) => d.date === today) ?? days[0])?.id;
+  const today = festivalDate(now, timeZone);
+  const dated = days.filter((d): d is PublicScheduleDay & { date: string } => ISO_DAY.test(d.date ?? ""));
+  const exact = dated.find((d) => d.date === today);
+  if (exact) return exact.id;
+  const upcoming = dated.filter((d) => d.date > today).sort((a, b) => a.date.localeCompare(b.date))[0];
+  if (upcoming) return upcoming.id;
+  const last = [...dated].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+  return (last ?? days[0])?.id;
 }
 
 /** Day-tab text: big day-of-month (from `date`) and a short weekday label ("FRI"). */

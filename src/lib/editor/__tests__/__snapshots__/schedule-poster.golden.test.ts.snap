@@ -28,7 +28,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 81px H",
+            "font": "700 81px H",
             "kind": "text",
             "text": "SCHEDULE",
             "x": 540,
@@ -37,7 +37,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#f0f",
-            "font": "800 54px H",
+            "font": "700 54px H",
             "kind": "text",
             "text": "FRIDAY 1/2",
             "x": 540,
@@ -83,7 +83,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "18:00-",
             "x": 118.5,
@@ -92,7 +92,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "19:00",
             "x": 118.5,
@@ -111,7 +111,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Boost your Bachata",
             "x": 801,
@@ -166,7 +166,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "18:30-",
             "x": 118.5,
@@ -175,7 +175,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "19:30",
             "x": 118.5,
@@ -194,7 +194,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Add Dance",
             "x": 379.5,
@@ -249,7 +249,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "19:15-",
             "x": 118.5,
@@ -258,7 +258,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "20:45",
             "x": 118.5,
@@ -277,7 +277,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Movement",
             "x": 801,
@@ -332,7 +332,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "19:45-",
             "x": 118.5,
@@ -341,7 +341,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "20:45",
             "x": 118.5,
@@ -360,7 +360,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Touch",
             "x": 379.5,
@@ -444,7 +444,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 81px H",
+            "font": "700 81px H",
             "kind": "text",
             "text": "SCHEDULE",
             "x": 540,
@@ -453,7 +453,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#f0f",
-            "font": "800 54px H",
+            "font": "700 54px H",
             "kind": "text",
             "text": "FRIDAY 2/2",
             "x": 540,
@@ -481,7 +481,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "21:00-",
             "x": 118.5,
@@ -490,7 +490,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "22:00",
             "x": 118.5,
@@ -509,7 +509,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Rumble",
             "x": 379.5,
@@ -564,7 +564,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "After",
             "x": 118.5,
@@ -573,7 +573,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "class",
             "x": 118.5,
@@ -592,7 +592,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Meet the artists",
             "x": 379.5,
@@ -638,7 +638,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Photo corner",
             "x": 801,
@@ -684,7 +684,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "22:00-",
             "x": 118.5,
@@ -693,7 +693,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "22:45",
             "x": 118.5,
@@ -730,7 +730,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Gala show",
             "x": 555.5,
@@ -767,7 +767,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "23:00-",
             "x": 118.5,
@@ -776,7 +776,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "01:00",
             "x": 118.5,
@@ -795,7 +795,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Neon Party",
             "x": 379.5,
@@ -850,7 +850,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "23:15-",
             "x": 118.5,
@@ -859,7 +859,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "00:15",
             "x": 118.5,
@@ -878,7 +878,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Chill room",
             "x": 801,
@@ -924,7 +924,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "00:30-",
             "x": 118.5,
@@ -933,7 +933,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "07:00",
             "x": 118.5,
@@ -970,7 +970,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "After party",
             "x": 551,
@@ -1041,7 +1041,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 96px H",
+            "font": "700 96px H",
             "kind": "text",
             "text": "SCHEDULE",
             "x": 540,
@@ -1050,7 +1050,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#f0f",
-            "font": "800 64px H",
+            "font": "700 64px H",
             "kind": "text",
             "text": "SATURDAY",
             "x": 540,
@@ -1096,7 +1096,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "10:00",
             "x": 127.5,
@@ -1115,7 +1115,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Footwork",
             "x": 270.5,
@@ -1170,7 +1170,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Spins",
             "x": 435.5,
@@ -1225,7 +1225,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Musical…",
             "x": 765.5,
@@ -1289,7 +1289,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Shines",
             "x": 930.5,
@@ -1335,7 +1335,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "10:20-",
             "x": 127.5,
@@ -1344,7 +1344,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "11:00",
             "x": 127.5,
@@ -1363,7 +1363,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Body movement",
             "x": 875.5,
@@ -1418,7 +1418,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "14:00",
             "x": 127.5,
@@ -1437,7 +1437,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Typo slot",
             "x": 600.5,
@@ -1483,7 +1483,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Zero length",
             "x": 875.5,
@@ -1511,7 +1511,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "15:00-",
             "x": 127.5,
@@ -1520,7 +1520,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "16:00",
             "x": 127.5,
@@ -1557,7 +1557,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Ghost room",
             "x": 538.5,
@@ -1619,7 +1619,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 94px H",
+            "font": "700 94px H",
             "kind": "text",
             "text": "SCHEDULE",
             "x": 540,
@@ -1628,7 +1628,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#f0f",
-            "font": "800 63px H",
+            "font": "700 63px H",
             "kind": "text",
             "text": "SUNDAY",
             "x": 540,
@@ -1656,7 +1656,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "11:00-",
             "x": 127.5,
@@ -1665,7 +1665,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "12:00",
             "x": 127.5,
@@ -1684,7 +1684,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 29px B",
+            "font": "700 29px B",
             "kind": "text",
             "text": "Warm-up",
             "x": 394,
@@ -1730,7 +1730,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "11:30-",
             "x": 127.5,
@@ -1739,7 +1739,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "12:30",
             "x": 127.5,
@@ -1758,7 +1758,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 29px B",
+            "font": "700 29px B",
             "kind": "text",
             "text": "Shadow",
             "x": 806.5,
@@ -1831,7 +1831,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "11:45-",
             "x": 127.5,
@@ -1840,7 +1840,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "13:00",
             "x": 127.5,
@@ -1859,7 +1859,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 29px B",
+            "font": "700 29px B",
             "kind": "text",
             "text": "Combos",
             "x": 394,
@@ -1914,7 +1914,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "12:15-",
             "x": 127.5,
@@ -1923,7 +1923,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "13:15",
             "x": 127.5,
@@ -1942,7 +1942,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 29px B",
+            "font": "700 29px B",
             "kind": "text",
             "text": "Sensual",
             "x": 806.5,
@@ -1997,7 +1997,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "18:00",
             "x": 127.5,
@@ -2016,7 +2016,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 29px B",
+            "font": "700 29px B",
             "kind": "text",
             "text": "Farewell",
             "x": 600.5,
@@ -2076,7 +2076,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 82px H",
+            "font": "700 82px H",
             "kind": "text",
             "text": "SCHEDULE",
             "x": 540,
@@ -2085,7 +2085,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#f0f",
-            "font": "800 47px H",
+            "font": "700 47px H",
             "kind": "text",
             "text": "FRIDAY",
             "x": 540,
@@ -2131,7 +2131,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "18:00-",
             "x": 114,
@@ -2140,7 +2140,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "19:00",
             "x": 114,
@@ -2159,7 +2159,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "Boost your Bachata",
             "x": 798.5,
@@ -2214,7 +2214,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "18:30-",
             "x": 114,
@@ -2223,7 +2223,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "19:30",
             "x": 114,
@@ -2242,7 +2242,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "Add Dance",
             "x": 372.5,
@@ -2297,7 +2297,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "19:15-",
             "x": 114,
@@ -2306,7 +2306,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "20:45",
             "x": 114,
@@ -2325,7 +2325,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "Movement",
             "x": 798.5,
@@ -2380,7 +2380,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "19:45-",
             "x": 114,
@@ -2389,7 +2389,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "20:45",
             "x": 114,
@@ -2408,7 +2408,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "Touch",
             "x": 372.5,
@@ -2463,7 +2463,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "21:00-",
             "x": 114,
@@ -2472,7 +2472,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "22:00",
             "x": 114,
@@ -2491,7 +2491,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "Rumble",
             "x": 372.5,
@@ -2546,7 +2546,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "After",
             "x": 114,
@@ -2555,7 +2555,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "class",
             "x": 114,
@@ -2574,7 +2574,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "Meet the artists",
             "x": 372.5,
@@ -2620,7 +2620,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "Photo corner",
             "x": 798.5,
@@ -2666,7 +2666,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "22:00-",
             "x": 114,
@@ -2675,7 +2675,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "22:45",
             "x": 114,
@@ -2712,7 +2712,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "Gala show",
             "x": 554,
@@ -2749,7 +2749,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "23:00-",
             "x": 114,
@@ -2758,7 +2758,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "01:00",
             "x": 114,
@@ -2777,7 +2777,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "Neon Party",
             "x": 372.5,
@@ -2832,7 +2832,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "23:15-",
             "x": 114,
@@ -2841,7 +2841,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "00:15",
             "x": 114,
@@ -2860,7 +2860,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "Chill room",
             "x": 798.5,
@@ -2906,7 +2906,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "00:30-",
             "x": 114,
@@ -2915,7 +2915,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "07:00",
             "x": 114,
@@ -2952,7 +2952,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "After party",
             "x": 550,
@@ -3023,7 +3023,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 112px H",
+            "font": "700 112px H",
             "kind": "text",
             "text": "SCHEDULE",
             "x": 540,
@@ -3032,7 +3032,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#f0f",
-            "font": "800 64px H",
+            "font": "700 64px H",
             "kind": "text",
             "text": "SATURDAY",
             "x": 540,
@@ -3078,7 +3078,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "10:00",
             "x": 127.5,
@@ -3097,7 +3097,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Footwork",
             "x": 270.5,
@@ -3152,7 +3152,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Spins",
             "x": 435.5,
@@ -3207,7 +3207,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Musical…",
             "x": 765.5,
@@ -3271,7 +3271,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Shines",
             "x": 930.5,
@@ -3317,7 +3317,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "10:20-",
             "x": 127.5,
@@ -3326,7 +3326,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "11:00",
             "x": 127.5,
@@ -3345,7 +3345,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Body movement",
             "x": 875.5,
@@ -3400,7 +3400,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "14:00",
             "x": 127.5,
@@ -3419,7 +3419,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Typo slot",
             "x": 600.5,
@@ -3465,7 +3465,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Zero length",
             "x": 875.5,
@@ -3493,7 +3493,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "15:00-",
             "x": 127.5,
@@ -3502,7 +3502,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "16:00",
             "x": 127.5,
@@ -3539,7 +3539,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Ghost room",
             "x": 538.5,
@@ -3601,7 +3601,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 112px H",
+            "font": "700 112px H",
             "kind": "text",
             "text": "SCHEDULE",
             "x": 540,
@@ -3610,7 +3610,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#f0f",
-            "font": "800 64px H",
+            "font": "700 64px H",
             "kind": "text",
             "text": "SUNDAY",
             "x": 540,
@@ -3638,7 +3638,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "11:00-",
             "x": 127.5,
@@ -3647,7 +3647,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "12:00",
             "x": 127.5,
@@ -3666,7 +3666,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Warm-up",
             "x": 394,
@@ -3712,7 +3712,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "11:30-",
             "x": 127.5,
@@ -3721,7 +3721,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "12:30",
             "x": 127.5,
@@ -3740,7 +3740,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Shadow",
             "x": 806.5,
@@ -3813,7 +3813,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "11:45-",
             "x": 127.5,
@@ -3822,7 +3822,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "13:00",
             "x": 127.5,
@@ -3841,7 +3841,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Combos",
             "x": 394,
@@ -3896,7 +3896,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "12:15-",
             "x": 127.5,
@@ -3905,7 +3905,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "13:15",
             "x": 127.5,
@@ -3924,7 +3924,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Sensual",
             "x": 806.5,
@@ -3979,7 +3979,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "18:00",
             "x": 127.5,
@@ -3998,7 +3998,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — r
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Farewell",
             "x": 600.5,
@@ -4058,7 +4058,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 54px H",
+            "font": "700 54px H",
             "kind": "text",
             "text": "SCHEDULE",
             "x": 540,
@@ -4067,7 +4067,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#f0f",
-            "font": "800 36px H",
+            "font": "700 36px H",
             "kind": "text",
             "text": "FRIDAY",
             "x": 540,
@@ -4131,7 +4131,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 15px B",
+            "font": "700 15px B",
             "kind": "text",
             "text": "18:00",
             "x": 114,
@@ -4150,7 +4150,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 15px B",
+            "font": "700 15px B",
             "kind": "text",
             "text": "18:30",
             "x": 114,
@@ -4169,7 +4169,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 15px B",
+            "font": "700 15px B",
             "kind": "text",
             "text": "19:15",
             "x": 114,
@@ -4188,7 +4188,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 15px B",
+            "font": "700 15px B",
             "kind": "text",
             "text": "19:45",
             "x": 114,
@@ -4207,7 +4207,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 17px B",
+            "font": "700 17px B",
             "kind": "text",
             "text": "Add Dance",
             "x": 372,
@@ -4271,7 +4271,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 17px B",
+            "font": "700 17px B",
             "kind": "text",
             "text": "Boost your Bachata",
             "x": 798,
@@ -4335,7 +4335,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 17px B",
+            "font": "700 17px B",
             "kind": "text",
             "text": "Touch",
             "x": 372,
@@ -4399,7 +4399,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 17px B",
+            "font": "700 17px B",
             "kind": "text",
             "text": "Movement",
             "x": 798,
@@ -4463,7 +4463,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 15px B",
+            "font": "700 15px B",
             "kind": "text",
             "text": "21:00-",
             "x": 114,
@@ -4472,7 +4472,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 15px B",
+            "font": "700 15px B",
             "kind": "text",
             "text": "22:00",
             "x": 114,
@@ -4509,7 +4509,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 17px B",
+            "font": "700 17px B",
             "kind": "text",
             "text": "Rumble",
             "x": 550.5,
@@ -4546,7 +4546,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 15px B",
+            "font": "700 15px B",
             "kind": "text",
             "text": "After",
             "x": 114,
@@ -4555,7 +4555,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 15px B",
+            "font": "700 15px B",
             "kind": "text",
             "text": "class",
             "x": 114,
@@ -4574,7 +4574,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 17px B",
+            "font": "700 17px B",
             "kind": "text",
             "text": "Meet the artists",
             "x": 372,
@@ -4620,7 +4620,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 17px B",
+            "font": "700 17px B",
             "kind": "text",
             "text": "Photo corner",
             "x": 798,
@@ -4666,7 +4666,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 15px B",
+            "font": "700 15px B",
             "kind": "text",
             "text": "22:00-",
             "x": 114,
@@ -4675,7 +4675,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 15px B",
+            "font": "700 15px B",
             "kind": "text",
             "text": "22:45",
             "x": 114,
@@ -4712,7 +4712,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 17px B",
+            "font": "700 17px B",
             "kind": "text",
             "text": "Gala show",
             "x": 561.5,
@@ -4749,7 +4749,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 15px B",
+            "font": "700 15px B",
             "kind": "text",
             "text": "23:00",
             "x": 114,
@@ -4768,7 +4768,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 15px B",
+            "font": "700 15px B",
             "kind": "text",
             "text": "23:15",
             "x": 114,
@@ -4787,7 +4787,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 17px B",
+            "font": "700 17px B",
             "kind": "text",
             "text": "Neon Party",
             "x": 372,
@@ -4851,7 +4851,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 17px B",
+            "font": "700 17px B",
             "kind": "text",
             "text": "Chill room",
             "x": 798,
@@ -4906,7 +4906,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 15px B",
+            "font": "700 15px B",
             "kind": "text",
             "text": "00:30-",
             "x": 114,
@@ -4915,7 +4915,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 15px B",
+            "font": "700 15px B",
             "kind": "text",
             "text": "07:00",
             "x": 114,
@@ -4952,7 +4952,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 17px B",
+            "font": "700 17px B",
             "kind": "text",
             "text": "After party",
             "x": 558.5,
@@ -5023,7 +5023,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 84px H",
+            "font": "700 84px H",
             "kind": "text",
             "text": "SCHEDULE",
             "x": 540,
@@ -5032,7 +5032,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#f0f",
-            "font": "800 56px H",
+            "font": "700 56px H",
             "kind": "text",
             "text": "SATURDAY",
             "x": 540,
@@ -5078,7 +5078,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 23px B",
+            "font": "700 23px B",
             "kind": "text",
             "text": "10:00",
             "x": 121,
@@ -5097,7 +5097,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 23px B",
+            "font": "700 23px B",
             "kind": "text",
             "text": "10:20",
             "x": 121,
@@ -5116,7 +5116,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "Footwork",
             "x": 258,
@@ -5180,7 +5180,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "Spins",
             "x": 425,
@@ -5244,7 +5244,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "Body",
             "x": 592,
@@ -5253,7 +5253,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "movement",
             "x": 592,
@@ -5317,7 +5317,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "Musicality",
             "x": 759,
@@ -5381,7 +5381,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "Shines",
             "x": 927.5,
@@ -5436,7 +5436,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 23px B",
+            "font": "700 23px B",
             "kind": "text",
             "text": "14:00",
             "x": 121,
@@ -5455,7 +5455,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "Typo slot",
             "x": 384,
@@ -5510,7 +5510,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "Zero length",
             "x": 803,
@@ -5547,7 +5547,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 23px B",
+            "font": "700 23px B",
             "kind": "text",
             "text": "15:00-",
             "x": 121,
@@ -5556,7 +5556,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 23px B",
+            "font": "700 23px B",
             "kind": "text",
             "text": "16:00",
             "x": 121,
@@ -5593,7 +5593,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "Ghost room",
             "x": 540.5,
@@ -5655,7 +5655,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 96px H",
+            "font": "700 96px H",
             "kind": "text",
             "text": "SCHEDULE",
             "x": 540,
@@ -5664,7 +5664,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#f0f",
-            "font": "800 64px H",
+            "font": "700 64px H",
             "kind": "text",
             "text": "SUNDAY",
             "x": 540,
@@ -5728,7 +5728,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "11:00",
             "x": 121,
@@ -5747,7 +5747,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "11:30",
             "x": 121,
@@ -5766,7 +5766,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "11:45",
             "x": 121,
@@ -5785,7 +5785,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "12:15",
             "x": 121,
@@ -5804,7 +5804,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Warm-up",
             "x": 384.5,
@@ -5859,7 +5859,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Shadow",
             "x": 803.5,
@@ -5923,7 +5923,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Combos",
             "x": 384.5,
@@ -5987,7 +5987,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Sensual",
             "x": 803.5,
@@ -6051,7 +6051,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "18:00",
             "x": 121,
@@ -6070,7 +6070,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Farewell",
             "x": 594,
@@ -6130,7 +6130,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 92px H",
+            "font": "700 92px H",
             "kind": "text",
             "text": "SCHEDULE",
             "x": 540,
@@ -6139,7 +6139,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#f0f",
-            "font": "800 52px H",
+            "font": "700 52px H",
             "kind": "text",
             "text": "FRIDAY",
             "x": 540,
@@ -6203,7 +6203,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 21px B",
+            "font": "700 21px B",
             "kind": "text",
             "text": "18:00",
             "x": 117,
@@ -6222,7 +6222,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 21px B",
+            "font": "700 21px B",
             "kind": "text",
             "text": "18:30",
             "x": 117,
@@ -6241,7 +6241,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 21px B",
+            "font": "700 21px B",
             "kind": "text",
             "text": "19:15",
             "x": 117,
@@ -6260,7 +6260,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 21px B",
+            "font": "700 21px B",
             "kind": "text",
             "text": "19:45",
             "x": 117,
@@ -6279,7 +6279,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Add Dance",
             "x": 377.5,
@@ -6343,7 +6343,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Boost your Bachata",
             "x": 800.5,
@@ -6407,7 +6407,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Touch",
             "x": 377.5,
@@ -6471,7 +6471,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Movement",
             "x": 800.5,
@@ -6535,7 +6535,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 21px B",
+            "font": "700 21px B",
             "kind": "text",
             "text": "21:00-",
             "x": 117,
@@ -6544,7 +6544,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 21px B",
+            "font": "700 21px B",
             "kind": "text",
             "text": "22:00",
             "x": 117,
@@ -6581,7 +6581,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Rumble",
             "x": 539,
@@ -6618,7 +6618,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 21px B",
+            "font": "700 21px B",
             "kind": "text",
             "text": "After",
             "x": 117,
@@ -6627,7 +6627,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 21px B",
+            "font": "700 21px B",
             "kind": "text",
             "text": "class",
             "x": 117,
@@ -6646,7 +6646,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Meet the artists",
             "x": 377.5,
@@ -6692,7 +6692,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Photo corner",
             "x": 800.5,
@@ -6738,7 +6738,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 21px B",
+            "font": "700 21px B",
             "kind": "text",
             "text": "22:00-",
             "x": 117,
@@ -6747,7 +6747,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 21px B",
+            "font": "700 21px B",
             "kind": "text",
             "text": "22:45",
             "x": 117,
@@ -6784,7 +6784,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Gala show",
             "x": 555,
@@ -6821,7 +6821,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 21px B",
+            "font": "700 21px B",
             "kind": "text",
             "text": "23:00",
             "x": 117,
@@ -6840,7 +6840,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 21px B",
+            "font": "700 21px B",
             "kind": "text",
             "text": "23:15",
             "x": 117,
@@ -6859,7 +6859,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Neon Party",
             "x": 377.5,
@@ -6923,7 +6923,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Chill room",
             "x": 800.5,
@@ -6978,7 +6978,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 21px B",
+            "font": "700 21px B",
             "kind": "text",
             "text": "00:30-",
             "x": 117,
@@ -6987,7 +6987,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 21px B",
+            "font": "700 21px B",
             "kind": "text",
             "text": "07:00",
             "x": 117,
@@ -7024,7 +7024,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "After party",
             "x": 551,
@@ -7095,7 +7095,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 112px H",
+            "font": "700 112px H",
             "kind": "text",
             "text": "SCHEDULE",
             "x": 540,
@@ -7104,7 +7104,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#f0f",
-            "font": "800 64px H",
+            "font": "700 64px H",
             "kind": "text",
             "text": "SATURDAY",
             "x": 540,
@@ -7150,7 +7150,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "10:00",
             "x": 127.5,
@@ -7169,7 +7169,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "10:20",
             "x": 127.5,
@@ -7188,7 +7188,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Footwork",
             "x": 270.5,
@@ -7252,7 +7252,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Spins",
             "x": 435.5,
@@ -7316,7 +7316,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Body",
             "x": 600.5,
@@ -7325,7 +7325,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "movement",
             "x": 600.5,
@@ -7389,7 +7389,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Musical…",
             "x": 765.5,
@@ -7462,7 +7462,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Shines",
             "x": 930.5,
@@ -7517,7 +7517,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "14:00",
             "x": 127.5,
@@ -7536,7 +7536,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Typo slot",
             "x": 394,
@@ -7591,7 +7591,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Zero length",
             "x": 806.5,
@@ -7628,7 +7628,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "15:00-",
             "x": 127.5,
@@ -7637,7 +7637,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "16:00",
             "x": 127.5,
@@ -7674,7 +7674,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Ghost room",
             "x": 538.5,
@@ -7736,7 +7736,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 112px H",
+            "font": "700 112px H",
             "kind": "text",
             "text": "SCHEDULE",
             "x": 540,
@@ -7745,7 +7745,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#f0f",
-            "font": "800 64px H",
+            "font": "700 64px H",
             "kind": "text",
             "text": "SUNDAY",
             "x": 540,
@@ -7809,7 +7809,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "11:00",
             "x": 121,
@@ -7828,7 +7828,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "11:30",
             "x": 121,
@@ -7847,7 +7847,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "11:45",
             "x": 121,
@@ -7866,7 +7866,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "12:15",
             "x": 121,
@@ -7885,7 +7885,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Warm-up",
             "x": 384.5,
@@ -7940,7 +7940,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Shadow",
             "x": 803.5,
@@ -8004,7 +8004,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Combos",
             "x": 384.5,
@@ -8068,7 +8068,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Sensual",
             "x": 803.5,
@@ -8132,7 +8132,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "18:00",
             "x": 121,
@@ -8151,7 +8151,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — s
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Farewell",
             "x": 594,
@@ -8211,7 +8211,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 87px H",
+            "font": "700 87px H",
             "kind": "text",
             "text": "SCHEDULE",
             "x": 540,
@@ -8220,7 +8220,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#f0f",
-            "font": "800 58px H",
+            "font": "700 58px H",
             "kind": "text",
             "text": "FRIDAY 1/2",
             "x": 540,
@@ -8292,7 +8292,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 24px B",
+            "font": "700 24px B",
             "kind": "text",
             "text": "18:00",
             "x": 122.5,
@@ -8301,7 +8301,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 24px B",
+            "font": "700 24px B",
             "kind": "text",
             "text": "18:30",
             "x": 122.5,
@@ -8310,7 +8310,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 24px B",
+            "font": "700 24px B",
             "kind": "text",
             "text": "19:15",
             "x": 122.5,
@@ -8319,7 +8319,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 24px B",
+            "font": "700 24px B",
             "kind": "text",
             "text": "19:45",
             "x": 122.5,
@@ -8338,7 +8338,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 27px B",
+            "font": "700 27px B",
             "kind": "text",
             "text": "Add Dance",
             "x": 386,
@@ -8402,7 +8402,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 27px B",
+            "font": "700 27px B",
             "kind": "text",
             "text": "Boost your Bachata",
             "x": 803.5,
@@ -8466,7 +8466,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 27px B",
+            "font": "700 27px B",
             "kind": "text",
             "text": "Touch",
             "x": 386,
@@ -8530,7 +8530,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 27px B",
+            "font": "700 27px B",
             "kind": "text",
             "text": "Movement",
             "x": 803.5,
@@ -8584,7 +8584,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 24px B",
+            "font": "700 24px B",
             "kind": "text",
             "text": "21:00-",
             "x": 122.5,
@@ -8593,7 +8593,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 24px B",
+            "font": "700 24px B",
             "kind": "text",
             "text": "22:00",
             "x": 122.5,
@@ -8630,7 +8630,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 27px B",
+            "font": "700 27px B",
             "kind": "text",
             "text": "Rumble",
             "x": 539.5,
@@ -8696,7 +8696,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 87px H",
+            "font": "700 87px H",
             "kind": "text",
             "text": "SCHEDULE",
             "x": 540,
@@ -8705,7 +8705,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#f0f",
-            "font": "800 58px H",
+            "font": "700 58px H",
             "kind": "text",
             "text": "FRIDAY 2/2",
             "x": 540,
@@ -8723,7 +8723,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 24px B",
+            "font": "700 24px B",
             "kind": "text",
             "text": "After",
             "x": 122.5,
@@ -8732,7 +8732,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 24px B",
+            "font": "700 24px B",
             "kind": "text",
             "text": "class",
             "x": 122.5,
@@ -8751,7 +8751,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 27px B",
+            "font": "700 27px B",
             "kind": "text",
             "text": "Meet the artists",
             "x": 386,
@@ -8797,7 +8797,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 27px B",
+            "font": "700 27px B",
             "kind": "text",
             "text": "Photo corner",
             "x": 803.5,
@@ -8851,7 +8851,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 24px B",
+            "font": "700 24px B",
             "kind": "text",
             "text": "22:00-",
             "x": 122.5,
@@ -8860,7 +8860,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 24px B",
+            "font": "700 24px B",
             "kind": "text",
             "text": "22:45",
             "x": 122.5,
@@ -8897,7 +8897,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 27px B",
+            "font": "700 27px B",
             "kind": "text",
             "text": "Gala show",
             "x": 557.5,
@@ -8924,7 +8924,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 24px B",
+            "font": "700 24px B",
             "kind": "text",
             "text": "23:00",
             "x": 122.5,
@@ -8933,7 +8933,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 24px B",
+            "font": "700 24px B",
             "kind": "text",
             "text": "23:15",
             "x": 122.5,
@@ -8952,7 +8952,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 27px B",
+            "font": "700 27px B",
             "kind": "text",
             "text": "Neon Party",
             "x": 386,
@@ -9016,7 +9016,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 27px B",
+            "font": "700 27px B",
             "kind": "text",
             "text": "Chill room",
             "x": 803.5,
@@ -9061,7 +9061,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 24px B",
+            "font": "700 24px B",
             "kind": "text",
             "text": "00:30-",
             "x": 122.5,
@@ -9070,7 +9070,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 24px B",
+            "font": "700 24px B",
             "kind": "text",
             "text": "07:00",
             "x": 122.5,
@@ -9107,7 +9107,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 27px B",
+            "font": "700 27px B",
             "kind": "text",
             "text": "After party",
             "x": 553,
@@ -9178,7 +9178,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 79px H",
+            "font": "700 79px H",
             "kind": "text",
             "text": "SCHEDULE",
             "x": 540,
@@ -9187,7 +9187,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#f0f",
-            "font": "800 52px H",
+            "font": "700 52px H",
             "kind": "text",
             "text": "SATURDAY",
             "x": 540,
@@ -9241,7 +9241,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 21px B",
+            "font": "700 21px B",
             "kind": "text",
             "text": "10:00",
             "x": 117,
@@ -9250,7 +9250,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 21px B",
+            "font": "700 21px B",
             "kind": "text",
             "text": "10:20",
             "x": 117,
@@ -9269,7 +9269,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Footwork",
             "x": 250.5,
@@ -9333,7 +9333,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Spins",
             "x": 419.5,
@@ -9397,7 +9397,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Body",
             "x": 588.5,
@@ -9406,7 +9406,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "movement",
             "x": 588.5,
@@ -9470,7 +9470,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Musicality",
             "x": 757.5,
@@ -9534,7 +9534,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Shines",
             "x": 927,
@@ -9579,7 +9579,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 21px B",
+            "font": "700 21px B",
             "kind": "text",
             "text": "14:00",
             "x": 117,
@@ -9598,7 +9598,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Typo slot",
             "x": 377.5,
@@ -9653,7 +9653,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Zero length",
             "x": 800.5,
@@ -9680,7 +9680,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 21px B",
+            "font": "700 21px B",
             "kind": "text",
             "text": "15:00-",
             "x": 117,
@@ -9689,7 +9689,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 21px B",
+            "font": "700 21px B",
             "kind": "text",
             "text": "16:00",
             "x": 117,
@@ -9726,7 +9726,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 25px B",
+            "font": "700 25px B",
             "kind": "text",
             "text": "Ghost room",
             "x": 539,
@@ -9788,7 +9788,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 96px H",
+            "font": "700 96px H",
             "kind": "text",
             "text": "SCHEDULE",
             "x": 540,
@@ -9797,7 +9797,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#f0f",
-            "font": "800 64px H",
+            "font": "700 64px H",
             "kind": "text",
             "text": "SUNDAY",
             "x": 540,
@@ -9869,7 +9869,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "11:00",
             "x": 121,
@@ -9878,7 +9878,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "11:30",
             "x": 121,
@@ -9887,7 +9887,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "11:45",
             "x": 121,
@@ -9896,7 +9896,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "12:15",
             "x": 121,
@@ -9915,7 +9915,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Warm-up",
             "x": 384.5,
@@ -9970,7 +9970,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Shadow",
             "x": 803.5,
@@ -10034,7 +10034,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Combos",
             "x": 384.5,
@@ -10098,7 +10098,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Sensual",
             "x": 803.5,
@@ -10152,7 +10152,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "18:00",
             "x": 121,
@@ -10171,7 +10171,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Farewell",
             "x": 594,
@@ -10231,7 +10231,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 84px H",
+            "font": "700 84px H",
             "kind": "text",
             "text": "SCHEDULE",
             "x": 540,
@@ -10240,7 +10240,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#f0f",
-            "font": "800 48px H",
+            "font": "700 48px H",
             "kind": "text",
             "text": "FRIDAY",
             "x": 540,
@@ -10312,7 +10312,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "18:00",
             "x": 114,
@@ -10321,7 +10321,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "18:30",
             "x": 114,
@@ -10330,7 +10330,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "19:15",
             "x": 114,
@@ -10339,7 +10339,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "19:45",
             "x": 114,
@@ -10358,7 +10358,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "Add Dance",
             "x": 372.5,
@@ -10422,7 +10422,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "Boost your Bachata",
             "x": 798.5,
@@ -10486,7 +10486,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "Touch",
             "x": 372.5,
@@ -10550,7 +10550,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "Movement",
             "x": 798.5,
@@ -10604,7 +10604,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "21:00-",
             "x": 114,
@@ -10613,7 +10613,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "22:00",
             "x": 114,
@@ -10650,7 +10650,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "Rumble",
             "x": 539,
@@ -10677,7 +10677,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "After",
             "x": 114,
@@ -10686,7 +10686,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "class",
             "x": 114,
@@ -10705,7 +10705,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "Meet the artists",
             "x": 372.5,
@@ -10751,7 +10751,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "Photo corner",
             "x": 798.5,
@@ -10805,7 +10805,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "22:00-",
             "x": 114,
@@ -10814,7 +10814,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "22:45",
             "x": 114,
@@ -10851,7 +10851,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "Gala show",
             "x": 554,
@@ -10878,7 +10878,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "23:00",
             "x": 114,
@@ -10887,7 +10887,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "23:15",
             "x": 114,
@@ -10906,7 +10906,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "Neon Party",
             "x": 372.5,
@@ -10970,7 +10970,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "Chill room",
             "x": 798.5,
@@ -11015,7 +11015,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "00:30-",
             "x": 114,
@@ -11024,7 +11024,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 19px B",
+            "font": "700 19px B",
             "kind": "text",
             "text": "07:00",
             "x": 114,
@@ -11061,7 +11061,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 22px B",
+            "font": "700 22px B",
             "kind": "text",
             "text": "After party",
             "x": 550,
@@ -11132,7 +11132,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 112px H",
+            "font": "700 112px H",
             "kind": "text",
             "text": "SCHEDULE",
             "x": 540,
@@ -11141,7 +11141,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#f0f",
-            "font": "800 64px H",
+            "font": "700 64px H",
             "kind": "text",
             "text": "SATURDAY",
             "x": 540,
@@ -11195,7 +11195,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "10:00",
             "x": 127.5,
@@ -11204,7 +11204,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "10:20",
             "x": 127.5,
@@ -11223,7 +11223,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Footwork",
             "x": 270.5,
@@ -11287,7 +11287,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Spins",
             "x": 435.5,
@@ -11351,7 +11351,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Body",
             "x": 600.5,
@@ -11360,7 +11360,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "movement",
             "x": 600.5,
@@ -11424,7 +11424,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Musical…",
             "x": 765.5,
@@ -11497,7 +11497,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Shines",
             "x": 930.5,
@@ -11542,7 +11542,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "14:00",
             "x": 127.5,
@@ -11561,7 +11561,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Typo slot",
             "x": 394,
@@ -11616,7 +11616,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Zero length",
             "x": 806.5,
@@ -11643,7 +11643,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "15:00-",
             "x": 127.5,
@@ -11652,7 +11652,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "16:00",
             "x": 127.5,
@@ -11689,7 +11689,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Ghost room",
             "x": 538.5,
@@ -11751,7 +11751,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 112px H",
+            "font": "700 112px H",
             "kind": "text",
             "text": "SCHEDULE",
             "x": 540,
@@ -11760,7 +11760,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#f0f",
-            "font": "800 64px H",
+            "font": "700 64px H",
             "kind": "text",
             "text": "SUNDAY",
             "x": 540,
@@ -11832,7 +11832,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "11:00",
             "x": 121,
@@ -11841,7 +11841,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "11:30",
             "x": 121,
@@ -11850,7 +11850,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "11:45",
             "x": 121,
@@ -11859,7 +11859,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "12:15",
             "x": 121,
@@ -11878,7 +11878,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Warm-up",
             "x": 384.5,
@@ -11933,7 +11933,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Shadow",
             "x": 803.5,
@@ -11997,7 +11997,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Combos",
             "x": 384.5,
@@ -12061,7 +12061,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Sensual",
             "x": 803.5,
@@ -12115,7 +12115,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#fff",
-            "font": "800 26px B",
+            "font": "700 26px B",
             "kind": "text",
             "text": "18:00",
             "x": 121,
@@ -12134,7 +12134,7 @@ exports[`schedule poster golden (painted ops) > paints every day unchanged — t
           {
             "align": "center",
             "fill": "#eee",
-            "font": "800 30px B",
+            "font": "700 30px B",
             "kind": "text",
             "text": "Farewell",
             "x": 594,

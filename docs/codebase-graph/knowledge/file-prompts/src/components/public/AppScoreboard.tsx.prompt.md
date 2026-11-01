@@ -6,7 +6,7 @@
   "path": "src/components/public/AppScoreboard.tsx",
   "purpose": "Render the app-mode home scoreboard: top three teams as equal cards (artwork, rank, emblem, name, points), 1st centre; optional competition logo below.",
   "confidence": "verified",
-  "reviewed_hash": "ee3e7f1e11ee",
+  "reviewed_hash": "dc3ab3a64a49",
   "symbols": {
     "AppScoreboard": {
       "purpose": "Equal team cards from a PublicSchedule (CSS order puts 1st in the centre; DOM stays in rank order); extra teams below, then the competition logo; null without teams.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="ee3e7f1e11ee" review_status="verified">
+<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="dc3ab3a64a49" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,6 +48,7 @@ In an installed app the points come through useLiveTeams (src/hooks/public/use-l
 - -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
 - -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
 - -> src/lib/public/image-cdn.ts::imgVariantRecoveryRef (calls, medium)
+- -> src/lib/public/schedule-images.ts::scheduleImage (calls, medium)
 - -> src/lib/public/schedule.ts::rankTeams (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
@@ -55,6 +56,7 @@ In an installed app the points come through useLiveTeams (src/hooks/public/use-l
 - -> src/hooks/public/use-live-scores.ts (imports, medium)
 - -> src/lib/public/festival-style.ts (imports, medium)
 - -> src/lib/public/image-cdn.ts (imports, medium)
+- -> src/lib/public/schedule-images.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)

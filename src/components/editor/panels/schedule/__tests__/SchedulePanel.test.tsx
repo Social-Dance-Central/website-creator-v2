@@ -3,7 +3,7 @@
  * and structural edits, against a real editor store.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "vitest-axe";
 import "vitest-axe/extend-expect";
@@ -313,6 +313,39 @@ describe("SchedulePanel", () => {
       // Changing a setting discards images made with the old one.
       await user.click(screen.getByRole("radio", { name: "Post 1080×1350" }));
       expect(screen.queryByRole("button", { name: "Download FRIDAY" })).not.toBeInTheDocument();
+    });
+
+    it("discards the images when the schedule, the language or the logo change (ARCH-SCHED-9)", async () => {
+      const user = userEvent.setup();
+      const store = makeStore(seeded());
+      renderPanel(store);
+      await user.click(screen.getByRole("button", { name: /Instagram export/ }));
+      const edit = (change: (page: Page) => Page) => {
+        act(() => { store.getState().setPage(change(store.getState().page!)); });
+      };
+      const create = async () => {
+        await user.click(screen.getByRole("button", { name: "Create images" }));
+        expect(await screen.findByRole("button", { name: "Download FRIDAY" })).toBeInTheDocument();
+      };
+      const gone = () => expect(screen.queryByRole("button", { name: "Download FRIDAY" })).not.toBeInTheDocument();
+
+      await create();
+      edit((page) => ({
+        ...page,
+        sections: page.sections?.map((s) => (s.id === "sched" ? { ...s, content: { ...s.content, all_rooms_label: "Main hall" } } : s)),
+      }));
+      gone();
+
+      await create();
+      edit((page) => ({ ...page, default_language: "es" }));
+      gone();
+
+      await create();
+      edit((page) => ({
+        ...page,
+        sections: page.sections?.map((s) => (s.id === "sched" ? { ...s, content: { ...s.content, export_logo: "https://cdn.test/logo.png" } } : s)),
+      }));
+      gone();
     });
 
     it("exports every day by default and uses the saved background", async () => {

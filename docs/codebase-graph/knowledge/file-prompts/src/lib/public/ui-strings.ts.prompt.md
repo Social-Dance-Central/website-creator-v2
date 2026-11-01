@@ -76,6 +76,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - <- src/lib/editor/schedule-poster/model.ts::posterTitle (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::storyTitle (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::usesEnglishPossessive (calls, medium)
+- <- src/lib/public/schedule.ts::toSchedule (calls, medium)
 - <- src/components/public/AppInstallBanner.tsx (imports, medium)
 - <- src/components/public/AppScoreboard.tsx (imports, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
@@ -86,8 +87,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - <- src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
 - <- src/components/public/sections/BlogSection.tsx (imports, medium)
 - <- src/components/public/sections/FormSection.tsx (imports, medium)
-- <- src/components/public/sections/PricingSection.tsx (imports, medium)
-- …and 15 more — query the graph parts for the full list
+- …and 17 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -115,6 +115,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/lib/public/__tests__/reminder-plan.parity.test.ts
 - src/lib/public/__tests__/ui-strings.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

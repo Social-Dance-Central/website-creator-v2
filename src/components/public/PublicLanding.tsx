@@ -220,8 +220,8 @@ export function PublicLanding({
   const scoreTeams = scoreFeatures?.teams === true;
   const scoreMySchedule = scoreFeatures?.mySchedule === true;
   const scoreSchedule = useMemo(
-    () => (scoreTeams ? scheduleFromSections(sections, { teams: true, mySchedule: scoreMySchedule }) : null),
-    [scoreTeams, scoreMySchedule, sections],
+    () => (scoreTeams ? scheduleFromSections(sections, { teams: true, mySchedule: scoreMySchedule, language: currentLanguage }) : null),
+    [scoreTeams, scoreMySchedule, sections, currentLanguage],
   );
 
   if (!page) return null;

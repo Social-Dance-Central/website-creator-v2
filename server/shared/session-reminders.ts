@@ -9,6 +9,11 @@
  *   zone, and the key a bookmark is stored under in the festival project;
  * - the export (`server/worker/services/reminder-plan.ts`), which turns every
  *   session's local day + start time into an instant baked into server.js;
+ * - the schedule reading rules both sides must agree on so a reminder's key matches the
+ *   bookmark the app stored: the positional item id ({@link scheduleItemId}), where a
+ *   session happens ({@link sessionPlaceOf}) and the stock all-rooms label
+ *   ({@link defaultAllRoomsLabel}) — the app's `toSchedule` and the export's reminder plan
+ *   call the same functions (ARCH-SCHED-4);
  * - the festival project's schema (`supabase-app/migrations/0007_session_reminders.sql`,
  *   whose `bookmarks_session_key` CHECK mirrors {@link BOOKMARK_KEY_RE}).
  *
@@ -29,6 +34,54 @@ export const REMINDER_LEAD_MINUTES = 10;
 
 /** Schedule times before this hour belong to the previous festival night (a 01:00 party follows Friday's 22:00 show). */
 export const DAY_ROLLOVER_MINUTES = 6 * 60;
+
+/** `roomId` value for a session that spans every room (parties, shows). */
+export const ALL_ROOMS = "all";
+
+/**
+ * A schedule item's id: the stored one, else positional (`session-3`, the index in the
+ * stored list) for legacy items without one. The app's bookmarks and the reminder
+ * keys are built from it, so there is exactly one implementation.
+ */
+export function scheduleItemId(item: { readonly id?: unknown }, prefix: string, index: number): string {
+  const stored = typeof item.id === "string" ? item.id.trim() : "";
+  return stored || `${prefix}-${String(index)}`;
+}
+
+/** The stock "all rooms" label, per language (the Notifications / festival-app languages; others fall back to English). */
+export const DEFAULT_ALL_ROOMS_LABELS: Readonly<Record<string, string>> = {
+  en: "Main Room",
+  es: "Sala principal",
+  ca: "Sala principal",
+  fr: "Salle principale",
+  de: "Hauptsaal",
+  it: "Sala principale",
+  pt: "Sala principal",
+  nl: "Hoofdzaal",
+};
+
+/** The stock all-rooms label for `lang`: exact, then base subtag ("pt-BR" → "pt"), then English — like ui-strings' `t()`. */
+export function defaultAllRoomsLabel(lang: string | undefined): string {
+  const labels = DEFAULT_ALL_ROOMS_LABELS;
+  if (!lang) return labels.en ?? "";
+  return labels[lang] ?? labels[lang.split("-")[0] ?? ""] ?? labels.en ?? "";
+}
+
+/**
+ * Where a session happens: its location override, else its room's name, else
+ * `allRoomsLabel` (an all-rooms session, or a room that no longer exists). Trimmed.
+ */
+export function sessionPlaceOf(
+  session: { readonly location?: string; readonly roomId?: string },
+  rooms: readonly { readonly id: string; readonly name: string }[],
+  allRoomsLabel: string,
+): string {
+  const location = session.location?.trim();
+  if (location) return location;
+  if (session.roomId === undefined || session.roomId === ALL_ROOMS) return allRoomsLabel;
+  const room = rooms.find((r) => r.id === session.roomId);
+  return room ? room.name.trim() : allRoomsLabel;
+}
 
 /** Most bookmarks one attendee mirrors to the festival project (the schema-1 row cap trigger enforces the same). */
 export const BOOKMARK_SYNC_MAX = 1000;
@@ -125,6 +178,12 @@ function offsetAt(instant: number, timeZone: string): number {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/** Minutes since local midnight at `instant` in `timeZone`. */
+function zonedMinutes(instant: number, timeZone: string): number {
+  const w = wallClock(instant, timeZone);
+  return w.hour * 60 + w.minute;
+}
+
 /** The calendar date (`YYYY-MM-DD`) at `instant` in `timeZone`. */
 export function zonedIsoDate(instant: Date | number, timeZone: string): string {
   const w = wallClock(typeof instant === "number" ? instant : instant.getTime(), timeZone);
@@ -183,4 +242,22 @@ export function sessionStartInstant(dayDate: string | undefined, start: string |
   const minutes = Number(t[1]) * 60 + Number(t[2]);
   const date = minutes < DAY_ROLLOVER_MINUTES ? addDays(dayDate.trim(), 1) : dayDate.trim();
   return zonedTimeToInstant(date, start ?? "", timeZone);
+}
+
+/**
+ * The festival date (`YYYY-MM-DD`) at `instant` — what "today" means for a schedule:
+ * wall-clock times before {@link DAY_ROLLOVER_MINUTES} still belong to the previous
+ * festival night, so 00:30 on Saturday is Friday's night. Read on the wall clock (not
+ * "minus six hours"), so a DST change between midnight and 06:00 cannot shift it.
+ * `timeZone` unset or unknown → the runtime's own zone (the visitor's date).
+ */
+export function festivalDate(instant: Date | number, timeZone?: string): string {
+  const at = typeof instant === "number" ? instant : instant.getTime();
+  if (isValidTimeZone(timeZone)) {
+    const date = zonedIsoDate(at, timeZone);
+    return zonedMinutes(at, timeZone) < DAY_ROLLOVER_MINUTES ? addDays(date, -1) : date;
+  }
+  const d = new Date(at);
+  const date = `${String(d.getFullYear()).padStart(4, "0")}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return d.getHours() * 60 + d.getMinutes() < DAY_ROLLOVER_MINUTES ? addDays(date, -1) : date;
 }

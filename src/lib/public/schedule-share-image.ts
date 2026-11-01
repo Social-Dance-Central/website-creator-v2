@@ -21,6 +21,7 @@
  * layout to the shared painter. Export-safe.
  */
 import {
+  MAX_CANVAS_FONT_WEIGHT,
   POWERED_BY_LOGO,
   canvasFont,
   contain,
@@ -134,12 +135,8 @@ const FOOTER_BASELINE = STORY_SAFE_BOTTOM + 16;
 const SDC_LOGO_BOX = { w: 240, h: 96 };
 
 const font = canvasFont;
-/**
- * Heaviest weight drawn: the exported site only loads the 400–700 faces
- * (google-fonts.ts), so `fonts.load` finds an exact face and the canvas never
- * measures with one face and paints with another.
- */
-const BOLD = 700;
+/** Heaviest weight drawn (see {@link MAX_CANVAS_FONT_WEIGHT}). */
+const BOLD = MAX_CANVAS_FONT_WEIGHT;
 
 export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayout {
   const { theme, images = {} } = input;

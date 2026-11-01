@@ -224,7 +224,7 @@ describe("layoutDayPoster: structure", () => {
     expect(artists?.x).toBe(title?.x);
     expect(artists?.y).toBeGreaterThan(title?.y ?? 0);
     // Artists in a lighter weight than the title.
-    expect(title?.font).toMatch(/^800 /);
+    expect(title?.font).toMatch(/^700 /);
     expect(artists?.font).toMatch(/^500 /);
   });
 

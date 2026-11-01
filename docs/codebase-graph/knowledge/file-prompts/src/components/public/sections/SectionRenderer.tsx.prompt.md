@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/SectionRenderer.tsx",
   "purpose": "Adapt section content and render environment into props for the typed lazy public section components.",
   "confidence": "verified",
-  "reviewed_hash": "3eba5b04e4d6",
+  "reviewed_hash": "6bc8cb146bc2",
   "symbols": {
     "SectionFallback": {
       "purpose": "Suspense skeleton (animate-pulse) shown while lazy chunk loads",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" blast_radius="medium" current_hash="3eba5b04e4d6" review_status="verified">
+<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" blast_radius="medium" current_hash="6bc8cb146bc2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,6 +49,7 @@ The enhanced-gallery overlay label is the first bug those readers surfaced and t
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/app-plugins.ts::enabledPlugins (calls, medium)
 - -> src/components/public/navigation/build-nav-items.ts::pageMenuParentId (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/public/sections/section-loaders.ts (calls, medium)
 - -> src/components/public/sections/section-loaders.ts::warmSectionChunks (calls, medium)
 - -> src/constants/section-types.ts::sectionTypeRenders (calls, medium)
@@ -74,6 +75,7 @@ The enhanced-gallery overlay label is the first bug those readers surfaced and t
 - -> src/lib/public/section-items.ts::toSpamProtection (calls, medium)
 - -> src/lib/public/section-items.ts::toTestimonialItems (calls, medium)
 - -> src/components/public/navigation/build-nav-items.ts (imports, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/sections/section-loaders.ts (imports, medium)
 - -> src/constants/section-types.ts (imports, medium)
 - -> src/lib/public/app-config.ts (imports, medium)
@@ -96,7 +98,7 @@ The enhanced-gallery overlay label is the first bug those readers surfaced and t
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

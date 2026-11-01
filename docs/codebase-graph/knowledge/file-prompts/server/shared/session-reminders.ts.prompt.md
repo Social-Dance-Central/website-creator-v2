@@ -6,7 +6,7 @@
   "path": "server/shared/session-reminders.ts",
   "purpose": "Shares bookmark-reminder rules: 10-minute lead, 06:00 rollover, bookmark keys and Intl-only IANA time-zone math (DST gap → forward, overlap → earlier).",
   "confidence": "docstring",
-  "reviewed_hash": "ff74dcb9a129",
+  "reviewed_hash": "0fc1c49fbc8c",
   "symbols": {
     "formatterFor": {
       "purpose": "Cached en-US Intl.DateTimeFormat (h23, Y-M-D h:m:s) for one time zone; throws RangeError for an unknown zone.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/session-reminders.ts" language="ts" blast_radius="high" current_hash="ff74dcb9a129" review_status="verified">
+<file_context path="server/shared/session-reminders.ts" language="ts" blast_radius="high" current_hash="0fc1c49fbc8c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,6 +41,9 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] scheduleItemId (exported) — A schedule item's id: the stored one, else positional (`session-3`, the index in the stored list) for legacy items without one. [docstring]
+- [fn] defaultAllRoomsLabel (exported) — The stock all-rooms label for `lang`: exact, then base subtag ("pt-BR" → "pt"), then English — like ui-strings' `t()`. [docstring]
+- [fn] sessionPlaceOf (exported) — Where a session happens: its location override, else its room's name, else `allRoomsLabel` (an all-rooms session, or a room that no longer exists). [docstring]
 - [fn] bookmarkKey (exported) — The festival-project key of one bookmarked session, or null when the ids cannot form one. [docstring]
 - [fn] formatterFor — Cached en-US Intl.DateTimeFormat (h23, Y-M-D h:m:s) for one time zone; throws RangeError for an unknown zone. [verified]
 - [fn] isValidTimeZone (exported) — Whether `value` is an IANA time zone this runtime knows (unset, "", or unknown → false). [docstring]
@@ -48,10 +51,12 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 - [fn] wallClock — Wall-clock fields of an instant in a zone via formatToParts (normalises a stray hour 24 to 0). [verified]
 - [fn] offsetAt — The zone's UTC offset at `instant`, in milliseconds (Madrid in summer: +2 h). [docstring]
 - [fn] pad — Two-digit zero padding for date parts. [verified]
+- [fn] zonedMinutes — Minutes since local midnight at `instant` in `timeZone`. [docstring]
 - [fn] zonedIsoDate (exported) — The calendar date (`YYYY-MM-DD`) at `instant` in `timeZone`. [docstring]
 - [fn] zonedTimeToInstant (exported) — The instant (epoch ms) of local `date` (`YYYY-MM-DD`) at `time` (`HH:MM`) in `timeZone`, or null for a malformed date/time or an unknown zone. [docstring]
 - [fn] addDays (exported) — `date` (`YYYY-MM-DD`) plus `days` calendar days. [docstring]
 - [fn] sessionStartInstant (exported) — When a session on festival day `dayDate` starting at `start` (`HH:MM`) begins, as an instant: a start before {@link DAY_ROLLOVER_MINUTES} belongs to that festival night, i.e. [docstring]
+- [fn] festivalDate (exported) — The festival date (`YYYY-MM-DD`) at `instant` — what "today" means for a schedule: wall-clock times before {@link DAY_ROLLOVER_MINUTES} still belong to the previous festival night, so 00:30 on Saturday is Friday's night. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -69,11 +74,13 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 - <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - <- src/lib/public/bookmark-sync.ts::collectLocalBookmarkKeys (calls, medium)
 - <- src/lib/public/schedule.ts::initialDayId (calls, medium)
+- <- src/lib/public/schedule.ts::sessionPlace (calls, medium)
 - <- server/worker/services/reminder-plan.ts (imports, medium)
 - <- src/lib/public/app-config.ts (imports, medium)
 - <- src/lib/public/attendee-api.ts (imports, medium)
 - <- src/lib/public/bookmark-sync.ts (imports, medium)
 - <- src/lib/public/schedule.ts (imports, medium)
+- <- src/lib/public/ui-strings-app.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -103,6 +110,7 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/shared/__tests__/session-reminders.test.ts
+- src/lib/public/__tests__/reminder-plan.parity.test.ts
 - src/lib/public/__tests__/schedule.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

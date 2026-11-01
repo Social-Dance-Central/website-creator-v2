@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule.ts",
   "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content (levels, teams with points, artist photos, display flags) and derive day order, grid rows, columns, labels, the initial day and the level/category filtering.",
   "confidence": "verified",
-  "reviewed_hash": "adf44a38a6dd",
+  "reviewed_hash": "6d941fc9695c",
   "symbols": {
     "isRecord": {
       "purpose": "True for a plain (non-array) object.",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="adf44a38a6dd" review_status="verified">
+<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="6d941fc9695c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -74,7 +74,6 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 - [fn] list — A stored list, or [] for anything that is not an array (raw exported page JSON). [docstring]
 - [fn] points — A finite number from a number or numeric string, else 0. [docstring]
 - [fn] nonEmpty — Trimmed string, or undefined when missing/blank. [verified]
-- [fn] itemId — Item id, falling back to a positional id for legacy items without one. [docstring]
 - [fn] toSchedule (exported) — Normalize a schedule section's stored content with every feature on. [docstring]
 - [fn] scheduleFromContent (exported) — THE way to build a schedule from a Schedule section's stored `content` (any shape — raw exported JSON included). [docstring]
 - [fn] sortMinutes (exported) — Minutes since midnight for `HH:MM`, with pre-06:00 times pushed past midnight. [docstring]
@@ -99,8 +98,7 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 - [fn] rowItemsByRoom (exported) — A row's sessions in room order; the renderer gives each one an equal column (1 = full width, 2 = halves, 3 = thirds). [verified]
 - [fn] rowTime (exported) — A row's time label: the shared full time when every item agrees, else the row's start. [docstring]
 - [fn] sessionPlace (exported) — Where a session happens: its location override, the all-rooms label, or its room. [docstring]
-- [fn] localIsoDate (exported) — Local `YYYY-MM-DD` for a date (not UTC — the festival day is the visitor's day). [docstring]
-- [fn] initialDayId (exported) — The day to open on: today's festival day if there is one, else the first day. [docstring]
+- [fn] initialDayId (exported) — The day to open on. [docstring]
 - [fn] dayTabParts (exported) — Day-tab text: big day-of-month (from `date`) and a short weekday label ("FRI"). [docstring]
 - [fn] scheduleFromSections (exported) — Normalize the page's first Schedule section; { teams: false } drops teams (Teams & scores off). [verified]
 - [fn] artistScale — An artist's photo scale from its stored percent size (default 100, clamped 50–200). [docstring]
@@ -114,9 +112,11 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> server/shared/session-reminders.ts::isValidTimeZone (calls, medium)
-- -> server/shared/session-reminders.ts::zonedIsoDate (calls, medium)
+- -> server/shared/session-reminders.ts::festivalDate (calls, medium)
+- -> server/shared/session-reminders.ts::sessionPlaceOf (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> server/shared/session-reminders.ts (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -212,7 +212,9 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 - src/lib/editor/__tests__/schedule-editing.test.ts
 - src/lib/editor/__tests__/schedule-poster.golden.test.ts
 - src/lib/editor/__tests__/schedule-poster.measure-count.test.ts
+- src/lib/editor/__tests__/schedule-poster.render.test.ts
 - src/lib/editor/__tests__/schedule-poster.test.ts
+- src/lib/public/__tests__/reminder-plan.parity.test.ts
 - src/lib/public/__tests__/schedule-plan.test.ts
 - src/lib/public/__tests__/schedule-share-image.test.ts
 - src/lib/public/__tests__/schedule.test.ts

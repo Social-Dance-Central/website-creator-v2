@@ -9,7 +9,7 @@
  * app name left, the Social Dance Central logo right). Pure; the ops are painted by
  * `renderLayoutToPng`. Editor-only.
  */
-import { canvasFont, contain, wrapText, type CanvasLayout, type CanvasOp } from "@/lib/public/schedule-canvas";
+import { MAX_CANVAS_FONT_WEIGHT, canvasFont, contain, wrapText, type CanvasLayout, type CanvasOp } from "@/lib/public/schedule-canvas";
 import {
   ARTISTS_FONT,
   BAND_FONT,
@@ -94,12 +94,12 @@ export function layoutHeader(input: PosterInput, k: Metrics, geo: PosterGeometry
   const H = lay(input).header;
   const titleText = posterTitle(H.title.trim(), input.language);
   if (titleText) {
-    const title = fit(H.uppercase ? titleText.toUpperCase() : titleText, geo.titleFont, 800);
+    const title = fit(H.uppercase ? titleText.toUpperCase() : titleText, geo.titleFont, MAX_CANVAS_FONT_WEIGHT);
     ops.push({ kind: "text", x: cx, y: y + title.size, text: H.uppercase ? titleText.toUpperCase() : titleText, font: title.f, fill: H.titleColor ?? theme.text, align: "center" });
     y += Math.round(title.size * 1.12) + k.m(6);
   }
   const dayText = H.uppercase ? label.toUpperCase() : label;
-  const day = fit(dayText, H.daySize, 800);
+  const day = fit(dayText, H.daySize, MAX_CANVAS_FONT_WEIGHT);
   if (H.glow) ops.push({ kind: "glow", x: cx, y: y + day.size * 0.6, r: Math.max(220, k.measure(dayText, day.f) * 0.8), color: H.dayColor ?? theme.accent, alpha: 0.45 });
   ops.push({ kind: "text", x: cx, y: y + day.size, text: dayText, font: day.f, fill: H.dayColor ?? theme.accent, align: "center" });
   y += Math.round(day.size * 1.12);

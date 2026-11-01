@@ -129,6 +129,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/shared/__tests__/image-variants.test.ts
+- src/lib/public/__tests__/schedule-images.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

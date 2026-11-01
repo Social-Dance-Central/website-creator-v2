@@ -3,8 +3,8 @@
  * @description The poster's DOM side: loads the layout's Google Fonts into the
  * preview's document (`loadLayoutGoogleFonts`, once per family, bounded wait) and
  * `renderDayPosters`, which loads the images and fonts in that document, lays each
- * selected day out with the real canvas metrics (`layoutDayPoster`) and paints each
- * page to a PNG. Editor-only (loaded on demand from the Schedule tab's Instagram
+ * selected day out ONCE with the real (post-font-load) canvas metrics
+ * (`layoutDayPoster`) and paints exactly those pages to PNGs. Editor-only (loaded on demand from the Schedule tab's Instagram
  * export group).
  */
 import {
@@ -12,8 +12,8 @@ import {
   imageSizes,
   loadImage,
   loadLayoutFonts,
+  paintLayoutToPng,
   readCanvasTheme,
-  renderLayoutToPng,
   resolveCssColor,
   POWERED_BY_LOGO,
 } from "@/lib/public/schedule-canvas";
@@ -97,7 +97,6 @@ export async function renderDayPosters(options: RenderPostersOptions): Promise<P
   if (background) loaded.background = background;
   if (poweredBy) loaded.poweredBy = poweredBy;
   const sizes = imageSizes(loaded);
-  const measure = canvasMeasure(doc);
   const out: PosterImage[] = [];
   for (const day of schedule.days.filter((d) => options.dayIds.includes(d.id))) {
     const input: PosterInput = {
@@ -113,15 +112,14 @@ export async function renderDayPosters(options: RenderPostersOptions): Promise<P
       layout,
       language: options.language,
     };
-    // Load the fonts this day draws with, then lay out with the real metrics.
-    await loadLayoutFonts(doc, layoutDayPoster(input, measure, size).pages.flatMap((p) => p.layout.ops));
-    const { pages } = layoutDayPoster(input, measure, size);
+    // Which fonts this day draws with: a throwaway draft layout (its measurer is never
+    // reused, it may resolve fallback metrics), then load them, then lay out ONCE on a
+    // canvas created after the load. WebKit keeps a context's first resolution of a font
+    // string, so the page count, the labels and the painting all use these metrics.
+    await loadLayoutFonts(doc, layoutDayPoster(input, canvasMeasure(doc), size).pages.flatMap((p) => p.layout.ops));
+    const { pages } = layoutDayPoster(input, canvasMeasure(doc), size);
     for (const page of pages) {
-      const blob = await renderLayoutToPng(
-        doc,
-        (m) => (layoutDayPoster(input, m, size).pages[page.index] ?? page).layout,
-        loaded,
-      );
+      const blob = await paintLayoutToPng(doc, page.layout, loaded);
       out.push({
         dayId: day.id,
         label: page.label,

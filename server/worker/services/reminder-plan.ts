@@ -15,13 +15,18 @@
  * plugin and the My schedule plugin (bookmarks) `ready` — a valid app backend and push
  * key included — and a valid time zone (`remindersReady`, the app's own rule). A session is
  * skipped without a start time, a day with a date, a valid bookmark key, or a page it
- * renders on. Mirrors the public model in `src/lib/public/schedule.ts` (`toSchedule`'s
- * positional ids, `sessionPlace`) — the worker never imports the client tree.
+ * renders on. The ids, the place rule and the stock all-rooms label come from
+ * `@shared/session-reminders` — the SAME functions the app's `toSchedule` / `sessionPlace`
+ * call (the worker never imports the client tree), and `reminder-plan.parity.test.ts`
+ * runs both over the festival fixture.
  */
 import {
   REMINDER_LEAD_MINUTES,
   bookmarkKey,
+  defaultAllRoomsLabel,
   remindersReady,
+  scheduleItemId,
+  sessionPlaceOf,
   sessionStartInstant,
 } from "../../shared/session-reminders.js";
 import { resolveAppPlugins, type AppPluginContext } from "../../shared/app-plugins.js";
@@ -78,8 +83,8 @@ const cut = (value: string, max: number): string => {
   const chars = Array.from(value);
   return chars.length > max ? chars.slice(0, max - 1).join("") + "…" : value;
 };
-/** toSchedule's ids: the stored id, else positional (`session-3`). */
-const itemId = (item: Rec, prefix: string, index: number): string => trimmed(item.id) || `${prefix}-${String(index)}`;
+/** toSchedule's ids: the stored id, else positional (`session-3`) — the shared rule. */
+const itemId = scheduleItemId;
 
 function routeSlug(section: Rec): string | null {
   const owns = section.navigation_mode === "page" || (section.navigation_mode === "hidden" && section.hidden_location === "page");
@@ -116,7 +121,8 @@ export function buildReminderPlan(page: Rec, ctx: AppPluginContext): ReminderPla
   const plan: ReminderPlan = { leadMinutes: REMINDER_LEAD_MINUTES, sessions: [] };
   if (!remindersEnabled(page, ctx)) return plan;
   const timeZone = str(page.app_timezone);
-  const template = startsAtTemplate(trimmed(page.default_language) || undefined);
+  const language = trimmed(page.default_language) || undefined;
+  const template = startsAtTemplate(language);
   // A session without a title is reminded under the app's name (the one identity rule).
   const fallbackTitle = resolveAppIdentity(page).name;
   const sections = (Array.isArray(page.sections) ? page.sections : []).filter(isRecord);
@@ -133,11 +139,12 @@ export function buildReminderPlan(page: Rec, ctx: AppPluginContext): ReminderPla
     (Array.isArray(content.days) ? content.days : []).forEach((day, i) => {
       if (isRecord(day)) dayDates.set(itemId(day, "day", i), trimmed(day.date));
     });
-    const rooms = new Map<string, string>();
+    const rooms: { id: string; name: string }[] = [];
     (Array.isArray(content.rooms) ? content.rooms : []).forEach((room, i) => {
-      if (isRecord(room)) rooms.set(itemId(room, "room", i), str(room.name));
+      if (isRecord(room)) rooms.push({ id: itemId(room, "room", i), name: str(room.name) });
     });
-    const allRooms = trimmed(content.all_rooms_label) || "Main Room";
+    // An unset label reads like the app's: the stock one in the site language.
+    const allRooms = trimmed(content.all_rooms_label) || defaultAllRoomsLabel(language);
 
     (Array.isArray(content.sessions) ? content.sessions : []).forEach((session, i) => {
       if (!isRecord(session)) return;
@@ -145,8 +152,7 @@ export function buildReminderPlan(page: Rec, ctx: AppPluginContext): ReminderPla
       const start = trimmed(session.start);
       const at = key ? sessionStartInstant(dayDates.get(str(session.dayId)), start, timeZone) : null;
       if (!key || at === null) return;
-      const roomId = str(session.roomId);
-      const place = trimmed(session.location) || (rooms.has(roomId) ? (rooms.get(roomId) ?? "").trim() : allRooms);
+      const place = sessionPlaceOf({ location: trimmed(session.location), roomId: str(session.roomId) }, rooms, allRooms);
       const when = template.replace("{time}", start);
       plan.sessions.push({
         key,

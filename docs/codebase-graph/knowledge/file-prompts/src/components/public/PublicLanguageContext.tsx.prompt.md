@@ -69,6 +69,7 @@
 - <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx::SessionDialog (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleTutorial.tsx::ScheduleTutorial (calls, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
+- <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
 - <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
 - <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
 - <- src/components/public/AppInstallBanner.tsx (imports, medium)
@@ -80,8 +81,7 @@
 - <- src/components/public/navigation/AppHeader.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationBell.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
-- <- src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
-- …and 17 more — query the graph parts for the full list
+- …and 19 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -102,6 +102,7 @@
 - shares_data_with <- src/components/public/sections/BlogSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/FormSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/PricingSection.tsx (medium)
+- shares_data_with <- src/components/public/sections/SectionRenderer.tsx (medium)
 - shares_data_with <- src/components/public/sections/SessionListSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/TeamsSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/schedule/ScheduleDayGrid.tsx (medium)

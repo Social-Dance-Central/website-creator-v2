@@ -399,7 +399,7 @@ describe("renderLayoutToPng", () => {
     expect(layoutFor).toHaveBeenCalledTimes(2);
     expect(calls("rect")[0]?.args).toEqual([0, 0, 8, 10]);
     // The painting canvas is released (1x1) once encoded.
-    expect(canvases[1]).toMatchObject({ width: 1, height: 1 });
+    expect(canvases.at(-1)).toMatchObject({ width: 1, height: 1 });
   });
 
   it("rejects when the canvas cannot be encoded", async () => {

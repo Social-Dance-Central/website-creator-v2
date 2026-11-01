@@ -7,6 +7,7 @@
  */
 import { teamColor, glow, neonGlowStyle } from "@/lib/public/festival-style";
 import { t } from "@/lib/public/ui-strings";
+import { scheduleImage } from "@/lib/public/schedule-images";
 import { usePublicLanguageCode } from "../PublicLanguageContext";
 import {
   sessionDayLabel,
@@ -42,9 +43,11 @@ export default function TeamsSection({ schedule, showSessions }: TeamsSectionPro
             style={{ borderColor: color, boxShadow: schedule.teamGlow ? glow(color, 28, 25) : undefined }}
           >
             {team.background && (
-              <div
-                className="absolute inset-0 bg-cover bg-center"
-                style={{ backgroundImage: `url(${team.background})` }}
+              <img
+                {...scheduleImage(team.background, "teamBackground")}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover object-center"
+                loading="lazy"
                 aria-hidden
               />
             )}
@@ -53,7 +56,7 @@ export default function TeamsSection({ schedule, showSessions }: TeamsSectionPro
             <div className="relative z-10 flex flex-col items-center px-5 pb-6 pt-6 text-center">
               {team.emblem && (
                 <img
-                  src={team.emblem}
+                  {...scheduleImage(team.emblem, "emblem")}
                   alt=""
                   className={schedule.teamGlow ? "h-40 w-auto animate-neon-pulse" : "h-40 w-auto"}
                   style={schedule.teamGlow ? neonGlowStyle(color) : undefined}
@@ -62,7 +65,7 @@ export default function TeamsSection({ schedule, showSessions }: TeamsSectionPro
               {team.logo ? (
                 <>
                   <h2 className="sr-only">{team.fullName}</h2>
-                  <img src={team.logo} alt={team.fullName} className="mt-4 w-full max-w-[16rem]" />
+                  <img {...scheduleImage(team.logo, "teamLogo")} alt={team.fullName} className="mt-4 w-full max-w-[16rem]" />
                 </>
               ) : (
                 <h2

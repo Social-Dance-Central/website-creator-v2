@@ -385,6 +385,7 @@ one-sided edit fails the tests instead of failing in production. Change both hal
 | Wristband id alphabet and check character | `src/lib/public/wristband-id.ts`, the SQL `CHECK` constraints in `supabase-app/`, and `server/worker/templates/server/wristband-profile.mjs` | `src/lib/public/__tests__/wristband-id.sql-parity.test.ts` |
 | `setup.sql` | `supabase-app/migrations/*.sql` and the generated `supabase-app/setup.sql` | CI `node scripts/build-app-setup-sql.mjs --check`, `scripts/__tests__/app-setup-sql.test.ts` |
 | Exported `server.js` | typed template modules in `server/worker/templates/server/*.mjs`, joined by `assembleServerTemplate()` | `server-js-snapshot.test.ts`, `express-server.runtime.test.ts` |
+| Schedule reading rules: positional item ids, where a session happens, the stock all-rooms label | One implementation in `server/shared/session-reminders.ts` (`scheduleItemId`, `sessionPlaceOf`, `DEFAULT_ALL_ROOMS_LABELS`) used by the app model (`src/lib/public/schedule.ts`, `ui-strings-app.ts`) and the export's reminder plan (`server/worker/services/reminder-plan.ts`). Reminder keys must equal the bookmark keys the app stores | `src/lib/public/__tests__/reminder-plan.parity.test.ts` (both sides over the festival fixture, every language) |
 | Shared modules shipped in exports | `EXPORT_SHARED_MODULES` in `eslint.config.js` and `EXPORT_MANIFEST.sharedRegistryFiles` | `server/worker/config/__tests__/export-shared-allowlist.test.ts` |
 
 **Bumping the festival app backend (`supabase-app/`) schema** is a fixed sequence. Skip a step and the

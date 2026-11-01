@@ -22,6 +22,7 @@ import {
 } from "@/lib/public/schedule";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { tf } from "@/lib/public/ui-strings";
+import { scheduleImage } from "@/lib/public/schedule-images";
 import { HEADING_FONT, READABLE_SHADOW } from "./schedule-style";
 
 /** Uncoloured tag background: translucent ink on category cards; on team cards (artwork
@@ -63,7 +64,7 @@ function HalfBodyPhoto({ artist }: { artist: PublicScheduleArtist }) {
   return (
     <div data-artist-photo={artist.id} className="relative h-full min-w-0 flex-1 overflow-hidden">
       <img
-        src={artist.photo}
+        {...scheduleImage(artist.photo, "artistCard")}
         alt={artist.name}
         loading="lazy"
         className="absolute left-1/2 top-0 w-auto max-w-none -translate-x-1/2"
@@ -136,9 +137,11 @@ export function SessionCard({ session, photos, colour, category, level, team, te
       }}
     >
       {team?.background && (
-        <div
-          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-35"
-          style={{ backgroundImage: `url(${team.background})` }}
+        <img
+          {...scheduleImage(team.background, "teamBackgroundSmall")}
+          alt=""
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-35"
+          loading="lazy"
           aria-hidden
         />
       )}
@@ -195,7 +198,7 @@ export function SessionCard({ session, photos, colour, category, level, team, te
         {photos.length > 0
           ? photos.map((artist) => <HalfBodyPhoto key={artist.id} artist={artist} />)
           : team?.emblem && (
-            <img src={team.emblem} alt={tf("scheduleEmblem", lang, { team: team.fullName })} className="max-h-full w-auto object-contain" loading="lazy" />
+            <img {...scheduleImage(team.emblem, "emblem")} alt={tf("scheduleEmblem", lang, { team: team.fullName })} className="max-h-full w-auto object-contain" loading="lazy" />
           )}
       </div>
     </button>

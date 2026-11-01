@@ -54,12 +54,26 @@ describe("TeamsSection", () => {
     const { unmount } = render(<TeamsSection schedule={schedule} showSessions />);
     const plain = document.querySelector('[data-team="pir"]') as HTMLElement;
     expect(plain.style.boxShadow).toBe("");
-    expect(plain.querySelector("img")).not.toHaveClass("animate-neon-pulse");
+    expect(plain.querySelector("img.h-40")).not.toHaveClass("animate-neon-pulse");
     unmount();
     render(<TeamsSection schedule={{ ...schedule, teamGlow: true }} showSessions />);
     const glowing = document.querySelector('[data-team="pir"]') as HTMLElement;
     expect(glowing.style.boxShadow).toContain("color-mix");
-    expect(glowing.querySelector("img")).toHaveClass("animate-neon-pulse");
+    expect(glowing.querySelector("img.h-40")).toHaveClass("animate-neon-pulse");
+  });
+
+  it("shows the team art from the media CDN's resized variants, not the original uploads (ARCH-SCHED-5)", () => {
+    const cdn = "https://media.socialdancecentral.com/teams";
+    const onCdn = toSchedule({
+      teams: [{ id: "pir", name: "Piroufae", emblem: `${cdn}/emblem.png`, logo: `${cdn}/logo.png`, background: `${cdn}/bg.jpg` }],
+    });
+    render(<TeamsSection schedule={onCdn} showSessions={false} />);
+    const srcs = [...document.querySelectorAll<HTMLImageElement>('[data-team="pir"] img')].map((img) => img.getAttribute("src"));
+    expect(srcs).toHaveLength(3);
+    for (const src of srcs) {
+      expect(src).toContain("__w");
+      expect(src?.endsWith(".webp")).toBe(true);
+    }
   });
 
   it("renders an empty state without teams", () => {
