@@ -10,7 +10,9 @@
 import { canvasFont, type CanvasLayout, type CanvasTheme, type ImageSize, type MeasureText } from "@/lib/public/schedule-canvas";
 import { DEFAULT_POSTER_LAYOUT, type PosterLayout } from "../poster-layout";
 import { sanitizeFontFamily } from "@/lib/public/google-fonts";
-import { t } from "@/lib/public/ui-strings";
+// Aliased: the editor i18next extractor collects every `t(...)` call under src/lib/editor
+// as an editor-catalog key; these are public ui-strings keys, not editor ones.
+import { t as uiT } from "@/lib/public/ui-strings";
 import {
   type PublicSchedule,
   type PublicScheduleCategory,
@@ -108,8 +110,8 @@ export function posterDate(iso: string | undefined, language = "en"): string {
  */
 export function posterTitle(title: string, language = "en"): string {
   if (title !== DEFAULT_POSTER_LAYOUT.header.title) return title;
-  const translated = t("posterTitle", language);
-  return translated === t("posterTitle", "en") ? title : translated.toUpperCase();
+  const translated = uiT("posterTitle", language);
+  return translated === uiT("posterTitle", "en") ? title : translated.toUpperCase();
 }
 
 /** The band group a session belongs to (its category's group label), if the layout has one. */
