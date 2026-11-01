@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend used by /manage: organizer email-code sign-in (GoTrue REST), stored session with refresh, and attendee CRUD/wristband attach over PostgREST with the public anon key.",
   "confidence": "verified",
-  "reviewed_hash": "886d76c3f8b7",
+  "reviewed_hash": "a355c0b836f6",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="886d76c3f8b7" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="a355c0b836f6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -103,7 +103,9 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - <- src/components/public/manage/SignIn.tsx (imports, medium)
 - <- src/components/public/manage/Workspace.tsx (imports, medium)
 - <- src/hooks/public/use-organizer-session.ts (imports, medium)
+- <- src/lib/public/manage-errors.ts (imports, medium)
 - <- src/pages/DevManagePreview.tsx (imports, medium)
+- <- src/components/public/manage/AttendeeForm.tsx::AttendeeForm (instantiates, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -129,6 +131,7 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.refetch.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
 - src/components/public/manage/__tests__/ManageApp.test.tsx
+- src/lib/public/__tests__/manage-errors.test.ts
 - src/lib/public/__tests__/organizer-api.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

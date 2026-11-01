@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/AttendeeForm.tsx",
   "purpose": "Create/edit form of one attendee (name, ticket, email, wristband, instagram, notes) with delete; the public/private profile state is read-only (never sent by organizers).",
   "confidence": "heuristic",
-  "reviewed_hash": "9b76c3284a24",
+  "reviewed_hash": "fe189ac0eb92",
   "symbols": {
     "AttendeeForm": {
       "purpose": "Validates the wristband code locally, saves or deletes through the organizer API.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeeForm.tsx" language="tsx" blast_radius="medium" current_hash="9b76c3284a24" review_status="verified">
+<file_context path="src/components/public/manage/AttendeeForm.tsx" language="tsx" blast_radius="medium" current_hash="fe189ac0eb92" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,12 +34,15 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/public/manage/manage-ui.ts::describe (calls, medium)
+- -> src/components/public/manage/ErrorNotice.tsx::ErrorNotice (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/lib/public/wristband-id.ts::parseWristbandScan (calls, medium)
+- -> src/components/public/manage/ErrorNotice.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 - -> src/lib/public/wristband-id.ts (imports, medium)
+- -> src/lib/public/organizer-api.ts::OrganizerApiError (instantiates, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

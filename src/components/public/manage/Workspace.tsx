@@ -8,19 +8,21 @@ import { useCallback, useEffect, useState } from "react";
 import { ScanLine, Users } from "lucide-react";
 import type { Attendee, OrganizerApi, OrganizerSession } from "@/lib/public/organizer-api";
 import { AttendeesPanel } from "./AttendeesPanel";
+import { ErrorNotice } from "./ErrorNotice";
 import { ScanPanel } from "./ScanPanel";
-import { describe } from "./manage-ui";
+import { useManageText } from "./manage-ui";
 
 type Tab = "scan" | "attendees";
 
 /** Signed-in: the attendee list (loaded once) shared by the Scan and Attendees tabs. */
 export function Workspace({ api, session }: { api: OrganizerApi; session: OrganizerSession }) {
+  const text = useManageText();
   const [tab, setTab] = useState<Tab>("scan");
   const [attendees, setAttendees] = useState<Attendee[] | null>(null);
   // Codes generated in the editor's Notifications tab (schema 4). Empty when none
   // were generated, or on a project without the registry: then nothing is flagged.
   const [registered, setRegistered] = useState<ReadonlySet<string>>(new Set());
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<unknown>(null);
   const [loading, setLoading] = useState(false);
 
   const reload = useCallback(async () => {
@@ -31,7 +33,7 @@ export function Workspace({ api, session }: { api: OrganizerApi; session: Organi
       setAttendees(list);
       setRegistered(new Set(codes.map((c) => c.id)));
     } catch (err) {
-      setLoadError(describe(err));
+      setLoadError(err);
     } finally {
       setLoading(false);
     }
@@ -55,11 +57,11 @@ export function Workspace({ api, session }: { api: OrganizerApi; session: Organi
 
   return (
     <>
-      <nav className="mb-4 grid grid-cols-2 gap-2 rounded-full border border-border p-1" aria-label="Manage sections">
+      <nav className="mb-4 grid grid-cols-2 gap-2 rounded-full border border-border p-1" aria-label={text("sections")}>
         {(
           [
-            ["scan", "Scan", ScanLine],
-            ["attendees", "Attendees", Users],
+            ["scan", text("tabScan"), ScanLine],
+            ["attendees", text("tabAttendees"), Users],
           ] as const
         ).map(([id, label, Icon]) => (
           <button
@@ -76,23 +78,26 @@ export function Workspace({ api, session }: { api: OrganizerApi; session: Organi
           </button>
         ))}
       </nav>
-      {loadError && (
-        <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
-          <span>{loadError}</span>
-          <button
-            type="button"
-            onClick={() => {
-              void reload();
-            }}
-            className="font-semibold underline"
-          >
-            Retry
-          </button>
-        </div>
+      {loadError !== null && (
+        <ErrorNotice
+          error={loadError}
+          className="mb-4 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700"
+          action={
+            <button
+              type="button"
+              onClick={() => {
+                void reload();
+              }}
+              className="font-semibold underline"
+            >
+              {text("retry")}
+            </button>
+          }
+        />
       )}
-      {attendees && attendees.length === 0 && !loading && !loadError && (
+      {attendees && attendees.length === 0 && !loading && loadError === null && (
         <p className="mb-4 rounded-xl border border-border bg-card px-3 py-2 text-sm text-muted-foreground">
-          No attendees yet. If you expected some, check that {session.email} is listed as an organizer.
+          {text("noAttendeesYet", { email: session.email })}
         </p>
       )}
       {tab === "scan" ? (

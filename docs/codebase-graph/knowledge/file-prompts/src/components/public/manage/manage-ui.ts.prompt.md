@@ -4,20 +4,20 @@
 ```json
 {
   "path": "src/components/public/manage/manage-ui.ts",
-  "purpose": "Shared bits of the /manage screens: control class strings, error text helper and attendee search predicate.",
+  "purpose": "Shared bits of the /manage screens: control class strings, the translator hook bound to the site language and the attendee search predicate.",
   "confidence": "heuristic",
-  "reviewed_hash": "bffd8a8c6be4",
+  "reviewed_hash": "30eb2a4f7120",
   "symbols": {
-    "describe": {
-      "purpose": "Human message for an error (OrganizerApiError message or fallback).",
-      "confidence": "verified"
-    },
     "ghostButton": {
       "purpose": "Tailwind classes of the outlined button.",
       "confidence": "verified"
     },
     "inputClass": {
       "purpose": "Tailwind classes of text inputs.",
+      "confidence": "verified"
+    },
+    "ManageText": {
+      "purpose": "Type of the text() translator function.",
       "confidence": "verified"
     },
     "matches": {
@@ -27,6 +27,10 @@
     "primaryButton": {
       "purpose": "Tailwind classes of the primary button.",
       "confidence": "verified"
+    },
+    "useManageText": {
+      "purpose": "Hook returning text(key, vars) in the site language (English outside a provider).",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -35,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="bffd8a8c6be4" review_status="verified">
+<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="30eb2a4f7120" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,13 +48,17 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] describe (exported) — Human message for an error (OrganizerApiError message or fallback). [verified]
+- [fn] useManageText (exported) — Hook returning text(key, vars) in the site language (English outside a provider). [verified]
 - [fn] matches (exported) — Case-insensitive search over name, ticket, email and wristband. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
+- -> src/lib/public/manage-strings.ts::tm (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- -> src/lib/public/manage-strings.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -60,14 +68,26 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/manage/AttendeeForm.tsx::AttendeeForm (calls, medium)
 - <- src/components/public/manage/AttendeesPanel.tsx::AttendeesPanel (calls, medium)
+- <- src/components/public/manage/ErrorNotice.tsx::ErrorNotice (calls, medium)
+- <- src/components/public/manage/ManageApp.tsx::ManageScreen (calls, medium)
+- <- src/components/public/manage/ManageLayout.tsx::ManageLayout (calls, medium)
+- <- src/components/public/manage/NoBackend.tsx::NoBackend (calls, medium)
+- <- src/components/public/manage/QrScannerView.tsx::QrScannerView (calls, medium)
 - <- src/components/public/manage/ScanAttach.tsx::ScanAttach (calls, medium)
+- <- src/components/public/manage/ScanPanel.tsx::ScanPanel (calls, medium)
+- <- src/components/public/manage/ScanResult.tsx::ScanResult (calls, medium)
 - <- src/components/public/manage/SignIn.tsx::SignIn (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
 - <- src/components/public/manage/AttendeeForm.tsx (imports, medium)
 - <- src/components/public/manage/AttendeesPanel.tsx (imports, medium)
+- <- src/components/public/manage/ErrorNotice.tsx (imports, medium)
+- <- src/components/public/manage/ManageApp.tsx (imports, medium)
 - <- src/components/public/manage/ManageLayout.tsx (imports, medium)
+- <- src/components/public/manage/NoBackend.tsx (imports, medium)
+- <- src/components/public/manage/QrScannerView.tsx (imports, medium)
 - <- src/components/public/manage/ScanAttach.tsx (imports, medium)
 - <- src/components/public/manage/ScanPanel.tsx (imports, medium)
+- <- src/components/public/manage/ScanResult.tsx (imports, medium)
 - <- src/components/public/manage/SignIn.tsx (imports, medium)
 - <- src/components/public/manage/Workspace.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -75,7 +95,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/ScanPanel.tsx",
   "purpose": "Scan tab: camera started from a tap plus a manual wristband-code box; resolves a scan locally against the loaded list into attached/new/unknown.",
   "confidence": "heuristic",
-  "reviewed_hash": "eeecadd8eaca",
+  "reviewed_hash": "ee857f64342e",
   "symbols": {
     "ScanPanel": {
       "purpose": "Holds the scan state and opens the result sheet; pauses the camera while it is open.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ScanPanel.tsx" language="tsx" blast_radius="medium" current_hash="eeecadd8eaca" review_status="verified">
+<file_context path="src/components/public/manage/ScanPanel.tsx" language="tsx" blast_radius="medium" current_hash="ee857f64342e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,6 +34,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/components/public/manage/QrScannerView.tsx::QrScannerView (calls, medium)
 - -> src/components/public/manage/ScanResult.tsx::ScanResult (calls, medium)
 - -> src/lib/public/wristband-id.ts::parseWristbandScan (calls, medium)

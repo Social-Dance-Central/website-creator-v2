@@ -10,7 +10,7 @@ import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { buildThemeVars } from "@/lib/public/theme-vars";
 import type { OrganizerSession } from "@/lib/public/organizer-api";
 import type { Page } from "@/types";
-import { ghostButton } from "./manage-ui";
+import { ghostButton, useManageText } from "./manage-ui";
 
 export function ManageLayout({
   page,
@@ -24,6 +24,7 @@ export function ManageLayout({
   onSignOut: () => void;
   children: ReactNode;
 }) {
+  const text = useManageText();
   const colors = useEffectiveColors(page);
   const appName = page.app_name || page.title || "App";
   const themeStyle = useMemo(
@@ -36,12 +37,12 @@ export function ManageLayout({
       <div className="mx-auto flex min-h-screen w-full max-w-lg flex-col px-4 pb-8 pt-[max(16px,env(safe-area-inset-top))]">
         <header className="mb-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">Manage</p>
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">{text("manageEyebrow")}</p>
             <h1 className="truncate text-xl font-bold">{appName}</h1>
           </div>
           {session && (
-            <button type="button" onClick={onSignOut} className={ghostButton} aria-label={`Sign out ${session.email}`}>
-              <LogOut className="h-4 w-4" aria-hidden="true" /> Sign out
+            <button type="button" onClick={onSignOut} className={ghostButton} aria-label={text("signOutAs", { email: session.email })}>
+              <LogOut className="h-4 w-4" aria-hidden="true" /> {text("signOut")}
             </button>
           )}
         </header>

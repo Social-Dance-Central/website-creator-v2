@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/AttendeesPanel.tsx",
   "purpose": "Attendees tab: searchable attendee list with reload and add, opening the edit form.",
   "confidence": "heuristic",
-  "reviewed_hash": "83ca6fef21f2",
+  "reviewed_hash": "e3e6983b7ba2",
   "symbols": {
     "AttendeesPanel": {
       "purpose": "List, search and counts; switches to AttendeeForm for edit or add.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeesPanel.tsx" language="tsx" blast_radius="medium" current_hash="83ca6fef21f2" review_status="verified">
+<file_context path="src/components/public/manage/AttendeesPanel.tsx" language="tsx" blast_radius="medium" current_hash="e3e6983b7ba2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,6 +36,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/manage/AttendeeForm.tsx::AttendeeForm (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::matches (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/components/public/manage/AttendeeForm.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)

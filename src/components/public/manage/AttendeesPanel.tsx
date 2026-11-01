@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { RefreshCw, Search, UserPlus } from "lucide-react";
 import type { Attendee, OrganizerApi } from "@/lib/public/organizer-api";
 import { AttendeeForm } from "./AttendeeForm";
-import { ghostButton, inputClass, matches, primaryButton } from "./manage-ui";
+import { ghostButton, inputClass, matches, primaryButton, useManageText } from "./manage-ui";
 
 export function AttendeesPanel({
   api,
@@ -24,6 +24,7 @@ export function AttendeesPanel({
   onSaved: (row: Attendee) => void;
   onRemoved: (id: string) => void;
 }) {
+  const text = useManageText();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Attendee | null>(null);
   const [adding, setAdding] = useState(false);
@@ -68,12 +69,12 @@ export function AttendeesPanel({
             onChange={(e) => {
               setQuery(e.target.value);
             }}
-            placeholder="Search name, ticket, email, wristband"
-            aria-label="Search attendees"
+            placeholder={text("searchAttendeesPlaceholder")}
+            aria-label={text("searchAttendees")}
             className={`${inputClass} pl-9`}
           />
         </div>
-        <button type="button" onClick={onReload} className={ghostButton} aria-label="Reload attendees" disabled={loading}>
+        <button type="button" onClick={onReload} className={ghostButton} aria-label={text("reloadAttendees")} disabled={loading}>
           <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
         </button>
         <button
@@ -83,14 +84,10 @@ export function AttendeesPanel({
           }}
           className={primaryButton}
         >
-          <UserPlus className="h-4 w-4" aria-hidden="true" /> Add
+          <UserPlus className="h-4 w-4" aria-hidden="true" /> {text("add")}
         </button>
       </div>
-      {attendees && (
-        <p className="text-xs text-muted-foreground">
-          {attendees.length} attendees · {withBand} with a wristband
-        </p>
-      )}
+      {attendees && <p className="text-xs text-muted-foreground">{text("attendeeCount", { count: attendees.length, withBand })}</p>}
       <ul className="divide-y divide-border rounded-2xl border border-border bg-card text-card-foreground">
         {rows.map((a) => (
           <li key={a.id}>
@@ -104,18 +101,18 @@ export function AttendeesPanel({
               <span className="min-w-0">
                 <span className="block truncate font-medium">{a.name}</span>
                 <span className="block truncate text-xs text-muted-foreground">
-                  {[a.ticket_id && `Ticket ${a.ticket_id}`, a.email].filter(Boolean).join(" · ") || "No ticket"}
+                  {[a.ticket_id && text("ticketNumber", { ticket: a.ticket_id }), a.email].filter(Boolean).join(" · ") || text("noTicket")}
                 </span>
               </span>
               {a.wristband_id ? (
                 <span className="shrink-0 rounded-full bg-green-100 px-2 py-0.5 font-mono text-xs text-green-800">{a.wristband_id}</span>
               ) : (
-                <span className="shrink-0 text-xs text-muted-foreground">no wristband</span>
+                <span className="shrink-0 text-xs text-muted-foreground">{text("noWristband")}</span>
               )}
             </button>
           </li>
         ))}
-        {rows.length === 0 && <li className="px-3 py-3 text-sm text-muted-foreground">{attendees ? "No attendees match." : loading ? "Loading…" : ""}</li>}
+        {rows.length === 0 && <li className="px-3 py-3 text-sm text-muted-foreground">{attendees ? text("noAttendeesMatch") : loading ? text("loading") : ""}</li>}
       </ul>
     </div>
   );

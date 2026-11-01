@@ -1,0 +1,262 @@
+/**
+ * @file manage-strings.ts
+ * @description Built-in translations of the `/manage` (organizer) screens, in
+ * the same shape and with the same fallback as ./ui-strings.ts: keyed by string
+ * key, then ISO 639-1 language code; `tm()` falls back to English when a
+ * language (or a key for it) is missing, so any site language is safe. Kept in
+ * its own module so the organizer screens' ~100 strings do not bloat the
+ * strings every public page ships. `{name}` placeholders are filled from `vars`.
+ *
+ * Covers en, es and ca; add a language by adding its code to the keys below.
+ * The friendly error texts (`err*`) are chosen by ./manage-errors.ts.
+ * Export-safe.
+ */
+
+type LangTable = { en: string } & Record<string, string>;
+
+const MANAGE_STRINGS = {
+  // Shell
+  manageEyebrow: { en: "Manage", es: "Gestión", ca: "Gestió" },
+  loading: { en: "Loading…", es: "Cargando…", ca: "Carregant…" },
+  signOut: { en: "Sign out", es: "Cerrar sesión", ca: "Tanca la sessió" },
+  signOutAs: { en: "Sign out {email}", es: "Cerrar la sesión de {email}", ca: "Tanca la sessió de {email}" },
+  noBackendTitle: { en: "This app has no backend yet.", es: "Esta app aún no tiene backend.", ca: "Aquesta app encara no té backend." },
+  noBackendBody: {
+    en: "An admin sets it up in the editor under Admin → App backend, then publishes the app again.",
+    es: "Un administrador lo configura en el editor, en Admin → App backend, y vuelve a publicar la app.",
+    ca: "Un administrador ho configura a l'editor, a Admin → App backend, i torna a publicar l'app.",
+  },
+  // Sign-in
+  signInTitle: { en: "Organizer sign-in", es: "Acceso de organizadores", ca: "Accés d'organitzadors" },
+  signInIntro: { en: "We will email you a one-time code.", es: "Te enviaremos un código de un solo uso por correo.", ca: "Et enviarem un codi d'un sol ús per correu." },
+  email: { en: "Email", es: "Correo electrónico", ca: "Correu electrònic" },
+  codeSentTo: { en: "Enter the code we sent to {email}.", es: "Introduce el código que enviamos a {email}.", ca: "Introdueix el codi que hem enviat a {email}." },
+  linkInsteadOfCode: {
+    en: "Got a link instead of a code? Ask a Social Dance Central admin to update the festival's Magic Link and Confirm signup email templates. The link won't sign you in here.",
+    es: "¿Te ha llegado un enlace en vez de un código? Pide a un administrador de Social Dance Central que actualice las plantillas de correo Magic Link y Confirm signup del festival. El enlace no te da acceso aquí.",
+    ca: "T'ha arribat un enllaç en lloc d'un codi? Demana a un administrador de Social Dance Central que actualitzi les plantilles de correu Magic Link i Confirm signup del festival. L'enllaç no et dona accés aquí.",
+  },
+  code: { en: "Code", es: "Código", ca: "Codi" },
+  sendCode: { en: "Send code", es: "Enviar código", ca: "Envia el codi" },
+  signIn: { en: "Sign in", es: "Entrar", ca: "Entra" },
+  changeEmail: { en: "Change email", es: "Cambiar correo", ca: "Canvia el correu" },
+  // Workspace
+  sections: { en: "Manage sections", es: "Secciones de gestión", ca: "Seccions de gestió" },
+  tabScan: { en: "Scan", es: "Escanear", ca: "Escaneja" },
+  tabAttendees: { en: "Attendees", es: "Asistentes", ca: "Assistents" },
+  retry: { en: "Retry", es: "Reintentar", ca: "Reintenta" },
+  noAttendeesYet: {
+    en: "No attendees yet. If you expected some, check that {email} is listed as an organizer.",
+    es: "Aún no hay asistentes. Si esperabas verlos, comprueba que {email} figure como organizador.",
+    ca: "Encara no hi ha assistents. Si els esperaves, comprova que {email} figuri com a organitzador.",
+  },
+  // Scan
+  startCamera: { en: "Start camera", es: "Activar la cámara", ca: "Activa la càmera" },
+  pointAtQr: {
+    en: "Point it at the QR code on the wristband.",
+    es: "Apúntala al código QR de la pulsera.",
+    ca: "Apunta-la al codi QR de la polsera.",
+  },
+  manualPlaceholder: { en: "Or type the wristband code", es: "O escribe el código de la pulsera", ca: "O escriu el codi de la polsera" },
+  wristbandCode: { en: "Wristband code", es: "Código de la pulsera", ca: "Codi de la polsera" },
+  lookUp: { en: "Look up", es: "Buscar", ca: "Cerca" },
+  notWristband: { en: "Not a wristband code", es: "No es un código de pulsera", ca: "No és un codi de polsera" },
+  wristbandAttached: { en: "Wristband attached", es: "Pulsera asignada", ca: "Polsera assignada" },
+  wristbandAlreadyAttached: { en: "Wristband already attached", es: "Pulsera ya asignada", ca: "Polsera ja assignada" },
+  ticketNumber: { en: "Ticket {ticket}", es: "Entrada {ticket}", ca: "Entrada {ticket}" },
+  newWristband: { en: "New wristband {id}", es: "Pulsera nueva {id}", ca: "Polsera nova {id}" },
+  unregisteredWarning: {
+    en: "This code isn't from any of your printed batches. Check the wristband before attaching it.",
+    es: "Este código no es de ninguno de tus lotes impresos. Revisa la pulsera antes de asignarla.",
+    ca: "Aquest codi no és de cap dels teus lots impresos. Revisa la polsera abans d'assignar-la.",
+  },
+  whoWearing: { en: "Who is wearing it?", es: "¿Quién la lleva?", ca: "Qui la porta?" },
+  close: { en: "Close", es: "Cerrar", ca: "Tanca" },
+  findAttendeePlaceholder: { en: "Name, ticket or email", es: "Nombre, entrada o correo", ca: "Nom, entrada o correu" },
+  findAttendee: { en: "Find attendee", es: "Buscar asistente", ca: "Cerca un assistent" },
+  hasWristband: { en: "has {id}", es: "tiene {id}", ca: "té {id}" },
+  attach: { en: "Attach", es: "Asignar", ca: "Assigna" },
+  noTicket: { en: "No ticket", es: "Sin entrada", ca: "Sense entrada" },
+  noMatchingAttendee: { en: "No matching attendee.", es: "Ningún asistente coincide.", ca: "Cap assistent coincideix." },
+  newAttendee: { en: "New attendee", es: "Asistente nuevo", ca: "Assistent nou" },
+  name: { en: "Name", es: "Nombre", ca: "Nom" },
+  ticketId: { en: "Ticket id", es: "Id de entrada", ca: "Id d'entrada" },
+  ticketIdOptional: { en: "Ticket id (optional)", es: "Id de entrada (opcional)", ca: "Id d'entrada (opcional)" },
+  addAndAttach: { en: "Add and attach", es: "Añadir y asignar", ca: "Afegeix i assigna" },
+  back: { en: "Back", es: "Volver", ca: "Enrere" },
+  // Camera
+  camera: { en: "Camera", es: "Cámara", ca: "Càmera" },
+  startingCamera: { en: "Starting camera…", es: "Iniciando la cámara…", ca: "Iniciant la càmera…" },
+  tryAgain: { en: "Try again", es: "Reintentar", ca: "Torna-ho a provar" },
+  torchOn: { en: "Turn the torch on", es: "Encender la linterna", ca: "Encén la llanterna" },
+  torchOff: { en: "Turn the torch off", es: "Apagar la linterna", ca: "Apaga la llanterna" },
+  fastScan: { en: "Fast scan", es: "Escaneo rápido", ca: "Escaneig ràpid" },
+  scanEngine: { en: "Scan", es: "Escaneo", ca: "Escaneig" },
+  cameraDenied: {
+    en: "Camera access was refused. Allow the camera for this site and try again.",
+    es: "Se ha rechazado el acceso a la cámara. Permite la cámara para este sitio y vuelve a intentarlo.",
+    ca: "S'ha rebutjat l'accés a la càmera. Permet la càmera per a aquest lloc i torna-ho a provar.",
+  },
+  cameraNotFound: { en: "No camera was found on this device.", es: "No se ha encontrado ninguna cámara en este dispositivo.", ca: "No s'ha trobat cap càmera en aquest dispositiu." },
+  cameraInUse: {
+    en: "The camera is busy in another app. Close it and try again.",
+    es: "La cámara está ocupada en otra app. Ciérrala y vuelve a intentarlo.",
+    ca: "La càmera està ocupada en una altra app. Tanca-la i torna-ho a provar.",
+  },
+  cameraUnsupported: {
+    en: "This browser cannot use the camera. Open the app in Safari or Chrome.",
+    es: "Este navegador no puede usar la cámara. Abre la app en Safari o Chrome.",
+    ca: "Aquest navegador no pot fer servir la càmera. Obre l'app a Safari o Chrome.",
+  },
+  cameraFailed: { en: "The camera could not be started.", es: "No se ha podido iniciar la cámara.", ca: "No s'ha pogut iniciar la càmera." },
+  // Attendees
+  searchAttendeesPlaceholder: {
+    en: "Search name, ticket, email, wristband",
+    es: "Buscar nombre, entrada, correo, pulsera",
+    ca: "Cerca nom, entrada, correu, polsera",
+  },
+  searchAttendees: { en: "Search attendees", es: "Buscar asistentes", ca: "Cerca assistents" },
+  reloadAttendees: { en: "Reload attendees", es: "Recargar asistentes", ca: "Recarrega els assistents" },
+  add: { en: "Add", es: "Añadir", ca: "Afegeix" },
+  attendeeCount: {
+    en: "{count} attendees · {withBand} with a wristband",
+    es: "{count} asistentes · {withBand} con pulsera",
+    ca: "{count} assistents · {withBand} amb polsera",
+  },
+  noWristband: { en: "no wristband", es: "sin pulsera", ca: "sense polsera" },
+  noAttendeesMatch: { en: "No attendees match.", es: "Ningún asistente coincide.", ca: "Cap assistent coincideix." },
+  // Attendee form
+  editAttendee: { en: "Edit attendee", es: "Editar asistente", ca: "Edita l'assistent" },
+  instagram: { en: "Instagram", es: "Instagram", ca: "Instagram" },
+  instagramPlaceholder: { en: "handle without @", es: "usuario sin @", ca: "usuari sense @" },
+  notes: { en: "Notes (organizers only)", es: "Notas (solo organizadores)", ca: "Notes (només organitzadors)" },
+  profilePublic: {
+    en: "Profile: Public — the attendee made it public (the wristband link shows their name and links).",
+    es: "Perfil: Público — el asistente lo ha hecho público (el enlace de la pulsera muestra su nombre y sus enlaces).",
+    ca: "Perfil: Públic — l'assistent l'ha fet públic (l'enllaç de la polsera mostra el seu nom i els seus enllaços).",
+  },
+  profilePrivate: {
+    en: "Profile: Private — the attendee can make it public once attendee sign-in is available.",
+    es: "Perfil: Privado — el asistente podrá hacerlo público cuando esté disponible el acceso de asistentes.",
+    ca: "Perfil: Privat — l'assistent el podrà fer públic quan estigui disponible l'accés d'assistents.",
+  },
+  save: { en: "Save", es: "Guardar", ca: "Desa" },
+  cancel: { en: "Cancel", es: "Cancelar", ca: "Cancel·la" },
+  delete: { en: "Delete", es: "Eliminar", ca: "Elimina" },
+  confirmDelete: { en: "Delete {name}?", es: "¿Eliminar a {name}?", ca: "Vols eliminar {name}?" },
+  // Friendly errors (see manage-errors.ts)
+  errDetails: { en: "Technical details", es: "Detalles técnicos", ca: "Detalls tècnics" },
+  errUnknown: { en: "Something went wrong. Try again.", es: "Algo ha fallado. Inténtalo de nuevo.", ca: "Alguna cosa ha fallat. Torna-ho a provar." },
+  errNetwork: {
+    en: "No connection. Check the wifi or mobile data and try again.",
+    es: "Sin conexión. Revisa el wifi o los datos móviles y vuelve a intentarlo.",
+    ca: "Sense connexió. Revisa el wifi o les dades mòbils i torna-ho a provar.",
+  },
+  errBusy: {
+    en: "The server is busy or took too long to answer. Try again in a moment.",
+    es: "El servidor está ocupado o ha tardado demasiado en responder. Inténtalo de nuevo en un momento.",
+    ca: "El servidor està ocupat o ha tardat massa a respondre. Torna-ho a provar d'aquí a un moment.",
+  },
+  errServer: {
+    en: "The server had a problem. Try again in a moment.",
+    es: "El servidor ha tenido un problema. Inténtalo de nuevo en un momento.",
+    ca: "El servidor ha tingut un problema. Torna-ho a provar d'aquí a un moment.",
+  },
+  errSession: { en: "Your session has ended. Sign in again.", es: "Tu sesión ha terminado. Vuelve a entrar.", ca: "La teva sessió ha acabat. Torna a entrar." },
+  errForbidden: {
+    en: "This email is not an organizer of this app.",
+    es: "Este correo no es organizador de esta app.",
+    ca: "Aquest correu no és organitzador d'aquesta app.",
+  },
+  errRate: {
+    en: "Too many attempts. Wait a moment and try again.",
+    es: "Demasiados intentos. Espera un momento y vuelve a intentarlo.",
+    ca: "Massa intents. Espera un moment i torna-ho a provar.",
+  },
+  errLimit: {
+    en: "The limit for this list has been reached. Remove something before adding more.",
+    es: "Se ha alcanzado el límite de esta lista. Elimina algo antes de añadir más.",
+    ca: "S'ha assolit el límit d'aquesta llista. Elimina alguna cosa abans d'afegir-ne més.",
+  },
+  errBadEmail: { en: "Enter a valid email address.", es: "Introduce un correo electrónico válido.", ca: "Introdueix un correu electrònic vàlid." },
+  errCodeRequired: { en: "Enter the code from the email.", es: "Introduce el código del correo.", ca: "Introdueix el codi del correu." },
+  errCodeWrong: {
+    en: "That code is wrong or has expired. Request a new one.",
+    es: "Ese código es incorrecto o ha caducado. Pide uno nuevo.",
+    ca: "Aquest codi és incorrecte o ha caducat. Demana'n un de nou.",
+  },
+  errBadWristband: {
+    en: "That wristband code is not valid. Check it and try again.",
+    es: "Ese código de pulsera no es válido. Revísalo y vuelve a intentarlo.",
+    ca: "Aquest codi de polsera no és vàlid. Revisa'l i torna-ho a provar.",
+  },
+  errWristbandTaken: {
+    en: "This wristband is already attached to another attendee.",
+    es: "Esta pulsera ya está asignada a otro asistente.",
+    ca: "Aquesta polsera ja està assignada a un altre assistent.",
+  },
+  errWristbandTakenBy: {
+    en: "This wristband is already attached to {owner}.",
+    es: "Esta pulsera ya está asignada a {owner}.",
+    ca: "Aquesta polsera ja està assignada a {owner}.",
+  },
+  errTicketTaken: {
+    en: "Another attendee already has that ticket id.",
+    es: "Otro asistente ya tiene ese id de entrada.",
+    ca: "Un altre assistent ja té aquest id d'entrada.",
+  },
+  errDuplicate: { en: "That value is already in use.", es: "Ese valor ya está en uso.", ca: "Aquest valor ja està en ús." },
+  errInvalidEmail: {
+    en: "That email address is not valid.",
+    es: "Ese correo electrónico no es válido.",
+    ca: "Aquest correu electrònic no és vàlid.",
+  },
+  errInvalidInstagram: {
+    en: "The Instagram handle is not valid: use up to 30 letters, numbers, dots or underscores, without @.",
+    es: "El usuario de Instagram no es válido: usa hasta 30 letras, números, puntos o guiones bajos, sin @.",
+    ca: "L'usuari d'Instagram no és vàlid: fes servir fins a 30 lletres, nombres, punts o guions baixos, sense @.",
+  },
+  errInvalidName: {
+    en: "The name is empty or too long (up to 120 characters).",
+    es: "El nombre está vacío o es demasiado largo (hasta 120 caracteres).",
+    ca: "El nom és buit o massa llarg (fins a 120 caràcters).",
+  },
+  errInvalidTicket: {
+    en: "The ticket id is too long (up to 64 characters).",
+    es: "El id de entrada es demasiado largo (hasta 64 caracteres).",
+    ca: "L'id d'entrada és massa llarg (fins a 64 caràcters).",
+  },
+  errInvalidNotes: {
+    en: "The notes are too long (up to 2000 characters).",
+    es: "Las notas son demasiado largas (hasta 2000 caracteres).",
+    ca: "Les notes són massa llargues (fins a 2000 caràcters).",
+  },
+  errInvalid: {
+    en: "One of the values is not valid. Check the fields and try again.",
+    es: "Alguno de los valores no es válido. Revisa los campos y vuelve a intentarlo.",
+    ca: "Algun dels valors no és vàlid. Revisa els camps i torna-ho a provar.",
+  },
+  errAttendeeGone: {
+    en: "This attendee no longer exists, or you may not edit them.",
+    es: "Este asistente ya no existe, o no tienes permiso para editarlo.",
+    ca: "Aquest assistent ja no existeix, o no tens permís per editar-lo.",
+  },
+} as const satisfies Record<string, LangTable>;
+
+export type ManageStringKey = keyof typeof MANAGE_STRINGS;
+
+/** Every key, for tests that check each language is complete. */
+export const MANAGE_STRING_KEYS = Object.keys(MANAGE_STRINGS) as ManageStringKey[];
+
+/**
+ * Translate a `/manage` string to `lang`, falling back to English when the
+ * language (or that key for it) has no entry. A full locale such as "es-MX"
+ * tries its base subtag ("es") too. `{name}` placeholders take `vars[name]`.
+ */
+export function tm(key: ManageStringKey, lang: string | undefined, vars?: Record<string, string | number>): string {
+  const table: LangTable = MANAGE_STRINGS[key];
+  const base = lang?.split("-")[0];
+  const text = (lang && table[lang]) || (base && table[base]) || table.en;
+  if (!vars) return text;
+  return text.replace(/\{(\w+)\}/g, (whole, name: string) => (name in vars ? String(vars[name]) : whole));
+}

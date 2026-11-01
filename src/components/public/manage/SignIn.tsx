@@ -5,14 +5,16 @@
  */
 import { useState, type SyntheticEvent } from "react";
 import type { OrganizerApi } from "@/lib/public/organizer-api";
-import { describe, ghostButton, inputClass, primaryButton } from "./manage-ui";
+import { ErrorNotice } from "./ErrorNotice";
+import { ghostButton, inputClass, primaryButton, useManageText } from "./manage-ui";
 
 export function SignIn({ api }: { api: OrganizerApi }) {
+  const text = useManageText();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   const requestCode = async (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -22,7 +24,7 @@ export function SignIn({ api }: { api: OrganizerApi }) {
       await api.requestCode(email);
       setStep("code");
     } catch (err) {
-      setError(describe(err));
+      setError(err);
     } finally {
       setBusy(false);
     }
@@ -35,7 +37,7 @@ export function SignIn({ api }: { api: OrganizerApi }) {
     try {
       await api.verifyCode(email, code);
     } catch (err) {
-      setError(describe(err));
+      setError(err);
     } finally {
       setBusy(false);
     }
@@ -48,12 +50,12 @@ export function SignIn({ api }: { api: OrganizerApi }) {
       }}
       className="rounded-2xl border border-border bg-card p-4 text-card-foreground"
     >
-      <h2 className="text-lg font-semibold">Organizer sign-in</h2>
+      <h2 className="text-lg font-semibold">{text("signInTitle")}</h2>
       {step === "email" ? (
         <>
-          <p className="mt-1 text-sm text-muted-foreground">We will email you a one-time code.</p>
+          <p className="mt-1 text-sm text-muted-foreground">{text("signInIntro")}</p>
           <label className="mt-4 block text-sm font-medium" htmlFor="manage-email">
-            Email
+            {text("email")}
           </label>
           <input
             id="manage-email"
@@ -70,12 +72,12 @@ export function SignIn({ api }: { api: OrganizerApi }) {
         </>
       ) : (
         <>
-          <p className="mt-1 text-sm text-muted-foreground">Enter the code we sent to {email.trim().toLowerCase()}.</p>
+          <p className="mt-1 text-sm text-muted-foreground">{text("codeSentTo", { email: email.trim().toLowerCase() })}</p>
           <p className="mt-1 text-xs text-muted-foreground" data-testid="link-instead-of-code">
-            Got a link instead of a code? Ask a Social Dance Central admin to update the festival's Magic Link and Confirm signup email templates. The link won't sign you in here.
+            {text("linkInsteadOfCode")}
           </p>
           <label className="mt-4 block text-sm font-medium" htmlFor="manage-code">
-            Code
+            {text("code")}
           </label>
           <input
             id="manage-code"
@@ -90,14 +92,10 @@ export function SignIn({ api }: { api: OrganizerApi }) {
           />
         </>
       )}
-      {error && (
-        <p className="mt-3 text-sm text-red-600" role="alert">
-          {error}
-        </p>
-      )}
+      {error !== null && <ErrorNotice error={error} className="mt-3 text-sm text-red-600" />}
       <div className="mt-4 flex items-center gap-3">
         <button type="submit" disabled={busy} className={primaryButton}>
-          {step === "email" ? "Send code" : "Sign in"}
+          {step === "email" ? text("sendCode") : text("signIn")}
         </button>
         {step === "code" && (
           <button
@@ -107,7 +105,7 @@ export function SignIn({ api }: { api: OrganizerApi }) {
             }}
             className={ghostButton}
           >
-            Change email
+            {text("changeEmail")}
           </button>
         )}
       </div>

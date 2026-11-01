@@ -12,7 +12,18 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Flashlight, FlashlightOff, RefreshCw } from "lucide-react";
-import { QrCameraError, startQrScanner, type QrScannerEngine, type QrScannerHandle } from "@/lib/public/qr-scanner";
+import { QrCameraError, startQrScanner, type QrCameraErrorReason, type QrScannerEngine, type QrScannerHandle } from "@/lib/public/qr-scanner";
+import type { ManageStringKey } from "@/lib/public/manage-strings";
+import { useManageText } from "./manage-ui";
+
+/** The translated sentence of each camera failure; the engine's own English text stays as the detail. */
+const CAMERA_ERROR_TEXT: Record<QrCameraErrorReason, ManageStringKey> = {
+  unsupported: "cameraUnsupported",
+  denied: "cameraDenied",
+  not_found: "cameraNotFound",
+  in_use: "cameraInUse",
+  failed: "cameraFailed",
+};
 
 export interface QrScannerViewProps {
   onScan: (text: string) => void;
@@ -22,12 +33,13 @@ export interface QrScannerViewProps {
 }
 
 export function QrScannerView({ onScan, paused = false, className = "" }: QrScannerViewProps) {
+  const text = useManageText();
   const videoRef = useRef<HTMLVideoElement>(null);
   const handleRef = useRef<QrScannerHandle | null>(null);
   const onScanRef = useRef(onScan);
   const pausedRef = useRef(paused);
   const [state, setState] = useState<"starting" | "scanning" | "error">("starting");
-  const [error, setError] = useState<{ reason: string; message: string } | null>(null);
+  const [error, setError] = useState<{ reason: QrCameraErrorReason; message: string } | null>(null);
   const [engine, setEngine] = useState<QrScannerEngine | null>(null);
   const [torch, setTorch] = useState<{ available: boolean; on: boolean }>({ available: false, on: false });
   const [attempt, setAttempt] = useState(0);
@@ -64,8 +76,8 @@ export function QrScannerView({ onScan, paused = false, className = "" }: QrScan
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        const reason = err instanceof QrCameraError ? err.reason : "failed";
-        const message = err instanceof Error ? err.message : "The camera could not be started.";
+        const reason: QrCameraErrorReason = err instanceof QrCameraError ? err.reason : "failed";
+        const message = err instanceof Error ? err.message : "";
         setError({ reason, message });
         setState("error");
       });
@@ -97,18 +109,24 @@ export function QrScannerView({ onScan, paused = false, className = "" }: QrScan
 
   return (
     <div className={`relative overflow-hidden rounded-2xl bg-black text-white ${className}`} data-testid="qr-scanner-view">
-      <video ref={videoRef} className="block h-full w-full object-cover" muted playsInline autoPlay aria-label="Camera" />
+      <video ref={videoRef} className="block h-full w-full object-cover" muted playsInline autoPlay aria-label={text("camera")} />
       {state === "scanning" && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
           <div className={`h-[62%] w-[72%] max-w-[320px] rounded-2xl border-2 ${paused ? "border-white/30" : "border-white/80"} shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]`} />
         </div>
       )}
       {state === "starting" && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/70 text-sm">Starting camera…</div>
+        <div className="absolute inset-0 flex items-center justify-center bg-black/70 text-sm">{text("startingCamera")}</div>
       )}
       {state === "error" && error && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/85 px-6 text-center text-sm" role="alert">
-          <p>{error.message}</p>
+          <p>{text(CAMERA_ERROR_TEXT[error.reason])}</p>
+          {error.reason === "failed" && error.message && (
+            <details className="text-xs opacity-70">
+              <summary className="cursor-pointer">{text("errDetails")}</summary>
+              <code className="mt-1 block break-words">{error.message}</code>
+            </details>
+          )}
           {error.reason !== "unsupported" && (
             <button
               type="button"
@@ -117,7 +135,7 @@ export function QrScannerView({ onScan, paused = false, className = "" }: QrScan
               }}
               className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-black"
             >
-              <RefreshCw className="h-4 w-4" aria-hidden="true" /> Try again
+              <RefreshCw className="h-4 w-4" aria-hidden="true" /> {text("tryAgain")}
             </button>
           )}
         </div>
@@ -129,7 +147,7 @@ export function QrScannerView({ onScan, paused = false, className = "" }: QrScan
             void toggleTorch();
           }}
           aria-pressed={torch.on}
-          aria-label={torch.on ? "Turn the torch off" : "Turn the torch on"}
+          aria-label={torch.on ? text("torchOff") : text("torchOn")}
           className="absolute bottom-3 right-3 rounded-full bg-black/60 p-3 backdrop-blur"
         >
           {torch.on ? <FlashlightOff className="h-5 w-5" aria-hidden="true" /> : <Flashlight className="h-5 w-5" aria-hidden="true" />}
@@ -137,7 +155,7 @@ export function QrScannerView({ onScan, paused = false, className = "" }: QrScan
       )}
       {state === "scanning" && engine && (
         <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2 py-1 text-[11px] uppercase tracking-wide text-white/80" data-testid="qr-engine">
-          {engine === "native" ? "Fast scan" : "Scan"}
+          {engine === "native" ? text("fastScan") : text("scanEngine")}
         </span>
       )}
     </div>

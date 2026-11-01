@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/NoBackend.tsx",
   "purpose": "Message for apps published without an app backend.",
   "confidence": "heuristic",
-  "reviewed_hash": "a840547e646b",
+  "reviewed_hash": "16abc8f7c3ba",
   "symbols": {
     "NoBackend": {
       "purpose": "Static notice pointing admins at Admin > App backend.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/NoBackend.tsx" language="tsx" blast_radius="medium" current_hash="a840547e646b" review_status="verified">
+<file_context path="src/components/public/manage/NoBackend.tsx" language="tsx" blast_radius="medium" current_hash="16abc8f7c3ba" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,14 +34,15 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
+- -> src/components/public/manage/manage-ui.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/manage/ManageApp.tsx::ManageApp (calls, medium)
+- <- src/components/public/manage/ManageApp.tsx::ManageScreen (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

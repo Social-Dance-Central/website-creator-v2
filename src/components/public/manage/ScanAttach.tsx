@@ -7,7 +7,8 @@
 import { useMemo, useState, type SyntheticEvent } from "react";
 import { Search, UserPlus } from "lucide-react";
 import type { Attendee, OrganizerApi } from "@/lib/public/organizer-api";
-import { describe, ghostButton, inputClass, matches, primaryButton } from "./manage-ui";
+import { ErrorNotice } from "./ErrorNotice";
+import { ghostButton, inputClass, matches, primaryButton, useManageText } from "./manage-ui";
 
 export function ScanAttach({
   wristbandId,
@@ -20,12 +21,13 @@ export function ScanAttach({
   api: OrganizerApi;
   onSaved: (row: Attendee) => void;
 }) {
+  const text = useManageText();
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState("");
   const [newTicket, setNewTicket] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   const candidates = useMemo(() => {
     const q = query.trim();
@@ -39,7 +41,7 @@ export function ScanAttach({
     try {
       onSaved(await api.attachWristband(attendee.id, wristbandId));
     } catch (err) {
-      setError(describe(err));
+      setError(err);
     } finally {
       setBusy(false);
     }
@@ -53,7 +55,7 @@ export function ScanAttach({
       const created = await api.createAttendee({ name: newName, ticket_id: newTicket, wristband_id: wristbandId });
       onSaved(created);
     } catch (err) {
-      setError(describe(err));
+      setError(err);
     } finally {
       setBusy(false);
     }
@@ -71,8 +73,8 @@ export function ScanAttach({
                 onChange={(e) => {
                   setQuery(e.target.value);
                 }}
-                placeholder="Name, ticket or email"
-                aria-label="Find attendee"
+                placeholder={text("findAttendeePlaceholder")}
+                aria-label={text("findAttendee")}
                 className={`${inputClass} pl-9`}
               />
             </div>
@@ -90,18 +92,18 @@ export function ScanAttach({
                     <span className="min-w-0">
                       <span className="block truncate font-medium">{a.name}</span>
                       <span className="block truncate text-xs text-muted-foreground">
-                        {[a.ticket_id && `Ticket ${a.ticket_id}`, a.email].filter(Boolean).join(" · ") || "No ticket"}
+                        {[a.ticket_id && text("ticketNumber", { ticket: a.ticket_id }), a.email].filter(Boolean).join(" · ") || text("noTicket")}
                       </span>
                     </span>
                     {a.wristband_id ? (
-                      <span className="shrink-0 text-xs text-amber-700">has {a.wristband_id}</span>
+                      <span className="shrink-0 text-xs text-amber-700">{text("hasWristband", { id: a.wristband_id })}</span>
                     ) : (
-                      <span className="shrink-0 text-xs font-semibold text-primary">Attach</span>
+                      <span className="shrink-0 text-xs font-semibold text-primary">{text("attach")}</span>
                     )}
                   </button>
                 </li>
               ))}
-              {candidates.length === 0 && <li className="px-3 py-2.5 text-sm text-muted-foreground">No matching attendee.</li>}
+              {candidates.length === 0 && <li className="px-3 py-2.5 text-sm text-muted-foreground">{text("noMatchingAttendee")}</li>}
             </ul>
             <button
               type="button"
@@ -110,7 +112,7 @@ export function ScanAttach({
               }}
               className={`${ghostButton} mt-3`}
             >
-              <UserPlus className="h-4 w-4" aria-hidden="true" /> New attendee
+              <UserPlus className="h-4 w-4" aria-hidden="true" /> {text("newAttendee")}
             </button>
           </>
         ) : (
@@ -125,8 +127,8 @@ export function ScanAttach({
               onChange={(e) => {
                 setNewName(e.target.value);
               }}
-              placeholder="Name"
-              aria-label="Name"
+              placeholder={text("name")}
+              aria-label={text("name")}
               required
               className={inputClass}
             />
@@ -135,13 +137,13 @@ export function ScanAttach({
               onChange={(e) => {
                 setNewTicket(e.target.value);
               }}
-              placeholder="Ticket id (optional)"
-              aria-label="Ticket id"
+              placeholder={text("ticketIdOptional")}
+              aria-label={text("ticketId")}
               className={inputClass}
             />
             <div className="flex gap-2">
               <button type="submit" disabled={busy || !newName.trim()} className={primaryButton}>
-                Add and attach
+                {text("addAndAttach")}
               </button>
               <button
                 type="button"
@@ -150,17 +152,13 @@ export function ScanAttach({
                 }}
                 className={ghostButton}
               >
-                Back
+                {text("back")}
               </button>
             </div>
           </form>
         )}
       </div>
-      {error && (
-        <p className="mt-3 text-sm text-red-700" role="alert">
-          {error}
-        </p>
-      )}
+      {error !== null && <ErrorNotice error={error} />}
     </>
   );
 }

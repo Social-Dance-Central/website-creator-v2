@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/SignIn.tsx",
   "purpose": "Two-step email then one-time-code organizer sign-in form.",
   "confidence": "heuristic",
-  "reviewed_hash": "b96306a13e24",
+  "reviewed_hash": "955104e2c5d0",
   "symbols": {
     "SignIn": {
       "purpose": "Requests the emailed code, then verifies it; shows backend errors.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/SignIn.tsx" language="tsx" blast_radius="medium" current_hash="b96306a13e24" review_status="verified">
+<file_context path="src/components/public/manage/SignIn.tsx" language="tsx" blast_radius="medium" current_hash="955104e2c5d0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,8 +34,10 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/public/manage/manage-ui.ts::describe (calls, medium)
+- -> src/components/public/manage/ErrorNotice.tsx::ErrorNotice (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
+- -> src/components/public/manage/ErrorNotice.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -44,7 +46,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/manage/ManageApp.tsx::ManageApp (calls, medium)
+- <- src/components/public/manage/ManageApp.tsx::ManageScreen (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

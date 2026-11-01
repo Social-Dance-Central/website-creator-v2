@@ -7,6 +7,7 @@
 import { Check, X } from "lucide-react";
 import type { Attendee, OrganizerApi } from "@/lib/public/organizer-api";
 import { ScanAttach } from "./ScanAttach";
+import { useManageText } from "./manage-ui";
 
 export type ScanState =
   | { kind: "idle" }
@@ -31,6 +32,7 @@ export function ScanResult({
   onSaved: (row: Attendee, id: string) => void;
   onClose: () => void;
 }) {
+  const text = useManageText();
   const tone =
     scan.kind === "attached" || scan.kind === "done" ? "border-green-500 bg-green-50 text-green-900" : scan.kind === "unknown" ? "border-amber-400 bg-amber-50 text-amber-900" : "border-border bg-card text-card-foreground";
 
@@ -40,7 +42,7 @@ export function ScanResult({
         <div className="min-w-0">
           {scan.kind === "unknown" && (
             <>
-              <p className="font-semibold">Not a wristband code</p>
+              <p className="font-semibold">{text("notWristband")}</p>
               <p className="mt-1 break-all text-sm opacity-80">{scan.text}</p>
             </>
           )}
@@ -50,24 +52,24 @@ export function ScanResult({
                 <Check className="h-5 w-5" aria-hidden="true" /> {scan.attendee.name}
               </p>
               <p className="mt-1 text-sm opacity-80">
-                {scan.kind === "done" ? "Wristband attached" : "Wristband already attached"} · {scan.id}
-                {scan.attendee.ticket_id ? ` · Ticket ${scan.attendee.ticket_id}` : ""}
+                {scan.kind === "done" ? text("wristbandAttached") : text("wristbandAlreadyAttached")} · {scan.id}
+                {scan.attendee.ticket_id ? ` · ${text("ticketNumber", { ticket: scan.attendee.ticket_id })}` : ""}
               </p>
             </>
           )}
           {scan.kind === "new" && (
             <>
-              <p className="font-semibold">New wristband {scan.id}</p>
+              <p className="font-semibold">{text("newWristband", { id: scan.id })}</p>
               {unregistered && (
                 <p className="mt-1 rounded-lg bg-amber-100 px-2 py-1 text-sm text-amber-900" role="alert">
-                  This code isn't from any of your printed batches. Check the wristband before attaching it.
+                  {text("unregisteredWarning")}
                 </p>
               )}
-              <p className="mt-1 text-sm text-muted-foreground">Who is wearing it?</p>
+              <p className="mt-1 text-sm text-muted-foreground">{text("whoWearing")}</p>
             </>
           )}
         </div>
-        <button type="button" onClick={onClose} className="rounded-full p-2" aria-label="Close">
+        <button type="button" onClick={onClose} className="rounded-full p-2" aria-label={text("close")}>
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>

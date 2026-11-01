@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/ScanResult.tsx",
   "purpose": "Result sheet of a scan: not a wristband code, already attached (names the wearer), just attached, or a new wristband asking who wears it.",
   "confidence": "heuristic",
-  "reviewed_hash": "fdcc3e0e4c9e",
+  "reviewed_hash": "adf12a45d568",
   "symbols": {
     "ScanResult": {
       "purpose": "Renders the sheet for a scan state; delegates the attach flow to ScanAttach.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ScanResult.tsx" language="tsx" blast_radius="medium" current_hash="fdcc3e0e4c9e" review_status="verified">
+<file_context path="src/components/public/manage/ScanResult.tsx" language="tsx" blast_radius="medium" current_hash="adf12a45d568" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,7 +38,9 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/components/public/manage/ScanAttach.tsx::ScanAttach (calls, medium)
+- -> src/components/public/manage/manage-ui.ts (imports, medium)
 - -> src/components/public/manage/ScanAttach.tsx (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 <!-- AUTO:END depends_on -->

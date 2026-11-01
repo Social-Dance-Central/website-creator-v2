@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/ManageLayout.tsx",
   "purpose": "Themed phone-width shell of /manage: festival colours, header with the app name and the sign-out button.",
   "confidence": "heuristic",
-  "reviewed_hash": "9630ea20eaa4",
+  "reviewed_hash": "2eaf9ea89509",
   "symbols": {
     "ManageLayout": {
       "purpose": "Wraps the screens; shows sign-out only when a session exists.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ManageLayout.tsx" language="tsx" blast_radius="medium" current_hash="9630ea20eaa4" review_status="verified">
+<file_context path="src/components/public/manage/ManageLayout.tsx" language="tsx" blast_radius="medium" current_hash="2eaf9ea89509" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,6 +34,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/lib/public/theme-vars.ts::buildThemeVars (calls, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
@@ -47,7 +48,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/manage/ManageApp.tsx::ManageApp (calls, medium)
+- <- src/components/public/manage/ManageApp.tsx::ManageScreen (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

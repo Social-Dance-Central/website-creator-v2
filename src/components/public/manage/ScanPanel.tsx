@@ -10,7 +10,7 @@ import type { Attendee, OrganizerApi } from "@/lib/public/organizer-api";
 import { parseWristbandScan } from "@/lib/public/wristband-id";
 import { QrScannerView } from "./QrScannerView";
 import { ScanResult, type ScanState } from "./ScanResult";
-import { inputClass, primaryButton } from "./manage-ui";
+import { inputClass, primaryButton, useManageText } from "./manage-ui";
 
 export function ScanPanel({
   api,
@@ -23,16 +23,17 @@ export function ScanPanel({
   registered: ReadonlySet<string>;
   onSaved: (row: Attendee) => void;
 }) {
+  const text = useManageText();
   const [camera, setCamera] = useState(false);
   const [scan, setScan] = useState<ScanState>({ kind: "idle" });
   const [manual, setManual] = useState("");
   const attendeesRef = useRef(attendees);
   attendeesRef.current = attendees;
 
-  const resolve = useCallback((text: string) => {
-    const parsed = parseWristbandScan(text);
+  const resolve = useCallback((raw: string) => {
+    const parsed = parseWristbandScan(raw);
     if (!parsed) {
-      setScan({ kind: "unknown", text });
+      setScan({ kind: "unknown", text: raw });
       return;
     }
     const wearer = attendeesRef.current.find((a) => a.wristband_id === parsed.id);
@@ -75,8 +76,8 @@ export function ScanPanel({
           className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-card text-card-foreground"
         >
           <QrCode className="h-12 w-12" aria-hidden="true" />
-          <span className="text-base font-semibold">Start camera</span>
-          <span className="px-6 text-center text-sm text-muted-foreground">Point it at the QR code on the wristband.</span>
+          <span className="text-base font-semibold">{text("startCamera")}</span>
+          <span className="px-6 text-center text-sm text-muted-foreground">{text("pointAtQr")}</span>
         </button>
       )}
       <form onSubmit={submitManual} className="flex gap-2">
@@ -85,15 +86,15 @@ export function ScanPanel({
           onChange={(e) => {
             setManual(e.target.value);
           }}
-          placeholder="Or type the wristband code"
-          aria-label="Wristband code"
+          placeholder={text("manualPlaceholder")}
+          aria-label={text("wristbandCode")}
           autoCapitalize="characters"
           autoCorrect="off"
           spellCheck={false}
           className={inputClass}
         />
         <button type="submit" className={primaryButton} disabled={!manual.trim()}>
-          Look up
+          {text("lookUp")}
         </button>
       </form>
     </div>

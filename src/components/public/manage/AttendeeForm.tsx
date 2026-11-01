@@ -5,9 +5,10 @@
  * flag is shown read-only: only the attendee can change it. Export-safe.
  */
 import { useState, type SyntheticEvent } from "react";
-import type { Attendee, OrganizerApi } from "@/lib/public/organizer-api";
+import { OrganizerApiError, type Attendee, type OrganizerApi } from "@/lib/public/organizer-api";
 import { parseWristbandScan } from "@/lib/public/wristband-id";
-import { describe, ghostButton, inputClass, primaryButton } from "./manage-ui";
+import { ErrorNotice } from "./ErrorNotice";
+import { ghostButton, inputClass, primaryButton, useManageText } from "./manage-ui";
 
 export function AttendeeForm({
   api,
@@ -20,6 +21,7 @@ export function AttendeeForm({
   onDone: (row: Attendee | null) => void;
   onRemoved?: (id: string) => void;
 }) {
+  const text = useManageText();
   const [name, setName] = useState(attendee?.name ?? "");
   const [email, setEmail] = useState(attendee?.email ?? "");
   const [ticket, setTicket] = useState(attendee?.ticket_id ?? "");
@@ -27,7 +29,7 @@ export function AttendeeForm({
   const [instagram, setInstagram] = useState(attendee?.instagram ?? "");
   const [notes, setNotes] = useState(attendee?.notes ?? "");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   const save = async (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -35,7 +37,7 @@ export function AttendeeForm({
     setError(null);
     const band = wristband.trim() ? parseWristbandScan(wristband)?.id : null;
     if (wristband.trim() && !band) {
-      setError("That wristband code is not valid.");
+      setError(new OrganizerApiError("invalid", 400, "Not a wristband id.", "", "bad_wristband"));
       setBusy(false);
       return;
     }
@@ -44,7 +46,7 @@ export function AttendeeForm({
     try {
       onDone(attendee ? await api.updateAttendee(attendee.id, input) : await api.createAttendee(input));
     } catch (err) {
-      setError(describe(err));
+      setError(err);
     } finally {
       setBusy(false);
     }
@@ -52,14 +54,14 @@ export function AttendeeForm({
 
   const remove = async () => {
     if (!attendee || !onRemoved) return;
-    if (!window.confirm(`Delete ${attendee.name}?`)) return;
+    if (!window.confirm(text("confirmDelete", { name: attendee.name }))) return;
     setBusy(true);
     setError(null);
     try {
       await api.deleteAttendee(attendee.id);
       onRemoved(attendee.id);
     } catch (err) {
-      setError(describe(err));
+      setError(err);
       setBusy(false);
     }
   };
@@ -86,26 +88,20 @@ export function AttendeeForm({
       }}
       className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 text-card-foreground"
     >
-      <h2 className="text-lg font-semibold">{attendee ? "Edit attendee" : "New attendee"}</h2>
-      {field("att-name", "Name", name, setName, { required: true, autoComplete: "off" })}
-      {field("att-ticket", "Ticket id", ticket, setTicket, { autoComplete: "off" })}
-      {field("att-email", "Email", email, setEmail, { type: "email", inputMode: "email", autoComplete: "off" })}
-      {field("att-wristband", "Wristband code", wristband, setWristband, { autoCapitalize: "characters", autoCorrect: "off", spellCheck: false })}
-      {field("att-instagram", "Instagram", instagram, setInstagram, { autoCapitalize: "none", autoCorrect: "off", placeholder: "handle without @" })}
-      {field("att-notes", "Notes (organizers only)", notes, setNotes)}
+      <h2 className="text-lg font-semibold">{attendee ? text("editAttendee") : text("newAttendee")}</h2>
+      {field("att-name", text("name"), name, setName, { required: true, autoComplete: "off" })}
+      {field("att-ticket", text("ticketId"), ticket, setTicket, { autoComplete: "off" })}
+      {field("att-email", text("email"), email, setEmail, { type: "email", inputMode: "email", autoComplete: "off" })}
+      {field("att-wristband", text("wristbandCode"), wristband, setWristband, { autoCapitalize: "characters", autoCorrect: "off", spellCheck: false })}
+      {field("att-instagram", text("instagram"), instagram, setInstagram, { autoCapitalize: "none", autoCorrect: "off", placeholder: text("instagramPlaceholder") })}
+      {field("att-notes", text("notes"), notes, setNotes)}
       <p className="text-sm" data-testid="att-profile-status">
-        {attendee?.profile_public
-          ? "Profile: Public — the attendee made it public (the wristband link shows their name and links)."
-          : "Profile: Private — the attendee can make it public once attendee sign-in is available."}
+        {attendee?.profile_public ? text("profilePublic") : text("profilePrivate")}
       </p>
-      {error && (
-        <p className="text-sm text-red-700" role="alert">
-          {error}
-        </p>
-      )}
+      {error !== null && <ErrorNotice error={error} className="text-sm text-red-700" />}
       <div className="flex flex-wrap items-center gap-2">
         <button type="submit" disabled={busy || !name.trim()} className={primaryButton}>
-          {attendee ? "Save" : "Add"}
+          {attendee ? text("save") : text("add")}
         </button>
         <button
           type="button"
@@ -114,7 +110,7 @@ export function AttendeeForm({
           }}
           className={ghostButton}
         >
-          Cancel
+          {text("cancel")}
         </button>
         {attendee && onRemoved && (
           <button
@@ -125,7 +121,7 @@ export function AttendeeForm({
             disabled={busy}
             className={`${ghostButton} ml-auto text-red-700`}
           >
-            Delete
+            {text("delete")}
           </button>
         )}
       </div>

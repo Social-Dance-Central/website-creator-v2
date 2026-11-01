@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/Workspace.tsx",
   "purpose": "Signed-in shell of /manage: loads the attendee list and generated codes once, keeps them in step with saves and switches the Scan/Attendees tabs.",
   "confidence": "heuristic",
-  "reviewed_hash": "5df0c3744cbf",
+  "reviewed_hash": "0c5d4baeabbf",
   "symbols": {
     "Workspace": {
       "purpose": "Owns the shared attendee list, load/retry state and the tab switch.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="5df0c3744cbf" review_status="verified">
+<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="0c5d4baeabbf" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,10 +35,12 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/manage/AttendeesPanel.tsx::AttendeesPanel (calls, medium)
-- -> src/components/public/manage/manage-ui.ts::describe (calls, medium)
+- -> src/components/public/manage/ErrorNotice.tsx::ErrorNotice (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/components/public/manage/ScanPanel.tsx::ScanPanel (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/components/public/manage/AttendeesPanel.tsx (imports, medium)
+- -> src/components/public/manage/ErrorNotice.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
 - -> src/components/public/manage/ScanPanel.tsx (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
@@ -48,7 +50,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/manage/ManageApp.tsx::ManageApp (calls, medium)
+- <- src/components/public/manage/ManageApp.tsx::ManageScreen (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
