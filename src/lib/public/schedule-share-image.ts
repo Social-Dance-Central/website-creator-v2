@@ -35,6 +35,7 @@ import {
   type ImageSize,
   type MeasureText,
 } from "@/lib/public/schedule-canvas";
+import { t, tf } from "@/lib/public/ui-strings";
 import {
   sessionPlace,
   sessionsForDay,
@@ -69,11 +70,25 @@ export function myScheduleDays(schedule: PublicSchedule, bookmarked: ReadonlySet
   });
 }
 
-/** "MY SCHEDULE" / "ANA'S SCHEDULE" / "JAMES' SCHEDULE". */
-export function storyTitle(name: string): string {
-  const clean = name.trim().replace(/\s+/g, " ").toUpperCase();
-  if (!clean) return "MY SCHEDULE";
-  return clean.endsWith("S") ? `${clean}' SCHEDULE` : `${clean}'S SCHEDULE`;
+/**
+ * The story's title, in the site's language: "MY SCHEDULE" / "ANA'S SCHEDULE" /
+ * "JAMES' SCHEDULE" in English, "HORARIO DE ANA" in Spanish, "HORARI D'ANA" in Catalan…
+ */
+export function storyTitle(name: string, lang = "en"): string {
+  const clean = name.trim().replace(/\s+/g, " ").toLocaleUpperCase(lang);
+  if (!clean) return t("storyTitleMine", lang).toLocaleUpperCase(lang);
+  if (usesEnglishPossessive(lang)) {
+    const schedule = t("posterTitle", "en").toUpperCase();
+    return clean.endsWith("S") ? `${clean}' ${schedule}` : `${clean}'S ${schedule}`;
+  }
+  // Catalan and French elide "de" before a vowel or h ("d'Ana").
+  const elide = /^[AEIOUHÀÈÉÍÒÓÚÂÊÎÔÛ]/.test(clean);
+  return tf(elide ? "storyTitleOfElided" : "storyTitleOf", lang, { name: clean }).toLocaleUpperCase(lang);
+}
+
+/** English, or a language with no translation (it falls back to English): "ANA'S" / "JAMES'" is built from the name. */
+function usesEnglishPossessive(lang: string): boolean {
+  return t("storyTitleOf", lang) === t("storyTitleOf", "en");
 }
 
 /** The page theme as the canvas reads it (see schedule-canvas.ts). */

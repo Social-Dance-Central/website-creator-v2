@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/AppHeader.tsx",
   "purpose": "Render the app-mode sub-page header: sticky bar with a back button, centred logo (max-w-44, variant-404 recovery ref) and an empty generic actions slot on the right that sections can fill.",
   "confidence": "verified",
-  "reviewed_hash": "13dbefc792e7",
+  "reviewed_hash": "2296094872f4",
   "symbols": {
     "AppHeader": {
       "purpose": "Back + centred-logo header; preview switches pane via onPreviewNavigate(null), published uses <Link to='/'>.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/AppHeader.tsx" language="tsx" blast_radius="medium" current_hash="13dbefc792e7" review_status="verified">
+<file_context path="src/components/public/navigation/AppHeader.tsx" language="tsx" blast_radius="medium" current_hash="2296094872f4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,11 +35,15 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/navigation/header-actions-slot.tsx::HeaderActionsSlotTarget (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
 - -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
 - -> src/lib/public/image-cdn.ts::imgVariantRecoveryRef (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/components/public/navigation/header-actions-slot.tsx (imports, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/lib/public/image-cdn.ts (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -53,6 +57,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 - shares_data_with -> src/components/public/navigation/header-actions-slot.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
@@ -73,6 +78,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/app-chrome-i18n.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.header.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleTutorial.test.tsx
 <!-- AUTO:END test-files -->

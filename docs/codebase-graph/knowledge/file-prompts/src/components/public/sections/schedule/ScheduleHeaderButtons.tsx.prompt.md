@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleHeaderButtons.tsx",
   "purpose": "The My schedule controls ScheduleSection portals into the app header's actions slot: eye (show my schedule only, count badge) and bookmark (edit mode) 40px buttons, aria-pressed; mode state is owned by the section.",
   "confidence": "heuristic",
-  "reviewed_hash": "6c0e3a96bb88",
+  "reviewed_hash": "3b3d8a575c70",
   "symbols": {
     "ScheduleHeaderButtons": {
       "purpose": "Eye (`Show my schedule only (n bookmarked)` / `Show full schedule`) + bookmark (`Edit bookmarks` / `Exit bookmark editing`) buttons; props-driven.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleHeaderButtons.tsx" language="tsx" blast_radius="medium" current_hash="6c0e3a96bb88" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleHeaderButtons.tsx" language="tsx" blast_radius="medium" current_hash="3b3d8a575c70" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,8 +34,13 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> src/lib/public/ui-strings.ts::tf (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/sections/schedule/use-schedule-mode.ts (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -50,7 +55,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -68,7 +73,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/__tests__/app-chrome-i18n.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

@@ -31,6 +31,7 @@ import { useScheduleMode } from "./use-schedule-mode";
 import ShareScheduleDialog from "./ShareScheduleDialog";
 import ScheduleTutorial from "./ScheduleTutorial";
 import { ScheduleFilterBar } from "./ScheduleFilterBar";
+import { ScheduleDayTabs, dayPanelId, dayTabId } from "./ScheduleDayTabs";
 import { ScheduleDayGrid } from "./ScheduleDayGrid";
 import { ScheduleMyList } from "./ScheduleMyList";
 import { SessionDialog } from "./ScheduleSessionDialog";
@@ -41,9 +42,11 @@ import { useScheduleLookups } from "./use-schedule-lookups";
 import { GRID_PLAN, categoryColor } from "./schedule-style";
 import type { StoryImageSources } from "@/lib/public/schedule-share-image";
 import { cn } from "@/lib/utils";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { t } from "@/lib/public/ui-strings";
 import { getSocialIcon } from "@/components/public/social-icons";
 import { teamColor } from "@/lib/public/festival-style";
-import { dayTabParts, initialDayId, type PublicSchedule } from "@/lib/public/schedule";
+import { initialDayId, type PublicSchedule } from "@/lib/public/schedule";
 import { planScheduleDay } from "@/lib/public/schedule-plan";
 
 interface ScheduleSectionProps {
@@ -61,9 +64,9 @@ interface ScheduleSectionProps {
 
 /** The inline "My schedule" pill (body font, like the day tabs). */
 const PILL = "flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors";
-const GLOW_SHADOW = "0 0 24px color-mix(in srgb, var(--glow-color) 35%, transparent)";
 
 export default function ScheduleSection({ schedule, sectionId, shareEyebrow = "", shareImages, tutorial = false }: ScheduleSectionProps) {
+  const lang = usePublicLanguageCode();
   const { days, categories, levels, enableBookmarks, timeZone } = schedule;
   // undefined = no tab chosen yet → the first day. That is what the publish-time
   // prerender shows, so the hydrating render must show it too; today's festival day
@@ -131,7 +134,7 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
   const lookups = useScheduleLookups(schedule);
 
   if (!day || !plan) {
-    return <p className="text-muted-foreground">No schedule added yet</p>;
+    return <p className="text-muted-foreground">{t("scheduleEmpty", lang)}</p>;
   }
 
   const { categoryOf, levelOf, teamOf } = lookups;
@@ -141,6 +144,31 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
   const myDaySessions = plan.sessions.filter((s) => bookmarked.has(s.id));
   // Stored ids of sessions since deleted stay in the visitor's storage; never count them.
   const bookmarkCount = schedule.sessions.filter((s) => bookmarked.has(s.id)).length;
+
+  const content = showMySchedule ? (
+    <ScheduleMyList
+      schedule={schedule}
+      day={day}
+      sessions={myDaySessions}
+      filtering={filtering}
+      inHeader={inHeader}
+      bookmarkCount={bookmarkCount}
+      lookups={lookups}
+      onOpenSession={openSession}
+    />
+  ) : (
+    <ScheduleDayGrid
+      schedule={schedule}
+      day={day}
+      plan={plan}
+      filtering={filtering}
+      bookmarked={bookmarked}
+      editing={editing}
+      lookups={lookups}
+      onOpenSession={openSession}
+      onToggleBookmark={toggle}
+    />
+  );
 
   return (
     <div ref={rootRef} data-schedule className="relative flex flex-col">
@@ -153,7 +181,7 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
             className="h-auto gap-2 rounded-full px-5 py-2.5 text-sm font-bold"
           >
             {getSocialIcon("instagram")}
-            Share my schedule
+            {t("scheduleShare", lang)}
           </Button>
         </div>
       )}
@@ -170,7 +198,7 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
             )}
           >
             <Bookmark className={cn("h-4 w-4", mySchedule && "fill-current")} aria-hidden />
-            My schedule
+            {t("scheduleMine", lang)}
             {bookmarkCount > 0 && (
               <span className="rounded-full bg-current/15 px-1.5 text-xs tabular-nums">{bookmarkCount}</span>
             )}
@@ -179,36 +207,11 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
       )}
 
       {days.length > 1 && (
-        <div role="tablist" aria-label="Festival day" className="mb-6 flex flex-wrap justify-center gap-3">
-          {days.map((d) => {
-            const { big, small } = dayTabParts(d);
-            const active = d.id === day.id;
-            return (
-              <button
-                key={d.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                aria-label={d.label}
-                onClick={() => { setSelectedDayId(d.id); }}
-                className={cn(
-                  "flex min-w-16 flex-col items-center rounded-2xl border px-5 py-2.5 transition-all hover:scale-105 motion-reduce:transition-none",
-                  active
-                    ? "border-accent bg-accent/15 text-foreground"
-                    : "border-white/10 bg-muted text-muted-foreground",
-                )}
-                style={active ? { boxShadow: GLOW_SHADOW } : undefined}
-              >
-                {/* Body font: only headings (h1–h6) use the heading font. */}
-                <span className="text-2xl font-bold">{big}</span>
-                {small && <span className="text-xs font-semibold">{small}</span>}
-              </button>
-            );
-          })}
-        </div>
+        <ScheduleDayTabs sectionId={sectionId} days={days} selectedId={day.id} onSelect={setSelectedDayId} />
       )}
 
       <ScheduleFilterBar
+        sectionId={sectionId}
         levelOptions={levelOptions}
         categoryOptions={categoryOptions}
         activeLevel={activeLevel}
@@ -217,30 +220,11 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
         onCategoryChange={setCategoryFilter}
       />
 
-      {showMySchedule ? (
-        <ScheduleMyList
-          schedule={schedule}
-          day={day}
-          sessions={myDaySessions}
-          filtering={filtering}
-          inHeader={inHeader}
-          bookmarkCount={bookmarkCount}
-          lookups={lookups}
-          onOpenSession={openSession}
-        />
-      ) : (
-        <ScheduleDayGrid
-          schedule={schedule}
-          day={day}
-          plan={plan}
-          filtering={filtering}
-          bookmarked={bookmarked}
-          editing={editing}
-          lookups={lookups}
-          onOpenSession={openSession}
-          onToggleBookmark={toggle}
-        />
-      )}
+      {days.length > 1 ? (
+        <div role="tabpanel" id={dayPanelId(sectionId)} aria-labelledby={dayTabId(sectionId, day.id)}>
+          {content}
+        </div>
+      ) : content}
 
       {schedule.showLegend && legend.length > 0 && <ScheduleLegend legend={legend} />}
 

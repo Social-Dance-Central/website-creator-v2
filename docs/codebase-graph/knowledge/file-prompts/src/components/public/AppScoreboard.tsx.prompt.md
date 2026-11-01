@@ -6,7 +6,7 @@
   "path": "src/components/public/AppScoreboard.tsx",
   "purpose": "Render the app-mode home scoreboard: top three teams as equal cards (artwork, rank, emblem, name, points), 1st centre; optional competition logo below.",
   "confidence": "verified",
-  "reviewed_hash": "7bc898906d59",
+  "reviewed_hash": "ee3e7f1e11ee",
   "symbols": {
     "AppScoreboard": {
       "purpose": "Equal team cards from a PublicSchedule (CSS order puts 1st in the centre; DOM stays in rank order); extra teams below, then the competition logo; null without teams.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="7bc898906d59" review_status="verified">
+<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="ee3e7f1e11ee" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,6 +41,7 @@ In an installed app the points come through useLiveTeams (src/hooks/public/use-l
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/hooks/public/use-live-scores.ts::useLiveTeams (calls, medium)
 - -> src/lib/public/festival-style.ts::glow (calls, medium)
 - -> src/lib/public/festival-style.ts::teamColor (calls, medium)
@@ -48,11 +49,14 @@ In an installed app the points come through useLiveTeams (src/hooks/public/use-l
 - -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
 - -> src/lib/public/image-cdn.ts::imgVariantRecoveryRef (calls, medium)
 - -> src/lib/public/schedule.ts::rankTeams (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/hooks/public/use-live-scores.ts (imports, medium)
 - -> src/lib/public/festival-style.ts (imports, medium)
 - -> src/lib/public/image-cdn.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -67,7 +71,7 @@ In an installed app the points come through useLiveTeams (src/hooks/public/use-l
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -85,7 +89,7 @@ In an installed app the points come through useLiveTeams (src/hooks/public/use-l
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/__tests__/app-chrome-i18n.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 PublicLanding.app-mode.test.tsx (Teams & scores scoreboard, competition logo + alt fallback).

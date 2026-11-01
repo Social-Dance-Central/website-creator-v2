@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- src/lib/public/ui-strings-app.ts
 - src/lib/public/ui-strings.ts
 <!-- AUTO:END covers -->
 </covers>

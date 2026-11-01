@@ -6,7 +6,7 @@
   "path": "src/lib/editor/schedule-poster/render.ts",
   "purpose": "The poster's DOM side: loadLayoutGoogleFonts (injects the css2 link into the preview document once per family, bounded wait) and renderDayPosters (loads images + fonts in the preview's document, lays each selected day out with real canvas metrics, paints each page to a PNG). Editor-only.",
   "confidence": "verified",
-  "reviewed_hash": "224ebbc051ff",
+  "reviewed_hash": "5cff8d88fddc",
   "symbols": {
     "slugOf": {
       "purpose": "Filename-safe stem of an image label.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-poster/render.ts" language="ts" blast_radius="medium" current_hash="224ebbc051ff" review_status="verified">
+<file_context path="src/lib/editor/schedule-poster/render.ts" language="ts" blast_radius="medium" current_hash="5cff8d88fddc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

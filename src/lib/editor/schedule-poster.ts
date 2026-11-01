@@ -62,6 +62,7 @@ export {
   POSTER_SIZES,
   dayItems,
   posterDate,
+  posterTitle,
   type DayPosterLayout,
   type PosterFormat,
   type PosterImageKey,

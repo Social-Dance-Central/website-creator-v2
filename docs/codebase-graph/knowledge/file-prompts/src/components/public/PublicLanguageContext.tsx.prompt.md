@@ -42,10 +42,13 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/AppInstallBanner.tsx::AppInstallBanner (calls, medium)
+- <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
+- <- src/components/public/AppScoreboard.tsx::TeamCard (calls, medium)
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::ManageApp (calls, medium)
+- <- src/components/public/navigation/AppHeader.tsx::AppHeader (calls, medium)
 - <- src/components/public/notifications/NotificationBell.tsx::NotificationBell (calls, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - <- src/components/public/notifications/NotificationPrompt.tsx::NotificationPrompt (calls, medium)
@@ -55,18 +58,30 @@
 - <- src/components/public/sections/BlogSection.tsx::BlogSection (calls, medium)
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleDayGrid.tsx::ScheduleDayGrid (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleDayTabs.tsx::ScheduleDayTabs (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleFilterBar.tsx::ScheduleFilterBar (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleHeaderButtons.tsx::ScheduleHeaderButtons (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleMyList.tsx::ScheduleMyList (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleNoMatch.tsx::NoMatch (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleSessionCard.tsx::SessionCard (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx::SessionDialog (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleTutorial.tsx::ScheduleTutorial (calls, medium)
+- <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
+- <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
+- <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
 - <- src/components/public/AppInstallBanner.tsx (imports, medium)
+- <- src/components/public/AppScoreboard.tsx (imports, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
 - <- src/components/public/manage/manage-ui.ts (imports, medium)
 - <- src/components/public/manage/ManageApp.tsx (imports, medium)
+- <- src/components/public/navigation/AppHeader.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationBell.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
-- <- src/components/public/PageChrome.tsx (imports, medium)
-- <- src/components/public/sections/BlogSection.tsx (imports, medium)
-- <- src/components/public/sections/FormSection.tsx (imports, medium)
-- <- src/components/public/sections/PricingSection.tsx (imports, medium)
+- …and 17 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -74,17 +89,32 @@
 <!-- AUTO:BEGIN shared_state -->
 - global: context:PublicLanguageContext
 - shares_data_with <- src/components/public/AppInstallBanner.tsx (medium)
+- shares_data_with <- src/components/public/AppScoreboard.tsx (medium)
 - shares_data_with <- src/components/public/CookieBanner.tsx (medium)
 - shares_data_with <- src/components/public/CookieConsent.tsx (medium)
 - shares_data_with <- src/components/public/PageChrome.tsx (medium)
 - shares_data_with <- src/components/public/manage/ManageApp.tsx (medium)
 - shares_data_with <- src/components/public/manage/manage-ui.ts (medium)
+- shares_data_with <- src/components/public/navigation/AppHeader.tsx (medium)
 - shares_data_with <- src/components/public/notifications/NotificationBell.tsx (medium)
 - shares_data_with <- src/components/public/notifications/NotificationPopup.tsx (medium)
 - shares_data_with <- src/components/public/notifications/NotificationPrompt.tsx (medium)
 - shares_data_with <- src/components/public/sections/BlogSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/FormSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/PricingSection.tsx (medium)
+- shares_data_with <- src/components/public/sections/SessionListSection.tsx (medium)
+- shares_data_with <- src/components/public/sections/TeamsSection.tsx (medium)
+- shares_data_with <- src/components/public/sections/schedule/ScheduleDayGrid.tsx (medium)
+- shares_data_with <- src/components/public/sections/schedule/ScheduleDayTabs.tsx (medium)
+- shares_data_with <- src/components/public/sections/schedule/ScheduleFilterBar.tsx (medium)
+- shares_data_with <- src/components/public/sections/schedule/ScheduleHeaderButtons.tsx (medium)
+- shares_data_with <- src/components/public/sections/schedule/ScheduleMyList.tsx (medium)
+- shares_data_with <- src/components/public/sections/schedule/ScheduleNoMatch.tsx (medium)
+- shares_data_with <- src/components/public/sections/schedule/ScheduleSection.tsx (medium)
+- shares_data_with <- src/components/public/sections/schedule/ScheduleSessionCard.tsx (medium)
+- shares_data_with <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx (medium)
+- shares_data_with <- src/components/public/sections/schedule/ScheduleTutorial.tsx (medium)
+- shares_data_with <- src/components/public/sections/schedule/ShareScheduleDialog.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -106,10 +136,12 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/app-chrome-i18n.test.tsx
 - src/components/public/notifications/__tests__/AppNotifications.test.tsx
 - src/components/public/sections/__tests__/BlogSection.test.tsx
 - src/components/public/sections/__tests__/FormSection.behavior.test.tsx
 - src/components/public/sections/__tests__/PricingSection.test.tsx
+- src/components/public/sections/schedule/__tests__/ScheduleSection.i18n.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No dedicated test file. Covered indirectly via `src/components/public/sections/__tests__/PricingSection.test.tsx` (the only consumer that uses `usePublicLanguageCode`).

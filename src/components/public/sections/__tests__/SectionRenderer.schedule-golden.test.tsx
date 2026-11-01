@@ -88,7 +88,9 @@ describe("schedule grid golden (SectionRenderer → ScheduleSection)", () => {
   it("renders a filtered day unchanged", async () => {
     const user = userEvent.setup();
     const view = await renderGrid({ app_teams: true });
-    await user.click(view.getByRole("button", { name: "Level" }));
+    // Opened from the keyboard: a pointer press-and-release can close the popup again in jsdom.
+    act(() => { view.getByRole("combobox", { name: /Level/ }).focus(); });
+    await user.keyboard("{Enter}");
     await user.click(view.getByRole("option", { name: "Open level" }));
     expect(gridHtml(view.container)).toMatchSnapshot();
     view.unmount();

@@ -6,7 +6,7 @@
   "path": "src/lib/editor/schedule-poster/model.ts",
   "purpose": "Poster model: sizes/formats, PosterInput, the day's table items from the shared plan (dayItems: blocks + category bands + track-header switch), scale metrics, the canvas fonts, text helpers (ellipsize/clamp), pixel constants and the layout's Google Fonts override (withLayoutFonts). Pure. Editor-only.",
   "confidence": "verified",
-  "reviewed_hash": "6783f1ad18b2",
+  "reviewed_hash": "70b2fddd00eb",
   "symbols": {
     "ARTISTS_FONT": {
       "purpose": "Artists font (lighter) at the current scale.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-poster/model.ts" language="ts" blast_radius="high" current_hash="6783f1ad18b2" review_status="verified">
+<file_context path="src/lib/editor/schedule-poster/model.ts" language="ts" blast_radius="high" current_hash="70b2fddd00eb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -63,6 +63,7 @@
 - [fn] lay (exported) — The input's layout, defaulting to the stock look. [docstring]
 - [fn] withSeparator (exported) — "18:00-19:00" with the layout's separator ("18:00 - 19:00"); other labels untouched. [docstring]
 - [fn] posterDate (exported) — "27 NOVEMBER" for an ISO `YYYY-MM-DD` day date; "" when there is none. [docstring]
+- [fn] posterTitle (exported) — The header's title line. [docstring]
 - [fn] groupOf — The band group a session belongs to (its category's group label), if the layout has one. [docstring]
 - [fn] dayItems (exported) — The day's blocks in time order, from the plan shared with the app grid: the layout's grid ("blocks": staggered rows chained into blocks; "rows": one row per start, cells fixed to their room's column), track headers (r… [docstring]
 - [fn] ellipsize (exported) — Cut text to a width with an ellipsis; unchanged when it fits. [verified]
@@ -87,11 +88,13 @@
 - -> src/lib/public/google-fonts.ts::sanitizeFontFamily (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::canvasFont (calls, medium)
 - -> src/lib/public/schedule-plan.ts::planScheduleDay (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/lib/editor/poster-layout.ts (imports, medium)
 - -> src/lib/public/google-fonts.ts (imports, medium)
 - -> src/lib/public/schedule-canvas.ts (imports, medium)
 - -> src/lib/public/schedule-plan.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

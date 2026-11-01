@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleTutorial.tsx",
   "purpose": "First-visit 'Plan your schedule!' popup from the original app: bookmark / see only yours / share rows and a Got it! button; copy adapts to header vs inline controls.",
   "confidence": "heuristic",
-  "reviewed_hash": "8f2c54d67bd1",
+  "reviewed_hash": "fc2a518a6241",
   "symbols": {
     "Row": {
       "purpose": "One tutorial row: round icon badge, bold title and a muted description.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleTutorial.tsx" language="tsx" blast_radius="medium" current_hash="8f2c54d67bd1" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleTutorial.tsx" language="tsx" blast_radius="medium" current_hash="fc2a518a6241" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,15 +43,19 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/public/social-icons.tsx::getSocialIcon (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/dialog.tsx::Dialog (calls, medium)
 - -> src/components/ui/dialog.tsx::DialogContent (calls, medium)
 - -> src/components/ui/dialog.tsx::DialogDescription (calls, medium)
 - -> src/components/ui/dialog.tsx::DialogTitle (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/social-icons.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/dialog.tsx (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -66,7 +70,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -83,6 +87,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/sections/schedule/__tests__/ScheduleSection.i18n.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleTutorial.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

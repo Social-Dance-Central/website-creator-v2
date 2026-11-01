@@ -130,6 +130,7 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 - <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleDayGrid.tsx::ScheduleDayGrid (calls, medium)
+- <- src/components/public/sections/schedule/ScheduleDayTabs.tsx::ScheduleDayTabs (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleMyList.tsx::ScheduleMyList (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleSessionCard.tsx::SessionCard (calls, medium)
@@ -156,14 +157,13 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/sections/schedule/schedule-style.ts (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleDayGrid.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ScheduleDayTabs.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleLegend.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleMyList.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleSection.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleSessionCard.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx (imports, medium)
-- <- src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
-- <- src/components/public/sections/schedule/use-schedule-lookups.ts (imports, medium)
-- …and 11 more — query the graph parts for the full list
+- …and 13 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -199,10 +199,13 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/section-editors/__tests__/SessionListEditor.test.tsx
+- src/components/public/__tests__/app-chrome-i18n.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.schedule-memo.test.tsx
 - src/components/public/sections/__tests__/SessionListSection.test.tsx
 - src/components/public/sections/__tests__/TeamsSection.test.tsx
+- src/components/public/sections/schedule/__tests__/ScheduleSection.a11y.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.header.test.tsx
+- src/components/public/sections/schedule/__tests__/ScheduleSection.i18n.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleTutorial.test.tsx
 - src/hooks/public/__tests__/use-live-scores.test.ts

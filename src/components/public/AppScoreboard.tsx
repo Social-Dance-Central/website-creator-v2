@@ -18,6 +18,8 @@ import { cdnImage, handleImgVariantError, imgVariantRecoveryRef } from "@/lib/pu
 import { rankTeams, type PublicSchedule, type PublicScheduleTeam } from "@/lib/public/schedule";
 import { useLiveTeams } from "@/hooks/public/use-live-scores";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/public/ui-strings";
+import { usePublicLanguageCode } from "./PublicLanguageContext";
 
 interface AppScoreboardProps {
   schedule: PublicSchedule;
@@ -46,6 +48,7 @@ function TeamCard({
   glowOn: boolean;
   style?: React.CSSProperties;
 }) {
+  const lang = usePublicLanguageCode();
   const color = teamColor(team);
   return (
     <li
@@ -71,7 +74,7 @@ function TeamCard({
         className="absolute -top-3 left-1/2 z-10 flex h-6 min-w-6 -translate-x-1/2 items-center justify-center rounded-full px-1.5 text-xs font-black"
         style={{ backgroundColor: color, color: "var(--background)" }}
       >
-        <span className="sr-only">Rank </span>
+        <span className="sr-only">{t("scoreRank", lang)} </span>
         {rank}
       </span>
       {team.emblem && <img src={team.emblem} alt="" className="relative mt-1 h-10 w-auto" />}
@@ -86,19 +89,20 @@ function TeamCard({
       <span className="relative mt-auto text-2xl font-black leading-tight text-white" style={{ textShadow: READABLE_SHADOW }}>
         {team.points}
       </span>
-      <span className="relative text-[10px] font-semibold uppercase text-white/80">Points</span>
+      <span className="relative text-[10px] font-semibold uppercase text-white/80">{t("scorePoints", lang)}</span>
     </li>
   );
 }
 
 export function AppScoreboard({ schedule, logoFallbackAlt, className }: AppScoreboardProps) {
+  const lang = usePublicLanguageCode();
   const teams = rankTeams(useLiveTeams(schedule.teams));
   if (teams.length === 0) return null;
   const podium = teams.slice(0, 3);
   const rest = teams.slice(3);
 
   return (
-    <section aria-label="Scoreboard" data-app-scoreboard className={cn("mx-auto w-full max-w-md px-6 pt-8", className)}>
+    <section aria-label={t("scoreboard", lang)} data-app-scoreboard className={cn("mx-auto w-full max-w-md px-6 pt-8", className)}>
       <ol
         className={cn(
           "grid items-stretch gap-2",

@@ -13,6 +13,8 @@ import {
   type PublicSchedule,
   type PublicScheduleDay,
 } from "@/lib/public/schedule";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { tf } from "@/lib/public/ui-strings";
 import type { ScheduleDayPlan } from "@/lib/public/schedule-plan";
 import { HEADING_FONT, STAGGER_PX_PER_MINUTE, START_LABEL_PX, gridColumns } from "./schedule-style";
 import { SessionCard } from "./ScheduleSessionCard";
@@ -34,6 +36,7 @@ interface ScheduleDayGridProps {
 }
 
 export function ScheduleDayGrid({ schedule, day, plan, filtering, bookmarked, editing, lookups, onOpenSession, onToggleBookmark }: ScheduleDayGridProps) {
+  const lang = usePublicLanguageCode();
   const { enableBookmarks } = schedule;
   const { categoryOf, levelOf, teamOf } = lookups;
   const { sessions: daySessions, columnCount: roomCount, blocks } = plan;
@@ -44,7 +47,7 @@ export function ScheduleDayGrid({ schedule, day, plan, filtering, bookmarked, ed
           <NoMatch />
         ) : (
           <p className="rounded-2xl bg-muted p-6 text-center text-sm text-muted-foreground">
-            No sessions on {day.label} yet.
+            {tf("scheduleNoSessionsDay", lang, { day: day.label })}
           </p>
         )
       )}

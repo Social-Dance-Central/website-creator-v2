@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/schedule/ScheduleFilterBar.tsx",
-  "purpose": "The Schedule section's filter row under the day tabs: Level and Category dropdowns, each an in-app role=listbox (FilterSelect) dropped under a pill trigger (never the native picker), one open at a time, Escape/outside tap closes. Owns only the open-dropdown state; the section owns the chosen values. Export-safe.",
+  "purpose": "The Schedule section's filter row under the day tabs: Level and Category dropdowns, each a FilterSelect on the shared accessible ui/select (arrow/Home/End/type-ahead, aria-controls, focus return), themed by portalling the popup into the page's themed root; the trigger's aria-label carries the current choice ('Level: Beginner'). The section owns the chosen values. Export-safe.",
   "confidence": "verified",
-  "reviewed_hash": "594180368c97",
+  "reviewed_hash": "d8fbfa78206e",
   "symbols": {
     "ScheduleFilterBar": {
       "purpose": "The Level + Category dropdown row (each only while it has options); renders nothing with neither.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleFilterBar.tsx" language="tsx" blast_radius="medium" current_hash="594180368c97" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleFilterBar.tsx" language="tsx" blast_radius="medium" current_hash="d8fbfa78206e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,14 +28,25 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] FilterSelect — One filter dropdown, as in the original app: a pill trigger and an in-app listbox dropped under it (absolute, inside the section — never the browser's native picker, which ignores the site theme). [docstring]
+- [fn] Choice — The pill: an optional colour dot and the label. [docstring]
+- [fn] FilterSelect — One filter dropdown, as in the original app: a pill trigger and a listbox dropped under it, styled from the theme. [docstring]
 - [fn] ScheduleFilterBar (exported) — The Level + Category dropdown row (each only while it has options); renders nothing with neither. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
+- -> src/components/ui/select.tsx::Select (calls, medium)
+- -> src/components/ui/select.tsx::SelectContent (calls, medium)
+- -> src/components/ui/select.tsx::SelectItem (calls, medium)
+- -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
+- -> src/components/ui/select.tsx::SelectValue (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- -> src/components/ui/select.tsx (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -50,7 +61,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

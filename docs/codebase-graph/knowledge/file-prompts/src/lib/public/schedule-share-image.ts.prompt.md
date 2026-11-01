@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule-share-image.ts",
   "purpose": "My schedule plugin's share image: a visitor's bookmarked sessions as a 1080-wide Instagram story in the festival-app look (theme gradient + glow or a tinted team/hero photo, logo or app name, title, optional team row, frosted day headers, time-column cards, Powered-by footer), painted with Canvas 2D into a PNG, kept clear of Instagram's UI bands and scaled to stay 9:16 before growing taller.",
   "confidence": "verified",
-  "reviewed_hash": "dc93c5e154f0",
+  "reviewed_hash": "fe6e64ae9e72",
   "symbols": {
     "layoutStory": {
       "purpose": "Pure layout: backdrop (gradient or photo+scrim, glow), header (logo or app name, title, team row, day list), frosted day headers, time-column session cards, footer; centres short lists; returns draw ops + height; centres content between the safe bands, scales long lists down (to STORY_FIT_MIN_SCALE) before growing taller.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-share-image.ts" language="ts" blast_radius="medium" current_hash="dc93c5e154f0" review_status="verified">
+<file_context path="src/lib/public/schedule-share-image.ts" language="ts" blast_radius="medium" current_hash="fe6e64ae9e72" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,6 +49,7 @@ Footer (2026-10-29, owner): NO site address any more — `StoryInput.footer` is 
 <!-- AUTO:BEGIN owns -->
 - [fn] myScheduleDays (exported) — Bookmarked sessions grouped by day in schedule order (sessionsForDay); empty days dropped. [verified]
 - [fn] storyTitle (exported) — Possessive uppercase title ("ANA'S SCHEDULE" / "JAMES' SCHEDULE" / "MY SCHEDULE"). [verified]
+- [fn] usesEnglishPossessive — English, or a language with no translation (it falls back to English): "ANA'S" / "JAMES'" is built from the name. [docstring]
 - [fn] layoutStory (exported) — Pure layout: backdrop (gradient or photo+scrim, glow), header (logo or app name, title, team row, day list), frosted day headers, time-column session cards, footer; centres short lists; returns draw ops + height; centres content between the safe bands, scales long lists down (to STORY_FIT_MIN_SCALE) before growing taller. [verified]
 - [fn] renderStoryImage (exported) — Load logo/background/emblem (CORS, skipped if blocked) and the same-origin SDC symbol, preload fonts in the root's document, lay out, paint, encode PNG. [verified]
 <!-- AUTO:END owns -->
@@ -64,8 +65,11 @@ Footer (2026-10-29, owner): NO site address any more — `StoryInput.footer` is 
 - -> src/lib/public/schedule-canvas.ts::wrapText (calls, medium)
 - -> src/lib/public/schedule.ts::sessionPlace (calls, medium)
 - -> src/lib/public/schedule.ts::sessionsForDay (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> src/lib/public/ui-strings.ts::tf (calls, medium)
 - -> src/lib/public/schedule-canvas.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

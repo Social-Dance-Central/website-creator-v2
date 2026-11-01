@@ -13,6 +13,8 @@
 import { Link } from "react-router";
 import { ArrowLeft } from "lucide-react";
 import { cdnImage, handleImgVariantError, imgVariantRecoveryRef } from "@/lib/public/image-cdn";
+import { t } from "@/lib/public/ui-strings";
+import { usePublicLanguageCode } from "../PublicLanguageContext";
 import { HeaderActionsSlotTarget } from "./header-actions-slot";
 
 interface AppHeaderProps {
@@ -38,17 +40,18 @@ export function AppHeader({
   isPreview = false,
   onPreviewNavigate,
 }: AppHeaderProps) {
+  const lang = usePublicLanguageCode();
   const logoNode = logo ? (
     <img
       src={cdnImage(logo, { width: 400, profile: "nearLossless" })}
-      alt={logoAlt ?? title ?? "Logo"}
+      alt={logoAlt ?? title ?? t("appLogo", lang)}
       decoding="async"
       onError={handleImgVariantError(logo)}
       ref={imgVariantRecoveryRef(logo)}
       className="h-10 w-auto max-w-44 object-contain"
     />
   ) : (
-    <span className="text-lg font-bold" style={{ fontFamily: "var(--font-heading)" }}>{title ?? "Home"}</span>
+    <span className="text-lg font-bold" style={{ fontFamily: "var(--font-heading)" }}>{title ?? t("appHome", lang)}</span>
   );
 
   const homeClass = "flex items-center justify-center rounded-full transition-opacity hover:opacity-80";
@@ -75,9 +78,9 @@ export function AppHeader({
     >
       <div className="relative mx-auto flex h-16 max-w-4xl items-center justify-center px-4">
         <div className="absolute left-3">
-          {goTo(backSlug, <ArrowLeft className="h-6 w-6" />, `${homeClass} h-10 w-10`, backSlug ? "Back" : "Back to home")}
+          {goTo(backSlug, <ArrowLeft className="h-6 w-6" />, `${homeClass} h-10 w-10`, t(backSlug ? "appBack" : "appBackHome", lang))}
         </div>
-        {goTo(null, logoNode, homeClass, "Home")}
+        {goTo(null, logoNode, homeClass, t("appHome", lang))}
         {/* Empty actions slot: whatever the page's sections portal into it (see header-actions-slot). */}
         <HeaderActionsSlotTarget />
       </div>

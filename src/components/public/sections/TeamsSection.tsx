@@ -6,6 +6,8 @@
  * Data comes from the Schedule section (`scheduleFromSections`). Export-safe.
  */
 import { teamColor, glow, neonGlowStyle } from "@/lib/public/festival-style";
+import { t } from "@/lib/public/ui-strings";
+import { usePublicLanguageCode } from "../PublicLanguageContext";
 import {
   sessionDayLabel,
   sessionPlace,
@@ -23,8 +25,9 @@ interface TeamsSectionProps {
 const READABLE_SHADOW = "0 1px 3px rgb(0 0 0 / 0.55)";
 
 export default function TeamsSection({ schedule, showSessions }: TeamsSectionProps) {
+  const lang = usePublicLanguageCode();
   if (schedule.teams.length === 0) {
-    return <p className="text-muted-foreground">No teams added yet</p>;
+    return <p className="text-muted-foreground">{t("teamsEmpty", lang)}</p>;
   }
   return (
     <div className="space-y-8">

@@ -74,6 +74,24 @@ describe("layoutDayPoster: structure", () => {
     expect(POSTER_SIZES.story).toEqual({ width: 1080, height: 1920 });
   });
 
+  it("writes the stock title and the date line in the site's language; English input is unchanged", () => {
+    const base = build(many(3));
+    const english = textOf(pageOps({ ...base, language: "en" }));
+    expect(english).toContain("SCHEDULE");
+    expect(english).toContain("27 NOVEMBER");
+    expect(textOf(pageOps({ ...base, language: "en" }))).toEqual(textOf(pageOps(base)));
+    const spanish = textOf(pageOps({ ...base, language: "es" }));
+    expect(spanish).toContain("HORARIO");
+    expect(spanish).toContain("27 DE NOVIEMBRE");
+    expect(spanish).not.toContain("SCHEDULE");
+    expect(textOf(pageOps({ ...base, language: "ca" }))).toContain("27 DE NOVEMBRE");
+    // A title the admin wrote is theirs: drawn as written whatever the language.
+    const custom = { ...base, language: "es", layout: parsePosterLayout({ header: { title: "SCHEDULE" } }).layout };
+    expect(textOf(pageOps(custom))).toContain("HORARIO");
+    const own = { ...base, language: "es", layout: parsePosterLayout({ header: { title: "FESTIVAL" } }).layout };
+    expect(textOf(pageOps(own))).toContain("FESTIVAL");
+  });
+
   it("centres the title SCHEDULE, then the day, then its date; no festival-name line above the title", () => {
     const ops = pageOps(build(many(3)));
     const t = texts(ops);
@@ -644,5 +662,18 @@ describe("posterDate", () => {
     expect(posterDate("2026-01-05")).toBe("5 JANUARY");
     expect(posterDate(undefined)).toBe("");
     expect(posterDate("soon")).toBe("");
+    expect(posterDate("2026-13-01")).toBe("");
+    expect(posterDate("2026-02-31")).toBe("");
+  });
+
+  it("writes the date in the site's language", () => {
+    expect(posterDate("2026-11-27", "en")).toBe("27 NOVEMBER");
+    expect(posterDate("2026-11-27", "en-US")).toBe("27 NOVEMBER");
+    expect(posterDate("2026-11-27", "es")).toBe("27 DE NOVIEMBRE");
+    expect(posterDate("2026-03-01", "ca")).toBe("1 DE MARÇ");
+    expect(posterDate("2026-11-27", "fr")).toBe("27 NOVEMBRE");
+    expect(posterDate("2026-11-27", "de")).toBe("27. NOVEMBER");
+    // Not a language tag: English.
+    expect(posterDate("2026-11-27", "not a tag")).toBe("27 NOVEMBER");
   });
 });

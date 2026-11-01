@@ -9,6 +9,8 @@
  */
 import { Bookmark, Eye } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { t, tf } from "@/lib/public/ui-strings";
 import type { ScheduleMode } from "./use-schedule-mode";
 
 const BUTTON = "relative flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-current/10";
@@ -23,6 +25,7 @@ interface ScheduleHeaderButtonsProps {
 }
 
 export function ScheduleHeaderButtons({ mode, count, onToggleMine, onToggleEdit }: ScheduleHeaderButtonsProps) {
+  const lang = usePublicLanguageCode();
   const mine = mode === "mine";
   const edit = mode === "edit";
   return (
@@ -31,7 +34,7 @@ export function ScheduleHeaderButtons({ mode, count, onToggleMine, onToggleEdit 
         type="button"
         onClick={onToggleMine}
         aria-pressed={mine}
-        aria-label={`${mine ? "Show full schedule" : "Show my schedule only"}${count > 0 ? ` (${String(count)} bookmarked)` : ""}`}
+        aria-label={`${t(mine ? "scheduleShowFull" : "scheduleShowMine", lang)}${count > 0 ? ` ${tf("scheduleBookmarkedCount", lang, { count })}` : ""}`}
         data-schedule-header-filter
         className={BUTTON}
         style={mine ? ON : undefined}
@@ -51,7 +54,7 @@ export function ScheduleHeaderButtons({ mode, count, onToggleMine, onToggleEdit 
         type="button"
         onClick={onToggleEdit}
         aria-pressed={edit}
-        aria-label={edit ? "Exit bookmark editing" : "Edit bookmarks"}
+        aria-label={t(edit ? "scheduleExitEdit" : "scheduleEditBookmarks", lang)}
         data-schedule-header-edit
         className={BUTTON}
         style={edit ? ON : undefined}

@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleDayGrid.tsx",
   "purpose": "The Schedule section's day grid: the planned blocks of the selected day (planScheduleDay, shared with the poster) as sections of rows of session cards - track headers, one time per block, staggered offsets / end gaps / chained-row rise as pointer-events-none paddings, per-card start labels - plus the day's empty state. Export-safe.",
   "confidence": "verified",
-  "reviewed_hash": "2e241179b85c",
+  "reviewed_hash": "dcb05b983e02",
   "symbols": {
     "ScheduleDayGrid": {
       "purpose": "Render the day's blocks/rows/cards (and the no-sessions / no-match empty state).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleDayGrid.tsx" language="tsx" blast_radius="medium" current_hash="2e241179b85c" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleDayGrid.tsx" language="tsx" blast_radius="medium" current_hash="dcb05b983e02" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,17 +34,21 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/public/sections/schedule/schedule-style.ts::gridColumns (calls, medium)
 - -> src/components/public/sections/schedule/ScheduleNoMatch.tsx::NoMatch (calls, medium)
 - -> src/components/public/sections/schedule/ScheduleSessionCard.tsx::SessionCard (calls, medium)
 - -> src/lib/public/schedule.ts::sessionArtists (calls, medium)
 - -> src/lib/public/schedule.ts::sessionPlace (calls, medium)
+- -> src/lib/public/ui-strings.ts::tf (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/sections/schedule/schedule-style.ts (imports, medium)
 - -> src/components/public/sections/schedule/ScheduleNoMatch.tsx (imports, medium)
 - -> src/components/public/sections/schedule/ScheduleSessionCard.tsx (imports, medium)
 - -> src/components/public/sections/schedule/use-schedule-lookups.ts (imports, medium)
 - -> src/lib/public/schedule-plan.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -58,7 +62,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
