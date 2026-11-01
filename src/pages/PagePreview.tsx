@@ -5,7 +5,7 @@ import { fetchPage as fetchFullPage } from "@/lib/supabase/queries";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import NotFound from "./NotFound";
 import { PublicLanding } from "@/components/public/PublicLanding";
-import { generateSlug } from "@/lib/slug";
+import { normalizePageSlug } from "@/lib/slug";
 import type { Page } from "@/types";
 
 const PagePreview = () => {
@@ -35,7 +35,7 @@ const PagePreview = () => {
         }
 
         const matched = (data as { id: string; title: string | null }[]).find(
-          (p) => generateSlug(p.title ?? "") === slug,
+          (p) => normalizePageSlug(p.title ?? "") === slug,
         );
 
         if (!matched) {

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/sections-on-page-group.tsx",
   "purpose": "Builds PageDetail's Sections on this page PanelGroup (read-only assigned-sections list).",
   "confidence": "verified",
-  "reviewed_hash": "80f48fb2aea4",
+  "reviewed_hash": "da0ab60a946b",
   "symbols": {
     "buildSectionsOnPageGroup": {
       "purpose": "Builds PageDetail's Sections on this page PanelGroup: read-only assigned-sections list.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/sections-on-page-group.tsx" language="tsx" blast_radius="medium" current_hash="80f48fb2aea4" review_status="verified">
+<file_context path="src/components/editor/panels/pages/sections-on-page-group.tsx" language="tsx" blast_radius="medium" current_hash="da0ab60a946b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,6 +37,7 @@
 - -> src/components/editor/panels/sectionTypeIcon.ts::getSectionTypeIcon (calls, medium)
 - -> src/components/editor/panels/sectionVisual.ts::getSectionTileClass (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/lib/editor/panel-summaries.ts::assignedSectionsSummary (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
@@ -44,6 +45,7 @@
 - -> src/components/editor/panels/sectionTypeIcon.ts (imports, medium)
 - -> src/components/editor/panels/sectionVisual.ts (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/editor/panel-summaries.ts (imports, medium)

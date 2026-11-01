@@ -43,6 +43,7 @@ type BaseUiStringKey =
   | "installAppButton"
   | "installAppDismiss"
   | "formSubmitAnother"
+  | "formTimedOut"
   | "notifyPromptTitle"
   | "notifyPromptBody"
   | "notifyEnable"
@@ -478,6 +479,17 @@ const BASE_UI_STRINGS: Record<BaseUiStringKey, LangTable> = {
     it: "Invia un'altra risposta",
     pt: "Enviar outra resposta",
     nl: "Nog een antwoord versturen",
+  },
+  // Form section: shown when the submit request gets no answer within its deadline.
+  formTimedOut: {
+    en: "Sending took too long. Please check your connection and try again.",
+    es: "El envío ha tardado demasiado. Comprueba tu conexión e inténtalo de nuevo.",
+    ca: "L'enviament ha trigat massa. Comprova la connexió i torna-ho a provar.",
+    fr: "L'envoi a pris trop de temps. Vérifiez votre connexion et réessayez.",
+    de: "Das Senden hat zu lange gedauert. Bitte prüfe deine Verbindung und versuche es erneut.",
+    it: "L'invio ha richiesto troppo tempo. Controlla la connessione e riprova.",
+    pt: "O envio demorou demasiado. Verifique a sua ligação e tente novamente.",
+    nl: "Verzenden duurde te lang. Controleer je verbinding en probeer het opnieuw.",
   },
   installAppDismiss: {
     en: "Not now",

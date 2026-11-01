@@ -6,7 +6,7 @@
   "path": "src/lib/backup.ts",
   "purpose": "Persist and retrieve rotating full-page snapshots in localStorage, with legacy section-only migration and recency comparison.",
   "confidence": "verified",
-  "reviewed_hash": "f4cd0c0ba292",
+  "reviewed_hash": "65dab682ae90",
   "symbols": {
     "BackupEntry": {
       "purpose": "interface",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/backup.ts" language="ts" blast_radius="medium" current_hash="f4cd0c0ba292" review_status="verified">
+<file_context path="src/lib/backup.ts" language="ts" blast_radius="medium" current_hash="65dab682ae90" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -75,8 +75,12 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/logger.ts (calls, medium)
+- -> src/lib/storage.ts::readStorageString (calls, medium)
+- -> src/lib/storage.ts::removeStorageItem (calls, medium)
+- -> src/lib/storage.ts::writeStorageString (calls, medium)
 - -> src/constants/limits.ts (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
+- -> src/lib/storage.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

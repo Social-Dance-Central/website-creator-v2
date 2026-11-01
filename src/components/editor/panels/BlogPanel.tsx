@@ -56,19 +56,13 @@ import { useUIStore } from "@/store/ui-store";
 import { useTranslation } from "react-i18next";
 import type { BlogPost } from "@/types";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
+import { normalizePageSlug } from "@/lib/slug";
 
 interface BlogPanelProps {
   pageId: string;
 }
 
 // ── Form helpers ─────────────────────────────────────────────────────────────
-
-function generateSlug(title: string): string {
-  return title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
 
 function emptyForm() {
   return {
@@ -155,7 +149,7 @@ function BlogPostDetail({
   };
 
   const handleSave = async () => {
-    const slug = form.slug.trim() || generateSlug(form.title);
+    const slug = form.slug.trim() || normalizePageSlug(form.title);
     const tagsArray = form.tags
       .split(",")
       .map((t) => t.trim())
@@ -291,7 +285,7 @@ function BlogPostDetail({
               <Input
                 value={form.slug}
                 onChange={(e) => { set("slug", e.target.value); }}
-                placeholder={generateSlug(form.title) || t("auto-generated-from-title")}
+                placeholder={normalizePageSlug(form.title) || t("auto-generated-from-title")}
                 className="h-9"
               />
             </div>
@@ -549,9 +543,9 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
         </Button>
       </div>
 
-      <p className="mt-3 text-[11.5px] text-chrome-ink-3">
+      <PanelNote className="mt-3">
         {t("To design your blog homepage, open or create a page in Pages with Page URL set to blog. Its Advanced SEO controls the homepage title and description. Click Preview on that page, then open Sections and add a Blog section to customize the article list.")}
-      </p>
+      </PanelNote>
       <Button variant="secondary" size="sm" className="mt-2 self-start"
         onClick={() => { useUIStore.getState().setActiveTab("pages"); }}>
         {t("Go to Pages")}

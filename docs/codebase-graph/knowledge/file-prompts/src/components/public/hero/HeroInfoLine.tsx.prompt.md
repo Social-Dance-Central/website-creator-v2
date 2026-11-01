@@ -6,12 +6,8 @@
   "path": "src/components/public/hero/HeroInfoLine.tsx",
   "purpose": "Render the hero location and date range info line with icons, animation, and sr-only visibility toggling.",
   "confidence": "verified",
-  "reviewed_hash": "804087240ef5",
+  "reviewed_hash": "01e23baa4dd7",
   "symbols": {
-    "formatDate": {
-      "purpose": "verified",
-      "confidence": "verified"
-    },
     "HeroInfoLine": {
       "purpose": "verified",
       "confidence": "verified"
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroInfoLine.tsx" language="tsx" blast_radius="medium" current_hash="804087240ef5" review_status="verified">
+<file_context path="src/components/public/hero/HeroInfoLine.tsx" language="tsx" blast_radius="medium" current_hash="01e23baa4dd7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,14 +28,16 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] formatDate — verified [verified]
 - [fn] HeroInfoLine (exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
+- -> src/lib/public/blog-posts.ts::formatBlogDate (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- -> src/lib/public/blog-posts.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -55,7 +53,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -75,7 +73,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/hero/__tests__/hero-info-line.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No dedicated test file. Test manually: location + date range display, sr-only toggling for showLocation/showDates, infoColor override, animation disabled (animationStyle="none").

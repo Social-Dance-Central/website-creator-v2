@@ -162,9 +162,9 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-chrome-ink-3">
+      <PanelNote>
         {t("The festival's own Supabase project stores attendees' push subscriptions, synced bookmarks, announcements and live scores. The editor keeps only public settings; secret keys go straight into the published app's Railway variables.")}
-      </p>
+      </PanelNote>
       <a
         href={SUPABASE_DASHBOARD}
         target="_blank"
@@ -174,7 +174,7 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
         {t("Open the Supabase dashboard")}
         <ExternalLink className="h-3 w-3" aria-hidden />
       </a>
-      <ol className="list-decimal space-y-1 pl-5 text-xs text-chrome-ink-2">
+      <ol className={cn(panelNoteClass("strong"), "list-decimal space-y-1 pl-5")}>
         {steps.map((step) => <li key={step}>{step}</li>)}
       </ol>
 
@@ -283,12 +283,12 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
         </div>
       ) : (
         <>
-          <p className="flex items-center gap-2 text-xs text-chrome-ink-2">
+          <PanelNote tone="strong" className="flex items-center gap-2">
             <KeyRound className="h-4 w-4 shrink-0 text-chrome-ink-3" aria-hidden />
             {hasPushKeys
               ? t("Public key {{prefix}}…", { prefix: pushKey.slice(0, 16) })
               : t("No push keys yet.")}
-          </p>
+          </PanelNote>
           <Button
             type="button"
             variant="secondary"
@@ -597,7 +597,7 @@ function SetupCheck({ publishedUrl }: { publishedUrl: string }) {
         {state.status === "checking" && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}
         {t("Check setup")}
       </Button>
-      {state.status === "error" && <p role="alert" className="text-xs text-chrome-danger">{state.message}</p>}
+      {state.status === "error" && <PanelNote tone="danger" role="alert">{state.message}</PanelNote>}
       {state.status === "done" && (
         <ul className="space-y-1.5" aria-label={t("Setup checklist")}>
           {state.items.map((item) => {

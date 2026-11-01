@@ -6,6 +6,7 @@
  * (`route-head.ts` → `head-serialize.ts`) and the client hooks emit byte-identical
  * output — no DOM, no React, safe to ship into exported sites.
  */
+import { decodeEntities } from "@/lib/public/decode-entities";
 import { toPlainText } from "@/lib/public/rich-text";
 import { toFaqItems } from "@/lib/public/section-items";
 import { readArr, sectionFields } from "@/lib/public/section-fields";
@@ -14,15 +15,8 @@ import type { Page, Section } from "@/types";
 /** Strip HTML tags and decode common entities for JSON-LD text content. */
 function stripHtmlTags(html: string): string {
   if (!html) return "";
-  let text = html
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&#x27;/g, "'");
-  text = text.replace(/<[^>]*>/g, "");
+  // Decode first (the one decoder, `&amp;` last) then strip tags: an escaped "&amp;lt;b&amp;gt;" stays literal text.
+  const text = decodeEntities(html).replace(/<[^>]*>/g, "");
   return text.replace(/\s+/g, " ").trim();
 }
 

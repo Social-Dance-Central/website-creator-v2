@@ -1,4 +1,4 @@
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useBookmarkSync } from "../use-bookmark-sync";
 import { useScheduleBookmarks } from "../use-schedule-bookmarks";
@@ -14,12 +14,20 @@ function fakeApi(remote: string[] = []) {
   };
 }
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+/**
+ * Fake timers drive every wait: the 5 ms debounce elapses in fake time, so a "nothing was sent"
+ * assertion really covers the debounce window instead of racing a real `sleep`.
+ */
+async function flush(ms = 50): Promise<void> {
+  await act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+}
 
 beforeEach(() => {
+  vi.useFakeTimers();
   localStorage.clear();
 });
 afterEach(() => {
+  vi.useRealTimers();
   localStorage.clear();
 });
 
@@ -29,7 +37,7 @@ describe("useBookmarkSync", () => {
     const api = fakeApi();
     renderHook(() => { useBookmarkSync({ api, active: false, debounceMs: 5 }); });
     window.dispatchEvent(new Event("sdc:schedule-bookmarks-changed"));
-    await sleep(30);
+    await flush(30);
     expect(api.listBookmarks).not.toHaveBeenCalled();
     expect(api.addBookmarks).not.toHaveBeenCalled();
     expect(api.clearBookmarks).not.toHaveBeenCalled();
@@ -40,7 +48,8 @@ describe("useBookmarkSync", () => {
     localStorage.setItem("schedule-bookmarks:sec-b", JSON.stringify(["s1"]));
     const api = fakeApi(["sec-a/old"]);
     renderHook(() => { useBookmarkSync({ api, active: true, debounceMs: 5 }); });
-    await waitFor(() => { expect([...api.rows].sort()).toEqual(["sec-a/s1", "sec-a/s2", "sec-b/s1"]); });
+    await flush();
+    expect([...api.rows].sort()).toEqual(["sec-a/s1", "sec-a/s2", "sec-b/s1"]);
     expect(api.removeBookmarks).toHaveBeenCalledWith(["sec-a/old"]);
   });
 
@@ -50,11 +59,14 @@ describe("useBookmarkSync", () => {
       useBookmarkSync({ api, active: true, debounceMs: 5 });
       return useScheduleBookmarks("sec");
     });
-    await waitFor(() => { expect(api.listBookmarks).toHaveBeenCalledTimes(1); });
+    await flush();
+    expect(api.listBookmarks).toHaveBeenCalledTimes(1);
     act(() => { result.current.toggle("s1"); });
-    await waitFor(() => { expect([...api.rows]).toEqual(["sec/s1"]); });
+    await flush();
+    expect([...api.rows]).toEqual(["sec/s1"]);
     act(() => { result.current.toggle("s1"); });
-    await waitFor(() => { expect(api.rows.size).toBe(0); });
+    await flush();
+    expect(api.rows.size).toBe(0);
     expect(api.removeBookmarks).toHaveBeenLastCalledWith(["sec/s1"]);
   });
 
@@ -64,13 +76,15 @@ describe("useBookmarkSync", () => {
       useBookmarkSync({ api, active: true, debounceMs: 20 });
       return useScheduleBookmarks("sec");
     });
-    await waitFor(() => { expect(api.listBookmarks).toHaveBeenCalledTimes(1); });
+    await flush();
+    expect(api.listBookmarks).toHaveBeenCalledTimes(1);
     act(() => {
       result.current.toggle("s1");
       result.current.toggle("s2");
       result.current.toggle("s3");
     });
-    await waitFor(() => { expect(api.rows.size).toBe(3); });
+    await flush();
+    expect(api.rows.size).toBe(3);
     expect(api.listBookmarks).toHaveBeenCalledTimes(2);
     expect(api.addBookmarks).toHaveBeenCalledTimes(1);
   });
@@ -80,36 +94,42 @@ describe("useBookmarkSync", () => {
     const api = fakeApi();
     api.listBookmarks.mockRejectedValueOnce(new Error("offline"));
     renderHook(() => { useBookmarkSync({ api, active: true, debounceMs: 5 }); });
-    await waitFor(() => { expect(api.listBookmarks).toHaveBeenCalledTimes(1); });
-    await sleep(30);
+    await flush();
+    expect(api.listBookmarks).toHaveBeenCalledTimes(1);
+    await flush(30);
     expect(api.listBookmarks).toHaveBeenCalledTimes(1);
     expect(api.rows.size).toBe(0);
     window.dispatchEvent(new Event("online"));
-    await waitFor(() => { expect([...api.rows]).toEqual(["sec/s1"]); });
+    await flush();
+    expect([...api.rows]).toEqual(["sec/s1"]);
   });
 
   it("follows bookmark changes made in another tab", async () => {
     const api = fakeApi();
     renderHook(() => { useBookmarkSync({ api, active: true, debounceMs: 5 }); });
-    await waitFor(() => { expect(api.listBookmarks).toHaveBeenCalledTimes(1); });
+    await flush();
+    expect(api.listBookmarks).toHaveBeenCalledTimes(1);
     localStorage.setItem("schedule-bookmarks:sec", JSON.stringify(["s9"]));
     window.dispatchEvent(new StorageEvent("storage", { key: "unrelated" }));
-    await sleep(20);
+    await flush(20);
     expect(api.listBookmarks).toHaveBeenCalledTimes(1);
     window.dispatchEvent(new StorageEvent("storage", { key: "schedule-bookmarks:sec" }));
-    await waitFor(() => { expect([...api.rows]).toEqual(["sec/s9"]); });
+    await flush();
+    expect([...api.rows]).toEqual(["sec/s9"]);
   });
 
   it("removes the synced copy when notifications are switched off, and stops listening", async () => {
     localStorage.setItem("schedule-bookmarks:sec", JSON.stringify(["s1"]));
     const api = fakeApi();
     const { rerender } = renderHook(({ active }) => { useBookmarkSync({ api, active, debounceMs: 5 }); }, { initialProps: { active: true } });
-    await waitFor(() => { expect(api.rows.size).toBe(1); });
+    await flush();
+    expect(api.rows.size).toBe(1);
     rerender({ active: false });
-    await waitFor(() => { expect(api.clearBookmarks).toHaveBeenCalledTimes(1); });
+    await flush();
+    expect(api.clearBookmarks).toHaveBeenCalledTimes(1);
     expect(api.rows.size).toBe(0);
     window.dispatchEvent(new Event("sdc:schedule-bookmarks-changed"));
-    await sleep(20);
+    await flush(20);
     expect(api.listBookmarks).toHaveBeenCalledTimes(1);
   });
 
@@ -123,6 +143,6 @@ describe("useBookmarkSync", () => {
     act(() => { result.current.toggle("s1"); });
     expect(result.current.bookmarked.has("s1")).toBe(true);
     expect(JSON.parse(localStorage.getItem("schedule-bookmarks:sec") ?? "[]")).toEqual(["s1"]);
-    await sleep(20);
+    await flush(20);
   });
 });

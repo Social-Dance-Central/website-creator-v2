@@ -14,6 +14,7 @@ import { sessionsForDay, type PublicSchedule } from "@/lib/public/schedule";
 import { newSession, sessionRowMeta, type ScheduleContent } from "@/lib/editor/schedule-editing";
 import type { ScheduleSession } from "@/types";
 import type { ScheduleUpdate } from "./use-schedule-list";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 interface SessionsGroupBodyProps {
   content: ScheduleContent;
@@ -44,7 +45,7 @@ export function SessionsGroupBody({ content, sessionContent, schedule, dayId, on
   };
 
   if (content.days.length === 0) {
-    return <p className="text-[12px] text-chrome-ink-3">{t("Add a day first, then its sessions.")}</p>;
+    return <PanelNote>{t("Add a day first, then its sessions.")}</PanelNote>;
   }
   return (
     <div className="flex flex-col gap-2">
@@ -57,7 +58,7 @@ export function SessionsGroupBody({ content, sessionContent, schedule, dayId, on
         />
       )}
       {orderedDaySessions.length === 0 ? (
-        <p className="py-2 text-[12px] text-chrome-ink-3">{t("No sessions on this day yet.")}</p>
+        <PanelNote className="py-2">{t("No sessions on this day yet.")}</PanelNote>
       ) : (
         <div className="flex flex-col gap-0.5">
           {orderedDaySessions.map((session) => (

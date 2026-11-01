@@ -18,6 +18,7 @@ import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { nextPaletteColor, removeTeamPatch, SCHEDULE_PALETTE, type ScheduleContent } from "@/lib/editor/schedule-editing";
 import type { usePublishScores } from "@/hooks/editor/use-publish-scores";
 import { useScheduleList, type ScheduleUpdate } from "./use-schedule-list";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 interface TeamsGroupBodyProps {
   content: ScheduleContent;
@@ -131,9 +132,9 @@ export function TeamsGroupBody({ content, raw, pageId, update, scores }: TeamsGr
           </FieldRow>
         )}
       </div>
-      <p className="mt-2 text-[11.5px] text-chrome-ink-3">
+      <PanelNote className="mt-2">
         {t("Optional: teams, houses or crews. Pick a team on a session to show it in the team's colours, and add a Teams section to show team cards. Deleting a team keeps its sessions.")}
-      </p>
+      </PanelNote>
       {content.teams.length > 0 && (
         <div className="mt-3 space-y-1.5">
           <Button
@@ -146,13 +147,13 @@ export function TeamsGroupBody({ content, raw, pageId, update, scores }: TeamsGr
             <Radio className="mr-1 h-4 w-4" />
             {scores.state.status === "sending" ? t("Publishing scores…") : t("Publish scores")}
           </Button>
-          <p className="text-[11.5px] text-chrome-ink-3" aria-live="polite">
+          <PanelNote aria-live="polite">
             {scores.state.status === "sent"
               ? t("Scores sent at {{time}}. Open apps update within a minute.", {
                   time: scores.state.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
                 })
               : t("Sends only the points to the installed app, live, without a full publish. The app must have been published once with Teams & scores on.")}
-          </p>
+          </PanelNote>
         </div>
       )}
     </>

@@ -11,6 +11,7 @@ import { Resend } from "resend";
 import { validated } from "../middleware/validate.js";
 import { formLimiter } from "../middleware/rate-limit.js";
 import { formatFieldValue } from "../lib/html-utils.js";
+import { withDeadline } from "../../shared/deadline.js";
 import { escapeHtml } from "../../shared/html-escape.js";
 import { getLogger } from "../../shared/logger.js";
 import { loadPublishedFormConfig, type FormField } from "../services/form-config.js";
@@ -52,21 +53,6 @@ const RESEND_SEND_TIMEOUT_MS = 10_000;
 function resendTimeoutMs(app: { locals: Record<string, unknown> }): number {
   const override = app.locals.resendSendTimeoutMs;
   return typeof override === "number" && override > 0 ? override : RESEND_SEND_TIMEOUT_MS;
-}
-
-/**
- * Reject if `p` doesn't settle within `ms` (mirrors the `withDeadline` helper in
- * server/shared/pg-boss-lifecycle.ts). The Resend SDK's per-request options
- * don't accept an AbortSignal, so the send is raced against a timer instead;
- * the timer is unref'd so it never keeps the process alive on its own.
- */
-function withDeadline<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const deadline = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => { reject(new Error(`${label} timed out after ${String(ms)}ms`)); }, ms);
-    timer.unref();
-  });
-  return Promise.race([p, deadline]).finally(() => { clearTimeout(timer); });
 }
 
 /**
@@ -222,6 +208,7 @@ router.post(
 
       getLogger().info({ pageId }, "sending submission email");
 
+      // The Resend SDK takes no AbortSignal, so the send is raced against a timer instead.
       const { error } = await withDeadline(
         resend.emails.send({
           from: `Form Notification <${fromEmail}>`,

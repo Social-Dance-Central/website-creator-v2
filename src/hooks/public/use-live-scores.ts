@@ -13,6 +13,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { PublicScheduleTeam } from "@/lib/public/schedule";
 import { readStorageString, writeStorageString } from "@/lib/storage";
+import { timeoutSignal, type TimeoutSignal } from "@/lib/public/timeout-signal";
 
 export interface LiveScores {
   /** Epoch ms of the "Publish scores" click. */
@@ -81,7 +82,7 @@ export function useLiveTeams(teams: readonly PublicScheduleTeam[]): readonly Pub
     let latest = 0;
     let stopped = false;
     let inFlight = false;
-    let controller: AbortController | null = null;
+    let controller: TimeoutSignal | null = null;
 
     const accept = (next: LiveScores | null, raw?: unknown) => {
       if (stopped || !next || next.updatedAt <= builtAt || next.updatedAt <= latest) return;
@@ -95,18 +96,17 @@ export function useLiveTeams(teams: readonly PublicScheduleTeam[]): readonly Pub
     const poll = () => {
       if (inFlight || document.visibilityState !== "visible") return;
       inFlight = true;
-      // Manual controller + timer rather than AbortSignal.timeout/any: those need
-      // iOS Safari 16.x/17.4+, and an installed app may run older. The timer also
+      // timeoutSignal (manual controller + timer, not AbortSignal.timeout/any: those need
+      // iOS Safari 16.x/17.4+, and an installed app may run older). The timer also
       // covers a stalled body read.
-      const own = new AbortController();
+      const own = timeoutSignal(FETCH_TIMEOUT_MS);
       controller = own;
-      const timer = window.setTimeout(() => { own.abort(); }, FETCH_TIMEOUT_MS);
       fetch("/api/live-scores", { cache: "no-store", signal: own.signal })
         .then((res) => (res.status === 200 ? (res.json() as Promise<unknown>) : null))
         .then((raw) => { accept(parseLiveScores(raw), raw); })
         .catch(() => undefined)
         .finally(() => {
-          window.clearTimeout(timer);
+          own.clear();
           if (controller === own) controller = null;
           inFlight = false;
         });

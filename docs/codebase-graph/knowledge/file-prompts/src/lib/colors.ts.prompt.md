@@ -6,7 +6,7 @@
   "path": "src/lib/colors.ts",
   "purpose": "Convert colors between hex and the `H S% L%` HSL-triple token format used by theme CSS vars and color pickers.",
   "confidence": "verified",
-  "reviewed_hash": "dfc589a8e68b",
+  "reviewed_hash": "9d4056939d0e",
   "symbols": {
     "hexToHSLValues": {
       "purpose": "Convert #rrggbb to the space-separated `H S% L%` triple used by theme CSS vars.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/colors.ts" language="ts" blast_radius="high" current_hash="dfc589a8e68b" review_status="verified">
+<file_context path="src/lib/colors.ts" language="ts" blast_radius="high" current_hash="9d4056939d0e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -66,7 +66,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/css-color.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

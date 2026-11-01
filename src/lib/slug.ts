@@ -47,6 +47,14 @@ export function normalizePageSlug(input: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+/**
+ * ASCII, file-name-safe slug for generated downloads (schedule PNGs/posters): `normalizePageSlug`
+ * (accents stripped, so "Café" is "cafe"), or `fallback` when nothing usable is left.
+ */
+export function slugifyAscii(text: string, fallback: string): string {
+  return normalizePageSlug(text) || fallback;
+}
+
 /** Wording shared by the slug inputs, the pre-save guard and (in spirit) the DB trigger. */
 export const PAGE_SLUG_FORMAT_HINT = 'Use lowercase letters, numbers and single hyphens (e.g. "about-us")';
 
@@ -67,14 +75,4 @@ export function getPageSlugError(slug: string, otherSlugs: readonly string[] = [
 /** Non-blocking nudge shown when a page has no URL yet. */
 export function getPageSlugHint(slug: string): string | null {
   return slug ? null : "No URL yet — this page isn't reachable until you give it one";
-}
-
-export function generateSlug(text: string): string {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
 }

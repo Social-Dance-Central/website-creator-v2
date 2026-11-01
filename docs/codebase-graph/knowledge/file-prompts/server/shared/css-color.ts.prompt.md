@@ -6,7 +6,7 @@
   "path": "server/shared/css-color.ts",
   "purpose": "toCssColor: coerce a stored colour (hex, rgb()/hsl(), named, bare HSL triplet) into a safe CSS colour or a fallback; shared by the export head, the profile page and the app identity.",
   "confidence": "verified",
-  "reviewed_hash": "9527230a8fa6",
+  "reviewed_hash": "bf12ddfef925",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/css-color.ts" language="ts" blast_radius="medium" current_hash="9527230a8fa6" review_status="verified">
+<file_context path="server/shared/css-color.ts" language="ts" blast_radius="medium" current_hash="bf12ddfef925" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,6 +42,7 @@
 - <- server/worker/templates/scaffold.ts::profilePageConfig (calls, medium)
 - <- server/shared/app-identity.ts (imports, medium)
 - <- server/worker/templates/scaffold.ts (imports, medium)
+- <- src/lib/colors.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

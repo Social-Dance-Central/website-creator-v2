@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/SessionListEditor.tsx",
   "purpose": "Sections-tab body for a Session list section: ordered entries (session box, team row, heading) picking sessions from the page's schedule.",
   "confidence": "heuristic",
-  "reviewed_hash": "696576a92d3c",
+  "reviewed_hash": "4861128ce43d",
   "symbols": {
     "readEntries": {
       "purpose": "Read the stored entries list (object items only).",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/SessionListEditor.tsx" language="tsx" blast_radius="medium" current_hash="696576a92d3c" review_status="verified">
+<file_context path="src/components/editor/section-editors/SessionListEditor.tsx" language="tsx" blast_radius="medium" current_hash="4861128ce43d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,6 +44,7 @@
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/InlineTitleInput.tsx::InlineTitleInput (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
@@ -56,6 +57,7 @@
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/InlineTitleInput.tsx (imports, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)

@@ -22,6 +22,7 @@
  */
 
 import { lazy } from "react";
+import { browserSessionStorage, readStorageResult, writeStorageString } from "@/lib/storage";
 
 /**
  * Matches the browser messages emitted when a dynamically imported module fails to
@@ -40,27 +41,21 @@ const RELOAD_GUARD_KEY = "sdc_chunk_reload_at";
 const RELOAD_COOLDOWN_MS = 10_000;
 
 function reloadedWithinCooldown(): boolean {
-  try {
-    const raw = sessionStorage.getItem(RELOAD_GUARD_KEY);
-    if (!raw) return false;
-    const at = Number(raw);
-    return Number.isFinite(at) && Date.now() - at < RELOAD_COOLDOWN_MS;
-  } catch {
-    // Private-mode / disabled storage: fail closed (treat as "already reloaded")
-    // so we never risk a reload loop when we cannot record the guard.
-    return true;
-  }
+  const stored = readStorageResult(RELOAD_GUARD_KEY, browserSessionStorage());
+  // Private-mode / disabled storage: fail closed (treat as "already reloaded")
+  // so we never risk a reload loop when we cannot record the guard.
+  if (!stored.ok) return true;
+  if (!stored.value) return false;
+  const at = Number(stored.value);
+  return Number.isFinite(at) && Date.now() - at < RELOAD_COOLDOWN_MS;
 }
 
 /** Reload once to pick up the fresh chunk hashes, guarded against looping. Returns
  *  true if a reload was triggered, false if suppressed by the cooldown. */
 export function reloadForFreshChunks(): boolean {
   if (typeof window === "undefined" || reloadedWithinCooldown()) return false;
-  try {
-    sessionStorage.setItem(RELOAD_GUARD_KEY, String(Date.now()));
-  } catch {
-    /* best-effort guard */
-  }
+  // Best-effort guard: a failed write is ignored (an unreadable guard already fails closed above).
+  writeStorageString(RELOAD_GUARD_KEY, String(Date.now()), browserSessionStorage());
   window.location.reload();
   return true;
 }

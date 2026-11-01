@@ -32,6 +32,7 @@ import {
   type BackendDeps,
 } from "./app-backend-client";
 import { browserStorage, type StorageLike } from "../storage";
+import { timeoutSignal } from "./timeout-signal";
 
 /** Rows per bookmark insert, and keys per delete (keeps the filter URL a few KB). */
 const BOOKMARK_WRITE_CHUNK = 200;
@@ -111,10 +112,11 @@ export async function fetchPublishedAnnouncement(
 ): Promise<PublishedAnnouncement | null> {
   if (!ANNOUNCEMENT_ID_RE.test(id)) return null;
   const doFetch = deps.fetch ?? defaultFetch;
+  const timeout = timeoutSignal(BACKEND_TIMEOUT_MS);
   try {
     const res = await doFetch(`${backend.url}/rest/v1/announcements?select=id,title,body&id=eq.${encodeURIComponent(id)}&limit=1`, {
       headers: { apikey: backend.anonKey, Accept: "application/json" },
-      signal: AbortSignal.timeout(BACKEND_TIMEOUT_MS),
+      signal: timeout.signal,
     });
     if (!res.ok) return null;
     const rows = await readBody(res);
@@ -123,6 +125,8 @@ export async function fetchPublishedAnnouncement(
     return { id: row.id, title: row.title, body: typeof row.body === "string" ? row.body : null };
   } catch {
     return null;
+  } finally {
+    timeout.clear();
   }
 }
 

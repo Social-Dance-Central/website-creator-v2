@@ -21,6 +21,7 @@ import { SAMPLE_PAGE } from "@/dev/fixtures/sample-page";
 import { buildGallerySection, buildTicketTailorSection } from "@/dev/fixtures/perf-sections";
 import { buildPageMenuDemo } from "@/dev/fixtures/page-menu-demo";
 import { applyAppHarness } from "@/dev/fixtures/app-harness";
+import { writeStorageString } from "@/lib/storage";
 
 export default function DevEditorPreview() {
   const storeApiRef = useRef<EditorStoreApi | null>(null);
@@ -95,11 +96,7 @@ export default function DevEditorPreview() {
     if (open) {
       const idx = open.indexOf(":");
       if (idx > 0) {
-        try {
-          localStorage.setItem(`editor:panel:${open.slice(0, idx)}:open`, open.slice(idx + 1));
-        } catch {
-          /* localStorage unavailable */
-        }
+        writeStorageString(`editor:panel:${open.slice(0, idx)}:open`, open.slice(idx + 1));
       }
     }
   }

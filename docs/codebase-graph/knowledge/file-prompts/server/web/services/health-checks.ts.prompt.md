@@ -6,7 +6,7 @@
   "path": "server/web/services/health-checks.ts",
   "purpose": "Probe Postgres, Supabase and R2 concurrently under a shared deadline and report per-dependency readiness without leaking exception detail.",
   "confidence": "verified",
-  "reviewed_hash": "d63f128ddf75",
+  "reviewed_hash": "9e6797168659",
   "symbols": {
     "checkSupabase": {
       "purpose": "Query export_jobs through a stateless service-role client with an abort signal and no auth refresh timers.",
@@ -23,10 +23,6 @@
     "runReadinessChecks": {
       "purpose": "Run configured probes in parallel and report ready only when all dependencies are up.",
       "confidence": "verified"
-    },
-    "withTimeout": {
-      "purpose": "Reject at the response deadline and abort the HTTP transport; clear the timer when work settles.",
-      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -35,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/health-checks.ts" language="ts" blast_radius="medium" current_hash="d63f128ddf75" review_status="verified">
+<file_context path="server/web/services/health-checks.ts" language="ts" blast_radius="medium" current_hash="9e6797168659" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,7 +40,6 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] withTimeout — Reject at the response deadline and abort the HTTP transport; clear the timer when work settles. [verified]
 - [fn] checkSupabase — Query export_jobs through a stateless service-role client with an abort signal and no auth refresh timers. [verified]
 - [fn] runProbe — Share one unfinished operation per dependency, retaining timed-out results until the underlying work settles. [verified]
 - [fn] runReadinessChecks (exported) — Run configured probes in parallel and report ready only when all dependencies are up. [verified]
@@ -54,9 +49,11 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/deadline.ts::withDeadline (calls, medium)
 - -> server/shared/r2-media.ts::isR2MediaConfigured (calls, medium)
 - -> server/web/services/job-queue.ts::isQueueConfigured (calls, medium)
 - -> server/web/services/supabase.ts::getServiceRoleClient (calls, medium)
+- -> server/shared/deadline.ts (imports, medium)
 - -> server/shared/r2-media.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/services/job-queue.ts (imports, medium)

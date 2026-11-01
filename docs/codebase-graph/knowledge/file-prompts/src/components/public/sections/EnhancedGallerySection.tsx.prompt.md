@@ -40,12 +40,12 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/plain-text.ts::decodeEntities (calls, medium)
 - -> src/components/public/CdnPicture.tsx::CdnPicture (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx::usePreviewDocument (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/hooks/public/use-progressive-list.ts::useProgressiveList (calls, medium)
 - -> src/lib/colors.ts::withAlpha (calls, medium)
-- -> src/lib/public/decode-entities.ts::decodeEntities (calls, medium)
 - -> src/lib/public/gallery.ts::distributeMasonryColumns (calls, medium)
 - -> src/lib/public/gallery.ts::normalizeGalleryImages (calls, medium)
 - -> src/components/public/CdnPicture.tsx (imports, medium)

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { withAlpha } from "@/lib/colors";
+import { pad2 } from "@/lib/utils";
 
 interface CountdownSectionProps {
   targetDate?: string;
@@ -118,7 +119,7 @@ export default function CountdownSection({
         <div className="flex items-center gap-2 text-2xl md:text-4xl font-bold font-heading">
           {units.map((unit, i) => (
             <span key={unit.label} className="flex items-center gap-2">
-              <span className="tabular-nums">{String(unit.value).padStart(2, "0")}</span>
+              <span className="tabular-nums">{pad2(unit.value)}</span>
               <span className="text-sm md:text-base font-normal text-muted-foreground">
                 {unit.label}
               </span>
@@ -136,7 +137,7 @@ export default function CountdownSection({
     return (
       <div className={`flex flex-wrap gap-4 md:gap-6 ${alignmentClass}`}>
         {units.map((unit, i) => {
-          const digits = String(unit.value).padStart(2, "0").split("");
+          const digits = pad2(unit.value).split("");
           return (
             <div key={unit.label} className="flex items-center gap-4 md:gap-6">
               <div className="flex flex-col items-center">
@@ -190,7 +191,7 @@ export default function CountdownSection({
                   color: i === units.length - 1 ? glowColor ?? "var(--primary)" : undefined,
                 }}
               >
-                {String(unit.value).padStart(2, "0")}
+                {pad2(unit.value)}
               </span>
               {i < units.length - 1 && (
                 <span className="text-3xl md:text-5xl font-light text-muted-foreground mx-1 md:mx-2">
@@ -242,7 +243,7 @@ export default function CountdownSection({
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
                   <span className="text-2xl md:text-3xl font-bold font-heading tabular-nums">
-                    {String(unit.value).padStart(2, "0")}
+                    {pad2(unit.value)}
                   </span>
                 </div>
               </div>
@@ -262,7 +263,7 @@ export default function CountdownSection({
         {units.map((unit) => (
           <div key={unit.label} className="flex flex-col items-center">
             <span className="text-4xl md:text-6xl font-bold font-heading tabular-nums">
-              {String(unit.value).padStart(2, "0")}
+              {pad2(unit.value)}
             </span>
             <div
               className="w-full h-1 rounded-full mt-2"
@@ -294,7 +295,7 @@ export default function CountdownSection({
               />
               <div className="relative bg-card rounded-xl px-4 py-3 md:px-6 md:py-4 min-w-[70px] md:min-w-[90px] shadow-lg">
                 <span className="block text-3xl md:text-5xl font-bold font-heading tabular-nums text-center transition-all duration-300">
-                  {String(unit.value).padStart(2, "0")}
+                  {pad2(unit.value)}
                 </span>
               </div>
             </div>

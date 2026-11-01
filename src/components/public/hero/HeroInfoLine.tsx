@@ -1,5 +1,6 @@
 import { Calendar, MapPin } from "lucide-react";
-import { format } from "date-fns";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { formatBlogDate } from "@/lib/public/blog-posts";
 
 interface HeroInfoLineProps {
   locationText?: string | null;
@@ -14,14 +15,6 @@ interface HeroInfoLineProps {
   infoColor?: string;
 }
 
-function formatDate(date: string): string {
-  try {
-    return format(new Date(date), "MMM d, yyyy");
-  } catch {
-    return "";
-  }
-}
-
 export function HeroInfoLine({
   locationText,
   startDate,
@@ -33,6 +26,9 @@ export function HeroInfoLine({
   showDates = true,
   infoColor,
 }: HeroInfoLineProps) {
+  // Dates follow the page language (Intl, pinned to UTC like the blog dates for SSR/hydration parity).
+  const language = usePublicLanguageCode();
+  const formatDate = (date: string) => formatBlogDate(date, language, "short");
   // Hidden items stay in the DOM for screen readers (sr-only); with none visible
   // the row takes no space, so it must not add its bottom margin either.
   const anyVisible = (!!locationText && showLocation) || (!!(startDate ?? endDate) && showDates);

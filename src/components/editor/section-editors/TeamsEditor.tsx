@@ -9,6 +9,7 @@ import { CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { useUIStore } from "@/store/ui-store";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 interface TeamsEditorProps {
   sectionId: string;
@@ -25,9 +26,9 @@ export default function TeamsEditor({ content, onContentChange }: TeamsEditorPro
         checked={content.show_sessions !== false}
         onChange={(on) => { onContentChange({ show_sessions: on }); }}
       />
-      <p className="text-[11.5px] text-chrome-ink-3">
+      <PanelNote>
         {t("Teams (names, colours, emblems and artwork) are edited in the Schedule tab.")}
-      </p>
+      </PanelNote>
       <Button size="sm" variant="secondary" onClick={() => { useUIStore.getState().setActiveTab("schedule"); }}>
         <CalendarDays className="mr-1 h-4 w-4" />
         {t("Open Schedule tab")}

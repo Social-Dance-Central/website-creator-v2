@@ -22,6 +22,8 @@
  */
 import type PgBoss from "pg-boss";
 
+import { withDeadline } from "./deadline.js";
+
 /** Optional sink for swallowed release errors (`(err, msg) => void`). */
 export type LifecycleLog = (err: unknown, msg: string) => void;
 
@@ -179,16 +181,6 @@ interface ReleasableDb {
 
 /** Upper bound on each release step. pg-boss offers no bound of its own here. */
 export const RELEASE_STEP_TIMEOUT_MS = 2_000;
-
-/** Reject `p` if it has not settled within `ms` (the timer never keeps the process alive). */
-function withDeadline<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const deadline = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => { reject(new Error(`${label} timed out after ${String(ms)}ms`)); }, ms);
-    timer.unref();
-  });
-  return Promise.race([p, deadline]).finally(() => { clearTimeout(timer); });
-}
 
 /**
  * Release every Postgres socket a PgBoss instance may hold, whatever state

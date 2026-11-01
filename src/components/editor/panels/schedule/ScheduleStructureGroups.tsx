@@ -14,6 +14,7 @@ import { ColorField } from "@/components/editor/shared/ColorField";
 import { DateBox } from "@/components/editor/shared/DatePair";
 import { nextPaletteColor, removeDayPatch, removeLevelPatch, SCHEDULE_PALETTE, type ScheduleContent } from "@/lib/editor/schedule-editing";
 import { useScheduleList, type ScheduleUpdate } from "./use-schedule-list";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 interface GroupBodyProps {
   content: ScheduleContent;
@@ -53,9 +54,9 @@ export function DaysGroupBody({ content, update }: GroupBodyProps) {
           ),
         })}
       />
-      <p className="mt-2 text-[11.5px] text-chrome-ink-3">
+      <PanelNote className="mt-2">
         {t("Deleting a day also deletes its sessions. During the festival the app opens on today's day.")}
-      </p>
+      </PanelNote>
     </>
   );
 }
@@ -89,9 +90,9 @@ export function RoomsGroupBody({ content, update }: GroupBodyProps) {
           control: null,
         })}
       />
-      <p className="mt-2 text-[11.5px] text-chrome-ink-3">
+      <PanelNote className="mt-2">
         {t("Rooms are the schedule's columns, in this order. Sessions in a deleted room span all rooms.")}
-      </p>
+      </PanelNote>
     </>
   );
 }
@@ -187,9 +188,9 @@ export function LevelsGroupBody({ content, update }: GroupBodyProps) {
           };
         }}
       />
-      <p className="mt-2 text-[11.5px] text-chrome-ink-3">
+      <PanelNote className="mt-2">
         {t("Optional: Open level, Intermediate, Advanced… A session's level shows as a badge on its card and in the popup, and visitors can filter the schedule by it. Deleting a level keeps its sessions.")}
-      </p>
+      </PanelNote>
     </>
   );
 }

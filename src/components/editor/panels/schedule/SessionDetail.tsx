@@ -15,6 +15,7 @@ import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { ALL_ROOMS } from "@/lib/public/schedule";
 import { sessionRowMeta, type ScheduleContent } from "@/lib/editor/schedule-editing";
 import type { ScheduleSession } from "@/types";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 const NO_CATEGORY = "__none__";
 const NO_LEVEL = "__none__";
@@ -62,7 +63,7 @@ export function SessionDetail({ session, content, allRoomsLabel, pageId, onBack,
             <div className="truncate text-[14px] font-bold text-chrome-ink">
               {session.title.trim() || <span className="font-medium text-chrome-ink-3">{t("Untitled session")}</span>}
             </div>
-            <div className="truncate text-[11.5px] text-chrome-ink-3">{sessionRowMeta(session, content, allRoomsLabel)}</div>
+            <PanelNote as="div" className="truncate">{sessionRowMeta(session, content, allRoomsLabel)}</PanelNote>
           </div>
         </div>
       </div>

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/BlogPanel.tsx",
   "purpose": "Manage blog articles and explain how to configure the editable blog homepage through Pages and Sections.",
   "confidence": "verified",
-  "reviewed_hash": "a913eb16b291",
+  "reviewed_hash": "ffc020acc751",
   "symbols": {
     "BlogPanel": {
       "purpose": "Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows.",
@@ -18,10 +18,6 @@
     },
     "emptyForm": {
       "purpose": "Create the empty draft values used when editing a new blog post.",
-      "confidence": "verified"
-    },
-    "generateSlug": {
-      "purpose": "Normalize a blog title into a lowercase ASCII slug separated by hyphens.",
       "confidence": "verified"
     },
     "postRowMeta": {
@@ -39,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" blast_radius="medium" current_hash="a913eb16b291" review_status="verified">
+<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" blast_radius="medium" current_hash="ffc020acc751" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,7 +45,6 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] generateSlug — Normalize a blog title into a lowercase ASCII slug separated by hyphens. [verified]
 - [fn] emptyForm — Create the empty draft values used when editing a new blog post. [verified]
 - [fn] postToForm — Convert a stored blog post to editable form values, including comma-separated tags. [verified]
 - [fn] postRowMeta — Format a blog post’s tags and valid publication or update date for its list row. [verified]
@@ -85,6 +80,7 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 - -> src/lib/editor/server-state.ts::fetchEditorPosts (calls, medium)
 - -> src/lib/editor/server-state.ts::invalidateEditorData (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
+- -> src/lib/slug.ts::normalizePageSlug (calls, medium)
 - -> src/lib/supabase/queries.ts::deleteBlogPost (calls, medium)
 - -> src/lib/supabase/queries.ts::saveBlogPost (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
@@ -99,8 +95,7 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 - -> src/components/ui/alert-dialog.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
-- -> src/components/ui/switch.tsx (imports, medium)
-- …and 8 more — query the graph parts for the full list
+- …and 10 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

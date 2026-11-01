@@ -24,6 +24,7 @@ import { findPreviewThemeRoot } from "@/lib/editor/preview-root";
 import { DEFAULT_POSTER_LAYOUT, parsePosterLayout, posterLayoutJson, posterLayoutOf } from "@/lib/editor/poster-layout";
 import type { PublicSchedule } from "@/lib/public/schedule";
 import type { PosterFormat, PosterImage } from "@/lib/editor/schedule-poster";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 interface InstagramExportProps {
   pageId: string;
@@ -176,24 +177,24 @@ export function InstagramExport({
         onChange={(url) => { onBackgroundChange(url); }}
         pageId={pageId}
       />
-      <p className="text-[11.5px] text-chrome-ink-3">
+      <PanelNote>
         {t("Shown under a dark tint so the sessions stay readable. Without one, the images use your theme's gradient.")}
-      </p>
+      </PanelNote>
       <ImageUpload
         label={t("Logo")}
         value={exportLogo}
         onChange={(url) => { onLogoChange(url); }}
         pageId={pageId}
       />
-      <p className="text-[11.5px] text-chrome-ink-3">
+      <PanelNote>
         {t("Drawn at the bottom left of the images. Without one, your page logo is used.")}
-      </p>
+      </PanelNote>
 
       <FieldRow label={t("Layout")} help={t("A JSON file with your festival's poster look: bands, columns, time column, card style, fonts, footer. Download the template, edit it, upload it back.")}>
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs text-chrome-ink-3" data-export-layout={exportLayout ? "custom" : "stock"}>
+          <PanelNote as="span" data-export-layout={exportLayout ? "custom" : "stock"}>
             {exportLayout ? t("Custom layout") : t("Stock layout")}
-          </span>
+          </PanelNote>
           <Button variant="secondary" size="sm" onClick={() => { layoutInputRef.current?.click(); }} aria-label={t("Upload a layout JSON file")}>
             <Upload className="mr-1.5 h-3.5 w-3.5" />
             {t("Upload JSON…")}
@@ -218,11 +219,11 @@ export function InstagramExport({
           />
         </div>
       </FieldRow>
-      {layoutError && <p role="alert" className="text-xs text-destructive">{layoutError}</p>}
+      {layoutError && <PanelNote tone="danger" role="alert">{layoutError}</PanelNote>}
       {layoutNotes.length > 0 && (
-        <p role="status" className="text-[11.5px] text-chrome-ink-3">
+        <PanelNote role="status">
           {t("Some settings were ignored:")} {layoutNotes.join("; ")}
-        </p>
+        </PanelNote>
       )}
 
       <FieldRow label={t("Format")}>
@@ -266,7 +267,7 @@ export function InstagramExport({
         {busy ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" aria-hidden /> : <Images className="mr-1 h-3.5 w-3.5" aria-hidden />}
         {busy ? t("Creating…") : t("Create images")}
       </Button>
-      {error && <p role="alert" className="text-[11.5px] text-chrome-danger">{error}</p>}
+      {error && <PanelNote tone="danger" role="alert">{error}</PanelNote>}
 
       {results.length > 0 && (
         <div className="space-y-2" data-instagram-results>

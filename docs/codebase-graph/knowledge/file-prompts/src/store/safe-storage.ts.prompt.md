@@ -6,7 +6,7 @@
   "path": "src/store/safe-storage.ts",
   "purpose": "Graceful localStorage factory with in-memory fallback, shared by the persisted editor-chrome stores.",
   "confidence": "verified",
-  "reviewed_hash": "d29f49601181",
+  "reviewed_hash": "ac82723fde72",
   "symbols": {
     "makeSafeStorage": {
       "purpose": "Returns real localStorage, or an in-memory shim when it's unavailable.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/safe-storage.ts" language="ts" blast_radius="medium" current_hash="d29f49601181" review_status="verified">
+<file_context path="src/store/safe-storage.ts" language="ts" blast_radius="medium" current_hash="ac82723fde72" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,7 +35,10 @@ Guards against environments where `localStorage` is unavailable or throws (priva
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/lib/storage.ts::browserStorage (calls, medium)
+- -> src/lib/storage.ts::removeStorageItem (calls, medium)
+- -> src/lib/storage.ts::writeStorageString (calls, medium)
+- -> src/lib/storage.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/queries.ts",
   "purpose": "Read and save pages, and safely stage protected GitHub repository changes with durable drafts and database compare-and-swap conflict detection.",
   "confidence": "verified",
-  "reviewed_hash": "28b412b20550",
+  "reviewed_hash": "a0a5f34bcba0",
   "symbols": {
     "addCollaborator": {
       "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
@@ -83,7 +83,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="28b412b20550" review_status="verified">
+<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="a0a5f34bcba0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -132,11 +132,15 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/logger.ts (calls, medium)
+- -> src/lib/storage.ts::readStorageString (calls, medium)
+- -> src/lib/storage.ts::removeStorageItem (calls, medium)
+- -> src/lib/storage.ts::writeStorageString (calls, medium)
 - -> src/lib/supabase/adapters.ts::rpcResponseToAppPage (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/schemas/section.ts::parseSection (calls, medium)
 - -> src/schemas/section.ts::quarantineSection (calls, medium)
 - -> src/lib/logger.ts (imports, medium)
+- -> src/lib/storage.ts (imports, medium)
 - -> src/lib/supabase/adapters.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
 - -> src/schemas/blog.ts (imports, medium)

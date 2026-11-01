@@ -19,6 +19,7 @@ import {
   type PublicScheduleSession,
 } from "@/lib/public/schedule";
 import type { SessionListItem } from "@/types";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 type Kind = SessionListItem["kind"];
 
@@ -63,9 +64,9 @@ export default function SessionListEditor({ content, onContentChange, schedule }
 
   if (!schedule || schedule.days.length === 0) {
     return (
-      <p className="text-[12px] text-chrome-ink-3">
+      <PanelNote>
         {t("Add a Schedule section to this site first; this list picks sessions from it.")}
-      </p>
+      </PanelNote>
     );
   }
 

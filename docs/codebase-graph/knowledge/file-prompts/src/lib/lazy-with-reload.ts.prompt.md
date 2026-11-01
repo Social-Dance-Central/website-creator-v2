@@ -6,7 +6,7 @@
   "path": "src/lib/lazy-with-reload.ts",
   "purpose": "Recover from stale dynamic-import chunks after a deploy: a lazy() drop-in and vite:preloadError listener that reload once (sessionStorage-cooldown-guarded) instead of crashing.",
   "confidence": "verified",
-  "reviewed_hash": "07c9f7f2a693",
+  "reviewed_hash": "c4c39f945736",
   "symbols": {
     "installChunkReloadListener": {
       "purpose": "Register a vite:preloadError listener that reloads once (same cooldown) instead of surfacing an unhandled modulepreload failure; call once at app startup.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/lazy-with-reload.ts" language="ts" blast_radius="medium" current_hash="07c9f7f2a693" review_status="verified">
+<file_context path="src/lib/lazy-with-reload.ts" language="ts" blast_radius="medium" current_hash="c4c39f945736" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -65,7 +65,10 @@ the page once to pick up the fresh bundle.
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/lib/storage.ts::browserSessionStorage (calls, medium)
+- -> src/lib/storage.ts::readStorageResult (calls, medium)
+- -> src/lib/storage.ts::writeStorageString (calls, medium)
+- -> src/lib/storage.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

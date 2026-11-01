@@ -3,6 +3,7 @@ import { z } from "zod";
 import { pageSchema, lenientPageSchema } from "@/schemas/page";
 import { blogPostSchema } from "@/schemas/blog";
 import { logger } from "@/lib/logger";
+import { readStorageString, removeStorageItem, writeStorageString } from "@/lib/storage";
 import { parseSection, quarantineSection } from "@/schemas/section";
 import { rpcResponseToAppPage } from "./adapters";
 import type { RpcFullPage } from "./adapters";
@@ -311,9 +312,9 @@ function githubRepositoryDraftKey(key: string): string {
 /** Read a crash-safe protected-setting draft. Storage failures degrade to the
  * existing in-memory queue; blur/Publish can still persist it in this session. */
 function loadGithubRepositoryDraft(key: string): GithubRepositoryDraft | null {
+  const raw = readStorageString(githubRepositoryDraftKey(key));
+  if (!raw) return null;
   try {
-    const raw = globalThis.localStorage.getItem(githubRepositoryDraftKey(key));
-    if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<GithubRepositoryDraft>;
     return parsed.version === 1
       && typeof parsed.desired === "string"
@@ -327,21 +328,13 @@ function loadGithubRepositoryDraft(key: string): GithubRepositoryDraft | null {
 
 /** Persist one crash-safe protected-setting draft when browser storage allows it. */
 function saveGithubRepositoryDraft(key: string, draft: GithubRepositoryDraft): boolean {
-  try {
-    globalThis.localStorage.setItem(githubRepositoryDraftKey(key), JSON.stringify(draft));
-    return true;
-  } catch {
-    return false;
-  }
+  return writeStorageString(githubRepositoryDraftKey(key), JSON.stringify(draft));
 }
 
 /** Remove a protected-setting draft only after persistence or explicit revert. */
 function clearGithubRepositoryDraft(key: string): void {
-  try {
-    globalThis.localStorage.removeItem(githubRepositoryDraftKey(key));
-  } catch {
-    // A stale equal-value draft is safe: a later flush will remove/rewrite it.
-  }
+  // A stale equal-value draft is safe: a later flush will remove/rewrite it.
+  removeStorageItem(githubRepositoryDraftKey(key));
 }
 
 /** Resolve the protected-setting queue for one authenticated user and page. */

@@ -6,7 +6,7 @@
   "path": "src/pages/DevEditorPreview.tsx",
   "purpose": "Mount EditorLayout with an in-memory sample page for DEV-only visual inspection of editor chrome without Supabase auth.",
   "confidence": "verified",
-  "reviewed_hash": "6ebb3e5a23ef",
+  "reviewed_hash": "9e5df23e6091",
   "symbols": {
     "DevEditorPreview": {
       "purpose": "default export dev harness component",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" blast_radius="low" current_hash="6ebb3e5a23ef" review_status="verified">
+<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" blast_radius="low" current_hash="9e5df23e6091" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,6 +43,7 @@
 - -> src/dev/fixtures/page-menu-demo.ts::buildPageMenuDemo (calls, medium)
 - -> src/dev/fixtures/perf-sections.ts::buildGallerySection (calls, medium)
 - -> src/dev/fixtures/perf-sections.ts::buildTicketTailorSection (calls, medium)
+- -> src/lib/storage.ts::writeStorageString (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> src/store/chrome-theme.ts (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
@@ -54,6 +55,7 @@
 - -> src/dev/fixtures/page-menu-demo.ts (imports, medium)
 - -> src/dev/fixtures/perf-sections.ts (imports, medium)
 - -> src/dev/fixtures/sample-page.ts (imports, medium)
+- -> src/lib/storage.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

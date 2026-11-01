@@ -19,6 +19,7 @@ import {
   reconcileBookmarks,
   type BookmarkSyncApi,
 } from "@/lib/public/bookmark-sync";
+import { browserStorage } from "@/lib/storage";
 
 export const BOOKMARK_SYNC_DEBOUNCE_MS = 1500;
 
@@ -27,14 +28,6 @@ export interface UseBookmarkSyncOptions {
   active: boolean;
   /** Test seam. */
   debounceMs?: number;
-}
-
-function localStorageOrNull(): Storage | null {
-  try {
-    return typeof localStorage === "undefined" ? null : localStorage;
-  } catch {
-    return null;
-  }
 }
 
 export function useBookmarkSync({ api, active, debounceMs = BOOKMARK_SYNC_DEBOUNCE_MS }: UseBookmarkSyncOptions): void {
@@ -62,7 +55,7 @@ export function useBookmarkSync({ api, active, debounceMs = BOOKMARK_SYNC_DEBOUN
       }
       running = true;
       try {
-        await reconcileBookmarks(api, collectLocalBookmarkKeys(localStorageOrNull()));
+        await reconcileBookmarks(api, collectLocalBookmarkKeys(browserStorage()));
       } catch {
         // Offline or the project refused: the next change, start or reconnect retries.
       } finally {

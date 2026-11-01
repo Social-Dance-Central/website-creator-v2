@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/FormSection.tsx",
   "purpose": "Submit public form values by saved page and section identity.",
   "confidence": "verified",
-  "reviewed_hash": "36c3aab54cc7",
+  "reviewed_hash": "3ac14239531d",
   "symbols": {
     "cls": {
       "purpose": "Joins truthy class strings into a single className string.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" blast_radius="medium" current_hash="36c3aab54cc7" review_status="verified">
+<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" blast_radius="medium" current_hash="3ac14239531d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,6 +52,8 @@
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/lib/public/analytics.ts::track (calls, medium)
+- -> src/lib/public/timeout-signal.ts (calls, medium)
+- -> src/lib/public/timeout-signal.ts::timeoutSignal (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
@@ -63,6 +65,7 @@
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/lib/public/analytics.ts (imports, medium)
 - -> src/lib/public/section-items.ts (imports, medium)
+- -> src/lib/public/timeout-signal.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

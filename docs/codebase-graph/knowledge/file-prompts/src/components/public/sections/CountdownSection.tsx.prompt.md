@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/CountdownSection.tsx",
   "purpose": "Renders a live countdown timer section in six visual styles (cards, simple, flip, minimal, circles, underline) with timezone-aware target resolution.",
   "confidence": "verified",
-  "reviewed_hash": "8b8d891e8bc4",
+  "reviewed_hash": "f79401b9f60d",
   "symbols": {
     "CountdownSection": {
       "purpose": "verified",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/CountdownSection.tsx" language="tsx" blast_radius="medium" current_hash="8b8d891e8bc4" review_status="verified">
+<file_context path="src/components/public/sections/CountdownSection.tsx" language="tsx" blast_radius="medium" current_hash="f79401b9f60d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,7 +41,9 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/colors.ts::withAlpha (calls, medium)
+- -> src/lib/utils.ts::pad2 (calls, medium)
 - -> src/lib/colors.ts (imports, medium)
+- -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

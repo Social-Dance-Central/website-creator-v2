@@ -37,6 +37,7 @@ import { CategoriesGroupBody, DaysGroupBody, LevelsGroupBody, RoomsGroupBody } f
 import { TeamsGroupBody } from "./ScheduleTeamsGroup";
 import { ArtistsGroupBody } from "./ScheduleArtistsGroup";
 import { DisplayGroupBody } from "./ScheduleDisplayGroup";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 interface SchedulePanelProps {
   page: Page;
@@ -152,7 +153,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
         />
       )}
       {host?.page_slug && (
-        <div className="flex items-center gap-2 text-[11.5px] text-chrome-ink-3">
+        <PanelNote as="div" className="flex items-center gap-2">
           <span className="truncate">{t("Shown on page “{{name}}”", { name: host.label })}</span>
           <Button
             variant="secondary"
@@ -163,7 +164,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
             <Eye className="mr-1 h-3.5 w-3.5" />
             {t("Preview")}
           </Button>
-        </div>
+        </PanelNote>
       )}
 
       <PanelList scope="schedule" toolbar={false}>

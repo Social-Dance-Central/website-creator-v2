@@ -6,7 +6,7 @@
   "path": "src/pages/PagePreview.tsx",
   "purpose": "Resolve a URL slug to a page via Supabase, hydrate it through get_full_page RPC, and render via PublicLanding.",
   "confidence": "verified",
-  "reviewed_hash": "6988b3a5fbf7",
+  "reviewed_hash": "f56357f3c9f6",
   "symbols": {
     "PagePreview": {
       "purpose": "default export slug-based page preview component",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/PagePreview.tsx" language="tsx" blast_radius="medium" current_hash="6988b3a5fbf7" review_status="verified">
+<file_context path="src/pages/PagePreview.tsx" language="tsx" blast_radius="medium" current_hash="f56357f3c9f6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,7 +36,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - -> src/components/shared/LoadingScreen.tsx::LoadingScreen (calls, medium)
-- -> src/lib/slug.ts::generateSlug (calls, medium)
+- -> src/lib/slug.ts::normalizePageSlug (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/lib/supabase/queries.ts::fetchPage (calls, medium)
 - -> src/pages/NotFound.tsx::NotFound (calls, medium)

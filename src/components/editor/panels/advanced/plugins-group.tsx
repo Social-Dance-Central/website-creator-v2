@@ -16,6 +16,7 @@ import { i18nextEditor } from "@/i18n/i18n";
 import { APP_PLUGINS, appPlugin, resolveAppPlugins, type AppPluginId } from "@/lib/public/app-plugins";
 import { isVapidPublicKey, resolveAppBackendConfig } from "@shared/app-backend";
 import type { Page } from "@/types";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 const allowLocalDev = import.meta.env.DEV;
 
@@ -85,9 +86,9 @@ export function buildPluginsGroup(page: Page, updatePage: (updates: Partial<Page
       summary={i18nextEditor.t("{{count}} on", { count: onCount })}
       icon={Puzzle}
     >
-      <p className="text-sm text-chrome-ink-3">
+      <PanelNote>
         {i18nextEditor.t("Optional app features. Turning one off hides it but keeps its content.")}
-      </p>
+      </PanelNote>
       <div className="mt-3 space-y-3">
         {APP_PLUGINS.map((plugin) => {
           const { label, help } = pluginCopy(plugin.id);

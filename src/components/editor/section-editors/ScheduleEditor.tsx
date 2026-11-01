@@ -9,6 +9,7 @@ import { CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { readScheduleContent } from "@/lib/editor/schedule-editing";
 import { useUIStore } from "@/store/ui-store";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 interface ScheduleEditorProps {
   sectionId: string;
@@ -21,16 +22,16 @@ export default function ScheduleEditor({ content }: ScheduleEditorProps) {
   const { days, rooms, sessions } = readScheduleContent(content);
   return (
     <div className="space-y-2">
-      <p className="text-[12px] text-chrome-ink-2">
+      <PanelNote tone="strong">
         {t("{{days}} days · {{rooms}} rooms · {{sessions}} sessions", {
           days: days.length,
           rooms: rooms.length,
           sessions: sessions.length,
         })}
-      </p>
-      <p className="text-[11.5px] text-chrome-ink-3">
+      </PanelNote>
+      <PanelNote>
         {t("Days, rooms, categories and sessions are edited in the Schedule tab.")}
-      </p>
+      </PanelNote>
       <Button size="sm" variant="secondary" onClick={() => { useUIStore.getState().setActiveTab("schedule"); }}>
         <CalendarDays className="mr-1 h-4 w-4" />
         {t("Open Schedule tab")}

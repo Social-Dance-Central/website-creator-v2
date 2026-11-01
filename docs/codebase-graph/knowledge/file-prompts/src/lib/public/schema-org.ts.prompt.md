@@ -6,7 +6,7 @@
   "path": "src/lib/public/schema-org.ts",
   "purpose": "Pure shared builders for the public site's Schema.org JSON-LD (Organization/LocalBusiness subtype + WebSite + FAQPage + a DanceEvent for event business types) and the Open Graph locale map, extracted from use-schema-org.ts / use-document-head.ts so the static-export prerender (route-head/head-serialize) and the client hooks emit byte-identical output.",
   "confidence": "verified",
-  "reviewed_hash": "1ba0ab38cfd3",
+  "reviewed_hash": "1edc845ac662",
   "symbols": {
     "buildSchemaOrgSchemas": {
       "purpose": "Build the JSON-LD array: Organization (only when business_name is set; its @type upgrades to a LocalBusiness subtype from page.business_type via BUSINESS_TYPE_TO_SCHEMA, with a PostalAddress from the free-text + structured address fields), WebSite (always, with inLanguage/availableLanguage for multi-language), FAQPage (from the visible info sections of the `sections` arg = the sections rendered on ONE route; none passed = no FAQPage), and a DanceEvent (when business_type is an event type in EVENT_BUSINESS_TYPES and start_date is set, populated from the hero dates/location). The business (non-event) Organization block also gets `geo` (GeoCoordinates, only when business_latitude AND business_longitude are finite and in range) and `openingHoursSpecification` (from valid business_opening_hours rows). Takes an explicit `origin` for the url fields.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schema-org.ts" language="ts" blast_radius="high" current_hash="1ba0ab38cfd3" review_status="verified">
+<file_context path="src/lib/public/schema-org.ts" language="ts" blast_radius="high" current_hash="1edc845ac662" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,10 +52,12 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/plain-text.ts::decodeEntities (calls, medium)
 - -> server/shared/plain-text.ts::toPlainText (calls, medium)
 - -> src/lib/public/section-fields.ts::readArr (calls, medium)
 - -> src/lib/public/section-fields.ts::sectionFields (calls, medium)
 - -> src/lib/public/section-items.ts::toFaqItems (calls, medium)
+- -> src/lib/public/decode-entities.ts (imports, medium)
 - -> src/lib/public/rich-text.ts (imports, medium)
 - -> src/lib/public/section-fields.ts (imports, medium)
 - -> src/lib/public/section-items.ts (imports, medium)

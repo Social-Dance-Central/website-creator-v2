@@ -6,7 +6,7 @@
   "path": "server/web/routes/forms.ts",
   "purpose": "Validate form submissions against saved section configuration and send escaped notification emails.",
   "confidence": "verified",
-  "reviewed_hash": "e934a7b9bd0d",
+  "reviewed_hash": "0d0a3bb2df52",
   "symbols": {
     "boundedArray": {
       "purpose": "Zod array schema that checks length against z.unknown() and pipes into the item schema only when in bounds, so an oversized array cannot build a per-element issue list (GHSA-mrhx-c7xc-m3w5 class)",
@@ -23,10 +23,6 @@
     "POST /api/v1/submit-form": {
       "purpose": "Email a published form submission: formLimiter → validated(submitFormSchema) → resolve the section's stored config → Resend send bounded by a 10s (RESEND_SEND_TIMEOUT_MS) withDeadline, timeout falling into the existing catch → 500 path",
       "confidence": "verified"
-    },
-    "withDeadline": {
-      "purpose": "Race a promise against an unref'd setTimeout and reject with a labeled timeout error if it fires first; used to bound the Resend `emails.send()` call since the Resend SDK doesn't accept an AbortSignal and undici's default fetch timeout (~300s) would otherwise hold the request (and its rate-limit slot) open far too long.",
-      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -35,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/forms.ts" language="ts" blast_radius="medium" current_hash="e934a7b9bd0d" review_status="verified">
+<file_context path="server/web/routes/forms.ts" language="ts" blast_radius="medium" current_hash="0d0a3bb2df52" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,7 +42,6 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] boundedArray — Zod array schema that checks length against z.unknown() and pipes into the item schema only when in bounds, so an oversized array cannot build a per-element issue list (GHSA-mrhx-c7xc-m3w5 class) [verified]
 - [fn] resendTimeoutMs — The deadline for this request. [docstring]
-- [fn] withDeadline — Race a promise against an unref'd setTimeout and reject with a labeled timeout error if it fires first; used to bound the Resend `emails.send()` call since the Resend SDK doesn't accept an AbortSignal and undici's default fetch timeout (~300s) would otherwise hold the request (and its rate-limit slot) open far too long. [verified]
 - [fn] buildFieldRows — Renders labeled HTML table rows from explicit fields metadata or formData key-value pairs, escaping all values [verified]
 - [fn] buildEmailHtml — Assembles the full notification email HTML from field rows plus optional form/page titles [verified]
 <!-- AUTO:END owns -->
@@ -56,10 +51,12 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> server/web/middleware/rate-limit.ts (calls, high)
 - -> server/web/middleware/validate.ts::validated (calls, high)
+- -> server/shared/deadline.ts::withDeadline (calls, medium)
 - -> server/shared/html-escape.ts::escapeHtml (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/web/lib/html-utils.ts::formatFieldValue (calls, medium)
 - -> server/web/services/form-config.ts::loadPublishedFormConfig (calls, medium)
+- -> server/shared/deadline.ts (imports, medium)
 - -> server/shared/html-escape.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)

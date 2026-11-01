@@ -8,11 +8,36 @@ import type { z } from "zod";
 export type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 /** `localStorage`, or null when it does not exist or merely touching it throws. */
-export function browserStorage(): StorageLike | null {
+export function browserStorage(): Storage | null {
   try {
     return typeof localStorage === "undefined" ? null : localStorage;
   } catch {
     return null;
+  }
+}
+
+/** `sessionStorage` (per tab), or null when it does not exist or merely touching it throws. */
+export function browserSessionStorage(): Storage | null {
+  try {
+    return typeof sessionStorage === "undefined" ? null : sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A read that tells "nothing stored" (`ok: true`, `value: null`) apart from "storage unusable"
+ * (`ok: false`: absent, blocked or the read threw) for callers that must pick a side on failure
+ * (a tutorial that must not nag: treat as seen; a reload guard that must not loop: fail closed).
+ */
+export function readStorageResult(
+  key: string,
+  storage: StorageLike | null = browserStorage(),
+): { ok: true; value: string | null } | { ok: false } {
+  try {
+    return storage ? { ok: true, value: storage.getItem(key) } : { ok: false };
+  } catch {
+    return { ok: false };
   }
 }
 

@@ -28,6 +28,8 @@ import { parsePublishedAppUrl } from "@shared/app-backend";
 import { useAuthStore } from "@/store/auth-store";
 import { i18nextEditor } from "@/i18n/i18n";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
+import { removeStorageItemsWithPrefix } from "@/lib/storage";
+import { pad2 } from "@/lib/utils";
 
 const allowLocalDev = import.meta.env.DEV;
 
@@ -62,16 +64,8 @@ export function resolveSendTarget(appPublishedUrl: string | undefined | null): S
 export const LEGACY_TRUSTED_ORIGIN_PREFIX = "sdc-editor:app-origin:";
 
 export function forgetLegacyTrustedOrigins(): void {
-  try {
-    const stale: string[] = [];
-    for (let i = 0; i < window.localStorage.length; i++) {
-      const key = window.localStorage.key(i);
-      if (key?.startsWith(LEGACY_TRUSTED_ORIGIN_PREFIX)) stale.push(key);
-    }
-    for (const key of stale) window.localStorage.removeItem(key);
-  } catch {
-    // Storage unavailable: nothing to clean up.
-  }
+  // Storage unavailable: nothing to clean up (the sweep ends quietly).
+  removeStorageItemsWithPrefix(LEGACY_TRUSTED_ORIGIN_PREFIX);
 }
 
 /** Never put the bearer token on a request to anything but a vetted https origin. */
@@ -93,7 +87,7 @@ function useUnsetTargetMessage(): string {
 function SendTargetNotice({ target }: { target: SendTarget }) {
   const message = useUnsetTargetMessage();
   if (target.status === "ready") return null;
-  return <p className="text-[11.5px] text-chrome-ink-3">{message}</p>;
+  return <PanelNote>{message}</PanelNote>;
 }
 
 /**
@@ -105,10 +99,14 @@ export function describeError(error: unknown, fallback: string = i18nextEditor.t
   return error instanceof OrganizerApiError || error instanceof Error ? error.message || fallback : fallback;
 }
 
+/** A timestamp as a short date and time in the editor language (toasts and the history list). */
+function formatDate(iso: string, language: string): string {
+  return new Date(iso).toLocaleString(language, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
 /** `datetime-local` value (local time) for a Date. */
 function toLocalInput(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return `${String(date.getFullYear())}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}T${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
 }
 
 type DispatchResult = { ok: true; results: { id: string; sent: number; failed: number }[] } | { ok: false; error?: string };
@@ -187,11 +185,11 @@ export function Subscribers({ api, state, target }: { api: OrganizerApi; state: 
   return (
     <div className="space-y-2">
       <p className="text-[24px] font-bold leading-none text-chrome-accent" aria-live="polite">{stats ? stats.subscribers : "—"}</p>
-      <p className="text-[11.5px] text-chrome-ink-3">
+      <PanelNote>
         {stats && stats.stale > 0
           ? t("{{count}} of them failed the last two sends (app removed or data cleared). Clean them to keep the count accurate.", { count: stats.stale })
           : t("Phones that allowed notifications in the app. Subscriptions the push service rejects are dropped automatically.")}
-      </p>
+      </PanelNote>
       <div className="flex gap-2">
         <Button type="button" size="sm" variant="secondary" onClick={() => { void reload(); }}>
           <RefreshCw className="mr-1 h-3.5 w-3.5" />
@@ -203,7 +201,7 @@ export function Subscribers({ api, state, target }: { api: OrganizerApi; state: 
         </Button>
       </div>
       <SendTargetNotice target={target} />
-      {loadError && <p role="alert" className="text-[11.5px] text-chrome-danger">{loadError}</p>}
+      {loadError && <PanelNote tone="danger" role="alert">{loadError}</PanelNote>}
     </div>
   );
 }
@@ -216,7 +214,6 @@ export function Compose({ api, state, target, when, onWhenChange }: { api: Organ
   const [at, setAt] = useState(() => toLocalInput(new Date(Date.now() + DEFAULT_SCHEDULE_OFFSET_MS)));
   const [sending, setSending] = useState(false);
   const unsetMessage = useUnsetTargetMessage();
-  const formatDate = (iso: string) => new Date(iso).toLocaleString(i18n.language, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
   const send = async (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -236,7 +233,7 @@ export function Compose({ api, state, target, when, onWhenChange }: { api: Organ
       setBody("");
       setUrl("");
       if (publishAt) {
-        toast.success(t("Scheduled for {{time}}. The app sends it then.", { time: formatDate(publishAt.toISOString()) }));
+        toast.success(t("Scheduled for {{time}}. The app sends it then.", { time: formatDate(publishAt.toISOString(), i18n.language) }));
       } else if (target.status === "ready") {
         const siteOrigin = target.origin;
         try {
@@ -294,7 +291,6 @@ export function Compose({ api, state, target, when, onWhenChange }: { api: Organ
 export function History({ api, state }: { api: OrganizerApi; state: AnnouncementsState }) {
   const { t, i18n } = useTranslation("editor");
   const { history, setHistory } = state;
-  const formatDate = (iso: string) => new Date(iso).toLocaleString(i18n.language, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const remove = async (announcement: Announcement) => {
     try {
       await api.deleteAnnouncement(announcement.id);
@@ -306,14 +302,14 @@ export function History({ api, state }: { api: OrganizerApi; state: Announcement
   const status = (a: Announcement): string => {
     const delivery = a.announcement_deliveries?.[0];
     if (a.sent_at && delivery) {
-      return t("Sent {{time}} · {{sent}} delivered · {{failed}} failed", { time: formatDate(a.sent_at), sent: delivery.sent, failed: delivery.failed });
+      return t("Sent {{time}} · {{sent}} delivered · {{failed}} failed", { time: formatDate(a.sent_at, i18n.language), sent: delivery.sent, failed: delivery.failed });
     }
-    if (a.sent_at) return t("Sending… {{time}}", { time: formatDate(a.sent_at) });
-    if (new Date(a.publish_at).getTime() > Date.now()) return t("Scheduled for {{time}}", { time: formatDate(a.publish_at) });
+    if (a.sent_at) return t("Sending… {{time}}", { time: formatDate(a.sent_at, i18n.language) });
+    if (new Date(a.publish_at).getTime() > Date.now()) return t("Scheduled for {{time}}", { time: formatDate(a.publish_at, i18n.language) });
     return t("Waiting for the app to send it (within a minute).");
   };
-  if (!history) return <p className="text-[12px] text-chrome-ink-3">{t("Loading…")}</p>;
-  if (history.length === 0) return <p className="text-[12px] text-chrome-ink-3">{t("No announcements sent yet.")}</p>;
+  if (!history) return <PanelNote>{t("Loading…")}</PanelNote>;
+  if (history.length === 0) return <PanelNote>{t("No announcements sent yet.")}</PanelNote>;
   return (
     <ul className="space-y-2">
       {history.map((a) => {
@@ -323,7 +319,7 @@ export function History({ api, state }: { api: OrganizerApi; state: Announcement
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[12.5px] font-bold text-chrome-ink">{a.title}</p>
-                {a.body && <p className="line-clamp-3 whitespace-pre-line text-[11.5px] text-chrome-ink-2">{a.body}</p>}
+                {a.body && <PanelNote tone="strong" className="line-clamp-3 whitespace-pre-line">{a.body}</PanelNote>}
                 <PanelNote className="mt-1">{status(a)}</PanelNote>
               </div>
               {scheduled && (

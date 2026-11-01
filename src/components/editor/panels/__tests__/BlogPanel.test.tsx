@@ -235,6 +235,23 @@ describe("BlogPanel", () => {
     });
   });
 
+  describe("auto slug", () => {
+    it("derives an accent-folded slug from the title (Año nuevo -> ano-nuevo)", async () => {
+      mockFetchBlogPosts.mockResolvedValue([]);
+      mockSaveBlogPost.mockResolvedValue(true);
+      const user = userEvent.setup();
+      render(<BlogPanel pageId="page-1" />);
+      await user.click(await screen.findByRole("button", { name: /New Post/i }));
+      await user.click(screen.getByText("Post"));
+      await user.type(screen.getByPlaceholderText("Post title"), "Año nuevo");
+      expect(screen.getByPlaceholderText("ano-nuevo")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Save" }));
+      await waitFor(() => {
+        expect(mockSaveBlogPost).toHaveBeenCalledWith(expect.objectContaining({ slug: "ano-nuevo" }));
+      });
+    });
+  });
+
   describe("call to action", () => {
     it("saves the CTA switch + fields", async () => {
       mockFetchBlogPosts.mockResolvedValue([makePost({ published: true, published_at: "2026-01-01T00:00:00Z" })]);

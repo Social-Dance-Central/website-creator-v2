@@ -43,6 +43,7 @@ import {
 import { AUTHORITY_REPAIR_ORIGIN, guardAdminOnlyFields } from "./admin-only-fields.js";
 import { projectYDocToNormalized, type ProjectionResult } from "./projection.js";
 import { captureCollabOnce } from "./telemetry.js";
+import { withDeadline } from "../shared/deadline.js";
 import { getLogger } from "../shared/logger.js";
 
 /** Context attached to an authenticated connection (returned by onAuthenticate). */
@@ -248,16 +249,7 @@ async function withServerTimeout<T>(
   timeoutMs: number,
   label = "operation",
 ): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(() => { reject(new Error(`${label} timeout`)); }, timeoutMs);
-    timer.unref();
-  });
-  try {
-    return await Promise.race([operation, timeout]);
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
+  return withDeadline(operation, timeoutMs, label, { message: `${label} timeout` });
 }
 
 /** Bound and actively abort one data-plane operation when its deadline expires. */
@@ -267,20 +259,10 @@ async function withServerDeadline<T>(
   label: string,
 ): Promise<T> {
   const controller = new AbortController();
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(() => {
-      const error = new Error(`${label} timeout`);
-      controller.abort(error);
-      reject(error);
-    }, timeoutMs);
-    timer.unref();
+  return withDeadline(operation(controller.signal), timeoutMs, label, {
+    message: `${label} timeout`,
+    onTimeout: (error) => { controller.abort(error); },
   });
-  try {
-    return await Promise.race([operation(controller.signal), timeout]);
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
 }
 
 type AbortableServerQuery<T> = PromiseLike<T> & {

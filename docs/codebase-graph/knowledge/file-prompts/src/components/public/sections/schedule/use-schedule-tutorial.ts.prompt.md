@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/use-schedule-tutorial.ts",
   "purpose": "First-visit 'Plan your schedule!' tutorial state of the Schedule section: opens once after mount (never during render) when enabled and not seen, resolving the popup container first; the dismissal is stored in localStorage with an in-memory fallback so private mode never nags. Export-safe.",
   "confidence": "verified",
-  "reviewed_hash": "b39ab3f81203",
+  "reviewed_hash": "46f3ebab0e69",
   "symbols": {
     "tutorialSeen": {
       "purpose": "Whether the tutorial was already dismissed (localStorage flag or in-memory fallback); unreadable storage counts as seen so it never nags.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/use-schedule-tutorial.ts" language="ts" blast_radius="medium" current_hash="b39ab3f81203" review_status="verified">
+<file_context path="src/components/public/sections/schedule/use-schedule-tutorial.ts" language="ts" blast_radius="medium" current_hash="46f3ebab0e69" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,7 +39,10 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/storage.ts::readStorageResult (calls, medium)
+- -> src/lib/storage.ts::writeStorageString (calls, medium)
 - -> src/components/public/sections/schedule/ScheduleTutorial.tsx (imports, medium)
+- -> src/lib/storage.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

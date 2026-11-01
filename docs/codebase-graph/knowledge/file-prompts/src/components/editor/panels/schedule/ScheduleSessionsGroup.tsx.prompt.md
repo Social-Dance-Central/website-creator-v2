@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/ScheduleSessionsGroup.tsx",
   "purpose": "Body of the Schedule tab's Sessions group: day switcher, the selected day's sessions in the order the app shows them (a row opens the session detail) and Add session. The selected day lives in SchedulePanel so it survives the detail view. Editor-only.",
   "confidence": "verified",
-  "reviewed_hash": "94af156a4a3b",
+  "reviewed_hash": "b4bea3c3d410",
   "symbols": {
     "SessionsGroupBody": {
       "purpose": "Day switcher + ordered session rows + Add session (or the add-a-day-first hint).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/ScheduleSessionsGroup.tsx" language="tsx" blast_radius="medium" current_hash="94af156a4a3b" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/ScheduleSessionsGroup.tsx" language="tsx" blast_radius="medium" current_hash="b4bea3c3d410" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,6 +36,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/ObjectRow.tsx (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::newSession (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::sessionRowMeta (calls, medium)
@@ -43,6 +44,7 @@
 - -> src/components/editor/panels/schedule/use-schedule-list.ts (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/ObjectRow.tsx (imports, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/lib/editor/schedule-editing.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
