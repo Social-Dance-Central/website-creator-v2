@@ -6,7 +6,7 @@
   "path": "server/shared/page-adapter.ts",
   "purpose": "Adapt database page snapshots and own the browser/worker-shared serializer for the Admin full-page import envelope.",
   "confidence": "verified",
-  "reviewed_hash": "b953eec6eb28",
+  "reviewed_hash": "40be43f05e23",
   "symbols": {
     "DbSection": {
       "purpose": "Raw DB section row shape as returned by Supabase.",
@@ -59,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-adapter.ts" language="ts" blast_radius="high" current_hash="b953eec6eb28" review_status="verified">
+<file_context path="server/shared/page-adapter.ts" language="ts" blast_radius="high" current_hash="40be43f05e23" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -77,6 +77,7 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/app-plugins.ts (imports, medium)
 - -> server/shared/color-tokens.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -142,6 +143,7 @@ Adapters must not discard unknown content during recovery or fabricate a saved r
 <!-- AUTO:BEGIN test-files -->
 - server/collab/__tests__/document-persistence.test.ts
 - server/collab/__tests__/projection.test.ts
+- server/shared/__tests__/app-plugins.test.ts
 - server/shared/__tests__/page-adapter.test.ts
 - server/worker/jobs/__tests__/generate-export.e2e.test.ts
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx

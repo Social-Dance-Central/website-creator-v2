@@ -245,7 +245,10 @@ export function collectSchemaFiles(projectRoot: string): InMemoryFile[] {
  * modules (env, r2-media, page-adapter, github-auth, types with server deps).
  * color-tokens.ts is pure data (no imports); image-variants.ts is pure
  * URL/string helpers (no imports) used by image-cdn.ts; session-reminders.ts is pure
- * Intl time-zone math + bookmark keys (no imports) used by schedule.ts and bookmark-sync.ts.
+ * Intl time-zone math + bookmark keys (no imports) used by schedule.ts and bookmark-sync.ts;
+ * app-plugins.ts (the plugin contract, no imports) and app-identity.ts (relative imports of
+ * css-color.ts + plain-text.ts, collected alongside) are used by app-config.ts;
+ * plain-text.ts is also re-exported by rich-text.ts.
  */
 export function collectSharedRegistryFiles(projectRoot: string): InMemoryFile[] {
   const files: InMemoryFile[] = [];

@@ -9,7 +9,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getLogger } from "../../shared/logger.js";
+import { toCssColor } from "../../shared/css-color.js";
+import { resolveAppIdentity } from "../../shared/app-identity.js";
 import type { ReminderPlan } from "../services/reminder-plan.js";
+
+// Moved to server/shared/css-color.ts (the app identity needs it in the browser too).
+export { toCssColor };
 
 /** Public app-backend settings baked into server.js (see generateServerJs). */
 export interface AppBackendServerConfig {
@@ -401,6 +406,11 @@ hydrateRoot(
 // hydrates, wrapped in a StaticRouter. getRoutes() enumerates every concrete path
 // to prerender — it mirrors exactly what generateSitemapXml emits (home + child
 // pages + published blog), so the static HTML and the sitemap stay in lock-step.
+// Its "/manage" condition runs INSIDE the exported site and is the one plugin gate
+// that cannot call resolveAppPlugins: it equals the generator's
+// `resolveAppPlugins(page, ctx).wristbands.ready` because the exported pageData only
+// keeps a VALIDATED backend (withPublicAppBackendFields), and
+// services/__tests__/manage-route-parity.test.ts checks that parity on every combination.
 export const ENTRY_SERVER_TSX = `import { prerender } from "react-dom/static";
 import { StaticRouter } from "react-router";
 import App from "./App";
@@ -1177,57 +1187,6 @@ function generateCrawlerFallback(pageData: Record<string, unknown>): string {
 
 // ── index.html generator ──────────────────────────────────────────────────────
 
-/** Strict hex color: 3/4/6/8 hex digits after `#`. */
-const HEX_COLOR_PATTERN = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
-
-/** Named CSS color: letters only — this shape already excludes `;{}()`. */
-const NAMED_COLOR_PATTERN = /^[a-z]+$/i;
-
-/** Legacy bare HSL triplet like `25 33% 95%`: digits, spaces, `.`, `%` only. */
-const HSL_TRIPLET_PATTERN = /^[0-9.\s%]+$/;
-
-/**
- * Interior of a `rgb()/rgba()/hsl()/hsla()` call: digits, separators, and an
- * optional angle unit (`deg`/`turn`/`rad`) only — no other letters, so `url(`,
- * `expression(`, and anything else that could break out of the value are
- * rejected by construction.
- */
-const CSS_FUNCTION_INTERIOR_PATTERN = /^[0-9.,%/\s]*(?:deg|turn|rad)?[0-9.,%/\s]*$/i;
-
-/**
- * True when `v` is a safe `rgb()/rgba()/hsl()/hsla()` call: starts with one of
- * those keywords, contains exactly one `(` and one `)` (rules out nested calls
- * like `url(...)`), ends with `)`, and the interior is digits/separators only.
- */
-function isSafeCssFunction(v: string): boolean {
-  if (!/^(rgb|rgba|hsl|hsla)\(/i.test(v)) return false;
-  if (!v.endsWith(")")) return false;
-  if ((v.match(/\(/g) ?? []).length !== 1 || (v.match(/\)/g) ?? []).length !== 1) return false;
-  const interior = v.slice(v.indexOf("(") + 1, -1);
-  return CSS_FUNCTION_INTERIOR_PATTERN.test(interior);
-}
-
-/**
- * Coerce a stored background color into a valid, SAFE CSS color. `color_background`
- * is either a ready CSS value (hex `#100e25`, `rgb(...)`, `hsl(...)`, or a named
- * color) or a legacy bare HSL triplet like `25 33% 95%` that needs wrapping.
- *
- * The result is interpolated directly into a `<style>` block via `escapeHtml`,
- * which does NOT escape `; { } ( )` — so this validates the SHAPE of the value
- * (not just its prefix) and falls back to `fallback` for anything that could
- * break out of the declaration (e.g. `"#fff;}body{background:url(evil)}"`).
- */
-export function toCssColor(value: string, fallback = "hsl(25 33% 95%)"): string {
-  const v = value.trim();
-  if (!v) return fallback;
-  if (v.includes(";") || v.includes("{") || v.includes("}")) return fallback;
-  if (HEX_COLOR_PATTERN.test(v)) return v;
-  if (isSafeCssFunction(v)) return v;
-  if (NAMED_COLOR_PATTERN.test(v)) return v;
-  if (HSL_TRIPLET_PATTERN.test(v)) return `hsl(${v})`;
-  return fallback;
-}
-
 /** Per-export facts the installed app reads at runtime as `window.__SDC_APP__` (src/lib/public/live-scores.ts). */
 export interface AppBuildInfo {
   /** Same id as /version.json and the service-worker cache. */
@@ -1332,10 +1291,11 @@ export function generateIndexHtml(
   // service worker registration. The files themselves come from pwa-assets.ts.
   // Kept OUTSIDE the ROUTE_HEAD region so per-route prerendering never strips them.
   const isApp = pageData.app_mode === true;
-  const appThemeColor = isApp && toStr(pageData.app_theme_color)
-    ? toCssColor(toStr(pageData.app_theme_color), cssBg)
-    : cssBg;
-  const appShortName = toStr(pageData.app_short_name) || toStr(pageData.app_name) || title;
+  // Theme colour + iOS home-screen title from the shared app identity
+  // (server/shared/app-identity.ts, `head` = this surface's own rules).
+  const appIdentity = resolveAppIdentity(pageData).head;
+  const appThemeColor = isApp ? appIdentity.themeColor : cssBg;
+  const appShortName = appIdentity.iosTitle;
   // Install banner (App mode setting, on unless switched off; mirror of resolveAppConfig): keep
   // Chrome's install event, which can fire before React loads, for AppInstallBanner.
   const installBannerOn = isApp && pageData.app_install_banner !== false;

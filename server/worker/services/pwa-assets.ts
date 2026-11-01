@@ -24,7 +24,8 @@ import sharp from "sharp";
 import type { InMemoryFile } from "../../shared/types.js";
 import { getLogger } from "../../shared/logger.js";
 import { resolveImageRefBytes, type ImageRefContext } from "./favicon-asset.js";
-import { toCssColor } from "../templates/scaffold.js";
+import { resolveAppIdentity } from "../../shared/app-identity.js";
+import { isPluginEnabled } from "../../shared/app-plugins.js";
 
 export const PWA_ICON_PATHS = {
   icon192: "/app-icons/icon-192.png",
@@ -45,21 +46,9 @@ export interface PwaConfig {
   iconRef?: string;
 }
 
-const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
-const stripTags = (v: string): string => v.replace(/<[^>]*>/g, "").trim();
-
-/** Server-side mirror of resolveAppConfig's install fields (src/lib/public/app-config.ts). */
+/** The installed app's identity for the manifest and icons: `resolveAppIdentity(page).manifest` (server/shared/app-identity.ts). */
 export function resolvePwaConfig(pageData: Record<string, unknown>): PwaConfig {
-  const name = str(pageData.app_name) || stripTags(str(pageData.title)) || "App";
-  const background = toCssColor(str(pageData.color_background), "#ffffff");
-  return {
-    name,
-    shortName: str(pageData.app_short_name) || name.slice(0, 12),
-    themeColor: str(pageData.app_theme_color) ? toCssColor(str(pageData.app_theme_color)) : background,
-    backgroundColor: background,
-    splashColor: str(pageData.app_splash_color) ? toCssColor(str(pageData.app_splash_color), background) : background,
-    iconRef: str(pageData.app_icon) || str(pageData.logo) || undefined,
-  };
+  return resolveAppIdentity(pageData).manifest;
 }
 
 export function buildManifest(config: PwaConfig, withIcons: boolean): string {
@@ -311,8 +300,10 @@ export async function buildPwaFiles(
   return {
     files: [
       text("public/manifest.webmanifest", buildManifest(config, icons.length > 0)),
-      // Push handlers only with the Notifications plugin on (mirror of isPluginEnabled).
-      text("public/sw.js", buildServiceWorker(version, input.pageData.app_notifications === true
+      // Push handlers with the Notifications plugin `enabled` (app mode is on here). NOT
+      // `ready`: sw.js has always shipped them without checking the backend or the push
+      // key — an open owner question, kept as-is by the plugin-contract refactor.
+      text("public/sw.js", buildServiceWorker(version, isPluginEnabled(input.pageData, "notifications")
         ? { appName: config.name, icon: icons.length > 0 ? PWA_ICON_PATHS.icon192 : undefined }
         : undefined)),
       text("public/version.json", JSON.stringify({ build: version })),

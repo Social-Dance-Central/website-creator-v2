@@ -6,14 +6,14 @@
   "path": "src/components/editor/panels/advanced/plugins-group.tsx",
   "purpose": "Build AdvancedPanel's admin-only Plugins PanelGroup (shown in app mode): one ChromeSwitchRow per APP_PLUGINS entry writing the plugin's own Page field.",
   "confidence": "verified",
-  "reviewed_hash": "ad1d57bc0fd4",
+  "reviewed_hash": "dbea932dc0fc",
   "symbols": {
     "buildPluginsGroup": {
-      "purpose": "Return the Plugins <PanelGroup> (summary '{{count}} on', one switch per plugin, checked = pluginSwitch).",
+      "purpose": "Return the Plugins <PanelGroup> (summary '{{count}} on', one switch per plugin, checked = resolveAppPlugins(...).switch, locked ON without a valid backend for needsBackend plugins).",
       "confidence": "verified"
     },
     "pluginCopy": {
-      "purpose": "Editor label + help text for a plugin id (exhaustive switch — a new plugin must add its copy here).",
+      "purpose": "A plugin's translated label + help from PLUGIN_COPY.",
       "confidence": "verified"
     }
   },
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/plugins-group.tsx" language="tsx" blast_radius="medium" current_hash="ad1d57bc0fd4" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/plugins-group.tsx" language="tsx" blast_radius="medium" current_hash="dbea932dc0fc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,21 +32,23 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] pluginCopy — Editor label + help text for a plugin id (exhaustive switch — a new plugin must add its copy here). [verified]
-- [fn] buildPluginsGroup (exported) — Return the Plugins <PanelGroup> (summary '{{count}} on', one switch per plugin, checked = pluginSwitch). [verified]
+- [fn] pluginCopy (exported) — A plugin's translated label + help from PLUGIN_COPY. [verified]
+- [fn] buildPluginsGroup (exported) — Return the Plugins <PanelGroup> (summary '{{count}} on', one switch per plugin, checked = resolveAppPlugins(...).switch, locked ON without a valid backend for needsBackend plugins). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/app-backend.ts::resolveAppBackendConfig (calls, medium)
+- -> server/shared/app-plugins.ts::resolveAppPlugins (calls, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
-- -> src/lib/public/app-plugins.ts::pluginSwitch (calls, medium)
+- -> src/lib/public/app-config.ts::isPushPublicKey (calls, medium)
 - -> server/shared/app-backend.ts (imports, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
+- -> src/lib/public/app-config.ts (imports, medium)
 - -> src/lib/public/app-plugins.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -70,7 +72,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Returned as a plain `<PanelGroup>` element (PanelList needs direct children); AdvancedPanel mounts it only when `page.app_mode === true`.
 - Switches show `pluginSwitch` (stored value or default), not the live gate, so turning app mode off/on keeps the admin's choices visible.
-- `pluginCopy` is an exhaustive switch over AppPluginId: a new plugin fails typecheck until its label/help are added here (Notifications points admins at the App backend group).
+- `PLUGIN_COPY` is a `Record<AppPluginId, () => {label, help}>`: a new registry plugin fails typecheck until its label/help are added here (Notifications points admins at the App backend group); __tests__/plugins-group.test.ts checks none is blank.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -81,7 +83,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/editor/panels/advanced/__tests__/plugins-group.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

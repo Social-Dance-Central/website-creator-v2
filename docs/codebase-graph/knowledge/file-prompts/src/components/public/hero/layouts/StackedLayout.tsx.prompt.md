@@ -35,11 +35,11 @@ Unlike SplitLayout, StackedLayout owns its own rich-text rendering: it renders p
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/plain-text.ts::toPlainText (calls, medium)
 - -> src/components/public/FallbackVideo.tsx::FallbackVideo (calls, medium)
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/hooks/public/use-video-fallback.ts::useVideoFallback (calls, medium)
 - -> src/lib/public/rich-text.ts::richTextHtml (calls, medium)
-- -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
 - -> src/components/public/FallbackVideo.tsx (imports, medium)
 - -> src/components/shared/rich-text-classes.ts (imports, medium)

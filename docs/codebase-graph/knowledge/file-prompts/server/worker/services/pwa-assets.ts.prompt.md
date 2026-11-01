@@ -6,7 +6,7 @@
   "path": "server/worker/services/pwa-assets.ts",
   "purpose": "Emit the app-mode PWA export files: manifest.webmanifest, an offline service worker (sw.js), version.json and sharp-resized home-screen icons.",
   "confidence": "verified",
-  "reviewed_hash": "e5d89c4ad112",
+  "reviewed_hash": "f86e354291ff",
   "symbols": {
     "buildIcons": {
       "purpose": "Resize the icon bytes into the 192/512/maskable PNGs under app-icons/ plus the flattened 180px iOS icon at the root (apple-touch-icon.png + -precomposed); the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos.",
@@ -25,15 +25,7 @@
       "confidence": "verified"
     },
     "resolvePwaConfig": {
-      "purpose": "Server-side mirror of resolveAppConfig's install fields (name, shortName, colours, icon ref with logo fallback).",
-      "confidence": "verified"
-    },
-    "str": {
-      "purpose": "Trimmed string or empty for non-strings.",
-      "confidence": "verified"
-    },
-    "stripTags": {
-      "purpose": "Strip HTML tags from a stored rich-text title.",
+      "purpose": "The manifest/icon identity: `resolveAppIdentity(page).manifest` (server/shared/app-identity.ts).",
       "confidence": "verified"
     }
   },
@@ -43,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="e5d89c4ad112" review_status="verified">
+<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="f86e354291ff" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,9 +45,7 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] str — Trimmed string or empty for non-strings. [verified]
-- [fn] stripTags — Strip HTML tags from a stored rich-text title. [verified]
-- [fn] resolvePwaConfig (exported) — Server-side mirror of resolveAppConfig's install fields (name, shortName, colours, icon ref with logo fallback). [verified]
+- [fn] resolvePwaConfig (exported) — The manifest/icon identity: `resolveAppIdentity(page).manifest` (server/shared/app-identity.ts). [verified]
 - [fn] buildManifest (exported) — Serialize the web manifest; icons listed only when generated. [verified]
 - [fn] buildServiceWorker (exported) — Versioned offline worker: network-first navigations with a 4s cached fallback (immediate offline), cache-first same-origin static assets; home-screen icons (app-icons/, apple-touch-icon*) bypass it. [verified]
 - [fn] buildPushHandlers — Push handlers (Notifications plugin): a push message from the app's own server (server.js, Web Push with the site's VAPID keys) becomes an OS notification, and every open window is told about it so the app can show it… [docstring]
@@ -67,13 +57,15 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
+- -> server/shared/app-plugins.ts::isPluginEnabled (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/worker/services/favicon-asset.ts::resolveImageRefBytes (calls, medium)
-- -> server/worker/templates/scaffold.ts::toCssColor (calls, medium)
+- -> server/shared/app-identity.ts (imports, medium)
+- -> server/shared/app-plugins.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
 - -> server/worker/services/favicon-asset.ts (imports, medium)
-- -> server/worker/templates/scaffold.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -112,6 +104,7 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/worker/services/__tests__/pwa-assets.test.ts
+- src/lib/public/__tests__/app-identity-parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 server/worker/services/__tests__/pwa-assets.test.ts; head tags in server/worker/templates/__tests__/scaffold.test.ts.

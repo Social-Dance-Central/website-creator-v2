@@ -52,7 +52,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
+- -> server/shared/plain-text.ts::toPlainText (calls, medium)
 - -> src/lib/public/section-fields.ts::readArr (calls, medium)
 - -> src/lib/public/section-fields.ts::sectionFields (calls, medium)
 - -> src/lib/public/section-items.ts::toFaqItems (calls, medium)

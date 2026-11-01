@@ -6,7 +6,7 @@
   "path": "server/collab/admin-only-fields.ts",
   "purpose": "Server-side enforcement of admin-only page fields (app_mode, plugin switches, app-backend public settings): a page-meta Y.Map observer reverting non-admin changes.",
   "confidence": "verified",
-  "reviewed_hash": "e9993c1d04bd",
+  "reviewed_hash": "2845a002e805",
   "symbols": {
     "connectionContext": {
       "purpose": "Extract the connection context from a Hocuspocus {source:'connection', connection} origin; null for any other shape (an empty object when the connection has no context).",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/admin-only-fields.ts" language="ts" blast_radius="medium" current_hash="e9993c1d04bd" review_status="verified">
+<file_context path="server/collab/admin-only-fields.ts" language="ts" blast_radius="medium" current_hash="2845a002e805" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,6 +48,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/app-plugins.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/page-ydoc.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -70,7 +71,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Fails closed (SEC-PUB-5): only a known server origin (`{source:"local"}` incl. the revert, or AUTHORITY_REPAIR_ORIGIN) or a `{source:"connection"}` origin whose context has `isAdmin === true` may change the fields. Any unrecognised origin shape (null, a reshaped Hocuspocus origin) is reverted, so a Hocuspocus upgrade cannot silently disable the guard. A new server-side writer to a live room must use a `{source:"local"}` origin.
-- ADMIN_ONLY_PAGE_FIELDS must equal `app_mode` + `app_install_banner` + every `APP_PLUGINS[].field` (src/lib/public/app-plugins.ts) + the app-backend public settings (`app_backend_url`, `app_backend_anon_key`, `app_push_public_key`); enforced by src/lib/public/__tests__/app-plugins.test.ts. `app_timezone` and `app_wristband_url` are deliberately NOT admin-only (owner decision 2026-10-31).
+- ADMIN_ONLY_PAGE_FIELDS must equal `app_mode` + `app_install_banner` + every plugin field (spread from `APP_PLUGIN_FIELDS`, server/shared/app-plugins.ts, so a new plugin is admin-only automatically) + the app-backend public settings (`app_backend_url`, `app_backend_anon_key`, `app_push_public_key`) + `app_published_url`; pinned by src/lib/public/__tests__/app-plugins.test.ts. `app_timezone` and `app_wristband_url` are deliberately NOT admin-only (owner decision 2026-10-31).
 - Reverts only the protected keys — the rest of the same client update is kept.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
@@ -84,6 +85,7 @@
 <!-- AUTO:BEGIN test-files -->
 - server/collab/__tests__/admin-only-fields-sql-parity.test.ts
 - server/collab/__tests__/admin-only-fields.test.ts
+- server/shared/__tests__/app-plugins.test.ts
 - src/lib/public/__tests__/app-plugins.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

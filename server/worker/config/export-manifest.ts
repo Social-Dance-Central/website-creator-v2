@@ -73,7 +73,13 @@ export const EXPORT_MANIFEST = {
     "src/lib/lazy-with-reload.ts",
   ] as readonly string[],
   rootSchemaFiles: ["src/schemas/button.ts"] as readonly string[],
-  sharedRegistryFiles: ["color-tokens.ts", "image-variants.ts", "session-reminders.ts"] as readonly string[],
+  // app-plugins / app-identity: the plugin contract and app identity public code reads
+  // (app-config.ts); app-identity imports css-color + plain-text relatively, and
+  // rich-text.ts re-exports plain-text.
+  sharedRegistryFiles: [
+    "color-tokens.ts", "image-variants.ts", "session-reminders.ts",
+    "app-plugins.ts", "app-identity.ts", "css-color.ts", "plain-text.ts",
+  ] as readonly string[],
   /**
    * Empty today: the two swapped hooks (useFormSubmit, use-mobile) and the whole
    * src/hooks/export-swaps/ directory no longer exist.
