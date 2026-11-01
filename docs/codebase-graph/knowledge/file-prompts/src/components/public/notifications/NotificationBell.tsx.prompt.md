@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/NotificationBell.tsx",
   "purpose": "The bell on the app home (Notifications plugin): toggles push on/off through the hook, sits in the compact footer's icon row (app-footer-slot) or floats top-right, and shows the last outcome for a few seconds; the editor preview draws it still via PREVIEW_PUSH.",
   "confidence": "verified",
-  "reviewed_hash": "23f8477c186e",
+  "reviewed_hash": "450976a9dc1c",
   "symbols": {
     "noop": {
       "purpose": "Resolved-promise no-op used for PREVIEW_PUSH's enable/disable.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/NotificationBell.tsx" language="tsx" blast_radius="medium" current_hash="23f8477c186e" review_status="verified">
+<file_context path="src/components/public/notifications/NotificationBell.tsx" language="tsx" blast_radius="medium" current_hash="450976a9dc1c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
