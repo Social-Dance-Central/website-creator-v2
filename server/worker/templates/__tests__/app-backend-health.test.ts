@@ -152,11 +152,9 @@ describe("app backend health (published server.js)", () => {
 });
 
 describe("generateServerJs app backend wiring", () => {
-  it("bakes the public config and exposes the health route with open CORS", () => {
+  it("bakes the public config (the route and its CORS are in express-server.runtime.test.ts)", () => {
     const js = generateServerJs("", [], [], {}, "", config);
     expect(js).toContain(`const APP_BACKEND = ${JSON.stringify(config)};`);
-    expect(js).toContain('app.get("/api/v1/app-backend/health"');
-    expect(js).toContain('res.setHeader("Access-Control-Allow-Origin", "*")');
     expect(generateServerJs()).toContain("const APP_BACKEND = {};");
   });
 
