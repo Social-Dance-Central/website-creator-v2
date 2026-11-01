@@ -4,7 +4,9 @@
  * (`enabledPlugins`) say for every plugin × backend × push key × time zone
  * combination, and how the in-app identity (name, short name, colours, icon)
  * resolves. Recorded BEFORE the plugin-contract / app-identity refactor and required
- * to pass unchanged after it. Server-side outputs are pinned by
+ * to pass unchanged after it; re-recorded once on purpose for the owner decisions of
+ * 2026-11-01 (Q4/Q5: one strict backend / push-key validator; Q7–Q10: one app identity
+ * rule). Server-side outputs are pinned by
  * server/worker/services/__tests__/app-plugins-export.characterization.test.ts.
  */
 import { describe, expect, it } from "vitest";
@@ -31,7 +33,7 @@ function pluginRows(): Record<string, string> {
                   if (mySchedule !== undefined) page.app_my_schedule = mySchedule;
                   if (notifications !== undefined) page.app_notifications = notifications;
                   if (wristbands !== undefined) page.app_wristbands = wristbands;
-                  // "lax": not a valid Supabase project URL, but the client only checks presence.
+                  // "lax": not a valid Supabase project URL (the client rejected it only from 2026-11-01, Q4).
                   if (backend !== "none") {
                     page.app_backend_url = backend === "ok" ? BACKEND_URL : "https://example.com/";
                     page.app_backend_anon_key = "sb_publishable_abc";

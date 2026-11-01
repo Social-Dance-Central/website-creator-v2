@@ -9,6 +9,9 @@
  *
  * Written BEFORE the plugin-contract / app-identity refactor and required to pass
  * unchanged after it: the refactor must be byte-identical for every combination.
+ * Re-recorded once on purpose for the owner decisions of 2026-11-01 (Q1–Q10: notifications
+ * `ready` in server.js / sw.js / the reminder plan, one app identity rule); the PR that
+ * did it lists which artifacts changed for which combinations.
  * Only the page-dependent parts are hashed (the substituted server.js lines, the
  * sw.js push defaults, the index.html app head, the whole manifest and pageData), so
  * unrelated template edits elsewhere do not churn the snapshot. A deliberate output
@@ -166,8 +169,13 @@ function pluginMatrix(): Combo[] {
 
 /** App identity: name / short name / title markup / colours. */
 function identityMatrix(): Combo[] {
-  // Notifications on so sw.js carries the push defaults (the app name as notification title).
-  const app = { app_mode: true, app_notifications: true };
+  // Notifications `ready` (a valid backend and push key: since the owner decisions of
+  // 2026-11-01 sw.js ships push handlers only then) so sw.js carries the push defaults
+  // (the app name as notification title).
+  const app = {
+    app_mode: true, app_notifications: true,
+    app_backend_url: BACKEND_URL, app_backend_anon_key: "sb_publishable_abc", app_push_public_key: VAPID,
+  };
   return [
     { key: "id: title only", page: { ...app } },
     { key: "id: long title, no app name", page: { ...app, title: "Bachata Beyond Festival 2026" } },
