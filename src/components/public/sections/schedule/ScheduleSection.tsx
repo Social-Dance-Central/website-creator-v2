@@ -1,7 +1,7 @@
 /**
  * @file ScheduleSection.tsx
  * @description Festival-app schedule: day tabs (opening on today during the
- * festival), a room grid of session cards coloured by category, a session popup,
+ * festival, in the festival's time zone when the page sets one), a room grid of session cards coloured by category, a session popup,
  * "my schedule" bookmarks kept on the visitor's device (My schedule plugin, with
  * a share-as-Instagram-story button; the eye + edit buttons are portalled into the
  * app header's generic actions slot when the page has one, else an inline pill),
@@ -70,6 +70,8 @@ interface ScheduleSectionProps {
   shareImages?: StoryImageSources;
   /** Show the first-visit "Plan your schedule!" popup (public pages only — never the editor preview). */
   tutorial?: boolean;
+  /** The festival's IANA time zone (`app_timezone`): "today" is its date there; unset → the visitor's date. */
+  timeZone?: string;
 }
 
 /** Set when the dismissal could not be stored (private mode): don't nag again this session. */
@@ -508,7 +510,7 @@ function NoMatch() {
   );
 }
 
-export default function ScheduleSection({ schedule, sectionId, shareEyebrow = "", shareImages, tutorial = false }: ScheduleSectionProps) {
+export default function ScheduleSection({ schedule, sectionId, shareEyebrow = "", shareImages, tutorial = false, timeZone }: ScheduleSectionProps) {
   const { days, rooms, categories, levels, enableBookmarks } = schedule;
   // undefined = no tab chosen yet → the first day. That is what the publish-time
   // prerender shows, so the hydrating render must show it too; today's festival day
@@ -516,9 +518,9 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
   const [selectedDayId, setSelectedDayId] = useState<string | undefined>(undefined);
   useLayoutEffect(() => {
     if (selectedDayId !== undefined) return;
-    const today = initialDayId(days, new Date());
+    const today = initialDayId(days, new Date(), timeZone);
     if (today !== undefined && today !== days[0]?.id) setSelectedDayId(today);
-  }, [days, selectedDayId]);
+  }, [days, selectedDayId, timeZone]);
   // Filter row (original app: Level + Type dropdowns): "" = All.
   const [levelFilter, setLevelFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");

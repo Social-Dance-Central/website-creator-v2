@@ -349,7 +349,9 @@ export const pageSchema = z.object({
   // "https origin only" where the value is entered and where it is used.
   app_published_url: z.string().max(200).optional(),
   // Festival time zone (IANA, e.g. "Europe/Madrid") used to schedule bookmark
-  // reminders; unset = not configured (reminders need it). Settings → App.
+  // reminders (baked at export, server/worker/services/reminder-plan.ts) and to pick
+  // the schedule's "today"; unset = reminders off, "today" = the visitor's date.
+  // Settings → Time zone.
   app_timezone: z.string().max(64).optional(),
   app_name: z.string().optional(),
   app_short_name: z.string().optional(),

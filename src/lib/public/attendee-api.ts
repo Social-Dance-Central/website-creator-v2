@@ -3,9 +3,10 @@
  * @description The published app's attendee client for the festival app backend
  * (the festival's own Supabase project, see supabase-app/): an ANONYMOUS
  * Supabase session per browser — no account, no email — kept in localStorage,
- * and the two calls the Notifications plugin needs: registering this browser's
+ * and the calls the Notifications plugin needs: registering this browser's
  * push subscription (`register_push_subscription`, which re-claims the endpoint
- * after a reinstall) and removing it. Only endpoints of the browsers' known push
+ * after a reinstall) and removing it, and mirroring the attendee's bookmarks for
+ * session reminders (list / add / remove / clear, schema 7). Only endpoints of the browsers' known push
  * services are registered (`isAllowedPushEndpoint`, mirrored by the app server and
  * the schema-6 CHECK). `fetchPublishedAnnouncement` reads one published
  * announcement without any session (the popup a tapped notification opens). Plain
@@ -13,7 +14,12 @@
  * scopes every row to the session. Export-safe: no editor imports, no SDK.
  */
 
+import { BOOKMARK_KEY_RE, BOOKMARK_SYNC_MAX } from "@shared/session-reminders";
 import type { AppBackendPublic } from "./organizer-api";
+
+/** Rows per bookmark insert, and keys per delete (keeps the filter URL a few KB). */
+const BOOKMARK_WRITE_CHUNK = 200;
+const BOOKMARK_DELETE_CHUNK = 40;
 
 export interface AttendeeSession {
   accessToken: string;
@@ -247,6 +253,51 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
         headers: { Prefer: "return=minimal" },
       });
       if (status < 200 || status >= 300) throw new AttendeeApiError(status, "Could not remove the subscription.");
+    },
+
+    /** The attendee's synced bookmark keys (row-level security: their own only). */
+    async listBookmarks(): Promise<string[]> {
+      const { status, body } = await authed(`/rest/v1/bookmarks?select=session_id&limit=${String(BOOKMARK_SYNC_MAX)}`);
+      if (status !== 200 || !Array.isArray(body)) throw new AttendeeApiError(status, "Could not load bookmarks.");
+      return body.flatMap((row: unknown) => {
+        const id = typeof row === "object" && row !== null ? (row as Record<string, unknown>).session_id : null;
+        return typeof id === "string" ? [id] : [];
+      });
+    },
+
+    /** Add bookmark keys (already-synced ones are ignored, so a retry is harmless). */
+    async addBookmarks(keys: readonly string[]): Promise<void> {
+      const valid = keys.filter((k) => BOOKMARK_KEY_RE.test(k));
+      for (let i = 0; i < valid.length; i += BOOKMARK_WRITE_CHUNK) {
+        const { status } = await authed("/rest/v1/bookmarks", {
+          method: "POST",
+          body: JSON.stringify(valid.slice(i, i + BOOKMARK_WRITE_CHUNK).map((key) => ({ session_id: key }))),
+          headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+        });
+        if (status < 200 || status >= 300) throw new AttendeeApiError(status, "Could not save bookmarks.");
+      }
+    },
+
+    /** Remove bookmark keys. */
+    async removeBookmarks(keys: readonly string[]): Promise<void> {
+      const valid = keys.filter((k) => BOOKMARK_KEY_RE.test(k));
+      for (let i = 0; i < valid.length; i += BOOKMARK_DELETE_CHUNK) {
+        const list = valid.slice(i, i + BOOKMARK_DELETE_CHUNK).map((k) => `"${k}"`).join(",");
+        const { status } = await authed(`/rest/v1/bookmarks?session_id=in.${encodeURIComponent(`(${list})`)}`, {
+          method: "DELETE",
+          headers: { Prefer: "return=minimal" },
+        });
+        if (status < 200 || status >= 300) throw new AttendeeApiError(status, "Could not remove bookmarks.");
+      }
+    },
+
+    /** Remove every synced bookmark (notifications switched off: reminders no longer need them). */
+    async clearBookmarks(): Promise<void> {
+      const { status } = await authed("/rest/v1/bookmarks?session_id=not.is.null", {
+        method: "DELETE",
+        headers: { Prefer: "return=minimal" },
+      });
+      if (status < 200 || status >= 300) throw new AttendeeApiError(status, "Could not remove bookmarks.");
     },
   };
 }

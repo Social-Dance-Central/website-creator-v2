@@ -23,6 +23,7 @@ function push(over: Partial<PushNotifications> = {}): PushNotifications {
     state: "default",
     shouldPrompt: true,
     isIosNonStandalone: false,
+    registered: false,
     busy: false,
     outcome: null,
     enable: vi.fn(async () => undefined),
@@ -219,6 +220,37 @@ describe("NotificationPopup", () => {
     await act(async () => { await Promise.resolve(); });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(window.location.search).toBe("");
+  });
+
+  it("mirrors bookmarks for session reminders only while reminders are published and the subscription is registered", async () => {
+    localStorage.setItem("schedule-bookmarks:sec", JSON.stringify(["s1"]));
+    const requests: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: string, init?: RequestInit) => {
+      requests.push(`${init?.method ?? "GET"} ${input.replace(backend.url, "")}`);
+      if (input.endsWith("/auth/v1/signup")) return new Response(JSON.stringify({ access_token: "t", refresh_token: "r", expires_in: 3600, user: { id: "u1" } }), { status: 200 });
+      if (input.includes("/rest/v1/bookmarks") && (init?.method ?? "GET") === "GET") return new Response("[]", { status: 200 });
+      return new Response(null, { status: 201 });
+    }));
+    try {
+      const view = (reminders: boolean) => (
+        <PublicLanguageProvider value="en">
+          <AppNotifications backend={backend} publicKey={"B" + "A".repeat(86)} appName="BB26" home={false} reminders={reminders} />
+        </PublicLanguageProvider>
+      );
+      pushState.current = push({ state: "granted", shouldPrompt: false, registered: true });
+      const { rerender } = render(view(false));
+      pushState.current = push({ state: "granted", shouldPrompt: false, registered: false });
+      rerender(view(true));
+      await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+      expect(requests).toEqual([]);
+
+      pushState.current = push({ state: "granted", shouldPrompt: false, registered: true });
+      rerender(view(true));
+      await waitFor(() => { expect(requests).toContain("POST /rest/v1/bookmarks"); });
+      expect(requests).toContain("GET /rest/v1/bookmarks?select=session_id&limit=1000");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("opens for a push received while the app is open and for a tapped notification; falls back to the app name", () => {

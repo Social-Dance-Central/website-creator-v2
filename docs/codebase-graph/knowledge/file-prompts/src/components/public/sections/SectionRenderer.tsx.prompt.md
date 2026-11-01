@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/SectionRenderer.tsx",
   "purpose": "Adapt section content and render environment into props for the typed lazy public section components.",
   "confidence": "verified",
-  "reviewed_hash": "8d997da5be20",
+  "reviewed_hash": "5a2960e568e7",
   "symbols": {
     "SectionFallback": {
       "purpose": "Suspense skeleton (animate-pulse) shown while lazy chunk loads",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" blast_radius="medium" current_hash="8d997da5be20" review_status="verified">
+<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" blast_radius="medium" current_hash="5a2960e568e7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -121,6 +121,7 @@ The enhanced-gallery overlay label is the first bug those readers surfaced and t
 - Typed lazy imports and warming are declared in `section-loaders.ts`; imported components keep their concrete prop types, so JSX here is checked against the real module contract.
 - `warmSectionChunks()` is invoked only for published rendering (`!isPreview`).
 - `SECTION_TYPE.SCHEDULE` normalizes content once with `toSchedule` (src/lib/public/schedule.ts) and passes `section.id`, which scopes visitor bookmarks.
+- The Schedule case passes `timeZone={page?.app_timezone}` so the schedule opens on the festival's day.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

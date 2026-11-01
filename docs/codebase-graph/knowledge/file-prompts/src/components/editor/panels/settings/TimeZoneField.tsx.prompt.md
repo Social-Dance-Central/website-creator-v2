@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/settings/TimeZoneField.tsx",
   "purpose": "Searchable IANA time-zone field (native datalist over Intl.supportedValuesOf) for the festival time zone `app_timezone`.",
   "confidence": "verified",
-  "reviewed_hash": "2c38d71ac275",
+  "reviewed_hash": "35ab26cf0653",
   "symbols": {
     "browserTimeZone": {
       "purpose": "The browser's resolved IANA zone (placeholder), or ''.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/settings/TimeZoneField.tsx" language="tsx" blast_radius="medium" current_hash="2c38d71ac275" review_status="verified">
+<file_context path="src/components/editor/panels/settings/TimeZoneField.tsx" language="tsx" blast_radius="medium" current_hash="35ab26cf0653" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -69,6 +69,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Commits only names in the supported list or an empty string; partial typing stays a local draft with an inline error.
 - The datalist sits outside FieldRow so FieldRow can wire id/aria-describedby onto its single Input child.
+- Unset help text states that bookmark reminders are OFF until a zone is picked (the export bakes no reminder plan without one).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -9,6 +9,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getLogger } from "../../shared/logger.js";
+import type { ReminderPlan } from "../services/reminder-plan.js";
 
 /** Public app-backend settings baked into server.js (see generateServerJs). */
 export interface AppBackendServerConfig {
@@ -306,6 +307,9 @@ const EXPRESS_SERVER_TEMPLATE = EXPRESS_SERVER_RAW.slice(
  * `profilePage` is the look of the wristband profile page server.js renders at
  * `/<wristband id>` when the QR code wristbands plugin is on with an app backend (`{}`
  * otherwise — the route then falls through to the page routes).
+ * `reminders` is the bookmark-reminder plan (`buildReminderPlan`: every session's start
+ * instant and notification text) the Notifications dispatcher reminds from; `{}` when
+ * reminders are off.
  */
 export function generateServerJs(
   canonicalHost = "",
@@ -315,6 +319,7 @@ export function generateServerJs(
   liveScoresUrl = "",
   appBackend: AppBackendServerConfig | Record<string, never> = {},
   profilePage: ProfilePageConfig | Record<string, never> = {},
+  reminders: ReminderPlan | Record<string, never> = {},
 ): string {
   const normalizedRecipients = Array.from(
     new Set(allowedRecipients.map((e) => e.trim().toLowerCase()).filter(Boolean)),
@@ -340,6 +345,7 @@ export function generateServerJs(
     LIVE_SCORES_URL: JSON.stringify(liveScoresUrl),
     APP_BACKEND: JSON.stringify(appBackend),
     PROFILE_PAGE: JSON.stringify(profilePage),
+    APP_REMINDERS: JSON.stringify(reminders),
   };
   return EXPRESS_SERVER_TEMPLATE.replace(
     /\/\*SCAFFOLD:(\w+)\*\/ (?:""|\[\]|\{\})/g,

@@ -15,7 +15,12 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true
+    "noUncheckedSideEffectImports": true,
+    // scripts/__tests__ import export-safe src/lib/public modules, which reach the
+    // allow-listed @shared/* modules (same alias as tsconfig.app.json and vitest).
+    "paths": {
+      "@shared/*": ["./server/shared/*"]
+    }
   },
   "include": ["vite.config.ts", "vitest.config.ts", "eslint.config.js", "scripts"],
   // One-off WordPress-import migration tooling: mixes .ts DB glue with untyped .mjs

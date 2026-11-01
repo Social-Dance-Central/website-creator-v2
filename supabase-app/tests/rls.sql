@@ -73,7 +73,7 @@ BEGIN
     NOT has_function_privilege('anon', 'public.register_push_subscription(text,text,text,text)', 'EXECUTE'),
     'anon cannot register push subscriptions');
   PERFORM test_support.assert_true(
-    (SELECT max(version) FROM public.app_schema_version) = 6, 'schema version 6 recorded');
+    (SELECT max(version) FROM public.app_schema_version) = 7, 'schema version 7 recorded');
   -- Schema 6: profiles are private by default, and organizers cannot publish them.
   PERFORM test_support.assert_true(
     (SELECT column_default FROM information_schema.columns
@@ -132,9 +132,9 @@ RESET ROLE;
 -- Anonymous attendee A: own bookmarks/subscriptions only.
 SET ROLE authenticated;
 SELECT test_support.act('a0000000-0000-4000-8000-000000000001', true);
-INSERT INTO public.bookmarks (session_id) VALUES ('s-1'), ('s-2');
+INSERT INTO public.bookmarks (session_id) VALUES ('sec-1/s-1'), ('sec-1/s-2');
 INSERT INTO public.push_subscriptions (endpoint, p256dh, auth) VALUES ('https://fcm.googleapis.com/fcm/send/a', 'p', 'x');
-SELECT test_support.assert_denied($q$INSERT INTO public.bookmarks (user_id, session_id) VALUES ('a0000000-0000-4000-8000-000000000002', 'forged')$q$);
+SELECT test_support.assert_denied($q$INSERT INTO public.bookmarks (user_id, session_id) VALUES ('a0000000-0000-4000-8000-000000000002', 'sec-1/forged')$q$);
 SELECT test_support.assert_denied($q$INSERT INTO public.push_subscriptions (user_id, endpoint, p256dh, auth) VALUES ('a0000000-0000-4000-8000-000000000002', 'https://fcm.googleapis.com/fcm/send/forged', 'p', 'x')$q$);
 -- Schema 6: only the browsers' push services are accepted as endpoints (no blind SSRF).
 INSERT INTO public.push_subscriptions (endpoint, p256dh, auth) VALUES
@@ -176,7 +176,7 @@ SELECT test_support.assert_denied($q$SELECT * FROM public.app_rls_status()$q$);
 SELECT test_support.act('a0000000-0000-4000-8000-000000000002', true);
 SELECT test_support.assert_true((SELECT count(*) FROM public.bookmarks) = 0, 'B cannot see A''s bookmarks');
 SELECT test_support.assert_true((SELECT count(*) FROM public.push_subscriptions) = 0, 'B cannot see A''s subscriptions');
-DELETE FROM public.bookmarks WHERE session_id = 's-1';
+DELETE FROM public.bookmarks WHERE session_id = 'sec-1/s-1';
 UPDATE public.push_subscriptions SET failed_count = 99;
 SELECT public.register_push_subscription('https://fcm.googleapis.com/fcm/send/a', 'p2', 'y', 'test-agent');
 SELECT test_support.assert_true((SELECT count(*) FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/a') = 1, 'B reclaimed the endpoint');
@@ -420,6 +420,89 @@ SELECT test_support.assert_denied($q$SELECT * FROM public.wristband_codes$q$);
 RESET ROLE;
 SELECT test_support.assert_true(
   (SELECT count(*) = 1 AND min(id) = '7K3M9QX2' FROM public.wristband_codes), 'organizer delete landed; non-organizer delete was a no-op');
+
+-- ── Bookmark reminders (schema 7) ───────────────────────────────────────────
+-- Only the app server claims reminders; nobody else may even call the claim.
+SELECT test_support.assert_true(
+  NOT has_function_privilege('anon', 'public.claim_session_reminders(text[])', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.claim_session_reminders(text[])', 'EXECUTE')
+  AND has_function_privilege('service_role', 'public.claim_session_reminders(text[])', 'EXECUTE'),
+  'claim_session_reminders is service-role only');
+SELECT test_support.assert_true(
+  has_table_privilege('authenticated', 'public.bookmarks', 'SELECT,INSERT,DELETE')
+  AND NOT has_table_privilege('authenticated', 'public.bookmarks', 'UPDATE')
+  AND NOT has_table_privilege('anon', 'public.bookmarks', 'SELECT,INSERT,UPDATE,DELETE'),
+  'attendees read, add and delete bookmarks (their own, under RLS); anon nothing');
+SELECT test_support.assert_true(
+  EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = 'public' AND indexname = 'bookmarks_session_id_idx'),
+  'bookmarks are indexed by session for the dispatcher');
+SET ROLE anon;
+SELECT test_support.assert_denied($q$SELECT * FROM public.claim_session_reminders(ARRAY['sec-1/s-1'])$q$);
+SELECT test_support.assert_denied($q$INSERT INTO public.bookmarks (session_id) VALUES ('sec-1/anon')$q$);
+RESET ROLE;
+
+SET ROLE authenticated;
+-- Attendee B bookmarks two sessions (B holds the reclaimed push endpoint from above).
+SELECT test_support.act('a0000000-0000-4000-8000-000000000002', true);
+INSERT INTO public.bookmarks (session_id) VALUES ('sec-1/s-1'), ('sec-1/s-3');
+SELECT test_support.assert_true((SELECT count(*) = 2 FROM public.bookmarks), 'B sees only B''s bookmarks');
+SELECT test_support.assert_denied($q$SELECT * FROM public.claim_session_reminders(ARRAY['sec-1/s-1'])$q$);
+SELECT test_support.assert_denied($q$SELECT * FROM public.reminders_sent$q$);
+-- Keys are `<section id>/<session id>` in a URL-safe alphabet.
+DO $$
+DECLARE bad text;
+BEGIN
+  FOREACH bad IN ARRAY ARRAY['no-slash', '/s-1', 'sec-1/', 'sec-1/s 1', 'sec-1/s,1', 'sec-1/s)1', 'a/b/c', 'sec-1/' || repeat('x', 100)] LOOP
+    BEGIN
+      INSERT INTO public.bookmarks (session_id) VALUES (bad);
+      RAISE EXCEPTION 'malformed bookmark key accepted: %', bad;
+    EXCEPTION WHEN check_violation THEN NULL;
+    END;
+  END LOOP;
+END;
+$$;
+-- Attendee A: removes one of their own bookmarks; B's identical key is untouched.
+SELECT test_support.act('a0000000-0000-4000-8000-000000000001', true);
+DELETE FROM public.bookmarks WHERE session_id = 'sec-1/s-1';
+SELECT test_support.assert_true((SELECT count(*) = 1 FROM public.bookmarks), 'A deleted their own bookmark');
+INSERT INTO public.bookmarks (session_id) VALUES ('sec-1/s-1');
+-- The per-attendee cap (1000) holds for bulk inserts too.
+DO $$
+BEGIN
+  BEGIN
+    INSERT INTO public.bookmarks (session_id) SELECT 'cap/s-' || g FROM generate_series(1, 999) g;
+    RAISE EXCEPTION 'bookmark cap not enforced';
+  EXCEPTION WHEN program_limit_exceeded THEN NULL;
+  END;
+END;
+$$;
+SELECT test_support.assert_true((SELECT count(*) = 2 FROM public.bookmarks), 'the capped bulk insert left nothing behind');
+RESET ROLE;
+
+-- The app server claims: A has bookmarks but no push subscription yet → only B is claimed.
+SET ROLE service_role;
+SELECT test_support.assert_true(
+  (SELECT array_agg(user_id::text || ' ' || session_id ORDER BY session_id) FROM public.claim_session_reminders(ARRAY['sec-1/s-1', 'sec-1/s-2']))
+    = ARRAY['a0000000-0000-4000-8000-000000000002 sec-1/s-1'],
+  'claim returns exactly the attendees with a subscription who bookmarked a due session');
+SELECT test_support.assert_true(
+  (SELECT count(*) = 0 FROM public.claim_session_reminders(ARRAY['sec-1/s-1', 'sec-1/s-2'])),
+  'a second claim (restart, second instance) returns nothing: never sent twice');
+INSERT INTO public.push_subscriptions (user_id, endpoint, p256dh, auth)
+  VALUES ('a0000000-0000-4000-8000-000000000001', 'https://fcm.googleapis.com/fcm/send/a-reminders', 'p', 'x');
+SELECT test_support.assert_true(
+  (SELECT array_agg(user_id::text || ' ' || session_id ORDER BY session_id) FROM public.claim_session_reminders(ARRAY['sec-1/s-1', 'sec-1/s-2']))
+    = ARRAY['a0000000-0000-4000-8000-000000000001 sec-1/s-1', 'a0000000-0000-4000-8000-000000000001 sec-1/s-2'],
+  'an attendee who turned notifications on later is still reminded, once');
+-- Only the first 200 keys of one call are read.
+SELECT test_support.assert_true(
+  (SELECT count(*) = 0 FROM public.claim_session_reminders(array_append(array_fill('sec-1/none'::text, ARRAY[200]), 'sec-1/s-3'))),
+  'claim reads at most 200 sessions per call');
+SELECT test_support.assert_true(
+  (SELECT count(*) = 3 FROM public.reminders_sent), 'reminders_sent holds one row per (attendee, session)');
+DELETE FROM public.reminders_sent;
+DELETE FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/a-reminders';
+RESET ROLE;
 
 -- Re-running the setup is safe (idempotent) — exercised by the runner applying it twice.
 SELECT 'app schema RLS tests passed';

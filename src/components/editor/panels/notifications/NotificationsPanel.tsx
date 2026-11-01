@@ -134,6 +134,9 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
           {t("Announcements inbox, push notifications and reminders 10 minutes before bookmarked sessions.")}
         </p>
         {lockNote && <p className="mt-1.5 text-[11px] text-chrome-ink-3">{lockNote}</p>}
+        {notificationsOn && !page.app_timezone && (
+          <p className="mt-1.5 text-[11px] text-chrome-ink-3">{t("Session reminders are off until the festival time zone is set (Settings → Time zone).")}</p>
+        )}
         {notificationsOn && !hasPushKey && (
           <p className="mt-1.5 text-[11px] text-chrome-ink-3">{t("Generate push keys in Admin → App backend, then publish, to send announcements.")}</p>
         )}

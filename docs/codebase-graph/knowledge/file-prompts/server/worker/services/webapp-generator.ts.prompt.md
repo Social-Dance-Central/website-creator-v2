@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "7d472e20a717",
+  "reviewed_hash": "ad0467fee420",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="7d472e20a717" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="ad0467fee420" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -102,6 +102,7 @@
 - -> server/worker/services/file-collector.ts::collectUIComponentFiles (calls, medium)
 - -> server/worker/services/media-embedder.ts::embedMedia (calls, medium)
 - -> server/worker/services/pwa-assets.ts::buildPwaFiles (calls, medium)
+- -> server/worker/services/reminder-plan.ts::buildReminderPlan (calls, medium)
 - -> server/worker/templates/scaffold.ts::canonicalHostFromUrl (calls, medium)
 - -> server/worker/templates/scaffold.ts::generateAppTsx (calls, medium)
 - -> server/worker/templates/scaffold.ts::generateIndexHtml (calls, medium)
@@ -121,7 +122,8 @@
 - -> server/worker/services/file-collector.ts (imports, medium)
 - -> server/worker/services/media-embedder.ts (imports, medium)
 - -> server/worker/services/pwa-assets.ts (imports, medium)
-- -> server/worker/templates/scaffold.ts (imports, medium)
+- -> server/worker/services/reminder-plan.ts (imports, medium)
+- …and 1 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -148,6 +150,7 @@ Ship the committed export manifest and lockfile, Node 24 Dockerfile, Railway Doc
 - liveScoresUrl (server.js /api/live-scores target) is set only when R2 is configured, app_mode and app_teams are true (mirror of isPluginEnabled("teams")), and pageData.id is a string.
 - server.js gets the festival app backend's PUBLIC config only for app-mode pages and only via resolveAppBackendConfig (https://<ref>.supabase.co + publishable key; local CLI gateway only outside production); otherwise `{}`. Never pass a secret into generateServerJs.
 - Client pageData.ts carries the app-backend fields only through withPublicAppBackendFields (validated public config or nothing), so a secret smuggled into app_backend_anon_key is never published.
+- With a valid app backend, server.js also gets the bookmark-reminder plan (buildReminderPlan: session instants in app_timezone + localized text); `{}` when reminders are off or no session qualifies.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -2,13 +2,14 @@
 // standalone under plain Node in the GENERATED project (no build/typecheck
 // step of its own — see server-dist/worker/templates copy in `npm run build`),
 // so it is real, syntactically valid ESM rather than a fragment of a TS
-// template literal. The seven `/*SCAFFOLD:...*/` comment markers below are
+// template literal. The eight `/*SCAFFOLD:...*/` comment markers below are
 // substitution points: generateServerJs() (scaffold.ts) reads this file and
 // replaces each marker + its placeholder default with a JSON.stringify()'d,
 // site-specific value (canonical host, canonical-host path excludes, the
 // form-notification recipient allowlist, the per-section form configs, the
-// app's live-scores URL, the app backend's public settings and the wristband
-// profile page's look). With the Notifications plugin it also sends Web Push.
+// app's live-scores URL, the app backend's public settings, the wristband
+// profile page's look and the bookmark-reminder plan). With the Notifications
+// plugin it also sends Web Push.
 // before shipping it as server.js. The placeholder defaults ("", [], {}) are
 // only ever seen if this file is read without going through generateServerJs.
 // Exercise changes with server/worker/templates/__tests__/scaffold.test.ts
@@ -474,8 +475,14 @@ app.get("/api/v1/app-backend/health", async function (req, res) {
 // deleted unsent. Every send and every pass is time-boxed, so one silent endpoint can
 // never wedge the dispatcher, and a failing pass logs one rate-limited line. Both
 // routes need an organizer's bearer token (verified against the festival project),
-// never a password. Self-contained (deps injected) so the scaffold tests run the exact
-// shipped code with a mocked fetch and web-push.
+// never a password. The same pass also sends bookmark reminders (schema 7): the
+// export bakes every session's start instant (deps.reminders, from APP_REMINDERS);
+// each session starting within leadMinutes and not started yet is claimed in ONE
+// statement (claim_session_reminders: a reminders_sent row per attendee who bookmarked
+// it and has a subscription, only rows not recorded before come back) and only the
+// claimed reminders are sent, through the same allowlisted, time-boxed send path, with
+// a TTL that expires at the session's start. Self-contained (deps injected) so the
+// scaffold tests run the exact shipped code with a mocked fetch and web-push.
 const PUSH_TTL_SECONDS = 6 * 60 * 60;
 const PUSH_CONCURRENCY = 16;
 const PUSH_PAGE_SIZE = 1000;
@@ -598,8 +605,12 @@ async function loadSubscriptions(config, serviceKey, deps) {
   }
 }
 
-/** Send one announcement to every subscription; drops dead endpoints, counts the rest. */
-async function sendToAll(config, env, announcement, deps) {
+/**
+ * Deliver each job ({ sub, payload, ttl }) to its subscription row: drops dead endpoints,
+ * counts the rest. A subscription's jobs (two reminders at once) go out one after the
+ * other from one worker; once it is removed its remaining jobs count as failed, unsent.
+ */
+async function sendToSubscriptions(config, env, jobs, deps) {
   const serviceKey = String(env["APP_SUPABASE_SERVICE_KEY"] || "").trim();
   const vapidDetails = {
     subject: String(env["VAPID_SUBJECT"] || "").trim() || "mailto:noreply@socialdancecentral.com",
@@ -607,43 +618,61 @@ async function sendToAll(config, env, announcement, deps) {
     privateKey: String(env["VAPID_PRIVATE_KEY"] || "").trim(),
   };
   const limits = pushLimits(deps);
-  const payload = buildPushPayload(announcement);
-  const subscriptions = await loadSubscriptions(config, serviceKey, deps);
-  const summary = { total: subscriptions.length, sent: 0, failed: 0, removed: 0 };
+  const summary = { total: jobs.length, sent: 0, failed: 0, removed: 0 };
+  const bySubscription = new Map();
+  for (const job of jobs) {
+    if (!bySubscription.has(job.sub.id)) bySubscription.set(job.sub.id, { sub: job.sub, items: [] });
+    bySubscription.get(job.sub.id).items.push(job);
+  }
+  const queue = Array.from(bySubscription.values());
   let next = 0;
   const worker = async function () {
-    while (next < subscriptions.length) {
-      const sub = subscriptions[next++];
+    while (next < queue.length) {
+      const { sub, items } = queue[next++];
       const target = config.url + "/rest/v1/push_subscriptions?id=eq." + encodeURIComponent(sub.id);
       const remove = function () { return pushCall(deps, target, { method: "DELETE", headers: pushHeaders(serviceKey, { Prefer: "return=minimal" }) }); };
       if (!isAllowedPushEndpoint(sub.endpoint)) {
         // Not a browser push service (stored before schema 6 enforced the list): never contact it.
-        summary.failed += 1;
+        summary.failed += items.length;
         summary.removed += 1;
         await remove();
         continue;
       }
-      try {
-        await withPushDeadline(deps.webpush.sendNotification(
-          { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-          payload,
-          { vapidDetails: vapidDetails, TTL: PUSH_TTL_SECONDS, urgency: "high", timeout: limits.sendTimeoutMs },
-        ), limits.sendDeadlineMs);
-        summary.sent += 1;
-      } catch (error) {
-        summary.failed += 1;
-        const kind = pushFailureKind(error);
-        if (kind === "gone") {
-          summary.removed += 1;
-          await remove();
-        } else if (kind === "rejected") {
-          await pushCall(deps, target, { method: "PATCH", headers: pushHeaders(serviceKey, { Prefer: "return=minimal" }), body: JSON.stringify({ failed_count: (Number(sub.failed_count) || 0) + 1 }) });
+      let failedCount = Number(sub.failed_count) || 0;
+      for (let i = 0; i < items.length; i += 1) {
+        try {
+          await withPushDeadline(deps.webpush.sendNotification(
+            { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+            items[i].payload,
+            { vapidDetails: vapidDetails, TTL: items[i].ttl, urgency: "high", timeout: limits.sendTimeoutMs },
+          ), limits.sendDeadlineMs);
+          summary.sent += 1;
+        } catch (error) {
+          summary.failed += 1;
+          const kind = pushFailureKind(error);
+          if (kind === "gone") {
+            summary.removed += 1;
+            summary.failed += items.length - i - 1;
+            await remove();
+            break;
+          } else if (kind === "rejected") {
+            failedCount += 1;
+            await pushCall(deps, target, { method: "PATCH", headers: pushHeaders(serviceKey, { Prefer: "return=minimal" }), body: JSON.stringify({ failed_count: failedCount }) });
+          }
         }
       }
     }
   };
-  await Promise.all(Array.from({ length: Math.min(PUSH_CONCURRENCY, subscriptions.length) }, worker));
+  await Promise.all(Array.from({ length: Math.min(PUSH_CONCURRENCY, queue.length) }, worker));
   return summary;
+}
+
+/** Send one announcement to every subscription; drops dead endpoints, counts the rest. */
+async function sendToAll(config, env, announcement, deps) {
+  const serviceKey = String(env["APP_SUPABASE_SERVICE_KEY"] || "").trim();
+  const payload = buildPushPayload(announcement);
+  const subscriptions = await loadSubscriptions(config, serviceKey, deps);
+  return sendToSubscriptions(config, env, subscriptions.map(function (sub) { return { sub: sub, payload: payload, ttl: PUSH_TTL_SECONDS }; }), deps);
 }
 
 /**
@@ -693,12 +722,108 @@ function pushErrorCode(step, r) {
   return step + "_" + (r.status === 0 ? r.error || "network" : "http_" + r.status);
 }
 
+// Bookmark reminders. claim_session_reminders reads at most this many sessions per call.
+const REMINDER_SESSIONS_PER_PASS = 200;
+// Attendees per subscription lookup: ≤ 10 subscriptions each stays under PostgREST's 1000-row page.
+const REMINDER_USERS_PER_QUERY = 50;
+const REMINDER_USER_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Mirror of BOOKMARK_KEY_RE (server/shared/session-reminders.ts) and the bookmarks_session_key CHECK.
+const REMINDER_KEY_RE = /^[A-Za-z0-9_.:-]{1,100}\/[A-Za-z0-9_.:-]{1,99}$/;
+
+function hasReminders(plan) {
+  return !!(plan && Array.isArray(plan.sessions) && plan.sessions.length > 0 && Number(plan.leadMinutes) > 0);
+}
+
+/**
+ * The sessions to remind about at `now`: starting within the plan's lead time and not
+ * started yet. Any pass in that window catches a session (a missed minute or a restart
+ * only makes the reminder later, never twice); once a session has started it is never
+ * reminded.
+ */
+function dueReminderSessions(plan, now) {
+  if (!hasReminders(plan)) return [];
+  const lead = Number(plan.leadMinutes) * 60 * 1000;
+  return plan.sessions
+    .filter(function (s) { return s && typeof s.key === "string" && REMINDER_KEY_RE.test(s.key) && typeof s.at === "number" && s.at > now && s.at - now <= lead; })
+    .slice(0, REMINDER_SESSIONS_PER_PASS);
+}
+
+/** The reminder push (byte-capped like an announcement): never an announcement id, so a tap opens the schedule's page. */
+function buildReminderPayload(session) {
+  return buildPushPayload({ id: "reminder:" + session.key, title: String(session.title || ""), body: String(session.body || ""), url: typeof session.url === "string" ? session.url : "/" });
+}
+
+/**
+ * Remind every attendee who bookmarked a session starting soon. Claim first, send
+ * after: claim_session_reminders records each (attendee, session) once and returns
+ * only the new rows, so concurrent instances and restarts never send twice.
+ */
+async function dispatchDueReminders(config, env, deps) {
+  const now = deps.now ? deps.now() : Date.now();
+  const due = dueReminderSessions(deps.reminders, now);
+  const result = { ok: true, sessions: due.length, claimed: 0, sent: 0, failed: 0, removed: 0 };
+  if (!due.length) return result;
+  const serviceKey = String(env["APP_SUPABASE_SERVICE_KEY"] || "").trim();
+  const claim = await pushCall(deps, config.url + "/rest/v1/rpc/claim_session_reminders", {
+    method: "POST",
+    headers: pushHeaders(serviceKey),
+    body: JSON.stringify({ p_session_ids: due.map(function (s) { return s.key; }) }),
+  });
+  if (claim.status !== 200 || !Array.isArray(claim.json)) return Object.assign(result, { ok: false, error: pushErrorCode("reminder_claim", claim) });
+  const bySession = new Map(due.map(function (s) { return [s.key, s]; }));
+  const claimed = claim.json.filter(function (r) { return r && REMINDER_USER_ID_RE.test(String(r.user_id)) && bySession.has(r.session_id); });
+  result.claimed = claimed.length;
+  if (!claimed.length) return result;
+
+  const errors = [];
+  const users = Array.from(new Set(claimed.map(function (r) { return String(r.user_id).toLowerCase(); })));
+  const subscriptionsOf = new Map();
+  for (let i = 0; i < users.length; i += REMINDER_USERS_PER_QUERY) {
+    const chunk = users.slice(i, i + REMINDER_USERS_PER_QUERY);
+    const r = await pushCall(deps, config.url + "/rest/v1/push_subscriptions?select=id,user_id,endpoint,p256dh,auth,failed_count&user_id=in.(" + chunk.join(",") + ")", {
+      headers: pushHeaders(serviceKey),
+    });
+    if ((r.status !== 200 && r.status !== 206) || !Array.isArray(r.json)) {
+      errors.push(pushErrorCode("reminder_subscriptions", r));
+      continue;
+    }
+    for (const sub of r.json) {
+      const owner = String(sub && sub.user_id).toLowerCase();
+      if (!subscriptionsOf.has(owner)) subscriptionsOf.set(owner, []);
+      subscriptionsOf.get(owner).push(sub);
+    }
+  }
+  const jobs = [];
+  for (const row of claimed) {
+    const session = bySession.get(row.session_id);
+    const payload = buildReminderPayload(session);
+    // Push services drop the message once the session has started.
+    const ttl = Math.max(1, Math.floor((session.at - now) / 1000));
+    for (const sub of subscriptionsOf.get(String(row.user_id).toLowerCase()) || []) jobs.push({ sub: sub, payload: payload, ttl: ttl });
+  }
+  const summary = await sendToSubscriptions(config, env, jobs, deps);
+  Object.assign(result, { sent: summary.sent, failed: summary.failed, removed: summary.removed });
+  return errors.length ? Object.assign(result, { errors: errors }) : result;
+}
+
+/** The announcement pass's result with the reminder pass folded in (`reminders` + its error codes). */
+function withReminderResult(result, reminders) {
+  const out = Object.assign({}, result, {
+    reminders: { sessions: reminders.sessions || 0, claimed: reminders.claimed || 0, sent: reminders.sent || 0, failed: reminders.failed || 0, removed: reminders.removed || 0 },
+  });
+  const codes = (result.errors || []).concat(reminders.ok ? reminders.errors || [] : [reminders.error || "reminders_failed"]);
+  if (codes.length) out.errors = codes;
+  return out;
+}
+
 /**
  * The dispatcher behind the minute timer and "send now": at most one pass at a time,
  * and every pass settles within passDeadlineMs (a pass still running then is left to
- * finish on its own — announcements are claimed before sending, so nothing is sent
- * twice). A failing pass logs ONE line of error codes, at most once per
- * PUSH_ERROR_LOG_INTERVAL_MS (the passes in between are counted, not logged).
+ * finish on its own — announcements and reminders are claimed before sending, so
+ * nothing is sent twice). A pass sends due announcements, then due bookmark reminders
+ * (when the export baked a reminder plan into deps.reminders). A failing pass logs ONE
+ * line of error codes, at most once per PUSH_ERROR_LOG_INTERVAL_MS (the passes in
+ * between are counted, not logged).
  */
 function createDispatchRunner(config, env, deps) {
   const limits = pushLimits(deps);
@@ -708,7 +833,7 @@ function createDispatchRunner(config, env, deps) {
   let lastLogAt = null;
   let unlogged = 0;
   const report = function (result) {
-    const codes = !result.ok ? [result.error || "failed"] : result.errors || [];
+    const codes = (!result.ok ? [result.error || "failed"] : []).concat(result.errors || []);
     if (!codes.length) return;
     const now = clock();
     if (lastLogAt !== null && now - lastLogAt < PUSH_ERROR_LOG_INTERVAL_MS) { unlogged += 1; return; }
@@ -725,7 +850,14 @@ function createDispatchRunner(config, env, deps) {
       });
       const pass = Promise.resolve()
         .then(function () { return dispatchDueAnnouncements(config, env, deps); })
-        .catch(function () { return { ok: false, error: "failed", results: [] }; });
+        .catch(function () { return { ok: false, error: "failed", results: [] }; })
+        .then(function (result) {
+          if (!hasReminders(deps.reminders)) return result;
+          return Promise.resolve()
+            .then(function () { return dispatchDueReminders(config, env, deps); })
+            .catch(function () { return { ok: false, error: "reminders_failed" }; })
+            .then(function (reminders) { return withReminderResult(result, reminders); });
+        });
       pending = Promise.race([pass, deadline])
         .then(function (result) { report(result); return result; })
         .finally(function () { clearTimeout(timer); pending = null; });
@@ -756,13 +888,17 @@ let webpushLib = null;
 if (PUSH_ON) {
   try { webpushLib = (await import("web-push")).default; } catch (error) { console.error("[push] web-push unavailable:", error && error.message); }
 }
-const pushDeps = { fetch: fetch, webpush: webpushLib };
+// Bookmark reminders (schema 7): every session's start instant + notification text, baked
+// at export (server/worker/services/reminder-plan.ts); {} when reminders are off (no
+// festival time zone, or the Notifications / My schedule plugin is off).
+const APP_REMINDERS = /*SCAFFOLD:APP_REMINDERS*/ {};
+const pushDeps = { fetch: fetch, webpush: webpushLib, reminders: APP_REMINDERS };
 // One pass at a time, each time-boxed; a failing pass logs one rate-limited line (createDispatchRunner).
 const runDispatch = PUSH_ON && webpushLib
   ? createDispatchRunner(APP_BACKEND, process.env, pushDeps)
   : function () { return Promise.resolve({ ok: false, error: "not_configured", results: [] }); };
 if (PUSH_ON && webpushLib) {
-  // Scheduled announcements: checked every minute; the first pass shortly after boot.
+  // Scheduled announcements and bookmark reminders: checked every minute; the first pass shortly after boot.
   setTimeout(function () { runDispatch().catch(function () {}); }, 10000).unref();
   setInterval(function () { runDispatch().catch(function () {}); }, 60000).unref();
 }

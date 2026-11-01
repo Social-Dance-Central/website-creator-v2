@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-schedule-bookmarks.ts",
   "purpose": "\"My schedule\" bookmarks for the public Schedule section: a per-section set of session ids persisted in the visitor's localStorage.",
   "confidence": "heuristic",
-  "reviewed_hash": "3b2ad625bf6d",
+  "reviewed_hash": "2e6c01bbf35a",
   "symbols": {
     "readBookmarks": {
       "purpose": "Read and validate the stored id list; any storage/parse failure yields an empty set.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-schedule-bookmarks.ts" language="ts" blast_radius="medium" current_hash="3b2ad625bf6d" review_status="verified">
+<file_context path="src/hooks/public/use-schedule-bookmarks.ts" language="ts" blast_radius="medium" current_hash="2e6c01bbf35a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,7 +45,8 @@ Visitor-side only; nothing is sent to a server. Export-safe (src/hooks/public).
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/lib/public/bookmark-sync.ts::notifyBookmarksChanged (calls, medium)
+- -> src/lib/public/bookmark-sync.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -68,6 +69,7 @@ Visitor-side only; nothing is sent to a server. Export-safe (src/hooks/public).
 - Bookmarks load in an effect after mount so the prerendered HTML and first client render match (no hydration mismatch).
 - The effect skips the update when nothing is stored, keeping hydration a single render (ssg-hydration test asserts no act warnings).
 - Storage failures degrade to in-memory state for the visit.
+- Every toggle fires `notifyBookmarksChanged()` after writing storage; the storage key prefix comes from bookmark-sync.ts (SCHEDULE_BOOKMARKS_PREFIX).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -82,6 +84,7 @@ Visitor-side only; nothing is sent to a server. Export-safe (src/hooks/public).
 - src/components/public/sections/__tests__/SectionRenderer.extra.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.header.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.test.tsx
+- src/hooks/public/__tests__/use-bookmark-sync.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Covered through src/components/public/sections/__tests__/ScheduleSection.test.tsx (popup bookmark + my-schedule filter) and ssg-hydration.test.tsx.

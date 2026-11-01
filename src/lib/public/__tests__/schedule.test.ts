@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DAY_ROLLOVER_MINUTES } from "@shared/session-reminders";
 import {
   ALL_ROOMS,
   columnCount,
@@ -296,6 +297,30 @@ describe("initialDayId", () => {
 
   it("uses the local calendar date", () => {
     expect(localIsoDate(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
+  });
+
+  it("uses the festival's date in its time zone when the page sets one (ARCH-SCHED-12)", () => {
+    // 23:30 UTC on Friday is already Saturday in Madrid, still Friday in Bogotá.
+    const lateFriday = new Date(Date.UTC(2026, 10, 27, 23, 30));
+    expect(initialDayId(days, lateFriday, "Europe/Madrid")).toBe("sat");
+    expect(initialDayId(days, lateFriday, "America/Bogota")).toBe("fri");
+    // Before the festival in the zone → the first day.
+    expect(initialDayId(days, new Date(Date.UTC(2026, 10, 26, 22, 0)), "America/Bogota")).toBe("fri");
+  });
+
+  it("falls back to the visitor's date without a valid zone", () => {
+    const local = new Date(2026, 10, 28, 9);
+    expect(initialDayId(days, local, undefined)).toBe("sat");
+    expect(initialDayId(days, local, "")).toBe("sat");
+    expect(initialDayId(days, local, "Mars/Olympus")).toBe("sat");
+  });
+});
+
+describe("day rollover is shared with bookmark reminders", () => {
+  it("uses the shared 06:00 rollover", () => {
+    expect(DAY_ROLLOVER_MINUTES).toBe(6 * 60);
+    expect(sortMinutes("05:59")).toBe(5 * 60 + 59 + 24 * 60);
+    expect(sortMinutes("06:00")).toBe(6 * 60);
   });
 });
 

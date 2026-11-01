@@ -31,8 +31,9 @@ page: the project URL, the anon key and the push public key. It never stores a s
 | `migrations/0004_wristband_codes.sql` | Schema version 4: `wristband_codes`, the registry of generated wristband codes (unique across batches; organizers only). |
 | `migrations/0005_push_stats.sql` | Schema version 5: `organizer_push_stats()` — subscriber / stale-subscription counts for the editor's Notifications tab (organizers only). |
 | `migrations/0006_push_hardening.sql` | Schema version 6: push endpoints limited to the browsers' push services; announcement links that leave the app (`//…`, `/\…`, control characters) rejected; wristband profiles **private by default**, organizers can no longer make them public, and a **one-time** backfill makes existing profiles private when upgrading from schema 5 or earlier. |
+| `migrations/0007_session_reminders.sql` | Schema version 7: **bookmark reminders**. Bookmarks are keyed `<schedule section id>/<session id>` (check added NOT VALID), indexed by session, and `claim_session_reminders()` (app server only) records each (attendee, session) reminder once in `reminders_sent` and returns only the new rows, so a reminder is never sent twice. Grants re-stated for every role. |
 | `setup.sql` | **Generated.** Every migration concatenated, ending with a first-organizer line. Rebuild it with `node scripts/build-app-setup-sql.mjs`. The vitest drift test fails if it is stale. |
-| `tests/` | Real-PostgreSQL authorization tests. `npm run test:db:security` runs them in their own database: `rls.sql` after a fresh setup (applied twice), `rerun.sql` after a third run on real data, and `upgrade-from-5*.sql` for a schema-5 project upgraded to the current setup. |
+| `tests/` | Real-PostgreSQL authorization tests. `npm run test:db:security` runs them in their own database: `rls.sql` after a fresh setup (applied twice), `rerun.sql` after a third run on real data, `upgrade-from-5*.sql` for a schema-5 project and `upgrade-from-6*.sql` for a schema-6 project, each upgraded to the current setup. |
 
 The editor's **Copy setup SQL** button copies `setup.sql`, with the first-organizer
 line filled in with the signed-in admin's email.
@@ -128,6 +129,27 @@ the last one a check character). The same text serves two readers:
 Attendee writes go straight from the organizer's phone to the project with the organizer's own
 JWT, so the `attendees` RLS policies (`is_app_organizer()`) are the whole authorization.
 
+## Session reminders (schema 7)
+
+With the **Notifications** and **My schedule** plugins on and a festival **Time zone** set
+(Settings → Time zone, `app_timezone`), an attendee who turned notifications on gets a push
+10 minutes before every session they bookmarked.
+
+- **Bookmarks stay on the phone.** While the attendee's push subscription is registered, the app
+  mirrors them into `bookmarks` (`<schedule section id>/<session id>`): a full sync on app start
+  and on enabling, then after each change. Turning notifications off deletes the copy.
+- **The export bakes the reminder plan** into `server.js`: every session with a start time on a day
+  with a date, as an instant in the festival time zone. Times before 06:00 belong to the previous
+  festival night. A time that does not exist on the spring-forward night moves forward (02:30 →
+  03:30). A time that happens twice on the fall-back night takes the first one.
+- **`server.js` reminds on its minute timer**, in the same pass as announcements. It picks the
+  sessions starting within 10 minutes and not started yet, so a missed minute or a restart still
+  reminds before the start, never after. It claims them with `claim_session_reminders()` before
+  sending, so nothing is sent twice. The push expires when the session starts.
+- Without a time zone, reminders are off and the editor says so.
+
+The unused `live_scores` / `live_scores_meta` tables are kept (live scores still travel through the media CDN).
+
 ## Security model
 
 | Who | How they authenticate | Can |
@@ -135,7 +157,7 @@ JWT, so the `attendees` RLS policies (`is_app_organizer()`) are the whole author
 | Visitor without a session (`anon`) | public anon key | read published announcements, live scores, schema version; look up one **public profile** by exact wristband id (`public_profile()`) |
 | Attendee (anonymous user, role `authenticated`) | anonymous sign-in | the above; read, insert and delete **their own** bookmarks and push subscriptions; (re)claim a push endpoint they present (`register_push_subscription`) |
 | Organizer | email code; a **confirmed**, **non-anonymous** user whose email is in `app_organizers` (`is_app_organizer()`) | the above; read every announcement, including scheduled ones; insert, update and delete announcements (`title`, `body`, `url`, `publish_at` only); write live scores; read delivery logs; read, insert, update and delete **attendees** (not their bookkeeping columns, and never `profile_public`) |
-| App server (`server.js`) | `APP_SUPABASE_SERVICE_KEY` (bypasses RLS) | everything: sending pushes, writing delivery logs and reminder bookkeeping |
+| App server (`server.js`) | `APP_SUPABASE_SERVICE_KEY` (bypasses RLS) | everything: sending pushes, writing delivery logs and reminder bookkeeping (`claim_session_reminders()`, service role only) |
 
 - RLS is on for every table. Supabase's default `ALL` grants to `anon` and `authenticated` are revoked and replaced with the minimal grants above.
 - `app_organizers`, `reminders_sent` and `app_rls_status()` are service-role only.

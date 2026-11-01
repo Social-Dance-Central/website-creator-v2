@@ -281,6 +281,32 @@ describe("generateWebapp app backend (public settings only)", () => {
     expect(await serverJs({ app_mode: true, app_wristbands: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_secret_leak" })).toContain("const PROFILE_PAGE = {};");
   });
 
+  it("bakes the bookmark-reminder plan only with Notifications, a backend and a festival time zone", async () => {
+    const scheduleSection = {
+      id: "sched-1",
+      type: "schedule",
+      sort_order: 1,
+      content: {
+        days: [{ id: "fri", label: "Friday", date: "2026-11-27" }],
+        sessions: [{ id: "s1", dayId: "fri", title: "Bachata basics", start: "18:00" }],
+      },
+    };
+    const app = { app_mode: true, app_notifications: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_publishable_abc", sections: [scheduleSection] };
+    const on = await serverJs({ ...app, app_timezone: "Europe/Madrid" });
+    const baked = /const APP_REMINDERS = (.*);/.exec(on)?.[1] ?? "";
+    expect(JSON.parse(baked)).toEqual({
+      leadMinutes: 10,
+      sessions: [{ key: "sched-1/s1", at: Date.parse("2026-11-27T17:00:00Z"), title: "Bachata basics", body: "Starts at 18:00 · Main Room", url: "/" }],
+    });
+    // Reminders off: no zone, Notifications off, My schedule off, or no valid backend.
+    for (const off of [
+      app,
+      { ...app, app_timezone: "Europe/Madrid", app_notifications: false },
+      { ...app, app_timezone: "Europe/Madrid", app_my_schedule: false },
+      { ...app, app_timezone: "Europe/Madrid", app_backend_anon_key: "sb_secret_leak" },
+    ]) expect(await serverJs(off)).toContain("const APP_REMINDERS = {};");
+  });
+
   it("never bakes a secret-shaped key, an invalid URL, or anything for a non-app site", async () => {
     expect(await serverJs({ app_mode: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_secret_leak" })).toContain("const APP_BACKEND = {};");
     expect(await serverJs({ app_mode: true, app_backend_url: "https://evil.example", app_backend_anon_key: "sb_publishable_abc" })).toContain("const APP_BACKEND = {};");

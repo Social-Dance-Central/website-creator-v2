@@ -10,7 +10,9 @@
  * re-registered (it could not receive anything). Two localStorage
  * flags: the first-visit banner is done after any answer, and the opt-out set by
  * the bell. iPhones can only receive push from the installed (home-screen) app,
- * so in Safari the banner stays hidden and the bell explains. Export-safe.
+ * so in Safari the banner stays hidden and the bell explains. `registered` says
+ * the subscription is stored for this session (what bookmark sync waits for).
+ * Export-safe.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { applicationServerKey, createAttendeeApi, type AttendeeApi } from "@/lib/public/attendee-api";
@@ -93,6 +95,8 @@ export interface PushNotifications {
   /** First visit, not yet answered, and the device can receive push. */
   shouldPrompt: boolean;
   isIosNonStandalone: boolean;
+  /** This browser's subscription is registered in the festival project for this session (on app start or after enabling). */
+  registered: boolean;
   busy: boolean;
   /** What the last enable/disable attempt ended in (for the UI's short message). */
   outcome: PushOutcome | null;
@@ -108,6 +112,7 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
   const [bannerDone, setBannerDone] = useState(true);
   const [iosWeb, setIosWeb] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [registered, setRegistered] = useState(false);
   const [outcome, setOutcome] = useState<PushOutcome | null>(null);
   const apiRef = useRef<AttendeeApi | null>(apiProp ?? null);
   const cooldown = useRef(false);
@@ -134,6 +139,7 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
         const json = subscription.toJSON();
         if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) return;
         await api().registerPushSubscription({ endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth } }, navigator.userAgent);
+        setRegistered(true);
       })
       .catch(() => undefined);
     return () => {
@@ -179,6 +185,7 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
       if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) throw new Error("subscription incomplete");
       await api().registerPushSubscription({ endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth } }, navigator.userAgent);
       setState("granted");
+      setRegistered(true);
       setOutcome("enabled");
     } catch {
       setState(appPushState());
@@ -193,6 +200,7 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
     if (!guard()) return;
     writeFlag(NOTIFICATION_OPTED_OUT_KEY, true);
     setState("default");
+    setRegistered(false);
     setBusy(true);
     try {
       const registration = await navigator.serviceWorker.ready;
@@ -219,6 +227,7 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
     state,
     shouldPrompt: state === "default" && !bannerDone && !iosWeb,
     isIosNonStandalone: iosWeb,
+    registered,
     busy,
     outcome,
     enable,

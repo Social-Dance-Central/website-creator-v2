@@ -2,7 +2,7 @@
 -- schema-5 festival project to schema 6 does to its existing rows.
 DO $$
 BEGIN
-  IF (SELECT max(version) FROM public.app_schema_version) IS DISTINCT FROM 6 THEN
+  IF NOT EXISTS (SELECT 1 FROM public.app_schema_version WHERE version = 6) THEN
     RAISE EXCEPTION 'upgrade did not record schema 6';
   END IF;
   -- The one-time backfill: every existing profile is private after the upgrade.

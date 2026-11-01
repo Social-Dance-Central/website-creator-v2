@@ -6,7 +6,7 @@
   "path": "src/lib/public/attendee-api.ts",
   "purpose": "Published app's attendee client for the festival app backend: anonymous Supabase session per browser (kept in localStorage per project), the push-subscription register/remove calls (browser push services only), and a session-less read of one published announcement, with plain fetch and the public anon key.",
   "confidence": "verified",
-  "reviewed_hash": "44fa74f91a2e",
+  "reviewed_hash": "3190c47d6240",
   "symbols": {
     "applicationServerKey": {
       "purpose": "base64url VAPID public key → ArrayBuffer-backed bytes for PushManager.subscribe.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="medium" current_hash="44fa74f91a2e" review_status="verified">
+<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="medium" current_hash="3190c47d6240" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -75,6 +75,7 @@ Published app's attendee client for the festival app backend: anonymous Supabase
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/session-reminders.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -82,9 +83,11 @@ Published app's attendee client for the festival app backend: anonymous Supabase
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/notifications/AppNotifications.tsx::AppNotifications (calls, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - <- src/hooks/public/use-push-notifications.ts::subscriptionForKey (calls, medium)
 - <- src/hooks/public/use-push-notifications.ts::usePushNotifications (calls, medium)
+- <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
 - <- src/hooks/public/use-push-notifications.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -102,6 +105,7 @@ Published app's attendee client for the festival app backend: anonymous Supabase
 - `ensureSession` signs up anonymously (POST /auth/v1/signup with no credentials — needs 'Allow anonymous sign-ins' in the festival project), refreshes within 60 s of expiry, and starts over when the refresh token is refused; a 401 on an authed call signs in again once.
 - Session storage key is `sdc-attendee-session:<project host>` so one browser can hold several festival apps.
 - `applicationServerKey` returns an ArrayBuffer-backed Uint8Array — PushManager.subscribe rejects SharedArrayBuffer-typed views in TS and some browsers.
+- Bookmark sync (schema 7): listBookmarks / addBookmarks (POST, `resolution=ignore-duplicates`, 200 rows per call) / removeBookmarks (quoted `in.(...)` filter, 40 keys per call) / clearBookmarks; only keys matching BOOKMARK_KEY_RE are ever sent; any non-2xx throws so the sync retries later.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-push-notifications.ts",
   "purpose": "Attendee push state machine of the Notifications plugin (port of the BCR app's useNotifications): browser permission filtered through the attendee's opt-out flag, first-visit banner flag, enable (permission → PushManager.subscribe with the site's VAPID key → register under the anonymous session) and disable, plus the iPhone-Safari 'install first' case.",
   "confidence": "verified",
-  "reviewed_hash": "0ce82cbe280c",
+  "reviewed_hash": "4eccde2dd7e6",
   "symbols": {
     "appPushState": {
       "purpose": "Browser permission filtered through the opt-out flag.",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-push-notifications.ts" language="ts" blast_radius="medium" current_hash="0ce82cbe280c" review_status="verified">
+<file_context path="src/hooks/public/use-push-notifications.ts" language="ts" blast_radius="medium" current_hash="4eccde2dd7e6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -103,6 +103,7 @@ Attendee push state machine of the Notifications plugin (port of the BCR app's u
 - iOS without home-screen install (`isIosNonStandalone`): no banner, `enable()` reports `install_first` instead of asking (Safari has no push there).
 - On mount with permission granted it re-registers the existing subscription (new anonymous session after a reinstall, `last_seen_at`), subscribing again silently if the browser lost it — or if it was made with a push key the admin has since regenerated (subscriptionForKey compares options.applicationServerKey; never re-register an old-key subscription, it resets failed_count on a dead endpoint).
 - A 3 s cooldown guards double taps; `outcome` is the UI's one-line feedback, cleared by the bell after a few seconds.
+- `registered` turns true only after registerPushSubscription succeeded (mount refresh or enable) and false on disable; AppNotifications gates bookmark sync on it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
