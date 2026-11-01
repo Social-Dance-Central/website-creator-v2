@@ -3,13 +3,18 @@
  * @description Builds AdvancedPanel's "App backend" PanelGroup (admin-only, shown
  * only in app mode): connects a festival app to its OWN Supabase project
  * (supabase-app/README.md). The page stores only the public half — project URL,
- * anon key, push public key (all admin-only on the collab server); secrets never
- * touch the editor:
+ * anon key, push public key — plus the published app's address
+ * (`app_published_url`), all admin-only (collab server + database trigger);
+ * secrets never touch the editor:
  * - push keys are generated in the browser (WebCrypto) and the private key is
  *   shown once for the admin to copy into the published app's Railway variables;
  * - the service key is pasted straight into Railway;
- * - "Check setup" asks the PUBLISHED app (`/api/v1/app-backend/health`) from the
- *   browser — no editor-server proxy, so no SSRF surface and no editor dependency.
+ * - the published app's address is the ONLY place the Notifications tab sends the
+ *   organizer's festival access token ("Send now" / "Clean"); "Use the site
+ *   address" merely fills it from the canonical URL's origin;
+ * - "Check setup" asks the PUBLISHED app (`/api/v1/app-backend/health` at the
+ *   published app's address) from the browser — no editor-server proxy, so no
+ *   SSRF surface and no editor dependency.
  * Returned as a plain `<PanelGroup>` element for the same reason as
  * `ownership-group.tsx`; the stateful body is a component.
  */
@@ -32,7 +37,7 @@ import { PanelGroup, PanelEyebrow } from "@/components/editor/shared/PanelGroup"
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { i18nextEditor } from "@/i18n/i18n";
 import { useAuthStore } from "@/store/auth-store";
-import { classifySupabaseKey, isPublicAnonKey, isVapidPublicKey, parseAppBackendUrl } from "@shared/app-backend";
+import { classifySupabaseKey, isPublicAnonKey, isVapidPublicKey, parseAppBackendUrl, parsePublishedAppUrl } from "@shared/app-backend";
 import { withFirstOrganizer } from "@/lib/editor/app-backend-setup";
 import { SIGN_IN_EMAIL_SMTP, signInCodeEmail, signInSenderName } from "@/lib/editor/app-backend-email";
 import { generateVapidKeyPair, type VapidKeyPair } from "@/lib/editor/vapid-keys";
@@ -80,17 +85,37 @@ function anonKeyError(raw: string): string | undefined {
   return t("This doesn't look like a Supabase anon / publishable key.");
 }
 
+function publishedUrlError(raw: string): string | undefined {
+  const result = parsePublishedAppUrl(raw, { allowLocalDev });
+  if (result.ok || result.reason === "empty") return undefined;
+  if (result.reason === "not_https") return t("Use an https address. The organizer's sign-in is never sent over plain http.");
+  if (result.reason === "has_path" || result.reason === "has_credentials") return t("Use only the address, without a path: https://app.festival.com");
+  return t("Enter the full address, e.g. https://app.festival.com");
+}
+
+/** The https origin of the site's canonical URL (SEO), or null when it has none. */
+function canonicalOrigin(canonicalUrl: string | undefined): string | null {
+  try {
+    const parsed = parsePublishedAppUrl(new URL((canonicalUrl ?? "").trim()).origin, { allowLocalDev });
+    return parsed.ok ? parsed.origin : null;
+  } catch {
+    return null;
+  }
+}
+
 function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (updates: Partial<Page>) => void }) {
   const email = useAuthStore((state) => state.user?.email ?? null);
   const [setupSql, setSetupSql] = useState<string | null>(null);
   const [urlDraft, setUrlDraft] = useState(page.app_backend_url ?? "");
   const [keyDraft, setKeyDraft] = useState(page.app_backend_anon_key ?? "");
+  const [publishedDraft, setPublishedDraft] = useState(page.app_published_url ?? "");
   const [pendingKeys, setPendingKeys] = useState<VapidKeyPair | null>(null);
   const [confirmRegenerate, setConfirmRegenerate] = useState(false);
 
   // Follow remote edits (another admin, undo) while the field isn't being edited.
   useEffect(() => { setUrlDraft(page.app_backend_url ?? ""); }, [page.app_backend_url]);
   useEffect(() => { setKeyDraft(page.app_backend_anon_key ?? ""); }, [page.app_backend_anon_key]);
+  useEffect(() => { setPublishedDraft(page.app_published_url ?? ""); }, [page.app_published_url]);
 
   // The setup SQL is a lazy chunk, loaded when this group opens so the copy
   // itself stays synchronous (clipboard writes need the click's user activation).
@@ -99,6 +124,15 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
     void import("../../../../../supabase-app/setup.sql?raw").then((mod) => { if (active) setSetupSql(mod.default); });
     return () => { active = false; };
   }, []);
+
+  const siteOrigin = canonicalOrigin(page.canonical_url);
+  /** Commit only a valid https origin (or clear it); anything else stays a draft. */
+  const changePublished = (value: string) => {
+    setPublishedDraft(value);
+    const parsed = parsePublishedAppUrl(value, { allowLocalDev });
+    if (parsed.ok) updatePage({ app_published_url: parsed.origin });
+    else if (parsed.reason === "empty") updatePage({ app_published_url: "" });
+  };
 
   const pushKey = page.app_push_public_key ?? "";
   const hasPushKeys = isVapidPublicKey(pushKey);
@@ -118,7 +152,7 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
     t("Copy the setup SQL and run it in the project's SQL editor."),
     t("Paste the project URL and the public (anon) key below."),
     t("Generate push keys. Copy the private key and the project's service key into the app's Railway variables."),
-    t("Publish the site, then check the setup."),
+    t("Publish the site, enter its address under Published app, then check the setup."),
   ];
 
   return (
@@ -298,8 +332,37 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
         </p>
       </details>
 
+      <PanelEyebrow>{t("Published app")}</PanelEyebrow>
+      <FieldRow
+        label={t("Published app address")}
+        help={t("Where this festival app is published: its Railway address or its own domain. Send now and Clean stale subscriptions (Notifications tab) send the organizer's sign-in only to this address.")}
+        error={publishedUrlError(publishedDraft)}
+      >
+        <Input
+          value={publishedDraft}
+          placeholder="https://app.festival.com"
+          spellCheck={false}
+          autoComplete="off"
+          onChange={(e) => { changePublished(e.target.value); }}
+          onBlur={() => {
+            const parsed = parsePublishedAppUrl(publishedDraft, { allowLocalDev });
+            if (parsed.ok) setPublishedDraft(parsed.origin);
+          }}
+        />
+      </FieldRow>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        disabled={!siteOrigin || siteOrigin === page.app_published_url}
+        title={siteOrigin ? undefined : t("The site has no https canonical URL (Settings → SEO).")}
+        onClick={() => { if (siteOrigin) changePublished(siteOrigin); }}
+      >
+        {t("Use the site address")}
+      </Button>
+
       <PanelEyebrow>{t("Check setup")}</PanelEyebrow>
-      <SetupCheck canonicalUrl={page.canonical_url ?? ""} />
+      <SetupCheck publishedUrl={page.app_published_url ?? ""} />
     </div>
   );
 }
@@ -313,15 +376,6 @@ type CheckState =
   | { status: "checking" }
   | { status: "done"; items: CheckItem[] }
   | { status: "error"; message: string };
-
-function siteOrigin(raw: string): string | null {
-  try {
-    const url = new URL(raw.trim());
-    return url.protocol === "https:" || url.protocol === "http:" ? url.origin : null;
-  } catch {
-    return null;
-  }
-}
 
 function isCheckItem(value: unknown): value is CheckItem {
   if (typeof value !== "object" || value === null) return false;
@@ -489,10 +543,11 @@ function SignInEmailSetup({ appName }: { appName: string }) {
   );
 }
 
-function SetupCheck({ canonicalUrl }: { canonicalUrl: string }) {
-  const [site, setSite] = useState(() => siteOrigin(canonicalUrl) ?? "");
+/** Asks the app at the published app address (above) to check its own setup. */
+function SetupCheck({ publishedUrl }: { publishedUrl: string }) {
   const [state, setState] = useState<CheckState>({ status: "idle" });
-  const origin = siteOrigin(site);
+  const parsed = parsePublishedAppUrl(publishedUrl, { allowLocalDev });
+  const origin = parsed.ok ? parsed.origin : null;
 
   const run = async () => {
     if (!origin) return;
@@ -518,13 +573,11 @@ function SetupCheck({ canonicalUrl }: { canonicalUrl: string }) {
 
   return (
     <div className="space-y-2">
-      <FieldRow
-        label={t("Published site address")}
-        help={t("The app checks its own setup. Defaults to the site's canonical URL (SEO).")}
-        error={site.trim() && !origin ? t("Enter the address, e.g. https://app.festival.com") : undefined}
-      >
-        <Input value={site} placeholder="https://app.festival.com" spellCheck={false} onChange={(e) => { setSite(e.target.value); }} />
-      </FieldRow>
+      <p className="text-[11px] text-chrome-ink-3">
+        {origin
+          ? t("The app at {{origin}} checks its own setup.", { origin })
+          : t("Set the published app address above to check the setup.")}
+      </p>
       <Button
         type="button"
         variant="secondary"

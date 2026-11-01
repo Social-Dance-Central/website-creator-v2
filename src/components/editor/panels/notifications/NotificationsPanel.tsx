@@ -51,7 +51,7 @@ import {
 import { batchFileName, buildCodesCsv, buildPrintSheetHtml, parsePrintBaseUrl } from "@/lib/public/wristband-print";
 import { resolveAppBackendConfig } from "@shared/app-backend";
 import { isPushPublicKey } from "@/lib/public/app-config";
-import { Compose, History, Subscribers, subscribersSummary, useAnnouncements, useSendTarget } from "./Announcements";
+import { Compose, History, Subscribers, forgetLegacyTrustedOrigins, resolveSendTarget, subscribersSummary, useAnnouncements } from "./Announcements";
 import type { Page } from "@/types";
 
 const allowLocalDev = import.meta.env.DEV;
@@ -99,7 +99,10 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
   const session = useOptionalOrganizerSession(api);
   // The composer needs the plugin, published push keys and a signed-in organizer.
   const announcementsReady = notificationsOn && hasPushKey && api !== null && session !== null;
-  const sendTarget = useSendTarget(backend?.url, page.canonical_url);
+  // "Send now" / "Clean" send the organizer's token only to the admin-set published
+  // app address (Admin → App backend), never to the editable canonical URL.
+  const sendTarget = resolveSendTarget(page.app_published_url);
+  useEffect(() => { forgetLegacyTrustedOrigins(); }, []);
   const announcements = useAnnouncements(announcementsReady ? api : null);
   const [when, setWhen] = useState<"now" | "later">("now");
 

@@ -6,7 +6,7 @@
   "path": "server/shared/app-backend.ts",
   "purpose": "Pure, browser-safe rules for a festival's app backend: Supabase URL guard, key classification, VAPID key shape, schema version/tables, bakeable public config.",
   "confidence": "verified",
-  "reviewed_hash": "390cd0aeed7b",
+  "reviewed_hash": "9ed30f48e1cc",
   "symbols": {
     "APP_BACKEND_TABLES": {
       "purpose": "Every table supabase-app creates; the health check requires RLS on each.",
@@ -19,6 +19,14 @@
     "jwtRole": {
       "purpose": "Read the `role` claim of a JWT payload segment (base64url JSON) or null; no signature check.",
       "confidence": "verified"
+    },
+    "parsePublishedAppUrl": {
+      "purpose": "Validate app_published_url and normalise it to an origin: https only (http loopback with allowLocalDev), explicit scheme, no credentials/path/query/hash, ≤200 chars. Gate for where the organizer token may be sent.",
+      "confidence": "verified"
+    },
+    "PUBLISHED_APP_URL_MAX_LENGTH": {
+      "purpose": "Length bound shared with the app_published_url page schema (200).",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -27,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/app-backend.ts" language="ts" blast_radius="medium" current_hash="390cd0aeed7b" review_status="verified">
+<file_context path="server/shared/app-backend.ts" language="ts" blast_radius="high" current_hash="9ed30f48e1cc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,6 +46,7 @@ The editor stores only the PUBLIC half of a festival's Supabase connection on th
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] parseAppBackendUrl (exported) — Validate an app-backend project URL and normalise it to its origin: only `https://<ref>.supabase.co` (or, with `allowLocalDev`, the local CLI gateway). [docstring]
+- [fn] parsePublishedAppUrl (exported) — Validate app_published_url and normalise it to an origin: https only (http loopback with allowLocalDev), explicit scheme, no credentials/path/query/hash, ≤200 chars. Gate for where the organizer token may be sent. [verified]
 - [fn] classifySupabaseKey (exported) — Classify a Supabase API key without verifying it: new-style `sb_publishable_…` / `sb_secret_…` keys by prefix, legacy JWT keys by their `role` claim (`anon` → publishable, `service_role` → secret). [docstring]
 - [fn] isPublicAnonKey (exported) — Whether `raw` may be stored/baked as the public (anon) key: a publishable key by shape. [docstring]
 - [fn] base64UrlToBytes (exported) — Decode unpadded base64url to bytes (browser + Node: atob is global in both). [docstring]
@@ -61,12 +70,18 @@ The editor stores only the PUBLIC half of a festival's Supabase connection on th
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::anonKeyError (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::AppBackendSettings (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::buildAppBackendGroup (calls, medium)
+- <- src/components/editor/panels/advanced/app-backend-group.tsx::canonicalOrigin (calls, medium)
+- <- src/components/editor/panels/advanced/app-backend-group.tsx::publishedUrlError (calls, medium)
+- <- src/components/editor/panels/advanced/app-backend-group.tsx::SetupCheck (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::urlError (calls, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx::buildPluginsGroup (calls, medium)
+- <- src/components/editor/panels/notifications/Announcements.tsx::assertSafeOrigin (calls, medium)
+- <- src/components/editor/panels/notifications/Announcements.tsx::resolveSendTarget (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
+- <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

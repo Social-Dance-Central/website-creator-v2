@@ -6,18 +6,22 @@
   "path": "src/components/editor/panels/advanced/app-backend-group.tsx",
   "purpose": "Admin → App backend PanelGroup: festival Supabase setup steps, Copy setup SQL, public URL/anon key, browser VAPID keys, Check setup via the published app.",
   "confidence": "verified",
-  "reviewed_hash": "5ffed683ff77",
+  "reviewed_hash": "65fd6ba88d44",
   "symbols": {
     "anonKeyError": {
       "purpose": "Inline error for a non-publishable key draft; louder when it is a secret key.",
       "confidence": "verified"
     },
     "AppBackendSettings": {
-      "purpose": "Stateful body: drafts for URL/anon key (commit only valid values), lazy setup.sql, one-time VAPID panel, regenerate confirm, Railway variable list, SetupCheck.",
+      "purpose": "Stateful body: drafts for URL/anon key/published app address (commit only valid values), lazy setup.sql, one-time VAPID panel, regenerate confirm, Railway variable list, SetupCheck.",
       "confidence": "verified"
     },
     "buildAppBackendGroup": {
       "purpose": "PanelGroup factory (summary = project ref or Not connected) wrapping the stateful AppBackendSettings body.",
+      "confidence": "verified"
+    },
+    "canonicalOrigin": {
+      "purpose": "https origin of canonical_url for the 'Use the site address' helper (fills the field only), or null.",
       "confidence": "verified"
     },
     "copy": {
@@ -40,16 +44,16 @@
       "purpose": "Translated guidance per item outcome (id:code), falling back to the app's English message.",
       "confidence": "verified"
     },
+    "publishedUrlError": {
+      "purpose": "Inline error for the published app address draft (not https, has a path, not a full address).",
+      "confidence": "verified"
+    },
     "SetupCheck": {
-      "purpose": "Fetches <published site>/api/v1/app-backend/health from the browser (no credentials) and renders the checklist.",
+      "purpose": "Fetches <app_published_url>/api/v1/app-backend/health from the browser (no credentials) and renders the checklist; disabled until the published app address is set.",
       "confidence": "verified"
     },
     "SignInEmailSetup": {
       "purpose": "Organizer sign-in emails section: Resend SMTP values to paste into Supabase and copy buttons for the Confirm signup / Magic Link code template.",
-      "confidence": "verified"
-    },
-    "siteOrigin": {
-      "purpose": "Origin of an http(s) URL string, else null.",
       "confidence": "verified"
     },
     "t": {
@@ -67,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="5ffed683ff77" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="65fd6ba88d44" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -82,14 +86,15 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 - [fn] copy — Write text to the clipboard with a success/error toast. [verified]
 - [fn] urlError — Inline error for an invalid project URL draft (undefined when valid/empty). [verified]
 - [fn] anonKeyError — Inline error for a non-publishable key draft; louder when it is a secret key. [verified]
-- [fn] AppBackendSettings — Stateful body: drafts for URL/anon key (commit only valid values), lazy setup.sql, one-time VAPID panel, regenerate confirm, Railway variable list, SetupCheck. [verified]
-- [fn] siteOrigin — Origin of an http(s) URL string, else null. [verified]
+- [fn] publishedUrlError — Inline error for the published app address draft (not https, has a path, not a full address). [verified]
+- [fn] canonicalOrigin — https origin of canonical_url for the 'Use the site address' helper (fills the field only), or null. [verified]
+- [fn] AppBackendSettings — Stateful body: drafts for URL/anon key/published app address (commit only valid values), lazy setup.sql, one-time VAPID panel, regenerate confirm, Railway variable list, SetupCheck. [verified]
 - [fn] isCheckItem — Type guard for one checklist item from the published app's health JSON. [verified]
 - [fn] itemLabel — Translated label per checklist item id. [verified]
 - [fn] itemMessage — Translated guidance per item outcome (id:code), falling back to the app's English message. [verified]
 - [fn] CopyValue — One copyable setting row: label above, mono value and a copy button. [verified]
 - [fn] SignInEmailSetup — Organizer sign-in emails section: Resend SMTP values to paste into Supabase and copy buttons for the Confirm signup / Magic Link code template. [verified]
-- [fn] SetupCheck — Fetches <published site>/api/v1/app-backend/health from the browser (no credentials) and renders the checklist. [verified]
+- [fn] SetupCheck — Fetches <app_published_url>/api/v1/app-backend/health from the browser (no credentials) and renders the checklist; disabled until the published app address is set. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -99,6 +104,7 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 - -> server/shared/app-backend.ts::isPublicAnonKey (calls, medium)
 - -> server/shared/app-backend.ts::isVapidPublicKey (calls, medium)
 - -> server/shared/app-backend.ts::parseAppBackendUrl (calls, medium)
+- -> server/shared/app-backend.ts::parsePublishedAppUrl (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
@@ -151,7 +157,8 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 - Only values passing @shared/app-backend are written with updatePage (URL normalised to its origin; anon key must be publishable — a secret key is refused with an error). The three fields are admin-only on the collab server.
 - The VAPID private key lives only in component state while the one-time panel is open; only `app_push_public_key` is saved, after the admin confirms.
 - setup.sql is a lazy `?raw` chunk loaded when the group opens, so the clipboard write stays inside the click's user activation.
-- Check setup derives the site origin from canonical_url (editable, not persisted) and calls it with credentials omitted.
+- Check setup calls the saved `app_published_url` (admin-only) with credentials omitted; 'Use the site address' only fills that field from canonical_url's origin.
+- `app_published_url` is the only origin the Notifications tab sends the organizer's token to: commit only https origins (parsePublishedAppUrl).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

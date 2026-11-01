@@ -373,7 +373,7 @@ describe("business geo + opening hours survive save → load → pageSchema.pars
   });
 });
 
-describe("app backend public settings + festival time zone survive save → load → pageSchema.parse", () => {
+describe("app backend public settings, published app address + festival time zone survive save → load → pageSchema.parse", () => {
   const values = {
     app_notifications: true,
     app_wristbands: true,
@@ -381,6 +381,7 @@ describe("app backend public settings + festival time zone survive save → load
     app_backend_url: "https://abcdefghijklmnopqrst.supabase.co",
     app_backend_anon_key: "sb_publishable_abc123",
     app_push_public_key: `B${"A".repeat(86)}`,
+    app_published_url: "https://bachata-beyond-2026-production.up.railway.app",
     app_timezone: "Europe/Madrid",
   };
   const original = {
@@ -405,5 +406,9 @@ describe("app backend public settings + festival time zone survive save → load
 
   it("keeps the exact values through the strict page parse (editor reload path)", () => {
     expect(pageSchema.parse(roundTripped)).toMatchObject(values);
+  });
+
+  it("bounds the published app address like the other app-backend strings", () => {
+    expect(pageSchema.safeParse({ ...roundTripped, app_published_url: `https://${"a".repeat(200)}.com` }).success).toBe(false);
   });
 });

@@ -79,7 +79,7 @@ line filled in with the signed-in admin's email.
    - `VAPID_SUBJECT` (optional): `mailto:you@example.com`. Not secret.
 
    Only the push public key is saved on the page.
-9. **Publish** the site, then press **Check setup**. The editor calls the published app's `GET /api/v1/app-backend/health` and shows a checklist:
+9. **Publish** the site, enter its address in Admin → App backend → **Published app address** (the Railway address or the app's own domain, `https://` origin only; *Use the site address* fills it from the canonical URL), then press **Check setup**. Only an SDC admin can set this address. It is also the **only** place the Notifications tab sends the organizer's sign-in for *Send now* and *Clean stale subscriptions*; until it is set, announcements are still saved and the app's minute timer sends them. The editor calls the published app's `GET /api/v1/app-backend/health` and shows a checklist:
    - backend configured
    - service key valid
    - public key valid

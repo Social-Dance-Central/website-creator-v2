@@ -192,9 +192,10 @@ reload-required error and `import_full_page` has been removed. Settings still ov
 wholesale, so save the complete loaded settings snapshot. See `docs/recovery-and-release.md` for
 rollout compatibility.
 
-**Admin-only page settings are enforced at two layers.** App mode, the app-mode plugin switches and
-the festival app backend (`app_backend_url`, `app_backend_anon_key`, `app_push_public_key`) may only
-be changed by an SDC admin. Editor edits are guarded on the collab server
+**Admin-only page settings are enforced at two layers.** App mode, the app-mode plugin switches,
+the festival app backend (`app_backend_url`, `app_backend_anon_key`, `app_push_public_key`) and the
+published app's address (`app_published_url`, the only origin the editor sends the organizer's
+festival access token to; never `canonical_url`) may only be changed by an SDC admin. Editor edits are guarded on the collab server
 (`server/collab/admin-only-fields.ts`, `ADMIN_ONLY_PAGE_FIELDS`, which reverts non-admin changes),
 and direct PostgREST writes to `page_settings` by the `protect_page_settings_admin_fields` trigger
 (`42501` for a signed-in non-admin; the service role and admins pass). The two key lists must stay

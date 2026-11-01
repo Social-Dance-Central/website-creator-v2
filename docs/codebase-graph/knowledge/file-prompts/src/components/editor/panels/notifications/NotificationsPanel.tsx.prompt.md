@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/notifications/NotificationsPanel.tsx",
   "purpose": "Render the app-mode Notifications tab: Notifications and QR code wristbands plugin header switches, festival sign-in, the QR address field, and wristband code lists (generate, CSV, print sheet, delete).",
   "confidence": "verified",
-  "reviewed_hash": "b29816d8727a",
+  "reviewed_hash": "1776c7fcdc22",
   "symbols": {
     "CodeLists": {
       "purpose": "Generate batches into wristband_codes and offer CSV / print sheet / delete per batch, with attached counts.",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="b29816d8727a" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="1776c7fcdc22" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -72,11 +72,12 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/app-backend.ts::resolveAppBackendConfig (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx::Compose (calls, medium)
+- -> src/components/editor/panels/notifications/Announcements.tsx::forgetLegacyTrustedOrigins (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx::History (calls, medium)
+- -> src/components/editor/panels/notifications/Announcements.tsx::resolveSendTarget (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx::Subscribers (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx::subscribersSummary (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx::useAnnouncements (calls, medium)
-- -> src/components/editor/panels/notifications/Announcements.tsx::useSendTarget (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
@@ -109,8 +110,7 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/lib/public/app-config.ts (imports, medium)
-- -> src/lib/public/app-plugins.ts (imports, medium)
-- …and 4 more — query the graph parts for the full list
+- …and 5 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

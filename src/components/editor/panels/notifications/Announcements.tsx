@@ -8,11 +8,13 @@
  * schedule) and the history with delivery counts. Announcements are rows in the
  * festival project; "send now" also asks the published app's server to push them
  * straight away, otherwise its minute timer does. That request carries the
- * organizer's festival-project access token, so it only goes to an https address
- * the organizer has confirmed for this project (see `useSendTarget`). Nothing
- * here touches the editor's own database.
+ * organizer's festival-project access token, so it only goes to the page's
+ * `app_published_url` — an https origin only an SDC admin can set (Admin → App
+ * backend; guarded on the collab server and in the database), never to the
+ * editable `canonical_url` (see `resolveSendTarget`). Nothing here touches the
+ * editor's own database.
  */
-import { useCallback, useEffect, useReducer, useState, type SyntheticEvent } from "react";
+import { useEffect, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { RefreshCw, Send, Trash2 } from "lucide-react";
@@ -22,99 +24,67 @@ import { Textarea } from "@/components/ui/textarea";
 import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { OrganizerApiError, type Announcement, type OrganizerApi, type PushStats } from "@/lib/public/organizer-api";
+import { parsePublishedAppUrl } from "@shared/app-backend";
+import { useAuthStore } from "@/store/auth-store";
 
 const allowLocalDev = import.meta.env.DEV;
 
 /**
- * The published app's origin from the site's canonical URL (null when unset or
- * invalid). Only `https:` qualifies (plain `http:` only for loopback in dev):
- * the organizer's access token is sent to this origin, never over plain http.
+ * Where "Send now" / "Clean" may send the organizer's festival-project access token:
+ * the page's `app_published_url` and nothing else. Only an SDC admin can set it
+ * (ADMIN_ONLY_PAGE_FIELDS on the collab server, protect_page_settings_admin_fields
+ * in the database), so a page editor cannot point the token elsewhere — unlike
+ * `canonical_url`, which any page editor can change and is never used here. Only an
+ * https origin qualifies (plain http only for loopback in dev); anything else counts
+ * as unset and nothing is sent.
  */
-export function publishedOrigin(canonicalUrl: string | undefined | null): string | null {
-  const value = (canonicalUrl ?? "").trim();
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    if (url.protocol === "https:") return url.origin;
-    const loopback = url.hostname === "localhost" || url.hostname === "127.0.0.1";
-    return allowLocalDev && url.protocol === "http:" && loopback ? url.origin : null;
-  } catch {
-    return null;
-  }
+export type SendTarget = { status: "ready"; origin: string } | { status: "unset" };
+
+export function resolveSendTarget(appPublishedUrl: string | undefined | null): SendTarget {
+  const parsed = parsePublishedAppUrl(appPublishedUrl ?? "", { allowLocalDev });
+  return parsed.ok ? { status: "ready", origin: parsed.origin } : { status: "unset" };
 }
 
 /**
- * Where "Send now" / "Clean" may send the organizer's festival-project access token.
- * The page's canonical URL is editable by ANY page editor, so on its own it is not a
- * trusted destination, and the system records no published URL server-side. The trust
- * anchor is therefore the signed-in organizer: the first time (and whenever the
- * address changes) they confirm the exact https origin for this festival project; the
- * confirmation is kept in this browser, keyed by the project URL. An editor repointing
- * the canonical URL can make the editor ask again, but cannot make it send silently.
+ * #619 kept a per-browser "This is my app's address" confirmation under
+ * `sdc-editor:app-origin:<project url>`. The admin-only setting replaces it, so the
+ * old confirmations are dropped (they are never read again).
  */
-export type SendTarget =
-  | { status: "ready"; origin: string }
-  | { status: "unset" }
-  | { status: "insecure" }
-  | { status: "unconfirmed"; origin: string; previous: string | null; confirm: () => void };
+export const LEGACY_TRUSTED_ORIGIN_PREFIX = "sdc-editor:app-origin:";
 
-const TRUSTED_ORIGIN_KEY = "sdc-editor:app-origin:";
-
-function readTrusted(backendUrl: string | undefined): string | null {
-  if (!backendUrl) return null;
+export function forgetLegacyTrustedOrigins(): void {
   try {
-    return window.localStorage.getItem(TRUSTED_ORIGIN_KEY + backendUrl);
-  } catch {
-    return null;
-  }
-}
-
-export function useSendTarget(backendUrl: string | undefined, canonicalUrl: string | undefined | null): SendTarget {
-  const [, refresh] = useReducer((n: number) => n + 1, 0);
-  const candidate = publishedOrigin(canonicalUrl);
-  const confirm = useCallback(() => {
-    if (!backendUrl || !candidate) return;
-    try {
-      window.localStorage.setItem(TRUSTED_ORIGIN_KEY + backendUrl, candidate);
-    } catch {
-      // Storage unavailable: the choice cannot be remembered, nothing is sent.
+    const stale: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      if (key?.startsWith(LEGACY_TRUSTED_ORIGIN_PREFIX)) stale.push(key);
     }
-    refresh();
-  }, [backendUrl, candidate]);
-  if (!(canonicalUrl ?? "").trim()) return { status: "unset" };
-  if (!candidate) return { status: "insecure" };
-  const trusted = readTrusted(backendUrl);
-  if (trusted === candidate) return { status: "ready", origin: candidate };
-  return { status: "unconfirmed", origin: candidate, previous: trusted, confirm };
+    for (const key of stale) window.localStorage.removeItem(key);
+  } catch {
+    // Storage unavailable: nothing to clean up.
+  }
 }
 
 /** Never put the bearer token on a request to anything but a vetted https origin. */
 function assertSafeOrigin(siteOrigin: string): void {
-  if (publishedOrigin(siteOrigin) !== siteOrigin) throw new Error("Refusing to send the organizer sign-in to an untrusted address.");
+  const parsed = parsePublishedAppUrl(siteOrigin, { allowLocalDev });
+  if (!parsed.ok || parsed.origin !== siteOrigin) throw new Error("Refusing to send the organizer sign-in to an untrusted address.");
+}
+
+/** The sentence explaining why the editor can't ask the app to send right away. */
+function useUnsetTargetMessage(): string {
+  const { t } = useTranslation("editor");
+  const isAdmin = useAuthStore((state) => state.isAdmin);
+  return isAdmin
+    ? t("Set the published app address in Admin → App backend so the editor can ask the app to send right away.")
+    : t("Ask a Social Dance Central admin to set the published app address (Admin → App backend) so the editor can ask the app to send right away.");
 }
 
 /** Why the editor can't ask the app to send right away (nothing when it can). */
 function SendTargetNotice({ target }: { target: SendTarget }) {
-  const { t } = useTranslation("editor");
+  const message = useUnsetTargetMessage();
   if (target.status === "ready") return null;
-  if (target.status === "unset") {
-    return <p className="text-[11.5px] text-chrome-ink-3">{t("Set the site's canonical URL (Settings → SEO) so the editor can ask the app to send right away.")}</p>;
-  }
-  if (target.status === "insecure") {
-    return <p role="alert" className="text-[11.5px] text-chrome-danger">{t("The site's canonical URL must be an https address before the editor can ask the app to send right away. Your sign-in is never sent over plain http.")}</p>;
-  }
-  return (
-    <div role="alert" className="space-y-1.5 rounded-chrome border border-chrome-warn bg-chrome-warn-bg p-2 text-[11.5px] text-chrome-ink">
-      <p>
-        {target.previous
-          ? t("The app's address changed from {{previous}} to {{origin}}. Your organizer sign-in is sent to this address when you send now or clean. Confirm only if it is your published app.", { previous: target.previous, origin: target.origin })
-          : t("To send right away, your organizer sign-in is sent to {{origin}}. Confirm only if this is your published app.", { origin: target.origin })}
-      </p>
-      <Button type="button" size="sm" variant="secondary" onClick={target.confirm}>
-        {t("This is my app's address")}
-      </Button>
-    </div>
-  );
+  return <p className="text-[11.5px] text-chrome-ink-3">{message}</p>;
 }
 
 function describe(error: unknown): string {
@@ -232,6 +202,7 @@ export function Compose({ api, state, target, when, onWhenChange }: { api: Organ
   const [url, setUrl] = useState("");
   const [at, setAt] = useState(() => toLocalInput(new Date(Date.now() + 60 * 60 * 1000)));
   const [sending, setSending] = useState(false);
+  const unsetMessage = useUnsetTargetMessage();
   const formatDate = (iso: string) => new Date(iso).toLocaleString(i18n.language, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
   const send = async (event: SyntheticEvent<HTMLFormElement>) => {
@@ -265,13 +236,8 @@ export function Compose({ api, state, target, when, onWhenChange }: { api: Organ
           toast.message(t("Saved. The app sends it within a minute."), { description: t("The published app at {{origin}} didn't answer.", { origin: siteOrigin }) });
         }
       } else {
-        toast.message(t("Saved. The app sends it within a minute."), {
-          description: target.status === "unset"
-            ? t("Set the site's canonical URL (Settings → SEO) so the editor can ask the app to send right away.")
-            : target.status === "insecure"
-              ? t("The site's canonical URL must be an https address before the editor can ask the app to send right away. Your sign-in is never sent over plain http.")
-              : t("Confirm the app's address in this panel so the editor can ask the app to send right away."),
-        });
+        // No published app address: nothing is sent; the app's minute timer delivers it.
+        toast.message(t("Saved. The app sends it within a minute."), { description: unsetMessage });
       }
       await state.reload();
     } catch (err) {

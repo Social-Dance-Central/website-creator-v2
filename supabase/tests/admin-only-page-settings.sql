@@ -66,7 +66,7 @@ INSERT INTO public.page_settings(page_id, meta_title, settings) VALUES (
   'a2000000-0000-4000-8000-000000000001', 'Festival',
   '{"marker":"seed","app_mode":true,"app_teams":true,'
   '"app_backend_url":"https://festival.supabase.co","app_backend_anon_key":"festival-anon",'
-  '"app_push_public_key":"festival-push"}'
+  '"app_push_public_key":"festival-push","app_published_url":"https://social.festival.example"}'
 );
 
 -- Trigger function is not client-callable.
@@ -97,6 +97,15 @@ SELECT admin_fields_test.expect_trigger_denied($q$
   UPDATE public.page_settings SET settings = settings || '{"app_notifications":true}'
    WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
 $q$, 'owner adds a plugin switch');
+-- SEC-APP-2: the published app address is where the organizer's token is sent.
+SELECT admin_fields_test.expect_trigger_denied($q$
+  UPDATE public.page_settings SET settings = settings || '{"app_published_url":"https://attacker.example"}'
+   WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
+$q$, 'owner repoints app_published_url');
+SELECT admin_fields_test.expect_trigger_denied($q$
+  UPDATE public.page_settings SET settings = settings - 'app_published_url'
+   WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
+$q$, 'owner removes app_published_url');
 SELECT admin_fields_test.expect_trigger_denied($q$
   UPDATE public.page_settings SET settings = settings - 'app_mode'
    WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
@@ -141,6 +150,10 @@ SELECT admin_fields_test.expect_trigger_denied($q$
   UPDATE public.page_settings SET settings = settings || '{"app_mode":false}'
    WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
 $q$, 'editor turns app mode off');
+SELECT admin_fields_test.expect_trigger_denied($q$
+  UPDATE public.page_settings SET settings = settings || '{"app_published_url":"https://attacker.example"}'
+   WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
+$q$, 'editor repoints app_published_url');
 SELECT admin_fields_test.expect_updated($q$
   UPDATE public.page_settings SET settings = settings || '{"marker":"editor"}'
    WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
@@ -155,6 +168,10 @@ SELECT admin_fields_test.expect_updated($q$
      SET settings = settings || '{"app_backend_url":"https://festival-2.supabase.co","app_notifications":true}'
    WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
 $q$, 'admin changes the app backend');
+SELECT admin_fields_test.expect_updated($q$
+  UPDATE public.page_settings SET settings = settings || '{"app_published_url":"https://app.festival.example"}'
+   WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
+$q$, 'admin sets the published app address');
 RESET ROLE;
 
 ---------------------------------------------------------------------------
@@ -177,6 +194,7 @@ BEGIN
      OR admin_fields_test.setting(p, 'app_backend_url') IS DISTINCT FROM '"https://festival-2.supabase.co"'::jsonb
      OR admin_fields_test.setting(p, 'app_backend_anon_key') IS DISTINCT FROM '"rotated"'::jsonb
      OR admin_fields_test.setting(p, 'app_push_public_key') IS DISTINCT FROM '"festival-push"'::jsonb
+     OR admin_fields_test.setting(p, 'app_published_url') IS DISTINCT FROM '"https://app.festival.example"'::jsonb
      OR admin_fields_test.setting(p, 'app_mode') IS DISTINCT FROM 'false'::jsonb
      OR admin_fields_test.setting(p, 'app_notifications') IS DISTINCT FROM 'true'::jsonb
      OR (SELECT meta_title FROM public.page_settings WHERE page_id = p) IS DISTINCT FROM 'Owner title' THEN

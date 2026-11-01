@@ -341,6 +341,13 @@ export const pageSchema = z.object({
   app_backend_url: z.string().max(200).optional(),
   app_backend_anon_key: z.string().max(2048).optional(),
   app_push_public_key: z.string().max(128).optional(),
+  // Https origin of the PUBLISHED festival app (Admin → App backend, admin-only),
+  // e.g. https://social.festival.com. The announcement composer sends the
+  // organizer's festival access token only here ("Send now" / "Clean"), never to
+  // `canonical_url` (editable by any page editor). Bounded string for the same
+  // reason as above; parsePublishedAppUrl (@shared/app-backend) enforces
+  // "https origin only" where the value is entered and where it is used.
+  app_published_url: z.string().max(200).optional(),
   // Festival time zone (IANA, e.g. "Europe/Madrid") used to schedule bookmark
   // reminders; unset = not configured (reminders need it). Settings → App.
   app_timezone: z.string().max(64).optional(),

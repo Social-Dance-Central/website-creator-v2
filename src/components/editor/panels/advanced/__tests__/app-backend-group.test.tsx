@@ -128,6 +128,38 @@ describe("App backend group", () => {
     expect(sql.trimEnd().endsWith("insert into public.app_organizers (email) values ('admin@fest.es') on conflict (email) do nothing;")).toBe(true);
   });
 
+  it("commits only an https published app address, normalised to its origin", async () => {
+    const { updatePage } = renderGroup();
+    await open();
+    const input = screen.getByLabelText("Published app address");
+    fireEvent.change(input, { target: { value: "http://app.fest.es" } });
+    expect(screen.getByText(/Use an https address/)).toBeInTheDocument();
+    fireEvent.change(input, { target: { value: "https://app.fest.es/schedule" } });
+    expect(screen.getByText(/without a path/)).toBeInTheDocument();
+    fireEvent.change(input, { target: { value: "app.fest.es" } });
+    expect(screen.getByText(/Enter the full address/)).toBeInTheDocument();
+    expect(updatePage).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: "https://App.Fest.es/" } });
+    expect(updatePage).toHaveBeenLastCalledWith({ app_published_url: "https://app.fest.es" });
+    fireEvent.change(input, { target: { value: "" } });
+    expect(updatePage).toHaveBeenLastCalledWith({ app_published_url: "" });
+  });
+
+  it("'Use the site address' fills the published app address from the canonical URL's origin", async () => {
+    const { updatePage } = renderGroup({ canonical_url: "https://bachata-beyond-2026-production.up.railway.app/en/home" });
+    await open();
+    await userEvent.click(screen.getByRole("button", { name: "Use the site address" }));
+    expect(screen.getByLabelText("Published app address")).toHaveValue("https://bachata-beyond-2026-production.up.railway.app");
+    expect(updatePage).toHaveBeenCalledTimes(1);
+    expect(updatePage).toHaveBeenLastCalledWith({ app_published_url: "https://bachata-beyond-2026-production.up.railway.app" });
+  });
+
+  it("offers 'Use the site address' only for an https canonical URL", async () => {
+    renderGroup({ canonical_url: "http://app.fest.es" });
+    await open();
+    expect(screen.getByRole("button", { name: "Use the site address" })).toBeDisabled();
+  });
+
   it("checks the PUBLISHED site's health endpoint and renders the checklist", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
       configured: true,
@@ -138,7 +170,8 @@ describe("App backend group", () => {
       ],
     }), { status: 200, headers: { "content-type": "application/json" } }));
     vi.stubGlobal("fetch", fetchMock);
-    renderGroup({ canonical_url: "https://app.fest.es/some/page" });
+    // The check asks the published app address, not the (editable) canonical URL.
+    renderGroup({ app_published_url: "https://app.fest.es", canonical_url: "https://www.fest.es/some/page" });
     await open();
     await userEvent.click(screen.getByRole("button", { name: "Check setup" }));
     expect(await screen.findByText("Service key (Railway)")).toBeInTheDocument();
@@ -150,9 +183,19 @@ describe("App backend group", () => {
 
   it("explains when the published site has no health endpoint yet", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("<html>", { status: 404 })));
-    renderGroup({ canonical_url: "https://app.fest.es" });
+    renderGroup({ app_published_url: "https://app.fest.es" });
     await open();
     await userEvent.click(screen.getByRole("button", { name: "Check setup" }));
     expect(await screen.findByText(/doesn't have the check yet/)).toBeInTheDocument();
+  });
+
+  it("asks for the published app address before checking the setup", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    renderGroup({ canonical_url: "https://app.fest.es" });
+    await open();
+    expect(screen.getByText("Set the published app address above to check the setup.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Check setup" })).toBeDisabled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

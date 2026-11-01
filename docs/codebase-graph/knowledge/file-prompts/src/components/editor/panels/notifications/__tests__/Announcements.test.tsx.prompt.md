@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/editor/panels/notifications/__tests__/Announcements.test.tsx",
-  "purpose": "Tests of the announcement composer inside NotificationsPanel: prerequisites (push keys, sign-in), subscribers + prune, send now via dispatch, schedule + delete, no canonical URL, axe.",
+  "purpose": "Tests of the announcement composer inside NotificationsPanel: prerequisites (push keys, sign-in), subscribers + prune, send now via dispatch, schedule + delete, organizer token only to the admin-only app_published_url (never canonical_url, never http), legacy confirmation cleanup, axe.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

@@ -4,6 +4,7 @@ import {
   isPublicAnonKey,
   isVapidPublicKey,
   parseAppBackendUrl,
+  parsePublishedAppUrl,
   resolveAppBackendConfig,
 } from "../app-backend.js";
 
@@ -39,6 +40,38 @@ describe("parseAppBackendUrl", () => {
   it("accepts the local CLI gateway only when allowed (dev)", () => {
     expect(parseAppBackendUrl("http://127.0.0.1:54321", { allowLocalDev: true })).toEqual({ ok: true, origin: "http://127.0.0.1:54321", local: true });
     expect(parseAppBackendUrl("http://127.0.0.1:8080", { allowLocalDev: true })).toEqual({ ok: false, reason: "not_https" });
+  });
+});
+
+describe("parsePublishedAppUrl", () => {
+  it("accepts any https origin (Railway or the festival's own domain), normalised", () => {
+    expect(parsePublishedAppUrl(" https://bachata-beyond-2026-production.up.railway.app/ ")).toEqual({ ok: true, origin: "https://bachata-beyond-2026-production.up.railway.app" });
+    expect(parsePublishedAppUrl("https://Social.Festival.COM")).toEqual({ ok: true, origin: "https://social.festival.com" });
+    expect(parsePublishedAppUrl("https://social.festival.com:8443")).toEqual({ ok: true, origin: "https://social.festival.com:8443" });
+  });
+
+  it.each([
+    ["", "empty"],
+    ["   ", "empty"],
+    ["not a url", "invalid"],
+    ["social.festival.com", "invalid"],
+    [`https://${"a".repeat(200)}.com`, "invalid"],
+    ["javascript:alert(1)", "invalid"],
+    ["http://social.festival.com", "not_https"],
+    ["ftp://social.festival.com", "not_https"],
+    ["https://social.festival.com/app", "has_path"],
+    ["https://social.festival.com/?x=1", "has_path"],
+    ["https://social.festival.com/#x", "has_path"],
+    ["https://user:pw@social.festival.com", "has_credentials"],
+    ["http://localhost:8080", "not_https"],
+  ])("rejects %s (%s)", (raw, reason) => {
+    expect(parsePublishedAppUrl(raw)).toEqual({ ok: false, reason });
+  });
+
+  it("accepts plain http only for loopback, and only when allowed (dev)", () => {
+    expect(parsePublishedAppUrl("http://localhost:8080", { allowLocalDev: true })).toEqual({ ok: true, origin: "http://localhost:8080" });
+    expect(parsePublishedAppUrl("http://127.0.0.1:3000/", { allowLocalDev: true })).toEqual({ ok: true, origin: "http://127.0.0.1:3000" });
+    expect(parsePublishedAppUrl("http://social.festival.com", { allowLocalDev: true })).toEqual({ ok: false, reason: "not_https" });
   });
 });
 
