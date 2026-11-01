@@ -77,6 +77,27 @@ const renderSub = (page: Page, props: Record<string, unknown> = {}) =>
   );
 
 describe("SectionPagePreview — app mode", () => {
+  it("renders a page's app-only sections in app mode and drops them (title included) when app mode is off", () => {
+    const appOnly = ["schedule", "teams", "session_list", "page_menu"].map((type, i) => ({
+      ...CHILD,
+      id: `app-${type}`,
+      type,
+      label: `App ${type}`,
+      sort_order: 2 + i,
+    }) as unknown as Section);
+    const sections = [NODE, CHILD, ...appOnly];
+    const on = renderSub(makePage({ app_teams: true, sections } as Partial<Page>));
+    for (const section of appOnly) expect(screen.getByTestId(`section-renderer-${section.id}`)).toBeTruthy();
+    on.unmount();
+
+    renderSub(makePage({ app_mode: false, app_teams: true, sections } as Partial<Page>));
+    expect(screen.getByTestId("section-renderer-child-1")).toBeTruthy();
+    for (const section of appOnly) {
+      expect(screen.queryByTestId(`section-renderer-${section.id}`)).toBeNull();
+      expect(screen.queryByText(section.label)).toBeNull();
+    }
+  });
+
   it("renders the app header (back + centred logo) instead of the navbar, and no footer", () => {
     renderSub(makePage());
     expect(document.querySelector("[data-app-header]")).not.toBeNull();

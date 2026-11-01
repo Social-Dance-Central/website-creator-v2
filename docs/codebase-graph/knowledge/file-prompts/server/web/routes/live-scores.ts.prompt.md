@@ -6,7 +6,7 @@
   "path": "server/web/routes/live-scores.ts",
   "purpose": "Own POST /api/v1/live-scores: write a page's team points to its R2 live-scores JSON for the installed app (Teams & scores → Publish scores).",
   "confidence": "verified",
-  "reviewed_hash": "66feb3c06248",
+  "reviewed_hash": "bc7d1b0aa84e",
   "symbols": {
     "POST /api/v1/live-scores": {
       "purpose": "Auth + rate limit + user_can_edit_page guard, then PUT {v, updatedAt, points} to pages/{pageId}/live/scores.json with a 10s cache.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/live-scores.ts" language="ts" blast_radius="medium" current_hash="66feb3c06248" review_status="verified">
+<file_context path="server/web/routes/live-scores.ts" language="ts" blast_radius="medium" current_hash="bc7d1b0aa84e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

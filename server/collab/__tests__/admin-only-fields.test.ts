@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import * as Y from "yjs";
-import { guardAdminOnlyFields } from "../admin-only-fields.js";
+import {
+  ADMIN_FIELD_REVERT_ORIGIN,
+  AUTHORITY_REPAIR_ORIGIN,
+  guardAdminOnlyFields,
+} from "../admin-only-fields.js";
 
 const fromConnection = (isAdmin: boolean) => ({
   source: "connection",
@@ -66,6 +70,50 @@ describe("guardAdminOnlyFields", () => {
 
     doc.transact(() => { doc.getMap("meta").set("app_mode", false); }, { source: "local" });
     expect(doc.getMap("meta").get("app_mode")).toBe(false);
+  });
+
+  it("fails closed for any origin it does not recognise as the server (SEC-PUB-5)", () => {
+    // Shapes a Hocuspocus upgrade could plausibly produce, or a stray server write
+    // without an origin: none is a known server origin, so the change is reverted.
+    const unknownOrigins: unknown[] = [
+      null,
+      undefined,
+      "some-client",
+      { source: "socket", connection: { context: { isAdmin: true } } },
+      { type: "connection", connection: { context: { isAdmin: false } } },
+      { connection: { context: { isAdmin: false } } },
+      { source: "connection", conn: { context: { isAdmin: true } } },
+      { source: "connection", connection: null },
+    ];
+    for (const origin of unknownOrigins) {
+      const doc = serverDoc();
+      clientEdit(doc, origin, (meta) => {
+        meta.set("app_mode", false);
+        meta.set("app_backend_url", "https://attacker.supabase.co");
+        meta.set("title", "Kept");
+      });
+      expect(doc.getMap("meta").get("app_mode"), JSON.stringify(origin)).toBe(true);
+      expect(doc.getMap("meta").has("app_backend_url"), JSON.stringify(origin)).toBe(false);
+      expect(doc.getMap("meta").get("title"), JSON.stringify(origin)).toBe("Kept");
+    }
+  });
+
+  it("trusts the known server origins: local/direct connections, its own revert and the authority repair", () => {
+    const serverOrigins: unknown[] = [
+      { source: "local" },
+      { source: "local", context: { userId: "u1", isAdmin: false } },
+      ADMIN_FIELD_REVERT_ORIGIN,
+      AUTHORITY_REPAIR_ORIGIN,
+    ];
+    for (const origin of serverOrigins) {
+      const doc = serverDoc();
+      doc.transact(() => {
+        doc.getMap("meta").set("app_mode", false);
+        doc.getMap("meta").set("app_teams", true);
+      }, origin);
+      expect(doc.getMap("meta").get("app_mode"), JSON.stringify(origin)).toBe(false);
+      expect(doc.getMap("meta").get("app_teams"), JSON.stringify(origin)).toBe(true);
+    }
   });
 
   it("syncs the revert back to the client", () => {

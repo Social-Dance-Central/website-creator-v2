@@ -142,6 +142,7 @@
 - src/components/editor/panels/__tests__/TypographyEditor.test.tsx
 - src/components/editor/panels/advanced/__tests__/app-backend-group.test.tsx
 - src/components/editor/panels/notifications/__tests__/Announcements.test.tsx
+- src/components/editor/panels/notifications/__tests__/NotificationsPanel.refetch.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.floating-cta.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.page-title.test.tsx
@@ -180,6 +181,7 @@
 - src/components/public/navigation/__tests__/NavigationHeader.test.tsx
 - src/components/public/navigation/__tests__/build-nav-items.test.ts
 - src/components/public/navigation/__tests__/language-switcher-slots.test.tsx
+- src/components/public/notifications/__tests__/AppNotifications.test.tsx
 - src/components/public/sections/__tests__/BlogSection.test.tsx
 - src/components/public/sections/__tests__/ButtonSection.test.tsx
 - src/components/public/sections/__tests__/FormSection.a11y.test.tsx

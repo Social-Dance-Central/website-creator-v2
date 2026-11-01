@@ -127,6 +127,18 @@ describe("PublicLanding — app mode", () => {
     expect(screen.queryByRole("navigation", { name: "App menu" })).toBeNull();
     expect(screen.getByTestId("section-renderer-about")).toBeTruthy();
   });
+
+  it("drops app-only sections (schedule, teams, session list, page menu) and their titles when app mode is off", () => {
+    const appOnly = ["schedule", "teams", "session_list", "page_menu"].map((type, i) =>
+      makeSection({ id: `app-${type}`, type, label: `App ${type}`, sort_order: 10 + i } as Partial<Section> & { id: string }));
+    wrap(<PublicLanding page={makePage({ app_mode: false, app_teams: true, sections: [...SECTIONS, ...appOnly] } as Partial<Page>)} />);
+    expect(screen.getByTestId("section-renderer-about")).toBeTruthy();
+    for (const section of appOnly) {
+      expect(screen.queryByTestId(`section-renderer-${section.id}`)).toBeNull();
+      expect(screen.queryByText(section.label)).toBeNull();
+      expect(document.getElementById(`section-${section.id}`)).toBeNull();
+    }
+  });
 });
 
 describe("PublicLanding — app mode look options", () => {
@@ -263,5 +275,30 @@ describe("PublicLanding — app mode look options", () => {
     wrap(<PublicLanding page={makePage({ app_footer_style: "full" } as Partial<Page>)} />);
     expect(document.querySelector("[data-app-footer]")).toBeNull();
     expect(document.querySelector("footer")).not.toBeNull();
+  });
+
+  describe("notifications bell in the editor preview", () => {
+    const withNotifications = (over: Partial<Page> = {}) => makePage({
+      app_notifications: true,
+      app_backend_url: "https://abcdefghijklmnopqrst.supabase.co",
+      app_backend_anon_key: "sb_publishable_x",
+      app_push_public_key: "B" + "A".repeat(86),
+      social_links: [{ platform: "instagram", url: "https://instagram.com/x" }],
+      ...over,
+    } as Partial<Page>);
+
+    it("draws a still bell in the compact footer's icon row", async () => {
+      wrap(<PublicLanding page={withNotifications()} isPreview />);
+      const bell = await screen.findByRole("button", { name: "Turn on notifications" });
+      expect(document.querySelector("[data-app-footer]")).toContainElement(bell);
+      expect(bell).toHaveAttribute("aria-pressed", "false");
+      // Preview only: no first-visit prompt.
+      expect(screen.queryByText("Stay updated!")).toBeNull();
+    });
+
+    it("draws nothing while the plugin is not live (no backend)", () => {
+      wrap(<PublicLanding page={withNotifications({ app_backend_url: "" })} isPreview />);
+      expect(screen.queryByRole("button", { name: "Turn on notifications" })).toBeNull();
+    });
   });
 });

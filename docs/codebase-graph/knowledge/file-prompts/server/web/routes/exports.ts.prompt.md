@@ -6,7 +6,7 @@
   "path": "server/web/routes/exports.ts",
   "purpose": "Authorize and enqueue export jobs and expose owner-scoped status polling.",
   "confidence": "verified",
-  "reviewed_hash": "dac361862ed8",
+  "reviewed_hash": "8efcf5b35089",
   "symbols": {
     "GET /api/v1/exports/:id": {
       "purpose": "Poll export job status: requireAuth → reject a non-uuid id with 404 → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error. A row still `queued` more than STUCK_QUEUED_TIMEOUT_MS (5min) after created_at is conditionally aged out to `failed` (update guarded by .eq(\"status\",\"queued\") so a job that legitimately started between the SELECT and this UPDATE isn't clobbered) so an L1-class web-crash-between-insert-and-enqueue row can't poll forever.",
@@ -36,7 +36,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/exports.ts" language="ts" blast_radius="medium" current_hash="dac361862ed8" review_status="verified">
+<file_context path="server/web/routes/exports.ts" language="ts" blast_radius="medium" current_hash="8efcf5b35089" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

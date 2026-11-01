@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "b242f9a4b4bb",
+  "reviewed_hash": "6e97a69387cf",
   "symbols": {
     "SectionPagePreview": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="b242f9a4b4bb" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="6e97a69387cf" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -56,6 +56,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - -> src/lib/public/app-config.ts::showsPageTitle (calls, medium)
+- -> src/lib/public/app-config.ts::withRenderableTypes (calls, medium)
 - -> src/lib/public/blog-posts.ts::formatBlogDate (calls, medium)
 - -> src/lib/public/blog-posts.ts::publishedBlogPostsNewestFirst (calls, medium)
 - -> src/lib/public/cta-props.ts::buildBottomCtaProps (calls, medium)
@@ -74,8 +75,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - -> src/components/public/blog/BlogPostsContext.tsx (imports, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/build-section-blocks.tsx (imports, medium)
-- -> src/components/public/FloatingCTA.tsx (imports, medium)
-- …and 22 more — query the graph parts for the full list
+- …and 23 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -132,6 +132,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - src/components/public/__tests__/SectionPagePreview.floating-override.test.tsx
 - src/components/public/__tests__/SectionPagePreview.test.tsx
 - src/components/public/__tests__/cta-parity.test.tsx
+- src/components/public/__tests__/ssg-hydration.test.tsx
 - src/components/public/__tests__/ssg-prerender.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

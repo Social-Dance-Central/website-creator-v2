@@ -116,6 +116,7 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/panels/notifications/__tests__/Announcements.test.tsx
+- src/components/editor/panels/notifications/__tests__/NotificationsPanel.refetch.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
 - src/components/public/manage/__tests__/ManageApp.test.tsx
 - src/lib/public/__tests__/organizer-api.test.ts

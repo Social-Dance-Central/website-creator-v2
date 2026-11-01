@@ -118,6 +118,7 @@ Published app's attendee client for the festival app backend: anonymous Supabase
 <!-- AUTO:BEGIN test-files -->
 - scripts/__tests__/app-setup-sql.test.ts
 - src/hooks/public/__tests__/use-push-notifications.test.tsx
+- src/lib/public/__tests__/attendee-api.auth.test.ts
 - src/lib/public/__tests__/attendee-api.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

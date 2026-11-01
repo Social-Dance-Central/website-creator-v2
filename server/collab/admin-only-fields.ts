@@ -3,11 +3,19 @@
  * @description Server-side enforcement for the page fields only an SDC admin may
  * change: app mode, the app-mode plugin switches (Admin → App mode →
  * Plugins) and the app backend's public settings (Admin → App backend). The editor hides those switches from non-admins, but that is
- * convenience only — the collab connection is the sole write path and the
- * projection writes with the service role, so no database trigger can see who
- * made a change. Instead every loaded document gets an observer on its page-meta
- * map: a change to an admin-only field arriving from a non-admin connection is
- * reverted on the server (and the revert syncs back to every client).
+ * convenience only. Edits made in the editor travel through the collab
+ * connection and the projection writes them with the service role, so no
+ * database trigger can see who made THAT change. Instead every loaded document
+ * gets an observer on its page-meta map: a change to an admin-only field that
+ * does not come from the server itself or from an admin connection is reverted
+ * on the server (and the revert syncs back to every client).
+ *
+ * Second layer: a site owner or editor can also write `page_settings` directly
+ * over PostgREST, so the same keys are guarded in the database by the
+ * `protect_page_settings_admin_fields` trigger
+ * (supabase/migrations/20261031100000_page_settings_admin_only_fields.sql).
+ * `__tests__/admin-only-fields-sql-parity.test.ts` fails when that trigger's key
+ * list and ADMIN_ONLY_PAGE_FIELDS differ — change both together.
  *
  * Keep ADMIN_ONLY_PAGE_FIELDS in step with `src/lib/public/app-plugins.ts`
  * (`app_mode`, its Admin settings such as `app_install_banner`, and every plugin
@@ -19,6 +27,9 @@ import type * as Y from "yjs";
 import { META_KEY } from "../shared/page-ydoc.js";
 import { getLogger } from "../shared/logger.js";
 
+// `app_wristband_url` and `app_timezone` are intentionally NOT admin-only (owner
+// decision 2026-10-31): the wristband address is also the public-profile URL and
+// editors may set it; the time zone is an ordinary Settings → App field.
 export const ADMIN_ONLY_PAGE_FIELDS: ReadonlySet<string> = new Set([
   // App mode and its own Admin setting.
   "app_mode", "app_install_banner",
@@ -33,30 +44,47 @@ export const ADMIN_ONLY_PAGE_FIELDS: ReadonlySet<string> = new Set([
 /** Transaction origin of the server's own reverts (persisted like any other change). */
 export const ADMIN_FIELD_REVERT_ORIGIN = { source: "local", context: { adminFieldRevert: true } } as const;
 
-interface ConnectionOrigin {
-  source: "connection";
-  connection: { context?: { isAdmin?: unknown; userId?: unknown; pageId?: unknown } };
+/** Transaction origin of collab-server.ts's repair of the server-owned authority map. */
+export const AUTHORITY_REPAIR_ORIGIN = "server-authority-repair";
+
+interface ConnectionContext { isAdmin?: unknown; userId?: unknown; pageId?: unknown }
+
+/**
+ * Whether a transaction origin is the server itself. A live room's document is
+ * written only by: client sync messages (`{ source: "connection", connection }`,
+ * Hocuspocus), Hocuspocus's own non-connection writes and direct connections
+ * (`{ source: "local", … }`, which includes ADMIN_FIELD_REVERT_ORIGIN), and the
+ * authority-map repair (AUTHORITY_REPAIR_ORIGIN). The initial load is applied
+ * before the guard is installed (afterLoadDocument), so it never reaches here.
+ */
+function isServerOrigin(origin: unknown): boolean {
+  if (origin === AUTHORITY_REPAIR_ORIGIN) return true;
+  return typeof origin === "object" && origin !== null && (origin as { source?: unknown }).source === "local";
 }
 
-function connectionOrigin(origin: unknown): ConnectionOrigin | null {
+/** The connection context of a Hocuspocus client origin; null for any other shape. */
+function connectionContext(origin: unknown): ConnectionContext | null {
   if (typeof origin !== "object" || origin === null) return null;
   const o = origin as { source?: unknown; connection?: unknown };
-  return o.source === "connection" && typeof o.connection === "object" && o.connection !== null
-    ? (origin as ConnectionOrigin)
-    : null;
+  if (o.source !== "connection" || typeof o.connection !== "object" || o.connection === null) return null;
+  const context = (o.connection as { context?: unknown }).context;
+  return typeof context === "object" && context !== null ? (context as ConnectionContext) : {};
 }
 
 /**
- * Observe `document`'s page-meta map and revert admin-only field changes made by
- * non-admin connections. Fails closed: a connection without `isAdmin === true`
- * (including one whose role lookup failed) is treated as a non-admin. Changes
- * from the server itself (load, repair, reverts) are never touched.
+ * Observe `document`'s page-meta map and revert admin-only field changes that are
+ * not provably allowed. Fails closed twice over: only a known server origin
+ * (`isServerOrigin`) or a client connection whose context has `isAdmin === true`
+ * may change these fields. A connection whose role lookup failed, and ANY
+ * unrecognised origin (e.g. a Hocuspocus release that reshapes its transaction
+ * origins), is reverted rather than trusted.
  */
 export function guardAdminOnlyFields(document: Y.Doc): void {
   const meta = document.getMap(META_KEY);
   meta.observe((event, transaction) => {
-    const origin = connectionOrigin(transaction.origin);
-    if (!origin || origin.connection.context?.isAdmin === true) return;
+    if (isServerOrigin(transaction.origin)) return;
+    const context = connectionContext(transaction.origin);
+    if (context?.isAdmin === true) return;
 
     const reverts: { key: string; action: "add" | "update" | "delete"; oldValue: unknown }[] = [];
     for (const [key, change] of event.changes.keys) {
@@ -75,8 +103,10 @@ export function guardAdminOnlyFields(document: Y.Doc): void {
 
     getLogger().warn(
       {
-        pageId: origin.connection.context?.pageId,
-        userId: origin.connection.context?.userId,
+        pageId: context?.pageId,
+        userId: context?.userId,
+        // Anything but a connection here is an unrecognised writer (see isServerOrigin).
+        origin: context ? "connection" : "unrecognised",
         fields: reverts.map((r) => r.key),
       },
       "collab non-admin changed admin-only page fields; reverted",

@@ -6,7 +6,7 @@
   "path": "src/schemas/translation.ts",
   "purpose": "Define the Zod schema for a per-language translation overlay that overrides page-level text fields.",
   "confidence": "verified",
-  "reviewed_hash": "d8a6caeb3043",
+  "reviewed_hash": "faa6225d15ce",
   "symbols": {
     "translationSchema": {
       "purpose": "Zod object covering all translatable page-level fields (title, tagline, location_text, CTA labels/targets, business copy, seo_title, seo_description) plus an optional sections record keyed by section id for per-section content overrides, whose `content` is now the named `sectionContentOverrideSchema` (was `z.record(z.unknown())`).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/translation.ts" language="ts" blast_radius="medium" current_hash="d8a6caeb3043" review_status="verified">
+<file_context path="src/schemas/translation.ts" language="ts" blast_radius="medium" current_hash="faa6225d15ce" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -119,6 +119,7 @@ Footer (2026-10-29, owner): NO site address any more — `StoryInput.footer` is 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/sections/__tests__/SectionRenderer.extra.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.test.tsx
 - src/lib/public/__tests__/schedule-share-image.test.ts
 <!-- AUTO:END test-files -->

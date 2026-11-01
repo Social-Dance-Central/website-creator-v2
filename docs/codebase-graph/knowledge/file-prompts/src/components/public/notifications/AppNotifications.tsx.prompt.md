@@ -64,7 +64,7 @@ Attendee-facing Notifications plugin mounted by PageChrome on app screens (never
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Mounted only when resolveAppConfig(page).notifications is true: plugin on + published backend + VAPID public key.
-- The bell renders on the app home only (`home` prop = appScreen 'home'), like the original app's header bell.
+- The bell renders on the app home only (`home` prop = appScreen 'home'); it joins the compact footer's social icons via app-footer-slot, floating top-right only without that footer.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

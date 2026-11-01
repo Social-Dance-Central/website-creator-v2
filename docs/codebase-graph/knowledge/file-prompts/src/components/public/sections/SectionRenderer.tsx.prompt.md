@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/SectionRenderer.tsx",
   "purpose": "Adapt section content and render environment into props for the typed lazy public section components.",
   "confidence": "verified",
-  "reviewed_hash": "3ab6591f6bec",
+  "reviewed_hash": "8d997da5be20",
   "symbols": {
     "SectionFallback": {
       "purpose": "Suspense skeleton (animate-pulse) shown while lazy chunk loads",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" blast_radius="medium" current_hash="3ab6591f6bec" review_status="verified">
+<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" blast_radius="medium" current_hash="8d997da5be20" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,7 +50,9 @@ The enhanced-gallery overlay label is the first bug those readers surfaced and t
 - -> src/components/public/navigation/build-nav-items.ts::pageMenuParentId (calls, medium)
 - -> src/components/public/sections/section-loaders.ts (calls, medium)
 - -> src/components/public/sections/section-loaders.ts::warmSectionChunks (calls, medium)
+- -> src/constants/section-types.ts::sectionTypeRenders (calls, medium)
 - -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
+- -> src/lib/public/app-plugins.ts::enabledPlugins (calls, medium)
 - -> src/lib/public/coerce.ts::toStringArray (calls, medium)
 - -> src/lib/public/schedule.ts::scheduleFromSections (calls, medium)
 - -> src/lib/public/schedule.ts::toSchedule (calls, medium)
@@ -75,6 +77,7 @@ The enhanced-gallery overlay label is the first bug those readers surfaced and t
 - -> src/components/public/sections/section-loaders.ts (imports, medium)
 - -> src/constants/section-types.ts (imports, medium)
 - -> src/lib/public/app-config.ts (imports, medium)
+- -> src/lib/public/app-plugins.ts (imports, medium)
 - -> src/lib/public/coerce.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/public/section-fields.ts (imports, medium)

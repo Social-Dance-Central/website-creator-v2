@@ -6,14 +6,18 @@
   "path": "server/collab/admin-only-fields.ts",
   "purpose": "Server-side enforcement of admin-only page fields (app_mode, plugin switches, app-backend public settings): a page-meta Y.Map observer reverting non-admin changes.",
   "confidence": "verified",
-  "reviewed_hash": "804a0af46881",
+  "reviewed_hash": "810a94ffdbbe",
   "symbols": {
-    "connectionOrigin": {
-      "purpose": "Narrow a Yjs transaction origin to Hocuspocus's {source:'connection', connection} shape (else null).",
+    "connectionContext": {
+      "purpose": "Extract the connection context from a Hocuspocus {source:'connection', connection} origin; null for any other shape (an empty object when the connection has no context).",
       "confidence": "verified"
     },
     "guardAdminOnlyFields": {
-      "purpose": "Install the meta-map observer on a loaded document: non-admin connection changes to ADMIN_ONLY_PAGE_FIELDS are reverted in a server transaction and logged.",
+      "purpose": "Install the meta-map observer on a loaded document: changes to ADMIN_ONLY_PAGE_FIELDS from anything but a known server origin or an isAdmin connection are reverted in a server transaction and logged.",
+      "confidence": "verified"
+    },
+    "isServerOrigin": {
+      "purpose": "True only for known server transaction origins: {source:'local', ...} (Hocuspocus non-connection writes, direct connections, ADMIN_FIELD_REVERT_ORIGIN) and AUTHORITY_REPAIR_ORIGIN.",
       "confidence": "verified"
     }
   },
@@ -23,19 +27,21 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/admin-only-fields.ts" language="ts" blast_radius="medium" current_hash="804a0af46881" review_status="verified">
+<file_context path="server/collab/admin-only-fields.ts" language="ts" blast_radius="medium" current_hash="810a94ffdbbe" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-- Why not a DB trigger: the collab projection writes page_settings with the service role (no auth.uid()), so the database cannot tell who changed a field. The connection context (`isAdmin`, resolved in makeAuthorizePage from `user_roles`) is the only place that knows.
-- Wired via the Hocuspocus `afterLoadDocument` hook in collab-server.ts.
+- Layer 1 of 2. Editor edits reach the DB through the collab projection with the service role (no auth.uid()), so only the connection context (`isAdmin`, resolved from `user_roles` at authentication and again on every reauthorization in collab-server.ts) knows who changed a field.
+- Layer 2: direct PostgREST writes to `page_settings` are guarded by the `protect_page_settings_admin_fields` trigger (supabase/migrations/20261031100000_page_settings_admin_only_fields.sql). Its key list must equal ADMIN_ONLY_PAGE_FIELDS (admin-only-fields-sql-parity.test.ts).
+- Wired via the Hocuspocus `afterLoadDocument` hook in collab-server.ts (the initial load is applied before the observer exists).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] connectionOrigin — Narrow a Yjs transaction origin to Hocuspocus's {source:'connection', connection} shape (else null). [verified]
-- [fn] guardAdminOnlyFields (exported) — Install the meta-map observer on a loaded document: non-admin connection changes to ADMIN_ONLY_PAGE_FIELDS are reverted in a server transaction and logged. [verified]
+- [fn] isServerOrigin — True only for known server transaction origins: {source:'local', ...} (Hocuspocus non-connection writes, direct connections, ADMIN_FIELD_REVERT_ORIGIN) and AUTHORITY_REPAIR_ORIGIN. [verified]
+- [fn] connectionContext — Extract the connection context from a Hocuspocus {source:'connection', connection} origin; null for any other shape (an empty object when the connection has no context). [verified]
+- [fn] guardAdminOnlyFields (exported) — Install the meta-map observer on a loaded document: changes to ADMIN_ONLY_PAGE_FIELDS from anything but a known server origin or an isAdmin connection are reverted in a server transaction and logged. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -63,8 +69,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Fails closed: anything but `context.isAdmin === true` is a non-admin. Server-originated transactions (load, authority repair, the revert itself) are never touched.
-- ADMIN_ONLY_PAGE_FIELDS must equal `app_mode` + `app_install_banner` + every `APP_PLUGINS[].field` (src/lib/public/app-plugins.ts) + the app-backend public settings (`app_backend_url`, `app_backend_anon_key`, `app_push_public_key`); enforced by src/lib/public/__tests__/app-plugins.test.ts. `app_timezone` is deliberately NOT admin-only.
+- Fails closed (SEC-PUB-5): only a known server origin (`{source:"local"}` incl. the revert, or AUTHORITY_REPAIR_ORIGIN) or a `{source:"connection"}` origin whose context has `isAdmin === true` may change the fields. Any unrecognised origin shape (null, a reshaped Hocuspocus origin) is reverted, so a Hocuspocus upgrade cannot silently disable the guard. A new server-side writer to a live room must use a `{source:"local"}` origin.
+- ADMIN_ONLY_PAGE_FIELDS must equal `app_mode` + `app_install_banner` + every `APP_PLUGINS[].field` (src/lib/public/app-plugins.ts) + the app-backend public settings (`app_backend_url`, `app_backend_anon_key`, `app_push_public_key`); enforced by src/lib/public/__tests__/app-plugins.test.ts. `app_timezone` and `app_wristband_url` are deliberately NOT admin-only (owner decision 2026-10-31).
 - Reverts only the protected keys — the rest of the same client update is kept.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
@@ -76,6 +82,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/collab/__tests__/admin-only-fields-sql-parity.test.ts
 - server/collab/__tests__/admin-only-fields.test.ts
 - src/lib/public/__tests__/app-plugins.test.ts
 <!-- AUTO:END test-files -->
