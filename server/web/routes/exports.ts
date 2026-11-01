@@ -55,11 +55,12 @@ async function competitionLogoUrls(
   try {
     const { data, error } = await supabase
       .from("sections")
-      .select("content")
+      // Project just the one key: `content` also holds every session, artist and team.
+      .select("competition_logo:content->competition_logo")
       .eq("page_id", pageId)
       .eq("type", "schedule");
     if (error || !Array.isArray(data)) return [];
-    return (data as { content?: { competition_logo?: unknown } | null }[]).map((row) => row.content?.competition_logo);
+    return (data as { competition_logo?: unknown }[]).map((row) => row.competition_logo);
   } catch (err) {
     getLogger().warn({ err, pageId }, "failed to read competition logo (non-fatal)");
     return [];

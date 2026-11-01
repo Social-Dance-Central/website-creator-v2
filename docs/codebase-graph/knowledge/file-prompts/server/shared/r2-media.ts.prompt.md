@@ -6,7 +6,7 @@
   "path": "server/shared/r2-media.ts",
   "purpose": "Manage authorized media storage, safe remote migration, sanitized SVG writes, and CDN maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "46e04e341e71",
+  "reviewed_hash": "03d32e93473a",
   "symbols": {
     "acquireR2Slot": {
       "purpose": "Acquire one process-wide R2 in-flight slot: resolve immediately when under R2_MAX_INFLIGHT, else queue a waiter resolved on a later release.",
@@ -95,7 +95,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="46e04e341e71" review_status="verified">
+<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="03d32e93473a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
