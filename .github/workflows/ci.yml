@@ -179,10 +179,15 @@ jobs:
           --shard=${{ matrix.shard }}/4
           --coverage
           --reporter=blob
-          --outputFile=.vitest-reports/blob-${{ matrix.shard }}.json
+          --reporter=default
+          --outputFile.blob=.vitest-reports/blob-${{ matrix.shard }}.json
           --coverage.thresholds.lines=0
           --passWithNoTests
+      # The default reporter prints failing tests in the job log (the blob alone
+      # hid them: a shard failed twice on 2026-11-01 with no test name). Upload
+      # the blob even when the shard fails so it can be inspected.
       - name: Upload coverage blob
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: coverage-blob-${{ matrix.shard }}
