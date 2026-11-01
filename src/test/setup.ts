@@ -9,9 +9,11 @@ import "@/i18n/i18n";
 // but on Node 22+ a broken experimental `localStorage` global (unusable without
 // `--localstorage-file`) shadows it, leaving `localStorage`/`window.localStorage`
 // undefined — every test touching storage then throws "Cannot read properties of
-// undefined". The project targets Node 20 (where jsdom's storage works), so this
-// only activates on newer local Node versions and is a no-op in CI. Guarded on a
-// DOM environment (window present) so // @vitest-environment node tests skip it.
+// undefined". The project requires Node >= 24 (package.json engines, .node-version,
+// CI), so this path is live on every supported Node, locally and in CI (the Node
+// warning "localStorage is not available because --localstorage-file was not
+// provided" in test output is the same cause). Guarded on a DOM environment (window
+// present) so // @vitest-environment node tests skip it.
 if (typeof globalThis.window !== "undefined" && typeof globalThis.localStorage === "undefined") {
   class MemoryStorage implements Storage {
     private store = new Map<string, string>();

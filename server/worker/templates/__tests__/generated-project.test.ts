@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { generateWebapp } from "../../services/webapp-generator.js";
 import { writeGeneratedFilesToLocalDir } from "../../services/local-fs-sink.js";
 import { PRERENDER_MJS } from "../scaffold.js";
+import { appModePageData } from "../../services/__tests__/app-mode-export-fixture.js";
 
 // webapp-generator reads the VALIDATED worker env (config/env.ts throws at import
 // time when DATABASE_URL & friends are absent). Stub it so this suite needs no
@@ -124,6 +125,46 @@ describe("generated project compilation", () => {
       expect(home.querySelector("#root")?.textContent).toContain("Export compilation fixture");
       expect(about.querySelector("#root")?.textContent).toContain(marker);
       expect(post.querySelector("#root")?.textContent).toContain("A published post");
+      expect(missing.querySelector("main h1")?.textContent).toBe("404");
+    } finally {
+      rmSync(project, { recursive: true, force: true });
+    }
+  }, 120_000);
+
+  // TEST-REGR-3: the blog fixtures above never turn app mode on, so the app-only glue
+  // (src/pages/Manage.tsx, the app branches of App.tsx / entry-server / index.html,
+  // the schedule + page_menu renderers) was never compiled in CI; a broken import there
+  // would first fail in the Railway build of a customer app site.
+  it("builds client/SSR and prerenders an app-mode site (wristbands, notifications, schedule, page_menu)", async () => {
+    const project = mkdtempSync(join(tmpdir(), "generated-app-project-"));
+    try {
+      const output = await generateWebapp({
+        pageData: appModePageData(),
+        supabaseUrl: "https://example.supabase.co", supabaseAnonKey: "fixture",
+      }, project);
+      expect(output.success).toBe(true);
+      expect(output.errors ?? []).toEqual([]);
+      expect(output.files.map((file) => file.path)).toEqual(expect.arrayContaining(["src/pages/Manage.tsx", "public/sw.js"]));
+      writeGeneratedFilesToLocalDir(project, output.files, output.mediaFiles);
+      symlinkSync(join(process.cwd(), "node_modules"), join(project, "node_modules"), "dir");
+
+      const vite = join(process.cwd(), "node_modules/vite/bin/vite.js");
+      const options = { cwd: project, maxBuffer: 8 * 1024 * 1024 };
+      await runFile(process.execPath, ["--check", "server.js"], options);
+      await runFile(process.execPath, [vite, "build"], options);
+      await runFile(process.execPath, [vite, "build", "--ssr", "src/entry-server.tsx", "--outDir", "dist-ssr"], options);
+      const rendered = await runFile(process.execPath, ["prerender.mjs"], options);
+      expect(rendered.stderr).not.toContain("[prerender] Failed");
+      expect(rendered.stdout).toMatch(/(\d+) route\(s\), \1 prerendered/);
+
+      // The management screen is a route of the app-mode export and was compiled into it.
+      const manage = new JSDOM(readFileSync(join(project, "dist/manage/index.html"), "utf8")).window.document;
+      expect(manage.querySelector("#root")).not.toBeNull();
+      const home = new JSDOM(readFileSync(join(project, "dist/index.html"), "utf8")).window.document;
+      expect(home.querySelector('link[rel="manifest"]')?.getAttribute("href")).toBe("/manifest.webmanifest");
+      expect(home.querySelector("#root")?.textContent ?? "").not.toBe("");
+      expect(readFileSync(join(project, "dist/sw.js"), "utf8")).toContain('addEventListener("push"');
+      const missing = new JSDOM(readFileSync(join(project, "dist/404.html"), "utf8")).window.document;
       expect(missing.querySelector("main h1")?.textContent).toBe("404");
     } finally {
       rmSync(project, { recursive: true, force: true });
