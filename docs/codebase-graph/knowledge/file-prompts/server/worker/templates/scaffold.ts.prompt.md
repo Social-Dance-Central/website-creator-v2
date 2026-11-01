@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "4b944d98cb76",
+  "reviewed_hash": "a2c90f3724b0",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -151,7 +151,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="4b944d98cb76" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="a2c90f3724b0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -165,7 +165,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] profilePageConfig (exported) — The profile page's look from the page: app name (or title), language and the site's own colours. [docstring]
+- [fn] profilePageConfig (exported) — The profile page's look from the page: the app's name (the one identity rule, [docstring]
 - [fn] generatePackageJson (exported) — Generates the exported site's package.json string with filtered deps. [verified]
 - [fn] canonicalHostFromUrl (exported) — Parses a site's canonical URL into its hostname (or '' for missing/relative/invalid); used to bake generateServerJs's redirect target. [verified]
 - [fn] generateServerJs (exported) — Build the exported Express server with canonical redirects, allowlisted and escaped form email delivery, rate limiting, health, the /api/live-scores proxy, and prerender/404 serving. [verified]

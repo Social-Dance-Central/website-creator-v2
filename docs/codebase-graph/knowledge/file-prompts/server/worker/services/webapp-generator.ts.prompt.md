@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "52b12b447918",
+  "reviewed_hash": "fb9f28d56446",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="52b12b447918" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="fb9f28d56446" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -147,10 +147,10 @@ Ship the committed export manifest and lockfile, Node 24 Dockerfile, Railway Doc
 - Media strategy is expressed as `shouldEmbedMedia()` (the inverse of `isR2Configured()`), read from the VALIDATED worker env so this module and server/worker/jobs/generate-export.ts always pick the same sink. When R2 is configured nothing is embedded and the exported site keeps referencing R2/CDN URLs — which only resolve because generate-export uploaded every file.
 - The blocked-file list lives in `EXPORT_MANIFEST.blockedFiles`, not inline here: every export exception belongs in the manifest.
 - One buildId/builtAt per export (start of generateWebapp) feeds buildPwaFiles(version), generateIndexHtml(appBuild) and thus sw.js, version.json and window.__SDC_APP__.
-- Every plugin gate of the export comes from ONE `resolveAppPlugins(pageRecord, { backendOk: appBackendPublic !== null, pushKeyOk: VAPID key baked })` call: liveScoresUrl (R2 configured + `teams.ready` + string pageData.id), wristbandsOn (`wristbands.ready` → /manage, Manage.tsx, PROFILE_PAGE) and APP_BACKEND.notifications (`notifications.enabled` — deliberately NOT `ready`: historic output ignores the push key; owner question).
+- Every plugin gate of the export comes from ONE `resolveAppPlugins(pageRecord, { backendOk: appBackendPublic !== null, pushKeyOk: VAPID key baked })` call: liveScoresUrl (R2 configured + `teams.ready` + string pageData.id), wristbandsOn (`wristbands.ready` → /manage, Manage.tsx, PROFILE_PAGE) APP_BACKEND.notifications and the sw.js push handlers (`notifications.ready`, passed to buildPwaFiles as notificationsReady) and the reminder plan (buildReminderPlan(pageRecord, pluginContext)) — owner decisions Q1–Q3 of 2026-11-01.
 - server.js gets the festival app backend's PUBLIC config only for app-mode pages and only via resolveAppBackendConfig (https://<ref>.supabase.co + publishable key; local CLI gateway only outside production); otherwise `{}`. Never pass a secret into generateServerJs.
 - Client pageData.ts carries the app-backend fields only through withPublicAppBackendFields (validated public config or nothing), so a secret smuggled into app_backend_anon_key is never published.
-- With a valid app backend, server.js also gets the bookmark-reminder plan (buildReminderPlan: session instants in app_timezone + localized text); `{}` when reminders are off or no session qualifies.
+- server.js also gets the bookmark-reminder plan (buildReminderPlan with the same plugin context: Notifications + My schedule ready, i.e. valid backend AND push key, plus a time zone); `{}` when reminders are off or no session qualifies.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

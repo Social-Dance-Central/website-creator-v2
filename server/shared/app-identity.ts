@@ -72,6 +72,7 @@ export const DEFAULT_APP_BACKGROUND_COLOR = "#ffffff";
 const plain = (v: unknown): string => (typeof v === "string" ? toPlainText(v) : "");
 /** A colour candidate as a safe CSS colour ("" when blank or invalid). */
 const color = (v: unknown): string => (typeof v === "string" ? toCssColor(v, "") : "");
+/** A URL candidate (icon, logo), trimmed ("" for non-strings). */
 const trimmed = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 
 export function resolveAppIdentity(page: AppIdentityPage): AppIdentity {

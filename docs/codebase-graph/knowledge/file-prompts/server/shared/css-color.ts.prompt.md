@@ -37,7 +37,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
+- <- server/shared/app-identity.ts::color (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateIndexHtml (calls, medium)
 - <- server/worker/templates/scaffold.ts::profilePageConfig (calls, medium)
 - <- server/shared/app-identity.ts (imports, medium)

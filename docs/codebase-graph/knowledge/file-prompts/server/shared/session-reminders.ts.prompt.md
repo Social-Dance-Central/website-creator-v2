@@ -6,7 +6,7 @@
   "path": "server/shared/session-reminders.ts",
   "purpose": "Shares bookmark-reminder rules: 10-minute lead, 06:00 rollover, bookmark keys and Intl-only IANA time-zone math (DST gap → forward, overlap → earlier).",
   "confidence": "docstring",
-  "reviewed_hash": "916c6427619a",
+  "reviewed_hash": "ff74dcb9a129",
   "symbols": {
     "formatterFor": {
       "purpose": "Cached en-US Intl.DateTimeFormat (h23, Y-M-D h:m:s) for one time zone; throws RangeError for an unknown zone.",
@@ -14,6 +14,10 @@
     },
     "pad": {
       "purpose": "Two-digit zero padding for date parts.",
+      "confidence": "verified"
+    },
+    "remindersReady": {
+      "purpose": "The one reminders gate: Notifications and My schedule `ready` (app-plugins levels) and a valid time zone. Read by resolveAppConfig and reminder-plan.",
       "confidence": "verified"
     },
     "wallClock": {
@@ -27,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/session-reminders.ts" language="ts" blast_radius="high" current_hash="916c6427619a" review_status="verified">
+<file_context path="server/shared/session-reminders.ts" language="ts" blast_radius="high" current_hash="ff74dcb9a129" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,6 +44,7 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 - [fn] bookmarkKey (exported) — The festival-project key of one bookmarked session, or null when the ids cannot form one. [docstring]
 - [fn] formatterFor — Cached en-US Intl.DateTimeFormat (h23, Y-M-D h:m:s) for one time zone; throws RangeError for an unknown zone. [verified]
 - [fn] isValidTimeZone (exported) — Whether `value` is an IANA time zone this runtime knows (unset, "", or unknown → false). [docstring]
+- [fn] remindersReady (exported) — The one reminders gate: Notifications and My schedule `ready` (app-plugins levels) and a valid time zone. Read by resolveAppConfig and reminder-plan. [verified]
 - [fn] wallClock — Wall-clock fields of an instant in a zone via formatToParts (normalises a stray hour 24 to 0). [verified]
 - [fn] offsetAt — The zone's UTC offset at `instant`, in milliseconds (Madrid in summer: +2 h). [docstring]
 - [fn] pad — Two-digit zero padding for date parts. [verified]
@@ -83,6 +88,7 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 - `zonedTimeToInstant` resolves DST like Temporal "compatible": a wall time in the spring-forward gap uses the pre-transition offset (02:30 → 03:30); a wall time in the fall-back overlap takes the EARLIER instant. Candidates are the offsets 12 h either side of the wall time.
 - `BOOKMARK_KEY_RE` must stay byte-identical to the 0007 CHECK and to `REMINDER_KEY_RE` in express-server.mjs (session-reminders.test.ts parity test).
 - `DAY_ROLLOVER_MINUTES` is imported by src/lib/public/schedule.ts (`sortMinutes`), so the grid order and reminder dates agree.
+- `remindersReady` takes the plugin states structurally (no import of app-plugins) so the client and the export share one gate.
 - No imports, no Node globals: the file is copied into every exported site.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

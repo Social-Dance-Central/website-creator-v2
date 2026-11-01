@@ -36,7 +36,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
+- <- server/shared/app-identity.ts::plain (calls, medium)
 - <- src/components/editor/section-editors/PageMenuEditor.tsx::PageMenuEditor (calls, medium)
 - <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)
 - <- src/components/public/hero/HeroMediaCard.tsx::HeroMediaCard (calls, medium)

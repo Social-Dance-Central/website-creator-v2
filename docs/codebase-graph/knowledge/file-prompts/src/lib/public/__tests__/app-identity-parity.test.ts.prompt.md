@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/public/__tests__/app-identity-parity.test.ts",
-  "purpose": "3-way app identity parity: resolveAppConfig, resolvePwaConfig and generateIndexHtml each show exactly their resolveAppIdentity field, and the places where the surfaces disagree (short-name cut, title markup, theme-colour fallbacks) are pinned.",
+  "purpose": "App identity parity: app config, manifest, iOS head, profile page and reminder fallback title all agree with resolveAppIdentity; plus unit tests for the Q7–Q10 rules.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -19,6 +19,7 @@
 <!-- AUTO:BEGIN covers -->
 - server/shared/app-identity.ts
 - server/worker/services/pwa-assets.ts
+- server/worker/services/reminder-plan.ts
 - server/worker/templates/scaffold.ts
 - src/lib/public/app-config.ts
 - src/types/index.ts

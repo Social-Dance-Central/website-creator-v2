@@ -6,7 +6,7 @@
   "path": "server/worker/services/pwa-assets.ts",
   "purpose": "Emit the app-mode PWA export files: manifest.webmanifest, an offline service worker (sw.js), version.json and sharp-resized home-screen icons.",
   "confidence": "verified",
-  "reviewed_hash": "f86e354291ff",
+  "reviewed_hash": "6b8a5b54aaf4",
   "symbols": {
     "buildIcons": {
       "purpose": "Resize the icon bytes into the 192/512/maskable PNGs under app-icons/ plus the flattened 180px iOS icon at the root (apple-touch-icon.png + -precomposed); the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos.",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "buildPwaFiles": {
-      "purpose": "Return manifest + sw + icons for app-mode pages (no-op for websites); icon failure is a non-fatal warning.",
+      "purpose": "Return manifest + sw + icons for app-mode pages (no-op for websites); sw.js gets push handlers only with notificationsReady; icon failure is a non-fatal warning.",
       "confidence": "verified"
     },
     "buildServiceWorker": {
@@ -25,7 +25,7 @@
       "confidence": "verified"
     },
     "resolvePwaConfig": {
-      "purpose": "The manifest/icon identity: `resolveAppIdentity(page).manifest` (server/shared/app-identity.ts).",
+      "purpose": "The manifest/icon identity, picked from the one app identity (resolveAppIdentity, server/shared/app-identity.ts).",
       "confidence": "verified"
     }
   },
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="f86e354291ff" review_status="verified">
+<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="6b8a5b54aaf4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,24 +45,22 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] resolvePwaConfig (exported) — The manifest/icon identity: `resolveAppIdentity(page).manifest` (server/shared/app-identity.ts). [verified]
+- [fn] resolvePwaConfig (exported) — The manifest/icon identity, picked from the one app identity (resolveAppIdentity, server/shared/app-identity.ts). [verified]
 - [fn] buildManifest (exported) — Serialize the web manifest; icons listed only when generated. [verified]
 - [fn] buildServiceWorker (exported) — Versioned offline worker: network-first navigations with a 4s cached fallback (immediate offline), cache-first same-origin static assets; home-screen icons (app-icons/, apple-touch-icon*) bypass it. [verified]
 - [fn] buildPushHandlers — Push handlers (Notifications plugin): a push message from the app's own server (server.js, Web Push with the site's VAPID keys) becomes an OS notification, and every open window is told about it so the app can show it… [docstring]
 - [fn] iconBackground — sharp needs a plain colour; anything that is not hex (hsl()/named) falls back to black. [docstring]
 - [fn] buildIcons — Resize the icon bytes into the 192/512/maskable PNGs under app-icons/ plus the flattened 180px iOS icon at the root (apple-touch-icon.png + -precomposed); the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos. [verified]
-- [fn] buildPwaFiles (exported) — Return manifest + sw + icons for app-mode pages (no-op for websites); icon failure is a non-fatal warning. [verified]
+- [fn] buildPwaFiles (exported) — Return manifest + sw + icons for app-mode pages (no-op for websites); sw.js gets push handlers only with notificationsReady; icon failure is a non-fatal warning. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
-- -> server/shared/app-plugins.ts::isPluginEnabled (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/worker/services/favicon-asset.ts::resolveImageRefBytes (calls, medium)
 - -> server/shared/app-identity.ts (imports, medium)
-- -> server/shared/app-plugins.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
 - -> server/worker/services/favicon-asset.ts (imports, medium)
@@ -90,13 +88,14 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 - sw.js cache name, version.json `{build}` and index.html's window.__SDC_APP__.build all use the same per-export id (webapp-generator buildId); the update check compares them.
 - Navigation: after NAV_TIMEOUT (4s) the cached page (or "/") answers if one exists, otherwise it keeps waiting for the network; the network response still refreshes the cache (waitUntil).
 - manifest background_color = splashColor (app_splash_color, else page background); the icons keep the page background as their fill.
+- Push handlers ship only with `notificationsReady` (the generator's `plugins.notifications.ready`: valid backend + push key; owner decision Q2); the option defaults to off.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Cross-origin media (R2 CDN) is not cached offline by the worker.
-- Keep resolvePwaConfig defaults in sync with src/lib/public/app-config.ts.
+- Names/colours come from resolveAppIdentity: never add a surface-specific fallback here.
 - Push handlers: a notification only opens a path of the app (sameOriginPath resolves the link with `new URL(url, origin)` and compares origins — never a prefix/`indexOf` test, `//host`, `/\host` and `https://<origin>.host` all pass those); a tap that opens the app passes only `?nid=<uuid>`, never the announcement text (NotificationPopup loads it). The generated worker is a TS template literal: no backslashes or `${` in its source.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>

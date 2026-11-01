@@ -6,14 +6,14 @@
   "path": "src/lib/public/app-config.ts",
   "purpose": "Resolve a page's app_* settings into one normalized AppConfig with defaults (app-mode look/install, the Teams & scores and My schedule plugin gates via app-plugins.ts, plus the site-wide title glow), shared by public renderers and editor panels.",
   "confidence": "verified",
-  "reviewed_hash": "887b53107c16",
+  "reviewed_hash": "c25f9de568fe",
   "symbols": {
     "pick": {
       "purpose": "Return value when it is one of the allowed enum strings, else the fallback.",
       "confidence": "verified"
     },
     "resolveAppConfig": {
-      "purpose": "Normalize page.app_* settings into AppConfig (enabled, homeLayout, menuStyle, menuDepth, headerStyle, footerStyle, titleGlow, teams, name, shortName, icon, themeColor).",
+      "purpose": "Normalize page.app_* settings into AppConfig: look, plugin flags at `ready` (one backend/VAPID validator), reminders (remindersReady) and the one app identity.",
       "confidence": "verified"
     },
     "showsPageTitle": {
@@ -27,19 +27,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="887b53107c16" review_status="verified">
+<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="c25f9de568fe" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Single source of app-mode defaults: stacked home, theme buttons, all-pages home menu, app header, compact footer, no glow, teams off. Header/footer/menu/teams only apply in app mode (owner decision: the admin App mode toggle is what makes a site an app); only the title glow is site-wide (with showsPageTitle). Plugin flags come from the plugin contract (`resolveAppPlugins(...).ready`, @shared/app-plugins; `wristbands` included) and name / short name / icon / colours from `resolveAppIdentity(page).inApp` (@shared/app-identity), which also feeds the manifest (pwa-assets.ts) and the export head (scaffold.ts) with their own explicit fields.
+Single source of app-mode defaults: stacked home, theme buttons, all-pages home menu, app header, compact footer, no glow, teams off. Header/footer/menu/teams only apply in app mode (owner decision: the admin App mode toggle is what makes a site an app); only the title glow is site-wide (with showsPageTitle). Plugin flags come from the plugin contract (`resolveAppPlugins(...).ready`, @shared/app-plugins; `wristbands` included) with the backend from appBackendFromPage (resolveAppBackendConfig) and the push key from isVapidPublicKey — the same validators as the export and the editor. Name / short name / icon / colours are `resolveAppIdentity(page)` (@shared/app-identity), identical to the manifest and the export head.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] pick — Return value when it is one of the allowed enum strings, else the fallback. [verified]
-- [fn] isPushPublicKey (exported) — The VAPID public key shape PushManager accepts: 65-byte uncompressed P-256 point, base64url (87 chars, starts with "B"). [docstring]
-- [fn] resolveAppConfig (exported) — Normalize page.app_* settings into AppConfig (enabled, homeLayout, menuStyle, menuDepth, headerStyle, footerStyle, titleGlow, teams, name, shortName, icon, themeColor). [verified]
+- [fn] resolveAppConfig (exported) — Normalize page.app_* settings into AppConfig: look, plugin flags at `ready` (one backend/VAPID validator), reminders (remindersReady) and the one app identity. [verified]
 - [fn] showsPageTitle (exported) — Whether a sub-page shows its visible title: the node's show_page_title, else app mode. [verified]
 - [fn] withRenderableTypes (exported) — `sections` without the ones whose type renders nothing on this page (see `sectionTypeRenders`): app-only types (schedule, teams, session list, page menu) drop out while app mode — or their plugin — is off, so the page… [docstring]
 <!-- AUTO:END owns -->
@@ -47,12 +46,14 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/app-backend.ts::isVapidPublicKey (calls, medium)
 - -> server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
 - -> server/shared/app-plugins.ts::enabledPlugins (calls, medium)
 - -> server/shared/app-plugins.ts::resolveAppPlugins (calls, medium)
-- -> server/shared/session-reminders.ts::isValidTimeZone (calls, medium)
+- -> server/shared/session-reminders.ts::remindersReady (calls, medium)
 - -> src/constants/section-types.ts::sectionTypeRenders (calls, medium)
 - -> src/lib/public/organizer-api.ts::appBackendFromPage (calls, medium)
+- -> server/shared/app-backend.ts (imports, medium)
 - -> server/shared/app-identity.ts (imports, medium)
 - -> server/shared/session-reminders.ts (imports, medium)
 - -> src/constants/section-types.ts (imports, medium)
@@ -65,8 +66,6 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/advanced/plugins-group.tsx::buildPluginsGroup (calls, medium)
-- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
 - <- src/components/editor/panels/pages/page-title-group.tsx::buildPageTitleGroup (calls, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
 - <- src/components/editor/panels/sections/content-group.tsx::buildContentGroup (calls, medium)
@@ -75,8 +74,6 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
-- <- src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
-- <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/pages/page-title-group.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
 - <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
@@ -103,13 +100,14 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 - Pure + export-safe.
 - Unknown enum values fall back to defaults (pick()).
 - enabled is `app_mode === true` only.
-- `reminders` = notifications && mySchedule && isValidTimeZone(app_timezone) — the same gate the export applies in reminder-plan.ts (remindersEnabled).
+- `reminders` = remindersReady(plugins, app_timezone) (@shared/session-reminders) — the same function the export's reminder-plan.ts uses.
+- themeColor / splashColor are resolved safe CSS colours (never undefined): the editor's App install colour pickers use them as defaults.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Changing a default changes every existing app-mode site's look; keep pwa-assets' resolvePwaConfig in sync for name/shortName/themeColor.
+- Changing a default changes every existing app-mode site's look; identity changes belong in @shared/app-identity (shared with the manifest and head), never here.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
