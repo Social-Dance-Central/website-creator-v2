@@ -80,7 +80,7 @@ export function PageDetail({
   // language writes straight to section content; other languages write a per-section
   // translation override — same mechanism as SectionsPanel's content editor.
   const setContentField = (
-    field: "seo_title" | "seo_description" | "floating_cta_label" | "floating_cta_target",
+    field: "seo_title" | "seo_description" | "floating_cta_label" | "floating_cta_target" | "page_subtitle",
     value: string,
   ) => {
     if (isDefaultLanguage) {
@@ -101,6 +101,10 @@ export function PageDetail({
     : "";
   const floatingTarget = page
     ? ((getTranslatedSectionContent(page, node.id, "floating_cta_target") as string | undefined) ?? "")
+    : "";
+  // The page-title subtitle is translatable like the SEO fields above.
+  const pageSubtitle = page
+    ? ((getTranslatedSectionContent(page, node.id, "page_subtitle") as string | undefined) ?? "")
     : "";
   const visibleSections = (page?.sections ?? []).filter((s) => s.show);
   // Per-page SEO is opt-in ("Advanced SEO"). When off, the overrides above are
@@ -190,6 +194,8 @@ export function PageDetail({
               page,
               content,
               updateContent,
+              subtitle: pageSubtitle,
+              onSubtitleChange: (value) => { setContentField("page_subtitle", value); },
               updatePage: (updates) => { storeApi.getState().updatePage(updates); },
             })}
 

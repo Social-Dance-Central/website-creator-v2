@@ -71,13 +71,16 @@ export function buildPluginsGroup(page: Page, updatePage: (updates: Partial<Page
         {APP_PLUGINS.map((plugin) => {
           const { label, help } = pluginCopy(plugin.id);
           const locked = plugin.needsBackend === true && !backendOk;
+          const checked = pluginSwitch(page, plugin.id);
           return (
             <ChromeSwitchRow
               key={plugin.id}
               label={label}
               help={locked ? `${help} ${i18nextEditor.t("Set up the app backend first.")}` : help}
-              checked={pluginSwitch(page, plugin.id)}
-              disabled={locked}
+              checked={checked}
+              // Locking only blocks switching ON: a plugin that is already on must stay
+              // switchable OFF when the backend settings later become invalid.
+              disabled={locked && !checked}
               onChange={(checked) => { updatePage({ [plugin.field]: checked }); }}
             />
           );

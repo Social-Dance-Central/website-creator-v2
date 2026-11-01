@@ -51,7 +51,7 @@ import {
 import { batchFileName, buildCodesCsv, buildPrintSheetHtml, parsePrintBaseUrl } from "@/lib/public/wristband-print";
 import { resolveAppBackendConfig } from "@shared/app-backend";
 import { isPushPublicKey } from "@/lib/public/app-config";
-import { Compose, History, Subscribers, publishedOrigin, subscribersSummary, useAnnouncements } from "./Announcements";
+import { Compose, History, Subscribers, subscribersSummary, useAnnouncements, useSendTarget } from "./Announcements";
 import type { Page } from "@/types";
 
 const allowLocalDev = import.meta.env.DEV;
@@ -81,7 +81,14 @@ function download(name: string, type: string, text: string): void {
 export function NotificationsPanel({ page, updatePage, api: apiProp }: NotificationsPanelProps) {
   const { t } = useTranslation("editor");
   const isAdmin = useAuthStore((state) => state.isAdmin);
-  const backend = useMemo(() => resolveAppBackendConfig(page, { allowLocalDev }), [page]);
+  // Memoized on the primitive settings, not on `page`: the page object changes on every
+  // edit (the wristband address saves while typing), and a new backend object would
+  // create a new organizer client and refetch announcements and push stats.
+  const { app_backend_url: backendUrl, app_backend_anon_key: backendAnonKey, app_push_public_key: pushPublicKey } = page;
+  const backend = useMemo(
+    () => resolveAppBackendConfig({ app_backend_url: backendUrl, app_backend_anon_key: backendAnonKey, app_push_public_key: pushPublicKey }, { allowLocalDev }),
+    [backendUrl, backendAnonKey, pushPublicKey],
+  );
   const api = useMemo(
     () => (apiProp !== undefined ? apiProp : backend ? createOrganizerApi({ url: backend.url, anonKey: backend.anonKey }) : null),
     [apiProp, backend],
@@ -92,7 +99,7 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
   const session = useOptionalOrganizerSession(api);
   // The composer needs the plugin, published push keys and a signed-in organizer.
   const announcementsReady = notificationsOn && hasPushKey && api !== null && session !== null;
-  const siteOrigin = publishedOrigin(page.canonical_url);
+  const sendTarget = useSendTarget(backend?.url, page.canonical_url);
   const announcements = useAnnouncements(announcementsReady ? api : null);
   const [when, setWhen] = useState<"now" | "later">("now");
 
@@ -101,7 +108,9 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
     checked: pluginSwitch(page, id),
     onChange: (checked: boolean) => { updatePage({ [appPlugin(id).field]: checked }); },
     label,
-    disabled: !backend || !isAdmin,
+    // A plugin that is already on can always be switched off, even when the backend
+    // settings later became invalid; only switching ON needs a valid backend.
+    disabled: (!backend && !pluginSwitch(page, id)) || !isAdmin,
   });
   const lockNote = !backend
     ? t("Set up the app backend first (Admin → App backend).")
@@ -151,12 +160,12 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
       )}
       {announcementsReady && (
         <PanelGroup id="subscribers" title={t("Subscribers")} icon={Users} summary={subscribersSummary(announcements.stats, t)}>
-          <Subscribers api={api} state={announcements} siteOrigin={siteOrigin} />
+          <Subscribers api={api} state={announcements} target={sendTarget} />
         </PanelGroup>
       )}
       {announcementsReady && (
         <PanelGroup id="new-announcement" title={t("New announcement")} icon={Send} summary={when === "now" ? t("Send now") : t("Scheduled")}>
-          <Compose api={api} state={announcements} siteOrigin={siteOrigin} when={when} onWhenChange={setWhen} />
+          <Compose api={api} state={announcements} target={sendTarget} when={when} onWhenChange={setWhen} />
         </PanelGroup>
       )}
       {announcementsReady && (
