@@ -35,6 +35,11 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Lint
+        # Type-aware ESLint over the whole repo peaks near Node's default ~2 GB heap
+        # on the runner; main's lint job OOM-crashed (exit 134) on 2026-11-01 and
+        # passed on rerun. 4 GB leaves headroom on the 16 GB ubuntu-latest runner.
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
         run: npm run lint
 
   # The PR gate: typecheck, graph and build+size run sequentially in a single
