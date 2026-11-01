@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-schedule-bookmarks.ts",
   "purpose": "\"My schedule\" bookmarks for the public Schedule section: a per-section set of session ids persisted in the visitor's localStorage.",
   "confidence": "heuristic",
-  "reviewed_hash": "2e6c01bbf35a",
+  "reviewed_hash": "d15df711e184",
   "symbols": {
     "readBookmarks": {
       "purpose": "Read and validate the stored id list; any storage/parse failure yields an empty set.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-schedule-bookmarks.ts" language="ts" blast_radius="medium" current_hash="2e6c01bbf35a" review_status="verified">
+<file_context path="src/hooks/public/use-schedule-bookmarks.ts" language="ts" blast_radius="medium" current_hash="d15df711e184" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,7 +46,10 @@ Visitor-side only; nothing is sent to a server. Export-safe (src/hooks/public).
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/public/bookmark-sync.ts::notifyBookmarksChanged (calls, medium)
+- -> src/lib/storage.ts::readStorageString (calls, medium)
+- -> src/lib/storage.ts::writeStorageString (calls, medium)
 - -> src/lib/public/bookmark-sync.ts (imports, medium)
+- -> src/lib/storage.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

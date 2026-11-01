@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-publish-scores.ts",
   "purpose": "Editor hook for Teams & scores → Publish scores: POST the current team points to /api/v1/live-scores and track the last result (toast + state).",
   "confidence": "verified",
-  "reviewed_hash": "ef9c40fcc18c",
+  "reviewed_hash": "b0da0bec2dbf",
   "symbols": {
     "usePublishScores": {
       "purpose": "Returns {state, publish(teams)}; state is idle/sending/sent(at)/failed(error).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-publish-scores.ts" language="ts" blast_radius="medium" current_hash="ef9c40fcc18c" review_status="verified">
+<file_context path="src/hooks/editor/use-publish-scores.ts" language="ts" blast_radius="medium" current_hash="b0da0bec2dbf" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

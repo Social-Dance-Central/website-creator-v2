@@ -12,6 +12,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import type { PublicScheduleTeam } from "@/lib/public/schedule";
+import { readStorageString, writeStorageString } from "@/lib/storage";
 
 export interface LiveScores {
   /** Epoch ms of the "Publish scores" click. */
@@ -63,7 +64,7 @@ function appRuntime(): AppRuntime | null {
 
 function readStored(): LiveScores | null {
   try {
-    const raw = localStorage.getItem(LIVE_SCORES_STORAGE_KEY);
+    const raw = readStorageString(LIVE_SCORES_STORAGE_KEY);
     return raw ? parseLiveScores(JSON.parse(raw)) : null;
   } catch {
     return null;
@@ -87,11 +88,8 @@ export function useLiveTeams(teams: readonly PublicScheduleTeam[]): readonly Pub
       latest = next.updatedAt;
       setLive(next);
       if (raw === undefined) return;
-      try {
-        localStorage.setItem(LIVE_SCORES_STORAGE_KEY, JSON.stringify(raw));
-      } catch {
-        // Storage unavailable: the scores still show for this visit.
-      }
+      // Storage unavailable: the scores still show for this visit.
+      writeStorageString(LIVE_SCORES_STORAGE_KEY, JSON.stringify(raw));
     };
 
     const poll = () => {

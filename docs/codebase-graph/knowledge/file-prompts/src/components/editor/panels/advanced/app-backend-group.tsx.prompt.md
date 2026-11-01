@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/app-backend-group.tsx",
   "purpose": "Admin → App backend PanelGroup: festival Supabase setup steps, Copy setup SQL, public URL/anon key, browser VAPID keys, Check setup via the published app.",
   "confidence": "verified",
-  "reviewed_hash": "65fd6ba88d44",
+  "reviewed_hash": "ff13ae5a1e5b",
   "symbols": {
     "anonKeyError": {
       "purpose": "Inline error for a non-publishable key draft; louder when it is a secret key.",
@@ -71,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="65fd6ba88d44" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="ff13ae5a1e5b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

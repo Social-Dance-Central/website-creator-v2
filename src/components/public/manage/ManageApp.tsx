@@ -805,5 +805,3 @@ function AttendeeForm({
     </form>
   );
 }
-
-export default ManageApp;

@@ -10,6 +10,7 @@
  * and sends 2 emails per hour, and its default templates carry a link, not the
  * `{{ .Token }}` code the published app's /manage screen asks for. Pure.
  */
+import { escapeHtml } from "@shared/html-escape";
 
 /** Resend's SMTP relay (password = a Resend API key, entered in Supabase only). */
 export const SIGN_IN_EMAIL_SMTP = {
@@ -22,10 +23,6 @@ export const SIGN_IN_EMAIL_SMTP = {
 
 /** The Supabase template variable that becomes the one-time code. */
 export const SIGN_IN_TOKEN = "{{ .Token }}";
-
-function escapeHtml(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
 
 /** "<App> · Social Dance Central", or just the platform name without an app name. */
 export function signInSenderName(appName: string | null | undefined): string {

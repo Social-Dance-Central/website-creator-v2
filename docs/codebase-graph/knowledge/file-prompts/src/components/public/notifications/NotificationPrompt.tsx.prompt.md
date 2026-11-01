@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/NotificationPrompt.tsx",
   "purpose": "First-visit 'Stay updated!' bottom card of the Notifications plugin: Enable / Not now, hidden while the install banner owns the bottom edge and never in Safari on iPhone.",
   "confidence": "verified",
-  "reviewed_hash": "44842b55208f",
+  "reviewed_hash": "0df64a7d7462",
   "symbols": {
     "installBannerShowing": {
       "purpose": "Mirror of AppInstallBanner's show rule (platform + 14-day snooze) so the two never overlap.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/NotificationPrompt.tsx" language="tsx" blast_radius="medium" current_hash="44842b55208f" review_status="verified">
+<file_context path="src/components/public/notifications/NotificationPrompt.tsx" language="tsx" blast_radius="medium" current_hash="0df64a7d7462" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,10 +44,12 @@ First-visit 'Stay updated!' bottom card of the Notifications plugin: Enable / No
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/hooks/public/use-push-notifications.ts (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> src/components/public/AppInstallBanner.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/hooks/public/use-push-notifications.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
+- -> src/lib/storage.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

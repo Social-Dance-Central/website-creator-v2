@@ -321,7 +321,7 @@ published app (server.js, sw.js, the reminder plan, the client) gates on `ready`
 - Keep public/export code free of editor/server-only dependencies.
 - Module boundaries are lint-enforced: `src/` may import from `server/shared` only the
   browser-safe modules allow-listed in `eslint.config.js` (`SHARED_IMPORT_PATTERNS`: today
-  `app-backend`, `app-identity`, `app-plugins`, `color-tokens`, `image-variants`, `page-adapter`,
+  `app-backend`, `app-identity`, `app-plugins`, `color-tokens`, `html-escape`, `image-variants`, `page-adapter`,
   `page-normalization`, `page-ydoc`, `plain-text`, `save-full-page-payload`, `section-enums` and
   `session-reminders`); public/export-safe
   directories (`src/components/public`, `src/lib/public`, `src/hooks/public`,

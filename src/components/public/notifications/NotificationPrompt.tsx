@@ -11,18 +11,16 @@ import { Bell } from "lucide-react";
 import { INSTALL_BANNER_DISMISSED_KEY, installPlatform } from "@/components/public/AppInstallBanner";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { t } from "@/lib/public/ui-strings";
+import { readStorageString } from "@/lib/storage";
 import type { PushNotifications } from "@/hooks/public/use-push-notifications";
 
 /** Whether the install banner would be on screen right now (it owns the bottom edge then). */
 function installBannerShowing(): boolean {
   const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
   if (installPlatform(navigator, standalone) === null) return false;
-  try {
-    const dismissed = Number(localStorage.getItem(INSTALL_BANNER_DISMISSED_KEY) ?? "0");
-    return !(dismissed && Date.now() - dismissed < 14 * 24 * 60 * 60 * 1000);
-  } catch {
-    return true;
-  }
+  // Unavailable storage reads as "never dismissed" (0): the banner is showing.
+  const dismissed = Number(readStorageString(INSTALL_BANNER_DISMISSED_KEY) ?? "0");
+  return !(dismissed && Date.now() - dismissed < 14 * 24 * 60 * 60 * 1000);
 }
 
 export function NotificationPrompt({ push }: { push: PushNotifications }) {

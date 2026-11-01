@@ -16,8 +16,11 @@ type Normalize = (raw: unknown) => string;
 const template = readFileSync(new URL("../express-server.mjs", import.meta.url), "utf8");
 const start = template.indexOf("// ---WRISTBAND_PROFILE_START---");
 const end = template.indexOf("// ---WRISTBAND_PROFILE_END---");
+// The renderer shares the template's single module-level `escapeHtml` (lifted verbatim, too).
+const escapeStart = template.indexOf("function escapeHtml(value) {");
+const escapeSource = template.slice(escapeStart, template.indexOf("\n}\n", escapeStart) + 3);
 // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluates our own template source, not input
-const block = new Function(`${template.slice(start, end)}\nreturn { normalizeWristbandId, lookupPublicProfile, renderProfilePage };`)() as {
+const block = new Function(`${escapeSource}\n${template.slice(start, end)}\nreturn { normalizeWristbandId, lookupPublicProfile, renderProfilePage };`)() as {
   normalizeWristbandId: Normalize;
   lookupPublicProfile: Lookup;
   renderProfilePage: Render;

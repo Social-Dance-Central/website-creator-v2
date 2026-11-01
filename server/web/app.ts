@@ -17,6 +17,13 @@ import { mediaRoutes } from "./routes/media.js";
 import { githubRoutes } from "./routes/github.js";
 
 /**
+ * Largest JSON request body the API parses (page saves, imports). The exported site's
+ * `server/worker/templates/express-server.mjs` is untyped and shipped verbatim, so it keeps
+ * its own literal of the same value.
+ */
+export const JSON_BODY_LIMIT = "10mb";
+
+/**
  * Build the API app: security headers, correlation, origin enforcement, CORS,
  * rate limiting and every `/api/v1` router — in that exact order.
  *
@@ -61,7 +68,7 @@ export function createApp(): express.Express {
   // Mount the global limiter once: placing it before each router would charge a
   // single fallthrough request repeatedly. Static assets are outside this quota.
   app.use("/api/v1", globalLimiter);
-  app.use(express.json({ limit: "10mb" }));
+  app.use(express.json({ limit: JSON_BODY_LIMIT }));
 
   // API routes
   app.use("/api/v1", diagnosticsRoutes);

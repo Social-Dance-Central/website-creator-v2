@@ -13,6 +13,7 @@
  * The QR encoder (`uqr`) is loaded lazily: only this tab ever needs it.
  * Export-safe.
  */
+import { escapeHtml } from "@shared/html-escape";
 import { wristbandQrText } from "./wristband-id";
 
 export interface PrintableCode {
@@ -71,10 +72,6 @@ export function buildCodesCsv(codes: readonly PrintableCode[]): string {
 export function batchFileName(batch: string, extension: string): string {
   const slug = batch.normalize("NFKD").replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase() || "wristbands";
   return `${slug}.${extension}`;
-}
-
-function escapeHtml(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
 type RenderSvg = (text: string, options: { ecc: "Q"; border: number }) => string;

@@ -6,7 +6,7 @@
   "path": "src/lib/public/attendee-api.ts",
   "purpose": "Published app's attendee client for the festival app backend: anonymous Supabase session per browser (kept in localStorage per project), the push-subscription register/remove calls (browser push services only), and a session-less read of one published announcement, with plain fetch and the public anon key.",
   "confidence": "verified",
-  "reviewed_hash": "3190c47d6240",
+  "reviewed_hash": "3ed445e110af",
   "symbols": {
     "applicationServerKey": {
       "purpose": "base64url VAPID public key → ArrayBuffer-backed bytes for PushManager.subscribe.",
@@ -32,14 +32,6 @@
       "purpose": "True only for an https endpoint of a browser push service (FCM, Mozilla autopush, Apple, Windows WNS), ≤1024 chars.",
       "confidence": "verified"
     },
-    "readBody": {
-      "purpose": "Response body as JSON when possible, else text/null.",
-      "confidence": "verified"
-    },
-    "safeStorage": {
-      "purpose": "localStorage or null when unavailable.",
-      "confidence": "verified"
-    },
     "sessionFrom": {
       "purpose": "Parse a GoTrue session payload into AttendeeSession (null when incomplete).",
       "confidence": "verified"
@@ -51,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="medium" current_hash="3190c47d6240" review_status="verified">
+<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="medium" current_hash="3ed445e110af" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -65,8 +57,6 @@ Published app's attendee client for the festival app backend: anonymous Supabase
 - [class] AttendeeApiError (exported) — Error with the HTTP status of the failing call (0 = no connection). [verified]
 - [fn] isAllowedPushEndpoint (exported) — True only for an https endpoint of a browser push service (FCM, Mozilla autopush, Apple, Windows WNS), ≤1024 chars. [verified]
 - [fn] fetchPublishedAnnouncement (exported) — One published announcement by uuid with the anon key and no session (RLS serves anon only publish_at <= now()); null for a malformed id, unknown/scheduled id or any failure. [verified]
-- [fn] safeStorage — localStorage or null when unavailable. [verified]
-- [fn] readBody — Response body as JSON when possible, else text/null. [verified]
 - [fn] sessionFrom — Parse a GoTrue session payload into AttendeeSession (null when incomplete). [verified]
 - [fn] createAttendeeApi (exported) — Attendee client: ensureSession (anonymous sign-up/refresh) + register/remove push subscription. [verified]
 - [fn] applicationServerKey (exported) — base64url VAPID public key → ArrayBuffer-backed bytes for PushManager.subscribe. [verified]
@@ -75,8 +65,17 @@ Published app's attendee client for the festival app backend: anonymous Supabase
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/app-backend-client.ts::createBackendCall (calls, medium)
+- -> src/lib/public/app-backend-client.ts::isTokenFresh (calls, medium)
+- -> src/lib/public/app-backend-client.ts::loadStoredSession (calls, medium)
+- -> src/lib/public/app-backend-client.ts::parseTokenAnswer (calls, medium)
+- -> src/lib/public/app-backend-client.ts::readBody (calls, medium)
+- -> src/lib/public/app-backend-client.ts::refreshTokenRequest (calls, medium)
+- -> src/lib/public/app-backend-client.ts::saveStoredSession (calls, medium)
+- -> src/lib/storage.ts::browserStorage (calls, medium)
 - -> server/shared/session-reminders.ts (imports, medium)
-- -> src/lib/public/organizer-api.ts (imports, medium)
+- -> src/lib/public/app-backend-client.ts (imports, medium)
+- -> src/lib/storage.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

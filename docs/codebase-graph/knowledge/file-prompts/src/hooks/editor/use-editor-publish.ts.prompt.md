@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-editor-publish.ts",
   "purpose": "Coordinate safe publish, export only a current projection, and surface the worker's sanitized actionable outcome to the editor.",
   "confidence": "verified",
-  "reviewed_hash": "d66d61d852df",
+  "reviewed_hash": "6e658c671d01",
   "symbols": {
     "useEditorPublish": {
       "purpose": "Coordinate snapshot-safe save-before-export, publishing busy state, and sanitized actionable outcome notifications.",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="d66d61d852df" review_status="verified">
+<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="6e658c671d01" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,7 +36,6 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isCollabPublishReady — Verify every live collaboration predicate required at an export boundary. [docstring]
 - [fn] flushCollabProjection — C4b publish barrier (flag-ON): force the collab SERVER to flush the live authoritative Y.Doc and project it → normalized rows BEFORE export reads them. [docstring]
 - [fn] describeFlushFailure — Human-readable toast description for a failed publish flush. [docstring]
 - [fn] useEditorPublish (exported) — Coordinate snapshot-safe save-before-export, publishing busy state, and sanitized actionable outcome notifications. [verified]
@@ -52,6 +51,7 @@
 - -> src/lib/supabase/queries.ts::flushPageGithubRepository (calls, medium)
 - -> src/lib/supabase/queries.ts::getPageGithubRepository (calls, medium)
 - -> src/store/editor-store.shared.ts::getCollabStore (calls, medium)
+- -> src/store/editor-store.shared.ts::isCollabPublishReady (calls, medium)
 - -> src/hooks/editor/use-export.ts (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/editor/yjs/collab-url.ts (imports, medium)

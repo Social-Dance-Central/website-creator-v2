@@ -47,6 +47,8 @@ const t = (key: string, options?: Record<string, unknown>) => i18nextEditor.t(ke
 const SUPABASE_DASHBOARD = "https://supabase.com/dashboard";
 const RESEND_API_KEYS = "https://resend.com/api-keys";
 const allowLocalDev = import.meta.env.DEV;
+/** The published site's app-backend health check calls the festival project several times. */
+const APP_BACKEND_HEALTH_TIMEOUT_MS = 30_000;
 
 export function buildAppBackendGroup(page: Page, updatePage: (updates: Partial<Page>) => void) {
   const url = parseAppBackendUrl(page.app_backend_url ?? "", { allowLocalDev });
@@ -556,7 +558,7 @@ function SetupCheck({ publishedUrl }: { publishedUrl: string }) {
       const res = await fetch(`${origin}/api/v1/app-backend/health`, {
         cache: "no-store",
         credentials: "omit",
-        signal: AbortSignal.timeout(30_000),
+        signal: AbortSignal.timeout(APP_BACKEND_HEALTH_TIMEOUT_MS),
       });
       if (res.status === 429) { setState({ status: "error", message: t("Too many checks. Try again in a few minutes.") }); return; }
       const body = (await res.json().catch(() => null)) as { items?: unknown } | null;

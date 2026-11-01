@@ -6,18 +6,6 @@
  */
 
 /**
- * Escape HTML to prevent XSS in email content.
- */
-export function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
-
-/**
  * Format a submitted field value for email display.
  */
 export function formatFieldValue(value: unknown, type: string): string {

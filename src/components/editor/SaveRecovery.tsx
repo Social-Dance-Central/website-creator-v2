@@ -4,7 +4,7 @@ import { UNSAFE_DataRouterContext, useBlocker } from "react-router";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { EditorStoreApi } from "@/store/editor-store";
-import { getCollabStore, isCollabEditor, type CollabState } from "@/store/editor-store.shared";
+import { getCollabStore, hasUnsyncedCollabChanges, isCollabEditor } from "@/store/editor-store.shared";
 
 function downloadDraft(store: EditorStoreApi): void {
   const { page, blogPosts } = store.getState();
@@ -12,14 +12,6 @@ function downloadDraft(store: EditorStoreApi): void {
   const link = document.createElement("a");
   link.href = url; link.download = `draft-${page?.id ?? "recovery"}.json`; link.click();
   setTimeout(() => { URL.revokeObjectURL(url); }, 1000);
-}
-
-/** Precise collab "unsaved" signal — mirrors `isCollabPublishReady`'s gating
- *  fields in `use-editor-publish.ts`. The coarse `saveStatus` sits at "dirty"
- *  throughout active collab editing (only clears on the sync-health
- *  broadcast), so it would fire this warning continuously in collab mode. */
-function hasUnsyncedCollabChanges(state: CollabState): boolean {
-  return state.pendingChanges > 0 || state.saveHealth === "error";
 }
 
 function NavigationGuard({ store }: { store: EditorStoreApi }) {

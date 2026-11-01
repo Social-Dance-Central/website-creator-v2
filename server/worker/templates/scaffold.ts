@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { getLogger } from "../../shared/logger.js";
 import { toCssColor } from "../../shared/css-color.js";
 import { resolveAppIdentity } from "../../shared/app-identity.js";
+import { escapeHtml } from "../../shared/html-escape.js";
 import type { ReminderPlan } from "../services/reminder-plan.js";
 
 // Moved to server/shared/css-color.ts (the app identity needs it in the browser too).
@@ -516,15 +517,6 @@ export const hasConfiguredBaseUrl = (): boolean => {
 };`;
 
 // ── SEO helpers ───────────────────────────────────────────────────────────────
-
-function escapeHtml(str: string): string {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
 
 // ── PostHog analytics injection ───────────────────────────────────────────────
 

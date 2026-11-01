@@ -276,3 +276,27 @@ export function getCollabStore(store: EditorStoreApi): CollabStoreApi | null {
 export function isCollabEditor(store: EditorStoreApi): boolean {
   return YJS_EDITOR_ENABLED && getCollabStore(store) != null;
 }
+
+/**
+ * Precise collab "unsaved" signal for the navigation guard and the beforeunload prompt:
+ * local edits the server has not acknowledged, or a failing server-side persist. The coarse
+ * `saveStatus` sits at "dirty" throughout active collab editing (it only clears on the
+ * sync-health broadcast), so it would fire those warnings continuously.
+ */
+export function hasUnsyncedCollabChanges(state: Pick<CollabState, "pendingChanges" | "saveHealth">): boolean {
+  return state.pendingChanges > 0 || state.saveHealth === "error";
+}
+
+/**
+ * Every live collaboration predicate required at an export boundary (the publish barrier). Stricter
+ * than "nothing unsynced": the doc must also be synced, connected and in the expected authority epoch.
+ * `isCollabPublishReady(s, e)` implies `!hasUnsyncedCollabChanges(s)` (pinned by a test).
+ */
+export function isCollabPublishReady(state: CollabState, authorityEpoch: number): boolean {
+  return state.status === "synced"
+    && state.synced
+    && state.connection === "connected"
+    && state.pendingChanges === 0
+    && state.saveHealth === "ok"
+    && state.authorityEpoch === authorityEpoch;
+}

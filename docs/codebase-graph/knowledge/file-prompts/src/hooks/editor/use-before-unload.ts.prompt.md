@@ -6,12 +6,8 @@
   "path": "src/hooks/editor/use-before-unload.ts",
   "purpose": "Warn before browser close whenever editor work is not clean.",
   "confidence": "verified",
-  "reviewed_hash": "788f07bf8c0a",
+  "reviewed_hash": "71fe62b9f55b",
   "symbols": {
-    "hasUnsyncedCollabChanges": {
-      "purpose": "Precise collab \"unsaved\" signal — mirrors isCollabPublishReady's gating fields in use-editor-publish.ts: true when pendingChanges>0 or saveHealth===\"error\". Exists because the coarse saveStatus sits at \"dirty\" throughout active collab editing (only clears on the sync-health broadcast), so it would otherwise fire the beforeunload warning continuously in collab mode.",
-      "confidence": "verified"
-    },
     "useBeforeUnload": {
       "purpose": "Hook(store: EditorStoreApi): void — in collab mode (isCollabEditor(store)), subscribes to the collab sub-store and drives the beforeunload listener off hasUnsyncedCollabChanges; otherwise subscribes to the main store and drives it off saveStatus !== \"clean\". Adds the listener when the active guard is true, removes it otherwise; cleanup unsubscribes and removes the listener unconditionally.",
       "confidence": "verified"
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-before-unload.ts" language="ts" blast_radius="medium" current_hash="788f07bf8c0a" review_status="verified">
+<file_context path="src/hooks/editor/use-before-unload.ts" language="ts" blast_radius="medium" current_hash="71fe62b9f55b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,7 +28,6 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] hasUnsyncedCollabChanges — Precise collab "unsaved" signal — mirrors isCollabPublishReady's gating fields in use-editor-publish.ts: true when pendingChanges>0 or saveHealth==="error". Exists because the coarse saveStatus sits at "dirty" throughout active collab editing (only clears on the sync-health broadcast), so it would otherwise fire the beforeunload warning continuously in collab mode. [verified]
 - [fn] useBeforeUnload (exported) — Hook(store: EditorStoreApi): void — in collab mode (isCollabEditor(store)), subscribes to the collab sub-store and drives the beforeunload listener off hasUnsyncedCollabChanges; otherwise subscribes to the main store and drives it off saveStatus !== "clean". Adds the listener when the active guard is true, removes it otherwise; cleanup unsubscribes and removes the listener unconditionally. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -40,6 +35,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/store/editor-store.shared.ts::getCollabStore (calls, medium)
+- -> src/store/editor-store.shared.ts::hasUnsyncedCollabChanges (calls, medium)
 - -> src/store/editor-store.shared.ts::isCollabEditor (calls, medium)
 - -> src/store/editor-store.shared.ts (imports, medium)
 - -> src/store/editor-store.ts (imports, medium)

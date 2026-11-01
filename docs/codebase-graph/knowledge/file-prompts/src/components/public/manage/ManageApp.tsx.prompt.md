@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/ManageApp.tsx",
   "purpose": "Render the published app's /manage screen: organizer sign-in, wristband scan with local lookup + attach/add flow, and the attendee list editor, themed with the site tokens.",
   "confidence": "verified",
-  "reviewed_hash": "dd1cdcddd14f",
+  "reviewed_hash": "7b63040082ed",
   "symbols": {
     "AttendeeForm": {
       "purpose": "Create/edit form (name, ticket, email, wristband, instagram, notes) with delete; the profile's public/private state is read-only (only the attendee may publish it, never sent by organizers).",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ManageApp.tsx" language="tsx" blast_radius="medium" current_hash="dd1cdcddd14f" review_status="verified">
+<file_context path="src/components/public/manage/ManageApp.tsx" language="tsx" blast_radius="medium" current_hash="7b63040082ed" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

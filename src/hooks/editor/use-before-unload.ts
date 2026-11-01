@@ -1,14 +1,6 @@
 import { useEffect } from "react";
 import type { EditorStoreApi } from "@/store/editor-store";
-import { getCollabStore, isCollabEditor, type CollabState } from "@/store/editor-store.shared";
-
-/** Precise collab "unsaved" signal — mirrors `isCollabPublishReady`'s gating
- *  fields in `use-editor-publish.ts`. The coarse `saveStatus` sits at "dirty"
- *  throughout active collab editing (only clears on the sync-health
- *  broadcast), so it would fire this warning continuously in collab mode. */
-function hasUnsyncedCollabChanges(state: CollabState): boolean {
-  return state.pendingChanges > 0 || state.saveHealth === "error";
-}
+import { getCollabStore, hasUnsyncedCollabChanges, isCollabEditor } from "@/store/editor-store.shared";
 
 export function useBeforeUnload(store: EditorStoreApi): void {
   useEffect(() => {

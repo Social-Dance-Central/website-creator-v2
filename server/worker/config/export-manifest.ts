@@ -79,7 +79,7 @@ export const EXPORT_MANIFEST = {
   // validator the published app's client checks with (organizer-api.ts, app-config.ts).
   sharedRegistryFiles: [
     "color-tokens.ts", "image-variants.ts", "session-reminders.ts",
-    "app-plugins.ts", "app-identity.ts", "css-color.ts", "plain-text.ts", "app-backend.ts",
+    "app-plugins.ts", "app-identity.ts", "css-color.ts", "plain-text.ts", "app-backend.ts", "html-escape.ts",
   ] as readonly string[],
   /**
    * Empty today: the two swapped hooks (useFormSubmit, use-mobile) and the whole
