@@ -166,7 +166,7 @@ announcement, same as `ObjectRow`.
 | `SocialLinksEditor.tsx` | §3.5 outright; delete the floating `Add Link` pill and the bare red trash buttons |
 | `FooterLinksEditor.tsx` | §3.5 — same component |
 | `panels/DesignPanel.tsx` | `ChromeSlider` for corner radius; `ChromeUpload` for the logo |
-| `EffectsEditor.tsx`, `ThemesEditor.tsx` | `ChromeSlider`, `ChromeSwitchRow` |
+| `EffectsEditor.tsx` (the old `ThemesEditor` is gone; its presets live in `src/lib/editor/color-presets.ts`) | `ChromeSlider`, `ChromeSwitchRow` |
 | `ui/slider.tsx`, `ui/switch.tsx` | Size/colour only — public site usage must not regress; if it would, wrap rather than edit |
 
 Grep-and-kill list across `src/components/editor/**`:

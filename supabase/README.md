@@ -15,7 +15,9 @@ migration runs against the environment automatically. A handful of older migrati
 "APPLY MANUALLY"; that wording is stale — ignore it. See [`AGENTS.md`](../AGENTS.md#change-the-database)
 for the full mechanics, including the silent-skip hazard on duplicate version prefixes.
 
-Current as of migration `20260922000000_clone_page_copy_translation_labels.sql` (49 migrations).
+Current as of migration `20261101150500_page_settings_revoke_client_delete.sql` (61 migrations).
+`scripts/__tests__/supabase-readme-current.test.ts` fails when this line does not name the newest file in
+`supabase/migrations/`, so extend this index in the same PR that adds a migration.
 
 ---
 
@@ -56,6 +58,18 @@ precedence over its function and RLS rows:
 | `20260917050000_collab_schema_write_fence.sql` | **Owns collaboration Y.Doc writes.** Records the opaque document schema, moves activation/persist/migration behind service-only RPCs, compares exact source bytes during migration, and revokes direct service-role writes so older binaries fail closed. |
 | `20260921010000_skip_orphan_section_translations.sql` | **Removes the legacy authenticated writer.** Drops `save_full_page_v2` and `save_full_page_v2_legacy_writer` (collab/Y.docs is now the sole write path), and re-declares the surviving service-role `save_full_page_service` to SKIP orphan section translations instead of raising `22023` and rolling back the whole save. |
 | `20260921020000_clone_page_drop_password_hash.sql` | **Fixes admin "Clone this page" (42703 in prod).** Re-declares the `clone_page` definer RPC to stop copying `page_settings.password_hash` — that deprecated column was dropped by `20260916000000`, so cloning it referenced a nonexistent column and aborted the clone. `CREATE OR REPLACE` preserves the `authenticated` EXECUTE grant. |
+| `20260922000000_clone_page_copy_translation_labels.sql` | Owns `clone_page` until `20260923000000`; copies section-translation label/description columns. |
+| `20260923000000_clone_page_harden.sql` | **Redefines `clone_page` and `clone_page_remap_ids`.** Pins `search_path = public, pg_temp`; a clone is always born `draft`. |
+| `20260924000000_reassert_external_nav_constraint.sql` | Re-asserts `sections_navigation_mode_check` with `external` (the original DDL never took effect in prod). |
+| `20260929000000_full_page_service_skip_blog.sql` | Adds `_build_full_page_no_blog`; `get_full_page_service` delegates to it and carries `statement_timeout = '85s'`. |
+| `20261012000000_add_schedule_section_type.sql` | Adds `schedule` to `section_type_v2`. |
+| `20261013000000_add_teams_session_list_section_types.sql` | Adds `teams` and `session_list` to `section_type_v2`. |
+| `20261013100000_blog_post_cta.sql` | Adds `blog_posts.cta_enabled/cta_text/cta_url`; **redefines `clone_page`** to copy them. |
+| `20261028000000_add_page_menu_section_type.sql` | Adds `page_menu` to `section_type_v2`. |
+| `20261031100000_page_settings_admin_only_fields.sql` | **Adds `protect_page_settings_admin_fields()`** and its BEFORE INSERT OR UPDATE trigger on `page_settings`: a signed-in non-admin cannot change the admin-only `settings` keys (app mode, plugin switches, app backend public settings); service role (`auth.uid() IS NULL`) and admins pass. |
+| `20261031110000_clone_page_strip_app_backend.sql` | **Redefines `clone_page`**: a clone starts without `app_backend_url`, `app_backend_anon_key` and `app_push_public_key`. |
+| `20261101130000_app_published_url_admin_only.sql` | **Owns `protect_page_settings_admin_fields` and `clone_page` at head.** Adds `app_published_url` to the admin-only keys and to the keys `clone_page` strips. The collab guard (`server/collab/admin-only-fields.ts`) must list the same keys (`admin-only-fields-sql-parity.test.ts`). |
+| `20261101150500_page_settings_revoke_client_delete.sql` | `REVOKE DELETE, TRUNCATE ON page_settings FROM anon, authenticated`: the trigger above does not fire on DELETE, so DELETE-then-INSERT could wipe the admin-only keys. `service_role` keeps DELETE; deleting a page still cascades through the `pages_v2` FK. |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.
@@ -71,7 +85,7 @@ rg -n --no-heading -o 'CREATE (?:OR REPLACE )?FUNCTION\s+(?:public\.)?([a-z_0-9]
   -r '$1' supabase/migrations | sort
 ```
 
-59 `CREATE [OR REPLACE] FUNCTION` statements define 30 distinct functions. The **owning** migration
+74 `CREATE [OR REPLACE] FUNCTION` statements define 34 distinct functions. The **owning** migration
 is the last one in filename order; earlier ones are superseded. `save_full_page_v2` (and its
 `save_full_page_v2_legacy_writer` implementation) were subsequently DROPPED by
 `20260921010000_skip_orphan_section_translations.sql` and are no longer live.
@@ -83,6 +97,8 @@ is the last one in filename order; earlier ones are superseded. `save_full_page_
 | `activate_page_collaboration` | `20260917050000_collab_schema_write_fence.sql` | `20260917040000` |
 | `add_collaborator` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260530000000`, `20260911040000` |
 | `bump_page_version` | `20260910010000_versioned_page_saves.sql` | — |
+| `clone_page` | `20261101130000_app_published_url_admin_only.sql` | `20260918000000`, `20260921020000`, `20260922000000`, `20260923000000`, `20261013100000`, `20261031110000` |
+| `clone_page_remap_ids` | `20260923000000_clone_page_harden.sql` | `20260918000000` |
 | `current_user_can_access_page` | `20260915130000_authz_definer_execute_hardening.sql` | — |
 | `current_user_can_edit_page` | `20260915130000_authz_definer_execute_hardening.sql` | — |
 | `deactivate_page_collaboration` | `20260917070000_deactivate_collab_require_match.sql` | — |
@@ -96,13 +112,14 @@ is the last one in filename order; earlier ones are superseded. `save_full_page_
 | `maybe_assign_initial_admin` | `20260602000000_admin_role_layer.sql` | — |
 | `migrate_page_ydoc_schema` | `20260917050000_collab_schema_write_fence.sql` | — |
 | `protect_advanced_fields` | `20260602000000_admin_role_layer.sql` | — |
+| `protect_page_settings_admin_fields` | `20261101130000_app_published_url_admin_only.sql` | `20261031100000` |
 | `protect_section_page_identity` | `20260910030000_section_page_identity.sql` | — |
 | `persist_page_ydoc` | `20260917050000_collab_schema_write_fence.sql` | — |
 | `reset_nav_validation_marker` | `20260911030000_navigation_trigger_perf.sql` | — |
 | `save_full_page` | `20260910000000_scope_section_upserts.sql` | `20260509000000`, `20260530000000`, `20260602000000`, `20260612000001`, `20260731000000` |
 | `save_full_page_service` | `20260921010000_skip_orphan_section_translations.sql` | `20260917020000` |
 | `save_full_page_v2` | **DROPPED by `20260921010000_skip_orphan_section_translations.sql`** (legacy authenticated writer removed; collab/Y.docs is the sole write path) | last defined `20260917040000`; earlier `20260910010000`, `20260911050000`, `20260911060000`, `20260911070000`, `20260917030000` |
-| `set_page_github_repo_name` | `20260917060000_github_repository_compare_and_swap.sql` | — |
+| `set_page_github_repo_name` | `20260917060000_github_repository_compare_and_swap.sql` | `20260917030000` |
 | `set_updated_at` | `20260419000000_greenfield_schema.sql` | — |
 | `touch_parent_page_revision` | `20260911030000_navigation_trigger_perf.sql` | `20260910010000` |
 | `transfer_page_ownership` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260611000000` |
@@ -193,6 +210,10 @@ page creation is admin-only).
 | Users can manage page translations | ALL | `current_user_can_access_page(page_id)` (expr swapped in `20260915130000`) | `20260524000000` |
 | Users can manage blog posts | ALL | `current_user_can_access_page(page_id)` (expr swapped in `20260915130000`) | `20260524000000` |
 
+`page_settings` also has the BEFORE INSERT OR UPDATE trigger `protect_page_settings_admin_fields`
+(`20261031100000`, latest `20261101130000`) and, since `20261101150500`, client roles have no `DELETE` or
+`TRUNCATE` privilege on it (the `ALL` policy above can no longer delete a row).
+
 The RESTRICTIVE "Editors insert/update/delete" write policies on these four tables (plus
 `section_translations`) from `20260910000002` now gate on `current_user_can_edit_page(page_id)` (expr
 swapped in `20260915130000`).
@@ -273,7 +294,7 @@ rg -n 'CREATE TYPE|ALTER TYPE' supabase/migrations
 
 | Enum | Current values | Defined / extended in |
 |---|---|---|
-| `section_type_v2` | `about`, `highlights`, `info`, `attributes`, `testimonials`, `blog`, `countdown`, `gallery`, `image`, `video`, `downloads`, `links`, `button`, `enhanced_gallery`, `location`, `details`, `pricing`, `form`, `ticket_tailor`, `html_block`, `script`, `shortcode`, `hero`, `metadata`, `empty` | `20260419000000`; `hero` `20260705000000`; `metadata` `20260819000000`; `empty` `20260911000000` |
+| `section_type_v2` | `about`, `highlights`, `info`, `attributes`, `testimonials`, `blog`, `countdown`, `gallery`, `image`, `video`, `downloads`, `links`, `button`, `enhanced_gallery`, `location`, `details`, `pricing`, `form`, `ticket_tailor`, `html_block`, `script`, `shortcode`, `hero`, `metadata`, `empty`, `schedule`, `teams`, `session_list`, `page_menu` | `20260419000000`; `hero` `20260705000000`; `metadata` `20260819000000`; `empty` `20260911000000`; `schedule` `20261012000000`; `teams`/`session_list` `20261013000000`; `page_menu` `20261028000000` |
 | `section_layout_v2` | `card`, `card-half`, `full-width`, `card-third`, `card-quarter` | `20260419000000`; `card-third`/`card-quarter` `20260612000000` |
 | `section_bg_type_v2` | `default`, `solid`, `gradient`, `image`, `video` | `20260419000000` |
 | `nav_mode` | `menu`, `submenu`, `page`, `hidden` | `20260419000000` |

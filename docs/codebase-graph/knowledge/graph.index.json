@@ -59,16 +59,16 @@
       "scopes": [
         "scripts/"
       ],
-      "node_count": 141,
+      "node_count": 142,
       "edge_count": 129
     }
   ],
   "stats": {
-    "files": 1122,
+    "files": 1123,
     "nodes_by_type": {
       "api_endpoint": 19,
       "class": 12,
-      "file": 1122,
+      "file": 1123,
       "function": 1854
     },
     "edges_by_relationship": {
@@ -78,7 +78,7 @@
       "shares_data_with": 154
     },
     "review_status": {
-      "untracked": 476,
+      "untracked": 477,
       "verified": 646
     },
     "semantic_debt": {

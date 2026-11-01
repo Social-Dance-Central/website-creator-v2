@@ -85,25 +85,34 @@ Never edit generated AUTO spans. The maintenance contract is in
 ### Dev harness (`npm run dev` only, never in production)
 
 Dev-only routes are lazy-loaded behind `import.meta.env.DEV` in `src/App.tsx` (the `src/pages/Dev*.tsx`
-files). They need no Supabase session; both mount real components against in-memory data.
+files). They need no Supabase session and no `.env`; both mount real components against in-memory
+data. This is the one place the harness parameters are listed. They are parsed in
+`src/pages/DevEditorPreview.tsx` and `src/dev/fixtures/{app-harness,perf-sections,page-menu-demo}.ts`.
 
-- `/dev/editor` (`DevEditorPreview.tsx`) mounts the whole editor on a sample page. Query parameters,
-  combinable:
-  - `?tab=<content|pages|sections|blog|design|analytics|settings|advanced>`, `&slug=<page>` (open a
-    sub-page in the preview), `&open=<scope>:<group id>` (pre-open a panel group),
-    `&chrome-theme=dark|light`.
-  - `?app=1` turns the sample into a festival app (menu pages, a Schedule with teams, an email
-    footer). With it: `&friday=N` adds N extra Friday sessions, `&export_bg=<url>` pre-sets the
-    Instagram export background, and any `&app_<field>=<value>` sets an `app_*` page field
-    (`true`/`false` become booleans, e.g. `&app_menu_depth=top`).
+- `/dev/editor` (`DevEditorPreview.tsx`) mounts `EditorLayout` on a sample page with an admin session
+  already set. Query parameters, combinable:
+  - `?tab=<content|pages|sections|blog|schedule|notifications|design|analytics|settings|advanced>`
+    deep-links a sidebar tab (`schedule` and `notifications` need app mode, e.g. `&app=1`).
+    `&slug=<page>` opens a sub-page in the preview, `&open=<scope>:<group id>` pre-opens one
+    `PanelList` group (e.g. `?open=personalise:Main hero section`), `&chrome-theme=dark|light`
+    previews the chrome dark toggle.
+  - `?app=1` turns the sample into a festival app (menu pages, a Workshops page with a Schedule,
+    teams, an email footer), e.g. `?app=1&tab=schedule&slug=workshops`. With it: `&friday=N` adds N
+    extra Friday sessions (stress test), `&export_bg=<url>` pre-sets the Instagram export background,
+    `&lang=es` sets the site language (the built-in app chrome is translated), `&dark=1` applies a
+    dark festival theme, and any `&app_<field>=<value>` sets an `app_*` page field (`true`/`false`
+    become booleans, e.g. `&app_menu_depth=top`).
   - `?notifications=1` (with `?app=1`) switches the Notifications plugin on against a fake festival
     backend, so the Notifications tab and the wristband code lists work end to end.
   - `?pagemenu=1` adds an "Info" page with "Venue" and "FAQ" sub-pages; `?pagemenu=app` also turns
     app mode on and adds Page menu sections (use `&slug=info` to look at the sub-pages).
-  - `?page_url=<url>` replaces the sample with a page export (a JSON under the ignored `.context/`
-    folder is served at `/.context/<file>`), to check a change against real data.
-  - Perf and embed knobs: `?gallery=600` (`&layout=masonry|grid|justified|strip`,
-    `&fit=contain|cover`), `?tickettailor=1` (`&tt_url=<tickettailor URL>`).
+  - `?page_url=<url>` replaces the sample with a page export (`{ page }` JSON as downloaded from the
+    editor, or a bare page). A JSON under the ignored `.context/` folder is served at
+    `/.context/<file>`, to check a change against real data, e.g.
+    `?app=1&tab=schedule&slug=workshops&page_url=/.context/bachata-beyond.json`.
+  - Perf and embed knobs: `?gallery=N` injects a large enhanced-gallery section
+    (`&layout=masonry|grid|justified|strip`, `&fit=contain|cover`), `?tickettailor=1` a below-the-fold
+    TicketTailor section (`&tt_url=<TicketTailor URL>`).
 - `/dev/manage` (`DevManagePreview.tsx`) mounts the published app's management screen (`ManageApp`)
   against a fake festival project. Any emailed code signs in, and you type the wristband code in the
   "Or type the wristband code" box instead of using a camera.
@@ -162,29 +171,15 @@ static-export code all consume it.
 
 ## Verify a UI change visually
 
-Use the dev-only harness instead of standing up the full local stack when you just need to look at
-editor chrome. `src/pages/DevEditorPreview.tsx` mounts `EditorLayout` against an in-memory sample
-page with an admin session already set — no Supabase and no auth required for this route.
+Use the dev-only harness (see "Dev harness" above for every URL parameter) instead of standing up
+the full local stack when you just need to look at editor chrome.
 
 ```bash
 npm run dev   # Express + Vite on http://localhost:8080; no Supabase/.env needed for /dev/editor
 ```
 
 Open `http://localhost:8080/dev/editor?tab=design&chrome-theme=dark` and screenshot it with the
-chrome-devtools tools. Query params (read the file for the exact list):
-
-- `?tab=<content|pages|sections|blog|schedule|notifications|design|analytics|settings|advanced>` — deep-link a sidebar tab (`schedule`/`notifications` need app mode, e.g. `&app=1`)
-- `?chrome-theme=dark|light` — preview the chrome dark/light toggle
-- `?open=<scope>:<groupId>` — pre-open one `PanelList` group, e.g. `?open=personalise:Main hero section`
-- `?gallery=N&layout=&fit=` — inject a large enhanced-gallery section to eyeball progressive loading
-- `?tickettailor=1` — inject a below-the-fold TicketTailor section (override with `&tt_url=`)
-- `?app=1&tab=schedule&slug=workshops` — the festival-app sample (menu pages, Workshops page with a
-  Schedule, teams); `&friday=N` adds N stress sessions, `&export_bg=<url>` pre-sets the Instagram
-  export background; `&lang=es` sets the site language (the built-in app chrome is translated); `&dark=1` a dark theme
-- `?page_url=<url>` — replace the sample with a real page export (`{ page }` JSON as downloaded from
-  the editor, or a bare page). Drop the file under git-ignored `.context/` — Vite serves it at
-  `/.context/<file>` — to check a change against real festival data, e.g.
-  `?app=1&tab=schedule&slug=workshops&page_url=/.context/bachata-beyond.json`
+chrome-devtools tools.
 
 The sample page is intentionally Forest-green themed but keeps a stale blue `color_glow`, so any
 accidental fallback to a default/blue token is immediately visible as a color that doesn't belong.
@@ -406,6 +401,9 @@ published app reports `outdated`, or `setup.sql` silently differs from what the 
   `main`/`prod` pushes in the `lint` job, not on pull requests. Fix findings by deleting the code. If a
   symbol is deliberately kept (documented API surface), tag its JSDoc `@public`; an unavoidable false
   positive (a package used only by a config file) goes in `ignoreDependencies`.
+  Only the generated `server/worker/templates/server/**` modules (copied verbatim into exports) are exempt
+  from unused-file checks, and unused exported types are reported everywhere except `src/components`,
+  `src/store` and `src/types` (`ignoreIssues` in `knip.json`).
 - Dependencies are pinned exactly. Do not import a package that is only present transitively; add it to
   `package.json` (that is how `esbuild` and `@hocuspocus/common` were fixed).
 - One-off scripts (data migrations, incident recoveries) move to `scripts/archive/<yyyy-mm>-<name>/` in

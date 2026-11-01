@@ -18,9 +18,6 @@ export interface DiskFile {
   size: number;
 }
 
-/** Union type — text files stay in memory, media files live on disk */
-export type OutputFile = InMemoryFile | DiskFile;
-
 /** Mapping of a media URL to its local filename and paths */
 export interface MediaMapping {
   originalUrl: string;

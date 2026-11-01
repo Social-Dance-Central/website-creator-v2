@@ -23,7 +23,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-__snapshots__/server.default.js.txt was generated from main's single express-server.mjs before the split into server/*.mjs. A deliberate change to what customer sites run re-records it with `-u`; review that diff as the diff of every export's server.js.
+__snapshots__/server.default.js.txt was generated from the single pre-split express-server.mjs template (now templates/server/*.mjs). A deliberate change to what customer sites run re-records it with `-u`; review that diff as the diff of every export's server.js.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

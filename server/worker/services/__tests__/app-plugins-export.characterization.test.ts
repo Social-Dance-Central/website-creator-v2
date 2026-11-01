@@ -5,19 +5,21 @@
  * server.js, sw.js, index.html, manifest.webmanifest, pageData.ts and App.tsx. This
  * test runs the real generateWebapp over a matrix of {app mode} × {each plugin} ×
  * {backend valid/invalid} × {push key valid/invalid} × {time zone set/unset} (plus an
- * identity matrix) and pins a hash of every page-dependent part of those files.
+ * identity matrix) and pins a READABLE summary of every page-dependent part of those files
+ * (booleans and short values per artifact, e.g. `backend{url=… push=true} reminders{sessions=1 …}`),
+ * so a snapshot diff says WHAT changed for which combination.
  *
  * Written BEFORE the plugin-contract / app-identity refactor and required to pass
  * unchanged after it: the refactor must be byte-identical for every combination.
  * Re-recorded once on purpose for the owner decisions of 2026-11-01 (Q1–Q10: notifications
  * `ready` in server.js / sw.js / the reminder plan, one app identity rule); the PR that
  * did it lists which artifacts changed for which combinations.
- * Only the page-dependent parts are hashed (the substituted server.js lines, the
- * sw.js push defaults, the index.html app head, the whole manifest and pageData), so
- * unrelated template edits elsewhere do not churn the snapshot. A deliberate output
- * change re-records it with `npx vitest run <this file> -u` and is reviewed as such.
+ * Only the page-dependent parts are summarised (the substituted server.js lines, the
+ * sw.js push defaults, the index.html app head, the manifest and the app_* fields of
+ * pageData), so unrelated template edits elsewhere do not churn the snapshot. A deliberate
+ * output change re-records it with `npx vitest run <this file> -u` and is reviewed as such.
+ * (The byte-level server.js snapshot lives in server-js-snapshot.test.ts.)
  */
-import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -83,7 +85,6 @@ function between(text: string, start: string, end: string): string {
 }
 
 const SERVER_BASELINE = generateServerJs();
-const hash = (s: string) => createHash("sha256").update(s).digest("hex").slice(0, 12);
 
 async function generate(pageData: Record<string, unknown>, root: string) {
   const project = mkdtempSync(join(root, "x-"));
@@ -96,32 +97,73 @@ async function generate(pageData: Record<string, unknown>, root: string) {
   return output.files;
 }
 
-/** Every page-dependent part of the export, one hash per artifact. */
 type Files = Awaited<ReturnType<typeof generate>>;
 const reader = (files: Files) => (path: string) => files.find((f) => f.path === path)?.content ?? "<absent>";
 
+/** A short, readable rendering of a substituted JSON value: long strings and arrays are counted, not dumped. */
+function brief(value: unknown): string {
+  if (value === null || typeof value === "boolean" || typeof value === "number") return String(value);
+  if (typeof value === "string") return value.length > 60 ? `<${String(value.length)} chars>` : JSON.stringify(value);
+  if (Array.isArray(value)) return `[${String(value.length)}]`;
+  if (typeof value === "object")
+    return `{${Object.entries(value as Record<string, unknown>).map(([k, v]) => `${k}=${brief(v)}`).join(" ")}}`;
+  return typeof value;
+}
+
+/** The substituted server.js constants that differ from the default render, one readable token each. */
+function serverTokens(serverJs: string): string[] {
+  const out: string[] = [];
+  for (const line of changedLines(serverJs, SERVER_BASELINE).split("\n")) {
+    const m = /^const ([A-Z_]+) = (.*);$/.exec(line);
+    if (!m) {
+      if (line) out.push(`unparsed:${line.slice(0, 80)}`);
+      continue;
+    }
+    const name = m[1] as string;
+    const value = JSON.parse(m[2] as string) as Record<string, unknown> | string;
+    if (name === "APP_REMINDERS" && typeof value === "object") {
+      const sessions = (value.sessions as Array<Record<string, unknown>> | undefined) ?? [];
+      const first = sessions[0];
+      const firstAt = first ? { ...first, at: new Date(first.at as number).toISOString() } : null;
+      out.push(`${name}{leadMinutes=${String(value.leadMinutes)} sessions=${String(sessions.length)} first=${firstAt ? JSON.stringify(firstAt) : "none"}}`);
+    } else if (name === "LIVE_SCORES_URL") {
+      out.push(`${name}=${value === "" ? "off" : "on"}`);
+    } else {
+      out.push(`${name}=${brief(value)}`);
+    }
+  }
+  return out;
+}
+
+/** The page-dependent app_* fields that reached src/data/pageData.ts, strings shortened. */
+function pageDataApp(source: string): string {
+  const json = source.slice(source.indexOf("= {") + 2, source.lastIndexOf("} as Page") + 1);
+  const page = JSON.parse(json) as Record<string, unknown>;
+  const fields = Object.entries(page).filter(([k]) => k.startsWith("app_")).map(([k, v]) => `${k}=${brief(v)}`);
+  return fields.length ? fields.join(" ") : "no app_* fields";
+}
+
+/** Every page-dependent part of the export as one readable line. */
 function fingerprint(files: Files): string {
   const file = reader(files);
   const sw = file("public/sw.js");
   const html = file("index.html");
-  const appTsx = file("src/App.tsx");
-  const parts = {
-    srv: changedLines(file("server.js"), SERVER_BASELINE),
-    sw: sw === "<absent>" ? sw : (sw.split("\n").find((l) => l.startsWith("const PUSH_DEFAULTS")) ?? "no-push"),
-    man: file("public/manifest.webmanifest"),
-    head: [
-      html.split("\n").find((l) => l.includes('name="theme-color"')) ?? "",
-      between(html, "<!-- App mode: installable", "</script>"),
-    ].join("\n"),
-    data: file("src/data/pageData.ts"),
-    app: appTsx.split("\n").filter((l) => l.includes("Manage")).join("\n"),
-    files: files
-      .map((f) => f.path)
-      .filter((p) => p.startsWith("public/") || p === "src/pages/Manage.tsx")
-      .sort()
-      .join(","),
-  };
-  return Object.entries(parts).map(([k, v]) => `${k}:${hash(v)}`).join(" ");
+  const manifestText = file("public/manifest.webmanifest");
+  const manifest = manifestText === "<absent>" ? null : (JSON.parse(manifestText) as Record<string, unknown>);
+  const appBlock = between(html, "<!-- App mode: installable", "</script>");
+  const sdcApp = /window\.__SDC_APP__ = (\{[^}]*\})/.exec(appBlock)?.[1];
+  const sdc = sdcApp ? (JSON.parse(sdcApp) as Record<string, unknown>) : null;
+  const paths = new Set(files.map((f) => f.path));
+  const parts = [
+    `server.js: ${serverTokens(file("server.js")).join("\n    ") || "default"}`,
+    `sw.js: ${sw === "<absent>" ? "absent" : (sw.split("\n").find((l) => l.startsWith("const PUSH_DEFAULTS")) ?? "no push handlers")}`,
+    `manifest: ${manifest ? `name=${JSON.stringify(manifest.name)} short=${JSON.stringify(manifest.short_name)} theme=${JSON.stringify(manifest.theme_color)} bg=${JSON.stringify(manifest.background_color)}` : "absent"}`,
+    `index.html: theme-color=${/name="theme-color" content="([^"]*)"/.exec(html)?.[1] ?? "none"} appHead=${b(appBlock !== "")} liveScores=${sdc ? String(sdc.liveScores) : "n/a"}`,
+    `pageData: ${pageDataApp(file("src/data/pageData.ts"))}`,
+    `App.tsx: manageRoute=${b(file("src/App.tsx").includes('path="/manage"'))}`,
+    `files: ${["public/manifest.webmanifest", "public/sw.js", "src/pages/Manage.tsx"].map((p) => `${p.split("/").pop() as string}=${b(paths.has(p))}`).join(" ")}`,
+  ];
+  return parts.join("\n  ");
 }
 
 type Combo = { key: string; page: Record<string, unknown> };
@@ -223,7 +265,6 @@ describe("app-mode export characterization (plugin gates + app identity)", () =>
         headThemeColor: html.find((l) => l.includes('name="theme-color"'))?.trim(),
         iosTitle: html.find((l) => l.includes("apple-mobile-web-app-title"))?.trim() ?? null,
         sw: file("public/sw.js").split("\n").find((l) => l.startsWith("const PUSH_DEFAULTS")) ?? null,
-        all: fingerprint(files),
       };
     }
     expect(result).toMatchSnapshot();

@@ -27,7 +27,7 @@
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Import-free and export-safe. The exported server.js carries a copy of normalizeWristbandId (express-server.mjs WRISTBAND_PROFILE block) and supabase-app/migrations/0002 a regex check; the test suite proves the server copy agrees. Uppercase QR text keeps the code in QR alphanumeric mode (smaller, faster scans).
+Import-free and export-safe. The exported server.js carries a copy of normalizeWristbandId (templates/server/wristband-profile.mjs) and supabase-app/migrations/0002 a regex check; the test suite proves the server copy agrees. Uppercase QR text keeps the code in QR alphanumeric mode (smaller, faster scans).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "2676396e1c52",
+  "reviewed_hash": "aac567682f6e",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -108,10 +108,6 @@
       "purpose": "Pre-generated package.json string (exported constant).",
       "confidence": "verified"
     },
-    "POSTCSS_CONFIG": {
-      "purpose": "postcss.config template string (exported constant).",
-      "confidence": "verified"
-    },
     "PRERENDER_MJS": {
       "purpose": "prerender.mjs template — post-build ESM script that installs jsdom globals, imports the SSR bundle, and for each route splices the body into #root (ROOT_RE), the per-route <head> into the <!--ROUTE_HEAD:START/END--> markers (HEAD_RE), and rewrites <html lang> (HTML_LANG_RE); a route that throws falls back to the untouched home shell (exported constant).",
       "confidence": "verified"
@@ -126,10 +122,6 @@
     },
     "SITE_CONFIG": {
       "purpose": "site-config.ts template — getSiteBaseUrl/getAbsoluteUrl/hasConfiguredBaseUrl (exported constant).",
-      "confidence": "verified"
-    },
-    "TAILWIND_CONFIG": {
-      "purpose": "tailwind.config template string with shadcn color tokens (exported constant).",
       "confidence": "verified"
     },
     "toCssColor": {
@@ -159,7 +151,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="2676396e1c52" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="aac567682f6e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

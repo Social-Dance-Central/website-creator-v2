@@ -1,4 +1,9 @@
-@import "tailwindcss";
+/* Scan only the app's own sources. Tailwind v4 otherwise auto-detects every non-ignored file in
+   the repo, including docs/** (the graph's .prompt.md prose), which adds junk classes and a
+   permanent "Found 1 warning while optimizing generated CSS" build warning. The exported site's
+   markup in server/worker/templates/** is styled by its own build, not this stylesheet. */
+@import "tailwindcss" source("./");
+@source "../index.html";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
