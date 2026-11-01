@@ -75,10 +75,11 @@ export const EXPORT_MANIFEST = {
   rootSchemaFiles: ["src/schemas/button.ts"] as readonly string[],
   // app-plugins / app-identity: the plugin contract and app identity public code reads
   // (app-config.ts); app-identity imports css-color + plain-text relatively, and
-  // rich-text.ts re-exports plain-text.
+  // rich-text.ts re-exports plain-text. app-backend: the one backend / push-key
+  // validator the published app's client checks with (organizer-api.ts, app-config.ts).
   sharedRegistryFiles: [
     "color-tokens.ts", "image-variants.ts", "session-reminders.ts",
-    "app-plugins.ts", "app-identity.ts", "css-color.ts", "plain-text.ts",
+    "app-plugins.ts", "app-identity.ts", "css-color.ts", "plain-text.ts", "app-backend.ts",
   ] as readonly string[],
   /**
    * Empty today: the two swapped hooks (useFormSubmit, use-mobile) and the whole

@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/public/__tests__/app-config.characterization.test.ts",
-  "purpose": "Characterization snapshot (recorded before the Wave 1.1/1.2 refactor) of resolveAppConfig's plugin flags and enabledPlugins over the plugin × backend × push key × time zone matrix, and of the in-app identity fields.",
+  "purpose": "Characterization snapshot (Wave 1.1/1.2; re-recorded once for the 2026-11-01 owner decisions) of resolveAppConfig's plugin flags and enabledPlugins over the plugin × backend × push key × time zone matrix, and of the in-app identity.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

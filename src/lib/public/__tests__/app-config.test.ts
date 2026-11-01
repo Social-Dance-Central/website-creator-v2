@@ -22,6 +22,24 @@ describe("resolveAppConfig", () => {
     expect(resolveAppConfig({ ...live, app_notifications: false }).reminders).toBe(false);
   });
 
+  it("goes live with Notifications only with a valid backend and a valid VAPID key (one validator, Q4/Q5)", () => {
+    const live = page({
+      app_mode: true,
+      app_notifications: true,
+      app_wristbands: true,
+      app_backend_url: "https://abcdefghijklmnopqrst.supabase.co",
+      app_backend_anon_key: "sb_publishable_abc",
+      app_push_public_key: "B" + "A".repeat(86),
+    });
+    expect(resolveAppConfig(live)).toMatchObject({ notifications: true, wristbands: true });
+    // Right length and leading "B", but not an uncompressed P-256 point (first byte 0x05): the old regex let it through.
+    const notAPoint = "BQ" + "A".repeat(85);
+    expect(resolveAppConfig({ ...live, app_push_public_key: notAPoint })).toMatchObject({ notifications: false, pushPublicKey: "", wristbands: true });
+    // A present but malformed backend: no backend, so neither backend plugin is live.
+    expect(resolveAppConfig({ ...live, app_backend_url: "https://example.com/" })).toMatchObject({ backend: null, notifications: false, wristbands: false });
+    expect(resolveAppConfig({ ...live, app_backend_anon_key: "sb_secret_abc" })).toMatchObject({ backend: null, notifications: false, wristbands: false });
+  });
+
   it("is disabled unless app_mode is exactly true", () => {
     expect(resolveAppConfig(page()).enabled).toBe(false);
     expect(resolveAppConfig(page({ app_mode: true })).enabled).toBe(true);
@@ -37,7 +55,7 @@ describe("resolveAppConfig", () => {
       footerStyle: "compact",
       titleGlow: false,
       name: "Bachata Beyond 2026",
-      shortName: "Bachata Beyo",
+      shortName: "Bachata Beyond 2026",
       themeColor: "#080B17",
     });
     expect(app.icon).toBeUndefined();

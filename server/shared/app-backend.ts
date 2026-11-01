@@ -10,8 +10,10 @@
  * (`app_backend_url`, `app_backend_anon_key`, `app_push_public_key`); secrets (the
  * project's service key, the VAPID private key) live solely as env vars on the
  * published app's own Railway service. These helpers decide what counts as a valid
- * public value, for the editor UI (Admin → App backend) and for the export, which
- * bakes only values that pass here into the published server.js.
+ * public value, for the editor UI (Admin → App backend), for the export, which
+ * bakes only values that pass here into the published server.js, and for the
+ * published app's client, which goes live with a backend / push key only when it
+ * passes here too (one rule everywhere).
  *
  * Browser-safe on purpose (no Node globals, no imports): it is on the eslint
  * allow-list of `@shared/*` modules the client may import. The app-project schema
@@ -150,9 +152,12 @@ export function base64UrlToBytes(value: string): Uint8Array | null {
 
 /**
  * A VAPID public key as the `web-push` library and PushManager expect it: an
- * uncompressed P-256 point (65 bytes, leading 0x04), base64url without padding.
+ * uncompressed P-256 point (65 bytes, leading 0x04), base64url without padding
+ * (surrounding whitespace is ignored; callers use the trimmed value). The ONE push-key
+ * check: the published app (resolveAppConfig), the editor and the export all use it.
  */
-export function isVapidPublicKey(raw: string): boolean {
+export function isVapidPublicKey(raw: unknown): raw is string {
+  if (typeof raw !== "string") return false;
   const bytes = base64UrlToBytes(raw.trim());
   return bytes !== null && bytes.length === 65 && bytes[0] === 0x04;
 }
@@ -182,6 +187,12 @@ export interface AppBackendPublicConfig {
  * Resolve the page's public app-backend settings into what an export may bake.
  * Returns null unless the URL and anon key are both valid; a malformed push key
  * is dropped (""), never baked. Never returns a secret-shaped key.
+ *
+ * The ONE backend-config check: the export (pageData + server.js), the editor and the
+ * published app's client (organizer-api.ts `appBackendFromPage`, which feeds
+ * resolveAppConfig and the attendee / organizer APIs) all call it. `allowLocalDev`
+ * (the local Supabase CLI gateway) only outside production: a non-production worker,
+ * and in the browser only a Vite dev build (`import.meta.env.DEV`).
  */
 export function resolveAppBackendConfig(
   page: { app_backend_url?: unknown; app_backend_anon_key?: unknown; app_push_public_key?: unknown },

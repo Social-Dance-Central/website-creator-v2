@@ -19,7 +19,7 @@ describe("pwa-assets", () => {
   it("resolves names and colours with fallbacks", () => {
     expect(resolvePwaConfig({ title: "<b>Bachata</b> Beyond 2026", color_background: "#080B17" })).toEqual({
       name: "Bachata Beyond 2026",
-      shortName: "Bachata Beyo",
+      shortName: "Bachata Beyond 2026",
       themeColor: "#080B17",
       backgroundColor: "#080B17",
       splashColor: "#080B17",
@@ -50,16 +50,18 @@ describe("pwa-assets", () => {
     expect(sw).toContain('request.mode === "navigate"');
   });
 
-  it("adds push handlers only for the Notifications plugin", async () => {
+  it("adds push handlers only when the Notifications plugin is ready", async () => {
     expect(buildServiceWorker("v")).not.toContain('addEventListener("push"');
     const sw = buildServiceWorker("v", { appName: "BB26", icon: "/app-icons/icon-192.png" });
     expect(sw).toContain('addEventListener("push"');
     expect(sw).toContain('addEventListener("notificationclick"');
     expect(sw).toContain('"title":"BB26"');
-    const off = await buildPwaFiles({ ...ctx, version: "v", pageData: { app_mode: true, title: "x", color_background: "#000" } });
-    expect(off.files.find((f) => f.path === "public/sw.js")?.content).not.toContain('addEventListener("push"');
-    const on = await buildPwaFiles({ ...ctx, version: "v", pageData: { app_mode: true, app_notifications: true, title: "x", color_background: "#000" } });
-    expect(on.files.find((f) => f.path === "public/sw.js")?.content).toContain('addEventListener("push"');
+    const pageData = { app_mode: true, app_notifications: true, title: "x", color_background: "#000" };
+    const swOf = (files: { path: string; content: string }[]) => files.find((f) => f.path === "public/sw.js")?.content;
+    // The switch alone is not enough (Q2): without `ready` (a valid backend and push key) no push handlers.
+    expect(swOf((await buildPwaFiles({ ...ctx, version: "v", pageData })).files)).not.toContain('addEventListener("push"');
+    expect(swOf((await buildPwaFiles({ ...ctx, version: "v", pageData, notificationsReady: false })).files)).not.toContain('addEventListener("push"');
+    expect(swOf((await buildPwaFiles({ ...ctx, version: "v", pageData, notificationsReady: true })).files)).toContain('addEventListener("push"');
   });
 
   describe("push handlers", () => {

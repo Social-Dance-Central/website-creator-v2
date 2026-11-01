@@ -12,7 +12,8 @@
  * time-zone math out of server.js and in one tested module.
  *
  * Reminders are OFF (empty plan) unless the page is an app with the Notifications
- * plugin, the My schedule plugin (bookmarks) and a valid time zone. A session is
+ * plugin and the My schedule plugin (bookmarks) `ready` — a valid app backend and push
+ * key included — and a valid time zone (`remindersReady`, the app's own rule). A session is
  * skipped without a start time, a day with a date, a valid bookmark key, or a page it
  * renders on. Mirrors the public model in `src/lib/public/schedule.ts` (`toSchedule`'s
  * positional ids, `sessionPlace`) — the worker never imports the client tree.
@@ -20,10 +21,11 @@
 import {
   REMINDER_LEAD_MINUTES,
   bookmarkKey,
-  isValidTimeZone,
+  remindersReady,
   sessionStartInstant,
 } from "../../shared/session-reminders.js";
-import { isPluginEnabled } from "../../shared/app-plugins.js";
+import { resolveAppPlugins, type AppPluginContext } from "../../shared/app-plugins.js";
+import { resolveAppIdentity } from "../../shared/app-identity.js";
 
 /** One remindable session, as server.js reads it. */
 export interface ReminderEntry {
@@ -100,25 +102,23 @@ function sectionPath(section: Rec, byId: Map<string, Rec>): string | null {
 }
 
 /**
- * Whether the page publishes reminders at all (see the file header): the Notifications
- * and My schedule plugins `enabled` (server/shared/app-plugins.ts) and a valid time
- * zone. The backend is checked by the caller (webapp-generator only builds a plan with
- * a valid one); the push key is NOT — the client's `resolveAppConfig().reminders` also
- * requires it (an open owner question, kept as-is by the plugin-contract refactor).
+ * Whether the page publishes reminders at all (see the file header): `remindersReady`
+ * (@shared/session-reminders) over the plugin contract's `ready` levels, given the
+ * export's validated app backend / push key (`ctx`, the generator's one plugin context)
+ * — the same rule as the app's `resolveAppConfig().reminders`.
  */
-export function remindersEnabled(page: Rec): boolean {
-  return isPluginEnabled(page, "notifications")
-    && isPluginEnabled(page, "my_schedule")
-    && isValidTimeZone(page.app_timezone);
+export function remindersEnabled(page: Rec, ctx: AppPluginContext): boolean {
+  return remindersReady(resolveAppPlugins(page, ctx), page.app_timezone);
 }
 
 /** Every remindable session of the page, soonest first; empty when reminders are off. */
-export function buildReminderPlan(page: Rec): ReminderPlan {
+export function buildReminderPlan(page: Rec, ctx: AppPluginContext): ReminderPlan {
   const plan: ReminderPlan = { leadMinutes: REMINDER_LEAD_MINUTES, sessions: [] };
-  if (!remindersEnabled(page)) return plan;
+  if (!remindersEnabled(page, ctx)) return plan;
   const timeZone = str(page.app_timezone);
   const template = startsAtTemplate(trimmed(page.default_language) || undefined);
-  const fallbackTitle = trimmed(page.app_name) || trimmed(page.title) || "Schedule";
+  // A session without a title is reminded under the app's name (the one identity rule).
+  const fallbackTitle = resolveAppIdentity(page).name;
   const sections = (Array.isArray(page.sections) ? page.sections : []).filter(isRecord);
   const byId = new Map(sections.map((s) => [trimmed(s.id), s]));
 

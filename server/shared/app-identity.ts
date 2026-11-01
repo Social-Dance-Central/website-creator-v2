@@ -1,28 +1,32 @@
 /**
  * @file app-identity.ts
  * @description The installed app's identity — name, short name, colours, icon —
- * resolved ONCE for every surface that shows it:
- *  - `inApp`    → resolveAppConfig (src/lib/public/app-config.ts): the app's own UI
- *                 (header title, notifications, share eyebrow, install banner) and the
- *                 editor's App settings placeholders / colour-picker defaults;
- *  - `manifest` → resolvePwaConfig (server/worker/services/pwa-assets.ts):
- *                 manifest.webmanifest, the icons' fill and the sw.js push title;
- *  - `head`     → generateIndexHtml (server/worker/templates/scaffold.ts): the
- *                 `theme-color` meta and iOS `apple-mobile-web-app-title`.
+ * resolved ONCE, by ONE rule, for every surface that shows it:
+ *  - resolveAppConfig (src/lib/public/app-config.ts): the app's own UI (header title,
+ *    notifications, share eyebrow, install banner) and the editor's App settings
+ *    placeholders / colour-picker defaults;
+ *  - resolvePwaConfig (server/worker/services/pwa-assets.ts): manifest.webmanifest,
+ *    the icons' fill and the sw.js push title;
+ *  - generateIndexHtml (server/worker/templates/scaffold.ts): the app-mode
+ *    `theme-color` meta and the iOS `apple-mobile-web-app-title`;
+ *  - profilePageConfig (scaffold.ts): the wristband profile page's site name;
+ *  - buildReminderPlan (server/worker/services/reminder-plan.ts): the reminder title
+ *    of a session without one.
  *
- * The three surfaces historically used different rules and this module keeps every
- * one of them byte-identical (behaviour-preserving refactor, Wave 1.2 of the
- * 2026-10-31 quality audit). Where they disagree the difference is an explicit field,
- * not a hidden copy — each is an open owner question:
- *  - name: in-app strips markup with `toPlainText` (tags, inline markdown, entities,
- *    whitespace); the manifest strips tags only; the head uses the raw title.
- *  - short name: manifest/in-app = `app_short_name`, else the name cut to 12 chars
- *    ("Bachata Beyo"); the iOS title = `app_short_name`, else `app_name`, else the raw
- *    title — never cut, and NOT trimmed (a blank `app_name` of spaces wins over the title).
- *  - theme colour: in-app = the raw stored value (or the raw page background);
- *    manifest = `toCssColor` with the default page colour as fallback for an invalid
- *    value and `#ffffff` as the background default; head = `toCssColor` falling back
- *    to the page background (default `25 33% 95%`).
+ * The rules (owner decisions of 2026-11-01, Q7–Q10 of the Wave 1 refactor, #624):
+ *  - Every name is PLAIN TEXT (`toPlainText`: tags, inline markdown and entities
+ *    stripped, whitespace collapsed) and trimmed; a value that is blank after that is
+ *    ignored and the next candidate is used.
+ *  - name       = `app_name` || page title || "App".
+ *  - short name = `app_short_name` || name — never cut (the manifest `short_name`,
+ *    the iOS home-screen title and the in-app short name are the same string).
+ *  - Colours go through `toCssColor` (a safe CSS colour or nothing; a legacy bare
+ *    HSL triplet becomes `hsl(…)`); "page background" = the validated
+ *    `color_background`:
+ *      theme colour  = `app_theme_color`  || page background || `hsl(25 33% 95%)`
+ *                      (the editor's default page background);
+ *      splash colour = `app_splash_color` || page background || `#ffffff`;
+ *      icon fill     = page background || `#ffffff`.
  *
  * Pure and browser-safe (the editor and exported sites ship it, see
  * EXPORT_MANIFEST.sharedRegistryFiles).
@@ -43,85 +47,44 @@ export interface AppIdentityPage {
 }
 
 export interface AppIdentity {
-  /** The app's own UI and the editor (resolveAppConfig). */
-  inApp: {
-    /** `app_name`, else the title as plain text, else "App". */
-    name: string;
-    /** `app_short_name`, else `name` cut to 12 characters. */
-    shortName: string;
-    /** `app_icon`, trimmed; undefined when blank. */
-    icon?: string;
-    /** Raw stored `app_theme_color` (trimmed), else the raw page background; the editor's colour-picker default. */
-    themeColor?: string;
-    /** Raw stored `app_splash_color` (trimmed), else the raw page background. */
-    splashColor?: string;
-  };
-  /** manifest.webmanifest + icons + the service worker's push title (resolvePwaConfig). */
-  manifest: {
-    /** `app_name`, else the title with HTML tags stripped, else "App". */
-    name: string;
-    /** Manifest `short_name`: `app_short_name`, else `name` cut to 12 characters. */
-    shortName: string;
-    /** Manifest `theme_color`: a safe CSS colour (invalid → the default page colour), else `backgroundColor`. */
-    themeColor: string;
-    /** The page background as a safe CSS colour (default `#ffffff`): the icons' fill. */
-    backgroundColor: string;
-    /** Manifest `background_color` (launch screen): a safe CSS colour, else `backgroundColor`. */
-    splashColor: string;
-    /** The icon source: `app_icon`, else the site logo. */
-    iconRef?: string;
-  };
-  /** index.html <head> (generateIndexHtml). */
-  head: {
-    /** `<meta name="theme-color">` in app mode: safe `app_theme_color`, else the document background. */
-    themeColor: string;
-    /** `<meta name="apple-mobile-web-app-title">`: `app_short_name`, else `app_name`, else the title ("Website"); raw, uncut. */
-    iosTitle: string;
-  };
+  /** Installed-app name (manifest `name`, the in-app title, notifications): `app_name`, else the title, else "App". */
+  name: string;
+  /** Home-screen label (manifest `short_name`, iOS `apple-mobile-web-app-title`): `app_short_name`, else `name`. */
+  shortName: string;
+  /** `app_icon`, trimmed; undefined when blank. */
+  icon?: string;
+  /** The home-screen icon source: `app_icon`, else the site logo. */
+  iconRef?: string;
+  /** Browser / OS chrome colour (manifest `theme_color`, the app-mode `theme-color` meta). */
+  themeColor: string;
+  /** Launch (splash) screen (manifest `background_color`). */
+  splashColor: string;
+  /** The icons' fill (maskable safe zone, flattened iOS icon): the page background. */
+  backgroundColor: string;
 }
 
-/** Trimmed string, "" for anything else (resolveAppConfig / resolvePwaConfig reads). */
+/** The theme colour without an app theme colour or a valid page background: the editor's default page background. */
+export const DEFAULT_APP_THEME_COLOR = "hsl(25 33% 95%)";
+/** The splash colour and icon fill without a valid page background. */
+export const DEFAULT_APP_BACKGROUND_COLOR = "#ffffff";
+
+/** A name candidate as plain, trimmed text ("" for non-strings and blank values). */
+const plain = (v: unknown): string => (typeof v === "string" ? toPlainText(v) : "");
+/** A colour candidate as a safe CSS colour ("" when blank or invalid). */
+const color = (v: unknown): string => (typeof v === "string" ? toCssColor(v, "") : "");
+/** A URL candidate (icon, logo), trimmed ("" for non-strings). */
 const trimmed = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
-/** The export head's reader: strings untouched, numbers/booleans stringified, else `fallback`. */
-const headStr = (v: unknown, fallback = ""): string => {
-  if (typeof v === "string") return v;
-  if (typeof v === "number" || typeof v === "boolean") return String(v);
-  return fallback;
-};
-const stripTags = (v: string): string => v.replace(/<[^>]*>/g, "").trim();
 
 export function resolveAppIdentity(page: AppIdentityPage): AppIdentity {
-  // In-app (resolveAppConfig).
-  const name = trimmed(page.app_name) || toPlainText(typeof page.title === "string" ? page.title : "").trim() || "App";
-  const rawBackground = typeof page.color_background === "string" && page.color_background ? page.color_background : undefined;
-
-  // Manifest (resolvePwaConfig).
-  const manifestName = trimmed(page.app_name) || stripTags(trimmed(page.title)) || "App";
-  const background = toCssColor(trimmed(page.color_background), "#ffffff");
-
-  // index.html head (generateIndexHtml).
-  const headBackground = toCssColor(headStr(page.color_background, "25 33% 95%"));
-  const headTheme = headStr(page.app_theme_color);
-
+  const name = plain(page.app_name) || plain(page.title) || "App";
+  const pageBackground = color(page.color_background);
   return {
-    inApp: {
-      name,
-      shortName: trimmed(page.app_short_name) || name.slice(0, 12),
-      icon: trimmed(page.app_icon) || undefined,
-      themeColor: trimmed(page.app_theme_color) || rawBackground,
-      splashColor: trimmed(page.app_splash_color) || rawBackground,
-    },
-    manifest: {
-      name: manifestName,
-      shortName: trimmed(page.app_short_name) || manifestName.slice(0, 12),
-      themeColor: trimmed(page.app_theme_color) ? toCssColor(trimmed(page.app_theme_color)) : background,
-      backgroundColor: background,
-      splashColor: trimmed(page.app_splash_color) ? toCssColor(trimmed(page.app_splash_color), background) : background,
-      iconRef: trimmed(page.app_icon) || trimmed(page.logo) || undefined,
-    },
-    head: {
-      themeColor: headTheme ? toCssColor(headTheme, headBackground) : headBackground,
-      iosTitle: headStr(page.app_short_name) || headStr(page.app_name) || headStr(page.title, "Website"),
-    },
+    name,
+    shortName: plain(page.app_short_name) || name,
+    icon: trimmed(page.app_icon) || undefined,
+    iconRef: trimmed(page.app_icon) || trimmed(page.logo) || undefined,
+    themeColor: color(page.app_theme_color) || pageBackground || DEFAULT_APP_THEME_COLOR,
+    splashColor: color(page.app_splash_color) || pageBackground || DEFAULT_APP_BACKGROUND_COLOR,
+    backgroundColor: pageBackground || DEFAULT_APP_BACKGROUND_COLOR,
   };
 }

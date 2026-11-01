@@ -6,14 +6,22 @@
   "path": "server/worker/services/reminder-plan.ts",
   "purpose": "Builds the bookmark-reminder plan baked into server.js: each schedule session's start instant in app_timezone, localized text and same-origin page path.",
   "confidence": "docstring",
-  "reviewed_hash": "1e22fe861516",
+  "reviewed_hash": "5a33f5be5587",
   "symbols": {
+    "buildReminderPlan": {
+      "purpose": "Every remindable session (key, start instant, title, body, path), soonest first, given the generator's plugin context; empty when reminders are off.",
+      "confidence": "verified"
+    },
     "cut": {
       "purpose": "Cuts a string to N code points with a trailing ellipsis.",
       "confidence": "verified"
     },
     "isRecord": {
       "purpose": "Plain-object guard for untyped page JSON.",
+      "confidence": "verified"
+    },
+    "remindersEnabled": {
+      "purpose": "Whether the page publishes reminders: remindersReady over resolveAppPlugins(page, ctx) — Notifications + My schedule ready (backend + push key) and a valid time zone.",
       "confidence": "verified"
     },
     "routeSlug": {
@@ -35,11 +43,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/reminder-plan.ts" language="ts" blast_radius="medium" current_hash="1e22fe861516" review_status="verified">
+<file_context path="server/worker/services/reminder-plan.ts" language="ts" blast_radius="medium" current_hash="5a33f5be5587" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Called by webapp-generator.ts when the page has a valid app backend; the result goes to generateServerJs as the APP_REMINDERS marker and from there into the push dispatcher's `deps.reminders`. Computing instants at export keeps time-zone math out of server.js (one tested implementation in @shared/session-reminders).
+Called by webapp-generator.ts with its one plugin context ({backendOk, pushKeyOk} from resolveAppBackendConfig); the result goes to generateServerJs as the APP_REMINDERS marker and from there into the push dispatcher's `deps.reminders`. Computing instants at export keeps time-zone math out of server.js (one tested implementation in @shared/session-reminders).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -53,17 +61,19 @@ Called by webapp-generator.ts when the page has a valid app backend; the result 
 - [fn] itemId — toSchedule's ids: the stored id, else positional (`session-3`). [docstring]
 - [fn] routeSlug — The page slug a route-owning, shown section serves (mirror of PAGE_SLUG_PATTERN), else null. [verified]
 - [fn] sectionPath — The path a section renders on: its own page, its parent page, or the main page; null = nowhere. [docstring]
-- [fn] remindersEnabled (exported) — Whether the page publishes reminders at all (see the file header): the Notifications and My schedule plugins `enabled` (server/shared/app-plugins.ts) and a valid time zone. [docstring]
-- [fn] buildReminderPlan (exported) — Every remindable session of the page, soonest first; empty when reminders are off. [docstring]
+- [fn] remindersEnabled (exported) — Whether the page publishes reminders: remindersReady over resolveAppPlugins(page, ctx) — Notifications + My schedule ready (backend + push key) and a valid time zone. [verified]
+- [fn] buildReminderPlan (exported) — Every remindable session (key, start instant, title, body, path), soonest first, given the generator's plugin context; empty when reminders are off. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> server/shared/app-plugins.ts::isPluginEnabled (calls, medium)
+- -> server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
+- -> server/shared/app-plugins.ts::resolveAppPlugins (calls, medium)
 - -> server/shared/session-reminders.ts::bookmarkKey (calls, medium)
-- -> server/shared/session-reminders.ts::isValidTimeZone (calls, medium)
+- -> server/shared/session-reminders.ts::remindersReady (calls, medium)
 - -> server/shared/session-reminders.ts::sessionStartInstant (calls, medium)
+- -> server/shared/app-identity.ts (imports, medium)
 - -> server/shared/app-plugins.ts (imports, medium)
 - -> server/shared/session-reminders.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -86,10 +96,10 @@ Called by webapp-generator.ts when the page has a valid app backend; the result 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Off (empty plan) unless the Notifications and My schedule plugins are `enabled` (isPluginEnabled, server/shared/app-plugins.ts) and app_timezone is valid; webapp-generator only builds a plan with a valid backend. Unlike resolveAppConfig().reminders on the client it does not require a push key (open owner question).
+- Off (empty plan) unless `remindersReady` (@shared/session-reminders): Notifications and My schedule `ready` — a valid backend AND push key — and a valid app_timezone. Same gate as resolveAppConfig().reminders (owner decision 2026-11-01, Q3).
 - Mirrors toSchedule's positional ids (`session-<i>`, `day-<i>`, `room-<i>`) and sessionPlace (location → room name → all-rooms label, default "Main Room").
 - Keys are `<section id>/<session id>` (bookmarkKey); sessions without a key, a start time or a dated day are skipped.
-- Text: title = session title (≤120 chars) or the app name; body = localized "Starts at {time}" + " · place" (≤80 chars); languages mirror the Notifications ui-strings set with t()'s fallback.
+- Text: title = session title (≤120 chars) or the app's name (resolveAppIdentity: app_name || plain-text title || "App"); body = localized "Starts at {time}" + " · place" (≤80 chars); languages mirror the Notifications ui-strings set with t()'s fallback.
 - Bounded to 2000 sessions, soonest first.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
@@ -104,6 +114,7 @@ Called by webapp-generator.ts when the page has a valid app backend; the result 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/worker/services/__tests__/reminder-plan.test.ts
+- src/lib/public/__tests__/app-identity-parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

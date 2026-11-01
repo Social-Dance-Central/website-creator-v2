@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "6e97a69387cf",
+  "reviewed_hash": "722d65502779",
   "symbols": {
     "SectionPagePreview": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="6e97a69387cf" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="722d65502779" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -107,7 +107,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - `buildThemeVars` is applied by the shared `PageChrome`, so the home and sub-page shells cannot drift on CSS custom properties.
 - `PreviewNavProvider` is wrapped with `value={onPreviewNavigate ?? null}` (no `isPreview` guard), unlike `PublicLanding` which passes `isPreview ? onPreviewNavigate : null`. This means sub-page preview nav is always wired if the prop is provided.
 - `PublicLanguageProvider` is wired at the root, feeding `usePublicLanguageCode()` for UI-chrome translation (e.g. pricing "Most Popular" badge, period labels) in all descendant section components.
-- Sets the sub-page's SEO <head> via `useDocumentHead` using `subPageHeadFields(page, mainSection)` (`page` is already language-resolved). This is the ONLY place the exported/published sub-page head is set. Guarded with `enabled: !isPreview` so it never mutates the editor's own document (preview renders via createPortal into an iframe, so `document` is the parent editor doc).
+- Sets the sub-page's SEO <head> via `useDocumentHead` using `subPageHeadFields(page, mainSection)` (`page` is already language-resolved). This is the ONLY place the exported/published sub-page head is set. Guarded with `enabled: !isPreview` so it never mutates the editor's own document (preview renders via createPortal into an iframe, so `document` is the parent editor doc). In app mode the theme-color is the app's theme colour (resolveAppConfig → @shared/app-identity), as in the exported head and manifest; websites keep the page background.
 - Emits Schema.org JSON-LD via `useSchemaOrg` with the same `enabled: !isPreview` guard as PublicLanding — a single `[data-schema-org]` script tag, so it cannot duplicate the one baked at prerender.
 - Calls `useHashScroll(!isPreview && !!mainSection)` so `/slug#section-<id>` deep links (emitted by `section-navigation`) land on the section. Never inside the preview iframe, where `window.location` belongs to the editor.
 - Per-page `hide_nav` / `hide_footer` (campaign landings) come from the `metadata` anchor's `content` bag, honored only when the anchor is a metadata node; they gate the `<NavigationHeader>` / `<FooterSection>` render. PublicLanding is exempt (Main is a virtual node with no metadata section).

@@ -1713,13 +1713,13 @@ describe("generateIndexHtml — app mode (installable app)", () => {
     const html = generateIndexHtml({
       title: "Bachata Beyond 2026",
       app_mode: true,
-      app_short_name: "BB <26>",
+      app_short_name: "B&B \"26\"",
       app_theme_color: "#080B17",
       color_background: "#ffffff",
     });
     expect(html).toContain('<link rel="manifest" href="/manifest.webmanifest" />');
     expect(html).toContain('<meta name="apple-mobile-web-app-capable" content="yes" />');
-    expect(html).toContain('<meta name="apple-mobile-web-app-title" content="BB &lt;26&gt;" />');
+    expect(html).toContain('<meta name="apple-mobile-web-app-title" content="B&amp;B &quot;26&quot;" />');
     expect(html).toContain('<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />');
     // iOS reads the touch icon before the manifest.
     expect(html.indexOf("apple-touch-icon")).toBeLessThan(html.indexOf("manifest.webmanifest"));

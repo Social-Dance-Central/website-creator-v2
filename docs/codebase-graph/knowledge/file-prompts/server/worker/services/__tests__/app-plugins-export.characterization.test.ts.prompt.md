@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/worker/services/__tests__/app-plugins-export.characterization.test.ts",
-  "purpose": "Characterization snapshot (recorded before the Wave 1.1/1.2 refactor) of every page-dependent app-mode export artifact — server.js substitutions, sw.js push defaults, index.html app head, manifest, pageData, App.tsx /manage — over app mode × each plugin × backend × push key × time zone, plus an identity matrix.",
+  "purpose": "Characterization snapshot (Wave 1.1/1.2; re-recorded once for the 2026-11-01 owner decisions) of every page-dependent app-mode export artifact over app mode × plugins × backend × push key × time zone, plus an identity matrix.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

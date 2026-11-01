@@ -77,6 +77,20 @@ export function isValidTimeZone(value: unknown): value is string {
   }
 }
 
+/**
+ * Whether a page reminds attendees before their bookmarked sessions: the Notifications
+ * and My schedule plugins `ready` (server/shared/app-plugins.ts — app mode, switches,
+ * a valid app backend and push key) and a valid festival time zone. The ONE rule:
+ * the app's `resolveAppConfig().reminders` (bookmark mirroring) and the export's
+ * reminder plan (reminder-plan.ts) both read it.
+ */
+export function remindersReady(
+  plugins: { readonly notifications: { readonly ready: boolean }; readonly my_schedule: { readonly ready: boolean } },
+  timeZone: unknown,
+): boolean {
+  return plugins.notifications.ready && plugins.my_schedule.ready && isValidTimeZone(timeZone);
+}
+
 interface WallClock {
   year: number;
   month: number;

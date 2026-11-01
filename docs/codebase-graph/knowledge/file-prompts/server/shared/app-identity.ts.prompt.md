@@ -4,16 +4,20 @@
 ```json
 {
   "path": "server/shared/app-identity.ts",
-  "purpose": "Resolves the installed app's identity once (name, short name, colours, icon) with an explicit field per surface: inApp (resolveAppConfig), manifest (resolvePwaConfig) and head (index.html theme-color + iOS title).",
+  "purpose": "Resolves the installed app's identity once, by one rule (plain trimmed uncut names, toCssColor-validated colours), for the app, manifest, head, profile page and reminders.",
   "confidence": "verified",
-  "reviewed_hash": "7195b9c2fdfc",
+  "reviewed_hash": "beee2b72f57b",
   "symbols": {
-    "resolveAppIdentity": {
-      "purpose": "The app identity for every surface: inApp, manifest and head field groups, each reproducing that surface's historic rule byte-for-byte.",
+    "DEFAULT_APP_BACKGROUND_COLOR": {
+      "purpose": "Splash colour and icon fill with no valid page background: #ffffff.",
       "confidence": "verified"
     },
-    "stripTags": {
-      "purpose": "Remove HTML tags and trim (the manifest's title rule; no markdown/entity handling).",
+    "DEFAULT_APP_THEME_COLOR": {
+      "purpose": "Theme colour with no valid app theme colour or page background: hsl(25 33% 95%), the editor's default page background.",
+      "confidence": "verified"
+    },
+    "resolveAppIdentity": {
+      "purpose": "The one app identity: name / shortName (plain text, trimmed, blank ignored, never cut), icon / iconRef, and theme / splash / icon-fill colours with documented fallbacks.",
       "confidence": "verified"
     }
   },
@@ -23,20 +27,20 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/app-identity.ts" language="ts" blast_radius="medium" current_hash="7195b9c2fdfc" review_status="verified">
+<file_context path="server/shared/app-identity.ts" language="ts" blast_radius="medium" current_hash="beee2b72f57b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Wave 1.2 of the 2026-10-31 quality audit: replaces three hand-written resolutions with one module while keeping their outputs identical.
+Wave 1.2 of the 2026-10-31 quality audit unified the call sites (#624); the owner decisions of 2026-11-01 (Q7–Q10) then replaced the per-surface fields with ONE identity: resolveAppConfig, resolvePwaConfig (manifest, icons, sw.js push title), generateIndexHtml (app-mode theme-color + apple-mobile-web-app-title = shortName), profilePageConfig().siteName and the reminder-plan fallback title all read it.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] trimmed — Trimmed string, "" for anything else (resolveAppConfig / resolvePwaConfig reads). [docstring]
-- [fn] headStr — The export head's reader: strings untouched, numbers/booleans stringified, else `fallback`. [docstring]
-- [fn] stripTags — Remove HTML tags and trim (the manifest's title rule; no markdown/entity handling). [verified]
-- [fn] resolveAppIdentity (exported) — The app identity for every surface: inApp, manifest and head field groups, each reproducing that surface's historic rule byte-for-byte. [verified]
+- [fn] plain — A name candidate as plain, trimmed text ("" for non-strings and blank values). [docstring]
+- [fn] color — A colour candidate as a safe CSS colour ("" when blank or invalid). [docstring]
+- [fn] trimmed — A URL candidate (icon, logo), trimmed ("" for non-strings). [docstring]
+- [fn] resolveAppIdentity (exported) — The one app identity: name / shortName (plain text, trimmed, blank ignored, never cut), icon / iconRef, and theme / splash / icon-fill colours with documented fallbacks. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,9 +57,12 @@ Wave 1.2 of the 2026-10-31 quality audit: replaces three hand-written resolution
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/services/pwa-assets.ts::resolvePwaConfig (calls, medium)
+- <- server/worker/services/reminder-plan.ts::buildReminderPlan (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateIndexHtml (calls, medium)
+- <- server/worker/templates/scaffold.ts::profilePageConfig (calls, medium)
 - <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - <- server/worker/services/pwa-assets.ts (imports, medium)
+- <- server/worker/services/reminder-plan.ts (imports, medium)
 - <- server/worker/templates/scaffold.ts (imports, medium)
 - <- src/lib/public/app-config.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -70,13 +77,15 @@ Wave 1.2 of the 2026-10-31 quality audit: replaces three hand-written resolution
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Pure and browser-safe; imports css-color.ts and plain-text.ts relatively, so all three ship together in EXPORT_MANIFEST.sharedRegistryFiles.
-- The surfaces still differ on purpose (owner questions): in-app name via toPlainText vs manifest tag-stripping vs raw head title; manifest short name cut to 12 chars vs uncut, untrimmed iOS title; raw in-app theme colour vs toCssColor with different fallbacks in manifest and head.
+- Names: toPlainText (tags, inline markdown, entities, whitespace collapse) then trim; a blank result falls through. name = app_name || title || "App"; shortName = app_short_name || name, never cut.
+- Colours: toCssColor(v, "") so an invalid value falls through. theme = app_theme_color || page background || DEFAULT_APP_THEME_COLOR; splash = app_splash_color || page background || #ffffff; backgroundColor (icon fill) = page background || #ffffff.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Changing a field changes a published artifact: the export characterization snapshot and src/lib/public/__tests__/app-identity-parity.test.ts must be re-recorded deliberately.
+- Changing a rule changes published artifacts (manifest, index.html head, sw.js, server.js PROFILE_PAGE / APP_REMINDERS): re-record the export and client characterization snapshots deliberately; app-identity-parity.test.ts asserts every surface agrees.
+- Installed iOS home-screen apps keep the short name they were added with until reinstalled.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

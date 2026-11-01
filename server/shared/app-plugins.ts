@@ -117,6 +117,7 @@ export function isPluginEnabled(page: AppPluginPage, id: AppPluginId): boolean {
 
 /** Every live plugin for the page (empty outside app mode): the `enabled` level, which section types gate on. */
 export function enabledPlugins(page: AppPluginPage): ReadonlySet<AppPluginId> {
+  // `enabled`, not `ready`, on purpose (owner decision 2026-11-01, Q6): no plugin-owned section type needs a backend today.
   return new Set(APP_PLUGINS.filter((p) => isPluginEnabled(page, p.id)).map((p) => p.id));
 }
 

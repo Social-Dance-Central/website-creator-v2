@@ -45,9 +45,30 @@ beforeEach(() => {
 
 describe("appBackendFromPage / session storage", () => {
   it("reads the public backend from the page and tolerates missing values", () => {
-    expect(appBackendFromPage({ app_backend_url: URL_ + "/", app_backend_anon_key: "k" })).toEqual({ url: URL_, anonKey: "k" });
+    expect(appBackendFromPage({ app_backend_url: URL_ + "/", app_backend_anon_key: " sb_publishable_anon " })).toEqual({ url: URL_, anonKey: "sb_publishable_anon" });
     expect(appBackendFromPage({ app_backend_url: URL_ })).toBeNull();
     expect(appBackendFromPage({})).toBeNull();
+  });
+
+  it("accepts only a valid backend: the same check as the export and the editor (resolveAppBackendConfig, Q4)", () => {
+    // Not a hosted Supabase project URL.
+    expect(appBackendFromPage({ app_backend_url: "https://example.com", app_backend_anon_key: "sb_publishable_anon" })).toBeNull();
+    expect(appBackendFromPage({ app_backend_url: "http://abcdefghijklmnopqrst.supabase.co", app_backend_anon_key: "sb_publishable_anon" })).toBeNull();
+    expect(appBackendFromPage({ app_backend_url: URL_ + "/rest/v1", app_backend_anon_key: "sb_publishable_anon" })).toBeNull();
+    // Not a publishable key (a secret key, or an unclassifiable value).
+    expect(appBackendFromPage({ app_backend_url: URL_, app_backend_anon_key: "sb_secret_abc" })).toBeNull();
+    expect(appBackendFromPage({ app_backend_url: URL_, app_backend_anon_key: "k" })).toBeNull();
+  });
+
+  it("accepts the local Supabase CLI gateway only in a Vite dev build", () => {
+    const local = { app_backend_url: "http://127.0.0.1:54321", app_backend_anon_key: "sb_publishable_anon" };
+    expect(appBackendFromPage(local)).toEqual(import.meta.env.DEV ? { url: "http://127.0.0.1:54321", anonKey: "sb_publishable_anon" } : null);
+    vi.stubEnv("DEV", false);
+    try {
+      expect(appBackendFromPage(local)).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("keeps one session per festival project", () => {

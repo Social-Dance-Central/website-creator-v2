@@ -36,10 +36,10 @@ export interface ProfilePageConfig {
   accent: string;
 }
 
-/** The profile page's look from the page: app name (or title), language and the site's own colours. */
+/** The profile page's look from the page: the app's name (the one identity rule, @shared/app-identity), language and the site's own colours. */
 export function profilePageConfig(pageData: Record<string, unknown>): ProfilePageConfig {
   return {
-    siteName: toStr(pageData.app_name) || toStr(pageData.title, "App"),
+    siteName: resolveAppIdentity(pageData).name,
     lang: toStr(pageData.default_language, "en"),
     background: toCssColor(toStr(pageData.color_background, "25 33% 95%")),
     text: toCssColor(toStr(pageData.color_text, "0 0% 20%"), "hsl(0 0% 20%)"),
@@ -1291,11 +1291,11 @@ export function generateIndexHtml(
   // service worker registration. The files themselves come from pwa-assets.ts.
   // Kept OUTSIDE the ROUTE_HEAD region so per-route prerendering never strips them.
   const isApp = pageData.app_mode === true;
-  // Theme colour + iOS home-screen title from the shared app identity
-  // (server/shared/app-identity.ts, `head` = this surface's own rules).
-  const appIdentity = resolveAppIdentity(pageData).head;
+  // Theme colour + iOS home-screen title from the one app identity rule
+  // (server/shared/app-identity.ts): the same values as the manifest and the app.
+  const appIdentity = resolveAppIdentity(pageData);
   const appThemeColor = isApp ? appIdentity.themeColor : cssBg;
-  const appShortName = appIdentity.iosTitle;
+  const appShortName = appIdentity.shortName;
   // Install banner (App mode setting, on unless switched off; mirror of resolveAppConfig): keep
   // Chrome's install event, which can fire before React loads, for AppInstallBanner.
   const installBannerOn = isApp && pageData.app_install_banner !== false;
