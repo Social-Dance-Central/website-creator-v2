@@ -16,6 +16,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { applicationServerKey, createAttendeeApi, type AttendeeApi } from "@/lib/public/attendee-api";
+import { readStorageString, removeStorageItem, writeStorageString } from "@/lib/storage";
 import type { AppBackendPublic } from "@/lib/public/organizer-api";
 
 export const NOTIFICATION_BANNER_DONE_KEY = "notification-banner-done";
@@ -25,19 +26,11 @@ export type PushState = "unsupported" | "denied" | "granted" | "default";
 export type PushOutcome = "enabled" | "disabled" | "blocked" | "failed" | "install_first";
 
 function readFlag(key: string): boolean {
-  try {
-    return localStorage.getItem(key) === "true";
-  } catch {
-    return false;
-  }
+  return readStorageString(key) === "true";
 }
 function writeFlag(key: string, on: boolean): void {
-  try {
-    if (on) localStorage.setItem(key, "true");
-    else localStorage.removeItem(key);
-  } catch {
-    /* storage unavailable */
-  }
+  if (on) writeStorageString(key, "true");
+  else removeStorageItem(key);
 }
 
 export function pushSupported(): boolean {

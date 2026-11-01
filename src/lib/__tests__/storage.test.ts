@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { getStorageItem, setStorageItem, removeStorageItem } from "@/lib/storage";
+import { browserStorage, getStorageItem, readStorageString, removeStorageItem, setStorageItem, writeStorageString, type StorageLike } from "@/lib/storage";
 
 const schema = z.object({ name: z.string(), count: z.number() });
 
@@ -86,5 +86,43 @@ describe("removeStorageItem", () => {
 
   it("does not throw when key is absent", () => {
     expect(() => { removeStorageItem("nonexistent"); }).not.toThrow();
+  });
+});
+
+describe("raw-string helpers", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("round-trips a raw string and removes it", () => {
+    const mock = makeLocalStorageMock();
+    vi.spyOn(window, "localStorage", "get").mockReturnValue(mock);
+    expect(readStorageString("k")).toBeNull();
+    expect(writeStorageString("k", "plain, not JSON")).toBe(true);
+    expect(mock.getItem("k")).toBe("plain, not JSON");
+    expect(readStorageString("k")).toBe("plain, not JSON");
+    removeStorageItem("k");
+    expect(readStorageString("k")).toBeNull();
+  });
+
+  it("swallows storage errors like the hand-rolled guards did", () => {
+    const boom = () => { throw new Error("SecurityError"); };
+    const broken: StorageLike = { getItem: boom, setItem: boom, removeItem: boom };
+    expect(readStorageString("k", broken)).toBeNull();
+    expect(writeStorageString("k", "v", broken)).toBe(false);
+    expect(() => { removeStorageItem("k", broken); }).not.toThrow();
+  });
+
+  it("treats a throwing localStorage as unavailable", () => {
+    vi.spyOn(window, "localStorage", "get").mockImplementation(() => { throw new Error("blocked"); });
+    expect(browserStorage()).toBeNull();
+    expect(readStorageString("k")).toBeNull();
+    expect(writeStorageString("k", "v")).toBe(false);
+    expect(() => { removeStorageItem("k"); }).not.toThrow();
+  });
+
+  it("an explicit null storage is unavailable storage", () => {
+    expect(readStorageString("k", null)).toBeNull();
+    expect(writeStorageString("k", "v", null)).toBe(false);
   });
 });

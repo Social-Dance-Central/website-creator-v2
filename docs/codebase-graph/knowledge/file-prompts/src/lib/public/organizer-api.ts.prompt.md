@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend used by /manage: organizer email-code sign-in (GoTrue REST), stored session with refresh, and attendee CRUD/wristband attach over PostgREST with the public anon key.",
   "confidence": "verified",
-  "reviewed_hash": "0a5f391ac4d4",
+  "reviewed_hash": "84566ac66808",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -24,10 +24,6 @@
       "purpose": "Error with a UI-facing kind (network/auth/forbidden/conflict/invalid/server), HTTP status and Postgres code.",
       "confidence": "verified"
     },
-    "readBody": {
-      "purpose": "Parse a response body as JSON, falling back to text/null.",
-      "confidence": "verified"
-    },
     "saveOrganizerSession": {
       "purpose": "Persist or clear the organizer session in localStorage (best effort).",
       "confidence": "verified"
@@ -39,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="0a5f391ac4d4" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="84566ac66808" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -54,7 +50,6 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - [fn] loadOrganizerSession (exported) — Read the organizer session from localStorage, tolerating garbage. [verified]
 - [fn] saveOrganizerSession (exported) — Persist or clear the organizer session in localStorage (best effort). [verified]
 - [class] OrganizerApiError (exported) — Error with a UI-facing kind (network/auth/forbidden/conflict/invalid/server), HTTP status and Postgres code. [verified]
-- [fn] readBody — Parse a response body as JSON, falling back to text/null. [verified]
 - [fn] errorFrom — Translate an Auth/PostgREST error response into an OrganizerApiError by status and code. [verified]
 - [fn] createOrganizerApi (exported) — Organizer client for one app backend. [docstring]
 - [fn] isHttpsOrigin — `https://host[:port]` and nothing else (mirrors the wristband_codes.base_url check). [docstring]
@@ -65,8 +60,15 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/app-backend.ts::resolveAppBackendConfig (calls, medium)
+- -> src/lib/public/app-backend-client.ts::createBackendCall (calls, medium)
+- -> src/lib/public/app-backend-client.ts::isTokenFresh (calls, medium)
+- -> src/lib/public/app-backend-client.ts::loadStoredSession (calls, medium)
+- -> src/lib/public/app-backend-client.ts::parseTokenAnswer (calls, medium)
+- -> src/lib/public/app-backend-client.ts::refreshTokenRequest (calls, medium)
+- -> src/lib/public/app-backend-client.ts::saveStoredSession (calls, medium)
 - -> src/lib/public/wristband-id.ts::generateWristbandId (calls, medium)
 - -> server/shared/app-backend.ts (imports, medium)
+- -> src/lib/public/app-backend-client.ts (imports, medium)
 - -> src/lib/public/wristband-id.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -98,7 +100,6 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
 - <- src/hooks/public/use-push-notifications.ts (imports, medium)
 - <- src/lib/public/app-config.ts (imports, medium)
-- <- src/lib/public/attendee-api.ts (imports, medium)
 - <- src/pages/DevManagePreview.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

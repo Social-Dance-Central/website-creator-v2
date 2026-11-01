@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { teamColor } from "@/lib/public/festival-style";
 import { cdnImage } from "@/lib/public/image-cdn";
 import { cn } from "@/lib/utils";
+import { readStorageString, writeStorageString } from "@/lib/storage";
 import { Download, Share2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -31,19 +32,12 @@ const NAME_KEY = "schedule-share-name";
 const TEAM_KEY = "schedule-share-team";
 
 function readStored(key: string): string {
-  try {
-    return localStorage.getItem(key) ?? "";
-  } catch {
-    return "";
-  }
+  return readStorageString(key) ?? "";
 }
 
+/** Storage unavailable: just not remembered. */
 function store(key: string, value: string) {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // Storage unavailable: just not remembered.
-  }
+  writeStorageString(key, value);
 }
 
 function slug(s: string): string {

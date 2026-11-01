@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "a2c90f3724b0",
+  "reviewed_hash": "9d652dedb645",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -30,10 +30,6 @@
     },
     "ENTRY_SERVER_TSX": {
       "purpose": "src/entry-server.tsx template — build-time SSR entry: getRoutes() enumerates home+child+blog routes; async render() prerenders App under StaticRouter via react-dom/static prerender() AND returns { html, head, lang } where head = serializeHead(buildRouteHead(url, pageData, blogPosts)) (per-route SEO) and lang = the route's <html lang> (exported constant).",
-      "confidence": "verified"
-    },
-    "escapeHtml": {
-      "purpose": "HTML-escapes a string for safe attribute/text injection.",
       "confidence": "verified"
     },
     "EXPORT_RAILWAY_IAC": {
@@ -151,7 +147,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="a2c90f3724b0" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="9d652dedb645" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -169,7 +165,6 @@
 - [fn] generatePackageJson (exported) — Generates the exported site's package.json string with filtered deps. [verified]
 - [fn] canonicalHostFromUrl (exported) — Parses a site's canonical URL into its hostname (or '' for missing/relative/invalid); used to bake generateServerJs's redirect target. [verified]
 - [fn] generateServerJs (exported) — Build the exported Express server with canonical redirects, allowlisted and escaped form email delivery, rate limiting, health, the /api/live-scores proxy, and prerender/404 serving. [verified]
-- [fn] escapeHtml — HTML-escapes a string for safe attribute/text injection. [verified]
 - [fn] sanitizePosthogKey — PostHog project keys look like `phc_<token>`; allow only safe token chars so the value cannot break out of the inline JS string context. [docstring]
 - [fn] sanitizePosthogHost — Only accept a valid https URL; strip trailing slashes. [docstring]
 - [fn] generatePosthogSnippet — Builds the PostHog loader for the exported `<head>`. [docstring]
@@ -202,9 +197,11 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
 - -> server/shared/css-color.ts::toCssColor (calls, medium)
+- -> server/shared/html-escape.ts::escapeHtml (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/app-identity.ts (imports, medium)
 - -> server/shared/css-color.ts (imports, medium)
+- -> server/shared/html-escape.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/worker/services/reminder-plan.ts (imports, medium)
 <!-- AUTO:END depends_on -->

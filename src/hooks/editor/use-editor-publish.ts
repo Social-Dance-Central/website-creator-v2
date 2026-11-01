@@ -11,7 +11,7 @@ import {
 import { resolveCollabHttpUrl } from "@/lib/editor/yjs/collab-url";
 import { YJS_EDITOR_ENABLED } from "@/lib/editor/yjs/flag";
 import type { EditorStoreApi } from "@/store/editor-store";
-import { getCollabStore, type CollabState } from "@/store/editor-store.shared";
+import { getCollabStore, isCollabPublishReady } from "@/store/editor-store.shared";
 import { useAuthStore } from "@/store/auth-store";
 
 /** Budget for the small repository RPCs that run before the flush. */
@@ -33,16 +33,6 @@ type FlushFailure =
   | { kind: "network" }
   | { kind: "rejected"; status: number; reason: string };
 type FlushOutcome = { ok: true } | ({ ok: false } & FlushFailure);
-
-/** Verify every live collaboration predicate required at an export boundary. */
-function isCollabPublishReady(state: CollabState, authorityEpoch: number): boolean {
-  return state.status === "synced"
-    && state.synced
-    && state.connection === "connected"
-    && state.pendingChanges === 0
-    && state.saveHealth === "ok"
-    && state.authorityEpoch === authorityEpoch;
-}
 
 /**
  * C4b publish barrier (flag-ON): force the collab SERVER to flush the live

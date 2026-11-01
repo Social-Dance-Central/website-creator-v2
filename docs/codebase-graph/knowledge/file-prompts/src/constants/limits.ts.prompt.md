@@ -6,26 +6,14 @@
   "path": "src/constants/limits.ts",
   "purpose": "Declare numeric limits and timing constants (undo depth, upload sizes, debounces, poll intervals) shared across backup, upload, store, and export subsystems.",
   "confidence": "verified",
-  "reviewed_hash": "a229a4979640",
+  "reviewed_hash": "9023c65d0110",
   "symbols": {
     "BACKUP_DEBOUNCE_MS": {
       "purpose": "Debounce delay before writing a backup (2000 ms).",
       "confidence": "verified"
     },
-    "EXPORT_POLL_INTERVAL_MS": {
-      "purpose": "Polling interval for export job status (2000 ms).",
-      "confidence": "verified"
-    },
-    "JSON_BODY_LIMIT": {
-      "purpose": "Express/server JSON body size limit string ('10mb').",
-      "confidence": "verified"
-    },
     "MAX_BACKUPS_PER_PAGE": {
       "purpose": "Max localStorage backup slots per page (5, ring-buffer).",
-      "confidence": "verified"
-    },
-    "MAX_EXPORT_MEDIA_SIZE": {
-      "purpose": "Max total media size per export bundle (200 MB).",
       "confidence": "verified"
     },
     "MAX_FILE_UPLOAD_SIZE": {
@@ -55,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/limits.ts" language="ts" blast_radius="high" current_hash="a229a4979640" review_status="verified">
+<file_context path="src/constants/limits.ts" language="ts" blast_radius="high" current_hash="9023c65d0110" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

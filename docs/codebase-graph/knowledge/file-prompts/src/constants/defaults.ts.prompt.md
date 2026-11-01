@@ -4,74 +4,10 @@
 ```json
 {
   "path": "src/constants/defaults.ts",
-  "purpose": "Define editor-wide scalar defaults for fonts, animations, layouts, statuses, and per-section-type display labels.",
+  "purpose": "Declare the default section layout and the section-type to display-label map; every export must have a consumer.",
   "confidence": "verified",
-  "reviewed_hash": "e93c3ee93ecb",
+  "reviewed_hash": "823b3926329d",
   "symbols": {
-    "DEFAULT_ANIMATION_SPEED": {
-      "purpose": "Default animation speed string ('normal').",
-      "confidence": "verified"
-    },
-    "DEFAULT_ANIMATION_STYLE": {
-      "purpose": "Default animation style string ('normal').",
-      "confidence": "verified"
-    },
-    "DEFAULT_BLOG_LAYOUT": {
-      "purpose": "Default blog layout value ('grid') as const.",
-      "confidence": "verified"
-    },
-    "DEFAULT_BLOG_POST_COUNT": {
-      "purpose": "Default number of blog posts to display (6).",
-      "confidence": "verified"
-    },
-    "DEFAULT_BUTTON_STYLE": {
-      "purpose": "Default button style ('solid').",
-      "confidence": "verified"
-    },
-    "DEFAULT_CARD_BORDER_RADIUS": {
-      "purpose": "Default card border radius ('large').",
-      "confidence": "verified"
-    },
-    "DEFAULT_CARD_SHADOW_INTENSITY": {
-      "purpose": "Default card shadow intensity ('medium').",
-      "confidence": "verified"
-    },
-    "DEFAULT_CTA_ANIMATION": {
-      "purpose": "Default CTA animation style ('pulse-glow').",
-      "confidence": "verified"
-    },
-    "DEFAULT_FONT_BODY": {
-      "purpose": "Default body font family string ('Inter').",
-      "confidence": "verified"
-    },
-    "DEFAULT_FONT_HEADING": {
-      "purpose": "Default heading font family string ('Outfit').",
-      "confidence": "verified"
-    },
-    "DEFAULT_GRADIENT_DIRECTION": {
-      "purpose": "Default gradient direction ('diagonal').",
-      "confidence": "verified"
-    },
-    "DEFAULT_HERO_HEIGHT": {
-      "purpose": "Default hero height value ('full') as const.",
-      "confidence": "verified"
-    },
-    "DEFAULT_HERO_LAYOUT": {
-      "purpose": "Default hero layout value ('centered') as const.",
-      "confidence": "verified"
-    },
-    "DEFAULT_LANGUAGE": {
-      "purpose": "Default page language code ('en').",
-      "confidence": "verified"
-    },
-    "DEFAULT_PAGE_STATUS": {
-      "purpose": "Default page publication status ('draft') as const.",
-      "confidence": "verified"
-    },
-    "DEFAULT_SECTION_ANIMATION": {
-      "purpose": "Default section entry animation ('fade-up').",
-      "confidence": "verified"
-    },
     "DEFAULT_SECTION_LABELS": {
       "purpose": "Record<SectionTypeValue, string> mapping every section type enum value to a human-readable label.",
       "confidence": "verified"
@@ -87,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/defaults.ts" language="ts" blast_radius="medium" current_hash="e93c3ee93ecb" review_status="verified">
+<file_context path="src/constants/defaults.ts" language="ts" blast_radius="medium" current_hash="823b3926329d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -35,9 +35,9 @@ const CHROME_TOKEN_SELECTORS = [
 // no-restricted-imports for files inside src/ (flat config REPLACES, not merges).
 const SHARED_IMPORT_PATTERNS = [
   {
-    group: ["@shared/*", "!@shared/app-backend", "!@shared/app-identity", "!@shared/app-plugins", "!@shared/color-tokens", "!@shared/image-variants", "!@shared/page-adapter", "!@shared/page-normalization", "!@shared/page-ydoc", "!@shared/plain-text", "!@shared/save-full-page-payload", "!@shared/section-enums", "!@shared/session-reminders"],
+    group: ["@shared/*", "!@shared/app-backend", "!@shared/app-identity", "!@shared/app-plugins", "!@shared/color-tokens", "!@shared/html-escape", "!@shared/image-variants", "!@shared/page-adapter", "!@shared/page-normalization", "!@shared/page-ydoc", "!@shared/plain-text", "!@shared/save-full-page-payload", "!@shared/section-enums", "!@shared/session-reminders"],
     message:
-      "Only @shared/app-backend, @shared/app-identity, @shared/app-plugins, @shared/color-tokens, @shared/image-variants, @shared/page-adapter, @shared/page-normalization, @shared/page-ydoc, @shared/plain-text, @shared/save-full-page-payload, @shared/section-enums and @shared/session-reminders are browser/export-safe (pure, dependency-free). Other shared/ modules are server-only (e.g. @shared/r2-media pulls @aws-sdk + process.env into the client bundle) — move the pure part into an allowed module or call the server.",
+      "Only @shared/app-backend, @shared/app-identity, @shared/app-plugins, @shared/color-tokens, @shared/html-escape, @shared/image-variants, @shared/page-adapter, @shared/page-normalization, @shared/page-ydoc, @shared/plain-text, @shared/save-full-page-payload, @shared/section-enums and @shared/session-reminders are browser/export-safe (pure, dependency-free). Other shared/ modules are server-only (e.g. @shared/r2-media pulls @aws-sdk + process.env into the client bundle) — move the pure part into an allowed module or call the server.",
   },
 ];
 

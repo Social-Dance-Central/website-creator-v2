@@ -1,33 +1,15 @@
 /**
  * @file defaults.ts
- * @description Default values for page/section styling and layout fields
- * (fonts, animation, card/button style, section layout, page status/language),
- * plus `DEFAULT_SECTION_LABELS` — the section-type → display-label map used
- * wherever a section needs a human-readable name before the user renames it.
+ * @description The default section layout, plus `DEFAULT_SECTION_LABELS` — the
+ * section-type → display-label map used wherever a section needs a human-readable
+ * name before the user renames it. Every export here must have a consumer (a dozen
+ * page-style defaults that nothing imported were removed).
  */
 
 import { SECTION_TYPE } from "./section-types";
 import type { SectionTypeValue } from "./section-types";
 
-export const DEFAULT_FONT_HEADING = "Outfit";
-export const DEFAULT_FONT_BODY = "Inter";
-
-export const DEFAULT_ANIMATION_STYLE = "normal";
-export const DEFAULT_ANIMATION_SPEED = "normal";
-export const DEFAULT_CTA_ANIMATION = "pulse-glow";
-export const DEFAULT_SECTION_ANIMATION = "fade-up";
-export const DEFAULT_CARD_BORDER_RADIUS = "large";
-export const DEFAULT_CARD_SHADOW_INTENSITY = "medium";
-export const DEFAULT_GRADIENT_DIRECTION = "diagonal";
-export const DEFAULT_BUTTON_STYLE = "solid";
-
 export const DEFAULT_SECTION_LAYOUT = "card" as const;
-export const DEFAULT_HERO_LAYOUT = "centered" as const;
-export const DEFAULT_HERO_HEIGHT = "full" as const;
-export const DEFAULT_PAGE_STATUS = "draft" as const;
-export const DEFAULT_LANGUAGE = "en";
-export const DEFAULT_BLOG_LAYOUT = "grid" as const;
-export const DEFAULT_BLOG_POST_COUNT = 6;
 
 export const DEFAULT_SECTION_LABELS: Record<SectionTypeValue, string> = {
   [SECTION_TYPE.ABOUT]: "About",

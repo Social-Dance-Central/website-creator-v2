@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import type { Page, Section, Translation } from "@/types";
 import { TRANSLATABLE_PAGE_FIELD_KEYS } from "@/lib/public/translatable-fields";
+import { readStorageString, writeStorageString } from "@/lib/storage";
 
 const LANGUAGE_STORAGE_KEY = "sdc-language";
 
@@ -57,22 +58,10 @@ const getUrlLanguage = (): string | null => {
   return params.get("lang");
 };
 
-const getStoredLanguage = (): string | null => {
-  if (typeof localStorage === "undefined") return null;
-  try {
-    return localStorage.getItem(LANGUAGE_STORAGE_KEY);
-  } catch {
-    return null;
-  }
-};
+const getStoredLanguage = (): string | null => readStorageString(LANGUAGE_STORAGE_KEY);
 
 const storeLanguage = (lang: string): void => {
-  if (typeof localStorage === "undefined") return;
-  try {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
-  } catch {
-    // Ignore storage errors
-  }
+  writeStorageString(LANGUAGE_STORAGE_KEY, lang);
 };
 
 export const usePublicLanguage = ({ page, forcedLanguage }: UsePublicLanguageOptions): UsePublicLanguageReturn => {

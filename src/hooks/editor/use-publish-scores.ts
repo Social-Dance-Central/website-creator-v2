@@ -25,6 +25,9 @@ export function teamPoints(teams: readonly { id?: string; points?: number }[]): 
   return points;
 }
 
+/** Auth header lookup + POST share this one budget. */
+const PUBLISH_SCORES_TIMEOUT_MS = 15_000;
+
 export function usePublishScores(pageId: string) {
   const [state, setState] = useState<PublishScoresState>({ status: "idle" });
 
@@ -32,7 +35,7 @@ export function usePublishScores(pageId: string) {
     async (teams: readonly { id?: string; points?: number }[]) => {
       setState({ status: "sending" });
       try {
-        const signal = AbortSignal.timeout(15_000);
+        const signal = AbortSignal.timeout(PUBLISH_SCORES_TIMEOUT_MS);
         const res = await fetch("/api/v1/live-scores", {
           method: "POST",
           signal,

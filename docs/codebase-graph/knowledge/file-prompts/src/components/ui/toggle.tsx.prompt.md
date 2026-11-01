@@ -47,9 +47,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
-- <- src/components/ui/toggle-group.tsx::ToggleGroupItem (calls, medium)
 - <- src/components/editor/shared/RichTextEditor.tsx (imports, medium)
-- <- src/components/ui/toggle-group.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

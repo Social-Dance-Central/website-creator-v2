@@ -15,6 +15,7 @@ import { useEffect, useState } from "react";
 import { Share, X } from "lucide-react";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { t } from "@/lib/public/ui-strings";
+import { readStorageString, writeStorageString } from "@/lib/storage";
 
 export const INSTALL_BANNER_DISMISSED_KEY = "app-install-banner-dismissed";
 const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
@@ -60,12 +61,9 @@ function isStandalone(): boolean {
 }
 
 function isSnoozed(): boolean {
-  try {
-    const at = Number(localStorage.getItem(INSTALL_BANNER_DISMISSED_KEY) ?? "0");
-    return Date.now() - at < SNOOZE_MS;
-  } catch {
-    return false;
-  }
+  // Unavailable storage reads as "never dismissed" (0), which is not snoozed.
+  const at = Number(readStorageString(INSTALL_BANNER_DISMISSED_KEY) ?? "0");
+  return Date.now() - at < SNOOZE_MS;
 }
 
 interface AppInstallBannerProps {
@@ -107,11 +105,8 @@ export function AppInstallBanner({ appName, iconUrl = "/app-icons/icon-192.png" 
 
   const dismiss = () => {
     setVisible(false);
-    try {
-      localStorage.setItem(INSTALL_BANNER_DISMISSED_KEY, String(Date.now()));
-    } catch {
-      // Storage unavailable: hidden for this visit only.
-    }
+    // Storage unavailable: hidden for this visit only.
+    writeStorageString(INSTALL_BANNER_DISMISSED_KEY, String(Date.now()));
   };
   const install = async () => {
     if (!promptEvent) return;
