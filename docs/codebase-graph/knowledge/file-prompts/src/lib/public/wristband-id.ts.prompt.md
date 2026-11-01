@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/wristband-id.ts" language="ts" blast_radius="medium" current_hash="a5ef6ff01a79" review_status="verified">
+<file_context path="src/lib/public/wristband-id.ts" language="ts" blast_radius="high" current_hash="a5ef6ff01a79" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,12 +53,13 @@ Import-free and export-safe. The exported server.js carries a copy of normalizeW
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/manage/ManageApp.tsx::AttendeeForm (calls, medium)
-- <- src/components/public/manage/ManageApp.tsx::ScanPanel (calls, medium)
+- <- src/components/public/manage/AttendeeForm.tsx::AttendeeForm (calls, medium)
+- <- src/components/public/manage/ScanPanel.tsx::ScanPanel (calls, medium)
 - <- src/lib/editor/wristband-print.ts::codeQrText (calls, medium)
 - <- src/lib/public/organizer-api.ts::createOrganizerApi (calls, medium)
 - <- src/pages/DevManagePreview.tsx::fakeBackend (calls, medium)
-- <- src/components/public/manage/ManageApp.tsx (imports, medium)
+- <- src/components/public/manage/AttendeeForm.tsx (imports, medium)
+- <- src/components/public/manage/ScanPanel.tsx (imports, medium)
 - <- src/lib/editor/wristband-print.ts (imports, medium)
 - <- src/lib/public/organizer-api.ts (imports, medium)
 - <- src/pages/DevManagePreview.tsx (imports, medium)

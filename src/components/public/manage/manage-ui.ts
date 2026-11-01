@@ -1,0 +1,24 @@
+/**
+ * @file manage-ui.ts
+ * @description Small shared pieces of the `/manage` screens: the Tailwind class
+ * strings every form control and button uses, the error-to-text helper and the
+ * attendee search predicate. Export-safe.
+ */
+import { OrganizerApiError, type Attendee } from "@/lib/public/organizer-api";
+
+export const inputClass =
+  "w-full rounded-xl border border-border bg-card px-3 py-2.5 text-base text-card-foreground outline-none focus:ring-2 focus:ring-primary";
+export const primaryButton =
+  "inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50";
+export const ghostButton = "inline-flex items-center justify-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold";
+
+export function describe(error: unknown): string {
+  if (error instanceof OrganizerApiError) return error.message;
+  return error instanceof Error && error.message ? error.message : "Something went wrong.";
+}
+
+export function matches(attendee: Attendee, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return [attendee.name, attendee.ticket_id, attendee.email, attendee.wristband_id].some((v) => v && v.toLowerCase().includes(q));
+}

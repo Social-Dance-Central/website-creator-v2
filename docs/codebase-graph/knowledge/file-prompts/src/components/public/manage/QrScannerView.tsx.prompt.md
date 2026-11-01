@@ -44,8 +44,8 @@ Mount from a tap (camera/audio need a gesture). Releases the camera when the doc
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/manage/ManageApp.tsx::ScanPanel (calls, medium)
-- <- src/components/public/manage/ManageApp.tsx (imports, medium)
+- <- src/components/public/manage/ScanPanel.tsx::ScanPanel (calls, medium)
+- <- src/components/public/manage/ScanPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

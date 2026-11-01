@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="medium" current_hash="886d76c3f8b7" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="886d76c3f8b7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -84,15 +84,25 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::useOptionalOrganizerSession (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::useOrganizerSession (calls, medium)
-- <- src/components/public/manage/ManageApp.tsx::AttendeeForm (calls, medium)
-- <- src/components/public/manage/ManageApp.tsx::ManageApp (calls, medium)
-- <- src/components/public/manage/ManageApp.tsx::ScanResult (calls, medium)
-- <- src/components/public/manage/ManageApp.tsx::SignIn (calls, medium)
-- <- src/components/public/manage/ManageApp.tsx::Workspace (calls, medium)
+- <- src/components/public/manage/AttendeeForm.tsx::AttendeeForm (calls, medium)
+- <- src/components/public/manage/ScanAttach.tsx::ScanAttach (calls, medium)
+- <- src/components/public/manage/SignIn.tsx::SignIn (calls, medium)
+- <- src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
+- <- src/hooks/public/use-organizer-session.ts::useOrganizerSession (calls, medium)
 - <- src/pages/DevManagePreview.tsx::DevManagePreview (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
+- <- src/components/public/manage/AttendeeForm.tsx (imports, medium)
+- <- src/components/public/manage/AttendeesPanel.tsx (imports, medium)
+- <- src/components/public/manage/manage-ui.ts (imports, medium)
 - <- src/components/public/manage/ManageApp.tsx (imports, medium)
+- <- src/components/public/manage/ManageLayout.tsx (imports, medium)
+- <- src/components/public/manage/ScanAttach.tsx (imports, medium)
+- <- src/components/public/manage/ScanPanel.tsx (imports, medium)
+- <- src/components/public/manage/ScanResult.tsx (imports, medium)
+- <- src/components/public/manage/SignIn.tsx (imports, medium)
+- <- src/components/public/manage/Workspace.tsx (imports, medium)
+- <- src/hooks/public/use-organizer-session.ts (imports, medium)
 - <- src/pages/DevManagePreview.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

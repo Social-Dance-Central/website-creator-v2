@@ -1,0 +1,134 @@
+/**
+ * @file AttendeeForm.tsx
+ * @description The add / edit form of one attendee on `/manage`: name, ticket,
+ * email, wristband code, Instagram and organizer notes. The profile's public
+ * flag is shown read-only: only the attendee can change it. Export-safe.
+ */
+import { useState, type SyntheticEvent } from "react";
+import type { Attendee, OrganizerApi } from "@/lib/public/organizer-api";
+import { parseWristbandScan } from "@/lib/public/wristband-id";
+import { describe, ghostButton, inputClass, primaryButton } from "./manage-ui";
+
+export function AttendeeForm({
+  api,
+  attendee,
+  onDone,
+  onRemoved,
+}: {
+  api: OrganizerApi;
+  attendee?: Attendee;
+  onDone: (row: Attendee | null) => void;
+  onRemoved?: (id: string) => void;
+}) {
+  const [name, setName] = useState(attendee?.name ?? "");
+  const [email, setEmail] = useState(attendee?.email ?? "");
+  const [ticket, setTicket] = useState(attendee?.ticket_id ?? "");
+  const [wristband, setWristband] = useState(attendee?.wristband_id ?? "");
+  const [instagram, setInstagram] = useState(attendee?.instagram ?? "");
+  const [notes, setNotes] = useState(attendee?.notes ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const save = async (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    const band = wristband.trim() ? parseWristbandScan(wristband)?.id : null;
+    if (wristband.trim() && !band) {
+      setError("That wristband code is not valid.");
+      setBusy(false);
+      return;
+    }
+    // Never profile_public: profiles are private unless the attendee makes theirs public.
+    const input = { name, email, ticket_id: ticket, wristband_id: band ?? null, instagram, notes };
+    try {
+      onDone(attendee ? await api.updateAttendee(attendee.id, input) : await api.createAttendee(input));
+    } catch (err) {
+      setError(describe(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async () => {
+    if (!attendee || !onRemoved) return;
+    if (!window.confirm(`Delete ${attendee.name}?`)) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api.deleteAttendee(attendee.id);
+      onRemoved(attendee.id);
+    } catch (err) {
+      setError(describe(err));
+      setBusy(false);
+    }
+  };
+
+  const field = (id: string, label: string, value: string, set: (v: string) => void, extra: Record<string, unknown> = {}) => (
+    <label className="block text-sm font-medium" htmlFor={id}>
+      {label}
+      <input
+        id={id}
+        value={value}
+        onChange={(e) => {
+          set(e.target.value);
+        }}
+        className={`${inputClass} mt-1 font-normal`}
+        {...extra}
+      />
+    </label>
+  );
+
+  return (
+    <form
+      onSubmit={(event) => {
+        void save(event);
+      }}
+      className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 text-card-foreground"
+    >
+      <h2 className="text-lg font-semibold">{attendee ? "Edit attendee" : "New attendee"}</h2>
+      {field("att-name", "Name", name, setName, { required: true, autoComplete: "off" })}
+      {field("att-ticket", "Ticket id", ticket, setTicket, { autoComplete: "off" })}
+      {field("att-email", "Email", email, setEmail, { type: "email", inputMode: "email", autoComplete: "off" })}
+      {field("att-wristband", "Wristband code", wristband, setWristband, { autoCapitalize: "characters", autoCorrect: "off", spellCheck: false })}
+      {field("att-instagram", "Instagram", instagram, setInstagram, { autoCapitalize: "none", autoCorrect: "off", placeholder: "handle without @" })}
+      {field("att-notes", "Notes (organizers only)", notes, setNotes)}
+      <p className="text-sm" data-testid="att-profile-status">
+        {attendee?.profile_public
+          ? "Profile: Public — the attendee made it public (the wristband link shows their name and links)."
+          : "Profile: Private — the attendee can make it public once attendee sign-in is available."}
+      </p>
+      {error && (
+        <p className="text-sm text-red-700" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="submit" disabled={busy || !name.trim()} className={primaryButton}>
+          {attendee ? "Save" : "Add"}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            onDone(null);
+          }}
+          className={ghostButton}
+        >
+          Cancel
+        </button>
+        {attendee && onRemoved && (
+          <button
+            type="button"
+            onClick={() => {
+              void remove();
+            }}
+            disabled={busy}
+            className={`${ghostButton} ml-auto text-red-700`}
+          >
+            Delete
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}
