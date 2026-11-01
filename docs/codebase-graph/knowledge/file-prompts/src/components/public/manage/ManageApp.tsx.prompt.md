@@ -4,48 +4,20 @@
 ```json
 {
   "path": "src/components/public/manage/ManageApp.tsx",
-  "purpose": "Render the published app's /manage screen: organizer sign-in, wristband scan with local lookup + attach/add flow, and the attendee list editor, themed with the site tokens.",
+  "purpose": "Compose the published app's /manage screen in the site language: themed layout, then no-backend notice, organizer sign-in or the signed-in workspace, driven by useOrganizerSession.",
   "confidence": "verified",
-  "reviewed_hash": "7b63040082ed",
+  "reviewed_hash": "c28e50be6992",
   "symbols": {
-    "AttendeeForm": {
-      "purpose": "Create/edit form (name, ticket, email, wristband, instagram, notes) with delete; the profile's public/private state is read-only (only the attendee may publish it, never sent by organizers).",
-      "confidence": "verified"
-    },
-    "AttendeesPanel": {
-      "purpose": "Searchable attendee list with add/reload, opening the form.",
-      "confidence": "verified"
-    },
-    "describe": {
-      "purpose": "Human message for an error (OrganizerApiError message or fallback).",
-      "confidence": "verified"
-    },
     "ManageApp": {
-      "purpose": "Root: resolves the backend from the page, owns the organizer session, and picks shell/no-backend/sign-in/workspace.",
+      "purpose": "Root: resolves the site language (usePublicLanguage) and provides it to the screens.",
       "confidence": "verified"
     },
-    "matches": {
-      "purpose": "Case-insensitive search over name, ticket, email and wristband.",
+    "ManageAppProps": {
+      "purpose": "Props: the published page and an optional injected organizer API (test seam).",
       "confidence": "verified"
     },
-    "NoBackend": {
-      "purpose": "Message for apps published without an app backend.",
-      "confidence": "verified"
-    },
-    "ScanPanel": {
-      "purpose": "Camera + manual code box; resolves a scan locally into attached/new/unknown.",
-      "confidence": "verified"
-    },
-    "ScanResult": {
-      "purpose": "Result card: wearer, or pick/create the attendee to attach a new wristband to.",
-      "confidence": "verified"
-    },
-    "SignIn": {
-      "purpose": "Two-step email → code sign-in form.",
-      "confidence": "verified"
-    },
-    "Workspace": {
-      "purpose": "Signed-in shell: loads the attendee list once and switches Scan/Attendees tabs.",
+    "ManageScreen": {
+      "purpose": "Reads the organizer session and picks shell/no-backend/sign-in/workspace.",
       "confidence": "verified"
     }
   },
@@ -55,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ManageApp.tsx" language="tsx" blast_radius="medium" current_hash="7b63040082ed" review_status="verified">
+<file_context path="src/components/public/manage/ManageApp.tsx" language="tsx" blast_radius="medium" current_hash="c28e50be6992" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -65,33 +37,30 @@ Renders 'Loading…' until mounted so the prerendered /manage shell hydrates cle
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] describe — Human message for an error (OrganizerApiError message or fallback). [verified]
-- [fn] matches — Case-insensitive search over name, ticket, email and wristband. [verified]
-- [fn] ManageApp (exported) — Root: resolves the backend from the page, owns the organizer session, and picks shell/no-backend/sign-in/workspace. [verified]
-- [fn] NoBackend — Message for apps published without an app backend. [verified]
-- [fn] SignIn — Two-step email → code sign-in form. [verified]
-- [fn] Workspace — Signed-in shell: loads the attendee list once and switches Scan/Attendees tabs. [verified]
-- [fn] ScanPanel — Camera + manual code box; resolves a scan locally into attached/new/unknown. [verified]
-- [fn] ScanResult — Result card: wearer, or pick/create the attendee to attach a new wristband to. [verified]
-- [fn] AttendeesPanel — Searchable attendee list with add/reload, opening the form. [verified]
-- [fn] AttendeeForm — Create/edit form (name, ticket, email, wristband, instagram, notes) with delete; the profile's public/private state is read-only (only the attendee may publish it, never sent by organizers). [verified]
+- [fn] ManageScreen — Reads the organizer session and picks shell/no-backend/sign-in/workspace. [verified]
+- [fn] ManageApp (exported) — Root: resolves the site language (usePublicLanguage) and provides it to the screens. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/public/manage/QrScannerView.tsx::QrScannerView (calls, medium)
-- -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
-- -> src/lib/public/app-backend-public.ts::appBackendFromPage (calls, medium)
-- -> src/lib/public/organizer-api.ts (calls, medium)
-- -> src/lib/public/organizer-api.ts::createOrganizerApi (calls, medium)
-- -> src/lib/public/theme-vars.ts::buildThemeVars (calls, medium)
-- -> src/lib/public/wristband-id.ts::parseWristbandScan (calls, medium)
-- -> src/components/public/manage/QrScannerView.tsx (imports, medium)
-- -> src/hooks/public/use-effective-colors.ts (imports, medium)
+- -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
+- -> src/components/public/manage/ManageLayout.tsx::ManageLayout (calls, medium)
+- -> src/components/public/manage/NoBackend.tsx::NoBackend (calls, medium)
+- -> src/components/public/manage/SignIn.tsx::SignIn (calls, medium)
+- -> src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx (calls, medium)
+- -> src/hooks/public/use-organizer-session.ts::useOrganizerSession (calls, medium)
+- -> src/hooks/public/use-public-language.ts::usePublicLanguage (calls, medium)
+- -> src/components/public/manage/manage-ui.ts (imports, medium)
+- -> src/components/public/manage/ManageLayout.tsx (imports, medium)
+- -> src/components/public/manage/NoBackend.tsx (imports, medium)
+- -> src/components/public/manage/SignIn.tsx (imports, medium)
+- -> src/components/public/manage/Workspace.tsx (imports, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- -> src/hooks/public/use-organizer-session.ts (imports, medium)
+- -> src/hooks/public/use-public-language.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
-- -> src/lib/public/theme-vars.ts (imports, medium)
-- -> src/lib/public/wristband-id.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -106,7 +75,7 @@ Renders 'Loading…' until mounted so the prerendered /manage shell hydrates cle
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

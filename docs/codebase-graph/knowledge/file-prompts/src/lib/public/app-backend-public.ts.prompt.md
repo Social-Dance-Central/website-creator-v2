@@ -47,7 +47,7 @@ Small on purpose: only @shared/app-backend is imported. organizer-api.ts and app
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/manage/ManageApp.tsx::ManageApp (calls, medium)
+- <- src/hooks/public/use-organizer-session.ts::useOrganizerSession (calls, medium)
 - <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)

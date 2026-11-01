@@ -158,7 +158,7 @@ describe("ManageApp", () => {
 
   it("surfaces a conflict when the wristband is already on someone else", async () => {
     const api = fakeApi(signed, [attendee({ wristband_id: null })]);
-    api.attachWristband.mockRejectedValueOnce(new OrganizerApiError("conflict", 409, "This wristband is already attached to Zed."));
+    api.attachWristband.mockRejectedValueOnce(new OrganizerApiError("conflict", 409, "This wristband is already attached to Zed.", "23505", "wristband_taken", { owner: "Zed" }));
     const user = userEvent.setup();
     render(<ManageApp page={page} api={api} />);
     await screen.findByRole("button", { name: /Start camera/ });
@@ -271,5 +271,151 @@ describe("ManageApp", () => {
     await waitFor(() => {
       expect(api.listAttendees).toHaveBeenCalledTimes(2);
     });
+  });
+});
+
+describe("ManageApp in the site language", () => {
+  const spanish = { ...page, default_language: "es", enabled_languages: ["es"] };
+  const catalan = { ...page, default_language: "ca", enabled_languages: ["ca"] };
+
+  it("renders the sign-in in Spanish when the site language is Spanish", async () => {
+    render(<ManageApp page={spanish} api={fakeApi(null, [])} />);
+    expect(await screen.findByRole("heading", { name: "Acceso de organizadores" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Correo electrónico")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Enviar código" })).toBeInTheDocument();
+    expect(screen.getByText("Gestión")).toBeInTheDocument();
+    expect(screen.queryByText("Organizer sign-in")).not.toBeInTheDocument();
+  });
+
+  it("renders the signed-in workspace in Spanish: tabs, scan, results and the attendee list", async () => {
+    const api = fakeApi(signed, [attendee(), attendee({ id: "a2", name: "Bea Follower", ticket_id: "TT-2", wristband_id: null, email: null })]);
+    const user = userEvent.setup();
+    render(<ManageApp page={spanish} api={api} />);
+    expect(await screen.findByRole("button", { name: /Activar la cámara/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Cerrar la sesión de org@fest.test/ })).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Código de la pulsera"), NEW_ID);
+    await user.click(screen.getByRole("button", { name: "Buscar" }));
+    const result = await screen.findByTestId("scan-result");
+    expect(result).toHaveTextContent(`Pulsera nueva ${NEW_ID}`);
+    expect(result).toHaveTextContent("¿Quién la lleva?");
+    expect(within(result).getByLabelText("Buscar asistente")).toBeInTheDocument();
+    await user.click(within(result).getByRole("button", { name: /Bea Follower/ }));
+    expect(await screen.findByTestId("scan-result")).toHaveTextContent("Pulsera asignada");
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+    await user.click(screen.getByRole("button", { name: /Asistentes/ }));
+    expect(await screen.findByText("2 asistentes · 2 con pulsera")).toBeInTheDocument();
+    expect(screen.getByLabelText("Buscar asistentes")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Ana Dancer/ }));
+    expect(screen.getByRole("heading", { name: "Editar asistente" })).toBeInTheDocument();
+    expect(screen.getByTestId("att-profile-status")).toHaveTextContent("Perfil: Público");
+  });
+
+  it("renders in Catalan, and falls back to English for a language without a translation", async () => {
+    const { unmount } = render(<ManageApp page={catalan} api={fakeApi(signed, [])} />);
+    expect(await screen.findByRole("button", { name: /Activa la càmera/ })).toBeInTheDocument();
+    expect(screen.getByText(/Encara no hi ha assistents/)).toBeInTheDocument();
+    unmount();
+    render(<ManageApp page={{ ...page, default_language: "sw", enabled_languages: ["sw"] }} api={fakeApi(signed, [])} />);
+    expect(await screen.findByRole("button", { name: /Start camera/ })).toBeInTheDocument();
+  });
+
+  it("translates the no-backend notice", async () => {
+    render(<ManageApp page={{ title: "Fest", app_mode: true, default_language: "es", enabled_languages: ["es"] }} />);
+    expect(await screen.findByText("Esta app aún no tiene backend.")).toBeInTheDocument();
+  });
+});
+
+describe("ManageApp friendly errors", () => {
+  const spanish = { ...page, default_language: "es", enabled_languages: ["es"] };
+  const RAW_TICKET = 'duplicate key value violates unique constraint "attendees_ticket_id_key"';
+
+  async function openNewAttendeeForm(api: ReturnType<typeof fakeApi>, p: typeof page, button = /Attendees/) {
+    const user = userEvent.setup();
+    render(<ManageApp page={p} api={api} />);
+    await user.click(await screen.findByRole("button", { name: button }));
+    await user.click(await screen.findByRole("button", { name: /^(Add|Añadir)/ }));
+    return user;
+  }
+
+  it("shows a short sentence for a Postgres constraint error and keeps the raw text in collapsed details", async () => {
+    const api = fakeApi(signed, []);
+    api.createAttendee.mockRejectedValueOnce(new OrganizerApiError("conflict", 409, RAW_TICKET, "23505"));
+    const user = await openNewAttendeeForm(api, page);
+    await user.type(screen.getByLabelText("Name"), "Dani");
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    const alert = await screen.findByRole("alert");
+    expect(within(alert).getByText("Another attendee already has that ticket id.")).toBeInTheDocument();
+    // The raw message is only inside a closed <details>.
+    const raw = within(alert).getByText(new RegExp(RAW_TICKET));
+    const details = raw.closest("details");
+    expect(details).not.toBeNull();
+    expect(details).not.toHaveAttribute("open");
+    expect(within(alert).getByText("Technical details")).toBeInTheDocument();
+  });
+
+  it("translates the friendly error to the site language", async () => {
+    const api = fakeApi(signed, []);
+    api.createAttendee.mockRejectedValueOnce(new OrganizerApiError("conflict", 409, RAW_TICKET, "23505"));
+    const user = await openNewAttendeeForm(api, spanish, /Asistentes/);
+    await user.type(screen.getByLabelText("Nombre"), "Dani");
+    await user.click(screen.getByRole("button", { name: "Añadir" }));
+    const alert = await screen.findByRole("alert");
+    expect(within(alert).getByText("Otro asistente ya tiene ese id de entrada.")).toBeInTheDocument();
+    expect(within(alert).getByText("Detalles técnicos")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["a duplicate wristband id", new OrganizerApiError("conflict", 409, 'duplicate key value violates unique constraint "attendees_wristband_id_key"', "23505"), "This wristband is already attached to another attendee."],
+    ["an invalid id format", new OrganizerApiError("invalid", 400, 'new row for relation "attendees" violates check constraint "attendees_wristband_id_check"', "23514"), "That wristband code is not valid. Check it and try again."],
+    ["an invalid email", new OrganizerApiError("invalid", 400, 'new row for relation "attendees" violates check constraint "attendees_email_check"', "23514"), "That email address is not valid."],
+    ["a row cap", new OrganizerApiError("server", 500, "attendees limit reached", "54000"), "The limit for this list has been reached. Remove something before adding more."],
+    ["a permission error (42501)", new OrganizerApiError("forbidden", 403, 'new row violates row-level security policy for table "attendees"', "42501"), "This email is not an organizer of this app."],
+    ["a network failure or timeout", new OrganizerApiError("network", 0, "No connection. Check the wifi or mobile data and try again."), "No connection. Check the wifi or mobile data and try again."],
+    ["a statement timeout", new OrganizerApiError("server", 500, "canceling statement due to statement timeout", "57014"), "The server is busy or took too long to answer. Try again in a moment."],
+    ["an unexpected error", new Error("TypeError: x is undefined"), "Something went wrong. Try again."],
+  ])("maps %s to a friendly message", async (_name, failure, friendly) => {
+    const api = fakeApi(signed, [attendee({ wristband_id: null })]);
+    api.attachWristband.mockRejectedValueOnce(failure);
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await screen.findByRole("button", { name: /Start camera/ });
+    await user.type(screen.getByLabelText("Wristband code"), NEW_ID);
+    await user.click(screen.getByRole("button", { name: "Look up" }));
+    await user.click(await within(await screen.findByTestId("scan-result")).findByRole("button", { name: /Ana Dancer/ }));
+    const alert = await screen.findByRole("alert");
+    expect(within(alert).getByText(friendly)).toBeInTheDocument();
+    // Never the raw backend sentence as the visible message.
+    expect(alert.querySelector("p")?.textContent).toBe(friendly);
+  });
+
+  it("names the current wearer when the wristband is already taken, in Spanish", async () => {
+    const api = fakeApi(signed, [attendee({ wristband_id: null })]);
+    api.attachWristband.mockRejectedValueOnce(new OrganizerApiError("conflict", 409, "This wristband is already attached to Zed.", "23505", "wristband_taken", { owner: "Zed" }));
+    const user = userEvent.setup();
+    render(<ManageApp page={spanish} api={api} />);
+    await screen.findByRole("button", { name: /Activar la cámara/ });
+    await user.type(screen.getByLabelText("Código de la pulsera"), NEW_ID);
+    await user.click(screen.getByRole("button", { name: "Buscar" }));
+    await user.click(await within(await screen.findByTestId("scan-result")).findByRole("button", { name: /Ana Dancer/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Esta pulsera ya está asignada a Zed.");
+  });
+
+  it("translates the sign-in and load failures too", async () => {
+    const api = fakeApi(null, []);
+    api.requestCode.mockRejectedValueOnce(new OrganizerApiError("server", 429, "Too many attempts. Wait a moment and try again."));
+    const user = userEvent.setup();
+    render(<ManageApp page={spanish} api={api} />);
+    await user.type(await screen.findByLabelText("Correo electrónico"), "org@fest.test");
+    await user.click(screen.getByRole("button", { name: "Enviar código" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Demasiados intentos. Espera un momento y vuelve a intentarlo.");
+  });
+
+  it("translates a list that cannot be loaded and offers the retry", async () => {
+    const api = fakeApi(signed, []);
+    api.listAttendees.mockRejectedValueOnce(new OrganizerApiError("network", 0, "No connection."));
+    render(<ManageApp page={spanish} api={api} />);
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Sin conexión. Revisa el wifi o los datos móviles y vuelve a intentarlo.");
+    expect(within(alert).getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
   });
 });

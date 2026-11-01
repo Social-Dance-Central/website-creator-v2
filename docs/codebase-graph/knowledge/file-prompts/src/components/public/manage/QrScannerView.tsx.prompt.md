@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/QrScannerView.tsx",
   "purpose": "Render the live camera view for the scanner: starts/stops startQrScanner with the element lifecycle and tab visibility, shows viewfinder, torch toggle, engine badge and camera errors with retry.",
   "confidence": "verified",
-  "reviewed_hash": "2254a665bcee",
+  "reviewed_hash": "78bb8a84c040",
   "symbols": {
     "QrScannerView": {
       "purpose": "Camera view component; reports every decoded text through onScan unless paused.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/QrScannerView.tsx" language="tsx" blast_radius="medium" current_hash="2254a665bcee" review_status="verified">
+<file_context path="src/components/public/manage/QrScannerView.tsx" language="tsx" blast_radius="medium" current_hash="78bb8a84c040" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,8 +35,11 @@ Mount from a tap (camera/audio need a gesture). Releases the camera when the doc
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/lib/public/qr-scanner.ts (calls, medium)
 - -> src/lib/public/qr-scanner.ts::startQrScanner (calls, medium)
+- -> src/components/public/manage/manage-ui.ts (imports, medium)
+- -> src/lib/public/manage-strings.ts (imports, medium)
 - -> src/lib/public/qr-scanner.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -44,8 +47,8 @@ Mount from a tap (camera/audio need a gesture). Releases the camera when the doc
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/manage/ManageApp.tsx::ScanPanel (calls, medium)
-- <- src/components/public/manage/ManageApp.tsx (imports, medium)
+- <- src/components/public/manage/ScanPanel.tsx::ScanPanel (calls, medium)
+- <- src/components/public/manage/ScanPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
