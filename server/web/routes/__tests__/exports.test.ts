@@ -240,23 +240,22 @@ describe("POST /exports: logo near-lossless enqueue", () => {
   it("also enqueues the Teams competition logo, once per distinct key", async () => {
     const logoKey = `pages/${VALID_UUID}/logo.png`;
     const compKey = `pages/${VALID_UUID}/neon-reign.png`;
-    createClientMock.mockReturnValue(
-      makeClient({
+    const client = makeClient({
         rpcResult: { data: true, error: null },
         tableResults: {
           pages_v2: { data: { github_repo_name: null, hero_content: { logo: mediaPublicUrlForKey(logoKey) } }, error: null },
           sections: {
             data: [
-              { content: { competition_logo: mediaPublicUrlForKey(compKey) } },
-              { content: { competition_logo: mediaPublicUrlForKey(compKey) } },
-              { content: {} },
+              { competition_logo: mediaPublicUrlForKey(compKey) },
+              { competition_logo: mediaPublicUrlForKey(compKey) },
+              { competition_logo: null },
             ],
             error: null,
           },
           export_jobs: { data: null, error: null },
         },
-      }),
-    );
+      });
+    createClientMock.mockReturnValue(client);
 
     const res = await request(makeApp())
       .post("/api/v1/exports")
@@ -264,6 +263,10 @@ describe("POST /exports: logo near-lossless enqueue", () => {
       .send({ pageId: VALID_UUID });
 
     expect(res.status).toBe(202);
+    // SEC-PUB-9: only the one JSON key is read, never the whole schedule `content`.
+    const sectionsIdx = client.from.mock.calls.findIndex(([table]) => table === "sections");
+    const sectionsBuilder = client.from.mock.results[sectionsIdx]?.value as { select: { mock: { calls: unknown[][] } } };
+    expect(sectionsBuilder.select.mock.calls).toEqual([["competition_logo:content->competition_logo"]]);
     const nlKeys = sendSpy.mock.calls
       .filter(([queue]) => queue === "generate-image-variants")
       .map(([, data]) => (data as { key: string }).key);

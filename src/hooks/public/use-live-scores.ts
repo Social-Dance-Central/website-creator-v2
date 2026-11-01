@@ -28,6 +28,8 @@ interface AppRuntime {
 
 export const LIVE_SCORES_STORAGE_KEY = "sdc:live-scores";
 const POLL_MS = 15_000;
+/** A poll that has not answered by then is abandoned so the next tick can run. */
+const FETCH_TIMEOUT_MS = 10_000;
 
 /** The scores JSON (`{ v, updatedAt, points }`), or null when it is not usable. */
 export function parseLiveScores(value: unknown): LiveScores | null {
@@ -78,6 +80,7 @@ export function useLiveTeams(teams: readonly PublicScheduleTeam[]): readonly Pub
     let latest = 0;
     let stopped = false;
     let inFlight = false;
+    let controller: AbortController | null = null;
 
     const accept = (next: LiveScores | null, raw?: unknown) => {
       if (stopped || !next || next.updatedAt <= builtAt || next.updatedAt <= latest) return;
@@ -94,11 +97,21 @@ export function useLiveTeams(teams: readonly PublicScheduleTeam[]): readonly Pub
     const poll = () => {
       if (inFlight || document.visibilityState !== "visible") return;
       inFlight = true;
-      fetch("/api/live-scores", { cache: "no-store" })
+      // Manual controller + timer rather than AbortSignal.timeout/any: those need
+      // iOS Safari 16.x/17.4+, and an installed app may run older. The timer also
+      // covers a stalled body read.
+      const own = new AbortController();
+      controller = own;
+      const timer = window.setTimeout(() => { own.abort(); }, FETCH_TIMEOUT_MS);
+      fetch("/api/live-scores", { cache: "no-store", signal: own.signal })
         .then((res) => (res.status === 200 ? (res.json() as Promise<unknown>) : null))
         .then((raw) => { accept(parseLiveScores(raw), raw); })
         .catch(() => undefined)
-        .finally(() => { inFlight = false; });
+        .finally(() => {
+          window.clearTimeout(timer);
+          if (controller === own) controller = null;
+          inFlight = false;
+        });
     };
     const onVisible = () => { if (document.visibilityState === "visible") poll(); };
 
@@ -108,6 +121,7 @@ export function useLiveTeams(teams: readonly PublicScheduleTeam[]): readonly Pub
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       stopped = true;
+      controller?.abort();
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };

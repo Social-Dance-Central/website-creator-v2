@@ -646,11 +646,15 @@ export async function purgeMediaCdnCache(urls: string[]): Promise<void> {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({ files }),
+          // Undici's default fetch timeout is ~300s and batches run sequentially,
+          // so a stalled Cloudflare API call would stall the whole job. A timeout
+          // lands in the catch below, like any other network error.
+          signal: AbortSignal.timeout(PURGE_FETCH_TIMEOUT_MS),
         },
       );
       if (!res.ok) {
         getLogger().warn(
-          { status: res.status, body: await res.text() },
+          { status: res.status, body: (await res.text()).slice(0, PURGE_LOG_BODY_MAX_CHARS) },
           "CDN purge returned non-OK response",
         );
       }
@@ -661,6 +665,10 @@ export async function purgeMediaCdnCache(urls: string[]): Promise<void> {
 }
 
 const PURGE_BATCH_SIZE = 30;
+/** Per-batch budget for the Cloudflare purge-by-URL call (also covers reading the body). */
+const PURGE_FETCH_TIMEOUT_MS = 10_000;
+/** An error body is only logged for diagnosis; never log an unbounded response. */
+const PURGE_LOG_BODY_MAX_CHARS = 500;
 
 // ── List objects ─────────────────────────────────────────────────────────────
 

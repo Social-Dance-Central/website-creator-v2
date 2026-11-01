@@ -131,6 +131,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/lib/editor/__tests__/schedule-poster.test.ts
+- src/lib/public/__tests__/schedule-canvas.paint.test.ts
 - src/lib/public/__tests__/schedule-canvas.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
