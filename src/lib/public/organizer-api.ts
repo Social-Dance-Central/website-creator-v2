@@ -12,8 +12,10 @@
  */
 
 import {
+  classifyRefreshAnswer,
   createBackendCall,
   isTokenFresh,
+  singleFlight,
   loadStoredSession,
   parseTokenAnswer,
   refreshTokenRequest,
@@ -22,6 +24,7 @@ import {
   type BackendDeps,
 } from "./app-backend-client";
 import { appBackendFromPage, type AppBackendPublic } from "./app-backend-public";
+import { removeStorageItemsWithPrefix, type EnumerableStorage } from "../storage";
 import { WRISTBAND_ID_PATTERN, generateWristbandId } from "./wristband-id";
 
 export { appBackendFromPage };
@@ -44,6 +47,20 @@ export const ORGANIZER_SESSION_KEY = "sdc-organizer-session";
 export function organizerSessionKey(backendUrl: string): string {
   return `${ORGANIZER_SESSION_KEY}:${backendUrl.replace(/^https?:\/\//, "")}`;
 }
+
+/**
+ * Forget every festival project's organizer session stored in this browser (the editor's logout: the
+ * next person at a shared computer must not inherit organizer access to attendee data). Local only:
+ * the stored tokens are removed, the project is not called (the editor does not hold each project's
+ * anon key at logout). The prefix covers every `sdc-organizer-session:<project host>` key and the
+ * unscoped `sdc-organizer-session` default. Returns the removed keys.
+ */
+export function forgetOrganizerSessions(storage?: EnumerableStorage | null): string[] {
+  return removeStorageItemsWithPrefix(ORGANIZER_SESSION_KEY, storage);
+}
+
+/** GoTrue sign-out of this session only (see `signOut`). */
+export const ORGANIZER_LOGOUT_PATH = "/auth/v1/logout?scope=local";
 
 export function loadOrganizerSession(key: string = ORGANIZER_SESSION_KEY): OrganizerSession | null {
   return loadStoredSession(key, "email");
@@ -197,19 +214,35 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     return { accessToken: answer.accessToken, refreshToken: answer.refreshToken, expiresAt: answer.expiresAt, email: typeof answer.user.email === "string" ? answer.user.email : email };
   };
 
-  /** Refresh when the token is within a minute of expiring. Clears the session when the project refuses. */
+  /**
+   * One refresh at a time (singleFlight): parallel calls share it. Only a refresh GoTrue refuses as
+   * revoked (classifyRefreshAnswer) signs the organizer out; 429, 5xx and network errors keep the
+   * session and throw a retryable error. A sign-out while the refresh ran wins over its answer.
+   */
+  const refreshSession = singleFlight(async (): Promise<OrganizerSession> => {
+    const started = session;
+    if (!started) throw new OrganizerApiError("auth", 401, "Sign in to continue.");
+    const refresh = refreshTokenRequest(started.refreshToken);
+    const { status, body } = await call(refresh.path, refresh.init);
+    const verdict = classifyRefreshAnswer(status, body);
+    if (verdict === "revoked") {
+      if (session === started) setSession(null);
+      throw new OrganizerApiError("auth", 401, "Your session has ended. Sign in again.");
+    }
+    if (verdict === "unavailable") {
+      throw new OrganizerApiError("server", status, status === 429 ? "Too many attempts. Wait a moment and try again." : "The app backend is not answering right now. Try again in a moment.");
+    }
+    const next = sessionFrom(body, started.email);
+    if (session !== started) throw new OrganizerApiError("auth", 401, "Sign in to continue.");
+    setSession(next);
+    return next;
+  });
+
+  /** Refresh when the token is within a minute of expiring (see refreshSession). */
   const ensureFresh = async (): Promise<OrganizerSession> => {
     if (!session) throw new OrganizerApiError("auth", 401, "Sign in to continue.");
     if (isTokenFresh(session.expiresAt, now)) return session;
-    const refresh = refreshTokenRequest(session.refreshToken);
-    const { status, body } = await call(refresh.path, refresh.init);
-    if (status !== 200) {
-      setSession(null);
-      throw new OrganizerApiError("auth", 401, "Your session has ended. Sign in again.");
-    }
-    const next = sessionFrom(body, session.email);
-    setSession(next);
-    return next;
+    return refreshSession();
   };
 
   /** An authenticated REST call; a 401 signs the organizer out. */
@@ -260,11 +293,15 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
       return next;
     },
 
+    /**
+     * Sign THIS device out. `scope=local` revokes only this session's refresh token: GoTrue's default
+     * (`global`) would sign out every door phone sharing the organizer's email, and the editor.
+     */
     async signOut(): Promise<void> {
       const current = session;
       setSession(null);
       if (current) {
-        await call("/auth/v1/logout", { method: "POST", headers: { Authorization: "Bearer " + current.accessToken } }).catch(() => undefined);
+        await call(ORGANIZER_LOGOUT_PATH, { method: "POST", headers: { Authorization: "Bearer " + current.accessToken } }).catch(() => undefined);
       }
     },
 

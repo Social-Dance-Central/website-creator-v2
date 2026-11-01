@@ -485,8 +485,10 @@ app.get("/api/v1/app-backend/health", async function (req, res) {
 // server sends every announcement whose publish time has come (a minute-by-minute
 // timer, plus POST /api/v1/announcements/dispatch for "send now") and logs the result
 // in announcement_deliveries. Subscriptions the push service no longer knows (404/410)
-// are removed on the spot; only a push service REJECTING the message (400/401/403/413)
-// counts up — our own timeouts, network errors, 429 and 5xx never do — and
+// are removed on the spot; only a push service REJECTING the message (400/413) counts
+// up — our own timeouts, network errors, 429 and 5xx never do, and neither do 401/403,
+// which mean the push service refused OUR VAPID credentials (a consistent run of them
+// stops the pass and logs one rate-limited configuration error) — and
 // POST /api/v1/push/prune drops the ones that failed twice. Only the browsers' known
 // push services are ever contacted (PUSH_ENDPOINT_RE); any other stored endpoint is
 // deleted unsent. Every send and every pass is time-boxed, so one silent endpoint can
@@ -516,6 +518,11 @@ const PUSH_PASS_DEADLINE_MS = 5 * 60 * 1000;
 const PUSH_PAYLOAD_MAX_BYTES = 3000;
 // At most one "[push] … failed" log line per this interval (the timer runs every minute).
 const PUSH_ERROR_LOG_INTERVAL_MS = 10 * 60 * 1000;
+// 401/403 from a push service = our VAPID JWT was refused (key pair, subject, clock skew).
+// After this many such answers with no send delivered, the fan-out stops: the rest of the
+// pass would only fail the same way (and announcements not claimed yet wait for a fix).
+const PUSH_AUTH_STOP_AFTER = 5;
+const PUSH_AUTH_HINT = " (push services refused this server's VAPID credentials: check VAPID_PRIVATE_KEY, VAPID_SUBJECT and the server clock)";
 // The browsers' push services: FCM (Chrome, Edge on Android, Samsung, Opera),
 // Mozilla autopush (Firefox: updates.push.services.mozilla.com), Apple (Safari:
 // web.push.apple.com) and Windows WNS (*.notify.windows.com). Anything else is not a
@@ -548,13 +555,16 @@ function buildPushPayload(announcement) {
 
 /**
  * What a failed send means for the subscription: "gone" (404/410: delete it),
- * "rejected" (the push service refused this message: counts toward pruning) or
+ * "rejected" (400/413, the push service refused this message: counts toward pruning),
+ * "auth" (401/403: the push service refused OUR VAPID credentials, a key, subject or
+ * clock problem of this server; never counted against the subscription) or
  * "transient" (timeout, network, 429, 5xx: our side or theirs, never the phone's fault).
  */
 function pushFailureKind(error) {
   const status = error && typeof error.statusCode === "number" ? error.statusCode : 0;
   if (status === 404 || status === 410) return "gone";
-  if (status === 400 || status === 401 || status === 403 || status === 413) return "rejected";
+  if (status === 401 || status === 403) return "auth";
+  if (status === 400 || status === 413) return "rejected";
   return "transient";
 }
 
@@ -644,9 +654,12 @@ async function sendToSubscriptions(config, env, jobs, deps) {
   }
   const queue = Array.from(bySubscription.values());
   let next = 0;
+  let authRejected = 0;
+  let stopped = false;
   const worker = async function () {
     while (next < queue.length) {
       const { sub, items } = queue[next++];
+      if (stopped) { summary.failed += items.length; continue; }
       const target = config.url + "/rest/v1/push_subscriptions?id=eq." + encodeURIComponent(sub.id);
       const remove = function () { return pushCall(deps, target, { method: "DELETE", headers: pushHeaders(serviceKey, { Prefer: "return=minimal" }) }); };
       if (!isAllowedPushEndpoint(sub.endpoint)) {
@@ -658,6 +671,7 @@ async function sendToSubscriptions(config, env, jobs, deps) {
       }
       let failedCount = Number(sub.failed_count) || 0;
       for (let i = 0; i < items.length; i += 1) {
+        if (stopped) { summary.failed += items.length - i; break; }
         try {
           await withPushDeadline(deps.webpush.sendNotification(
             { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
@@ -676,13 +690,23 @@ async function sendToSubscriptions(config, env, jobs, deps) {
           } else if (kind === "rejected") {
             failedCount += 1;
             await pushCall(deps, target, { method: "PATCH", headers: pushHeaders(serviceKey, { Prefer: "return=minimal" }), body: JSON.stringify({ failed_count: failedCount }) });
+          } else if (kind === "auth") {
+            // Our VAPID credentials were refused: nothing is wrong with this phone.
+            authRejected += 1;
+            if (summary.sent === 0 && authRejected >= PUSH_AUTH_STOP_AFTER) stopped = true;
           }
         }
       }
     }
   };
   await Promise.all(Array.from({ length: Math.min(PUSH_CONCURRENCY, queue.length) }, worker));
+  if (authRejected) Object.assign(summary, { authRejected: authRejected, stopped: stopped });
   return summary;
+}
+
+/** The error code a fan-out with refused VAPID credentials adds to its pass ("" when none). */
+function pushAuthErrorCode(summary) {
+  return summary.stopped ? "push_auth_stopped" : summary.authRejected ? "push_auth_rejected" : "";
 }
 
 /** Send one announcement to every subscription; drops dead endpoints, counts the rest. */
@@ -731,6 +755,10 @@ async function dispatchDueAnnouncements(config, env, deps) {
     });
     if (log.status < 200 || log.status >= 300) errors.push(pushErrorCode("delivery_log", log));
     results.push({ id: announcement.id, title: announcement.title, total: summary.total, sent: summary.sent, failed: summary.failed, removed: summary.removed });
+    const authCode = pushAuthErrorCode(summary);
+    if (authCode) errors.push(authCode);
+    // Every push service refused our credentials: leave the rest unclaimed for the next pass.
+    if (summary.stopped) break;
   }
   return errors.length ? { ok: true, results: results, errors: errors } : { ok: true, results: results };
 }
@@ -821,6 +849,8 @@ async function dispatchDueReminders(config, env, deps) {
   }
   const summary = await sendToSubscriptions(config, env, jobs, deps);
   Object.assign(result, { sent: summary.sent, failed: summary.failed, removed: summary.removed });
+  const authCode = pushAuthErrorCode(summary);
+  if (authCode) errors.push(authCode);
   return errors.length ? Object.assign(result, { errors: errors }) : result;
 }
 
@@ -856,7 +886,8 @@ function createDispatchRunner(config, env, deps) {
     const now = clock();
     if (lastLogAt !== null && now - lastLogAt < PUSH_ERROR_LOG_INTERVAL_MS) { unlogged += 1; return; }
     const safe = Array.from(new Set(codes.map(function (c) { return /^[a-z0-9_]{1,60}$/.test(String(c)) ? String(c) : "error"; })));
-    log("[push] announcement dispatch failed: " + safe.join(", ") + (unlogged ? " (+" + unlogged + " failing passes not logged)" : ""));
+    const hint = safe.some(function (c) { return c.indexOf("push_auth_") === 0; }) ? PUSH_AUTH_HINT : "";
+    log("[push] announcement dispatch failed: " + safe.join(", ") + hint + (unlogged ? " (+" + unlogged + " failing passes not logged)" : ""));
     lastLogAt = now;
     unlogged = 0;
   };
@@ -869,8 +900,10 @@ function createDispatchRunner(config, env, deps) {
       const pass = Promise.resolve()
         .then(function () { return dispatchDueAnnouncements(config, env, deps); })
         .catch(function () { return { ok: false, error: "failed", results: [] }; })
-        .then(function (result) {
-          if (!hasReminders(deps.reminders)) return result;
+        .then(/** @param {DispatchResult} result */ function (result) {
+          // A pass whose announcement fan-out stopped on refused VAPID credentials does not
+          // claim reminders it could not deliver either.
+          if (!hasReminders(deps.reminders) || (result.errors || []).indexOf("push_auth_stopped") >= 0) return result;
           return Promise.resolve()
             .then(function () { return dispatchDueReminders(config, env, deps); })
             .catch(function () { return { ok: false, error: "reminders_failed" }; })

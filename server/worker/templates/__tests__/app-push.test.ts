@@ -110,7 +110,7 @@ function fakeProject() {
   }) as unknown as typeof fetch;
   const sendNotification = vi.fn(async (subscription: { endpoint: string }) => {
     if (subscription.endpoint.endsWith("/gone")) throw Object.assign(new Error("gone"), { statusCode: 410 });
-    if (subscription.endpoint.endsWith("/flaky")) throw Object.assign(new Error("rejected"), { statusCode: 403 });
+    if (subscription.endpoint.endsWith("/flaky")) throw Object.assign(new Error("rejected"), { statusCode: 400 });
     return { statusCode: 201 };
   });
   return { announcements, subscriptions, calls, deps: { fetch: fetchFn, webpush: { sendNotification }, now: () => Date.parse("2026-11-27T18:00:00Z") } as Deps, sendNotification };
@@ -151,7 +151,7 @@ describe("dispatchDueAnnouncements", () => {
     // The scheduled one is untouched; the due one is marked sent before the fan-out.
     expect(project.announcements.find((a) => a.id === "a2")?.sent_at).toBeNull();
     expect(project.announcements.find((a) => a.id === "a1")?.sent_at).toBe("2026-11-27T18:00:00.000Z");
-    // 410 → row removed; 403 (push service refused) → failed_count bumped; success → untouched.
+    // 410 → row removed; 400 (push service refused this message) → failed_count bumped; success → untouched.
     expect(project.subscriptions.map((s) => [s.id, s.failed_count])).toEqual([["s1", 0], ["s3", 2]]);
     // Every send carries the site's VAPID details and the announcement payload.
     const [subscription, payload, options] = project.sendNotification.mock.calls[0] as unknown as [unknown, string, { vapidDetails: { publicKey: string; privateKey: string; subject: string }; TTL: number; timeout: number }];
@@ -231,7 +231,7 @@ describe("push hardening (SEC-APP-1 / SEC-APP-4 / DEAD-HYG-6)", () => {
     expect(project.subscriptions.map((s) => s.id)).not.toContain("s4");
   });
 
-  it("counts only a push service rejecting the message; timeouts, network errors, 429 and 5xx never count", async () => {
+  it("counts only a push service rejecting the message (400/413); timeouts, network errors, 429, 5xx and refused VAPID credentials (401/403) never count", async () => {
     const project = fakeProject();
     project.subscriptions.splice(0, project.subscriptions.length);
     const outcomes: Record<string, Error | null> = {
@@ -247,8 +247,65 @@ describe("push hardening (SEC-APP-1 / SEC-APP-4 / DEAD-HYG-6)", () => {
     const result = await mod.dispatchDueAnnouncements(config, env, project.deps);
     expect(result.results[0]).toMatchObject({ total: 12, sent: 1, failed: 11, removed: 2 });
     expect(Object.fromEntries(project.subscriptions.map((s) => [s.id, s.failed_count]))).toEqual({
-      ok: 0, s500: 0, s503: 0, s429: 0, net: 0, timeout: 0, s400: 1, s401: 1, s403: 1, s413: 1,
+      ok: 0, s500: 0, s503: 0, s429: 0, net: 0, timeout: 0, s400: 1, s401: 0, s403: 0, s413: 1,
     });
+    // Refused credentials are reported for the pass, not blamed on the phones.
+    expect(result.errors).toEqual(["push_auth_rejected"]);
+  });
+
+  /** A project with `count` subscriptions on one push service and two due announcements. */
+  function authFaultProject(count: number, status: 401 | 403) {
+    const project = fakeProject();
+    project.announcements.push({ id: "a3", title: "Second", body: "x", url: "/", publish_at: "2026-11-27T17:30:00Z", sent_at: null });
+    project.subscriptions.splice(0, project.subscriptions.length);
+    for (let i = 0; i < count; i += 1) project.subscriptions.push({ id: `p${String(i)}`, endpoint: `https://web.push.apple.com/p${String(i)}`, p256dh: "p", auth: "a", failed_count: i % 2 });
+    project.sendNotification.mockImplementation(() => Promise.reject(errorFor(status)));
+    return project;
+  }
+
+  it("a pass where the push services refuse our VAPID credentials (401/403) stops, counts no phone and logs one config error (SEC-APP-5)", async () => {
+    const project = authFaultProject(40, 403);
+    const lines: string[] = [];
+    const runner = mod.createDispatchRunner(config, env, {
+      ...project.deps,
+      reminders: { leadMinutes: 10, sessions: [{ key: "sec/s1", at: Date.parse("2026-11-27T18:05:00Z"), title: "t", body: "b", url: "/schedule" }] },
+      log: (line) => lines.push(line),
+    });
+    const result = await runner();
+    // Stopped after a handful of refusals (≤ the in-flight window), not 40 sends.
+    expect(project.sendNotification.mock.calls.length).toBeLessThan(40);
+    expect(result.results).toEqual([{ id: "a1", title: "Doors open", total: 40, sent: 0, failed: 40, removed: 0 }]);
+    expect(result.errors).toEqual(["push_auth_stopped"]);
+    // No failed_count was touched: every phone keeps its count, so "Clean stale" removes no one.
+    expect(project.calls.some((c) => c.url.includes("/push_subscriptions") && c.method === "PATCH")).toBe(false);
+    expect(project.subscriptions.map((s) => s.failed_count)).toEqual(Array.from({ length: 40 }, (_, i) => i % 2));
+    await expect(mod.pruneSubscriptions(config, env, project.deps)).resolves.toMatchObject({ ok: true, removed: 0, remaining: 40 });
+    // The second due announcement stays unclaimed for a pass with working credentials; no reminder is claimed.
+    expect(project.announcements.find((a) => a.id === "a3")?.sent_at).toBeNull();
+    expect(project.calls.some((c) => c.url.includes("claim_session_reminders"))).toBe(false);
+    // One rate-limited line that names the configuration, never per phone.
+    expect(lines).toEqual([expect.stringMatching(/^\[push\] announcement dispatch failed: push_auth_stopped \(push services refused this server's VAPID credentials/)]);
+    await runner();
+    expect(lines).toHaveLength(1);
+  });
+
+  it("401 is treated like 403, and a lone refusal among deliveries is reported but never counted", async () => {
+    const project = authFaultProject(3, 401);
+    const result = await mod.dispatchDueAnnouncements(config, env, project.deps);
+    // Below the stop threshold: every send is tried.
+    expect(project.sendNotification).toHaveBeenCalledTimes(6);
+    expect(result.errors).toEqual(["push_auth_rejected", "push_auth_rejected"]);
+    expect(project.subscriptions.map((s) => s.failed_count)).toEqual([0, 1, 0]);
+
+    const mixed = fakeProject();
+    mixed.sendNotification.mockImplementation(async (subscription: { endpoint: string }) => {
+      if (subscription.endpoint.endsWith("/flaky")) throw errorFor(403);
+      return { statusCode: 201 };
+    });
+    const out = await mod.dispatchDueAnnouncements(config, env, mixed.deps);
+    expect(out.results[0]).toMatchObject({ total: 3, sent: 2, failed: 1, removed: 0 });
+    expect(out.errors).toEqual(["push_auth_rejected"]);
+    expect(mixed.subscriptions.find((s) => s.id === "s3")?.failed_count).toBe(1);
   });
 
   it("a send that never answers is abandoned at its deadline; the pass finishes and the rest are sent", async () => {

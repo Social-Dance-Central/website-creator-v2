@@ -6,6 +6,7 @@ import "vitest-axe/extend-expect";
 import { AppNotifications } from "../AppNotifications";
 import { NotificationPopup } from "../NotificationPopup";
 import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
+import { SiteNavigateProvider } from "@/components/public/SiteNavigateContext";
 import { AppFooter } from "@/components/public/AppFooter";
 import { AppFooterSlotProvider } from "@/components/public/app-footer-slot";
 import type { Page } from "@/types";
@@ -264,5 +265,57 @@ describe("NotificationPopup", () => {
     expect(screen.getByRole("dialog")).toHaveTextContent("Later");
     act(() => { listeners.message?.forEach((fn) => { fn({ data: { type: "OTHER" } } as MessageEvent); }); });
     expect(screen.getByRole("dialog")).toHaveTextContent("Later");
+  });
+
+  describe("a tapped notification while the app is open (SEC-APP-4)", () => {
+    const tap = (data: Record<string, unknown>) => {
+      act(() => { listeners.message?.forEach((fn) => { fn({ data: { type: "NOTIFICATION_CLICK", ...data } } as MessageEvent); }); });
+    };
+    const renderWithNavigate = (navigate: (to: string) => void) => render(
+      <SiteNavigateProvider value={navigate}>
+        <PublicLanguageProvider value="en"><NotificationPopup appName="BB26" backend={backend} /></PublicLanguageProvider>
+      </SiteNavigateProvider>,
+    );
+
+    it("moves the app to the announcement's page in place and shows the announcement", () => {
+      const navigate = vi.fn();
+      renderWithNavigate(navigate);
+      tap({ id, title: "Workshop moved", body: "Now in Sala 2", url: "/schedule?day=sat#s1" });
+      expect(navigate).toHaveBeenCalledWith("/schedule?day=sat#s1");
+      expect(screen.getByRole("dialog")).toHaveTextContent("Workshop moved");
+    });
+
+    it("a reminder only opens its page; the page the app already shows is not navigated again", () => {
+      const navigate = vi.fn();
+      window.history.replaceState(null, "", "/workshops");
+      renderWithNavigate(navigate);
+      tap({ id: "", title: "Bachata basics", body: "19:10", url: "/workshops" });
+      expect(navigate).not.toHaveBeenCalled();
+      expect(screen.queryByRole("dialog")).toBeNull();
+      tap({ id: "", title: "Salsa", body: "20:00", url: "/schedule" });
+      expect(navigate).toHaveBeenCalledWith("/schedule");
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    it("never navigates to anything but a path of this app", () => {
+      const navigate = vi.fn();
+      renderWithNavigate(navigate);
+      for (const url of ["https://evil.test/p", "//evil.test/p", "/\\evil.test/p", "javascript:alert(1)", 42, undefined]) tap({ id, title: "x", body: "", url });
+      expect(navigate).not.toHaveBeenCalled();
+      expect(screen.getByRole("dialog")).toHaveTextContent("x");
+    });
+
+    it("falls back to a full navigation outside the published app's router", () => {
+      const assign = vi.fn();
+      const original = window.location;
+      Object.defineProperty(window, "location", { configurable: true, value: { href: original.href, origin: original.origin, pathname: "/", search: "", hash: "", assign } });
+      try {
+        renderPopup();
+        tap({ id, title: "x", body: "", url: "/schedule" });
+        expect(assign).toHaveBeenCalledWith("/schedule");
+      } finally {
+        Object.defineProperty(window, "location", { configurable: true, value: original });
+      }
+    });
   });
 });

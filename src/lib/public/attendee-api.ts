@@ -17,6 +17,7 @@
 import { BOOKMARK_KEY_RE, BOOKMARK_SYNC_MAX } from "@shared/session-reminders";
 import {
   BACKEND_TIMEOUT_MS,
+  classifyRefreshAnswer,
   createBackendCall,
   defaultFetch,
   isTokenFresh,
@@ -25,6 +26,7 @@ import {
   readBody,
   refreshTokenRequest,
   saveStoredSession,
+  singleFlight,
   type AppBackendPublic,
   type BackendCallInit,
   type BackendDeps,
@@ -157,12 +159,20 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
     return next;
   };
 
-  const ensureSession = async (): Promise<AttendeeSession> => {
+  /**
+   * Sign in, or renew the stored session, once for every concurrent caller (singleFlight): parallel
+   * calls must neither create two anonymous users nor spend one refresh token twice. Only a refresh
+   * GoTrue refuses as revoked (classifyRefreshAnswer), or a 200 without a usable session, starts over
+   * with a new anonymous user; 429, 5xx and network errors keep the session (and the bookmarks and
+   * subscription under its user id) and throw a retryable error.
+   */
+  const obtainSession = singleFlight(async (): Promise<AttendeeSession> => {
     if (!session) return signInAnonymously();
-    if (isTokenFresh(session.expiresAt, now)) return session;
     const refresh = refreshTokenRequest(session.refreshToken);
     const { status, body } = await call(refresh.path, refresh.init);
-    const next = status === 200 ? sessionFrom(body, now) : null;
+    const verdict = classifyRefreshAnswer(status, body);
+    if (verdict === "unavailable") throw new AttendeeApiError(status, "The session could not be renewed. Try again.");
+    const next = verdict === "ok" ? sessionFrom(body, now) : null;
     if (next) {
       session = next;
       save(next);
@@ -172,6 +182,11 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
     session = null;
     save(null);
     return signInAnonymously();
+  });
+
+  const ensureSession = async (): Promise<AttendeeSession> => {
+    if (session && isTokenFresh(session.expiresAt, now)) return session;
+    return obtainSession();
   };
 
   const authed = async (path: string, init: BackendCallInit = {}) => {

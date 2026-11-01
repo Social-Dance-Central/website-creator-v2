@@ -5,6 +5,7 @@ import {
   organizerSessionKey,
   appBackendFromPage,
   createOrganizerApi,
+  forgetOrganizerSessions,
   loadOrganizerSession,
   saveOrganizerSession,
   type Attendee,
@@ -132,8 +133,22 @@ describe("sign-in with an emailed code", () => {
     await api.signOut();
     expect(api.session).toBeNull();
     expect(loadOrganizerSession(KEY)).toBeNull();
-    expect(calls[0]?.url).toBe(URL_ + "/auth/v1/logout");
+    // scope=local: only THIS device; the default (global) signs out every phone sharing the email.
+    expect(calls[0]?.url).toBe(URL_ + "/auth/v1/logout?scope=local");
     expect(calls[0]?.init.headers.Authorization).toBe("Bearer tok");
+  });
+
+  it("forgets every project's organizer session and nothing else (editor logout, SEC-APP-2)", () => {
+    saveOrganizerSession({ accessToken: "a", refreshToken: "r", expiresAt: 1, email: "a@x.test" }, organizerSessionKey("https://one.supabase.co"));
+    saveOrganizerSession({ accessToken: "b", refreshToken: "r", expiresAt: 1, email: "b@x.test" }, organizerSessionKey("https://two.supabase.co"));
+    saveOrganizerSession({ accessToken: "c", refreshToken: "r", expiresAt: 1, email: "c@x.test" });
+    localStorage.setItem("sdc-attendee-session:one.supabase.co", "{}");
+    localStorage.setItem("chrome-theme", "dark");
+    expect(forgetOrganizerSessions().sort()).toEqual([ORGANIZER_SESSION_KEY, organizerSessionKey("https://one.supabase.co"), organizerSessionKey("https://two.supabase.co")].sort());
+    expect(localStorage.length).toBe(2);
+    expect(localStorage.getItem("chrome-theme")).toBe("dark");
+    expect(localStorage.getItem("sdc-attendee-session:one.supabase.co")).toBe("{}");
+    expect(forgetOrganizerSessions()).toEqual([]);
   });
 });
 
@@ -168,6 +183,54 @@ describe("attendees", () => {
     const refused = createOrganizerApi(backend, { fetch: fetchMock(() => json({ error: "invalid_grant" }, 400)).fn, now: () => NOW });
     await expect(refused.listAttendees()).rejects.toMatchObject({ kind: "auth" });
     expect(refused.session).toBeNull();
+  });
+
+  it.each([
+    ["429 (rate limit)", () => json({ msg: "Too many requests" }, 429), { kind: "server", status: 429 }],
+    ["503 (gateway)", () => new Response("<html>Service Unavailable</html>", { status: 503 }), { kind: "server", status: 503 }],
+    ["500", () => json({ msg: "boom" }, 500), { kind: "server", status: 500 }],
+    ["400 without an invalid-grant error", () => json({ error_code: "validation_failed", msg: "x" }, 400), { kind: "server", status: 400 }],
+    ["network error", () => { throw new TypeError("Failed to fetch"); }, { kind: "network" }],
+  ])("keeps the session when the refresh fails transiently: %s (SEC-APP-6)", async (_name, answer, expected) => {
+    signedIn(Math.floor(NOW / 1000) - 10);
+    const { fn, calls } = fetchMock(answer);
+    const api = createOrganizerApi(backend, { fetch: fn, now: () => NOW });
+    await expect(api.listAttendees()).rejects.toMatchObject(expected);
+    expect(calls).toHaveLength(1);
+    expect(api.session?.refreshToken).toBe("ref");
+    expect(loadOrganizerSession(KEY)?.refreshToken).toBe("ref");
+  });
+
+  it.each([
+    ["400 invalid_grant", json({ error: "invalid_grant", error_description: "Invalid Refresh Token: Refresh Token Not Found" }, 400)],
+    ["400 refresh_token_not_found", json({ code: 400, error_code: "refresh_token_not_found", msg: "Invalid Refresh Token: Refresh Token Not Found" }, 400)],
+    ["401 session_not_found", json({ error_code: "session_not_found", msg: "Session not found" }, 401)],
+  ])("signs out only when the refresh token is revoked: %s", async (_name, answer) => {
+    signedIn(Math.floor(NOW / 1000) - 10);
+    const api = createOrganizerApi(backend, { fetch: fetchMock(() => answer.clone()).fn, now: () => NOW });
+    await expect(api.listAttendees()).rejects.toMatchObject({ kind: "auth" });
+    expect(api.session).toBeNull();
+    expect(loadOrganizerSession(KEY)).toBeNull();
+  });
+
+  it("shares one refresh between concurrent calls (single-flight)", async () => {
+    signedIn(Math.floor(NOW / 1000) - 10);
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const { fn, calls } = fetchMock(async ({ url }) => {
+      if (url.includes("grant_type=refresh_token")) {
+        await gate;
+        return json({ access_token: "fresh", refresh_token: "ref2", expires_at: Math.floor(NOW / 1000) + 3600 });
+      }
+      return json([]);
+    });
+    const api = createOrganizerApi(backend, { fetch: fn, now: () => NOW });
+    const both = Promise.all([api.listAttendees(), api.listCodes(), api.accessToken()]);
+    release();
+    const [, , token] = await both;
+    expect(token).toBe("fresh");
+    expect(calls.filter((c) => c.url.includes("grant_type=refresh_token"))).toHaveLength(1);
+    expect(calls.filter((c) => c.url.includes("/rest/v1/")).every((c) => c.init.headers.Authorization === "Bearer fresh")).toBe(true);
   });
 
   it("signs out on a 401 from REST and maps PostgREST errors by kind", async () => {

@@ -42,8 +42,10 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
+- <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - <- src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx (imports, medium)
+- <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
 - <- src/lib/public/cta-link.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -52,6 +54,7 @@
 <!-- AUTO:BEGIN shared_state -->
 - global: context:SiteNavigateContext
 - shares_data_with <- src/components/public/navigation/NavigationHeader.tsx (medium)
+- shares_data_with <- src/components/public/notifications/NotificationPopup.tsx (medium)
 - shares_data_with <- src/lib/public/cta-link.ts (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
@@ -72,6 +75,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/navigation/__tests__/NavigationHeader.test.tsx
+- src/components/public/notifications/__tests__/AppNotifications.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

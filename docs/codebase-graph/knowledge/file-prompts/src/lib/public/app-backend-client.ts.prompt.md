@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/app-backend-client.ts",
-  "purpose": "Shared transport of the published app's two festival-backend clients (organizer-api, attendee-api): timed anon-key fetch, body reading, GoTrue token-answer parser, stored-session codec and the 60 s refresh-skew check.",
+  "purpose": "Shared transport of the published app's two festival-backend clients (organizer-api, attendee-api): timed anon-key fetch, body reading, GoTrue token-answer parser, refresh-answer classification (revoked vs transient), single-flight helper, stored-session codec and the 60 s refresh-skew check.",
   "confidence": "heuristic",
-  "reviewed_hash": "8a1f135a0f52",
+  "reviewed_hash": "6e7a20b56b08",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/app-backend-client.ts" language="ts" blast_radius="medium" current_hash="8a1f135a0f52" review_status="verified">
+<file_context path="src/lib/public/app-backend-client.ts" language="ts" blast_radius="medium" current_hash="6e7a20b56b08" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -27,6 +27,8 @@
 - [fn] readBody (exported) — A response body: parsed JSON, the raw text when it is not JSON, null when empty. [docstring]
 - [fn] createBackendCall (exported) — One timed request to `backend.url + path` with the anon key (never throws on an HTTP status). [docstring]
 - [fn] refreshTokenRequest (exported) — The GoTrue refresh-token grant. [docstring]
+- [fn] classifyRefreshAnswer (exported) — What a refresh-token answer means: `"ok"` (200: parse the new tokens), `"revoked"` (400/401 with an invalid-grant style error: the session is over, sign out or start again) or `"unavailable"` (anything else: 429, 5xx,… [docstring]
+- [fn] singleFlight (exported) — Wrap `task` so concurrent callers share ONE run: while it is in flight every call gets the same promise; once it settles the next call starts a new run. [docstring]
 - [fn] isTokenFresh (exported) — True while the token is more than `TOKEN_REFRESH_SKEW_SECONDS` from expiring. [docstring]
 - [fn] parseTokenAnswer (exported) — The tokens (and raw `user` object) of a GoTrue sign-in/refresh answer, or null when the answer has no usable token pair. [docstring]
 - [fn] loadStoredSession (exported) — The session stored under `key`, or null when absent, corrupt or lacking its identity field. [docstring]
@@ -66,7 +68,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Export-safe (imports only ../storage). The facades keep their own error class (createBackendCall takes the network-error factory), their identity field (email / userId) and their refresh-refused policy (organizer signs out, attendee signs in anonymously again). Storage errors are swallowed via src/lib/storage.ts. Pinned by organizer-api.test.ts, attendee-api(.auth).test.ts and app-backend-client.test.ts.
+Export-safe (imports only ../storage). The facades keep their own error class (createBackendCall takes the network-error factory), their identity field (email / userId) and their refresh-refused policy (organizer signs out, attendee signs in anonymously again). WHEN a refresh is refused is decided here (classifyRefreshAnswer, SEC-APP-6): only 400/401 with invalid_grant / a revoked-token error_code; 429, 5xx, gateway pages and network errors keep the stored session. Both facades run their refresh through singleFlight (one in-flight refresh per client; refresh tokens are single-use). Storage errors are swallowed via src/lib/storage.ts. Pinned by organizer-api.test.ts, attendee-api(.auth).test.ts and app-backend-client.test.ts.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

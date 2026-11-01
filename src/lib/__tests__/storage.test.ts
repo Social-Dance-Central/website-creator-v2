@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { browserStorage, getStorageItem, readStorageString, removeStorageItem, setStorageItem, writeStorageString, type StorageLike } from "@/lib/storage";
+import { browserStorage, getStorageItem, readStorageString, removeStorageItem, removeStorageItemsWithPrefix, setStorageItem, writeStorageString, type StorageLike } from "@/lib/storage";
 
 const schema = z.object({ name: z.string(), count: z.number() });
 
@@ -124,5 +124,24 @@ describe("raw-string helpers", () => {
   it("an explicit null storage is unavailable storage", () => {
     expect(readStorageString("k", null)).toBeNull();
     expect(writeStorageString("k", "v", null)).toBe(false);
+  });
+});
+
+describe("removeStorageItemsWithPrefix", () => {
+  it("removes every key with the prefix (collected first, so none is skipped) and returns them", () => {
+    const storage = makeLocalStorageMock();
+    for (const key of ["p:a", "other", "p:b", "p:c", "xp:d"]) storage.setItem(key, "1");
+    expect(removeStorageItemsWithPrefix("p:", storage)).toEqual(["p:a", "p:b", "p:c"]);
+    expect([0, 1].map((i) => storage.key(i))).toEqual(["other", "xp:d"]);
+    expect(storage.length).toBe(2);
+  });
+
+  it("never throws: unavailable storage, an empty prefix or a storage that throws remove nothing", () => {
+    expect(removeStorageItemsWithPrefix("p:", null)).toEqual([]);
+    const storage = makeLocalStorageMock();
+    storage.setItem("p:a", "1");
+    expect(removeStorageItemsWithPrefix("", storage)).toEqual([]);
+    const broken = { get length(): number { throw new Error("SecurityError"); }, key: () => null, removeItem: () => undefined };
+    expect(removeStorageItemsWithPrefix("p:", broken)).toEqual([]);
   });
 });

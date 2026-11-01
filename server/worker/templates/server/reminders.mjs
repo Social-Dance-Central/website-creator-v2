@@ -5,7 +5,7 @@
 // dispatch runner folds the result into its pass. Ships between push.mjs's two parts.
 // Assembly contract: core.mjs.
 /** @import { AppBackendConfig, DispatchResult, Env, PushDeps, PushJob, PushSubscriptionRow, ReminderPlan, ReminderResult, ReminderSession } from "./types.js" */
-import { buildPushPayload, pushCall, pushErrorCode, pushHeaders, sendToSubscriptions } from "./push.mjs";
+import { buildPushPayload, pushAuthErrorCode, pushCall, pushErrorCode, pushHeaders, sendToSubscriptions } from "./push.mjs";
 
 // ---SERVER_PART:reminders---
 // Bookmark reminders. claim_session_reminders reads at most this many sessions per call.
@@ -100,6 +100,8 @@ export async function dispatchDueReminders(config, env, deps) {
   }
   const summary = await sendToSubscriptions(config, env, jobs, deps);
   Object.assign(result, { sent: summary.sent, failed: summary.failed, removed: summary.removed });
+  const authCode = pushAuthErrorCode(summary);
+  if (authCode) errors.push(authCode);
   return errors.length ? Object.assign(result, { errors: errors }) : result;
 }
 

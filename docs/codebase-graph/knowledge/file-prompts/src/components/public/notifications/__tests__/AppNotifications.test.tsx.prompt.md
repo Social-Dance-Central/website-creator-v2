@@ -22,6 +22,7 @@
 - src/components/public/notifications/AppNotifications.tsx
 - src/components/public/notifications/NotificationPopup.tsx
 - src/components/public/PublicLanguageContext.tsx
+- src/components/public/SiteNavigateContext.tsx
 - src/hooks/public/use-push-notifications.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->

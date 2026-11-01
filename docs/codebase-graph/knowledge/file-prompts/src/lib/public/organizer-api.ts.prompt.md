@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend used by /manage: organizer email-code sign-in (GoTrue REST), stored session with refresh, and attendee CRUD/wristband attach over PostgREST with the public anon key.",
   "confidence": "verified",
-  "reviewed_hash": "a355c0b836f6",
+  "reviewed_hash": "b230148f2b82",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -35,17 +35,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="a355c0b836f6" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="b230148f2b82" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival project (is_app_organizer) is the only authorization; a non-organizer simply sees an empty list. 401 clears the session; attach conflicts (23505) are re-described with the current wearer's name. AttendeeInput/cleanInput never carry `profile_public`: profiles are private by default and schema 6 revokes the organizers' column grant (a write including it would fail with 42501). appBackendFromPage validates with @shared/app-backend (owner decision Q4): a malformed backend is no backend, in the editor preview and the published app alike; `import.meta.env.DEV` gates the local gateway (tsconfig.node includes src/vite-env.d.ts for it).
+No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival project (is_app_organizer) is the only authorization; a non-organizer simply sees an empty list. 401 clears the session; a refresh signs out only when GoTrue refuses it as revoked (classifyRefreshAnswer: 429/5xx/network keep the session, SEC-APP-6) and runs single-flight; signOut posts /auth/v1/logout?scope=local (THIS device only, SEC-APP-3); forgetOrganizerSessions removes every sdc-organizer-session* key (the editor logout, SEC-APP-2). Attach conflicts (23505) are re-described with the current wearer's name. AttendeeInput/cleanInput never carry `profile_public`: profiles are private by default and schema 6 revokes the organizers' column grant (a write including it would fail with 42501). appBackendFromPage validates with @shared/app-backend (owner decision Q4): a malformed backend is no backend, in the editor preview and the published app alike; `import.meta.env.DEV` gates the local gateway (tsconfig.node includes src/vite-env.d.ts for it).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] organizerSessionKey (exported) — Sessions are kept per festival project: the editor can be signed in to several festivals' projects in one browser (one per app page). [docstring]
+- [fn] forgetOrganizerSessions (exported) — Forget every festival project's organizer session stored in this browser (the editor's logout: the next person at a shared computer must not inherit organizer access to attendee data). [docstring]
 - [fn] loadOrganizerSession (exported) — Read the organizer session from localStorage, tolerating garbage. [verified]
 - [fn] saveOrganizerSession (exported) — Persist or clear the organizer session in localStorage (best effort). [verified]
 - [class] OrganizerApiError (exported) — Error with a UI-facing kind (network/auth/forbidden/conflict/invalid/server), HTTP status and Postgres code. [verified]
@@ -58,22 +59,27 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/app-backend-client.ts::classifyRefreshAnswer (calls, medium)
 - -> src/lib/public/app-backend-client.ts::createBackendCall (calls, medium)
 - -> src/lib/public/app-backend-client.ts::isTokenFresh (calls, medium)
 - -> src/lib/public/app-backend-client.ts::loadStoredSession (calls, medium)
 - -> src/lib/public/app-backend-client.ts::parseTokenAnswer (calls, medium)
 - -> src/lib/public/app-backend-client.ts::refreshTokenRequest (calls, medium)
 - -> src/lib/public/app-backend-client.ts::saveStoredSession (calls, medium)
+- -> src/lib/public/app-backend-client.ts::singleFlight (calls, medium)
 - -> src/lib/public/wristband-id.ts::generateWristbandId (calls, medium)
+- -> src/lib/storage.ts::removeStorageItemsWithPrefix (calls, medium)
 - -> src/lib/public/app-backend-client.ts (imports, medium)
 - -> src/lib/public/app-backend-public.ts (imports, medium)
 - -> src/lib/public/wristband-id.ts (imports, medium)
+- -> src/lib/storage.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/EditorToolbar.tsx::handleLogout (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx::Compose (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx::dispatchNow (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx::History (calls, medium)
@@ -90,6 +96,7 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - <- src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
 - <- src/hooks/public/use-organizer-session.ts::useOrganizerSession (calls, medium)
 - <- src/pages/DevManagePreview.tsx::DevManagePreview (calls, medium)
+- <- src/components/editor/EditorToolbar.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/public/manage/AttendeeForm.tsx (imports, medium)

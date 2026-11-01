@@ -6,7 +6,7 @@
   "path": "server/worker/services/pwa-assets.ts",
   "purpose": "Emit the app-mode PWA export files: manifest.webmanifest, an offline service worker (sw.js), version.json and sharp-resized home-screen icons.",
   "confidence": "verified",
-  "reviewed_hash": "6b8a5b54aaf4",
+  "reviewed_hash": "d8efa8936816",
   "symbols": {
     "buildIcons": {
       "purpose": "Resize the icon bytes into the 192/512/maskable PNGs under app-icons/ plus the flattened 180px iOS icon at the root (apple-touch-icon.png + -precomposed); the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="6b8a5b54aaf4" review_status="verified">
+<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="d8efa8936816" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -96,7 +96,9 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Cross-origin media (R2 CDN) is not cached offline by the worker.
 - Names/colours come from resolveAppIdentity: never add a surface-specific fallback here.
-- Push handlers: a notification only opens a path of the app (sameOriginPath resolves the link with `new URL(url, origin)` and compares origins — never a prefix/`indexOf` test, `//host`, `/\host` and `https://<origin>.host` all pass those); a tap that opens the app passes only `?nid=<uuid>`, never the announcement text (NotificationPopup loads it). The generated worker is a TS template literal: no backslashes or `${` in its source.
+- Push handlers (SEC-APP-4): tapTarget resolves the link with `new URL(url, origin)` and compares origins (never a prefix/`indexOf` test): same origin → an app path; otherwise only a link WRITTEN `https://…` without credentials is an external page, opened with `clients.openWindow` (never `//host`, `/\host`, `http:`, `javascript:`, `data:`). With an app window open the worker posts NOTIFICATION_CLICK { id (announcement uuid or ""), title, body, url } and NotificationPopup navigates in place; a tap that opens the app passes only `?nid=<uuid>`, never the announcement text (NotificationPopup loads it), and the id never goes to an external site.
+- Page cache (SEC-PUB-4): pages live in `app-<v>-pages`, keyed by PATH (query strings such as `?nid=` never make entries), bounded to SW_MAX_CACHED_PAGES most recently stored plus "/"; `/<wristband id>` profiles (isProfilePath mirrors normalizeWristbandId + check char of wristband-profile.mjs) and `no-store`/`private` responses are never kept or served from cache. activate must keep both CACHE and PAGES.
+- The generated worker is a TS template literal: escape every backslash (`\\`) and never write a bare `${` in its source.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

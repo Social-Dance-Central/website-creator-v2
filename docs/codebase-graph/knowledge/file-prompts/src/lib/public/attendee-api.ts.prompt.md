@@ -6,7 +6,7 @@
   "path": "src/lib/public/attendee-api.ts",
   "purpose": "Published app's attendee client for the festival app backend: anonymous Supabase session per browser (kept in localStorage per project), the push-subscription register/remove calls (browser push services only), and a session-less read of one published announcement, with plain fetch and the public anon key.",
   "confidence": "verified",
-  "reviewed_hash": "3ed445e110af",
+  "reviewed_hash": "a2b5cd45fc71",
   "symbols": {
     "applicationServerKey": {
       "purpose": "base64url VAPID public key → ArrayBuffer-backed bytes for PushManager.subscribe.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="medium" current_hash="3ed445e110af" review_status="verified">
+<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="medium" current_hash="a2b5cd45fc71" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -65,6 +65,7 @@ Published app's attendee client for the festival app backend: anonymous Supabase
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/app-backend-client.ts::classifyRefreshAnswer (calls, medium)
 - -> src/lib/public/app-backend-client.ts::createBackendCall (calls, medium)
 - -> src/lib/public/app-backend-client.ts::isTokenFresh (calls, medium)
 - -> src/lib/public/app-backend-client.ts::loadStoredSession (calls, medium)
@@ -72,6 +73,7 @@ Published app's attendee client for the festival app backend: anonymous Supabase
 - -> src/lib/public/app-backend-client.ts::readBody (calls, medium)
 - -> src/lib/public/app-backend-client.ts::refreshTokenRequest (calls, medium)
 - -> src/lib/public/app-backend-client.ts::saveStoredSession (calls, medium)
+- -> src/lib/public/app-backend-client.ts::singleFlight (calls, medium)
 - -> src/lib/storage.ts::browserStorage (calls, medium)
 - -> server/shared/session-reminders.ts (imports, medium)
 - -> src/lib/public/app-backend-client.ts (imports, medium)
@@ -101,7 +103,7 @@ Published app's attendee client for the festival app backend: anonymous Supabase
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Export-safe: no editor imports, no Supabase SDK; same `AppBackendPublic` shape as organizer-api.
-- `ensureSession` signs up anonymously (POST /auth/v1/signup with no credentials — needs 'Allow anonymous sign-ins' in the festival project), refreshes within 60 s of expiry, and starts over when the refresh token is refused; a 401 on an authed call signs in again once.
+- `ensureSession` signs up anonymously (POST /auth/v1/signup with no credentials — needs 'Allow anonymous sign-ins' in the festival project), refreshes within 60 s of expiry (single-flight: concurrent calls share one sign-in or refresh), and starts over only when the refresh token is refused as revoked (classifyRefreshAnswer); 429/5xx/network errors keep the session and its bookmarks (SEC-APP-6). A 401 on an authed call signs in again once.
 - Session storage key is `sdc-attendee-session:<project host>` so one browser can hold several festival apps.
 - `applicationServerKey` returns an ArrayBuffer-backed Uint8Array — PushManager.subscribe rejects SharedArrayBuffer-typed views in TS and some browsers.
 - Bookmark sync (schema 7): listBookmarks / addBookmarks (POST, `resolution=ignore-duplicates`, 200 rows per call) / removeBookmarks (quoted `in.(...)` filter, 40 keys per call) / clearBookmarks; only keys matching BOOKMARK_KEY_RE are ever sent; any non-2xx throws so the sync retries later.

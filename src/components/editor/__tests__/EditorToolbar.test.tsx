@@ -298,6 +298,25 @@ describe("EditorToolbar", () => {
       await user.click(screen.getByRole("button", { name: /^Cancel$/i }));
       expect(screen.queryByText("Log out?")).not.toBeInTheDocument();
     });
+
+    it("forgets the festival organizer sessions on logout, and nothing else (SEC-APP-2)", async () => {
+      localStorage.clear();
+      localStorage.setItem("sdc-organizer-session:one.supabase.co", JSON.stringify({ accessToken: "a", refreshToken: "r", expiresAt: 1, email: "o@x.test" }));
+      localStorage.setItem("sdc-organizer-session:two.supabase.co", JSON.stringify({ accessToken: "b", refreshToken: "r", expiresAt: 1, email: "o@x.test" }));
+      localStorage.setItem("editor-locale", "es");
+      const user = userEvent.setup();
+      renderToolbar();
+      await user.click(screen.getByRole("button", { name: /^Log out$/i }));
+      await screen.findByText("Log out?");
+      const confirm = screen.getAllByRole("button", { name: /^Log out$/i }).at(-1);
+      if (!confirm) throw new Error("no confirm button");
+      await user.click(confirm);
+      await vi.waitFor(() => { expect(window.location.href).toBe("/sign-in"); });
+      expect(localStorage.getItem("sdc-organizer-session:one.supabase.co")).toBeNull();
+      expect(localStorage.getItem("sdc-organizer-session:two.supabase.co")).toBeNull();
+      expect(localStorage.getItem("editor-locale")).toBe("es");
+      localStorage.clear();
+    });
   });
 
   describe("useUIStore integration", () => {

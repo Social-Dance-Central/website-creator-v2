@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorToolbar.tsx",
   "purpose": "Render the top editor header bar with branding, page selector, role badge, undo/redo, backup indicator or collab presence/sync status (C4c/C4d), save, publish, fullscreen, chrome theme toggle, and logout controls.",
   "confidence": "verified",
-  "reviewed_hash": "ff9d287e5987",
+  "reviewed_hash": "66d4821fc50e",
   "symbols": {
     "EditorToolbar": {
       "purpose": "Top toolbar component; receives all editor action callbacks as props. When `collabStatus` is provided (COLLAB MODE, C4c), retires the Save button + BackupIndicator in favour of a passive sync-status indicator (via syncStatusView) and, when `presence` is non-empty, renders PresenceStack (C4d) instead.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" blast_radius="medium" current_hash="ff9d287e5987" review_status="verified">
+<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" blast_radius="medium" current_hash="66d4821fc50e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -61,6 +61,7 @@
 - -> src/components/ui/tooltip.tsx::TooltipProvider (calls, medium)
 - -> src/components/ui/tooltip.tsx::TooltipTrigger (calls, medium)
 - -> src/lib/editor/sync-status.ts::syncStatusView (calls, medium)
+- -> src/lib/public/organizer-api.ts::forgetOrganizerSessions (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> src/store/chrome-theme.ts (calls, medium)
@@ -75,10 +76,11 @@
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/tooltip.tsx (imports, medium)
 - -> src/lib/editor/sync-status.ts (imports, medium)
+- -> src/lib/public/organizer-api.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
 - -> src/store/editor-store.shared.ts (imports, medium)
-- -> src/store/index.ts (imports, medium)
+- …and 1 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -104,7 +106,7 @@
 - Save/publish/history actions are callbacks owned by the shell and its hooks. Keep the toolbar presentational.
 - Pass saveStatus !== clean to PageSelector, retaining discard confirmation during dirty, saving, and error states.
 - The role badge uses the selected page role, falling back to global admin or owner while unresolved.
-- Logout resets the auth store and redirects even if signOut throws; its confirmation remains separate from page switching.
+- Logout forgets the festival organizer sessions (forgetOrganizerSessions, SEC-APP-2), resets the auth store and redirects even if signOut throws; its confirmation remains separate from page switching.
 - `collabStatus`/`presence` are both `undefined` on the default (flag-off) path — `isCollab = collabStatus !== undefined` gates every collab-only render branch (PresenceStack, the sync-status indicator replacing Save+BackupIndicator, `hasUnsavedChanges={isCollab ? false : ...}` to PageSelector). This optionality convention (not a separate boolean prop) is what keeps the flag-off toolbar byte-identical.
 - PresenceStack only renders when `isCollab && presence && presence.length > 0` — solo collaborators (or the flag-off path) render no presence UI at all.
 <!-- SEMANTIC:END invariants -->

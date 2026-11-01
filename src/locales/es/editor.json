@@ -1243,7 +1243,7 @@
   "Open URL": "Abrir URL",
   "Opening hours": "Horario de apertura",
   "Opens": "Abre",
-  "Opens when the notification is tapped: a page of the app (/schedule) or an https link.": "Se abre al tocar la notificación: una página de la app (/schedule) o un enlace https.",
+  "Opens when the notification is tapped: a page of the app (/schedule), or an https link, which opens in the browser.": "Se abre al tocar la notificación: una página de la app (/schedule), o un enlace https, que se abre en el navegador.",
   "Optimal": "Óptimo",
   "Option {{n}}": "Opción {{n}}",
   "Optional": "Opcional",

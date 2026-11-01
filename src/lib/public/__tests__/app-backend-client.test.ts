@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import {
   BACKEND_TIMEOUT_MS,
   TOKEN_REFRESH_SKEW_SECONDS,
+  classifyRefreshAnswer,
   createBackendCall,
+  singleFlight,
   isTokenFresh,
   loadStoredSession,
   parseTokenAnswer,
@@ -26,6 +28,59 @@ function memoryStorage(initial: Record<string, string> = {}): StorageLike & { da
     removeItem: (k) => { data.delete(k); },
   };
 }
+
+describe("classifyRefreshAnswer (SEC-APP-6)", () => {
+  it("treats only a 400/401 invalid-grant style answer as a revoked session", () => {
+    expect(classifyRefreshAnswer(200, { access_token: "a" })).toBe("ok");
+    expect(classifyRefreshAnswer(400, { error: "invalid_grant", error_description: "Invalid Refresh Token: Already Used" })).toBe("revoked");
+    expect(classifyRefreshAnswer(400, { code: 400, error_code: "refresh_token_not_found", msg: "Invalid Refresh Token: Refresh Token Not Found" })).toBe("revoked");
+    expect(classifyRefreshAnswer(400, { error_code: "refresh_token_already_used" })).toBe("revoked");
+    expect(classifyRefreshAnswer(401, { error_code: "session_not_found" })).toBe("revoked");
+    expect(classifyRefreshAnswer(403, { error_code: "user_banned" })).toBe("unavailable");
+    expect(classifyRefreshAnswer(400, { msg: "Invalid Refresh Token: Refresh Token Not Found" })).toBe("revoked");
+  });
+
+  it("keeps the session on rate limits, server errors, gateway pages and unrecognised 4xx", () => {
+    for (const status of [0, 408, 429, 500, 502, 503, 504, 520]) expect(classifyRefreshAnswer(status, { error: "invalid_grant" })).toBe("unavailable");
+    expect(classifyRefreshAnswer(400, { error_code: "validation_failed", msg: "refresh_token required" })).toBe("unavailable");
+    expect(classifyRefreshAnswer(401, { message: "Invalid API key" })).toBe("unavailable");
+    expect(classifyRefreshAnswer(401, "<html>Unauthorized</html>")).toBe("unavailable");
+    expect(classifyRefreshAnswer(400, null)).toBe("unavailable");
+  });
+});
+
+describe("singleFlight", () => {
+  it("shares one in-flight run between concurrent callers and starts a new run once it settled", async () => {
+    let runs = 0;
+    let release: (value: number) => void = () => undefined;
+    const task = singleFlight(() => {
+      runs += 1;
+      return new Promise<number>((resolve) => { release = resolve; });
+    });
+    const a = task();
+    const b = task();
+    expect(a).toBe(b);
+    release(7);
+    await expect(Promise.all([a, b])).resolves.toEqual([7, 7]);
+    expect(runs).toBe(1);
+    const c = task();
+    expect(c).not.toBe(a);
+    release(8);
+    await expect(c).resolves.toBe(8);
+    expect(runs).toBe(2);
+  });
+
+  it("lets every waiter see a failure, then retries on the next call", async () => {
+    let runs = 0;
+    const task = singleFlight(() => {
+      runs += 1;
+      return runs === 1 ? Promise.reject(new Error("busy")) : Promise.resolve("ok");
+    });
+    await expect(Promise.all([task(), task()])).rejects.toThrow("busy");
+    await expect(task()).resolves.toBe("ok");
+    expect(runs).toBe(2);
+  });
+});
 
 describe("readBody", () => {
   it("parses JSON, keeps non-JSON text and answers null for an empty body", async () => {

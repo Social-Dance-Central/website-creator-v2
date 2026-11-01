@@ -41,6 +41,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { useUIStore, useAuthStore, useChromeThemeStore } from "@/store";
 import { getSupabaseClient } from "@/lib/supabase/client";
+import { forgetOrganizerSessions } from "@/lib/public/organizer-api";
 import { BackupIndicator } from "./BackupIndicator";
 import { PageSelector } from "./PageSelector";
 import { PresenceStack } from "./PresenceStack";
@@ -105,6 +106,9 @@ async function handleLogout() {
   } catch {
     // ignore — proceed to clear local state and redirect regardless
   }
+  // The festival projects' organizer sessions (Notifications panel) live in this origin's
+  // localStorage too: the next person at a shared computer must not inherit them.
+  forgetOrganizerSessions();
   useAuthStore.getState().reset();
   window.location.href = "/sign-in";
 }

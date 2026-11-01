@@ -128,6 +128,10 @@ export interface SendSummary {
   sent: number;
   failed: number;
   removed: number;
+  /** Sends a push service answered 401/403 (our VAPID credentials refused); never counted per subscription. */
+  authRejected?: number;
+  /** The fan-out stopped early: only refused credentials, nothing delivered. */
+  stopped?: boolean;
 }
 
 /** An announcement row, or the reminder dressed as one. */
