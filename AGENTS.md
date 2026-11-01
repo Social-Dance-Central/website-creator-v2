@@ -241,7 +241,11 @@ published app's address (`app_published_url`, the only origin the editor sends t
 festival access token to; never `canonical_url`) may only be changed by an SDC admin. Editor edits are guarded on the collab server
 (`server/collab/admin-only-fields.ts`, `ADMIN_ONLY_PAGE_FIELDS`, which reverts non-admin changes),
 and direct PostgREST writes to `page_settings` by the `protect_page_settings_admin_fields` trigger
-(`42501` for a signed-in non-admin; the service role and admins pass). The two key lists must stay
+(`42501` for a signed-in non-admin; the service role and admins pass). The trigger does not cover
+DELETE, so `anon`/`authenticated` have no DELETE or TRUNCATE on `page_settings`
+(`20261101150500_page_settings_revoke_client_delete.sql`): otherwise a non-admin could delete the row
+and re-insert it empty. Deleting the page still removes the row through the FK cascade; never add a
+client code path that deletes `page_settings` directly. The two key lists must stay
 identical: `server/collab/__tests__/admin-only-fields-sql-parity.test.ts` fails when they differ, so
 adding an admin-only key means changing both (a new migration re-declaring the trigger function).
 

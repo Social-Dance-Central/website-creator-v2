@@ -1,7 +1,9 @@
 // @ts-check
 // The exported site's server.js, core: the Express app, security headers, the
-// canonical-host redirect, the JSON body parser, /api/health, static files with their
-// cache policy, the prerendered-route / 404 fallback and listen().
+// canonical-host redirect, /api/health, static files with their cache policy, the
+// prerendered-route / 404 fallback and listen(). There is deliberately NO global body
+// parser: a route that reads a body mounts its own small parser after its limiter
+// (forms.mjs), so a request to any other path is never buffered or JSON-parsed.
 //
 // server.js is ONE standalone ESM program that runs under plain Node in the exported
 // project (express 4 + web-push from server/worker/export-package). It is authored as
@@ -39,7 +41,7 @@
 import { distPath } from "./wristband-profile.mjs";
 
 // Imported once in the setup part (one import block in server.js); used by other parts.
-export { createECDH, existsSync, path };
+export { createECDH, existsSync, express, path };
 
 // ---SERVER_PART:setup---
 import express from "express";
@@ -114,9 +116,6 @@ app.use(function (req, res, next) {
   }
   next();
 });
-
-// Same limit as JSON_BODY_LIMIT in server/web/app.ts (this template cannot import it).
-app.use(express.json({ limit: "10mb" }));
 
 // ---SERVER_PART:health---
 app.get("/api/health", (req, res) => {

@@ -1,9 +1,11 @@
 // @ts-check
 // server.js: the form-submission endpoint (POST /api/v1/submit-form: Resend email to an
 // allow-listed recipient, per-IP limited) and the program's ONE HTML escaper, which the
-// wristband profile page shares. Assembly contract: core.mjs.
+// wristband profile page shares. It is the only route of server.js that reads a request
+// body, so it mounts the program's only body parser. Assembly contract: core.mjs.
+/** @import { Request, Response, NextFunction } from "express" */
 /** @import { FormConfig, RateWindow } from "./types.js" */
-import { app } from "./core.mjs";
+import { app, express } from "./core.mjs";
 
 // ---SERVER_PART:forms---
 // The set of email addresses this site is allowed to notify — one per form section's
@@ -71,12 +73,43 @@ function formRateLimited(ip) {
   return false;
 }
 
-app.post("/api/v1/submit-form", async (req, res) => {
-  try {
-    if (formRateLimited(req.ip)) {
-      return res.status(429).json({ error: "Too many form submissions" });
-    }
+// The submit-form body cap. A real form (a few fields, one long message) is a few kB;
+// 64 kB leaves room for a long message in any script while keeping the worst case per
+// request small. There is no global parser (core.mjs): only this route reads a body.
+const FORM_BODY_LIMIT = "64kb";
+const formJsonParser = express.json({ limit: FORM_BODY_LIMIT });
 
+// Runs BEFORE the body is read, so a client over its budget costs no parsing.
+/** @param {Request} req @param {Response} res @param {NextFunction} next */
+function formRateLimit(req, res, next) {
+  if (formRateLimited(req.ip)) {
+    res.status(429).json({ error: "Too many form submissions" });
+    return;
+  }
+  next();
+}
+
+// The JSON parser, answering its own failures (413 too large, 400 malformed) as JSON
+// instead of Express's default HTML error page.
+/** @param {Request} req @param {Response} res @param {NextFunction} next */
+function parseFormBody(req, res, next) {
+  formJsonParser(req, res, onParsed);
+  /** @param {unknown} err */
+  function onParsed(err) {
+    if (!err) return next();
+    /** @type {{ status?: unknown }} */
+    const failure = Object(err);
+    if (failure.status === 413) {
+      res.status(413).json({ error: "Form submission too large" });
+      return;
+    }
+    const status = typeof failure.status === "number" && failure.status >= 400 && failure.status < 500 ? failure.status : 400;
+    res.status(status).json({ error: "Invalid request body" });
+  }
+}
+
+app.post("/api/v1/submit-form", formRateLimit, parseFormBody, async (req, res) => {
+  try {
     const { sectionId, formData } = req.body || {};
     const config = typeof sectionId === "string" && Object.hasOwn(FORM_CONFIGS, sectionId) ? FORM_CONFIGS[sectionId] : null;
     if (!config) return res.status(404).json({ error: "Form not found" });
