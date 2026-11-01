@@ -11,8 +11,19 @@ tokens, Surface A/B, panels, sections, and more).
 **`lint`, `test`, and `coverage` run on `main`/`prod` pushes only — never on pull requests.**
 This is a deliberate, owner-approved cost decision (2026-09-10): CI minutes for the sharded test
 matrix, the coverage merge, and lint are spent post-merge, not on every PR push. Pull requests are
-still gated by the lightweight `checks` job (typecheck, `graph:check`, build, size-limit), plus
-the independent `audit` and `database-security` jobs.
+still gated by the lightweight `checks` job, plus the independent `audit` and `database-security`
+jobs. In order, `checks` runs: typecheck, `graph:check`, the `supabase-app/setup.sql` freshness check
+(`scripts/build-app-setup-sql.mjs --check`), the **drift guards** (a fixed list of pure source-reading
+parity tests in one `vitest run`, about 1 s: export allow-list vs `EXPORT_MANIFEST`, SQL parity of
+section types, admin-only fields, wristband ids and routes, route tables, escapers, app identity and
+plugins, plus the export import-resolution guard), `npm run i18n:check` (editor catalogs extracted and
+complete), then the build + size-limit of both collaboration modes. The `lint` job (lint + knip) is
+push-only. Only cheap, deterministic, DB-free guards belong in the PR job; add a parity test to the
+drift-guard list in `ci.yml` when you write one, and never the full suite.
+
+`concurrency` cancels superseded runs of a **pull request** only (`cancel-in-progress` is true for
+`pull_request`); pushes to `main`/`prod` are never cancelled, because the post-merge
+lint/test/coverage run is the only validation those commits get.
 
 Rules for agents:
 

@@ -5,7 +5,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
-    // The full suite (~5,600 tests across many forks) oversubscribes CPU on this
+    // The full suite (about 7,000 tests across many forks) oversubscribes CPU on this
     // hardware, so a normally-instant test (a jsdom render, a supertest round-trip,
     // a spawned-subprocess check) can get starved and either exceed the 5s default
     // timeout OR assert before its own async work settles — a DIFFERENT trivial

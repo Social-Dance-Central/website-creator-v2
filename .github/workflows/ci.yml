@@ -15,10 +15,12 @@ on:
 # See AGENTS.md "Continuous integration policy". docs A-7 is Accepted / won't-fix,
 # NOT an open finding: do not re-add PR-time lint/test/coverage.
 
-# A new push to the same ref cancels the in-flight run, cutting queue time.
+# A new push to the same PR branch cancels the in-flight run, cutting queue time.
+# Pushes to main/prod are NEVER cancelled: lint/test/coverage run only there, so
+# cancelling on a second merge would leave the first commit unvalidated.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Enforce editor-chrome and TypeScript lint rules before changes merge.
@@ -73,13 +75,31 @@ jobs:
       # Cheap, deterministic drift guards (about 2 s, no DB, no network). These
       # are guards, not the suite: the lint/test/coverage cost policy above is
       # unchanged and the full suite still runs on push to main/prod only.
+      # Every file here only reads source/SQL/config and compares it with a
+      # mirror (allow-lists, SQL CHECKs/triggers, route tables, escapers).
       - name: Drift guards (export allowlist, SQL parity, app plugins)
         run: >
           npx vitest run
           server/worker/services/__tests__/export-import-resolution.test.ts
+          server/worker/config/__tests__/export-shared-allowlist.test.ts
+          server/collab/__tests__/admin-only-fields-sql-parity.test.ts
+          server/worker/services/__tests__/manage-route-parity.test.ts
+          server/worker/templates/__tests__/export-route-parity.test.ts
+          server/worker/templates/__tests__/json-ld-field-parity.test.ts
+          server/worker/templates/__tests__/business-type-parity.test.ts
+          server/shared/__tests__/html-escape.test.ts
           src/schemas/__tests__/section-type-sql-parity.test.ts
-          scripts/__tests__/app-setup-sql.test.ts
+          src/schemas/__tests__/section-enum-shared-parity.test.ts
+          src/lib/__tests__/page-route-sql-parity.test.ts
+          src/lib/__tests__/upload-allowlist-parity.test.ts
+          src/lib/public/__tests__/wristband-id.sql-parity.test.ts
+          src/lib/public/__tests__/app-identity-parity.test.ts
           src/lib/public/__tests__/app-plugins.test.ts
+          scripts/__tests__/app-setup-sql.test.ts
+      # `i18next --fail-on-update` (extraction up to date) + every `es` value
+      # translated. Reads source only, about 1 s, deterministic.
+      - name: Editor i18n catalogs are extracted and complete
+        run: npm run i18n:check
       - name: Build (collaboration disabled)
         run: VITE_YJS_EDITOR=false npm run build
       - name: Size limit (collaboration disabled)

@@ -17,6 +17,11 @@
  * exported .ts/.tsx file resolves to a file that is ALSO in the export — so the
  * next time someone adds an uncollected dependency, CI fails loudly instead of the
  * Railway build failing after merge.
+ *
+ * It runs for two exports: the blog site and an APP-MODE site (wristbands,
+ * notifications, My schedule, a schedule and a page_menu section), because the
+ * app-only glue (`src/pages/Manage.tsx`, the app branches of App.tsx / entry-server)
+ * is generated from template strings that only exist in the second one (TEST-REGR-3).
  */
 import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -26,6 +31,7 @@ import { join } from "node:path";
 import { transform } from "esbuild";
 import { generateWebapp } from "../webapp-generator.js";
 import type { InMemoryFile } from "../../../shared/types.js";
+import { appModePageData } from "./app-mode-export-fixture.js";
 
 // webapp-generator reads the VALIDATED worker env (config/env.ts throws at import
 // time when DATABASE_URL & friends are absent). Stub it so this suite needs no
@@ -98,7 +104,39 @@ function resolves(spec: string, present: Set<string>): boolean {
   return candidates.some((candidate) => present.has(candidate));
 }
 
-describe("export import resolution guard", () => {
+/** The generator inputs the guard runs over. */
+const EXPORT_CASES: Array<{ name: string; input: Parameters<typeof generateWebapp>[0]; expectedFiles: string[] }> = [
+  {
+    name: "blog site",
+    input: {
+      // Empty sections — collectors scan the filesystem, not page data, so the
+      // full set of exported component/lib/hook files is collected regardless.
+      pageData: { sections: [] },
+      // One blog post forces hasBlog → Blog/BlogPost pages + BlogSection swap are
+      // included, maximizing the import surface we validate. No image URLs → no network.
+      blogData: [
+        { id: 1, slug: "sample", title: "Sample", excerpt: "x", content: "x", date: "2026-01-01" },
+      ],
+      supabaseUrl: "https://example.supabase.co",
+      supabaseAnonKey: "test-anon-key",
+      siteConfig: {},
+    },
+    expectedFiles: ["src/pages/Blog.tsx"],
+  },
+  {
+    name: "app-mode site (wristbands, notifications, schedule, page_menu)",
+    input: {
+      pageData: appModePageData(),
+      supabaseUrl: "https://example.supabase.co",
+      supabaseAnonKey: "test-anon-key",
+      siteConfig: {},
+    },
+    // Manage.tsx is a template string pushed only when the wristbands plugin is ready.
+    expectedFiles: ["src/pages/Manage.tsx", "public/sw.js", "public/manifest.webmanifest"],
+  },
+];
+
+describe.each(EXPORT_CASES)("export import resolution guard: $name", ({ input, expectedFiles }) => {
   let files: InMemoryFile[];
   let stripped: StrippedFile[];
   let tmpDir: string;
@@ -108,22 +146,7 @@ describe("export import resolution guard", () => {
     // image URLs in the input) just mkdir's <exportDir>/media. Point it at a temp dir.
     tmpDir = mkdtempSync(join(tmpdir(), "export-import-guard-"));
 
-    const output = await generateWebapp(
-      {
-        // Empty sections — collectors scan the filesystem, not page data, so the
-        // full set of exported component/lib/hook files is collected regardless.
-        pageData: { sections: [] },
-        // One blog post forces hasBlog → Blog/BlogPost pages + BlogSection swap are
-        // included, maximizing the import surface we validate. No image URLs → no network.
-        blogData: [
-          { id: 1, slug: "sample", title: "Sample", excerpt: "x", content: "x", date: "2026-01-01" },
-        ],
-        supabaseUrl: "https://example.supabase.co",
-        supabaseAnonKey: "test-anon-key",
-        siteConfig: {},
-      },
-      tmpDir,
-    );
+    const output = await generateWebapp(input, tmpDir);
 
     expect(output.success).toBe(true);
     files = output.files;
@@ -228,6 +251,8 @@ describe("export import resolution guard", () => {
 
   it("produces a non-trivial set of exported files", () => {
     expect(files.length).toBeGreaterThan(20);
+    const present = new Set(files.map((file) => file.path));
+    for (const path of expectedFiles) expect(present, `missing generated file ${path}`).toContain(path);
   });
 
   it("resolves every runtime @/ import in every exported TS/TSX file to a collected file", () => {
