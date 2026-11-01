@@ -84,6 +84,7 @@ Import-free and export-safe. The exported server.js carries a copy of normalizeW
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/lib/public/__tests__/organizer-api.test.ts
+- src/lib/public/__tests__/wristband-id.sql-parity.test.ts
 - src/lib/public/__tests__/wristband-id.test.ts
 - src/lib/public/__tests__/wristband-print.test.ts
 <!-- AUTO:END test-files -->
