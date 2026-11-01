@@ -4,12 +4,20 @@
 ```json
 {
   "path": "src/components/public/AppFooter.tsx",
-  "purpose": "Render the compact app-mode footer: SDC logo badge with no Powered-by text (honours show_footer_branding) plus round social-link buttons.",
+  "purpose": "Render the compact app-mode footer: SDC logo badge with no Powered-by text (honours show_footer_branding) plus round social-link buttons and the app-footer-slot actions target (notifications bell).",
   "confidence": "verified",
-  "reviewed_hash": "dab338c4fc45",
+  "reviewed_hash": "3ca17079928c",
   "symbols": {
+    "APP_FOOTER_ICON_CLASS": {
+      "purpose": "Round 40px footer icon button classes, shared by social links and slot fillers.",
+      "confidence": "verified"
+    },
+    "APP_FOOTER_ICON_STYLE": {
+      "purpose": "Inline colours/border/blur of the round footer icon button (heading colour, translucent background).",
+      "confidence": "verified"
+    },
     "AppFooter": {
-      "purpose": "Compact footer for the app home screen; returns null when there is neither badge nor socials.",
+      "purpose": "Compact footer for the app home screen; returns null when there is neither badge, socials nor a slot filler.",
       "confidence": "verified"
     }
   },
@@ -19,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppFooter.tsx" language="tsx" blast_radius="medium" current_hash="dab338c4fc45" review_status="verified">
+<file_context path="src/components/public/AppFooter.tsx" language="tsx" blast_radius="medium" current_hash="3ca17079928c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,14 +37,17 @@ Used by PageChrome (stacked home) and PublicLanding (inside the overlay home). A
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AppFooter (exported) — Compact footer for the app home screen; returns null when there is neither badge nor socials. [verified]
+- [fn] AppFooter (exported) — Compact footer for the app home screen; returns null when there is neither badge, socials nor a slot filler. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/app-footer-slot.tsx::AppFooterSlotTarget (calls, medium)
+- -> src/components/public/app-footer-slot.tsx::useAppFooterSlot (calls, medium)
 - -> src/components/public/social-icons.tsx::getSocialIcon (calls, medium)
 - -> src/components/public/social-icons.tsx::socialLinkAnchor (calls, medium)
+- -> src/components/public/app-footer-slot.tsx (imports, medium)
 - -> src/components/public/social-icons.tsx (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -47,6 +58,7 @@ Used by PageChrome (stacked home) and PublicLanding (inside the overlay home). A
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
+- <- src/components/public/notifications/NotificationBell.tsx (imports, medium)
 - <- src/components/public/PageChrome.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -54,7 +66,7 @@ Used by PageChrome (stacked home) and PublicLanding (inside the overlay home). A
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/app-footer-slot.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -73,7 +85,7 @@ Used by PageChrome (stacked home) and PublicLanding (inside the overlay home). A
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/notifications/__tests__/AppNotifications.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 PublicLanding.app-mode.test.tsx (overlay + footer cases).

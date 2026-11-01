@@ -1336,12 +1336,12 @@ export function generateIndexHtml(
   const appHead = isApp
     ? `
     <!-- App mode: installable on phones -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="${escapeHtml(appShortName)}" />
-    <link rel="apple-touch-icon" href="/app-icons/apple-touch-icon.png" />
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });

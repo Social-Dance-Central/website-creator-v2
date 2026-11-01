@@ -27,7 +27,7 @@ import { AppMenu } from "./AppMenu";
 import { AppFooter } from "./AppFooter";
 import { AppScoreboard } from "./AppScoreboard";
 import { HeroBackground } from "./hero/HeroBackground";
-import { resolveAppConfig } from "@/lib/public/app-config";
+import { resolveAppConfig, withRenderableTypes } from "@/lib/public/app-config";
 import { scheduleFromSections } from "@/lib/public/schedule";
 import { toPlainText } from "@/lib/public/rich-text";
 import { SafeHtml } from "@/components/shared/SafeHtml";
@@ -142,7 +142,11 @@ export function PublicLanding({
 
   // Page nodes are structural-only and render nothing on the main page. They stay in
   // `allVisibleSections` (the nav source) but never reach the render loop or the hero.
-  const sortedSections = useMemo(() => mainPageSections(sections), [sections]);
+  // App-only types render nothing outside app mode, so they leave no empty wrapper.
+  const sortedSections = useMemo(
+    () => withRenderableTypes(mainPageSections(sections), page ?? {}),
+    [sections, page],
+  );
 
   // Structured data for the HOME route: the FAQPage block is built from the sections
   // this page renders (`sortedSections`), matching the baked head in route-head.ts.
@@ -155,9 +159,10 @@ export function PublicLanding({
     enabled: !isPreview,
   });
 
+  // The nav source: app-only types that render nothing (app mode off) get no nav link either.
   const allVisibleSections = useMemo(
-    () => sections.filter((s) => s.show).sort((a, b) => a.sort_order - b.sort_order),
-    [sections],
+    () => withRenderableTypes(sections.filter((s) => s.show).sort((a, b) => a.sort_order - b.sort_order), page ?? {}),
+    [sections, page],
   );
 
   const renderHalfContent = useCallback(

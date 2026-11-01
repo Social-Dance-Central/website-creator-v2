@@ -38,7 +38,7 @@ import { resetSupabaseClients } from "../../services/supabase.js";
 
 function makeApp() {
   const app = express();
-  app.use(express.json());
+  app.use(express.json({ limit: "10mb" }));
   app.use("/api/v1", liveScoresRoutes);
   return app;
 }
@@ -96,6 +96,50 @@ describe("POST /live-scores", () => {
       .send({ pageId: PAGE, points: { red: "12" } });
     expect(res.status).toBe(400);
     expect(putSpy).not.toHaveBeenCalled();
+  });
+
+  describe("bounded validation (SEC-PUB-2)", () => {
+    const post = (points: unknown) =>
+      request(makeApp()).post("/api/v1/live-scores").set("Authorization", BEARER).send({ pageId: PAGE, points });
+
+    it("accepts exactly 200 valid teams", async () => {
+      canEdit(true);
+      const points = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`t${String(i)}`, i]));
+      const res = await post(points);
+      expect(res.status).toBe(200);
+      expect(putSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("400s with a small body on 201 teams", async () => {
+      canEdit(true);
+      const points = Object.fromEntries(Array.from({ length: 201 }, (_, i) => [`t${String(i)}`, i]));
+      const res = await post(points);
+      expect(res.status).toBe(400);
+      expect(JSON.stringify(res.body).length).toBeLessThan(1000);
+      expect(putSpy).not.toHaveBeenCalled();
+    });
+
+    it("rejects a ~8 MB map of invalid values quickly with a small error body", async () => {
+      canEdit(true);
+      const points: Record<string, string> = {};
+      for (let i = 0; i < 600_000; i++) points[`k${String(i)}`] = "x";
+      const started = Date.now();
+      const res = await post(points);
+      const elapsed = Date.now() - started;
+      expect(res.status).toBe(400);
+      // Before the fix: ~600k issues and a ~30 MB error response.
+      expect(res.text.length).toBeLessThan(1000);
+      expect(elapsed).toBeLessThan(5000);
+      expect(putSpy).not.toHaveBeenCalled();
+    }, 30_000);
+
+    it("keeps the error bounded for an in-range map of invalid entries", async () => {
+      canEdit(true);
+      const points = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`t${String(i)}`, "bad"]));
+      const res = await post(points);
+      expect(res.status).toBe(400);
+      expect(res.text.length).toBeLessThan(50_000);
+    });
   });
 
   it("503s without media storage and 502s when the write fails", async () => {

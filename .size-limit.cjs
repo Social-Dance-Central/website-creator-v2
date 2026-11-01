@@ -72,7 +72,11 @@ module.exports = [
     // bell / popup, 13 ui-strings × 8 languages, and the announcement composer in
     // the Notifications tab (compose, schedule, history; es/en). Local clean builds
     // after merging the wristband code lists: 857.87 / 894.71 KB (CI ~1.5-1.8 KB more).
-    limit: collaborationBuild ? "899 KB" : "862 KB",
+    // +2 KB / +2 KB (2026-11-01): Wave 0 editor fixes (#619: app-address confirmation
+    // for organizer token sends, translatable page subtitle, plural announcement
+    // results, es/en strings) on top of #616/#618. Local clean build 860.58 KB; CI
+    // measured 862.12 KB against the 862 KB cap.
+    limit: collaborationBuild ? "901 KB" : "864 KB",
   },
   {
     path: "dist/assets/*.css",

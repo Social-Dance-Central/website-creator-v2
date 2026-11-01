@@ -38,7 +38,9 @@ import { AppFooter } from "./AppFooter";
 import { AppHeader } from "./navigation/AppHeader";
 import { AppInstallBanner } from "./AppInstallBanner";
 import { AppNotifications } from "./notifications/AppNotifications";
+import { NotificationBell, PREVIEW_PUSH } from "./notifications/NotificationBell";
 import { HeaderActionsSlotProvider } from "./navigation/header-actions-slot";
+import { AppFooterSlotProvider } from "./app-footer-slot";
 import { resolveAppConfig } from "@/lib/public/app-config";
 import { CookieConsent } from "./CookieConsent";
 import { CookieBanner } from "./CookieBanner";
@@ -117,6 +119,9 @@ export function PageChrome({
     <PublicLanguageProvider value={currentLanguage}>
     {/* Generic header actions slot: sections/plugins may portal controls into the app header. */}
     <HeaderActionsSlotProvider available={!hideNav && useAppHeader}>
+    {/* Compact app footer's actions slot (the notifications bell): the app home with
+        the compact footer, rendered below or — overlay home — by PublicLanding. */}
+    <AppFooterSlotProvider available={useCompactFooter && appScreen === "home"}>
     <div
       // Portalled UI (e.g. the Schedule session popup) mounts inside this element
       // so it inherits the theme variables and fonts below.
@@ -179,10 +184,12 @@ export function PageChrome({
       {/* Install banner (App mode setting): phones only, decided after mount; never in the editor preview. */}
       {!isPreview && app.enabled && app.installBanner && <AppInstallBanner appName={app.shortName} />}
 
-      {/* Notifications plugin: first-visit prompt, home bell and announcement popup; never in the editor preview. */}
+      {/* Notifications plugin: first-visit prompt, home bell and announcement popup; never in the editor preview,
+          which only draws the bell, still, where the attendee will see it. */}
       {!isPreview && isApp && app.notifications && app.backend && (
         <AppNotifications backend={app.backend} publicKey={app.pushPublicKey} appName={app.name} home={appScreen === "home"} />
       )}
+      {isPreview && isApp && app.notifications && appScreen === "home" && <NotificationBell push={PREVIEW_PUSH} />}
 
       {!hideFooter && useCompactFooter && appScreen === "home" && <AppFooter page={page} />}
       {!hideFooter && !useCompactFooter && (
@@ -234,6 +241,7 @@ export function PageChrome({
         </>
       )}
     </div>
+    </AppFooterSlotProvider>
     </HeaderActionsSlotProvider>
     </PublicLanguageProvider>
     </SiteBaseUrlProvider>

@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-live-scores.ts",
   "purpose": "Overlay live team points (Publish scores) on the baked scoreboard teams in an installed app: polls /api/live-scores, newest-after-build wins, offline cache.",
   "confidence": "verified",
-  "reviewed_hash": "96cc386feebe",
+  "reviewed_hash": "aadbaeb09ea1",
   "symbols": {
     "appRuntime": {
       "purpose": "Read the window.__SDC_APP__ object index.html bakes for installed apps (null in the editor and on websites).",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-live-scores.ts" language="ts" blast_radius="medium" current_hash="96cc386feebe" review_status="verified">
+<file_context path="src/hooks/public/use-live-scores.ts" language="ts" blast_radius="medium" current_hash="aadbaeb09ea1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

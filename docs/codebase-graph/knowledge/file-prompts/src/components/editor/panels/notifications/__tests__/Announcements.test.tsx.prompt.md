@@ -19,6 +19,7 @@
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/panels/notifications/Announcements.tsx
 - src/components/editor/panels/notifications/NotificationsPanel.tsx
+- src/i18n/i18n.ts
 - src/lib/public/organizer-api.ts
 - src/store/auth-store.ts
 - src/types/index.ts

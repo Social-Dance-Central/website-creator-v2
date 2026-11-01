@@ -46,7 +46,8 @@ import {
 } from "@/lib/public/section-items";
 import { scheduleFromSections, toSchedule, toSessionListItems } from "@/lib/public/schedule";
 import { resolveAppConfig } from "@/lib/public/app-config";
-import { SECTION_TYPE } from "@/constants/section-types";
+import { SECTION_TYPE, sectionTypeRenders } from "@/constants/section-types";
+import { enabledPlugins } from "@/lib/public/app-plugins";
 import { pageMenuParentId } from "@/components/public/navigation/build-nav-items";
 import {
   AboutSection,
@@ -138,12 +139,17 @@ export function SectionRenderer({
   // renders nowhere. My schedule off: no bookmarks and no share image.
   const app = resolveAppConfig(page ?? {});
   const teamsOn = app.teams;
+  // App-only types (schedule, teams, session list, page menu) render nothing while
+  // app mode — or the owning plugin — is off. The page renderers also drop them
+  // from the body (no empty wrapper); this guard covers every other caller.
+  const typeRenders = sectionTypeRenders(section.type, app.enabled, enabledPlugins(page ?? {}));
 
   function renderContent() {
     // Switching on the local (not `section.type`) is what lets each case narrow the
     // type to its literal, which in turn selects the content schema the reads below
     // are checked against.
     const type = section.type;
+    if (!typeRenders) return null;
 
     switch (type) {
       case SECTION_TYPE.ABOUT: {
@@ -455,13 +461,16 @@ export function SectionRenderer({
               enable_bookmarks: app.mySchedule && readBool(c, "enable_bookmarks") !== false,
               team_glow: readBool(c, "team_glow"),
               artists: readArr(c, "artists"),
+              competition_logo: readStr(c, "competition_logo"),
+              competition_logo_alt: readStr(c, "competition_logo_alt"),
+              // The visitor's share image uses it instead of the page logo.
+              export_logo: readStr(c, "export_logo"),
             })}
           />
         );
       }
 
       case SECTION_TYPE.TEAMS: {
-        if (!teamsOn) return null;
         const c = sectionFields(section, type);
         return (
           <TeamsSection

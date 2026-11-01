@@ -12,6 +12,7 @@
  */
 import { sectionTypeSchema } from "@/schemas/section";
 import { DEFAULT_SECTION_LABELS } from "@/constants/defaults";
+import { SECTION_TYPE_CONFIGS } from "@/constants/section-types";
 import type { Page, Section, SectionType } from "@/types";
 
 /** Every section type, from the schema enum — the authoritative list. */
@@ -82,5 +83,48 @@ export function buildKitchenSinkPage(): Page {
     default_language: "en",
     enabled_languages: ["en"],
     sections,
+  } as Page;
+}
+
+/**
+ * The app-only types (`appModeOnly` in the registry: schedule, teams, session list,
+ * page menu). They render nothing outside app mode, so the kitchen-sink home (a
+ * regular site) drops them; {@link buildAppSubPage} covers them instead.
+ */
+export const APP_ONLY_SECTION_TYPES = SECTION_TYPE_CONFIGS
+  .filter((s) => s.appModeOnly)
+  .map((s) => s.value as SectionType);
+
+/** Slug of the app-mode sub-page in {@link buildAppSubPage}. */
+export const APP_PAGE_SLUG = "festival";
+
+/**
+ * An app-mode site (every plugin's stored switch on) with one page node whose
+ * hidden children are one section of every app-only type — the only place those
+ * types render, so the SSG gates prerender and hydrate them here.
+ */
+export function buildAppSubPage(): Page {
+  const node = buildSection("metadata", 0, {
+    id: "sec-app-node",
+    label: "Festival",
+    navigation_mode: "page",
+    page_slug: APP_PAGE_SLUG,
+  } as Partial<Section>);
+  const children = APP_ONLY_SECTION_TYPES.map((type, i) =>
+    buildSection(type, i + 1, {
+      navigation_mode: "hidden",
+      hidden_location: "parent",
+      hidden_parent_id: node.id,
+    } as Partial<Section>));
+  return {
+    id: "app-kitchen-sink",
+    owner_id: "test-owner",
+    title: "App Kitchen Sink",
+    default_language: "en",
+    enabled_languages: ["en"],
+    app_mode: true,
+    app_teams: true,
+    app_my_schedule: true,
+    sections: [node, ...children],
   } as Page;
 }

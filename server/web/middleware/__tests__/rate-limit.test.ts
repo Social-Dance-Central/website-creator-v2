@@ -30,6 +30,7 @@ interface RateLimitModule {
   exportLimiter: RateLimitMiddleware;
   uploadLimiter: RateLimitMiddleware;
   deleteMediaLimiter: RateLimitMiddleware;
+  liveScoresLimiter: RateLimitMiddleware;
 }
 
 async function freshModule(): Promise<RateLimitModule> {
@@ -214,6 +215,36 @@ describe("rate-limit middleware", () => {
       const app = makeApp(exportLimiter);
       const res = await request(app).get("/test").set("x-forwarded-for", "1.2.3.4");
       expect(res.status).toBe(200);
+    });
+  });
+
+  describe("liveScoresLimiter", () => {
+    it("allows 600 publishes per user per hour then 429s the 601st, per user", async () => {
+      const { liveScoresLimiter } = await freshModule();
+      const app = makeApp(liveScoresLimiter, { id: "scorer-1" });
+      const server = app.listen(0);
+      try {
+        for (let batch = 0; batch < 6; batch++) {
+          const responses = await Promise.all(Array.from({ length: 100 }, () => request(server).get("/test")));
+          expect(responses.every((res) => res.status === 200)).toBe(true);
+        }
+        const blocked = await request(server).get("/test");
+        expect(blocked.status).toBe(429);
+        expect(blocked.body).toEqual({ error: "Score publish rate limit exceeded" });
+      } finally {
+        await new Promise<void>((resolve) => { server.close(() => { resolve(); }); });
+      }
+
+      // Another account has its own budget (keyed by req.user.id).
+      const other = makeApp(liveScoresLimiter, { id: "scorer-2" });
+      expect((await request(other).get("/test")).status).toBe(200);
+    }, 15_000);
+
+    it("falls back to the client IP when no user is present", async () => {
+      const { liveScoresLimiter } = await freshModule();
+      const res = await request(makeApp(liveScoresLimiter)).get("/test").set("x-forwarded-for", "1.2.3.4");
+      expect(res.status).toBe(200);
+      expect(res.headers["ratelimit-limit"]).toBe("600");
     });
   });
 

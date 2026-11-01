@@ -7,9 +7,9 @@
  * committed; the browser's own zone is the placeholder.
  */
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
-import { i18nextEditor } from "@/i18n/i18n";
 
 function supportedTimeZones(): string[] {
   try {
@@ -28,7 +28,7 @@ function browserTimeZone(): string {
 }
 
 export function TimeZoneField({ value, onChange }: { value: string | undefined; onChange: (zone: string) => void }) {
-  const t = (key: string, options?: Record<string, unknown>) => i18nextEditor.t(key, options);
+  const { t } = useTranslation("editor");
   const zones = useMemo(supportedTimeZones, []);
   const known = useMemo(() => new Set(zones), [zones]);
   const [draft, setDraft] = useState(value ?? "");

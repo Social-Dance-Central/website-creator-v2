@@ -29,7 +29,8 @@ import { act } from "react";
 import { StaticRouter, MemoryRouter } from "react-router";
 import type { ReactElement } from "react";
 import { PublicLanding } from "@/components/public/PublicLanding";
-import { buildKitchenSinkPage } from "@/test/fixtures/all-sections-page";
+import { SectionPagePreview } from "@/components/public/SectionPagePreview";
+import { APP_PAGE_SLUG, buildAppSubPage, buildKitchenSinkPage } from "@/test/fixtures/all-sections-page";
 
 /** Render an element exactly as the export does: prerender() → read the web stream. */
 async function prerenderToHtml(el: ReactElement): Promise<string> {
@@ -111,71 +112,98 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
+/**
+ * The real round-trip: prerender `server` → body HTML → hydrate `client` against it,
+ * asserting React reported no mismatch and adopted the prerendered DOM.
+ */
+async function expectCleanHydration(server: ReactElement, client: ReactElement, minNodes: number): Promise<void> {
+  const html = await prerenderToHtml(server);
+
+  await unwindPrerenderContexts();
+
+  const container = document.createElement("div");
+  container.innerHTML = html;
+  document.body.appendChild(container);
+  runStreamedScripts(container);
+  // Sanity: there is real prerendered markup to hydrate, and we hold a node from it.
+  const prerenderedNodeCount = container.querySelectorAll("*").length;
+  expect(prerenderedNodeCount).toBeGreaterThan(minNodes);
+  const firstPrerenderedNode = container.firstElementChild;
+
+  installClientGlobals();
+  const errors: unknown[][] = [];
+  const errorSpy = vi.spyOn(console, "error").mockImplementation((...args: unknown[]) => {
+    errors.push(args);
+  });
+
+  // React 19 reports a hydration mismatch through `onRecoverableError` (the default
+  // implementation forwards it to `window.reportError`, NOT to console.error), and
+  // separately console.error's the offending markup diff in dev. Collect both.
+  const recovered: Error[] = [];
+  let root: ReturnType<typeof hydrateRoot> | undefined;
+  // Post-mount state updates (an app page's header-slot claim) inside act() need the
+  // act environment flag (Testing Library sets it; this file renders without it).
+  const actEnv = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+  const previousActEnv = actEnv.IS_REACT_ACT_ENVIRONMENT;
+  actEnv.IS_REACT_ACT_ENVIRONMENT = true;
+  try {
+    await act(async () => {
+      root = hydrateRoot(container, client, {
+        onRecoverableError: (error) => {
+          recovered.push(error instanceof Error ? error : new Error(String(error)));
+        },
+      });
+    });
+    // Flush any post-hydration effects (recoverable errors are reported async).
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+  } finally {
+    errorSpy.mockRestore();
+    actEnv.IS_REACT_ACT_ENVIRONMENT = previousActEnv;
+  }
+
+  expect(recovered.map((error) => error.message).join("\n")).toBe("");
+  const reported = errors
+    .map((args) => String(args[0]))
+    .filter((msg) => !IGNORED_DEV_WARNINGS.test(msg));
+  expect(reported.join("\n")).toBe("");
+  // React discards and re-creates the container's children on a failed hydration, so
+  // the original prerendered node still being attached proves the markup was adopted.
+  expect(firstPrerenderedNode?.isConnected).toBe(true);
+  expect(container.querySelectorAll("*").length).toBeGreaterThan(minNodes);
+
+  await act(async () => {
+    root?.unmount();
+  });
+}
+
 describe("SSG hydration: the prerendered page hydrates without a mismatch", () => {
   it("hydrates the kitchen-sink page with no hydration errors", async () => {
     const page = buildKitchenSinkPage();
-    const html = await prerenderToHtml(
+    await expectCleanHydration(
       <StaticRouter location="/">
         <PublicLanding page={page} />
       </StaticRouter>,
+      <MemoryRouter initialEntries={["/"]}>
+        <PublicLanding page={page} />
+      </MemoryRouter>,
+      50,
     );
+  });
 
-    await unwindPrerenderContexts();
-
-    const container = document.createElement("div");
-    container.innerHTML = html;
-    document.body.appendChild(container);
-    runStreamedScripts(container);
-    // Sanity: there is real prerendered markup to hydrate, and we hold a node from it.
-    const prerenderedNodeCount = container.querySelectorAll("*").length;
-    expect(prerenderedNodeCount).toBeGreaterThan(50);
-    const firstPrerenderedNode = container.firstElementChild;
-
-    installClientGlobals();
-    const errors: unknown[][] = [];
-    const errorSpy = vi.spyOn(console, "error").mockImplementation((...args: unknown[]) => {
-      errors.push(args);
-    });
-
-    // React 19 reports a hydration mismatch through `onRecoverableError` (the default
-    // implementation forwards it to `window.reportError`, NOT to console.error), and
-    // separately console.error's the offending markup diff in dev. Collect both.
-    const recovered: Error[] = [];
-    let root: ReturnType<typeof hydrateRoot> | undefined;
-    try {
-      await act(async () => {
-        root = hydrateRoot(
-          container,
-          <MemoryRouter initialEntries={["/"]}>
-            <PublicLanding page={page} />
-          </MemoryRouter>,
-          {
-            onRecoverableError: (error) => {
-              recovered.push(error instanceof Error ? error : new Error(String(error)));
-            },
-          },
-        );
-      });
-      // Flush any post-hydration effects (recoverable errors are reported async).
-      await act(async () => {
-        await new Promise((r) => setTimeout(r, 0));
-      });
-    } finally {
-      errorSpy.mockRestore();
-    }
-
-    expect(recovered.map((error) => error.message).join("\n")).toBe("");
-    const reported = errors
-      .map((args) => String(args[0]))
-      .filter((msg) => !IGNORED_DEV_WARNINGS.test(msg));
-    expect(reported.join("\n")).toBe("");
-    // React discards and re-creates the container's children on a failed hydration, so
-    // the original prerendered node still being attached proves the markup was adopted.
-    expect(firstPrerenderedNode?.isConnected).toBe(true);
-    expect(container.querySelectorAll("*").length).toBeGreaterThan(50);
-
-    await act(async () => {
-      root?.unmount();
-    });
+  // App-only types render nothing on a regular site (the kitchen-sink home); they are
+  // hydrated where they do render: an app-mode sub-page.
+  it("hydrates an app-mode sub-page with every app-only section type", async () => {
+    const page = buildAppSubPage();
+    await expectCleanHydration(
+      <StaticRouter location={`/${APP_PAGE_SLUG}`}>
+        <SectionPagePreview page={page} slug={APP_PAGE_SLUG} />
+      </StaticRouter>,
+      <MemoryRouter initialEntries={[`/${APP_PAGE_SLUG}`]}>
+        <SectionPagePreview page={page} slug={APP_PAGE_SLUG} />
+      </MemoryRouter>,
+      10,
+    );
   });
 });

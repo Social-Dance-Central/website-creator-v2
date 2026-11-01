@@ -17,10 +17,13 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- src/components/public/app-footer-slot.tsx
+- src/components/public/AppFooter.tsx
 - src/components/public/notifications/AppNotifications.tsx
 - src/components/public/notifications/NotificationPopup.tsx
 - src/components/public/PublicLanguageContext.tsx
 - src/hooks/public/use-push-notifications.ts
+- src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>
 

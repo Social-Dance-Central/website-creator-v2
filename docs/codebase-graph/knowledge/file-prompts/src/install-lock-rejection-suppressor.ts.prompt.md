@@ -87,6 +87,7 @@ Editor-only noise suppression for a well-known @supabase/auth-js artifact. Its i
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/__tests__/install-lock-rejection-suppressor.test.ts
+- src/__tests__/sentry.client.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

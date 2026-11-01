@@ -28,6 +28,9 @@ import { PublicLanding } from "@/components/public/PublicLanding";
 import { SectionPagePreview } from "@/components/public/SectionPagePreview";
 import {
   ALL_SECTION_TYPES,
+  APP_ONLY_SECTION_TYPES,
+  APP_PAGE_SLUG,
+  buildAppSubPage,
   buildKitchenSinkPage,
   buildSingleSectionPage,
   CHILD_PAGE_SLUG,
@@ -81,6 +84,19 @@ describe("SSG prerender: full kitchen-sink page + child page", () => {
     expect(html.length).toBeGreaterThan(0);
     // Sub-pages also expose exactly one <main> landmark.
     expect((html.match(/<main[\s>]/g) ?? []).length).toBe(1);
+  });
+
+  // App-only types render nothing on a regular site (the kitchen-sink home), so they
+  // are prerendered where they do render: an app-mode sub-page.
+  it("prerenders every app-only section type on an app-mode sub-page", async () => {
+    const html = await prerenderToHtml(
+      <StaticRouter location={`/${APP_PAGE_SLUG}`}>
+        <SectionPagePreview page={buildAppSubPage()} slug={APP_PAGE_SLUG} />
+      </StaticRouter>,
+    );
+    expect(html).not.toContain("Unknown section type");
+    expect(APP_ONLY_SECTION_TYPES.length).toBeGreaterThanOrEqual(4);
+    for (const type of APP_ONLY_SECTION_TYPES) expect(html).toContain(`id="section-sec-${type}"`);
   });
 
   // Structural snapshot: the ordered set of section wrapper ids that actually render

@@ -1,4 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
+import { act } from "react";
+import { renderToString } from "react-dom/server";
+import { hydrateRoot } from "react-dom/client";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
@@ -285,6 +288,14 @@ describe("ScheduleSection", () => {
     expect(screen.getByText(/No bookmarks for Friday yet/)).toBeInTheDocument();
   });
 
+  it("counts only bookmarks whose session still exists on the My schedule pill", async () => {
+    localStorage.setItem(scheduleBookmarksKey("s1"), JSON.stringify(["sat-b", "deleted-1", "deleted-2"]));
+    render(<ScheduleSection schedule={schedule} sectionId="s1" />);
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /^My schedule/ })).toHaveTextContent(/^My schedule1$/);
+    });
+  });
+
   it("always offers sharing at the top, above the day tabs; with nothing bookmarked the dialog says so", async () => {
     const user = userEvent.setup();
     render(
@@ -470,6 +481,43 @@ describe("ScheduleSection", () => {
     // photo fills the band: Bo 100%, Ana 100/150.
     expect(within(dialog).getByAltText("Bo")).toHaveStyle({ height: "100%" });
     expect(within(dialog).getByAltText("Ana")).toHaveStyle({ height: "66.7%" });
+  });
+
+  it("hydrates the publish-time HTML (first day) without a mismatch, then opens on today's festival day", async () => {
+    // Published before the festival: the prerender shows the first day (Friday)...
+    vi.setSystemTime(new Date(2026, 9, 1, 12));
+    const html = renderToString(<ScheduleSection schedule={schedule} sectionId="s1" />);
+    expect(html).toContain("Neon Party");
+    expect(html).not.toContain("Spins");
+    // ...and a visitor opens it on festival day 2 (Saturday).
+    vi.setSystemTime(new Date(2026, 10, 28, 12));
+    const container = document.createElement("div");
+    container.innerHTML = html;
+    document.body.appendChild(container);
+    const prerendered = container.firstElementChild;
+    const recovered: unknown[] = [];
+    const errors: unknown[][] = [];
+    const errorSpy = vi.spyOn(console, "error").mockImplementation((...args: unknown[]) => { errors.push(args); });
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, <ScheduleSection schedule={schedule} sectionId="s1" />, {
+          onRecoverableError: (error) => { recovered.push(error); },
+        });
+      });
+      await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    } finally {
+      errorSpy.mockRestore();
+    }
+    expect(recovered).toEqual([]);
+    expect(errors.map((args) => String(args[0])).filter((m) => /hydrat/i.test(m))).toEqual([]);
+    // The prerendered markup was adopted (React replaces it on a failed hydration)...
+    expect(prerendered?.isConnected).toBe(true);
+    // ...and the day switched to today after mount.
+    expect(within(container).getByRole("tab", { name: "Saturday" })).toHaveAttribute("aria-selected", "true");
+    expect(within(container).getByText("Spins")).toBeInTheDocument();
+    await act(async () => { root?.unmount(); });
+    container.remove();
   });
 
   it("renders an empty state without days", () => {

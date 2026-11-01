@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/notifications/NotificationsPanel.tsx",
   "purpose": "Render the app-mode Notifications tab: Notifications and QR code wristbands plugin header switches, festival sign-in, the QR address field, and wristband code lists (generate, CSV, print sheet, delete).",
   "confidence": "verified",
-  "reviewed_hash": "239b62946c96",
+  "reviewed_hash": "b29816d8727a",
   "symbols": {
     "CodeLists": {
       "purpose": "Generate batches into wristband_codes and offer CSV / print sheet / delete per batch, with attached counts.",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="239b62946c96" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="b29816d8727a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -73,10 +73,10 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 - -> server/shared/app-backend.ts::resolveAppBackendConfig (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx::Compose (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx::History (calls, medium)
-- -> src/components/editor/panels/notifications/Announcements.tsx::publishedOrigin (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx::Subscribers (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx::subscribersSummary (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx::useAnnouncements (calls, medium)
+- -> src/components/editor/panels/notifications/Announcements.tsx::useSendTarget (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
@@ -140,6 +140,7 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/panels/notifications/__tests__/Announcements.test.tsx
+- src/components/editor/panels/notifications/__tests__/NotificationsPanel.refetch.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
