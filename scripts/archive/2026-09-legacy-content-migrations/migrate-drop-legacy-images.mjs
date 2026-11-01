@@ -1,3 +1,6 @@
+// ARCHIVED one-off data migration (see scripts/archive/README.md).
+// Applied 2026-09 (PR #506, legacy-content cleanup) to prod; the read-time tolerance it replaced is gone.
+// Safe to re-run: yes (idempotent; dry-run by default, --apply writes). Not part of any CI or lint run.
 // Data migration: drop the dead legacy `content.images` key from sections.
 //
 // The `images` key predates the gallery key-rename. It is read in EXACTLY ONE place —
@@ -14,9 +17,9 @@
 // from sections), drop the key, then RAISE+rollback if any remain. Dry-run by default.
 //
 // Usage:
-//   DATABASE_URL=... node scripts/migrate-drop-legacy-images.mjs local            # dry-run
+//   DATABASE_URL=... node scripts/archive/2026-09-legacy-content-migrations/migrate-drop-legacy-images.mjs local            # dry-run
 //   railway run --project 546b797c-5171-4d80-b38a-b2e3041e184d --environment \
-//     production --service worker -- node scripts/migrate-drop-legacy-images.mjs prod --apply
+//     production --service worker -- node scripts/archive/2026-09-legacy-content-migrations/migrate-drop-legacy-images.mjs prod --apply
 
 import { spawnSync } from "node:child_process";
 

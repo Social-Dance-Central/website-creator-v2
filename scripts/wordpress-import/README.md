@@ -23,6 +23,10 @@ That's why no collab-doc reset is needed for a freshly-seeded page (see below).
 `blocks-to-sections.mjs` (the Gutenberg-block → section mapper) and
 `blog-posts.mjs` are libraries used by steps 2 and 4.
 
+The one-off recovery scripts written while seeding Terra Livre (`diagnose-save.ts`,
+`apply-page-json.ts`, `improve-prod.ts`) live in
+`scripts/archive/2026-09-wordpress-import-recovery/` (see `scripts/archive/README.md`).
+
 ## Run it (local stack)
 
 ```bash

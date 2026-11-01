@@ -403,8 +403,6 @@ export const metadataContentSchema = z.object({
   floating_cta_style: z.string().optional(),
 }).loose();
 
-export const unknownContentSchema = z.record(z.string(), z.unknown());
-
 export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodType> = {
   about: aboutContentSchema,
   highlights: highlightsContentSchema,

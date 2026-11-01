@@ -1,5 +1,8 @@
+// ARCHIVED one-off recovery script for the Terra Livre WordPress import (see scripts/archive/README.md).
+// Added 2026-09-23 (#520). Applied to the Terra Livre page; the importer itself stays in scripts/wordpress-import/.
+// Safe to re-run: yes (idempotent; dry-run by default, --apply writes). Excluded from lint, knip and tsconfig.
 /**
- * @file scripts/wordpress-import/improve-prod.ts
+ * @file scripts/archive/2026-09-wordpress-import-recovery/improve-prod.ts
  * @description In-place improver for an ALREADY-SEEDED Terra Livre page (keeps the
  * same pageId — no re-seed). Two fixes, both idempotent:
  *   1. BRANDING — sets the Terra Livre logo/favicon/hero banner and drops the
@@ -19,14 +22,14 @@
  *
  * Usage:
  *   set -a && . ./.env.prod && set +a
- *   tsx scripts/wordpress-import/improve-prod.ts <pageId>            # dry-run (default)
- *   tsx scripts/wordpress-import/improve-prod.ts <pageId> --apply    # write
+ *   tsx scripts/archive/2026-09-wordpress-import-recovery/improve-prod.ts <pageId>            # dry-run (default)
+ *   tsx scripts/archive/2026-09-wordpress-import-recovery/improve-prod.ts <pageId> --apply    # write
  */
 import { createClient } from "@supabase/supabase-js";
-import { rpcResponseToAppPage } from "../../server/shared/page-adapter.js";
-import { appPageToDbWrites } from "../../server/shared/save-full-page-payload.js";
-import { collectUploadUrls, migrateReferencedMedia, rewriteUrls, isR2MediaConfigured } from "./media-r2.js";
-import { BRAND } from "./build-site.mjs";
+import { rpcResponseToAppPage } from "../../../server/shared/page-adapter.js";
+import { appPageToDbWrites } from "../../../server/shared/save-full-page-payload.js";
+import { collectUploadUrls, migrateReferencedMedia, rewriteUrls, isR2MediaConfigured } from "../../wordpress-import/media-r2.js";
+import { BRAND } from "../../wordpress-import/build-site.mjs";
 
 const url = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || process.env.API_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SERVICE_ROLE_KEY;

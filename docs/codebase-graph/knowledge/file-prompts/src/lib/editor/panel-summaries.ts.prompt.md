@@ -6,7 +6,7 @@
   "path": "src/lib/editor/panel-summaries.ts",
   "purpose": "Pure, unit-tested builders for the collapsed-state `summary` strings shown by every <PanelGroup> — derived from `page` on render (never stored) and reusing the real domain constants so a summary can't disagree with the control it describes.",
   "confidence": "heuristic",
-  "reviewed_hash": "f85fff52f9ae",
+  "reviewed_hash": "b81c6cd7e124",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/panel-summaries.ts" language="ts" blast_radius="high" current_hash="f85fff52f9ae" review_status="verified">
+<file_context path="src/lib/editor/panel-summaries.ts" language="ts" blast_radius="high" current_hash="b81c6cd7e124" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,7 +29,6 @@
 - [fn] githubSummary (exported) — GitHub repo name or "Not set" — the ✓/✗ found/not-found state goes in a `badge`. [docstring]
 - [fn] consentDependentSummary (exported) — Summary for the analytics/marketing groups (PostHog, Meta Pixel, Google tags) that depend on the cookie banner. [docstring]
 - [fn] assignedSectionsSummary (exported) — "4 assigned" / "1 assigned" / "None". [docstring]
-- [fn] onOffSummary (exported) — A plain on/off summary, falling back to "Off". [docstring]
 - [fn] pageSettingsSummary (exported) — A page node's URL (e.g. [docstring]
 - [fn] advancedSeoSummary (exported) — Per-page Advanced SEO on/off state. [docstring]
 - [fn] floatingCtaOverrideSummary (exported) — Per-page floating-button override: "Custom" when the page owns its own floating button, else "Inherits site" (uses the site-wide floating CTA + gate). [docstring]

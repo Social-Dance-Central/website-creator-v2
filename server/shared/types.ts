@@ -21,11 +21,6 @@ export interface DiskFile {
 /** Union type — text files stay in memory, media files live on disk */
 export type OutputFile = InMemoryFile | DiskFile;
 
-/** Type guard to distinguish disk-backed files from in-memory files */
-export function isDiskFile(file: OutputFile): file is DiskFile {
-  return "diskPath" in file;
-}
-
 /** Mapping of a media URL to its local filename and paths */
 export interface MediaMapping {
   originalUrl: string;

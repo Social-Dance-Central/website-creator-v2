@@ -12,17 +12,23 @@ export function str(v: unknown): string | undefined {
   return typeof v === "string" ? v : undefined;
 }
 
-/** A number, or undefined if `v` isn't a number. */
+/** A number, or undefined if `v` isn't a number.
+ * @public Part of the coercion family with `str` (knip: unused today).
+ */
 export function num(v: unknown): number | undefined {
   return typeof v === "number" ? v : undefined;
 }
 
-/** A boolean, or undefined if `v` isn't a boolean. */
+/** A boolean, or undefined if `v` isn't a boolean.
+ * @public Part of the coercion family with `str` (knip: unused today).
+ */
 export function bool(v: unknown): boolean | undefined {
   return typeof v === "boolean" ? v : undefined;
 }
 
-/** The array, or undefined if `v` isn't an array. */
+/** The array, or undefined if `v` isn't an array.
+ * @public Part of the coercion family with `str` (knip: unused today).
+ */
 export function arr(v: unknown): unknown[] | undefined {
   return Array.isArray(v) ? v : undefined;
 }

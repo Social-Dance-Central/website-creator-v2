@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/structural.ts",
   "purpose": "Collect .ts/.tsx sources and extract per-file exports, imports and reverse imports with the TypeScript compiler API for the knowledge layer.",
   "confidence": "verified",
-  "reviewed_hash": "9e3222860508",
+  "reviewed_hash": "eb878eb9ab49",
   "symbols": {
     "collectFiles": {
       "purpose": "Enumerate all .ts/.tsx source files under src/, server/, scripts/ excluding node_modules, oldeditor, dist, and .d.ts files.",
@@ -59,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/structural.ts" language="ts" blast_radius="high" current_hash="9e3222860508" review_status="verified">
+<file_context path="scripts/graphlib/structural.ts" language="ts" blast_radius="high" current_hash="eb878eb9ab49" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -127,7 +127,7 @@ Extracted from the original scripts/graphify.ts and shared with the knowledge ph
 - `extractImports` deduplicates by resolved key: the same target reached via multiple specifiers produces one `ImportEntry` with merged symbols.
 - `resolveSpecifier` maps `@/` → `src/`, `@shared/` → `server/shared/`, mirroring `tsconfig.app.json`; these paths are a contract with the tsconfig aliases.
 - `runStructural` fills `importedBy` in a second pass after all nodes are created; consuming code must not read `importedBy` before `runStructural` returns.
-- `INCLUDE_DIRS` = `["src", "server", "scripts"]` and `EXCLUDES` include `oldeditor/**` — never scan `oldeditor/`.
+- `INCLUDE_DIRS` = `["src", "server", "scripts"]` and `EXCLUDES` include `oldeditor/**` — never scan `oldeditor/` — and `scripts/archive/**` (unmaintained one-off scripts, see scripts/archive/README.md).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

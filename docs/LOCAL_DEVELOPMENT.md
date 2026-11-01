@@ -26,7 +26,9 @@ each piece manually.
 
 - **Docker** (running) — Supabase local runs in containers.
 - **Supabase CLI** — `brew install supabase/tap/supabase` (or see the
-  [docs](https://supabase.com/docs/guides/local-development)).
+  [docs](https://supabase.com/docs/guides/local-development)). It is a global tool, not an npm
+  dependency: `npm run db:types` (regenerates `src/types/database.generated.ts` from the local
+  database with `supabase gen types typescript --local`) fails with "command not found" without it.
 - **Node** (version per `.nvmrc`/`package.json`).
 
 ## 1. Install dependencies

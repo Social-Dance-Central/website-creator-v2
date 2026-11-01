@@ -1,20 +1,23 @@
+// ARCHIVED one-off recovery script for the Terra Livre WordPress import (see scripts/archive/README.md).
+// Added 2026-09-24 (#524). Applied to the Terra Livre page; the importer itself stays in scripts/wordpress-import/.
+// Safe to re-run: no (writes a page; dry-run by default, --apply writes). Excluded from lint, knip and tsconfig.
 /**
- * @file scripts/wordpress-import/apply-page-json.ts
+ * @file scripts/archive/2026-09-wordpress-import-recovery/apply-page-json.ts
  * @description Save a `full-page-v2` export INTO an existing page via the authoritative
  * writer — for when the editor's interactive import wedged ("Not saved — retrying") on a
  * large page. Bypasses the collab Y.Doc/websocket: migrates media → R2, rewrites URLs,
  * writes sections via save_full_page_service, upserts blog posts, and resets the collab
  * doc so the editor re-hydrates the saved rows on next open.
  *
- *   railway run -s worker -- npx tsx scripts/wordpress-import/apply-page-json.ts <file.json> <pageId> [--apply]
+ *   railway run -s worker -- npx tsx scripts/archive/2026-09-wordpress-import-recovery/apply-page-json.ts <file.json> <pageId> [--apply]
  *
  * Dry-run by default (validates + reports). --apply writes. The target page row must
  * already exist (it does not create pages_v2).
  */
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
-import { appPageToDbWrites } from "../../server/shared/save-full-page-payload.js";
-import { collectUploadUrls, migrateReferencedMedia, rewriteUrls, isR2MediaConfigured } from "./media-r2.js";
+import { appPageToDbWrites } from "../../../server/shared/save-full-page-payload.js";
+import { collectUploadUrls, migrateReferencedMedia, rewriteUrls, isR2MediaConfigured } from "../../wordpress-import/media-r2.js";
 
 const url = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || process.env.API_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SERVICE_ROLE_KEY;

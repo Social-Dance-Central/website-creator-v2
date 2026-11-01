@@ -1,0 +1,26 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "scripts/**/*.{ts,mjs}",
+    "src/store/editor-store-runtime.yjs.ts",
+    "src/pages/Dev*.tsx",
+    "src/i18n/dynamic-keys.ts"
+  ],
+  "project": ["src/**/*.{ts,tsx}", "server/**/*.{ts,mjs}", "scripts/**/*.{ts,mjs}", ".railway/**/*.ts"],
+  "ignore": [
+    "src/components/ui/**",
+    "server/worker/templates/**",
+    "scripts/archive/**"
+  ],
+  "ignoreDependencies": [
+    "eslint-plugin-security",
+    "tw-animate-css",
+    "shadcn",
+    "tailwindcss",
+    "express-4-export",
+    "fast-xml-parser"
+  ],
+  "ignoreBinaries": ["supabase", "psql"],
+  "ignoreExportsUsedInFile": true,
+  "rules": { "types": "off", "nsExports": "off", "nsTypes": "off", "enumMembers": "off", "duplicates": "off" }
+}

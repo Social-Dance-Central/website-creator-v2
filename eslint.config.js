@@ -94,7 +94,7 @@ const PUBLIC_BOUNDARY_PATTERNS = [
 ];
 
 export default tseslint.config(
-  { ignores: ["local-exports/**", ".local-exports/**", "dist", "server-dist", "node_modules", "coverage", ".context", ".railway/**", "eslint.config.js", "i18next-parser.config.js", ".size-limit.cjs", "server/start-all.mjs"] },
+  { ignores: ["local-exports/**", ".local-exports/**", "dist", "server-dist", "node_modules", "coverage", ".context", ".railway/**", "eslint.config.js", "i18next-parser.config.js", ".size-limit.cjs", "server/start-all.mjs", "scripts/archive/**"] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   ...compat.extends("plugin:security/recommended-legacy"),

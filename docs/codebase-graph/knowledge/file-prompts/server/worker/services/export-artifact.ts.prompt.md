@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/services/export-artifact.ts",
-  "purpose": "Persist ordered export manifests and load bounded files from durable local or S3 storage.",
+  "purpose": "Load bounded export files via an ordered manifest from durable local or S3 storage (the writer side was removed as unused).",
   "confidence": "verified",
-  "reviewed_hash": "53eeff9eec61",
+  "reviewed_hash": "18a23676da1b",
   "symbols": {
     "artifactKey": {
       "purpose": "Construct and validate a job-scoped manifest key.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/export-artifact.ts" language="ts" blast_radius="medium" current_hash="53eeff9eec61" review_status="verified">
+<file_context path="server/worker/services/export-artifact.ts" language="ts" blast_radius="medium" current_hash="18a23676da1b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,7 +43,6 @@
 - [fn] safePath (exported) — Reject traversal, absolute paths and null bytes in artifact paths. [verified]
 - [fn] artifactKey — Construct and validate a job-scoped manifest key. [verified]
 - [fn] client — Reuse the configured export S3 client. [verified]
-- [fn] createExportArtifact (exported) — Persist only an ordered file manifest: the actual files are already in the durable sink. [docstring]
 - [fn] readObject — Read an artifact object under a streamed byte bound. [verified]
 - [fn] loadExportArtifact (exported) — Load the referenced artifact at execution time, retaining compatibility with old inline jobs at the caller. [docstring]
 <!-- AUTO:END owns -->
@@ -54,7 +53,6 @@
 - -> server/shared/r2-client.ts::getR2Client (calls, medium)
 - -> server/worker/services/local-fs-sink.ts::getLocalSinkDir (calls, medium)
 - -> server/shared/r2-client.ts (imports, medium)
-- -> server/shared/types.ts (imports, medium)
 - -> server/worker/config/env.ts (imports, medium)
 - -> server/worker/services/github-push.ts (imports, medium)
 - -> server/worker/services/local-fs-sink.ts (imports, medium)

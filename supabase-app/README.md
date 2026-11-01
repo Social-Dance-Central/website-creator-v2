@@ -32,7 +32,7 @@ page: the project URL, the anon key and the push public key. It never stores a s
 | `migrations/0005_push_stats.sql` | Schema version 5: `organizer_push_stats()` — subscriber / stale-subscription counts for the editor's Notifications tab (organizers only). |
 | `migrations/0006_push_hardening.sql` | Schema version 6: push endpoints limited to the browsers' push services; announcement links that leave the app (`//…`, `/\…`, control characters) rejected; wristband profiles **private by default**, organizers can no longer make them public, and a **one-time** backfill makes existing profiles private when upgrading from schema 5 or earlier. |
 | `migrations/0007_session_reminders.sql` | Schema version 7: **bookmark reminders**. Bookmarks are keyed `<schedule section id>/<session id>` (check added NOT VALID), indexed by session, and `claim_session_reminders()` (app server only) records each (attendee, session) reminder once in `reminders_sent` and returns only the new rows, so a reminder is never sent twice. Grants re-stated for every role. |
-| `setup.sql` | **Generated.** Every migration concatenated, ending with a first-organizer line. Rebuild it with `node scripts/build-app-setup-sql.mjs`. The vitest drift test fails if it is stale. |
+| `setup.sql` | **Generated.** Every migration concatenated, ending with a first-organizer line. Rebuild it with `node scripts/build-app-setup-sql.mjs`. CI runs the script with `--check` and the vitest drift test fails if it is stale. |
 | `tests/` | Real-PostgreSQL authorization tests. `npm run test:db:security` runs them in their own database: `rls.sql` after a fresh setup (applied twice), `rerun.sql` after a third run on real data, `upgrade-from-5*.sql` for a schema-5 project and `upgrade-from-6*.sql` for a schema-6 project, each upgraded to the current setup. |
 
 The editor's **Copy setup SQL** button copies `setup.sql`, with the first-organizer
@@ -174,6 +174,7 @@ Grant every new table explicitly to each role that needs it, **including `servic
 
 1. Bump `EXPECTED_APP_SCHEMA_VERSION` in `server/shared/app-backend.ts`. If you add a table, also add it to `APP_BACKEND_TABLES`.
 2. Rebuild `setup.sql` with `node scripts/build-app-setup-sql.mjs`.
-3. Extend `tests/rls.sql` and `scripts/__tests__/app-setup-sql.test.ts`.
+3. Extend `tests/rls.sql` for the new rights and `scripts/__tests__/app-setup-sql.test.ts`. If the migration changes existing rows or behaviour, add an `upgrade-from-<N-1>-fixture.sql` / `upgrade-from-<N-1>.sql` pair (see the schema 5 and 6 ones) and wire it into `scripts/test-db-security.sh`. Run `npm run test:db:security`.
+4. Add the migration to the Contents table above.
 
 Published apps report `outdated` until the festival project runs the new setup SQL, and `newer` when the project is ahead of the published app.

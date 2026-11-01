@@ -83,10 +83,6 @@ function getBannerSeen(): { seenAt: string } | null {
   return getStorageItem(BANNER_SEEN_KEY, bannerSeenSchema);
 }
 
-export function hasBannerBeenSeen(): boolean {
-  return getBannerSeen() !== null;
-}
-
 export function markBannerSeen(now: string): void {
   setStorageItem(BANNER_SEEN_KEY, { seenAt: now });
 }

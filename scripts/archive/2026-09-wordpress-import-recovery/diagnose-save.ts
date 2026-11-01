@@ -1,5 +1,8 @@
+// ARCHIVED one-off recovery script for the Terra Livre WordPress import (see scripts/archive/README.md).
+// Added 2026-09-24 (#523). Applied to the Terra Livre page; the importer itself stays in scripts/wordpress-import/.
+// Safe to re-run: yes (read-only unless --attempt). Excluded from lint, knip and tsconfig.
 /**
- * @file scripts/wordpress-import/diagnose-save.ts
+ * @file scripts/archive/2026-09-wordpress-import-recovery/diagnose-save.ts
  * @description Diagnose a "Not saved — retrying" collab save-wedge for a page. Mirrors
  * EXACTLY what the collab projection does (get_full_page_service → rpcResponseToAppPage →
  * buildSaveFullPagePayload → save_full_page_service) and reports the precise cause:
@@ -13,11 +16,11 @@
  * anyway) so you see the real raise.
  *
  *   set -a && . ./.env.prod && set +a
- *   tsx scripts/wordpress-import/diagnose-save.ts <pageId> [--attempt]
+ *   tsx scripts/archive/2026-09-wordpress-import-recovery/diagnose-save.ts <pageId> [--attempt]
  */
 import { createClient } from "@supabase/supabase-js";
-import { rpcResponseToAppPage } from "../../server/shared/page-adapter.js";
-import { buildSaveFullPagePayload } from "../../server/shared/save-full-page-payload.js";
+import { rpcResponseToAppPage } from "../../../server/shared/page-adapter.js";
+import { buildSaveFullPagePayload } from "../../../server/shared/save-full-page-payload.js";
 
 const url = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || process.env.API_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SERVICE_ROLE_KEY;
