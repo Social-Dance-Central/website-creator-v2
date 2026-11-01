@@ -26,6 +26,7 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { OrganizerApiError, type Announcement, type OrganizerApi, type PushStats } from "@/lib/public/organizer-api";
 import { parsePublishedAppUrl } from "@shared/app-backend";
 import { useAuthStore } from "@/store/auth-store";
+import { i18nextEditor } from "@/i18n/i18n";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 const allowLocalDev = import.meta.env.DEV;
@@ -76,7 +77,7 @@ export function forgetLegacyTrustedOrigins(): void {
 /** Never put the bearer token on a request to anything but a vetted https origin. */
 function assertSafeOrigin(siteOrigin: string): void {
   const parsed = parsePublishedAppUrl(siteOrigin, { allowLocalDev });
-  if (!parsed.ok || parsed.origin !== siteOrigin) throw new Error("Refusing to send the organizer sign-in to an untrusted address.");
+  if (!parsed.ok || parsed.origin !== siteOrigin) throw new Error(i18nextEditor.t("Refusing to send the organizer sign-in to an untrusted address."));
 }
 
 /** The sentence explaining why the editor can't ask the app to send right away. */
@@ -95,9 +96,13 @@ function SendTargetNotice({ target }: { target: SendTarget }) {
   return <p className="text-[11.5px] text-chrome-ink-3">{message}</p>;
 }
 
-function describe(error: unknown): string {
-  if (error instanceof OrganizerApiError) return error.message;
-  return error instanceof Error ? error.message : "Something went wrong.";
+/**
+ * The text to show for a failed organizer / app call: the error's own message, else the
+ * (translated) fallback. The ONE error describer of the notifications panel; callers with
+ * a more specific situation pass their own fallback.
+ */
+export function describeError(error: unknown, fallback: string = i18nextEditor.t("Something went wrong.")): string {
+  return error instanceof OrganizerApiError || error instanceof Error ? error.message || fallback : fallback;
 }
 
 /** `datetime-local` value (local time) for a Date. */
@@ -143,7 +148,7 @@ export function useAnnouncements(api: OrganizerApi | null): AnnouncementsState {
       setStats(s);
       setHistory(h);
     } catch (err) {
-      setLoadError(describe(err));
+      setLoadError(describeError(err));
     }
   }, [api]);
   // Once per client: `reload` only changes when `api` does.
@@ -249,7 +254,7 @@ export function Compose({ api, state, target, when, onWhenChange }: { api: Organ
       }
       await state.reload();
     } catch (err) {
-      toast.error(describe(err));
+      toast.error(describeError(err));
     } finally {
       setSending(false);
     }
@@ -295,7 +300,7 @@ export function History({ api, state }: { api: OrganizerApi; state: Announcement
       await api.deleteAnnouncement(announcement.id);
       setHistory((h) => (h ? h.filter((a) => a.id !== announcement.id) : h));
     } catch (err) {
-      toast.error(describe(err));
+      toast.error(describeError(err));
     }
   };
   const status = (a: Announcement): string => {

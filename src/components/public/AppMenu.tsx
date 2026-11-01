@@ -14,7 +14,9 @@
 
 import { useMemo } from "react";
 import type { AppMenuDepth, AppMenuStyle } from "@/lib/public/app-config";
+import { t } from "@/lib/public/ui-strings";
 import { PageMenu } from "./PageMenu";
+import { usePublicLanguageCode } from "./PublicLanguageContext";
 import { buildAppMenuItems, buildNavItems, buildPageMenuItems } from "./navigation/build-nav-items";
 import type { EffectiveColors, Page, Section, StyleSettings } from "@/types";
 
@@ -30,6 +32,7 @@ interface AppMenuProps {
 }
 
 export function AppMenu({ sections, menuDepth = "all", ...rest }: AppMenuProps) {
+  const lang = usePublicLanguageCode();
   const items = useMemo(() => {
     const nav = buildNavItems(sections);
     return menuDepth === "top" ? buildPageMenuItems(nav, null) : buildAppMenuItems(nav);
@@ -40,7 +43,7 @@ export function AppMenu({ sections, menuDepth = "all", ...rest }: AppMenuProps) 
       {...rest}
       items={items}
       sections={sections}
-      ariaLabel="App menu"
+      ariaLabel={t("appMenuLabel", lang)}
       emptyHint="Add pages in the Pages tab to build your app menu."
       dataAttrs={{ "data-app-menu": true, "data-app-menu-style": rest.menuStyle ?? "theme" }}
     />

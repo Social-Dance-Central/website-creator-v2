@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/public/AppInstallBanner.tsx
+- src/components/public/PublicLanguageContext.tsx
 <!-- AUTO:END covers -->
 </covers>
 

@@ -165,6 +165,7 @@
 - src/components/public/__tests__/SectionPagePreview.extra.test.tsx
 - src/components/public/__tests__/SectionPagePreview.floating-override.test.tsx
 - src/components/public/__tests__/SectionPagePreview.test.tsx
+- src/components/public/__tests__/app-chrome-labels.test.tsx
 - src/components/public/__tests__/cta-hero-parity.test.tsx
 - src/components/public/__tests__/cta-parity.test.tsx
 - src/components/public/blog/__tests__/BlogPostCard.test.tsx

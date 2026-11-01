@@ -315,7 +315,7 @@ export const sessionListContentSchema = z.object({
   entries: z.array(sessionListItemSchema).optional(),
 }).loose();
 
-/** Buttons linking to a page's sub-pages (see src/lib/public/page-menu.ts). */
+/** Buttons linking to a page's sub-pages (see buildPageMenuItems in src/components/public/navigation/build-nav-items.ts). */
 export const pageMenuContentSchema = z.object({
   /** Which pages to list: "" = this page's sub-pages (default), "__top__" = the
    *  site's top-level pages, otherwise a page node's section id. */
@@ -370,9 +370,9 @@ export const metadataContentSchema = z.object({
   hide_nav: z.boolean().optional(),
   /** When true, the page hides the footer (campaign landings). */
   hide_footer: z.boolean().optional(),
-  /** App mode only: render the page's label as a visible title (default true). */
+  /** Render the page's label as a visible title. Site-wide: unset = shown in app mode, hidden on websites (showsPageTitle). */
   show_page_title: z.boolean().optional(),
-  /** App mode only: optional subtitle shown under the page title. */
+  /** Optional subtitle shown under the visible page title (see show_page_title). */
   page_subtitle: z.string().optional(),
   /** When true, this sub-page emits <meta name="robots" content="noindex"> (only on
    *  its own route) and is dropped from sitemap.xml (campaign/ads landings). */

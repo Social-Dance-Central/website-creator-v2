@@ -10,7 +10,7 @@ import userEvent from "@testing-library/user-event";
 import { axe } from "vitest-axe";
 import "vitest-axe/extend-expect";
 import { NotificationsPanel } from "../NotificationsPanel";
-import { resolveSendTarget } from "../Announcements";
+import { describeError, resolveSendTarget } from "../Announcements";
 import { useAuthStore } from "@/store/auth-store";
 import { activateEditorLocale } from "@/i18n/i18n";
 import type { Announcement, OrganizerApi, OrganizerSession } from "@/lib/public/organizer-api";
@@ -263,6 +263,19 @@ describe("Announcements in the Notifications tab", () => {
     await screen.findByText("120 phones");
     expect(window.localStorage.getItem(`sdc-editor:app-origin:${BACKEND_URL}`)).toBeNull();
     expect(window.localStorage.getItem("sdc-editor:other")).toBe("kept");
+  });
+
+  it("describeError: the error's own message, else a TRANSLATED fallback (never a hard-coded English one)", async () => {
+    expect(describeError(new Error("HTTP 500"))).toBe("HTTP 500");
+    expect(describeError(new Error(""), "Plan B")).toBe("Plan B");
+    expect(describeError("boom", "Plan B")).toBe("Plan B");
+    expect(describeError({})).toBe("Something went wrong.");
+    await activateEditorLocale("es");
+    try {
+      expect(describeError(undefined)).toBe("Algo ha fallado.");
+    } finally {
+      await activateEditorLocale("en");
+    }
   });
 
   it("only accepts an https origin as the published app", () => {

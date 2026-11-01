@@ -341,6 +341,22 @@ export const APP_UI_STRINGS = {
   appLogo: {
     en: "Logo", es: "Logotipo", ca: "Logotip", fr: "Logo", de: "Logo", it: "Logo", pt: "Logotipo", nl: "Logo",
   },
+  // --- Accessible names of the app chrome (screen readers only) ---
+  appMenuLabel: {
+    en: "App menu", es: "Menú de la app", ca: "Menú de l'app", fr: "Menu de l'application",
+    de: "App-Menü", it: "Menu dell'app", pt: "Menu da app", nl: "App-menu",
+  },
+  pageMenuLabel: {
+    en: "Page menu", es: "Menú de la página", ca: "Menú de la pàgina", fr: "Menu de la page",
+    de: "Seitenmenü", it: "Menu della pagina", pt: "Menu da página", nl: "Paginamenu",
+  },
+  appShareIcon: {
+    en: "Share", es: "Compartir", ca: "Comparteix", fr: "Partager", de: "Teilen", it: "Condividi", pt: "Partilhar", nl: "Delen",
+  },
+  // The only social platform whose name is a word rather than a brand (the others are brand names).
+  socialEmail: {
+    en: "Email", es: "Correo electrónico", ca: "Correu electrònic", fr: "E-mail", de: "E-Mail", it: "Email", pt: "E-mail", nl: "E-mail",
+  },
 } satisfies Record<string, { en: string } & Record<string, string>>;
 
 export type AppUiStringKey = keyof typeof APP_UI_STRINGS;

@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/app-identity.ts" language="ts" blast_radius="medium" current_hash="beee2b72f57b" review_status="verified">
+<file_context path="server/shared/app-identity.ts" language="ts" blast_radius="high" current_hash="beee2b72f57b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -60,10 +60,16 @@ Wave 1.2 of the 2026-10-31 quality audit unified the call sites (#624); the owne
 - <- server/worker/services/reminder-plan.ts::buildReminderPlan (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateIndexHtml (calls, medium)
 - <- server/worker/templates/scaffold.ts::profilePageConfig (calls, medium)
+- <- src/components/editor/panels/advanced/app-backend-group.tsx::AppBackendSettings (calls, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::CodeLists (calls, medium)
+- <- src/components/public/manage/ManageLayout.tsx::ManageLayout (calls, medium)
 - <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - <- server/worker/services/pwa-assets.ts (imports, medium)
 - <- server/worker/services/reminder-plan.ts (imports, medium)
 - <- server/worker/templates/scaffold.ts (imports, medium)
+- <- src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
+- <- src/components/public/manage/ManageLayout.tsx (imports, medium)
 - <- src/lib/public/app-config.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

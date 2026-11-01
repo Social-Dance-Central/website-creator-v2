@@ -57,6 +57,16 @@ describe("App backend group", () => {
     expect(writeText).toHaveBeenLastCalledWith(expect.stringContaining("{{ .Token }}"));
   });
 
+  it("names the sign-in email sender by the ONE app-identity rule (blank app name -> plain-text title)", async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    renderGroup({ app_name: " <b> </b> ", title: "**Beyond** &amp; Friends" });
+    await open();
+    expect(screen.getByTestId("sign-in-email-setup")).toHaveTextContent("Beyond & Friends · Social Dance Central");
+    await userEvent.click(screen.getByRole("button", { name: "Copy subject" }));
+    expect(writeText).toHaveBeenLastCalledWith("Your Beyond & Friends sign-in code");
+  });
+
   it("explains where to get the service key and where it goes", async () => {
     renderGroup();
     await open();

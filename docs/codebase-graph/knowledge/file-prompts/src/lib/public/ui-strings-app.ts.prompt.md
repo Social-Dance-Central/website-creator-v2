@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings-app.ts",
   "purpose": "Built-in translations (en, es, ca, fr, de, it, pt, nl) of the festival-app chrome: Schedule section, share dialog, story-image title, scoreboard, Teams/Session-list empty states, app header. Merged into the table behind t()/tf() in ui-strings.ts.",
   "confidence": "heuristic",
-  "reviewed_hash": "fbe88622ef71",
+  "reviewed_hash": "b8f665523d61",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings-app.ts" language="ts" blast_radius="medium" current_hash="fbe88622ef71" review_status="verified">
+<file_context path="src/lib/public/ui-strings-app.ts" language="ts" blast_radius="medium" current_hash="b8f665523d61" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -60,6 +60,7 @@ Strings that quote another string (the tutorial and empty-state sentences quote 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/app-chrome-labels.test.tsx
 - src/lib/public/__tests__/ui-strings.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

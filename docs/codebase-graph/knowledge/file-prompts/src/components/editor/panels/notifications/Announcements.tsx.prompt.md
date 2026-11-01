@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/notifications/Announcements.tsx",
   "purpose": "Announcement composer of the Notifications tab (BCR admin-page port) as PanelGroup bodies for NotificationsPanel: Subscribers (count + stale prune through the published app), Compose (send now via the app's dispatch route, or schedule) and History (delivery counts, delete scheduled rows), sharing one useAnnouncements state.",
   "confidence": "verified",
-  "reviewed_hash": "4b5c6a6c6a34",
+  "reviewed_hash": "f8657179f390",
   "symbols": {
     "assertSafeOrigin": {
       "purpose": "Re-checks the origin with parsePublishedAppUrl right before the access token is read; throws otherwise.",
@@ -16,8 +16,8 @@
       "purpose": "Title / message / link form with Send now or Schedule.",
       "confidence": "verified"
     },
-    "describe": {
-      "purpose": "Message for an OrganizerApiError or Error.",
+    "describeError": {
+      "purpose": "The one message for a failed organizer / app call: the error's own message, else a translated fallback (default 'Something went wrong.').",
       "confidence": "verified"
     },
     "dispatchNow": {
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="4b5c6a6c6a34" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="f8657179f390" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -82,7 +82,7 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 - [fn] assertSafeOrigin — Re-checks the origin with parsePublishedAppUrl right before the access token is read; throws otherwise. [verified]
 - [fn] useUnsetTargetMessage — Admin hint (set it in Admin → App backend) or, for non-admin organizers, 'ask an SDC admin' sentence when no published app address is set. [verified]
 - [fn] SendTargetNotice — Shows the unset-address sentence under Subscribers / Send now; nothing when the target is ready. [verified]
-- [fn] describe — Message for an OrganizerApiError or Error. [verified]
+- [fn] describeError (exported) — The one message for a failed organizer / app call: the error's own message, else a translated fallback (default 'Something went wrong.'). [verified]
 - [fn] toLocalInput — Date → datetime-local value. [verified]
 - [fn] dispatchNow — POST the app's dispatch route with the organizer bearer. [verified]
 - [fn] useAnnouncements (exported) — Stats + history loaded once per signed-in client, with reload and a history setter. [verified]
@@ -111,6 +111,7 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
+- -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 - -> src/store/auth-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -119,6 +120,8 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::CodeLists (calls, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::FestivalSignIn (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

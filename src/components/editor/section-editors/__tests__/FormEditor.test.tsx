@@ -117,7 +117,7 @@ describe("FormEditor", () => {
 
     it("calls onContentChange with updated resetLabel", async () => {
       const { onContentChange } = setup({ resetLabel: "" });
-      await userEvent.type(screen.getByPlaceholderText("Submit Another Response"), "x");
+      await userEvent.type(screen.getByPlaceholderText("Built-in label in the page language"), "x");
       const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { resetLabel: string };
       expect(lastCall.resetLabel).toBe("x");
     });

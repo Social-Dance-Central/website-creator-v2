@@ -19,6 +19,7 @@
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/AddSectionDialog.tsx
 - src/constants/section-types.ts
+- src/i18n/i18n.ts
 <!-- AUTO:END covers -->
 </covers>
 

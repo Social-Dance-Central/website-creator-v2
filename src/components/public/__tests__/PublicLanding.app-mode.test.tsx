@@ -168,7 +168,7 @@ describe("PublicLanding — app mode look options", () => {
     // Badge is just the SDC logo (no "Powered by" text — it doesn't fit the compact bar).
     expect(screen.getByRole("link", { name: "Social Dance Central" })).toHaveAttribute("href", "https://socialdancecentral.com/");
     expect(screen.queryByText("Powered by")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "whatsapp" })).toHaveAttribute("href", "https://chat.whatsapp.com/x");
+    expect(screen.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", "https://chat.whatsapp.com/x");
     // The compact footer replaces the full one.
     expect(document.querySelectorAll("footer")).toHaveLength(1);
   });
@@ -184,10 +184,10 @@ describe("PublicLanding — app mode look options", () => {
         } as Partial<Page>)}
       />,
     );
-    const email = screen.getByRole("link", { name: "email" });
+    const email = screen.getByRole("link", { name: "Email" });
     expect(email).toHaveAttribute("href", "mailto:info@example.com");
     expect(email).not.toHaveAttribute("target");
-    expect(screen.getByRole("link", { name: "instagram" })).toHaveAttribute("target", "_blank");
+    expect(screen.getByRole("link", { name: "Instagram" })).toHaveAttribute("target", "_blank");
   });
 
   describe("Teams & scores scoreboard", () => {
