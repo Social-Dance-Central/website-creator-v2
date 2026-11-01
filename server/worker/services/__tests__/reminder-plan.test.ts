@@ -87,6 +87,25 @@ describe("reminder fallback title (the app identity rule)", () => {
   });
 });
 
+describe("buildReminderPlan: the stock all-rooms label (ARCH-SCHED-2)", () => {
+  const unlabeled = (language: string, label?: string) =>
+    page({ default_language: language, sections: [schedule(label === undefined ? { all_rooms_label: undefined } : { all_rooms_label: label })] });
+  const partyBody = (p: Record<string, unknown>) => buildReminderPlan(p).sessions.find((s) => s.key.endsWith("/s-party"))?.body;
+
+  it("is written in the site language, English when it has no translation", () => {
+    expect(partyBody(unlabeled("en"))).toBe("Starts at 02:30 · Main Room");
+    expect(partyBody(unlabeled("es"))).toBe("Empieza a las 02:30 · Sala principal");
+    expect(partyBody(unlabeled("pt-BR"))).toBe("Começa às 02:30 · Sala principal");
+    expect(partyBody(unlabeled("nl"))).toBe("Begint om 02:30 · Hoofdzaal");
+    expect(partyBody(unlabeled("ja"))).toBe("Starts at 02:30 · Main Room");
+  });
+
+  it("keeps an explicitly set label as written", () => {
+    expect(partyBody(unlabeled("es", "Main hall"))).toBe("Empieza a las 02:30 · Main hall");
+    expect(partyBody(unlabeled("es", "   "))).toBe("Empieza a las 02:30 · Sala principal");
+  });
+});
+
 describe("buildReminderPlan", () => {
   it("bakes every dated, timed session's start instant in the festival zone, soonest first", () => {
     const plan = buildReminderPlan(page());

@@ -45,6 +45,7 @@ import {
   toTestimonialItems,
 } from "@/lib/public/section-items";
 import { scheduleFromContent, scheduleFromSections, toSessionListItems } from "@/lib/public/schedule";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { resolveAppConfig } from "@/lib/public/app-config";
 import { SECTION_TYPE, sectionTypeRenders } from "@/constants/section-types";
 import { enabledPlugins } from "@/lib/public/app-plugins";
@@ -147,15 +148,16 @@ export function SectionRenderer({
   const isSchedule = section.type === SECTION_TYPE.SCHEDULE;
   const scheduleContent = isSchedule ? section.content : undefined;
   const timeZone = page?.app_timezone;
+  const language = usePublicLanguageCode();
   const ownSchedule = useMemo(
-    () => (isSchedule ? scheduleFromContent(scheduleContent, { teams: teamsOn, mySchedule, timeZone }) : undefined),
-    [isSchedule, scheduleContent, teamsOn, mySchedule, timeZone],
+    () => (isSchedule ? scheduleFromContent(scheduleContent, { teams: teamsOn, mySchedule, timeZone, language }) : undefined),
+    [isSchedule, scheduleContent, teamsOn, mySchedule, timeZone, language],
   );
   const readsPageSchedule = section.type === SECTION_TYPE.TEAMS || section.type === SECTION_TYPE.SESSION_LIST;
   const pageSections = page?.sections;
   const pageSchedule = useMemo(
-    () => (readsPageSchedule ? scheduleFromSections(pageSections, { teams: teamsOn, mySchedule }) : undefined),
-    [readsPageSchedule, pageSections, teamsOn, mySchedule],
+    () => (readsPageSchedule ? scheduleFromSections(pageSections, { teams: teamsOn, mySchedule, language }) : undefined),
+    [readsPageSchedule, pageSections, teamsOn, mySchedule, language],
   );
   // App-only types (schedule, teams, session list, page menu) render nothing while
   // app mode — or the owning plugin — is off. The page renderers also drop them

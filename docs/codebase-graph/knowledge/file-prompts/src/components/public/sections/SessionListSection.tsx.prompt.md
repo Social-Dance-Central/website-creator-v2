@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/SessionListSection.tsx",
   "purpose": "Public festival Session list section: ordered session boxes, team rows and heading lines resolved from the page's schedule (e.g. a Battles page).",
   "confidence": "heuristic",
-  "reviewed_hash": "34c3917a856a",
+  "reviewed_hash": "458ee8842ee0",
   "symbols": {
     "SessionListSection": {
       "purpose": "Resolve entries against the schedule and render boxes, headings and grouped team rows.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SessionListSection.tsx" language="tsx" blast_radius="medium" current_hash="34c3917a856a" review_status="verified">
+<file_context path="src/components/public/sections/SessionListSection.tsx" language="tsx" blast_radius="medium" current_hash="458ee8842ee0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,11 +37,13 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/lib/public/festival-style.ts::teamColor (calls, medium)
+- -> src/lib/public/schedule-images.ts::scheduleImage (calls, medium)
 - -> src/lib/public/schedule.ts::sessionPlace (calls, medium)
 - -> src/lib/public/schedule.ts::sessionTime (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/lib/public/festival-style.ts (imports, medium)
+- -> src/lib/public/schedule-images.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->

@@ -6,7 +6,7 @@
   "path": "server/worker/services/reminder-plan.ts",
   "purpose": "Builds the bookmark-reminder plan baked into server.js: each schedule session's start instant in app_timezone, localized text and same-origin page path.",
   "confidence": "docstring",
-  "reviewed_hash": "5a33f5be5587",
+  "reviewed_hash": "ca1c864c483c",
   "symbols": {
     "buildReminderPlan": {
       "purpose": "Every remindable session (key, start instant, title, body, path), soonest first, given the generator's plugin context; empty when reminders are off.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/reminder-plan.ts" language="ts" blast_radius="medium" current_hash="5a33f5be5587" review_status="verified">
+<file_context path="server/worker/services/reminder-plan.ts" language="ts" blast_radius="medium" current_hash="ca1c864c483c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -58,7 +58,6 @@ Called by webapp-generator.ts with its one plugin context ({backendOk, pushKeyOk
 - [fn] str — String or "" for untyped values. [verified]
 - [fn] trimmed — Trimmed string or "". [verified]
 - [fn] cut — Cuts a string to N code points with a trailing ellipsis. [verified]
-- [fn] itemId — toSchedule's ids: the stored id, else positional (`session-3`). [docstring]
 - [fn] routeSlug — The page slug a route-owning, shown section serves (mirror of PAGE_SLUG_PATTERN), else null. [verified]
 - [fn] sectionPath — The path a section renders on: its own page, its parent page, or the main page; null = nowhere. [docstring]
 - [fn] remindersEnabled (exported) — Whether the page publishes reminders: remindersReady over resolveAppPlugins(page, ctx) — Notifications + My schedule ready (backend + push key) and a valid time zone. [verified]
@@ -71,7 +70,9 @@ Called by webapp-generator.ts with its one plugin context ({backendOk, pushKeyOk
 - -> server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
 - -> server/shared/app-plugins.ts::resolveAppPlugins (calls, medium)
 - -> server/shared/session-reminders.ts::bookmarkKey (calls, medium)
+- -> server/shared/session-reminders.ts::defaultAllRoomsLabel (calls, medium)
 - -> server/shared/session-reminders.ts::remindersReady (calls, medium)
+- -> server/shared/session-reminders.ts::sessionPlaceOf (calls, medium)
 - -> server/shared/session-reminders.ts::sessionStartInstant (calls, medium)
 - -> server/shared/app-identity.ts (imports, medium)
 - -> server/shared/app-plugins.ts (imports, medium)
@@ -117,6 +118,7 @@ Called by webapp-generator.ts with its one plugin context ({backendOk, pushKeyOk
 - server/worker/templates/__tests__/express-server.runtime.test.ts
 - server/worker/templates/__tests__/server-template.test.ts
 - src/lib/public/__tests__/app-identity-parity.test.ts
+- src/lib/public/__tests__/reminder-plan.parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

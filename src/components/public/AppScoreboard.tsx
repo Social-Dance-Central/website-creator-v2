@@ -15,6 +15,7 @@
 
 import { glow, teamColor } from "@/lib/public/festival-style";
 import { cdnImage, handleImgVariantError, imgVariantRecoveryRef } from "@/lib/public/image-cdn";
+import { scheduleImage } from "@/lib/public/schedule-images";
 import { rankTeams, type PublicSchedule, type PublicScheduleTeam } from "@/lib/public/schedule";
 import { useLiveTeams } from "@/hooks/public/use-live-scores";
 import { cn } from "@/lib/utils";
@@ -66,7 +67,11 @@ function TeamCard({
           emblem, name and points stay readable. */}
       <div className="absolute inset-0 overflow-hidden rounded-[14px]" aria-hidden>
         {team.background && (
-          <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${team.background})` }} />
+          <img
+            {...scheduleImage(team.background, "teamBackgroundSmall")}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
         )}
         <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/45 to-black/80" />
       </div>
@@ -77,7 +82,7 @@ function TeamCard({
         <span className="sr-only">{t("scoreRank", lang)} </span>
         {rank}
       </span>
-      {team.emblem && <img src={team.emblem} alt="" className="relative mt-1 h-10 w-auto" />}
+      {team.emblem && <img {...scheduleImage(team.emblem, "emblem")} alt="" className="relative mt-1 h-10 w-auto" />}
       {/* Shrinks with the card (container units) so long names in wide display
           fonts ("SPINVOKERS" in Orbitron) fit on one line instead of truncating. */}
       <span

@@ -73,6 +73,7 @@ Layout config (2026-10-29): `PosterInput.layout` (default DEFAULT_POSTER_LAYOUT 
 <!-- AUTO:BEGIN test-files -->
 - src/lib/editor/__tests__/schedule-poster.golden.test.ts
 - src/lib/editor/__tests__/schedule-poster.measure-count.test.ts
+- src/lib/editor/__tests__/schedule-poster.render.test.ts
 - src/lib/editor/__tests__/schedule-poster.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

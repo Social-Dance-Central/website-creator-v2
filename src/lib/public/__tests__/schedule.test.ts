@@ -18,7 +18,6 @@ import {
   rowEndGapMinutes,
   rowOffsetMinutes,
   initialDayId,
-  localIsoDate,
   rankTeams,
   sessionArtists,
   rowTime,
@@ -291,6 +290,30 @@ describe("labels", () => {
   });
 });
 
+describe("the stock all-rooms label (ARCH-SCHED-2)", () => {
+  const sessions = [session({ id: "party", roomId: ALL_ROOMS }), session({ id: "gone", roomId: "nope" })];
+
+  it("is written in the site language and stays English without one", () => {
+    expect(toSchedule({ ...base, sessions }).allRoomsLabel).toBe("Main Room");
+    expect(toSchedule({ ...base, sessions }, "es").allRoomsLabel).toBe("Sala principal");
+    expect(toSchedule({ ...base, sessions }, "fr-CA").allRoomsLabel).toBe("Salle principale");
+    expect(toSchedule({ ...base, sessions }, "ja").allRoomsLabel).toBe("Main Room");
+  });
+
+  it("reaches every place the label is printed (cards, popup, lists, share image, poster)", () => {
+    const es = scheduleFromContent({ ...base, sessions }, { ...ALL_ON, language: "es" });
+    expect(es.allRoomsLabel).toBe("Sala principal");
+    expect(es.sessions.map((s) => sessionPlace(s, es))).toEqual(["Sala principal", "Sala principal"]);
+    const fromSections = scheduleFromSections([{ type: "schedule", content: { ...base, sessions } }], { ...ALL_ON, language: "de" });
+    expect(fromSections.allRoomsLabel).toBe("Hauptsaal");
+  });
+
+  it("keeps an explicitly set label as written, whatever the language", () => {
+    expect(toSchedule({ ...base, sessions, all_rooms_label: "  Main hall " }, "es").allRoomsLabel).toBe("Main hall");
+    expect(toSchedule({ ...base, sessions, all_rooms_label: "   " }, "es").allRoomsLabel).toBe("Sala principal");
+  });
+});
+
 describe("initialDayId", () => {
   const days = toSchedule(base).days;
 
@@ -300,17 +323,85 @@ describe("initialDayId", () => {
     expect(initialDayId([], new Date())).toBeUndefined();
   });
 
-  it("uses the local calendar date", () => {
-    expect(localIsoDate(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
-  });
-
   it("uses the festival's date in its time zone when the page sets one (ARCH-SCHED-12)", () => {
-    // 23:30 UTC on Friday is already Saturday in Madrid, still Friday in Bogotá.
-    const lateFriday = new Date(Date.UTC(2026, 10, 27, 23, 30));
-    expect(initialDayId(days, lateFriday, "Europe/Madrid")).toBe("sat");
-    expect(initialDayId(days, lateFriday, "America/Bogota")).toBe("fri");
+    // Friday noon UTC is Friday 13:00 in Madrid.
+    const fridayNoon = new Date(Date.UTC(2026, 10, 27, 12, 0));
+    expect(initialDayId(days, fridayNoon, "Europe/Madrid")).toBe("fri");
+    // 08:00 UTC on Saturday is 09:00 Saturday in Madrid but 03:00 in Bogotá: still Friday's night there.
+    const saturdayMorning = new Date(Date.UTC(2026, 10, 28, 8, 0));
+    expect(initialDayId(days, saturdayMorning, "Europe/Madrid")).toBe("sat");
+    expect(initialDayId(days, saturdayMorning, "America/Bogota")).toBe("fri");
     // Before the festival in the zone → the first day.
     expect(initialDayId(days, new Date(Date.UTC(2026, 10, 26, 22, 0)), "America/Bogota")).toBe("fri");
+  });
+
+  describe("festival nights run until the 06:00 rollover (ARCH-SCHED-1)", () => {
+    const nights = [
+      { id: "fri", label: "Friday", date: "2026-11-27" },
+      { id: "sat", label: "Saturday", date: "2026-11-28" },
+      { id: "sun", label: "Sunday", date: "2026-11-29" },
+    ];
+    const madrid = (day: number, hour: number, minute = 0) =>
+      // Europe/Madrid is UTC+1 in November.
+      new Date(Date.UTC(2026, 10, day, hour - 1, minute));
+
+    it("keeps the previous day's tab at 00:30 and switches at 06:00", () => {
+      expect(initialDayId(nights, madrid(28, 0, 30), "Europe/Madrid")).toBe("fri");
+      expect(initialDayId(nights, madrid(28, 5, 59), "Europe/Madrid")).toBe("fri");
+      expect(initialDayId(nights, madrid(28, 6, 0), "Europe/Madrid")).toBe("sat");
+      expect(initialDayId(nights, madrid(28, 23, 59), "Europe/Madrid")).toBe("sat");
+    });
+
+    it("stays on the last day through the last night, and after the festival (not back on the first)", () => {
+      expect(initialDayId(nights, madrid(30, 1, 0), "Europe/Madrid")).toBe("sun");
+      expect(initialDayId(nights, madrid(30, 5, 59), "Europe/Madrid")).toBe("sun");
+      // The festival is over: the LAST day, never day one.
+      expect(initialDayId(nights, madrid(30, 6, 0), "Europe/Madrid")).toBe("sun");
+      expect(initialDayId(nights, madrid(30, 12, 0), "Europe/Madrid")).toBe("sun");
+      expect(initialDayId(nights, new Date(Date.UTC(2027, 0, 5)), "Europe/Madrid")).toBe("sun");
+    });
+
+    it("opens on the first day before the festival, and the next day in a gap between days", () => {
+      expect(initialDayId(nights, madrid(20, 12, 0), "Europe/Madrid")).toBe("fri");
+      // Friday 02:00 is still Thursday's night: the festival has not started.
+      expect(initialDayId(nights, madrid(27, 2, 0), "Europe/Madrid")).toBe("fri");
+      const gap = [nights[0]!, nights[2]!];
+      expect(initialDayId(gap, madrid(28, 12, 0), "Europe/Madrid")).toBe("sun");
+      expect(initialDayId(gap, madrid(28, 3, 0), "Europe/Madrid")).toBe("fri");
+    });
+
+    it("ignores days without a valid date and falls back to the first day when none has one", () => {
+      expect(initialDayId([{ id: "a", label: "A" }, { id: "b", label: "B", date: "soon" }], madrid(28, 12, 0), "Europe/Madrid")).toBe("a");
+      expect(initialDayId([{ id: "a", label: "A" }, ...nights], madrid(29, 12, 0), "Europe/Madrid")).toBe("sun");
+    });
+
+    it("reads the wall clock in the zone, so a DST change between midnight and 06:00 cannot shift it", () => {
+      const springDays = [
+        { id: "a", label: "Sat", date: "2026-03-28" },
+        { id: "b", label: "Sun", date: "2026-03-29" },
+      ];
+      // Madrid springs forward at 01:00 UTC on 29 March: 03:59 UTC = 05:59 CEST (night of the 28th), 04:00 UTC = 06:00 CEST.
+      expect(initialDayId(springDays, new Date(Date.UTC(2026, 2, 29, 3, 59)), "Europe/Madrid")).toBe("a");
+      expect(initialDayId(springDays, new Date(Date.UTC(2026, 2, 29, 4, 0)), "Europe/Madrid")).toBe("b");
+      const autumnDays = [
+        { id: "a", label: "Sat", date: "2026-10-24" },
+        { id: "b", label: "Sun", date: "2026-10-25" },
+        { id: "c", label: "Mon", date: "2026-10-26" },
+      ];
+      // ... and falls back at 01:00 UTC on 25 October: 04:59 UTC = 05:59 CET, 05:00 UTC = 06:00 CET.
+      expect(initialDayId(autumnDays, new Date(Date.UTC(2026, 9, 25, 4, 59)), "Europe/Madrid")).toBe("a");
+      expect(initialDayId(autumnDays, new Date(Date.UTC(2026, 9, 25, 5, 0)), "Europe/Madrid")).toBe("b");
+      // The repeated 02:30 (CEST then CET) is the same night either time.
+      expect(initialDayId(autumnDays, new Date(Date.UTC(2026, 9, 25, 0, 30)), "Europe/Madrid")).toBe("a");
+      expect(initialDayId(autumnDays, new Date(Date.UTC(2026, 9, 25, 1, 30)), "Europe/Madrid")).toBe("a");
+    });
+
+    it("applies the same rollover to the visitor's own clock when the page has no zone", () => {
+      expect(initialDayId(nights, new Date(2026, 10, 28, 0, 30))).toBe("fri");
+      expect(initialDayId(nights, new Date(2026, 10, 28, 6, 0))).toBe("sat");
+      expect(initialDayId(nights, new Date(2026, 10, 30, 1, 0))).toBe("sun");
+      expect(initialDayId(nights, new Date(2026, 11, 20, 12, 0))).toBe("sun");
+    });
   });
 
   it("falls back to the visitor's date without a valid zone", () => {

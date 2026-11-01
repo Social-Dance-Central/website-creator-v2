@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleSessionDialog.tsx",
   "purpose": "The Schedule section's session popup: artists' whole photos (or team emblem) over the category/team backdrop, eyebrow, title, artists, time, place, level badge, rich-text description and the add/remove my-schedule button; portalled into the page's themed root. Renders nothing without a session. Export-safe.",
   "confidence": "verified",
-  "reviewed_hash": "7346f1841e67",
+  "reviewed_hash": "d4020fa2aab0",
   "symbols": {
     "SessionDialog": {
       "purpose": "Session popup for one session; portals into the themed root so it inherits theme variables.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleSessionDialog.tsx" language="tsx" blast_radius="medium" current_hash="7346f1841e67" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleSessionDialog.tsx" language="tsx" blast_radius="medium" current_hash="d4020fa2aab0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,6 +46,7 @@
 - -> src/components/ui/dialog.tsx::DialogTitle (calls, medium)
 - -> src/lib/public/festival-style.ts::neonGlowStyle (calls, medium)
 - -> src/lib/public/festival-style.ts::teamColor (calls, medium)
+- -> src/lib/public/schedule-images.ts::scheduleImage (calls, medium)
 - -> src/lib/public/schedule.ts::sessionArtists (calls, medium)
 - -> src/lib/public/schedule.ts::sessionPlace (calls, medium)
 - -> src/lib/public/schedule.ts::sessionTime (calls, medium)
@@ -59,6 +60,7 @@
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/dialog.tsx (imports, medium)
 - -> src/lib/public/festival-style.ts (imports, medium)
+- -> src/lib/public/schedule-images.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)

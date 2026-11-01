@@ -112,7 +112,8 @@ export function InstagramExport({
   // Images are only valid for the settings they were made with.
   const discard = () => { setResults([]); setError(null); };
   useEffect(() => () => { for (const r of results) URL.revokeObjectURL(r.url); }, [results]);
-  useEffect(() => { setResults([]); }, [background, format, skipped]);
+  // That includes everything the pictures draw: the logo, the schedule itself, the language and the layout.
+  useEffect(() => { setResults([]); }, [background, format, skipped, logo, exportLogo, schedule, language, appName, exportLayout]);
 
   const canShareFiles = (files: File[]) =>
     typeof navigator.canShare === "function" && typeof navigator.share === "function" && navigator.canShare({ files });

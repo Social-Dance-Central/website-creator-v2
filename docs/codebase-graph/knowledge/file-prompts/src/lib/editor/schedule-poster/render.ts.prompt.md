@@ -6,7 +6,7 @@
   "path": "src/lib/editor/schedule-poster/render.ts",
   "purpose": "The poster's DOM side: loadLayoutGoogleFonts (injects the css2 link into the preview document once per family, bounded wait) and renderDayPosters (loads images + fonts in the preview's document, lays each selected day out with real canvas metrics, paints each page to a PNG). Editor-only.",
   "confidence": "verified",
-  "reviewed_hash": "5cff8d88fddc",
+  "reviewed_hash": "82e4c1b10562",
   "symbols": {
     "slugOf": {
       "purpose": "Filename-safe stem of an image label.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-poster/render.ts" language="ts" blast_radius="medium" current_hash="5cff8d88fddc" review_status="verified">
+<file_context path="src/lib/editor/schedule-poster/render.ts" language="ts" blast_radius="medium" current_hash="82e4c1b10562" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,8 +43,8 @@
 - -> src/lib/public/schedule-canvas.ts::imageSizes (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::loadImage (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::loadLayoutFonts (calls, medium)
+- -> src/lib/public/schedule-canvas.ts::paintLayoutToPng (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::readCanvasTheme (calls, medium)
-- -> src/lib/public/schedule-canvas.ts::renderLayoutToPng (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::resolveCssColor (calls, medium)
 - -> src/lib/editor/poster-layout.ts (imports, medium)
 - -> src/lib/editor/schedule-poster/fit.ts (imports, medium)
@@ -80,7 +80,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/lib/editor/__tests__/schedule-poster.render.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

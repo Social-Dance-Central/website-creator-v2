@@ -220,7 +220,7 @@ describe("PublicLanding — app mode look options", () => {
       // Equal cards; each shows its team's background artwork when it has one.
       expect(new Set(cards.map((c) => c.className)).size).toBe(1);
       const ele = cards.find((c) => c.getAttribute("data-team") === "a")!;
-      expect(ele.querySelector<HTMLElement>("[style*='ele-bg.webp']")).not.toBeNull();
+      expect(ele.querySelector<HTMLElement>("img[src*='ele-bg.webp']")).not.toBeNull();
       // Before the menu in document order.
       const menu = document.querySelector("[data-app-menu]")!;
       expect(board!.compareDocumentPosition(menu) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

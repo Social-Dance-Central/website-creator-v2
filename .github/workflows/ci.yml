@@ -94,6 +94,7 @@ jobs:
           src/lib/__tests__/upload-allowlist-parity.test.ts
           src/lib/public/__tests__/wristband-id.sql-parity.test.ts
           src/lib/public/__tests__/app-identity-parity.test.ts
+          src/lib/public/__tests__/reminder-plan.parity.test.ts
           src/lib/public/__tests__/app-plugins.test.ts
           scripts/__tests__/app-setup-sql.test.ts
       # `i18next --fail-on-update` (extraction up to date) + every `es` value

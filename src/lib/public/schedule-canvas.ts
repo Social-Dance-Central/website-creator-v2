@@ -68,6 +68,14 @@ export type MeasureText = (text: string, font: string) => number;
 /** The loaded images a painter draws, by op key. */
 export type LoadedImages = Readonly<Record<string, HTMLImageElement | undefined>>;
 
+/**
+ * Heaviest font weight any schedule canvas draws with. The exported site only loads
+ * the 400-700 faces (google-fonts.ts), so `fonts.load` finds an exact face and the
+ * canvas never measures with one face and paints with another (a 800 request would
+ * resolve a different, synthesized face than the one measured).
+ */
+export const MAX_CANVAS_FONT_WEIGHT = 700;
+
 export const canvasFont = (weight: number, size: number, family: string) =>
   `${String(weight)} ${String(size)}px ${family}`;
 
@@ -357,8 +365,29 @@ export async function loadLayoutFonts(doc: Document, ops: readonly CanvasOp[], t
 }
 
 /**
- * Paint a layout to a PNG in `doc`. The fonts are loaded first (see
- * {@link loadLayoutFonts}), then the layout is measured and painted on a canvas
+ * Paint an already laid-out poster/story to a PNG on a fresh canvas in `doc`. The
+ * fonts the layout names must be loaded BEFORE the layout was measured (see
+ * {@link renderLayoutToPng}, {@link loadLayoutFonts}); this only paints.
+ */
+export async function paintLayoutToPng(doc: Document, layout: CanvasLayout, images: LoadedImages): Promise<Blob> {
+  const canvas = doc.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas is not available");
+  canvas.width = layout.width;
+  canvas.height = layout.height;
+  ctx.textBaseline = "alphabetic";
+  for (const op of layout.ops) paintOp(ctx, op, images);
+  const blob = await new Promise<Blob | null>((resolve) => { canvas.toBlob(resolve, "image/png"); });
+  // Release the backing store right away (iOS keeps canvas memory until GC).
+  canvas.width = 1;
+  canvas.height = 1;
+  if (!blob) throw new Error("Could not create the image");
+  return blob;
+}
+
+/**
+ * Lay a layout out and paint it to a PNG in `doc`. The fonts are loaded first (see
+ * {@link loadLayoutFonts}), then the layout is measured and painted on canvases
  * created AFTER they settled: WebKit keeps a context's first resolution of a
  * font string, so a context that measured before the load could keep the
  * fallback face's metrics while painting with the web font (misaligned text).
@@ -374,23 +403,5 @@ export async function renderLayoutToPng(
   await loadLayoutFonts(doc, layoutFor((s, f) => { draftCtx.font = f; return draftCtx.measureText(s).width; }).ops);
   draft.width = 1;
   draft.height = 1;
-
-  const canvas = doc.createElement("canvas");
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas is not available");
-  const measure: MeasureText = (s, f) => {
-    ctx.font = f;
-    return ctx.measureText(s).width;
-  };
-  const layout = layoutFor(measure);
-  canvas.width = layout.width;
-  canvas.height = layout.height;
-  ctx.textBaseline = "alphabetic";
-  for (const op of layout.ops) paintOp(ctx, op, images);
-  const blob = await new Promise<Blob | null>((resolve) => { canvas.toBlob(resolve, "image/png"); });
-  // Release the backing store right away (iOS keeps canvas memory until GC).
-  canvas.width = 1;
-  canvas.height = 1;
-  if (!blob) throw new Error("Could not create the image");
-  return blob;
+  return paintLayoutToPng(doc, layoutFor(canvasMeasure(doc)), images);
 }

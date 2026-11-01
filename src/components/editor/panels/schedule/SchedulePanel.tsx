@@ -87,8 +87,8 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
   // scores off → no team data at all), rebuilt only when the content or a switch changes.
   const sectionContent = section?.content;
   const schedule = useMemo(
-    () => scheduleFromContent(sectionContent, { teams: teamsOn, mySchedule: app.mySchedule }),
-    [sectionContent, teamsOn, app.mySchedule],
+    () => scheduleFromContent(sectionContent, { teams: teamsOn, mySchedule: app.mySchedule, language: page.default_language }),
+    [sectionContent, teamsOn, app.mySchedule, page.default_language],
   );
   if (!section) {
     return (

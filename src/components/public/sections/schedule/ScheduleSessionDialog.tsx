@@ -25,6 +25,7 @@ import {
 } from "@/lib/public/schedule";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { t, tf } from "@/lib/public/ui-strings";
+import { scheduleImage } from "@/lib/public/schedule-images";
 import { HEADING_FONT, categoryColor } from "./schedule-style";
 import { LevelBadge } from "./ScheduleSessionCard";
 
@@ -76,19 +77,23 @@ export function SessionDialog({
         className="w-[calc(100%-2rem)] max-w-md gap-0 overflow-hidden rounded-2xl border border-white/10 bg-card p-0 text-foreground sm:max-w-md"
       >
         <div
-          className="relative bg-cover bg-center px-6 pb-4 pt-8"
-          style={
-            team
-              ? { backgroundImage: team.background ? `url(${team.background})` : undefined }
-              : { backgroundColor: categoryColor(category) }
-          }
+          className="relative px-6 pb-4 pt-8"
+          style={team ? undefined : { backgroundColor: categoryColor(category) }}
         >
+          {team?.background && (
+            <img
+              {...scheduleImage(team.background, "teamBackground")}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover object-center"
+              aria-hidden
+            />
+          )}
           {team && <div className="absolute inset-0 bg-black/45" aria-hidden />}
           <div className="relative z-10 flex h-56 items-end justify-center gap-1">
             {photos.length > 0 ? photos.map((artist) => (
               <img
                 key={artist.id}
-                src={artist.photo}
+                {...scheduleImage(artist.photo, "artistPopup")}
                 alt={artist.name}
                 data-artist-photo={artist.id}
                 className="max-h-full min-w-0 flex-1 object-contain object-bottom"
@@ -96,7 +101,7 @@ export function SessionDialog({
               />
             )) : team?.emblem && (
               <img
-                src={team.emblem}
+                {...scheduleImage(team.emblem, "emblem")}
                 alt={tf("scheduleEmblem", lang, { team: team.fullName })}
                 className={cn("max-h-full w-auto object-contain", schedule.teamGlow && "animate-neon-pulse")}
                 style={schedule.teamGlow ? neonGlowStyle(teamColor(team)) : undefined}

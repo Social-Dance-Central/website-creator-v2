@@ -62,6 +62,8 @@ Test-only data. Changing it changes both golden snapshots (SectionRenderer.sched
 - src/components/public/sections/__tests__/SectionRenderer.schedule-golden.test.tsx
 - src/lib/editor/__tests__/schedule-poster.golden.test.ts
 - src/lib/editor/__tests__/schedule-poster.measure-count.test.ts
+- src/lib/editor/__tests__/schedule-poster.render.test.ts
+- src/lib/public/__tests__/reminder-plan.parity.test.ts
 - src/lib/public/__tests__/schedule-plan.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

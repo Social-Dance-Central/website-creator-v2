@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings-app.ts",
   "purpose": "Built-in translations (en, es, ca, fr, de, it, pt, nl) of the festival-app chrome: Schedule section, share dialog, story-image title, scoreboard, Teams/Session-list empty states, app header. Merged into the table behind t()/tf() in ui-strings.ts.",
   "confidence": "heuristic",
-  "reviewed_hash": "211c1d02d776",
+  "reviewed_hash": "fbe88622ef71",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings-app.ts" language="ts" blast_radius="medium" current_hash="211c1d02d776" review_status="verified">
+<file_context path="src/lib/public/ui-strings-app.ts" language="ts" blast_radius="medium" current_hash="fbe88622ef71" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,7 +29,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/session-reminders.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

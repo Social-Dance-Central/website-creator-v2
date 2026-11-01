@@ -10,6 +10,7 @@
  * cover); every other language falls back to English like the rest of ui-strings.
  * `{name}`-style placeholders are filled by `tf()`.
  */
+import { DEFAULT_ALL_ROOMS_LABELS } from "@shared/session-reminders";
 
 export const APP_UI_STRINGS = {
   // --- Schedule: filters, day tabs, empty states ---
@@ -51,6 +52,10 @@ export const APP_UI_STRINGS = {
     fr: "Aucun programme ajouté pour le moment", de: "Noch kein Programm hinzugefügt", it: "Nessun programma aggiunto per ora",
     pt: "Nenhuma programação adicionada ainda", nl: "Nog geen programma toegevoegd",
   },
+
+  // The stock label of an all-rooms session when the organiser sets none. One table with
+  // the reminder plan (server/shared/session-reminders.ts), so a push reads like the app.
+  scheduleAllRooms: DEFAULT_ALL_ROOMS_LABELS as { en: string } & Record<string, string>,
 
   // --- Schedule: header buttons, cards, popup ---
   scheduleShowFull: {
