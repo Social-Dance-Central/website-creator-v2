@@ -3,10 +3,10 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/lib/public/wristband-print.ts",
+  "path": "src/lib/editor/wristband-print.ts",
   "purpose": "Turn a batch of wristband codes into printer files: CSV (code, uppercase QR text, batch) and a self-contained A4 print sheet of level-Q QR SVGs (lazy uqr).",
   "confidence": "verified",
-  "reviewed_hash": "a2625e966212",
+  "reviewed_hash": "fc9a760a3cb5",
   "symbols": {
     "batchFileName": {
       "purpose": "File-name-safe slug of a batch label.",
@@ -28,10 +28,6 @@
       "purpose": "Quote a CSV cell when it contains a comma, quote or newline.",
       "confidence": "verified"
     },
-    "escapeHtml": {
-      "purpose": "Escape text placed in the print sheet HTML.",
-      "confidence": "verified"
-    },
     "parsePrintBaseUrl": {
       "purpose": "Validate the printed address as an https origin and flag temporary hosting hosts.",
       "confidence": "verified"
@@ -47,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/wristband-print.ts" language="ts" blast_radius="medium" current_hash="a2625e966212" review_status="verified">
+<file_context path="src/lib/editor/wristband-print.ts" language="ts" blast_radius="medium" current_hash="fc9a760a3cb5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -61,7 +57,6 @@
 - [fn] csvCell — Quote a CSV cell when it contains a comma, quote or newline. [verified]
 - [fn] buildCodesCsv (exported) — CSV of a batch for printers that make the QR codes themselves. [verified]
 - [fn] batchFileName (exported) — File-name-safe slug of a batch label. [verified]
-- [fn] escapeHtml — Escape text placed in the print sheet HTML. [verified]
 - [fn] renderCodeQrSvg (exported) — Render one code's QR as SVG (level Q, 4-module quiet zone). [verified]
 - [fn] buildPrintSheetHtml (exported) — A4 grid of QR codes with the code under each, for print / save as PDF. [verified]
 <!-- AUTO:END owns -->
@@ -69,7 +64,9 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/html-escape.ts::escapeHtml (calls, medium)
 - -> src/lib/public/wristband-id.ts::wristbandQrText (calls, medium)
+- -> server/shared/html-escape.ts (imports, medium)
 - -> src/lib/public/wristband-id.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -101,7 +98,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/lib/public/__tests__/wristband-print.test.ts
+- src/lib/editor/__tests__/wristband-print.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

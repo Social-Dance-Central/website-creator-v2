@@ -92,6 +92,7 @@ app.use(function (req, res, next) {
   next();
 });
 
+// Same limit as JSON_BODY_LIMIT in server/web/app.ts (this template cannot import it).
 app.use(express.json({ limit: "10mb" }));
 
 // The set of email addresses this site is allowed to notify — one per form section's
@@ -101,8 +102,11 @@ app.use(express.json({ limit: "10mb" }));
 const ALLOWED_RECIPIENTS = new Set(/*SCAFFOLD:ALLOWED_RECIPIENTS*/ []);
 const FORM_CONFIGS = /*SCAFFOLD:FORM_CONFIGS*/ {};
 
-// Escape user-controlled text before interpolating it into the notification email HTML, so a
-// submitted field label/value (or the form/page title) cannot inject markup into the mail.
+// The ONE HTML escaper of this file (form notification email + wristband profile page).
+// Escape user-controlled text before interpolating it into HTML, so a submitted field
+// label/value, the form/page title or a profile field cannot inject markup.
+// Mirrors server/shared/html-escape.ts (this template is untyped and shipped verbatim, so it
+// cannot import it); server/shared/__tests__/html-escape.test.ts keeps the two identical.
 function escapeHtml(value) {
   return String(value == null ? "" : value)
     .replace(/&/g, "&amp;")
@@ -111,6 +115,8 @@ function escapeHtml(value) {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
 }
+
+const RESEND_TIMEOUT_MS = 10000;
 
 // Minimal in-memory per-IP rate limiter (5 submissions / 15 min fixed window), mirroring
 // the editor server's formLimiter. Store one bounded counter per active IP and periodically
@@ -208,7 +214,7 @@ app.post("/api/v1/submit-form", async (req, res) => {
     const safeFormTitle = escapeHtml(formTitle || "Form Submission");
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
       headers: {
         "Content-Type": "application/json",
         "Authorization": "Bearer " + RESEND_API_KEY,
@@ -250,11 +256,13 @@ app.get("/api/health", (req, res) => {
 // fetch per instance. Not an app, or Teams & scores off → baked "" → 404; never published
 // → 204; upstream down → the last good copy.
 const LIVE_SCORES_URL = /*SCAFFOLD:LIVE_SCORES_URL*/ "";
+const LIVE_SCORES_BUCKET_MS = 10000;
+const LIVE_SCORES_FETCH_TIMEOUT_MS = 4000;
 let liveScores = { at: 0, body: "", pending: null };
 function refreshLiveScores() {
   if (!liveScores.pending) {
     const now = Date.now();
-    liveScores.pending = fetch(LIVE_SCORES_URL + "?b=" + Math.floor(now / 10000), { signal: AbortSignal.timeout(4000) })
+    liveScores.pending = fetch(LIVE_SCORES_URL + "?b=" + Math.floor(now / LIVE_SCORES_BUCKET_MS), { signal: AbortSignal.timeout(LIVE_SCORES_FETCH_TIMEOUT_MS) })
       .then(function (r) { return r.status === 404 ? "" : r.ok ? r.text() : liveScores.body; })
       .catch(function () { return liveScores.body; })
       .then(function (body) { liveScores = { at: Date.now(), body: body, pending: null }; });
@@ -489,6 +497,7 @@ const PUSH_PAGE_SIZE = 1000;
 const PUSH_BATCH = 10;
 // web-push's socket timeout per send; the send itself is also abandoned a little later
 // (a push service that trickles bytes keeps the socket "active").
+const PUSH_CALL_TIMEOUT_MS = 15000;
 const PUSH_SEND_TIMEOUT_MS = 10000;
 const PUSH_SEND_DEADLINE_MS = PUSH_SEND_TIMEOUT_MS + 5000;
 // A dispatch pass always settles within this, so the next timer tick can run again.
@@ -566,7 +575,7 @@ function pushHeaders(key, extra) {
 /** One time-boxed call to the festival project: { status, json, headers } (status 0 = unreachable). */
 async function pushCall(deps, url, init) {
   try {
-    const res = await deps.fetch(url, Object.assign({ redirect: "manual", signal: AbortSignal.timeout(15000) }, init));
+    const res = await deps.fetch(url, Object.assign({ redirect: "manual", signal: AbortSignal.timeout(PUSH_CALL_TIMEOUT_MS) }, init));
     const text = (await res.text()).slice(0, 1048576);
     let json = null;
     try { json = text ? JSON.parse(text) : null; } catch { json = null; }
@@ -897,10 +906,12 @@ const pushDeps = { fetch: fetch, webpush: webpushLib, reminders: APP_REMINDERS }
 const runDispatch = PUSH_ON && webpushLib
   ? createDispatchRunner(APP_BACKEND, process.env, pushDeps)
   : function () { return Promise.resolve({ ok: false, error: "not_configured", results: [] }); };
+const PUSH_FIRST_DISPATCH_DELAY_MS = 10000;
+const PUSH_DISPATCH_INTERVAL_MS = 60000;
 if (PUSH_ON && webpushLib) {
   // Scheduled announcements and bookmark reminders: checked every minute; the first pass shortly after boot.
-  setTimeout(function () { runDispatch().catch(function () {}); }, 10000).unref();
-  setInterval(function () { runDispatch().catch(function () {}); }, 60000).unref();
+  setTimeout(function () { runDispatch().catch(function () {}); }, PUSH_FIRST_DISPATCH_DELAY_MS).unref();
+  setInterval(function () { runDispatch().catch(function () {}); }, PUSH_DISPATCH_INTERVAL_MS).unref();
 }
 // The editor calls these cross-origin with the organizer's bearer token: allow the preflight.
 function pushCors(req, res, next) {
@@ -956,11 +967,7 @@ function normalizeWristbandId(raw) {
   for (let i = 0; i < 7; i += 1) sum += WRISTBAND_ALPHABET.indexOf(id[i]) * WRISTBAND_CHECK_WEIGHTS[i];
   return WRISTBAND_ALPHABET[sum % 32] === id[7] ? id : "";
 }
-// Same as escapeHtml above; local so this block stays self-contained for its tests.
-function escapeProfileHtml(value) {
-  return String(value == null ? "" : value)
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
+const PROFILE_LOOKUP_TIMEOUT_MS = 5000;
 // One time-boxed RPC call with the public key; never follows redirects, never throws.
 // Returns { status: "ok", profile } | { status: "none" } | { status: "error" }.
 async function lookupPublicProfile(config, id, deps) {
@@ -972,7 +979,7 @@ async function lookupPublicProfile(config, id, deps) {
   try {
     const res = await deps.fetch(url + "/rest/v1/rpc/public_profile", {
       method: "POST", headers: headers, body: JSON.stringify({ p_wristband_id: id }),
-      redirect: "manual", signal: AbortSignal.timeout(5000),
+      redirect: "manual", signal: AbortSignal.timeout(PROFILE_LOOKUP_TIMEOUT_MS),
     });
     if (res.status !== 200) return { status: "error", http: res.status };
     const rows = JSON.parse((await res.text()).slice(0, 65536));
@@ -998,41 +1005,41 @@ async function lookupPublicProfile(config, id, deps) {
 // external assets but the photo. `state` is "ok" (profile), "none" (unknown or
 // private) or "error" (the backend did not answer).
 function renderProfilePage(page, state, profile, id) {
-  const siteName = escapeProfileHtml(page.siteName || "App");
-  const lang = escapeProfileHtml(page.lang || "en");
-  const bg = escapeProfileHtml(page.background || "#f5f1ee");
-  const fg = escapeProfileHtml(page.text || "#333333");
-  const accent = escapeProfileHtml(page.accent || "#1b62f3");
-  const initial = profile && profile.name ? escapeProfileHtml(Array.from(profile.name.trim())[0] || "").toUpperCase() : "";
+  const siteName = escapeHtml(page.siteName || "App");
+  const lang = escapeHtml(page.lang || "en");
+  const bg = escapeHtml(page.background || "#f5f1ee");
+  const fg = escapeHtml(page.text || "#333333");
+  const accent = escapeHtml(page.accent || "#1b62f3");
+  const initial = profile && profile.name ? escapeHtml(Array.from(profile.name.trim())[0] || "").toUpperCase() : "";
   let body;
   if (state === "ok" && profile) {
     const links = [];
     if (profile.instagram) {
-      links.push('<a class="link" rel="noopener" href="https://instagram.com/' + escapeProfileHtml(profile.instagram) + '">@' + escapeProfileHtml(profile.instagram) + "</a>");
+      links.push('<a class="link" rel="noopener" href="https://instagram.com/' + escapeHtml(profile.instagram) + '">@' + escapeHtml(profile.instagram) + "</a>");
     }
     if (profile.website) {
       let label = profile.website;
       try { label = new URL(profile.website).hostname; } catch { /* keep the url */ }
-      links.push('<a class="link" rel="noopener nofollow" href="' + escapeProfileHtml(profile.website) + '">' + escapeProfileHtml(label) + "</a>");
+      links.push('<a class="link" rel="noopener nofollow" href="' + escapeHtml(profile.website) + '">' + escapeHtml(label) + "</a>");
     }
     body =
       (profile.photoUrl
-        ? '<img class="photo" src="' + escapeProfileHtml(profile.photoUrl) + '" alt="" width="160" height="160" />'
+        ? '<img class="photo" src="' + escapeHtml(profile.photoUrl) + '" alt="" width="160" height="160" />'
         : '<div class="photo initial" aria-hidden="true">' + initial + "</div>") +
-      '<h1>' + escapeProfileHtml(profile.name) + "</h1>" +
-      (profile.bio ? '<p class="bio">' + escapeProfileHtml(profile.bio) + "</p>" : "") +
+      '<h1>' + escapeHtml(profile.name) + "</h1>" +
+      (profile.bio ? '<p class="bio">' + escapeHtml(profile.bio) + "</p>" : "") +
       (links.length ? '<p class="links">' + links.join(" ") + "</p>" : "");
   } else if (state === "error") {
     body = '<h1>' + siteName + "</h1><p class=\"bio\">This profile could not be loaded right now. Please try again in a moment.</p>";
   } else {
     body = '<h1>' + siteName + "</h1><p class=\"bio\">This wristband has no public profile.</p>";
   }
-  const title = state === "ok" && profile ? escapeProfileHtml(profile.name) + " · " + siteName : siteName;
+  const title = state === "ok" && profile ? escapeHtml(profile.name) + " · " + siteName : siteName;
   return "<!DOCTYPE html>\n<html lang=\"" + lang + "\">\n<head>\n<meta charset=\"utf-8\" />\n" +
     "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n" +
     "<meta name=\"robots\" content=\"noindex\" />\n" +
     "<meta name=\"theme-color\" content=\"" + bg + "\" />\n" +
-    "<link rel=\"canonical\" href=\"/" + escapeProfileHtml(id) + "\" />\n" +
+    "<link rel=\"canonical\" href=\"/" + escapeHtml(id) + "\" />\n" +
     "<title>" + title + "</title>\n" +
     "<style>" +
     "html{background:" + bg + ";color:" + fg + ";font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-text-size-adjust:100%}" +

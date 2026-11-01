@@ -1,8 +1,53 @@
 import type { z } from "zod";
 
+/**
+ * The slice of `Storage` the app uses. Every helper below swallows storage errors (Safari
+ * private mode, quota, a blocked/absent `localStorage`): reads answer "nothing stored",
+ * writes report `false`, removes do nothing. Export-safe (no editor imports).
+ */
+export type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+/** `localStorage`, or null when it does not exist or merely touching it throws. */
+export function browserStorage(): StorageLike | null {
+  try {
+    return typeof localStorage === "undefined" ? null : localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** The raw string stored under `key`; null when missing, unavailable or the read throws. */
+export function readStorageString(key: string, storage: StorageLike | null = browserStorage()): string | null {
+  try {
+    return storage ? storage.getItem(key) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Store a raw string; false when storage is unavailable or the write throws. */
+export function writeStorageString(key: string, value: string, storage: StorageLike | null = browserStorage()): boolean {
+  try {
+    if (!storage) return false;
+    storage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Remove `key` (raw or JSON alike); a failure (Safari private mode) is ignored. */
+export function removeStorageItem(key: string, storage: StorageLike | null = browserStorage()): void {
+  try {
+    storage?.removeItem(key);
+  } catch {
+    // Safari private mode
+  }
+}
+
 export function getStorageItem<T>(key: string, schema: z.ZodType<T>): T | null {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = readStorageString(key);
     if (raw === null) return null;
     const parsed: unknown = JSON.parse(raw);
     const result = schema.safeParse(parsed);
@@ -14,17 +59,8 @@ export function getStorageItem<T>(key: string, schema: z.ZodType<T>): T | null {
 
 export function setStorageItem(key: string, value: unknown): boolean {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
-    return true;
+    return writeStorageString(key, JSON.stringify(value));
   } catch {
     return false;
-  }
-}
-
-export function removeStorageItem(key: string): void {
-  try {
-    localStorage.removeItem(key);
-  } catch {
-    // Safari private mode
   }
 }

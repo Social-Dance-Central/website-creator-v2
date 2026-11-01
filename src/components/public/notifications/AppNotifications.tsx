@@ -15,7 +15,7 @@ import { useState } from "react";
 import { usePushNotifications } from "@/hooks/public/use-push-notifications";
 import { useBookmarkSync } from "@/hooks/public/use-bookmark-sync";
 import { createAttendeeApi } from "@/lib/public/attendee-api";
-import type { AppBackendPublic } from "@/lib/public/organizer-api";
+import type { AppBackendPublic } from "@/lib/public/app-backend-public";
 import { NotificationBell } from "./NotificationBell";
 import { NotificationPopup } from "./NotificationPopup";
 import { NotificationPrompt } from "./NotificationPrompt";

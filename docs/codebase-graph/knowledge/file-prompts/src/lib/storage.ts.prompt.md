@@ -6,7 +6,7 @@
   "path": "src/lib/storage.ts",
   "purpose": "Provide safe localStorage wrappers that catch exceptions, parse/validate via Zod, and return null on any failure.",
   "confidence": "verified",
-  "reviewed_hash": "daa713784b3c",
+  "reviewed_hash": "6fd381e894d6",
   "symbols": {
     "getStorageItem": {
       "purpose": "type-safe localStorage getter with Zod schema validation; returns null on missing/invalid/parse-error",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/storage.ts" language="ts" blast_radius="medium" current_hash="daa713784b3c" review_status="verified">
+<file_context path="src/lib/storage.ts" language="ts" blast_radius="high" current_hash="6fd381e894d6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,9 +36,12 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] browserStorage (exported) — `localStorage`, or null when it does not exist or merely touching it throws. [docstring]
+- [fn] readStorageString (exported) — The raw string stored under `key`; null when missing, unavailable or the read throws. [docstring]
+- [fn] writeStorageString (exported) — Store a raw string; false when storage is unavailable or the write throws. [docstring]
+- [fn] removeStorageItem (exported) — localStorage remover that silently swallows Safari private-mode SecurityError [verified]
 - [fn] getStorageItem (exported) — type-safe localStorage getter with Zod schema validation; returns null on missing/invalid/parse-error [verified]
 - [fn] setStorageItem (exported) — localStorage setter that JSON-serialises value; returns false on QuotaExceeded or Safari private-mode error [verified]
-- [fn] removeStorageItem (exported) — localStorage remover that silently swallows Safari private-mode SecurityError [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -51,11 +54,39 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/shared/PanelList.tsx::readStored (calls, medium)
+- <- src/components/editor/shared/PanelList.tsx::writeStored (calls, medium)
+- <- src/components/public/AppInstallBanner.tsx::AppInstallBanner (calls, medium)
+- <- src/components/public/AppInstallBanner.tsx::isSnoozed (calls, medium)
+- <- src/components/public/notifications/NotificationPrompt.tsx::installBannerShowing (calls, medium)
+- <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::readStored (calls, medium)
+- <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::store (calls, medium)
+- <- src/hooks/public/use-live-scores.ts::readStored (calls, medium)
+- <- src/hooks/public/use-live-scores.ts::useLiveTeams (calls, medium)
+- <- src/hooks/public/use-public-language.ts::getStoredLanguage (calls, medium)
+- <- src/hooks/public/use-public-language.ts::storeLanguage (calls, medium)
+- <- src/hooks/public/use-push-notifications.ts::readFlag (calls, medium)
+- <- src/hooks/public/use-push-notifications.ts::writeFlag (calls, medium)
+- <- src/hooks/public/use-schedule-bookmarks.ts::readBookmarks (calls, medium)
+- <- src/hooks/public/use-schedule-bookmarks.ts::useScheduleBookmarks (calls, medium)
 - <- src/lib/cookie-consent.ts::getBannerSeen (calls, medium)
 - <- src/lib/cookie-consent.ts::getCookiePreferences (calls, medium)
 - <- src/lib/cookie-consent.ts::markBannerSeen (calls, medium)
 - <- src/lib/cookie-consent.ts::saveCookiePreferences (calls, medium)
+- <- src/lib/public/app-backend-client.ts::loadStoredSession (calls, medium)
+- <- src/lib/public/app-backend-client.ts::saveStoredSession (calls, medium)
+- <- src/lib/public/attendee-api.ts::createAttendeeApi (calls, medium)
+- <- src/components/editor/shared/PanelList.tsx (imports, medium)
+- <- src/components/public/AppInstallBanner.tsx (imports, medium)
+- <- src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
+- <- src/hooks/public/use-live-scores.ts (imports, medium)
+- <- src/hooks/public/use-public-language.ts (imports, medium)
+- <- src/hooks/public/use-push-notifications.ts (imports, medium)
+- <- src/hooks/public/use-schedule-bookmarks.ts (imports, medium)
 - <- src/lib/cookie-consent.ts (imports, medium)
+- <- src/lib/public/app-backend-client.ts (imports, medium)
+- <- src/lib/public/attendee-api.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -79,6 +110,7 @@ Safe localStorage wrapper contract: all three functions catch every exception (Q
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/lib/__tests__/storage.test.ts
+- src/lib/public/__tests__/app-backend-client.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run: `npx vitest run src/lib/__tests__/storage.test.ts`

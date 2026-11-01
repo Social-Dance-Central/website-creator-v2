@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-push-notifications.ts",
   "purpose": "Attendee push state machine of the Notifications plugin (port of the BCR app's useNotifications): browser permission filtered through the attendee's opt-out flag, first-visit banner flag, enable (permission → PushManager.subscribe with the site's VAPID key → register under the anonymous session) and disable, plus the iPhone-Safari 'install first' case.",
   "confidence": "verified",
-  "reviewed_hash": "4eccde2dd7e6",
+  "reviewed_hash": "760ca44db1c1",
   "symbols": {
     "appPushState": {
       "purpose": "Browser permission filtered through the opt-out flag.",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-push-notifications.ts" language="ts" blast_radius="medium" current_hash="4eccde2dd7e6" review_status="verified">
+<file_context path="src/hooks/public/use-push-notifications.ts" language="ts" blast_radius="medium" current_hash="760ca44db1c1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -73,8 +73,12 @@ Attendee push state machine of the Notifications plugin (port of the BCR app's u
 - -> src/lib/public/attendee-api.ts (calls, medium)
 - -> src/lib/public/attendee-api.ts::applicationServerKey (calls, medium)
 - -> src/lib/public/attendee-api.ts::createAttendeeApi (calls, medium)
+- -> src/lib/storage.ts::readStorageString (calls, medium)
+- -> src/lib/storage.ts::removeStorageItem (calls, medium)
+- -> src/lib/storage.ts::writeStorageString (calls, medium)
+- -> src/lib/public/app-backend-public.ts (imports, medium)
 - -> src/lib/public/attendee-api.ts (imports, medium)
-- -> src/lib/public/organizer-api.ts (imports, medium)
+- -> src/lib/storage.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

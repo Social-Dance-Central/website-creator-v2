@@ -89,7 +89,9 @@ describe("AppNotifications", () => {
     expect(bell).toHaveAttribute("aria-pressed", "false");
     await user.click(bell);
     expect(off.enable).toHaveBeenCalled();
-    expect(screen.getByRole("status")).toHaveTextContent(/iPhone/);
+    // The outcome is announced through the toast live region, then handed back to the hook.
+    expect(await screen.findByRole("region", { name: "Notifications" })).toHaveTextContent(/iPhone/);
+    expect(off.clearOutcome).toHaveBeenCalled();
     unmount();
 
     const on = push({ state: "granted", shouldPrompt: false });
@@ -123,7 +125,7 @@ describe("AppNotifications", () => {
     expect(bell.style.color).toBe("var(--heading-color)");
   });
 
-  it("shows the outcome bubble above the footer row, opening rightwards from the bell, in readable 16px text", async () => {
+  it("shows the outcome bubble above the footer row, anchored above the bell and opening rightwards, in readable 16px text", async () => {
     pushState.current = push({ state: "granted", shouldPrompt: false, outcome: "enabled" });
     const page = { social_links: [{ platform: "instagram", url: "https://instagram.com/bb" }] } as unknown as Page;
     render(
@@ -134,13 +136,14 @@ describe("AppNotifications", () => {
         </AppFooterSlotProvider>
       </PublicLanguageProvider>,
     );
-    const bubble = await screen.findByRole("status");
-    expect(bubble).toHaveTextContent("Notifications enabled");
-    // Laid out against the icon row (the positioned ancestor): left edge on the bell, moved left only when the row is short.
-    expect(bubble.closest(".relative")).toBe(screen.getByRole("link", { name: "instagram" }).parentElement);
-    expect(bubble.style.left).toContain("min(0px");
-    expect(bubble).toHaveClass("text-base");
-    expect(bubble.style.color).toBe("var(--heading-color)");
+    const text = await screen.findByText("Notifications enabled. You'll receive festival updates.");
+    const bubble = text.closest<HTMLElement>("[data-notification-outcome]");
+    // Anchored above the bell, opening rightwards (start-aligned) — placed by Base UI's toast positioner.
+    const positioner = bubble?.parentElement;
+    expect(positioner).toHaveAttribute("data-side", "top");
+    expect(positioner).toHaveAttribute("data-align", "start");
+    expect(bubble).toHaveClass("w-max", "text-base");
+    expect(bubble?.style.color).toBe("var(--heading-color)");
   });
 
   it("keeps the footer up for the bell alone when there is no badge and no socials", async () => {

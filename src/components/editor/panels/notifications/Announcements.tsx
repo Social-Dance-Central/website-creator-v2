@@ -29,6 +29,13 @@ import { useAuthStore } from "@/store/auth-store";
 
 const allowLocalDev = import.meta.env.DEV;
 
+/** The app server's dispatch / prune calls may fan out to many subscribers: give them a minute. */
+const APP_SERVER_CALL_TIMEOUT_MS = 60_000;
+/** A "later" announcement may be at most this far in the past (a form left open a moment). */
+const SCHEDULE_PAST_TOLERANCE_MS = 60_000;
+/** The schedule field opens one hour from now. */
+const DEFAULT_SCHEDULE_OFFSET_MS = 60 * 60 * 1000;
+
 /**
  * Where "Send now" / "Clean" may send the organizer's festival-project access token:
  * the page's `app_published_url` and nothing else. Only an SDC admin can set it
@@ -108,7 +115,7 @@ async function dispatchNow(api: OrganizerApi, siteOrigin: string): Promise<Dispa
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
     credentials: "omit",
-    signal: AbortSignal.timeout(60_000),
+    signal: AbortSignal.timeout(APP_SERVER_CALL_TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
   return (await res.json()) as DispatchResult;
@@ -160,7 +167,7 @@ export function Subscribers({ api, state, target }: { api: OrganizerApi; state: 
     try {
       assertSafeOrigin(siteOrigin);
       const token = await api.accessToken();
-      const res = await fetch(`${siteOrigin}/api/v1/push/prune`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, credentials: "omit", signal: AbortSignal.timeout(60_000) });
+      const res = await fetch(`${siteOrigin}/api/v1/push/prune`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, credentials: "omit", signal: AbortSignal.timeout(APP_SERVER_CALL_TIMEOUT_MS) });
       const result = (await res.json().catch(() => null)) as { ok?: boolean; removed?: number; remaining?: number | null } | null;
       if (!res.ok || !result?.ok) throw new Error(`HTTP ${String(res.status)}`);
       toast.success(result.removed ? t("Removed {{count}} stale subscriptions.", { count: result.removed }) : t("No stale subscriptions."));
@@ -200,7 +207,7 @@ export function Compose({ api, state, target, when, onWhenChange }: { api: Organ
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [url, setUrl] = useState("");
-  const [at, setAt] = useState(() => toLocalInput(new Date(Date.now() + 60 * 60 * 1000)));
+  const [at, setAt] = useState(() => toLocalInput(new Date(Date.now() + DEFAULT_SCHEDULE_OFFSET_MS)));
   const [sending, setSending] = useState(false);
   const unsetMessage = useUnsetTargetMessage();
   const formatDate = (iso: string) => new Date(iso).toLocaleString(i18n.language, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -212,7 +219,7 @@ export function Compose({ api, state, target, when, onWhenChange }: { api: Organ
       return;
     }
     const publishAt = when === "later" ? new Date(at) : null;
-    if (when === "later" && (!publishAt || Number.isNaN(publishAt.getTime()) || publishAt.getTime() < Date.now() - 60_000)) {
+    if (when === "later" && (!publishAt || Number.isNaN(publishAt.getTime()) || publishAt.getTime() < Date.now() - SCHEDULE_PAST_TOLERANCE_MS)) {
       toast.error(t("Pick a time in the future."));
       return;
     }

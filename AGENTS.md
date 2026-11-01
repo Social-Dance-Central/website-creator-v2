@@ -286,7 +286,10 @@ App-mode plugins (Admin → App mode → Plugins) have one contract: `server/sha
 Every gate reads `resolveAppPlugins(page, { backendOk, pushKeyOk })` — `switch` (the stored flag,
 unset = `defaultOn`; what the Admin toggle shows), `enabled` (`switch` + app mode) and `ready`
 (`enabled` + the plugin's needs met) — or `isPluginEnabled` / `enabledPlugins` (the `enabled`
-level). Never read the raw `app_<plugin>` field.
+level). Never read the raw `app_<plugin>` field. `backendOk` / `pushKeyOk` always come from the one
+validator pair in `server/shared/app-backend.ts` (`resolveAppBackendConfig`, `isVapidPublicKey`),
+in the editor, the published app's client and the export alike; a feature that goes live in the
+published app (server.js, sw.js, the reminder plan, the client) gates on `ready`.
 
 1. **Registry entry** — add `{ id, field: "app_<id>", defaultOn, needsBackend?, needsPushKey? }` to
    `PLUGIN_DEFS` in `server/shared/app-plugins.ts`.
@@ -318,7 +321,7 @@ level). Never read the raw `app_<plugin>` field.
 - Keep public/export code free of editor/server-only dependencies.
 - Module boundaries are lint-enforced: `src/` may import from `server/shared` only the
   browser-safe modules allow-listed in `eslint.config.js` (`SHARED_IMPORT_PATTERNS`: today
-  `app-backend`, `app-identity`, `app-plugins`, `color-tokens`, `image-variants`, `page-adapter`,
+  `app-backend`, `app-identity`, `app-plugins`, `color-tokens`, `html-escape`, `image-variants`, `page-adapter`,
   `page-normalization`, `page-ydoc`, `plain-text`, `save-full-page-payload`, `section-enums` and
   `session-reminders`); public/export-safe
   directories (`src/components/public`, `src/lib/public`, `src/hooks/public`,

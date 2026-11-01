@@ -25,7 +25,6 @@ import type { InMemoryFile } from "../../shared/types.js";
 import { getLogger } from "../../shared/logger.js";
 import { resolveImageRefBytes, type ImageRefContext } from "./favicon-asset.js";
 import { resolveAppIdentity } from "../../shared/app-identity.js";
-import { isPluginEnabled } from "../../shared/app-plugins.js";
 
 export const PWA_ICON_PATHS = {
   icon192: "/app-icons/icon-192.png",
@@ -46,9 +45,10 @@ export interface PwaConfig {
   iconRef?: string;
 }
 
-/** The installed app's identity for the manifest and icons: `resolveAppIdentity(page).manifest` (server/shared/app-identity.ts). */
+/** The installed app's identity for the manifest and icons, from the one app identity rule (server/shared/app-identity.ts). */
 export function resolvePwaConfig(pageData: Record<string, unknown>): PwaConfig {
-  return resolveAppIdentity(pageData).manifest;
+  const { name, shortName, themeColor, backgroundColor, splashColor, iconRef } = resolveAppIdentity(pageData);
+  return { name, shortName, themeColor, backgroundColor, splashColor, iconRef };
 }
 
 export function buildManifest(config: PwaConfig, withIcons: boolean): string {
@@ -278,7 +278,16 @@ export interface BuildPwaResult {
 }
 
 export async function buildPwaFiles(
-  input: ImageRefContext & { pageData: Record<string, unknown>; version?: string },
+  input: ImageRefContext & {
+    pageData: Record<string, unknown>;
+    version?: string;
+    /**
+     * The Notifications plugin is `ready` (server/shared/app-plugins.ts: app mode +
+     * switch + a valid app backend + a valid push key) — the generator's one
+     * `resolveAppPlugins` call. Only then does sw.js carry the push handlers.
+     */
+    notificationsReady?: boolean;
+  },
 ): Promise<BuildPwaResult> {
   if (input.pageData.app_mode !== true) return { files: [] };
   const config = resolvePwaConfig(input.pageData);
@@ -300,10 +309,9 @@ export async function buildPwaFiles(
   return {
     files: [
       text("public/manifest.webmanifest", buildManifest(config, icons.length > 0)),
-      // Push handlers with the Notifications plugin `enabled` (app mode is on here). NOT
-      // `ready`: sw.js has always shipped them without checking the backend or the push
-      // key — an open owner question, kept as-is by the plugin-contract refactor.
-      text("public/sw.js", buildServiceWorker(version, isPluginEnabled(input.pageData, "notifications")
+      // Push handlers only with the Notifications plugin `ready` (a valid backend and
+      // push key too): an app that cannot subscribe gets no push-capable worker.
+      text("public/sw.js", buildServiceWorker(version, input.notificationsReady === true
         ? { appName: config.name, icon: icons.length > 0 ? PWA_ICON_PATHS.icon192 : undefined }
         : undefined)),
       text("public/version.json", JSON.stringify({ build: version })),

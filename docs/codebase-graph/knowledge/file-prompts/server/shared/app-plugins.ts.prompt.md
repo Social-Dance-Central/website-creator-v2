@@ -46,7 +46,6 @@ Single source of truth for app-mode plugins (Wave 1.1 of the 2026-10-31 quality 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/worker/services/pwa-assets.ts::buildPwaFiles (calls, medium)
 - <- server/worker/services/reminder-plan.ts::remindersEnabled (calls, medium)
 - <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
@@ -59,7 +58,6 @@ Single source of truth for app-mode plugins (Wave 1.1 of the 2026-10-31 quality 
 - <- src/lib/public/app-config.ts::withRenderableTypes (calls, medium)
 - <- server/collab/admin-only-fields.ts (imports, medium)
 - <- server/shared/page-adapter.ts (imports, medium)
-- <- server/worker/services/pwa-assets.ts (imports, medium)
 - <- server/worker/services/reminder-plan.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 - <- src/lib/public/app-plugins.ts (imports, medium)
@@ -77,13 +75,13 @@ Single source of truth for app-mode plugins (Wave 1.1 of the 2026-10-31 quality 
 <!-- SEMANTIC:BEGIN invariants -->
 - Pure, import-free, browser-safe: the editor bundle and every exported site ship it (`@shared/app-plugins`, EXPORT_MANIFEST.sharedRegistryFiles).
 - Levels: `switch` = stored boolean else `defaultOn` (non-boolean values count as unset); `enabled` = switch && app_mode === true; `ready` = enabled && needs met. `isPluginEnabled`/`enabledPlugins` are exactly the `enabled` level (tested for every context).
-- Callers pass their OWN validators in the context (export: resolveAppBackendConfig + its VAPID check; client: appBackendFromPage + isPushPublicKey; editor: resolveAppBackendConfig with allowLocalDev in dev).
+- The context always comes from the one validator pair in @shared/app-backend (resolveAppBackendConfig + isVapidPublicKey) — export, published client and editor (allowLocalDev only in dev).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Some export gates deliberately read `enabled` where `ready` would differ (server.js APP_BACKEND.notifications and sw.js push handlers ignore the push key / backend); these preserve historic output and are open owner questions — do not "fix" them silently.
+- Everything that goes live in a published app gates on `ready` (server.js APP_BACKEND.notifications, sw.js push handlers, the reminder plan, the client): owner decisions Q1–Q3 of 2026-11-01. `enabledPlugins` (section-type gating) stays on `enabled` on purpose (Q6).
 - Adding a plugin also needs a migration re-declaring the admin-only SQL trigger key list (admin-only-fields-sql-parity.test.ts) and editor copy in plugins-group.tsx (AGENTS.md → Add an app plugin).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
@@ -91,6 +89,7 @@ Single source of truth for app-mode plugins (Wave 1.1 of the 2026-10-31 quality 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/shared/__tests__/app-plugins.test.ts
+- server/worker/services/__tests__/reminder-plan.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 server/shared/__tests__/app-plugins.test.ts (levels, derived lists); the export/client characterization snapshots pin every gate's output.

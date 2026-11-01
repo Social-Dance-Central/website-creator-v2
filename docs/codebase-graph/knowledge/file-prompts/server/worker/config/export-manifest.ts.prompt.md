@@ -6,7 +6,7 @@
   "path": "server/worker/config/export-manifest.ts",
   "purpose": "Declare every exceptional static-export allowlist, exclusion, source swap, and output-path rewrite in one registry.",
   "confidence": "verified",
-  "reviewed_hash": "665955622ac1",
+  "reviewed_hash": "75b9005701d5",
   "symbols": {
     "manifestPathProblems": {
       "purpose": "Return a '<field>: <path>' line for every manifest entry that no longer resolves under the project root (empty array = clean)",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/config/export-manifest.ts" language="ts" blast_radius="medium" current_hash="665955622ac1" review_status="verified">
+<file_context path="server/worker/config/export-manifest.ts" language="ts" blast_radius="medium" current_hash="75b9005701d5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -59,6 +59,7 @@ Convention-based public directories are collected recursively and do not belong 
 - `uiSwaps`, `excludedUiComponents` and `hookSwaps` are EMPTY today (the static variants and the whole src/hooks/export-swaps/ directory were deleted). The mechanisms are kept, typed and tested so the next real swap has a home.
 - `blockedFiles` are paths that must never reach an export even if some collector produces them; unlike every other list they are NOT required to exist.
 - sharedRegistryFiles includes session-reminders.ts (pure Intl time-zone math + bookmark keys, imported by src/lib/public/schedule.ts, bookmark-sync.ts, attendee-api.ts, app-config.ts).
+- sharedRegistryFiles includes app-backend.ts: the published client validates its backend / push key with it (organizer-api.ts, app-config.ts).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -71,6 +72,7 @@ Entries are filesystem paths interpreted relative to the project root. A browser
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/worker/config/__tests__/export-shared-allowlist.test.ts
 - server/worker/services/__tests__/file-collector.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

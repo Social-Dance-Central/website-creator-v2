@@ -247,7 +247,9 @@ describe("generateWebapp Railway deploy config (IaC, not legacy CaC)", () => {
 
 describe("generateWebapp app backend (public settings only)", () => {
   const REF_URL = "https://abcdefghijklmnopqrst.supabase.co";
-  async function serverJs(page: Record<string, unknown>): Promise<string> {
+  /** A valid VAPID public key: an uncompressed P-256 point (0x04 + 64 bytes), base64url. */
+  const VAPID = Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 7)]).toString("base64url");
+  async function exportFiles(page: Record<string, unknown>) {
     const project = mkdtempSync(join(tmpdir(), "app-backend-"));
     try {
       const output = await generateWebapp(
@@ -259,23 +261,51 @@ describe("generateWebapp app backend (public settings only)", () => {
         project,
       );
       expect(output.success).toBe(true);
-      return output.files.find((f) => f.path === "server.js")?.content ?? "";
+      return output.files;
     } finally {
       rmSync(project, { recursive: true, force: true });
     }
   }
+  async function serverJs(page: Record<string, unknown>): Promise<string> {
+    return (await exportFiles(page)).find((f) => f.path === "server.js")?.content ?? "";
+  }
 
   it("bakes the festival project's public URL + anon key for app sites", async () => {
-    const js = await serverJs({ app_mode: true, app_notifications: true, app_backend_url: REF_URL + "/", app_backend_anon_key: "sb_publishable_abc" });
+    const js = await serverJs({ app_mode: true, app_notifications: true, app_backend_url: REF_URL + "/", app_backend_anon_key: "sb_publishable_abc", app_push_public_key: VAPID });
     expect(js).toContain('"url":"' + REF_URL + '"');
     expect(js).toContain('"anonKey":"sb_publishable_abc"');
     expect(js).toContain('"notifications":true');
     expect(js).toContain("const PROFILE_PAGE = {};");
   });
 
+  it("tells server.js and sw.js \"notifications on\" only when the plugin is ready: a valid push key too (Q1/Q2)", async () => {
+    const app = { app_mode: true, app_notifications: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_publishable_abc" };
+    type Files = Awaited<ReturnType<typeof exportFiles>>;
+    const swOf = (files: Files) => files.find((f) => f.path === "public/sw.js")?.content ?? "";
+    const srvOf = (files: Files) => files.find((f) => f.path === "server.js")?.content ?? "";
+
+    const ready = await exportFiles({ ...app, app_push_public_key: VAPID });
+    expect(srvOf(ready)).toContain('"notifications":true');
+    expect(swOf(ready)).toContain('addEventListener("push"');
+
+    // No push key, a regex-shaped key that is not a P-256 point, or no valid backend: off everywhere.
+    for (const off of [
+      app,
+      { ...app, app_push_public_key: "BQ" + "A".repeat(85) },
+      { ...app, app_push_public_key: VAPID, app_backend_url: "https://example.com" },
+    ]) {
+      const files = await exportFiles(off);
+      expect(srvOf(files)).not.toContain('"notifications":true');
+      expect(swOf(files)).not.toContain('addEventListener("push"');
+    }
+  });
+
   it("ships the wristband profile page only with the QR code wristbands plugin on", async () => {
     const js = await serverJs({ app_mode: true, app_wristbands: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_publishable_abc" });
     expect(js).toContain('const PROFILE_PAGE = {"siteName":"App fixture","lang":"en"');
+    // The site name is the app's name (the one identity rule): trimmed, plain text, blank ignored.
+    expect(await serverJs({ app_mode: true, app_wristbands: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_publishable_abc", app_name: "   ", title: "<b>Fest</b> 26" }))
+      .toContain('const PROFILE_PAGE = {"siteName":"Fest 26","lang":"en"');
     // Plugin on but no valid backend: nothing to ask, so nothing ships.
     expect(await serverJs({ app_mode: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_publishable_abc" })).toContain("const PROFILE_PAGE = {};");
     expect(await serverJs({ app_mode: true, app_wristbands: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_secret_leak" })).toContain("const PROFILE_PAGE = {};");
@@ -291,19 +321,22 @@ describe("generateWebapp app backend (public settings only)", () => {
         sessions: [{ id: "s1", dayId: "fri", title: "Bachata basics", start: "18:00" }],
       },
     };
-    const app = { app_mode: true, app_notifications: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_publishable_abc", sections: [scheduleSection] };
+    const app = { app_mode: true, app_notifications: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_publishable_abc", app_push_public_key: VAPID, sections: [scheduleSection] };
     const on = await serverJs({ ...app, app_timezone: "Europe/Madrid" });
     const baked = /const APP_REMINDERS = (.*);/.exec(on)?.[1] ?? "";
     expect(JSON.parse(baked)).toEqual({
       leadMinutes: 10,
       sessions: [{ key: "sched-1/s1", at: Date.parse("2026-11-27T17:00:00Z"), title: "Bachata basics", body: "Starts at 18:00 · Main Room", url: "/" }],
     });
-    // Reminders off: no zone, Notifications off, My schedule off, or no valid backend.
+    // Reminders off: no zone, Notifications off, My schedule off, no valid backend, or
+    // no valid push key (the app never subscribes without one, Q3).
     for (const off of [
       app,
       { ...app, app_timezone: "Europe/Madrid", app_notifications: false },
       { ...app, app_timezone: "Europe/Madrid", app_my_schedule: false },
       { ...app, app_timezone: "Europe/Madrid", app_backend_anon_key: "sb_secret_leak" },
+      { ...app, app_timezone: "Europe/Madrid", app_push_public_key: "" },
+      { ...app, app_timezone: "Europe/Madrid", app_push_public_key: "BQ" + "A".repeat(85) },
     ]) expect(await serverJs(off)).toContain("const APP_REMINDERS = {};");
   });
 

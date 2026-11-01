@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.shared.ts",
   "purpose": "Cycle-breaker module: holds the editor-state TYPES (SaveStatus, EditorState, EditorActions, EditorStore, PageUpdate, UpdatePage, TemporalStateShape, EditorStoreApi) and the C3c/C4 collab-slice types (CollabStatus, CollabState, CollabStoreApi, getCollabStore, isCollabEditor) — shared by BOTH editor-store.ts (Immer+Zundo factory) and editor-store.yjs.ts (Y.Doc-backed factory). Neither store file imports the other; both import their shared types from here, so there is no import cycle between the two store implementations.",
   "confidence": "verified",
-  "reviewed_hash": "079390bcf527",
+  "reviewed_hash": "006170ccd7fc",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.shared.ts" language="ts" blast_radius="high" current_hash="079390bcf527" review_status="verified">
+<file_context path="src/store/editor-store.shared.ts" language="ts" blast_radius="high" current_hash="006170ccd7fc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -25,6 +25,8 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] getCollabStore (exported) — The Y.Doc-backed store attaches a `.collab` slice (like `.temporal`); the Immer store does not. [docstring]
 - [fn] isCollabEditor (exported) — True when the editor is in COLLAB MODE (C4c): the Y.Doc flag is on AND the mounted store actually carries a `.collab` slice. [docstring]
+- [fn] hasUnsyncedCollabChanges (exported) — Precise collab "unsaved" signal for the navigation guard and the beforeunload prompt: local edits the server has not acknowledged, or a failing server-side persist. [docstring]
+- [fn] isCollabPublishReady (exported) — Every live collaboration predicate required at an export boundary (the publish barrier). [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -115,6 +117,7 @@
 - src/hooks/editor/__tests__/use-before-unload.test.ts
 - src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
 - src/hooks/editor/__tests__/use-page-crud.collab.test.ts
+- src/store/__tests__/editor-store.shared.collab-predicates.test.ts
 - src/store/__tests__/editor-store.yjs.collab.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

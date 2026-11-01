@@ -6,12 +6,8 @@
   "path": "server/web/lib/html-utils.ts",
   "purpose": "Provide HTML-escaping and form-field formatting utilities for building XSS-safe notification emails from submitted form data.",
   "confidence": "verified",
-  "reviewed_hash": "5ce67263abfb",
+  "reviewed_hash": "2afaf3fccd01",
   "symbols": {
-    "escapeHtml": {
-      "purpose": "Escape the five HTML-special characters (&, <, >, \", ') to their entity equivalents.",
-      "confidence": "verified"
-    },
     "formatFieldValue": {
       "purpose": "Format a submitted form field value as a display string, handling checkbox arrays, date formatting, file objects, and a String() fallback.",
       "confidence": "verified"
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/lib/html-utils.ts" language="ts" blast_radius="medium" current_hash="5ce67263abfb" review_status="verified">
+<file_context path="server/web/lib/html-utils.ts" language="ts" blast_radius="medium" current_hash="2afaf3fccd01" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,7 +29,6 @@ Ported from `oldeditor/server/lib/htmlUtils.ts` to keep v2 form-submission email
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] escapeHtml (exported) — Escape the five HTML-special characters (&, <, >, ", ') to their entity equivalents. [verified]
 - [fn] formatFieldValue (exported) — Format a submitted form field value as a display string, handling checkbox arrays, date formatting, file objects, and a String() fallback. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -47,8 +42,6 @@ Ported from `oldeditor/server/lib/htmlUtils.ts` to keep v2 form-submission email
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/web/routes/forms.ts (calls, medium)
-- <- server/web/routes/forms.ts::buildEmailHtml (calls, medium)
 - <- server/web/routes/forms.ts::buildFieldRows (calls, medium)
 - <- server/web/routes/forms.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

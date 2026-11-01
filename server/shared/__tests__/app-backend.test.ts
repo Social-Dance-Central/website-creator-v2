@@ -99,6 +99,13 @@ describe("Supabase key shapes", () => {
     expect(isVapidPublicKey(Buffer.alloc(65, 4).toString("base64"))).toBe(false); // padded/std alphabet → not base64url
     expect(isVapidPublicKey(Buffer.concat([Buffer.from([2]), Buffer.alloc(64)]).toString("base64url"))).toBe(false);
     expect(isVapidPublicKey(Buffer.alloc(32, 4).toString("base64url"))).toBe(false);
+    // The one push-key check for every caller: non-strings are never keys; surrounding blanks are ignored.
+    expect(isVapidPublicKey(undefined)).toBe(false);
+    expect(isVapidPublicKey(null)).toBe(false);
+    expect(isVapidPublicKey(65)).toBe(false);
+    expect(isVapidPublicKey(` ${VAPID} `)).toBe(true);
+    // The old client regex shape (87 chars, leading "B") is not enough: 0x05 is not an uncompressed point.
+    expect(isVapidPublicKey("BQ" + "A".repeat(85))).toBe(false);
   });
 });
 

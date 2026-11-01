@@ -6,20 +6,15 @@
   "path": "src/lib/editor/app-backend-email.ts",
   "purpose": "Provide the Resend SMTP settings and the {{ .Token }} sign-in code email (subject + HTML) an admin pastes into a festival's Supabase project for organizer sign-in.",
   "confidence": "verified",
-  "reviewed_hash": "3e49a8d7b6bf",
-  "symbols": {
-    "escapeHtml": {
-      "purpose": "Escape the app name for the template's HTML body.",
-      "confidence": "verified"
-    }
-  },
+  "reviewed_hash": "ca15018bdf63",
+  "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/app-backend-email.ts" language="ts" blast_radius="medium" current_hash="3e49a8d7b6bf" review_status="verified">
+<file_context path="src/lib/editor/app-backend-email.ts" language="ts" blast_radius="medium" current_hash="ca15018bdf63" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +23,6 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] escapeHtml — Escape the app name for the template's HTML body. [verified]
 - [fn] signInSenderName (exported) — "<App> · Social Dance Central", or just the platform name without an app name. [docstring]
 - [fn] signInCodeEmail (exported) — Subject and HTML body for both Supabase templates. [docstring]
 <!-- AUTO:END owns -->
@@ -36,7 +30,8 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/html-escape.ts::escapeHtml (calls, medium)
+- -> server/shared/html-escape.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

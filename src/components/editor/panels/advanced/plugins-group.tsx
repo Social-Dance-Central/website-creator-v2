@@ -14,8 +14,7 @@ import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { i18nextEditor } from "@/i18n/i18n";
 import { APP_PLUGINS, resolveAppPlugins, type AppPluginId } from "@/lib/public/app-plugins";
-import { isPushPublicKey } from "@/lib/public/app-config";
-import { resolveAppBackendConfig } from "@shared/app-backend";
+import { isVapidPublicKey, resolveAppBackendConfig } from "@shared/app-backend";
 import type { Page } from "@/types";
 
 const allowLocalDev = import.meta.env.DEV;
@@ -62,7 +61,7 @@ export function buildPluginsGroup(page: Page, updatePage: (updates: Partial<Page
   // backend's public settings are valid (same rule the export applies).
   const backendOk = resolveAppBackendConfig(page, { allowLocalDev }) !== null;
   // The plugin contract (server/shared/app-plugins.ts): these switches show `switch`.
-  const plugins = resolveAppPlugins(page, { backendOk, pushKeyOk: isPushPublicKey(page.app_push_public_key) });
+  const plugins = resolveAppPlugins(page, { backendOk, pushKeyOk: isVapidPublicKey(page.app_push_public_key) });
   const onCount = APP_PLUGINS.filter((p) => plugins[p.id].switch).length;
   return (
     <PanelGroup

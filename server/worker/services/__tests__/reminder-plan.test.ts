@@ -1,6 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { buildReminderPlan, remindersEnabled, startsAtTemplate } from "../reminder-plan.js";
+import { buildReminderPlan as buildPlan, remindersEnabled as enabledWith, startsAtTemplate } from "../reminder-plan.js";
+import type { AppPluginContext } from "../../../shared/app-plugins.js";
+
+/** A valid app backend and push key (what the generator's plugin context says for a good page). */
+const READY: AppPluginContext = { backendOk: true, pushKeyOk: true };
+const remindersEnabled = (p: Record<string, unknown>) => enabledWith(p, READY);
+const buildReminderPlan = (p: Record<string, unknown>) => buildPlan(p, READY);
 
 const SECTION = "9b2f8f0e-1c1d-4d39-9d0a-6b0d7c1e2f3a";
 const iso = (ms: number) => new Date(ms).toISOString();
@@ -60,6 +66,24 @@ describe("remindersEnabled", () => {
 
   it("an off page bakes an empty plan", () => {
     expect(buildReminderPlan(page({ app_timezone: undefined }))).toEqual({ leadMinutes: 10, sessions: [] });
+  });
+
+  it("needs Notifications `ready`: a valid app backend AND a valid push key (same rule as the app, Q3)", () => {
+    expect(enabledWith(page(), { backendOk: false, pushKeyOk: true })).toBe(false);
+    expect(enabledWith(page(), { backendOk: true, pushKeyOk: false })).toBe(false);
+    expect(buildPlan(page(), { backendOk: true, pushKeyOk: false })).toEqual({ leadMinutes: 10, sessions: [] });
+    expect(buildPlan(page(), { backendOk: false, pushKeyOk: false })).toEqual({ leadMinutes: 10, sessions: [] });
+  });
+});
+
+describe("reminder fallback title (the app identity rule)", () => {
+  const untitled = (over: Record<string, unknown>) =>
+    buildReminderPlan(page({ ...over, sections: [schedule({ sessions: [{ id: "s", dayId: "fri", title: "  ", start: "18:00" }] })] })).sessions[0]?.title;
+
+  it("is the app's name: app_name, else the title as plain text, else \"App\"", () => {
+    expect(untitled({ app_name: "  Fest 26  " })).toBe("Fest 26");
+    expect(untitled({ app_name: "   ", title: "<b>Bachata</b> **Beyond**" })).toBe("Bachata Beyond");
+    expect(untitled({ app_name: undefined, title: undefined })).toBe("App");
   });
 });
 

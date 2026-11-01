@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/worker/services/__tests__/reminder-plan.test.ts",
-  "purpose": "Tests the reminder plan: gating, instants with rollover + DST, localized text and caps, page paths, per-section keys, malformed content.",
+  "purpose": "Tests the reminder plan: gating (incl. backend + push key ready), instants with rollover + DST, localized text and caps, identity fallback title, page paths, keys, malformed content.",
   "confidence": "docstring",
   "symbols": {},
   "edges_extra": [],
@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/app-plugins.ts
 - server/worker/services/reminder-plan.ts
 <!-- AUTO:END covers -->
 </covers>

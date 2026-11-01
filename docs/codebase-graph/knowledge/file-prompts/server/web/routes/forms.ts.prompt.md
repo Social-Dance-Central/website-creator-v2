@@ -6,7 +6,7 @@
   "path": "server/web/routes/forms.ts",
   "purpose": "Validate form submissions against saved section configuration and send escaped notification emails.",
   "confidence": "verified",
-  "reviewed_hash": "904abba4a60a",
+  "reviewed_hash": "e72961f9b4dd",
   "symbols": {
     "boundedArray": {
       "purpose": "Zod array schema that checks length against z.unknown() and pipes into the item schema only when in bounds, so an oversized array cannot build a per-element issue list (GHSA-mrhx-c7xc-m3w5 class)",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/forms.ts" language="ts" blast_radius="medium" current_hash="904abba4a60a" review_status="verified">
+<file_context path="server/web/routes/forms.ts" language="ts" blast_radius="medium" current_hash="e72961f9b4dd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,10 +55,11 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> server/web/middleware/rate-limit.ts (calls, high)
 - -> server/web/middleware/validate.ts::validated (calls, high)
+- -> server/shared/html-escape.ts::escapeHtml (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
-- -> server/web/lib/html-utils.ts::escapeHtml (calls, medium)
 - -> server/web/lib/html-utils.ts::formatFieldValue (calls, medium)
 - -> server/web/services/form-config.ts::loadPublishedFormConfig (calls, medium)
+- -> server/shared/html-escape.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/lib/html-utils.ts (imports, medium)

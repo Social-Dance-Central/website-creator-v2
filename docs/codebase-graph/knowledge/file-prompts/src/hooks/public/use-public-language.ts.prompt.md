@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-public-language.ts",
   "purpose": "Manages active language for public pages via priority chain (forcedLanguage > URL ?lang= > localStorage > browser > default) with popstate sync.",
   "confidence": "verified",
-  "reviewed_hash": "beb143cb5fba",
+  "reviewed_hash": "a263e861b6f3",
   "symbols": {
     "detectBrowserLanguage": {
       "purpose": "matches navigator.languages against enabledLanguages (exact then base-lang fallback)",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-public-language.ts" language="ts" blast_radius="medium" current_hash="beb143cb5fba" review_status="verified">
+<file_context path="src/hooks/public/use-public-language.ts" language="ts" blast_radius="medium" current_hash="a263e861b6f3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -54,7 +54,10 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/storage.ts::readStorageString (calls, medium)
+- -> src/lib/storage.ts::writeStorageString (calls, medium)
 - -> src/lib/public/translatable-fields.ts (imports, medium)
+- -> src/lib/storage.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

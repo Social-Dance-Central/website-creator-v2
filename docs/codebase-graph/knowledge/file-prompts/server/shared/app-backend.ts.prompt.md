@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/app-backend.ts",
-  "purpose": "Pure, browser-safe rules for a festival's app backend: Supabase URL guard, key classification, VAPID key shape, schema version/tables, bakeable public config.",
+  "purpose": "Pure, browser-safe rules for a festival's app backend: Supabase URL guard, key classification, the one VAPID key check, schema version/tables, bakeable public config.",
   "confidence": "verified",
-  "reviewed_hash": "cafb7e7bd6f8",
+  "reviewed_hash": "aafff2f598da",
   "symbols": {
     "APP_BACKEND_TABLES": {
       "purpose": "Every table supabase-app creates; the health check requires RLS on each.",
@@ -14,6 +14,10 @@
     },
     "EXPECTED_APP_SCHEMA_VERSION": {
       "purpose": "app_schema_version the editor/published app expects (supabase-app/migrations).",
+      "confidence": "verified"
+    },
+    "isVapidPublicKey": {
+      "purpose": "The one push-key check (type guard): a trimmed base64url string decoding to an uncompressed P-256 point (65 bytes, 0x04). Used by the client, editor and export.",
       "confidence": "verified"
     },
     "jwtRole": {
@@ -27,6 +31,10 @@
     "PUBLISHED_APP_URL_MAX_LENGTH": {
       "purpose": "Length bound shared with the app_published_url page schema (200).",
       "confidence": "verified"
+    },
+    "resolveAppBackendConfig": {
+      "purpose": "The one backend-config check: valid URL + publishable anon key → {url, anonKey, pushPublicKey(\"\" unless VAPID)}, else null. Export, editor and published client all call it.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -35,11 +43,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/app-backend.ts" language="ts" blast_radius="high" current_hash="cafb7e7bd6f8" review_status="verified">
+<file_context path="server/shared/app-backend.ts" language="ts" blast_radius="high" current_hash="aafff2f598da" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-The editor stores only the PUBLIC half of a festival's Supabase connection on the page; secrets live only as the published app's Railway env vars. This module decides what counts as a valid public value for both the Admin UI and the export, and is on the eslint allow-list of @shared modules the browser may import.
+The editor stores only the PUBLIC half of a festival's Supabase connection on the page; secrets live only as the published app's Railway env vars. This module decides what counts as a valid public value for the Admin UI, the export and (since 2026-11-01, Q4/Q5) the published app's client (organizer-api.ts appBackendFromPage, app-config.ts), so a plugin is `ready` by the same rule everywhere. It is on the eslint @shared allow-list and ships in exports (EXPORT_MANIFEST.sharedRegistryFiles).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -50,9 +58,9 @@ The editor stores only the PUBLIC half of a festival's Supabase connection on th
 - [fn] classifySupabaseKey (exported) — Classify a Supabase API key without verifying it: new-style `sb_publishable_…` / `sb_secret_…` keys by prefix, legacy JWT keys by their `role` claim (`anon` → publishable, `service_role` → secret). [docstring]
 - [fn] isPublicAnonKey (exported) — Whether `raw` may be stored/baked as the public (anon) key: a publishable key by shape. [docstring]
 - [fn] base64UrlToBytes (exported) — Decode unpadded base64url to bytes (browser + Node: atob is global in both). [docstring]
-- [fn] isVapidPublicKey (exported) — A VAPID public key as the `web-push` library and PushManager expect it: an uncompressed P-256 point (65 bytes, leading 0x04), base64url without padding. [docstring]
+- [fn] isVapidPublicKey (exported) — The one push-key check (type guard): a trimmed base64url string decoding to an uncompressed P-256 point (65 bytes, 0x04). Used by the client, editor and export. [verified]
 - [fn] jwtRole — Read the `role` claim of a JWT payload segment (base64url JSON) or null; no signature check. [verified]
-- [fn] resolveAppBackendConfig (exported) — Resolve the page's public app-backend settings into what an export may bake. [docstring]
+- [fn] resolveAppBackendConfig (exported) — The one backend-config check: valid URL + publishable anon key → {url, anonKey, pushPublicKey("" unless VAPID)}, else null. Export, editor and published client all call it. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -78,11 +86,15 @@ The editor stores only the PUBLIC half of a festival's Supabase connection on th
 - <- src/components/editor/panels/notifications/Announcements.tsx::assertSafeOrigin (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx::resolveSendTarget (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
+- <- src/lib/public/app-backend-public.ts::appBackendFromPage (calls, medium)
+- <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
+- <- src/lib/public/app-backend-public.ts (imports, medium)
+- <- src/lib/public/app-config.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -28,6 +28,3 @@ export const MAX_IMAGE_UPLOAD_SIZE = 10 * 1024 * 1024; // 10MB
 export const MAX_VIDEO_UPLOAD_SIZE = 50 * 1024 * 1024; // 50MB
 /** Quiet period before the auto-backup hook writes (src/hooks/editor/use-auto-backup.ts). */
 export const BACKUP_DEBOUNCE_MS = 2000;
-export const EXPORT_POLL_INTERVAL_MS = 2000;
-export const MAX_EXPORT_MEDIA_SIZE = 200 * 1024 * 1024; // 200MB total media per export
-export const JSON_BODY_LIMIT = "10mb";

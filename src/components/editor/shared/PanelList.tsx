@@ -25,6 +25,7 @@ import { useTranslation } from "react-i18next";
 import { ChevronsDownUp, ChevronsUpDown, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { readStorageString, removeStorageItem, writeStorageString } from "@/lib/storage";
 import type { PanelGroupProps } from "./PanelGroup";
 import { PanelGroupContext } from "./panel-list-context";
 
@@ -45,20 +46,13 @@ export interface PanelListProps {
 }
 
 function readStored(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
+  return readStorageString(key);
 }
 
+/** localStorage unavailable (e.g. private mode / test env) — state stays in memory. */
 function writeStored(key: string, value: string | null): void {
-  try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
-  } catch {
-    // localStorage unavailable (e.g. private mode / test env) — state stays in memory.
-  }
+  if (value === null) removeStorageItem(key);
+  else writeStorageString(key, value);
 }
 
 /** Stable id for a PanelGroup child, mirroring PanelGroup's own `id ?? title`. */

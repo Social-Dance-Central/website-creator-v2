@@ -11,20 +11,21 @@
  * on their phone through the festival. Export-safe: no editor imports.
  */
 
+import {
+  createBackendCall,
+  isTokenFresh,
+  loadStoredSession,
+  parseTokenAnswer,
+  refreshTokenRequest,
+  saveStoredSession,
+  type BackendCallInit,
+  type BackendDeps,
+} from "./app-backend-client";
+import { appBackendFromPage, type AppBackendPublic } from "./app-backend-public";
 import { WRISTBAND_ID_PATTERN, generateWristbandId } from "./wristband-id";
 
-export interface AppBackendPublic {
-  /** `https://<ref>.supabase.co` */
-  url: string;
-  anonKey: string;
-}
-
-/** The backend the page was published with, or null for sites without one. */
-export function appBackendFromPage(page: { app_backend_url?: unknown; app_backend_anon_key?: unknown }): AppBackendPublic | null {
-  const url = typeof page.app_backend_url === "string" ? page.app_backend_url.replace(/\/+$/, "") : "";
-  const anonKey = typeof page.app_backend_anon_key === "string" ? page.app_backend_anon_key : "";
-  return url && anonKey ? { url, anonKey } : null;
-}
+export { appBackendFromPage };
+export type { AppBackendPublic };
 
 export interface OrganizerSession {
   accessToken: string;
@@ -45,24 +46,12 @@ export function organizerSessionKey(backendUrl: string): string {
 }
 
 export function loadOrganizerSession(key: string = ORGANIZER_SESSION_KEY): OrganizerSession | null {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<OrganizerSession>;
-    if (typeof parsed.accessToken !== "string" || typeof parsed.refreshToken !== "string" || typeof parsed.email !== "string") return null;
-    return { accessToken: parsed.accessToken, refreshToken: parsed.refreshToken, expiresAt: Number(parsed.expiresAt) || 0, email: parsed.email };
-  } catch {
-    return null;
-  }
+  return loadStoredSession(key, "email");
 }
 
+/** Storage errors are swallowed (private mode): the session then lasts the page. */
 export function saveOrganizerSession(session: OrganizerSession | null, key: string = ORGANIZER_SESSION_KEY): void {
-  try {
-    if (session) localStorage.setItem(key, JSON.stringify(session));
-    else localStorage.removeItem(key);
-  } catch {
-    /* private mode: the session lasts the page */
-  }
+  saveStoredSession(key, session);
 }
 
 export type OrganizerErrorKind = "network" | "auth" | "forbidden" | "conflict" | "invalid" | "server";
@@ -151,32 +140,14 @@ export type AttendeeInput = Partial<Pick<Attendee, "name" | "email" | "ticket_id
 const ATTENDEE_COLUMNS = "id,name,email,ticket_id,wristband_id,profile_public,photo_url,bio,instagram,website,notes,wristband_attached_at,updated_at";
 /** Supabase's PostgREST caps a response at 1000 rows: page through with Range. */
 const PAGE_SIZE = 1000;
-const TIMEOUT_MS = 15000;
 
-interface Deps {
-  fetch?: typeof fetch;
-  now?: () => number;
+interface Deps extends BackendDeps {
   /** Test seam for code generation. */
   newCode?: () => string;
 }
 
 type Json = Record<string, unknown>;
-
-interface CallInit {
-  method?: string;
-  body?: string;
-  headers?: Record<string, string>;
-}
-
-async function readBody(res: Response): Promise<unknown> {
-  const text = await res.text();
-  if (!text) return null;
-  try {
-    return JSON.parse(text) as unknown;
-  } catch {
-    return text;
-  }
-}
+type CallInit = BackendCallInit;
 
 function errorFrom(status: number, body: unknown, fallback: string): OrganizerApiError {
   const b = (typeof body === "object" && body !== null ? body : {}) as Json;
@@ -196,7 +167,6 @@ function errorFrom(status: number, body: unknown, fallback: string): OrganizerAp
  * and a 401 from the project clears the session (the UI then shows sign-in).
  */
 export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
-  const doFetch = deps.fetch ?? ((input, init) => fetch(input, init));
   const newCode = deps.newCode ?? (() => generateWristbandId());
   const now = deps.now ?? (() => Date.now());
   const sessionKey = organizerSessionKey(backend.url);
@@ -209,31 +179,20 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     for (const listener of listeners) listener(next);
   };
 
-  const call = async (path: string, init: CallInit = {}): Promise<{ status: number; body: unknown; headers: Headers }> => {
-    const headers: Record<string, string> = { apikey: backend.anonKey, Accept: "application/json", ...init.headers };
-    if (init.body !== undefined && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
-    let res: Response;
-    try {
-      res = await doFetch(backend.url + path, { method: init.method, body: init.body, headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
-    } catch {
-      throw new OrganizerApiError("network", 0, "No connection. Check the wifi or mobile data and try again.");
-    }
-    return { status: res.status, body: await readBody(res), headers: res.headers };
-  };
+  const call = createBackendCall(backend, deps, () => new OrganizerApiError("network", 0, "No connection. Check the wifi or mobile data and try again."));
 
   const sessionFrom = (body: unknown, email: string): OrganizerSession => {
-    const b = (typeof body === "object" && body !== null ? body : {}) as Json;
-    if (typeof b.access_token !== "string" || typeof b.refresh_token !== "string") throw new OrganizerApiError("server", 200, "The sign-in answer was incomplete.");
-    const user = (typeof b.user === "object" && b.user !== null ? b.user : {}) as Json;
-    const expiresAt = typeof b.expires_at === "number" ? b.expires_at : Math.floor(now() / 1000) + (typeof b.expires_in === "number" ? b.expires_in : 3600);
-    return { accessToken: b.access_token, refreshToken: b.refresh_token, expiresAt, email: typeof user.email === "string" ? user.email : email };
+    const answer = parseTokenAnswer(body, now);
+    if (!answer) throw new OrganizerApiError("server", 200, "The sign-in answer was incomplete.");
+    return { accessToken: answer.accessToken, refreshToken: answer.refreshToken, expiresAt: answer.expiresAt, email: typeof answer.user.email === "string" ? answer.user.email : email };
   };
 
   /** Refresh when the token is within a minute of expiring. Clears the session when the project refuses. */
   const ensureFresh = async (): Promise<OrganizerSession> => {
     if (!session) throw new OrganizerApiError("auth", 401, "Sign in to continue.");
-    if (session.expiresAt - 60 > Math.floor(now() / 1000)) return session;
-    const { status, body } = await call("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: JSON.stringify({ refresh_token: session.refreshToken }) });
+    if (isTokenFresh(session.expiresAt, now)) return session;
+    const refresh = refreshTokenRequest(session.refreshToken);
+    const { status, body } = await call(refresh.path, refresh.init);
     if (status !== 200) {
       setSession(null);
       throw new OrganizerApiError("auth", 401, "Your session has ended. Sign in again.");

@@ -22,7 +22,9 @@
       "@shared/*": ["./server/shared/*"]
     }
   },
-  "include": ["vite.config.ts", "vitest.config.ts", "eslint.config.js", "scripts"],
+  // src/vite-env.d.ts: those public modules read `import.meta.env` (e.g. organizer-api.ts's
+  // dev-only local app backend), typed by Vite's client types.
+  "include": ["vite.config.ts", "vitest.config.ts", "eslint.config.js", "scripts", "src/vite-env.d.ts"],
   // One-off WordPress-import migration tooling: mixes .ts DB glue with untyped .mjs
   // converter modules and runs via tsx (no typecheck). Behavior is covered by vitest;
   // excluded from the project typecheck like other operational scripts.

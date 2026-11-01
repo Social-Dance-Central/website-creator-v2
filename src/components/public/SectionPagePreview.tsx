@@ -179,7 +179,9 @@ export function SectionPagePreview({
     currentLanguage,
     fontHeading: styleSettings.fontHeading,
     fontBody: styleSettings.fontBody,
-    themeColor: toCSS(colors.background),
+    // App mode: the app's theme colour (@shared/app-identity), as the exported head and
+    // the manifest set it — not the page background, which would undo it on sub-pages.
+    themeColor: page?.app_mode === true ? resolveAppConfig(page).themeColor : toCSS(colors.background),
   });
   // Structured data, exactly as the home shell emits it (single
   // [data-schema-org] tag, skipped in the editor preview). The hosted `/:slug`

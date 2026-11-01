@@ -48,9 +48,8 @@ import {
   type OrganizerSession,
   type WristbandCode,
 } from "@/lib/public/organizer-api";
-import { batchFileName, buildCodesCsv, buildPrintSheetHtml, parsePrintBaseUrl } from "@/lib/public/wristband-print";
-import { resolveAppBackendConfig } from "@shared/app-backend";
-import { isPushPublicKey } from "@/lib/public/app-config";
+import { batchFileName, buildCodesCsv, buildPrintSheetHtml, parsePrintBaseUrl } from "@/lib/editor/wristband-print";
+import { isVapidPublicKey, resolveAppBackendConfig } from "@shared/app-backend";
 import { Compose, History, Subscribers, forgetLegacyTrustedOrigins, resolveSendTarget, subscribersSummary, useAnnouncements } from "./Announcements";
 import type { Page } from "@/types";
 
@@ -93,7 +92,7 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
     () => (apiProp !== undefined ? apiProp : backend ? createOrganizerApi({ url: backend.url, anonKey: backend.anonKey }) : null),
     [apiProp, backend],
   );
-  const hasPushKey = isPushPublicKey(page.app_push_public_key);
+  const hasPushKey = isVapidPublicKey(page.app_push_public_key);
   // The plugin contract (server/shared/app-plugins.ts): the header switches show
   // `switch`; the groups below unlock on `ready` (app mode + switch + needs met).
   const plugins = resolveAppPlugins(page, { backendOk: backend !== null, pushKeyOk: hasPushKey });

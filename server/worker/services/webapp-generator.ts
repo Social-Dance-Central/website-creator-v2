@@ -477,10 +477,11 @@ export async function generateWebapp(
       ? resolveAppBackendConfig(pageRecord, { allowLocalDev: env.NODE_ENV !== "production" })
       : null;
     // Every plugin gate of the export, from the plugin contract (server/shared/app-plugins.ts).
-    const plugins = resolveAppPlugins(pageRecord, {
+    const pluginContext = {
       backendOk: appBackendPublic !== null,
       pushKeyOk: (appBackendPublic?.pushPublicKey ?? "") !== "",
-    });
+    };
+    const plugins = resolveAppPlugins(pageRecord, pluginContext);
     // App mode + Teams & scores: server.js proxies the live scoreboard JSON that the
     // editor's "Publish scores" writes to the media bucket. Needs R2; the no-R2
     // fallback has no live scores.
@@ -491,9 +492,8 @@ export async function generateWebapp(
     const appBackend = appBackendPublic
       ? {
         ...appBackendPublic,
-        // `enabled`, NOT `ready`: server.js has always been told "notifications on"
-        // without a valid push key (an open owner question; kept as-is by the refactor).
-        notifications: plugins.notifications.enabled,
+        // `ready`: on only with a valid push key too, like the app itself.
+        notifications: plugins.notifications.ready,
         expectedSchemaVersion: EXPECTED_APP_SCHEMA_VERSION,
         tables: APP_BACKEND_TABLES,
       }
@@ -502,9 +502,10 @@ export async function generateWebapp(
     // ship only with the plugin on AND a valid backend to talk to (the Admin switch is
     // locked without one).
     const wristbandsOn = plugins.wristbands.ready;
-    // Bookmark reminders (Notifications + My schedule + a festival time zone): every
-    // session's start instant, computed here in the festival's zone, baked into server.js.
-    const reminderPlan = appBackendPublic !== null ? buildReminderPlan(pageRecord) : null;
+    // Bookmark reminders (Notifications + My schedule `ready` + a festival time zone):
+    // every session's start instant, computed here in the festival's zone, baked into
+    // server.js.
+    const reminderPlan = buildReminderPlan(pageRecord, pluginContext);
     files.push({
       path: "server.js",
       content: generateServerJs(
@@ -515,7 +516,7 @@ export async function generateWebapp(
         liveScoresUrl,
         appBackend,
         wristbandsOn ? profilePageConfig(pageRecord) : {},
-        reminderPlan && reminderPlan.sessions.length > 0 ? reminderPlan : {},
+        reminderPlan.sessions.length > 0 ? reminderPlan : {},
       ),
       encoding: "utf8",
     });
@@ -561,6 +562,7 @@ export async function generateWebapp(
       exportDir,
       mediaFiles,
       version: buildId,
+      notificationsReady: plugins.notifications.ready,
     });
     files.push(...pwaResult.files);
     if (pwaResult.error) errors.push(pwaResult.error);

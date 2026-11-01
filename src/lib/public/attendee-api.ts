@@ -15,7 +15,21 @@
  */
 
 import { BOOKMARK_KEY_RE, BOOKMARK_SYNC_MAX } from "@shared/session-reminders";
-import type { AppBackendPublic } from "./organizer-api";
+import {
+  BACKEND_TIMEOUT_MS,
+  createBackendCall,
+  defaultFetch,
+  isTokenFresh,
+  loadStoredSession,
+  parseTokenAnswer,
+  readBody,
+  refreshTokenRequest,
+  saveStoredSession,
+  type AppBackendPublic,
+  type BackendCallInit,
+  type BackendDeps,
+} from "./app-backend-client";
+import { browserStorage, type StorageLike } from "../storage";
 
 /** Rows per bookmark insert, and keys per delete (keeps the filter URL a few KB). */
 const BOOKMARK_WRITE_CHUNK = 200;
@@ -55,13 +69,9 @@ export interface PushSubscriptionInput {
   keys: { p256dh: string; auth: string };
 }
 
-interface Deps {
-  fetch?: typeof fetch;
-  now?: () => number;
-  storage?: Pick<Storage, "getItem" | "setItem" | "removeItem">;
+interface Deps extends BackendDeps {
+  storage?: StorageLike;
 }
-
-const TIMEOUT_MS = 15000;
 
 /**
  * The browsers' push services: FCM (Chrome, Edge on Android, Samsung, Opera),
@@ -98,11 +108,11 @@ export async function fetchPublishedAnnouncement(
   deps: Pick<Deps, "fetch"> = {},
 ): Promise<PublishedAnnouncement | null> {
   if (!ANNOUNCEMENT_ID_RE.test(id)) return null;
-  const doFetch = deps.fetch ?? ((input, init) => fetch(input, init));
+  const doFetch = deps.fetch ?? defaultFetch;
   try {
     const res = await doFetch(`${backend.url}/rest/v1/announcements?select=id,title,body&id=eq.${encodeURIComponent(id)}&limit=1`, {
       headers: { apikey: backend.anonKey, Accept: "application/json" },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(BACKEND_TIMEOUT_MS),
     });
     if (!res.ok) return null;
     const rows = await readBody(res);
@@ -114,32 +124,10 @@ export async function fetchPublishedAnnouncement(
   }
 }
 
-function safeStorage(): Pick<Storage, "getItem" | "setItem" | "removeItem"> | null {
-  try {
-    return typeof localStorage === "undefined" ? null : localStorage;
-  } catch {
-    return null;
-  }
-}
-
-async function readBody(res: Response): Promise<unknown> {
-  const text = await res.text();
-  if (!text) return null;
-  try {
-    return JSON.parse(text) as unknown;
-  } catch {
-    return text;
-  }
-}
-
 function sessionFrom(body: unknown, now: () => number): AttendeeSession | null {
-  const b = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
-  const user = (typeof b.user === "object" && b.user !== null ? b.user : {}) as Record<string, unknown>;
-  if (typeof b.access_token !== "string" || typeof b.refresh_token !== "string" || typeof user.id !== "string") return null;
-  const expiresAt = typeof b.expires_at === "number"
-    ? b.expires_at
-    : Math.floor(now() / 1000) + (typeof b.expires_in === "number" ? b.expires_in : 3600);
-  return { accessToken: b.access_token, refreshToken: b.refresh_token, expiresAt, userId: user.id };
+  const answer = parseTokenAnswer(body, now);
+  if (!answer || typeof answer.user.id !== "string") return null;
+  return { accessToken: answer.accessToken, refreshToken: answer.refreshToken, expiresAt: answer.expiresAt, userId: answer.user.id };
 }
 
 /**
@@ -148,43 +136,17 @@ function sessionFrom(body: unknown, now: () => number): AttendeeSession | null {
  * festival project) and refreshes the token when it is about to expire.
  */
 export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
-  const doFetch = deps.fetch ?? ((input, init) => fetch(input, init));
   const now = deps.now ?? (() => Date.now());
-  const storage = deps.storage ?? safeStorage();
+  const storage = deps.storage ?? browserStorage();
   const key = attendeeSessionKey(backend);
 
-  const load = (): AttendeeSession | null => {
-    try {
-      const raw = storage?.getItem(key);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw) as Partial<AttendeeSession>;
-      if (typeof parsed.accessToken !== "string" || typeof parsed.refreshToken !== "string" || typeof parsed.userId !== "string") return null;
-      return { accessToken: parsed.accessToken, refreshToken: parsed.refreshToken, expiresAt: Number(parsed.expiresAt) || 0, userId: parsed.userId };
-    } catch {
-      return null;
-    }
-  };
+  const load = (): AttendeeSession | null => loadStoredSession(key, "userId", storage);
   const save = (session: AttendeeSession | null) => {
-    try {
-      if (session) storage?.setItem(key, JSON.stringify(session));
-      else storage?.removeItem(key);
-    } catch {
-      /* private mode: the session lasts the page */
-    }
+    saveStoredSession(key, session, storage);
   };
   let session: AttendeeSession | null = load();
 
-  const call = async (path: string, init: { method?: string; body?: string; headers?: Record<string, string> } = {}) => {
-    const headers: Record<string, string> = { apikey: backend.anonKey, Accept: "application/json", ...init.headers };
-    if (init.body !== undefined) headers["Content-Type"] = "application/json";
-    let res: Response;
-    try {
-      res = await doFetch(backend.url + path, { method: init.method, body: init.body, headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
-    } catch {
-      throw new AttendeeApiError(0, "No connection.");
-    }
-    return { status: res.status, body: await readBody(res) };
-  };
+  const call = createBackendCall(backend, deps, () => new AttendeeApiError(0, "No connection."));
 
   const signInAnonymously = async (): Promise<AttendeeSession> => {
     const { status, body } = await call("/auth/v1/signup", { method: "POST", body: JSON.stringify({ data: {} }) });
@@ -197,8 +159,9 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
 
   const ensureSession = async (): Promise<AttendeeSession> => {
     if (!session) return signInAnonymously();
-    if (session.expiresAt - 60 > Math.floor(now() / 1000)) return session;
-    const { status, body } = await call("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: JSON.stringify({ refresh_token: session.refreshToken }) });
+    if (isTokenFresh(session.expiresAt, now)) return session;
+    const refresh = refreshTokenRequest(session.refreshToken);
+    const { status, body } = await call(refresh.path, refresh.init);
     const next = status === 200 ? sessionFrom(body, now) : null;
     if (next) {
       session = next;
@@ -211,7 +174,7 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
     return signInAnonymously();
   };
 
-  const authed = async (path: string, init: { method?: string; body?: string; headers?: Record<string, string> } = {}) => {
+  const authed = async (path: string, init: BackendCallInit = {}) => {
     const current = await ensureSession();
     const first = await call(path, { ...init, headers: { Authorization: "Bearer " + current.accessToken, ...init.headers } });
     if (first.status !== 401) return first;

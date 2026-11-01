@@ -6,8 +6,12 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend used by /manage: organizer email-code sign-in (GoTrue REST), stored session with refresh, and attendee CRUD/wristband attach over PostgREST with the public anon key.",
   "confidence": "verified",
-  "reviewed_hash": "1c9bb306d025",
+  "reviewed_hash": "886d76c3f8b7",
   "symbols": {
+    "appBackendFromPage": {
+      "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
+      "confidence": "verified"
+    },
     "errorFrom": {
       "purpose": "Translate an Auth/PostgREST error response into an OrganizerApiError by status and code.",
       "confidence": "verified"
@@ -18,10 +22,6 @@
     },
     "OrganizerApiError": {
       "purpose": "Error with a UI-facing kind (network/auth/forbidden/conflict/invalid/server), HTTP status and Postgres code.",
-      "confidence": "verified"
-    },
-    "readBody": {
-      "purpose": "Parse a response body as JSON, falling back to text/null.",
       "confidence": "verified"
     },
     "saveOrganizerSession": {
@@ -35,22 +35,20 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="1c9bb306d025" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="medium" current_hash="886d76c3f8b7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival project (is_app_organizer) is the only authorization; a non-organizer simply sees an empty list. 401 clears the session; attach conflicts (23505) are re-described with the current wearer's name. AttendeeInput/cleanInput never carry `profile_public`: profiles are private by default and schema 6 revokes the organizers' column grant (a write including it would fail with 42501).
+No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival project (is_app_organizer) is the only authorization; a non-organizer simply sees an empty list. 401 clears the session; attach conflicts (23505) are re-described with the current wearer's name. AttendeeInput/cleanInput never carry `profile_public`: profiles are private by default and schema 6 revokes the organizers' column grant (a write including it would fail with 42501). appBackendFromPage validates with @shared/app-backend (owner decision Q4): a malformed backend is no backend, in the editor preview and the published app alike; `import.meta.env.DEV` gates the local gateway (tsconfig.node includes src/vite-env.d.ts for it).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] appBackendFromPage (exported) — The backend the page was published with, or null for sites without one. [docstring]
 - [fn] organizerSessionKey (exported) — Sessions are kept per festival project: the editor can be signed in to several festivals' projects in one browser (one per app page). [docstring]
 - [fn] loadOrganizerSession (exported) — Read the organizer session from localStorage, tolerating garbage. [verified]
 - [fn] saveOrganizerSession (exported) — Persist or clear the organizer session in localStorage (best effort). [verified]
 - [class] OrganizerApiError (exported) — Error with a UI-facing kind (network/auth/forbidden/conflict/invalid/server), HTTP status and Postgres code. [verified]
-- [fn] readBody — Parse a response body as JSON, falling back to text/null. [verified]
 - [fn] errorFrom — Translate an Auth/PostgREST error response into an OrganizerApiError by status and code. [verified]
 - [fn] createOrganizerApi (exported) — Organizer client for one app backend. [docstring]
 - [fn] isHttpsOrigin — `https://host[:port]` and nothing else (mirrors the wristband_codes.base_url check). [docstring]
@@ -60,7 +58,15 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/app-backend-client.ts::createBackendCall (calls, medium)
+- -> src/lib/public/app-backend-client.ts::isTokenFresh (calls, medium)
+- -> src/lib/public/app-backend-client.ts::loadStoredSession (calls, medium)
+- -> src/lib/public/app-backend-client.ts::parseTokenAnswer (calls, medium)
+- -> src/lib/public/app-backend-client.ts::refreshTokenRequest (calls, medium)
+- -> src/lib/public/app-backend-client.ts::saveStoredSession (calls, medium)
 - -> src/lib/public/wristband-id.ts::generateWristbandId (calls, medium)
+- -> src/lib/public/app-backend-client.ts (imports, medium)
+- -> src/lib/public/app-backend-public.ts (imports, medium)
 - -> src/lib/public/wristband-id.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -83,16 +89,10 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - <- src/components/public/manage/ManageApp.tsx::ScanResult (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::SignIn (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::Workspace (calls, medium)
-- <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - <- src/pages/DevManagePreview.tsx::DevManagePreview (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/public/manage/ManageApp.tsx (imports, medium)
-- <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
-- <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
-- <- src/hooks/public/use-push-notifications.ts (imports, medium)
-- <- src/lib/public/app-config.ts (imports, medium)
-- <- src/lib/public/attendee-api.ts (imports, medium)
 - <- src/pages/DevManagePreview.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

@@ -10,6 +10,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { notifyBookmarksChanged, SCHEDULE_BOOKMARKS_PREFIX } from "@/lib/public/bookmark-sync";
+import { readStorageString, writeStorageString } from "@/lib/storage";
 
 export function scheduleBookmarksKey(sectionId: string): string {
   return `${SCHEDULE_BOOKMARKS_PREFIX}${sectionId}`;
@@ -17,7 +18,7 @@ export function scheduleBookmarksKey(sectionId: string): string {
 
 function readBookmarks(key: string): Set<string> {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = readStorageString(key);
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     return new Set(Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : []);
   } catch {
@@ -42,11 +43,8 @@ export function useScheduleBookmarks(sectionId: string) {
         const next = new Set(current);
         if (next.has(id)) next.delete(id);
         else next.add(id);
-        try {
-          localStorage.setItem(key, JSON.stringify([...next]));
-        } catch {
-          // Storage unavailable: keep the in-memory state for this visit.
-        }
+        // Storage unavailable: keep the in-memory state for this visit.
+        writeStorageString(key, JSON.stringify([...next]));
         return next;
       });
       // The sync debounces and then reads storage, so the write above has landed by then.

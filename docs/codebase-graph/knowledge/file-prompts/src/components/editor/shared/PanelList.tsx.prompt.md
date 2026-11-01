@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/PanelList.tsx",
   "purpose": "Wraps a set of <PanelGroup>s into the editor's one-open-at-a-time disclosure list — owns single-open + filter state, persists both to localStorage per scope, renders the optional toolbar, and roves ↑/↓ focus between headers.",
   "confidence": "heuristic",
-  "reviewed_hash": "325a0b154ff2",
+  "reviewed_hash": "633d136a5239",
   "symbols": {
     "PanelList": {
       "purpose": "Coordinate one-open panel groups, persisted filtering, toolbar actions and keyboard focus between group headers.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/PanelList.tsx" language="tsx" blast_radius="high" current_hash="325a0b154ff2" review_status="verified">
+<file_context path="src/components/editor/shared/PanelList.tsx" language="tsx" blast_radius="high" current_hash="633d136a5239" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,10 +46,14 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/ui/input.tsx::Input (calls, medium)
+- -> src/lib/storage.ts::readStorageString (calls, medium)
+- -> src/lib/storage.ts::removeStorageItem (calls, medium)
+- -> src/lib/storage.ts::writeStorageString (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/editor/shared/panel-list-context.ts (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
+- -> src/lib/storage.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
