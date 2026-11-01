@@ -6,7 +6,7 @@
   "path": "src/lib/editor/schedule-poster/model.ts",
   "purpose": "Poster model: sizes/formats, PosterInput, the day's table items from the shared plan (dayItems: blocks + category bands + track-header switch), scale metrics, the canvas fonts, text helpers (ellipsize/clamp), pixel constants and the layout's Google Fonts override (withLayoutFonts). Pure. Editor-only.",
   "confidence": "verified",
-  "reviewed_hash": "70b2fddd00eb",
+  "reviewed_hash": "69f10ed53782",
   "symbols": {
     "ARTISTS_FONT": {
       "purpose": "Artists font (lighter) at the current scale.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-poster/model.ts" language="ts" blast_radius="high" current_hash="70b2fddd00eb" review_status="verified">
+<file_context path="src/lib/editor/schedule-poster/model.ts" language="ts" blast_radius="high" current_hash="69f10ed53782" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
