@@ -4,6 +4,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { describe, it, expect, vi } from "vitest";
 import * as Y from "yjs";
 
+import { HocuspocusProvider } from "@hocuspocus/provider";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Connection, Document, Hocuspocus } from "@hocuspocus/server";
 
@@ -62,7 +63,7 @@ function makeClient(opts: {
   canEdit?: { data: unknown; error: { message: string } | null };
   /** `user_roles` admin lookup result; default: not an admin. */
   adminRole?: { data: unknown; error: { message: string } | null };
-}): { client: SupabaseClient; getUser: ReturnType<typeof vi.fn>; rpc: ReturnType<typeof vi.fn> } {
+}): { client: SupabaseClient; getUser: ReturnType<typeof vi.fn>; rpc: ReturnType<typeof vi.fn>; from: ReturnType<typeof vi.fn> } {
   const getUser = vi.fn(async () =>
     opts.getUser ?? { data: { user: { id: USER_ID } }, error: null },
   );
@@ -72,12 +73,13 @@ function makeClient(opts: {
     eq: () => roleQuery,
     maybeSingle: async () => opts.adminRole ?? { data: null, error: null },
   };
+  const from = vi.fn(() => roleQuery);
   const client = {
     auth: { getUser },
     rpc,
-    from: vi.fn(() => roleQuery),
+    from,
   } as unknown as SupabaseClient;
-  return { client, getUser, rpc };
+  return { client, getUser, rpc, from };
 }
 
 function makeAuthenticator(client: SupabaseClient) {
@@ -304,6 +306,70 @@ describe("makeBeforeHandleMessage — active-session authorization", () => {
       connection: { close },
     })).rejects.toThrow("Unauthorized");
     expect(close).toHaveBeenCalledWith({ code: 4429, reason: "Rate limit exceeded" });
+  });
+});
+
+describe("makeBeforeHandleMessage — admin role on reauthorization (SEC-PUB-6)", () => {
+  const staleContext = (isAdmin: boolean): CollabContext => ({
+    userId: USER_ID,
+    isAdmin,
+    accessToken: "validated-token",
+    authorizedAt: 0,
+    pageId: PAGE_ID,
+    authorityEpoch: AUTHORITY_EPOCH,
+    presence: PRESENCE,
+  });
+  const reauthorizeWith = (client: SupabaseClient) => makeBeforeHandleMessage({
+    client,
+    getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+    reauthorizeMs: 5_000,
+    now: () => 10_000,
+  });
+
+  it("demotes a connection whose admin role was removed, on both context objects", async () => {
+    const { client, from } = makeClient({ adminRole: { data: null, error: null } });
+    const context = staleContext(true);
+    // After a token sync Hocuspocus's connection keeps its ORIGINAL context object
+    // (what the admin-field guard reads) while hooks get a new one.
+    const connection = { close: vi.fn(), context: { ...context } };
+
+    await reauthorizeWith(client)({ documentName: ROOM_NAME, context, connection });
+
+    expect(context.isAdmin).toBe(false);
+    expect(connection.context.isAdmin).toBe(false);
+    expect(context.authorizedAt).toBe(10_000);
+    expect(from).toHaveBeenCalledWith("user_roles");
+    expect(connection.close).not.toHaveBeenCalled();
+  });
+
+  it("promotes a connection whose user became an admin", async () => {
+    const { client } = makeClient({ adminRole: { data: { role: "admin" }, error: null } });
+    const context = staleContext(false);
+    await reauthorizeWith(client)({ documentName: ROOM_NAME, context });
+    expect(context.isAdmin).toBe(true);
+  });
+
+  it("fails closed to a non-admin when the role lookup fails, without revoking edit access", async () => {
+    const { client } = makeClient({ adminRole: { data: null, error: { message: "boom" } } });
+    const context = staleContext(true);
+    await expect(reauthorizeWith(client)({ documentName: ROOM_NAME, context })).resolves.toBeUndefined();
+    expect(context.isAdmin).toBe(false);
+  });
+
+  it("keeps the admin role inside the reauthorization cache window", async () => {
+    const { client, from } = makeClient({ adminRole: { data: null, error: null } });
+    const context = { ...staleContext(true), authorizedAt: 9_000 };
+    await reauthorizeWith(client)({ documentName: ROOM_NAME, context });
+    expect(context.isAdmin).toBe(true);
+    expect(from).not.toHaveBeenCalled();
+  });
+
+  it("mirrors a token sync's fresh admin role onto the connection's own context", async () => {
+    const refreshed = { ...staleContext(false), authorizedAt: 10_000 };
+    const connection = { context: { ...staleContext(true) } };
+    const onTokenSync = makeOnTokenSync(vi.fn().mockResolvedValue(refreshed));
+    await onTokenSync({ socketId: "s", documentName: ROOM_NAME, token: "fresh", connection });
+    expect(connection.context.isAdmin).toBe(false);
   });
 });
 
@@ -1082,16 +1148,17 @@ describe("idle active-session authorization", () => {
       authorityEpoch: AUTHORITY_EPOCH,
       presence: PRESENCE,
     };
+    const connection = { close };
 
     lifecycle.connected({
       socketId: "socket-1",
       documentName: ROOM_NAME,
       context,
-      connection: { close },
+      connection,
     });
     await vi.advanceTimersByTimeAsync(1_000);
 
-    expect(reauthorize).toHaveBeenCalledWith({ documentName: ROOM_NAME, context });
+    expect(reauthorize).toHaveBeenCalledWith({ documentName: ROOM_NAME, context, connection });
     expect(close).toHaveBeenCalledWith({ code: 4403, reason: "Authorization revoked" });
 
     lifecycle.disconnected({ socketId: "socket-1" });
@@ -1115,11 +1182,12 @@ describe("idle active-session authorization", () => {
       authorityEpoch: AUTHORITY_EPOCH,
       presence: PRESENCE,
     };
+    const connection = { close: vi.fn(), requestToken };
     lifecycle.connected({
       socketId: "socket-refresh",
       documentName: ROOM_NAME,
       context: initial,
-      connection: { close: vi.fn(), requestToken },
+      connection,
     });
 
     expect(requestToken).toHaveBeenCalledTimes(1);
@@ -1139,7 +1207,7 @@ describe("idle active-session authorization", () => {
 
     reauthorize.mockClear();
     await vi.advanceTimersByTimeAsync(1_000);
-    expect(reauthorize).toHaveBeenCalledWith({ documentName: ROOM_NAME, context: refreshed });
+    expect(reauthorize).toHaveBeenCalledWith({ documentName: ROOM_NAME, context: refreshed, connection });
     lifecycle.disconnected({ socketId: "socket-refresh" });
     vi.useRealTimers();
   });
@@ -1740,5 +1808,103 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
 
     expect(getStatus()).toBeUndefined();
     expect(headers["Access-Control-Allow-Origin"]).toBeUndefined();
+  });
+});
+
+describe("admin-only page fields over a real Hocuspocus websocket (SEC-PUB-5/6)", () => {
+  /** A service-role mock whose `user_roles` answer can change mid-connection. */
+  function mutableRoleClient(initiallyAdmin: boolean) {
+    const role = { isAdmin: initiallyAdmin };
+    const roleQuery = {
+      select: () => roleQuery,
+      eq: () => roleQuery,
+      maybeSingle: async () => ({ data: role.isAdmin ? { role: "admin" } : null, error: null }),
+    };
+    const client = {
+      auth: { getUser: async () => ({ data: { user: { id: USER_ID } }, error: null }) },
+      rpc: async () => ({ data: true, error: null }),
+      from: () => roleQuery,
+    } as unknown as SupabaseClient;
+    return { client, role };
+  }
+
+  async function startRoom(client: SupabaseClient) {
+    const source = new Y.Doc();
+    source.getMap("meta").set("id", PAGE_ID);
+    source.getMap("meta").set("title", "Festival");
+    source.getMap("meta").set("app_mode", true);
+    const server = createCollabServer({
+      port: 0,
+      debounceMs: 0,
+      // Every inbound message reauthorizes (and so re-resolves the admin role).
+      reauthorizeMs: 1,
+      client,
+      load: async () => Y.encodeStateAsUpdate(source),
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      persist: async () => undefined,
+      project: async () => ({ status: "written", version: 1 }),
+      allowedOrigins: new Set(),
+    });
+    await server.listen();
+    const doc = new Y.Doc();
+    const provider = new HocuspocusProvider({
+      url: `ws://127.0.0.1:${String(server.address.port)}`,
+      name: ROOM_NAME,
+      document: doc,
+      token: "token",
+    });
+    await vi.waitFor(() => { expect(provider.isSynced).toBe(true); }, { timeout: 5_000 });
+    const roomMeta = () => {
+      const room = server.hocuspocus.documents.get(ROOM_NAME);
+      if (!room) throw new Error("room not loaded");
+      return room.getMap("meta");
+    };
+    const stop = async () => {
+      provider.destroy();
+      await server.destroy();
+    };
+    return { meta: doc.getMap("meta"), roomMeta, stop };
+  }
+
+  it("reverts a non-admin provider's admin-only edit on the server and the client, keeping its other edits", async () => {
+    const { client } = mutableRoleClient(false);
+    const { meta, roomMeta, stop } = await startRoom(client);
+    try {
+      meta.set("app_mode", false);
+      meta.set("app_backend_url", "https://attacker.supabase.co");
+      meta.set("title", "Renamed");
+
+      await vi.waitFor(() => {
+        expect(roomMeta().get("title")).toBe("Renamed");
+        expect(meta.get("app_mode")).toBe(true);
+      }, { timeout: 5_000 });
+      expect(roomMeta().get("app_mode")).toBe(true);
+      expect(roomMeta().has("app_backend_url")).toBe(false);
+      expect(meta.has("app_backend_url")).toBe(false);
+    } finally {
+      await stop();
+    }
+  });
+
+  it("lets an admin provider edit them, and stops once the admin role is removed mid-connection", async () => {
+    const { client, role } = mutableRoleClient(true);
+    const { meta, roomMeta, stop } = await startRoom(client);
+    try {
+      meta.set("app_teams", true);
+      await vi.waitFor(() => { expect(roomMeta().get("app_teams")).toBe(true); }, { timeout: 5_000 });
+
+      // Demoted while connected: the next message's reauthorization re-resolves the role.
+      role.isAdmin = false;
+      meta.set("app_mode", false);
+      meta.set("title", "After demotion");
+      await vi.waitFor(() => {
+        expect(roomMeta().get("title")).toBe("After demotion");
+        expect(meta.get("app_mode")).toBe(true);
+      }, { timeout: 5_000 });
+      expect(roomMeta().get("app_mode")).toBe(true);
+      expect(roomMeta().get("app_teams")).toBe(true);
+    } finally {
+      await stop();
+    }
   });
 });

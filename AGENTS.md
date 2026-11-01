@@ -192,6 +192,15 @@ reload-required error and `import_full_page` has been removed. Settings still ov
 wholesale, so save the complete loaded settings snapshot. See `docs/recovery-and-release.md` for
 rollout compatibility.
 
+**Admin-only page settings are enforced at two layers.** App mode, the app-mode plugin switches and
+the festival app backend (`app_backend_url`, `app_backend_anon_key`, `app_push_public_key`) may only
+be changed by an SDC admin. Editor edits are guarded on the collab server
+(`server/collab/admin-only-fields.ts`, `ADMIN_ONLY_PAGE_FIELDS`, which reverts non-admin changes),
+and direct PostgREST writes to `page_settings` by the `protect_page_settings_admin_fields` trigger
+(`42501` for a signed-in non-admin; the service role and admins pass). The two key lists must stay
+identical: `server/collab/__tests__/admin-only-fields-sql-parity.test.ts` fails when they differ, so
+adding an admin-only key means changing both (a new migration re-declaring the trigger function).
+
 ### Adding a column that the editor must read and write
 
 Column changes are not finished when the migration lands — a column can save, load, and typecheck
