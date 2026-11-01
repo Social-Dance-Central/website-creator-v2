@@ -30,6 +30,7 @@ import { useSectionsDnd } from "./sections/use-sections-dnd";
 import { useSectionListActions } from "./sections/use-section-list-actions";
 import { isPageNodeSection } from "@/lib/page-nodes";
 import { enabledPlugins } from "@/lib/public/app-plugins";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 interface SectionsPanelProps {
   storeApi: EditorStoreApi;
@@ -103,7 +104,7 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
 
       {/* Footer */}
       <div className="mt-3 flex items-center gap-3 border-t border-chrome-line pt-2.5">
-        <span className="text-[11px] text-chrome-ink-3">{t("Drag rows to reorder")}</span>
+        <PanelNote as="span">{t("Drag rows to reorder")}</PanelNote>
       </div>
 
       <input

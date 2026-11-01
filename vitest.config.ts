@@ -16,7 +16,9 @@ export default defineConfig({
     //   • retry: a starvation blip clears on re-run, while a genuine failure still
     //     fails every attempt. Only failing tests re-run, so green runs pay nothing.
     // NOT a substitute for fixing a real flaky product/test bug — those reproduce
-    // in isolation and must be fixed at the source.
+    // in isolation and must be fixed at the source. To keep retries from hiding
+    // them, src/test/setup.ts logs a `[flaky] … passed after N retries` line (and a
+    // GitHub job-summary bullet in CI) for every test that only passed on a retry.
     testTimeout: 15000,
     hookTimeout: 15000,
     retry: 2,

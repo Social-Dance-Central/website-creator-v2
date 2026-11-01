@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/FooterInfoEditor.tsx",
   "purpose": "Edit footer business information fields (name, description, address, email, phone, website) with translation-aware writes for the active editor language.",
   "confidence": "verified",
-  "reviewed_hash": "38f51ec4261b",
+  "reviewed_hash": "43d9fdc90d89",
   "symbols": {
     "FooterInfoEditor": {
       "purpose": "Form editor for footer business fields; translatable fields (business_name, business_description) route through EditorLanguageContext; non-translatable fields (address, email, phone, website) always write to top-level Page",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/FooterInfoEditor.tsx" language="tsx" blast_radius="medium" current_hash="38f51ec4261b" review_status="verified">
+<file_context path="src/components/editor/panels/FooterInfoEditor.tsx" language="tsx" blast_radius="medium" current_hash="43d9fdc90d89" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,6 +40,7 @@
 - -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/editor/shared/ToggleChip.tsx::ToggleChip (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/select.tsx::Select (calls, medium)
@@ -53,6 +54,7 @@
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/editor/shared/ToggleChip.tsx (imports, medium)
 - -> src/components/ui/card.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)

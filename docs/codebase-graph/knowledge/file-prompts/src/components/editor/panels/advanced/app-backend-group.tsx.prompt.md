@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/app-backend-group.tsx",
   "purpose": "Admin → App backend PanelGroup: festival Supabase setup steps, Copy setup SQL, public URL/anon key, browser VAPID keys, Check setup via the published app.",
   "confidence": "verified",
-  "reviewed_hash": "ff13ae5a1e5b",
+  "reviewed_hash": "bb4d764cb91a",
   "symbols": {
     "anonKeyError": {
       "purpose": "Inline error for a non-publishable key draft; louder when it is a secret key.",
@@ -71,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="ff13ae5a1e5b" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="bb4d764cb91a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -108,6 +108,8 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::panelNoteClass (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogCancel (calls, medium)
@@ -122,10 +124,12 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 - -> src/lib/editor/app-backend-email.ts::signInSenderName (calls, medium)
 - -> src/lib/editor/app-backend-setup.ts::withFirstOrganizer (calls, medium)
 - -> src/lib/editor/vapid-keys.ts::generateVapidKeyPair (calls, medium)
+- -> src/lib/utils.ts::cn (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> server/shared/app-backend.ts (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/alert-dialog.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
@@ -133,6 +137,7 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 - -> src/lib/editor/app-backend-email.ts (imports, medium)
 - -> src/lib/editor/app-backend-setup.ts (imports, medium)
 - -> src/lib/editor/vapid-keys.ts (imports, medium)
+- -> src/lib/utils.ts (imports, medium)
 - -> src/store/auth-store.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

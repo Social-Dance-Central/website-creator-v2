@@ -16,6 +16,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { ObjectRow } from "@/components/editor/shared/ObjectRow";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { getIndentTargetId, getOutdentTarget, type FlatItem } from "@/lib/editor/page-tree";
 import type { GroupedContent } from "@/lib/page-nodes";
 import type { EditorStoreApi } from "@/store";
@@ -159,7 +160,7 @@ export function PageTreeList({
           })()}
         </DragOverlay>
       </DndContext>
-      <p className="mt-3 border-t border-chrome-line pt-2.5 text-[11px] text-chrome-ink-3/70">{t("Drag to reorder — sideways to nest — or use the indent arrows on each row")}</p>
+      <PanelNote className="mt-3 border-t border-chrome-line pt-2.5 text-chrome-ink-3/70">{t("Drag to reorder — sideways to nest — or use the indent arrows on each row")}</PanelNote>
     </>
   );
 }

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SettingsPanel.tsx",
   "purpose": "Compose the editor's Settings tab by rendering the footer-branding toggle and LanguageEditor as a thin layout wrapper (Footer Information moved to the Personalise tab).",
   "confidence": "verified",
-  "reviewed_hash": "586e7b15225c",
+  "reviewed_hash": "cce8a7f88f15",
   "symbols": {
     "SettingsPanel": {
       "purpose": "Exported panel: stacks the footer-branding (show_footer_branding) accordion and LanguageEditor in a space-y-6 container; owns no local state.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SettingsPanel.tsx" language="tsx" blast_radius="medium" current_hash="586e7b15225c" review_status="verified">
+<file_context path="src/components/editor/panels/SettingsPanel.tsx" language="tsx" blast_radius="medium" current_hash="cce8a7f88f15" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,12 +39,14 @@
 - -> src/components/editor/panels/settings/app-settings-groups.tsx::buildAppSettingsGroups (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/lib/public/languages.ts::getLanguageByCode (calls, medium)
 - -> src/components/editor/panels/LanguageEditor.tsx (imports, medium)
 - -> src/components/editor/panels/LanguageSwitcherAppearance.tsx (imports, medium)
 - -> src/components/editor/panels/settings/app-settings-groups.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelList.tsx (imports, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/lib/public/languages.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

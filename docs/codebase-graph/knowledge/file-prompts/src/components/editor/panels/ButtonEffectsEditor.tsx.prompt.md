@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ButtonEffectsEditor.tsx",
   "purpose": "Edit page-wide button styling, per-placement attention effects and gradient direction with live CTA previews.",
   "confidence": "verified",
-  "reviewed_hash": "d0ca4e9da396",
+  "reviewed_hash": "2a1a551fb0fe",
   "symbols": {
     "ButtonEffectsEditor": {
       "purpose": "Render button-style and animation controls that update page defaults and preview the four CTA placements.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ButtonEffectsEditor.tsx" language="tsx" blast_radius="medium" current_hash="d0ca4e9da396" review_status="verified">
+<file_context path="src/components/editor/panels/ButtonEffectsEditor.tsx" language="tsx" blast_radius="medium" current_hash="2a1a551fb0fe" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,6 +45,7 @@
 - -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
@@ -56,6 +57,7 @@
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/hooks/public/use-public-styles.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)

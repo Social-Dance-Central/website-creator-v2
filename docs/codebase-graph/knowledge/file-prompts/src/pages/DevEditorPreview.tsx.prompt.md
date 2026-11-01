@@ -6,18 +6,10 @@
   "path": "src/pages/DevEditorPreview.tsx",
   "purpose": "Mount EditorLayout with an in-memory sample page for DEV-only visual inspection of editor chrome without Supabase auth.",
   "confidence": "verified",
-  "reviewed_hash": "2fa29c05c8ca",
+  "reviewed_hash": "6ebb3e5a23ef",
   "symbols": {
-    "applyAppHarness": {
-      "purpose": "`?app` turns the sample page into a festival app (schedule, teams, levels, stress sessions, `?notifications` fake backend) for the dev harness.",
-      "confidence": "verified"
-    },
     "DevEditorPreview": {
       "purpose": "default export dev harness component",
-      "confidence": "verified"
-    },
-    "installFakeNotificationsBackend": {
-      "purpose": "Wraps window.fetch with an in-memory festival project + app push routes for the two fake origins (dev only).",
       "confidence": "verified"
     }
   },
@@ -27,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" blast_radius="low" current_hash="2fa29c05c8ca" review_status="verified">
+<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" blast_radius="low" current_hash="6ebb3e5a23ef" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,11 +31,6 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildGallerySection — Perf harness: append `?gallery=600` (optionally `&layout=masonry|grid|justified|strip` and `&fit=contain|cover`) to inject a large enhanced-gallery section so the progressive-loading / lazy-image behaviour can be eyeb… [docstring]
-- [fn] buildTicketTailorSection — Perf harness: append `?tickettailor=1` to inject a TicketTailor section below the existing sample sections (so it starts below the fold) — used to eyeball the lazy, scroll-triggered widget-script injection (useInView … [docstring]
-- [fn] installFakeNotificationsBackend — Wraps window.fetch with an in-memory festival project + app push routes for the two fake origins (dev only). [verified]
-- [fn] applyAppHarness — `?app` turns the sample page into a festival app (schedule, teams, levels, stress sessions, `?notifications` fake backend) for the dev harness. [verified]
-- [fn] buildPageMenuDemo — Real-page harness: `?page_url=<url>` replaces the sample with a page export (`{ page }`, as downloaded from the editor, or a bare page object) once it has loaded — e.g. [docstring]
 - [fn] DevEditorPreview (exported) — default export dev harness component [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -51,12 +38,22 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
+- -> src/dev/fake-festival-backend.ts::installFakeFestivalBackend (calls, medium)
+- -> src/dev/fixtures/app-harness.ts::applyAppHarness (calls, medium)
+- -> src/dev/fixtures/page-menu-demo.ts::buildPageMenuDemo (calls, medium)
+- -> src/dev/fixtures/perf-sections.ts::buildGallerySection (calls, medium)
+- -> src/dev/fixtures/perf-sections.ts::buildTicketTailorSection (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> src/store/chrome-theme.ts (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/store/editor-store.ts::createImmerEditorStore (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/components/editor/EditorLayout.tsx (imports, medium)
+- -> src/dev/fake-festival-backend.ts (imports, medium)
+- -> src/dev/fixtures/app-harness.ts (imports, medium)
+- -> src/dev/fixtures/page-menu-demo.ts (imports, medium)
+- -> src/dev/fixtures/perf-sections.ts (imports, medium)
+- -> src/dev/fixtures/sample-page.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

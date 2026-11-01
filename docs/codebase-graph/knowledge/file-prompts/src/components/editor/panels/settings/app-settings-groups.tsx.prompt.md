@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/settings/app-settings-groups.tsx",
   "purpose": "Build the Settings tab's app-mode PanelGroups: App layout (home layout, menu style, header, footer, title glow) and App install (name, short name, icon, theme colour).",
   "confidence": "verified",
-  "reviewed_hash": "59aa42b34798",
+  "reviewed_hash": "33f214a40a65",
   "symbols": {
     "buildAppSettingsGroups": {
       "purpose": "Return the two app-mode PanelGroups; values shown via resolveAppConfig defaults.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/settings/app-settings-groups.tsx" language="tsx" blast_radius="medium" current_hash="59aa42b34798" review_status="verified">
+<file_context path="src/components/editor/panels/settings/app-settings-groups.tsx" language="tsx" blast_radius="medium" current_hash="33f214a40a65" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,6 +41,7 @@ Only mounted by SettingsPanel when page.app_mode === true. The app_mode switch i
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - -> src/components/editor/panels/settings/TimeZoneField.tsx (imports, medium)
@@ -49,6 +50,7 @@ Only mounted by SettingsPanel when page.app_mode === true. The app_mode switch i
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/public/app-config.ts (imports, medium)

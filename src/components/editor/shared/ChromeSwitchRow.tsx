@@ -15,6 +15,7 @@
 
 import { useId } from "react";
 import { Switch } from "@/components/ui/switch";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 export interface ChromeSwitchRowProps {
   label: string;
@@ -41,9 +42,9 @@ export function ChromeSwitchRow({ label, checked, onChange, help, disabled }: Ch
           {label}
         </span>
         {help && (
-          <span id={descId} className="mt-0.5 block text-[11px] leading-snug text-chrome-ink-3">
+          <PanelNote as="span" className="mt-0.5 block leading-snug" id={descId}>
             {help}
-          </span>
+          </PanelNote>
         )}
       </span>
       <Switch

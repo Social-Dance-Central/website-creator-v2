@@ -6,14 +6,10 @@
   "path": "src/pages/DevManagePreview.tsx",
   "purpose": "Dev-only harness (/dev/manage): mounts ManageApp against an in-memory fake of the festival project's Auth + REST endpoints so the flows can be eyeballed without Supabase or a camera.",
   "confidence": "verified",
-  "reviewed_hash": "0bf479bd73a5",
+  "reviewed_hash": "7cb565cc6c6e",
   "symbols": {
     "DevManagePreview": {
       "purpose": "Page component wiring the fake api into ManageApp with a green-themed partial page.",
-      "confidence": "verified"
-    },
-    "fakeBackend": {
-      "purpose": "In-memory fetch implementing otp/verify/logout and attendees list/insert/patch/delete with duplicate-wristband 409s.",
       "confidence": "verified"
     }
   },
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevManagePreview.tsx" language="tsx" blast_radius="low" current_hash="0bf479bd73a5" review_status="verified">
+<file_context path="src/pages/DevManagePreview.tsx" language="tsx" blast_radius="low" current_hash="7cb565cc6c6e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,7 +29,6 @@ Never exported (src/pages is not collected) and only routed when import.meta.env
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] fakeBackend — In-memory fetch implementing otp/verify/logout and attendees list/insert/patch/delete with duplicate-wristband 409s. [verified]
 - [fn] DevManagePreview (exported) — Page component wiring the fake api into ManageApp with a green-themed partial page. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -41,11 +36,11 @@ Never exported (src/pages is not collected) and only routed when import.meta.env
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/manage/ManageApp.tsx::ManageApp (calls, medium)
+- -> src/dev/fake-manage-backend.ts::fakeManageBackend (calls, medium)
 - -> src/lib/public/organizer-api.ts::createOrganizerApi (calls, medium)
-- -> src/lib/public/wristband-id.ts::generateWristbandId (calls, medium)
 - -> src/components/public/manage/ManageApp.tsx (imports, medium)
+- -> src/dev/fake-manage-backend.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
-- -> src/lib/public/wristband-id.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/LanguageSwitcherAppearance.tsx",
   "purpose": "Edit language_switcher_position and language_switcher_style page fields and render a live preview using the real LanguageSwitcher component.",
   "confidence": "verified",
-  "reviewed_hash": "2b1b5850c0bc",
+  "reviewed_hash": "7fbfd7247287",
   "symbols": {
     "LanguageSwitcherAppearance": {
       "purpose": "Appearance sub-panel writing language_switcher_position (navbar/hero/floating/footer/hidden) and language_switcher_style (dropdown/flags-only/full-names/compact) to page; returns null when fewer than 2 languages enabled",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/LanguageSwitcherAppearance.tsx" language="tsx" blast_radius="medium" current_hash="2b1b5850c0bc" review_status="verified">
+<file_context path="src/components/editor/panels/LanguageSwitcherAppearance.tsx" language="tsx" blast_radius="medium" current_hash="7fbfd7247287" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/public/navigation/LanguageSwitcher.tsx::LanguageSwitcher (calls, medium)
 - -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
@@ -43,6 +44,7 @@
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/public/navigation/LanguageSwitcher.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/lib/utils.ts (imports, medium)

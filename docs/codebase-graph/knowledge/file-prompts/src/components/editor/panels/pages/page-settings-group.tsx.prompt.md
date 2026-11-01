@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/page-settings-group.tsx",
   "purpose": "Builds PageDetail's Page settings PanelGroup (slug, parent, hide-nav/footer toggles).",
   "confidence": "verified",
-  "reviewed_hash": "566fbe267c81",
+  "reviewed_hash": "36956501e631",
   "symbols": {
     "buildPageSettingsGroup": {
       "purpose": "Builds PageDetail's Page settings PanelGroup: slug, parent select, hide-nav/footer toggles.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/page-settings-group.tsx" language="tsx" blast_radius="medium" current_hash="566fbe267c81" review_status="verified">
+<file_context path="src/components/editor/panels/pages/page-settings-group.tsx" language="tsx" blast_radius="medium" current_hash="36956501e631" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,6 +38,7 @@
 - -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
@@ -49,6 +50,7 @@
 - -> src/components/editor/panels/pages/NodeSlugInput.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)

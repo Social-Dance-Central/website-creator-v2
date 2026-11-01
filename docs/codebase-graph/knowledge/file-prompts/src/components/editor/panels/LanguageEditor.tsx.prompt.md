@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/LanguageEditor.tsx",
   "purpose": "Manage enabled languages and default language for the page, and embed LanguageSwitcherAppearance when more than one language is active.",
   "confidence": "verified",
-  "reviewed_hash": "51e10851977a",
+  "reviewed_hash": "a5199d9c8b47",
   "symbols": {
     "LanguageEditor": {
       "purpose": "Collapsible panel for adding/removing enabled_languages and changing default_language; removing a language purges its translations key and switches editor context to default",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/LanguageEditor.tsx" language="tsx" blast_radius="medium" current_hash="51e10851977a" review_status="verified">
+<file_context path="src/components/editor/panels/LanguageEditor.tsx" language="tsx" blast_radius="medium" current_hash="a5199d9c8b47" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogCancel (calls, medium)
@@ -55,6 +56,7 @@
 - -> src/lib/public/LanguageFlag.tsx::LanguageFlag (calls, medium)
 - -> src/lib/public/languages.ts::getLanguageByCode (calls, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/alert-dialog.tsx (imports, medium)
 - -> src/components/ui/badge.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)

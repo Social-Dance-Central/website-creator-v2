@@ -30,6 +30,7 @@ import { normalizeSiteBaseUrl } from "@/lib/public/normalize-site-base-url";
 import { useTranslation } from "react-i18next";
 import type { Page, Translation } from "@/types";
 import type { UpdatePage } from "@/store";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 interface SEOPanelProps {
   page: Page;
@@ -179,7 +180,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
         </FieldRow>
 
         {!canonicalValid && (
-          <div className="flex items-start gap-2 rounded-chrome-sm border border-chrome-warn bg-chrome-warn-bg p-3 text-[11px] text-chrome-warn">
+          <div className="flex items-start gap-2 rounded-chrome-sm border border-chrome-warn bg-chrome-warn-bg p-3 text-[length:var(--chrome-help-size)] text-chrome-warn">
             <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-chrome-warn" />
             <div>
               {t("Canonical URL is recommended for sitemap and search-engine discovery.")}
@@ -302,7 +303,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
           onChange={(url) => { updatePage({ seo_image: url }); }}
           pageId={page.id}
         />
-        <p className="text-[11px] text-chrome-ink-3 -mt-1">{t("Recommended: 1200×630px")}</p>
+        <PanelNote className="-mt-1">{t("Recommended: 1200×630px")}</PanelNote>
 
         <FieldRow label={t("Social image alt text")} htmlFor="og-image-alt">
           <Input

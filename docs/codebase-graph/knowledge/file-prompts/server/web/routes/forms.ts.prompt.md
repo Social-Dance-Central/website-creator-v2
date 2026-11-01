@@ -6,7 +6,7 @@
   "path": "server/web/routes/forms.ts",
   "purpose": "Validate form submissions against saved section configuration and send escaped notification emails.",
   "confidence": "verified",
-  "reviewed_hash": "e72961f9b4dd",
+  "reviewed_hash": "e934a7b9bd0d",
   "symbols": {
     "boundedArray": {
       "purpose": "Zod array schema that checks length against z.unknown() and pipes into the item schema only when in bounds, so an oversized array cannot build a per-element issue list (GHSA-mrhx-c7xc-m3w5 class)",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/forms.ts" language="ts" blast_radius="medium" current_hash="e72961f9b4dd" review_status="verified">
+<file_context path="server/web/routes/forms.ts" language="ts" blast_radius="medium" current_hash="e934a7b9bd0d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,6 +45,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] boundedArray — Zod array schema that checks length against z.unknown() and pipes into the item schema only when in bounds, so an oversized array cannot build a per-element issue list (GHSA-mrhx-c7xc-m3w5 class) [verified]
+- [fn] resendTimeoutMs — The deadline for this request. [docstring]
 - [fn] withDeadline — Race a promise against an unref'd setTimeout and reject with a labeled timeout error if it fires first; used to bound the Resend `emails.send()` call since the Resend SDK doesn't accept an AbortSignal and undici's default fetch timeout (~300s) would otherwise hold the request (and its rate-limit slot) open far too long. [verified]
 - [fn] buildFieldRows — Renders labeled HTML table rows from explicit fields metadata or formData key-value pairs, escaping all values [verified]
 - [fn] buildEmailHtml — Assembles the full notification email HTML from field rows plus optional form/page titles [verified]

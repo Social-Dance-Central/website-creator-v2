@@ -9,6 +9,7 @@ import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { SectionBackgroundEditor } from "@/components/editor/shared/SectionBackgroundEditor";
 import { i18nextEditor } from "@/i18n/i18n";
 import type { EffectiveColors, Section } from "@/types";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 export function buildBackgroundGroup({
   section,
@@ -36,9 +37,9 @@ export function buildBackgroundGroup({
       summary={lineBgSummary}
     >
       {isGridLine && (
-        <p className="text-[11px] text-chrome-ink-3">
+        <PanelNote>
           {i18nextEditor.t("Shared by every card in this row.")}
-        </p>
+        </PanelNote>
       )}
       <SectionBackgroundEditor
         hideHeading

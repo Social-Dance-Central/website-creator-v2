@@ -13,6 +13,7 @@ import { PanelGroup, PanelFieldLabel } from "@/components/editor/shared/PanelGro
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { advancedSeoSummary } from "@/lib/editor/panel-summaries";
 import { isValidCanonicalUrl } from "@/lib/public/url-utils";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 export function buildAdvancedSeoGroup({
   advancedSeoEnabled,
@@ -52,9 +53,9 @@ export function buildAdvancedSeoGroup({
           maxLength={60}
           className="h-9"
         />
-        <p className="mt-1 text-[11px] text-chrome-ink-3">
+        <PanelNote className="mt-1">
           {t("{{count}}/60 chars • Recommended: 50–60", { count: seoTitle.length })}
-        </p>
+        </PanelNote>
       </div>
       <div>
         <PanelFieldLabel>{t("Meta description")}</PanelFieldLabel>
@@ -65,9 +66,9 @@ export function buildAdvancedSeoGroup({
           maxLength={160}
           rows={3}
         />
-        <p className="mt-1 text-[11px] text-chrome-ink-3">
+        <PanelNote className="mt-1">
           {t("{{count}}/160 chars • Recommended: 150–160", { count: seoDescription.length })}
-        </p>
+        </PanelNote>
       </div>
       <ChromeSwitchRow
         label={t("Hide from search engines")}
@@ -83,16 +84,16 @@ export function buildAdvancedSeoGroup({
           placeholder="https://example.com/this-page"
           className="h-9"
         />
-        <p className="mt-1 text-[11px] text-chrome-ink-3">
+        <PanelNote className="mt-1">
           {t("Overrides the site-wide canonical for this page only. Enter the full absolute URL (it may point to another domain). Leave blank to use your site's default.")}
-        </p>
+        </PanelNote>
         {typeof content.canonical_url === "string" &&
           content.canonical_url.trim() !== "" &&
           !isValidCanonicalUrl(content.canonical_url) && (
-            <p className="mt-1 flex items-center gap-1 text-[11px] text-chrome-danger">
+            <PanelNote tone="danger" className="mt-1 flex items-center gap-1">
               <AlertCircle className="h-3 w-3 shrink-0" />
               {t("Enter a full URL starting with http:// or https://")}
-            </p>
+            </PanelNote>
           )}
       </div>
     </PanelGroup>

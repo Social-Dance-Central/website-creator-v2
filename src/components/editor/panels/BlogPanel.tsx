@@ -55,6 +55,7 @@ import { toast } from "sonner";
 import { useUIStore } from "@/store/ui-store";
 import { useTranslation } from "react-i18next";
 import type { BlogPost } from "@/types";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 interface BlogPanelProps {
   pageId: string;
@@ -383,9 +384,9 @@ function BlogPostDetail({
                 aria-label={t("Button link")}
                 className="h-9"
               />
-              <p className="mt-1 text-[11px] text-chrome-ink-3">
+              <PanelNote className="mt-1">
                 {t("Shown as a button at the end of the post, styled like the site's buttons.")}
-              </p>
+              </PanelNote>
             </div>
           </PanelGroup>
 
@@ -399,9 +400,9 @@ function BlogPostDetail({
                 maxLength={60}
                 className="h-9"
               />
-              <p className="mt-1 text-[11px] text-chrome-ink-3">
+              <PanelNote className="mt-1">
                 {t("{{count}}/60 chars • Leave blank to use post title", { count: (form.seo_title ?? "").length })}
-              </p>
+              </PanelNote>
             </div>
             <div>
               <PanelFieldLabel>{t("Meta description")}</PanelFieldLabel>
@@ -412,9 +413,9 @@ function BlogPostDetail({
                 maxLength={160}
                 rows={2}
               />
-              <p className="mt-1 text-[11px] text-chrome-ink-3">
+              <PanelNote className="mt-1">
                 {t("{{count}}/160 chars • Leave blank to use excerpt", { count: (form.seo_description ?? "").length })}
-              </p>
+              </PanelNote>
             </div>
             <div>
               <PanelFieldLabel>{t("Focus keyword")}</PanelFieldLabel>
@@ -424,9 +425,9 @@ function BlogPostDetail({
                 placeholder={t("e.g., salsa dancing tips")}
                 className="h-9"
               />
-              <p className="mt-1 text-[11px] text-chrome-ink-3">
+              <PanelNote className="mt-1">
                 {t("The main keyword you want this post to rank for")}
-              </p>
+              </PanelNote>
             </div>
           </PanelGroup>
         </PanelList>

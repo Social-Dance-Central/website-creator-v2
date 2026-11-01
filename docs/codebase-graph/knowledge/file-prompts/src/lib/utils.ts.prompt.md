@@ -45,6 +45,8 @@
 - <- src/components/editor/BackupIndicator.tsx::BackupIndicator (calls, medium)
 - <- src/components/editor/EditorErrorBoundary.tsx::EditorErrorFallback (calls, medium)
 - <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
+- <- src/components/editor/panels/advanced/app-backend-group.tsx::AppBackendSettings (calls, medium)
+- <- src/components/editor/panels/advanced/app-backend-group.tsx::SignInEmailSetup (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx::LanguageSwitcherAppearance (calls, medium)
@@ -77,11 +79,9 @@
 - <- src/components/editor/shared/PanelDivision.tsx::PanelDivision (calls, medium)
 - <- src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - <- src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
+- <- src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - <- src/components/editor/shared/RoleBadge.tsx::RoleBadge (calls, medium)
-- <- src/components/editor/shared/ToggleChip.tsx::ToggleChip (calls, medium)
-- <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
-- <- src/components/public/PageMenu.tsx::PageMenu (calls, medium)
-- …and 159 more — query the graph parts for the full list
+- …and 164 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

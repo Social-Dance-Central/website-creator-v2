@@ -8,7 +8,7 @@
  * refactor can prove it changed nothing; update the snapshot only for an intended
  * visual change.
  */
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SectionRenderer } from "@/components/public/sections/SectionRenderer";
@@ -20,6 +20,10 @@ beforeAll(() => {
   // A fixed "today" outside the festival: the grid opens on the first day.
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-06-01T12:00:00Z"));
+});
+
+// Per test: the shared setup clears Web Storage before every test.
+beforeEach(() => {
   localStorage.setItem("schedule-tutorial-seen", "1");
 });
 
@@ -52,9 +56,10 @@ async function renderGrid(pageExtra: Record<string, unknown>) {
       />,
     );
   });
+  // The schedule section is a lazy chunk: its first import can outlast waitFor's 1 s default when the suite is busy.
   await waitFor(() => {
     expect(result.container.querySelector("[data-schedule]")).not.toBeNull();
-  });
+  }, { timeout: 10_000 });
   return result;
 }
 

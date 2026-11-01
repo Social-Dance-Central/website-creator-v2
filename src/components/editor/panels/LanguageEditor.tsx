@@ -35,6 +35,7 @@ import { SUPPORTED_LANGUAGES, getLanguageByCode } from "@/lib/public/languages";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
 import { useTranslation } from "react-i18next";
 import type { Page } from "@/types";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 interface LanguageEditorProps {
   page: Page;
@@ -110,7 +111,7 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
         <div className="flex w-full items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="truncate text-[12.5px] font-semibold text-chrome-ink">{lang?.name}</p>
-            {isDefault && <p className="text-[11px] text-chrome-ink-3">{t("Default language")}</p>}
+            {isDefault && <PanelNote>{t("Default language")}</PanelNote>}
           </div>
           {isDefault ? (
             <Badge variant="secondary">{t("Default")}</Badge>

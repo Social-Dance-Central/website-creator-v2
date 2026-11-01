@@ -22,6 +22,7 @@ import {
 import { useTranslation } from "react-i18next";
 import type { OpeningHoursRow, Page, Translation } from "@/types";
 import type { UpdatePage } from "@/store";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 interface FooterInfoEditorProps {
   page: Page;
@@ -145,9 +146,9 @@ function OpeningHoursField({ page, updatePage }: { page: Page; updatePage: Updat
           })}
         />
       </div>
-      <p className="text-[length:var(--chrome-help-size)] text-chrome-ink-3">
+      <PanelNote>
         {t("Published to search engines as structured data. Add one row per group of days that share the same hours.")}
-      </p>
+      </PanelNote>
     </div>
   );
 }
@@ -306,9 +307,9 @@ export function FooterInfoEditor({ page, updatePage, hideHeading = false }: Foot
             />
           </FieldRow>
         </div>
-        <p className="-mt-2 text-[length:var(--chrome-help-size)] text-chrome-ink-3">
+        <PanelNote className="-mt-2">
           {t("Optional, for search engines only (structured data): adds the exact coordinates to the address above, which stays as is. Decimal degrees, e.g. 39.8628 / -4.0273; both are needed.")}
-        </p>
+        </PanelNote>
 
         <OpeningHoursField page={page} updatePage={updatePage} />
 

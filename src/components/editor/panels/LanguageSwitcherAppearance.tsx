@@ -20,6 +20,7 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import type { Page } from "@/types";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 type SwitcherPosition = "navbar" | "hero" | "floating" | "footer" | "hidden";
 type SwitcherStyle = "dropdown" | "flags-only" | "full-names" | "compact";
@@ -85,9 +86,9 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
   // The switcher is only meaningful with 2+ languages.
   if (enabledLanguages.length <= 1) {
     return (
-      <p className="text-[11px] text-chrome-ink-3">
+      <PanelNote>
         {t("Add a second language to use the switcher.")}
-      </p>
+      </PanelNote>
     );
   }
 
@@ -140,7 +141,7 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
                 <SelectItem key={opt.value} value={opt.value}>
                   <div>
                     <p className="text-[12.5px] font-medium text-chrome-ink">{t(opt.label)}</p>
-                    <p className="text-[11px] text-chrome-ink-3">{t(opt.description)}</p>
+                    <PanelNote>{t(opt.description)}</PanelNote>
                   </div>
                 </SelectItem>
               ))}

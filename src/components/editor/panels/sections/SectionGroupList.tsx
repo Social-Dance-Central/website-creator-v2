@@ -8,6 +8,7 @@
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { Plus, ChevronDown, ChevronRight } from "lucide-react";
 import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
@@ -105,11 +106,11 @@ export function SectionGroupList({
               {groupOpen(g.key) && (
                 <div className="mt-1 flex flex-col gap-0.5">
                   {g.sections.length === 0 ? (
-                    <p className="px-2 py-1.5 text-[11px] text-chrome-ink-3">
+                    <PanelNote className="px-2 py-1.5">
                       {g.key === "main"
                         ? t("No sections on the main page yet.")
                         : t("No sections yet — preview this page, then Add section.")}
-                    </p>
+                    </PanelNote>
                   ) : (
                     g.sections.map((s) => (
                       <SortableSectionRow

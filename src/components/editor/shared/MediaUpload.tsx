@@ -19,6 +19,7 @@ import { uploadImage, uploadVideo, enqueueImageVariants, uploadErrorMessage } fr
 import { logger } from "@/lib/logger";
 import { FieldRow } from "./FieldRow";
 import { ChromeSegmented } from "./ChromeSegmented";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 export type MediaKind = "image" | "video";
 
@@ -213,9 +214,9 @@ export function MediaUpload({ kind, value, onChange, label, pageId }: MediaUploa
             onChange={handleFileInputChange}
           />
           {uploadError && (
-            <p role="alert" className="text-[11px] text-chrome-danger">
+            <PanelNote tone="danger" role="alert">
               {uploadError}
-            </p>
+            </PanelNote>
           )}
         </>
       )}
