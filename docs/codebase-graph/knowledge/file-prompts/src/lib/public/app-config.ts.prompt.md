@@ -6,7 +6,7 @@
   "path": "src/lib/public/app-config.ts",
   "purpose": "Resolve a page's app_* settings into one normalized AppConfig with defaults (app-mode look/install, the Teams & scores and My schedule plugin gates via app-plugins.ts, plus the site-wide title glow), shared by public renderers and editor panels.",
   "confidence": "verified",
-  "reviewed_hash": "c25f9de568fe",
+  "reviewed_hash": "db41efbfac70",
   "symbols": {
     "pick": {
       "purpose": "Return value when it is one of the allowed enum strings, else the fallback.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="c25f9de568fe" review_status="verified">
+<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="db41efbfac70" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,13 +52,13 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 - -> server/shared/app-plugins.ts::resolveAppPlugins (calls, medium)
 - -> server/shared/session-reminders.ts::remindersReady (calls, medium)
 - -> src/constants/section-types.ts::sectionTypeRenders (calls, medium)
-- -> src/lib/public/organizer-api.ts::appBackendFromPage (calls, medium)
+- -> src/lib/public/app-backend-public.ts::appBackendFromPage (calls, medium)
 - -> server/shared/app-backend.ts (imports, medium)
 - -> server/shared/app-identity.ts (imports, medium)
 - -> server/shared/session-reminders.ts (imports, medium)
 - -> src/constants/section-types.ts (imports, medium)
+- -> src/lib/public/app-backend-public.ts (imports, medium)
 - -> src/lib/public/app-plugins.ts (imports, medium)
-- -> src/lib/public/organizer-api.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

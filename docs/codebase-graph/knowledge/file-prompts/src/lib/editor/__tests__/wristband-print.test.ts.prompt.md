@@ -3,7 +3,7 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/lib/public/__tests__/wristband-print.test.ts",
+  "path": "src/lib/editor/__tests__/wristband-print.test.ts",
   "purpose": "Verify the printed address rules, the printer CSV, file names and the QR print sheet.",
   "confidence": "verified",
   "symbols": {},
@@ -13,12 +13,12 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/wristband-print.test.ts" language="ts" template="light">
+<file_context path="src/lib/editor/__tests__/wristband-print.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- src/lib/editor/wristband-print.ts
 - src/lib/public/wristband-id.ts
-- src/lib/public/wristband-print.ts
 <!-- AUTO:END covers -->
 </covers>
 

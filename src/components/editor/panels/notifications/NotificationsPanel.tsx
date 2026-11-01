@@ -48,7 +48,7 @@ import {
   type OrganizerSession,
   type WristbandCode,
 } from "@/lib/public/organizer-api";
-import { batchFileName, buildCodesCsv, buildPrintSheetHtml, parsePrintBaseUrl } from "@/lib/public/wristband-print";
+import { batchFileName, buildCodesCsv, buildPrintSheetHtml, parsePrintBaseUrl } from "@/lib/editor/wristband-print";
 import { isVapidPublicKey, resolveAppBackendConfig } from "@shared/app-backend";
 import { Compose, History, Subscribers, forgetLegacyTrustedOrigins, resolveSendTarget, subscribersSummary, useAnnouncements } from "./Announcements";
 import type { Page } from "@/types";

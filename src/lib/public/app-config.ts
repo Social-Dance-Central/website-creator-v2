@@ -15,7 +15,7 @@
 
 import { enabledPlugins, resolveAppPlugins } from "@/lib/public/app-plugins";
 import { sectionTypeRenders } from "@/constants/section-types";
-import { appBackendFromPage, type AppBackendPublic } from "@/lib/public/organizer-api";
+import { appBackendFromPage, type AppBackendPublic } from "@/lib/public/app-backend-public";
 import { isVapidPublicKey } from "@shared/app-backend";
 import { resolveAppIdentity } from "@shared/app-identity";
 import { remindersReady } from "@shared/session-reminders";

@@ -17,7 +17,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { applicationServerKey, createAttendeeApi, type AttendeeApi } from "@/lib/public/attendee-api";
 import { readStorageString, removeStorageItem, writeStorageString } from "@/lib/storage";
-import type { AppBackendPublic } from "@/lib/public/organizer-api";
+import type { AppBackendPublic } from "@/lib/public/app-backend-public";
 
 export const NOTIFICATION_BANNER_DONE_KEY = "notification-banner-done";
 export const NOTIFICATION_OPTED_OUT_KEY = "notification-opted-out";

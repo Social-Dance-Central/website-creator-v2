@@ -72,6 +72,7 @@ Entries are filesystem paths interpreted relative to the project root. A browser
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/worker/config/__tests__/export-shared-allowlist.test.ts
 - server/worker/services/__tests__/file-collector.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

@@ -11,10 +11,10 @@
  * QR codes use error correction level Q (about 25% of the code can be damaged)
  * because wristbands bend and scuff, with the standard 4-module quiet zone.
  * The QR encoder (`uqr`) is loaded lazily: only this tab ever needs it.
- * Export-safe.
+ * Editor-only (not shipped in the export; `uqr` is a root dependency only).
  */
 import { escapeHtml } from "@shared/html-escape";
-import { wristbandQrText } from "./wristband-id";
+import { wristbandQrText } from "@/lib/public/wristband-id";
 
 export interface PrintableCode {
   id: string;

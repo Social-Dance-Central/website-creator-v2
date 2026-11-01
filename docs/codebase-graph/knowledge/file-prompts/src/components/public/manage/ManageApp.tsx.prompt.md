@@ -82,8 +82,8 @@ Renders 'Loading…' until mounted so the prerendered /manage shell hydrates cle
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/manage/QrScannerView.tsx::QrScannerView (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
+- -> src/lib/public/app-backend-public.ts::appBackendFromPage (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
-- -> src/lib/public/organizer-api.ts::appBackendFromPage (calls, medium)
 - -> src/lib/public/organizer-api.ts::createOrganizerApi (calls, medium)
 - -> src/lib/public/theme-vars.ts::buildThemeVars (calls, medium)
 - -> src/lib/public/wristband-id.ts::parseWristbandScan (calls, medium)

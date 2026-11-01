@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/notifications/NotificationsPanel.tsx",
   "purpose": "Render the app-mode Notifications tab: Notifications and QR code wristbands plugin header switches, festival sign-in, the QR address field, and wristband code lists (generate, CSV, print sheet, delete).",
   "confidence": "verified",
-  "reviewed_hash": "f18176fc531b",
+  "reviewed_hash": "e54efeec763c",
   "symbols": {
     "CodeLists": {
       "purpose": "Generate batches into wristband_codes and offer CSV / print sheet / delete per batch, with attached counts.",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="f18176fc531b" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="e54efeec763c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -94,12 +94,12 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 - -> src/components/ui/alert-dialog.tsx::AlertDialogTitle (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
+- -> src/lib/editor/wristband-print.ts::batchFileName (calls, medium)
+- -> src/lib/editor/wristband-print.ts::buildCodesCsv (calls, medium)
+- -> src/lib/editor/wristband-print.ts::buildPrintSheetHtml (calls, medium)
+- -> src/lib/editor/wristband-print.ts::parsePrintBaseUrl (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/lib/public/organizer-api.ts::createOrganizerApi (calls, medium)
-- -> src/lib/public/wristband-print.ts::batchFileName (calls, medium)
-- -> src/lib/public/wristband-print.ts::buildCodesCsv (calls, medium)
-- -> src/lib/public/wristband-print.ts::buildPrintSheetHtml (calls, medium)
-- -> src/lib/public/wristband-print.ts::parsePrintBaseUrl (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> server/shared/app-backend.ts (imports, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
@@ -109,7 +109,7 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 - -> src/components/ui/alert-dialog.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
-- -> src/lib/public/app-plugins.ts (imports, medium)
+- -> src/lib/editor/wristband-print.ts (imports, medium)
 - …and 4 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
