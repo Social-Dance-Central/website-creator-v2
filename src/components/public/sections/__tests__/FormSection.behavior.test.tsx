@@ -292,6 +292,32 @@ describe("FormSection — failed submission", () => {
     expect(await screen.findByText("Network error. Please try again.")).toBeTruthy();
   });
 
+  it("ends a request that never answers with a translated timeout message after ~20 s", async () => {
+    vi.useFakeTimers();
+    // A fetch that only settles when its signal aborts (a stalled mobile connection).
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) => new Promise((_resolve, reject) => {
+      init?.signal?.addEventListener("abort", () => { reject(new DOMException("aborted", "AbortError")); });
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <PublicLanguageProvider value="es">
+        <FormSection
+          fields={[{ id: "name", label: "Name", type: "text", required: true }]}
+          spamProtection={{ enableHoneypot: false, enableTimeCheck: false }}
+        />
+      </PublicLanguageProvider>,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText("Name"), { target: { value: "Hana" } });
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(19_000); });
+    expect(screen.queryByText(/ha tardado demasiado/)).toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(1_500); });
+    expect(screen.getByText(/ha tardado demasiado/)).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("shows a submission failure message when the server returns a non-ok response", async () => {
     vi.stubGlobal(
       "fetch",

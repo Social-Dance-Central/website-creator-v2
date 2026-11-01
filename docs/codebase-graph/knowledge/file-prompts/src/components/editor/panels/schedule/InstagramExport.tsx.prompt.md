@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/InstagramExport.tsx",
   "purpose": "Body of the Schedule tab's Instagram export group: background upload (export_background), Story/Post format, per-day chips, create (lazy-imported renderer), thumbnails with download / share and Download all.",
   "confidence": "heuristic",
-  "reviewed_hash": "6523f3039df5",
+  "reviewed_hash": "5336fc0d887d",
   "symbols": {
     "InstagramExport": {
       "purpose": "Controls and results for the per-day Instagram images; clears results when background, format or days change.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/InstagramExport.tsx" language="tsx" blast_radius="medium" current_hash="6523f3039df5" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/InstagramExport.tsx" language="tsx" blast_radius="medium" current_hash="5336fc0d887d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,6 +47,7 @@ Layout (2026-10-29): FieldRow "Layout" with Stock/Custom status (`[data-export-l
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/editor/shared/ToggleChip.tsx::ToggleChip (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/lib/editor/poster-layout.ts::parsePosterLayout (calls, medium)
@@ -57,6 +58,7 @@ Layout (2026-10-29): FieldRow "Layout" with Stock/Custom status (`[data-export-l
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/editor/shared/ToggleChip.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/lib/editor/poster-layout.ts (imports, medium)

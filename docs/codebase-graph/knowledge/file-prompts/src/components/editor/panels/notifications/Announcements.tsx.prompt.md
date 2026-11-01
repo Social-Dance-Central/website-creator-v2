@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/notifications/Announcements.tsx",
   "purpose": "Announcement composer of the Notifications tab (BCR admin-page port) as PanelGroup bodies for NotificationsPanel: Subscribers (count + stale prune through the published app), Compose (send now via the app's dispatch route, or schedule) and History (delivery counts, delete scheduled rows), sharing one useAnnouncements state.",
   "confidence": "verified",
-  "reviewed_hash": "c32931792fd7",
+  "reviewed_hash": "961d5d1e1c06",
   "symbols": {
     "assertSafeOrigin": {
       "purpose": "Re-checks the origin with parsePublishedAppUrl right before the access token is read; throws otherwise.",
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="c32931792fd7" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="961d5d1e1c06" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -83,6 +83,7 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 - [fn] useUnsetTargetMessage — Admin hint (set it in Admin → App backend) or, for non-admin organizers, 'ask an SDC admin' sentence when no published app address is set. [verified]
 - [fn] SendTargetNotice — Shows the unset-address sentence under Subscribers / Send now; nothing when the target is ready. [verified]
 - [fn] describeError (exported) — The one message for a failed organizer / app call: the error's own message, else a translated fallback (default 'Something went wrong.'). [verified]
+- [fn] formatDate — A timestamp as a short date and time in the editor language (toasts and the history list). [docstring]
 - [fn] toLocalInput — Date → datetime-local value. [verified]
 - [fn] dispatchNow — POST the app's dispatch route with the organizer bearer. [verified]
 - [fn] useAnnouncements (exported) — Stats + history loaded once per signed-in client, with reload and a history setter. [verified]
@@ -103,6 +104,8 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
+- -> src/lib/storage.ts::removeStorageItemsWithPrefix (calls, medium)
+- -> src/lib/utils.ts::pad2 (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> server/shared/app-backend.ts (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
@@ -113,6 +116,8 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
+- -> src/lib/storage.ts (imports, medium)
+- -> src/lib/utils.ts (imports, medium)
 - -> src/store/auth-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

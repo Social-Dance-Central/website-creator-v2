@@ -6,7 +6,7 @@
   "path": "src/lib/public/app-backend-client.ts",
   "purpose": "Shared transport of the published app's two festival-backend clients (organizer-api, attendee-api): timed anon-key fetch, body reading, GoTrue token-answer parser, refresh-answer classification (revoked vs transient), single-flight helper, stored-session codec and the 60 s refresh-skew check.",
   "confidence": "heuristic",
-  "reviewed_hash": "6e7a20b56b08",
+  "reviewed_hash": "b8f241d470e7",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/app-backend-client.ts" language="ts" blast_radius="medium" current_hash="6e7a20b56b08" review_status="verified">
+<file_context path="src/lib/public/app-backend-client.ts" language="ts" blast_radius="medium" current_hash="b8f241d470e7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,10 +38,13 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/timeout-signal.ts (calls, medium)
+- -> src/lib/public/timeout-signal.ts::timeoutSignal (calls, medium)
 - -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> src/lib/storage.ts::removeStorageItem (calls, medium)
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
 - -> src/lib/public/app-backend-public.ts (imports, medium)
+- -> src/lib/public/timeout-signal.ts (imports, medium)
 - -> src/lib/storage.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

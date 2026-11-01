@@ -6,7 +6,7 @@
   "path": "server/shared/plain-text.ts",
   "purpose": "toPlainText: strip HTML tags and inline markdown (and a few entities) down to plain text; shared by the public renderers (re-exported from rich-text.ts) and the app identity.",
   "confidence": "verified",
-  "reviewed_hash": "f98e612b31e6",
+  "reviewed_hash": "6e882d4ca65f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/plain-text.ts" language="ts" blast_radius="high" current_hash="f98e612b31e6" review_status="verified">
+<file_context path="server/shared/plain-text.ts" language="ts" blast_radius="high" current_hash="6e882d4ca65f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -23,6 +23,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] decodeEntities (exported) — Decode the handful of HTML entities that can appear in plain-text fields (captions, alt text, JSON-LD text) — the v1 editor stored such fields HTML-escaped, and React renders them as plain text without decoding. [docstring]
 - [fn] toPlainText (exported) — Strip HTML tags and inline markdown down to plain text. [docstring]
 <!-- AUTO:END owns -->
 </owns>
@@ -43,10 +44,15 @@
 - <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
 - <- src/components/public/hero/layouts/StackedLayout.tsx::StackedLayout (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
+- <- src/components/public/sections/EnhancedGallerySection.tsx::EnhancedGallerySection (calls, medium)
+- <- src/components/public/sections/ImageSection.tsx::ImageSection (calls, medium)
+- <- src/components/public/sections/VideoSection.tsx::VideoSection (calls, medium)
 - <- src/lib/public/rich-text.ts::hasPlainText (calls, medium)
 - <- src/lib/public/schema-org.ts::buildSchemaOrgSchemas (calls, medium)
+- <- src/lib/public/schema-org.ts::stripHtmlTags (calls, medium)
 - <- src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
 - <- server/shared/app-identity.ts (imports, medium)
+- <- src/lib/public/decode-entities.ts (imports, medium)
 - <- src/lib/public/rich-text.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/TeamsEditor.tsx",
   "purpose": "Sections-tab body for a Teams section: toggle listing each team's sessions; teams themselves are edited in the Schedule tab.",
   "confidence": "heuristic",
-  "reviewed_hash": "d632376da7ff",
+  "reviewed_hash": "1e714f39a78c",
   "symbols": {
     "TeamsEditor": {
       "purpose": "Show the show_sessions switch and a link to the Schedule tab.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/TeamsEditor.tsx" language="tsx" blast_radius="medium" current_hash="d632376da7ff" review_status="verified">
+<file_context path="src/components/editor/section-editors/TeamsEditor.tsx" language="tsx" blast_radius="medium" current_hash="1e714f39a78c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,9 +35,11 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/store/ui-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->

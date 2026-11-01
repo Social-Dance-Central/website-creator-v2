@@ -198,6 +198,36 @@ export default tseslint.config(
       "no-restricted-imports": ["error", { patterns: [...SHARED_IMPORT_PATTERNS] }],
     },
   },
+  // ── Browser storage goes through src/lib/storage.ts ──────────────────────────
+  // Bare localStorage/sessionStorage throws in Safari private mode / blocked-storage
+  // contexts and each caller used to re-invent the try/catch. Use browserStorage(),
+  // browserSessionStorage(), readStorageString/Result, writeStorageString,
+  // removeStorageItem, removeStorageItemsWithPrefix, getStorageItem/setStorageItem.
+  // Only the helper itself and tests (which stub storage) may touch the globals.
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: [
+      "src/lib/storage.ts",
+      "src/test/**",
+      "**/__tests__/**",
+      "**/*.test.{ts,tsx}",
+      "**/*.spec.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        { name: "localStorage", message: "Use the guarded helpers in @/lib/storage (browserStorage, readStorageString, writeStorageString, ...)." },
+        { name: "sessionStorage", message: "Use browserSessionStorage() and the guarded helpers in @/lib/storage." },
+      ],
+      "no-restricted-properties": [
+        "error",
+        ...["window", "globalThis", "self"].flatMap((object) => [
+          { object, property: "localStorage", message: "Use the guarded helpers in @/lib/storage." },
+          { object, property: "sessionStorage", message: "Use browserSessionStorage() and the guarded helpers in @/lib/storage." },
+        ]),
+      ],
+    },
+  },
   // ── Module boundaries (B): public/exported zones stay export-safe ─────────────
   // Tests are excluded (like the token blocks above): they legitimately import the
   // editor-side adapters to assert round-trips.

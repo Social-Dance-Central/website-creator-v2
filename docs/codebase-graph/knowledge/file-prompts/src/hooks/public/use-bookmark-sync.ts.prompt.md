@@ -6,12 +6,8 @@
   "path": "src/hooks/public/use-bookmark-sync.ts",
   "purpose": "Mirrors device bookmarks to the festival project while reminders are live: full sync on start/enable, debounced after changes, cleared on disable.",
   "confidence": "docstring",
-  "reviewed_hash": "fbc3ed50f790",
+  "reviewed_hash": "dc7fda03e83c",
   "symbols": {
-    "localStorageOrNull": {
-      "purpose": "localStorage, or null where reading it throws (private mode, SSR).",
-      "confidence": "verified"
-    },
     "useBookmarkSync": {
       "purpose": "Runs reconcileBookmarks when `active` turns on and after bookmark-change/storage/online events; clears the remote copy on an active→inactive switch.",
       "confidence": "verified"
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-bookmark-sync.ts" language="ts" blast_radius="medium" current_hash="fbc3ed50f790" review_status="verified">
+<file_context path="src/hooks/public/use-bookmark-sync.ts" language="ts" blast_radius="medium" current_hash="dc7fda03e83c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,7 +29,6 @@ Mounted by AppNotifications with the SAME attendee client as usePushNotification
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] localStorageOrNull — localStorage, or null where reading it throws (private mode, SSR). [verified]
 - [fn] useBookmarkSync (exported) — Runs reconcileBookmarks when `active` turns on and after bookmark-change/storage/online events; clears the remote copy on an active→inactive switch. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -42,7 +37,9 @@ Mounted by AppNotifications with the SAME attendee client as usePushNotification
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/public/bookmark-sync.ts::collectLocalBookmarkKeys (calls, medium)
 - -> src/lib/public/bookmark-sync.ts::reconcileBookmarks (calls, medium)
+- -> src/lib/storage.ts::browserStorage (calls, medium)
 - -> src/lib/public/bookmark-sync.ts (imports, medium)
+- -> src/lib/storage.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -75,6 +72,7 @@ Mounted by AppNotifications with the SAME attendee client as usePushNotification
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/notifications/__tests__/AppNotifications.test.tsx
 - src/hooks/public/__tests__/use-bookmark-sync.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

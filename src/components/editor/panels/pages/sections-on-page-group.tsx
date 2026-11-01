@@ -15,6 +15,7 @@ import { getSectionTileClass } from "@/components/editor/panels/sectionVisual";
 import { assignedSectionsSummary } from "@/lib/editor/panel-summaries";
 import { useUIStore } from "@/store";
 import type { Section } from "@/types";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 export function buildSectionsOnPageGroup(attachedContent: Section[]) {
   const t = i18nextEditor.t.bind(i18nextEditor);
@@ -25,9 +26,9 @@ export function buildSectionsOnPageGroup(attachedContent: Section[]) {
       summary={assignedSectionsSummary(attachedContent.length)}
     >
       {attachedContent.length === 0 ? (
-        <p className="text-[11.5px] text-chrome-ink-3">
+        <PanelNote>
           {t("No sections assigned yet. Add or assign sections to this page from the Sections tab.")}
-        </p>
+        </PanelNote>
       ) : (
         <div className="flex flex-col gap-1">
           {attachedContent.map((s) => {

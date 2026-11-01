@@ -9,6 +9,7 @@ import { PublicLanguageProvider } from "@/components/public/PublicLanguageContex
 import { SiteNavigateProvider } from "@/components/public/SiteNavigateContext";
 import { AppFooter } from "@/components/public/AppFooter";
 import { AppFooterSlotProvider } from "@/components/public/app-footer-slot";
+import { BOOKMARK_SYNC_DEBOUNCE_MS } from "@/hooks/public/use-bookmark-sync";
 import type { Page } from "@/types";
 import type * as PushModule from "@/hooks/public/use-push-notifications";
 import type { PushNotifications } from "@/hooks/public/use-push-notifications";
@@ -227,6 +228,8 @@ describe("NotificationPopup", () => {
   });
 
   it("mirrors bookmarks for session reminders only while reminders are published and the subscription is registered", async () => {
+    // Fake timers: the "nothing is sent" window below is the real debounce, advanced in fake time.
+    vi.useFakeTimers();
     localStorage.setItem("schedule-bookmarks:sec", JSON.stringify(["s1"]));
     const requests: string[] = [];
     vi.stubGlobal("fetch", vi.fn(async (input: string, init?: RequestInit) => {
@@ -245,9 +248,11 @@ describe("NotificationPopup", () => {
       const { rerender } = render(view(false));
       pushState.current = push({ state: "granted", shouldPrompt: false, registered: false });
       rerender(view(true));
-      await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(BOOKMARK_SYNC_DEBOUNCE_MS * 2); });
       expect(requests).toEqual([]);
 
+      // waitFor polls on real timers.
+      vi.useRealTimers();
       pushState.current = push({ state: "granted", shouldPrompt: false, registered: true });
       rerender(view(true));
       await waitFor(() => { expect(requests).toContain("POST /rest/v1/bookmarks"); });

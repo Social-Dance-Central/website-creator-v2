@@ -17,6 +17,7 @@
 import { env } from "../config/env.js";
 import { getServiceRoleClient } from "./supabase.js";
 import { checkQueueConnection, isQueueConfigured } from "./job-queue.js";
+import { withDeadline } from "../../shared/deadline.js";
 import { checkR2Connection, isR2MediaConfigured } from "../../shared/r2-media.js";
 
 /** Per-probe timeout. Kept short so /readiness stays responsive under a stall. */
@@ -35,26 +36,6 @@ export interface CheckResult {
 export interface ReadinessResult {
   ready: boolean;
   checks: CheckResult[];
-}
-
-/** Reject and cancel the transport if `p` doesn't settle within `ms`. */
-function withTimeout<T>(p: Promise<T>, ms: number, controller: AbortController): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => {
-      reject(new Error(`timed out after ${String(ms)}ms`));
-      controller.abort();
-    }, ms);
-    p.then(
-      (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      (err: unknown) => {
-        clearTimeout(timer);
-        reject(err instanceof Error ? err : new Error(String(err)));
-      },
-    );
-  });
 }
 
 /** Live PostgREST round-trip using the service-role client. */
@@ -81,7 +62,11 @@ function runProbe(probe: ProbeSpec): Promise<void> {
 
   const controller = new AbortController();
   const work = Promise.resolve().then(() => probe.run(controller.signal));
-  const result = withTimeout(work, PROBE_TIMEOUT_MS, controller);
+  // Reject and cancel the transport if the probe does not settle in time.
+  const result = withDeadline(work, PROBE_TIMEOUT_MS, "probe", {
+    message: `timed out after ${String(PROBE_TIMEOUT_MS)}ms`,
+    onTimeout: () => { controller.abort(); },
+  });
   activeProbes.set(probe.name, result);
   const cleanup = () => { activeProbes.delete(probe.name); };
   void work.then(cleanup, cleanup);

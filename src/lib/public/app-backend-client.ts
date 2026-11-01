@@ -15,6 +15,7 @@
 
 import type { AppBackendPublic } from "./app-backend-public";
 import { readStorageString, removeStorageItem, writeStorageString, type StorageLike } from "../storage";
+import { timeoutSignal } from "./timeout-signal";
 
 export type { AppBackendPublic };
 
@@ -71,13 +72,19 @@ export function createBackendCall(
   return async (path, init = {}) => {
     const headers: Record<string, string> = { apikey: backend.anonKey, Accept: "application/json", ...init.headers };
     if (init.body !== undefined && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
-    let res: Response;
+    // The timer covers the body read too, and is cleared once the call is done.
+    const timeout = timeoutSignal(BACKEND_TIMEOUT_MS);
     try {
-      res = await doFetch(backend.url + path, { method: init.method, body: init.body, headers, signal: AbortSignal.timeout(BACKEND_TIMEOUT_MS) });
-    } catch {
-      throw networkError();
+      let res: Response;
+      try {
+        res = await doFetch(backend.url + path, { method: init.method, body: init.body, headers, signal: timeout.signal });
+      } catch {
+        throw networkError();
+      }
+      return { status: res.status, body: await readBody(res), headers: res.headers };
+    } finally {
+      timeout.clear();
     }
-    return { status: res.status, body: await readBody(res), headers: res.headers };
   };
 }
 

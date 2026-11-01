@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ShareScheduleDialog.tsx",
   "purpose": "My schedule plugin dialog: visitor name and (when the schedule has teams, i.e. Teams & scores on) team picker, both remembered in localStorage; create the story image, then share via the Web Share API (Instagram → Story) or download; resized CDN backdrop, error detail shown, Download hidden in an installed iOS app (where it would trap the visitor).",
   "confidence": "verified",
-  "reviewed_hash": "fbf66ae88b3c",
+  "reviewed_hash": "0ee0d947331e",
   "symbols": {
     "describeError": {
       "purpose": "Short error detail (DOMException name + message) for the error line.",
@@ -24,10 +24,6 @@
       "purpose": "Themed, scrollable dialog: name field, team radio chips (only with teams), Create image → preview, Share (when navigator.canShare files) and Download.",
       "confidence": "verified"
     },
-    "slug": {
-      "purpose": "Filename-safe slug of the visitor name for the PNG download.",
-      "confidence": "verified"
-    },
     "store": {
       "purpose": "Remember a value in localStorage, ignoring storage failures.",
       "confidence": "verified"
@@ -39,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ShareScheduleDialog.tsx" language="tsx" blast_radius="medium" current_hash="fbf66ae88b3c" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ShareScheduleDialog.tsx" language="tsx" blast_radius="medium" current_hash="0ee0d947331e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,7 +48,6 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] readStored — Read a remembered localStorage value (empty on failure). [verified]
 - [fn] store — Remember a value in localStorage, ignoring storage failures. [verified]
-- [fn] slug — Filename-safe slug of the visitor name for the PNG download. [verified]
 - [fn] isStandaloneIos — True in an installed (home-screen) iOS app, where <a download> opens the file over the app with no way back. [verified]
 - [fn] describeError — Short error detail (DOMException name + message) for the error line. [verified]
 - [fn] ShareScheduleDialog (exported) — Themed, scrollable dialog: name field, team radio chips (only with teams), Create image → preview, Share (when navigator.canShare files) and Download. [verified]
@@ -77,6 +72,7 @@
 - -> src/lib/public/schedule-share-image.ts::storyTitle (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/lib/public/ui-strings.ts::tf (calls, medium)
+- -> src/lib/slug.ts::slugifyAscii (calls, medium)
 - -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
@@ -90,6 +86,7 @@
 - -> src/lib/public/schedule-share-image.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
+- -> src/lib/slug.ts (imports, medium)
 - -> src/lib/storage.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->

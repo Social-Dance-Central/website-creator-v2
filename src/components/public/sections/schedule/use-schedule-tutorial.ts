@@ -7,17 +7,16 @@
  */
 import { useEffect, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
 import { SCHEDULE_TUTORIAL_KEY } from "./ScheduleTutorial";
+import { readStorageResult, writeStorageString } from "@/lib/storage";
 
 /** Set when the dismissal could not be stored (private mode): don't nag again this session. */
 let tutorialDismissedInSession = false;
 
 function tutorialSeen(): boolean {
   if (tutorialDismissedInSession) return true;
-  try {
-    return localStorage.getItem(SCHEDULE_TUTORIAL_KEY) !== null;
-  } catch {
-    return true;
-  }
+  // Unusable storage (private mode, blocked) counts as seen: never nag a visitor we cannot remember.
+  const stored = readStorageResult(SCHEDULE_TUTORIAL_KEY);
+  return !stored.ok || stored.value !== null;
 }
 
 /** Resolves the popup container (the page's themed root) from `rootRef` right before opening. */
@@ -34,11 +33,7 @@ export function useScheduleTutorial(
   }, [enabled, rootRef, setPopupContainer]);
   const closeTutorial = () => {
     setTutorialOpen(false);
-    try {
-      localStorage.setItem(SCHEDULE_TUTORIAL_KEY, "1");
-    } catch {
-      tutorialDismissedInSession = true;
-    }
+    if (!writeStorageString(SCHEDULE_TUTORIAL_KEY, "1")) tutorialDismissedInSession = true;
   };
   return { tutorialOpen, closeTutorial };
 }

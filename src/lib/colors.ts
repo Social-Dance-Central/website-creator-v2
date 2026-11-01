@@ -6,8 +6,7 @@
  * the `ColorField` control for the UI) rather than re-implementing hex/HSL parsing.
  */
 
-/** Strict hex color: 3/4/6/8 hex digits after `#`. */
-const HEX_COLOR_PATTERN = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+import { HEX_COLOR_PATTERN } from "@shared/css-color";
 
 /** Named CSS color: letters only — this shape already excludes `;{}()`. */
 const NAMED_COLOR_PATTERN = /^[a-z]+$/i;

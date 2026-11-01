@@ -1,6 +1,7 @@
 import type { Page, Section } from "@/types";
 import { logger } from "@/lib/logger";
 import { MAX_BACKUPS_PER_PAGE } from "@/constants/limits";
+import { readStorageString, removeStorageItem, writeStorageString } from "@/lib/storage";
 
 export interface BackupEntry {
   id: string;
@@ -47,12 +48,8 @@ function getIndexKey(pageId: string): string {
 }
 
 function getCurrentIndex(pageId: string): number {
-  try {
-    const indexStr = localStorage.getItem(getIndexKey(pageId));
-    return indexStr ? parseInt(indexStr, 10) : 0;
-  } catch {
-    return 0;
-  }
+  const indexStr = readStorageString(getIndexKey(pageId));
+  return indexStr ? parseInt(indexStr, 10) : 0;
 }
 
 export function saveBackup(pageId: string, page: Page): BackupEntry | null {
@@ -77,8 +74,13 @@ export function saveBackup(pageId: string, page: Page): BackupEntry | null {
       page: clonedPage,
     };
 
-    localStorage.setItem(getBackupKey(pageId, nextIndex), JSON.stringify(backup));
-    localStorage.setItem(getIndexKey(pageId), String(nextIndex));
+    const stored =
+      writeStorageString(getBackupKey(pageId, nextIndex), JSON.stringify(backup))
+      && writeStorageString(getIndexKey(pageId), String(nextIndex));
+    if (!stored) {
+      logger.warn("Failed to save backup", { error: "storage unavailable or full" });
+      return null;
+    }
 
     return backup;
   } catch (error) {
@@ -93,7 +95,7 @@ export function getLatestBackup(pageId: string): BackupEntry | null {
 
     for (let i = 0; i < MAX_BACKUPS_PER_PAGE; i++) {
       const checkIndex = (currentIndex - i + MAX_BACKUPS_PER_PAGE) % MAX_BACKUPS_PER_PAGE;
-      const data = localStorage.getItem(getBackupKey(pageId, checkIndex));
+      const data = readStorageString(getBackupKey(pageId, checkIndex));
 
       if (data) {
         const backup = JSON.parse(data) as StoredBackup;
@@ -113,7 +115,7 @@ export function getAllBackups(pageId: string): BackupEntry[] {
 
   try {
     for (let i = 0; i < MAX_BACKUPS_PER_PAGE; i++) {
-      const data = localStorage.getItem(getBackupKey(pageId, i));
+      const data = readStorageString(getBackupKey(pageId, i));
       if (data) {
         const backup = JSON.parse(data) as StoredBackup;
         if (backup.pageId === pageId) backups.push(normalizeBackup(backup));
@@ -128,14 +130,11 @@ export function getAllBackups(pageId: string): BackupEntry[] {
 }
 
 export function clearBackups(pageId: string): void {
-  try {
-    for (let i = 0; i < MAX_BACKUPS_PER_PAGE; i++) {
-      localStorage.removeItem(getBackupKey(pageId, i));
-    }
-    localStorage.removeItem(getIndexKey(pageId));
-  } catch {
-    // Best effort
+  // Best effort: removeStorageItem swallows storage errors.
+  for (let i = 0; i < MAX_BACKUPS_PER_PAGE; i++) {
+    removeStorageItem(getBackupKey(pageId, i));
   }
+  removeStorageItem(getIndexKey(pageId));
 }
 
 export function isBackupNewer(backup: BackupEntry, compareTime: string | null): boolean {

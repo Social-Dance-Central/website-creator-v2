@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/ScheduleEditor.tsx",
   "purpose": "Sections-tab body for a Schedule section: summary counts and a link to the Schedule tab, where the schedule is edited.",
   "confidence": "heuristic",
-  "reviewed_hash": "44358577e69a",
+  "reviewed_hash": "76d55a5c8e09",
   "symbols": {
     "ScheduleEditor": {
       "purpose": "Show day/room/session counts and open the Schedule tab.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ScheduleEditor.tsx" language="tsx" blast_radius="medium" current_hash="44358577e69a" review_status="verified">
+<file_context path="src/components/editor/section-editors/ScheduleEditor.tsx" language="tsx" blast_radius="medium" current_hash="76d55a5c8e09" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,9 +34,11 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::readScheduleContent (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/lib/editor/schedule-editing.ts (imports, medium)
 - -> src/store/ui-store.ts (imports, medium)

@@ -34,9 +34,9 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/plain-text.ts::decodeEntities (calls, medium)
 - -> src/components/public/CdnPicture.tsx::CdnPicture (calls, medium)
 - -> src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
-- -> src/lib/public/decode-entities.ts::decodeEntities (calls, medium)
 - -> src/components/public/CdnPicture.tsx (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
 - -> src/lib/public/decode-entities.ts (imports, medium)

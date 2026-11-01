@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/SchedulePanel.tsx",
   "purpose": "Editor Schedule tab (app mode): edit the page's Schedule section — sessions (master/detail), days, rooms, categories, teams with points (Teams & scores plugin only, with Publish scores), artist photos, display options (bookmarks switch only with the My schedule plugin) and the Instagram export (per-day timetable images).",
   "confidence": "verified",
-  "reviewed_hash": "dd3a6e99074e",
+  "reviewed_hash": "c2617c34578c",
   "symbols": {
     "createSchedulePage": {
       "purpose": "Add a 'Schedule' page node with a free slug plus a schedule section (starter content) under it, and preview it.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="dd3a6e99074e" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="c2617c34578c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -58,6 +58,7 @@ Instagram export group also reads `export_layout` (object) and passes `exportLay
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/editor/shared/PanelSection.tsx::EmptyState (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/hooks/editor/use-publish-scores.ts::usePublishScores (calls, medium)
@@ -80,12 +81,11 @@ Instagram export group also reads `export_layout` (object) and passes `exportLay
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelList.tsx (imports, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/editor/shared/PanelSection.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/hooks/editor/use-publish-scores.ts (imports, medium)
-- -> src/lib/editor/schedule-editing.ts (imports, medium)
-- -> src/lib/page-nodes.ts (imports, medium)
-- …and 5 more — query the graph parts for the full list
+- …and 7 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

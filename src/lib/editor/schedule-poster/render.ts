@@ -19,6 +19,7 @@ import {
 } from "@/lib/public/schedule-canvas";
 import { DEFAULT_POSTER_LAYOUT, type PosterLayout } from "../poster-layout";
 import { googleFontsHref, sanitizeFontFamily } from "@/lib/public/google-fonts";
+import { slugifyAscii } from "@/lib/slug";
 import type { PublicSchedule, PublicScheduleCategory } from "@/lib/public/schedule";
 import { POSTER_SIZES, type PosterFormat, type PosterImageKey, type PosterInput } from "./model";
 import { layoutDayPoster } from "./fit";
@@ -75,10 +76,6 @@ export interface PosterImage {
   height: number;
 }
 
-function slugOf(label: string): string {
-  return label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "day";
-}
-
 /** Render every selected day (and page) to PNG, drawing in the preview's document so its web fonts are used. */
 export async function renderDayPosters(options: RenderPostersOptions): Promise<PosterImage[]> {
   const { schedule, root, format } = options;
@@ -123,7 +120,7 @@ export async function renderDayPosters(options: RenderPostersOptions): Promise<P
       out.push({
         dayId: day.id,
         label: page.label,
-        slug: slugOf(page.count > 1 ? `${day.label} ${String(page.index + 1)} of ${String(page.count)}` : day.label),
+        slug: slugifyAscii(page.count > 1 ? `${day.label} ${String(page.index + 1)} of ${String(page.count)}` : day.label, "day"),
         blob,
         width: size.width,
         height: size.height,

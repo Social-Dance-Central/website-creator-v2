@@ -15,6 +15,7 @@ import { teamColor } from "@/lib/public/festival-style";
 import { cdnImage } from "@/lib/public/image-cdn";
 import { cn } from "@/lib/utils";
 import { readStorageString, writeStorageString } from "@/lib/storage";
+import { slugifyAscii } from "@/lib/slug";
 import { Download, Share2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -40,10 +41,6 @@ function readStored(key: string): string {
 /** Storage unavailable: just not remembered. */
 function store(key: string, value: string) {
   writeStorageString(key, value);
-}
-
-function slug(s: string): string {
-  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "my";
 }
 
 /** The backdrop is cover-cropped to 1080×1920: a resized variant loads in time on a phone where the original wouldn't. */
@@ -131,7 +128,7 @@ export default function ShareScheduleDialog({
         background: cdnImage(team?.background ?? images?.background ?? "", { width: BACKDROP_WIDTH }) || undefined,
         emblem: team?.emblem,
       });
-      const file = new File([blob], `${slug(name)}-schedule.png`, { type: "image/png" });
+      const file = new File([blob], `${slugifyAscii(name, "my")}-schedule.png`, { type: "image/png" });
       setImage({ file, url: URL.createObjectURL(blob) });
     } catch (err) {
       setError(tf("shareError", lang, { detail: describeError(err) }));

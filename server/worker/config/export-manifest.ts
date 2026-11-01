@@ -64,6 +64,7 @@ export const EXPORT_MANIFEST = {
     "src/lib/colors.ts",
     "src/lib/logger.ts",
     "src/lib/storage.ts",
+    "src/lib/slug.ts",
     "src/lib/cookie-consent.ts",
     "src/lib/meta-pixel.ts",
     "src/lib/google-tags.ts",

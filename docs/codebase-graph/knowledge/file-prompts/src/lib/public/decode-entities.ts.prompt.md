@@ -6,7 +6,7 @@
   "path": "src/lib/public/decode-entities.ts",
   "purpose": "Decode a fixed set of HTML entities in plain-text fields imported from the v1 editor, which stored those fields HTML-escaped.",
   "confidence": "verified",
-  "reviewed_hash": "2f55d2ae07d4",
+  "reviewed_hash": "b1a6a16c146e",
   "symbols": {
     "decodeEntities": {
       "purpose": "replaces &lt; &gt; &quot; &#39; &#x27; &nbsp; &amp; in that order (amp last to prevent double-decode cascades); short-circuits when no '&' present",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/decode-entities.ts" language="ts" blast_radius="medium" current_hash="2f55d2ae07d4" review_status="verified">
+<file_context path="src/lib/public/decode-entities.ts" language="ts" blast_radius="medium" current_hash="b1a6a16c146e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,25 +28,23 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] decodeEntities (exported) — replaces &lt; &gt; &quot; &#39; &#x27; &nbsp; &amp; in that order (amp last to prevent double-decode cascades); short-circuits when no '&' present [verified]
+(none detected)
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/plain-text.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/sections/EnhancedGallerySection.tsx::EnhancedGallerySection (calls, medium)
-- <- src/components/public/sections/ImageSection.tsx::ImageSection (calls, medium)
-- <- src/components/public/sections/VideoSection.tsx::VideoSection (calls, medium)
 - <- src/components/public/sections/EnhancedGallerySection.tsx (imports, medium)
 - <- src/components/public/sections/ImageSection.tsx (imports, medium)
 - <- src/components/public/sections/VideoSection.tsx (imports, medium)
+- <- src/lib/public/schema-org.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

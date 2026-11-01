@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/ScheduleArtistsGroup.tsx",
   "purpose": "Body of the Schedule tab's Artists group: artist list with name, photo, relative Photo size and alias spellings that also match in session artist text. Editor-only.",
   "confidence": "verified",
-  "reviewed_hash": "57fe4804b48f",
+  "reviewed_hash": "1ddfff32dc46",
   "symbols": {
     "ArtistsGroupBody": {
       "purpose": "Artists list editor.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/ScheduleArtistsGroup.tsx" language="tsx" blast_radius="medium" current_hash="57fe4804b48f" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/ScheduleArtistsGroup.tsx" language="tsx" blast_radius="medium" current_hash="1ddfff32dc46" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,6 +41,7 @@
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/editor/shared/InlineTitleInput.tsx::InlineTitleInput (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/editor/panels/schedule/use-schedule-list.ts (imports, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
@@ -48,6 +49,7 @@
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/InlineTitleInput.tsx (imports, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/lib/editor/schedule-editing.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)

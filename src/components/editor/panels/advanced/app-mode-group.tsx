@@ -15,6 +15,7 @@ import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { i18nextEditor } from "@/i18n/i18n";
 import type { Page } from "@/types";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 export function buildAppModeGroup(page: Page, updatePage: (updates: Partial<Page>) => void) {
   const on = page.app_mode === true;
@@ -30,11 +31,11 @@ export function buildAppModeGroup(page: Page, updatePage: (updates: Partial<Page
         label: i18nextEditor.t("Enable app mode"),
       }}
     >
-      <p className="text-sm text-chrome-ink-3">
+      <PanelNote>
         {i18nextEditor.t(
           "Show the site as a phone app: the main page becomes a menu of your pages, and the preview stays in phone view.",
         )}
-      </p>
+      </PanelNote>
       {on && (
         <div className="mt-3">
           <ChromeSwitchRow

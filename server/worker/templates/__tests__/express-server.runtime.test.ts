@@ -177,9 +177,14 @@ async function startSite(options: SiteOptions = {}): Promise<Site> {
     created.push(server);
     return server;
   }) as unknown as typeof http.createServer);
+  // The template arms push-dispatch boot timers (10 s first pass + 60 s interval) that nothing clears.
+  // Fake only those two timer functions while the module evaluates: the timers it creates are then
+  // never scheduled for real, so they cannot fire during a LATER test and hit its stubbed fetch.
+  vi.useFakeTimers({ toFake: ["setTimeout", "setInterval"] });
   try {
     await import(/* @vite-ignore */ serverFile);
   } finally {
+    vi.useRealTimers();
     spy.mockRestore();
   }
   const server = created[0];

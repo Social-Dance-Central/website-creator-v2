@@ -45,7 +45,7 @@ Uses youtube-nocookie.com embed domain (not youtube.com) to avoid "Error 153" pl
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/public/decode-entities.ts::decodeEntities (calls, medium)
+- -> server/shared/plain-text.ts::decodeEntities (calls, medium)
 - -> src/lib/public/decode-entities.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

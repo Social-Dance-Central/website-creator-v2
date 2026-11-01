@@ -4,20 +4,12 @@
 ```json
 {
   "path": "src/lib/storage.ts",
-  "purpose": "The one guarded localStorage helper: browserStorage() (null when storage is missing or throws), raw string read/write, remove, and Zod-validated JSON get/set; every failure degrades to null/false instead of throwing.",
+  "purpose": "Provide safe localStorage wrappers that catch exceptions, parse/validate via Zod, and return null on any failure.",
   "confidence": "verified",
-  "reviewed_hash": "dbd0c61d9cb1",
+  "reviewed_hash": "fb44f5992a42",
   "symbols": {
-    "browserStorage": {
-      "purpose": "localStorage, or null when it does not exist or merely touching it throws (Safari private mode, blocked cookies, SSR)",
-      "confidence": "verified"
-    },
     "getStorageItem": {
       "purpose": "type-safe localStorage getter with Zod schema validation; returns null on missing/invalid/parse-error",
-      "confidence": "verified"
-    },
-    "readStorageString": {
-      "purpose": "raw string stored under a key; null when missing, storage is unavailable or the read throws",
       "confidence": "verified"
     },
     "removeStorageItem": {
@@ -27,10 +19,6 @@
     "setStorageItem": {
       "purpose": "localStorage setter that JSON-serialises value; returns false on QuotaExceeded or Safari private-mode error",
       "confidence": "verified"
-    },
-    "writeStorageString": {
-      "purpose": "store a raw string; false when storage is unavailable or the write throws (quota, private mode)",
-      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -39,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/storage.ts" language="ts" blast_radius="high" current_hash="dbd0c61d9cb1" review_status="verified">
+<file_context path="src/lib/storage.ts" language="ts" blast_radius="high" current_hash="fb44f5992a42" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,9 +36,11 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] browserStorage (exported) — localStorage, or null when it does not exist or merely touching it throws (Safari private mode, blocked cookies, SSR) [verified]
-- [fn] readStorageString (exported) — raw string stored under a key; null when missing, storage is unavailable or the read throws [verified]
-- [fn] writeStorageString (exported) — store a raw string; false when storage is unavailable or the write throws (quota, private mode) [verified]
+- [fn] browserStorage (exported) — `localStorage`, or null when it does not exist or merely touching it throws. [docstring]
+- [fn] browserSessionStorage (exported) — `sessionStorage` (per tab), or null when it does not exist or merely touching it throws. [docstring]
+- [fn] readStorageResult (exported) — A read that tells "nothing stored" (`ok: true`, `value: null`) apart from "storage unusable" (`ok: false`: absent, blocked or the read threw) for callers that must pick a side on failure (a tutorial that must not nag:… [docstring]
+- [fn] readStorageString (exported) — The raw string stored under `key`; null when missing, unavailable or the read throws. [docstring]
+- [fn] writeStorageString (exported) — Store a raw string; false when storage is unavailable or the write throws. [docstring]
 - [fn] removeStorageItem (exported) — localStorage remover that silently swallows Safari private-mode SecurityError [verified]
 - [fn] removeStorageItemsWithPrefix (exported) — Remove every key that starts with `prefix` and return the removed keys. [docstring]
 - [fn] getStorageItem (exported) — type-safe localStorage getter with Zod schema validation; returns null on missing/invalid/parse-error [verified]
@@ -67,6 +57,9 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
+- <- src/components/editor/EditorLayout.tsx::getInitialSidebarSize (calls, medium)
+- <- src/components/editor/panels/notifications/Announcements.tsx::forgetLegacyTrustedOrigins (calls, medium)
 - <- src/components/editor/shared/PanelList.tsx::readStored (calls, medium)
 - <- src/components/editor/shared/PanelList.tsx::writeStored (calls, medium)
 - <- src/components/public/AppInstallBanner.tsx::AppInstallBanner (calls, medium)
@@ -74,6 +67,9 @@
 - <- src/components/public/notifications/NotificationPrompt.tsx::installBannerShowing (calls, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::readStored (calls, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::store (calls, medium)
+- <- src/components/public/sections/schedule/use-schedule-tutorial.ts::tutorialSeen (calls, medium)
+- <- src/components/public/sections/schedule/use-schedule-tutorial.ts::useScheduleTutorial (calls, medium)
+- <- src/hooks/public/use-bookmark-sync.ts::useBookmarkSync (calls, medium)
 - <- src/hooks/public/use-live-scores.ts::readStored (calls, medium)
 - <- src/hooks/public/use-live-scores.ts::useLiveTeams (calls, medium)
 - <- src/hooks/public/use-public-language.ts::getStoredLanguage (calls, medium)
@@ -82,26 +78,26 @@
 - <- src/hooks/public/use-push-notifications.ts::writeFlag (calls, medium)
 - <- src/hooks/public/use-schedule-bookmarks.ts::readBookmarks (calls, medium)
 - <- src/hooks/public/use-schedule-bookmarks.ts::useScheduleBookmarks (calls, medium)
+- <- src/lib/backup.ts::clearBackups (calls, medium)
+- <- src/lib/backup.ts::getAllBackups (calls, medium)
+- <- src/lib/backup.ts::getCurrentIndex (calls, medium)
+- <- src/lib/backup.ts::getLatestBackup (calls, medium)
+- <- src/lib/backup.ts::saveBackup (calls, medium)
 - <- src/lib/cookie-consent.ts::getBannerSeen (calls, medium)
 - <- src/lib/cookie-consent.ts::getCookiePreferences (calls, medium)
 - <- src/lib/cookie-consent.ts::markBannerSeen (calls, medium)
 - <- src/lib/cookie-consent.ts::saveCookiePreferences (calls, medium)
+- <- src/lib/lazy-with-reload.ts::reloadedWithinCooldown (calls, medium)
+- <- src/lib/lazy-with-reload.ts::reloadForFreshChunks (calls, medium)
 - <- src/lib/public/app-backend-client.ts::loadStoredSession (calls, medium)
 - <- src/lib/public/app-backend-client.ts::saveStoredSession (calls, medium)
 - <- src/lib/public/attendee-api.ts::createAttendeeApi (calls, medium)
 - <- src/lib/public/organizer-api.ts::forgetOrganizerSessions (calls, medium)
-- <- src/components/editor/shared/PanelList.tsx (imports, medium)
-- <- src/components/public/AppInstallBanner.tsx (imports, medium)
-- <- src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
-- <- src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
-- <- src/hooks/public/use-live-scores.ts (imports, medium)
-- <- src/hooks/public/use-public-language.ts (imports, medium)
-- <- src/hooks/public/use-push-notifications.ts (imports, medium)
-- <- src/hooks/public/use-schedule-bookmarks.ts (imports, medium)
-- <- src/lib/cookie-consent.ts (imports, medium)
-- <- src/lib/public/app-backend-client.ts (imports, medium)
-- <- src/lib/public/attendee-api.ts (imports, medium)
-- <- src/lib/public/organizer-api.ts (imports, medium)
+- <- src/lib/supabase/queries.ts::clearGithubRepositoryDraft (calls, medium)
+- <- src/lib/supabase/queries.ts::loadGithubRepositoryDraft (calls, medium)
+- <- src/lib/supabase/queries.ts::saveGithubRepositoryDraft (calls, medium)
+- <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
+- …and 22 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

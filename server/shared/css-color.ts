@@ -8,8 +8,8 @@
  * Moved verbatim from server/worker/templates/scaffold.ts, which re-exports it.
  */
 
-/** Strict hex color: 3/4/6/8 hex digits after `#`. */
-const HEX_COLOR_PATTERN = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+/** Strict hex color: 3/4/6/8 hex digits after `#`. The one pattern (src/lib/colors.ts reuses it). */
+export const HEX_COLOR_PATTERN = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
 /** Named CSS color: letters only — this shape already excludes `;{}()`. */
 const NAMED_COLOR_PATTERN = /^[a-z]+$/i;

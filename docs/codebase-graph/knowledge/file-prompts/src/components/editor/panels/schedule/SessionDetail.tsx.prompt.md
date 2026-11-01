@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/SessionDetail.tsx",
   "purpose": "Schedule tab detail form for one session (title, artists, times, time text, room, category, track, place, description, delete).",
   "confidence": "heuristic",
-  "reviewed_hash": "8e8e003e0ad4",
+  "reviewed_hash": "fc7956560667",
   "symbols": {
     "SessionDetail": {
       "purpose": "Render the session form; every change is written immediately through onChange.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/SessionDetail.tsx" language="tsx" blast_radius="medium" current_hash="8e8e003e0ad4" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/SessionDetail.tsx" language="tsx" blast_radius="medium" current_hash="fc7956560667" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,6 +36,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
@@ -46,6 +47,7 @@
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::sessionRowMeta (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)

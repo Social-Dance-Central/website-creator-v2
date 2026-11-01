@@ -21,6 +21,7 @@ import { Palette } from "lucide-react";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { i18nextEditor } from "@/i18n/i18n";
 import type { useThemeColorMaintenance } from "./color-maintenance";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 export function buildColorMaintenanceGroup({
   themeTextColor,
@@ -36,11 +37,11 @@ export function buildColorMaintenanceGroup({
       badge={{ label: i18nextEditor.t("CARE"), tone: "danger" }}
     >
       <div className="rounded-[var(--chrome-control-r)] border border-chrome-danger bg-chrome-danger-bg p-3 space-y-2">
-        <p className="text-[12px] text-chrome-danger">
+        <PanelNote tone="danger">
           {i18nextEditor.t(
             "Apply the current theme text color to all uncolored text across this page's sections. Custom colors are preserved.",
           )}
-        </p>
+        </PanelNote>
         <AlertDialog>
           <AlertDialogTrigger render={
             <Button variant="secondary" size="sm" className="h-[30px] w-full">

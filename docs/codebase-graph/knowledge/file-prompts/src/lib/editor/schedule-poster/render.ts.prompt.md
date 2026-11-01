@@ -6,20 +6,15 @@
   "path": "src/lib/editor/schedule-poster/render.ts",
   "purpose": "The poster's DOM side: loadLayoutGoogleFonts (injects the css2 link into the preview document once per family, bounded wait) and renderDayPosters (loads images + fonts in the preview's document, lays each selected day out with real canvas metrics, paints each page to a PNG). Editor-only.",
   "confidence": "verified",
-  "reviewed_hash": "82e4c1b10562",
-  "symbols": {
-    "slugOf": {
-      "purpose": "Filename-safe stem of an image label.",
-      "confidence": "verified"
-    }
-  },
+  "reviewed_hash": "233afd2f1a1f",
+  "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-poster/render.ts" language="ts" blast_radius="medium" current_hash="82e4c1b10562" review_status="verified">
+<file_context path="src/lib/editor/schedule-poster/render.ts" language="ts" blast_radius="medium" current_hash="233afd2f1a1f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,7 +24,6 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] loadLayoutGoogleFonts (exported) — Load the layout's Google Fonts into `doc` (once per family), waiting for the stylesheet (bounded). [docstring]
-- [fn] slugOf — Filename-safe stem of an image label. [verified]
 - [fn] renderDayPosters (exported) — Render every selected day (and page) to PNG, drawing in the preview's document so its web fonts are used. [docstring]
 <!-- AUTO:END owns -->
 </owns>
@@ -46,12 +40,14 @@
 - -> src/lib/public/schedule-canvas.ts::paintLayoutToPng (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::readCanvasTheme (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::resolveCssColor (calls, medium)
+- -> src/lib/slug.ts::slugifyAscii (calls, medium)
 - -> src/lib/editor/poster-layout.ts (imports, medium)
 - -> src/lib/editor/schedule-poster/fit.ts (imports, medium)
 - -> src/lib/editor/schedule-poster/model.ts (imports, medium)
 - -> src/lib/public/google-fonts.ts (imports, medium)
 - -> src/lib/public/schedule-canvas.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
+- -> src/lib/slug.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

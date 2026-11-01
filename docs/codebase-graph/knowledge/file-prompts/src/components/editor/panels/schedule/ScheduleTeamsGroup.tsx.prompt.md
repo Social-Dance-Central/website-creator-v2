@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx",
   "purpose": "Body of the Schedule tab's Teams group (only with Teams & scores on): team list (names, points, colour, emblem, logo, artwork), competition logo + alt text and the live Publish scores button; the publish state is owned by SchedulePanel. Editor-only.",
   "confidence": "verified",
-  "reviewed_hash": "752f4af345dc",
+  "reviewed_hash": "69a053dfbf0c",
   "symbols": {
     "TeamsGroupBody": {
       "purpose": "Teams list editor, competition logo and Publish scores.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx" language="tsx" blast_radius="medium" current_hash="752f4af345dc" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx" language="tsx" blast_radius="medium" current_hash="69a053dfbf0c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,6 +41,7 @@
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/editor/shared/InlineTitleInput.tsx::InlineTitleInput (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/hooks/editor/use-publish-scores.ts (calls, medium)
@@ -52,6 +53,7 @@
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/InlineTitleInput.tsx (imports, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/hooks/editor/use-publish-scores.ts (imports, medium)

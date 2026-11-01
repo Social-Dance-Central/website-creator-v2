@@ -15,6 +15,7 @@ import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { ARTIST_SIZE_MAX, ARTIST_SIZE_MIN } from "@/lib/public/schedule";
 import type { ScheduleContent } from "@/lib/editor/schedule-editing";
 import { useScheduleList, type ScheduleUpdate } from "./use-schedule-list";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 interface ArtistsGroupBodyProps {
   content: ScheduleContent;
@@ -80,9 +81,9 @@ export function ArtistsGroupBody({ content, pageId, update }: ArtistsGroupBodyPr
           };
         }}
       />
-      <p className="mt-2 text-[11.5px] text-chrome-ink-3">
+      <PanelNote className="mt-2">
         {t("A photo shows on every session whose artists include this name, cropped to the upper half of the body; the session popup shows it whole. Full-body photos with a transparent background work best; use Photo size to match artists whose photos are framed differently.")}
-      </p>
+      </PanelNote>
     </>
   );
 }

@@ -6,7 +6,7 @@
   "path": "src/lib/utils.ts",
   "purpose": "Export the cn() class-name merge helper (clsx + tailwind-merge) used across all UI components.",
   "confidence": "verified",
-  "reviewed_hash": "bbb079afeee6",
+  "reviewed_hash": "30bc1ba4e25d",
   "symbols": {
     "cn": {
       "purpose": "Merge class name inputs with clsx then deduplicate Tailwind classes with tailwind-merge.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/utils.ts" language="ts" blast_radius="high" current_hash="bbb079afeee6" review_status="verified">
+<file_context path="src/lib/utils.ts" language="ts" blast_radius="high" current_hash="30bc1ba4e25d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,6 +29,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] cn (exported) — Merge class name inputs with clsx then deduplicate Tailwind classes with tailwind-merge. [verified]
+- [fn] pad2 (exported) — A non-negative integer as at least two digits ("7" -> "07"): clocks, countdowns, date stamps. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -50,6 +51,7 @@
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx::LanguageSwitcherAppearance (calls, medium)
+- <- src/components/editor/panels/notifications/Announcements.tsx::toLocalInput (calls, medium)
 - <- src/components/editor/panels/pages/NodeSlugInput.tsx::NodeSlugInput (calls, medium)
 - <- src/components/editor/panels/pages/sections-on-page-group.tsx::buildSectionsOnPageGroup (calls, medium)
 - <- src/components/editor/panels/sections/content-group.tsx::buildContentGroup (calls, medium)
@@ -80,8 +82,7 @@
 - <- src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - <- src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
 - <- src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
-- <- src/components/editor/shared/RoleBadge.tsx::RoleBadge (calls, medium)
-- …and 164 more — query the graph parts for the full list
+- …and 168 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -16,8 +16,12 @@ import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { t as uiString } from "@/lib/public/ui-strings";
 import { track } from "@/lib/public/analytics";
+import { timeoutSignal } from "@/lib/public/timeout-signal";
 import { DEFAULT_SPAM_PROTECTION } from "@/lib/public/section-items";
 import type { FormField, SpamProtection } from "@/types";
+
+/** How long the submit request may take before the visitor is told it timed out. */
+const FORM_SUBMIT_TIMEOUT_MS = 20_000;
 
 interface FormSectionProps {
   formTitle?: string;
@@ -113,6 +117,8 @@ export default function FormSection({
     setIsSubmitting(true);
     setErrors({});
 
+    // A stalled request (flaky mobile network) must end with a message, not a spinner forever.
+    const timeout = timeoutSignal(FORM_SUBMIT_TIMEOUT_MS);
     try {
       const payload = { formData, pageId, sectionId };
 
@@ -120,6 +126,7 @@ export default function FormSection({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
+        signal: timeout.signal,
       });
 
       if (!res.ok) {
@@ -130,8 +137,9 @@ export default function FormSection({
         track({ name: "form_submit" });
       }
     } catch {
-      setErrors({ _form: "Network error. Please try again." });
+      setErrors({ _form: timeout.signal.aborted ? uiString("formTimedOut", lang) : "Network error. Please try again." });
     } finally {
+      timeout.clear();
       setIsSubmitting(false);
     }
   };

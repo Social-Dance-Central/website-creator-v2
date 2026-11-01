@@ -49,6 +49,7 @@ import type {
 import { enabledPlugins } from "@/lib/public/app-plugins";
 import type { Section, SectionType } from "@/types";
 import type { PageSummary } from "@/lib/supabase/queries";
+import { readStorageString, writeStorageString } from "@/lib/storage";
 
 // Sidebar sizing constants
 const SIDEBAR_WIDTH_KEY = "editorSidebarWidth";
@@ -70,20 +71,16 @@ const selectPastCount = (t: { pastStates: unknown[] }) => t.pastStates.length;
 const selectFutureCount = (t: { futureStates: unknown[] }) => t.futureStates.length;
 
 function getInitialSidebarSize(): number {
-  try {
-    const saved = localStorage.getItem(SIDEBAR_WIDTH_KEY);
-    if (saved) {
-      const parsed = parseFloat(saved);
-      if (
-        !isNaN(parsed) &&
-        parsed >= MIN_SIDEBAR_SIZE &&
-        parsed <= MAX_SIDEBAR_SIZE
-      ) {
-        return parsed;
-      }
+  const saved = readStorageString(SIDEBAR_WIDTH_KEY);
+  if (saved) {
+    const parsed = parseFloat(saved);
+    if (
+      !isNaN(parsed) &&
+      parsed >= MIN_SIDEBAR_SIZE &&
+      parsed <= MAX_SIDEBAR_SIZE
+    ) {
+      return parsed;
     }
-  } catch {
-    // localStorage unavailable
   }
   return DEFAULT_SIDEBAR_SIZE;
 }
@@ -282,11 +279,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
       newSize >= MIN_SIDEBAR_SIZE &&
       newSize <= MAX_SIDEBAR_SIZE
     ) {
-      try {
-        localStorage.setItem(SIDEBAR_WIDTH_KEY, String(newSize));
-      } catch {
-        // localStorage unavailable
-      }
+      writeStorageString(SIDEBAR_WIDTH_KEY, String(newSize));
     }
   };
   /* v8 ignore end */

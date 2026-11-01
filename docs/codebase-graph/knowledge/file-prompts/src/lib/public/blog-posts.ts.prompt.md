@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/blog-posts.ts" language="ts" blast_radius="medium" current_hash="b9bd2b8d76d5" review_status="verified">
+<file_context path="src/lib/public/blog-posts.ts" language="ts" blast_radius="high" current_hash="b9bd2b8d76d5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,10 +44,12 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/hero/HeroInfoLine.tsx::HeroInfoLine (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::formatDate (calls, medium)
 - <- src/pages/Blog.tsx::Blog (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
+- <- src/components/public/hero/HeroInfoLine.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/components/public/sections/BlogSection.tsx (imports, medium)
 - <- src/pages/Blog.tsx (imports, medium)

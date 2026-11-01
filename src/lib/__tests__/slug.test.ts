@@ -1,20 +1,22 @@
-import { generateSlug, isReservedSlug } from "@/lib/slug";
+import { isReservedSlug, slugifyAscii } from "@/lib/slug";
 
-describe("generateSlug", () => {
+describe("slugifyAscii", () => {
   it("lowercases and hyphenates words", () => {
-    expect(generateSlug("Hello World")).toBe("hello-world");
+    expect(slugifyAscii("Hello World", "x")).toBe("hello-world");
   });
 
-  it("strips special characters", () => {
-    expect(generateSlug("Café & Bar!")).toBe("caf-bar");
+  it("strips accents instead of dropping the letter", () => {
+    expect(slugifyAscii("Año nuevo", "x")).toBe("ano-nuevo");
+    expect(slugifyAscii("Café & Bar!", "x")).toBe("cafe-bar");
   });
 
-  it("collapses multiple spaces and hyphens", () => {
-    expect(generateSlug("foo   bar--baz")).toBe("foo-bar-baz");
+  it("collapses runs and trims hyphens", () => {
+    expect(slugifyAscii("  --foo   bar--baz--  ", "x")).toBe("foo-bar-baz");
   });
 
-  it("trims leading and trailing hyphens", () => {
-    expect(generateSlug("  --hello--  ")).toBe("hello");
+  it("falls back when nothing usable is left", () => {
+    expect(slugifyAscii("日本語", "day")).toBe("day");
+    expect(slugifyAscii("", "my")).toBe("my");
   });
 });
 

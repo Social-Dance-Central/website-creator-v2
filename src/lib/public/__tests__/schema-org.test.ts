@@ -238,6 +238,21 @@ describe("buildSchemaOrgSchemas", () => {
       ]);
     });
 
+    it("decodes entities once: an escaped tag stays literal, a real tag is stripped", () => {
+      const faq = faqOf([
+        info("s1", [
+          { title: "Q&amp;A", content: "&amp;lt;b&amp;gt; and <b>bold</b> &amp; more" },
+        ]),
+      ]);
+      expect(faq?.mainEntity).toEqual([
+        {
+          "@type": "Question",
+          name: "Q&A",
+          acceptedAnswer: { "@type": "Answer", text: "&lt;b&gt; and bold & more" },
+        },
+      ]);
+    });
+
     it("emits NO FAQPage when the route has no sections (or none are passed)", () => {
       expect(faqOf([])).toBeUndefined();
       expect(faqOf(undefined)).toBeUndefined();

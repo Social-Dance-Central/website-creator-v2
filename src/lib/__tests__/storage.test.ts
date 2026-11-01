@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { browserStorage, getStorageItem, readStorageString, removeStorageItem, removeStorageItemsWithPrefix, setStorageItem, writeStorageString, type StorageLike } from "@/lib/storage";
+import { browserSessionStorage, browserStorage, getStorageItem, readStorageResult, readStorageString, removeStorageItem, removeStorageItemsWithPrefix, setStorageItem, writeStorageString, type StorageLike } from "@/lib/storage";
 
 const schema = z.object({ name: z.string(), count: z.number() });
 
@@ -143,5 +143,37 @@ describe("removeStorageItemsWithPrefix", () => {
     expect(removeStorageItemsWithPrefix("", storage)).toEqual([]);
     const broken = { get length(): number { throw new Error("SecurityError"); }, key: () => null, removeItem: () => undefined };
     expect(removeStorageItemsWithPrefix("p:", broken)).toEqual([]);
+  });
+});
+
+describe("readStorageResult", () => {
+  it("tells a missing key (ok, null) apart from a stored one", () => {
+    const store = new Map<string, string>([["k", "v"]]);
+    const storage: StorageLike = {
+      getItem: (key) => store.get(key) ?? null,
+      setItem: () => undefined,
+      removeItem: () => undefined,
+    };
+    expect(readStorageResult("k", storage)).toEqual({ ok: true, value: "v" });
+    expect(readStorageResult("missing", storage)).toEqual({ ok: true, value: null });
+  });
+
+  it("reports an unusable storage (absent or a throwing read) as not ok", () => {
+    expect(readStorageResult("k", null)).toEqual({ ok: false });
+    const throwing: StorageLike = {
+      getItem: () => { throw new Error("SecurityError"); },
+      setItem: () => undefined,
+      removeItem: () => undefined,
+    };
+    expect(readStorageResult("k", throwing)).toEqual({ ok: false });
+  });
+});
+
+describe("browserSessionStorage", () => {
+  it("returns sessionStorage, or null when touching it throws", () => {
+    expect(browserSessionStorage()).toBe(window.sessionStorage);
+    vi.spyOn(window, "sessionStorage", "get").mockImplementation(() => { throw new Error("SecurityError"); });
+    expect(browserSessionStorage()).toBeNull();
+    vi.restoreAllMocks();
   });
 });

@@ -45,6 +45,11 @@ describe("toPlainText", () => {
   it("decodes common entities and collapses whitespace", () => {
     expect(toPlainText("a &amp; b&nbsp;&nbsp;c")).toBe("a & b c");
   });
+
+  it("decodes &amp; last: an escaped entity stays literal text", () => {
+    expect(toPlainText("&amp;lt;b&amp;gt;")).toBe("&lt;b&gt;");
+    expect(toPlainText("Tom &amp;amp; Jerry")).toBe("Tom &amp; Jerry");
+  });
 });
 
 describe("hasPlainText", () => {
