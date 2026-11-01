@@ -54,6 +54,17 @@ describe("SectionRenderer schedule memoization", () => {
     localStorage.clear();
   });
 
+  it("still renders a schedule section that has no content yet (empty state)", async () => {
+    const bare = { ...sectionOf(SECTION_TYPE.SCHEDULE, undefined), content: undefined } as unknown as Section;
+    const page = { id: "p1", app_mode: true, sections: [bare] };
+    let view!: ReturnType<typeof render>;
+    await act(async () => {
+      view = render(<SectionRenderer section={bare} page={page as never} effectiveColors={{} as EffectiveColors} styleSettings={{} as StyleSettings} />);
+    });
+    await waitFor(() => { expect(view.getByText("No schedule added yet")).toBeInTheDocument(); });
+    view.unmount();
+  });
+
   it("builds the page schedule once for a session list across re-renders", async () => {
     const list = sectionOf(SECTION_TYPE.SESSION_LIST, { entries: [{ id: "e", kind: "session", sessionId: "s" }] });
     const page = { id: "p1", app_mode: true, sections: [sectionOf(SECTION_TYPE.SCHEDULE, content), list] };

@@ -144,11 +144,12 @@ export function SectionRenderer({
   // so the sections' own memos hold): a Schedule section from its own content, Teams
   // and Session list from the page's schedule. `scheduleFromContent` is the only
   // normalizer — it reads the whole content bag and applies the plugin switches.
-  const scheduleContent = section.type === SECTION_TYPE.SCHEDULE ? section.content : undefined;
+  const isSchedule = section.type === SECTION_TYPE.SCHEDULE;
+  const scheduleContent = isSchedule ? section.content : undefined;
   const timeZone = page?.app_timezone;
   const ownSchedule = useMemo(
-    () => (scheduleContent === undefined ? undefined : scheduleFromContent(scheduleContent, { teams: teamsOn, mySchedule, timeZone })),
-    [scheduleContent, teamsOn, mySchedule, timeZone],
+    () => (isSchedule ? scheduleFromContent(scheduleContent, { teams: teamsOn, mySchedule, timeZone }) : undefined),
+    [isSchedule, scheduleContent, teamsOn, mySchedule, timeZone],
   );
   const readsPageSchedule = section.type === SECTION_TYPE.TEAMS || section.type === SECTION_TYPE.SESSION_LIST;
   const pageSections = page?.sections;
