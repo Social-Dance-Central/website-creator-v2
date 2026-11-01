@@ -119,3 +119,50 @@ describe("fetchPublishedAnnouncement", () => {
     await expect(fetchPublishedAnnouncement(backend, id, { fetch: vi.fn(async () => json([{ id: "c0000000-0000-4000-8000-000000000009", title: "Other" }])) as unknown as typeof fetch })).resolves.toBeNull();
   });
 });
+
+describe("bookmark sync calls (schema 7)", () => {
+  function signedIn(handler: (url: string) => Response) {
+    const calls: { method: string; url: string; body?: string; headers: Record<string, string> }[] = [];
+    const fetchFn = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      const url = href(input);
+      calls.push({ method: init?.method ?? "GET", url: url.replace(backend.url, ""), body: init?.body as string | undefined, headers: init?.headers as Record<string, string> });
+      return handler(url);
+    }) as unknown as typeof fetch;
+    const storage = memoryStorage();
+    storage.setItem(attendeeSessionKey(backend), JSON.stringify({ accessToken: "tok", refreshToken: "r", expiresAt: 9_999_999_999, userId: "u1" }));
+    return { api: createAttendeeApi(backend, { fetch: fetchFn, storage, now: () => 1_000_000 }), calls };
+  }
+
+  it("lists the attendee's own bookmark keys with their token", async () => {
+    const { api, calls } = signedIn(() => json([{ session_id: "sec/s1" }, { session_id: "sec/s2" }, { nope: 1 }]));
+    await expect(api.listBookmarks()).resolves.toEqual(["sec/s1", "sec/s2"]);
+    expect(calls[0]).toMatchObject({ method: "GET", url: "/rest/v1/bookmarks?select=session_id&limit=1000" });
+    expect(calls[0]?.headers.Authorization).toBe("Bearer tok");
+  });
+
+  it("adds keys idempotently in batches, skipping malformed ones", async () => {
+    const { api, calls } = signedIn(() => new Response(null, { status: 201 }));
+    const keys = Array.from({ length: 250 }, (_, i) => `sec/s${String(i)}`);
+    await api.addBookmarks([...keys, "bad key"]);
+    expect(calls.map((c) => c.method)).toEqual(["POST", "POST"]);
+    expect(calls[0]?.headers.Prefer).toBe("resolution=ignore-duplicates,return=minimal");
+    const rows = [...JSON.parse(calls[0]?.body ?? "[]") as { session_id: string }[], ...JSON.parse(calls[1]?.body ?? "[]") as { session_id: string }[]];
+    expect(rows.map((r) => r.session_id)).toEqual(keys);
+  });
+
+  it("removes keys with a quoted in-list filter, and clears everything", async () => {
+    const { api, calls } = signedIn(() => new Response(null, { status: 204 }));
+    await api.removeBookmarks(["sec/s.1", "sec/s:2"]);
+    expect(calls[0]?.method).toBe("DELETE");
+    expect(decodeURIComponent(calls[0]?.url ?? "")).toBe('/rest/v1/bookmarks?session_id=in.("sec/s.1","sec/s:2")');
+    await api.clearBookmarks();
+    expect(calls[1]).toMatchObject({ method: "DELETE", url: "/rest/v1/bookmarks?session_id=not.is.null" });
+  });
+
+  it("throws on a refused call so the sync retries later", async () => {
+    const { api } = signedIn(() => json({ message: "bookmarks limit reached", code: "54000" }, 400));
+    await expect(api.addBookmarks(["sec/s1"])).rejects.toThrow("Could not save bookmarks.");
+    await expect(api.removeBookmarks(["sec/s1"])).rejects.toThrow("Could not remove bookmarks.");
+    await expect(api.listBookmarks()).rejects.toThrow("Could not load bookmarks.");
+  });
+});

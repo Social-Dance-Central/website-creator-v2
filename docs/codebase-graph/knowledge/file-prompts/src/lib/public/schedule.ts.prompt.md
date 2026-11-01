@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule.ts",
   "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content (levels, teams with points, artist photos, display flags) and derive day order, grid rows, columns, labels, the initial day and the level/category filtering.",
   "confidence": "verified",
-  "reviewed_hash": "361833f49aff",
+  "reviewed_hash": "379662da4959",
   "symbols": {
     "isRecord": {
       "purpose": "True for a plain (non-array) object.",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="361833f49aff" review_status="verified">
+<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="379662da4959" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -111,7 +111,9 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/session-reminders.ts::isValidTimeZone (calls, medium)
+- -> server/shared/session-reminders.ts::zonedIsoDate (calls, medium)
+- -> server/shared/session-reminders.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -168,7 +170,7 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Pure + export-safe (src/lib/public, auto-collected); type-only imports.
+- Pure + export-safe (src/lib/public, auto-collected); its only runtime import is the export-safe @shared/session-reminders.
 - Times before 06:00 sort after midnight (DAY_ROLLOVER_MINUTES); an untimed session inherits the sort key of the session before it, so authored placement is kept.
 - A session whose roomId is unknown/missing resolves to ALL_ROOMS (spans every column) instead of disappearing.
 - groupRows never puts two cards in one room column and never shares a row with an all-rooms session; a staggered merge (opt-in) requires offset in (0, staggerMinutes] AND a known end on every row session that is after the new start — an open-ended session never gets a staggered neighbour. Only the LAST row is considered (consecutive grouping).
@@ -178,6 +180,7 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 - toSessionListItems drops unknown kinds.
 - Generic, event-agnostic model. Teams are an optional layer on top of the schedule (empty `teams` = feature off). `team_glow` (default false) opts into halos and pulsing emblems.
 - groupBlocks only chains STAGGERED rows: a synchronized row always starts a block, even when it overlaps the previous one (owner: "until the next time all workshops start together").
+- "Today" (initialDayId) is the festival's date in `app_timezone` when the page passes a valid zone (zonedIsoDate), else the visitor's local date; DAY_ROLLOVER_MINUTES comes from @shared/session-reminders so reminder dates and grid order agree.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -14,8 +14,12 @@ interface Deps {
   now?: () => number;
   log?: (line: string) => void;
   limits?: { sendTimeoutMs?: number; sendDeadlineMs?: number; passDeadlineMs?: number };
+  reminders?: ReminderPlan;
 }
-type DispatchResult = { ok: boolean; error?: string; errors?: string[]; results: { id: string; total: number; sent: number; failed: number; removed: number }[] };
+interface ReminderEntry { key: string; at: number; title: string; body: string; url: string }
+interface ReminderPlan { leadMinutes: number; sessions: ReminderEntry[] }
+type ReminderResult = { ok: boolean; error?: string; errors?: string[]; sessions: number; claimed: number; sent: number; failed: number; removed: number };
+type DispatchResult = { ok: boolean; error?: string; errors?: string[]; results: { id: string; total: number; sent: number; failed: number; removed: number }[]; reminders?: { sessions: number; claimed: number; sent: number; failed: number; removed: number } };
 interface PushModule {
   pushConfigured: (config: object, env: Record<string, string | undefined>) => boolean;
   verifyOrganizer: (config: object, token: string, deps: Deps) => Promise<{ ok: boolean; status?: number }>;
@@ -24,13 +28,16 @@ interface PushModule {
   buildPushPayload: (announcement: { id: string; title: string; body?: string | null; url?: string | null }) => string;
   isAllowedPushEndpoint: (endpoint: unknown) => boolean;
   pruneSubscriptions: (config: object, env: Record<string, string | undefined>, deps: Deps) => Promise<{ ok: boolean; removed?: number; remaining?: number | null }>;
+  dispatchDueReminders: (config: object, env: Record<string, string | undefined>, deps: Deps) => Promise<ReminderResult>;
+  dueReminderSessions: (plan: ReminderPlan | undefined, now: number) => ReminderEntry[];
+  buildReminderPayload: (session: ReminderEntry) => string;
 }
 
 const template = readFileSync(new URL("../express-server.mjs", import.meta.url), "utf8");
 const start = template.indexOf("// ---APP_PUSH_START---");
 const end = template.indexOf("// ---APP_PUSH_END---");
 // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluates our own template source, not input
-const mod = new Function(`${template.slice(start, end)}\nreturn { pushConfigured, verifyOrganizer, dispatchDueAnnouncements, pruneSubscriptions, createDispatchRunner, buildPushPayload, isAllowedPushEndpoint };`)() as PushModule;
+const mod = new Function(`${template.slice(start, end)}\nreturn { pushConfigured, verifyOrganizer, dispatchDueAnnouncements, pruneSubscriptions, createDispatchRunner, buildPushPayload, isAllowedPushEndpoint, dispatchDueReminders, dueReminderSessions, buildReminderPayload };`)() as PushModule;
 
 const URL_ = "https://abcdefghijklmnopqrst.supabase.co";
 const href = (input: string | URL | Request): string => (typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url);
@@ -358,5 +365,217 @@ describe("pruneSubscriptions", () => {
     if (s3) s3.failed_count = 2;
     await expect(mod.pruneSubscriptions(config, env, project.deps)).resolves.toEqual({ ok: true, removed: 1, remaining: 2 });
     expect(project.subscriptions.map((s) => s.id)).toEqual(["s1", "s2"]);
+  });
+});
+
+describe("bookmark reminders (schema 7)", () => {
+  const NOW = Date.parse("2026-11-27T18:00:00Z");
+  const MIN = 60 * 1000;
+  const ANA = "a0000000-0000-4000-8000-000000000001";
+  const BEN = "a0000000-0000-4000-8000-000000000002";
+  const entry = (key: string, minutesAway: number, over: Partial<ReminderEntry> = {}): ReminderEntry => ({
+    key, at: NOW + minutesAway * MIN, title: "Bachata basics", body: "Starts at 19:10 · Sala Salsa", url: "/workshops", ...over,
+  });
+  const plan = (...sessions: ReminderEntry[]): ReminderPlan => ({ leadMinutes: 10, sessions });
+
+  /** A fake festival project: bookmarks, subscriptions (with owners) and reminders_sent with the claim's semantics. */
+  function reminderProject(bookmarks: [string, string][], subscriptions: { id: string; user_id: string; endpoint: string }[]) {
+    const sent = new Set<string>();
+    const subs = subscriptions.map((s) => ({ ...s, p256dh: "p", auth: "a", failed_count: 0 }));
+    const calls: { method: string; url: string; body?: string }[] = [];
+    const fetchFn = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      const url = href(input);
+      const method = init?.method ?? "GET";
+      const body = typeof init?.body === "string" ? init.body : undefined;
+      calls.push({ method, url, body });
+      if (url.includes("/rest/v1/rpc/claim_session_reminders")) {
+        const keys = (JSON.parse(body ?? "{}") as { p_session_ids: string[] }).p_session_ids.slice(0, 200);
+        const rows = bookmarks
+          .filter(([user, key]) => keys.includes(key) && subs.some((s) => s.user_id === user) && !sent.has(user + key))
+          .map(([user, key]) => { sent.add(user + key); return { user_id: user, session_id: key }; });
+        return json(rows);
+      }
+      if (url.includes("/rest/v1/push_subscriptions")) {
+        if (method === "DELETE") {
+          const id = /id=eq\.([^&]+)/.exec(url)?.[1];
+          const i = subs.findIndex((s) => s.id === id);
+          if (i >= 0) subs.splice(i, 1);
+          return new Response(null, { status: 204 });
+        }
+        if (method === "PATCH") return new Response(null, { status: 204 });
+        const users = /user_id=in\.\(([^)]*)\)/.exec(url)?.[1]?.split(",") ?? [];
+        return json(subs.filter((s) => users.includes(s.user_id)));
+      }
+      if (url.includes("/rest/v1/announcements")) return json([]);
+      return json({ message: "not found" }, 404);
+    }) as unknown as typeof fetch;
+    const sendNotification = vi.fn(async (subscription: { endpoint: string }) => {
+      if (subscription.endpoint.endsWith("/gone")) throw Object.assign(new Error("gone"), { statusCode: 410 });
+      return { statusCode: 201 };
+    });
+    return { calls, sent, subs, sendNotification, deps: { fetch: fetchFn, webpush: { sendNotification }, now: () => NOW } as Deps };
+  }
+
+  describe("dueReminderSessions", () => {
+    it("picks sessions starting within the lead time and not started yet", () => {
+      const sessions = [entry("s/past", -1), entry("s/now", 0), entry("s/soon", 3), entry("s/edge", 10), entry("s/later", 10.02), entry("s/tomorrow", 24 * 60)];
+      expect(mod.dueReminderSessions(plan(...sessions), NOW).map((s) => s.key)).toEqual(["s/soon", "s/edge"]);
+    });
+
+    it("catches up after a missed minute or a restart, but never after the start", () => {
+      const session = entry("s/one", 10);
+      // The 10-minutes-before pass never ran (server down): a pass 4 minutes before still sends.
+      expect(mod.dueReminderSessions(plan(session), NOW + 6 * MIN)).toHaveLength(1);
+      expect(mod.dueReminderSessions(plan(session), NOW + 10 * MIN - 1)).toHaveLength(1);
+      expect(mod.dueReminderSessions(plan(session), NOW + 10 * MIN)).toHaveLength(0);
+      expect(mod.dueReminderSessions(plan(session), NOW + 11 * MIN)).toHaveLength(0);
+    });
+
+    it("ignores an empty or malformed plan", () => {
+      expect(mod.dueReminderSessions(undefined, NOW)).toEqual([]);
+      expect(mod.dueReminderSessions({ leadMinutes: 0, sessions: [entry("s/a", 1)] }, NOW)).toEqual([]);
+      expect(mod.dueReminderSessions(plan(entry("bad key", 1), entry("s/(x)", 1)), NOW)).toEqual([]);
+    });
+  });
+
+  it("claims, then pushes each claimed reminder to the attendee's subscriptions, expiring at the start", async () => {
+    const project = reminderProject(
+      [[ANA, "sec/s1"], [BEN, "sec/s1"], [BEN, "sec/s2"], [ANA, "sec/later"]],
+      [
+        { id: "p1", user_id: ANA, endpoint: "https://fcm.googleapis.com/fcm/send/ana" },
+        { id: "p2", user_id: ANA, endpoint: "https://web.push.apple.com/ana-ipad" },
+        { id: "p3", user_id: BEN, endpoint: "https://updates.push.services.mozilla.com/wpush/v2/ben" },
+      ],
+    );
+    project.deps.reminders = plan(entry("sec/s1", 8), entry("sec/s2", 2, { title: "Pool party", body: "Starts at 18:02", url: "/" }), entry("sec/later", 45));
+    const result = await mod.dispatchDueReminders(config, env, project.deps);
+    expect(result).toEqual({ ok: true, sessions: 2, claimed: 3, sent: 4, failed: 0, removed: 0 });
+    // One claim for both due sessions, with the service key.
+    const claim = project.calls.filter((c) => c.url.includes("claim_session_reminders"));
+    expect(claim).toHaveLength(1);
+    expect(JSON.parse(claim[0]?.body ?? "{}")).toEqual({ p_session_ids: ["sec/s1", "sec/s2"] });
+    const sends = project.sendNotification.mock.calls as unknown as [{ endpoint: string }, string, { TTL: number; urgency: string; timeout: number }][];
+    expect(sends.map(([sub, payload]) => [sub.endpoint.split("/").pop(), (JSON.parse(payload) as { title: string }).title]).sort()).toEqual([
+      ["ana", "Bachata basics"], ["ana-ipad", "Bachata basics"], ["ben", "Bachata basics"], ["ben", "Pool party"],
+    ]);
+    // The push service drops the message once the session has started.
+    const ttlFor = (title: string) => sends.find(([, payload]) => (JSON.parse(payload) as { title: string }).title === title)?.[2].TTL;
+    expect(ttlFor("Bachata basics")).toBe(8 * 60);
+    expect(ttlFor("Pool party")).toBe(2 * 60);
+    expect(sends[0]?.[2]).toMatchObject({ urgency: "high", timeout: 10000 });
+  });
+
+  it("never sends twice: a second pass, a restart or another instance finds nothing left to claim", async () => {
+    const project = reminderProject([[ANA, "sec/s1"]], [{ id: "p1", user_id: ANA, endpoint: "https://fcm.googleapis.com/fcm/send/ana" }]);
+    project.deps.reminders = plan(entry("sec/s1", 9));
+    await mod.dispatchDueReminders(config, env, project.deps);
+    expect(project.sendNotification).toHaveBeenCalledTimes(1);
+    const again = await mod.dispatchDueReminders(config, env, project.deps);
+    expect(again).toEqual({ ok: true, sessions: 1, claimed: 0, sent: 0, failed: 0, removed: 0 });
+    expect(project.sendNotification).toHaveBeenCalledTimes(1);
+    // Nothing is loaded or sent when the claim returns no row.
+    expect(project.calls.filter((c) => c.url.includes("push_subscriptions"))).toHaveLength(1);
+  });
+
+  it("does not call the project when no session is due", async () => {
+    const project = reminderProject([[ANA, "sec/s1"]], [{ id: "p1", user_id: ANA, endpoint: "https://fcm.googleapis.com/fcm/send/ana" }]);
+    project.deps.reminders = plan(entry("sec/s1", 30));
+    await expect(mod.dispatchDueReminders(config, env, project.deps)).resolves.toEqual({ ok: true, sessions: 0, claimed: 0, sent: 0, failed: 0, removed: 0 });
+    expect(project.calls).toEqual([]);
+  });
+
+  it("goes through the hardened send path: allowlist, dead endpoints, per-send deadline", async () => {
+    const project = reminderProject(
+      [[ANA, "sec/s1"], [ANA, "sec/s2"]],
+      [
+        { id: "p1", user_id: ANA, endpoint: "https://fcm.googleapis.com/fcm/send/gone" },
+        { id: "p2", user_id: ANA, endpoint: "https://169.254.169.254/latest" },
+        { id: "p3", user_id: ANA, endpoint: "https://web.push.apple.com/hangs" },
+      ],
+    );
+    project.sendNotification.mockImplementation(async (subscription: { endpoint: string }) => {
+      if (subscription.endpoint.endsWith("/gone")) throw Object.assign(new Error("gone"), { statusCode: 410 });
+      if (subscription.endpoint.endsWith("/hangs")) return new Promise(() => undefined);
+      return { statusCode: 201 };
+    });
+    project.deps.reminders = plan(entry("sec/s1", 5), entry("sec/s2", 5));
+    project.deps.limits = { sendTimeoutMs: 5, sendDeadlineMs: 20 };
+    const result = await mod.dispatchDueReminders(config, env, project.deps);
+    // 2 reminders × 3 subscriptions; nothing is sent, the pass still finishes.
+    expect(result).toMatchObject({ ok: true, claimed: 2, sent: 0, failed: 6, removed: 2 });
+    const contacted = project.sendNotification.mock.calls.map((c) => (c[0] as { endpoint: string }).endpoint);
+    expect(contacted).not.toContain("https://169.254.169.254/latest");
+    // A removed subscription is not contacted again for the second reminder.
+    expect(contacted.filter((e) => e.endsWith("/gone"))).toHaveLength(1);
+    expect(project.subs.map((s) => s.id)).toEqual(["p3"]);
+  });
+
+  it("reports log-safe codes when the claim or the subscription lookup fails", async () => {
+    const project = reminderProject([[ANA, "sec/s1"]], []);
+    project.deps.reminders = plan(entry("sec/s1", 5));
+    project.deps.fetch = vi.fn(async () => json({ message: "function not found" }, 404)) as unknown as typeof fetch;
+    await expect(mod.dispatchDueReminders(config, env, project.deps)).resolves.toMatchObject({ ok: false, error: "reminder_claim_http_404" });
+
+    const second = reminderProject([[ANA, "sec/s1"]], [{ id: "p1", user_id: ANA, endpoint: "https://fcm.googleapis.com/fcm/send/ana" }]);
+    second.deps.reminders = plan(entry("sec/s1", 5));
+    const realFetch = second.deps.fetch;
+    second.deps.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      if (href(input).includes("/push_subscriptions")) return json({ message: "boom" }, 503);
+      return realFetch(input, init);
+    }) as typeof fetch;
+    await expect(mod.dispatchDueReminders(config, env, second.deps)).resolves.toMatchObject({ ok: true, claimed: 1, sent: 0, errors: ["reminder_subscriptions_http_503"] });
+  });
+
+  it("builds a byte-capped payload that opens the schedule, never an announcement popup", () => {
+    const payload = JSON.parse(mod.buildReminderPayload(entry("sec/s1", 5))) as { id: string; title: string; body: string; url: string };
+    expect(payload).toEqual({ id: "reminder:sec/s1", title: "Bachata basics", body: "Starts at 19:10 · Sala Salsa", url: "/workshops" });
+    // The service worker only puts UUID ids in ?nid=; this one never matches.
+    expect(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(payload.id)).toBe(false);
+    const huge = mod.buildReminderPayload(entry("sec/s1", 5, { body: "é".repeat(5000) }));
+    expect(Buffer.byteLength(huge, "utf8")).toBeLessThanOrEqual(3000);
+  });
+
+  describe("in the minute runner", () => {
+    it("runs after the announcements and reports both", async () => {
+      const project = reminderProject([[ANA, "sec/s1"]], [{ id: "p1", user_id: ANA, endpoint: "https://fcm.googleapis.com/fcm/send/ana" }]);
+      const lines: string[] = [];
+      const runner = mod.createDispatchRunner(config, env, { ...project.deps, reminders: plan(entry("sec/s1", 5)), log: (line) => lines.push(line) });
+      const result = await runner();
+      expect(result).toEqual({ ok: true, results: [], reminders: { sessions: 1, claimed: 1, sent: 1, failed: 0, removed: 0 } });
+      expect(lines).toEqual([]);
+    });
+
+    it("still reminds when the announcement step fails, and logs both codes once", async () => {
+      const project = reminderProject([[ANA, "sec/s1"]], [{ id: "p1", user_id: ANA, endpoint: "https://fcm.googleapis.com/fcm/send/ana" }]);
+      const realFetch = project.deps.fetch;
+      const lines: string[] = [];
+      const fetchFn = (async (input: string | URL | Request, init?: RequestInit) => {
+        if (href(input).includes("/rest/v1/announcements")) return json({ message: "boom" }, 500);
+        if (href(input).includes("claim_session_reminders")) return json({ message: "missing" }, 404);
+        return realFetch(input, init);
+      }) as typeof fetch;
+      const result = await mod.createDispatchRunner(config, env, { ...project.deps, fetch: fetchFn, reminders: plan(entry("sec/s1", 5)), log: (line) => lines.push(line) })();
+      expect(result).toMatchObject({ ok: false, error: "announcements_http_500", errors: ["reminder_claim_http_404"] });
+      expect(lines).toEqual(["[push] announcement dispatch failed: announcements_http_500, reminder_claim_http_404"]);
+    });
+
+    it("a hung reminder pass is still bounded by the pass deadline", async () => {
+      const project = reminderProject([[ANA, "sec/s1"]], []);
+      const fetchFn = (async (input: string | URL | Request) => {
+        if (href(input).includes("claim_session_reminders")) return new Promise<Response>(() => undefined);
+        return json([]);
+      }) as typeof fetch;
+      const lines: string[] = [];
+      const runner = mod.createDispatchRunner(config, env, { ...project.deps, fetch: fetchFn, reminders: plan(entry("sec/s1", 5)), limits: { passDeadlineMs: 20 }, log: (line) => lines.push(line) });
+      await expect(runner()).resolves.toEqual({ ok: false, error: "pass_deadline", results: [] });
+      expect(lines).toEqual(["[push] announcement dispatch failed: pass_deadline"]);
+    });
+
+    it("without a reminder plan the pass is exactly the announcement pass", async () => {
+      const project = reminderProject([], []);
+      const result = await mod.createDispatchRunner(config, env, { ...project.deps, reminders: { leadMinutes: 10, sessions: [] } })();
+      expect(result).toEqual({ ok: true, results: [] });
+      expect(project.calls.some((c) => c.url.includes("claim_session_reminders"))).toBe(false);
+    });
   });
 });

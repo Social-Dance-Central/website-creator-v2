@@ -55,8 +55,10 @@ describe("usePushNotifications", () => {
     const api = fakeApi();
     const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
     await waitFor(() => { expect(result.current.shouldPrompt).toBe(true); });
+    expect(result.current.registered).toBe(false);
 
     await act(async () => { await result.current.enable(); });
+    expect(result.current.registered).toBe(true);
     expect(requestPermission).toHaveBeenCalled();
     expect(pushManager.subscribe).toHaveBeenCalledWith(expect.objectContaining({ userVisibleOnly: true }));
     const key = (pushManager.subscribe.mock.calls[0] as unknown as [{ applicationServerKey: Uint8Array }])[0].applicationServerKey;
@@ -85,6 +87,18 @@ describe("usePushNotifications", () => {
     expect(result.current.shouldPrompt).toBe(false);
     await act(async () => { await result.current.enable(); });
     expect(result.current.outcome).toBe("blocked");
+    expect(result.current.registered).toBe(false);
+  });
+
+  it("is not registered when the backend refuses the subscription", async () => {
+    installBrowser("default", null, "granted");
+    const api = fakeApi();
+    api.registerPushSubscription.mockRejectedValueOnce(new Error("offline"));
+    const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    await waitFor(() => { expect(result.current.shouldPrompt).toBe(true); });
+    await act(async () => { await result.current.enable(); });
+    expect(result.current.outcome).toBe("failed");
+    expect(result.current.registered).toBe(false);
   });
 
   it("disables: opt-out flag, backend row removed, browser subscription dropped; the flag wins over the browser permission", async () => {
@@ -95,8 +109,11 @@ describe("usePushNotifications", () => {
     await waitFor(() => { expect(result.current.state).toBe("granted"); });
     // Mount refreshes the registration of an existing subscription.
     await waitFor(() => { expect(api.registerPushSubscription).toHaveBeenCalled(); });
+    // App start with notifications on: registered → bookmark sync may start.
+    await waitFor(() => { expect(result.current.registered).toBe(true); });
 
     await act(async () => { await result.current.disable(); });
+    expect(result.current.registered).toBe(false);
     expect(api.removePushSubscription).toHaveBeenCalledWith("https://push.example/old");
     expect(existing.unsubscribe).toHaveBeenCalled();
     expect(result.current.state).toBe("default");

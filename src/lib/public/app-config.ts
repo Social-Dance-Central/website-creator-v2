@@ -13,6 +13,7 @@ import { enabledPlugins, isPluginEnabled } from "@/lib/public/app-plugins";
 import { sectionTypeRenders } from "@/constants/section-types";
 import { appBackendFromPage, type AppBackendPublic } from "@/lib/public/organizer-api";
 import { toPlainText } from "@/lib/public/rich-text";
+import { isValidTimeZone } from "@shared/session-reminders";
 import type { Page } from "@/types";
 
 export type AppHomeLayout = "stacked" | "overlay";
@@ -44,6 +45,12 @@ export interface AppConfig {
   installBanner: boolean;
   /** Notifications plugin, live only with a published app backend AND push keys: prompt, bell, popup. */
   notifications: boolean;
+  /**
+   * Session reminders: notifications + My schedule + a valid festival time zone
+   * (`app_timezone`). The app then mirrors bookmarks to the backend and server.js
+   * reminds before bookmarked sessions (the export bakes the same condition).
+   */
+  reminders: boolean;
   /** The festival app backend the page was published with (null without one). */
   backend: AppBackendPublic | null;
   /** The site's VAPID public key ("" until generated in Admin → App backend). */
@@ -73,6 +80,8 @@ export function resolveAppConfig(page: Partial<Page>): AppConfig {
   const name = page.app_name?.trim() || title || "App";
   const backend = appBackendFromPage(page);
   const pushPublicKey = isPushPublicKey(page.app_push_public_key) ? page.app_push_public_key.trim() : "";
+  const notifications = isPluginEnabled(page, "notifications") && backend !== null && pushPublicKey !== "";
+  const mySchedule = isPluginEnabled(page, "my_schedule");
   return {
     enabled: page.app_mode === true,
     homeLayout: pick(page.app_home_layout, ["stacked", "overlay"], "stacked"),
@@ -82,9 +91,10 @@ export function resolveAppConfig(page: Partial<Page>): AppConfig {
     footerStyle: pick(page.app_footer_style, ["compact", "full"], "compact"),
     titleGlow: page.app_title_glow === true,
     teams: isPluginEnabled(page, "teams"),
-    mySchedule: isPluginEnabled(page, "my_schedule"),
+    mySchedule,
     installBanner: page.app_mode === true && page.app_install_banner !== false,
-    notifications: isPluginEnabled(page, "notifications") && backend !== null && pushPublicKey !== "",
+    notifications,
+    reminders: notifications && mySchedule && isValidTimeZone(page.app_timezone),
     backend,
     pushPublicKey,
     name,

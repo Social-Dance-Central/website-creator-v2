@@ -48,6 +48,7 @@ export const PREVIEW_PUSH: PushNotifications = {
   state: "default",
   shouldPrompt: false,
   isIosNonStandalone: false,
+  registered: false,
   busy: false,
   outcome: null,
   enable: noop,

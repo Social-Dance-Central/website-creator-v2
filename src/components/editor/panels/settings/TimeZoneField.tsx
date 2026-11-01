@@ -43,7 +43,7 @@ export function TimeZoneField({ value, onChange }: { value: string | undefined; 
       label={t("Festival time zone")}
       help={value
         ? t("Bookmark reminders are scheduled in this zone.")
-        : t("Not set. Bookmark reminders need the festival's time zone.")}
+        : t("Not set, so bookmark reminders are off. Pick the festival's time zone to turn them on.")}
       error={invalid ? t("Pick a time zone from the list, e.g. Europe/Madrid.") : undefined}
     >
       <Input

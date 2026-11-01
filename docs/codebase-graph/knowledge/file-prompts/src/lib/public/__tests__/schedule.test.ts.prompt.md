@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/session-reminders.ts
 - src/lib/public/schedule.ts
 <!-- AUTO:END covers -->
 </covers>

@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/NotificationBell.tsx",
   "purpose": "The bell on the app home (Notifications plugin): toggles push on/off through the hook, sits in the compact footer's icon row (app-footer-slot) or floats top-right, and shows the last outcome for a few seconds; the editor preview draws it still via PREVIEW_PUSH.",
   "confidence": "verified",
-  "reviewed_hash": "450976a9dc1c",
+  "reviewed_hash": "bf149b4325f8",
   "symbols": {
     "noop": {
       "purpose": "Resolved-promise no-op used for PREVIEW_PUSH's enable/disable.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/NotificationBell.tsx" language="tsx" blast_radius="medium" current_hash="450976a9dc1c" review_status="verified">
+<file_context path="src/components/public/notifications/NotificationBell.tsx" language="tsx" blast_radius="medium" current_hash="bf149b4325f8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -77,6 +77,7 @@ The bell on the app home (Notifications plugin): toggles push on/off through the
 <!-- SEMANTIC:BEGIN invariants -->
 - Hidden when the browser cannot do push (`state === 'unsupported'`); `aria-pressed` mirrors the on state.
 - Fixed top-right under the safe-area inset so it never collides with the app header's own buttons (home has no app header).
+- PREVIEW_PUSH carries `registered: false` (the preview never syncs bookmarks).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

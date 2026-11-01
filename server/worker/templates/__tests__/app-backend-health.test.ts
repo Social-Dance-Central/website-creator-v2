@@ -160,6 +160,14 @@ describe("generateServerJs app backend wiring", () => {
     expect(generateServerJs()).toContain("const APP_BACKEND = {};");
   });
 
+  it("bakes the reminder plan into the push dispatcher's deps", () => {
+    const plan = { leadMinutes: 10, sessions: [{ key: "sec/s1", at: 1, title: "T", body: "B", url: "/" }] };
+    const js = generateServerJs("", [], [], {}, "", config, {}, plan);
+    expect(js).toContain(`const APP_REMINDERS = ${JSON.stringify(plan)};`);
+    expect(js).toContain("reminders: APP_REMINDERS");
+    expect(generateServerJs()).toContain("const APP_REMINDERS = {};");
+  });
+
   it("reads the app's secrets with bracket notation only (Railpack treats dot reads as build secrets)", () => {
     const js = generateServerJs();
     for (const name of ["APP_SUPABASE_SERVICE_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"]) {

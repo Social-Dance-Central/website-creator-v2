@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleSection.tsx",
   "purpose": "Public festival-app Schedule section and owner of all its UI: always-visible Share button on top, day tabs, Level/Category filter row, room grid of session cards (category/team colours, level badge, artist photos, bookmarked ring), session popup, my-schedule/edit modes (eye + bookmark buttons portalled into the app header's actions slot, else an inline pill), share dialog, first-visit tutorial, sticky legend.",
   "confidence": "verified",
-  "reviewed_hash": "9329dfbcab92",
+  "reviewed_hash": "649c38a95442",
   "symbols": {
     "categoryColor": {
       "purpose": "Card colour of a category, falling back to the theme primary.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="9329dfbcab92" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="649c38a95442" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -137,6 +137,7 @@ Bookmark count (ARCH-SCHED-18): the pill / header badge / empty-state count only
 - The bookmarked ring is an inline box-shadow so it composes with the team glow.
 - Misaligned cards use padding on the grid cell (the card is h-full): a later start → padding-top (holding the start label), an earlier end → padding-bottom (≤ 60 min drawn); starts more than 30 min apart are separate rows.
 - Artist photos: the card slot draws each photo at 200% × the artist's `scale` (editor "Photo size"), top-aligned and clipped, so the crop stays the upper body and the size dial only changes how big the person appears. The popup normalises the session's scales so the largest photo fills the band (heights are relative, never overflow).
+- `timeZone` (page.app_timezone, passed by SectionRenderer) picks the festival's "today" after mount; unset → the visitor's date.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

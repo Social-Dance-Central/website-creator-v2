@@ -28,6 +28,7 @@ import {
 import { embedMedia } from "./media-embedder.js";
 import { buildFaviconIcoFile } from "./favicon-asset.js";
 import { buildPwaFiles } from "./pwa-assets.js";
+import { buildReminderPlan } from "./reminder-plan.js";
 import { mediaPublicUrlForKey } from "../../shared/r2-media.js";
 import { liveScoresKeyForPage } from "../../shared/media-keys.js";
 import { APP_BACKEND_TABLES, EXPECTED_APP_SCHEMA_VERSION, resolveAppBackendConfig } from "../../shared/app-backend.js";
@@ -494,6 +495,9 @@ export async function generateWebapp(
     // default): the /manage screen and the /<wristband id> profile page ship only with the
     // plugin on AND a valid backend to talk to (the Admin switch is locked without one).
     const wristbandsOn = appBackendPublic !== null && pageRecord.app_wristbands === true;
+    // Bookmark reminders (Notifications + My schedule + a festival time zone): every
+    // session's start instant, computed here in the festival's zone, baked into server.js.
+    const reminderPlan = appBackendPublic !== null ? buildReminderPlan(pageRecord) : null;
     files.push({
       path: "server.js",
       content: generateServerJs(
@@ -504,6 +508,7 @@ export async function generateWebapp(
         liveScoresUrl,
         appBackend,
         wristbandsOn ? profilePageConfig(pageRecord) : {},
+        reminderPlan && reminderPlan.sessions.length > 0 ? reminderPlan : {},
       ),
       encoding: "utf8",
     });

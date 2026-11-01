@@ -5,6 +5,23 @@ import type { Page } from "@/types";
 const page = (overrides: Partial<Page> = {}) => ({ title: "Bachata Beyond 2026", ...overrides }) as Partial<Page>;
 
 describe("resolveAppConfig", () => {
+  it("turns session reminders on only with notifications, My schedule and a real festival time zone", () => {
+    const live = page({
+      app_mode: true,
+      app_notifications: true,
+      app_backend_url: "https://abcdefghijklmnopqrst.supabase.co",
+      app_backend_anon_key: "sb_publishable_abc",
+      app_push_public_key: "B" + "A".repeat(86),
+      app_timezone: "Europe/Madrid",
+    });
+    expect(resolveAppConfig(live).reminders).toBe(true);
+    expect(resolveAppConfig({ ...live, app_timezone: undefined }).reminders).toBe(false);
+    expect(resolveAppConfig({ ...live, app_timezone: "Mars/Olympus" }).reminders).toBe(false);
+    expect(resolveAppConfig({ ...live, app_my_schedule: false }).reminders).toBe(false);
+    expect(resolveAppConfig({ ...live, app_push_public_key: "" }).reminders).toBe(false);
+    expect(resolveAppConfig({ ...live, app_notifications: false }).reminders).toBe(false);
+  });
+
   it("is disabled unless app_mode is exactly true", () => {
     expect(resolveAppConfig(page()).enabled).toBe(false);
     expect(resolveAppConfig(page({ app_mode: true })).enabled).toBe(true);

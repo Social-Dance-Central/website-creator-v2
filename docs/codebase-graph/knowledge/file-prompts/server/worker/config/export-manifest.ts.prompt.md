@@ -6,7 +6,7 @@
   "path": "server/worker/config/export-manifest.ts",
   "purpose": "Declare every exceptional static-export allowlist, exclusion, source swap, and output-path rewrite in one registry.",
   "confidence": "verified",
-  "reviewed_hash": "824fdd315ee5",
+  "reviewed_hash": "7ea7990dc136",
   "symbols": {
     "manifestPathProblems": {
       "purpose": "Return a '<field>: <path>' line for every manifest entry that no longer resolves under the project root (empty array = clean)",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/config/export-manifest.ts" language="ts" blast_radius="medium" current_hash="824fdd315ee5" review_status="verified">
+<file_context path="server/worker/config/export-manifest.ts" language="ts" blast_radius="medium" current_hash="7ea7990dc136" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -58,6 +58,7 @@ Convention-based public directories are collected recursively and do not belong 
 - HARD INVARIANT: every path in this module names a real file in this repository. `manifestPathProblems()` (asserted by the file-collector test) fails CI on the first stale entry, and the collector throws on a missing configured source path. The lists used to fail open — components deleted long ago were still listed as swap sources, so the "swap" silently did nothing for months.
 - `uiSwaps`, `excludedUiComponents` and `hookSwaps` are EMPTY today (the static variants and the whole src/hooks/export-swaps/ directory were deleted). The mechanisms are kept, typed and tested so the next real swap has a home.
 - `blockedFiles` are paths that must never reach an export even if some collector produces them; unlike every other list they are NOT required to exist.
+- sharedRegistryFiles includes session-reminders.ts (pure Intl time-zone math + bookmark keys, imported by src/lib/public/schedule.ts, bookmark-sync.ts, attendee-api.ts, app-config.ts).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

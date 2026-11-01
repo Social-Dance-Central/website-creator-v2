@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/notifications/NotificationsPanel.tsx",
   "purpose": "Render the app-mode Notifications tab: Notifications and QR code wristbands plugin header switches, festival sign-in, the QR address field, and wristband code lists (generate, CSV, print sheet, delete).",
   "confidence": "verified",
-  "reviewed_hash": "1776c7fcdc22",
+  "reviewed_hash": "a3fccaa79266",
   "symbols": {
     "CodeLists": {
       "purpose": "Generate batches into wristband_codes and offer CSV / print sheet / delete per batch, with attached counts.",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="1776c7fcdc22" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="a3fccaa79266" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -129,6 +129,7 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- With Notifications on and no `app_timezone`, the Notifications group says session reminders are off until the festival time zone is set.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -141,6 +142,7 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/panels/notifications/__tests__/Announcements.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.refetch.test.tsx
+- src/components/editor/panels/notifications/__tests__/NotificationsPanel.reminders.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

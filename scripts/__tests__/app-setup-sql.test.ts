@@ -135,4 +135,28 @@ describe("supabase-app schema", () => {
       }
     });
   });
+
+  describe("schema 7 (bookmark reminders)", () => {
+    const v7 = readFileSync(join(dir, "migrations", "0007_session_reminders.sql"), "utf8").toLowerCase();
+
+    it("lets only the app server claim reminders", () => {
+      expect(v7).toContain("revoke all on function public.claim_session_reminders(text[]) from public, anon, authenticated;");
+      expect(v7).toContain("grant execute on function public.claim_session_reminders(text[]) to service_role;");
+      const fn = /create or replace function public\.claim_session_reminders[\s\S]*?\$\$;/.exec(v7)?.[0] ?? "";
+      expect(fn).not.toContain("security definer");
+      // Claims (and returns) only rows not recorded before: the at-most-once guarantee.
+      expect(fn).toContain("on conflict on constraint reminders_sent_pkey do nothing");
+      expect(fn).toContain("returning");
+      expect(fn).toContain("p_session_ids[1:200]");
+    });
+
+    it("re-states every grant explicitly, including service_role", () => {
+      expect(v7).toContain("grant select, insert, delete on public.bookmarks to authenticated;");
+      expect(v7).toContain("grant select, insert, update, delete on public.bookmarks, public.reminders_sent to service_role;");
+    });
+
+    it("adds the bookmark key check NOT VALID, so rows stored before schema 7 never abort the upgrade", () => {
+      expect(v7).toMatch(/drop constraint if exists bookmarks_session_key;\s*alter table public\.bookmarks add constraint bookmarks_session_key check \([\s\S]*?\) not valid;/);
+    });
+  });
 });

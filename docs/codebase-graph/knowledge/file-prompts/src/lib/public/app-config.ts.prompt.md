@@ -6,7 +6,7 @@
   "path": "src/lib/public/app-config.ts",
   "purpose": "Resolve a page's app_* settings into one normalized AppConfig with defaults (app-mode look/install, the Teams & scores and My schedule plugin gates via app-plugins.ts, plus the site-wide title glow), shared by public renderers and editor panels.",
   "confidence": "verified",
-  "reviewed_hash": "710c0cdc8e07",
+  "reviewed_hash": "207d90e8a57f",
   "symbols": {
     "pick": {
       "purpose": "Return value when it is one of the allowed enum strings, else the fallback.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="710c0cdc8e07" review_status="verified">
+<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="207d90e8a57f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,11 +47,13 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/session-reminders.ts::isValidTimeZone (calls, medium)
 - -> src/constants/section-types.ts::sectionTypeRenders (calls, medium)
 - -> src/lib/public/app-plugins.ts::enabledPlugins (calls, medium)
 - -> src/lib/public/app-plugins.ts::isPluginEnabled (calls, medium)
 - -> src/lib/public/organizer-api.ts::appBackendFromPage (calls, medium)
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
+- -> server/shared/session-reminders.ts (imports, medium)
 - -> src/constants/section-types.ts (imports, medium)
 - -> src/lib/public/app-plugins.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
@@ -99,6 +101,7 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 - Pure + export-safe.
 - Unknown enum values fall back to defaults (pick()).
 - enabled is `app_mode === true` only.
+- `reminders` = notifications && mySchedule && isValidTimeZone(app_timezone) — the same gate the export applies in reminder-plan.ts (remindersEnabled).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

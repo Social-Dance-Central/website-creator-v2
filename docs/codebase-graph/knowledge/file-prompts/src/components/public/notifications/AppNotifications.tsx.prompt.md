@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/AppNotifications.tsx",
   "purpose": "Attendee-facing Notifications plugin mounted by PageChrome on app screens (never the editor preview): owns one usePushNotifications and renders the first-visit prompt, the home-screen bell and the announcement popup.",
   "confidence": "verified",
-  "reviewed_hash": "b409d346a8a3",
+  "reviewed_hash": "84e9b8dbdac5",
   "symbols": {
     "AppNotifications": {
       "purpose": "Owns usePushNotifications and renders the home bell, the first-visit prompt and the popup.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/AppNotifications.tsx" language="tsx" blast_radius="medium" current_hash="b409d346a8a3" review_status="verified">
+<file_context path="src/components/public/notifications/AppNotifications.tsx" language="tsx" blast_radius="medium" current_hash="84e9b8dbdac5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,11 +38,15 @@ Attendee-facing Notifications plugin mounted by PageChrome on app screens (never
 - -> src/components/public/notifications/NotificationBell.tsx::NotificationBell (calls, medium)
 - -> src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - -> src/components/public/notifications/NotificationPrompt.tsx::NotificationPrompt (calls, medium)
+- -> src/hooks/public/use-bookmark-sync.ts::useBookmarkSync (calls, medium)
 - -> src/hooks/public/use-push-notifications.ts::usePushNotifications (calls, medium)
+- -> src/lib/public/attendee-api.ts::createAttendeeApi (calls, medium)
 - -> src/components/public/notifications/NotificationBell.tsx (imports, medium)
 - -> src/components/public/notifications/NotificationPopup.tsx (imports, medium)
 - -> src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
+- -> src/hooks/public/use-bookmark-sync.ts (imports, medium)
 - -> src/hooks/public/use-push-notifications.ts (imports, medium)
+- -> src/lib/public/attendee-api.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -65,6 +69,7 @@ Attendee-facing Notifications plugin mounted by PageChrome on app screens (never
 <!-- SEMANTIC:BEGIN invariants -->
 - Mounted only when resolveAppConfig(page).notifications is true: plugin on + published backend + VAPID public key.
 - The bell renders on the app home only (`home` prop = appScreen 'home'); it joins the compact footer's social icons via app-footer-slot, floating top-right only without that footer.
+- One attendee client (createAttendeeApi, created once per mount) is shared by usePushNotifications and useBookmarkSync, so the anonymous session refreshes in one place; bookmark sync runs only with `reminders` && push.registered.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -8,7 +8,7 @@ describe("TimeZoneField", () => {
     const onChange = vi.fn();
     const { container } = render(<TimeZoneField value={undefined} onChange={onChange} />);
     expect(container.querySelectorAll("datalist option").length).toBe(Intl.supportedValuesOf("timeZone").length);
-    expect(screen.getByText(/Bookmark reminders need the festival's time zone/)).toBeInTheDocument();
+    expect(screen.getByText(/bookmark reminders are off/)).toBeInTheDocument();
 
     const input = screen.getByLabelText("Festival time zone");
     fireEvent.change(input, { target: { value: "Europe/Mad" } });
@@ -31,7 +31,7 @@ describe("TimeZoneField", () => {
   it("is a labelled combobox described by its help text", () => {
     render(<TimeZoneField value={undefined} onChange={vi.fn()} />);
     const input = screen.getByRole("combobox", { name: "Festival time zone" });
-    expect(input).toHaveAccessibleDescription(/Bookmark reminders need the festival's time zone/);
+    expect(input).toHaveAccessibleDescription(/bookmark reminders are off/);
   });
 
   it("re-renders its label and help when the editor language changes", async () => {
@@ -39,7 +39,7 @@ describe("TimeZoneField", () => {
     try {
       await act(async () => { await activateEditorLocale("es"); });
       expect(screen.getByRole("combobox", { name: "Zona horaria del festival" })).toBeInTheDocument();
-      expect(screen.queryByText(/Bookmark reminders need/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/bookmark reminders are off/)).not.toBeInTheDocument();
     } finally {
       await act(async () => { await activateEditorLocale("en"); });
     }

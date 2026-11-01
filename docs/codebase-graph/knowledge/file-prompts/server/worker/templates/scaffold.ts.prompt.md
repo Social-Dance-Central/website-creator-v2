@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "c0dad83be6d4",
+  "reviewed_hash": "164e90bd0b39",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -151,7 +151,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="c0dad83be6d4" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="164e90bd0b39" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -204,6 +204,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
+- -> server/worker/services/reminder-plan.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -257,6 +258,7 @@ Read the maintained export-package manifest and lockfile; never inherit root dep
 - version.json is served `no-cache` alongside .html/sw.js/.webmanifest.
 - App mode with app_install_banner !== false (App mode admin setting): appHead captures beforeinstallprompt (preventDefault) into window.__sdcInstallPrompt for AppInstallBanner.
 - generateServerJs's 6th marker APP_BACKEND bakes only public values; the exported .railway/railway.ts preserve()s the app's secrets (APP_SUPABASE_SERVICE_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT) so a config apply never deletes them.
+- generateServerJs's 8th argument is the reminder plan, substituted at the APP_REMINDERS marker (`{}` default = reminders off).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

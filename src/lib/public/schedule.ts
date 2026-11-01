@@ -10,14 +10,17 @@
  * start time keeps its authored place after the session before it, so items like
  * "After shows" stay where the organiser put them.
  *
- * Pure, type-only imports → export-safe (`src/lib/public`, auto-collected).
+ * "Today" is the festival's date in its time zone (`app_timezone`) when the page
+ * has one, else the visitor's own date. The rollover hour and the time-zone math
+ * live in `@shared/session-reminders`, shared with the export's bookmark reminders.
+ *
+ * Pure; imports only the export-safe `@shared/session-reminders` → export-safe
+ * (`src/lib/public`, auto-collected).
  */
+import { DAY_ROLLOVER_MINUTES, isValidTimeZone, zonedIsoDate } from "@shared/session-reminders";
 
 /** `roomId` value for a session that spans every room (parties, shows). */
 export const ALL_ROOMS = "all";
-
-/** Times before this hour belong to the previous festival night. */
-const DAY_ROLLOVER_MINUTES = 6 * 60;
 
 export interface PublicScheduleDay {
   id: string;
@@ -515,9 +518,14 @@ export function localIsoDate(date: Date): string {
   return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-/** The day to open on: today's festival day if there is one, else the first day. */
-export function initialDayId(days: readonly PublicScheduleDay[], now: Date): string | undefined {
-  const today = localIsoDate(now);
+/**
+ * The day to open on: today's festival day if there is one, else the first day.
+ * "Today" is the date in the festival's time zone when one is set (a visitor
+ * abroad, or a phone still on home time, still opens on the festival's day),
+ * else the visitor's local date.
+ */
+export function initialDayId(days: readonly PublicScheduleDay[], now: Date, timeZone?: string): string | undefined {
+  const today = isValidTimeZone(timeZone) ? zonedIsoDate(now, timeZone) : localIsoDate(now);
   return (days.find((d) => d.date === today) ?? days[0])?.id;
 }
 

@@ -1,0 +1,172 @@
+/**
+ * @file server/shared/session-reminders.ts
+ * @description Pure rules shared by the three halves of bookmark reminders (a push
+ * to an attendee {@link REMINDER_LEAD_MINUTES} minutes before every session they
+ * bookmarked in a festival app):
+ *
+ * - the published app's schedule and bookmark sync (`src/lib/public/schedule.ts`,
+ *   `src/lib/public/bookmark-sync.ts`): the festival "today" in the festival's time
+ *   zone, and the key a bookmark is stored under in the festival project;
+ * - the export (`server/worker/services/reminder-plan.ts`), which turns every
+ *   session's local day + start time into an instant baked into server.js;
+ * - the festival project's schema (`supabase-app/migrations/0007_session_reminders.sql`,
+ *   whose `bookmarks_session_key` CHECK mirrors {@link BOOKMARK_KEY_RE}).
+ *
+ * Time zones are IANA names (`page.app_timezone`, e.g. "Europe/Madrid"); the
+ * offset math uses only `Intl.DateTimeFormat`, so it runs unchanged in Node and in
+ * every browser. A local time that does not exist (the spring-forward gap) or
+ * happens twice (the autumn fall-back) resolves like Temporal's "compatible"
+ * disambiguation: a gap moves forward by the gap's length (02:30 → 03:30), an
+ * overlap takes the earlier instant (the first 02:30) — so a reminder is never
+ * late.
+ *
+ * Dependency-free and browser-safe: on the `@shared/*` allow-list and collected
+ * into exported sites (`EXPORT_MANIFEST.sharedRegistryFiles`).
+ */
+
+/** Reminders go out this many minutes before a bookmarked session starts. */
+export const REMINDER_LEAD_MINUTES = 10;
+
+/** Schedule times before this hour belong to the previous festival night (a 01:00 party follows Friday's 22:00 show). */
+export const DAY_ROLLOVER_MINUTES = 6 * 60;
+
+/** Most bookmarks one attendee mirrors to the festival project (the schema-1 row cap trigger enforces the same). */
+export const BOOKMARK_SYNC_MAX = 1000;
+
+/**
+ * A bookmark as stored in the festival project: `<schedule section id>/<session id>`.
+ * Mirrors the `bookmarks_session_key` CHECK (schema 7); the app server also builds
+ * PostgREST filters from these, so the character set stays URL-safe.
+ */
+export const BOOKMARK_KEY_RE = /^[A-Za-z0-9_.:-]{1,100}\/[A-Za-z0-9_.:-]{1,99}$/;
+
+/** The festival-project key of one bookmarked session, or null when the ids cannot form one. */
+export function bookmarkKey(sectionId: string, sessionId: string): string | null {
+  const key = `${sectionId}/${sessionId}`;
+  return BOOKMARK_KEY_RE.test(key) ? key : null;
+}
+
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+function formatterFor(timeZone: string): Intl.DateTimeFormat {
+  let formatter = formatters.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+    formatters.set(timeZone, formatter);
+  }
+  return formatter;
+}
+
+/** Whether `value` is an IANA time zone this runtime knows (unset, "", or unknown → false). */
+export function isValidTimeZone(value: unknown): value is string {
+  if (typeof value !== "string" || value.trim() === "" || value.length > 64) return false;
+  try {
+    formatterFor(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+interface WallClock {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+  second: number;
+}
+
+function wallClock(instant: number, timeZone: string): WallClock {
+  const parts: Record<string, number> = {};
+  for (const part of formatterFor(timeZone).formatToParts(new Date(instant))) {
+    if (part.type !== "literal") parts[part.type] = Number(part.value);
+  }
+  return {
+    year: parts.year ?? 0,
+    month: parts.month ?? 1,
+    day: parts.day ?? 1,
+    // Some engines still print midnight as "24" despite h23.
+    hour: (parts.hour ?? 0) % 24,
+    minute: parts.minute ?? 0,
+    second: parts.second ?? 0,
+  };
+}
+
+/** The zone's UTC offset at `instant`, in milliseconds (Madrid in summer: +2 h). */
+function offsetAt(instant: number, timeZone: string): number {
+  const w = wallClock(instant, timeZone);
+  const asUtc = Date.UTC(w.year, w.month - 1, w.day, w.hour, w.minute, w.second);
+  return asUtc - Math.floor(instant / 1000) * 1000;
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** The calendar date (`YYYY-MM-DD`) at `instant` in `timeZone`. */
+export function zonedIsoDate(instant: Date | number, timeZone: string): string {
+  const w = wallClock(typeof instant === "number" ? instant : instant.getTime(), timeZone);
+  return `${String(w.year).padStart(4, "0")}-${pad(w.month)}-${pad(w.day)}`;
+}
+
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const HH_MM = /^(\d{1,2}):(\d{2})$/;
+const HOUR_MS = 60 * 60 * 1000;
+
+/**
+ * The instant (epoch ms) of local `date` (`YYYY-MM-DD`) at `time` (`HH:MM`) in
+ * `timeZone`, or null for a malformed date/time or an unknown zone. DST: see the
+ * file header (gap → forward, overlap → earlier).
+ */
+export function zonedTimeToInstant(date: string, time: string, timeZone: string): number | null {
+  const d = ISO_DATE.exec(date.trim());
+  const t = HH_MM.exec(time.trim());
+  if (!d || !t || !isValidTimeZone(timeZone)) return null;
+  const [year, month, day, hour, minute] = [Number(d[1]), Number(d[2]), Number(d[3]), Number(t[1]), Number(t[2])];
+  if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59) return null;
+  // The wall-clock time read as if it were UTC; every real instant is this minus the offset then in force.
+  const wall = Date.UTC(year, month - 1, day, hour, minute);
+  const check = new Date(wall);
+  if (check.getUTCDate() !== day || check.getUTCMonth() !== month - 1) return null; // 2026-02-30
+  // The offsets in force around that wall time (a transition sits between them, if any).
+  const before = offsetAt(wall - 12 * HOUR_MS, timeZone);
+  const after = offsetAt(wall + 12 * HOUR_MS, timeZone);
+  const candidates = [...new Set([before, after])]
+    .map((offset) => wall - offset)
+    .filter((instant) => wall - offsetAt(instant, timeZone) === instant)
+    .sort((a, b) => a - b);
+  // Overlap: two instants show this wall time → the earlier. Plain time: the one.
+  if (candidates.length > 0) return candidates[0] ?? null;
+  // Gap: the wall time never shows; read it with the offset from before the jump.
+  return wall - before;
+}
+
+/** `date` (`YYYY-MM-DD`) plus `days` calendar days. */
+export function addDays(date: string, days: number): string {
+  const d = ISO_DATE.exec(date);
+  if (!d) return date;
+  const next = new Date(Date.UTC(Number(d[1]), Number(d[2]) - 1, Number(d[3]) + days));
+  return `${String(next.getUTCFullYear()).padStart(4, "0")}-${pad(next.getUTCMonth() + 1)}-${pad(next.getUTCDate())}`;
+}
+
+/**
+ * When a session on festival day `dayDate` starting at `start` (`HH:MM`) begins,
+ * as an instant: a start before {@link DAY_ROLLOVER_MINUTES} belongs to that
+ * festival night, i.e. the next calendar day (Friday's 01:30 party is Saturday
+ * 01:30). Null without a valid date, time or zone.
+ */
+export function sessionStartInstant(dayDate: string | undefined, start: string | undefined, timeZone: string): number | null {
+  const t = HH_MM.exec(start?.trim() ?? "");
+  if (!dayDate || !t) return null;
+  const minutes = Number(t[1]) * 60 + Number(t[2]);
+  const date = minutes < DAY_ROLLOVER_MINUTES ? addDays(dayDate.trim(), 1) : dayDate.trim();
+  return zonedTimeToInstant(date, start ?? "", timeZone);
+}
