@@ -30,7 +30,7 @@ const schedule = toSchedule({
 /** 0.5em per character: deterministic stand-in for canvas measureText. */
 const measure: MeasureText = (text, font) => text.length * Number(/(\d+)px/.exec(font)?.[1] ?? 10) * 0.5;
 
-const theme = { background: "#000", gradientEnd: "#111", glow: "#0ff", card: "#111", text: "#fff", cardText: "#eee", muted: "#999", accent: "#f0f", headingFont: "H", bodyFont: "B" };
+const theme = { background: "#000", gradientEnd: "#111", glow: "#0ff", card: "#111", text: "#fff", cardText: "#eee", muted: "#999", accent: "#f0f", primary: "#0a84ff", headingFont: "H", bodyFont: "B" };
 
 const input = (bookmarked: string[]): StoryInput => ({
   title: storyTitle("Ana"),

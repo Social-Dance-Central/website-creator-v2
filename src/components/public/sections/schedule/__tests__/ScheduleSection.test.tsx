@@ -20,7 +20,7 @@ vi.mock("@/lib/public/schedule-share-image", async (importOriginal) => ({
 }));
 vi.mock("@/lib/public/schedule-canvas", async (importOriginal) => ({
   ...(await importOriginal<typeof Canvas>()),
-  readCanvasTheme: vi.fn(() => ({ background: "#000", gradientEnd: "#111", glow: "#0ff", card: "#111", text: "#fff", cardText: "#eee", muted: "#999", accent: "#f0f", headingFont: "H", bodyFont: "B" })),
+  readCanvasTheme: vi.fn(() => ({ background: "#000", gradientEnd: "#111", glow: "#0ff", card: "#111", text: "#fff", cardText: "#eee", muted: "#999", accent: "#f0f", primary: "#0a84ff", headingFont: "H", bodyFont: "B" })),
   resolveCssColor: vi.fn((_root: HTMLElement, color: string) => color),
 }));
 

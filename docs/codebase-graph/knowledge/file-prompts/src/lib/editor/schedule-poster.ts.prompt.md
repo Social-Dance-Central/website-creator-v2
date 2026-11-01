@@ -6,7 +6,7 @@
   "path": "src/lib/editor/schedule-poster.ts",
   "purpose": "Admin Instagram export: pure `layoutDayPoster` lays a day out as a timetable (SCHEDULE + day header; rows in plain time order, one per time slot = a time cell + one content cell per concurrent session side by side in room order via the public grid's `groupRows`; each cell: title, artists, muted 'place · track' line and the category as a coloured pill tag — right of a wide cell, under the text in a narrow one; logo/Powered-by footer) in exactly width×height — largest scale ≥ the readability floor, else paginated 'FRIDAY 1/2' — plus `renderDayPosters` that paints PNGs in the preview's document.",
   "confidence": "heuristic",
-  "reviewed_hash": "e14eda7befcc",
+  "reviewed_hash": "2b6c9ac9b7aa",
   "symbols": {
     "ARTISTS_FONT": {
       "purpose": "Artists font (lighter) at the current scale.",
@@ -53,7 +53,7 @@
       "confidence": "verified"
     },
     "pillOf": {
-      "purpose": "The session's category pill: label (ellipsized to the max width) in the resolved category colour, else the theme accent; none without a category.",
+      "purpose": "The session's category pill: label (ellipsized to the max width) in the resolved category colour, else the site's primary colour; none without a category.",
       "confidence": "verified"
     },
     "planCell": {
@@ -83,7 +83,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-poster.ts" language="ts" blast_radius="medium" current_hash="e14eda7befcc" review_status="verified">
+<file_context path="src/lib/editor/schedule-poster.ts" language="ts" blast_radius="medium" current_hash="2b6c9ac9b7aa" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -93,7 +93,7 @@
 Staggered rows (2026-10-29, moved to the shared plan 2026-11-01): `planScheduleDay` (lib/public/schedule-plan.ts) groups with the app grid's ≤30-min stagger and returns per-cell `offsetMinutes` / capped `endGapMinutes`; `planRow` turns them into pixels (`× STAGGER_PX_PER_MINUTE` = 3px/min at full scale, `k.m`) and adds the layout's `rowGap` above every cell of a `chained` row. In a `misaligned` row every cell prints its own time (CELL_TIME_FONT line under the artists); the time column shows the timeline legend.
 Blocks: the plan's `PlannedBlock` (rows with cells in room order + shared `columns`) is the table/pagination unit, wrapped by `dayItems` into `PosterItem` (+ category `band`). `planBlock` makes ONE time cell spanning the block (`block.time` / `block.single`), lays each row on the block columns (`planRow` places a cell in its plan `slot`, empty slots undrawn) and lets a chained row rise by the plan's `riseMinutes`; every cell of a chained row below the block's first is lowered by the layout's `rowGap` (2026-10-31 ARCH-SCHED-5), the poster's equivalent of the app's START_LABEL_PX — `rowRiseMinutes` assumes that gap, so back-to-back sessions in one room never touch. NO small start labels above cells (owner, 2026-10-29): instead `timeMarks` splits the block's time column into one segment per distinct start (`TimeMark` y/h block-relative, from where those cells begin to the next start; a lone synchronized row keeps one segment with its time), drawn as separate rounded cells with a CELL_GAP between, text centred and skipped when the segment is shorter than it — never split a block across pages.
 Footer (2026-10-29): left = `sources.logo` (the panel passes `export_logo` || page.logo) in LOGO_BOX 320×170 (`geometry(size, hasLogo)` lowers the table limit); right = POWERED_BY_LOGO `/branding/sdc-logo.png` (the app footer's wordmark, image key "poweredBy") in SDC_LOGO_BOX 240×96, bottom-aligned with the left logo. The "Powered by Social Dance Central" text is gone (owner request); the share image (schedule-share-image) still has its own powered-by line.
-Layout config (2026-10-29): `PosterInput.layout` (default DEFAULT_POSTER_LAYOUT via `lay()`) drives everything: `grid.mode: "rows"` → plan `grid: "rows"` (one row per start, cells fixed to room columns, `minColumns`, all-rooms full width, no misalignment); `dayItems` wraps the plan's blocks with category `band`s (bands.groups: label per category list; a band where the group changes); per-column track headers are the plan's `block.tracks` with `trackHeaders: "first-row"` when `trackHeaders.enabled` (the app reads any row — owner question), pills use the plan's `colour` (category colour via `categoryColor`, else the theme accent — the app's fallback is its primary) — both counted in `blocksHeight`/pagination and drawn in composePage; `spacing()` resolves gaps/padding/radius/time width; time column `style: text` draws no rects and `separator` rewrites "18:00-19:00" (`withSeparator`); cell `style: outline` = solid fill + stroke, `showArtists/showTime/showPlace/showTrack/showPill` prune lines; header title/date/glow/colours/daySize; `background.color` = solid backdrop without the theme glow; `footer.logos: false` = no logos and the table may run to the bottom margin (`geometry(size, "none")`); `fonts` = Google Fonts families (`withLayoutFonts` swaps theme fonts; `loadLayoutGoogleFonts` injects the css2 link into the preview document before rendering).
+Layout config (2026-10-29): `PosterInput.layout` (default DEFAULT_POSTER_LAYOUT via `lay()`) drives everything: `grid.mode: "rows"` → plan `grid: "rows"` (one row per start, cells fixed to room columns, `minColumns`, all-rooms full width, no misalignment); `dayItems` wraps the plan's blocks with category `band`s (bands.groups: label per category list; a band where the group changes); per-column track headers are the plan's `block.tracks` (any row, as in the app; ON by default, dropped in `dayItems` only when the layout sets `trackHeaders.enabled: false`), pills use the plan's `colour` (category colour via `categoryColor`, else the site's primary colour `theme.primary`, as in the app) — both counted in `blocksHeight`/pagination and drawn in composePage; `spacing()` resolves gaps/padding/radius/time width; time column `style: text` draws no rects and `separator` rewrites "18:00-19:00" (`withSeparator`); cell `style: outline` = solid fill + stroke, `showArtists/showTime/showPlace/showTrack/showPill` prune lines; header title/date/glow/colours/daySize; `background.color` = solid backdrop without the theme glow; `footer.logos: false` = no logos and the table may run to the bottom margin (`geometry(size, "none")`); `fonts` = Google Fonts families (`withLayoutFonts` swaps theme fonts; `loadLayoutGoogleFonts` injects the css2 link into the preview document before rendering).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -103,10 +103,11 @@ Layout config (2026-10-29): `PosterInput.layout` (default DEFAULT_POSTER_LAYOUT 
 - [fn] withSeparator — "18:00-19:00" with the layout's separator ("18:00 - 19:00"); other labels untouched. [docstring]
 - [fn] posterDate (exported) — "27 NOVEMBER" for an ISO `YYYY-MM-DD` day date; "" when there is none. [docstring]
 - [fn] groupOf — The band group a session belongs to (its category's group label), if the layout has one. [docstring]
-- [fn] dayItems (exported) — The day's blocks in time order, from the plan shared with the app grid: the layout's grid ("blocks": staggered rows chained into blocks; "rows": one row per start, cells fixed to their room's column), track headers re… [docstring]
+- [fn] dayItems (exported) — The day's blocks in time order, from the plan shared with the app grid: the layout's grid ("blocks": staggered rows chained into blocks; "rows": one row per start, cells fixed to their room's column), track headers (r… [docstring]
 - [fn] ellipsize — Cut text to a width with an ellipsis; unchanged when it fits. [verified]
 - [fn] clamp — At most `max` lines (last gets an ellipsis when text was dropped) and every kept line cut to the width (a single long word in a narrow cell). [verified]
 - [fn] metrics — Scale helper: rounds base px values by the scale factor. [verified]
+- [fn] timeSizeOf — The time font size at full scale: the layout's explicit `timeColumn.size`, else {@link DEFAULT_TIME_SIZE} capped at the title size. [docstring]
 - [fn] TIME_FONT — Time-cell font at the current scale. [verified]
 - [fn] TITLE_FONT — Session title font (bold) at the current scale. [verified]
 - [fn] ARTISTS_FONT — Artists font (lighter) at the current scale. [verified]
@@ -115,10 +116,13 @@ Layout config (2026-10-29): `PosterInput.layout` (default DEFAULT_POSTER_LAYOUT 
 - [fn] CELL_TIME_FONT — A cell's own time, printed only in a misaligned row (the time cell then shows the row's first start). [docstring]
 - [fn] BAND_FONT — A category band's label font (layout `bands.size`, heading family). [docstring]
 - [fn] TRACK_FONT — A track header's label font (layout `trackHeaders.size`, heading family). [docstring]
+- [fn] timeLabels — The time labels the day's time column can draw: a lone row's time, else each block's distinct starts. [docstring]
+- [fn] timeColumnWidth — The time column's width. [docstring]
+- [fn] timeLines — One time label as lines: a range stacks start over end when the column is auto (the narrowest form) or the range does not fit on one line; any other label wraps by words. [docstring]
 - [fn] spacing — The layout's spacing at scale `k.s`. [docstring]
 - [fn] lineH — Line height for a font size. [verified]
 - [fn] cellSlots — x/width of n content cells sharing the width right of the time cell equally (gap between; last absorbs rounding so the row ends at PAD+CONTENT_W). [verified]
-- [fn] pillOf — The session's category pill: label (ellipsized to the max width) in the resolved category colour, else the theme accent; none without a category. [verified]
+- [fn] pillOf — The session's category pill: label (ellipsized to the max width) in the resolved category colour, else the site's primary colour; none without a category. [verified]
 - [fn] metaOf — The muted meta line: place (only with several rooms or an own location) and track, joined with ' · '. [verified]
 - [fn] planCell — Wrap and clamp one session's content cell (title ≤4 lines, artists ≤2, meta 1) and place its pill: aside (≤ a third of the width) in a wide cell, stacked under the text in a narrow one. [verified]
 - [fn] planRow — Plan one table row at a scale: the slot's shared time (`rowTime`, ≤3 lines) and one content cell per session (`planCell`, wide only when alone); the row is as tall as its tallest cell. [verified]

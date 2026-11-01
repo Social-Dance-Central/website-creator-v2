@@ -6,7 +6,7 @@
   "path": "src/lib/editor/poster-layout.ts",
   "purpose": "Zod schema, defaults and lenient parser for the Instagram export's per-festival poster layout JSON (`export_layout`): background, header, category bands, track headers, grid mode (blocks/rows), time column, cell style, Google Fonts, footer.",
   "confidence": "verified",
-  "reviewed_hash": "b282ca7daaf1",
+  "reviewed_hash": "bffe3e9787c6",
   "symbols": {
     "parsePosterLayout": {
       "purpose": "Validate a JSON value leniently: wrong leaf keys are dropped (reported by path) and re-parsed, a broken group falls back whole, a non-object yields the default with one error.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/poster-layout.ts" language="ts" blast_radius="medium" current_hash="b282ca7daaf1" review_status="verified">
+<file_context path="src/lib/editor/poster-layout.ts" language="ts" blast_radius="medium" current_hash="bffe3e9787c6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

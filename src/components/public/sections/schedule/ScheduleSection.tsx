@@ -82,10 +82,7 @@ const GLOW_SHADOW = "0 0 24px color-mix(in srgb, var(--glow-color) 35%, transpar
  * uncoloured sessions on the theme's primary (the poster differs on both — see
  * `schedule-plan.ts`).
  */
-const GRID_PLAN: Pick<ScheduleDayPlanOptions, "trackHeaders" | "fallbackColour"> = {
-  trackHeaders: "any-row",
-  fallbackColour: "var(--primary)",
-};
+const GRID_PLAN: Pick<ScheduleDayPlanOptions, "primaryColour"> = { primaryColour: "var(--primary)" };
 
 /**
  * Vertical misalignment per minute: a card that starts after its row sits that

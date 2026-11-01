@@ -16,11 +16,13 @@
  *  - per block: the time on top (or the poster's per-start timeline), and the
  *    track header texts where a track block starts.
  *
- * Where the renderers differ today the difference is an explicit option, set by
- * each renderer to keep its current look: `trackHeaders` ("any-row" in the app,
- * "first-row" or "off" in the poster) and `fallbackColour` (the app's primary,
- * the poster's accent). The poster's "rows" grid (one row per start, cells fixed
- * to their room's column, never misaligned) is `grid: "rows"`.
+ * The renderers follow one rule for the two things they used to differ on: the
+ * track headers are read from ANY row of a track block (a renderer that does not
+ * want them, e.g. a poster layout with `trackHeaders.enabled: false`, just ignores
+ * `tracks`), and a category without a colour is drawn in the site's PRIMARY colour
+ * (`primaryColour`: the app passes `var(--primary)`, the poster the resolved
+ * colour). The poster's "rows" grid (one row per start, cells fixed to their
+ * room's column, never misaligned) is `grid: "rows"`.
  *
  * Pure (no DOM); imports only `./schedule` → export-safe (`src/lib/public`).
  */
@@ -47,12 +49,6 @@ import {
   type ScheduleRow,
 } from "./schedule";
 
-/**
- * Track headers where a track block starts: each column's track read from any row
- * of the block (the app), from its first row only (the poster), or none.
- */
-export type TrackHeaders = "any-row" | "first-row" | "off";
-
 export interface ScheduleDayPlanOptions {
   /**
    * "blocks" (default): staggered rows chained into continuous blocks. "rows": one
@@ -65,11 +61,10 @@ export interface ScheduleDayPlanOptions {
   minColumns?: number;
   /** The visitor's Level/Category filter (the app's filter row). */
   filters?: ScheduleFilters;
-  trackHeaders: TrackHeaders;
-  /** A category's colour; default its own `color`. Undefined → `fallbackColour`. */
+  /** A category's colour; default its own `color`. Undefined → `primaryColour`. */
   categoryColour?: (category: PublicScheduleCategory) => string | undefined;
-  /** The colour of a session without a category, or whose category has no colour. */
-  fallbackColour: string;
+  /** The site's primary colour (in the renderer's form): a session without a category, or whose category has no colour, gets it. */
+  primaryColour: string;
 }
 
 export interface PlannedCell {
@@ -84,7 +79,7 @@ export interface PlannedCell {
   endGapMinutes: number;
   /** The card's own start, shown just above it: set on every card that does not start with its block. */
   startLabel?: string;
-  /** Category colour, else the fallback. */
+  /** Category colour, else the site's primary colour. */
   colour: string;
 }
 
@@ -125,18 +120,19 @@ export interface ScheduleDayPlan {
   blocks: PlannedBlock[];
 }
 
-/** A category's colour per the plan options (its own colour by default), else the fallback. */
+/** A category's colour per the plan options (its own colour by default), else the site's primary colour. */
 export function categoryColour(
   category: PublicScheduleCategory | undefined,
-  { categoryColour: resolve, fallbackColour }: Pick<ScheduleDayPlanOptions, "categoryColour" | "fallbackColour">,
+  { categoryColour: resolve, primaryColour }: Pick<ScheduleDayPlanOptions, "categoryColour" | "primaryColour">,
 ): string {
-  if (!category) return fallbackColour;
-  return (resolve ? resolve(category) : category.color) ?? fallbackColour;
+  if (!category) return primaryColour;
+  return (resolve ? resolve(category) : category.color) ?? primaryColour;
 }
 
-function trackHeaders(block: readonly ScheduleRow[], columns: number[], schedule: PublicSchedule, mode: TrackHeaders) {
+/** Each column's track, read from any row of the block. */
+function trackHeaders(block: readonly ScheduleRow[], columns: number[], schedule: PublicSchedule) {
   const { rooms } = schedule;
-  const pool = mode === "first-row" ? (block[0]?.items ?? []) : block.flatMap((row) => row.items);
+  const pool = block.flatMap((row) => row.items);
   return columns.map((col) => pool.find((item) => roomColumn(item, rooms) === col && item.track)?.track);
 }
 
@@ -186,9 +182,7 @@ export function planScheduleDay(schedule: PublicSchedule, dayId: string, options
       };
     });
     const hasTracks = block.some((row) => row.items.some((s) => s.track));
-    const tracks = options.trackHeaders !== "off" && hasTracks && !inTracks
-      ? trackHeaders(block, columns, schedule, options.trackHeaders)
-      : undefined;
+    const tracks = hasTracks && !inTracks ? trackHeaders(block, columns, schedule) : undefined;
     inTracks = hasTracks;
     return {
       key: `${first?.start ?? ""}-${first?.items[0]?.id ?? String(b)}`,

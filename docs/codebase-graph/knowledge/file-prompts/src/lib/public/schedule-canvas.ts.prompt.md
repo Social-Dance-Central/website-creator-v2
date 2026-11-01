@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule-canvas.ts",
   "purpose": "Canvas 2D primitives shared by every schedule image (visitor story and admin day posters): draw-op types, text wrapping, theme reading from the themed root, CORS-safe image loading with a cache-busting param, font preloading with sample text under a timeout, uniform op scaling, painter and PNG encoding on a post-font-load canvas.",
   "confidence": "heuristic",
-  "reviewed_hash": "e4baa7dc4800",
+  "reviewed_hash": "bc3eff74bb91",
   "symbols": {
     "canvasFont": {
       "purpose": "CSS font shorthand for a canvas context (weight, px size, family).",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-canvas.ts" language="ts" blast_radius="medium" current_hash="e4baa7dc4800" review_status="verified">
+<file_context path="src/lib/public/schedule-canvas.ts" language="ts" blast_radius="medium" current_hash="bc3eff74bb91" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -101,7 +101,8 @@
 - <- src/lib/editor/schedule-poster.ts::planCell (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::renderDayPosters (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::TIME_FONT (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::timeMarks (calls, medium)
+- <- src/lib/editor/schedule-poster.ts::timeColumnWidth (calls, medium)
+- <- src/lib/editor/schedule-poster.ts::timeLines (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::TITLE_FONT (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::TRACK_FONT (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::layoutStory (calls, medium)
