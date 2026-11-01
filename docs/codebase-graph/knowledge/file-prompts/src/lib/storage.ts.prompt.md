@@ -4,12 +4,20 @@
 ```json
 {
   "path": "src/lib/storage.ts",
-  "purpose": "Provide safe localStorage wrappers that catch exceptions, parse/validate via Zod, and return null on any failure.",
+  "purpose": "The one guarded localStorage helper: browserStorage() (null when storage is missing or throws), raw string read/write, remove, and Zod-validated JSON get/set; every failure degrades to null/false instead of throwing.",
   "confidence": "verified",
   "reviewed_hash": "dbd0c61d9cb1",
   "symbols": {
+    "browserStorage": {
+      "purpose": "localStorage, or null when it does not exist or merely touching it throws (Safari private mode, blocked cookies, SSR)",
+      "confidence": "verified"
+    },
     "getStorageItem": {
       "purpose": "type-safe localStorage getter with Zod schema validation; returns null on missing/invalid/parse-error",
+      "confidence": "verified"
+    },
+    "readStorageString": {
+      "purpose": "raw string stored under a key; null when missing, storage is unavailable or the read throws",
       "confidence": "verified"
     },
     "removeStorageItem": {
@@ -18,6 +26,10 @@
     },
     "setStorageItem": {
       "purpose": "localStorage setter that JSON-serialises value; returns false on QuotaExceeded or Safari private-mode error",
+      "confidence": "verified"
+    },
+    "writeStorageString": {
+      "purpose": "store a raw string; false when storage is unavailable or the write throws (quota, private mode)",
       "confidence": "verified"
     }
   },
@@ -36,9 +48,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] browserStorage (exported) — `localStorage`, or null when it does not exist or merely touching it throws. [docstring]
-- [fn] readStorageString (exported) — The raw string stored under `key`; null when missing, unavailable or the read throws. [docstring]
-- [fn] writeStorageString (exported) — Store a raw string; false when storage is unavailable or the write throws. [docstring]
+- [fn] browserStorage (exported) — localStorage, or null when it does not exist or merely touching it throws (Safari private mode, blocked cookies, SSR) [verified]
+- [fn] readStorageString (exported) — raw string stored under a key; null when missing, storage is unavailable or the read throws [verified]
+- [fn] writeStorageString (exported) — store a raw string; false when storage is unavailable or the write throws (quota, private mode) [verified]
 - [fn] removeStorageItem (exported) — localStorage remover that silently swallows Safari private-mode SecurityError [verified]
 - [fn] removeStorageItemsWithPrefix (exported) — Remove every key that starts with `prefix` and return the removed keys. [docstring]
 - [fn] getStorageItem (exported) — type-safe localStorage getter with Zod schema validation; returns null on missing/invalid/parse-error [verified]

@@ -62,18 +62,8 @@ export {
   POSTER_SIZES,
   dayItems,
   posterDate,
-  type DayPosterLayout,
   type PosterFormat,
-  type PosterImageKey,
   type PosterInput,
-  type PosterItem,
-  type PosterPage,
-  type PosterSize,
 } from "./schedule-poster/model";
 export { layoutDayPoster } from "./schedule-poster/fit";
-export {
-  renderDayPosters,
-  type PosterImage,
-  type PosterSources,
-  type RenderPostersOptions,
-} from "./schedule-poster/render";
+export { renderDayPosters, type PosterImage } from "./schedule-poster/render";

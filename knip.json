@@ -9,7 +9,7 @@
   "project": ["src/**/*.{ts,tsx}", "server/**/*.{ts,mjs}", "scripts/**/*.{ts,mjs}", ".railway/**/*.ts"],
   "ignore": [
     "src/components/ui/**",
-    "server/worker/templates/**",
+    "server/worker/templates/server/**",
     "scripts/archive/**"
   ],
   "ignoreDependencies": [
@@ -17,10 +17,14 @@
     "tw-animate-css",
     "shadcn",
     "tailwindcss",
-    "express-4-export",
-    "fast-xml-parser"
+    "express-4-export"
   ],
   "ignoreBinaries": ["supabase", "psql"],
   "ignoreExportsUsedInFile": true,
-  "rules": { "types": "off", "nsExports": "off", "nsTypes": "off", "enumMembers": "off", "duplicates": "off" }
+  "ignoreIssues": {
+    "src/components/**": ["types"],
+    "src/store/**": ["types"],
+    "src/types/**": ["types"]
+  },
+  "rules": { "nsExports": "off", "nsTypes": "off", "enumMembers": "off", "duplicates": "off" }
 }

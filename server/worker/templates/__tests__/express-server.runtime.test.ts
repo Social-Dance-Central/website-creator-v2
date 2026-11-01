@@ -1,7 +1,8 @@
 // @vitest-environment node
 /**
  * Runtime harness for the exported site's Express server (server.js, assembled from
- * server/worker/templates/server/*.mjs).
+ * server/worker/templates/server/*.mjs). The file name is historical (the template was once a
+ * single `express-server.mjs`).
  *
  * The template ships as `server.js` in every exported site, so this test renders
  * it EXACTLY as the generator does (generateServerJs: the real marker substitution),

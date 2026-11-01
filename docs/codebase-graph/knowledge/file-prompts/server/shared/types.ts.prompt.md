@@ -6,7 +6,7 @@
   "path": "server/shared/types.ts",
   "purpose": "Define the shared output file types (InMemoryFile, DiskFile, OutputFile, MediaMapping) and input/output contracts for the webapp generator pipeline.",
   "confidence": "verified",
-  "reviewed_hash": "5c94d8bde312",
+  "reviewed_hash": "3217b06987ef",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/types.ts" language="ts" blast_radius="high" current_hash="5c94d8bde312" review_status="verified">
+<file_context path="server/shared/types.ts" language="ts" blast_radius="high" current_hash="3217b06987ef" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -2,7 +2,7 @@
  * @file color-maintenance.ts
  * @description Pure helpers + a hook for AdvancedPanel's "Colour maintenance" action:
  * apply the effective theme text color to every uncolored rich-text field across a
- * page's sections. Ported from v1 `AdvancedSettingsEditor.tsx`.
+ * page's sections. Originally ported from the retired v1 advanced-settings editor.
  */
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
@@ -14,7 +14,7 @@ import type { EditorStoreApi } from "@/store";
 /**
  * Wraps every uncolored text node of an HTML fragment in a
  * `<span style="color:…">`, leaving any text already inside a colored element
- * untouched. Ported from v1 `AdvancedSettingsEditor.tsx`.
+ * untouched.
  */
 export function applyThemeColorToHtml(html: string, themeColor: string): string {
   if (!html || !themeColor) return html;

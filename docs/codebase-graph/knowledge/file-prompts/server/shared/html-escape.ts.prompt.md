@@ -63,7 +63,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Pure and dependency-free (allow-listed @shared/html-escape in eslint.config.js, listed in EXPORT_MANIFEST.sharedRegistryFiles). Apostrophe is &#039;. express-server.mjs keeps ONE inline mirror (untyped template shipped verbatim); server/shared/__tests__/html-escape.test.ts pins the two together.
+Pure and dependency-free (allow-listed @shared/html-escape in eslint.config.js, listed in EXPORT_MANIFEST.sharedRegistryFiles). Apostrophe is &#039;. the exported server (templates/server/forms.mjs) keeps ONE inline mirror (untyped template shipped verbatim); server/shared/__tests__/html-escape.test.ts pins the two together.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

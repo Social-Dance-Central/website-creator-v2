@@ -44,14 +44,6 @@ const CTA_TARGET_FIELDS = ["main_cta_target", "bottom_cta_target", "floating_cta
 
 export { FULL_PAGE_EXPORT_KIND };
 
-export interface FullPageExportPayload {
-  version: 1;
-  kind: typeof FULL_PAGE_EXPORT_KIND;
-  /** The in-memory store `Page` (already includes its `sections`). */
-  page: Page;
-  blogPosts: BlogPost[];
-}
-
 export interface FullPageImportResult {
   /** Page-field updates to merge onto the current page (includes `sections`). */
   updates: Partial<Page>;

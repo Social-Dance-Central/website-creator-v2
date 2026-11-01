@@ -39,7 +39,7 @@
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iOS meta and SW registration for app_mode pages. express-server.mjs serves sw.js/.webmanifest with no-cache.
+Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iOS meta and SW registration for app_mode pages. The exported server (templates/server/core.mjs) serves sw.js/.webmanifest with no-cache.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

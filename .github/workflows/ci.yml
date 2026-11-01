@@ -97,6 +97,7 @@ jobs:
           src/lib/public/__tests__/reminder-plan.parity.test.ts
           src/lib/public/__tests__/app-plugins.test.ts
           scripts/__tests__/app-setup-sql.test.ts
+          scripts/__tests__/supabase-readme-current.test.ts
       # `i18next --fail-on-update` (extraction up to date) + every `es` value
       # translated. Reads source only, about 1 s, deterministic.
       - name: Editor i18n catalogs are extracted and complete

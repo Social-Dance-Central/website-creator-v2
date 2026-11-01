@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/worker/templates/__tests__/express-server.runtime.test.ts",
-  "purpose": "Runtime harness for the exported server.js: renders express-server.mjs via generateServerJs, boots it on a temp site and drives its routes, headers and limiters with real HTTP requests and a faked outbound fetch.",
+  "purpose": "Runtime harness for the exported server.js: renders the assembled templates/server/*.mjs program via generateServerJs, boots it on a temp site and drives its routes, headers and limiters with real HTTP requests and a faked outbound fetch.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
