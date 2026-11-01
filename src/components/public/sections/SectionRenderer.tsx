@@ -21,7 +21,7 @@
  * components receive typed items and never parse content themselves.
  */
 
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useMemo } from "react";
 import type { Section, UnknownSection, EffectiveColors, StyleSettings, Page } from "@/types";
 import { toStringArray } from "@/lib/public/coerce";
 import {
@@ -44,7 +44,7 @@ import {
   toSpamProtection,
   toTestimonialItems,
 } from "@/lib/public/section-items";
-import { scheduleFromSections, toSchedule, toSessionListItems } from "@/lib/public/schedule";
+import { scheduleFromContent, scheduleFromSections, toSessionListItems } from "@/lib/public/schedule";
 import { resolveAppConfig } from "@/lib/public/app-config";
 import { SECTION_TYPE, sectionTypeRenders } from "@/constants/section-types";
 import { enabledPlugins } from "@/lib/public/app-plugins";
@@ -139,6 +139,24 @@ export function SectionRenderer({
   // renders nowhere. My schedule off: no bookmarks and no share image.
   const app = resolveAppConfig(page ?? {});
   const teamsOn = app.teams;
+  const mySchedule = app.mySchedule;
+  // Festival data, built once per content identity + plugin switches (never per render,
+  // so the sections' own memos hold): a Schedule section from its own content, Teams
+  // and Session list from the page's schedule. `scheduleFromContent` is the only
+  // normalizer — it reads the whole content bag and applies the plugin switches.
+  const isSchedule = section.type === SECTION_TYPE.SCHEDULE;
+  const scheduleContent = isSchedule ? section.content : undefined;
+  const timeZone = page?.app_timezone;
+  const ownSchedule = useMemo(
+    () => (isSchedule ? scheduleFromContent(scheduleContent, { teams: teamsOn, mySchedule, timeZone }) : undefined),
+    [isSchedule, scheduleContent, teamsOn, mySchedule, timeZone],
+  );
+  const readsPageSchedule = section.type === SECTION_TYPE.TEAMS || section.type === SECTION_TYPE.SESSION_LIST;
+  const pageSections = page?.sections;
+  const pageSchedule = useMemo(
+    () => (readsPageSchedule ? scheduleFromSections(pageSections, { teams: teamsOn, mySchedule }) : undefined),
+    [readsPageSchedule, pageSections, teamsOn, mySchedule],
+  );
   // App-only types (schedule, teams, session list, page menu) render nothing while
   // app mode — or the owning plugin — is off. The page renderers also drop them
   // from the body (no empty wrapper); this guard covers every other caller.
@@ -441,41 +459,24 @@ export function SectionRenderer({
       }
 
       case SECTION_TYPE.SCHEDULE: {
-        const c = sectionFields(section, type);
+        if (!ownSchedule) return null;
         return (
           <ScheduleSection
             sectionId={section.id}
             shareEyebrow={app.name}
             shareImages={{ logo: page?.logo, background: page?.hero_image_mobile || page?.hero_image }}
             tutorial={!isPreview}
-            timeZone={page?.app_timezone}
-            schedule={toSchedule({
-              days: readArr(c, "days"),
-              rooms: readArr(c, "rooms"),
-              categories: readArr(c, "categories"),
-              levels: readArr(c, "levels"),
-              sessions: readArr(c, "sessions"),
-              teams: teamsOn ? readArr(c, "teams") : [],
-              all_rooms_label: readStr(c, "all_rooms_label"),
-              show_legend: readBool(c, "show_legend"),
-              show_filters: readBool(c, "show_filters"),
-              enable_bookmarks: app.mySchedule && readBool(c, "enable_bookmarks") !== false,
-              team_glow: readBool(c, "team_glow"),
-              artists: readArr(c, "artists"),
-              competition_logo: readStr(c, "competition_logo"),
-              competition_logo_alt: readStr(c, "competition_logo_alt"),
-              // The visitor's share image uses it instead of the page logo.
-              export_logo: readStr(c, "export_logo"),
-            })}
+            schedule={ownSchedule}
           />
         );
       }
 
       case SECTION_TYPE.TEAMS: {
         const c = sectionFields(section, type);
+        if (!pageSchedule) return null;
         return (
           <TeamsSection
-            schedule={scheduleFromSections(page?.sections)}
+            schedule={pageSchedule}
             showSessions={readBool(c, "show_sessions") !== false}
           />
         );
@@ -483,9 +484,10 @@ export function SectionRenderer({
 
       case SECTION_TYPE.SESSION_LIST: {
         const c = sectionFields(section, type);
+        if (!pageSchedule) return null;
         return (
           <SessionListSection
-            schedule={scheduleFromSections(page?.sections, { teams: teamsOn })}
+            schedule={pageSchedule}
             items={toSessionListItems(readArr(c, "entries"))}
           />
         );

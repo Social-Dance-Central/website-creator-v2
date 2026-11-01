@@ -14,9 +14,9 @@
  *    fixed-width time cell on the left (time range centred both ways) and one
  *    content cell per session in that slot (see "Staggered rows" below for how a
  *    slot can span several rows). Sessions that start at the same time
- *    in different rooms share a row, side by side in room order (the public grid's
- *    `groupRows` rule: an all-rooms session always gets its own row), so three
- *    parallel workshops take one row, not three. As in the app grid, a session
+ *    in different rooms share a row, side by side in room order (an all-rooms
+ *    session always gets its own row), so three parallel workshops take one row,
+ *    not three. As in the app grid, a session
  *    starting less than 30 min into a row whose sessions are still running joins
  *    it too (`ROW_STAGGER_MAX_MINUTES`): its cell starts lower by the gap, a cell
  *    that ends before the row's latest end stops higher (3px per minute at full
@@ -39,6 +39,11 @@
  * same style, packed greedily at one common scale. Text never shrinks below
  * the floor and nothing is drawn outside the canvas (long titles, artists and
  * places are clamped to a few lines with an ellipsis).
+ *
+ * The table's rules (rows, blocks, columns, offsets, capped end gaps, rises, own
+ * times, track headers, pill colours) come from the plan shared with the app grid
+ * (`lib/public/schedule-plan.ts`, minutes → pixels here); bands, cells and text
+ * fitting are the poster's own.
  *
  * Split like the share image: `layoutDayPoster` is pure (an injected text
  * measurer, no DOM) so it is unit-tested; `renderDayPosters` loads the images
@@ -65,29 +70,14 @@ import {
 import { DEFAULT_POSTER_LAYOUT, type PosterLayout } from "./poster-layout";
 import { googleFontsHref, sanitizeFontFamily } from "@/lib/public/google-fonts";
 import {
-  blockColumns,
-  blockTime,
-  columnCount,
-  groupBlocks,
-  groupRows,
-  ROW_END_GAP_MAX_MINUTES,
-  ROW_STAGGER_MAX_MINUTES,
-  roomColumn,
-  rowEndGapMinutes,
-  rowItemsByRoom,
-  rowIsSynchronized,
-  rowOffsetMinutes,
-  rowRiseMinutes,
   sessionPlace,
-  sessionsForDay,
   sessionTime,
-  ALL_ROOMS,
   type PublicSchedule,
   type PublicScheduleCategory,
   type PublicScheduleDay,
   type PublicScheduleSession,
-  type ScheduleRow,
 } from "@/lib/public/schedule";
+import { planScheduleDay, type PlannedBlock, type PlannedCell, type PlannedRow } from "@/lib/public/schedule-plan";
 
 export type PosterFormat = "story" | "post";
 
@@ -107,15 +97,12 @@ export const MIN_SCALE = 0.55;
 
 export type PosterImageKey = "logo" | "background" | "poweredBy";
 
-/** The Social Dance Central logo drawn bottom right, as in the app's footer (shared with the share image). */
-export const SDC_LOGO = POWERED_BY_LOGO;
-/** Its box: about the app footer's proportion (h-7 on a phone) scaled to the poster. */
+/** The Social Dance Central logo's box (bottom right, as in the app's footer): about its proportion (h-7 on a phone) scaled to the poster. */
 const SDC_LOGO_BOX = { w: 240, h: 96 };
 
 export interface PosterInput {
+  /** The day drawn: all of its sessions, in schedule order. */
   day: PublicScheduleDay;
-  /** The day's sessions in schedule order (`sessionsForDay`). */
-  sessions: PublicScheduleSession[];
   schedule: PublicSchedule;
   /** A category's pill colour (already resolved); undefined → the theme accent. */
   categoryColor?: (category: PublicScheduleCategory) => string | undefined;
@@ -162,47 +149,6 @@ export function posterDate(iso: string | undefined): string {
   return m && month ? `${String(Number(m[2]))} ${month}` : "";
 }
 
-/** The sessions sharing one table row (one time slot), in room order. */
-export type PosterRow = PublicScheduleSession[];
-
-/**
- * A block: the table's unit — one time cell on the left spanning its rows. A lone
- * synchronized row, or a run of overlapping staggered rows that read as one
- * continuous timeline (the public grid's `groupBlocks`), laid out on the block's
- * shared room columns.
- */
-export interface PosterBlock {
-  /** Rows in time order, each row's items in room order; `start` is the row's first start. */
-  rows: ScheduleRow[];
-  /** The room columns (see `roomColumn`) every row of the block is laid out on. */
-  columns: number[];
-}
-
-/**
- * The day's blocks in time order: the public grid's concurrency rule (same start —
- * or a start up to 30 min into a still-running row — in different rooms shares a
- * row; an all-rooms session is alone), overlapping staggered rows chained into one
- * block. Categories do not split the table — they are shown as pills.
- */
-export function dayBlocks(input: PosterInput): PosterBlock[] {
-  const { rooms } = input.schedule;
-  const { grid } = lay(input);
-  if (grid.mode === "rows") {
-    // One row per start time, every cell fixed to its room's column (a lone room-1 class
-    // keeps the left half); an all-rooms session spans the width.
-    return groupRows(input.sessions, rooms).map((row) => {
-      const items = rowItemsByRoom(row, rooms);
-      const allRooms = items.some((item) => item.roomId === ALL_ROOMS);
-      const cols = Math.max(grid.minColumns, columnCount(items, rooms));
-      return { rows: [{ start: row.start, items }], columns: allRooms ? [0] : Array.from({ length: cols }, (_, i) => i + 1) };
-    });
-  }
-  return groupBlocks(groupRows(input.sessions, rooms, { staggerMinutes: ROW_STAGGER_MAX_MINUTES })).map((rows) => ({
-    rows: rows.map((row) => ({ start: row.start, items: rowItemsByRoom(row, rooms) })),
-    columns: blockColumns(rows, rooms),
-  }));
-}
-
 /** The band group a session belongs to (its category's group label), if the layout has one. */
 function groupOf(input: PosterInput, session: PublicScheduleSession): string | undefined {
   const id = session.categoryId;
@@ -210,41 +156,44 @@ function groupOf(input: PosterInput, session: PublicScheduleSession): string | u
   return lay(input).bands.groups.find((g) => g.categories.includes(id))?.label;
 }
 
-/** A table item: a block, with the band drawn above it (the group changed) and/or per-column track headers. */
+/**
+ * A table item: a block of the shared day plan — the table's unit, one time cell on
+ * the left spanning its rows, with its track headers — and the band drawn above it
+ * where the category group changes.
+ */
 export interface PosterItem {
-  block: PosterBlock;
+  block: PlannedBlock;
   /** Band label above this block (uppercased by the layout when drawn). */
   band?: string;
-  /** Track header per block column (undefined = no bar in that column); set only where a track block starts. */
-  tracks?: (string | undefined)[];
 }
 
-/** The day's blocks with their bands and track headers, in time order. */
+/**
+ * The day's blocks in time order, from the plan shared with the app grid: the
+ * layout's grid ("blocks": staggered rows chained into blocks; "rows": one row per
+ * start, cells fixed to their room's column), track headers read from a track
+ * block's FIRST row when the layout turns them on (the app reads any row), pills in
+ * the category colour else the theme accent (the app falls back to its primary).
+ * Categories do not split the table — they are shown as pills (and bands).
+ */
 export function dayItems(input: PosterInput): PosterItem[] {
   const L = lay(input);
+  const plan = planScheduleDay(input.schedule, input.day.id, {
+    grid: L.grid.mode,
+    minColumns: L.grid.minColumns,
+    trackHeaders: L.trackHeaders.enabled ? "first-row" : "off",
+    categoryColour: input.categoryColor ?? (() => undefined),
+    fallbackColour: input.theme.accent,
+  });
   let group: string | undefined;
-  let inTracks = false;
-  return dayBlocks(input).map((block) => {
+  return plan.blocks.map((block) => {
     const item: PosterItem = { block };
-    const sessions = block.rows.flatMap((row) => row.items);
-    const label = sessions.map((x) => groupOf(input, x)).find((g) => g !== undefined);
+    const label = block.rows.flatMap((row) => row.cells).map((cell) => groupOf(input, cell.session)).find((g) => g !== undefined);
     if (L.bands.groups.length > 0 && label !== undefined && label !== group) {
       item.band = label;
       group = label;
     }
-    const hasTracks = sessions.some((x) => x.track);
-    if (L.trackHeaders.enabled && hasTracks && !inTracks) {
-      const first = block.rows[0];
-      item.tracks = block.columns.map((col) => first?.items.find((x) => roomColumn(x, input.schedule.rooms) === col)?.track);
-    }
-    inTracks = hasTracks;
     return item;
   });
-}
-
-/** The day's table rows in time order (the blocks flattened), each in room order. */
-export function dayRows(input: PosterInput): PosterRow[] {
-  return dayBlocks(input).flatMap((block) => block.rows.map((row) => row.items));
 }
 
 /** `text` cut to `width` with an ellipsis (unchanged when it already fits). */
@@ -375,14 +324,15 @@ function cellSlots(gap: number, timeW: number, n: number): { x: number; w: numbe
   });
 }
 
-/** The session's category pill (label in the category colour, else the accent); none without a category. */
-function pillOf(input: PosterInput, k: Metrics, session: PublicScheduleSession, maxW: number): Pill | undefined {
+/** The session's category pill (label in the plan's colour: the category's, else the accent); none without a category. */
+function pillOf(input: PosterInput, k: Metrics, cell: PlannedCell, maxW: number): Pill | undefined {
+  const { session } = cell;
   const category = session.categoryId ? input.schedule.categories.find((c) => c.id === session.categoryId) : undefined;
   const label = category?.label.trim();
   if (!category || !label) return undefined;
   const f = PILL_FONT(k, input);
   const text = ellipsize(label, f, maxW - k.m(PILL_PAD_X) * 2, k.measure);
-  return { text, fill: input.categoryColor?.(category) ?? input.theme.accent, w: Math.round(k.measure(text, f)) + k.m(PILL_PAD_X) * 2 };
+  return { text, fill: cell.colour, w: Math.round(k.measure(text, f)) + k.m(PILL_PAD_X) * 2 };
 }
 
 /** The muted meta line: the place (several rooms or an own location) and the track, dot-separated. */
@@ -397,15 +347,16 @@ function metaOf(input: PosterInput, session: PublicScheduleSession): string {
 function planCell(
   input: PosterInput,
   k: Metrics,
-  session: PublicScheduleSession,
+  planned: PlannedCell,
   slot: { x: number; w: number },
   wide: boolean,
   edges: { top: number; bottom: number; ownTime: boolean } = { top: 0, bottom: 0, ownTime: false },
 ): CellPlan {
   const L = lay(input);
+  const { session } = planned;
   const innerW = slot.w - spacing(k, input).pad * 2;
   // A wide cell keeps the pill on its right (up to a third of the width); a narrow one stacks it under the text.
-  const pill = L.cell.showPill ? pillOf(input, k, session, wide ? Math.floor(innerW / 3) : innerW) : undefined;
+  const pill = L.cell.showPill ? pillOf(input, k, planned, wide ? Math.floor(innerW / 3) : innerW) : undefined;
   const pillAside = Boolean(pill) && wide;
   const textW = pill && pillAside ? innerW - pill.w - k.m(PILL_GAP) : innerW;
   const title = clamp(wrapText(session.title, textW, TITLE_FONT(k, input), k.measure), 4, TITLE_FONT(k, input), textW, k.measure);
@@ -428,25 +379,23 @@ function planCell(
 /**
  * Wrap and clamp one table row at scale `k.s` on its block's columns: one content
  * cell per session in its room's slot (a room the row does not use leaves an empty
- * slot). Misaligned row: a later start lowers the cell top (at least the start
- * label's height, which sits in that gap), an earlier end raises its bottom; every
- * cell of a misaligned row, or of a chained block, prints its own time. `gapAbove`
- * lowers every cell of a chained row below the block's first (see {@link planBlock}).
- * The row is as tall as its tallest cell plus that cell's edges.
+ * slot). The plan's minutes become pixels: a later start lowers the cell top, an
+ * earlier end raises its bottom, and every cell of a chained row (below the block's
+ * first) is lowered by the row gap too (see {@link planBlock}); every cell of a
+ * misaligned row prints its own time. The row is as tall as its tallest cell plus
+ * that cell's edges.
  */
-function planRow(input: PosterInput, k: Metrics, row: ScheduleRow, columns: number[], chained: boolean, gapAbove = 0): RowPlan {
-  const { rooms } = input.schedule;
+function planRow(input: PosterInput, k: Metrics, row: PlannedRow, columns: number[]): RowPlan {
   const L = lay(input);
-  const { pad, timeW, cellGap } = spacing(k, input);
+  const { pad, timeW, cellGap, rowGap } = spacing(k, input);
   const slots = cellSlots(cellGap, timeW, Math.max(1, columns.length));
-  // "rows" mode never misaligns (one row per start, no end gaps).
-  const misalign = L.grid.mode === "blocks";
-  const tops = row.items.map((session) => gapAbove + (misalign ? k.m(rowOffsetMinutes(row, session) * STAGGER_PX_PER_MINUTE) : 0));
-  const bottoms = row.items.map((session) => (misalign ? k.m(Math.min(ROW_END_GAP_MAX_MINUTES, rowEndGapMinutes(row, session)) * STAGGER_PX_PER_MINUTE) : 0));
-  const ownTime = L.cell.showTime && (chained || tops.some((t) => t > 0) || bottoms.some((b) => b > 0));
-  const cells = row.items.map((session, i) => {
-    const slot = slots[Math.max(0, columns.indexOf(roomColumn(session, rooms)))] ?? { x: PAD + timeW, w: 0 };
-    return planCell(input, k, session, slot, columns.length === 1, { top: tops[i] ?? 0, bottom: bottoms[i] ?? 0, ownTime });
+  const gapAbove = row.chained ? rowGap : 0;
+  const ownTime = L.cell.showTime && row.misaligned;
+  const cells = row.cells.map((cell) => {
+    const slot = slots[cell.slot] ?? { x: PAD + timeW, w: 0 };
+    const top = gapAbove + k.m(cell.offsetMinutes * STAGGER_PX_PER_MINUTE);
+    const bottom = k.m(cell.endGapMinutes * STAGGER_PX_PER_MINUTE);
+    return planCell(input, k, cell, slot, columns.length === 1, { top, bottom, ownTime });
   });
   const height = Math.max(0, ...cells.map((c) => c.blockH + pad * 2 + c.top + c.bottom));
   return { y: 0, height, cells };
@@ -458,16 +407,14 @@ function planRow(input: PosterInput, k: Metrics, row: ScheduleRow, columns: numb
  * those cells begin to the next start (the last one to the block's bottom), so the
  * column reads as a timeline legend beside the misaligned cells.
  */
-function timeMarks(input: PosterInput, k: Metrics, block: PosterBlock, rows: RowPlan[], height: number): TimeMark[] {
+function timeMarks(input: PosterInput, k: Metrics, block: PlannedBlock, rows: RowPlan[], height: number): TimeMark[] {
   const tf = TIME_FONT(k, input);
   const { timeW, pad } = spacing(k, input);
   const sep = lay(input).timeColumn.separator;
   const textW = timeW - pad * 2;
   const wrap = (text: string) => clamp(wrapText(withSeparator(text, sep), textW, tf, k.measure), 3, tf, textW, k.measure);
-  const first = block.rows[0];
-  const single = block.rows.length === 1 && first !== undefined && rowIsSynchronized(first);
   const starts = new Map<string, number>();
-  if (!single) {
+  if (!block.single) {
     for (const row of rows) for (const cell of row.cells) {
       const start = cell.session.start;
       if (!start) continue;
@@ -477,7 +424,7 @@ function timeMarks(input: PosterInput, k: Metrics, block: PosterBlock, rows: Row
     }
   }
   const sorted = [...starts.entries()].sort((a, b) => a[1] - b[1]);
-  if (sorted.length === 0) return [{ y: 0, h: height, lines: wrap(blockTime(block.rows)) }];
+  if (sorted.length === 0) return [{ y: 0, h: height, lines: wrap(block.time) }];
   return sorted.map(([start, y], i) => ({ y, h: (sorted[i + 1]?.[1] ?? height) - y, lines: wrap(start) }));
 }
 
@@ -489,16 +436,14 @@ function timeMarks(input: PosterInput, k: Metrics, block: PosterBlock, rows: Row
  * gap — the layout's row gap — so back-to-back sessions in one room (no break)
  * never touch: `rowRiseMinutes` assumes that gap.
  */
-function planBlock(input: PosterInput, k: Metrics, block: PosterBlock): BlockPlan {
-  const { rooms } = input.schedule;
-  const { timeW, pad, rowGap } = spacing(k, input);
+function planBlock(input: PosterInput, k: Metrics, block: PlannedBlock): BlockPlan {
+  const { timeW, pad } = spacing(k, input);
   const timeSize = lay(input).timeColumn.size;
   const rows: RowPlan[] = [];
   let y = 0;
-  block.rows.forEach((row, r) => {
-    const prev = block.rows[r - 1];
-    const rise = prev ? k.m(rowRiseMinutes(prev, row, rooms) * STAGGER_PX_PER_MINUTE) : 0;
-    const plan = planRow(input, k, row, block.columns, block.rows.length > 1, r > 0 ? rowGap : 0);
+  block.rows.forEach((row) => {
+    const rise = k.m(row.riseMinutes * STAGGER_PX_PER_MINUTE);
+    const plan = planRow(input, k, row, block.columns);
     y -= rise;
     rows.push({ ...plan, y });
     y += plan.height;
@@ -586,7 +531,7 @@ function layoutHeader(input: PosterInput, k: Metrics, geo: PosterGeometry, label
 /** Height of one item's band and track headers (with their gaps) at scale `k.s`. */
 function headersHeight(input: PosterInput, k: Metrics, item: PosterItem): number {
   const { bandH, trackH, rowGap } = spacing(k, input);
-  return (item.band !== undefined ? bandH + rowGap : 0) + (item.tracks ? trackH + rowGap : 0);
+  return (item.band !== undefined ? bandH + rowGap : 0) + (item.block.tracks ? trackH + rowGap : 0);
 }
 
 /** Height of a page's items at scale `k.s`. */
@@ -651,9 +596,9 @@ function composePage(
       y += bandH + rowGap;
     }
     // Track headers: a small bar per column where a track block starts.
-    if (item.tracks) {
+    if (posterBlock.tracks) {
       const slots = cellSlots(cellGap, timeW, Math.max(1, posterBlock.columns.length));
-      item.tracks.forEach((track, i) => {
+      posterBlock.tracks.forEach((track, i) => {
         const slot = slots[i];
         if (!track || !slot) return;
         const text = L.trackHeaders.uppercase ? track.toUpperCase() : track;
@@ -872,7 +817,7 @@ export async function renderDayPosters(options: RenderPostersOptions): Promise<P
   const [logo, background, poweredBy] = await Promise.all([
     loadImage(doc, options.sources.logo),
     loadImage(doc, options.sources.background),
-    loadImage(doc, SDC_LOGO),
+    loadImage(doc, POWERED_BY_LOGO),
     loadLayoutGoogleFonts(doc, layout),
   ]);
   const loaded: Partial<Record<PosterImageKey, HTMLImageElement>> = {};
@@ -885,7 +830,6 @@ export async function renderDayPosters(options: RenderPostersOptions): Promise<P
   for (const day of schedule.days.filter((d) => options.dayIds.includes(d.id))) {
     const input: PosterInput = {
       day,
-      sessions: sessionsForDay(schedule.sessions, day.id),
       schedule,
       categoryColor: (c) => {
         const css = options.cssCategoryColor?.(c);

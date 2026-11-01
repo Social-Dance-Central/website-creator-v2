@@ -80,6 +80,7 @@ Every key optional (zod `prefault({})` per group) so a file holds only overrides
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/lib/editor/__tests__/poster-layout.test.ts
+- src/lib/editor/__tests__/schedule-poster.golden.test.ts
 - src/lib/editor/__tests__/schedule-poster.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

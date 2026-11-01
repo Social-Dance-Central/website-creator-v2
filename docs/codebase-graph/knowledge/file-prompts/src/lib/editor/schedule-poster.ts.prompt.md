@@ -6,7 +6,7 @@
   "path": "src/lib/editor/schedule-poster.ts",
   "purpose": "Admin Instagram export: pure `layoutDayPoster` lays a day out as a timetable (SCHEDULE + day header; rows in plain time order, one per time slot = a time cell + one content cell per concurrent session side by side in room order via the public grid's `groupRows`; each cell: title, artists, muted 'place · track' line and the category as a coloured pill tag — right of a wide cell, under the text in a narrow one; logo/Powered-by footer) in exactly width×height — largest scale ≥ the readability floor, else paginated 'FRIDAY 1/2' — plus `renderDayPosters` that paints PNGs in the preview's document.",
   "confidence": "heuristic",
-  "reviewed_hash": "860b40ed65ab",
+  "reviewed_hash": "e14eda7befcc",
   "symbols": {
     "ARTISTS_FONT": {
       "purpose": "Artists font (lighter) at the current scale.",
@@ -22,10 +22,6 @@
     },
     "clamp": {
       "purpose": "At most `max` lines (last gets an ellipsis when text was dropped) and every kept line cut to the width (a single long word in a narrow cell).",
-      "confidence": "verified"
-    },
-    "dayRows": {
-      "purpose": "The day's rows in time order: `groupRows` (same start, different rooms share a row; all-rooms alone) then `rowItemsByRoom`; categories never split the table.",
       "confidence": "verified"
     },
     "ellipsize": {
@@ -87,17 +83,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-poster.ts" language="ts" blast_radius="medium" current_hash="860b40ed65ab" review_status="verified">
+<file_context path="src/lib/editor/schedule-poster.ts" language="ts" blast_radius="medium" current_hash="e14eda7befcc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - Editor-only (lib/editor), loaded on click from InstagramExport via dynamic import so it stays out of the initial editor chunk.
 - Layout follows last year's printed posts: title SCHEDULE, day below, then the table in plain time order (NO category bands — owner decision, PR after #588): rows of [time cell | content cell ×N], N = the sessions starting at the same time in different rooms (public grid's `groupRows` rule, room order), so three parallel workshops are ONE row; an all-rooms session or a second session in the same room starts a new row. The category is a coloured pill tag on the cell (like the visitor app's cards), the track goes in the muted 'place · track' line; festival identity (logo or name) lives in the footer.
 - Fit: one page at the largest scale in [MIN_SCALE, 1]; else greedy pages at the floor, regrown to the largest common scale keeping that page count. A page always holds at least one row and nothing is drawn past the footer limit. Top-aligned so the header is in the same place on every day's image.
-Staggered rows (2026-10-29): `dayRows` groups with `{ staggerMinutes: ROW_STAGGER_MAX_MINUTES }` like the app grid, so a session starting ≤30 min into a still-running row shares it. `planRow` builds the model row from the EARLIEST start (`modelRow`, room order ≠ time order), lowers a later cell by `rowOffsetMinutes × STAGGER_PX_PER_MINUTE` (3px/min at full scale, never under the start label's height) and raises an earlier-ending cell's bottom by `rowEndGapMinutes` (capped at ROW_END_GAP_MAX_MINUTES); the row height includes those edges, so pagination/fit account for them. In a misaligned row every cell prints its own time (CELL_TIME_FONT line under the artists) and a lowered cell prints its start time left-aligned in the gap above it; the time cell shows the row's first start only.
-Blocks: `dayBlocks` (PosterBlock = model rows in room order + shared `columns`) is the table/pagination unit; `dayRows` is kept for tests as the flattened rows. `planBlock` makes ONE time cell spanning the block (`blockTime`), lays each row on the block columns (`planRow` places a cell in its room's slot, empty slots undrawn) and lets a chained row rise by `rowRiseMinutes`; every cell of a chained row below the block's first is lowered by the layout's `rowGap` (`planRow(..., gapAbove)`, 2026-10-31 ARCH-SCHED-5), the poster's equivalent of the app's START_LABEL_PX — `rowRiseMinutes` assumes that gap, so back-to-back sessions in one room never touch. NO small start labels above cells (owner, 2026-10-29): instead `timeMarks` splits the block's time column into one segment per distinct start (`TimeMark` y/h block-relative, from where those cells begin to the next start; a lone synchronized row keeps one segment with its time), drawn as separate rounded cells with a CELL_GAP between, text centred and skipped when the segment is shorter than it — never split a block across pages.
-Footer (2026-10-29): left = `sources.logo` (the panel passes `export_logo` || page.logo) in LOGO_BOX 320×170 (`geometry(size, hasLogo)` lowers the table limit); right = SDC_LOGO `/branding/sdc-logo.png` (the app footer's wordmark, image key "poweredBy") in SDC_LOGO_BOX 240×96, bottom-aligned with the left logo. The "Powered by Social Dance Central" text is gone (owner request); the share image (schedule-share-image) still has its own powered-by line.
-Layout config (2026-10-29): `PosterInput.layout` (default DEFAULT_POSTER_LAYOUT via `lay()`) drives everything: `dayBlocks` has a "rows" mode (one row per start, cells fixed to room columns, `minColumns`, all-rooms full width, no misalignment); `dayItems` wraps blocks with category `band`s (bands.groups: label per category list; a band where the group changes) and per-column `tracks` headers (trackHeaders.enabled, where a track block starts) — both counted in `blocksHeight`/pagination and drawn in composePage; `spacing()` resolves gaps/padding/radius/time width; time column `style: text` draws no rects and `separator` rewrites "18:00-19:00" (`withSeparator`); cell `style: outline` = solid fill + stroke, `showArtists/showTime/showPlace/showTrack/showPill` prune lines; header title/date/glow/colours/daySize; `background.color` = solid backdrop without the theme glow; `footer.logos: false` = no logos and the table may run to the bottom margin (`geometry(size, "none")`); `fonts` = Google Fonts families (`withLayoutFonts` swaps theme fonts; `loadLayoutGoogleFonts` injects the css2 link into the preview document before rendering).
+Staggered rows (2026-10-29, moved to the shared plan 2026-11-01): `planScheduleDay` (lib/public/schedule-plan.ts) groups with the app grid's ≤30-min stagger and returns per-cell `offsetMinutes` / capped `endGapMinutes`; `planRow` turns them into pixels (`× STAGGER_PX_PER_MINUTE` = 3px/min at full scale, `k.m`) and adds the layout's `rowGap` above every cell of a `chained` row. In a `misaligned` row every cell prints its own time (CELL_TIME_FONT line under the artists); the time column shows the timeline legend.
+Blocks: the plan's `PlannedBlock` (rows with cells in room order + shared `columns`) is the table/pagination unit, wrapped by `dayItems` into `PosterItem` (+ category `band`). `planBlock` makes ONE time cell spanning the block (`block.time` / `block.single`), lays each row on the block columns (`planRow` places a cell in its plan `slot`, empty slots undrawn) and lets a chained row rise by the plan's `riseMinutes`; every cell of a chained row below the block's first is lowered by the layout's `rowGap` (2026-10-31 ARCH-SCHED-5), the poster's equivalent of the app's START_LABEL_PX — `rowRiseMinutes` assumes that gap, so back-to-back sessions in one room never touch. NO small start labels above cells (owner, 2026-10-29): instead `timeMarks` splits the block's time column into one segment per distinct start (`TimeMark` y/h block-relative, from where those cells begin to the next start; a lone synchronized row keeps one segment with its time), drawn as separate rounded cells with a CELL_GAP between, text centred and skipped when the segment is shorter than it — never split a block across pages.
+Footer (2026-10-29): left = `sources.logo` (the panel passes `export_logo` || page.logo) in LOGO_BOX 320×170 (`geometry(size, hasLogo)` lowers the table limit); right = POWERED_BY_LOGO `/branding/sdc-logo.png` (the app footer's wordmark, image key "poweredBy") in SDC_LOGO_BOX 240×96, bottom-aligned with the left logo. The "Powered by Social Dance Central" text is gone (owner request); the share image (schedule-share-image) still has its own powered-by line.
+Layout config (2026-10-29): `PosterInput.layout` (default DEFAULT_POSTER_LAYOUT via `lay()`) drives everything: `grid.mode: "rows"` → plan `grid: "rows"` (one row per start, cells fixed to room columns, `minColumns`, all-rooms full width, no misalignment); `dayItems` wraps the plan's blocks with category `band`s (bands.groups: label per category list; a band where the group changes); per-column track headers are the plan's `block.tracks` with `trackHeaders: "first-row"` when `trackHeaders.enabled` (the app reads any row — owner question), pills use the plan's `colour` (category colour via `categoryColor`, else the theme accent — the app's fallback is its primary) — both counted in `blocksHeight`/pagination and drawn in composePage; `spacing()` resolves gaps/padding/radius/time width; time column `style: text` draws no rects and `separator` rewrites "18:00-19:00" (`withSeparator`); cell `style: outline` = solid fill + stroke, `showArtists/showTime/showPlace/showTrack/showPill` prune lines; header title/date/glow/colours/daySize; `background.color` = solid backdrop without the theme glow; `footer.logos: false` = no logos and the table may run to the bottom margin (`geometry(size, "none")`); `fonts` = Google Fonts families (`withLayoutFonts` swaps theme fonts; `loadLayoutGoogleFonts` injects the css2 link into the preview document before rendering).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -106,10 +102,8 @@ Layout config (2026-10-29): `PosterInput.layout` (default DEFAULT_POSTER_LAYOUT 
 - [fn] lay — The input's layout, defaulting to the stock look. [docstring]
 - [fn] withSeparator — "18:00-19:00" with the layout's separator ("18:00 - 19:00"); other labels untouched. [docstring]
 - [fn] posterDate (exported) — "27 NOVEMBER" for an ISO `YYYY-MM-DD` day date; "" when there is none. [docstring]
-- [fn] dayBlocks (exported) — The day's blocks in time order: the public grid's concurrency rule (same start — or a start up to 30 min into a still-running row — in different rooms shares a row; an all-rooms session is alone), overlapping staggere… [docstring]
 - [fn] groupOf — The band group a session belongs to (its category's group label), if the layout has one. [docstring]
-- [fn] dayItems (exported) — The day's blocks with their bands and track headers, in time order. [docstring]
-- [fn] dayRows (exported) — The day's rows in time order: `groupRows` (same start, different rooms share a row; all-rooms alone) then `rowItemsByRoom`; categories never split the table. [verified]
+- [fn] dayItems (exported) — The day's blocks in time order, from the plan shared with the app grid: the layout's grid ("blocks": staggered rows chained into blocks; "rows": one row per start, cells fixed to their room's column), track headers re… [docstring]
 - [fn] ellipsize — Cut text to a width with an ellipsis; unchanged when it fits. [verified]
 - [fn] clamp — At most `max` lines (last gets an ellipsis when text was dropped) and every kept line cut to the width (a single long word in a narrow cell). [verified]
 - [fn] metrics — Scale helper: rounds base px values by the scale factor. [verified]
@@ -158,23 +152,13 @@ Layout config (2026-10-29): `PosterInput.layout` (default DEFAULT_POSTER_LAYOUT 
 - -> src/lib/public/schedule-canvas.ts::renderLayoutToPng (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::resolveCssColor (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::wrapText (calls, medium)
-- -> src/lib/public/schedule.ts::blockColumns (calls, medium)
-- -> src/lib/public/schedule.ts::blockTime (calls, medium)
-- -> src/lib/public/schedule.ts::columnCount (calls, medium)
-- -> src/lib/public/schedule.ts::groupBlocks (calls, medium)
-- -> src/lib/public/schedule.ts::groupRows (calls, medium)
-- -> src/lib/public/schedule.ts::roomColumn (calls, medium)
-- -> src/lib/public/schedule.ts::rowEndGapMinutes (calls, medium)
-- -> src/lib/public/schedule.ts::rowIsSynchronized (calls, medium)
-- -> src/lib/public/schedule.ts::rowItemsByRoom (calls, medium)
-- -> src/lib/public/schedule.ts::rowOffsetMinutes (calls, medium)
-- -> src/lib/public/schedule.ts::rowRiseMinutes (calls, medium)
+- -> src/lib/public/schedule-plan.ts::planScheduleDay (calls, medium)
 - -> src/lib/public/schedule.ts::sessionPlace (calls, medium)
-- -> src/lib/public/schedule.ts::sessionsForDay (calls, medium)
 - -> src/lib/public/schedule.ts::sessionTime (calls, medium)
 - -> src/lib/editor/poster-layout.ts (imports, medium)
 - -> src/lib/public/google-fonts.ts (imports, medium)
 - -> src/lib/public/schedule-canvas.ts (imports, medium)
+- -> src/lib/public/schedule-plan.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -207,6 +191,7 @@ Layout config (2026-10-29): `PosterInput.layout` (default DEFAULT_POSTER_LAYOUT 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/lib/editor/__tests__/schedule-poster.golden.test.ts
 - src/lib/editor/__tests__/schedule-poster.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

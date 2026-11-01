@@ -214,6 +214,16 @@ export function PublicLanding({
   // preview iframe.
   useHashScroll(!isPreview && !!page);
 
+  // Teams & scores: the scoreboard's teams come from the page's schedule, built once
+  // per sections identity (not on every render).
+  const scoreFeatures = page ? resolveAppConfig(page) : undefined;
+  const scoreTeams = scoreFeatures?.teams === true;
+  const scoreMySchedule = scoreFeatures?.mySchedule === true;
+  const scoreSchedule = useMemo(
+    () => (scoreTeams ? scheduleFromSections(sections, { teams: true, mySchedule: scoreMySchedule }) : null),
+    [scoreTeams, scoreMySchedule, sections],
+  );
+
   if (!page) return null;
 
   // CTA display props (label + inheritance + colors + animation + background) come
@@ -253,7 +263,6 @@ export function PublicLanding({
     )
   );
   // Teams & scores: the team points sit above the menu as a row of cards.
-  const scoreSchedule = app.teams ? scheduleFromSections(sections) : null;
   const appScoreboard = scoreSchedule && scoreSchedule.teams.length > 0
     ? (
       <AppScoreboard

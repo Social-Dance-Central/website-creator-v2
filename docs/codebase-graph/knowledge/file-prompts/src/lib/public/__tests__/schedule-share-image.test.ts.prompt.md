@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- src/lib/public/schedule-canvas.ts
 - src/lib/public/schedule-share-image.ts
 - src/lib/public/schedule.ts
 <!-- AUTO:END covers -->

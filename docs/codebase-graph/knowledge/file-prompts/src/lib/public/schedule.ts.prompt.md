@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule.ts",
   "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content (levels, teams with points, artist photos, display flags) and derive day order, grid rows, columns, labels, the initial day and the level/category filtering.",
   "confidence": "verified",
-  "reviewed_hash": "379662da4959",
+  "reviewed_hash": "adf44a38a6dd",
   "symbols": {
     "isRecord": {
       "purpose": "True for a plain (non-array) object.",
@@ -55,11 +55,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="379662da4959" review_status="verified">
+<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="adf44a38a6dd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and the editor's Schedule tab (ordering + labels). Exported sites render page JSON raw, so toSchedule is the tolerance layer for partial/legacy items. It also carries schedule-wide Teams & scores settings: `teamGlow` and the optional `competitionLogo` / `competitionLogoAlt` (blank = unset) that AppScoreboard draws under the cards. Artists carry `scale` (stored `size` percent / 100, default 1, clamped to ARTIST_SIZE_MIN–MAX = 50–200) so the renderer can size photos relative to one another.
+Shared by the public ScheduleSection, Teams, Session list, the app-home scoreboard and the editor's Schedule tab / Instagram export. `scheduleFromContent(content, { teams, mySchedule, timeZone })` is THE production normalizer (2026-11-01, audit ARCH-SCHED-3): it reads the whole content bag (no field-by-field copy — the H3 export_logo bug), applies Teams off (no teams, no session `teamId`) and My schedule off (no bookmarks) once, and carries `timeZone`; `scheduleFromSections` delegates to it; callers memoize on content identity. `toSchedule` is the raw all-features-on form for tests/fixtures — a guard test fails if production code calls it. Exported sites render page JSON raw, so `toSchedule` is the tolerance layer for partial/legacy items (non-array lists read as []). `shownEndGapMinutes` is the one end-gap cap (used by `rowRiseMinutes` and schedule-plan). It also carries schedule-wide Teams & scores settings: `teamGlow` and the optional `competitionLogo` / `competitionLogoAlt` (blank = unset) that AppScoreboard draws under the cards. Artists carry `scale` (stored `size` percent / 100, default 1, clamped to ARTIST_SIZE_MIN–MAX = 50–200) so the renderer can size photos relative to one another.
 Levels (`levels`, PublicScheduleLevel: label + optional badge colour) are the original app's "Level"; a session's `levelId` is kept only when that level exists (like teamId). `showFilters` (stored `show_filters`, default true) toggles the public Level/Category filter row; `filterSessions` is the pure filter (unset = All; a session without a level/category only matches All).
 Row grouping: `groupRows` merges exact same-start sessions by default; with `{ staggerMinutes }` (the app grid passes ROW_STAGGER_MAX_MINUTES = 30) a session that starts up to 30 min (inclusive — Bachata Beyond staggers rooms by exactly 30 min) later while every session in the previous row is still running (known `end` after its start) joins that row too, so overlapping workshops in different rooms show as parallel cards; `rowOffsetMinutes` gives the renderer the gap to offset the later card's top and `rowEndGapMinutes` (to the row's latest known end) the gap to pull its bottom up, so both edges of a row reflect the real times. The Instagram poster (schedule-poster) passes the same option, so app and export agree. ROW_END_GAP_MAX_MINUTES (60) caps the drawn end gap in both renderers.
 Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts before the previous row's latest end (`rowOverlapMinutes` > 0) chains into the previous block; a synchronized row or a clean break starts a new one. Renderers label BLOCKS, not rows: `blockTime` = rowTime for a lone synchronized row, else "first start-latest end"; every row of a block is laid out on `blockColumns` (union of room columns) and a chained row rises into the one above by `rowRiseMinutes` (the time overlap, limited so no room's next card touches the card above; renderers add their start-label band above every card of a chained row, so the label needs no reserve here), so in every room two cards sit exactly their break apart ("continuous, not a jump").
@@ -71,10 +71,12 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 <!-- AUTO:BEGIN owns -->
 - [fn] isRecord — True for a plain (non-array) object. [verified]
 - [fn] str — Return the value when it is a string, else undefined. [verified]
+- [fn] list — A stored list, or [] for anything that is not an array (raw exported page JSON). [docstring]
 - [fn] points — A finite number from a number or numeric string, else 0. [docstring]
 - [fn] nonEmpty — Trimmed string, or undefined when missing/blank. [verified]
 - [fn] itemId — Item id, falling back to a positional id for legacy items without one. [docstring]
-- [fn] toSchedule (exported) — Normalize a schedule section's stored content. [docstring]
+- [fn] toSchedule (exported) — Normalize a schedule section's stored content with every feature on. [docstring]
+- [fn] scheduleFromContent (exported) — THE way to build a schedule from a Schedule section's stored `content` (any shape — raw exported JSON included). [docstring]
 - [fn] sortMinutes (exported) — Minutes since midnight for `HH:MM`, with pre-06:00 times pushed past midnight. [docstring]
 - [fn] sessionsForDay (exported) — One day's sessions in display order (see file header for the rules). [docstring]
 - [fn] filterSessions (exported) — Sessions matching every chosen filter (a session without a level/category only matches "All"). [docstring]
@@ -83,6 +85,7 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 - [fn] columnCount (exported) — Number of room columns a day needs: the right-most room it uses (min 1). [docstring]
 - [fn] rowOffsetMinutes (exported) — Minutes from a row's start to a session's start (0 when equal/earlier/unknown); the app grid pushes a staggered card down by it. [verified]
 - [fn] rowEndGapMinutes (exported) — Minutes from a session's end to the latest known end in its row (0 when unknown); the app grid shortens the card's bottom by it. [verified]
+- [fn] shownEndGapMinutes (exported) — The end gap the renderers draw: {@link rowEndGapMinutes} capped at {@link ROW_END_GAP_MAX_MINUTES}. [docstring]
 - [fn] staggersInto — True when a session starts >0 and <limit minutes into the row while every row session is still running (known end after the start). [verified]
 - [fn] groupRows (exported) — Group consecutive sessions into grid rows: sessions sharing a start time sit side by side, an all-rooms session always gets its own row, and a room never holds two cards in one row. [docstring]
 - [fn] rowStartMinutes (exported) — A row's start in minutes (see {@link sortMinutes}); undefined for an untimed row. [docstring]
@@ -131,14 +134,10 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 - <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
 - <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
 - <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::dayBlocks (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::dayItems (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::metaOf (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::planBlock (calls, medium)
 - <- src/lib/editor/schedule-poster.ts::planCell (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::planRow (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::renderDayPosters (calls, medium)
-- <- src/lib/editor/schedule-poster.ts::timeMarks (calls, medium)
+- <- src/lib/public/schedule-plan.ts::planScheduleDay (calls, medium)
+- <- src/lib/public/schedule-plan.ts::trackHeaders (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::layoutStory (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::myScheduleDays (calls, medium)
 - <- src/components/editor/panels/schedule/InstagramExport.tsx (imports, medium)
@@ -158,6 +157,7 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 - <- src/lib/editor/schedule-editing.ts (imports, medium)
 - <- src/lib/editor/schedule-poster.ts (imports, medium)
 - <- src/lib/public/festival-style.ts (imports, medium)
+- <- src/lib/public/schedule-plan.ts (imports, medium)
 - <- src/lib/public/schedule-share-image.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -194,6 +194,7 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/section-editors/__tests__/SessionListEditor.test.tsx
+- src/components/public/sections/__tests__/SectionRenderer.schedule-memo.test.tsx
 - src/components/public/sections/__tests__/SessionListSection.test.tsx
 - src/components/public/sections/__tests__/TeamsSection.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.header.test.tsx
@@ -201,7 +202,9 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 - src/components/public/sections/schedule/__tests__/ScheduleTutorial.test.tsx
 - src/hooks/public/__tests__/use-live-scores.test.ts
 - src/lib/editor/__tests__/schedule-editing.test.ts
+- src/lib/editor/__tests__/schedule-poster.golden.test.ts
 - src/lib/editor/__tests__/schedule-poster.test.ts
+- src/lib/public/__tests__/schedule-plan.test.ts
 - src/lib/public/__tests__/schedule-share-image.test.ts
 - src/lib/public/__tests__/schedule.test.ts
 <!-- AUTO:END test-files -->
