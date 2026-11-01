@@ -1,0 +1,221 @@
+/**
+ * Types of the exported site's server.js template modules (this directory). Type-check
+ * only: the modules use them through `@import` / JSDoc, which never ships (see the
+ * assembly contract in core.mjs).
+ *
+ * The baked values (`/*SCAFFOLD:...*\/`) are typed as what server.js may receive: the
+ * defaults are `""`, `[]` and `{}`, so every field of a baked object is optional here.
+ * __tests__/server-template.test.ts checks that the generator's own types
+ * (AppBackendServerConfig, ProfilePageConfig, ReminderPlan in scaffold.ts and
+ * reminder-plan.ts) still fit these.
+ */
+import type { createECDH } from "node:crypto";
+import type { WebPush } from "web-push";
+
+/** The process environment (`process.env`), injected so tests can pass their own. */
+export type Env = Record<string, string | undefined>;
+
+// ── forms ──────────────────────────────────────────────────────────────────────
+
+/** One field of a form section, as authored in the editor. */
+export interface FormField {
+  id: string;
+  label?: unknown;
+  required?: boolean;
+}
+
+/** A form section's content, baked per section id (FORM_CONFIGS). */
+export interface FormConfig {
+  notificationEmail?: unknown;
+  emailSubject?: unknown;
+  formTitle?: string;
+  pageTitle?: string;
+  fields?: FormField[];
+}
+
+// ── app backend (APP_BACKEND) ──────────────────────────────────────────────────
+
+/** The festival app backend's PUBLIC settings; `{}` without a valid backend. */
+export interface AppBackendConfig {
+  url?: string;
+  anonKey?: string;
+  pushPublicKey?: string;
+  notifications?: boolean;
+  expectedSchemaVersion?: number;
+  tables?: readonly string[];
+}
+
+export interface HealthDeps {
+  fetch: typeof fetch;
+  createECDH: typeof createECDH;
+}
+
+export type HealthStatus = "ok" | "fail" | "skip";
+
+export interface HealthItem {
+  id: string;
+  status: HealthStatus;
+  code: string;
+  message: string;
+  detail?: string;
+}
+
+export interface HealthResult {
+  configured: boolean;
+  notifications: boolean;
+  expectedSchemaVersion: number | null;
+  checkedAt: string;
+  items: HealthItem[];
+}
+
+/** One time-boxed call to the festival project (status 0 = unreachable). `json` is the parsed, untrusted body. */
+export interface HealthCallResult {
+  status: number;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untrusted JSON, narrowed at each use
+  json: any;
+  error?: "timeout" | "network";
+}
+
+// ── push + reminders ───────────────────────────────────────────────────────────
+
+/** The part of web-push the dispatcher uses (declared in web-push.d.ts). */
+export type { WebPush };
+
+export interface PushLimits {
+  sendTimeoutMs: number;
+  sendDeadlineMs: number;
+  passDeadlineMs: number;
+}
+
+/** What the push code needs from its surroundings (tests inject their own). */
+export interface PushDeps {
+  fetch: typeof fetch;
+  webpush?: WebPush | null;
+  reminders?: ReminderPlan;
+  now?: () => number;
+  log?: (line: string) => void;
+  limits?: Partial<PushLimits>;
+}
+
+/** One time-boxed call to the festival project: `{ status, json, headers }` (status 0 = unreachable). */
+export interface PushCallResult {
+  status: number;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untrusted JSON, narrowed at each use
+  json: any;
+  headers: Headers | null;
+  error?: "timeout" | "network";
+}
+
+/** A push_subscriptions row. */
+export interface PushSubscriptionRow {
+  id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  failed_count?: number | null;
+  user_id?: string;
+}
+
+/** One message to one subscription. */
+export interface PushJob {
+  sub: PushSubscriptionRow;
+  payload: string;
+  ttl: number;
+}
+
+export interface SendSummary {
+  total: number;
+  sent: number;
+  failed: number;
+  removed: number;
+}
+
+/** An announcement row, or the reminder dressed as one. */
+export interface Announcement {
+  id: string;
+  title: string;
+  body?: string | null;
+  url?: string | null;
+}
+
+export interface AnnouncementResult extends SendSummary {
+  id: string;
+  title: string;
+}
+
+export interface ReminderTotals {
+  sessions: number;
+  claimed: number;
+  sent: number;
+  failed: number;
+  removed: number;
+}
+
+/** A dispatch pass: due announcements, with the reminder pass folded in when there is a plan. */
+export interface DispatchResult {
+  ok: boolean;
+  error?: string;
+  results: AnnouncementResult[];
+  errors?: string[];
+  reminders?: ReminderTotals;
+}
+
+export interface ReminderResult extends ReminderTotals {
+  ok: boolean;
+  error?: string;
+  errors?: string[];
+}
+
+export interface PruneResult {
+  ok: boolean;
+  error?: string;
+  removed?: number;
+  remaining?: number | null;
+}
+
+/** One session to remind about (bookmark key, start instant, notification text). */
+export interface ReminderSession {
+  key: string;
+  at: number;
+  title: string;
+  body: string;
+  url: string;
+}
+
+/** The bookmark-reminder plan (APP_REMINDERS); `{}` when reminders are off. */
+export interface ReminderPlan {
+  leadMinutes?: number;
+  sessions?: ReminderSession[];
+}
+
+// ── wristband profile ──────────────────────────────────────────────────────────
+
+/** The profile page's look (PROFILE_PAGE); `{}` unless the QR code wristbands plugin is on. */
+export interface ProfilePage {
+  siteName?: string;
+  lang?: string;
+  background?: string;
+  text?: string;
+  accent?: string;
+}
+
+export interface PublicProfile {
+  name: string;
+  photoUrl: string;
+  bio: string;
+  instagram: string;
+  website: string;
+}
+
+export type ProfileLookup =
+  | { status: "ok"; profile: PublicProfile }
+  | { status: "none" }
+  | { status: "error"; http?: number };
+
+export type ProfileState = "ok" | "none" | "error";
+
+/** A per-IP fixed-window counter. */
+export interface RateWindow {
+  count: number;
+  resetAt: number;
+}

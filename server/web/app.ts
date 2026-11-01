@@ -18,7 +18,7 @@ import { githubRoutes } from "./routes/github.js";
 
 /**
  * Largest JSON request body the API parses (page saves, imports). The exported site's
- * `server/worker/templates/express-server.mjs` is untyped and shipped verbatim, so it keeps
+ * server.js (`server/worker/templates/server/core.mjs`) is a standalone program, so it keeps
  * its own literal of the same value.
  */
 export const JSON_BODY_LIMIT = "10mb";

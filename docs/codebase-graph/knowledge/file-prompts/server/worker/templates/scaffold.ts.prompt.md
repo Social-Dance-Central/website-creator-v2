@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "9d652dedb645",
+  "reviewed_hash": "2676396e1c52",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -14,6 +14,10 @@
     },
     "AppBuildInfo": {
       "purpose": "Per-export facts baked into an app's index.html as window.__SDC_APP__: buildId, builtAt, liveScores.",
+      "confidence": "verified"
+    },
+    "assembleServerTemplate": {
+      "purpose": "Joins the typed server.js template modules (./server/*.mjs) into ONE program in SERVER_TEMPLATE_PARTS order, dropping module headers, line-start `export ` and type-only comment lines.",
       "confidence": "verified"
     },
     "BLOG_PAGE": {
@@ -34,6 +38,10 @@
     },
     "EXPORT_RAILWAY_IAC": {
       "purpose": "Railway Infrastructure-as-Code (.railway/railway.ts) for the exported site — a static railway/iac definition (one web service, healthcheck '/', preserve()d CANONICAL_HOST env; source/domains dashboard-managed). Replaces the deprecated railway.toml/railpack.json Config-as-Code; Railway auto-detects the root Dockerfile so builds work before apply (exported constant).",
+      "confidence": "verified"
+    },
+    "EXPRESS_SERVER_TEMPLATE": {
+      "purpose": "The assembled server.js before marker substitution; the block tests cut their START/END blocks out of it.",
       "confidence": "verified"
     },
     "faviconMimeType": {
@@ -112,6 +120,10 @@
       "purpose": "src/pages/SectionPage.tsx template string (exported constant).",
       "confidence": "verified"
     },
+    "SERVER_TEMPLATE_PARTS": {
+      "purpose": "Shipping order of the server.js template parts ([module file, part name]); every part of every module must be listed.",
+      "confidence": "verified"
+    },
     "SITE_CONFIG": {
       "purpose": "site-config.ts template — getSiteBaseUrl/getAbsoluteUrl/hasConfiguredBaseUrl (exported constant).",
       "confidence": "verified"
@@ -147,7 +159,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="9d652dedb645" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="2676396e1c52" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -164,6 +176,7 @@
 - [fn] profilePageConfig (exported) — The profile page's look from the page: the app's name (the one identity rule, [docstring]
 - [fn] generatePackageJson (exported) — Generates the exported site's package.json string with filtered deps. [verified]
 - [fn] canonicalHostFromUrl (exported) — Parses a site's canonical URL into its hostname (or '' for missing/relative/invalid); used to bake generateServerJs's redirect target. [verified]
+- [fn] assembleServerTemplate (exported) — Joins the typed server.js template modules (./server/*.mjs) into ONE program in SERVER_TEMPLATE_PARTS order, dropping module headers, line-start `export ` and type-only comment lines. [verified]
 - [fn] generateServerJs (exported) — Build the exported Express server with canonical redirects, allowlisted and escaped form email delivery, rate limiting, health, the /api/live-scores proxy, and prerender/404 serving. [verified]
 - [fn] sanitizePosthogKey — PostHog project keys look like `phc_<token>`; allow only safe token chars so the value cannot break out of the inline JS string context. [docstring]
 - [fn] sanitizePosthogHost — Only accept a valid https URL; strip trailing slashes. [docstring]
@@ -226,6 +239,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- server.js is authored as typed modules in server/worker/templates/server/*.mjs (@ts-check, tsconfig.server-template.json) and assembled by assembleServerTemplate at module load; the build copies those .mjs files into server-dist/worker/templates/server/. The assembled output must stay byte-identical unless the change is meant to ship (server-js-snapshot.test.ts). Type annotations go on their own line (`/** @type … */`, `// @ts-expect-error …`) so they are stripped; a mid-line JSDoc cast would ship.
 - Generated App supplies bundled articles via BlogPostsProvider for all page routes. BLOG_PAGE delegates a visible authored blog page to SectionPagePreview; DefaultBlog preserves native behavior and updates client head metadata. Sitemap adds the native /blog entry only when child_pages has no blog entry, preserving authored noindex. Existing getRoutes Set deduplication keeps one prerender per route.
 Read the maintained export-package manifest and lockfile; never inherit root dependencies. Generated form submissions use saved section config, bounded values, escaped output and a mail timeout. Export Docker builds run npm ci on Node 24.
 - generateServerJs registers security-header middleware before redirects, body parsing, API routes, static assets, and the 404 handler. It emits HSTS (`max-age=31536000; includeSubDomains`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, and `Referrer-Policy: strict-origin-when-cross-origin`. CSP is intentionally omitted to preserve owner-configured third-party embeds; helmet remains excluded from export dependencies.
@@ -278,14 +292,19 @@ Static/public template changes require republishing existing customer sites. Kee
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/shared/__tests__/html-escape.test.ts
 - server/worker/services/__tests__/app-plugins-export.characterization.test.ts
 - server/worker/services/__tests__/manage-route-parity.test.ts
 - server/worker/templates/__tests__/app-backend-health.test.ts
+- server/worker/templates/__tests__/app-push.test.ts
 - server/worker/templates/__tests__/business-type-parity.test.ts
 - server/worker/templates/__tests__/export-route-parity.test.ts
 - server/worker/templates/__tests__/express-server.runtime.test.ts
 - server/worker/templates/__tests__/generated-project.test.ts
 - server/worker/templates/__tests__/scaffold.test.ts
+- server/worker/templates/__tests__/server-js-snapshot.test.ts
+- server/worker/templates/__tests__/server-template.test.ts
+- server/worker/templates/__tests__/wristband-profile.test.ts
 - src/lib/public/__tests__/app-identity-parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

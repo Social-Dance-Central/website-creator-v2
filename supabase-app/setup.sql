@@ -324,7 +324,7 @@ commit;
 -- Wristband ids follow src/lib/public/wristband-id.ts: 8 Crockford base32
 -- characters (digits and uppercase letters without I, L, O and U), stored in
 -- canonical uppercase form. Keep the check constraint, that module and the
--- profile route in server/worker/templates/express-server.mjs in step.
+-- profile route in server/worker/templates/server/wristband-profile.mjs in step.
 
 begin;
 
@@ -547,7 +547,7 @@ commit;
 --    (*.notify.windows.com). The app server POSTs to every stored endpoint, so
 --    any other https URL made it send blind requests to a host of the
 --    attendee's choosing. Mirrored by PUSH_ENDPOINT_RE in
---    server/worker/templates/express-server.mjs (which also deletes an older
+--    server/worker/templates/server/push.mjs (which also deletes an older
 --    row outside the list instead of sending to it) and in
 --    src/lib/public/attendee-api.ts. Added NOT VALID: new and updated rows are
 --    checked; rows stored before schema 6 are left for the server to drop.
@@ -608,7 +608,7 @@ commit;
 -- they bookmarked. The published app mirrors the attendee's device-local
 -- bookmarks into public.bookmarks (schema 1; until now unused) while their push
 -- subscription is registered, and the app server's minute timer claims and
--- sends the reminders (server/worker/templates/express-server.mjs,
+-- sends the reminders (server/worker/templates/server/reminders.mjs,
 -- dispatchDueReminders). Nothing here runs without the app server.
 --
 -- 1. Bookmark keys: `<schedule section id>/<session id>` — the published app

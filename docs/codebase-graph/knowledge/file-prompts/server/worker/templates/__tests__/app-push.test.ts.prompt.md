@@ -17,7 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
-(none detected)
+- server/worker/templates/scaffold.ts
 <!-- AUTO:END covers -->
 </covers>
 

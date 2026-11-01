@@ -27,7 +27,7 @@ export interface AppBackendServerConfig {
   tables: readonly string[];
 }
 
-/** The look of the server-rendered wristband profile page (`/<wristband id>`), see express-server.mjs. */
+/** The look of the server-rendered wristband profile page (`/<wristband id>`), see server/wristband-profile.mjs. */
 export interface ProfilePageConfig {
   siteName: string;
   lang: string;
@@ -277,21 +277,63 @@ export function canonicalHostFromUrl(url: unknown): string {
   }
 }
 
-// Exported site's Express server, authored as a real, standalone ESM program (not a TS
-// template literal) so it is actual syntax the parser/editor/ESLint can check — see the
-// file header of express-server.mjs for the `/*SCAFFOLD:...*/` marker-substitution
-// contract that generateServerJs() below fills in. The file's own header comment
-// (everything up to and including EXPRESS_SERVER_BODY_START) is documentation for
-// readers of the source file, not part of the shipped server.js — strip it here so
-// it never leaks into the export.
-const EXPRESS_SERVER_BODY_START_MARKER = "---EXPRESS_SERVER_BODY_START---";
-const EXPRESS_SERVER_RAW = readFileSync(
-  new URL("./express-server.mjs", import.meta.url),
-  "utf8",
-);
-const EXPRESS_SERVER_TEMPLATE = EXPRESS_SERVER_RAW.slice(
-  EXPRESS_SERVER_RAW.indexOf(EXPRESS_SERVER_BODY_START_MARKER) + EXPRESS_SERVER_BODY_START_MARKER.length + 1,
-).replace(/\n$/, "");
+// Exported site's Express server (server.js): ONE standalone ESM program, authored as
+// type-checked template modules in ./server/ (`// @ts-check` + JSDoc, checked by
+// tsconfig.server-template.json in `npm run typecheck`) and assembled here in
+// SERVER_TEMPLATE_PARTS order. The assembly contract (also in ./server/core.mjs):
+//  - a module's header, everything above its first `// ---SERVER_PART:<name>---` line,
+//    is for tsc and readers only (sibling imports, `@import` types) and never ships;
+//  - a part runs from its marker line to the next marker (or the end of the file) and
+//    ships verbatim, except that `export ` at the start of a line (a cross-module
+//    reference, for tsc) and a TYPE-ONLY line are dropped: a line holding nothing but a
+//    one-line JSDoc tag comment (`/** @type {…} */`, `/** @param {…} x @returns {…} */`)
+//    or a `// @ts-expect-error <why>` directive.
+// The `/*SCAFFOLD:...*/` markers inside the parts are what generateServerJs() fills in.
+// server-js-snapshot.test.ts pins the assembled program byte for byte.
+export const SERVER_TEMPLATE_PARTS: readonly (readonly [file: string, part: string])[] = [
+  ["core.mjs", "setup"],
+  ["forms.mjs", "forms"],
+  ["core.mjs", "health"],
+  ["live-scores.mjs", "live-scores"],
+  ["app-backend-health.mjs", "app-backend-health"],
+  ["push.mjs", "push-send"],
+  ["reminders.mjs", "reminders"],
+  ["push.mjs", "push-dispatch"],
+  ["wristband-profile.mjs", "wristband-profile"],
+  ["core.mjs", "static"],
+];
+const SERVER_PART_MARKER = /^\/\/ ---SERVER_PART:([a-z-]+)---\n/gm;
+const TYPE_ONLY_LINE = /^[ \t]*(?:\/\*\* @(?:(?!\*\/)[^\n])*\*\/|\/\/ @ts-expect-error\b[^\n]*)\n/gm;
+
+/** server.js from the template modules (`read` returns a module's source by file name). */
+export function assembleServerTemplate(
+  read: (file: string) => string = (file) => readFileSync(new URL(`./server/${file}`, import.meta.url), "utf8"),
+): string {
+  const parts = new Map<string, string>();
+  for (const file of new Set(SERVER_TEMPLATE_PARTS.map(([f]) => f))) {
+    const source = read(file);
+    const markers = [...source.matchAll(SERVER_PART_MARKER)];
+    markers.forEach((marker, i) => {
+      const start = marker.index + marker[0].length;
+      const end = markers[i + 1]?.index ?? source.length;
+      parts.set(`${file}#${marker[1] ?? ""}`, source.slice(start, end));
+    });
+  }
+  const order = SERVER_TEMPLATE_PARTS.map(([file, part]) => `${file}#${part}`);
+  const unused = [...parts.keys()].filter((key) => !order.includes(key));
+  if (unused.length) throw new Error(`server template parts not in SERVER_TEMPLATE_PARTS: ${unused.join(", ")}`);
+  return order
+    .map((key) => {
+      const body = parts.get(key);
+      if (body === undefined) throw new Error(`server template part missing: ${key}`);
+      return body.replace(TYPE_ONLY_LINE, "").replace(/^export /gm, "");
+    })
+    .join("")
+    .replace(/\n$/, "");
+}
+
+/** The assembled server.js before generateServerJs() fills in the `/*SCAFFOLD:...*\/` markers. */
+export const EXPRESS_SERVER_TEMPLATE = assembleServerTemplate();
 
 /**
  * Exported site's Express server (server.js). `canonicalHost` is baked in as the

@@ -46,6 +46,8 @@
 - <- src/components/public/AppScoreboard.tsx::TeamCard (calls, medium)
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
+- <- src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
+- <- src/components/public/manage/ManageApp.tsx::ManageApp (calls, medium)
 - <- src/components/public/navigation/AppHeader.tsx::AppHeader (calls, medium)
 - <- src/components/public/notifications/NotificationBell.tsx::NotificationBell (calls, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
@@ -73,15 +75,13 @@
 - <- src/components/public/AppScoreboard.tsx (imports, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
+- <- src/components/public/manage/manage-ui.ts (imports, medium)
+- <- src/components/public/manage/ManageApp.tsx (imports, medium)
 - <- src/components/public/navigation/AppHeader.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationBell.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
-- <- src/components/public/PageChrome.tsx (imports, medium)
-- <- src/components/public/sections/BlogSection.tsx (imports, medium)
-- <- src/components/public/sections/FormSection.tsx (imports, medium)
-- <- src/components/public/sections/PricingSection.tsx (imports, medium)
-- …and 13 more — query the graph parts for the full list
+- …and 17 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -93,6 +93,8 @@
 - shares_data_with <- src/components/public/CookieBanner.tsx (medium)
 - shares_data_with <- src/components/public/CookieConsent.tsx (medium)
 - shares_data_with <- src/components/public/PageChrome.tsx (medium)
+- shares_data_with <- src/components/public/manage/ManageApp.tsx (medium)
+- shares_data_with <- src/components/public/manage/manage-ui.ts (medium)
 - shares_data_with <- src/components/public/navigation/AppHeader.tsx (medium)
 - shares_data_with <- src/components/public/notifications/NotificationBell.tsx (medium)
 - shares_data_with <- src/components/public/notifications/NotificationPopup.tsx (medium)

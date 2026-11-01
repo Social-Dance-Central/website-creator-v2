@@ -10,7 +10,7 @@
 -- Wristband ids follow src/lib/public/wristband-id.ts: 8 Crockford base32
 -- characters (digits and uppercase letters without I, L, O and U), stored in
 -- canonical uppercase form. Keep the check constraint, that module and the
--- profile route in server/worker/templates/express-server.mjs in step.
+-- profile route in server/worker/templates/server/wristband-profile.mjs in step.
 
 begin;
 

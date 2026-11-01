@@ -316,7 +316,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["scripts/*.mjs", "scripts/wordpress-import/**/*.{mjs,ts}", "server/worker/templates/prerender.mjs", "server/worker/templates/express-server.mjs"],
+    files: ["scripts/*.mjs", "scripts/wordpress-import/**/*.{mjs,ts}", "server/worker/templates/prerender.mjs", "server/worker/templates/server/*.mjs"],
     // Operational one-off tooling that runs offline over trusted local inputs (the
     // WordPress export files) — the ReDoS / non-literal-RegExp heuristics are false
     // positives here (no untrusted runtime input).

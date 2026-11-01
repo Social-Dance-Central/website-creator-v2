@@ -107,7 +107,7 @@ describe("supabase-app schema", () => {
 
     it("keeps the push-service allowlist identical in the database, the app server and the attendee client", () => {
       const inSql = /endpoint ~ '([^']+)'/.exec(v6)?.[1];
-      const template = readFileSync(join(process.cwd(), "server/worker/templates/express-server.mjs"), "utf8");
+      const template = readFileSync(join(process.cwd(), "server/worker/templates/server/push.mjs"), "utf8");
       const inServer = /const PUSH_ENDPOINT_RE = \/(.+)\/;/.exec(template)?.[1];
       const unescapeSlashes = (source: string | undefined) => (source ?? "").replace(/\\\//g, "/");
       expect(inSql).toBeTruthy();

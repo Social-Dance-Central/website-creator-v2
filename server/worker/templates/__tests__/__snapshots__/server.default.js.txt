@@ -1,24 +1,3 @@
-// Runtime program copied into every exported website as server.js. It runs
-// standalone under plain Node in the GENERATED project (no build/typecheck
-// step of its own — see server-dist/worker/templates copy in `npm run build`),
-// so it is real, syntactically valid ESM rather than a fragment of a TS
-// template literal. The eight `/*SCAFFOLD:...*/` comment markers below are
-// substitution points: generateServerJs() (scaffold.ts) reads this file and
-// replaces each marker + its placeholder default with a JSON.stringify()'d,
-// site-specific value (canonical host, canonical-host path excludes, the
-// form-notification recipient allowlist, the per-section form configs, the
-// app's live-scores URL, the app backend's public settings, the wristband
-// profile page's look and the bookmark-reminder plan). With the Notifications
-// plugin it also sends Web Push.
-// before shipping it as server.js. The placeholder defaults ("", [], {}) are
-// only ever seen if this file is read without going through generateServerJs.
-// Exercise changes with server/worker/templates/__tests__/scaffold.test.ts
-// (generateServerJs describe block).
-//
-// generateServerJs() strips everything above this line before shipping the
-// file as server.js — EXPRESS_SERVER_BODY_START marks where the shipped
-// output begins, so this header never leaks into the exported site.
-// ---EXPRESS_SERVER_BODY_START---
 import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -67,11 +46,11 @@ app.use(function (req, res, next) {
 // non-GET/HEAD requests (form POSTs to /api are never rewritten), /api/* (the health
 // check must return 200), and Railway's own *.railway.app hosts (internal health checks +
 // the default deploy domain).
-const CANONICAL_HOST = process.env.CANONICAL_HOST || /*SCAFFOLD:CANONICAL_HOST*/ "";
+const CANONICAL_HOST = process.env.CANONICAL_HOST || "";
 const CANONICAL_HOST_EXCLUDE = new Set(
   (process.env.CANONICAL_HOST_EXCLUDE
     ? process.env.CANONICAL_HOST_EXCLUDE.split(",")
-    : /*SCAFFOLD:CANONICAL_HOST_EXCLUDE*/ [])
+    : [])
     .map(function (p) { return p.trim().toLowerCase().replace(/\/+$/, ""); })
     .filter(Boolean)
 );
@@ -99,8 +78,8 @@ app.use(express.json({ limit: "10mb" }));
 // configured recipient, baked in at export time. The submit-form handler will only send to
 // an address in this set, so a crafted request cannot turn the customer's verified sending
 // domain into an open relay to an arbitrary recipient. Empty = no form recipient configured.
-const ALLOWED_RECIPIENTS = new Set(/*SCAFFOLD:ALLOWED_RECIPIENTS*/ []);
-const FORM_CONFIGS = /*SCAFFOLD:FORM_CONFIGS*/ {};
+const ALLOWED_RECIPIENTS = new Set([]);
+const FORM_CONFIGS = {};
 
 // The ONE HTML escaper of this file (form notification email + wristband profile page).
 // Escape user-controlled text before interpolating it into HTML, so a submitted field
@@ -255,7 +234,7 @@ app.get("/api/health", (req, res) => {
 // and the 5s memo (one shared in-flight request) keeps a crowd of phones to one upstream
 // fetch per instance. Not an app, or Teams & scores off → baked "" → 404; never published
 // → 204; upstream down → the last good copy.
-const LIVE_SCORES_URL = /*SCAFFOLD:LIVE_SCORES_URL*/ "";
+const LIVE_SCORES_URL = "";
 const LIVE_SCORES_BUCKET_MS = 10000;
 const LIVE_SCORES_FETCH_TIMEOUT_MS = 4000;
 let liveScores = { at: 0, body: "", pending: null };
@@ -285,7 +264,7 @@ app.get("/api/live-scores", async function (req, res) {
 //   VAPID_SUBJECT             optional "mailto:…" / "https://…" contact  (not secret)
 // Read with bracket notation: Railpack treats dot-notation process.env reads as required
 // build-time secrets. Nothing here ever calls the editor.
-const APP_BACKEND = /*SCAFFOLD:APP_BACKEND*/ {};
+const APP_BACKEND = {};
 
 // ---APP_BACKEND_HEALTH_START---
 // GET /api/v1/app-backend/health — the editor's "Check setup" checklist, run from this
@@ -900,7 +879,7 @@ if (PUSH_ON) {
 // Bookmark reminders (schema 7): every session's start instant + notification text, baked
 // at export (server/worker/services/reminder-plan.ts); {} when reminders are off (no
 // festival time zone, or the Notifications / My schedule plugin is off).
-const APP_REMINDERS = /*SCAFFOLD:APP_REMINDERS*/ {};
+const APP_REMINDERS = {};
 const pushDeps = { fetch: fetch, webpush: webpushLib, reminders: APP_REMINDERS };
 // One pass at a time, each time-boxed; a failing pass logs one rate-limited line (createDispatchRunner).
 const runDispatch = PUSH_ON && webpushLib
@@ -952,7 +931,7 @@ app.post("/api/v1/push/prune", pushCors, async function (req, res) {
 // more than the RPC returns (a public profile's name, photo, bio and links; nothing
 // for private or unknown ids). PROFILE_PAGE is the site's look (name, colours, lang);
 // it is `{}` unless the QR code wristbands plugin is on, which switches the route off.
-const PROFILE_PAGE = /*SCAFFOLD:PROFILE_PAGE*/ {};
+const PROFILE_PAGE = {};
 
 // ---WRISTBAND_PROFILE_START---
 // Mirror of src/lib/public/wristband-id.ts (8 Crockford base32 characters, the last a

@@ -6,7 +6,9 @@
     // Check-only server project — `tsc -b` must not emit server-dist/.
     // The emitting project (./tsconfig.server.json) is invoked directly by
     // `npm run build`.
-    { "path": "./tsconfig.server.check.json" }
+    { "path": "./tsconfig.server.check.json" },
+    // The exported site's server.js template modules (allowJs/checkJs, check-only).
+    { "path": "./tsconfig.server-template.json" }
   ],
   "compilerOptions": {
     "paths": {

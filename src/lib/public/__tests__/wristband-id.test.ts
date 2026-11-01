@@ -113,7 +113,7 @@ describe("the exported server.js mirror", () => {
   it("agrees with this module on generated ids, aliases, case and bad check characters", () => {
     // The profile route in the exported server carries its own copy of the id rules
     // (it cannot import this module). Evaluate that block and compare.
-    const template = readFileSync(join(process.cwd(), "server/worker/templates/express-server.mjs"), "utf8");
+    const template = readFileSync(join(process.cwd(), "server/worker/templates/server/wristband-profile.mjs"), "utf8");
     const start = template.indexOf("// ---WRISTBAND_PROFILE_START---");
     const end = template.indexOf("// ---WRISTBAND_PROFILE_END---");
     expect(start).toBeGreaterThan(0);

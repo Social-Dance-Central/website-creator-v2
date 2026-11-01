@@ -61,12 +61,22 @@ export class OrganizerApiError extends Error {
   readonly status: number;
   /** PostgREST / Postgres error code when known (e.g. "23505"). */
   readonly code: string;
-  constructor(kind: OrganizerErrorKind, status: number, message: string, code = "") {
+  /**
+   * Stable id of an error the client itself raises ("bad_email", "code_wrong",
+   * "wristband_taken"…), so the UI can translate it without matching English text.
+   * Empty for errors that come from the backend (use `code` / `status` for those).
+   */
+  readonly reason: string;
+  /** Values the translated message needs (e.g. `{ owner }` for "wristband_taken"). */
+  readonly params: Readonly<Record<string, string>>;
+  constructor(kind: OrganizerErrorKind, status: number, message: string, code = "", reason = "", params: Readonly<Record<string, string>> = {}) {
     super(message);
     this.name = "OrganizerApiError";
     this.kind = kind;
     this.status = status;
     this.code = code;
+    this.reason = reason;
+    this.params = params;
   }
 }
 
@@ -230,7 +240,7 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     /** Step 1: the project emails a one-time code to `email`. */
     async requestCode(email: string): Promise<void> {
       const address = email.trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) throw new OrganizerApiError("invalid", 400, "Enter a valid email address.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) throw new OrganizerApiError("invalid", 400, "Enter a valid email address.", "", "bad_email");
       const { status, body } = await call("/auth/v1/otp", { method: "POST", body: JSON.stringify({ email: address, create_user: true }) });
       if (status < 200 || status >= 300) throw errorFrom(status, body, "The code could not be sent.");
     },
@@ -239,11 +249,11 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     async verifyCode(email: string, code: string): Promise<OrganizerSession> {
       const address = email.trim().toLowerCase();
       const token = code.replace(/\s+/g, "");
-      if (!token) throw new OrganizerApiError("invalid", 400, "Enter the code from the email.");
+      if (!token) throw new OrganizerApiError("invalid", 400, "Enter the code from the email.", "", "code_required");
       const { status, body } = await call("/auth/v1/verify", { method: "POST", body: JSON.stringify({ type: "email", email: address, token }) });
       if (status < 200 || status >= 300) {
         const err = errorFrom(status, body, "The code was not accepted.");
-        throw err.kind === "auth" || err.kind === "forbidden" ? new OrganizerApiError("invalid", status, "That code is wrong or has expired. Request a new one.", err.code) : err;
+        throw err.kind === "auth" || err.kind === "forbidden" ? new OrganizerApiError("invalid", status, "That code is wrong or has expired. Request a new one.", err.code, "code_wrong") : err;
       }
       const next = sessionFrom(body, address);
       setSession(next);
@@ -330,7 +340,7 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
         body: JSON.stringify(cleanInput(input)),
       });
       const row = rows(data)[0];
-      if (!row) throw new OrganizerApiError("forbidden", 404, "This attendee no longer exists, or you may not edit them.");
+      if (!row) throw new OrganizerApiError("forbidden", 404, "This attendee no longer exists, or you may not edit them.", "", "attendee_gone");
       return row;
     },
 
@@ -340,7 +350,7 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
 
     /** The attendee wearing a wristband, straight from the project (null when unattached). */
     async findByWristband(wristbandId: string): Promise<Attendee | null> {
-      if (!WRISTBAND_ID_PATTERN.test(wristbandId)) throw new OrganizerApiError("invalid", 400, "Not a wristband id.");
+      if (!WRISTBAND_ID_PATTERN.test(wristbandId)) throw new OrganizerApiError("invalid", 400, "Not a wristband id.", "", "bad_wristband");
       const { data } = await rest(`/attendees?wristband_id=eq.${wristbandId}&select=${ATTENDEE_COLUMNS}&limit=1`);
       return rows(data)[0] ?? null;
     },
@@ -350,13 +360,20 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
      * `conflict` error that names them, so staff can sort it out at the desk.
      */
     async attachWristband(attendeeId: string, wristbandId: string): Promise<Attendee> {
-      if (!WRISTBAND_ID_PATTERN.test(wristbandId)) throw new OrganizerApiError("invalid", 400, "Not a wristband id.");
+      if (!WRISTBAND_ID_PATTERN.test(wristbandId)) throw new OrganizerApiError("invalid", 400, "Not a wristband id.", "", "bad_wristband");
       try {
         return await this.updateAttendee(attendeeId, { wristband_id: wristbandId });
       } catch (error) {
         if (error instanceof OrganizerApiError && error.kind === "conflict") {
           const owner = await this.findByWristband(wristbandId).catch(() => null);
-          throw new OrganizerApiError("conflict", error.status, owner ? `This wristband is already attached to ${owner.name}.` : "This wristband is already attached to another attendee.", error.code);
+          throw new OrganizerApiError(
+            "conflict",
+            error.status,
+            owner ? `This wristband is already attached to ${owner.name}.` : "This wristband is already attached to another attendee.",
+            error.code,
+            "wristband_taken",
+            owner ? { owner: owner.name } : {},
+          );
         }
         throw error;
       }
