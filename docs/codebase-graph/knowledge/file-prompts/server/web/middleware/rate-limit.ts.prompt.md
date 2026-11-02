@@ -112,6 +112,7 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/web/__tests__/body-parsing.test.ts
 - server/web/__tests__/index.test.ts
 - server/web/middleware/__tests__/rate-limit.test.ts
 - server/web/routes/__tests__/media.test.ts

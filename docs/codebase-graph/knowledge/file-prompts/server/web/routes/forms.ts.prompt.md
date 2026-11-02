@@ -6,7 +6,7 @@
   "path": "server/web/routes/forms.ts",
   "purpose": "Validate form submissions against saved section configuration and send escaped notification emails.",
   "confidence": "verified",
-  "reviewed_hash": "0d0a3bb2df52",
+  "reviewed_hash": "91ef8b085c35",
   "symbols": {
     "boundedArray": {
       "purpose": "Zod array schema that checks length against z.unknown() and pipes into the item schema only when in bounds, so an oversized array cannot build a per-element issue list (GHSA-mrhx-c7xc-m3w5 class)",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/forms.ts" language="ts" blast_radius="medium" current_hash="0d0a3bb2df52" review_status="verified">
+<file_context path="server/web/routes/forms.ts" language="ts" blast_radius="medium" current_hash="91ef8b085c35" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,6 +49,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/web/middleware/json-body.ts::jsonBody (calls, high)
 - -> server/web/middleware/rate-limit.ts (calls, high)
 - -> server/web/middleware/validate.ts::validated (calls, high)
 - -> server/shared/deadline.ts::withDeadline (calls, medium)
@@ -61,6 +62,7 @@
 - -> server/shared/logger.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/lib/html-utils.ts (imports, medium)
+- -> server/web/middleware/json-body.ts (imports, medium)
 - -> server/web/middleware/rate-limit.ts (imports, medium)
 - -> server/web/middleware/validate.ts (imports, medium)
 - -> server/web/services/form-config.ts (imports, medium)

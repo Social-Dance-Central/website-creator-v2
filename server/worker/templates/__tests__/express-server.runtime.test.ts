@@ -163,6 +163,9 @@ async function startSite(options: SiteOptions = {}): Promise<Site> {
     return Promise.resolve({ statusCode: 201 });
   };
   vi.stubEnv("PORT", "0");
+  // Per-IP limits trust X-Real-IP only where Railway's environment marker says we run
+  // (see "client address" below); the sites under test stand in for a Railway deploy.
+  vi.stubEnv("RAILWAY_ENVIRONMENT_ID", "test-environment");
   vi.stubEnv("RESEND_API_KEY", "");
   vi.stubEnv("CANONICAL_HOST", "");
   vi.stubEnv("CANONICAL_HOST_EXCLUDE", "");
@@ -240,6 +243,14 @@ describe("express-server runtime: headers on every response", () => {
       expect(res.headers["x-frame-options"]).toBe("SAMEORIGIN");
       expect(res.headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
       expect(res.headers["content-security-policy"]).toBeUndefined();
+    }
+  });
+
+  it("does not advertise the framework (no X-Powered-By) on any response", async () => {
+    const site = await startSite();
+    for (const url of ["/", "/assets/index-abc123.js", "/api/health", "/does-not-exist"]) {
+      const res = await site.api.get(url);
+      expect(res.headers["x-powered-by"], url).toBeUndefined();
     }
   });
 
@@ -405,16 +416,18 @@ describe("express-server runtime: /api/v1/submit-form", () => {
     expect((await failing.api.post("/api/v1/submit-form").send({ sectionId: "s1", formData: { name: "x" } })).status).toBe(500);
   });
 
-  it("rate-limits per client IP (5 per window), bucketing by the one trusted proxy hop", async () => {
+  it("rate-limits per client IP (5 per window), bucketing by Railway's X-Real-IP", async () => {
     const site = await startSite({ recipients: ["owner@example.com"], formConfigs, env: { RESEND_API_KEY: "re_test" }, handler: () => json({}) });
-    const send = (ip: string) => site.api.post("/api/v1/submit-form").set("X-Forwarded-For", ip).send({ sectionId: "s1", formData: { name: "x" } });
+    const send = (ip: string) => site.api.post("/api/v1/submit-form").set("X-Real-IP", ip).send({ sectionId: "s1", formData: { name: "x" } });
     for (let i = 0; i < 5; i += 1) expect((await send("203.0.113.9")).status).toBe(200);
     const blocked = await send("203.0.113.9");
     expect(blocked.status).toBe(429);
     expect(blocked.body).toEqual({ error: "Too many form submissions" });
     expect((await send("203.0.113.10")).status).toBe(200);
-    // a spoofed leftmost entry cannot dodge the bucket: the proxy-appended (rightmost) one counts
-    expect((await send("198.51.100.1, 203.0.113.9")).status).toBe(429);
+    // X-Forwarded-For is never consulted, so a forged chain cannot dodge or move a bucket
+    const forged = await site.api.post("/api/v1/submit-form").set("X-Real-IP", "203.0.113.9").set("X-Forwarded-For", "198.51.100.1, 203.0.113.99")
+      .send({ sectionId: "s1", formData: { name: "x" } });
+    expect(forged.status).toBe(429);
     // the window expires
     clockOffset = 15 * 60 * 1000 + 1;
     expect((await send("203.0.113.9")).status).toBe(200);
@@ -432,7 +445,7 @@ describe("express-server runtime: request bodies", () => {
   const FORM_BODY_LIMIT_BYTES = 64 * 1024;
   const malformed = (bytes: number): string => `{"x":"${"a".repeat(bytes)}`; // never closes: invalid JSON
   const postRaw = (site: Site, url: string, body: string, ip: string) =>
-    site.api.post(url).set("Content-Type", "application/json").set("X-Forwarded-For", ip).send(body);
+    site.api.post(url).set("Content-Type", "application/json").set("X-Real-IP", ip).send(body);
 
   it("never reads a body outside the form route: a large malformed JSON POST anywhere else is a plain 404", async () => {
     const site = await startSite({ recipients: ["owner@example.com"], formConfigs });
@@ -449,7 +462,7 @@ describe("express-server runtime: request bodies", () => {
 
   it("caps the form body at 64 kB (413, as JSON) and answers malformed JSON with a JSON 400", async () => {
     const site = await startSite({ recipients: ["owner@example.com"], formConfigs, env: { RESEND_API_KEY: "re_test" }, handler: () => json({ id: "m1" }) });
-    const tooLarge = await site.api.post("/api/v1/submit-form").set("X-Forwarded-For", "203.0.113.41")
+    const tooLarge = await site.api.post("/api/v1/submit-form").set("X-Real-IP", "203.0.113.41")
       .send({ sectionId: "s1", formData: { name: "x", message: "m".repeat(FORM_BODY_LIMIT_BYTES) } });
     expect(tooLarge.status).toBe(413);
     expect(tooLarge.body).toEqual({ error: "Form submission too large" });
@@ -458,7 +471,7 @@ describe("express-server runtime: request bodies", () => {
     expect(bad.body).toEqual({ error: "Invalid request body" });
     expect(site.calls).toHaveLength(0);
     // A real submission with a long message (well under the cap) still goes out.
-    const ok = await site.api.post("/api/v1/submit-form").set("X-Forwarded-For", "203.0.113.43")
+    const ok = await site.api.post("/api/v1/submit-form").set("X-Real-IP", "203.0.113.43")
       .send({ sectionId: "s1", formData: { name: "Ana", message: "m".repeat(10_000) } });
     expect(ok.status).toBe(200);
     expect(ok.body).toEqual({ success: true });
@@ -468,7 +481,7 @@ describe("express-server runtime: request bodies", () => {
   it("rejects a client over its form budget BEFORE parsing its body (429, not 400/413)", async () => {
     const site = await startSite({ recipients: ["owner@example.com"], formConfigs, env: { RESEND_API_KEY: "re_test" }, handler: () => json({}) });
     for (let i = 0; i < 5; i += 1) {
-      expect((await site.api.post("/api/v1/submit-form").set("X-Forwarded-For", "203.0.113.44").send({ sectionId: "s1", formData: { name: "x" } })).status).toBe(200);
+      expect((await site.api.post("/api/v1/submit-form").set("X-Real-IP", "203.0.113.44").send({ sectionId: "s1", formData: { name: "x" } })).status).toBe(200);
     }
     const malformedBody = await postRaw(site, "/api/v1/submit-form", "{not json", "203.0.113.44");
     expect(malformedBody.status).toBe(429);
@@ -632,12 +645,12 @@ describe("express-server runtime: /api/v1/app-backend/health", () => {
 
   it("rate-limits per IP (30 per window)", async () => {
     const site = await startSite();
-    const get = () => site.api.get("/api/v1/app-backend/health").set("X-Forwarded-For", "203.0.113.7");
+    const get = () => site.api.get("/api/v1/app-backend/health").set("X-Real-IP", "203.0.113.7");
     for (let i = 0; i < 30; i += 1) expect((await get()).status).toBe(200);
     const blocked = await get();
     expect(blocked.status).toBe(429);
     expect(blocked.headers["access-control-allow-origin"]).toBe("*");
-    expect((await site.api.get("/api/v1/app-backend/health").set("X-Forwarded-For", "203.0.113.8")).status).toBe(200);
+    expect((await site.api.get("/api/v1/app-backend/health").set("X-Real-IP", "203.0.113.8")).status).toBe(200);
   });
 });
 
@@ -738,7 +751,7 @@ describe("express-server runtime: /:wristbandId", () => {
 
   it("rate-limits the lookup per IP (120 per window) and the window expires", async () => {
     const site = await profileSite();
-    const get = (ip: string) => site.api.get(`/${ID_A}`).set("X-Forwarded-For", ip);
+    const get = (ip: string) => site.api.get(`/${ID_A}`).set("X-Real-IP", ip);
     for (let i = 0; i < 120; i += 1) expect((await get("203.0.113.5")).status).toBe(200);
     const blocked = await get("203.0.113.5");
     expect(blocked.status).toBe(429);
@@ -751,12 +764,12 @@ describe("express-server runtime: /:wristbandId", () => {
     expect((await get("203.0.113.5")).status).toBe(200);
   });
 
-  it("bounds the limiter's memory: past 10k tracked IPs a NEW visitor is refused until old windows expire", async () => {
+  it("bounds the limiter's memory without locking anyone out: past 10k tracked IPs the OLDEST entry is evicted and a NEW visitor is served", async () => {
     const site = await profileSite();
     const ip = (n: number): string => ["10", ((n >> 16) & 255).toString(), ((n >> 8) & 255).toString(), (n & 255).toString()].join(".");
     const agent = new http.Agent({ keepAlive: true, maxSockets: 32 });
     const hit = (n: number) => new Promise<number>((resolve, reject) => {
-      http.get({ host: "127.0.0.1", port: site.port, path: `/${ID_A}`, agent, headers: { "x-forwarded-for": ip(n) } }, (res) => {
+      http.get({ host: "127.0.0.1", port: site.port, path: `/${ID_A}`, agent, headers: { "x-real-ip": ip(n) } }, (res) => {
         res.resume();
         res.on("end", () => { resolve(res.statusCode ?? 0); });
       }).on("error", reject);
@@ -768,12 +781,9 @@ describe("express-server runtime: /:wristbandId", () => {
     }
     expect(statuses).toHaveLength(10001);
     expect(statuses.every((s) => s === 200)).toBe(true);
-    // 10001 live entries: a brand-new IP is refused, a tracked one is still served
-    expect(await hit(20000)).toBe(429);
-    expect(await hit(5)).toBe(200);
-    // once the windows expire the sweep frees the table and the new IP gets in
-    clockOffset = 10 * 60 * 1000 + 1;
+    // 10001 distinct visitors, none refused: a brand-new IP is served too
     expect(await hit(20000)).toBe(200);
+    expect(await hit(20001)).toBe(200);
     agent.destroy();
   }, 60000);
 });
@@ -801,7 +811,7 @@ describe("express-server runtime: organizer push endpoints", () => {
   };
   const pushSite = (extra: SiteOptions = {}) => startSite({ appBackend: BACKEND, env: { ...SECRETS }, handler: project(), ...extra });
   const dispatch = (site: Site, token?: string, ip = "203.0.113.20") => {
-    const req = site.api.post("/api/v1/announcements/dispatch").set("X-Forwarded-For", ip).send({});
+    const req = site.api.post("/api/v1/announcements/dispatch").set("X-Real-IP", ip).send({});
     return token === undefined ? req : req.set("Authorization", `Bearer ${token}`);
   };
 
@@ -837,7 +847,7 @@ describe("express-server runtime: organizer push endpoints", () => {
     const attendee = await dispatch(site, "attendee");
     expect(attendee.status).toBe(403);
     expect(attendee.body).toEqual({ error: "Only organizers can do this." });
-    const prune = await site.api.post("/api/v1/push/prune").set("X-Forwarded-For", "203.0.113.21").set("Authorization", "Bearer attendee");
+    const prune = await site.api.post("/api/v1/push/prune").set("X-Real-IP", "203.0.113.21").set("Authorization", "Bearer attendee");
     expect(prune.status).toBe(403);
     expect(site.pushed).toHaveLength(0);
     expect(site.calls.every((c) => !c.url.includes("announcements?") && !c.url.includes("push_subscriptions"))).toBe(true);
@@ -862,7 +872,7 @@ describe("express-server runtime: organizer push endpoints", () => {
 
   it("prunes failing subscriptions for a verified organizer", async () => {
     const site = await pushSite();
-    const res = await site.api.post("/api/v1/push/prune").set("X-Forwarded-For", "203.0.113.22").set("Authorization", "Bearer organizer").send({});
+    const res = await site.api.post("/api/v1/push/prune").set("X-Real-IP", "203.0.113.22").set("Authorization", "Bearer organizer").send({});
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ ok: true, removed: 1, remaining: 3 });
   });
@@ -879,12 +889,70 @@ describe("express-server runtime: organizer push endpoints", () => {
     expect((await noSecret.api.options("/api/v1/push/prune")).status).toBe(204);
   });
 
-  it("rate-limits organizer attempts per IP (shared 30 per window with the health endpoint)", async () => {
+  it("rate-limits organizer attempts per IP (30 per window, a bucket of its own)", async () => {
     const site = await pushSite();
     for (let i = 0; i < 30; i += 1) expect((await dispatch(site, "attendee", "203.0.113.30")).status).toBe(403);
     const blocked = await dispatch(site, "attendee", "203.0.113.30");
     expect(blocked.status).toBe(429);
     expect(blocked.headers["access-control-allow-origin"]).toBe("*");
     expect((await dispatch(site, "attendee", "203.0.113.31")).status).toBe(403);
+    // spent push budget leaves "Check setup" alone, and the other way round
+    expect((await site.api.get("/api/v1/app-backend/health").set("X-Real-IP", "203.0.113.30")).status).not.toBe(429);
+    for (let i = 0; i < 30; i += 1) await site.api.get("/api/v1/app-backend/health").set("X-Real-IP", "203.0.113.32");
+    expect((await site.api.get("/api/v1/app-backend/health").set("X-Real-IP", "203.0.113.32")).status).toBe(429);
+    expect((await dispatch(site, "attendee", "203.0.113.32")).status).toBe(403);
+  });
+});
+
+// ── client address (SEC-PUB-4) ────────────────────────────────────────────────
+// Every per-IP limit keys on clientIp(): Railway's X-Real-IP (set by its edge) on Railway,
+// the socket peer elsewhere; X-Forwarded-For is never consulted. IPv6 buckets by /64.
+
+describe("express-server runtime: client address for per-IP limits", () => {
+  const health = (site: Site, headers: Record<string, string>) => {
+    const req = site.api.get("/api/v1/app-backend/health");
+    for (const [name, value] of Object.entries(headers)) req.set(name, value);
+    return req;
+  };
+  const exhaust = async (site: Site, headers: Record<string, string>) => {
+    for (let i = 0; i < 30; i += 1) expect((await health(site, headers)).status).toBe(200);
+    expect((await health(site, headers)).status).toBe(429);
+  };
+
+  it("buckets by X-Real-IP and ignores any X-Forwarded-For chain, forged or extra hops", async () => {
+    const site = await startSite();
+    // varying XFF hops in front of ONE visitor do not hand out fresh budgets...
+    for (let i = 0; i < 30; i += 1) {
+      expect((await health(site, { "X-Real-IP": "203.0.113.50", "X-Forwarded-For": `198.51.100.${i.toString()}, 10.0.0.${i.toString()}` })).status).toBe(200);
+    }
+    expect((await health(site, { "X-Real-IP": "203.0.113.50", "X-Forwarded-For": "198.51.100.200" })).status).toBe(429);
+    // ...and one shared XFF (a CDN/extra hop address) does not merge different visitors
+    expect((await health(site, { "X-Real-IP": "203.0.113.51", "X-Forwarded-For": "198.51.100.0, 10.0.0.0" })).status).toBe(200);
+  });
+
+  it("falls back to the socket peer when X-Real-IP is not an IP address", async () => {
+    const site = await startSite();
+    await exhaust(site, { "X-Real-IP": "not-an-ip" });
+    // a different garbage value is the same peer (127.0.0.1), not a fresh bucket
+    expect((await health(site, { "X-Real-IP": "also-not-an-ip" })).status).toBe(429);
+  });
+
+  it("trusts no client header at all outside Railway: the socket peer is the visitor", async () => {
+    const site = await startSite({ env: { RAILWAY_ENVIRONMENT_ID: "" } });
+    await exhaust(site, { "X-Real-IP": "203.0.113.60", "X-Forwarded-For": "198.51.100.60" });
+    expect((await health(site, { "X-Real-IP": "203.0.113.61", "X-Forwarded-For": "198.51.100.61" })).status).toBe(429);
+  });
+
+  it("buckets IPv6 visitors by their /64, IPv4 by the full address", async () => {
+    const site = await startSite();
+    for (let i = 0; i < 30; i += 1) {
+      expect((await health(site, { "X-Real-IP": `2001:db8:abcd:12::${i.toString(16)}` })).status).toBe(200);
+    }
+    // another address of the same /64 (written differently) shares the exhausted bucket
+    expect((await health(site, { "X-Real-IP": "2001:0db8:abcd:0012:ffff:ffff:ffff:ffff" })).status).toBe(429);
+    // a neighbouring /64 and an unrelated IPv4 are untouched
+    expect((await health(site, { "X-Real-IP": "2001:db8:abcd:13::1" })).status).toBe(200);
+    expect((await health(site, { "X-Real-IP": "203.0.113.70" })).status).toBe(200);
+    expect((await health(site, { "X-Real-IP": "203.0.113.71" })).status).toBe(200);
   });
 });

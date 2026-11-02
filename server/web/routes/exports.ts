@@ -10,6 +10,7 @@ import { requireAuth } from "../middleware/auth.js";
 import { authorizeOwnership } from "../middleware/authorize.js";
 import { validated } from "../middleware/validate.js";
 import { exportLimiter } from "../middleware/rate-limit.js";
+import { jsonBody } from "../middleware/json-body.js";
 import { enqueue, isQueueConfigured } from "../services/job-queue.js";
 import { QUEUES } from "../../shared/queue-policy.js";
 import { getServiceRoleClient } from "../services/supabase.js";
@@ -71,6 +72,7 @@ router.post(
   "/exports",
   requireAuth,
   exportLimiter,
+  jsonBody(),
   // IDOR guard: the worker reads this page with the RLS-bypassing service role,
   // so the caller's right to edit it is established here first, by the same
   // `user_can_edit_page` predicate the media routes use. An inline copy of this

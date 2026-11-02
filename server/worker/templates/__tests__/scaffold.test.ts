@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { isIP } from "node:net";
 import { runInNewContext } from "node:vm";
 import { execFile } from "node:child_process";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
@@ -114,21 +115,22 @@ describe("toCssColor", () => {
   });
 });
 
-interface GeneratedFormLimiter {
-  formRateLimited: (ip?: string) => boolean;
-  formHits: Map<string, { count: number; resetAt: number }>;
+interface GeneratedLimiter {
+  makeWindowLimiter: (options: { windowMs: number; max: number; maxKeys: number }) => (ip?: string) => boolean;
+  limiterKey: (ip: string) => string;
+  clientIp: (req: { headers: Record<string, string>; socket: { remoteAddress?: string } }) => string;
 }
 
-function loadGeneratedFormLimiter(js: string): GeneratedFormLimiter {
-  const start = js.indexOf("const FORM_WINDOW_MS");
-  // The limiter block ends where the route's body parser (express.json) begins.
-  const end = js.indexOf("const FORM_BODY_LIMIT");
-  if (start < 0 || end < 0) throw new Error("Generated form limiter not found");
+/** Evaluate the shipped limiter block (client address, /64 key, makeWindowLimiter) in isolation. */
+function loadGeneratedLimiter(js: string, env: Record<string, string> = {}): GeneratedLimiter {
+  const start = js.indexOf("// ---WINDOW_LIMITER_START---");
+  const end = js.indexOf("// ---WINDOW_LIMITER_END---");
+  if (start < 0 || end < 0) throw new Error("Generated window limiter not found");
 
   return runInNewContext(
-    `${js.slice(start, end)}\n({ formRateLimited, formHits });`,
-    { Date },
-  ) as GeneratedFormLimiter;
+    `${js.slice(start, end)}\n({ makeWindowLimiter, limiterKey, clientIp });`,
+    { Date, isIP, process: { env } },
+  ) as GeneratedLimiter;
 }
 
 // ── generatePackageJson ───────────────────────────────────────────────────────
@@ -1463,31 +1465,73 @@ describe("generateServerJs", () => {
     expect(js).toContain('const ALLOWED_RECIPIENTS = new Set(["owner@example.com"]);');
   });
 
-  it("keeps limiter state bounded when an IP continues after reaching the limit", () => {
-    const limiter = loadGeneratedFormLimiter(generateServerJs("www.example.com"));
+  it("limits an IP after its budget and keeps limiting it for the rest of the window", () => {
+    const { makeWindowLimiter } = loadGeneratedLimiter(generateServerJs("www.example.com"));
+    const limited = makeWindowLimiter({ windowMs: 1_000, max: 5, maxKeys: 100 });
 
-    for (let request = 0; request < 5; request += 1) {
-      expect(limiter.formRateLimited("203.0.113.1")).toBe(false);
-    }
-    for (let request = 0; request < 1_000; request += 1) {
-      expect(limiter.formRateLimited("203.0.113.1")).toBe(true);
-    }
-
-    expect(limiter.formHits.get("203.0.113.1")?.count).toBe(5);
+    for (let request = 0; request < 5; request += 1) expect(limited("203.0.113.1")).toBe(false);
+    for (let request = 0; request < 1_000; request += 1) expect(limited("203.0.113.1")).toBe(true);
+    expect(limited("203.0.113.2")).toBe(false);
   });
 
-  it("sweeps expired limiter entries for visitors that never return", () => {
+  it("sweeps expired windows: the address starts over once its window has ended", () => {
     const now = vi.spyOn(Date, "now").mockReturnValue(1_000);
-    const limiter = loadGeneratedFormLimiter(generateServerJs("www.example.com"));
-    expect(limiter.formRateLimited("203.0.113.1")).toBe(false);
+    const { makeWindowLimiter } = loadGeneratedLimiter(generateServerJs("www.example.com"));
+    const limited = makeWindowLimiter({ windowMs: 1_000, max: 1, maxKeys: 100 });
+    expect(limited("203.0.113.1")).toBe(false);
+    expect(limited("203.0.113.1")).toBe(true);
 
-    now.mockReturnValue(15 * 60 * 1_000 + 1_001);
-    for (let request = 0; request < 99; request += 1) {
-      limiter.formRateLimited(`198.51.100.${request.toString()}`);
-    }
-
-    expect(limiter.formHits.has("203.0.113.1")).toBe(false);
+    now.mockReturnValue(2_001);
+    expect(limited("203.0.113.1")).toBe(false);
     now.mockRestore();
+  });
+
+  it("evicts the OLDEST entry at the cap instead of refusing a new key", () => {
+    const { makeWindowLimiter } = loadGeneratedLimiter(generateServerJs("www.example.com"));
+    const limited = makeWindowLimiter({ windowMs: 60_000, max: 1, maxKeys: 3 });
+    for (const ip of ["198.51.100.1", "198.51.100.2", "198.51.100.3"]) expect(limited(ip)).toBe(false);
+
+    // a fourth visitor is served and takes the oldest slot (.1)...
+    expect(limited("198.51.100.4")).toBe(false);
+    // ...the entries that were not the oldest are still counted...
+    expect(limited("198.51.100.3")).toBe(true);
+    expect(limited("198.51.100.4")).toBe(true);
+    // ...and the evicted one simply starts a fresh window.
+    expect(limited("198.51.100.1")).toBe(false);
+  });
+
+  it("never refuses a new visitor however many addresses flood the table", () => {
+    const { makeWindowLimiter } = loadGeneratedLimiter(generateServerJs("www.example.com"));
+    const limited = makeWindowLimiter({ windowMs: 60_000, max: 1, maxKeys: 10 });
+    for (let n = 0; n < 500; n += 1) expect(limited(`10.0.${Math.floor(n / 256).toString()}.${(n % 256).toString()}`)).toBe(false);
+  });
+
+  it("keys IPv6 by its /64 and IPv4 (also IPv4-mapped) by the full address", () => {
+    const { limiterKey } = loadGeneratedLimiter(generateServerJs("www.example.com"));
+    expect(limiterKey("203.0.113.9")).toBe("203.0.113.9");
+    expect(limiterKey("::ffff:203.0.113.9")).toBe("203.0.113.9");
+    expect(limiterKey("2001:db8:abcd:12::1")).toBe("2001:db8:abcd:12");
+    expect(limiterKey("2001:0DB8:ABCD:0012:ffff:ffff:ffff:ffff")).toBe("2001:db8:abcd:12");
+    expect(limiterKey("2001:db8::1")).toBe("2001:db8:0:0");
+    expect(limiterKey("2001:db8:0:0:5::")).toBe("2001:db8:0:0");
+    expect(limiterKey("::1")).toBe("0:0:0:0");
+    expect(limiterKey("fe80::1%eth0")).toBe("fe80:0:0:0");
+    expect(limiterKey("64:ff9b::192.0.2.33")).toBe("64:ff9b:0:0");
+    // two different /64s stay apart
+    expect(limiterKey("2001:db8:abcd:12::1")).not.toBe(limiterKey("2001:db8:abcd:13::1"));
+  });
+
+  it("derives the client address like the editor: X-Real-IP on Railway only, never X-Forwarded-For", () => {
+    const js = generateServerJs("www.example.com");
+    const req = (headers: Record<string, string>) => ({ headers, socket: { remoteAddress: "10.1.2.3" } });
+    const railway = loadGeneratedLimiter(js, { RAILWAY_ENVIRONMENT_ID: "env" });
+    expect(railway.clientIp(req({ "x-real-ip": " 203.0.113.9 ", "x-forwarded-for": "198.51.100.1, 10.9.9.9" }))).toBe("203.0.113.9");
+    expect(railway.clientIp(req({ "x-real-ip": "2001:db8::1" }))).toBe("2001:db8::1");
+    expect(railway.clientIp(req({ "x-real-ip": "junk, 1.2.3.4" }))).toBe("10.1.2.3");
+    expect(railway.clientIp(req({ "x-forwarded-for": "198.51.100.1" }))).toBe("10.1.2.3");
+
+    const elsewhere = loadGeneratedLimiter(js);
+    expect(elsewhere.clientIp(req({ "x-real-ip": "203.0.113.9" }))).toBe("10.1.2.3");
   });
 
   it("bakes an empty recipient allowlist when no recipient is configured", () => {

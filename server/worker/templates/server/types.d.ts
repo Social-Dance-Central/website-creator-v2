@@ -226,6 +226,13 @@ export type ProfileLookup =
 
 export type ProfileState = "ok" | "none" | "error";
 
+/** What makeWindowLimiter (core.mjs) takes: the window, the budget per window, the table size. */
+export interface WindowLimiterOptions {
+  windowMs: number;
+  max: number;
+  maxKeys: number;
+}
+
 /** A per-IP fixed-window counter. */
 export interface RateWindow {
   count: number;

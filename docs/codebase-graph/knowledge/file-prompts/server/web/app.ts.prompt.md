@@ -6,7 +6,7 @@
   "path": "server/web/app.ts",
   "purpose": "Assemble the Express API app — security headers, correlation, origin enforcement, CORS, rate limiting and every /api/v1 router — without listening or serving static assets.",
   "confidence": "verified",
-  "reviewed_hash": "62674c95122a",
+  "reviewed_hash": "bd56aa06a180",
   "symbols": {
     "createApp": {
       "purpose": "Build and return the API-only Express app with middleware and routers mounted in their security-critical order.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/app.ts" language="ts" blast_radius="medium" current_hash="62674c95122a" review_status="verified">
+<file_context path="server/web/app.ts" language="ts" blast_radius="medium" current_hash="bd56aa06a180" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -82,6 +82,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/web/__tests__/body-parsing.test.ts
 - server/web/__tests__/index.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
