@@ -48,8 +48,14 @@ describe("supabase-app schema", () => {
     expect([...createdTables].sort()).toEqual([...APP_BACKEND_TABLES].sort());
   });
 
-  it("records the schema version the editor expects", () => {
-    expect(sql).toContain(`insert into public.app_schema_version (version) values (${String(EXPECTED_APP_SCHEMA_VERSION)})`);
+  it("records, as its highest migration, exactly the schema version the editor expects", () => {
+    // `toContain(values (N))` passed whenever ANY migration inserted N; a forgotten bump of
+    // EXPECTED_APP_SCHEMA_VERSION (or a migration that skips it) must fail instead.
+    const inserted = [...sql.matchAll(/insert into public\.app_schema_version \(version\) values \((\d+)\)/g)].map((m) => Number(m[1]));
+    expect(inserted.length).toBe(migrations.length);
+    expect(Math.max(...inserted)).toBe(EXPECTED_APP_SCHEMA_VERSION);
+    // Each migration NNNN_ records version NNNN.
+    expect(inserted).toEqual(migrations.map((f) => Number(f.slice(0, 4))));
   });
 
   it.each(APP_BACKEND_TABLES)("enables RLS on %s and revokes Supabase's default client grants", (table) => {

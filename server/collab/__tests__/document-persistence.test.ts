@@ -13,6 +13,7 @@ import { rpcResponseToAppPage, type RpcFullPage } from "../../shared/page-adapte
 import { pageToYDoc, yDocToPage } from "../../shared/page-ydoc.js";
 
 import { loadOrHydrateYDoc, persistYDoc, resolveSessionAuthority } from "../document-persistence.js";
+import { abortableRpc } from "../../test/abortable-rpc.js";
 
 // ---------------------------------------------------------------------------
 // Stateful Supabase service-role mock
@@ -40,7 +41,7 @@ function makeStatefulClient(opts: {
   const rows = new Map<string, YDocRow>();
   let schemaMigrationCalls = 0;
 
-  const rpc = vi.fn(async (name: string, args?: Record<string, unknown>) => {
+  const rpc = vi.fn(abortableRpc(async (name: string, args?: Record<string, unknown>) => {
     if (name === "activate_page_collaboration") {
       const pageId = String(args?.p_page_id);
       const current = rows.get(pageId);
@@ -80,7 +81,7 @@ function makeStatefulClient(opts: {
       return { data: Boolean(matches), error: null };
     }
     return opts.rpcResult ?? { data: null, error: null };
-  });
+  }));
 
   function tableBuilder() {
     const filters = new Map<string, unknown>();

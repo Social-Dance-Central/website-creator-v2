@@ -6,7 +6,7 @@
   "path": "server/shared/html-escape.ts",
   "purpose": "escapeHtml: the one browser/export-safe HTML text and attribute escaper (& < > \" ' to entities), used by the editor, the scaffold generator, the web routes and exported public code.",
   "confidence": "heuristic",
-  "reviewed_hash": "cc69f4d85edb",
+  "reviewed_hash": "79ef8b76723d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/html-escape.ts" language="ts" blast_radius="high" current_hash="cc69f4d85edb" review_status="verified">
+<file_context path="server/shared/html-escape.ts" language="ts" blast_radius="high" current_hash="79ef8b76723d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -24,6 +24,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] escapeHtml (exported) — Escape `& < > " '` so a value can sit in HTML text or in a quoted attribute. [docstring]
+- [fn] serializeJsonLd (exported) — Serialize a value as JSON that can sit inside an inline `<script>` (JSON-LD, the dynamic-url base): every `<` becomes `<`, so no `</script>` or `<!--` in the data can close or confuse the tag, while `JSON.parse` still… [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -41,6 +42,7 @@
 - <- server/web/routes/forms.ts::buildFieldRows (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateCrawlerFallback (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateIndexHtml (calls, medium)
+- <- server/worker/templates/scaffold.ts::generateJsonLdSchemas (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateSitemapXml (calls, medium)
 - <- src/lib/editor/app-backend-email.ts::signInCodeEmail (calls, medium)
 - <- src/lib/editor/wristband-print.ts::buildPrintSheetHtml (calls, medium)

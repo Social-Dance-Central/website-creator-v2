@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "448a30a343ae",
+  "reviewed_hash": "bcb282e9cfd3",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -151,7 +151,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="448a30a343ae" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="bcb282e9cfd3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -203,6 +203,7 @@
 - -> server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
 - -> server/shared/css-color.ts::toCssColor (calls, medium)
 - -> server/shared/html-escape.ts::escapeHtml (calls, medium)
+- -> server/shared/html-escape.ts::serializeJsonLd (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/app-identity.ts (imports, medium)
 - -> server/shared/css-color.ts (imports, medium)
@@ -298,6 +299,7 @@ Static/public template changes require republishing existing customer sites. Kee
 - server/worker/templates/__tests__/server-template.test.ts
 - server/worker/templates/__tests__/wristband-profile.test.ts
 - src/lib/public/__tests__/app-identity-parity.test.ts
+- src/lib/public/__tests__/normalize-site-base-url.parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Test file: `server/worker/templates/__tests__/scaffold.test.ts`

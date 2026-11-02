@@ -6,7 +6,7 @@
   "path": "server/shared/logger.ts",
   "purpose": "Provide structured server logs with request/job correlation, blank-level defaults, error stacks, and secret/body redaction.",
   "confidence": "verified",
-  "reviewed_hash": "f91b01ff24ae",
+  "reviewed_hash": "752c6d11bd0b",
   "symbols": {
     "baseOptions": {
       "purpose": "Build logger options with blank-level defaults, ISO timestamps, error stacks, and secret/body redaction.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/logger.ts" language="ts" blast_radius="high" current_hash="f91b01ff24ae" review_status="verified">
+<file_context path="server/shared/logger.ts" language="ts" blast_radius="high" current_hash="752c6d11bd0b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

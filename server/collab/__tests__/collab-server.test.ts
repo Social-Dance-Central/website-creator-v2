@@ -44,6 +44,7 @@ import {
   type PersistDocumentFn,
 } from "../collab-server.js";
 import type { ProjectionResult } from "../projection.js";
+import { abortableResult, abortableRpc } from "../../test/abortable-rpc.js";
 
 const PAGE_ID = "11111111-1111-1111-1111-111111111111";
 const AUTHORITY_EPOCH = 1;
@@ -67,11 +68,11 @@ function makeClient(opts: {
   const getUser = vi.fn(async () =>
     opts.getUser ?? { data: { user: { id: USER_ID } }, error: null },
   );
-  const rpc = vi.fn(async () => opts.canEdit ?? { data: true, error: null });
+  const rpc = vi.fn(abortableRpc(async () => opts.canEdit ?? { data: true, error: null }));
   const roleQuery = {
     select: () => roleQuery,
     eq: () => roleQuery,
-    maybeSingle: async () => opts.adminRole ?? { data: null, error: null },
+    maybeSingle: () => abortableResult(opts.adminRole ?? { data: null, error: null }),
   };
   const from = vi.fn(() => roleQuery);
   const client = {
@@ -1818,11 +1819,11 @@ describe("admin-only page fields over a real Hocuspocus websocket (SEC-PUB-5/6)"
     const roleQuery = {
       select: () => roleQuery,
       eq: () => roleQuery,
-      maybeSingle: async () => ({ data: role.isAdmin ? { role: "admin" } : null, error: null }),
+      maybeSingle: () => abortableResult({ data: role.isAdmin ? { role: "admin" } : null, error: null }),
     };
     const client = {
       auth: { getUser: async () => ({ data: { user: { id: USER_ID } }, error: null }) },
-      rpc: async () => ({ data: true, error: null }),
+      rpc: abortableRpc(async () => ({ data: true, error: null })),
       from: () => roleQuery,
     } as unknown as SupabaseClient;
     return { client, role };

@@ -25,6 +25,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type * as Y from "yjs";
 
+import { abortable, DATA_PLANE_TIMEOUT_MS, type AbortableQuery } from "../shared/deadline.js";
 import { rpcResponseToAppPage, type RpcFullPage } from "../shared/page-adapter.js";
 import {
   appPageToDbWrites,
@@ -36,19 +37,9 @@ import { createServiceRoleClient } from "./document-persistence.js";
 import { getLogger } from "../shared/logger.js";
 import { captureCollabOnce } from "./telemetry.js";
 
-// 30s so a large page's normalized projection (upserting many sections) can
-// finish; a tighter deadline aborted mid-write and left pages_v2 silently stale.
-const DATA_PLANE_TIMEOUT_MS = 30_000;
-
-type AbortableQuery<T> = PromiseLike<T> & {
-  abortSignal?: (signal: AbortSignal) => PromiseLike<T>;
-};
-
-/** Execute a Supabase RPC with a real abort deadline; tolerate simple test doubles. */
+/** Execute a Supabase RPC with a real abort deadline (fails closed without `abortSignal`). */
 async function executeRpc<T>(query: AbortableQuery<T>, signal: AbortSignal): Promise<T> {
-  return await (query.abortSignal
-    ? query.abortSignal(signal)
-    : query);
+  return await abortable(query, signal);
 }
 
 /**

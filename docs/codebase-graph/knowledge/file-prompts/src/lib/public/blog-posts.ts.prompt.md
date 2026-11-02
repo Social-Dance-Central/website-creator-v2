@@ -75,6 +75,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/lib/public/__tests__/blog-order.parity.test.ts
 - src/lib/public/__tests__/blog-posts.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

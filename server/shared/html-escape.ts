@@ -18,3 +18,12 @@ export function escapeHtml(value: string): string {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
 }
+
+/**
+ * Serialize a value as JSON that can sit inside an inline `<script>` (JSON-LD, the
+ * dynamic-url base): every `<` becomes `<`, so no `</script>` or `<!--` in the data
+ * can close or confuse the tag, while `JSON.parse` still yields the original value.
+ */
+export function serializeJsonLd(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, "\\u003c");
+}

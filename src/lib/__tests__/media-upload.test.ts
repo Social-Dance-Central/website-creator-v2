@@ -295,6 +295,25 @@ describe("uploadVideo", () => {
     expect(result.url).toBe("https://cdn.example.com/vid.mp4");
   });
 
+  it("gives the fire-and-forget transcode request a deadline, so it can never hang", async () => {
+    mockToken();
+    mockUploadUrlResponse({
+      configured: true,
+      uploadUrl: "https://r2.example.com/vid",
+      publicUrl: "https://cdn.example.com/vid.mp4",
+    });
+    mockR2Put(true);
+    fetchMock.mockResolvedValueOnce({ ok: true });
+
+    await uploadVideo(makeFile("clip.mp4", "video/mp4"), "pages/123e4567-e89b-12d3-a456-426614174000");
+
+    await vi.waitFor(() => {
+      expect(fetchMock.mock.calls.some(([url]) => url === "/api/v1/transcode-video")).toBe(true);
+    });
+    const call = fetchMock.mock.calls.find(([url]) => url === "/api/v1/transcode-video");
+    expect((call?.[1] as RequestInit).signal).toBeInstanceOf(AbortSignal);
+  });
+
   it("throws for video when no token", async () => {
     mockNoToken();
 

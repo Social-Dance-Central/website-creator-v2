@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { env } from "../config/env.js";
+import { DATA_PLANE_TIMEOUT_MS } from "../../shared/deadline.js";
 import { getLogger } from "../../shared/logger.js";
 import {
   connectWithRetry,
@@ -24,10 +25,8 @@ function getSupabaseServiceClient() {
   return createClient(url, key);
 }
 
-// 30s ceiling — mirrors server/collab/document-persistence.ts's
-// DATA_PLANE_TIMEOUT_MS, so a stalled status write can never hold a job
-// handler (and its pg-boss slot) open indefinitely.
-const DATA_PLANE_TIMEOUT_MS = 30_000;
+// 30s ceiling (DATA_PLANE_TIMEOUT_MS, shared with the collab server), so a stalled
+// status write can never hold a job handler (and its pg-boss slot) open indefinitely.
 
 // Short in-process budget for retrying a TRANSIENT status write (a momentary
 // Supabase REST blip: connection reset, capacity, a fast 5xx). Without it, the

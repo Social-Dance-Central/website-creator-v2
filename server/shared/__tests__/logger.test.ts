@@ -18,10 +18,24 @@ describe("logger startup", () => {
   ])("uses the %s default when LOG_LEVEL is blank", async (mode, level) => {
     vi.stubEnv("NODE_ENV", mode);
     vi.stubEnv("LOG_LEVEL", "");
+    vi.stubEnv("VITEST", ""); // not under the test runner
     vi.resetModules();
     const mod = await import("../logger.js");
     expect(mod.getLogger().level).toBe(level);
     expect(mod.setRootLogger("test").level).toBe(level);
+  });
+
+  it("is silent under vitest (so the test log shows [flaky] lines and failures), unless LOG_LEVEL says otherwise", async () => {
+    vi.stubEnv("NODE_ENV", "test");
+    vi.stubEnv("LOG_LEVEL", "");
+    vi.resetModules();
+    const mod = await import("../logger.js");
+    expect(mod.getLogger().level).toBe("silent");
+    expect(mod.setRootLogger("test").level).toBe("silent");
+    // A test that gives the logger its own destination wants the lines.
+    expect(mod.setRootLogger("test", { write: () => undefined }).level).toBe("debug");
+    vi.stubEnv("LOG_LEVEL", "warn");
+    expect(mod.setRootLogger("test").level).toBe("warn");
   });
 });
 

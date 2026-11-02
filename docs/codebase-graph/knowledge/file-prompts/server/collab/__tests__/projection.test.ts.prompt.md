@@ -21,6 +21,7 @@
 - server/shared/page-adapter.ts
 - server/shared/page-ydoc.ts
 - server/shared/save-full-page-payload.ts
+- server/test/abortable-rpc.ts
 <!-- AUTO:END covers -->
 </covers>
 

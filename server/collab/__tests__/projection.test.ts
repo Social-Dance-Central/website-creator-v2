@@ -5,6 +5,7 @@ import type * as Y from "yjs";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { projectYDocToNormalized } from "../projection.js";
+import { abortableRpc } from "../../test/abortable-rpc.js";
 import { pageToYDoc } from "../../shared/page-ydoc.js";
 import type { RpcFullPage } from "../../shared/page-adapter.js";
 import type {
@@ -43,7 +44,7 @@ function makeClient(opts: {
   saveError?: { code?: string; message: string } | null;
 }): { client: SupabaseClient; rpc: ReturnType<typeof vi.fn>; saveArgs: SaveArgs[] } {
   const saveArgs: SaveArgs[] = [];
-  const rpc = vi.fn(async (name: string, args: Record<string, unknown>) => {
+  const rpc = vi.fn(abortableRpc(async (name: string, args: Record<string, unknown>) => {
     if (name === "get_full_page_service") {
       return {
         data: opts.fullPage === undefined ? makeBaseline() : opts.fullPage,
@@ -55,7 +56,7 @@ function makeClient(opts: {
       return { data: opts.saveResult ?? 12, error: opts.saveError ?? null };
     }
     return { data: null, error: null };
-  });
+  }));
   const client = { rpc } as unknown as SupabaseClient;
   return { client, rpc, saveArgs };
 }
