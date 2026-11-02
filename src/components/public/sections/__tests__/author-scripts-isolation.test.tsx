@@ -105,6 +105,19 @@ describe.each(BLOCKS)("%s — author scripts outside the exported site", (_name,
     expect(container.querySelector(".embed-text")?.textContent).toBe("Widget");
   });
 
+  it("stacks the note above the markup, which keeps the block's alignment", () => {
+    const { container } = render(withPolicy(PREVIEW_POLICY, block(CODE)));
+    const outer = container.firstElementChild;
+    const [note, aligned] = Array.from(outer?.children ?? []);
+    // Note first, outside the aligned flex row (never side by side with the markup).
+    expect(note?.getAttribute("role")).toBe("note");
+    expect(aligned?.className).toContain("justify-center");
+    expect(aligned?.contains(note ?? null)).toBe(false);
+    expect(aligned?.querySelector(".embed-text")?.textContent).toBe("Widget");
+    // The always-empty script container cannot take the row and push the markup aside.
+    expect(aligned?.firstElementChild?.className).toContain("hidden");
+  });
+
   it("falls back to the English copy when no labels are provided", () => {
     render(block(CODE));
     expect(screen.getByRole("note")).toHaveTextContent("They run on the published site.");
@@ -158,6 +171,10 @@ describe.each(BLOCKS)("%s — exported site (RUN_AUTHOR_SCRIPTS) is unchanged", 
     expect(scripts[0]?.textContent).toContain('window.__r3h1 = "ran"');
     expect(screen.queryByRole("note")).toBeNull();
     expect(container.querySelector(".embed-text")?.textContent).toBe("Widget");
+    // Same structure as before: the aligned wrapper is the root and the script
+    // container is not hidden.
+    expect(container.firstElementChild?.className).toContain("justify-center");
+    expect(scripts[0]?.parentElement?.className).not.toContain("hidden");
 
     unmount();
     expect(document.querySelectorAll("script")).toHaveLength(0);

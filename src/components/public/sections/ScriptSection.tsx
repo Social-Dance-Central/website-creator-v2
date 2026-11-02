@@ -77,16 +77,26 @@ export default function ScriptSection({
 
   const nonScriptContent = scriptContent.replace(/<script[\s\S]*?<\/script>/gi, "");
 
-  return (
+  const block = (
     <div className={wrapperClass || ""}>
-      <div ref={containerRef} className={containerClass}>
-        {!policy.run && /<script\b/i.test(scriptContent) && (
-          <InertAuthorScript code={scriptContent} labels={policy.labels} />
-        )}
-      </div>
+      {/* Always empty unless scripts run; hidden so it cannot take the row and
+          push the markup aside in the inert (editor) rendering. */}
+      <div ref={containerRef} className={policy.run ? containerClass : `${containerClass} hidden`} />
       {nonScriptContent.trim() && (
         <SafeHtml html={nonScriptContent} mode="embed" />
       )}
     </div>
   );
+
+  // Inert (editor) rendering: the note sits full width ABOVE the block, so the
+  // aligned flex wrapper only ever lays out the author's markup.
+  if (!policy.run && /<script\b/i.test(scriptContent)) {
+    return (
+      <div className="space-y-4">
+        <InertAuthorScript code={scriptContent} labels={policy.labels} />
+        {block}
+      </div>
+    );
+  }
+  return block;
 }

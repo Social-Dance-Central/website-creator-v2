@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/ScriptSection.tsx",
   "purpose": "Render sanitized embed markup; execute the author's scripts only on the exported site (RUN_AUTHOR_SCRIPTS), otherwise render the inert placeholder.",
   "confidence": "verified",
-  "reviewed_hash": "56b583176f4b",
+  "reviewed_hash": "6a9a59e9e728",
   "symbols": {
     "ScriptSection": {
       "purpose": "default export; when useAuthorScriptsPolicy().run, injects <script> tags via useEffect DOM manipulation, else renders InertAuthorScript; non-script HTML via SafeHtml embed mode",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ScriptSection.tsx" language="tsx" blast_radius="medium" current_hash="56b583176f4b" review_status="verified">
+<file_context path="src/components/public/sections/ScriptSection.tsx" language="tsx" blast_radius="medium" current_hash="6a9a59e9e728" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

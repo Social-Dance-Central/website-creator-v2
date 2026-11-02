@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/ShortcodeSection.tsx",
   "purpose": "Render sanitized shortcode markup; execute the author's scripts only on the exported site (RUN_AUTHOR_SCRIPTS), otherwise render the inert placeholder.",
   "confidence": "verified",
-  "reviewed_hash": "997b14a3ee3d",
+  "reviewed_hash": "990eeaa5ca9b",
   "symbols": {
     "ShortcodeSection": {
       "purpose": "default export; when useAuthorScriptsPolicy().run, injects <script> tags via useEffect DOM manipulation, else renders InertAuthorScript; non-script HTML via SafeHtml embed mode",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ShortcodeSection.tsx" language="tsx" blast_radius="medium" current_hash="997b14a3ee3d" review_status="verified">
+<file_context path="src/components/public/sections/ShortcodeSection.tsx" language="tsx" blast_radius="medium" current_hash="990eeaa5ca9b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
