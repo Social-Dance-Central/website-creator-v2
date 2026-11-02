@@ -21,21 +21,26 @@ import { dispatchDueReminders, hasReminders, withReminderResult } from "./remind
 // timer, plus POST /api/v1/announcements/dispatch for "send now") and logs the result
 // in announcement_deliveries. Subscriptions the push service no longer knows (404/410)
 // are removed on the spot; only a push service REJECTING the message (400/413) counts
-// up — our own timeouts, network errors, 429 and 5xx never do, and neither do 401/403,
-// which mean the push service refused OUR VAPID credentials (a consistent run of them
-// stops the pass and logs one rate-limited configuration error) — and
-// POST /api/v1/push/prune drops the ones that failed twice. Only the browsers' known
+// up — our own timeouts, network errors, 429 and 5xx never do — and
+// POST /api/v1/push/prune drops the ones that failed twice. A 401/403 means the push
+// service refused the VAPID key: a subscription made with ANOTHER push key (schema 9
+// stores the key each one was made with; "Regenerate push keys" leaves the old ones
+// behind) is deleted as stale, and so is one of unknown key (stored before schema 9) on
+// a push service that accepted another send of the same pass; only refusals of
+// subscriptions made with the CURRENT key mean our own VAPID credentials are wrong
+// (a consistent run of them stops the pass, logs one rate-limited configuration error
+// and gives the announcement back for the next pass). Only the browsers' known
 // push services are ever contacted (PUSH_ENDPOINT_RE); any other stored endpoint is
 // deleted unsent. Every send and every pass is time-boxed, so one silent endpoint can
 // never wedge the dispatcher, and a failing pass logs one rate-limited line. Both
 // routes need an organizer's bearer token (verified against the festival project),
 // never a password. The same pass also sends bookmark reminders (schema 7): the
 // export bakes every session's start instant (deps.reminders, from APP_REMINDERS);
-// each session starting within leadMinutes and not started yet is claimed in ONE
-// statement (claim_session_reminders: a reminders_sent row per attendee who bookmarked
-// it and has a subscription, only rows not recorded before come back) and only the
-// claimed reminders are sent, through the same allowlisted, time-boxed send path, with
-// a TTL that expires at the session's start. Self-contained (deps injected) so the
+// each session starting within leadMinutes and not started yet is claimed in bounded
+// chunks (claim_session_reminders: a reminders_sent row per attendee who bookmarked it
+// and has a subscription, only rows not recorded before come back, at most 500 a call)
+// and only the claimed reminders are sent, through the same allowlisted, time-boxed
+// send path, with a TTL that expires at the session's start. Self-contained (deps injected) so the
 // scaffold tests run the exact shipped code with a mocked fetch and web-push.
 const PUSH_TTL_SECONDS = 6 * 60 * 60;
 const PUSH_CONCURRENCY = 16;
@@ -53,9 +58,10 @@ const PUSH_PASS_DEADLINE_MS = 5 * 60 * 1000;
 const PUSH_PAYLOAD_MAX_BYTES = 3000;
 // At most one "[push] … failed" log line per this interval (the timer runs every minute).
 const PUSH_ERROR_LOG_INTERVAL_MS = 10 * 60 * 1000;
-// 401/403 from a push service = our VAPID JWT was refused (key pair, subject, clock skew).
-// After this many such answers with no send delivered, the fan-out stops: the rest of the
-// pass would only fail the same way (and announcements not claimed yet wait for a fix).
+// 401/403 from a push service = the VAPID JWT was refused. For a subscription made with
+// the site's CURRENT push key that is our configuration (key pair, subject, clock skew):
+// after this many such refusals with no send delivered, the fan-out stops (the rest of
+// the pass would only fail the same way) and what it was sending waits for the next pass.
 const PUSH_AUTH_STOP_AFTER = 5;
 const PUSH_AUTH_HINT = " (push services refused this server's VAPID credentials: check VAPID_PRIVATE_KEY, VAPID_SUBJECT and the server clock)";
 // The browsers' push services: FCM (Chrome, Edge on Android, Samsung, Opera),
@@ -69,6 +75,29 @@ const PUSH_ENDPOINT_RE = /^https:\/\/(fcm\.googleapis\.com|([a-z0-9-]+\.)+push\.
 /** @param {unknown} endpoint @returns {boolean} */
 function isAllowedPushEndpoint(endpoint) {
   return typeof endpoint === "string" && endpoint.length <= 1024 && PUSH_ENDPOINT_RE.test(endpoint);
+}
+
+/** Which push service an (allowlisted) endpoint belongs to: a delivery there proves our credentials work for it. */
+/** @param {string} endpoint @returns {string} */
+function pushServiceOf(endpoint) {
+  const match = /^https:\/\/([^/:]+)/.exec(endpoint);
+  const host = match ? match[1] : "";
+  for (const suffix of [".push.services.mozilla.com", ".push.apple.com", ".notify.windows.com"]) {
+    if (host.endsWith(suffix)) return suffix;
+  }
+  return host;
+}
+
+/**
+ * Was this subscription made with the push key the server sends with? "current", "stale"
+ * (another key: the site regenerated its push keys since) or "unknown" (stored before
+ * schema 9, or by an app published before it).
+ */
+/** @param {PushSubscriptionRow} sub @param {string} currentKey @returns {"current" | "stale" | "unknown"} */
+function subscriptionKeyState(sub, currentKey) {
+  const key = sub && typeof sub.push_public_key === "string" ? sub.push_public_key : "";
+  if (!key) return "unknown";
+  return key === currentKey ? "current" : "stale";
 }
 
 /** The push message as JSON, at most PUSH_PAYLOAD_MAX_BYTES (UTF-8): the body is cut with "…". */
@@ -95,9 +124,10 @@ export function buildPushPayload(announcement) {
 /**
  * What a failed send means for the subscription: "gone" (404/410: delete it),
  * "rejected" (400/413, the push service refused this message: counts toward pruning),
- * "auth" (401/403: the push service refused OUR VAPID credentials, a key, subject or
- * clock problem of this server; never counted against the subscription) or
- * "transient" (timeout, network, 429, 5xx: our side or theirs, never the phone's fault).
+ * "auth" (401/403: the push service refused the VAPID key — a stale subscription made
+ * with another key, or this server's own key, subject or clock; subscriptionKeyState
+ * decides which; never counted toward pruning) or "transient" (timeout, network, 429,
+ * 5xx: our side or theirs, never the phone's fault).
  */
 /** @param {any} error @returns {"gone" | "rejected" | "auth" | "transient"} */
 function pushFailureKind(error) {
@@ -121,7 +151,7 @@ function withPushDeadline(promise, ms) {
 }
 
 /** @param {PushDeps} deps @returns {PushLimits} */
-function pushLimits(deps) {
+export function pushLimits(deps) {
   return Object.assign({ sendTimeoutMs: PUSH_SEND_TIMEOUT_MS, sendDeadlineMs: PUSH_SEND_DEADLINE_MS, passDeadlineMs: PUSH_PASS_DEADLINE_MS }, deps && deps.limits);
 }
 
@@ -174,7 +204,7 @@ async function loadSubscriptions(config, serviceKey, deps) {
   /** @type {PushSubscriptionRow[]} */
   const rows = [];
   for (let from = 0; ; from += PUSH_PAGE_SIZE) {
-    const r = await pushCall(deps, config.url + "/rest/v1/push_subscriptions?select=id,endpoint,p256dh,auth,failed_count&order=created_at.asc", {
+    const r = await pushCall(deps, config.url + "/rest/v1/push_subscriptions?select=id,endpoint,p256dh,auth,failed_count,push_public_key&order=created_at.asc", {
       headers: pushHeaders(serviceKey, { Range: from + "-" + (from + PUSH_PAGE_SIZE - 1), "Range-Unit": "items" }),
     });
     if (r.status !== 200 && r.status !== 206) throw new Error("subscriptions_" + (r.status === 0 ? r.error : "http_" + r.status));
@@ -187,7 +217,15 @@ async function loadSubscriptions(config, serviceKey, deps) {
 /**
  * Deliver each job ({ sub, payload, ttl }) to its subscription row: drops dead endpoints,
  * counts the rest. A subscription's jobs (two reminders at once) go out one after the
- * other from one worker; once it is removed its remaining jobs count as failed, unsent.
+ * other from one worker; once it is removed (or refused) its remaining jobs count as
+ * failed, unsent. Subscriptions made with the current push key go first, so a pass with
+ * working credentials delivers early. A refused (401/403) subscription made with another
+ * key is deleted; one of unknown key is deleted after the fan-out when its push service
+ * accepted another send. Refusals of current-key subscriptions (or of unknown-key ones
+ * when there is no current-key subscription at all) can stop the pass: after
+ * PUSH_AUTH_STOP_AFTER of them with nothing delivered, or when every one of them was
+ * refused and nothing was delivered. `stopped` with `sent === 0` means nothing was
+ * delivered, so the caller may give back what it claimed.
  */
 /** @param {AppBackendConfig} config @param {Env} env @param {PushJob[]} jobs @param {PushDeps} deps @returns {Promise<SendSummary>} */
 export async function sendToSubscriptions(config, env, jobs, deps) {
@@ -208,10 +246,24 @@ export async function sendToSubscriptions(config, env, jobs, deps) {
     // @ts-expect-error set on the line above when missing
     bySubscription.get(job.sub.id).items.push(job);
   }
-  const queue = Array.from(bySubscription.values());
+  const currentKey = String(config.pushPublicKey || "").trim();
+  /** @param {{ sub: PushSubscriptionRow }} entry */
+  const keyState = function (entry) { return subscriptionKeyState(entry.sub, currentKey); };
+  const rank = { current: 0, unknown: 1, stale: 2 };
+  // Stable sort (ES2019): within a rank the load order (oldest first) stays.
+  const queue = Array.from(bySubscription.values()).sort(function (a, b) { return rank[keyState(a)] - rank[keyState(b)]; });
+  const hasCurrent = queue.some(function (entry) { return keyState(entry) === "current"; });
+  /** Refusals of these subscriptions mean OUR credentials are wrong. @param {{ sub: PushSubscriptionRow }} entry */
+  const tellsConfig = function (entry) { const state = keyState(entry); return state === "current" || (state === "unknown" && !hasCurrent); };
+  const telling = queue.filter(function (entry) { return isAllowedPushEndpoint(entry.sub.endpoint) && tellsConfig(entry); }).length;
   let next = 0;
   let authRejected = 0;
+  let configRefused = 0;
   let stopped = false;
+  /** Push services that accepted a send in this pass. @type {Set<string>} */
+  const delivered = new Set();
+  /** Unknown-key subscriptions refused (401/403): stale if their push service delivered for someone else. @type {{ sub: PushSubscriptionRow, remove: () => Promise<PushCallResult> }[]} */
+  const unknownRefused = [];
   const worker = async function () {
     while (next < queue.length) {
       const { sub, items } = queue[next++];
@@ -236,6 +288,7 @@ export async function sendToSubscriptions(config, env, jobs, deps) {
             { vapidDetails: vapidDetails, TTL: items[i].ttl, urgency: "high", timeout: limits.sendTimeoutMs },
           ), limits.sendDeadlineMs);
           summary.sent += 1;
+          delivered.add(pushServiceOf(sub.endpoint));
         } catch (error) {
           summary.failed += 1;
           const kind = pushFailureKind(error);
@@ -248,16 +301,39 @@ export async function sendToSubscriptions(config, env, jobs, deps) {
             failedCount += 1;
             await pushCall(deps, target, { method: "PATCH", headers: pushHeaders(serviceKey, { Prefer: "return=minimal" }), body: JSON.stringify({ failed_count: failedCount }) });
           } else if (kind === "auth") {
-            // Our VAPID credentials were refused: nothing is wrong with this phone.
+            // The rest of this subscription's jobs would be refused the same way.
+            summary.failed += items.length - i - 1;
+            const state = subscriptionKeyState(sub, currentKey);
+            if (state === "stale") {
+              // Made with a push key the site has since replaced: it can never receive again.
+              summary.removed += 1;
+              await remove();
+              break;
+            }
             authRejected += 1;
-            if (summary.sent === 0 && authRejected >= PUSH_AUTH_STOP_AFTER) stopped = true;
+            if (state === "unknown") unknownRefused.push({ sub: sub, remove: remove });
+            if (tellsConfig({ sub: sub })) {
+              configRefused += 1;
+              if (summary.sent === 0 && configRefused >= PUSH_AUTH_STOP_AFTER) stopped = true;
+            }
+            break;
           }
         }
       }
     }
   };
   await Promise.all(Array.from({ length: Math.min(PUSH_CONCURRENCY, queue.length) }, worker));
-  if (authRejected) Object.assign(summary, { authRejected: authRejected, stopped: stopped });
+  // An old subscription (key unknown) refused by a push service that delivered for others
+  // in this pass was made with a replaced key: not our credentials, so drop it.
+  for (const refused of unknownRefused) {
+    if (!delivered.has(pushServiceOf(refused.sub.endpoint))) continue;
+    authRejected -= 1;
+    summary.removed += 1;
+    await refused.remove();
+  }
+  // Nothing delivered and every subscription that could tell refused our credentials.
+  if (!stopped && summary.sent === 0 && telling > 0 && configRefused >= telling) stopped = true;
+  if (authRejected || stopped) Object.assign(summary, { authRejected: authRejected, stopped: stopped });
   return summary;
 }
 
@@ -267,19 +343,20 @@ export function pushAuthErrorCode(summary) {
   return summary.stopped ? "push_auth_stopped" : summary.authRejected ? "push_auth_rejected" : "";
 }
 
-/** Send one announcement to every subscription; drops dead endpoints, counts the rest. */
-/** @param {AppBackendConfig} config @param {Env} env @param {Announcement} announcement @param {PushDeps} deps @returns {Promise<SendSummary>} */
-async function sendToAll(config, env, announcement, deps) {
-  const serviceKey = String(env["APP_SUPABASE_SERVICE_KEY"] || "").trim();
+/** Send one announcement to the loaded subscriptions; drops dead endpoints, counts the rest. */
+/** @param {AppBackendConfig} config @param {Env} env @param {Announcement} announcement @param {PushSubscriptionRow[]} subscriptions @param {PushDeps} deps @returns {Promise<SendSummary>} */
+async function sendToAll(config, env, announcement, subscriptions, deps) {
   const payload = buildPushPayload(announcement);
-  const subscriptions = await loadSubscriptions(config, serviceKey, deps);
   return sendToSubscriptions(config, env, subscriptions.map(function (sub) { return { sub: sub, payload: payload, ttl: PUSH_TTL_SECONDS }; }), deps);
 }
 
 /**
- * Send every announcement whose publish_at has come and that no one sent yet. Each one
- * is claimed first (sent_at set only where still null, representation returned), so two
- * server instances never send the same announcement twice.
+ * Send every announcement whose publish_at has come and that no one sent yet. The
+ * subscriptions are loaded first; then each announcement is claimed (sent_at set only
+ * where still null, representation returned), so two server instances never send the
+ * same announcement twice, and a failed load leaves it due for the next pass. A fan-out
+ * that stopped on refused credentials with nothing delivered gives its claim back
+ * (sent_at reset), so the announcement goes out once the credentials work.
  */
 /** @param {AppBackendConfig} config @param {Env} env @param {PushDeps} deps @returns {Promise<DispatchResult>} */
 async function dispatchDueAnnouncements(config, env, deps) {
@@ -294,6 +371,15 @@ async function dispatchDueAnnouncements(config, env, deps) {
   /** @type {string[]} */
   const errors = [];
   for (const announcement of due.json) {
+    /** @type {PushSubscriptionRow[]} */
+    let subscriptions;
+    try {
+      subscriptions = await loadSubscriptions(config, serviceKey, deps);
+    } catch (error) {
+      // Not claimed: the next pass tries again (the next announcement would fail the same way).
+      errors.push(error && typeof error.message === "string" && /^subscriptions_[a-z0-9_]+$/.test(error.message) ? error.message : "subscriptions_failed");
+      break;
+    }
     const claim = await pushCall(deps, config.url + "/rest/v1/announcements?id=eq." + encodeURIComponent(announcement.id) + "&sent_at=is.null", {
       method: "PATCH",
       headers: pushHeaders(serviceKey, { Prefer: "return=representation" }),
@@ -305,11 +391,23 @@ async function dispatchDueAnnouncements(config, env, deps) {
     /** @type {SendSummary} */
     let summary;
     try {
-      summary = await sendToAll(config, env, announcement, deps);
-    } catch (error) {
-      const code = error && typeof error.message === "string" && /^subscriptions_[a-z0-9_]+$/.test(error.message) ? error.message : "send_failed";
-      errors.push(code);
+      summary = await sendToAll(config, env, announcement, subscriptions, deps);
+    } catch {
+      errors.push("send_failed");
       summary = { total: 0, sent: 0, failed: 0, removed: 0 };
+    }
+    const authCode = pushAuthErrorCode(summary);
+    if (summary.stopped && summary.sent === 0) {
+      // Our credentials were refused and no one got it: give the claim back for a pass that works.
+      const release = await pushCall(deps, config.url + "/rest/v1/announcements?id=eq." + encodeURIComponent(announcement.id) + "&sent_at=eq." + encodeURIComponent(nowIso), {
+        method: "PATCH",
+        headers: pushHeaders(serviceKey, { Prefer: "return=minimal" }),
+        body: JSON.stringify({ sent_at: null }),
+      });
+      if (release.status < 200 || release.status >= 300) errors.push(pushErrorCode("release", release));
+      results.push({ id: announcement.id, title: announcement.title, total: summary.total, sent: summary.sent, failed: summary.failed, removed: summary.removed });
+      errors.push(authCode);
+      break;
     }
     const log = await pushCall(deps, config.url + "/rest/v1/announcement_deliveries", {
       method: "POST",
@@ -318,9 +416,8 @@ async function dispatchDueAnnouncements(config, env, deps) {
     });
     if (log.status < 200 || log.status >= 300) errors.push(pushErrorCode("delivery_log", log));
     results.push({ id: announcement.id, title: announcement.title, total: summary.total, sent: summary.sent, failed: summary.failed, removed: summary.removed });
-    const authCode = pushAuthErrorCode(summary);
     if (authCode) errors.push(authCode);
-    // Every push service refused our credentials: leave the rest unclaimed for the next pass.
+    // The push services refused our credentials: leave the rest unclaimed for the next pass.
     if (summary.stopped) break;
   }
   return errors.length ? { ok: true, results: results, errors: errors } : { ok: true, results: results };

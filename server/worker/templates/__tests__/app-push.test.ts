@@ -46,6 +46,11 @@ const href = (input: string | URL | Request): string => (typeof input === "strin
 const config = { url: URL_, anonKey: "sb_publishable_anon", pushPublicKey: "B" + "A".repeat(86), notifications: true };
 const env = { APP_SUPABASE_SERVICE_KEY: "sb_secret_service", VAPID_PRIVATE_KEY: "p".repeat(43), VAPID_SUBJECT: "mailto:team@fest.test" };
 
+/** A push_subscriptions row as the fake project stores it (push_public_key: schema 9; absent = unknown). */
+interface SubscriptionRow { id: string; endpoint: string; p256dh: string; auth: string; failed_count: number; push_public_key?: string | null }
+/** The push key the site regenerated away from. */
+const OLD_KEY = "B" + "Z".repeat(86);
+
 function json(body: unknown, status = 200, headers: Record<string, string> = {}) {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
 }
@@ -56,7 +61,7 @@ function fakeProject() {
     { id: "a1", title: "Doors open", body: "Now", url: "/", publish_at: "2026-11-27T17:00:00Z", sent_at: null as string | null },
     { id: "a2", title: "Later", body: null, url: null, publish_at: "2099-01-01T00:00:00Z", sent_at: null as string | null },
   ];
-  const subscriptions = [
+  const subscriptions: SubscriptionRow[] = [
     { id: "s1", endpoint: "https://fcm.googleapis.com/fcm/send/ok", p256dh: "p", auth: "a", failed_count: 0 },
     { id: "s2", endpoint: "https://updates.push.services.mozilla.com/wpush/v2/gone", p256dh: "p", auth: "a", failed_count: 0 },
     { id: "s3", endpoint: "https://web.push.apple.com/flaky", p256dh: "p", auth: "a", failed_count: 1 },
@@ -76,9 +81,17 @@ function fakeProject() {
     if (url.includes("/rest/v1/announcements")) {
       if (method === "PATCH") {
         const id = /id=eq\.([^&]+)/.exec(url)?.[1];
+        const next = (JSON.parse(body ?? "{}") as { sent_at: string | null }).sent_at;
+        if (next === null) {
+          // Giving a claim back: only where it still holds this server's claim.
+          const claimedAt = decodeURIComponent(/sent_at=eq\.([^&]+)/.exec(url)?.[1] ?? "");
+          const claimed = announcements.find((a) => a.id === id && a.sent_at === claimedAt);
+          if (claimed) claimed.sent_at = null;
+          return new Response(null, { status: 204 });
+        }
         const row = announcements.find((a) => a.id === id && a.sent_at === null);
         if (!row) return json([]);
-        row.sent_at = (JSON.parse(body ?? "{}") as { sent_at: string }).sent_at;
+        row.sent_at = next;
         return json([row]);
       }
       const nowParam = decodeURIComponent(/publish_at=lte\.([^&]+)/.exec(url)?.[1] ?? "");
@@ -238,7 +251,8 @@ describe("push hardening (SEC-APP-1 / SEC-APP-4 / DEAD-HYG-6)", () => {
       ok: null, s500: errorFor(500), s503: errorFor(503), s429: errorFor(429), net: errorFor(), timeout: Object.assign(new Error("Socket timeout"), { name: "TimeoutError" }),
       s400: errorFor(400), s401: errorFor(401), s403: errorFor(403), s413: errorFor(413), s404: errorFor(404), s410: errorFor(410),
     };
-    for (const id of Object.keys(outcomes)) project.subscriptions.push({ id, endpoint: "https://fcm.googleapis.com/fcm/send/" + id, p256dh: "p", auth: "a", failed_count: 0 });
+    // Made with the site's current push key: a refusal is about our credentials, not the phone.
+    for (const id of Object.keys(outcomes)) project.subscriptions.push({ id, endpoint: "https://fcm.googleapis.com/fcm/send/" + id, p256dh: "p", auth: "a", failed_count: 0, push_public_key: config.pushPublicKey });
     project.sendNotification.mockImplementation(async (subscription: { endpoint: string }) => {
       const error = outcomes[subscription.endpoint.split("/").pop() ?? ""];
       if (error) throw error;
@@ -253,12 +267,12 @@ describe("push hardening (SEC-APP-1 / SEC-APP-4 / DEAD-HYG-6)", () => {
     expect(result.errors).toEqual(["push_auth_rejected"]);
   });
 
-  /** A project with `count` subscriptions on one push service and two due announcements. */
-  function authFaultProject(count: number, status: 401 | 403) {
+  /** A project with `count` subscriptions on one push service (made with `key`; undefined = unknown) and two due announcements. */
+  function authFaultProject(count: number, status: 401 | 403, key: string | undefined = config.pushPublicKey) {
     const project = fakeProject();
     project.announcements.push({ id: "a3", title: "Second", body: "x", url: "/", publish_at: "2026-11-27T17:30:00Z", sent_at: null });
     project.subscriptions.splice(0, project.subscriptions.length);
-    for (let i = 0; i < count; i += 1) project.subscriptions.push({ id: `p${String(i)}`, endpoint: `https://web.push.apple.com/p${String(i)}`, p256dh: "p", auth: "a", failed_count: i % 2 });
+    for (let i = 0; i < count; i += 1) project.subscriptions.push({ id: `p${String(i)}`, endpoint: `https://web.push.apple.com/p${String(i)}`, p256dh: "p", auth: "a", failed_count: i % 2, ...(key ? { push_public_key: key } : {}) });
     project.sendNotification.mockImplementation(() => Promise.reject(errorFor(status)));
     return project;
   }
@@ -283,19 +297,95 @@ describe("push hardening (SEC-APP-1 / SEC-APP-4 / DEAD-HYG-6)", () => {
     // The second due announcement stays unclaimed for a pass with working credentials; no reminder is claimed.
     expect(project.announcements.find((a) => a.id === "a3")?.sent_at).toBeNull();
     expect(project.calls.some((c) => c.url.includes("claim_session_reminders"))).toBe(false);
+    // R3-H3: the announcement it was sending is given back (nobody got it), and no delivery is logged.
+    expect(project.announcements.find((a) => a.id === "a1")?.sent_at).toBeNull();
+    expect(project.calls.some((c) => c.url.includes("/announcement_deliveries"))).toBe(false);
     // One rate-limited line that names the configuration, never per phone.
     expect(lines).toEqual([expect.stringMatching(/^\[push\] announcement dispatch failed: push_auth_stopped \(push services refused this server's VAPID credentials/)]);
     await runner();
     expect(lines).toHaveLength(1);
+
+    // The operator fixes VAPID_PRIVATE_KEY: the next pass sends both announcements to everyone.
+    project.sendNotification.mockImplementation(async () => ({ statusCode: 201 }));
+    const fixed = await runner();
+    expect(fixed.results.map((r) => [r.id, r.sent])).toEqual([["a1", 40], ["a3", 40]]);
+    expect(project.announcements.every((a) => a.id === "a2" || a.sent_at !== null)).toBe(true);
+  });
+
+  it("subscriptions left behind by a push-key regeneration are pruned and the pass goes on (R3-H3)", async () => {
+    const project = fakeProject();
+    project.announcements.push({ id: "a3", title: "Second", body: "x", url: "/", publish_at: "2026-11-27T17:30:00Z", sent_at: null });
+    project.subscriptions.splice(0, project.subscriptions.length);
+    // Oldest first (load order): 30 made with the OLD key, then 3 that re-subscribed with the current one.
+    for (let i = 0; i < 30; i += 1) project.subscriptions.push({ id: `old${String(i)}`, endpoint: `https://fcm.googleapis.com/fcm/send/old${String(i)}`, p256dh: "p", auth: "a", failed_count: 0, push_public_key: OLD_KEY });
+    for (let i = 0; i < 3; i += 1) project.subscriptions.push({ id: `new${String(i)}`, endpoint: `https://fcm.googleapis.com/fcm/send/new${String(i)}`, p256dh: "p", auth: "a", failed_count: 0, push_public_key: config.pushPublicKey });
+    project.sendNotification.mockImplementation(async (subscription: { endpoint: string }) => {
+      if (subscription.endpoint.includes("/old")) throw errorFor(403);
+      return { statusCode: 201 };
+    });
+    const lines: string[] = [];
+    const runner = mod.createDispatchRunner(config, env, {
+      ...project.deps,
+      reminders: { leadMinutes: 10, sessions: [{ key: "sec/s1", at: Date.parse("2026-11-27T18:05:00Z"), title: "t", body: "b", url: "/schedule" }] },
+      log: (line) => lines.push(line),
+    });
+    const result = await runner();
+    // Current-key subscriptions go first; every old-key one is deleted on its refusal; nothing stops.
+    const first = project.sendNotification.mock.calls.slice(0, 3).map((c) => (c[0] as { endpoint: string }).endpoint.split("/").pop());
+    expect(first).toEqual(["new0", "new1", "new2"]);
+    expect(result.results).toEqual([
+      { id: "a1", title: "Doors open", total: 33, sent: 3, failed: 30, removed: 30 },
+      { id: "a3", title: "Second", total: 3, sent: 3, failed: 0, removed: 0 },
+    ]);
+    // No credentials error (the fake project has no reminder RPC: that step's 404 is the only code).
+    expect(result.errors).toEqual(["reminder_claim_http_404"]);
+    expect(lines).toEqual(["[push] announcement dispatch failed: reminder_claim_http_404"]);
+    expect(project.subscriptions.map((s) => s.id)).toEqual(["new0", "new1", "new2"]);
+    // Both announcements are delivered and logged; the reminder step still runs.
+    expect(project.announcements.filter((a) => a.sent_at !== null).map((a) => a.id)).toEqual(["a1", "a3"]);
+    expect(project.calls.filter((c) => c.url.includes("/announcement_deliveries"))).toHaveLength(2);
+    expect(project.calls.some((c) => c.url.includes("claim_session_reminders"))).toBe(true);
+  });
+
+  it("an old subscription of unknown key is pruned only where its push service delivered in the same pass", async () => {
+    const project = fakeProject();
+    project.subscriptions.splice(0, project.subscriptions.length);
+    // Stored before schema 9 (no key): Apple rows refused while Apple delivers to a re-subscribed phone;
+    // FCM rows refused with no FCM delivery at all (could be our credentials on that service: kept).
+    for (let i = 0; i < 20; i += 1) project.subscriptions.push({ id: `apple${String(i)}`, endpoint: `https://web.push.apple.com/apple${String(i)}`, p256dh: "p", auth: "a", failed_count: 0 });
+    for (let i = 0; i < 5; i += 1) project.subscriptions.push({ id: `fcm${String(i)}`, endpoint: `https://fcm.googleapis.com/fcm/send/fcm${String(i)}`, p256dh: "p", auth: "a", failed_count: 0 });
+    project.subscriptions.push({ id: "fresh", endpoint: "https://web.push.apple.com/fresh", p256dh: "p", auth: "a", failed_count: 0, push_public_key: config.pushPublicKey });
+    project.sendNotification.mockImplementation(async (subscription: { endpoint: string }) => {
+      if (!subscription.endpoint.endsWith("/fresh")) throw errorFor(403);
+      return { statusCode: 201 };
+    });
+    const result = await mod.dispatchDueAnnouncements(config, env, project.deps);
+    expect(result.results[0]).toMatchObject({ total: 26, sent: 1, failed: 25, removed: 20 });
+    expect(project.subscriptions.map((s) => s.id).sort()).toEqual(["fcm0", "fcm1", "fcm2", "fcm3", "fcm4", "fresh"]);
+    // The kept refusals are reported (with the credentials hint), never counted against the phones.
+    expect(result.errors).toEqual(["push_auth_rejected"]);
+    expect(project.subscriptions.every((s) => s.failed_count === 0)).toBe(true);
+    expect(project.announcements.find((a) => a.id === "a1")?.sent_at).not.toBeNull();
+  });
+
+  it("with no current-key subscription yet, refusals of unknown-key ones still stop the pass and the announcement waits", async () => {
+    const project = authFaultProject(40, 403, undefined);
+    const result = await mod.dispatchDueAnnouncements(config, env, project.deps);
+    expect(project.sendNotification.mock.calls.length).toBeLessThan(40);
+    expect(result.errors).toEqual(["push_auth_stopped"]);
+    expect(project.announcements.find((a) => a.id === "a1")?.sent_at).toBeNull();
+    expect(project.subscriptions).toHaveLength(40);
   });
 
   it("401 is treated like 403, and a lone refusal among deliveries is reported but never counted", async () => {
     const project = authFaultProject(3, 401);
     const result = await mod.dispatchDueAnnouncements(config, env, project.deps);
-    // Below the stop threshold: every send is tried.
-    expect(project.sendNotification).toHaveBeenCalledTimes(6);
-    expect(result.errors).toEqual(["push_auth_rejected", "push_auth_rejected"]);
+    // Below the stop threshold every send is tried; but every current-key subscription was
+    // refused and nothing was delivered, so the pass stops and gives the announcement back.
+    expect(project.sendNotification).toHaveBeenCalledTimes(3);
+    expect(result.errors).toEqual(["push_auth_stopped"]);
     expect(project.subscriptions.map((s) => s.failed_count)).toEqual([0, 1, 0]);
+    expect(project.announcements.find((a) => a.id === "a1")?.sent_at).toBeNull();
 
     const mixed = fakeProject();
     mixed.sendNotification.mockImplementation(async (subscription: { endpoint: string }) => {
@@ -392,19 +482,41 @@ describe("push hardening (SEC-APP-1 / SEC-APP-4 / DEAD-HYG-6)", () => {
     }
   });
 
-  it("reports a pass whose sends could not load the subscriptions or write the delivery log", async () => {
+  it("never loses an announcement when the subscriptions cannot be loaded: it stays due and goes out next pass (SEC-APP-7)", async () => {
+    const project = fakeProject();
+    const realFetch = project.deps.fetch;
+    let down = true;
+    project.deps.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      if (down && href(input).includes("/rest/v1/push_subscriptions")) return json({ message: "boom" }, 503);
+      return realFetch(input, init);
+    }) as typeof fetch;
+    const lines: string[] = [];
+    const runner = mod.createDispatchRunner(config, env, { ...project.deps, log: (line) => lines.push(line) });
+    const result = await runner();
+    expect(result).toEqual({ ok: true, results: [], errors: ["subscriptions_http_503"] });
+    expect(lines).toEqual(["[push] announcement dispatch failed: subscriptions_http_503"]);
+    // Not claimed, nothing sent, no "0 / 0" delivery logged.
+    expect(project.announcements.find((a) => a.id === "a1")?.sent_at).toBeNull();
+    expect(project.calls.some((c) => c.url.includes("/rest/v1/announcements?id=") && c.method === "PATCH")).toBe(false);
+    expect(project.calls.some((c) => c.url.includes("/announcement_deliveries"))).toBe(false);
+    expect(project.sendNotification).not.toHaveBeenCalled();
+
+    down = false;
+    const next = await runner();
+    expect(next.results).toEqual([{ id: "a1", title: "Doors open", total: 3, sent: 1, failed: 2, removed: 1 }]);
+  });
+
+  it("reports a pass whose delivery log could not be written", async () => {
     const project = fakeProject();
     const realFetch = project.deps.fetch;
     project.deps.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
-      const url = href(input);
-      if (url.includes("/rest/v1/push_subscriptions")) return json({ message: "boom" }, 503);
-      if (url.includes("/announcement_deliveries")) return json({ message: "boom" }, 500);
+      if (href(input).includes("/announcement_deliveries")) return json({ message: "boom" }, 500);
       return realFetch(input, init);
     }) as typeof fetch;
     const lines: string[] = [];
     const result = await mod.createDispatchRunner(config, env, { ...project.deps, log: (line) => lines.push(line) })();
-    expect(result).toMatchObject({ ok: true, errors: ["subscriptions_http_503", "delivery_log_http_500"] });
-    expect(lines).toEqual(["[push] announcement dispatch failed: subscriptions_http_503, delivery_log_http_500"]);
+    expect(result).toMatchObject({ ok: true, errors: ["delivery_log_http_500"] });
+    expect(lines).toEqual(["[push] announcement dispatch failed: delivery_log_http_500"]);
   });
 
   it("a clean pass logs nothing", async () => {
@@ -438,7 +550,7 @@ describe("bookmark reminders (schema 7)", () => {
   const plan = (...sessions: ReminderEntry[]): ReminderPlan => ({ leadMinutes: 10, sessions });
 
   /** A fake festival project: bookmarks, subscriptions (with owners) and reminders_sent with the claim's semantics. */
-  function reminderProject(bookmarks: [string, string][], subscriptions: { id: string; user_id: string; endpoint: string }[]) {
+  function reminderProject(bookmarks: [string, string][], subscriptions: { id: string; user_id: string; endpoint: string; push_public_key?: string }[]) {
     const sent = new Set<string>();
     const subs = subscriptions.map((s) => ({ ...s, p256dh: "p", auth: "a", failed_count: 0 }));
     const calls: { method: string; url: string; body?: string }[] = [];
@@ -448,11 +560,22 @@ describe("bookmark reminders (schema 7)", () => {
       const body = typeof init?.body === "string" ? init.body : undefined;
       calls.push({ method, url, body });
       if (url.includes("/rest/v1/rpc/claim_session_reminders")) {
-        const keys = (JSON.parse(body ?? "{}") as { p_session_ids: string[] }).p_session_ids.slice(0, 200);
+        // Schema 9: at most p_limit rows (≤ 1000) not recorded before. Without p_limit (schema 7)
+        // every due row is recorded, but PostgREST returns at most 1000 of them (max_rows).
+        const args = JSON.parse(body ?? "{}") as { p_session_ids: string[]; p_limit?: number };
+        const keys = args.p_session_ids.slice(0, 200);
+        const limit = typeof args.p_limit === "number" ? Math.max(1, Math.min(args.p_limit, 1000)) : Infinity;
         const rows = bookmarks
           .filter(([user, key]) => keys.includes(key) && subs.some((s) => s.user_id === user) && !sent.has(user + key))
+          .slice(0, limit)
           .map(([user, key]) => { sent.add(user + key); return { user_id: user, session_id: key }; });
-        return json(rows);
+        return json(rows.slice(0, 1000));
+      }
+      if (url.includes("/rest/v1/rpc/release_session_reminders")) {
+        const args = JSON.parse(body ?? "{}") as { p_user_ids: string[]; p_session_ids: string[] };
+        let released = 0;
+        args.p_user_ids.forEach((user, i) => { if (sent.delete(user + (args.p_session_ids[i] ?? ""))) released += 1; });
+        return json(released);
       }
       if (url.includes("/rest/v1/push_subscriptions")) {
         if (method === "DELETE") {
@@ -512,7 +635,7 @@ describe("bookmark reminders (schema 7)", () => {
     // One claim for both due sessions, with the service key.
     const claim = project.calls.filter((c) => c.url.includes("claim_session_reminders"));
     expect(claim).toHaveLength(1);
-    expect(JSON.parse(claim[0]?.body ?? "{}")).toEqual({ p_session_ids: ["sec/s1", "sec/s2"] });
+    expect(JSON.parse(claim[0]?.body ?? "{}")).toEqual({ p_session_ids: ["sec/s1", "sec/s2"], p_limit: 500 });
     const sends = project.sendNotification.mock.calls as unknown as [{ endpoint: string }, string, { TTL: number; urgency: string; timeout: number }][];
     expect(sends.map(([sub, payload]) => [sub.endpoint.split("/").pop(), (JSON.parse(payload) as { title: string }).title]).sort()).toEqual([
       ["ana", "Bachata basics"], ["ana-ipad", "Bachata basics"], ["ben", "Bachata basics"], ["ben", "Pool party"],
@@ -583,6 +706,63 @@ describe("bookmark reminders (schema 7)", () => {
       return realFetch(input, init);
     }) as typeof fetch;
     await expect(mod.dispatchDueReminders(config, env, second.deps)).resolves.toMatchObject({ ok: true, claimed: 1, sent: 0, errors: ["reminder_subscriptions_http_503"] });
+    // Nothing reached the attendee: the claim is given back, so the next pass (still before the start) retries it.
+    expect(second.sent.size).toBe(0);
+    second.deps.fetch = realFetch;
+    await expect(mod.dispatchDueReminders(config, env, second.deps)).resolves.toMatchObject({ ok: true, claimed: 1, sent: 1 });
+  });
+
+  it("claims in chunks of 500 until a chunk comes back short: more than PostgREST's 1000-row cap are all sent once (R3-H4)", async () => {
+    const users = Array.from({ length: 1200 }, (_, i) => `b0000000-0000-4000-8000-${String(i).padStart(12, "0")}`);
+    const project = reminderProject(
+      users.map((user) => [user, "sec/s1"] as [string, string]),
+      users.map((user, i) => ({ id: `p${String(i)}`, user_id: user, endpoint: `https://fcm.googleapis.com/fcm/send/${String(i)}` })),
+    );
+    project.deps.reminders = plan(entry("sec/s1", 5));
+    // How many pushes had gone out when each claim was made.
+    const sentAtClaim: number[] = [];
+    const realFetch = project.deps.fetch;
+    project.deps.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      if (href(input).includes("claim_session_reminders")) sentAtClaim.push(project.sendNotification.mock.calls.length);
+      return realFetch(input, init);
+    }) as typeof fetch;
+    const result = await mod.dispatchDueReminders(config, env, project.deps);
+    expect(result).toEqual({ ok: true, sessions: 1, claimed: 1200, sent: 1200, failed: 0, removed: 0 });
+    const claims = project.calls.filter((c) => c.url.includes("claim_session_reminders"));
+    expect(claims.map((c) => (JSON.parse(c.body ?? "{}") as { p_limit: number }).p_limit)).toEqual([500, 500, 500]);
+    // Each chunk is sent before the next one is claimed: at most once, chunk by chunk.
+    expect(sentAtClaim).toEqual([0, 500, 1000]);
+    // Every attendee got exactly one push.
+    const endpoints = project.sendNotification.mock.calls.map((c) => (c[0] as { endpoint: string }).endpoint);
+    expect(new Set(endpoints).size).toBe(1200);
+    expect(endpoints).toHaveLength(1200);
+  });
+
+  it("without chunks (the schema-7 claim) the rows past PostgREST's cap would be recorded and never sent", async () => {
+    // Guards the fake itself: the bug R3-H4 fixes is reproducible against it.
+    const users = Array.from({ length: 1200 }, (_, i) => `b0000000-0000-4000-8000-${String(i).padStart(12, "0")}`);
+    const project = reminderProject(users.map((user) => [user, "sec/s1"] as [string, string]), users.map((user, i) => ({ id: `p${String(i)}`, user_id: user, endpoint: `https://fcm.googleapis.com/fcm/send/${String(i)}` })));
+    const res = await project.deps.fetch(`${URL_}/rest/v1/rpc/claim_session_reminders`, { method: "POST", body: JSON.stringify({ p_session_ids: ["sec/s1"] }) });
+    expect(((await res.json()) as unknown[]).length).toBe(1000);
+    expect(project.sent.size).toBe(1200);
+  });
+
+  it("a reminder chunk refused by our credentials is given back, not lost, and no further chunk is claimed", async () => {
+    const users = Array.from({ length: 600 }, (_, i) => `c0000000-0000-4000-8000-${String(i).padStart(12, "0")}`);
+    const project = reminderProject(
+      users.map((user) => [user, "sec/s1"] as [string, string]),
+      users.map((user, i) => ({ id: `p${String(i)}`, user_id: user, endpoint: `https://fcm.googleapis.com/fcm/send/${String(i)}`, push_public_key: config.pushPublicKey })),
+    );
+    project.deps.reminders = plan(entry("sec/s1", 5));
+    project.sendNotification.mockImplementation(() => Promise.reject(Object.assign(new Error("forbidden"), { statusCode: 403 })));
+    const result = await mod.dispatchDueReminders(config, env, project.deps);
+    expect(result).toMatchObject({ ok: true, claimed: 500, sent: 0, errors: ["push_auth_stopped"] });
+    expect(project.calls.filter((c) => c.url.includes("claim_session_reminders"))).toHaveLength(1);
+    expect(project.calls.filter((c) => c.url.includes("release_session_reminders"))).toHaveLength(1);
+    // Nothing stays recorded as sent: the next pass with working credentials reminds all 600.
+    expect(project.sent.size).toBe(0);
+    project.sendNotification.mockImplementation(async () => ({ statusCode: 201 }));
+    await expect(mod.dispatchDueReminders(config, env, project.deps)).resolves.toMatchObject({ ok: true, claimed: 600, sent: 600 });
   });
 
   it("builds a byte-capped payload that opens the schedule, never an announcement popup", () => {

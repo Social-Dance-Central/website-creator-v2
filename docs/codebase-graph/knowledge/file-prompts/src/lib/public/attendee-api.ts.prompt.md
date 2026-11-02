@@ -6,7 +6,7 @@
   "path": "src/lib/public/attendee-api.ts",
   "purpose": "Published app's attendee client for the festival app backend: anonymous Supabase session per browser (kept in localStorage per project), the push-subscription register/remove calls (browser push services only), and a session-less read of one published announcement, with plain fetch and the public anon key.",
   "confidence": "verified",
-  "reviewed_hash": "644d35cd4752",
+  "reviewed_hash": "dc88c410ba79",
   "symbols": {
     "applicationServerKey": {
       "purpose": "base64url VAPID public key → ArrayBuffer-backed bytes for PushManager.subscribe.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="medium" current_hash="644d35cd4752" review_status="verified">
+<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="medium" current_hash="dc88c410ba79" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -119,6 +119,7 @@ Published app's attendee client for the festival app backend: anonymous Supabase
 - The anon key is public by design; never add a secret here — this file ships in the exported app bundle.
 - PUSH_ENDPOINT_RE must stay byte-identical to PUSH_ENDPOINT_RE in server/worker/templates/server/push.mjs and the push_subscriptions_endpoint_push_service CHECK in supabase-app/migrations/0006_push_hardening.sql (scripts/__tests__/app-setup-sql.test.ts enforces it); registerPushSubscription refuses anything else before any request.
 - fetchPublishedAnnouncement is what keeps the notification popup from showing URL-supplied text: never fall back to title/body from the URL.
+- Schema 9: registerPushSubscription sends `p_push_public_key` (the VAPID key the browser subscribed with, 87-char base64url, PUSH_PUBLIC_KEY_RE = the push_subscriptions_push_public_key_format CHECK) only when valid. server.js deletes a refused (401/403) subscription made with another key; a wrong or missing key only makes the server treat the row as stale/unknown, never another attendee's. The RPC rejects the extra argument on a schema-8 project (PostgREST 404), so the festival project must run setup SQL schema 9 before the app is republished.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

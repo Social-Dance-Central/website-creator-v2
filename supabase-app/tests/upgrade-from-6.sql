@@ -18,8 +18,8 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = 'public' AND indexname = 'bookmarks_session_id_idx') THEN
     RAISE EXCEPTION 'upgrade did not index bookmarks by session';
   END IF;
-  IF has_function_privilege('authenticated', 'public.claim_session_reminders(text[])', 'EXECUTE')
-     OR NOT has_function_privilege('service_role', 'public.claim_session_reminders(text[])', 'EXECUTE') THEN
+  IF has_function_privilege('authenticated', 'public.claim_session_reminders(text[],integer)', 'EXECUTE')
+     OR NOT has_function_privilege('service_role', 'public.claim_session_reminders(text[],integer)', 'EXECUTE') THEN
     RAISE EXCEPTION 'claim_session_reminders must be service-role only after the upgrade';
   END IF;
 END;

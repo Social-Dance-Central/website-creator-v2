@@ -33,8 +33,9 @@ page: the project URL, the anon key and the push public key. It never stores a s
 | `migrations/0006_push_hardening.sql` | Schema version 6: push endpoints limited to the browsers' push services; announcement links that leave the app (`//…`, `/\…`, control characters) rejected; wristband profiles **private by default**, organizers can no longer make them public, and a **one-time** backfill makes existing profiles private when upgrading from schema 5 or earlier. |
 | `migrations/0007_session_reminders.sql` | Schema version 7: **bookmark reminders**. Bookmarks are keyed `<schedule section id>/<session id>` (check added NOT VALID), indexed by session, and `claim_session_reminders()` (app server only) records each (attendee, session) reminder once in `reminders_sent` and returns only the new rows, so a reminder is never sent twice. Grants re-stated for every role. |
 | `migrations/0008_organizer_code_sign_in.sql` | Schema version 8: **organizers must sign in with an emailed code.** `is_app_organizer()` also requires the current session's `amr` claim to contain `otp`, so a password sign-in for an organizer's address (pre-registered by someone else, or signed up while *Confirm email* was off) is never an organizer. |
-| `setup.sql` | **Generated.** Every migration concatenated, ending with a first-organizer line. Rebuild it with `node scripts/build-app-setup-sql.mjs`. CI runs the script with `--check` and the vitest drift test fails if it is stale. |
-| `tests/` | Real-PostgreSQL authorization tests. `npm run test:db:security` runs them in their own database: `rls.sql` after a fresh setup (applied twice), `rerun.sql` after a third run on real data, `upgrade-from-5*.sql`, `upgrade-from-6*.sql` and `upgrade-from-7*.sql` for a project at that schema, each upgraded to the current setup. |
+| `migrations/0009_push_delivery.sql` | Schema version 9: **push delivery correctness.** Each push subscription records the push key it was made with (`push_public_key`; existing rows: unknown until the app reopens), so after *Regenerate push keys* the app server deletes the old-key subscriptions instead of stopping every pass. `claim_session_reminders()` claims at most `p_limit` rows per call (default 500, at most 1000, PostgREST's response cap), and `release_session_reminders()` gives back reminders that reached no one. Both service role only. |
+| `setup.sql` | **Generated.** Every migration concatenated into **one transaction** (each file's own `begin;`/`commit;` is stripped and the bundle is wrapped once, so a run that fails partway changes nothing), ending with a first-organizer line. Rebuild it with `node scripts/build-app-setup-sql.mjs`. CI runs the script with `--check` and the vitest drift test fails if it is stale. |
+| `tests/` | Real-PostgreSQL authorization tests. `npm run test:db:security` runs them in their own database: `rls.sql` after a fresh setup (applied twice), `rerun.sql` after a third run on real data, `partial-rerun.sql` after a run that fails partway (it must change nothing), `upgrade-from-5*.sql` … `upgrade-from-8*.sql` for a project at that schema, each upgraded to the current setup. |
 
 The editor's **Copy setup SQL** button copies `setup.sql`, with the first-organizer
 line filled in with the signed-in admin's email.
@@ -150,6 +151,26 @@ With the **Notifications** and **My schedule** plugins on and a festival **Time 
   reminds before the start, never after. It claims them with `claim_session_reminders()` before
   sending, so nothing is sent twice. The push expires when the session starts.
 - Without a time zone, reminders are off and the editor says so.
+- **Claimed in chunks** (schema 9): `claim_session_reminders()` returns at most 500 rows per call, and
+  the server sends each chunk before it claims the next, until a chunk comes back short. A chunk that
+  reached no one (the push services refused our credentials, or the subscriptions could not be loaded)
+  is given back with `release_session_reminders()`, so the next pass retries it before the start.
+
+## Push keys and refused sends (schema 9)
+
+A push subscription only works with the push key pair (VAPID) it was made with. The app registers the
+push public key with each subscription. When a push service refuses a send (HTTP 401/403), `server.js`:
+
+- **deletes** the subscription if it was made with another key (left behind by *Regenerate push keys*);
+- deletes a subscription of **unknown** key (registered before schema 9) if the same push service
+  accepted another send in the same pass;
+- treats refusals of subscriptions made with the **current** key as its own configuration error
+  (`VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, clock): after five of them with nothing delivered, or when all
+  of them are refused, the pass stops, logs one error, and gives the announcement (or reminder chunk)
+  back, so it goes out once the configuration is fixed.
+
+An announcement is claimed only after the subscriptions loaded, so a failed load never loses it.
+Attendees' apps record their key automatically the next time they open.
 
 The unused `live_scores` / `live_scores_meta` tables are kept (live scores still travel through the media CDN).
 
@@ -158,12 +179,12 @@ The unused `live_scores` / `live_scores_meta` tables are kept (live scores still
 | Who | How they authenticate | Can |
 |---|---|---|
 | Visitor without a session (`anon`) | public anon key | read published announcements, live scores, schema version; look up one **public profile** by exact wristband id (`public_profile()`) |
-| Attendee (anonymous user, role `authenticated`) | anonymous sign-in | the above; read, insert and delete **their own** bookmarks and push subscriptions; (re)claim a push endpoint they present (`register_push_subscription`) |
+| Attendee (anonymous user, role `authenticated`) | anonymous sign-in | the above; read, insert and delete **their own** bookmarks and push subscriptions; (re)claim a push endpoint they present, with the push key it was made with (`register_push_subscription`) |
 | Organizer | email code only: a **confirmed**, **non-anonymous** user whose email is in `app_organizers`, in a session started with an emailed code (`is_app_organizer()`, schema 8) | the above; read every announcement, including scheduled ones; insert, update and delete announcements (`title`, `body`, `url`, `publish_at` only); write live scores; read delivery logs; read, insert, update and delete **attendees** (not their bookkeeping columns, and never `profile_public`) |
-| App server (`server.js`) | `APP_SUPABASE_SERVICE_KEY` (bypasses RLS) | everything: sending pushes, writing delivery logs and reminder bookkeeping (`claim_session_reminders()`, service role only) |
+| App server (`server.js`) | `APP_SUPABASE_SERVICE_KEY` (bypasses RLS) | everything: sending pushes, writing delivery logs and reminder bookkeeping (`claim_session_reminders()` / `release_session_reminders()`, service role only) |
 
 - RLS is on for every table. Supabase's default `ALL` grants to `anon` and `authenticated` are revoked and replaced with the minimal grants above.
-- `app_organizers`, `reminders_sent` and `app_rls_status()` are service-role only.
+- `app_organizers`, `reminders_sent`, `app_rls_status()`, `claim_session_reminders()` and `release_session_reminders()` are service-role only.
 - Organizers cannot set `sent_at` or `created_by` on announcements, nor `profile_public` on attendees (column-level grants).
 - Push subscriptions only accept endpoints of the browsers' push services (FCM, Mozilla, Apple, Windows), and the app server never sends anywhere else.
 - Anonymous sign-ins make accounts cheap, so per-attendee rows are capped by triggers: 1000 bookmarks and 10 push subscriptions per attendee.
@@ -173,7 +194,11 @@ The unused `live_scores` / `live_scores_meta` tables are kept (live scores still
 ## Changing the schema
 
 Add `migrations/000N_<name>.sql`. It must be idempotent and must
-`insert into public.app_schema_version (version) values (N)`.
+`insert into public.app_schema_version (version) values (N)`. It must have exactly one top-level
+`begin;` and one `commit;` line, and nothing PostgreSQL refuses inside a transaction (`create index
+concurrently`, `vacuum`, `alter type … add value`): `setup.sql` runs every migration in one transaction,
+and the builder refuses such a file. To replace a function with a different signature, drop the old one
+in the new migration (as schema 9 does): an earlier migration re-creates it on every run.
 Grant every new table explicitly to each role that needs it, **including `service_role`**: Supabase no longer grants new public tables automatically, and the test database (`tests/bootstrap.sql`) behaves the same way. Then:
 
 1. Bump `EXPECTED_APP_SCHEMA_VERSION` in `server/shared/app-backend.ts`. If you add a table, also add it to `APP_BACKEND_TABLES`.
