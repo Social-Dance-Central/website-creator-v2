@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/public/sections/ScriptSection.tsx",
-  "purpose": "Render sanitized embed markup and explicitly execute authorized trusted scripts.",
+  "purpose": "Render sanitized embed markup; execute the author's scripts only on the exported site (RUN_AUTHOR_SCRIPTS), otherwise render the inert placeholder.",
   "confidence": "verified",
-  "reviewed_hash": "0c3796f6c586",
+  "reviewed_hash": "56b583176f4b",
   "symbols": {
     "ScriptSection": {
-      "purpose": "default export; injects <script> tags via useEffect DOM manipulation; non-script HTML via SafeHtml embed mode",
+      "purpose": "default export; when useAuthorScriptsPolicy().run, injects <script> tags via useEffect DOM manipulation, else renders InertAuthorScript; non-script HTML via SafeHtml embed mode",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ScriptSection.tsx" language="tsx" blast_radius="medium" current_hash="0c3796f6c586" review_status="verified">
+<file_context path="src/components/public/sections/ScriptSection.tsx" language="tsx" blast_radius="medium" current_hash="56b583176f4b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,13 +28,17 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ScriptSection (exported) — default export; injects <script> tags via useEffect DOM manipulation; non-script HTML via SafeHtml embed mode [verified]
+- [fn] ScriptSection (exported) — default export; when useAuthorScriptsPolicy().run, injects <script> tags via useEffect DOM manipulation, else renders InertAuthorScript; non-script HTML via SafeHtml embed mode [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/AuthorScriptsContext.tsx::useAuthorScriptsPolicy (calls, medium)
+- -> src/components/public/sections/InertAuthorScript.tsx::InertAuthorScript (calls, medium)
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
+- -> src/components/public/AuthorScriptsContext.tsx (imports, medium)
+- -> src/components/public/sections/InertAuthorScript.tsx (imports, medium)
 - -> src/components/shared/SafeHtml.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -48,7 +52,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/AuthorScriptsContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -60,13 +64,14 @@ Extract scripts through an inert DOMParser document before cloning them for exec
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Scripts execute in the page origin and require enforced owner/editor/admin write permissions. This is an accepted trusted-content tradeoff.
+Scripts execute in the page origin, which is accepted ONLY on the exported site (own origin). On the editor origin (preview iframe, editor-hosted routes) they would run with the viewer's session, so the effect must stay gated on policy.run (R3-H1).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/sections/__tests__/ScriptSection.test.tsx
+- src/components/public/sections/__tests__/author-scripts-isolation.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Run: `npx vitest run src/components/public/sections/__tests__/ScriptSection.test.tsx`

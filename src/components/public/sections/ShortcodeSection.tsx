@@ -1,8 +1,13 @@
 import { useEffect, useRef } from "react";
 import { SafeHtml } from "@/components/shared/SafeHtml";
+import { useAuthorScriptsPolicy } from "@/components/public/AuthorScriptsContext";
+import { InertAuthorScript } from "./InertAuthorScript";
 
-// SECURITY: shortcodeContent is executed as live <script> tags. Only authenticated
-// site owners must be allowed to populate this field via the editor.
+// SECURITY: shortcodeContent is executed as live <script> tags ON THE EXPORTED
+// SITE ONLY (its generated App opts in with RUN_AUTHOR_SCRIPTS). Everywhere else
+// (the editor preview and the editor-hosted routes, which share the editor's
+// origin and session) the policy is inert: no script element is ever created
+// and the block shows InertAuthorScript instead (re-audit R3-H1).
 
 interface ShortcodeSectionProps {
   shortcodeContent?: string;
@@ -18,9 +23,11 @@ export default function ShortcodeSection({
   isFullWidth = false,
 }: ShortcodeSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const policy = useAuthorScriptsPolicy();
+  const runScripts = policy.run;
 
   useEffect(() => {
-    if (!shortcodeContent || !containerRef.current) return;
+    if (!runScripts || !shortcodeContent || !containerRef.current) return;
     const containerEl = containerRef.current;
 
     containerEl.innerHTML = "";
@@ -43,7 +50,7 @@ export default function ShortcodeSection({
       appendedScripts.forEach((s) => { s.remove(); });
       containerEl.innerHTML = "";
     };
-  }, [shortcodeContent]);
+  }, [shortcodeContent, runScripts]);
 
   if (!shortcodeContent) {
     return <p className="text-muted-foreground">No shortcode added yet</p>;
@@ -72,7 +79,11 @@ export default function ShortcodeSection({
 
   return (
     <div className={wrapperClass || ""}>
-      <div ref={containerRef} className={containerClass} />
+      <div ref={containerRef} className={containerClass}>
+        {!policy.run && /<script\b/i.test(shortcodeContent) && (
+          <InertAuthorScript code={shortcodeContent} labels={policy.labels} />
+        )}
+      </div>
       {nonScriptContent.trim() && (
         <SafeHtml html={nonScriptContent} mode="embed" />
       )}

@@ -109,6 +109,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/EditorSidebar.test.tsx
+- src/components/editor/__tests__/LivePreview.author-scripts.test.tsx
 - src/components/editor/__tests__/LivePreview.test.tsx
 - src/components/editor/panels/__tests__/CTAPanel.a11y.test.tsx
 - src/components/editor/panels/__tests__/CTAPanel.behavior.test.tsx

@@ -109,6 +109,7 @@
 - src/components/editor/__tests__/EditorLayout.test.tsx
 - src/components/editor/__tests__/EditorRecovery.test.tsx
 - src/components/editor/__tests__/EditorSidebar.test.tsx
+- src/components/editor/__tests__/LivePreview.author-scripts.test.tsx
 - src/components/editor/__tests__/LivePreview.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.a11y.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx

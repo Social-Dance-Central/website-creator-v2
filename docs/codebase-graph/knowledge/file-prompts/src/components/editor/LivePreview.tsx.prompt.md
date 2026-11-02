@@ -6,7 +6,7 @@
   "path": "src/components/editor/LivePreview.tsx",
   "purpose": "Preview site pages with a shared, invalidation-aware article source and editor language and viewport controls.",
   "confidence": "verified",
-  "reviewed_hash": "36aac0c6e5f0",
+  "reviewed_hash": "a4cd2b039fe5",
   "symbols": {
     "LivePreview": {
       "purpose": "Main preview panel component; manages previewSize state, delegates content rendering to PublicLanding or SectionPagePreview inside PreviewIframe",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/LivePreview.tsx" language="tsx" blast_radius="medium" current_hash="36aac0c6e5f0" review_status="verified">
+<file_context path="src/components/editor/LivePreview.tsx" language="tsx" blast_radius="medium" current_hash="a4cd2b039fe5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/PreviewIframe.tsx::PreviewIframe (calls, medium)
+- -> src/components/public/AuthorScriptsContext.tsx (calls, medium)
 - -> src/components/public/blog/BlogPostsContext.tsx (calls, medium)
 - -> src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - -> src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
@@ -53,6 +54,7 @@
 - -> src/lib/supabase/queries.ts::fetchBlogPosts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/components/editor/PreviewIframe.tsx (imports, medium)
+- -> src/components/public/AuthorScriptsContext.tsx (imports, medium)
 - -> src/components/public/blog/BlogPostsContext.tsx (imports, medium)
 - -> src/components/public/PublicLanding.tsx (imports, medium)
 - -> src/components/public/SectionPagePreview.tsx (imports, medium)
@@ -80,6 +82,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
+- shares_data_with -> src/components/public/AuthorScriptsContext.tsx (medium)
 - shares_data_with -> src/components/public/blog/BlogPostsContext.tsx (medium)
 - shares_data_with -> src/contexts/EditorLanguageContext.tsx (medium)
 - shares_data_with -> src/store/ui-store.ts (medium)
@@ -106,6 +109,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/__tests__/LivePreview.author-scripts.test.tsx
 - src/components/editor/__tests__/LivePreview.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

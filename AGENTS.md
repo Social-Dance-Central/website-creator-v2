@@ -417,6 +417,15 @@ published app reports `outdated`, or `setup.sql` silently differs from what the 
 - Preserve user changes in a dirty worktree and avoid unrelated edits.
 - Prefer narrow domain imports over adding more dependencies on broad barrel files.
 - Keep public/export code free of editor/server-only dependencies.
+- **Author scripts never execute in the editor; they run only on published sites.** The editor
+  preview is a same-origin iframe and the editor app also hosts `/p/:slug`, `/:slug` and `/blog`,
+  so page-author code there would run with the viewer's session and stored organizer tokens.
+  Script and Shortcode blocks therefore read `useAuthorScriptsPolicy()`
+  (`src/components/public/AuthorScriptsContext.tsx`), which fails closed: without a provider they
+  render an inert placeholder (with an optional `sandbox="allow-scripts"` frame, never
+  `allow-same-origin`). Only the exported site's generated `App.tsx` opts in with
+  `RUN_AUTHOR_SCRIPTS`. Any new component that runs or injects author HTML/JS must do the same;
+  HTML blocks go through `sanitizeEmbed` everywhere.
 - Module boundaries are lint-enforced: `src/` may import from `server/shared` only the
   browser-safe modules allow-listed in `eslint.config.js` (`SHARED_IMPORT_PATTERNS`: today
   `app-backend`, `app-identity`, `app-plugins`, `color-tokens`, `css-color`, `html-escape`, `image-variants`, `page-adapter`,
