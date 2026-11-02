@@ -149,6 +149,8 @@ describe("MediaMigrationSection", () => {
       });
       expect(mockFetch).toHaveBeenCalledExactlyOnceWith("/api/v1/health/diagnostics", {
         headers: { Authorization: "Bearer tok-123" },
+        // A deadline: a stalled server must not leave the button spinning forever.
+        signal: expect.any(AbortSignal),
       });
       expect(store.getState().replacePage).toHaveBeenCalledWith({
         ...page,
@@ -200,6 +202,40 @@ describe("MediaMigrationSection", () => {
       });
       expect(store.getState().replacePage).not.toHaveBeenCalled();
       expect(mockSavePage).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("fetch deadlines (TEST-REGR-7)", () => {
+    const timeoutError = () => new DOMException("The operation was aborted due to timeout", "TimeoutError");
+    const externalPage = () =>
+      makePage({
+        hero_image: "https://abc.supabase.co/storage/v1/object/public/bucket/img.jpg",
+      } as Partial<Page>);
+
+    it("gives the migrate request a deadline and tells the user when it passes", async () => {
+      const { toast } = await import("sonner");
+      mockFetch.mockRejectedValueOnce(timeoutError());
+      const user = userEvent.setup();
+      renderSection(externalPage());
+      await user.click(screen.getByRole("button", { name: /Migrate to R2/i }));
+      await waitFor(() => {
+        expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/timed out after 5 minutes/i));
+      });
+      const init = mockFetch.mock.calls[0]?.[1] as RequestInit;
+      expect(init.signal).toBeInstanceOf(AbortSignal);
+      expect(screen.getByRole("button", { name: /Migrate to R2/i })).toBeEnabled();
+    });
+
+    it("gives the diagnostics request a deadline and reports a timeout clearly", async () => {
+      const { toast } = await import("sonner");
+      mockFetch.mockRejectedValueOnce(timeoutError());
+      const user = userEvent.setup();
+      renderSection();
+      await user.click(screen.getByRole("button", { name: /Fix media links/i }));
+      await waitFor(() => {
+        expect(toast.error).toHaveBeenCalledWith("The server did not answer in time. Try again.");
+      });
+      expect(screen.getByRole("button", { name: /Fix media links/i })).toBeEnabled();
     });
   });
 

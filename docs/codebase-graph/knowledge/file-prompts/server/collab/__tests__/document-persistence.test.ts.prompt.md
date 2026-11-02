@@ -20,6 +20,7 @@
 - server/collab/document-persistence.ts
 - server/shared/page-adapter.ts
 - server/shared/page-ydoc.ts
+- server/test/abortable-rpc.ts
 <!-- AUTO:END covers -->
 </covers>
 

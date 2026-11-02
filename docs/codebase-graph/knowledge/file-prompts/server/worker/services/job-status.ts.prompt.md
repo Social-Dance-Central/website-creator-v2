@@ -6,7 +6,7 @@
   "path": "server/worker/services/job-status.ts",
   "purpose": "Persist export job state, timestamps, result metadata, and errors with visible, diagnosable failures that retry transient DB blips.",
   "confidence": "verified",
-  "reviewed_hash": "fe037ca74559",
+  "reviewed_hash": "eec8c053169a",
   "symbols": {
     "getSupabaseServiceClient": {
       "purpose": "Return a Supabase service-role client from env; throws if VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY absent",
@@ -44,7 +44,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/job-status.ts" language="ts" blast_radius="high" current_hash="fe037ca74559" review_status="verified">
+<file_context path="server/worker/services/job-status.ts" language="ts" blast_radius="high" current_hash="eec8c053169a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -63,6 +63,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/pg-boss-lifecycle.ts::connectWithRetry (calls, medium)
+- -> server/shared/deadline.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/pg-boss-lifecycle.ts (imports, medium)
 - -> server/worker/config/env.ts (imports, medium)

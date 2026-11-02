@@ -6,7 +6,7 @@
   "path": "server/collab/collab-server.ts",
   "purpose": "Construct the Hocuspocus server with version fencing, fail-closed auth (authenticated-only per-user/page connect throttling — no pre-auth IP-keyed connect limiter, reverted H2), bounded HTTP/socket traffic, durability recovery, readiness, and publish flush.",
   "confidence": "verified",
-  "reviewed_hash": "d0fb3c5063e5",
+  "reviewed_hash": "d04319e89e01",
   "symbols": {
     "authenticatedPresence": {
       "purpose": "Derive a trusted awareness identity from a server-validated Supabase user, including a safe display name and deterministic palette color.",
@@ -103,7 +103,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="d0fb3c5063e5" review_status="verified">
+<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="d04319e89e01" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -120,7 +120,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - [fn] sleep — Await one configured persistence retry delay; injectable in hook tests to avoid real timers. [verified]
 - [fn] withServerTimeout — Bound server-side probes without leaving a ref'ed timer behind on success. [docstring]
 - [fn] withServerDeadline — Bound and actively abort one data-plane operation when its deadline expires. [docstring]
-- [fn] executeAbortableQuery — Attach the operation signal to a real Supabase builder while supporting simple test promises. [docstring]
+- [fn] executeAbortableQuery — Attach the operation signal to a Supabase builder (fails closed without `abortSignal`). [docstring]
 - [fn] authenticatedPresence — Derive a trusted awareness identity from a server-validated Supabase user, including a safe display name and deterministic palette color. [verified]
 - [fn] makePersistenceRecoveryScheduler (exported) — Retry failed retained documents until their latest state becomes durable. [docstring]
 - [fn] isValidPageId (exported) — True iff documentName is a strict UUID (the only valid page/room id) — checked BEFORE any DB/network call in onAuthenticate. [verified]
@@ -163,6 +163,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - -> server/collab/document-persistence.ts::resolveSessionAuthority (calls, medium)
 - -> server/collab/projection.ts::projectYDocToNormalized (calls, medium)
 - -> server/collab/telemetry.ts::captureCollabOnce (calls, medium)
+- -> server/shared/deadline.ts::abortable (calls, medium)
 - -> server/shared/deadline.ts::withDeadline (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/collab/admin-only-fields.ts (imports, medium)

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/MediaMigrationSection.tsx",
   "purpose": "Migrate external page media to R2 and repair stale R2 URL prefixes using authenticated admin diagnostics.",
   "confidence": "verified",
-  "reviewed_hash": "083d0d343c0f",
+  "reviewed_hash": "6a25126279bc",
   "symbols": {
     "MediaMigrationSection": {
       "purpose": "Scan and migrate page media to R2, or repair stale URL prefixes using authenticated GET /api/v1/health/diagnostics.",
@@ -32,7 +32,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/MediaMigrationSection.tsx" language="tsx" blast_radius="medium" current_hash="083d0d343c0f" review_status="verified">
+<file_context path="src/components/editor/panels/MediaMigrationSection.tsx" language="tsx" blast_radius="medium" current_hash="6a25126279bc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,6 +41,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] isTimeoutError — `AbortSignal.timeout()` aborts with a `TimeoutError` DOMException. [docstring]
 - [fn] MediaMigrationSection (exported) — Scan and migrate page media to R2, or repair stale URL prefixes using authenticated GET /api/v1/health/diagnostics. [verified]
 <!-- AUTO:END owns -->
 </owns>

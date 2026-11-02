@@ -19,6 +19,7 @@
 <!-- AUTO:BEGIN covers -->
 - server/collab/collab-server.ts
 - server/collab/projection.ts
+- server/test/abortable-rpc.ts
 <!-- AUTO:END covers -->
 </covers>
 

@@ -43,7 +43,7 @@ import {
 import { AUTHORITY_REPAIR_ORIGIN, guardAdminOnlyFields } from "./admin-only-fields.js";
 import { projectYDocToNormalized, type ProjectionResult } from "./projection.js";
 import { captureCollabOnce } from "./telemetry.js";
-import { withDeadline } from "../shared/deadline.js";
+import { abortable, withDeadline, type AbortableQuery } from "../shared/deadline.js";
 import { getLogger } from "../shared/logger.js";
 
 /** Context attached to an authenticated connection (returned by onAuthenticate). */
@@ -265,16 +265,12 @@ async function withServerDeadline<T>(
   });
 }
 
-type AbortableServerQuery<T> = PromiseLike<T> & {
-  abortSignal?: (signal: AbortSignal) => PromiseLike<T>;
-};
-
-/** Attach the operation signal to a real Supabase builder while supporting simple test promises. */
+/** Attach the operation signal to a Supabase builder (fails closed without `abortSignal`). */
 function executeAbortableQuery<T>(
-  query: AbortableServerQuery<T>,
+  query: AbortableQuery<T>,
   signal: AbortSignal,
 ): PromiseLike<T> {
-  return query.abortSignal ? query.abortSignal(signal) : query;
+  return abortable(query, signal);
 }
 
 const PRESENCE_COLORS = [

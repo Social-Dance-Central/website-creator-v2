@@ -94,3 +94,18 @@ beforeEach((context) => {
     }
   });
 });
+
+// jsdom does not implement scrolling or navigation and reports each call as a console.error
+// "Not implemented" stack. These are not failures (the code under test is fine) but they
+// bury real output and the `[flaky]` lines above. Stub scrolling; tests that assert on it
+// replace this with their own spy. Navigation cannot be stubbed (window.location is
+// unforgeable), so drop only jsdom's own "Not implemented: navigation" report.
+if (typeof globalThis.window !== "undefined") {
+  Object.defineProperty(globalThis.window, "scrollTo", { value: () => undefined, configurable: true, writable: true });
+  const consoleError = console.error.bind(console);
+  console.error = (...args: unknown[]) => {
+    const first = args[0];
+    if (typeof first === "string" && first.startsWith("Error: Not implemented: navigation")) return;
+    consoleError(...args);
+  };
+}

@@ -40,3 +40,29 @@ export function withDeadline<T>(
   });
   return Promise.race([p, deadline]).finally(() => { clearTimeout(timer); });
 }
+
+/**
+ * The ceiling for one Supabase data-plane call made by the collab server and the export
+ * worker. 30 s so persisting a large Y.Doc bytea, a large page's normalized projection or a
+ * big export read can finish (a tighter deadline aborted mid-write and left rows silently
+ * stale), yet a stalled call can never hold a handler or a pg-boss slot open indefinitely.
+ */
+export const DATA_PLANE_TIMEOUT_MS = 30_000;
+
+/** A query builder that can carry an abort signal (a real Supabase builder always can). */
+export type AbortableQuery<T> = PromiseLike<T> & {
+  abortSignal?: (signal: AbortSignal) => PromiseLike<T>;
+};
+
+/**
+ * Attach `signal` to a Supabase query builder so the deadline really aborts the transport.
+ * FAILS CLOSED: a builder without `abortSignal` would run with NO deadline, so it throws
+ * instead of silently falling back to the bare query. Test doubles must provide an
+ * `abortSignal` (see `server/test/supabase-mock.ts`).
+ */
+export function abortable<T>(query: AbortableQuery<T>, signal: AbortSignal): PromiseLike<T> {
+  if (typeof query.abortSignal !== "function") {
+    throw new Error("abortable: the query builder has no abortSignal(); refusing to run it without a deadline");
+  }
+  return query.abortSignal(signal);
+}

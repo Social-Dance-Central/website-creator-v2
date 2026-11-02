@@ -9,14 +9,9 @@
  *
  * Pure + dependency-light (only the shared `getOgLocale`) — safe to ship into exports.
  */
-import { escapeHtml } from "@shared/html-escape";
+import { escapeHtml, serializeJsonLd } from "@shared/html-escape";
 import { getOgLocale } from "@/lib/public/schema-org";
 import type { HeadModel } from "@/lib/public/route-head";
-
-/** Serialize a JSON-LD payload safely inside a `<script>` (escape `<`). */
-function serializeJsonLd(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, "\\u003c");
-}
 
 function metaName(name: string, content: string): string {
   return `<meta name="${escapeHtml(name)}" content="${escapeHtml(content)}" />`;

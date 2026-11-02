@@ -6,7 +6,7 @@
   "path": "server/shared/deadline.ts",
   "purpose": "The one 'reject if this promise has not settled in N ms' helper: withDeadline(p, ms, label, {message, onTimeout, ref}); import-free; the server's single implementation (editor-store.yjs.ts keeps its own tick-sensitive race).",
   "confidence": "heuristic",
-  "reviewed_hash": "e37537016a82",
+  "reviewed_hash": "30bca4849fa7",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/deadline.ts" language="ts" blast_radius="medium" current_hash="e37537016a82" review_status="verified">
+<file_context path="server/shared/deadline.ts" language="ts" blast_radius="high" current_hash="30bca4849fa7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -24,6 +24,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] withDeadline (exported) — Settles like `p`, or rejects with an Error once `ms` have passed. [docstring]
+- [fn] abortable (exported) — Attach `signal` to a Supabase query builder so the deadline really aborts the transport. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -36,15 +37,22 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/collab/collab-server.ts::executeAbortableQuery (calls, medium)
 - <- server/collab/collab-server.ts::withServerDeadline (calls, medium)
 - <- server/collab/collab-server.ts::withServerTimeout (calls, medium)
+- <- server/collab/document-persistence.ts::executeRpc (calls, medium)
+- <- server/collab/projection.ts::executeRpc (calls, medium)
 - <- server/shared/pg-boss-lifecycle.ts::releasePgBoss (calls, medium)
 - <- server/web/routes/forms.ts (calls, medium)
 - <- server/web/services/health-checks.ts::runProbe (calls, medium)
 - <- server/collab/collab-server.ts (imports, medium)
+- <- server/collab/document-persistence.ts (imports, medium)
+- <- server/collab/projection.ts (imports, medium)
 - <- server/shared/pg-boss-lifecycle.ts (imports, medium)
 - <- server/web/routes/forms.ts (imports, medium)
 - <- server/web/services/health-checks.ts (imports, medium)
+- <- server/worker/jobs/generate-export.ts (imports, medium)
+- <- server/worker/services/job-status.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

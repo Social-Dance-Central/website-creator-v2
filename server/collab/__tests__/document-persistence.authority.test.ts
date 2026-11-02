@@ -16,6 +16,7 @@ import {
   persistYDoc,
   resolveSessionAuthority,
 } from "../document-persistence.js";
+import { abortableRpc } from "../../test/abortable-rpc.js";
 
 const PAGE = "11111111-1111-4111-8111-111111111111";
 
@@ -108,7 +109,7 @@ describe("resolveSessionAuthority", () => {
 });
 
 describe("persistYDoc fencing", () => {
-  const ok = () => vi.fn().mockResolvedValue({ data: true, error: null });
+  const ok = () => vi.fn(abortableRpc(async () => ({ data: true, error: null })));
 
   it("rejects a non-UUID page id", async () => {
     await expect(persistYDoc("x", authorityUpdate({ epoch: 1, schema: CURRENT_YDOC_SCHEMA_VERSION }), 1, readClient({ data: null, error: null }))).rejects.toThrow("Invalid pageId");
@@ -147,7 +148,7 @@ describe("persistYDoc fencing", () => {
 
   it("surfaces an RPC error and a lost fence (false)", async () => {
     const update = authorityUpdate({ epoch: 5, schema: CURRENT_YDOC_SCHEMA_VERSION });
-    await expect(persistYDoc(PAGE, update, 5, readClient({ data: null, error: null }, vi.fn().mockResolvedValue({ data: null, error: { message: "db down" } })))).rejects.toThrow("Failed to persist page_ydoc for " + PAGE + ": db down");
-    await expect(persistYDoc(PAGE, update, 5, readClient({ data: null, error: null }, vi.fn().mockResolvedValue({ data: false, error: null })))).rejects.toThrow("authority changed");
+    await expect(persistYDoc(PAGE, update, 5, readClient({ data: null, error: null }, vi.fn(abortableRpc(async () => ({ data: null, error: { message: "db down" } })))))).rejects.toThrow("Failed to persist page_ydoc for " + PAGE + ": db down");
+    await expect(persistYDoc(PAGE, update, 5, readClient({ data: null, error: null }, vi.fn(abortableRpc(async () => ({ data: false, error: null })))))).rejects.toThrow("authority changed");
   });
 });

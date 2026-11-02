@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - server/collab/document-persistence.ts
+- server/test/abortable-rpc.ts
 <!-- AUTO:END covers -->
 </covers>
 

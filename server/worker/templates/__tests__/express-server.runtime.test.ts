@@ -34,6 +34,7 @@ import type { AddressInfo } from "node:net";
 import request from "supertest";
 import { generateServerJs, type AppBackendServerConfig, type ProfilePageConfig } from "../scaffold.js";
 import type { ReminderPlan } from "../../services/reminder-plan.js";
+import { EXPECTED_APP_SCHEMA_VERSION } from "../../../shared/app-backend.js";
 
 // ── fixtures ──────────────────────────────────────────────────────────────────
 
@@ -61,7 +62,7 @@ const BACKEND: AppBackendServerConfig = {
   anonKey: "sb_publishable_anon",
   pushPublicKey: VAPID_PUBLIC,
   notifications: true,
-  expectedSchemaVersion: 7,
+  expectedSchemaVersion: EXPECTED_APP_SCHEMA_VERSION,
   tables: ["t1"],
 };
 const SECRETS = { APP_SUPABASE_SERVICE_KEY: "sb_secret_service", VAPID_PRIVATE_KEY: VAPID_PRIVATE };
@@ -602,7 +603,7 @@ describe("express-server runtime: /api/v1/app-backend/health", () => {
       handler: ({ url }) => {
         if (url.includes("/auth/v1/admin/users")) return json({ users: [] });
         if (url.includes("/auth/v1/settings")) return json({ external: { anonymous_users: true, email: true }, mailer_autoconfirm: false });
-        if (url.includes("/rest/v1/app_schema_version")) return json([{ version: 7 }]);
+        if (url.includes("/rest/v1/app_schema_version")) return json([{ version: EXPECTED_APP_SCHEMA_VERSION }]);
         if (url.includes("/rest/v1/rpc/app_rls_status")) return json([{ table_name: "t1", rls_enabled: true }]);
         return json({}, 500);
       },
@@ -632,7 +633,7 @@ describe("express-server runtime: /api/v1/app-backend/health", () => {
       handler: ({ url }) => {
         if (url.includes("/auth/v1/admin/users")) return json({ users: [] });
         if (url.includes("/auth/v1/settings")) return json({ external: { anonymous_users: true, email: true }, mailer_autoconfirm: true });
-        if (url.includes("/rest/v1/app_schema_version")) return json([{ version: 7 }]);
+        if (url.includes("/rest/v1/app_schema_version")) return json([{ version: EXPECTED_APP_SCHEMA_VERSION }]);
         if (url.includes("/rest/v1/rpc/app_rls_status")) return json([{ table_name: "t1", rls_enabled: true }]);
         return json({}, 500);
       },

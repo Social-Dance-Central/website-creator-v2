@@ -6,7 +6,7 @@
   "path": "src/lib/public/head-serialize.ts",
   "purpose": "Serialize a HeadModel (route-head.ts) into the <head> HTML spliced into each exported route's <!--ROUTE_HEAD:START-->…END--> region by the prerender. Emits the EXACT selectors/attributes the client hooks query (updateMetaTag names, link[rel=canonical], data-schema-org, #blog-post-jsonld) so post-hydration effects update in place instead of duplicating. All values HTML-escaped.",
   "confidence": "verified",
-  "reviewed_hash": "8c78a63cb8ac",
+  "reviewed_hash": "e8d5d934e7ed",
   "symbols": {
     "metaName": {
       "purpose": "Serialize a name-based meta tag with HTML-escaped name and content.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/head-serialize.ts" language="ts" blast_radius="low" current_hash="8c78a63cb8ac" review_status="verified">
+<file_context path="src/lib/public/head-serialize.ts" language="ts" blast_radius="low" current_hash="e8d5d934e7ed" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,7 +36,6 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] serializeJsonLd — Serialize a JSON-LD payload safely inside a `<script>` (escape `<`). [docstring]
 - [fn] metaName — Serialize a name-based meta tag with HTML-escaped name and content. [verified]
 - [fn] metaProperty — Serialize a property-based meta tag with HTML-escaped property and content. [verified]
 - [fn] serializeHead (exported) — Emit title/description, canonical+og:url (or the data-dynamic-url placeholder when no base), og+twitter tags, robots, hreflang alternates + x-default (?lang= for non-default, >1 language), og:locale(+alternate), and the JSON-LD scripts. [verified]
@@ -46,6 +45,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/html-escape.ts::escapeHtml (calls, medium)
+- -> server/shared/html-escape.ts::serializeJsonLd (calls, medium)
 - -> src/lib/public/schema-org.ts::getOgLocale (calls, medium)
 - -> server/shared/html-escape.ts (imports, medium)
 - -> src/lib/public/route-head.ts (imports, medium)

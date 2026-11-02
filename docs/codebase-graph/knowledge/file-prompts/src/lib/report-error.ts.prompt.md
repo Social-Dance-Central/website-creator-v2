@@ -6,7 +6,7 @@
   "path": "src/lib/report-error.ts",
   "purpose": "Single reporting seam for caught runtime errors: routes them through the structured client logger today and is the one place to later wire a client error tracker (e.g. Sentry.captureException).",
   "confidence": "verified",
-  "reviewed_hash": "ef1d31dacf0f",
+  "reviewed_hash": "bc2165b2c50d",
   "symbols": {
     "reportError": {
       "purpose": "Report a caught error with optional structured context via logger.error; never throws (reporting must not break the caller); the future Sentry capture point",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/report-error.ts" language="ts" blast_radius="medium" current_hash="ef1d31dacf0f" review_status="verified">
+<file_context path="src/lib/report-error.ts" language="ts" blast_radius="medium" current_hash="bc2165b2c50d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -72,6 +72,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/EditorErrorBoundary.test.tsx
+- src/lib/__tests__/report-error.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

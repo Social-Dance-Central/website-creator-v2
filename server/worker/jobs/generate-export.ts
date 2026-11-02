@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { mkdirSync, rmSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { DATA_PLANE_TIMEOUT_MS } from "../../shared/deadline.js";
 import { getLogger } from "../../shared/logger.js";
 import { exportPageRepositorySchema, githubRepositoryNameSchema } from "../../shared/github-repository.js";
 import { env } from "../config/env.js";
@@ -31,13 +32,12 @@ function getSupabaseServiceClient() {
 }
 
 // 30s ceiling per Supabase call — mirrors server/collab/document-persistence.ts's
-// (and projection.ts's) DATA_PLANE_TIMEOUT_MS. Without it a stalled call never
+// (and projection.ts's) DATA_PLANE_TIMEOUT_MS (shared: server/shared/deadline.ts). Without it a stalled call never
 // resolves; pg-boss's expireInSeconds (3600s) would then dispatch a SECOND
 // concurrent generate-export for the same jobId (push is inline now, no
 // singleton), flapping export_jobs.status. A timeout here throws a plain
 // Error/AbortError, not NonRetryableJobError, so the catch below still treats
 // it as transient and requeues rather than dead-lettering.
-const DATA_PLANE_TIMEOUT_MS = 30_000;
 
 // The full-page assembly (get_full_page_service) is heavier than the small
 // job-row/authz/blog reads above, and export is a background job (pg-boss

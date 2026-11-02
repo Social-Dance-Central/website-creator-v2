@@ -63,7 +63,7 @@ export default defineConfig({
     // "Worker exited unexpectedly", failing the run even when every test
     // passes. Raise the ceiling — memory-based worker recycling (vmMemoryLimit)
     // only applies to the experimental vm pools, not the default forks pool.
-    execArgv: ["--max-old-space-size=5120"],
+    execArgv: ["--max-old-space-size=5120", "--disable-warning=ExperimentalWarning"],
     css: true,
     // A run that matched zero test files is a mistake, not a pass: a typo'd
     // path, a renamed file or a bad filter would otherwise exit 0 and read as

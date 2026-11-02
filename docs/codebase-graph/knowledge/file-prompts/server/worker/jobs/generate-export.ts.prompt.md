@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/generate-export.ts",
   "purpose": "Generate authorized site artifacts and publish an Admin-import-compatible full-page recovery JSON alongside GitHub site files.",
   "confidence": "verified",
-  "reviewed_hash": "cc55a6a9b5a0",
+  "reviewed_hash": "d25e59cbd535",
   "symbols": {
     "GenerateExportDeps": {
       "purpose": "Optional deps injected by worker/index.ts: enqueueImageVariants for the publish-time variant self-heal.",
@@ -40,7 +40,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-export.ts" language="ts" blast_radius="high" current_hash="cc55a6a9b5a0" review_status="verified">
+<file_context path="server/worker/jobs/generate-export.ts" language="ts" blast_radius="high" current_hash="d25e59cbd535" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -71,6 +71,7 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 - -> server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - -> server/worker/services/webapp-generator.ts::isR2Configured (calls, medium)
 - -> server/shared/blog-order.ts (imports, medium)
+- -> server/shared/deadline.ts (imports, medium)
 - -> server/shared/github-repository.ts (imports, medium)
 - -> server/shared/job-errors.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
