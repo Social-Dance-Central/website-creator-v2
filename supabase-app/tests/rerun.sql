@@ -15,4 +15,16 @@ SELECT test_support.assert_true(
   (SELECT count(*) = 1 FROM pg_constraint WHERE conname = 'push_subscriptions_endpoint_push_service')
   AND (SELECT count(*) = 1 FROM pg_constraint WHERE conname = 'announcements_url_check'),
   'schema 6 constraints exist once after re-running the setup');
+-- Schema 8's organizer check survives a re-run (0001 re-creates the pre-amr version; 0008 replaces it).
+SELECT test_support.assert_true(
+  pg_get_functiondef('public.is_app_organizer()'::regprocedure) LIKE '%amr%',
+  'is_app_organizer keeps the emailed-code (amr) check after re-running the setup');
+-- Schema 9: re-running drops the overloads 0001/0007 re-create; the key check exists once.
+SELECT test_support.assert_true(
+  to_regprocedure('public.register_push_subscription(text,text,text,text)') IS NULL
+  AND to_regprocedure('public.claim_session_reminders(text[])') IS NULL
+  AND to_regprocedure('public.register_push_subscription(text,text,text,text,text)') IS NOT NULL
+  AND to_regprocedure('public.claim_session_reminders(text[],integer)') IS NOT NULL
+  AND (SELECT count(*) = 1 FROM pg_constraint WHERE conname = 'push_subscriptions_push_public_key_format'),
+  'schema 9 functions and constraint exist once after re-running the setup');
 SELECT 'app schema re-run tests passed';

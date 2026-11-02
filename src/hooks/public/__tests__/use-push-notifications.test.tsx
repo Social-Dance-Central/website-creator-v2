@@ -63,7 +63,7 @@ describe("usePushNotifications", () => {
     expect(pushManager.subscribe).toHaveBeenCalledWith(expect.objectContaining({ userVisibleOnly: true }));
     const key = (pushManager.subscribe.mock.calls[0] as unknown as [{ applicationServerKey: Uint8Array }])[0].applicationServerKey;
     expect(key[0]).toBe(4);
-    expect(api.registerPushSubscription).toHaveBeenCalledWith({ endpoint: "https://push.example/new", keys: { p256dh: "p", auth: "a" } }, navigator.userAgent);
+    expect(api.registerPushSubscription).toHaveBeenCalledWith({ endpoint: "https://push.example/new", keys: { p256dh: "p", auth: "a" }, pushPublicKey: publicKey }, navigator.userAgent);
     expect(result.current.state).toBe("granted");
     expect(result.current.outcome).toBe("enabled");
     expect(result.current.shouldPrompt).toBe(false);
@@ -142,7 +142,7 @@ describe("usePushNotifications", () => {
     expect(key).toHaveLength(65);
     // Only the NEW subscription is registered; the old endpoint never is.
     expect(api.registerPushSubscription).toHaveBeenCalledTimes(1);
-    expect(api.registerPushSubscription).toHaveBeenCalledWith({ endpoint: "https://push.example/new", keys: { p256dh: "p", auth: "a" } }, navigator.userAgent);
+    expect(api.registerPushSubscription).toHaveBeenCalledWith({ endpoint: "https://push.example/new", keys: { p256dh: "p", auth: "a" }, pushPublicKey: publicKey }, navigator.userAgent);
   });
 
   it("keeps and refreshes a subscription made with the current push key", async () => {
@@ -160,7 +160,7 @@ describe("usePushNotifications", () => {
     expect(pushManager.subscribe).not.toHaveBeenCalled();
     expect(existing.unsubscribe).not.toHaveBeenCalled();
     expect(api.removePushSubscription).not.toHaveBeenCalled();
-    expect(api.registerPushSubscription).toHaveBeenCalledWith({ endpoint: "https://fcm.googleapis.com/fcm/send/current", keys: { p256dh: "p", auth: "a" } }, navigator.userAgent);
+    expect(api.registerPushSubscription).toHaveBeenCalledWith({ endpoint: "https://fcm.googleapis.com/fcm/send/current", keys: { p256dh: "p", auth: "a" }, pushPublicKey: publicKey }, navigator.userAgent);
   });
 
   it("enable() also replaces an old-key subscription", async () => {
@@ -177,7 +177,7 @@ describe("usePushNotifications", () => {
     await act(async () => { await result.current.enable(); });
     expect(existing.unsubscribe).toHaveBeenCalled();
     expect(pushManager.subscribe).toHaveBeenCalledTimes(1);
-    expect(api.registerPushSubscription).toHaveBeenCalledWith({ endpoint: "https://push.example/new", keys: { p256dh: "p", auth: "a" } }, navigator.userAgent);
+    expect(api.registerPushSubscription).toHaveBeenCalledWith({ endpoint: "https://push.example/new", keys: { p256dh: "p", auth: "a" }, pushPublicKey: publicKey }, navigator.userAgent);
   });
 
   it("never prompts in Safari on iPhone and explains on enable (push needs the installed app)", async () => {

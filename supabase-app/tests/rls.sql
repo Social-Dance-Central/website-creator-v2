@@ -80,10 +80,16 @@ BEGIN
     AND has_function_privilege('service_role', 'public.app_rls_status()', 'EXECUTE'),
     'app_rls_status is service-role only');
   PERFORM test_support.assert_true(
-    NOT has_function_privilege('anon', 'public.register_push_subscription(text,text,text,text)', 'EXECUTE'),
+    NOT has_function_privilege('anon', 'public.register_push_subscription(text,text,text,text,text)', 'EXECUTE')
+    AND has_function_privilege('authenticated', 'public.register_push_subscription(text,text,text,text,text)', 'EXECUTE'),
     'anon cannot register push subscriptions');
+  -- Schema 9 replaced the 4-argument version (two overloads would make PostgREST refuse the call).
   PERFORM test_support.assert_true(
-    (SELECT max(version) FROM public.app_schema_version) = 8, 'schema version 8 recorded');
+    to_regprocedure('public.register_push_subscription(text,text,text,text)') IS NULL
+    AND to_regprocedure('public.claim_session_reminders(text[])') IS NULL,
+    'the pre-schema-9 overloads are gone');
+  PERFORM test_support.assert_true(
+    (SELECT max(version) FROM public.app_schema_version) = 9, 'schema version 9 recorded');
   -- Schema 6: profiles are private by default, and organizers cannot publish them.
   PERFORM test_support.assert_true(
     (SELECT column_default FROM information_schema.columns
@@ -462,9 +468,9 @@ SELECT test_support.assert_true(
 -- ── Bookmark reminders (schema 7) ───────────────────────────────────────────
 -- Only the app server claims reminders; nobody else may even call the claim.
 SELECT test_support.assert_true(
-  NOT has_function_privilege('anon', 'public.claim_session_reminders(text[])', 'EXECUTE')
-  AND NOT has_function_privilege('authenticated', 'public.claim_session_reminders(text[])', 'EXECUTE')
-  AND has_function_privilege('service_role', 'public.claim_session_reminders(text[])', 'EXECUTE'),
+  NOT has_function_privilege('anon', 'public.claim_session_reminders(text[],integer)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.claim_session_reminders(text[],integer)', 'EXECUTE')
+  AND has_function_privilege('service_role', 'public.claim_session_reminders(text[],integer)', 'EXECUTE'),
   'claim_session_reminders is service-role only');
 SELECT test_support.assert_true(
   has_table_privilege('authenticated', 'public.bookmarks', 'SELECT,INSERT,DELETE')
@@ -541,6 +547,96 @@ SELECT test_support.assert_true(
 DELETE FROM public.reminders_sent;
 DELETE FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/a-reminders';
 RESET ROLE;
+
+-- ── Push delivery (schema 9) ────────────────────────────────────────────────
+-- 1. Each subscription records the push key it was made with (NULL = unknown).
+SELECT test_support.assert_true(
+  NOT has_function_privilege('anon', 'public.release_session_reminders(uuid[],text[])', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.release_session_reminders(uuid[],text[])', 'EXECUTE')
+  AND has_function_privilege('service_role', 'public.release_session_reminders(uuid[],text[])', 'EXECUTE'),
+  'release_session_reminders is service-role only');
+SELECT test_support.assert_true(
+  (SELECT prosecdef AND proconfig @> ARRAY['search_path=public, pg_temp'] FROM pg_proc
+   WHERE oid = 'public.register_push_subscription(text,text,text,text,text)'::regprocedure),
+  'register_push_subscription stays a pinned SECURITY DEFINER function');
+SET ROLE anon;
+SELECT test_support.assert_denied($q$SELECT public.release_session_reminders(ARRAY['a0000000-0000-4000-8000-000000000001']::uuid[], ARRAY['sec-1/s-1'])$q$);
+SELECT test_support.assert_denied($q$SELECT public.register_push_subscription('https://fcm.googleapis.com/fcm/send/anon', 'p', 'x', null, null)$q$);
+RESET ROLE;
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000001', true);
+SELECT test_support.assert_denied($q$SELECT public.release_session_reminders(ARRAY['a0000000-0000-4000-8000-000000000001']::uuid[], ARRAY['sec-1/s-1'])$q$);
+SELECT test_support.assert_denied($q$SELECT * FROM public.claim_session_reminders(ARRAY['sec-1/s-1'], 1)$q$);
+SELECT public.register_push_subscription('https://fcm.googleapis.com/fcm/send/keyed', 'p', 'x', 'ua', 'B' || repeat('A', 86));
+SELECT test_support.assert_true(
+  (SELECT push_public_key = 'B' || repeat('A', 86) FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/keyed'),
+  'the push key the subscription was made with is stored');
+-- An app published before schema 9 still registers (named arguments, no key): the key becomes unknown.
+SELECT public.register_push_subscription(p_endpoint => 'https://fcm.googleapis.com/fcm/send/keyed', p_p256dh => 'p', p_auth => 'x', p_user_agent => 'ua');
+SELECT test_support.assert_true(
+  (SELECT push_public_key IS NULL FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/keyed'),
+  'a registration without a key records it as unknown');
+DO $$
+DECLARE bad text;
+BEGIN
+  FOREACH bad IN ARRAY ARRAY['', 'short', 'B' || repeat('A', 85), 'B' || repeat('A', 87), 'B' || repeat('A', 85) || '=', 'B' || repeat('A', 85) || '+'] LOOP
+    BEGIN
+      PERFORM public.register_push_subscription('https://fcm.googleapis.com/fcm/send/keyed', 'p', 'x', null, bad);
+      RAISE EXCEPTION 'malformed push key accepted: %', bad;
+    EXCEPTION WHEN check_violation THEN NULL;
+    END;
+  END LOOP;
+END;
+$$;
+DELETE FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/keyed';
+RESET ROLE;
+
+-- 2. Reminders are claimed in chunks: 1001 attendees bookmarked one session.
+INSERT INTO auth.users (id, is_anonymous)
+  SELECT ('f0000000-0000-4000-8000-' || lpad(g::text, 12, '0'))::uuid, true FROM generate_series(1, 1001) g;
+INSERT INTO public.bookmarks (user_id, session_id)
+  SELECT ('f0000000-0000-4000-8000-' || lpad(g::text, 12, '0'))::uuid, 'sec-9/big' FROM generate_series(1, 1001) g;
+INSERT INTO public.push_subscriptions (user_id, endpoint, p256dh, auth)
+  SELECT ('f0000000-0000-4000-8000-' || lpad(g::text, 12, '0'))::uuid, 'https://fcm.googleapis.com/fcm/send/big-' || g, 'p', 'x' FROM generate_series(1, 1001) g;
+SET ROLE service_role;
+SELECT test_support.assert_true(
+  (SELECT count(*) = 500 FROM public.claim_session_reminders(ARRAY['sec-9/big'])),
+  'without p_limit a call claims (and returns) at most 500 rows');
+SELECT test_support.assert_true(
+  (SELECT count(*) = 501 FROM public.claim_session_reminders(ARRAY['sec-9/big'], 5000)),
+  'the next call claims only rows not recorded yet');
+SELECT test_support.assert_true(
+  (SELECT count(*) = 1001 FROM public.reminders_sent WHERE session_id = 'sec-9/big'),
+  'every attendee was claimed exactly once across the chunks');
+SELECT test_support.assert_true(
+  (SELECT count(*) = 0 FROM public.claim_session_reminders(ARRAY['sec-9/big'], 500)), 'nothing is left to claim');
+DELETE FROM public.reminders_sent WHERE session_id = 'sec-9/big';
+SELECT test_support.assert_true(
+  (SELECT count(*) = 1000 FROM public.claim_session_reminders(ARRAY['sec-9/big'], 5000)),
+  'one call never returns more than 1000 rows (PostgREST''s response cap)');
+SELECT test_support.assert_true(
+  (SELECT count(*) = 1 FROM public.claim_session_reminders(ARRAY['sec-9/big'], 0))
+  AND (SELECT count(*) = 0 FROM public.claim_session_reminders(ARRAY['sec-9/big'], NULL)),
+  'p_limit below 1 still claims one row; NULL means the default');
+-- 3. Reminders that reached no one are given back, and only those.
+SELECT test_support.assert_true(
+  public.release_session_reminders(
+    ARRAY['f0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000002', 'f0000000-0000-4000-8000-000000000002']::uuid[],
+    ARRAY['sec-9/big', 'sec-9/big', 'sec-9/other']) = 2,
+  'release deletes exactly the given (attendee, session) pairs');
+SELECT test_support.assert_true(
+  (SELECT count(*) = 999 FROM public.reminders_sent WHERE session_id = 'sec-9/big'), 'the other claims stay recorded');
+SELECT test_support.assert_true(
+  (SELECT array_agg(user_id::text ORDER BY user_id) FROM public.claim_session_reminders(ARRAY['sec-9/big'], 500))
+    = ARRAY['f0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000002'],
+  'a released reminder is claimed again by the next pass');
+DELETE FROM public.reminders_sent WHERE session_id = 'sec-9/big';
+RESET ROLE;
+DELETE FROM auth.users WHERE id::text LIKE 'f0000000-0000-4000-8000-%';
+SELECT test_support.assert_true(
+  NOT EXISTS (SELECT 1 FROM public.bookmarks WHERE session_id = 'sec-9/big')
+  AND NOT EXISTS (SELECT 1 FROM public.push_subscriptions WHERE endpoint LIKE 'https://fcm.googleapis.com/fcm/send/big-%'),
+  'chunk fixture cleaned up');
 
 -- Re-running the setup is safe (idempotent) — exercised by the runner applying it twice.
 SELECT 'app schema RLS tests passed';

@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { APP_BACKEND_TABLES, EXPECTED_APP_SCHEMA_VERSION } from "../../server/shared/app-backend";
-import { buildAppSetupSql, FIRST_ORGANIZER_PLACEHOLDER } from "../build-app-setup-sql.mjs";
+import { buildAppSetupSql, FIRST_ORGANIZER_PLACEHOLDER, migrationBody } from "../build-app-setup-sql.mjs";
 import { FIRST_ORGANIZER_PLACEHOLDER as EDITOR_PLACEHOLDER } from "../../src/lib/editor/app-backend-setup";
 import { PUSH_ENDPOINT_RE } from "../../src/lib/public/attendee-api";
 
@@ -153,6 +153,77 @@ describe("supabase-app schema", () => {
     it("is the last migration to define is_app_organizer", () => {
       const definers = migrations.filter((f) => readFileSync(join(dir, "migrations", f), "utf8").toLowerCase().includes("create or replace function public.is_app_organizer()"));
       expect(definers.at(-1)).toBe("0008_organizer_code_sign_in.sql");
+    });
+  });
+
+  describe("setup.sql is ONE transaction (SEC-APP-3)", () => {
+    const setup = readFileSync(join(dir, "setup.sql"), "utf8");
+    const control = setup.split("\n").filter((line) => /^(begin|commit|rollback|end|start transaction);$/i.test(line.trim()));
+
+    it("wraps every migration in a single begin/commit, before the first-organizer line", () => {
+      // plpgsql bodies end with an indented-or-not `end;` too: only the top-level begin/commit count.
+      expect(control.filter((line) => /^(begin|commit);$/i.test(line.trim()))).toEqual(["begin;", "commit;"]);
+      const begin = setup.indexOf("\nbegin;\n");
+      const commit = setup.indexOf("\ncommit;\n");
+      expect(begin).toBeLessThan(setup.indexOf("-- ════ 0001_init.sql ════"));
+      expect(commit).toBeGreaterThan(setup.indexOf("-- ════ " + (migrations.at(-1) ?? "") + " ════"));
+      expect(commit).toBeLessThan(setup.indexOf("-- ════ First organizer ════"));
+    });
+
+    it("refuses a migration without exactly one begin/commit, or with a statement a transaction cannot run", () => {
+      expect(migrationBody("ok.sql", "-- c\nbegin;\nselect 1;\ncommit;\n")).toBe("-- c\nselect 1;");
+      expect(() => migrationBody("none.sql", "select 1;\n")).toThrow(/exactly one/);
+      expect(() => migrationBody("two.sql", "begin;\ncommit;\nbegin;\ncommit;\n")).toThrow(/exactly one/);
+      expect(() => migrationBody("idx.sql", "begin;\ncreate index concurrently i on t (c);\ncommit;\n")).toThrow(/transaction/);
+      expect(() => migrationBody("enum.sql", "begin;\nalter type public.k add value 'x';\ncommit;\n")).toThrow(/transaction/);
+      // A comment may mention it.
+      expect(() => migrationBody("comment.sql", "-- never CREATE INDEX CONCURRENTLY here\nbegin;\ncommit;\n")).not.toThrow();
+    });
+  });
+
+  describe("schema 9 (push delivery)", () => {
+    const v9 = readFileSync(join(dir, "migrations", "0009_push_delivery.sql"), "utf8").toLowerCase();
+
+    it("records the push key each subscription was made with, as an optional 87-character base64url key", () => {
+      expect(v9).toContain("alter table public.push_subscriptions add column if not exists push_public_key text;");
+      expect(v9).toContain("push_public_key is null or push_public_key ~ '^[a-za-z0-9_-]{87}$'");
+      const fn = [...sql.matchAll(/create or replace function public\.register_push_subscription\([\s\S]*?\$\$;/g)].at(-1)?.[0] ?? "";
+      expect(fn).toContain("p_push_public_key text default null");
+      expect(fn).toContain("push_public_key = excluded.push_public_key");
+      expect(fn).toContain("security definer");
+      // Two overloads accepting the same named arguments would make PostgREST refuse the call.
+      expect(v9).toContain("drop function if exists public.register_push_subscription(text, text, text, text);");
+      expect(v9).toContain("revoke all on function public.register_push_subscription(text, text, text, text, text) from public, anon, authenticated;");
+      expect(v9).toContain("grant execute on function public.register_push_subscription(text, text, text, text, text) to authenticated;");
+    });
+
+    it("claims reminders in bounded chunks (≤ 1000, PostgREST's row cap), skipping rows already recorded", () => {
+      const fn = /create or replace function public\.claim_session_reminders[\s\S]*?\$\$;/.exec(v9)?.[0] ?? "";
+      expect(fn).toContain("p_limit integer default 500");
+      expect(fn).toContain("limit greatest(1, least(coalesce(p_limit, 500), 1000))");
+      expect(fn).toContain("not exists");
+      expect(fn).toContain("on conflict on constraint reminders_sent_pkey do nothing");
+      expect(fn).not.toContain("security definer");
+      expect(v9).toContain("drop function if exists public.claim_session_reminders(text[]);");
+      expect(v9).toContain("revoke all on function public.claim_session_reminders(text[], integer) from public, anon, authenticated;");
+      expect(v9).toContain("grant execute on function public.claim_session_reminders(text[], integer) to service_role;");
+    });
+
+    it("lets only the app server give reminders back", () => {
+      const fn = /create or replace function public\.release_session_reminders[\s\S]*?\$\$;/.exec(v9)?.[0] ?? "";
+      expect(fn).toContain("delete from public.reminders_sent");
+      expect(fn).not.toContain("security definer");
+      expect(v9).toContain("revoke all on function public.release_session_reminders(uuid[], text[]) from public, anon, authenticated;");
+      expect(v9).toContain("grant execute on function public.release_session_reminders(uuid[], text[]) to service_role;");
+    });
+
+    it("keeps the server's subscription selects and the client's key check in step with the column", () => {
+      const push = readFileSync(join(process.cwd(), "server/worker/templates/server/push.mjs"), "utf8");
+      const reminders = readFileSync(join(process.cwd(), "server/worker/templates/server/reminders.mjs"), "utf8");
+      expect(push).toContain("select=id,endpoint,p256dh,auth,failed_count,push_public_key&");
+      expect(reminders).toContain("select=id,user_id,endpoint,p256dh,auth,failed_count,push_public_key&");
+      const client = readFileSync(join(process.cwd(), "src/lib/public/attendee-api.ts"), "utf8");
+      expect(client).toContain("const PUSH_PUBLIC_KEY_RE = /^[A-Za-z0-9_-]{87}$/;");
     });
   });
 

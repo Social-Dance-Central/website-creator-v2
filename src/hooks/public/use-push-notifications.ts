@@ -7,7 +7,9 @@
  * Web Push subscription with the site's VAPID public key, registration in the
  * festival project under an anonymous session — and disabling. A subscription
  * made with a push key the site has since regenerated is replaced, never
- * re-registered (it could not receive anything). Two localStorage
+ * re-registered (it could not receive anything); every registration names the push
+ * key it was made with (schema 9), so the app server can drop subscriptions left
+ * behind by a key regeneration. Two localStorage
  * flags: the first-visit banner is done after any answer, and the opt-out set by
  * the bell. iPhones can only receive push from the installed (home-screen) app,
  * so in Safari the banner stays hidden and the bell explains. `registered` says
@@ -156,7 +158,7 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
         const subscription = await subscriptionForKey(registration, publicKeyRef.current, api);
         const json = subscription.toJSON();
         if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) return;
-        await api().registerPushSubscription({ endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth } }, navigator.userAgent);
+        await api().registerPushSubscription({ endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth }, pushPublicKey: publicKeyRef.current }, navigator.userAgent);
         setRegistered(true);
       })
       .catch(() => undefined);
@@ -191,7 +193,7 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
       const subscription = await subscriptionForKey(registration, publicKeyRef.current, api);
       const json = subscription.toJSON();
       if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) throw new Error("subscription incomplete");
-      await api().registerPushSubscription({ endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth } }, navigator.userAgent);
+      await api().registerPushSubscription({ endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth }, pushPublicKey: publicKeyRef.current }, navigator.userAgent);
       setState("granted");
       setRegistered(true);
       setOutcome("enabled");
