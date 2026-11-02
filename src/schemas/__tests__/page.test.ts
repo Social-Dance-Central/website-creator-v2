@@ -200,3 +200,30 @@ describe("app identity field bounds (APP-CONSIST-11)", () => {
     expect(pageSchema.safeParse(minimalPage({ app_name: 5 })).success).toBe(false);
   });
 });
+
+describe("app address / key field bounds (APP-CONSIST-1)", () => {
+  const fields = {
+    app_wristband_url: `https://${"a".repeat(200)}.com`,
+    app_backend_url: `https://${"a".repeat(200)}.com`,
+    app_published_url: `https://${"a".repeat(200)}.com`,
+    app_backend_anon_key: "k".repeat(3000),
+    app_push_public_key: "k".repeat(300),
+    app_timezone: "Z".repeat(100),
+  };
+
+  it("loads a page with an over-long value (strict AND lenient) with the field dropped", () => {
+    for (const schema of [pageSchema, lenientPageSchema]) {
+      const result = schema.safeParse(minimalPage(fields));
+      expect(result.success).toBe(true);
+      if (!result.success) continue;
+      for (const key of Object.keys(fields)) {
+        expect((result.data as Record<string, unknown>)[key]).toBeUndefined();
+      }
+    }
+  });
+
+  it("keeps in-bound values untouched", () => {
+    const ok = { app_wristband_url: "https://social.example.com", app_timezone: "Europe/Madrid" };
+    expect(pageSchema.parse(minimalPage(ok))).toMatchObject(ok);
+  });
+});

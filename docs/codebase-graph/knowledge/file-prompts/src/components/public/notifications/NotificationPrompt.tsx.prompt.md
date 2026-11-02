@@ -6,14 +6,10 @@
   "path": "src/components/public/notifications/NotificationPrompt.tsx",
   "purpose": "First-visit 'Stay updated!' bottom card of the Notifications plugin: Enable / Not now, hidden while the install banner owns the bottom edge and never in Safari on iPhone.",
   "confidence": "verified",
-  "reviewed_hash": "0df64a7d7462",
+  "reviewed_hash": "987ade3d1341",
   "symbols": {
-    "installBannerShowing": {
-      "purpose": "Mirror of AppInstallBanner's show rule (platform + 14-day snooze) so the two never overlap.",
-      "confidence": "verified"
-    },
     "NotificationPrompt": {
-      "purpose": "Bottom card with Enable / Not now; waits until the install banner is gone.",
+      "purpose": "Bottom card with Enable / Not now; waits only while the install banner is actually on screen (install-banner-state store).",
       "confidence": "verified"
     }
   },
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/NotificationPrompt.tsx" language="tsx" blast_radius="medium" current_hash="0df64a7d7462" review_status="verified">
+<file_context path="src/components/public/notifications/NotificationPrompt.tsx" language="tsx" blast_radius="medium" current_hash="987ade3d1341" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,23 +29,20 @@ First-visit 'Stay updated!' bottom card of the Notifications plugin: Enable / No
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] installBannerShowing — Mirror of AppInstallBanner's show rule (platform + 14-day snooze) so the two never overlap. [verified]
-- [fn] NotificationPrompt (exported) — Bottom card with Enable / Not now; waits until the install banner is gone. [verified]
+- [fn] NotificationPrompt (exported) — Bottom card with Enable / Not now; waits only while the install banner is actually on screen (install-banner-state store). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/public/AppInstallBanner.tsx::installPlatform (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/hooks/public/use-push-notifications.ts (calls, medium)
+- -> src/lib/public/install-banner-state.ts::useInstallBannerShowing (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
-- -> src/lib/storage.ts::readStorageString (calls, medium)
-- -> src/components/public/AppInstallBanner.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/hooks/public/use-push-notifications.ts (imports, medium)
+- -> src/lib/public/install-banner-state.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
-- -> src/lib/storage.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -82,7 +75,7 @@ First-visit 'Stay updated!' bottom card of the Notifications plugin: Enable / No
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/notifications/__tests__/NotificationPrompt.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

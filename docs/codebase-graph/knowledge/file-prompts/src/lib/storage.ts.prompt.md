@@ -64,7 +64,6 @@
 - <- src/components/editor/shared/PanelList.tsx::writeStored (calls, medium)
 - <- src/components/public/AppInstallBanner.tsx::AppInstallBanner (calls, medium)
 - <- src/components/public/AppInstallBanner.tsx::isSnoozed (calls, medium)
-- <- src/components/public/notifications/NotificationPrompt.tsx::installBannerShowing (calls, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::readStored (calls, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::store (calls, medium)
 - <- src/components/public/sections/schedule/use-schedule-tutorial.ts::tutorialSeen (calls, medium)
@@ -97,7 +96,8 @@
 - <- src/lib/supabase/queries.ts::loadGithubRepositoryDraft (calls, medium)
 - <- src/lib/supabase/queries.ts::saveGithubRepositoryDraft (calls, medium)
 - <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
-- …and 22 more — query the graph parts for the full list
+- <- src/store/safe-storage.ts::makeSafeStorage (calls, medium)
+- …and 20 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

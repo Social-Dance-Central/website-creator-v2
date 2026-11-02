@@ -233,13 +233,44 @@ describe("attendees", () => {
     expect(calls.filter((c) => c.url.includes("/rest/v1/")).every((c) => c.init.headers.Authorization === "Bearer fresh")).toBe(true);
   });
 
-  it("signs out on a 401 from REST and maps PostgREST errors by kind", async () => {
+  it("on a REST 401 ('JWT expired') refreshes once and retries without signing out (SEC-APP-5)", async () => {
     signedIn();
-    const { fn } = fetchMock(() => json({ message: "JWT expired" }, 401));
+    const { fn, calls } = fetchMock(({ url, init }) => {
+      if (url.includes("grant_type=refresh_token")) return json({ access_token: "fresh", refresh_token: "ref2", expires_at: Math.floor(Date.now() / 1000) + 3600 });
+      return init.headers.Authorization === "Bearer fresh" ? json([attendee()]) : json({ code: "PGRST301", message: "JWT expired" }, 401);
+    });
     const api = createOrganizerApi(backend, { fetch: fn });
-    await expect(api.listAttendees()).rejects.toMatchObject({ kind: "auth" });
-    expect(api.session).toBeNull();
+    await expect(api.listAttendees()).resolves.toHaveLength(1);
+    expect(calls.map((c) => c.url.includes("grant_type=refresh_token") ? "refresh" : "rest")).toEqual(["rest", "refresh", "rest"]);
+    expect(api.session).toMatchObject({ accessToken: "fresh", refreshToken: "ref2" });
+    expect(loadOrganizerSession(KEY)?.refreshToken).toBe("ref2");
+  });
 
+  it("keeps the organizer signed in when the refresh after a 401 hits a hiccup", async () => {
+    signedIn();
+    const { fn } = fetchMock(({ url }) => (url.includes("grant_type=refresh_token") ? json({ message: "upstream" }, 503) : json({ message: "JWT expired" }, 401)));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    await expect(api.listAttendees()).rejects.toMatchObject({ kind: "server", status: 503 });
+    expect(api.session?.refreshToken).toBe("ref");
+    expect(loadOrganizerSession(KEY)?.refreshToken).toBe("ref");
+  });
+
+  it("signs out when the refresh after a 401 is revoked, or when the renewed token is still refused", async () => {
+    signedIn();
+    const revoked = createOrganizerApi(backend, { fetch: fetchMock(({ url }) => (url.includes("grant_type=refresh_token") ? json({ error: "invalid_grant" }, 400) : json({ message: "JWT expired" }, 401))).fn });
+    await expect(revoked.listAttendees()).rejects.toMatchObject({ kind: "auth" });
+    expect(revoked.session).toBeNull();
+
+    signedIn();
+    const { fn, calls } = fetchMock(({ url }) => (url.includes("grant_type=refresh_token") ? json({ access_token: "fresh", refresh_token: "ref2", expires_at: Math.floor(Date.now() / 1000) + 3600 }) : json({ message: "JWT expired" }, 401)));
+    const refused = createOrganizerApi(backend, { fetch: fn });
+    await expect(refused.listAttendees()).rejects.toMatchObject({ kind: "auth" });
+    expect(refused.session).toBeNull();
+    expect(calls).toHaveLength(3);
+  });
+
+  it("maps PostgREST errors by kind", async () => {
+    const { fn } = fetchMock(() => json({ message: "JWT expired" }, 401));
     signedIn();
     const forbidden = createOrganizerApi(backend, { fetch: fetchMock(() => json({ code: "42501", message: "new row violates row-level security policy" }, 403)).fn });
     await expect(forbidden.createAttendee({ name: "x" })).rejects.toMatchObject({ kind: "forbidden" });
@@ -249,6 +280,7 @@ describe("attendees", () => {
     signedIn();
     const offline = createOrganizerApi(backend, { fetch: fetchMock(() => { throw new TypeError("Failed to fetch"); }).fn });
     await expect(offline.listAttendees()).rejects.toMatchObject({ kind: "network" });
+    localStorage.clear();
     await expect(createOrganizerApi(backend, { fetch: fn }).listAttendees()).rejects.toMatchObject({ kind: "auth" });
   });
 

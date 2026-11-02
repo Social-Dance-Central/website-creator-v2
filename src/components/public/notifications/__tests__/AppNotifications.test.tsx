@@ -67,15 +67,10 @@ afterEach(() => {
 });
 
 describe("AppNotifications", () => {
-  it("shows the first-visit prompt once the install banner is out of the way; Enable and Not now call the hook", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+  it("shows the first-visit prompt (no install banner mounted); Enable and Not now call the hook", async () => {
+    const user = userEvent.setup();
     const p = push();
     renderApp(p);
-    // Android with the install banner not yet dismissed → the banner owns the bottom edge.
-    expect(screen.queryByText("Stay updated!")).not.toBeInTheDocument();
-    localStorage.setItem("app-install-banner-dismissed", String(Date.now()));
-    await act(async () => { await vi.advanceTimersByTimeAsync(2100); });
     expect(screen.getByText("Stay updated!")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Enable" }));
     expect(p.enable).toHaveBeenCalled();

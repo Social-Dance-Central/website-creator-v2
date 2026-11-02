@@ -103,6 +103,7 @@ Permission changes still require server authorization; client admin flags are pr
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/EditorLayout.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
+- src/components/editor/panels/advanced/__tests__/app-backend-auth-advisories.test.tsx
 - src/components/editor/panels/advanced/__tests__/app-backend-group.test.tsx
 - src/components/editor/panels/advanced/__tests__/app-backend-setup-check.test.tsx
 - src/components/editor/panels/notifications/__tests__/Announcements.test.tsx

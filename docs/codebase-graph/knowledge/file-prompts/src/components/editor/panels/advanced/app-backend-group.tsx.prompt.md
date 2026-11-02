@@ -6,8 +6,12 @@
   "path": "src/components/editor/panels/advanced/app-backend-group.tsx",
   "purpose": "Admin → App backend PanelGroup: festival Supabase setup steps, Copy setup SQL, public URL/anon key, browser VAPID keys, Check setup via the published app.",
   "confidence": "verified",
-  "reviewed_hash": "3a2b8479c463",
+  "reviewed_hash": "fd467a5358db",
   "symbols": {
+    "advisoryMessage": {
+      "purpose": "Translated guidance for one auth-settings advisory (anonymous per-IP limit, sign-in email abuse, sign-ups off).",
+      "confidence": "verified"
+    },
     "anonKeyError": {
       "purpose": "Inline error for a non-publishable key draft; louder when it is a secret key.",
       "confidence": "verified"
@@ -71,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="3a2b8479c463" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="fd467a5358db" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -92,6 +96,8 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 - [fn] isCheckItem — Type guard for one checklist item from the published app's health JSON. [verified]
 - [fn] itemLabel — Translated label per checklist item id. [verified]
 - [fn] itemMessage — Translated guidance per item outcome (id:code), falling back to the app's English message. [verified]
+- [fn] advisoryLabel — Short title of an auth-settings advisory (SEC-APP-4 / SEC-APP-6). [docstring]
+- [fn] advisoryMessage — Translated guidance for one auth-settings advisory (anonymous per-IP limit, sign-in email abuse, sign-ups off). [verified]
 - [fn] CopyValue — One copyable setting row: label above, mono value and a copy button. [verified]
 - [fn] SignInEmailSetup — Organizer sign-in emails section: Resend SMTP values to paste into Supabase and copy buttons for the Confirm signup / Magic Link code template. [verified]
 - [fn] SetupCheck — Fetches <app_published_url>/api/v1/app-backend/health from the browser (no credentials) and renders the checklist; disabled until the published app address is set. [verified]
@@ -124,7 +130,9 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 - -> src/lib/editor/app-backend-email.ts::signInCodeEmail (calls, medium)
 - -> src/lib/editor/app-backend-email.ts::signInSenderName (calls, medium)
 - -> src/lib/editor/app-backend-setup.ts::withFirstOrganizer (calls, medium)
+- -> src/lib/editor/auth-advisories.ts::fetchAuthAdvisories (calls, medium)
 - -> src/lib/editor/vapid-keys.ts::generateVapidKeyPair (calls, medium)
+- -> src/lib/public/app-backend-public.ts::appBackendFromPage (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> server/shared/app-backend.ts (imports, medium)
@@ -138,9 +146,7 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 - -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/editor/app-backend-email.ts (imports, medium)
 - -> src/lib/editor/app-backend-setup.ts (imports, medium)
-- -> src/lib/editor/vapid-keys.ts (imports, medium)
-- -> src/lib/utils.ts (imports, medium)
-- …and 2 more — query the graph parts for the full list
+- …and 6 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -177,6 +183,7 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/panels/advanced/__tests__/app-backend-auth-advisories.test.tsx
 - src/components/editor/panels/advanced/__tests__/app-backend-group.test.tsx
 - src/components/editor/panels/advanced/__tests__/app-backend-setup-check.test.tsx
 <!-- AUTO:END test-files -->
