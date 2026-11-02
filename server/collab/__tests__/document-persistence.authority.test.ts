@@ -16,7 +16,7 @@ import {
   persistYDoc,
   resolveSessionAuthority,
 } from "../document-persistence.js";
-import { abortableRpc } from "../../test/abortable-rpc.js";
+import { abortableRpc, type abortableResult } from "../../test/abortable-rpc.js";
 
 const PAGE = "11111111-1111-4111-8111-111111111111";
 
@@ -109,7 +109,7 @@ describe("resolveSessionAuthority", () => {
 });
 
 describe("persistYDoc fencing", () => {
-  const ok = () => vi.fn(abortableRpc(async () => ({ data: true, error: null })));
+  const ok = () => vi.fn<(name: string, args: Record<string, unknown>) => ReturnType<typeof abortableResult>>(abortableRpc(async () => ({ data: true, error: null })));
 
   it("rejects a non-UUID page id", async () => {
     await expect(persistYDoc("x", authorityUpdate({ epoch: 1, schema: CURRENT_YDOC_SCHEMA_VERSION }), 1, readClient({ data: null, error: null }))).rejects.toThrow("Invalid pageId");
