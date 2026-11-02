@@ -81,6 +81,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/shared/__tests__/FocalPointPicker.interaction.test.tsx
 - src/components/editor/shared/__tests__/FocalPointPicker.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

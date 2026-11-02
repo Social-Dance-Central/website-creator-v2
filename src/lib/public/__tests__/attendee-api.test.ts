@@ -40,6 +40,24 @@ describe("attendee api", () => {
     expect(calls.filter((c) => c.url.endsWith("/auth/v1/signup"))).toHaveLength(1);
   });
 
+  it("records the push key the browser subscribed with (schema 9), only when it is a VAPID public key", async () => {
+    const bodies: unknown[] = [];
+    const fetchFn = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      if (href(input).endsWith("/auth/v1/signup")) return json({ access_token: "tok", refresh_token: "r", expires_in: 3600, user: { id: "u1" } });
+      bodies.push(JSON.parse(init?.body as string));
+      return new Response(null, { status: 204 });
+    }) as unknown as typeof fetch;
+    const api = createAttendeeApi(backend, { fetch: fetchFn, storage: memoryStorage(), now: () => 1_000_000 });
+    const key = "B" + "A".repeat(86);
+    const subscription = { endpoint: "https://fcm.googleapis.com/fcm/send/x", keys: { p256dh: "p", auth: "a" } };
+    await api.registerPushSubscription({ ...subscription, pushPublicKey: ` ${key} ` });
+    await api.registerPushSubscription({ ...subscription, pushPublicKey: "not-a-key" });
+    expect(bodies).toEqual([
+      { p_endpoint: subscription.endpoint, p_p256dh: "p", p_auth: "a", p_user_agent: null, p_push_public_key: key },
+      { p_endpoint: subscription.endpoint, p_p256dh: "p", p_auth: "a", p_user_agent: null },
+    ]);
+  });
+
   it("refreshes an expiring session and signs in again when the refresh is refused", async () => {
     const storage = memoryStorage();
     storage.setItem(attendeeSessionKey(backend), JSON.stringify({ accessToken: "old", refreshToken: "r", expiresAt: 10, userId: "u1" }));

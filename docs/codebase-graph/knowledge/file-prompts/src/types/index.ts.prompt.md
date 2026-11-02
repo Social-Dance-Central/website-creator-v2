@@ -126,6 +126,7 @@
 - src/components/editor/panels/__tests__/ContentPanel.a11y.test.tsx
 - src/components/editor/panels/__tests__/ContentPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/ContentPanel.test.tsx
+- src/components/editor/panels/__tests__/DesignPanel.test.tsx
 - src/components/editor/panels/__tests__/EffectsEditor.test.tsx
 - src/components/editor/panels/__tests__/FooterInfoEditor.test.tsx
 - src/components/editor/panels/__tests__/FooterLinksEditor.test.tsx
@@ -133,6 +134,7 @@
 - src/components/editor/panels/__tests__/LanguageSwitcherAppearance.test.tsx
 - src/components/editor/panels/__tests__/LinkEditors.a11y.test.tsx
 - src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx
+- src/components/editor/panels/__tests__/NavbarFootbarEditors.test.tsx
 - src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx
 - src/components/editor/panels/__tests__/PagesPanel.projection.test.ts
 - src/components/editor/panels/__tests__/SEOPanel.a11y.test.tsx
@@ -142,14 +144,20 @@
 - src/components/editor/panels/__tests__/SocialLinksEditor.test.tsx
 - src/components/editor/panels/__tests__/TypographyEditor.test.tsx
 - src/components/editor/panels/advanced/__tests__/app-backend-group.test.tsx
+- src/components/editor/panels/advanced/__tests__/app-backend-setup-check.test.tsx
+- src/components/editor/panels/advanced/__tests__/use-full-page-transfer.test.tsx
 - src/components/editor/panels/notifications/__tests__/Announcements.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.refetch.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.reminders.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.floating-cta.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.page-title.test.tsx
+- src/components/editor/panels/pages/__tests__/use-page-actions.test.tsx
+- src/components/editor/panels/pages/__tests__/use-page-dnd.test.tsx
 - src/components/editor/panels/schedule/__tests__/SchedulePanel.test.tsx
+- src/components/editor/panels/sections/__tests__/section-order.test.ts
 - src/components/editor/panels/sections/__tests__/use-section-detail-fields.test.tsx
+- src/components/editor/panels/sections/__tests__/use-section-list-actions.test.tsx
 - src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx
 - src/components/editor/panels/settings/__tests__/app-settings-groups.test.tsx
 - src/components/editor/section-editors/__tests__/GalleryUploadTile.test.tsx
@@ -169,6 +177,7 @@
 - src/components/public/__tests__/app-chrome-labels.test.tsx
 - src/components/public/__tests__/cta-hero-parity.test.tsx
 - src/components/public/__tests__/cta-parity.test.tsx
+- src/components/public/__tests__/social-icons.test.tsx
 - src/components/public/blog/__tests__/BlogPostCard.test.tsx
 - src/components/public/blog/__tests__/BlogPostCta.test.tsx
 - src/components/public/hero/__tests__/hero-cta-page-link.test.tsx

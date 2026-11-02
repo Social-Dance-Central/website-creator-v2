@@ -198,6 +198,7 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/panels/schedule/__tests__/InstagramExport.test.tsx
 - src/components/editor/section-editors/__tests__/SessionListEditor.test.tsx
 - src/components/public/__tests__/app-chrome-i18n.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.schedule-memo.test.tsx

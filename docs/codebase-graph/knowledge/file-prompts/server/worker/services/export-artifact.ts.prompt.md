@@ -87,7 +87,7 @@ Manifests contain references, not public authorization grants. Reject traversal 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- server/worker/services/__tests__/export-artifact.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

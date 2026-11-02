@@ -110,6 +110,7 @@ target page is overwritten. Don't assume the page Save covers them.
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
+- src/components/editor/panels/advanced/__tests__/use-full-page-transfer.test.tsx
 - src/lib/__tests__/full-page-transfer.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

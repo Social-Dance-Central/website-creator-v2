@@ -86,6 +86,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/__tests__/app-chrome-labels.test.tsx
+- src/components/public/__tests__/social-icons.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

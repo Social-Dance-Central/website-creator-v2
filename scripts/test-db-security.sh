@@ -119,6 +119,18 @@ db_test_app_psql=("${db_test_psql[@]:0:${#db_test_psql[@]}-1}" app_test)
 # Once more after real data exists: one-time steps (schema 6's profile backfill) must not repeat.
 "${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
 "${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/rerun.sql"
+# A re-run that fails partway (an error injected right after 0002, once 0001/0002 have
+# re-created older definitions) must change nothing: setup.sql is ONE transaction.
+if perl -pe 'print "select 1 / 0; -- injected failure (test-db-security.sh)\n" if /^-- \S+ 0003_service_role_grants\.sql/' \
+  "$db_test_repo/supabase-app/setup.sql" | "${db_test_app_psql[@]}" -f - >"$db_test_root/partial-rerun.log" 2>&1; then
+  echo "The setup re-run with an injected failure did not fail." >&2
+  exit 1
+fi
+grep -q "division by zero" "$db_test_root/partial-rerun.log" || {
+  cat "$db_test_root/partial-rerun.log" >&2
+  exit 1
+}
+"${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/partial-rerun.sql"
 
 # Upgrading a live schema-5 project: migrations 0001–0005, existing rows, then today's setup.sql.
 "${db_test_psql[@]}" -c "CREATE DATABASE app_upgrade_test"
@@ -152,4 +164,15 @@ done
 "${db_test_upgrade7_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-7-fixture.sql"
 "${db_test_upgrade7_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
 "${db_test_upgrade7_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-7.sql"
+
+# Upgrading a live schema-8 project: migrations 0001–0008, subscriptions without a push key and a sent reminder, then today's setup.sql.
+"${db_test_psql[@]}" -c "CREATE DATABASE app_upgrade8_test"
+db_test_upgrade8_psql=("${db_test_psql[@]:0:${#db_test_psql[@]}-1}" app_upgrade8_test)
+"${db_test_upgrade8_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/bootstrap.sql"
+for db_test_app_migration in "$db_test_repo"/supabase-app/migrations/000[1-8]_*.sql; do
+  "${db_test_upgrade8_psql[@]}" -f - < "$db_test_app_migration"
+done
+"${db_test_upgrade8_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-8-fixture.sql"
+"${db_test_upgrade8_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
+"${db_test_upgrade8_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-8.sql"
 echo "Database security tests passed (disposable PostgreSQL cluster)."

@@ -97,7 +97,7 @@ background" accordion for `card` and card-grid layouts (hidden for full-width).
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/editor/shared/__tests__/CardBackgroundEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

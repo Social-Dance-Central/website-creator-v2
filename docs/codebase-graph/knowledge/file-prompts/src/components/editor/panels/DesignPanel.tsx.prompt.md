@@ -112,7 +112,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/editor/panels/__tests__/DesignPanel.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No tests cover this file directly. Manual verification: open the editor Design tab and confirm all accordion sections render, sub-editors receive page/storeApi props, and toggling the footer-branding switch updates the page in the store.

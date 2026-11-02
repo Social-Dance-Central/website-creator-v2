@@ -114,6 +114,14 @@ export interface PushSubscriptionRow {
   auth: string;
   failed_count?: number | null;
   user_id?: string;
+  /** The push public key the subscription was made with (schema 9); null/absent = unknown (stored before). */
+  push_public_key?: string | null;
+}
+
+/** One row claim_session_reminders returned: a reminder this server now owns (send at most once). */
+export interface ClaimedReminder {
+  user_id: string;
+  session_id: string;
 }
 
 /** One message to one subscription. */
@@ -128,9 +136,9 @@ export interface SendSummary {
   sent: number;
   failed: number;
   removed: number;
-  /** Sends a push service answered 401/403 (our VAPID credentials refused); never counted per subscription. */
+  /** Subscriptions a push service refused (401/403) that were not pruned as stale (another or a replaced push key); never counted toward pruning. */
   authRejected?: number;
-  /** The fan-out stopped early: only refused credentials, nothing delivered. */
+  /** Our VAPID credentials were refused: the fan-out stopped (or every telling subscription was refused). With `sent === 0`, nothing was delivered. */
   stopped?: boolean;
 }
 

@@ -2,7 +2,7 @@
 -- schema-7 festival project to schema 8 (organizers must sign in with a code).
 DO $$
 BEGIN
-  IF (SELECT max(version) FROM public.app_schema_version) IS DISTINCT FROM 8 THEN
+  IF NOT EXISTS (SELECT 1 FROM public.app_schema_version WHERE version = 8) THEN
     RAISE EXCEPTION 'upgrade did not record schema 8';
   END IF;
   IF (SELECT count(*) FROM public.app_organizers) <> 1 OR (SELECT count(*) FROM public.attendees) <> 1 THEN

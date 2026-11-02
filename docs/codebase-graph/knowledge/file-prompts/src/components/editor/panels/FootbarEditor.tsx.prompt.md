@@ -95,7 +95,7 @@ The two Colours `ColorField`s mirror `color_footer`/`color_footer_text`, shared 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/editor/panels/__tests__/NavbarFootbarEditors.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No dedicated test file. The `footer_*` field mappings this component writes are exercised indirectly by `src/lib/public/__tests__/footer-style.test.ts` (which asserts the value each preset should produce) and `src/components/public/__tests__/FooterSection.test.tsx` (which asserts the renderer consumes those values correctly). Manual verification: open the editor Design tab, expand Footbar, and confirm each control's default matches the pre-Footbar footer look, then confirm changing it visibly updates the public preview.

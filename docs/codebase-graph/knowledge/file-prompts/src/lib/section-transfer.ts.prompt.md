@@ -127,6 +127,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/panels/sections/__tests__/use-section-list-actions.test.tsx
 - src/lib/__tests__/section-transfer.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

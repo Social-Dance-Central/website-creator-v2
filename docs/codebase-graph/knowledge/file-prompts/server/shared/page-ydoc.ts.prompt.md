@@ -171,6 +171,7 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 <!-- AUTO:BEGIN test-files -->
 - server/collab/__tests__/document-persistence.test.ts
 - server/collab/__tests__/projection.test.ts
+- server/shared/__tests__/page-ydoc-structured.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Two-peer tests cover edit-plus-reorder, different translation fields, translated legacy-list reorder plus edit, different stable-id content items, primitive-list edit-plus-delete, independent edits to equal primitive values, deletion of the first equal duplicate concurrent with editing the second, normalized id-less gallery reorder, and different fields in top-level array items.

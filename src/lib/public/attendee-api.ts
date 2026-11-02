@@ -5,7 +5,8 @@
  * Supabase session per browser — no account, no email — kept in localStorage,
  * and the calls the Notifications plugin needs: registering this browser's
  * push subscription (`register_push_subscription`, which re-claims the endpoint
- * after a reinstall) and removing it, and mirroring the attendee's bookmarks for
+ * after a reinstall and, since schema 9, records the push key it was made with) and
+ * removing it, and mirroring the attendee's bookmarks for
  * session reminders (list / add / remove / clear, schema 7). Only endpoints of the browsers' known push
  * services are registered (`isAllowedPushEndpoint`, mirrored by the app server and
  * the schema-6 CHECK). `fetchPublishedAnnouncement` reads one published
@@ -70,7 +71,16 @@ export class AttendeeApiError extends Error {
 export interface PushSubscriptionInput {
   endpoint: string;
   keys: { p256dh: string; auth: string };
+  /**
+   * The site's VAPID public key the browser subscribed with (schema 9). The app server
+   * deletes a subscription the push service refuses when it was made with another key
+   * (after "Regenerate push keys"), instead of blaming its own credentials.
+   */
+  pushPublicKey?: string;
 }
+
+/** A VAPID public key as push_subscriptions.push_public_key stores it: 65 bytes, base64url without padding. */
+const PUSH_PUBLIC_KEY_RE = /^[A-Za-z0-9_-]{87}$/;
 
 interface Deps extends BackendDeps {
   storage?: StorageLike;
@@ -220,6 +230,9 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
           p_p256dh: subscription.keys.p256dh,
           p_auth: subscription.keys.auth,
           p_user_agent: userAgent ? userAgent.slice(0, 512) : null,
+          ...(subscription.pushPublicKey && PUSH_PUBLIC_KEY_RE.test(subscription.pushPublicKey.trim())
+            ? { p_push_public_key: subscription.pushPublicKey.trim() }
+            : {}),
         }),
       });
       if (status < 200 || status >= 300) {
