@@ -43,6 +43,8 @@ import { classifySupabaseKey, isPublicAnonKey, isVapidPublicKey, parseAppBackend
 import { withFirstOrganizer } from "@/lib/editor/app-backend-setup";
 import { SIGN_IN_EMAIL_SMTP, signInCodeEmail, signInSenderName } from "@/lib/editor/app-backend-email";
 import { generateVapidKeyPair, type VapidKeyPair } from "@/lib/editor/vapid-keys";
+import { fetchAuthAdvisories, type AuthAdvisoryId } from "@/lib/editor/auth-advisories";
+import { appBackendFromPage } from "@/lib/public/app-backend-public";
 import type { Page } from "@/types";
 import { PanelNote, panelNoteClass } from "@/components/editor/shared/PanelNote";
 
@@ -367,7 +369,7 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
       </Button>
 
       <PanelEyebrow>{t("Check setup")}</PanelEyebrow>
-      <SetupCheck publishedUrl={page.app_published_url ?? ""} />
+      <SetupCheck publishedUrl={page.app_published_url ?? ""} backend={appBackendFromPage(page)} />
     </div>
   );
 }
@@ -379,7 +381,7 @@ interface CheckItem { id: string; status: CheckStatus; code: string; message: st
 type CheckState =
   | { status: "idle" }
   | { status: "checking" }
-  | { status: "done"; items: CheckItem[] }
+  | { status: "done"; items: CheckItem[]; advisories: AuthAdvisoryId[] }
   | { status: "error"; message: string };
 
 function isCheckItem(value: unknown): value is CheckItem {
@@ -444,6 +446,23 @@ function itemMessage(item: CheckItem): string | null {
     case "http_error": return t("Unexpected answer from the project ({{detail}}).", { detail });
     case "skipped": return t("Waiting on an item above.");
     default: return item.message;
+  }
+}
+
+/** Short title of an auth-settings advisory (SEC-APP-4 / SEC-APP-6). */
+function advisoryLabel(id: AuthAdvisoryId): string {
+  switch (id) {
+    case "signups_off": return t("New sign-ups are turned off");
+    case "anonymous_ip_limit": return t("Venue wifi limit");
+    case "email_abuse": return t("Sign-in email abuse");
+  }
+}
+
+function advisoryMessage(id: AuthAdvisoryId): string {
+  switch (id) {
+    case "signups_off": return t("Allow new users to sign up is off in Supabase. That also refuses anonymous sign-ins, so attendees could not turn notifications on. Turn it back on and use the Before User Created hook in the setup guide instead.");
+    case "anonymous_ip_limit": return t("Supabase allows about 30 anonymous sign-ins per hour from the same network by default. At a venue where everyone shares one wifi, notifications stop turning on after that. Raise Authentication → Rate Limits → Rate limit for anonymous users before the festival.");
+    case "email_abuse": return t("Anyone with the project's public key can ask it to email a sign-in code to any address, using up the email quota and sending mail under the festival's sender name. Lower Authentication → Rate Limits → Rate limit for sending emails, and consider the Before User Created hook in supabase-app/README.md.");
   }
 }
 
@@ -552,7 +571,7 @@ function SignInEmailSetup({ appName }: { appName: string }) {
 }
 
 /** Asks the app at the published app address (above) to check its own setup. */
-function SetupCheck({ publishedUrl }: { publishedUrl: string }) {
+function SetupCheck({ publishedUrl, backend }: { publishedUrl: string; backend: { url: string; anonKey: string } | null }) {
   const [state, setState] = useState<CheckState>({ status: "idle" });
   const parsed = parsePublishedAppUrl(publishedUrl, { allowLocalDev });
   const origin = parsed.ok ? parsed.origin : null;
@@ -560,6 +579,8 @@ function SetupCheck({ publishedUrl }: { publishedUrl: string }) {
   const run = async () => {
     if (!origin) return;
     setState({ status: "checking" });
+    // Guidance read from the project's public auth settings, in parallel with the app's own check.
+    const advisoriesPending = backend ? fetchAuthAdvisories(backend) : Promise.resolve([]);
     try {
       const res = await fetch(`${origin}/api/v1/app-backend/health`, {
         cache: "no-store",
@@ -573,7 +594,7 @@ function SetupCheck({ publishedUrl }: { publishedUrl: string }) {
         setState({ status: "error", message: t("This published site doesn't have the check yet. Publish it again, then retry.") });
         return;
       }
-      setState({ status: "done", items });
+      setState({ status: "done", items, advisories: await advisoriesPending });
     } catch {
       setState({ status: "error", message: t("Couldn't reach the published site. Is it published at this address?") });
     }
@@ -615,6 +636,22 @@ function SetupCheck({ publishedUrl }: { publishedUrl: string }) {
             );
           })}
         </ul>
+      )}
+      {state.status === "done" && state.advisories.length > 0 && (
+        <div className="space-y-1.5" data-testid="auth-advisories">
+          <p className="text-xs font-semibold text-chrome-ink">{t("Before the festival")}</p>
+          <ul className="space-y-1.5" aria-label={t("Advice for the project's sign-in settings")}>
+            {state.advisories.map((id) => (
+              <li key={id} className="flex items-start gap-2 text-xs">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-chrome-warn" aria-label={t("Advice")} />
+                <span>
+                  <span className="font-semibold text-chrome-ink">{advisoryLabel(id)}</span>
+                  <span className="block break-words text-chrome-ink-3">{advisoryMessage(id)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );

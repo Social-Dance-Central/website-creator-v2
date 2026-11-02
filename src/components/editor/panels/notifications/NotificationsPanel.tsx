@@ -53,6 +53,7 @@ import { resolveAppIdentity } from "@shared/app-identity";
 import { pluginSwitchState } from "../advanced/plugins-group";
 import { Compose, History, describeError, Subscribers, forgetLegacyTrustedOrigins, resolveSendTarget, subscribersSummary, useAnnouncements } from "./Announcements";
 import type { Page } from "@/types";
+import { APP_ADDRESS_MAX } from "@/schemas/page";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 const allowLocalDev = import.meta.env.DEV;
@@ -347,6 +348,7 @@ function WristbandAddress({ page, updatePage }: { page: Page; updatePage: (updat
         <Input
           value={draft}
           placeholder="https://social.example.com"
+          maxLength={APP_ADDRESS_MAX}
           onChange={(e) => { change(e.target.value); }}
           onBlur={tidy}
           onKeyDown={(e) => { if (e.key === "Enter") tidy(); }}

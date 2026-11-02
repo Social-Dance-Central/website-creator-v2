@@ -207,10 +207,12 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
     const current = await ensureSession();
     const first = await call(path, { ...init, headers: { Authorization: "Bearer " + current.accessToken, ...init.headers } });
     if (first.status !== 401) return first;
-    // A revoked session: sign in again once and retry.
-    session = null;
-    save(null);
-    const fresh = await ensureSession();
+    // The access token was rejected (typically "JWT expired" from a stale clock or a long-idle tab).
+    // The refresh token usually still works, so renew once (single-flight) and retry. Only a
+    // definite revocation answer from GoTrue (obtainSession) starts over as a new anonymous user;
+    // a refresh hiccup throws a retryable error and keeps the session and its bookmarks.
+    // (If a concurrent call already renewed the session, just retry with its token.)
+    const fresh = session && session.accessToken !== current.accessToken ? session : await obtainSession();
     return call(path, { ...init, headers: { Authorization: "Bearer " + fresh.accessToken, ...init.headers } });
   };
 

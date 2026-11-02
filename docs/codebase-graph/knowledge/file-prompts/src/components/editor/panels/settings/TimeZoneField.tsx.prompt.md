@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/settings/TimeZoneField.tsx",
   "purpose": "Searchable IANA time-zone field (native datalist over Intl.supportedValuesOf) for the festival time zone `app_timezone`.",
   "confidence": "verified",
-  "reviewed_hash": "35ab26cf0653",
+  "reviewed_hash": "505f713b4205",
   "symbols": {
     "browserTimeZone": {
       "purpose": "The browser's resolved IANA zone (placeholder), or ''.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/settings/TimeZoneField.tsx" language="tsx" blast_radius="medium" current_hash="35ab26cf0653" review_status="verified">
+<file_context path="src/components/editor/panels/settings/TimeZoneField.tsx" language="tsx" blast_radius="medium" current_hash="505f713b4205" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,8 +44,10 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/session-reminders.ts::isValidTimeZone (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
+- -> server/shared/session-reminders.ts (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 <!-- AUTO:END depends_on -->

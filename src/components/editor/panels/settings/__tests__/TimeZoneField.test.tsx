@@ -7,7 +7,7 @@ describe("TimeZoneField", () => {
   it("offers every IANA zone and commits only real zone names (or clearing)", () => {
     const onChange = vi.fn();
     const { container } = render(<TimeZoneField value={undefined} onChange={onChange} />);
-    expect(container.querySelectorAll("datalist option").length).toBe(Intl.supportedValuesOf("timeZone").length);
+    expect(container.querySelectorAll("datalist option").length).toBeGreaterThanOrEqual(Intl.supportedValuesOf("timeZone").length);
     expect(screen.getByText(/bookmark reminders are off/)).toBeInTheDocument();
 
     const input = screen.getByLabelText("Festival time zone");
@@ -18,6 +18,23 @@ describe("TimeZoneField", () => {
     expect(onChange).toHaveBeenLastCalledWith("Europe/Madrid");
     fireEvent.change(input, { target: { value: "" } });
     expect(onChange).toHaveBeenLastCalledWith("");
+  });
+
+  it("accepts free text the export validates (UTC, any zone isValidTimeZone knows) and still rejects junk (APP-CONSIST-12)", () => {
+    const onChange = vi.fn();
+    const { container } = render(<TimeZoneField value={undefined} onChange={onChange} />);
+    // "UTC" is not in Intl.supportedValuesOf but is a valid zone for the reminder scheduler.
+    expect(Array.from(container.querySelectorAll("datalist option")).some((o) => o.getAttribute("value") === "UTC")).toBe(true);
+    const input = screen.getByLabelText("Festival time zone");
+    fireEvent.change(input, { target: { value: "UTC" } });
+    expect(onChange).toHaveBeenLastCalledWith("UTC");
+    expect(screen.queryByText(/Pick a time zone from the list/)).not.toBeInTheDocument();
+    fireEvent.change(input, { target: { value: "America/Argentina/Buenos_Aires" } });
+    expect(onChange).toHaveBeenLastCalledWith("America/Argentina/Buenos_Aires");
+    onChange.mockClear();
+    fireEvent.change(input, { target: { value: "Mars/Olympus_Mons" } });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByText(/Pick a time zone from the list/)).toBeInTheDocument();
   });
 
   it("shows the browser's zone as the placeholder", () => {

@@ -146,6 +146,7 @@
 - src/components/public/__tests__/app-chrome-labels.test.tsx
 - src/components/public/hero/__tests__/hero-info-line.test.tsx
 - src/components/public/notifications/__tests__/AppNotifications.test.tsx
+- src/components/public/notifications/__tests__/NotificationPrompt.test.tsx
 - src/components/public/sections/__tests__/BlogSection.test.tsx
 - src/components/public/sections/__tests__/FormSection.behavior.test.tsx
 - src/components/public/sections/__tests__/PricingSection.test.tsx

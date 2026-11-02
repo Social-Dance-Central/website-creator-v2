@@ -108,6 +108,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/panels/advanced/__tests__/app-backend-auth-advisories.test.tsx
 - src/components/editor/panels/advanced/__tests__/app-backend-group.test.tsx
 - src/components/editor/panels/advanced/__tests__/app-backend-setup-check.test.tsx
 - src/components/editor/shared/__tests__/PanelList.test.tsx

@@ -6,7 +6,7 @@
   "path": "src/components/public/AppInstallBanner.tsx",
   "purpose": "Install banner (App mode setting, Admin → App mode, on by default): phone-only bottom card inviting visitors to add the app to the home screen.",
   "confidence": "verified",
-  "reviewed_hash": "e21cd89af6b2",
+  "reviewed_hash": "117dabd93718",
   "symbols": {
     "AppInstallBanner": {
       "purpose": "Render the install card after mount: Android once beforeinstallprompt is captured, iOS after 2.5s; Not now snoozes 14 days.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppInstallBanner.tsx" language="tsx" blast_radius="medium" current_hash="e21cd89af6b2" review_status="verified">
+<file_context path="src/components/public/AppInstallBanner.tsx" language="tsx" blast_radius="medium" current_hash="117dabd93718" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,11 +47,13 @@ Mounted by PageChrome when app mode is on and its Install banner setting (app_in
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
+- -> src/lib/public/install-banner-state.ts::setInstallBannerShowing (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/lib/public/ui-strings.ts::tf (calls, medium)
 - -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- -> src/lib/public/install-banner-state.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/lib/storage.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -60,9 +62,7 @@ Mounted by PageChrome when app mode is on and its Install banner setting (app_in
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/notifications/NotificationPrompt.tsx::installBannerShowing (calls, medium)
 - <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
-- <- src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
 - <- src/components/public/PageChrome.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -91,6 +91,7 @@ Mounted by PageChrome when app mode is on and its Install banner setting (app_in
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/__tests__/AppInstallBanner.test.tsx
+- src/components/public/notifications/__tests__/NotificationPrompt.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 __tests__/AppInstallBanner.test.tsx: platform detection, Android prompt flow, pre-React captured event, iOS delayed steps, Not now snooze, desktop never.

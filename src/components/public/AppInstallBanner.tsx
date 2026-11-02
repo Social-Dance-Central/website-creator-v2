@@ -16,6 +16,7 @@ import { Share, X } from "lucide-react";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { t, tf } from "@/lib/public/ui-strings";
 import { readStorageString, writeStorageString } from "@/lib/storage";
+import { setInstallBannerShowing } from "@/lib/public/install-banner-state";
 
 export const INSTALL_BANNER_DISMISSED_KEY = "app-install-banner-dismissed";
 const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
@@ -101,7 +102,14 @@ export function AppInstallBanner({ appName, iconUrl = "/app-icons/icon-192.png" 
     };
   }, []);
 
-  if (!visible || !platform) return null;
+  const showing = visible && platform !== null;
+  // Tell the notification prompt (same bottom edge) whether the card is really on screen.
+  useEffect(() => {
+    setInstallBannerShowing(showing);
+    return () => { setInstallBannerShowing(false); };
+  }, [showing]);
+
+  if (!showing) return null;
 
   const dismiss = () => {
     setVisible(false);
