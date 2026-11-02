@@ -106,6 +106,7 @@
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/EditorLayout.test.tsx
 - src/components/editor/__tests__/EditorRecovery.test.tsx
+- src/components/editor/__tests__/LivePreview.author-scripts.test.tsx
 - src/components/editor/__tests__/LivePreview.test.tsx
 - src/components/editor/section-editors/__tests__/AppSectionEditors.test.tsx
 - src/hooks/editor/__tests__/use-keyboard-shortcuts.test.ts

@@ -4,12 +4,13 @@
  * renders PublicLanding / SectionPagePreview inside PreviewIframe.
  */
 
-import { useState, useRef, useCallback, useEffect, useLayoutEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/query-client";
 import { editorQueryKey } from "@/lib/editor/server-state";
 import { fetchBlogPosts } from "@/lib/supabase/queries";
 import { BlogPostsProvider } from "@/components/public/blog/BlogPostsContext";
+import { AuthorScriptsProvider, type AuthorScriptsPolicy } from "@/components/public/AuthorScriptsContext";
 import { PublicLanding } from "@/components/public/PublicLanding";
 import { SectionPagePreview } from "@/components/public/SectionPagePreview";
 import { PreviewIframe } from "@/components/editor/PreviewIframe";
@@ -92,6 +93,21 @@ export function LivePreview({
   const previewSizeLabel = t(SIZE_LABEL[previewSize]);
   const appModeLabel = t("App mode — phone preview only");
   const previewFontsHref = googleFontsHref(themeFontsToLoad(page?.font_heading, page?.font_body));
+  // SECURITY (R3-H1): the preview iframe is same-origin with the editor (React
+  // portals into it), so page-author Script/Shortcode code must never run here —
+  // it would act with the session of whoever opens the page. The policy is inert
+  // by default; this only supplies the placeholder's translated copy.
+  const authorScripts = useMemo<AuthorScriptsPolicy>(() => ({
+    run: false,
+    labels: {
+      title: t("Custom code is paused here"),
+      description: t("For security, scripts in this block never run inside the editor. They run on the published site."),
+      showSandbox: t("Preview in a sandbox"),
+      hideSandbox: t("Hide sandbox preview"),
+      sandboxNote: t("Sandboxed preview: the code runs isolated from the editor, so widgets that need cookies or storage may not load here."),
+      sandboxFrameTitle: t("Sandboxed script preview"),
+    },
+  }), [t]);
 
   // Address shown in the preview's browser-chrome bar (mirrors the mock).
   const previewPath = previewSlug
@@ -274,35 +290,37 @@ export function LivePreview({
                   published site injects the same stylesheet via useThemeFonts, which
                   is disabled in preview so it can't touch the editor's <head>). */}
               {previewFontsHref && <link rel="stylesheet" href={previewFontsHref} data-preview-fonts />}
-              <BlogPostsProvider value={blogPosts}>
-                {blogLoadFailed && <p role="status">{t("Could not load blog posts. Please refresh to try again.")}</p>}
-                {previewSlug ? (
-                  <SectionPagePreview
-                    page={page}
-                    slug={previewSlug}
-                    isPreview={true}
-                    previewLanguage={previewLanguage}
-                    onPreviewLanguageChange={setPreviewLanguage}
-                    onPreviewNavigate={setPreviewSlug}
-                    onSectionClick={onSectionClick ? handleSectionClick : undefined}
-                    onAddSectionAfter={onAddSectionAfter}
-                    onCardSpanChange={onCardSpanChange}
-                    onBlogNavigate={handleBlogNavigate}
-                  />
-                ) : (
-                  <PublicLanding
-                    page={page}
-                    isPreview={true}
-                    previewLanguage={previewLanguage}
-                    onPreviewLanguageChange={setPreviewLanguage}
-                    onPreviewNavigate={setPreviewSlug}
-                    onSectionClick={onSectionClick ? handleSectionClick : undefined}
-                    onAddSectionAfter={onAddSectionAfter}
-                    onCardSpanChange={onCardSpanChange}
-                    onBlogNavigate={handleBlogNavigate}
-                  />
-                )}
-              </BlogPostsProvider>
+              <AuthorScriptsProvider value={authorScripts}>
+                <BlogPostsProvider value={blogPosts}>
+                  {blogLoadFailed && <p role="status">{t("Could not load blog posts. Please refresh to try again.")}</p>}
+                  {previewSlug ? (
+                    <SectionPagePreview
+                      page={page}
+                      slug={previewSlug}
+                      isPreview={true}
+                      previewLanguage={previewLanguage}
+                      onPreviewLanguageChange={setPreviewLanguage}
+                      onPreviewNavigate={setPreviewSlug}
+                      onSectionClick={onSectionClick ? handleSectionClick : undefined}
+                      onAddSectionAfter={onAddSectionAfter}
+                      onCardSpanChange={onCardSpanChange}
+                      onBlogNavigate={handleBlogNavigate}
+                    />
+                  ) : (
+                    <PublicLanding
+                      page={page}
+                      isPreview={true}
+                      previewLanguage={previewLanguage}
+                      onPreviewLanguageChange={setPreviewLanguage}
+                      onPreviewNavigate={setPreviewSlug}
+                      onSectionClick={onSectionClick ? handleSectionClick : undefined}
+                      onAddSectionAfter={onAddSectionAfter}
+                      onCardSpanChange={onCardSpanChange}
+                      onBlogNavigate={handleBlogNavigate}
+                    />
+                  )}
+                </BlogPostsProvider>
+              </AuthorScriptsProvider>
             </div>
           </PreviewIframe>
           </div>

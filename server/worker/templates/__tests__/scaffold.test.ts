@@ -1339,6 +1339,25 @@ describe("generateAppTsx", () => {
     const tsx = generateAppTsx({ page_transition: "none" }, false);
     expect(tsx).toContain("<PageTransition durationMs={0}>");
   });
+
+  // R3-H1: author Script/Shortcode code is inert unless an ancestor opts in. The
+  // exported site is the one place that does, so every exported route must sit
+  // inside the RUN provider or published Script blocks would silently stop running.
+  it.each([
+    ["plain", false, false],
+    ["blog", true, false],
+    ["app with /manage", true, true],
+  ])("wraps every route of the %s export in the RUN author-scripts provider", (_label, hasBlog, hasManage) => {
+    const tsx = generateAppTsx({}, hasBlog, hasManage);
+    expect(tsx).toContain(
+      'import { AuthorScriptsProvider, RUN_AUTHOR_SCRIPTS } from "@/components/public/AuthorScriptsContext";',
+    );
+    const open = tsx.indexOf("<AuthorScriptsProvider value={RUN_AUTHOR_SCRIPTS}>");
+    const close = tsx.indexOf("</AuthorScriptsProvider>");
+    expect(open).toBeGreaterThan(-1);
+    expect(open).toBeLessThan(tsx.indexOf("<Routes>"));
+    expect(close).toBeGreaterThan(tsx.indexOf("</Routes>"));
+  });
 });
 
 // ── canonicalHostFromUrl ──────────────────────────────────────────────────────

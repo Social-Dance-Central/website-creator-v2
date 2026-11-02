@@ -1362,6 +1362,7 @@ import SectionPage from "@/pages/SectionPage";
 import NotFound from "@/pages/NotFound";
 ${hasManage ? 'import Manage from "@/pages/Manage";\n' : ""}import { ScrollManager } from "@/components/public/ScrollManager";
 import { SiteNavigateProvider } from "@/components/public/SiteNavigateContext";
+import { AuthorScriptsProvider, RUN_AUTHOR_SCRIPTS } from "@/components/public/AuthorScriptsContext";
 import { BlogPostsProvider } from "@/components/public/blog/BlogPostsContext";
 import { blogPosts } from "@/data/blogData";
 import { PageTransition } from "@/components/public/PageTransition";
@@ -1471,23 +1472,28 @@ function App() {
   // section links navigate WITHOUT a full document reload (no blank-page flash).
   // Inert during prerender (StaticRouter) — it's only invoked on a real click.
   const navigate = useNavigate();
+  // The exported site is the ONLY place page-author Script/Shortcode JavaScript
+  // runs: it has its own origin. Every other render of these components (editor
+  // preview, editor-hosted routes) is inert by default (re-audit R3-H1).
   return (
     <ErrorBoundary>
-      <SiteNavigateProvider value={navigate}>
-        <BlogPostsProvider value={blogPosts}>
-          <ScrollManager />
-          <PageTransition durationMs={${transitionMs}}>
-            <Routes>
-              <Route path="/" element={<Index />} />
+      <AuthorScriptsProvider value={RUN_AUTHOR_SCRIPTS}>
+        <SiteNavigateProvider value={navigate}>
+          <BlogPostsProvider value={blogPosts}>
+            <ScrollManager />
+            <PageTransition durationMs={${transitionMs}}>
+              <Routes>
+                <Route path="/" element={<Index />} />
   ${hasManage ? '            <Route path="/manage" element={<Manage />} />' : ""}
-              <Route path="/:slug" element={<SectionPage />} />
+                <Route path="/:slug" element={<SectionPage />} />
   ${hasBlog ? '            <Route path="/blog" element={<Blog />} />\n            <Route path="/blog/:slug" element={<BlogPost />} />' : ""}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </PageTransition>
-          <Toaster />
-        </BlogPostsProvider>
-      </SiteNavigateProvider>
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </PageTransition>
+            <Toaster />
+          </BlogPostsProvider>
+        </SiteNavigateProvider>
+      </AuthorScriptsProvider>
     </ErrorBoundary>
   );
 }
