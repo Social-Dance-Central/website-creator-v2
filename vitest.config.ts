@@ -46,14 +46,14 @@ export default defineConfig({
         "server/worker/templates/server/**",
         "server/worker/templates/prerender.mjs",
       ],
-      // Global lines floor — fails `test:coverage` (and therefore CI) on
-      // regression. Measured 85.87% on 2026-10-31 (it was 85.12% before the
-      // schedule-canvas / attendee-api / editor tests of audit PR 0.6), so the
-      // floor sits under 1pt of headroom: do not let it be lowered, and raise it
-      // as coverage grows. Lines only (not per-file):
-      // src/** still includes some untested client files, so a per-file floor
-      // would fail immediately.
-      thresholds: { lines: 85 },
+      // Global floors — fail `test:coverage` (and therefore CI) on regression.
+      // Measured 91.26% lines / 82.46% branches on 2026-11-02 after the Wave 6
+      // coverage PR (#652; the server.js template modules are excluded above
+      // because the runtime harness exercises them from a temp copy v8 can't
+      // attribute). Floors sit ~2pts under the measurement: never lower them,
+      // raise them as coverage grows. Global only (not per-file): src/** still
+      // includes some untested client files, so a per-file floor would fail.
+      thresholds: { lines: 89, branches: 80 },
     },
     // server-dist holds tsc-compiled copies of the server tests (tsc -b emits
     // them during typecheck/build); exclude it or every server test runs twice.

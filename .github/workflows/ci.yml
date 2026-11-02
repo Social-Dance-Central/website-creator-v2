@@ -196,7 +196,7 @@ jobs:
           if-no-files-found: error
 
   # Merge the sharded blobs and enforce the coverage threshold (vitest.config.ts
-  # thresholds.lines: 85) once, over the full suite, on main/prod pushes.
+  # thresholds: lines 89, branches 80) once, over the full suite, on main/prod pushes.
   # COST POLICY: main/prod push only (see banner comment above). Do not remove.
   coverage:
     if: github.event_name == 'push'
