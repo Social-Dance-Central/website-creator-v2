@@ -9,7 +9,7 @@
  * Editor-only.
  */
 import { wrapText } from "@/lib/public/schedule-canvas";
-import { sessionPlace, sessionTime, type PublicScheduleSession } from "@/lib/public/schedule";
+import { blockTime, sessionPlace, sessionTime, type PublicScheduleSession } from "@/lib/public/schedule";
 import type { PlannedBlock, PlannedCell, PlannedRow } from "@/lib/public/schedule-plan";
 import {
   ARTISTS_FONT,
@@ -219,8 +219,63 @@ function timeMarks(input: PosterInput, k: Metrics, block: PlannedBlock, rows: Ro
   return sorted.map(([start, y], i) => ({ y, h: (sorted[i + 1]?.[1] ?? height) - y, lines: wrap(start) }));
 }
 
+/** A per-scale, per-input cache keyed by a plan object (a block or a row). */
+type ScaleCache<K extends object, V> = WeakMap<Metrics, WeakMap<PosterInput, WeakMap<K, V>>>;
+
+/** The (scale, input) level of a {@link ScaleCache}, created on first use. */
+function cacheFor<K extends object, V>(cache: ScaleCache<K, V>, k: Metrics, input: PosterInput): WeakMap<K, V> {
+  let perInput = cache.get(k);
+  if (!perInput) cache.set(k, perInput = new WeakMap());
+  let perKey = perInput.get(input);
+  if (!perKey) perInput.set(input, perKey = new WeakMap());
+  return perKey;
+}
+
 /** Plans per scale, input and block: a block's plan depends on nothing else, so one is computed once per scale. */
-const blockPlanCache = new WeakMap<Metrics, WeakMap<PosterInput, WeakMap<PlannedBlock, BlockPlan>>>();
+const blockPlanCache: ScaleCache<PlannedBlock, BlockPlan> = new WeakMap();
+/**
+ * Row plans per scale, input and row: a row always belongs to one block (one set of columns),
+ * so the parts a split block is tried in reuse its rows' wrapped text instead of re-wrapping.
+ */
+const rowPlanCache: ScaleCache<PlannedRow, RowPlan> = new WeakMap();
+
+/** {@link planRow}, cached per (scale, input, row). */
+function cachedRow(input: PosterInput, k: Metrics, row: PlannedRow, columns: number[]): RowPlan {
+  const rows = cacheFor(rowPlanCache, k, input);
+  let plan = rows.get(row);
+  if (!plan) rows.set(row, plan = planRow(input, k, row, columns));
+  return plan;
+}
+
+/** A row re-based as the first row of a block part: no rise into a row above, no chained-row gap. Memoised per row. */
+const rebasedRows = new WeakMap<PlannedRow, PlannedRow>();
+/** Block parts per block, keyed "from:to": the same part object every time, so its plan is cached like a block's. */
+const blockParts = new WeakMap<PlannedBlock, Map<string, PlannedBlock>>();
+
+/**
+ * Rows `[from, to)` of a block as a block of their own, for a block too tall for one page.
+ * The part keeps the block's columns and track headers (repeated on a continuation page)
+ * and stays a per-start timeline; its first row is re-based (no rise, no chained gap) and
+ * its time is its own span. The whole block is returned unchanged.
+ */
+export function blockPart(block: PlannedBlock, from: number, to: number): PlannedBlock {
+  if (from <= 0 && to >= block.rows.length) return block;
+  let parts = blockParts.get(block);
+  if (!parts) blockParts.set(block, parts = new Map<string, PlannedBlock>());
+  const key = `${String(from)}:${String(to)}`;
+  const cached = parts.get(key);
+  if (cached) return cached;
+  const rows = block.rows.slice(from, to).map((row, i) => {
+    if (i > 0) return row;
+    let rebased = rebasedRows.get(row);
+    if (!rebased) rebasedRows.set(row, rebased = { ...row, riseMinutes: 0, chained: false });
+    return rebased;
+  });
+  const time = blockTime(rows.map((row) => ({ start: row.start, items: row.cells.map((cell) => cell.session) })));
+  const part: PlannedBlock = { ...block, key: `${block.key}#${String(from)}`, rows, time, single: false };
+  parts.set(key, part);
+  return part;
+}
 
 /**
  * Lay out one block: the rows stacked — a chained row rising into the one above by
@@ -233,10 +288,7 @@ const blockPlanCache = new WeakMap<Metrics, WeakMap<PosterInput, WeakMap<Planned
  * once more, and none of them may mutate it.
  */
 export function planBlock(input: PosterInput, k: Metrics, block: PlannedBlock): BlockPlan {
-  let perInput = blockPlanCache.get(k);
-  if (!perInput) blockPlanCache.set(k, perInput = new WeakMap());
-  let perBlock = perInput.get(input);
-  if (!perBlock) perInput.set(input, perBlock = new WeakMap());
+  const perBlock = cacheFor(blockPlanCache, k, input);
   const cached = perBlock.get(block);
   if (cached) return cached;
   const { timeW, pad } = spacing(k, input);
@@ -245,7 +297,7 @@ export function planBlock(input: PosterInput, k: Metrics, block: PlannedBlock): 
   let y = 0;
   block.rows.forEach((row) => {
     const rise = k.m(row.riseMinutes * STAGGER_PX_PER_MINUTE);
-    const plan = planRow(input, k, row, block.columns);
+    const plan = cachedRow(input, k, row, block.columns);
     y -= rise;
     rows.push({ ...plan, y });
     y += plan.height;
@@ -271,19 +323,61 @@ function blocksHeight(input: PosterInput, k: Metrics, items: PosterItem[]): numb
   return items.reduce((h, item, j) => h + (j > 0 ? rowGap : 0) + headersHeight(input, k, item) + planBlock(input, k, item.block).height, 0);
 }
 
-/** Greedy pagination at scale `k.s`: as many rows per page as fit under the header (always at least one). */
+/** Rows `[from, to)` of an item: its band only on the first part; the block's track headers on every part. */
+function itemPart(item: PosterItem, from: number, to: number): PosterItem {
+  const block = blockPart(item.block, from, to);
+  return from === 0 ? { ...item, block } : { block };
+}
+
+/**
+ * Greedy pagination at scale `k.s`: as many blocks per page as fit under the header. A
+ * block that does not fit the rest of the page moves whole to the next one; a block
+ * taller than a whole page is split at row boundaries — the rest of the current page
+ * filled with its first rows, then as many rows per page as fit (see {@link blockPart}).
+ * Only a single row taller than a page can still overflow (it gets a page of its own;
+ * the fit search shrinks the scale before that happens).
+ */
 export function paginate(input: PosterInput, k: Metrics, items: PosterItem[], avail: number): PosterItem[][] {
   const pages: PosterItem[][] = [];
   let current: PosterItem[] = [];
+  const fits = (page: PosterItem[]) => blocksHeight(input, k, page) <= avail;
   for (const item of items) {
     const trial = [...current, item];
-    if (current.length > 0 && blocksHeight(input, k, trial) > avail) {
+    if (fits(trial)) {
+      current = trial;
+      continue;
+    }
+    if (current.length > 0 && fits([item])) {
       pages.push(current);
       current = [item];
-    } else {
-      current = trial;
+      continue;
+    }
+    const n = item.block.rows.length;
+    let from = 0;
+    while (from < n) {
+      let to = from;
+      while (to < n && fits([...current, itemPart(item, from, to + 1)])) to++;
+      if (to === from) {
+        if (current.length > 0) {
+          pages.push(current);
+          current = [];
+          continue;
+        }
+        to = from + 1;
+      }
+      current = [...current, itemPart(item, from, to)];
+      from = to;
+      if (from < n) {
+        pages.push(current);
+        current = [];
+      }
     }
   }
   if (current.length > 0 || pages.length === 0) pages.push(current);
   return pages;
+}
+
+/** True when some page's table is taller than the space under its header. */
+export function overflows(input: PosterInput, k: Metrics, pages: PosterItem[][], avail: number): boolean {
+  return pages.some((page) => blocksHeight(input, k, page) > avail);
 }

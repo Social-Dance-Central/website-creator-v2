@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/schedule-poster/fit.ts",
-  "purpose": "layoutDayPoster: lays one day out as exactly width x height poster page(s) - one page at the largest scale in [MIN_SCALE, 1] that fits, else the fewest pages at the floor regrown to the largest common scale (12-step binary search) - and composes each page. Pure (injected measurer). Editor-only.",
+  "purpose": "layoutDayPoster: lays one day out as exactly width x height poster page(s) - one page at the largest scale in [MIN_SCALE, 1] that fits, else the fewest pages at the floor regrown to the largest common scale (12-step binary search); a scale fits only when no page's table overflows the space under its header (tall blocks are split by paginate) - and composes each page. Pure (injected measurer). Editor-only.",
   "confidence": "verified",
-  "reviewed_hash": "d2d47cf53ec8",
+  "reviewed_hash": "935a5305dd7d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-poster/fit.ts" language="ts" blast_radius="medium" current_hash="d2d47cf53ec8" review_status="verified">
+<file_context path="src/lib/editor/schedule-poster/fit.ts" language="ts" blast_radius="medium" current_hash="935a5305dd7d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,6 +29,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/editor/schedule-poster/layout.ts::overflows (calls, medium)
 - -> src/lib/editor/schedule-poster/layout.ts::paginate (calls, medium)
 - -> src/lib/editor/schedule-poster/model.ts::dayItems (calls, medium)
 - -> src/lib/editor/schedule-poster/model.ts::lay (calls, medium)
@@ -61,6 +62,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- A scale "fits" only when the page count is ≤ the floor's AND no page overflows (`overflows`); before the 2026-11-02 re-audit (R3-H2) a one-block day kept count 1 = floor and was painted at scale 1 up to ~2x past the canvas. If even the floor overflows (only a single row taller than a page can), the floor scale is used.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

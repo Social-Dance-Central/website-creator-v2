@@ -36,7 +36,9 @@
  * scale factor and binary-searches the largest scale (≤ 1, ≥ MIN_SCALE — the
  * readability floor) at which everything fits on one image. If it still does not
  * fit at the floor, the day is split into pages ("FRIDAY 1/2", "2/2", …) in the
- * same style, packed greedily at one common scale. Text never shrinks below
+ * same style, packed greedily at one common scale. A block taller than a whole
+ * page (a long chained staggered day) is split at row boundaries; the continuation
+ * repeats its track headers and starts its own time column. Text never shrinks below
  * the floor and nothing is drawn outside the canvas (long titles, artists and
  * places are clamped to a few lines with an ellipsis).
  *

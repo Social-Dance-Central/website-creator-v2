@@ -87,8 +87,8 @@ export default function TeamsSection({ schedule, showSessions }: TeamsSectionPro
               {sessions.length > 0 && (
                 <ul className="mt-5 w-full space-y-2 text-left">
                   {sessions.map((s) => (
-                    <li key={s.id} className="rounded-xl border border-white/10 bg-background/70 px-4 py-3 backdrop-blur-sm">
-                      <p className="font-semibold text-white">{s.title}</p>
+                    <li key={s.id} className="rounded-xl border border-foreground/10 bg-background/70 px-4 py-3 backdrop-blur-sm">
+                      <p className="font-semibold text-foreground">{s.title}</p>
                       <p className="text-sm text-muted-foreground">
                         {[s.artists, [sessionDayLabel(s, schedule), sessionTime(s)].filter(Boolean).join(" "), sessionPlace(s, schedule)]
                           .filter(Boolean)

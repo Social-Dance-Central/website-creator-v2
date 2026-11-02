@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/TeamsSection.tsx",
   "purpose": "Public festival Teams section: one card per team of the page's schedule (artwork, emblem — pulsing only with team glow —, wordmark or name, tagline, optional session list).",
   "confidence": "heuristic",
-  "reviewed_hash": "b7dfd558651f",
+  "reviewed_hash": "55ee798ab2c7",
   "symbols": {
     "TeamsSection": {
       "purpose": "Render team cards from the page's schedule; showSessions lists each team's sessions (day, time, place).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/TeamsSection.tsx" language="tsx" blast_radius="medium" current_hash="b7dfd558651f" review_status="verified">
+<file_context path="src/components/public/sections/TeamsSection.tsx" language="tsx" blast_radius="medium" current_hash="55ee798ab2c7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

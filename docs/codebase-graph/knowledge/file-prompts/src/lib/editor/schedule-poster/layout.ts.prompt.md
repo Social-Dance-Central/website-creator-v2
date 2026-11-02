@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/schedule-poster/layout.ts",
-  "purpose": "Poster layout engine: spacing at a scale, wrapping + clamping a session cell (planCell), a table row (planRow), the time column's segments (timeMarks), a whole block (planBlock, cached per scale/input/block so pagination trials and painting never re-wrap - ARCH-SCHED-16) and greedy pagination under the header (paginate). Pure. Editor-only.",
+  "purpose": "Poster layout engine: spacing at a scale, wrapping + clamping a session cell (planCell), a table row (planRow), the time column's segments (timeMarks), a whole block (planBlock, cached per scale/input/block, rows cached per scale/input/row, so pagination trials and painting never re-wrap), block parts for a block taller than a page (blockPart: rows [from,to), first row re-based, track headers repeated) and greedy pagination under the header that splits such a block at row boundaries (paginate) plus the overflow check the fit search uses (overflows). Pure. Editor-only.",
   "confidence": "verified",
-  "reviewed_hash": "5c84b9c40e3f",
+  "reviewed_hash": "090f77098e3d",
   "symbols": {
     "blocksHeight": {
       "purpose": "Height of a page's blocks at scale k.s (headers, block heights, row gaps).",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-poster/layout.ts" language="ts" blast_radius="medium" current_hash="5c84b9c40e3f" review_status="verified">
+<file_context path="src/lib/editor/schedule-poster/layout.ts" language="ts" blast_radius="medium" current_hash="090f77098e3d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,10 +55,15 @@
 - [fn] planCell — Wrap and clamp one session's content cell (title <=4 lines, artists <=2, own time 1, meta 1) and place its pill: aside in a wide cell, under the text in a narrow one. [verified]
 - [fn] planRow — Plan one table row at a scale on its block's columns; the row is as tall as its tallest cell plus its edges. [verified]
 - [fn] timeMarks — The time column's segments. [docstring]
+- [fn] cacheFor — The (scale, input) level of a {@link ScaleCache}, created on first use. [docstring]
+- [fn] cachedRow — {@link planRow}, cached per (scale, input, row). [docstring]
+- [fn] blockPart (exported) — Rows `[from, to)` of a block as a block of their own, for a block too tall for one page. [docstring]
 - [fn] planBlock (exported) — Lay out one block: the rows stacked — a chained row rising into the one above by their time overlap, so in every room the two cards sit their break apart — and the time column's segments beside them. [docstring]
 - [fn] headersHeight — Height of one item's band and track headers (with their gaps) at scale `k.s`. [docstring]
 - [fn] blocksHeight — Height of a page's blocks at scale k.s (headers, block heights, row gaps). [verified]
-- [fn] paginate (exported) — Greedy pagination at scale `k.s`: as many rows per page as fit under the header (always at least one). [docstring]
+- [fn] itemPart — Rows `[from, to)` of an item: its band only on the first part; the block's track headers on every part. [docstring]
+- [fn] paginate (exported) — Greedy pagination at scale `k.s`: as many blocks per page as fit under the header. [docstring]
+- [fn] overflows (exported) — True when some page's table is taller than the space under its header. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -80,6 +85,7 @@
 - -> src/lib/editor/schedule-poster/time-column.ts::timeColumnWidth (calls, medium)
 - -> src/lib/editor/schedule-poster/time-column.ts::timeLines (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::wrapText (calls, medium)
+- -> src/lib/public/schedule.ts::blockTime (calls, medium)
 - -> src/lib/public/schedule.ts::sessionPlace (calls, medium)
 - -> src/lib/public/schedule.ts::sessionTime (calls, medium)
 - -> src/lib/editor/schedule-poster/model.ts (imports, medium)
@@ -108,6 +114,9 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `paginate` never leaves a page taller than `avail` unless one single ROW is taller than the page: a block that fits a fresh page moves whole (unchanged behaviour); a taller one (a long chained staggered day — `groupBlocks` has no length limit) is split at row boundaries via `blockPart`. Its band goes on the first part only; its track headers repeat on every part.
+- `blockPart` objects are memoised per (block, from, to) and the re-based first row per row, so `planBlock`'s identity cache still hits across scales and pagination trials; never mutate a cached plan.
+- Test invariant (schedule-poster.test.ts, seeded generator): no painted rect/text below the footer limit or outside the canvas, every session painted exactly once, for staggered/chained/synchronized/mixed days in stock, rows and max-size layouts.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
