@@ -110,6 +110,29 @@ describe("planScheduleDay: the grid shared by the app and the poster", () => {
     expect(fri.blocks.slice(1).every((b) => b.tracks === undefined)).toBe(true);
   });
 
+  it("draws the track headers again where the tracks or the columns change between consecutive track blocks", () => {
+    const plan = planScheduleDay(day([
+      { id: "a", start: "10:00", end: "11:00", roomId: "r1", track: "Bachata" },
+      { id: "b", start: "10:00", end: "11:00", roomId: "r2", track: "Kizomba" },
+      // Same tracks on the same columns: the headers above still apply.
+      { id: "c", start: "11:00", end: "12:00", roomId: "r1", track: "Bachata" },
+      { id: "d", start: "11:00", end: "12:00", roomId: "r2", track: "Kizomba" },
+      // Other tracks on three columns: new headers, column 3 included.
+      { id: "e", start: "12:00", end: "13:00", roomId: "r1", track: "Competition" },
+      { id: "f", start: "12:00", end: "13:00", roomId: "r2", track: "Zouk" },
+      { id: "g", start: "12:00", end: "13:00", roomId: "r3", track: "Salsa" },
+      // Same labels, but on two columns only: the header bar changes shape, so it is drawn again.
+      { id: "h", start: "13:00", end: "14:00", roomId: "r1", track: "Competition" },
+      { id: "i", start: "13:00", end: "14:00", roomId: "r2", track: "Zouk" },
+    ], 3), "d", APP);
+    expect(plan.blocks.map((b) => b.tracks)).toEqual([
+      ["Bachata", "Kizomba"],
+      undefined,
+      ["Competition", "Zouk", "Salsa"],
+      ["Competition", "Zouk"],
+    ]);
+  });
+
   it("colours cells by category, else the site's primary colour", () => {
     const plan = planScheduleDay(day([
       { id: "a", start: "10:00", categoryId: "ws" },

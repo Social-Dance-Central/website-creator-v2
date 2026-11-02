@@ -19,6 +19,7 @@
 <!-- AUTO:BEGIN covers -->
 - src/lib/editor/poster-layout.ts
 - src/lib/editor/schedule-poster.ts
+- src/lib/editor/schedule-poster/paint.ts
 - src/lib/public/schedule-canvas.ts
 - src/lib/public/schedule.ts
 <!-- AUTO:END covers -->

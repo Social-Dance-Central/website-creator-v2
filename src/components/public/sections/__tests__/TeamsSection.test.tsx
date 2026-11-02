@@ -76,6 +76,18 @@ describe("TeamsSection", () => {
     }
   });
 
+  it("writes a team's session rows in the theme's ink on the theme's surface, readable on a light theme too", () => {
+    render(<TeamsSection schedule={schedule} showSessions />);
+    const card = document.querySelector('[data-team="pir"]') as HTMLElement;
+    for (const row of within(card).getAllByRole("listitem")) {
+      expect(row).toHaveClass("bg-background/70");
+      expect(row.className).not.toMatch(/\b(text|border)-white/);
+      const title = row.firstElementChild as HTMLElement;
+      expect(title).toHaveClass("text-foreground");
+      expect(title.className).not.toMatch(/\btext-white\b/);
+    }
+  });
+
   it("renders an empty state without teams", () => {
     render(<TeamsSection schedule={toSchedule({})} showSessions />);
     expect(screen.getByText("No teams added yet")).toBeInTheDocument();
