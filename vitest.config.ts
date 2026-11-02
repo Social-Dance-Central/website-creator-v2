@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { coverageConfigDefaults, defineConfig } from "vitest/config";
 import path from "path";
 
 export default defineConfig({
@@ -32,6 +32,20 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**", "server/**"],
+      // Template assets that run OUTSIDE the vitest process, so v8 can never attribute
+      // their hits and they would read as 0% while being well tested:
+      //   • server/worker/templates/server/*.mjs are fragments concatenated (as text) into the
+      //     exported site's single server.js; their tests evaluate that assembled string with
+      //     `new Function`, or import a temp-dir copy of it (express-server.runtime.test.ts,
+      //     app-backend-health.test.ts, wristband-profile.test.ts, server-template.test.ts).
+      //   • server/worker/templates/prerender.mjs is a build-time program executed in a child
+      //     process inside a generated project (generated-project.test.ts, prerender-traversal.test.ts).
+      // They are covered by that runtime harness; counting them only deflated the denominator.
+      exclude: [
+        ...coverageConfigDefaults.exclude,
+        "server/worker/templates/server/**",
+        "server/worker/templates/prerender.mjs",
+      ],
       // Global lines floor — fails `test:coverage` (and therefore CI) on
       // regression. Measured 85.87% on 2026-10-31 (it was 85.12% before the
       // schedule-canvas / attendee-api / editor tests of audit PR 0.6), so the

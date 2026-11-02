@@ -178,6 +178,7 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/panels/advanced/__tests__/app-backend-group.test.tsx
+- src/components/editor/panels/advanced/__tests__/app-backend-setup-check.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

@@ -118,6 +118,7 @@ Every Supabase query/RPC accepts one caller-supplied abort signal for the comple
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/collab/__tests__/document-persistence.authority.test.ts
 - server/collab/__tests__/document-persistence.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

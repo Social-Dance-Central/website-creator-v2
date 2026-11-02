@@ -71,7 +71,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/hooks/editor/__tests__/use-publish-scores.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Covered through SchedulePanel.test.tsx ("publishes only the team points to the live app").
