@@ -93,6 +93,7 @@ Levels: `levels` in ScheduleContent/readScheduleContent; STARTER_LEVELS (Open le
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/panels/schedule/__tests__/ScheduleGroups.test.tsx
 - src/components/editor/panels/schedule/__tests__/SchedulePanel.test.tsx
 - src/lib/editor/__tests__/schedule-editing.test.ts
 <!-- AUTO:END test-files -->

@@ -104,6 +104,7 @@ Permission changes still require server authorization; client admin flags are pr
 - src/components/editor/__tests__/EditorLayout.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 - src/components/editor/panels/advanced/__tests__/app-backend-group.test.tsx
+- src/components/editor/panels/advanced/__tests__/app-backend-setup-check.test.tsx
 - src/components/editor/panels/notifications/__tests__/Announcements.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.refetch.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.reminders.test.tsx

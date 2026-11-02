@@ -90,6 +90,7 @@ A focal point is a normalized `{x,y}` in 0-1 with the origin at the image's top-
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/shared/__tests__/CardBackgroundEditor.test.tsx
 - src/lib/public/__tests__/focal-point.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
