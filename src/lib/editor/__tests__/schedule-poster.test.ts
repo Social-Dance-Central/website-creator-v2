@@ -11,6 +11,7 @@ import {
   type PosterFormat,
   type PosterInput,
 } from "../schedule-poster";
+import { geometry } from "../schedule-poster/paint";
 
 /** 0.5em per character: deterministic stand-in for canvas measureText. */
 const measure: MeasureText = (text, font) => text.length * Number(/(\d+)px/.exec(font)?.[1] ?? 10) * 0.5;
@@ -630,16 +631,17 @@ describe("layoutDayPoster: fit", () => {
     for (const format of ["post", "story"] as const) {
       const size = POSTER_SIZES[format];
       const footerTop = size.height - (format === "story" ? 110 : 64) - 70;
-      for (const input of [build(many(1)), build(many(12)), build(many(25)), build(many(60, false))]) {
+      for (const input of [build(many(1)), build(many(12)), build(many(25)), build(many(60, false)), build(staggeredDay())]) {
         for (const page of layoutDayPoster(input, measure, size).pages) {
           for (const op of page.layout.ops) {
             if (op.kind === "rect") {
               expect(op.y + op.h).toBeLessThanOrEqual(footerTop + 40);
               expect(op.y).toBeGreaterThanOrEqual(0);
               expect(op.x + op.w).toBeLessThanOrEqual(size.width);
-            } else if (op.kind === "text" && op.y < footerTop + 40) {
-              // Table / header text (the footer's own baseline is below this limit).
+            } else if (op.kind === "text") {
               expect(op.y).toBeGreaterThanOrEqual(0);
+              // Table / header text stays above the footer; only the footer's own name line sits on its baseline.
+              if (op.y !== size.height - (format === "story" ? 110 : 64)) expect(op.y).toBeLessThanOrEqual(footerTop + 40);
             }
           }
         }
@@ -654,6 +656,187 @@ describe("layoutDayPoster: fit", () => {
     expect(lines.length).toBeLessThanOrEqual(4);
     expect(lines.some((l) => l.endsWith("…"))).toBe(true);
   });
+});
+
+/** "HH:MM" for minutes since midnight. */
+const hhmm = (x: number) => `${String(Math.floor(x / 60) % 24).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`;
+
+/**
+ * The re-audit's probe day: room 1 hourly 12:00-12:55, room 2 hourly 12:20-13:15, until 23:00 —
+ * every row staggers into the one above, so the plan chains the whole day into ONE block of 11 rows.
+ */
+function staggeredDay(): RawSession[] {
+  return Array.from({ length: 11 }, (_, i) => {
+    const h = (12 + i) * 60;
+    return [
+      { id: `a${String(i)}`, title: `Room A ${String(i)}`, artists: "Ana & Leo", start: hhmm(h), end: hhmm(h + 55), roomId: "r1", categoryId: "ws" },
+      { id: `b${String(i)}`, title: `Room B ${String(i)}`, artists: "Ana & Leo", start: hhmm(h + 20), end: hhmm(h + 75), roomId: "r2", categoryId: "ws" },
+    ];
+  }).flat();
+}
+
+/** Deterministic PRNG (mulberry32): the generated days are the same on every run. */
+function seeded(seed: number) {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const SHAPES = ["staggered", "chained", "synchronized", "mixed"] as const;
+
+/**
+ * A random festival day (seeded) of one of four shapes: "staggered" (each room offset by up to
+ * 29 min, random lengths and breaks), "chained" (rooms offset, back-to-back hourly slots: one
+ * long block), "synchronized" (every room starts together) and "mixed" (staggered rooms with
+ * all-rooms sessions, tracks and long artist lists in between). From 09:00 to at most 23:59.
+ * Titles are short and unique ("S12") so each session can be found on the painted pages.
+ */
+function randomDay(seed: number): { sessions: RawSession[]; rooms: number; shape: (typeof SHAPES)[number] } {
+  const rnd = seeded(seed);
+  const int = (lo: number, hi: number) => lo + Math.floor(rnd() * (hi - lo + 1));
+  const shape = SHAPES[seed % SHAPES.length] ?? "staggered";
+  const rooms = int(1, 4);
+  const sessions: RawSession[] = [];
+  const add = (start: number, end: number, roomId: string, extra: Partial<RawSession> = {}) => {
+    const n = sessions.length;
+    sessions.push({
+      id: `g${String(n)}`,
+      title: `S${String(n)}`,
+      artists: rnd() < 0.7 ? "Ana & Leo" : "",
+      start: hhmm(start),
+      end: hhmm(end),
+      roomId,
+      categoryId: ["ws", "adv", "party", undefined][int(0, 3)],
+      ...extra,
+    });
+  };
+  const loose = shape === "staggered" || shape === "mixed";
+  const step = int(10, 15);
+  for (let r = 1; r <= rooms; r++) {
+    let t = 9 * 60 + (shape === "synchronized" ? 0 : shape === "chained" ? (r - 1) * step : int(0, 29));
+    while (t < 22 * 60 + 30) {
+      const end = Math.min(t + (loose ? int(40, 100) : 60), 23 * 60 + 59);
+      const extra = shape === "mixed" && rnd() < 0.3
+        ? { track: ["Bachata", "Kizomba", "Zouk"][int(0, 2)], artists: "Ana & Leo & Mia & Tom & Kim & Joe & Eva & Max & Ola & Tiago" }
+        : {};
+      add(t, end, `r${String(r)}`, extra);
+      t = end + (loose ? int(0, 20) : 0);
+    }
+  }
+  if (shape === "mixed") {
+    const n = int(1, 3);
+    for (let i = 0; i < n; i++) {
+      const at = int(10, 21) * 60;
+      add(at, at + 30, "all");
+    }
+  }
+  return { sessions, rooms, shape };
+}
+
+/** Rooms r1..rN for `build`. */
+const roomsOf = (n: number) => ({ rooms: Array.from({ length: n }, (_, i) => ({ id: `r${String(i + 1)}`, name: `Room ${String(i + 1)}` })) });
+
+/**
+ * The poster's invariant: every page is exactly the canvas; nothing is painted outside it; the
+ * table (cells, pills, bands, track headers, time cells and their text) stays above the
+ * footer's limit; and every session's title is painted exactly once over all pages.
+ */
+function expectPosterInvariant(input: PosterInput, format: PosterFormat, titles: string[]) {
+  const size = POSTER_SIZES[format];
+  const L = input.layout;
+  const geo = geometry(size, L && !L.footer.logos ? "none" : input.images?.logo ? "logo" : "name");
+  const { pages, scale } = layoutDayPoster(input, measure, size);
+  expect(scale).toBeGreaterThanOrEqual(MIN_SCALE);
+  expect(scale).toBeLessThanOrEqual(1);
+  for (const page of pages) {
+    expect(page.layout.width).toBe(size.width);
+    expect(page.layout.height).toBe(size.height);
+    for (const op of page.layout.ops) {
+      if (op.kind === "rect" || op.kind === "image") {
+        expect(op.x).toBeGreaterThanOrEqual(0);
+        expect(op.y).toBeGreaterThanOrEqual(0);
+        expect(op.x + op.w).toBeLessThanOrEqual(size.width);
+        expect(op.y + op.h).toBeLessThanOrEqual(size.height);
+        // Table rects (everything but a full-canvas backdrop) end above the footer's limit.
+        if (op.kind === "rect" && !(op.w === size.width && op.h === size.height)) expect(op.y + op.h).toBeLessThanOrEqual(geo.limit);
+      } else if (op.kind === "text") {
+        expect(op.x).toBeGreaterThanOrEqual(0);
+        expect(op.x).toBeLessThanOrEqual(size.width);
+        expect(op.y).toBeGreaterThanOrEqual(0);
+        // Header and table text sits above the limit; only the footer's own name line sits on the footer baseline.
+        if (op.y !== geo.footerY) expect(op.y).toBeLessThanOrEqual(geo.limit);
+      }
+    }
+  }
+  const painted = pages.flatMap((p) => textOf(p.layout.ops));
+  for (const title of titles) expect(painted.filter((t) => t === title), title).toHaveLength(1);
+}
+
+describe("layoutDayPoster: overflow (a chained staggered day)", () => {
+  it("the probe day is ONE block of 11 rows in the plan", () => {
+    const items = dayItems(build(staggeredDay()));
+    expect(items).toHaveLength(1);
+    expect(items[0]?.block.rows).toHaveLength(11);
+  });
+
+  it.each<PosterFormat>(["post", "story"])("never paints a one-block day past the footer (%s): it shrinks, then splits the block at row boundaries", (format) => {
+    const input = build(staggeredDay());
+    expectPosterInvariant(input, format, staggeredDay().map((s) => s.title));
+    const { pages, scale } = layoutDayPoster(input, measure, POSTER_SIZES[format]);
+    // Too tall for one full-size image: shrunk to the floor first, then split over numbered pages.
+    expect(scale).toBeLessThan(1);
+    expect(pages.length).toBeGreaterThan(1);
+    expect(pages.map((p) => p.label)).toEqual(pages.map((_, i) => `FRIDAY ${String(i + 1)}/${String(pages.length)}`));
+    // Each page's time column starts at that page's first start (the continuation re-anchors its timeline).
+    for (const page of pages.slice(1)) {
+      const first = texts(page.layout.ops).find((t) => /^\d\d:\d\d$/.test(t.text));
+      const firstCell = texts(page.layout.ops).find((t) => t.text.startsWith("Room "));
+      expect(first?.y).toBeLessThan(firstCell?.y ?? 0);
+    }
+  });
+
+  it("repeats a split block's track headers on its continuation page", () => {
+    const sessions = staggeredDay().map((s) => ({ ...s, track: s.roomId === "r1" ? "Bachata" : "Kizomba" }));
+    const { pages } = layoutDayPoster(build(sessions), measure, POSTER_SIZES.post);
+    expect(pages.length).toBeGreaterThan(1);
+    for (const page of pages) expect(textOf(page.layout.ops)).toEqual(expect.arrayContaining(["BACHATA", "KIZOMBA"]));
+  });
+
+  it("keeps a chained block that already fits whole: one page", () => {
+    const { pages } = layoutDayPoster(build(staggeredDay().slice(0, 6)), measure, POSTER_SIZES.story);
+    expect(pages).toHaveLength(1);
+  });
+
+  // Property-style: random (seeded) staggered, chained, synchronized and mixed days, in every
+  // format, in the stock, "rows" and largest-everything layouts.
+  const MAXED = parsePosterLayout({
+    header: { daySize: 200 },
+    cell: { titleSize: 48, artistsSize: 40, padding: 48 },
+    grid: { rowGap: 80, cellGap: 60 },
+    timeColumn: { size: 60 },
+    trackHeaders: { size: 40 },
+    bands: { size: 60, groups: [{ label: "Classes", categories: ["ws", "adv"] }, { label: "Night", categories: ["party"] }] },
+  }).layout;
+  const LAYOUTS = { stock: undefined, rows: parsePosterLayout({ grid: { mode: "rows", minColumns: 2 } }).layout, maxed: MAXED };
+  for (let seed = 1; seed <= 24; seed++) {
+    const { sessions, rooms, shape } = randomDay(seed);
+    it(`holds on generated day #${String(seed)} (${shape}, ${String(rooms)} room(s), ${String(sessions.length)} sessions)`, () => {
+      for (const [name, layout] of Object.entries(LAYOUTS)) {
+        for (const format of ["post", "story"] as const) {
+          const input = { ...build(sessions, roomsOf(rooms)), layout };
+          try {
+            expectPosterInvariant(input, format, sessions.map((s) => s.title));
+          } catch (error) {
+            throw new Error(`${name} layout, ${format}: ${String(error)}`);
+          }
+        }
+      }
+    });
+  }
 });
 
 describe("posterDate", () => {

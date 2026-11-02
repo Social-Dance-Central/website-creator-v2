@@ -138,6 +138,7 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 - <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
 - <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
 - <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
+- <- src/lib/editor/schedule-poster/layout.ts::blockPart (calls, medium)
 - <- src/lib/editor/schedule-poster/layout.ts::metaOf (calls, medium)
 - <- src/lib/editor/schedule-poster/layout.ts::planCell (calls, medium)
 - <- src/lib/public/schedule-plan.ts::planScheduleDay (calls, medium)
@@ -162,8 +163,7 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 - <- src/components/public/sections/schedule/ScheduleMyList.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleSection.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleSessionCard.tsx (imports, medium)
-- <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx (imports, medium)
-- …and 13 more — query the graph parts for the full list
+- …and 14 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

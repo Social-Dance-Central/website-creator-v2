@@ -14,7 +14,8 @@
  *    renderers then add their fixed start-label gap above every card) and whether
  *    it is misaligned (its cards print their own time);
  *  - per block: the time on top (or the poster's per-start timeline), and the
- *    track header texts where a track block starts.
+ *    track header texts where a track block starts (and again where the
+ *    labels or the columns change from the block before).
  *
  * The renderers follow one rule for the two things they used to differ on: the
  * track headers are read from ANY row of a track block (a renderer that does not
@@ -108,7 +109,7 @@ export interface PlannedBlock {
   time: string;
   /** A lone synchronized row (one time for the block, not a per-start timeline). */
   single: boolean;
-  /** Track header per column (undefined = no header there); set only where a track block starts. */
+  /** Track header per column (undefined = no header there); set where a track block starts and wherever the labels or columns differ from the block before. */
   tracks?: (string | undefined)[];
 }
 
@@ -136,6 +137,11 @@ function trackHeaders(block: readonly ScheduleRow[], columns: number[], schedule
   return columns.map((col) => pool.find((item) => roomColumn(item, rooms) === col && item.track)?.track);
 }
 
+/** Same length and the same value at every index. */
+function sameList<T>(a: readonly T[], b: readonly T[]): boolean {
+  return a.length === b.length && a.every((value, i) => value === b[i]);
+}
+
 /** Lay out one day (see the file header). Pure. */
 export function planScheduleDay(schedule: PublicSchedule, dayId: string, options: ScheduleDayPlanOptions): ScheduleDayPlan {
   const { rooms } = schedule;
@@ -145,7 +151,8 @@ export function planScheduleDay(schedule: PublicSchedule, dayId: string, options
     ? groupRows(sessions, rooms).map((row) => [row])
     : groupBlocks(groupRows(sessions, rooms, { staggerMinutes: ROW_STAGGER_MAX_MINUTES }));
   const categoryById = new Map(schedule.categories.map((c) => [c.id, c]));
-  let inTracks = false;
+  /** The previous block's track header bar (undefined after a block without tracks). */
+  let shown: { columns: number[]; tracks: (string | undefined)[] } | undefined;
   const blocks = grouped.map((block, b): PlannedBlock => {
     const first = block[0];
     let columns: number[];
@@ -182,8 +189,13 @@ export function planScheduleDay(schedule: PublicSchedule, dayId: string, options
       };
     });
     const hasTracks = block.some((row) => row.items.some((s) => s.track));
-    const tracks = hasTracks && !inTracks ? trackHeaders(block, columns, schedule) : undefined;
-    inTracks = hasTracks;
+    const current = hasTracks ? { columns, tracks: trackHeaders(block, columns, schedule) } : undefined;
+    // Drawn where a track block starts, and again wherever the header bar would read differently:
+    // other track labels, or the same labels over other columns.
+    const tracks = current && (!shown || !sameList(shown.columns, current.columns) || !sameList(shown.tracks, current.tracks))
+      ? current.tracks
+      : undefined;
+    shown = current;
     return {
       key: `${first?.start ?? ""}-${first?.items[0]?.id ?? String(b)}`,
       rows,
