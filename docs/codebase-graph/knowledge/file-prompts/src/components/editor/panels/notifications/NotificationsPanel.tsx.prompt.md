@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/notifications/NotificationsPanel.tsx",
   "purpose": "Render the app-mode Notifications tab: Notifications and QR code wristbands plugin header switches, festival sign-in, the QR address field, and wristband code lists (generate, CSV, print sheet, delete).",
   "confidence": "verified",
-  "reviewed_hash": "1e496c6ebe27",
+  "reviewed_hash": "dc4fd2d48cd2",
   "symbols": {
     "CodeLists": {
       "purpose": "Generate batches into wristband_codes and offer CSV / print sheet / delete per batch, with attached counts.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="1e496c6ebe27" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="dc4fd2d48cd2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -105,7 +105,7 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 - -> src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
-- …and 11 more — query the graph parts for the full list
+- …and 12 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

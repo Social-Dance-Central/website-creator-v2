@@ -143,6 +143,7 @@
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/components/editor/panels/__tests__/SocialLinksEditor.test.tsx
 - src/components/editor/panels/__tests__/TypographyEditor.test.tsx
+- src/components/editor/panels/advanced/__tests__/app-backend-auth-advisories.test.tsx
 - src/components/editor/panels/advanced/__tests__/app-backend-group.test.tsx
 - src/components/editor/panels/advanced/__tests__/app-backend-setup-check.test.tsx
 - src/components/editor/panels/advanced/__tests__/use-full-page-transfer.test.tsx

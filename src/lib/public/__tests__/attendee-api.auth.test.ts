@@ -52,14 +52,43 @@ const stored = (storage: ReturnType<typeof memoryStorage>) => {
   return raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
 };
 
-describe("attendee api: revoked session (401)", () => {
-  it("drops the session, signs in anonymously again and retries the call exactly once with the new token", async () => {
-    const storage = memoryStorage({
-      [attendeeSessionKey(backend)]: JSON.stringify({ accessToken: "revoked", refreshToken: "r", expiresAt: NOW_S + 3600, userId: "old-user" }),
-    });
+describe("attendee api: rejected access token (401) (SEC-APP-5)", () => {
+  const session = (over: Record<string, unknown> = {}) =>
+    JSON.stringify({ accessToken: "stale", refreshToken: "r", expiresAt: NOW_S + 3600, userId: "old-user", ...over });
+  const REGISTER = "/rest/v1/rpc/register_push_subscription";
+
+  it("on 'JWT expired' refreshes the still-valid refresh token and retries once: same user, no new anonymous sign-in", async () => {
+    const storage = memoryStorage({ [attendeeSessionKey(backend)]: session() });
     const { fn, calls } = scriptedFetch((path, rec) => {
+      if (path.startsWith("/auth/v1/token?grant_type=refresh_token")) return json(authBody("renewed", "old-user"));
+      if (path.startsWith(REGISTER)) {
+        return rec.auth === "Bearer renewed" ? new Response(null, { status: 204 }) : json({ code: "PGRST301", message: "JWT expired" }, 401);
+      }
+      return json({}, 404);
+    });
+    const api = createAttendeeApi(backend, { fetch: fn, storage, now });
+
+    await expect(api.registerPushSubscription(sub)).resolves.toBeUndefined();
+
+    expect(calls.map((c) => `${c.method ?? "GET"} ${c.path.split("?")[0] ?? ""} ${c.auth ?? "-"}`)).toEqual([
+      `POST ${REGISTER} Bearer stale`,
+      "POST /auth/v1/token -",
+      `POST ${REGISTER} Bearer renewed`,
+    ]);
+    expect(JSON.parse(calls[1]?.body ?? "{}")).toEqual({ refresh_token: "r" });
+    // The retried request carries the same payload.
+    expect(calls[2]?.body).toBe(calls[0]?.body);
+    // The identity is kept (bookmarks and subscription stay under it), only the tokens are replaced.
+    expect(api.session?.userId).toBe("old-user");
+    expect(stored(storage)).toMatchObject({ accessToken: "renewed", userId: "old-user" });
+  });
+
+  it("signs in anonymously again ONLY when GoTrue definitively revokes the refresh token", async () => {
+    const storage = memoryStorage({ [attendeeSessionKey(backend)]: session({ accessToken: "revoked" }) });
+    const { fn, calls } = scriptedFetch((path, rec) => {
+      if (path.startsWith("/auth/v1/token")) return json({ error: "invalid_grant" }, 400);
       if (path === "/auth/v1/signup") return json(authBody("fresh", "new-user"));
-      if (path.startsWith("/rest/v1/rpc/register_push_subscription")) {
+      if (path.startsWith(REGISTER)) {
         return rec.auth === "Bearer fresh" ? new Response(null, { status: 204 }) : json({ message: "JWT expired" }, 401);
       }
       return json({}, 404);
@@ -68,46 +97,68 @@ describe("attendee api: revoked session (401)", () => {
 
     await expect(api.registerPushSubscription(sub)).resolves.toBeUndefined();
 
-    expect(calls.map((c) => `${c.method ?? "GET"} ${c.path} ${c.auth ?? "-"}`)).toEqual([
-      "POST /rest/v1/rpc/register_push_subscription Bearer revoked",
+    expect(calls.map((c) => `${c.method ?? "GET"} ${c.path.split("?")[0] ?? ""} ${c.auth ?? "-"}`)).toEqual([
+      `POST ${REGISTER} Bearer revoked`,
+      "POST /auth/v1/token -",
       "POST /auth/v1/signup -",
-      "POST /rest/v1/rpc/register_push_subscription Bearer fresh",
+      `POST ${REGISTER} Bearer fresh`,
     ]);
-    // The retried request carries the same payload.
-    expect(calls[2]?.body).toBe(calls[0]?.body);
-    // The new identity replaced the revoked one, in memory and in storage.
     expect(api.session?.userId).toBe("new-user");
     expect(stored(storage)).toMatchObject({ accessToken: "fresh", userId: "new-user" });
   });
 
-  it("does not loop: a second 401 after the retry is reported as the failure", async () => {
+  it("keeps the session when the refresh after a 401 hits a hiccup (5xx): retryable error, same user", async () => {
+    const storage = memoryStorage({ [attendeeSessionKey(backend)]: session() });
     const { fn, calls } = scriptedFetch((path) => {
-      if (path === "/auth/v1/signup") return json(authBody("fresh", "u"));
+      if (path.startsWith("/auth/v1/token")) return json({ message: "upstream" }, 503);
+      return json({ message: "JWT expired" }, 401);
+    });
+    const api = createAttendeeApi(backend, { fetch: fn, storage, now });
+
+    await expect(api.registerPushSubscription(sub)).rejects.toMatchObject({ name: "AttendeeApiError", status: 503 });
+
+    expect(calls.map((c) => c.path.split("?")[0])).toEqual([REGISTER, "/auth/v1/token"]);
+    expect(stored(storage)).toMatchObject({ userId: "old-user", refreshToken: "r" });
+    expect(api.session?.userId).toBe("old-user");
+  });
+
+  it("does not loop: a second 401 after the renewed retry is reported as the failure", async () => {
+    const storage = memoryStorage({ [attendeeSessionKey(backend)]: session() });
+    const { fn, calls } = scriptedFetch((path) => {
+      if (path.startsWith("/auth/v1/token")) return json(authBody("renewed", "old-user"));
       return json({ message: "still unauthorized" }, 401);
     });
-    const api = createAttendeeApi(backend, { fetch: fn, storage: memoryStorage(), now });
+    const api = createAttendeeApi(backend, { fetch: fn, storage, now });
 
     await expect(api.registerPushSubscription(sub)).rejects.toMatchObject({ name: "AttendeeApiError", status: 401, message: "still unauthorized" });
 
-    // sign-in, call (401), sign-in again, retry (401): nothing further.
-    expect(calls.map((c) => c.path)).toEqual([
-      "/auth/v1/signup",
-      "/rest/v1/rpc/register_push_subscription",
-      "/auth/v1/signup",
-      "/rest/v1/rpc/register_push_subscription",
-    ]);
+    // call (401), refresh, retry (401): nothing further.
+    expect(calls.map((c) => c.path.split("?")[0])).toEqual([REGISTER, "/auth/v1/token", REGISTER]);
+    expect(api.session?.userId).toBe("old-user");
   });
 
-  it("fails with the sign-in error when re-authentication is refused after a 401", async () => {
-    let signups = 0;
+  it("shares one refresh between concurrent calls that all got a 401", async () => {
+    const storage = memoryStorage({ [attendeeSessionKey(backend)]: session() });
+    const { fn, calls } = scriptedFetch(async (path, rec) => {
+      await Promise.resolve();
+      if (path.startsWith("/auth/v1/token")) return json(authBody("renewed", "old-user"));
+      return rec.auth === "Bearer renewed" ? json([]) : json({ message: "JWT expired" }, 401);
+    });
+    const api = createAttendeeApi(backend, { fetch: fn, storage, now });
+
+    await Promise.all([api.listBookmarks(), api.listBookmarks(), api.listBookmarks()]);
+
+    expect(calls.filter((c) => c.path.startsWith("/auth/v1/token"))).toHaveLength(1);
+    expect(calls.filter((c) => c.path === "/auth/v1/signup")).toHaveLength(0);
+  });
+
+  it("fails with the sign-in error when re-authentication is refused after a revoked refresh", async () => {
     const { fn } = scriptedFetch((path) => {
-      if (path === "/auth/v1/signup") {
-        signups += 1;
-        return signups === 1 ? json(authBody("first", "u")) : json({ msg: "Anonymous sign-ins are disabled" }, 422);
-      }
+      if (path.startsWith("/auth/v1/token")) return json({ error: "invalid_grant" }, 400);
+      if (path === "/auth/v1/signup") return json({ msg: "Anonymous sign-ins are disabled" }, 422);
       return json({}, 401);
     });
-    const storage = memoryStorage();
+    const storage = memoryStorage({ [attendeeSessionKey(backend)]: session() });
     const api = createAttendeeApi(backend, { fetch: fn, storage, now });
 
     await expect(api.removePushSubscription(sub.endpoint)).rejects.toMatchObject({ status: 422, message: "Anonymous sign-in is not available." });

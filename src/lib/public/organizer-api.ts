@@ -191,7 +191,7 @@ function errorFrom(status: number, body: unknown, fallback: string): OrganizerAp
 /**
  * Organizer client for one app backend. `getSession` / `setSession` let the UI own
  * the session state; an expired access token is refreshed once before a call,
- * and a 401 from the project clears the session (the UI then shows sign-in).
+ * and a 401 from the project refreshes once and retries (the session ends only when the refresh is revoked).
  */
 export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
   const newCode = deps.newCode ?? (() => generateWristbandId());
@@ -245,13 +245,23 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     return refreshSession();
   };
 
-  /** An authenticated REST call; a 401 signs the organizer out. */
+  /**
+   * An authenticated REST call. A 401 ("JWT expired" and the like) first renews the session once
+   * (refreshSession is single-flight and ends the session only on a definite revocation) and retries;
+   * if the renewed token is still refused, the organizer is signed out.
+   */
   const rest = async (path: string, init: CallInit = {}): Promise<{ data: unknown; headers: Headers }> => {
+    const attempt = async (token: string) => call("/rest/v1" + path, { ...init, headers: { Authorization: "Bearer " + token, ...init.headers } });
     const current = await ensureFresh();
-    const { status, body, headers } = await call("/rest/v1" + path, { ...init, headers: { Authorization: "Bearer " + current.accessToken, ...init.headers } });
+    let { status, body, headers } = await attempt(current.accessToken);
     if (status === 401) {
-      setSession(null);
-      throw errorFrom(status, body, "Signed out.");
+      // (If a concurrent call already renewed the session, just retry with its token.)
+      const renewed = session && session.accessToken !== current.accessToken ? session : await refreshSession();
+      ({ status, body, headers } = await attempt(renewed.accessToken));
+      if (status === 401) {
+        setSession(null);
+        throw errorFrom(status, body, "Signed out.");
+      }
     }
     if (status < 200 || status >= 300) throw errorFrom(status, body, "The app backend answered with an error.");
     return { data: body, headers };

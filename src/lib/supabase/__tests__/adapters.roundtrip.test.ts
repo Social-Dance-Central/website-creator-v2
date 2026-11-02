@@ -408,7 +408,12 @@ describe("app backend public settings, published app address + festival time zon
     expect(pageSchema.parse(roundTripped)).toMatchObject(values);
   });
 
-  it("bounds the published app address like the other app-backend strings", () => {
-    expect(pageSchema.safeParse({ ...roundTripped, app_published_url: `https://${"a".repeat(200)}.com` }).success).toBe(false);
+  it("drops an over-long app address instead of failing the page load (APP-CONSIST-1)", () => {
+    const tooLong = `https://${"a".repeat(200)}.com`;
+    for (const field of ["app_published_url", "app_wristband_url", "app_backend_url"]) {
+      const result = pageSchema.safeParse({ ...roundTripped, [field]: tooLong });
+      expect(result.success).toBe(true);
+      expect(result.success && (result.data as Record<string, unknown>)[field]).toBeUndefined();
+    }
   });
 });

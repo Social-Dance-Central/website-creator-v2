@@ -71,11 +71,13 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/services/reminder-plan.ts::buildReminderPlan (calls, medium)
 - <- server/worker/services/reminder-plan.ts::remindersEnabled (calls, medium)
+- <- src/components/editor/panels/settings/TimeZoneField.tsx::TimeZoneField (calls, medium)
 - <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - <- src/lib/public/bookmark-sync.ts::collectLocalBookmarkKeys (calls, medium)
 - <- src/lib/public/schedule.ts::initialDayId (calls, medium)
 - <- src/lib/public/schedule.ts::sessionPlace (calls, medium)
 - <- server/worker/services/reminder-plan.ts (imports, medium)
+- <- src/components/editor/panels/settings/TimeZoneField.tsx (imports, medium)
 - <- src/lib/public/app-config.ts (imports, medium)
 - <- src/lib/public/attendee-api.ts (imports, medium)
 - <- src/lib/public/bookmark-sync.ts (imports, medium)

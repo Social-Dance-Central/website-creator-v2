@@ -2,20 +2,26 @@
  * @file TimeZoneField.tsx
  * @description Settings → App → "Festival time zone": a searchable IANA time-zone
  * picker for `app_timezone` (bookmark reminders are scheduled in festival local
- * time). Native `<datalist>` over `Intl.supportedValuesOf("timeZone")` — type to
- * filter, no extra dependency. Only a real zone name (or empty = unset) is ever
- * committed; the browser's own zone is the placeholder.
+ * time). Native `<datalist>` over `Intl.supportedValuesOf("timeZone")` (plus "UTC",
+ * which that list omits) — type to filter, no extra dependency. Free text is accepted
+ * when it passes `isValidTimeZone`, the SAME check the export and the reminder
+ * scheduler use, so the editor never rejects a zone they accept ("UTC", a newer zone
+ * than this browser lists) nor accepts one that silently disables reminders. Only a
+ * valid zone name (or empty = unset) is ever committed; the browser's own zone is the
+ * placeholder.
  */
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { isValidTimeZone } from "@shared/session-reminders";
 
 function supportedTimeZones(): string[] {
   try {
-    return Intl.supportedValuesOf("timeZone");
+    const zones = Intl.supportedValuesOf("timeZone");
+    return zones.includes("UTC") ? zones : [...zones, "UTC"];
   } catch {
-    return [];
+    return ["UTC"];
   }
 }
 
@@ -30,12 +36,11 @@ function browserTimeZone(): string {
 export function TimeZoneField({ value, onChange }: { value: string | undefined; onChange: (zone: string) => void }) {
   const { t } = useTranslation("editor");
   const zones = useMemo(supportedTimeZones, []);
-  const known = useMemo(() => new Set(zones), [zones]);
   const [draft, setDraft] = useState(value ?? "");
   useEffect(() => { setDraft(value ?? ""); }, [value]);
 
   const trimmed = draft.trim();
-  const invalid = trimmed !== "" && !known.has(trimmed);
+  const invalid = trimmed !== "" && !isValidTimeZone(trimmed);
 
   return (
     <>
@@ -56,7 +61,7 @@ export function TimeZoneField({ value, onChange }: { value: string | undefined; 
           const next = e.target.value;
           setDraft(next);
           if (next.trim() === "") onChange("");
-          else if (known.has(next.trim())) onChange(next.trim());
+          else if (isValidTimeZone(next.trim())) onChange(next.trim());
         }}
       />
     </FieldRow>

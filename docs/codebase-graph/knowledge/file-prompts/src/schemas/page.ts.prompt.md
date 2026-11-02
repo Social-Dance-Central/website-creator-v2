@@ -6,7 +6,7 @@
   "path": "src/schemas/page.ts",
   "purpose": "Validate editor pages including persisted revision, plus a lenient load-time variant that tolerates degraded sections and translations without blocking the page.",
   "confidence": "verified",
-  "reviewed_hash": "7ce1e1c75a95",
+  "reviewed_hash": "415c64fd4e97",
   "symbols": {
     "APP_IDENTITY_MAX": {
       "purpose": "Length bounds of the app identity fields (name, short name, icon URL, colours), shared with the editor inputs.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/page.ts" language="ts" blast_radius="medium" current_hash="7ce1e1c75a95" review_status="verified">
+<file_context path="src/schemas/page.ts" language="ts" blast_radius="high" current_hash="415c64fd4e97" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,6 +53,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/settings/app-settings-groups.tsx (imports, medium)
 - <- src/lib/full-page-transfer.ts (imports, medium)
 - <- src/lib/supabase/queries.ts (imports, medium)

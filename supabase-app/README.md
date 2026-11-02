@@ -94,7 +94,54 @@ line filled in with the signed-in admin's email.
    - RLS on every app table
    - push key pair matches
 
-   The check never returns secrets.
+   The check never returns secrets. Below the checklist it also lists **advice** read from the project's public auth settings (`GET /auth/v1/settings`): the two reminders in the next section, and a warning if *Allow new users to sign up* is off. Advice never fails the check.
+
+## Before the festival: Supabase limits and email abuse
+
+Two limits live in Supabase's dashboard, not in the schema. Neither can be set from `setup.sql` and neither is exposed by `/auth/v1/settings`, so *Check setup* can only remind you.
+
+### Many attendees on one wifi (anonymous sign-ins per IP)
+
+Supabase limits **anonymous sign-ins per IP address**, 30 per hour by default (Authentication → Rate Limits → *Rate limit for anonymous users*). Every attendee gets an anonymous account the first time they turn notifications on, so at a venue where hundreds of phones share one wifi (one public IP) the 31st person in the hour gets "Anonymous sign-in is not available" and notifications silently do not turn on.
+
+- **Raise it before the festival** to a number above the expected attendees per hour at the busiest moment (for example 500 to 1000). Then ask someone on the venue wifi to turn notifications on.
+- Attendees on mobile data have their own IPs and are unaffected. Retrying later also works: the limit is hourly.
+
+### Anyone can ask the project to send an email (OTP / sign-up abuse)
+
+The organizer sign-in asks for a code with the project's public key, and `/auth/v1/otp` creates the user if the address is new. Anyone who has the (public) key can therefore request a code for **any** address: it uses up the project's email quota (30 per hour on the custom SMTP above) so real organizers cannot get their code, and it sends mail from the festival's sender name to people who never asked.
+
+Mitigations, strongest first:
+
+1. **Rate limits.** Authentication → Rate Limits: lower *Rate limit for sending emails* and *Rate limit for sign-ups and sign-ins* to what you need, so abuse can use the quota only briefly. Supabase also allows one OTP per address every 60 seconds.
+2. **Optional: refuse sign-ups for addresses that are not organizers** with a *Before User Created* hook. This is deliberately **not** part of `setup.sql`: a hook is switched on in the dashboard, so it cannot be applied by the SQL alone, and it changes how organizers are added (an organizer's address must be in `app_organizers` **before** their first sign-in, which is already the rule above). Run this once in the SQL editor, then enable it under Authentication → Hooks → *Before User Created* → *Postgres function* → `public.hook_before_user_created`:
+
+   ```sql
+   create or replace function public.hook_before_user_created(event jsonb)
+   returns jsonb
+   language plpgsql
+   stable
+   security definer
+   set search_path = public, pg_temp
+   as $$
+   begin
+     -- Anonymous attendees have no email: always allowed.
+     if coalesce(event -> 'user' ->> 'email', '') = '' then
+       return '{}'::jsonb;
+     end if;
+     if exists (select 1 from public.app_organizers where email = lower(event -> 'user' ->> 'email')) then
+       return '{}'::jsonb;
+     end if;
+     return jsonb_build_object('error', jsonb_build_object(
+       'message', 'This address is not an organizer of this app.', 'http_code', 403));
+   end;
+   $$;
+   revoke execute on function public.hook_before_user_created(jsonb) from public, anon, authenticated;
+   grant execute on function public.hook_before_user_created(jsonb) to supabase_auth_admin;
+   ```
+
+   With the hook on, a code request for an unlisted address creates no user and sends no email. Try it on a scratch project first, and check that an organizer and an anonymous attendee can still sign in.
+3. **Do not** switch off *Allow new users to sign up* as a shortcut: it also refuses anonymous sign-ins, so no attendee could turn notifications on. *Check setup* warns when it is off.
 
 ## Generating wristband codes for the printer (schema 4)
 

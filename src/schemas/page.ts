@@ -23,6 +23,9 @@ const appPluginFields = Object.fromEntries(
 /** Length bounds of the app identity fields (the editor inputs use the same numbers). */
 export const APP_IDENTITY_MAX = { name: 60, shortName: 30, icon: 2048, color: 64 } as const;
 
+/** Length bound of the https addresses stored on the page (wristband QR, backend, published app). */
+export const APP_ADDRESS_MAX = 200;
+
 /**
  * A bounded string that DEGRADES instead of failing. A strict `.max()` would make
  * `pageSchema` (and `lenientPageSchema`, which extends it) reject the WHOLE page when one
@@ -351,31 +354,33 @@ export const pageSchema = z.object({
   // screen" banner, never on desktop. On by default (unset = on).
   app_install_banner: z.boolean().optional(),
   /** The https address printed in wristband QR codes (Notifications tab). */
-  app_wristband_url: z.string().max(200).optional(),
+  app_wristband_url: degradingString(APP_ADDRESS_MAX, "drop"),
   // App backend (Admin → App backend, admin-only): the PUBLIC half of the festival's
   // own Supabase project — URL, anon/publishable key, VAPID public key. All public
   // by design (baked into the published app); the secrets (service key, VAPID
   // private key) are never stored here, only as the app's Railway env vars.
-  // Deliberately bounded strings, not format refinements: a refine failure here
-  // would fail BOTH the strict and lenient page parse and the page would not load.
+  // Deliberately bounded strings (degradingString "drop": an over-long value is
+  // discarded, never fatal), not format refinements: a refine or strict `.max()`
+  // failure here would fail BOTH the strict and lenient page parse and the page
+  // would not load.
   // Format is enforced where values enter and leave: the Admin UI commits only
   // values that pass @shared/app-backend, and the export bakes only those
   // (resolveAppBackendConfig).
-  app_backend_url: z.string().max(200).optional(),
-  app_backend_anon_key: z.string().max(2048).optional(),
-  app_push_public_key: z.string().max(128).optional(),
+  app_backend_url: degradingString(APP_ADDRESS_MAX, "drop"),
+  app_backend_anon_key: degradingString(2048, "drop"),
+  app_push_public_key: degradingString(128, "drop"),
   // Https origin of the PUBLISHED festival app (Admin → App backend, admin-only),
   // e.g. https://social.festival.com. The announcement composer sends the
   // organizer's festival access token only here ("Send now" / "Clean"), never to
   // `canonical_url` (editable by any page editor). Bounded string for the same
   // reason as above; parsePublishedAppUrl (@shared/app-backend) enforces
   // "https origin only" where the value is entered and where it is used.
-  app_published_url: z.string().max(200).optional(),
+  app_published_url: degradingString(APP_ADDRESS_MAX, "drop"),
   // Festival time zone (IANA, e.g. "Europe/Madrid") used to schedule bookmark
   // reminders (baked at export, server/worker/services/reminder-plan.ts) and to pick
   // the schedule's "today"; unset = reminders off, "today" = the visitor's date.
   // Settings → Time zone.
-  app_timezone: z.string().max(64).optional(),
+  app_timezone: degradingString(64, "drop"),
   // The installed app's identity. Editable by non-admin editors and baked into the
   // manifest, the iOS meta and the push title, so bounded (APP_IDENTITY_MAX) - but via
   // degradingString, so an over-long stored value never stops the page from loading.
