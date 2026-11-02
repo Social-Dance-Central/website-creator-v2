@@ -4,8 +4,8 @@
 // wristband profile page shares. It is the only route of server.js that reads a request
 // body, so it mounts the program's only body parser. Assembly contract: core.mjs.
 /** @import { Request, Response, NextFunction } from "express" */
-/** @import { FormConfig, RateWindow } from "./types.js" */
-import { app, express } from "./core.mjs";
+/** @import { FormConfig } from "./types.js" */
+import { app, clientIp, express, makeWindowLimiter } from "./core.mjs";
 
 // ---SERVER_PART:forms---
 // The set of email addresses this site is allowed to notify — one per form section's
@@ -34,44 +34,9 @@ export function escapeHtml(value) {
 
 const RESEND_TIMEOUT_MS = 10000;
 
-// Minimal in-memory per-IP rate limiter (5 submissions / 15 min fixed window), mirroring
-// the editor server's formLimiter. Store one bounded counter per active IP and periodically
-// discard expired entries so blocked requests and one-time visitors cannot grow memory forever.
-const FORM_WINDOW_MS = 15 * 60 * 1000;
-const FORM_MAX = 5;
-/** @type {Map<string, RateWindow>} */
-const formHits = new Map();
-let formRequestsSinceSweep = 0;
-
-/** @param {number} now */
-function sweepExpiredFormHits(now) {
-  formRequestsSinceSweep += 1;
-  if (formRequestsSinceSweep < 100) return;
-
-  formRequestsSinceSweep = 0;
-  for (const [key, entry] of formHits) {
-    if (entry.resetAt <= now) formHits.delete(key);
-  }
-}
-
-/** @param {string | undefined} ip @returns {boolean} */
-function formRateLimited(ip) {
-  const key = ip || "unknown";
-  const now = Date.now();
-  sweepExpiredFormHits(now);
-
-  const entry = formHits.get(key);
-  if (!entry || entry.resetAt <= now) {
-    if (formHits.size >= 10000 && !formHits.has(key)) return true;
-    formHits.set(key, { count: 1, resetAt: now + FORM_WINDOW_MS });
-    return false;
-  }
-
-  if (entry.count >= FORM_MAX) return true;
-
-  entry.count += 1;
-  return false;
-}
+// Per-IP limit of 5 submissions / 15 min, mirroring the editor server's formLimiter
+// (makeWindowLimiter: core.mjs).
+const formLimited = makeWindowLimiter({ windowMs: 15 * 60 * 1000, max: 5, maxKeys: 10000 });
 
 // The submit-form body cap. A real form (a few fields, one long message) is a few kB;
 // 64 kB leaves room for a long message in any script while keeping the worst case per
@@ -82,7 +47,7 @@ const formJsonParser = express.json({ limit: FORM_BODY_LIMIT });
 // Runs BEFORE the body is read, so a client over its budget costs no parsing.
 /** @param {Request} req @param {Response} res @param {NextFunction} next */
 function formRateLimit(req, res, next) {
-  if (formRateLimited(req.ip)) {
+  if (formLimited(clientIp(req))) {
     res.status(429).json({ error: "Too many form submissions" });
     return;
   }

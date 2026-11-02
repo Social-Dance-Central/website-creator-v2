@@ -17,15 +17,9 @@ import { mediaRoutes } from "./routes/media.js";
 import { githubRoutes } from "./routes/github.js";
 
 /**
- * Largest JSON request body the API parses (page saves, imports). The exported site's
- * server.js (`server/worker/templates/server/core.mjs`) is a standalone program, so it keeps
- * its own literal of the same value.
- */
-export const JSON_BODY_LIMIT = "10mb";
-
-/**
  * Build the API app: security headers, correlation, origin enforcement, CORS,
- * rate limiting and every `/api/v1` router — in that exact order.
+ * rate limiting and every `/api/v1` router — in that exact order. Body parsing is
+ * per route, after limiter and auth.
  *
  * Deliberately does NOT listen, serve static assets, or install an error
  * handler. Those belong to the bootstrap in index.ts, which appends the Vite /
@@ -68,7 +62,9 @@ export function createApp(): express.Express {
   // Mount the global limiter once: placing it before each router would charge a
   // single fallthrough request repeatedly. Static assets are outside this quota.
   app.use("/api/v1", globalLimiter);
-  app.use(express.json({ limit: JSON_BODY_LIMIT }));
+  // No app-wide body parser: each route mounts `jsonBody(...)` after its own
+  // limiter and auth gate (see middleware/json-body.ts), so an unauthenticated or
+  // over-quota caller never makes the process buffer a request body.
 
   // API routes
   app.use("/api/v1", diagnosticsRoutes);

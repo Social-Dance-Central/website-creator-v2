@@ -6,7 +6,7 @@
   "path": "server/web/routes/live-scores.ts",
   "purpose": "Own POST /api/v1/live-scores: write a page's team points to its R2 live-scores JSON for the installed app (Teams & scores → Publish scores).",
   "confidence": "verified",
-  "reviewed_hash": "bc7d1b0aa84e",
+  "reviewed_hash": "417d571da18b",
   "symbols": {
     "POST /api/v1/live-scores": {
       "purpose": "Auth + rate limit + user_can_edit_page guard, then PUT {v, updatedAt, points} to pages/{pageId}/live/scores.json with a 10s cache.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/live-scores.ts" language="ts" blast_radius="medium" current_hash="bc7d1b0aa84e" review_status="verified">
+<file_context path="server/web/routes/live-scores.ts" language="ts" blast_radius="medium" current_hash="417d571da18b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,6 +37,7 @@ Fast path beside a full publish: no export job, no redeploy. The exported server
 <!-- AUTO:BEGIN depends_on -->
 - -> server/web/middleware/auth.ts::requireAuth (calls, high)
 - -> server/web/middleware/authorize.ts::authorizeOwnership (calls, high)
+- -> server/web/middleware/json-body.ts::jsonBody (calls, high)
 - -> server/web/middleware/rate-limit.ts (calls, high)
 - -> server/web/middleware/validate.ts::validated (calls, high)
 - -> server/shared/logger.ts::getLogger (calls, medium)
@@ -48,6 +49,7 @@ Fast path beside a full publish: no export job, no redeploy. The exported server
 - -> server/shared/r2-media.ts (imports, medium)
 - -> server/web/middleware/auth.ts (imports, medium)
 - -> server/web/middleware/authorize.ts (imports, medium)
+- -> server/web/middleware/json-body.ts (imports, medium)
 - -> server/web/middleware/rate-limit.ts (imports, medium)
 - -> server/web/middleware/validate.ts (imports, medium)
 <!-- AUTO:END depends_on -->

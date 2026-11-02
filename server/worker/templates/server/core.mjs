@@ -38,10 +38,12 @@
 // server.js) plus the block tests that evaluate one part (app-backend-health, app-push,
 // wristband-profile). Marker blocks (`// ---APP_PUSH_START---` etc.) inside parts are
 // what those tests cut out of the assembled program.
+/** @import { Request } from "express" */
+/** @import { RateWindow, WindowLimiterOptions } from "./types.js" */
 import { distPath } from "./wristband-profile.mjs";
 
 // Imported once in the setup part (one import block in server.js); used by other parts.
-export { createECDH, existsSync, express, path };
+export { createECDH, existsSync, express, isIP, path };
 
 // ---SERVER_PART:setup---
 import express from "express";
@@ -49,24 +51,98 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { createECDH } from "crypto";
 import { existsSync } from "fs";
+import { isIP } from "net";
 
 export const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export const app = express();
-// Behind Railway's reverse proxy: trust exactly one hop so req.ip resolves to the real
-// visitor address (the entry Railway appends to X-Forwarded-For) rather than the proxy
-// socket. Required for the per-IP form rate limiter below to bucket visitors individually;
-// "1" (not "true") prevents a client from spoofing X-Forwarded-For to evade the limiter.
-app.set("trust proxy", 1);
+// No "trust proxy": req.ip would be a guess about how many hops sit in front of us.
+// Per-IP limits use clientIp() below instead.
 const PORT = process.env.PORT || 3000;
+
+// ---WINDOW_LIMITER_START---
+// The client address behind every per-IP limit (forms, "Check setup", organizer push,
+// wristband profiles). Same rule as the editor server (server/web/middleware/rate-limit.ts,
+// clientIpKey): on Railway the edge OVERWRITES X-Real-IP with the address it received the
+// connection from, whereas X-Forwarded-For is a chain whose length varies with the CDN and
+// internal hops in front, so "trust proxy 1" put a proxy address in req.ip as soon as one
+// extra hop appeared and every visitor then shared one bucket. Only the X-Real-IP header
+// is trusted, and only when Railway's environment marker says we run there; anywhere else
+// the direct peer is used (fail closed, never a client-supplied header). With a CDN in
+// front of the Railway service the edge address is what Railway sees, so visitors are then
+// bucketed per CDN edge address, not collapsed into one.
+/** @param {Request} req @returns {string} */
+export function clientIp(req) {
+  if (process.env["RAILWAY_ENVIRONMENT_ID"]) {
+    const real = String(req.headers["x-real-ip"] || "").trim();
+    if (real && isIP(real)) return real;
+  }
+  return req.socket.remoteAddress || "unknown";
+}
+
+// The bucket key of an address: IPv4 as is, IPv6 as its /64 (the smallest network a
+// subscriber or a VPS is handed, so one visitor cannot mint a fresh bucket per address),
+// IPv4-mapped IPv6 as the IPv4 address it carries.
+/** @param {string} ip @returns {string} */
+function limiterKey(ip) {
+  const address = String(ip || "unknown").split("%")[0].toLowerCase();
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(address);
+  if (mapped) return mapped[1];
+  if (address.indexOf(":") === -1) return address;
+  // An embedded IPv4 tail is always inside the low 64 bits, which the key drops.
+  const halves = address.replace(/\d+\.\d+\.\d+\.\d+$/, "0:0").split("::");
+  const head = halves[0] ? halves[0].split(":") : [];
+  const tail = halves.length > 1 && halves[1] ? halves[1].split(":") : [];
+  const groups = halves.length > 1 ? head.concat(new Array(Math.max(0, 8 - head.length - tail.length)).fill("0"), tail) : head;
+  return groups.slice(0, 4).map(function (group) { return (parseInt(group, 16) || 0).toString(16); }).join(":");
+}
+
+// ONE fixed-window per-IP limiter for the whole program: makeWindowLimiter({ windowMs, max,
+// maxKeys }) returns limited(ip), which counts the hit and says whether the address is over
+// its budget. State is bounded without ever refusing a visitor for being new: entries are
+// kept in insertion order, which is also expiry order (an address whose window ended is
+// swept and starts a new one at the back), so expired ones are swept off the front on every
+// call and, when maxKeys live entries are tracked, the OLDEST one is evicted to make room.
+// Flooding the table with fake addresses can only make old counters start over, it cannot
+// lock out new visitors.
+/** @param {WindowLimiterOptions} options */
+export function makeWindowLimiter(options) {
+  /** @type {Map<string, RateWindow>} */
+  const hits = new Map();
+  /** @param {string | undefined} ip @returns {boolean} */
+  return function limited(ip) {
+    const key = limiterKey(ip || "unknown");
+    const now = Date.now();
+    for (const [oldKey, oldEntry] of hits) {
+      if (oldEntry.resetAt > now) break;
+      hits.delete(oldKey);
+    }
+    const entry = hits.get(key);
+    if (entry) {
+      if (entry.count >= options.max) return true;
+      entry.count += 1;
+      return false;
+    }
+    if (hits.size >= options.maxKeys) {
+      const oldest = hits.keys().next();
+      if (!oldest.done) hits.delete(oldest.value);
+    }
+    hits.set(key, { count: 1, resetAt: now + options.windowMs });
+    return false;
+  };
+}
+// ---WINDOW_LIMITER_END---
 
 // Security headers, set on EVERY response (static assets, API, canonical redirects,
 // 404s) since this runs first and just decorates res before calling next(). helmet is
 // deliberately kept out of exported sites (it's an editor-only dependency), so these are
-// set by hand — the same protections the editor/API server gets from helmet, minus CSP.
+// set by hand: the HSTS / nosniff / frame / referrer protections the editor/API server gets
+// from helmet, and no X-Powered-By, minus CSP and the cross-origin isolation headers
+// (COOP/CORP/X-Permitted-Cross-Domain-Policies), which embedded third-party widgets break.
 // CSP is intentionally omitted: site owners paste arbitrary third-party embeds
 // (TicketTailor, Billetweb, maps, analytics, custom HTML/Script blocks) that can already
 // run JS, so a host allow-list only broke legitimate widgets (matches server/web).
+app.disable("x-powered-by");
 app.use(function (req, res, next) {
   // Force HTTPS for a year; Railway terminates TLS at the edge and serves HTTPS.
   res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");

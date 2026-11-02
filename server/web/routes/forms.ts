@@ -10,6 +10,7 @@ import { z } from "zod";
 import { Resend } from "resend";
 import { validated } from "../middleware/validate.js";
 import { formLimiter } from "../middleware/rate-limit.js";
+import { jsonBody, FORM_BODY_LIMIT } from "../middleware/json-body.js";
 import { formatFieldValue } from "../lib/html-utils.js";
 import { withDeadline } from "../../shared/deadline.js";
 import { escapeHtml } from "../../shared/html-escape.js";
@@ -141,6 +142,7 @@ function buildEmailHtml(params: {
 router.post(
   "/submit-form",
   formLimiter,
+  jsonBody(FORM_BODY_LIMIT),
   validated(submitFormSchema, async (req, res) => {
     const { pageId, sectionId, formData } = req.body;
     let config;

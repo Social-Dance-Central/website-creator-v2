@@ -6,7 +6,7 @@
   "path": "server/web/routes/media.ts",
   "purpose": "Authorize page-scoped media uploads, sanitized SVG uploads, deletion, processing, and maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "c00f4756e7a6",
+  "reviewed_hash": "dc7c5018715b",
   "symbols": {
     "deriveMigrationFilename": {
       "purpose": "Builds {hash}-{basename} filename for a source URL to guarantee collision-safe R2 keys",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/media.ts" language="ts" blast_radius="high" current_hash="c00f4756e7a6" review_status="verified">
+<file_context path="server/web/routes/media.ts" language="ts" blast_radius="high" current_hash="dc7c5018715b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -72,6 +72,7 @@ R2 is the sole upload store. Missing configuration returns configured:false for 
 - -> server/web/middleware/auth.ts::requireAdmin (calls, high)
 - -> server/web/middleware/auth.ts::requireAuth (calls, high)
 - -> server/web/middleware/authorize.ts::authorizeOwnership (calls, high)
+- -> server/web/middleware/json-body.ts::jsonBody (calls, high)
 - -> server/web/middleware/rate-limit.ts (calls, high)
 - -> server/web/middleware/validate.ts::validated (calls, high)
 - -> server/worker/index.ts::job:transcode-video (calls, high)
@@ -100,6 +101,7 @@ R2 is the sole upload store. Missing configuration returns configured:false for 
 - -> server/shared/sanitize-svg.ts (imports, medium)
 - -> server/web/middleware/auth.ts (imports, medium)
 - -> server/web/middleware/authorize.ts (imports, medium)
+- -> server/web/middleware/json-body.ts (imports, medium)
 - -> server/web/middleware/rate-limit.ts (imports, medium)
 - -> server/web/middleware/validate.ts (imports, medium)
 - -> server/web/services/job-queue.ts (imports, medium)

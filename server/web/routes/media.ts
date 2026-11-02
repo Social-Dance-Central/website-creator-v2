@@ -11,6 +11,7 @@ import { requireAuth, requireAdmin } from "../middleware/auth.js";
 import { authorizeOwnership, isPageMediaKey } from "../middleware/authorize.js";
 import { validated } from "../middleware/validate.js";
 import { uploadLimiter, deleteMediaLimiter } from "../middleware/rate-limit.js";
+import { jsonBody, SVG_BODY_LIMIT, URL_LIST_BODY_LIMIT } from "../middleware/json-body.js";
 import {
   isR2MediaConfigured,
   generateMediaUploadUrl,
@@ -147,6 +148,7 @@ router.post(
   "/upload-url",
   requireAuth,
   uploadLimiter,
+  jsonBody(),
   authorizeOwnership,
   validated(uploadUrlSchema, async (req, res) => {
     const { pageId, filename, contentType } = req.body;
@@ -178,7 +180,7 @@ const svgUploadSchema = z.object({
   filename: z.string().min(1).max(255),
   svg: z.string().min(1).max(2 * 1024 * 1024),
 });
-router.post("/upload-svg", requireAuth, uploadLimiter, authorizeOwnership, validated(svgUploadSchema, async (req, res) => {
+router.post("/upload-svg", requireAuth, uploadLimiter, jsonBody(SVG_BODY_LIMIT), authorizeOwnership, validated(svgUploadSchema, async (req, res) => {
   if (!isR2MediaConfigured()) { res.status(503).json({ error: "Media storage unavailable" }); return; }
   const { pageId, svg } = req.body;
   const { sanitizeSvg } = await import("../../shared/sanitize-svg.js");
@@ -195,6 +197,7 @@ router.post(
   requireAuth,
   requireAdmin,
   deleteMediaLimiter,
+  jsonBody("256kb"),
   authorizeOwnership,
   validated(deleteMediaSchema, async (req, res) => {
     const { pageId, keys } = req.body;
@@ -228,6 +231,7 @@ router.post(
   "/transcode-video",
   requireAuth,
   uploadLimiter,
+  jsonBody(),
   authorizeOwnership,
   validated(transcodeVideoSchema, async (req, res) => {
     const { pageId, url } = req.body;
@@ -291,6 +295,7 @@ router.post(
   "/generate-image-variants",
   requireAuth,
   uploadLimiter,
+  jsonBody(URL_LIST_BODY_LIMIT),
   authorizeOwnership,
   validated(generateVariantsSchema, async (req, res) => {
     const { pageId, urls } = req.body;
@@ -356,6 +361,7 @@ router.post(
   // pageId, so it must not be callable by arbitrary authenticated users
   // (mirrors the admin gate on migrate-media-to-r2).
   requireAdmin,
+  jsonBody(),
   authorizeOwnership,
   validated(cleanupPageMediaSchema, async (req, res) => {
     const { pageId } = req.body;
@@ -387,6 +393,7 @@ router.post(
   requireAuth,
   requireAdmin,
   uploadLimiter,
+  jsonBody(URL_LIST_BODY_LIMIT),
   authorizeOwnership,
   validated(migrateMediaSchema, async (req, res) => {
     const { pageId, urls } = req.body;

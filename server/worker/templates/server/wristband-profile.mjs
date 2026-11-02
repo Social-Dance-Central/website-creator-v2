@@ -3,8 +3,8 @@
 // attendee's public profile on the server from the festival project's public_profile()
 // RPC; a prerendered page with the same path always wins. Also declares distPath, which
 // core.mjs's static part serves. Assembly contract: core.mjs.
-/** @import { AppBackendConfig, ProfileLookup, ProfilePage, ProfileState, PublicProfile, RateWindow } from "./types.js" */
-import { __dirname, app, existsSync, path } from "./core.mjs";
+/** @import { AppBackendConfig, ProfileLookup, ProfilePage, ProfileState, PublicProfile } from "./types.js" */
+import { __dirname, app, clientIp, existsSync, makeWindowLimiter, path } from "./core.mjs";
 import { escapeHtml } from "./forms.mjs";
 import { APP_BACKEND } from "./app-backend-health.mjs";
 
@@ -137,23 +137,7 @@ function renderProfilePage(page, state, profile, id) {
 // Per-IP window so the public lookup cannot be used to enumerate ids through this
 // server (the ids are random too). Pages always win over ids: a prerendered route with
 // the same path (dist/<slug>/index.html) is left to the static handlers below.
-const PROFILE_WINDOW_MS = 10 * 60 * 1000;
-const PROFILE_MAX = 120;
-/** @type {Map<string, RateWindow>} */
-const profileHits = new Map();
-/** @param {string | undefined} ip @returns {boolean} */
-function profileRateLimited(ip) {
-  const key = ip || "unknown";
-  const now = Date.now();
-  if (profileHits.size > 10000) {
-    for (const [k, entry] of profileHits) if (entry.resetAt <= now) profileHits.delete(k);
-    if (profileHits.size > 10000 && !profileHits.has(key)) return true;
-  }
-  const entry = profileHits.get(key);
-  if (!entry || entry.resetAt <= now) { profileHits.set(key, { count: 1, resetAt: now + PROFILE_WINDOW_MS }); return false; }
-  entry.count += 1;
-  return entry.count > PROFILE_MAX;
-}
+const profileLimited = makeWindowLimiter({ windowMs: 10 * 60 * 1000, max: 120, maxKeys: 10000 });
 export const distPath = path.join(__dirname, "dist");
 app.get("/:wristbandId", async function (req, res, next) {
   if (!APP_BACKEND.url || !APP_BACKEND.anonKey || !PROFILE_PAGE.siteName) return next();
@@ -163,7 +147,7 @@ app.get("/:wristbandId", async function (req, res, next) {
   if (slug && !slug.includes("..") && existsSync(path.join(distPath, slug, "index.html"))) return next();
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("X-Robots-Tag", "noindex");
-  if (profileRateLimited(req.ip)) return res.status(429).type("text/plain").send("Too many requests");
+  if (profileLimited(clientIp(req))) return res.status(429).type("text/plain").send("Too many requests");
   const result = await lookupPublicProfile(APP_BACKEND, id, { fetch: fetch });
   if (result.status === "ok") return res.type("html").send(renderProfilePage(PROFILE_PAGE, "ok", result.profile, id));
   if (result.status === "error") return res.status(503).type("html").send(renderProfilePage(PROFILE_PAGE, "error", null, id));

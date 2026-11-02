@@ -6,7 +6,7 @@
   "path": "server/web/routes/github.ts",
   "purpose": "Check installation repository existence with authentication, per-user probe quota, page-scoped authorization, and bounded retries.",
   "confidence": "verified",
-  "reviewed_hash": "e69164891fcc",
+  "reviewed_hash": "ded1cdc125d8",
   "symbols": {
     "POST /api/v1/check-repo": {
       "purpose": "Probe repository existence with the GitHub App installation token: requireAuth → repoProbeLimiter → authorizeOwnership(pageId) → validated(checkRepoSchema); only a confirmed 404 means missing, provider failures return a redacted 503, and the resolved owner is not echoed",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/github.ts" language="ts" blast_radius="medium" current_hash="e69164891fcc" review_status="verified">
+<file_context path="server/web/routes/github.ts" language="ts" blast_radius="medium" current_hash="ded1cdc125d8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,6 +36,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> server/web/middleware/auth.ts::requireAuth (calls, high)
 - -> server/web/middleware/authorize.ts::authorizeOwnership (calls, high)
+- -> server/web/middleware/json-body.ts::jsonBody (calls, high)
 - -> server/web/middleware/rate-limit.ts (calls, high)
 - -> server/web/middleware/validate.ts::validated (calls, high)
 - -> server/shared/github-auth.ts::getInstallationAccessToken (calls, medium)
@@ -48,6 +49,7 @@
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/middleware/auth.ts (imports, medium)
 - -> server/web/middleware/authorize.ts (imports, medium)
+- -> server/web/middleware/json-body.ts (imports, medium)
 - -> server/web/middleware/rate-limit.ts (imports, medium)
 - -> server/web/middleware/validate.ts (imports, medium)
 <!-- AUTO:END depends_on -->

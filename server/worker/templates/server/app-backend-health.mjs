@@ -2,8 +2,8 @@
 // server.js: the festival app backend's public settings (APP_BACKEND, shared with the push
 // and wristband-profile parts) and GET /api/v1/app-backend/health, the editor's
 // "Check setup" checklist. Assembly contract: core.mjs.
-/** @import { AppBackendConfig, Env, HealthCallResult, HealthDeps, HealthItem, HealthResult, HealthStatus, RateWindow } from "./types.js" */
-import { app, createECDH } from "./core.mjs";
+/** @import { AppBackendConfig, Env, HealthCallResult, HealthDeps, HealthItem, HealthResult, HealthStatus } from "./types.js" */
+import { app, clientIp, createECDH, makeWindowLimiter } from "./core.mjs";
 
 // ---SERVER_PART:app-backend-health---
 // Festival app backend (Admin → App backend in the editor): the festival's OWN Supabase
@@ -187,29 +187,13 @@ async function appBackendHealth(config, env, deps) {
 // Read-only, secret-free and fetched cross-origin by the editor's "Check setup", so any
 // origin may read it (no credentials). One shared result per 30s and a per-IP window keep
 // it from being used to hammer the festival project.
-const HEALTH_WINDOW_MS = 15 * 60 * 1000;
-const HEALTH_MAX = 30;
-/** @type {Map<string, RateWindow>} */
-const healthHits = new Map();
+const healthLimited = makeWindowLimiter({ windowMs: 15 * 60 * 1000, max: 30, maxKeys: 10000 });
 /** @type {{ at: number, body: HealthResult | null, pending: Promise<void> | null }} */
 let appBackendHealthMemo = { at: 0, body: null, pending: null };
-/** @param {string | undefined} ip @returns {boolean} */
-export function healthRateLimited(ip) {
-  const key = ip || "unknown";
-  const now = Date.now();
-  if (healthHits.size > 10000) {
-    for (const [k, entry] of healthHits) if (entry.resetAt <= now) healthHits.delete(k);
-    if (healthHits.size > 10000 && !healthHits.has(key)) return true;
-  }
-  const entry = healthHits.get(key);
-  if (!entry || entry.resetAt <= now) { healthHits.set(key, { count: 1, resetAt: now + HEALTH_WINDOW_MS }); return false; }
-  entry.count += 1;
-  return entry.count > HEALTH_MAX;
-}
 app.get("/api/v1/app-backend/health", async function (req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Cache-Control", "no-store");
-  if (healthRateLimited(req.ip)) return res.status(429).json({ error: "Too many requests" });
+  if (healthLimited(clientIp(req))) return res.status(429).json({ error: "Too many requests" });
   if (Date.now() - appBackendHealthMemo.at > 30000 || !appBackendHealthMemo.body) {
     if (!appBackendHealthMemo.pending) {
       appBackendHealthMemo.pending = appBackendHealth(APP_BACKEND, process.env, { fetch: fetch, createECDH: createECDH })

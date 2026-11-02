@@ -12,6 +12,7 @@ import { requireAuth } from "../middleware/auth.js";
 import { authorizeOwnership } from "../middleware/authorize.js";
 import { validated } from "../middleware/validate.js";
 import { liveScoresLimiter } from "../middleware/rate-limit.js";
+import { jsonBody } from "../middleware/json-body.js";
 import { isR2MediaConfigured, putMediaObject } from "../../shared/r2-media.js";
 import { liveScoresKeyForPage } from "../../shared/media-keys.js";
 import { getLogger } from "../../shared/logger.js";
@@ -21,7 +22,7 @@ const router = Router();
 const liveScoresSchema = z.object({
   pageId: z.guid(),
   /** Team id → points (the Schedule section's `teams[].points`). */
-  // Public-ish body of up to 10mb: check the key count against `unknown` (which never
+  // The body is capped (128 kB) by the route parser; still check the key count against `unknown` (which never
   // fails per entry) and only `pipe` into the real schema once in bounds, so a huge map
   // of invalid values cannot build a per-entry issue list (same idiom as forms.ts).
   points: z
@@ -37,6 +38,7 @@ router.post(
   "/live-scores",
   requireAuth,
   liveScoresLimiter,
+  jsonBody("128kb"),
   // Same IDOR guard as publishing: only someone who can edit the page may write its scores.
   authorizeOwnership,
   validated(liveScoresSchema, async (req, res) => {

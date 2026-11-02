@@ -3,24 +3,93 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { createECDH } from "crypto";
 import { existsSync } from "fs";
+import { isIP } from "net";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const app = express();
-// Behind Railway's reverse proxy: trust exactly one hop so req.ip resolves to the real
-// visitor address (the entry Railway appends to X-Forwarded-For) rather than the proxy
-// socket. Required for the per-IP form rate limiter below to bucket visitors individually;
-// "1" (not "true") prevents a client from spoofing X-Forwarded-For to evade the limiter.
-app.set("trust proxy", 1);
+// No "trust proxy": req.ip would be a guess about how many hops sit in front of us.
+// Per-IP limits use clientIp() below instead.
 const PORT = process.env.PORT || 3000;
+
+// ---WINDOW_LIMITER_START---
+// The client address behind every per-IP limit (forms, "Check setup", organizer push,
+// wristband profiles). Same rule as the editor server (server/web/middleware/rate-limit.ts,
+// clientIpKey): on Railway the edge OVERWRITES X-Real-IP with the address it received the
+// connection from, whereas X-Forwarded-For is a chain whose length varies with the CDN and
+// internal hops in front, so "trust proxy 1" put a proxy address in req.ip as soon as one
+// extra hop appeared and every visitor then shared one bucket. Only the X-Real-IP header
+// is trusted, and only when Railway's environment marker says we run there; anywhere else
+// the direct peer is used (fail closed, never a client-supplied header). With a CDN in
+// front of the Railway service the edge address is what Railway sees, so visitors are then
+// bucketed per CDN edge address, not collapsed into one.
+function clientIp(req) {
+  if (process.env["RAILWAY_ENVIRONMENT_ID"]) {
+    const real = String(req.headers["x-real-ip"] || "").trim();
+    if (real && isIP(real)) return real;
+  }
+  return req.socket.remoteAddress || "unknown";
+}
+
+// The bucket key of an address: IPv4 as is, IPv6 as its /64 (the smallest network a
+// subscriber or a VPS is handed, so one visitor cannot mint a fresh bucket per address),
+// IPv4-mapped IPv6 as the IPv4 address it carries.
+function limiterKey(ip) {
+  const address = String(ip || "unknown").split("%")[0].toLowerCase();
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(address);
+  if (mapped) return mapped[1];
+  if (address.indexOf(":") === -1) return address;
+  // An embedded IPv4 tail is always inside the low 64 bits, which the key drops.
+  const halves = address.replace(/\d+\.\d+\.\d+\.\d+$/, "0:0").split("::");
+  const head = halves[0] ? halves[0].split(":") : [];
+  const tail = halves.length > 1 && halves[1] ? halves[1].split(":") : [];
+  const groups = halves.length > 1 ? head.concat(new Array(Math.max(0, 8 - head.length - tail.length)).fill("0"), tail) : head;
+  return groups.slice(0, 4).map(function (group) { return (parseInt(group, 16) || 0).toString(16); }).join(":");
+}
+
+// ONE fixed-window per-IP limiter for the whole program: makeWindowLimiter({ windowMs, max,
+// maxKeys }) returns limited(ip), which counts the hit and says whether the address is over
+// its budget. State is bounded without ever refusing a visitor for being new: entries are
+// kept in insertion order, which is also expiry order (an address whose window ended is
+// swept and starts a new one at the back), so expired ones are swept off the front on every
+// call and, when maxKeys live entries are tracked, the OLDEST one is evicted to make room.
+// Flooding the table with fake addresses can only make old counters start over, it cannot
+// lock out new visitors.
+function makeWindowLimiter(options) {
+  const hits = new Map();
+  return function limited(ip) {
+    const key = limiterKey(ip || "unknown");
+    const now = Date.now();
+    for (const [oldKey, oldEntry] of hits) {
+      if (oldEntry.resetAt > now) break;
+      hits.delete(oldKey);
+    }
+    const entry = hits.get(key);
+    if (entry) {
+      if (entry.count >= options.max) return true;
+      entry.count += 1;
+      return false;
+    }
+    if (hits.size >= options.maxKeys) {
+      const oldest = hits.keys().next();
+      if (!oldest.done) hits.delete(oldest.value);
+    }
+    hits.set(key, { count: 1, resetAt: now + options.windowMs });
+    return false;
+  };
+}
+// ---WINDOW_LIMITER_END---
 
 // Security headers, set on EVERY response (static assets, API, canonical redirects,
 // 404s) since this runs first and just decorates res before calling next(). helmet is
 // deliberately kept out of exported sites (it's an editor-only dependency), so these are
-// set by hand — the same protections the editor/API server gets from helmet, minus CSP.
+// set by hand: the HSTS / nosniff / frame / referrer protections the editor/API server gets
+// from helmet, and no X-Powered-By, minus CSP and the cross-origin isolation headers
+// (COOP/CORP/X-Permitted-Cross-Domain-Policies), which embedded third-party widgets break.
 // CSP is intentionally omitted: site owners paste arbitrary third-party embeds
 // (TicketTailor, Billetweb, maps, analytics, custom HTML/Script blocks) that can already
 // run JS, so a host allow-list only broke legitimate widgets (matches server/web).
+app.disable("x-powered-by");
 app.use(function (req, res, next) {
   // Force HTTPS for a year; Railway terminates TLS at the edge and serves HTTPS.
   res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
@@ -94,41 +163,9 @@ function escapeHtml(value) {
 
 const RESEND_TIMEOUT_MS = 10000;
 
-// Minimal in-memory per-IP rate limiter (5 submissions / 15 min fixed window), mirroring
-// the editor server's formLimiter. Store one bounded counter per active IP and periodically
-// discard expired entries so blocked requests and one-time visitors cannot grow memory forever.
-const FORM_WINDOW_MS = 15 * 60 * 1000;
-const FORM_MAX = 5;
-const formHits = new Map();
-let formRequestsSinceSweep = 0;
-
-function sweepExpiredFormHits(now) {
-  formRequestsSinceSweep += 1;
-  if (formRequestsSinceSweep < 100) return;
-
-  formRequestsSinceSweep = 0;
-  for (const [key, entry] of formHits) {
-    if (entry.resetAt <= now) formHits.delete(key);
-  }
-}
-
-function formRateLimited(ip) {
-  const key = ip || "unknown";
-  const now = Date.now();
-  sweepExpiredFormHits(now);
-
-  const entry = formHits.get(key);
-  if (!entry || entry.resetAt <= now) {
-    if (formHits.size >= 10000 && !formHits.has(key)) return true;
-    formHits.set(key, { count: 1, resetAt: now + FORM_WINDOW_MS });
-    return false;
-  }
-
-  if (entry.count >= FORM_MAX) return true;
-
-  entry.count += 1;
-  return false;
-}
+// Per-IP limit of 5 submissions / 15 min, mirroring the editor server's formLimiter
+// (makeWindowLimiter: core.mjs).
+const formLimited = makeWindowLimiter({ windowMs: 15 * 60 * 1000, max: 5, maxKeys: 10000 });
 
 // The submit-form body cap. A real form (a few fields, one long message) is a few kB;
 // 64 kB leaves room for a long message in any script while keeping the worst case per
@@ -138,7 +175,7 @@ const formJsonParser = express.json({ limit: FORM_BODY_LIMIT });
 
 // Runs BEFORE the body is read, so a client over its budget costs no parsing.
 function formRateLimit(req, res, next) {
-  if (formRateLimited(req.ip)) {
+  if (formLimited(clientIp(req))) {
     res.status(429).json({ error: "Too many form submissions" });
     return;
   }
@@ -445,26 +482,12 @@ async function appBackendHealth(config, env, deps) {
 // Read-only, secret-free and fetched cross-origin by the editor's "Check setup", so any
 // origin may read it (no credentials). One shared result per 30s and a per-IP window keep
 // it from being used to hammer the festival project.
-const HEALTH_WINDOW_MS = 15 * 60 * 1000;
-const HEALTH_MAX = 30;
-const healthHits = new Map();
+const healthLimited = makeWindowLimiter({ windowMs: 15 * 60 * 1000, max: 30, maxKeys: 10000 });
 let appBackendHealthMemo = { at: 0, body: null, pending: null };
-function healthRateLimited(ip) {
-  const key = ip || "unknown";
-  const now = Date.now();
-  if (healthHits.size > 10000) {
-    for (const [k, entry] of healthHits) if (entry.resetAt <= now) healthHits.delete(k);
-    if (healthHits.size > 10000 && !healthHits.has(key)) return true;
-  }
-  const entry = healthHits.get(key);
-  if (!entry || entry.resetAt <= now) { healthHits.set(key, { count: 1, resetAt: now + HEALTH_WINDOW_MS }); return false; }
-  entry.count += 1;
-  return entry.count > HEALTH_MAX;
-}
 app.get("/api/v1/app-backend/health", async function (req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Cache-Control", "no-store");
-  if (healthRateLimited(req.ip)) return res.status(429).json({ error: "Too many requests" });
+  if (healthLimited(clientIp(req))) return res.status(429).json({ error: "Too many requests" });
   if (Date.now() - appBackendHealthMemo.at > 30000 || !appBackendHealthMemo.body) {
     if (!appBackendHealthMemo.pending) {
       appBackendHealthMemo.pending = appBackendHealth(APP_BACKEND, process.env, { fetch: fetch, createECDH: createECDH })
@@ -1115,9 +1138,11 @@ function pushCors(req, res, next) {
   if (req.method === "OPTIONS") return res.status(204).end();
   next();
 }
+// The organizer routes' own per-IP budget (not shared with "Check setup", which any visitor can call).
+const pushLimited = makeWindowLimiter({ windowMs: 15 * 60 * 1000, max: 30, maxKeys: 10000 });
 async function organizerOnly(req, res) {
   if (!PUSH_ON) { res.status(404).json({ error: "Notifications are not enabled on this site." }); return false; }
-  if (healthRateLimited(req.ip)) { res.status(429).json({ error: "Too many requests" }); return false; }
+  if (pushLimited(clientIp(req))) { res.status(429).json({ error: "Too many requests" }); return false; }
   const auth = String(req.headers.authorization || "");
   const token = auth.indexOf("Bearer ") === 0 ? auth.slice(7) : "";
   const who = await verifyOrganizer(APP_BACKEND, token, pushDeps);
@@ -1254,21 +1279,7 @@ function renderProfilePage(page, state, profile, id) {
 // Per-IP window so the public lookup cannot be used to enumerate ids through this
 // server (the ids are random too). Pages always win over ids: a prerendered route with
 // the same path (dist/<slug>/index.html) is left to the static handlers below.
-const PROFILE_WINDOW_MS = 10 * 60 * 1000;
-const PROFILE_MAX = 120;
-const profileHits = new Map();
-function profileRateLimited(ip) {
-  const key = ip || "unknown";
-  const now = Date.now();
-  if (profileHits.size > 10000) {
-    for (const [k, entry] of profileHits) if (entry.resetAt <= now) profileHits.delete(k);
-    if (profileHits.size > 10000 && !profileHits.has(key)) return true;
-  }
-  const entry = profileHits.get(key);
-  if (!entry || entry.resetAt <= now) { profileHits.set(key, { count: 1, resetAt: now + PROFILE_WINDOW_MS }); return false; }
-  entry.count += 1;
-  return entry.count > PROFILE_MAX;
-}
+const profileLimited = makeWindowLimiter({ windowMs: 10 * 60 * 1000, max: 120, maxKeys: 10000 });
 const distPath = path.join(__dirname, "dist");
 app.get("/:wristbandId", async function (req, res, next) {
   if (!APP_BACKEND.url || !APP_BACKEND.anonKey || !PROFILE_PAGE.siteName) return next();
@@ -1278,7 +1289,7 @@ app.get("/:wristbandId", async function (req, res, next) {
   if (slug && !slug.includes("..") && existsSync(path.join(distPath, slug, "index.html"))) return next();
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("X-Robots-Tag", "noindex");
-  if (profileRateLimited(req.ip)) return res.status(429).type("text/plain").send("Too many requests");
+  if (profileLimited(clientIp(req))) return res.status(429).type("text/plain").send("Too many requests");
   const result = await lookupPublicProfile(APP_BACKEND, id, { fetch: fetch });
   if (result.status === "ok") return res.type("html").send(renderProfilePage(PROFILE_PAGE, "ok", result.profile, id));
   if (result.status === "error") return res.status(503).type("html").send(renderProfilePage(PROFILE_PAGE, "error", null, id));

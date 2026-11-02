@@ -7,8 +7,8 @@
 // APP_PUSH_START/END block app-push.test.ts evaluates. Assembly contract: core.mjs.
 /** @import { Request, Response, NextFunction } from "express" */
 /** @import { Announcement, AnnouncementResult, AppBackendConfig, DispatchResult, Env, PruneResult, PushCallResult, PushDeps, PushJob, PushLimits, PushSubscriptionRow, ReminderPlan, SendSummary, WebPush } from "./types.js" */
-import { app } from "./core.mjs";
-import { APP_BACKEND, healthRateLimited } from "./app-backend-health.mjs";
+import { app, clientIp, makeWindowLimiter } from "./core.mjs";
+import { APP_BACKEND } from "./app-backend-health.mjs";
 import { dispatchDueReminders, hasReminders, withReminderResult } from "./reminders.mjs";
 
 // ---SERVER_PART:push-send---
@@ -545,10 +545,12 @@ function pushCors(req, res, next) {
   if (req.method === "OPTIONS") return res.status(204).end();
   next();
 }
+// The organizer routes' own per-IP budget (not shared with "Check setup", which any visitor can call).
+const pushLimited = makeWindowLimiter({ windowMs: 15 * 60 * 1000, max: 30, maxKeys: 10000 });
 /** @param {Request} req @param {Response} res @returns {Promise<boolean>} */
 async function organizerOnly(req, res) {
   if (!PUSH_ON) { res.status(404).json({ error: "Notifications are not enabled on this site." }); return false; }
-  if (healthRateLimited(req.ip)) { res.status(429).json({ error: "Too many requests" }); return false; }
+  if (pushLimited(clientIp(req))) { res.status(429).json({ error: "Too many requests" }); return false; }
   const auth = String(req.headers.authorization || "");
   const token = auth.indexOf("Bearer ") === 0 ? auth.slice(7) : "";
   const who = await verifyOrganizer(APP_BACKEND, token, pushDeps);

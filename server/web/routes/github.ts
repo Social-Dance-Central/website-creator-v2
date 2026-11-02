@@ -14,6 +14,7 @@
  */
 import { fetchWithRetry } from "../../shared/github-request.js";
 import { repoProbeLimiter } from "../middleware/rate-limit.js";
+import { jsonBody } from "../middleware/json-body.js";
 import { Router } from "express";
 import { z } from "zod";
 import { env } from "../config/env.js";
@@ -47,7 +48,7 @@ const checkRepoSchema = z.object({
  *
  * Only a confirmed GitHub 404 means missing; configuration/provider failures return 503.
  */
-router.post("/check-repo", requireAuth, repoProbeLimiter, authorizeOwnership, validated(checkRepoSchema, async (req, res) => {
+router.post("/check-repo", requireAuth, repoProbeLimiter, jsonBody(), authorizeOwnership, validated(checkRepoSchema, async (req, res) => {
   const { repoName } = req.body;
 
   const { GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_APP_INSTALLATION_ID } = env;
