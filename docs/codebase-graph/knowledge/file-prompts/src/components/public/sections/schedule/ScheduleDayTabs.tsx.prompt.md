@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleDayTabs.tsx",
   "purpose": "The Schedule section's day tabs as the WAI-ARIA tabs pattern: tablist, roving-tabindex tabs, arrow/Home/End navigation (mirrored in RTL), aria-controls to the one tabpanel the section renders.",
   "confidence": "heuristic",
-  "reviewed_hash": "fd1140aabe08",
+  "reviewed_hash": "a48eada79798",
   "symbols": {
     "ScheduleDayTabs": {
       "purpose": "The day tablist: roving-tabindex tab buttons with arrow/Home/End navigation that select and focus, controlling the section's tabpanel.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleDayTabs.tsx" language="tsx" blast_radius="medium" current_hash="fd1140aabe08" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleDayTabs.tsx" language="tsx" blast_radius="medium" current_hash="a48eada79798" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

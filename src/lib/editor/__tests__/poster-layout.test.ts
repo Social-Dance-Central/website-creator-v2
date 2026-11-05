@@ -33,15 +33,15 @@ describe("parsePosterLayout", () => {
       cell: { style: "outline" },
       extra: true,
     });
-    expect(errors.some((e) => e.startsWith("grid.mode"))).toBe(true);
-    expect(errors.some((e) => e.startsWith("header"))).toBe(true);
+    expect(errors).toContainEqual({ path: "grid.mode", reason: "choice" });
+    expect(errors).toContainEqual({ path: "header", reason: "type" });
     expect(layout.grid).toMatchObject({ mode: "blocks", minColumns: 3 });
     expect(layout.header).toEqual(DEFAULT_POSTER_LAYOUT.header);
     expect(layout.cell.style).toBe("outline");
   });
 
   it("treats a non-object as the default layout with an error, and posterLayoutOf tolerates anything", () => {
-    expect(parsePosterLayout("nope")).toEqual({ layout: DEFAULT_POSTER_LAYOUT, errors: ["The layout must be a JSON object."] });
+    expect(parsePosterLayout("nope")).toEqual({ layout: DEFAULT_POSTER_LAYOUT, errors: [{ path: "", reason: "root" }] });
     expect(posterLayoutOf(undefined)).toBe(DEFAULT_POSTER_LAYOUT);
     expect(posterLayoutOf({ grid: { mode: "rows" } }).grid.mode).toBe("rows");
   });
@@ -59,7 +59,33 @@ describe("parsePosterLayout", () => {
     expect(set.errors).toEqual([]);
     expect(set.layout.timeColumn).toMatchObject({ width: 0.3, size: 30 });
     const bad = parsePosterLayout({ timeColumn: { width: 0.9 } });
-    expect(bad.errors).toHaveLength(1);
+    expect(bad.errors).toEqual([{ path: "timeColumn.width", reason: "range" }]);
     expect(bad.layout.timeColumn.width).toBeUndefined();
+  });
+
+  it("repairs several invalid array entries without dropping the valid ones that follow", () => {
+    const group = (label: string) => ({ label, categories: ["A"] });
+    const { layout, errors } = parsePosterLayout({
+      bands: { groups: [group("keep 0"), 5, "nope", group("keep 3"), group("keep 4")] },
+    });
+    expect(errors.map((e) => e.path).sort()).toEqual(["bands.groups.1", "bands.groups.2"]);
+    // Ascending deletion would have removed entries 1 and (shifted) 3; the bands survive intact.
+    expect(layout.bands.groups.map((g) => g.label)).toEqual(["keep 0", "keep 3", "keep 4"]);
+  });
+
+  it("deletes invalid array entries in descending index order (category strings)", () => {
+    const { layout, errors } = parsePosterLayout({
+      bands: { groups: [{ label: "G", categories: ["ok 0", "x".repeat(61), "y".repeat(61), "ok 3", "ok 4"] }] },
+    });
+    expect(errors.map((e) => e.path).sort()).toEqual(["bands.groups.0.categories.1", "bands.groups.0.categories.2"]);
+    expect(layout.bands.groups[0]?.categories).toEqual(["ok 0", "ok 3", "ok 4"]);
+  });
+
+  it("bounds the groups, the categories per group and the category names", () => {
+    const tooMany = parsePosterLayout({ bands: { groups: Array.from({ length: 21 }, (_, i) => ({ label: `G${String(i)}` })) } });
+    expect(tooMany.errors).toEqual([{ path: "bands.groups", reason: "range" }]);
+    expect(tooMany.layout.bands.groups).toEqual([]);
+    const manyCategories = parsePosterLayout({ bands: { groups: [{ label: "G", categories: Array.from({ length: 41 }, () => "c") }] } });
+    expect(manyCategories.errors).toEqual([{ path: "bands.groups.0.categories", reason: "range" }]);
   });
 });

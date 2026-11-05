@@ -6,7 +6,7 @@
   "path": "src/lib/slug.ts",
   "purpose": "Single source of truth for page-route (slug) rules — format regex, reserved routes, depth cap, normalisation and the shared validation message — mirrored verbatim by the DB trigger validate_page_navigation and pinned by a parity test.",
   "confidence": "verified",
-  "reviewed_hash": "4c988a254ac1",
+  "reviewed_hash": "7e2dd10ba281",
   "symbols": {
     "isReservedSlug": {
       "purpose": "fn",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/slug.ts" language="ts" blast_radius="high" current_hash="4c988a254ac1" review_status="verified">
+<file_context path="src/lib/slug.ts" language="ts" blast_radius="high" current_hash="7e2dd10ba281" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

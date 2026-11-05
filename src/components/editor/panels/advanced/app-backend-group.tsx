@@ -307,7 +307,7 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
           <AlertDialogHeader>
             <AlertDialogTitle>{t("Regenerate push keys?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t("Every phone that already allowed notifications stops receiving them until the new private key is in Railway and the site is published again; attendees then have to allow notifications again.")}
+              {t("Every phone that already allowed notifications stops receiving them until the new private key is in Railway, the site is published again and the attendee has opened the app once more. Nobody has to allow notifications again: the app subscribes again by itself.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

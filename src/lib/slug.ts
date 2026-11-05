@@ -7,8 +7,12 @@
  * two sides cannot drift. Rationale for every rule: docs/page-routing-rules.md.
  */
 
-/** Single-segment URL slugs the app/server routes own; a page may never use them. */
-export const RESERVED_SLUGS = ["api", "assets", "media", "edit", "sign-in", "auth", "p"] as const;
+/**
+ * Single-segment URL slugs the app/server routes own; a page may never use them.
+ * `manage` is the wristband scanner screen: react-router ranks it above `/:slug`, so a
+ * page with that URL would prerender as the page but hydrate as the scanner.
+ */
+export const RESERVED_SLUGS = ["api", "assets", "media", "edit", "sign-in", "auth", "p", "manage"] as const;
 
 /**
  * A valid page slug: lowercase ASCII letters/digits, single hyphens between

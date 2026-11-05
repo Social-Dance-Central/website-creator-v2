@@ -269,6 +269,8 @@ export interface StoryImageSources {
   logo?: string;
   /** A photo to put behind everything (team background or hero image), under a theme tint. */
   background?: string;
+  /** The original of `background` (which may be a resized CDN variant): tried when the variant fails to load, e.g. its job is pending. */
+  backgroundFallback?: string;
   /** The visitor's team emblem. */
   emblem?: string;
 }
@@ -281,7 +283,11 @@ export async function renderStoryImage(
 ): Promise<Blob> {
   const [logo, background, poweredBy, emblem] = await Promise.all([
     loadImage(doc, sources.logo),
-    loadImage(doc, sources.background),
+    loadImage(doc, sources.background).then(
+      (img) => img ?? (sources.backgroundFallback && sources.backgroundFallback !== sources.background
+        ? loadImage(doc, sources.backgroundFallback)
+        : null),
+    ),
     loadImage(doc, POWERED_BY_LOGO),
     input.team ? loadImage(doc, sources.emblem) : Promise.resolve(null),
   ]);

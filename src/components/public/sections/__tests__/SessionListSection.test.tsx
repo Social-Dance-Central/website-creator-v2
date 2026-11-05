@@ -47,6 +47,11 @@ describe("SessionListSection", () => {
     expect(screen.getByText("After the shows, Saturday night.")).toBeInTheDocument();
   });
 
+  it("renders a heading entry as a real heading (ARCH-SCHED-13)", () => {
+    render(<SessionListSection schedule={schedule} items={entries} />);
+    expect(screen.getByRole("heading", { name: "Team attitude & styling · 16:15–17:00" })).toBeInTheDocument();
+  });
+
   it("skips entries whose session no longer exists and unknown kinds", () => {
     expect(entries.map((e) => e.id)).toEqual(["1", "2", "3", "4", "5", "6"]);
     render(<SessionListSection schedule={schedule} items={entries.slice(5)} />);

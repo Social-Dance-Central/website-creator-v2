@@ -56,9 +56,9 @@ describe("ScheduleSection in Spanish", () => {
   it("translates the filter empty state and the empty day", async () => {
     const user = userEvent.setup();
     render(inLang("es", <ScheduleSection schedule={{ ...schedule, sessions: schedule.sessions.filter((s) => s.dayId === "sat") }} sectionId="s1" />));
-    await user.click(screen.getByRole("tab", { name: "Viernes" }));
+    await user.click(screen.getByRole("tab", { name: /^Viernes/ }));
     expect(screen.getByText("Aún no hay sesiones para Viernes.")).toBeInTheDocument();
-    await user.click(screen.getByRole("tab", { name: "Sábado" }));
+    await user.click(screen.getByRole("tab", { name: /^Sábado/ }));
     act(() => { screen.getByRole("combobox", { name: /^Nivel/ }).focus(); });
     await user.keyboard("{ArrowDown}");
     await user.click(screen.getByRole("option", { name: "Abierto" }));
@@ -82,7 +82,7 @@ describe("ScheduleSection in Spanish", () => {
     render(inLang("es", <ScheduleSection schedule={schedule} sectionId="s1" />));
     await user.click(screen.getByRole("button", { name: /^Mi horario/ }));
     expect(screen.getByRole("heading", { name: "Mi horario: Sábado" })).toBeInTheDocument();
-    await user.click(screen.getByRole("tab", { name: "Viernes" }));
+    await user.click(screen.getByRole("tab", { name: /^Viernes/ }));
     expect(screen.getByText(/Aún no hay sesiones guardadas para Viernes\. Toca una sesión y elige «Añadir a mi horario»\./)).toBeInTheDocument();
   });
 

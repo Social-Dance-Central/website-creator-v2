@@ -28,6 +28,12 @@ import { z } from "zod";
 const color = z.string().trim().min(1).max(64);
 const font = z.string().trim().min(1).max(64);
 
+/** The layout file's size cap (UI upload): the layout is saved into the section's Y.Doc (collab 5 MB cap). */
+export const POSTER_LAYOUT_MAX_BYTES = 256 * 1024;
+/** Band groups and categories per group: far above any real festival. */
+const MAX_BAND_GROUPS = 20;
+const MAX_GROUP_CATEGORIES = 40;
+
 const schema = z.object({
   version: z.literal(1).default(1),
   background: z.object({
@@ -49,7 +55,10 @@ const schema = z.object({
   }).prefault({}),
   bands: z.object({
     /** A band appears where the group of the session's category changes; no groups = no bands. */
-    groups: z.array(z.object({ label: z.string().max(60), categories: z.array(z.string()).default([]) })).default([]),
+    groups: z.array(z.object({
+      label: z.string().max(60),
+      categories: z.array(z.string().max(60)).max(MAX_GROUP_CATEGORIES).default([]),
+    })).max(MAX_BAND_GROUPS).default([]),
     fill: color.optional(),
     text: color.optional(),
     size: z.number().min(16).max(60).default(30),
@@ -118,10 +127,47 @@ export type PosterLayout = z.infer<typeof schema>;
 /** The stock look (every default); also the template admins download to start from. */
 export const DEFAULT_POSTER_LAYOUT: PosterLayout = schema.parse({});
 
+/** Why a key was dropped; the editor shows each reason translated (never zod's English text). */
+export type PosterLayoutIssueReason = "root" | "type" | "range" | "choice" | "invalid";
+
+export interface PosterLayoutIssue {
+  /** Dotted path of the dropped key ("bands.groups.1.label"); "" for the file itself. */
+  path: string;
+  reason: PosterLayoutIssueReason;
+}
+
 export interface ParsedPosterLayout {
   layout: PosterLayout;
   /** Keys that were dropped (with why); empty when the file was fully valid. */
-  errors: string[];
+  errors: PosterLayoutIssue[];
+}
+
+/** zod issue code → the reason the editor translates. */
+function reasonOf(code: string): PosterLayoutIssueReason {
+  switch (code) {
+    case "invalid_type": return "type";
+    case "too_small":
+    case "too_big": return "range";
+    case "invalid_value": return "choice";
+    default: return "invalid";
+  }
+}
+
+/**
+ * Orders issue paths so a repair never shifts an index it still has to visit: higher array
+ * indices first, a nested key before the entry that holds it.
+ */
+function compareDescending(a: string[], b: string[]): number {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    const x = a[i] as string;
+    const y = b[i] as string;
+    if (x === y) continue;
+    const nx = Number(x);
+    const ny = Number(y);
+    if (Number.isInteger(nx) && Number.isInteger(ny)) return ny - nx;
+    return x < y ? 1 : -1;
+  }
+  return b.length - a.length;
 }
 
 /** True for a plain (non-array) object. */
@@ -136,15 +182,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * with one error.
  */
 export function parsePosterLayout(value: unknown): ParsedPosterLayout {
-  if (!isRecord(value)) return { layout: DEFAULT_POSTER_LAYOUT, errors: ["The layout must be a JSON object."] };
+  if (!isRecord(value)) return { layout: DEFAULT_POSTER_LAYOUT, errors: [{ path: "", reason: "root" }] };
   const whole = schema.safeParse(value);
   if (whole.success) return { layout: whole.data, errors: [] };
   // Repair key by key: drop the offending leaf keys and re-parse.
-  const errors = whole.error.issues.map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`);
+  const errors = whole.error.issues.map((issue): PosterLayoutIssue => ({ path: issue.path.join("."), reason: reasonOf(issue.code) }));
   const repaired: Record<string, unknown> = structuredClone(value);
-  for (const issue of whole.error.issues) {
-    const path = issue.path.map(String);
-    if (path.length === 0) continue;
+  // Deleting an array entry shifts the ones after it: visit the highest index first.
+  const repairs = whole.error.issues.map((issue) => issue.path.map(String)).filter((path) => path.length > 0);
+  for (const path of repairs.sort(compareDescending)) {
     let node: unknown = repaired;
     for (const key of path.slice(0, -1)) {
       node = isRecord(node) ? node[key] : Array.isArray(node) ? node[Number(key)] : undefined;

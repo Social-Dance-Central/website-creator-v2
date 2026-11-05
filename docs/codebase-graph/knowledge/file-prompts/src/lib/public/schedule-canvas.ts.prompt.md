@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule-canvas.ts",
   "purpose": "Canvas 2D primitives shared by every schedule image (visitor story and admin day posters): draw-op types, text wrapping, theme reading from the themed root, CORS-safe image loading with a cache-busting param, font preloading with sample text under a timeout, uniform op scaling, painter and PNG encoding on a post-font-load canvas.",
   "confidence": "heuristic",
-  "reviewed_hash": "c1ddad9fbc4b",
+  "reviewed_hash": "4d8008719fad",
   "symbols": {
     "canvasFont": {
       "purpose": "CSS font shorthand for a canvas context (weight, px size, family).",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-canvas.ts" language="ts" blast_radius="high" current_hash="c1ddad9fbc4b" review_status="verified">
+<file_context path="src/lib/public/schedule-canvas.ts" language="ts" blast_radius="high" current_hash="4d8008719fad" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -74,6 +74,7 @@
 - [fn] clearOf (exported) — The same colour fully transparent (a "transparent" stop would fade through grey). [docstring]
 - [fn] withAlpha — Run a draw call at a given globalAlpha, then restore full opacity. [verified]
 - [fn] paintOp (exported) — Paint one draw op (gradient, scrim, glow, image incl. cover-cropped background, rect, text) onto a context. [verified]
+- [class] CanvasError (exported) — A canvas step that failed for a reason the visitor can act on. [docstring]
 - [fn] canvasMeasure (exported) — A text measurer backed by a scratch canvas in `doc`. [docstring]
 - [fn] fontSamples (exported) — Per font string, the characters the ops draw with it (sample text for fonts.load, so WebKit fetches the needed unicode-range subsets). [verified]
 - [fn] loadLayoutFonts (exported) — fonts.load(font, sample) for every font a layout draws with, racing FONT_LOAD_TIMEOUT_MS so a stalled face can't hang the caller. [verified]
@@ -146,6 +147,7 @@
 - src/lib/editor/__tests__/schedule-poster.test.ts
 - src/lib/public/__tests__/schedule-canvas.paint.test.ts
 - src/lib/public/__tests__/schedule-canvas.test.ts
+- src/lib/public/__tests__/schedule-share-image.backdrop.test.ts
 - src/lib/public/__tests__/schedule-share-image.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ALL_ROOMS, toSchedule } from "../schedule";
-import { categoryColour, planScheduleDay, type ScheduleDayPlan, type ScheduleDayPlanOptions } from "../schedule-plan";
+import { categoryColour, planScheduleDay, showPlace, type ScheduleDayPlan, type ScheduleDayPlanOptions } from "../schedule-plan";
 import { FESTIVAL_SCHEDULE_CONTENT } from "@/test/fixtures/festival-schedule";
 
 const APP: ScheduleDayPlanOptions = { primaryColour: "var(--primary)" };
@@ -43,6 +43,27 @@ describe("planScheduleDay: the grid shared by the app and the poster", () => {
       [1, 0, 30, undefined],
     ]);
     expect(second?.cells.map((c) => c.startLabel)).toEqual(["19:45", "19:15"]);
+  });
+
+  it("decides the place once for both renderers: own location always, the room only on a multi-column day, never for all-rooms (ARCH-SCHED-6)", () => {
+    expect(showPlace({ roomId: "r1" }, 2)).toBe(true);
+    expect(showPlace({ roomId: "r1" }, 1)).toBe(false);
+    expect(showPlace({ roomId: ALL_ROOMS }, 3)).toBe(false);
+    expect(showPlace({ roomId: "r1", location: "Courtyard" }, 1)).toBe(true);
+    expect(showPlace({ roomId: ALL_ROOMS, location: "Courtyard" }, 1)).toBe(true);
+    const schedule = day([
+      { id: "a", start: "10:00", end: "11:00", roomId: "r1" },
+      { id: "lunch", start: "12:00", roomId: ALL_ROOMS },
+    ]);
+    // A lone-room day prints no room; once a second room column is used, the room cards do.
+    const single = planScheduleDay(schedule, "d", APP);
+    expect(single.blocks.flatMap((b) => b.rows.flatMap((r) => r.cells.map((c) => [c.session.id, c.showPlace])))).toEqual([["a", false], ["lunch", false]]);
+    const multi = planScheduleDay(day([
+      { id: "a", start: "10:00", end: "11:00", roomId: "r1" },
+      { id: "b", start: "10:00", end: "11:00", roomId: "r2" },
+      { id: "lunch", start: "12:00", roomId: ALL_ROOMS },
+    ]), "d", POSTER);
+    expect(multi.blocks.flatMap((b) => b.rows.flatMap((r) => r.cells.map((c) => [c.session.id, c.showPlace])))).toEqual([["a", true], ["b", true], ["lunch", false]]);
   });
 
   it("caps the end gap at 60 minutes", () => {

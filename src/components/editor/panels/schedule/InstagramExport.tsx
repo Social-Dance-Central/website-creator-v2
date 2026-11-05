@@ -21,7 +21,9 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { ToggleChip } from "@/components/editor/shared/ToggleChip";
 import { findPreviewThemeRoot } from "@/lib/editor/preview-root";
-import { DEFAULT_POSTER_LAYOUT, parsePosterLayout, posterLayoutJson, posterLayoutOf } from "@/lib/editor/poster-layout";
+import {
+  DEFAULT_POSTER_LAYOUT, POSTER_LAYOUT_MAX_BYTES, parsePosterLayout, posterLayoutJson, posterLayoutOf, type PosterLayoutIssue,
+} from "@/lib/editor/poster-layout";
 import type { PublicSchedule } from "@/lib/public/schedule";
 import type { PosterFormat, PosterImage } from "@/lib/editor/schedule-poster";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
@@ -69,14 +71,29 @@ export function InstagramExport({
 }: InstagramExportProps) {
   const { t } = useTranslation("editor");
   const layoutInputRef = useRef<HTMLInputElement>(null);
-  const [layoutNotes, setLayoutNotes] = useState<string[]>([]);
+  const [layoutNotes, setLayoutNotes] = useState<PosterLayoutIssue[]>([]);
   const [layoutError, setLayoutError] = useState<string | null>(null);
 
-  // A layout file: parsed, validated (bad keys dropped and listed), then saved on the section.
+  // Each dropped key with its reason, in the editor's language (never zod's English text).
+  const describeIssue = ({ path, reason }: PosterLayoutIssue) => {
+    switch (reason) {
+      case "root": return t("The layout must be a JSON object.");
+      case "type": return t("{{path}}: wrong kind of value", { path });
+      case "range": return t("{{path}}: out of range, too long or too many", { path });
+      case "choice": return t("{{path}}: not one of the allowed choices", { path });
+      case "invalid": return t("{{path}}: invalid value", { path });
+    }
+  };
+
+  // A layout file: size-capped, parsed, validated (bad keys dropped and listed), then saved on the section.
   const handleLayoutFile = async (file: File | undefined) => {
     if (!file) return;
     setLayoutError(null);
     setLayoutNotes([]);
+    if (file.size > POSTER_LAYOUT_MAX_BYTES) {
+      setLayoutError(t("That file is too large (the limit is {{kb}} kB).", { kb: POSTER_LAYOUT_MAX_BYTES / 1024 }));
+      return;
+    }
     try {
       const text = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
@@ -222,7 +239,7 @@ export function InstagramExport({
       {layoutError && <PanelNote tone="danger" role="alert">{layoutError}</PanelNote>}
       {layoutNotes.length > 0 && (
         <PanelNote role="status">
-          {t("Some settings were ignored:")} {layoutNotes.join("; ")}
+          {t("Some settings were ignored:")} {layoutNotes.map(describeIssue).join("; ")}
         </PanelNote>
       )}
 

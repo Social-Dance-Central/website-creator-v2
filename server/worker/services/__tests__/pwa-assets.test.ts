@@ -226,6 +226,31 @@ describe("pwa-assets", () => {
     expect(await cornerOf(`data:image/png;base64,${logo.toString("base64")}`)).toEqual([0x08, 0x0b, 0x17]);
   });
 
+  it("fills the maskable and iOS icons with the page background for every colour syntax, never black", async () => {
+    const logo = await sharp({ create: { width: 64, height: 64, channels: 4, background: { r: 255, g: 106, b: 41, alpha: 0 } } }).png().toBuffer();
+    const icon = `data:image/png;base64,${logo.toString("base64")}`;
+    const cornersOf = async (background: string) => {
+      const result = await buildPwaFiles({ ...ctx, pageData: { app_mode: true, title: "BB26", color_background: background, app_icon: icon } });
+      const corner = async (path: string) => {
+        const file = result.files.find((f) => f.path === path);
+        const { data } = await sharp(Buffer.from(file?.content ?? "", "base64")).raw().toBuffer({ resolveWithObject: true });
+        return [...data.subarray(0, 3)];
+      };
+      return [await corner("public/app-icons/icon-maskable-512.png"), await corner("public/apple-touch-icon.png")];
+    };
+    for (const [color, rgb] of [
+      ["hsl(25 33% 95%)", [246, 241, 238]],
+      ["25 33% 95%", [246, 241, 238]],
+      ["rgb(10 20 30)", [10, 20, 30]],
+      ["rebeccapurple", [102, 51, 153]],
+      ["#aabbccdd", [170, 187, 204]],
+    ] as const) {
+      expect(await cornersOf(color), color).toEqual([[...rgb], [...rgb]]);
+    }
+    // An unparseable colour (hsl with a unit sharp does not know) falls back to white, like app-identity.
+    expect(await cornersOf("hsl(0.5turn 50% 50%)")).toEqual([[255, 255, 255], [255, 255, 255]]);
+  });
+
   it("still ships the manifest and worker when the icon is unusable", async () => {
     const result = await buildPwaFiles({
       ...ctx,

@@ -26,7 +26,7 @@ import sharp from "sharp";
 import type { InMemoryFile } from "../../shared/types.js";
 import { getLogger } from "../../shared/logger.js";
 import { resolveImageRefBytes, type ImageRefContext } from "./favicon-asset.js";
-import { resolveAppIdentity } from "../../shared/app-identity.js";
+import { DEFAULT_APP_BACKGROUND_COLOR, resolveAppIdentity } from "../../shared/app-identity.js";
 
 export const PWA_ICON_PATHS = {
   icon192: "/app-icons/icon-192.png",
@@ -294,9 +294,19 @@ self.addEventListener("notificationclick", (event) => {
 `;
 }
 
-/** sharp needs a plain colour; anything that is not hex (hsl()/named) falls back to black. */
-const iconBackground = (color: string): string =>
-  /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color) ? color : "#000000";
+/**
+ * The icons' fill: the app identity's colour when sharp can parse it (hex of any length,
+ * rgb()/hsl() including the converted legacy triplet, named colours), else
+ * DEFAULT_APP_BACKGROUND_COLOR ("page background or #ffffff", app-identity.ts), never black.
+ */
+const iconBackground = (color: string): string => {
+  try {
+    sharp({ create: { width: 1, height: 1, channels: 4, background: color } });
+    return color;
+  } catch {
+    return DEFAULT_APP_BACKGROUND_COLOR;
+  }
+};
 
 async function buildIcons(bytes: Buffer, config: PwaConfig): Promise<InMemoryFile[]> {
   const background = iconBackground(config.backgroundColor);

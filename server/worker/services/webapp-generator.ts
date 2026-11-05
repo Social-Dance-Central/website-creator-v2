@@ -93,7 +93,7 @@ export function sanitizeForExport(obj: unknown): unknown {
  */
 export function extractChildPages(
   pageData: Record<string, unknown>,
-): Array<{ id: number; slug: string; title: string; label: string; noindex: boolean; section: unknown }> {
+): Array<{ slug: string; title: string; label: string; noindex: boolean; section: unknown }> {
   getLogger().info("starting child page extraction");
 
   const sections = pageData.sections as Array<Record<string, unknown>> | undefined;
@@ -130,7 +130,6 @@ export function extractChildPages(
           : Boolean(content?.seo_title || content?.seo_description || content?.noindex);
       const noindex = advancedSeo && content?.noindex === true;
       return {
-        id: Number(section.id),
         slug: String(section.page_slug),
         title,
         label: title,
@@ -314,8 +313,32 @@ export function withPublicAppBackendFields(pageData: Record<string, unknown>): R
   return out;
 }
 
+/**
+ * Editor/database bookkeeping that the published site never reads: the owner's auth UUID,
+ * the GitHub repository it deploys to, and the row's optimistic-lock version and status.
+ */
+const NON_PUBLIC_PAGE_FIELDS = ["owner_id", "github_repo_name", "version", "status"] as const;
+
+/**
+ * The page data as the PUBLIC bundle (src/data/pageData.ts) may carry it: the editor-only
+ * fields above are dropped, and `child_pages` shrinks to what the site's routes and
+ * 404 gate read (slug, title, label, noindex) instead of a second raw copy of every
+ * child-page section (the sections themselves are already in `sections`).
+ */
+export function withPublicPageFields(pageData: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = Object.fromEntries(
+    Object.entries(pageData).filter(([key]) => !(NON_PUBLIC_PAGE_FIELDS as readonly string[]).includes(key)),
+  );
+  if (Array.isArray(out.child_pages)) {
+    out.child_pages = (out.child_pages as Array<Record<string, unknown>>).map(
+      ({ slug, title, label, noindex }) => ({ slug, title, label, noindex }),
+    );
+  }
+  return out;
+}
+
 function generatePageDataFile(pageData: Record<string, unknown>): InMemoryFile {
-  const stripped = withPublicAppBackendFields(stripFormSubmitOnlyFields(pageData));
+  const stripped = withPublicAppBackendFields(withPublicPageFields(stripFormSubmitOnlyFields(pageData)));
   const sanitized = sanitizeForExport(stripped) as Record<string, unknown>;
   const content = `// Auto-generated - do not edit
 import type { Page } from "@/types";

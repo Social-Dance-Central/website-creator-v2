@@ -123,6 +123,9 @@ describe("App backend group", () => {
     await open();
     await userEvent.click(screen.getByRole("button", { name: "Regenerate push keys" }));
     expect(await screen.findByText("Regenerate push keys?")).toBeInTheDocument();
+    // Schema 9+: attendees keep their permission and the app re-subscribes on the next open.
+    expect(screen.getByText(/Nobody has to allow notifications again/)).toBeInTheDocument();
+    expect(screen.queryByText(/then have to allow notifications again/)).not.toBeInTheDocument();
   });
 
   it("copies the setup SQL with the admin as first organizer", async () => {

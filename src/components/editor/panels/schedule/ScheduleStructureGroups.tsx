@@ -12,7 +12,7 @@ import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { InlineTitleInput } from "@/components/editor/shared/InlineTitleInput";
 import { ColorField } from "@/components/editor/shared/ColorField";
 import { DateBox } from "@/components/editor/shared/DatePair";
-import { nextPaletteColor, removeDayPatch, removeLevelPatch, SCHEDULE_PALETTE, type ScheduleContent } from "@/lib/editor/schedule-editing";
+import { nextPaletteColor, removeCategoryPatch, removeDayPatch, removeLevelPatch, SCHEDULE_PALETTE, type ScheduleContent } from "@/lib/editor/schedule-editing";
 import { useScheduleList, type ScheduleUpdate } from "./use-schedule-list";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 
@@ -115,7 +115,7 @@ export function CategoriesGroupBody({ content, update }: GroupBodyProps) {
         return {
           icon: <Palette />,
           label: c.label || t("Category {{n}}", { n: index + 1 }),
-          onDelete: () => { list.removeAt(index); },
+          onDelete: () => { update({ ...removeCategoryPatch(content, c.id ?? "") }); },
           name: (
             <InlineTitleInput
               value={c.label}

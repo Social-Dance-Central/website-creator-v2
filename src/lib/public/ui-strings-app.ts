@@ -259,6 +259,16 @@ export const APP_UI_STRINGS = {
     de: "Das Bild konnte nicht erstellt werden. Bitte erneut versuchen. ({detail})", it: "Impossibile creare l'immagine. Riprova. ({detail})",
     pt: "Não foi possível criar a imagem. Tente novamente. ({detail})", nl: "De afbeelding kon niet worden gemaakt. Probeer het opnieuw. ({detail})",
   },
+  shareErrorCanvas: {
+    en: "this browser can't draw images", es: "este navegador no puede dibujar imágenes", ca: "aquest navegador no pot dibuixar imatges",
+    fr: "ce navigateur ne peut pas dessiner d'images", de: "dieser Browser kann keine Bilder zeichnen", it: "questo browser non può disegnare immagini",
+    pt: "este navegador não consegue desenhar imagens", nl: "deze browser kan geen afbeeldingen tekenen",
+  },
+  shareErrorEncode: {
+    en: "the image could not be saved", es: "no se pudo guardar la imagen", ca: "no s'ha pogut desar la imatge",
+    fr: "l'image n'a pas pu être enregistrée", de: "das Bild konnte nicht gespeichert werden", it: "non è stato possibile salvare l'immagine",
+    pt: "não foi possível salvar a imagem", nl: "de afbeelding kon niet worden opgeslagen",
+  },
   sharePreviewAlt: {
     en: "{title} preview", es: "Vista previa de {title}", ca: "Previsualització de {title}", fr: "Aperçu : {title}",
     de: "Vorschau: {title}", it: "Anteprima: {title}", pt: "Prévia: {title}", nl: "Voorbeeld: {title}",

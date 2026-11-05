@@ -29,6 +29,9 @@ describe("isReservedSlug", () => {
     expect(isReservedSlug("edit")).toBe(true);
     expect(isReservedSlug("sign-in")).toBe(true);
     expect(isReservedSlug("p")).toBe(true);
+    expect(isReservedSlug("manage")).toBe(true);
+    expect(isValidPageSlug("manage")).toBe(false);
+    expect(isValidPageSlug("manage-team")).toBe(true);
   });
 
   it("is case-insensitive", () => {

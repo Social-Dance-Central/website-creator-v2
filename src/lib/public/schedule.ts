@@ -237,6 +237,7 @@ export function toSchedule(content: ScheduleContentInput, language?: string): Pu
     }];
   });
   const roomIds = new Set(rooms.map((r) => r.id));
+  const categoryIds = new Set(categories.map((c) => c.id));
   const levelIds = new Set(levels.map((l) => l.id));
   const teamIds = new Set(teams.map((f) => f.id));
   const sessions = list(content.sessions).flatMap((item, i) => {
@@ -251,7 +252,7 @@ export function toSchedule(content: ScheduleContentInput, language?: string): Pu
       end: nonEmpty(item.end),
       timeLabel: nonEmpty(item.timeLabel),
       roomId: roomId && roomIds.has(roomId) ? roomId : ALL_ROOMS,
-      categoryId: nonEmpty(item.categoryId),
+      categoryId: categoryIds.has(str(item.categoryId) ?? "") ? str(item.categoryId) : undefined,
       levelId: levelIds.has(str(item.levelId) ?? "") ? str(item.levelId) : undefined,
       teamId: teamIds.has(str(item.teamId) ?? "") ? str(item.teamId) : undefined,
       track: nonEmpty(item.track),
@@ -312,6 +313,23 @@ export function sortMinutes(time: string | undefined): number | undefined {
   if (!match) return undefined;
   const minutes = Number(match[1]) * 60 + Number(match[2]);
   return minutes < DAY_ROLLOVER_MINUTES ? minutes + 24 * 60 : minutes;
+}
+
+/** The longest session an end that reads earlier than its start can still describe (an overnight party). */
+const OVERNIGHT_MAX_MINUTES = 12 * 60;
+
+/**
+ * Minutes since midnight of a session's end, in the same frame as its start. An end that
+ * sorts before the start is the next morning's when that makes a plausible overnight
+ * session: "02:00" ending "07:00" (07:00 sorts as 420, the start as 1560) or "22:00"
+ * ending "07:00" move a day on; "14:00" ending "13:30" stays as written (a typo, not a
+ * 23-hour session). Undefined without an end.
+ */
+export function endMinutes(session: Pick<PublicScheduleSession, "start" | "end">): number | undefined {
+  const end = sortMinutes(session.end);
+  const start = sortMinutes(session.start);
+  if (end === undefined || start === undefined || end >= start) return end;
+  return end + 24 * 60 - start <= OVERNIGHT_MAX_MINUTES ? end + 24 * 60 : end;
 }
 
 /** One day's sessions in display order (see file header for the rules). */
@@ -410,9 +428,9 @@ export function rowOffsetMinutes(row: ScheduleRow, session: PublicScheduleSessio
  * bottom by it, so a 10:15-11:00 card beside a 10:00-11:30 one is misaligned at both edges.
  */
 export function rowEndGapMinutes(row: ScheduleRow, session: PublicScheduleSession): number {
-  const end = sortMinutes(session.end);
+  const end = endMinutes(session);
   if (end === undefined) return 0;
-  const latest = Math.max(...row.items.map((item) => sortMinutes(item.end) ?? -Infinity));
+  const latest = Math.max(...row.items.map((item) => endMinutes(item) ?? -Infinity));
   return Number.isFinite(latest) ? Math.max(0, latest - end) : 0;
 }
 
@@ -427,7 +445,7 @@ function staggersInto(row: ScheduleRow, session: PublicScheduleSession, limit: n
   const start = sortMinutes(session.start);
   if (offset <= 0 || offset > limit || start === undefined) return false;
   return row.items.every((item) => {
-    const end = sortMinutes(item.end);
+    const end = endMinutes(item);
     return end !== undefined && start < end;
   });
 }
@@ -466,7 +484,7 @@ export function rowStartMinutes(row: ScheduleRow): number | undefined {
 
 /** A row's latest known end in minutes; undefined when no session has an end. */
 export function rowEndMinutes(row: ScheduleRow): number | undefined {
-  const ends = row.items.map((item) => sortMinutes(item.end)).filter((m): m is number => m !== undefined);
+  const ends = row.items.map((item) => endMinutes(item)).filter((m): m is number => m !== undefined);
   return ends.length ? Math.max(...ends) : undefined;
 }
 
@@ -511,8 +529,8 @@ export function blockTime(block: readonly ScheduleRow[]): string {
   if (block.length === 1 && rowIsSynchronized(first)) return rowTime(first);
   let latest: PublicScheduleSession | undefined;
   for (const item of block.flatMap((row) => row.items)) {
-    const end = sortMinutes(item.end);
-    if (end !== undefined && (latest === undefined || end > (sortMinutes(latest.end) ?? -1))) latest = item;
+    const end = endMinutes(item);
+    if (end !== undefined && (latest === undefined || end > (endMinutes(latest) ?? -1))) latest = item;
   }
   return latest?.end ? `${first.start}-${latest.end}` : first.start;
 }
@@ -601,24 +619,30 @@ export function dayTabParts(day: PublicScheduleDay): { big: string; small: strin
 interface SectionLike {
   type: string;
   sort_order?: number;
+  show?: boolean;
   content?: unknown;
 }
 
 /**
- * The page's festival data: the first Schedule section (page order), normalized.
- * Teams and session lists read it from here, so the schedule stays the single
- * source of truth. Returns an empty schedule when the page has none. The plugin
- * switches apply as in {@link scheduleFromContent}.
+ * The page's festival data: the first SHOWN Schedule section (page order), normalized
+ * (a hidden draft schedule placed first is skipped, like the reminder plan does; when
+ * every schedule is hidden the first one still serves). Teams and session lists read it
+ * from here, so the schedule stays the single source of truth. Returns an empty schedule
+ * when the page has none. The plugin switches apply as in {@link scheduleFromContent}.
  */
 export function scheduleFromSections(
   sections: readonly SectionLike[] | undefined,
   features: ScheduleFeatures,
 ): PublicSchedule {
-  const section = [...(sections ?? [])]
+  const schedules = [...(sections ?? [])]
     .filter((s) => s.type === "schedule")
-    .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))[0];
+    .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+  const section = schedules.find((s) => s.show !== false) ?? schedules[0];
   return scheduleFromContent(section?.content, features);
 }
+
+/** Between two artist names: a symbol, or a conjunction of a supported language (English, es, ca, pt, fr, de, it, nl). */
+const ARTIST_SEPARATOR = /\s*[&,+/]\s*|\s+(?:and|y|i|e|et|und|en)\s+/i;
 
 export const ARTIST_SIZE_MIN = 50;
 export const ARTIST_SIZE_MAX = 200;
@@ -632,14 +656,15 @@ function artistScale(size: unknown): number {
 
 /**
  * The artist photos for a session, in the order its artist names are written.
- * Names split on "&", ",", "+", "/" and " and "; each name matches an artist's
+ * Names split on "&", ",", "+", "/" and the app languages' conjunctions (" and ", " y ",
+ * " i ", " e ", " et ", " und ", " en "); each name matches an artist's
  * name or alias case-insensitively ("Ola & Tiago" → Ola, Tiago). Names without
  * a photo ("All Artists") are skipped.
  */
 export function sessionArtists(session: { artists: string }, schedule: PublicSchedule): PublicScheduleArtist[] {
   if (schedule.artists.length === 0) return [];
   const found: PublicScheduleArtist[] = [];
-  for (const part of session.artists.split(/\s*(?:&|,|\+|\/|\band\b)\s*/i)) {
+  for (const part of session.artists.split(ARTIST_SEPARATOR)) {
     const key = part.trim().toLowerCase();
     if (!key) continue;
     const artist = schedule.artists.find((a) => a.keys.includes(key));

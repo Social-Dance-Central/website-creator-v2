@@ -23,7 +23,7 @@ import { Input } from "@/components/ui/input";
 import type { PublicSchedule, PublicScheduleSession } from "@/lib/public/schedule";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { t, tf } from "@/lib/public/ui-strings";
-import { readCanvasTheme, resolveCssColor } from "@/lib/public/schedule-canvas";
+import { CanvasError, readCanvasTheme, resolveCssColor } from "@/lib/public/schedule-canvas";
 import {
   myScheduleDays,
   renderStoryImage,
@@ -55,8 +55,9 @@ function isStandaloneIos(): boolean {
   return ios && standalone;
 }
 
-/** What went wrong, for the error line (a DOMException name or an Error message). */
-function describeError(err: unknown): string {
+/** What went wrong, for the error line: a known canvas failure in the visitor's language, else a DOMException name or an Error message. */
+function describeError(err: unknown, lang: string): string {
+  if (err instanceof CanvasError) return t(err.reason === "canvas" ? "shareErrorCanvas" : "shareErrorEncode", lang);
   if (err instanceof Error) return err.name === "Error" ? err.message : `${err.name}: ${err.message}`;
   return String(err);
 }
@@ -114,6 +115,7 @@ export default function ShareScheduleDialog({
     setError(null);
     store(NAME_KEY, name.trim());
     store(TEAM_KEY, team?.id ?? "");
+    const backdrop = team?.background ?? images?.background ?? "";
     try {
       const blob = await renderStoryImage({
         title: storyTitle(name, lang),
@@ -125,13 +127,15 @@ export default function ShareScheduleDialog({
         team: team ? { name: team.fullName, color: resolveCssColor(container, teamColor(team)) } : undefined,
       }, container.ownerDocument, {
         ...images,
-        background: cdnImage(team?.background ?? images?.background ?? "", { width: BACKDROP_WIDTH }) || undefined,
+        background: cdnImage(backdrop, { width: BACKDROP_WIDTH }) || undefined,
+        // A variant that is not there yet (job pending, backfill not run) falls back to the original, like the poster.
+        backgroundFallback: backdrop || undefined,
         emblem: team?.emblem,
       });
       const file = new File([blob], `${slugifyAscii(name, "my")}-schedule.png`, { type: "image/png" });
       setImage({ file, url: URL.createObjectURL(blob) });
     } catch (err) {
-      setError(tf("shareError", lang, { detail: describeError(err) }));
+      setError(tf("shareError", lang, { detail: describeError(err, lang) }));
     } finally {
       setBusy(false);
     }

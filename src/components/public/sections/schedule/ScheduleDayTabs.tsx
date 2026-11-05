@@ -72,7 +72,8 @@ export function ScheduleDayTabs({ sectionId, days, selectedId, onSelect }: Sched
             aria-selected={active}
             aria-controls={dayPanelId(sectionId)}
             tabIndex={active ? 0 : -1}
-            aria-label={d.label}
+            // The visible text is "28 SAT": the name keeps the label and the date number in it (WCAG 2.5.3 label in name).
+            aria-label={big === d.label.trim() ? d.label : `${d.label} ${big}`}
             onClick={() => { onSelect(d.id); }}
             className={cn(
               "flex min-w-16 flex-col items-center rounded-2xl border px-5 py-2.5 transition-all hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none",

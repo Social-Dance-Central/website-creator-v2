@@ -6,7 +6,7 @@
   "path": "src/lib/editor/schedule-editing.ts",
   "purpose": "Pure helpers for the editor Schedule tab: find schedule sections, starter content, new-session defaults, day deletion patch and session row meta.",
   "confidence": "heuristic",
-  "reviewed_hash": "462ef71661d9",
+  "reviewed_hash": "b3144eb449b4",
   "symbols": {
     "records": {
       "purpose": "Keep only object items of a stored list.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-editing.ts" language="ts" blast_radius="high" current_hash="462ef71661d9" review_status="verified">
+<file_context path="src/lib/editor/schedule-editing.ts" language="ts" blast_radius="high" current_hash="b3144eb449b4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,6 +38,7 @@ Levels: `levels` in ScheduleContent/readScheduleContent; STARTER_LEVELS (Open le
 - [fn] newSession (exported) — A new session for `dayId`: starts when the day's last session ends, in the first room, with the first category — the common "next slot" case. [docstring]
 - [fn] removeDayPatch (exported) — Patch removing a day and every session on it (orphans would never render). [docstring]
 - [fn] removeLevelPatch (exported) — Patch removing a level and unlinking its sessions (they stay in the schedule). [docstring]
+- [fn] removeCategoryPatch (exported) — Patch removing a category and unlinking its sessions (they stay in the schedule). [docstring]
 - [fn] removeTeamPatch (exported) — Patch removing a team and unlinking its sessions (they stay in the schedule). [docstring]
 - [fn] sessionRowMeta (exported) — Row meta for the session list: "10:00-11:00 · Room 1 · Workshop · Open level". [docstring]
 <!-- AUTO:END owns -->

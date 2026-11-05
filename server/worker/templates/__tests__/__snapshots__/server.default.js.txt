@@ -161,6 +161,13 @@ function escapeHtml(value) {
     .replace(/'/g, "&#039;");
 }
 
+// The ONE "required field is empty" rule: null/undefined, "", false or an empty array (so a
+// required multi-select cannot be satisfied by `[]`). Mirrors isMissingValue in
+// server/web/routes/forms.ts; server/web/routes/__tests__/forms.test.ts keeps the two identical.
+function isMissingValue(value) {
+  return value == null || value === "" || value === false || (Array.isArray(value) && value.length === 0);
+}
+
 const RESEND_TIMEOUT_MS = 10000;
 
 // Per-IP limit of 5 submissions / 15 min, mirroring the editor server's formLimiter
@@ -214,7 +221,7 @@ app.post("/api/v1/submit-form", formRateLimit, parseFormBody, async (req, res) =
         (typeof value === "number" && Number.isFinite(value)) ||
         (typeof value === "string" && value.length <= 10000) ||
         (Array.isArray(value) && value.length <= 100 && value.every(v => typeof v === "string" && v.length <= 1000)))) ||
-      fields.some(f => f.required && (formData[f.id] == null || formData[f.id] === "" || formData[f.id] === false))) {
+      fields.some(f => f.required && isMissingValue(formData[f.id]))) {
       return res.status(400).json({ error: "Invalid form values" });
     }
 

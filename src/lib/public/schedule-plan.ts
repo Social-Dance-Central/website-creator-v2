@@ -82,6 +82,8 @@ export interface PlannedCell {
   startLabel?: string;
   /** Category colour, else the site's primary colour. */
   colour: string;
+  /** Print the place (`sessionPlace`) on the card: see {@link showPlace}. */
+  showPlace: boolean;
 }
 
 export interface PlannedRow {
@@ -121,6 +123,15 @@ export interface ScheduleDayPlan {
   blocks: PlannedBlock[];
 }
 
+/**
+ * The one place rule of both renderers (app card, poster meta line): a session's own
+ * `location` is always worth printing; its room only where the day has several room
+ * columns, and never for an all-rooms session (its card spans every column already).
+ */
+export function showPlace(session: Pick<PublicScheduleSession, "roomId" | "location">, dayColumns: number): boolean {
+  return Boolean(session.location) || (session.roomId !== ALL_ROOMS && dayColumns > 1);
+}
+
 /** A category's colour per the plan options (its own colour by default), else the site's primary colour. */
 export function categoryColour(
   category: PublicScheduleCategory | undefined,
@@ -151,6 +162,7 @@ export function planScheduleDay(schedule: PublicSchedule, dayId: string, options
     ? groupRows(sessions, rooms).map((row) => [row])
     : groupBlocks(groupRows(sessions, rooms, { staggerMinutes: ROW_STAGGER_MAX_MINUTES }));
   const categoryById = new Map(schedule.categories.map((c) => [c.id, c]));
+  const dayColumns = columnCount(sessions, rooms);
   /** The previous block's track header bar (undefined after a block without tracks). */
   let shown: { columns: number[]; tracks: (string | undefined)[] } | undefined;
   const blocks = grouped.map((block, b): PlannedBlock => {
@@ -177,6 +189,7 @@ export function planScheduleDay(schedule: PublicSchedule, dayId: string, options
           endGapMinutes: rowsGrid ? 0 : shownEndGapMinutes(row, session),
           startLabel: session.start && session.start !== first?.start ? session.start : undefined,
           colour: categoryColour(category, options),
+          showPlace: showPlace(session, dayColumns),
         };
       });
       return {
@@ -205,5 +218,5 @@ export function planScheduleDay(schedule: PublicSchedule, dayId: string, options
       tracks,
     };
   });
-  return { sessions, columnCount: columnCount(sessions, rooms), blocks };
+  return { sessions, columnCount: dayColumns, blocks };
 }

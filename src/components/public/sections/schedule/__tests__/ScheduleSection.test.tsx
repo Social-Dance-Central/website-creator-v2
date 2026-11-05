@@ -12,6 +12,7 @@ import { ALL_ROOMS, toSchedule } from "@/lib/public/schedule";
 import { renderStoryImage } from "@/lib/public/schedule-share-image";
 import type * as ShareImage from "@/lib/public/schedule-share-image";
 import type * as Canvas from "@/lib/public/schedule-canvas";
+import { CanvasError } from "@/lib/public/schedule-canvas";
 
 // jsdom has no canvas: stub the painter, keep the pure layout helpers real.
 vi.mock("@/lib/public/schedule-share-image", async (importOriginal) => ({
@@ -65,7 +66,7 @@ afterEach(() => {
 describe("ScheduleSection", () => {
   it("opens on today's festival day; rows size to their cards, each card names its room", () => {
     render(<ScheduleSection schedule={schedule} sectionId="s1" />);
-    expect(screen.getByRole("tab", { name: "Saturday" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: /^Saturday/ })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByText("Musicality")).toBeInTheDocument();
     // Row time, plus each card's own time (cards show it below 3 columns, like the app).
     expect(screen.getAllByText("10:00-11:00")).toHaveLength(3);
@@ -170,7 +171,7 @@ describe("ScheduleSection", () => {
   it("switches day; an all-rooms session spans the grid", async () => {
     const user = userEvent.setup();
     render(<ScheduleSection schedule={schedule} sectionId="s1" />);
-    await user.click(screen.getByRole("tab", { name: "Friday" }));
+    await user.click(screen.getByRole("tab", { name: /^Friday/ }));
     const card = screen.getByRole("button", { name: /Neon Party/ });
     expect(card.closest("[data-schedule-row-cols]")).toHaveAttribute("data-schedule-row-cols", "1");
     expect(within(card).queryByText("Main Room")).toBeNull();
@@ -235,7 +236,7 @@ describe("ScheduleSection", () => {
     // The legend stays even with nothing to show.
     expect(document.querySelector("[data-schedule-legend]")).not.toBeNull();
     // Filters survive a day switch and still apply there.
-    await user.click(screen.getByRole("tab", { name: "Friday" }));
+    await user.click(screen.getByRole("tab", { name: /^Friday/ }));
     expect(screen.getByText("No sessions match your filters")).toBeInTheDocument();
     await openSelect(user, level);
     await user.click(screen.getByRole("option", { name: "All levels" }));
@@ -297,7 +298,7 @@ describe("ScheduleSection", () => {
     expect(screen.getByText("My Saturday")).toBeInTheDocument();
     expect(screen.getByText("10:00-11:00 · Room 2")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Hear it/ })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("tab", { name: "Friday" }));
+    await user.click(screen.getByRole("tab", { name: /^Friday/ }));
     expect(screen.getByText(/No bookmarks for Friday yet/)).toBeInTheDocument();
   });
 
@@ -362,6 +363,20 @@ describe("ScheduleSection", () => {
     expect(within(dialog).queryByRole("button", { name: "Share" })).not.toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: "Download" })).toBeInTheDocument();
     expect(localStorage.getItem("schedule-share-name")).toBe("Ana");
+  });
+
+  it("explains a canvas failure in the page's language, not with the English message (ARCH-SCHED-14)", async () => {
+    localStorage.setItem(scheduleBookmarksKey("s1"), JSON.stringify(["sat-b"]));
+    vi.mocked(renderStoryImage).mockRejectedValueOnce(new CanvasError("canvas"));
+    const user = userEvent.setup();
+    render(<div data-theme-root><ScheduleSection schedule={schedule} sectionId="s1" /></div>);
+    await user.click(screen.getByRole("button", { name: "Share my schedule" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.type(within(dialog).getByRole("textbox", { name: "Your name" }), "Ana");
+    await user.click(within(dialog).getByRole("button", { name: "Create image" }));
+    const alert = await within(dialog).findByRole("alert");
+    expect(alert).toHaveTextContent("this browser can't draw images");
+    expect(alert).not.toHaveTextContent("Canvas is not available");
   });
 
   it("draws the schedule's export logo on the story image instead of the page logo", async () => {
@@ -527,7 +542,7 @@ describe("ScheduleSection", () => {
     // The prerendered markup was adopted (React replaces it on a failed hydration)...
     expect(prerendered?.isConnected).toBe(true);
     // ...and the day switched to today after mount.
-    expect(within(container).getByRole("tab", { name: "Saturday" })).toHaveAttribute("aria-selected", "true");
+    expect(within(container).getByRole("tab", { name: /^Saturday/ })).toHaveAttribute("aria-selected", "true");
     expect(within(container).getByText("Spins")).toBeInTheDocument();
     await act(async () => { root?.unmount(); });
     container.remove();

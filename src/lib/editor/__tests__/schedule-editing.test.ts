@@ -5,6 +5,7 @@ import {
   newSession,
   nextPaletteColor,
   readScheduleContent,
+  removeCategoryPatch,
   removeDayPatch,
   removeLevelPatch,
   removeTeamPatch,
@@ -104,6 +105,17 @@ describe("schedule editing", () => {
     });
     expect(sessionRowMeta({ id: "s", dayId: "fri", title: "S", start: "10:00", teamId: "pir" }, withTeam, "Main"))
       .toBe("10:00 · Main · Piroufae");
+  });
+
+  it("removes a category and unlinks its sessions", () => {
+    const withCategory = {
+      ...content,
+      categories: [{ id: "ws", label: "Workshop" }, { id: "pt", label: "Party" }],
+      sessions: [{ id: "a", dayId: "fri", title: "A", categoryId: "ws" }, { id: "b", dayId: "fri", title: "B", categoryId: "pt" }],
+    } as typeof content;
+    const patch = removeCategoryPatch(withCategory, "ws");
+    expect(patch.categories.map((c) => c.id)).toEqual(["pt"]);
+    expect(patch.sessions.map((s) => s.categoryId)).toEqual(["", "pt"]);
   });
 
   it("removes a level and unlinks its sessions", () => {

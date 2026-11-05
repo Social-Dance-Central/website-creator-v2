@@ -37,7 +37,6 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/web/routes/forms.ts (calls, medium)
 - <- server/web/routes/forms.ts::buildEmailHtml (calls, medium)
 - <- server/web/routes/forms.ts::buildFieldRows (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateCrawlerFallback (calls, medium)

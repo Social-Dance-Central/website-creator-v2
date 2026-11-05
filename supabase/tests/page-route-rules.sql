@@ -38,7 +38,7 @@ BEGIN
   -- Malformed and reserved slugs are rejected, and the message names both the slug
   -- and the page so the editor can point at the offending row.
   FOREACH bad_slug IN ARRAY ARRAY['Próximos_Eventos','contacto--','-x','a--b','Upper',
-                                  'api','assets','media','edit','sign-in','auth','p'] LOOP
+                                  'api','assets','media','edit','sign-in','auth','p','manage'] LOOP
     BEGIN
       INSERT INTO sections(page_id,type,layout,label,design) VALUES
         ('dddddddd-dddd-4ddd-8ddd-dddddddddddd','metadata','full-width','Bad page',

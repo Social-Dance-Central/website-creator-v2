@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/ScheduleStructureGroups.tsx",
   "purpose": "Bodies of the Schedule tab's structure groups - Days (name + date), Rooms, Categories (name, card colour, legend switch) and Levels (name, badge colour) - each a ChromeItemList over useScheduleList plus its hint; deleting a day/level goes through removeDayPatch/removeLevelPatch. Editor-only.",
   "confidence": "verified",
-  "reviewed_hash": "0a66c4ff8d95",
+  "reviewed_hash": "f8ce292300ce",
   "symbols": {
     "CategoriesGroupBody": {
       "purpose": "Categories list editor with card colour and Show in legend.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/ScheduleStructureGroups.tsx" language="tsx" blast_radius="medium" current_hash="0a66c4ff8d95" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/ScheduleStructureGroups.tsx" language="tsx" blast_radius="medium" current_hash="f8ce292300ce" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -58,6 +58,7 @@
 - -> src/components/editor/shared/InlineTitleInput.tsx::InlineTitleInput (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::nextPaletteColor (calls, medium)
+- -> src/lib/editor/schedule-editing.ts::removeCategoryPatch (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::removeDayPatch (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::removeLevelPatch (calls, medium)
 - -> src/components/editor/panels/schedule/use-schedule-list.ts (imports, medium)
