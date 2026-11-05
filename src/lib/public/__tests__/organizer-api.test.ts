@@ -433,6 +433,31 @@ describe("announcements (Notifications tab)", () => {
     await expect(api.accessToken()).resolves.toBe("tok");
   });
 
+  it("publishes live scores: upserts the points, drops the teams that left, then lets the project stamp the time", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(({ url }) => (url.includes("/live_scores_meta?select=") ? json([{ updated_at: "2026-11-05T20:00:00.5+00:00" }], 201) : new Response(null, { status: 204 })));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    await expect(api.publishLiveScores({ red: 12, 'b"l\\ue': 7.5, "": 3, [`x${"y".repeat(80)}`]: 1, nan: Number.NaN, huge: 2e9 })).resolves.toEqual({ updatedAt: "2026-11-05T20:00:00.5+00:00" });
+    expect(calls.map((c) => c.init.method)).toEqual(["POST", "DELETE", "DELETE", "POST"]);
+    // Only valid ids / bounded numbers (the CHECKs), merged on the team_id primary key.
+    expect(JSON.parse(calls[0]?.init.body ?? "[]")).toEqual([{ team_id: "red", points: 12 }, { team_id: 'b"l\\ue', points: 7.5 }]);
+    expect(calls[0]?.init.headers.Prefer).toBe("resolution=merge-duplicates,return=minimal");
+    expect(decodeURIComponent(calls[1]?.url ?? "")).toBe(`${URL_}/rest/v1/live_scores?team_id=not.in.("red","b\\"l\\\\ue")`);
+    expect(calls[2]?.url).toBe(`${URL_}/rest/v1/live_scores_meta?id=eq.1`);
+    // The time is not sent: the column default (the project's clock) stamps it.
+    expect(JSON.parse(calls[3]?.init.body ?? "{}")).toEqual({ id: 1 });
+    expect(calls.every((c) => c.init.headers.Authorization === "Bearer tok")).toBe(true);
+  });
+
+  it("an empty scoreboard clears every team; an unconfirmed publish fails", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(() => new Response(null, { status: 204 }));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    await expect(api.publishLiveScores({})).rejects.toMatchObject({ kind: "server" });
+    expect(calls[0]?.url).toBe(`${URL_}/rest/v1/live_scores?team_id=not.is.null`);
+    expect(calls[0]?.init.method).toBe("DELETE");
+  });
+
   it("sends the type only when it is not info (schema 10)", async () => {
     signedIn();
     const { fn, calls } = fetchMock(({ init }) => json([{ id: "n9", title: "x", body: null, url: null, publish_at: "2026-11-27T17:00:00Z", created_at: "2026-11-27T16:00:00Z", sent_at: null, announcement_deliveries: [], kind: (JSON.parse(init.body ?? "{}") as { kind?: string }).kind ?? "info" }]));

@@ -34,7 +34,7 @@ describe("exported server.js", () => {
       [" Owner@Example.com ", "owner@example.com"],
       { "form-1": { notificationEmail: "owner@example.com", formTitle: "Price in $'s", fields: [{ id: "name", label: "Name", required: true }] } },
       "https://media.example.com/live-scores/abc.json",
-      { url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "anon", pushPublicKey: "pub", notifications: true, expectedSchemaVersion: EXPECTED_APP_SCHEMA_VERSION, tables: ["attendees"] },
+      { url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "anon", pushPublicKey: "pub", notifications: true, liveScores: false, expectedSchemaVersion: EXPECTED_APP_SCHEMA_VERSION, tables: ["attendees"] },
       { siteName: "Fest", lang: "en", background: "#fff", text: "#000", accent: "#f00" },
       { leadMinutes: 10, sessions: [{ key: "s/1", at: 1767225600000, title: "Workshop", body: "Starts at 10:00", url: "/schedule" }] },
     );

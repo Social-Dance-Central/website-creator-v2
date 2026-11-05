@@ -86,6 +86,7 @@ The editor stores only the PUBLIC half of a festival's Supabase connection on th
 - <- src/components/editor/panels/notifications/Announcements.tsx::assertSafeOrigin (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx::resolveSendTarget (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
+- <- src/hooks/editor/use-festival-organizer.ts::useFestivalBackend (calls, medium)
 - <- src/lib/public/app-backend-public.ts::appBackendFromPage (calls, medium)
 - <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
@@ -93,6 +94,7 @@ The editor stores only the PUBLIC half of a festival's Supabase connection on th
 - <- src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
+- <- src/hooks/editor/use-festival-organizer.ts (imports, medium)
 - <- src/lib/public/app-backend-public.ts (imports, medium)
 - <- src/lib/public/app-config.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

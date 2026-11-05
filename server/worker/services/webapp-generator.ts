@@ -505,11 +505,16 @@ export async function generateWebapp(
       pushKeyOk: (appBackendPublic?.pushPublicKey ?? "") !== "",
     };
     const plugins = resolveAppPlugins(pageRecord, pluginContext);
-    // App mode + Teams & scores: server.js proxies the live scoreboard JSON that the
-    // editor's "Publish scores" writes to the media bucket. Needs R2; the no-R2
-    // fallback has no live scores.
+    // App mode + Teams & scores: where server.js's /api/live-scores reads the scoreboard.
+    // The rule (the editor's "Publish scores" follows the same one, use-publish-scores.ts):
+    //  - a valid app backend (resolveAppBackendConfig; Teams & scores does NOT need the
+    //    Notifications plugin) → the festival project's live_scores tables, which the
+    //    organizer writes; server.js reads them with the baked anon key (`liveScores`);
+    //  - otherwise → the media-CDN JSON the editor's server writes (needs R2; the no-R2
+    //    fallback has no live scores).
+    const liveScoresFromBackend = plugins.teams.ready && appBackendPublic !== null;
     const liveScoresUrl =
-      isR2Configured() && plugins.teams.ready && typeof pageRecord.id === "string"
+      !liveScoresFromBackend && isR2Configured() && plugins.teams.ready && typeof pageRecord.id === "string"
         ? mediaPublicUrlForKey(liveScoresKeyForPage(pageRecord.id))
         : "";
     const appBackend = appBackendPublic
@@ -517,6 +522,7 @@ export async function generateWebapp(
         ...appBackendPublic,
         // `ready`: on only with a valid push key too, like the app itself.
         notifications: plugins.notifications.ready,
+        liveScores: liveScoresFromBackend,
         expectedSchemaVersion: EXPECTED_APP_SCHEMA_VERSION,
         tables: APP_BACKEND_TABLES,
       }
@@ -556,7 +562,7 @@ export async function generateWebapp(
     const indexHtml = generateIndexHtml(pageDataWithChildren, input.siteConfig ?? {}, {
       buildId,
       builtAt,
-      liveScores: liveScoresUrl !== "",
+      liveScores: liveScoresUrl !== "" || liveScoresFromBackend,
     });
     files.push({ path: "index.html", content: indexHtml, encoding: "utf8" });
 

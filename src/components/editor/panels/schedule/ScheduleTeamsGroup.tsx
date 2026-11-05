@@ -3,7 +3,10 @@
  * @description Body of the Schedule tab's Teams group (shown only while Admin → App
  * mode → Teams & scores is on): the team list (names, points, colour, emblem, logo,
  * background artwork), the competition logo + alt text, and the live "Publish
- * scores" button. The publish state is owned by `SchedulePanel` (so the "sent at"
+ * scores" button. With a valid festival app backend the points go to the festival
+ * project with the organizer's session (usePublishScores), so while signed out the
+ * button is replaced by the same email-code sign-in as the Notifications tab
+ * (FestivalSignIn). The publish state is owned by `SchedulePanel` (so the "sent at"
  * note survives opening a session's detail view). Editor-only.
  */
 import { Radio, Shield } from "lucide-react";
@@ -19,6 +22,7 @@ import { nextPaletteColor, removeTeamPatch, SCHEDULE_PALETTE, type ScheduleConte
 import type { usePublishScores } from "@/hooks/editor/use-publish-scores";
 import { useScheduleList, type ScheduleUpdate } from "./use-schedule-list";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
+import { FestivalSignIn } from "../notifications/FestivalSignIn";
 
 interface TeamsGroupBodyProps {
   content: ScheduleContent;
@@ -135,7 +139,15 @@ export function TeamsGroupBody({ content, raw, pageId, update, scores }: TeamsGr
       <PanelNote className="mt-2">
         {t("Optional: teams, houses or crews. Pick a team on a session to show it in the team's colours, and add a Teams section to show team cards. Deleting a team keeps its sessions.")}
       </PanelNote>
-      {content.teams.length > 0 && (
+      {content.teams.length > 0 && scores.needsSignIn && scores.api && (
+        <div className="mt-3 space-y-1.5" data-scores-sign-in>
+          <FestivalSignIn
+            api={scores.api}
+            intro={t("Live scores go to the festival's own project. Sign in with an organizer email to publish them: we email you a one-time code.")}
+          />
+        </div>
+      )}
+      {content.teams.length > 0 && !scores.needsSignIn && (
         <div className="mt-3 space-y-1.5">
           <Button
             size="sm"
@@ -152,7 +164,9 @@ export function TeamsGroupBody({ content, raw, pageId, update, scores }: TeamsGr
               ? t("Scores sent at {{time}}. Open apps update within a minute.", {
                   time: scores.state.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
                 })
-              : t("Sends only the points to the installed app, live, without a full publish. The app must have been published once with Teams & scores on.")}
+              : scores.destination === "backend"
+                ? t("Sends only the points to the festival's project, signed in as {{email}}; the installed app shows them live, without a full publish. The app must have been published once with Teams & scores on.", { email: scores.session?.email ?? "" })
+                : t("Sends only the points to the installed app, live, without a full publish. The app must have been published once with Teams & scores on.")}
           </PanelNote>
         </div>
       )}

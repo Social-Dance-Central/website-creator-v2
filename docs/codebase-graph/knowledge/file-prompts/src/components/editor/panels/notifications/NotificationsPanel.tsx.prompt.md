@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/notifications/NotificationsPanel.tsx",
   "purpose": "Render the app-mode Notifications tab: Notifications and QR code wristbands plugin header switches, festival sign-in, the QR address field, and wristband code lists (generate, CSV, print sheet, delete).",
   "confidence": "verified",
-  "reviewed_hash": "3c0f08d7b891",
+  "reviewed_hash": "3f08e64121bf",
   "symbols": {
     "CodeLists": {
       "purpose": "Generate batches into wristband_codes and offer CSV / print sheet / delete per batch, with attached counts.",
@@ -16,20 +16,8 @@
       "purpose": "Save text as a file through a temporary blob link.",
       "confidence": "verified"
     },
-    "FestivalSignIn": {
-      "purpose": "Email → one-time code sign-in to the festival project (organizers only).",
-      "confidence": "verified"
-    },
     "NotificationsPanel": {
       "purpose": "Tab root: plugin groups (admin-only, locked without a valid app backend) plus the wristband groups when the plugin is on.",
-      "confidence": "verified"
-    },
-    "useOptionalOrganizerSession": {
-      "purpose": "Session of a client that may be null (no backend yet).",
-      "confidence": "verified"
-    },
-    "useOrganizerSession": {
-      "purpose": "Subscribe to the organizer session of an OrganizerApi.",
       "confidence": "verified"
     },
     "WristbandAddress": {
@@ -43,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="3c0f08d7b891" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="3f08e64121bf" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,9 +43,6 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 <!-- AUTO:BEGIN owns -->
 - [fn] download — Save text as a file through a temporary blob link. [verified]
 - [fn] NotificationsPanel (exported) — Tab root: plugin groups (admin-only, locked without a valid app backend) plus the wristband groups when the plugin is on. [verified]
-- [fn] FestivalSignIn — Email → one-time code sign-in to the festival project (organizers only). [verified]
-- [fn] useOptionalOrganizerSession — Session of a client that may be null (no backend yet). [verified]
-- [fn] useOrganizerSession — Subscribe to the organizer session of an OrganizerApi. [verified]
 - [fn] WristbandAddress — Edit and validate app_wristband_url (https origin), warning about temporary hosting addresses. [verified]
 - [fn] CodeLists — Generate batches into wristband_codes and offer CSV / print sheet / delete per batch, with attached counts. [verified]
 <!-- AUTO:END owns -->
@@ -66,7 +51,6 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/app-backend.ts::isVapidPublicKey (calls, medium)
-- -> server/shared/app-backend.ts::resolveAppBackendConfig (calls, medium)
 - -> server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
 - -> server/shared/app-plugins.ts::appPlugin (calls, medium)
 - -> server/shared/app-plugins.ts::resolveAppPlugins (calls, medium)
@@ -79,6 +63,7 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 - -> src/components/editor/panels/notifications/Announcements.tsx::Subscribers (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx::subscribersSummary (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx::useAnnouncements (calls, medium)
+- -> src/components/editor/panels/notifications/FestivalSignIn.tsx::FestivalSignIn (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelCallout.tsx::PanelCallout (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
@@ -95,17 +80,17 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/hooks/editor/use-draft-field.ts::useDraftField (calls, medium)
+- -> src/hooks/editor/use-festival-organizer.ts::useFestivalOrganizer (calls, medium)
+- -> src/hooks/editor/use-festival-organizer.ts::useOrganizerSessionOf (calls, medium)
 - -> src/lib/editor/wristband-print.ts::batchFileName (calls, medium)
 - -> src/lib/editor/wristband-print.ts::buildCodesCsv (calls, medium)
 - -> src/lib/editor/wristband-print.ts::buildPrintSheetHtml (calls, medium)
 - -> src/lib/editor/wristband-print.ts::parsePrintBaseUrl (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
-- -> src/lib/public/organizer-api.ts::createOrganizerApi (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> server/shared/app-backend.ts (imports, medium)
 - -> server/shared/app-identity.ts (imports, medium)
-- -> server/shared/app-plugins.ts (imports, medium)
-- …and 16 more — query the graph parts for the full list
+- …and 19 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -125,6 +110,7 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - With Notifications on and no `app_timezone`, the Notifications group says session reminders are off until the festival time zone is set.
+- Backend, organizer client and session come from useFestivalOrganizer (one client per festival project for the editor session, shared with Schedule → Teams → Publish scores); the sign-in is FestivalSignIn.tsx.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

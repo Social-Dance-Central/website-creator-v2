@@ -33,6 +33,7 @@ const config: AppBackendServerConfig = {
   anonKey: "sb_publishable_anon",
   pushPublicKey: PUBLIC_KEY,
   notifications: true,
+  liveScores: false,
   expectedSchemaVersion: EXPECTED_APP_SCHEMA_VERSION,
   tables: APP_BACKEND_TABLES,
 };

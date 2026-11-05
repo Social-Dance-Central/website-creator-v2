@@ -5,8 +5,8 @@
  * `installFakeFestivalBackend()` wraps window.fetch for the two fake origins only
  * and returns a restore function that puts the original fetch back; the harness
  * calls it from an effect so the patch never outlives the preview. Any code is
- * accepted at sign-in; announcements (one of each type, schema 10) persist while
- * installed, and a read without a session (the published app's inbox) gets only the
+ * accepted at sign-in; announcements (one of each type, schema 10) and published live scores persist
+ * while installed, and a read without a session (the published app's inbox) gets only the
  * published ones, as row-level security would serve them. Dev-only; never imported by
  * product code.
  */
@@ -30,6 +30,8 @@ export function installFakeFestivalBackend(): () => void {
     { id: "n2", kind: "info", title: "Secret afterparty", body: "Room 2, after the show.", url: "/schedule", publish_at: new Date(Date.now() + 86400_000).toISOString(), created_at: new Date().toISOString(), sent_at: null, announcement_deliveries: [] },
   ];
   let subscribers = 120;
+  const liveScores = new Map<string, number>();
+  let liveScoresAt: string | null = null;
   let stale = 2;
   const previousFetch = window.fetch;
   const realFetch = previousFetch.bind(window);
@@ -45,6 +47,19 @@ export function installFakeFestivalBackend(): () => void {
     if (url.includes("/auth/v1/verify")) return json({ access_token: "dev", refresh_token: "dev", expires_in: 3600, user: { email: body.email } });
     if (url.includes("/auth/v1/logout")) return json({});
     if (url.includes("/rest/v1/rpc/organizer_push_stats")) return json([{ subscribers, stale }]);
+    // Teams & scores → "Publish scores" with a backend (organizer-api publishLiveScores).
+    if (url.includes("/rest/v1/live_scores_meta")) {
+      if (method === "POST") liveScoresAt = new Date().toISOString();
+      if (method === "DELETE") liveScoresAt = null;
+      return method === "POST" ? json([{ updated_at: liveScoresAt }], 201) : method === "GET" ? json(liveScoresAt ? [{ updated_at: liveScoresAt }] : []) : new Response(null, { status: 204 });
+    }
+    if (url.includes("/rest/v1/live_scores")) {
+      const rows: unknown = method === "POST" && typeof init?.body === "string" ? JSON.parse(init.body) : null;
+      if (Array.isArray(rows)) {
+        for (const row of rows as { team_id: string; points: number }[]) liveScores.set(row.team_id, row.points);
+      }
+      return method === "GET" ? json([...liveScores].map(([team_id, points]) => ({ team_id, points }))) : new Response(null, { status: 204 });
+    }
     if (url.includes("/rest/v1/announcements")) {
       const idMatch = /id=eq\.([^&]+)/.exec(url);
       if (method === "POST") {

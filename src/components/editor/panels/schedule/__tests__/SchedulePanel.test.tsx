@@ -8,6 +8,7 @@ import userEvent from "@testing-library/user-event";
 import { axe } from "vitest-axe";
 import "vitest-axe/extend-expect";
 import { SchedulePanel } from "../SchedulePanel";
+import { resetFestivalOrganizerClients } from "@/hooks/editor/use-festival-organizer";
 import { createEditorStore } from "@/store/editor-store";
 import { useUIStore } from "@/store";
 import { SCHEDULE_PALETTE, readScheduleContent, scheduleSections } from "@/lib/editor/schedule-editing";
@@ -216,6 +217,54 @@ describe("SchedulePanel", () => {
     expect(JSON.parse(init.body as string)).toEqual({ pageId: "p1", points: { [teamId]: 42 } });
     expect(await screen.findByText(/Scores sent at/)).toBeInTheDocument();
     vi.unstubAllGlobals();
+  });
+
+  describe("with a valid festival app backend (Teams & scores needs no Notifications)", () => {
+    const BACKEND = { app_teams: true, app_backend_url: "https://abcdefghijklmnopqrst.supabase.co", app_backend_anon_key: "sb_publishable_anon" };
+    beforeEach(() => { resetFestivalOrganizerClients(); });
+    afterEach(() => { vi.unstubAllGlobals(); });
+
+    it("offers the organizer email-code sign-in instead of the button while signed out", async () => {
+      const user = userEvent.setup();
+      const fetchMock = vi.fn();
+      vi.stubGlobal("fetch", fetchMock);
+      renderPanel(makeStore(seeded(), BACKEND));
+      await user.click(screen.getByRole("button", { name: /^Teams/ }));
+      await user.click(screen.getByRole("button", { name: /Add team/ }));
+      expect(screen.queryByRole("button", { name: /Publish scores/ })).not.toBeInTheDocument();
+      expect(screen.getByText(/Live scores go to the festival's own project/)).toBeInTheDocument();
+      expect(screen.getByLabelText("Organizer email")).toBeInTheDocument();
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it("signed in, writes the points into the festival project; the editor server is never called", async () => {
+      const user = userEvent.setup();
+      localStorage.setItem("sdc-organizer-session:abcdefghijklmnopqrst.supabase.co", JSON.stringify({ accessToken: "org", refreshToken: "r", expiresAt: 9_999_999_999, email: "org@fest.test" }));
+      const calls: { method: string; url: string; body?: string; auth?: string }[] = [];
+      vi.stubGlobal("fetch", vi.fn(async (input: string, init?: RequestInit) => {
+        calls.push({ method: init?.method ?? "GET", url: input.replace(BACKEND.app_backend_url, ""), body: init?.body as string | undefined, auth: (init?.headers as Record<string, string> | undefined)?.Authorization });
+        if (input.includes("/live_scores_meta?select=")) return new Response(JSON.stringify([{ updated_at: "2026-11-05T20:00:00.123456+00:00" }]), { status: 201, headers: { "content-type": "application/json" } });
+        return new Response(null, { status: 204 });
+      }));
+      const store = makeStore(seeded(), BACKEND);
+      renderPanel(store);
+      await user.click(screen.getByRole("button", { name: /^Teams/ }));
+      await user.click(screen.getByRole("button", { name: /Add team/ }));
+      await user.type(screen.getByLabelText("Team 1 points"), "42");
+      expect(screen.getByText(/signed in as org@fest.test/)).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: /Publish scores/ }));
+      expect(await screen.findByText(/Scores sent at/)).toBeInTheDocument();
+      const teamId = scheduleContent(store).teams[0]?.id ?? "";
+      expect(calls.map((c) => `${c.method} ${c.url.split("?")[0] ?? ""}`)).toEqual([
+        "POST /rest/v1/live_scores",
+        "DELETE /rest/v1/live_scores",
+        "DELETE /rest/v1/live_scores_meta",
+        "POST /rest/v1/live_scores_meta",
+      ]);
+      expect(JSON.parse(calls[0]?.body ?? "[]")).toEqual([{ team_id: teamId, points: 42 }]);
+      expect(calls.every((c) => c.auth === "Bearer org")).toBe(true);
+      expect(calls.some((c) => c.url.includes("/api/v1/live-scores"))).toBe(false);
+    });
   });
 
   it("adds a level and assigns it to a session; the filters switch is a display option", async () => {
