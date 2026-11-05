@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/NodeSlugInput.tsx",
   "purpose": "Slug input with reserved + duplicate validation for PageDetail's Page settings group.",
   "confidence": "verified",
-  "reviewed_hash": "c296d813aefe",
+  "reviewed_hash": "5b889f94044c",
   "symbols": {
     "NodeSlugInput": {
       "purpose": "Slug input with reserved + duplicate validation for PageDetail's Page settings group.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/NodeSlugInput.tsx" language="tsx" blast_radius="medium" current_hash="c296d813aefe" review_status="verified">
+<file_context path="src/components/editor/panels/pages/NodeSlugInput.tsx" language="tsx" blast_radius="medium" current_hash="5b889f94044c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,6 +38,7 @@
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/lib/slug.ts::getPageSlugError (calls, medium)
 - -> src/lib/slug.ts::getPageSlugHint (calls, medium)
+- -> src/lib/slug.ts::getPageSlugWarning (calls, medium)
 - -> src/lib/slug.ts::normalizePageSlug (calls, medium)
 - -> src/lib/slug.ts::normalizePageSlugWhileTyping (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)

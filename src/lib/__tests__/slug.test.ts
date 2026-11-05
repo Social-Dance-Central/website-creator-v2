@@ -29,6 +29,11 @@ describe("isReservedSlug", () => {
     expect(isReservedSlug("edit")).toBe(true);
     expect(isReservedSlug("sign-in")).toBe(true);
     expect(isReservedSlug("p")).toBe(true);
+    // `manage` is blocked only as a NEW claim (see NEW_ONLY_RESERVED_SLUGS).
+    expect(isReservedSlug("manage")).toBe(false);
+    expect(isNewOnlyReservedSlug("manage")).toBe(true);
+    expect(isValidPageSlug("manage")).toBe(false);
+    expect(isValidPageSlug("manage-team")).toBe(true);
   });
 
   it("is case-insensitive", () => {
@@ -53,6 +58,8 @@ import {
   PAGE_SLUG_FORMAT_HINT,
   PAGE_SLUG_PATTERN,
   RESERVED_SLUGS,
+  getPageSlugWarning,
+  isNewOnlyReservedSlug,
   getPageSlugError,
   getPageSlugHint,
   isValidPageSlug,
@@ -127,6 +134,15 @@ describe("getPageSlugError / getPageSlugHint", () => {
     expect(getPageSlugError("")).toBeNull();
     expect(getPageSlugHint("")).toMatch(/no url yet/i);
     expect(getPageSlugHint("about")).toBeNull();
+  });
+
+  it("blocks choosing `manage` anew but lets a page that already has it keep it, with a warning (SEC-PUB-12)", () => {
+    expect(getPageSlugError("manage")).toBe('"/manage" is reserved for system use');
+    expect(getPageSlugError("manage", [], "about")).toBe('"/manage" is reserved for system use');
+    expect(getPageSlugError("manage", [], "manage")).toBeNull();
+    expect(getPageSlugWarning("manage", "manage")).toMatch(/wristband scanner/);
+    expect(getPageSlugWarning("manage", "about")).toBeNull();
+    expect(getPageSlugWarning("about", "about")).toBeNull();
   });
 
   it("names the reserved slug", () => {

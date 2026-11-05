@@ -72,6 +72,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - <- src/components/public/sections/schedule/ScheduleSessionCard.tsx::SessionCard (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx::SessionDialog (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleTutorial.tsx::ScheduleTutorial (calls, medium)
+- <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::describeError (calls, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
 - <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
 - <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
@@ -86,8 +87,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
 - <- src/components/public/navigation/AppHeader.tsx (imports, medium)
-- <- src/components/public/notifications/NotificationBell.tsx (imports, medium)
-- …and 23 more — query the graph parts for the full list
+- …and 24 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

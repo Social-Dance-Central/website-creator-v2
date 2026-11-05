@@ -23,7 +23,7 @@ vi.mock("@/lib/public/schedule-canvas", async (importOriginal) => ({
 /** Glyph width per font-size unit: the fallback face is narrower than the web font. */
 const NARROW = 0.3;
 /** Wide enough that Friday needs a second page (the layout shrinks to fit before it paginates). */
-const WIDE = 3;
+const WIDE = 4;
 
 let fontsLoaded = false;
 let fontLoads = 0;

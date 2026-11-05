@@ -15,7 +15,7 @@ migration runs against the environment automatically. A handful of older migrati
 "APPLY MANUALLY"; that wording is stale — ignore it. See [`AGENTS.md`](../AGENTS.md#change-the-database)
 for the full mechanics, including the silent-skip hazard on duplicate version prefixes.
 
-Current as of migration `20261101150500_page_settings_revoke_client_delete.sql` (61 migrations).
+Current as of migration `20261102174200_reserve_manage_slug.sql` (62 migrations).
 `scripts/__tests__/supabase-readme-current.test.ts` fails when this line does not name the newest file in
 `supabase/migrations/`, so extend this index in the same PR that adds a migration.
 
@@ -47,7 +47,7 @@ precedence over its function and RLS rows:
 | `20260910040000_navigation_modes.sql` | Constrains optional navigation and hidden-location values. |
 | `20260911010000_allow_blog_landing_page.sql` | Replaces `validate_page_navigation`: allows the editable `/blog` landing alongside `/blog/:slug` articles, preserving all other route/tree constraints and existing content. |
 | `20260911020001_page_route_rules.sql` | A route-owning section may have no slug (a draft page that renders nowhere); a slug that is present must match `^[a-z0-9]+(-[a-z0-9]+)*$`, avoid the reserved routes (`api`, `assets`, `media`, `edit`, `sign-in`, `auth`, `p`) and be unique on the page — empty slugs never collide. Messages name the slug and the page. Same-page parents, cycles and the five-level depth limit are unchanged. |
-| `20260911030000_navigation_trigger_perf.sql` | **Owns `validate_page_navigation`.** Later than `20260911020001` in filename order; re-declares the function (performance-motivated trigger changes) while preserving the route-rule behavior above. |
+| `20260911030000_navigation_trigger_perf.sql` | Re-declares `validate_page_navigation` (performance-motivated trigger changes) while preserving the route-rule behavior above. Superseded at head by `20261102174200`. |
 | `20260915130000_authz_definer_execute_hardening.sql` | Closes the SECURITY DEFINER "boolean oracle": revokes the arbitrary-uid predicates (`has_role`, `user_can_access_page`, `user_can_edit_page`) from `PUBLIC, anon, authenticated`; adds self-scoped `current_user_can_access_page(uuid)` / `current_user_can_edit_page(uuid)` wrappers (bound to `auth.uid()`) and repoints every RLS policy at them; grants the write predicate to `service_role` (worker) and re-grants each remaining definer RPC to only the role that calls it (`authenticated` for the editor RPCs, `service_role` for the export path). |
 | `20260916000000_security_hardening_followup.sql` | Pins `search_path = public, pg_temp` on `has_role`/`is_admin` (logic unchanged) and drops the deprecated, unused `page_settings.password_hash` column. Re-declares `has_role`/`is_admin` via `CREATE OR REPLACE`, which preserves the EXECUTE grants set by `20260915130000`. |
 | `20260917000000_pin_search_path_authz_predicates.sql` | Completes the `search_path = public, pg_temp` sweep: re-declares `user_can_edit_page`, `add_collaborator`, `transfer_page_ownership`, `get_page_owner_email` (bodies unchanged) so the write-authz predicate and its siblings match the `has_role`/`is_admin` hardening. `CREATE OR REPLACE` preserves the grants set by `20260915130000`. |
@@ -70,6 +70,7 @@ precedence over its function and RLS rows:
 | `20261031110000_clone_page_strip_app_backend.sql` | **Redefines `clone_page`**: a clone starts without `app_backend_url`, `app_backend_anon_key` and `app_push_public_key`. |
 | `20261101130000_app_published_url_admin_only.sql` | **Owns `protect_page_settings_admin_fields` and `clone_page` at head.** Adds `app_published_url` to the admin-only keys and to the keys `clone_page` strips. The collab guard (`server/collab/admin-only-fields.ts`) must list the same keys (`admin-only-fields-sql-parity.test.ts`). |
 | `20261101150500_page_settings_revoke_client_delete.sql` | `REVOKE DELETE, TRUNCATE ON page_settings FROM anon, authenticated`: the trigger above does not fire on DELETE, so DELETE-then-INSERT could wipe the admin-only keys. `service_role` keeps DELETE; deleting a page still cascades through the `pages_v2` FK. |
+| `20261102174200_reserve_manage_slug.sql` | **Owns `validate_page_navigation` at head.** Reserves `manage` (the wristband scanner route) for NEW claims only: a row-level check at the top of the function rejects a section that newly claims `/manage` (INSERT, or UPDATE where the old row did not already own that route). The whole-page loop and its reserved list are `20260911030000` unchanged, so a page that already uses `/manage` keeps saving. |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.
@@ -125,7 +126,7 @@ is the last one in filename order; earlier ones are superseded. `save_full_page_
 | `transfer_page_ownership` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260611000000` |
 | `user_can_access_page` | `20260910000002_tenant_write_permissions.sql` | `20260524000000` |
 | `user_can_edit_page` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260530000000`, `20260609000000` |
-| `validate_page_navigation` | `20260911030000_navigation_trigger_perf.sql` | `20260910020000`, `20260911010000`, `20260911020001` |
+| `validate_page_navigation` | `20261102174200_reserve_manage_slug.sql` | `20260910020000`, `20260911010000`, `20260911020001`, `20260911030000` |
 
 Notes:
 

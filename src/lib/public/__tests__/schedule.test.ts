@@ -16,6 +16,7 @@ import {
   rowOverlapMinutes,
   rowRiseMinutes,
   rowEndGapMinutes,
+  rowEndMinutes as rowEndMinutesOf,
   rowOffsetMinutes,
   initialDayId,
   rankTeams,
@@ -23,6 +24,7 @@ import {
   rowTime,
   scheduleFromContent,
   scheduleFromSections,
+  endMinutes,
   sessionDayLabel,
   sessionPlace,
   sessionTime,
@@ -93,6 +95,14 @@ describe("toSchedule", () => {
     expect(schedule.sessions.map((s) => s.levelId)).toEqual(["open", undefined, undefined]);
     expect(schedule.showFilters).toBe(true);
     expect(toSchedule({ show_filters: false }).showFilters).toBe(false);
+  });
+
+  it("keeps a session's category only when it exists, like levels and teams (ARCH-SCHED-11)", () => {
+    const schedule = toSchedule({
+      ...base,
+      sessions: [session({ id: "a", categoryId: "ws" }), session({ id: "b", categoryId: "deleted" }), session({ id: "c" })],
+    });
+    expect(schedule.sessions.map((s) => s.categoryId)).toEqual(["ws", undefined, undefined]);
   });
 
   it("filters sessions by level and category, unset filters matching everything", () => {
@@ -256,6 +266,36 @@ describe("grid", () => {
   it("uses as many columns as the right-most room in use", () => {
     expect(columnCount(day, rooms)).toBe(3);
     expect(columnCount(day.filter((s) => s.id === "lunch"), rooms)).toBe(1);
+  });
+});
+
+describe("an end after the 06:00 rollover reads as the same night (ARCH-SCHED-8)", () => {
+  it("moves an end that sorts before its own start a day on", () => {
+    expect(endMinutes({ start: "02:00", end: "07:00" })).toBe(7 * 60 + 24 * 60);
+    expect(endMinutes({ start: "22:00", end: "23:00" })).toBe(23 * 60);
+    expect(endMinutes({ start: "22:00", end: "02:00" })).toBe(sortMinutes("02:00"));
+    // An overnight end that makes a plausible session moves a day on; a typo (a 23 h session) stays as written.
+    expect(endMinutes({ start: "22:00", end: "07:00" })).toBe(7 * 60 + 24 * 60);
+    expect(endMinutes({ start: "14:00", end: "13:30" })).toBe(13 * 60 + 30);
+    expect(endMinutes({ start: "10:00", end: undefined })).toBeUndefined();
+    expect(endMinutes({ start: undefined, end: "07:00" })).toBe(7 * 60);
+  });
+
+  it("draws the longer 02:00-07:00 party as the longer card and keeps its row staggering", () => {
+    const night = toSchedule({
+      ...base,
+      sessions: [
+        session({ id: "party", start: "02:00", end: "07:00", roomId: "r1" }),
+        session({ id: "short", start: "02:00", end: "03:00", roomId: "r2" }),
+        session({ id: "later", start: "02:20", end: "03:30", roomId: "r3" }),
+      ],
+    });
+    const [row] = groupRows(sessionsForDay(night.sessions, "sat"), night.rooms, { staggerMinutes: ROW_STAGGER_MAX_MINUTES });
+    expect(row!.items.map((s) => s.id)).toEqual(["party", "short", "later"]);
+    const gap = (id: string) => rowEndGapMinutes(row!, row!.items.find((s) => s.id === id)!);
+    expect([gap("party"), gap("short")]).toEqual([0, 240]);
+    expect(rowEndMinutesOf(row!)).toBe(31 * 60);
+    expect(blockTime([row!])).toBe("02:00-07:00");
   });
 });
 
@@ -456,6 +496,26 @@ describe("teams", () => {
     expect(scheduleFromSections(undefined, ALL_ON).days).toEqual([]);
   });
 
+  it("reads the first SHOWN schedule section, falling back to the first when all are hidden (ARCH-SCHED-9)", () => {
+    const draft = { days: [{ id: "draft", label: "Draft" }] };
+    const live = { days: [{ id: "live", label: "Live" }] };
+    const days = (sections: { type: string; sort_order?: number; show?: boolean; content?: unknown }[]) =>
+      scheduleFromSections(sections, ALL_ON).days.map((d) => d.id);
+    expect(days([
+      { type: "schedule", sort_order: 1, show: false, content: draft },
+      { type: "schedule", sort_order: 2, show: true, content: live },
+    ])).toEqual(["live"]);
+    // `show` absent counts as shown (the reminder plan only skips `show === false`).
+    expect(days([
+      { type: "schedule", sort_order: 1, content: live },
+      { type: "schedule", sort_order: 2, content: draft },
+    ])).toEqual(["live"]);
+    expect(days([
+      { type: "schedule", sort_order: 2, show: false, content: live },
+      { type: "schedule", sort_order: 1, show: false, content: draft },
+    ])).toEqual(["draft"]);
+  });
+
   it("drops teams and session team links when teams are off", () => {
     const sections = [{ type: "schedule", sort_order: 0, content }];
     const schedule = scheduleFromSections(sections, { teams: false, mySchedule: true });
@@ -541,6 +601,15 @@ describe("artists", () => {
     expect(sessionArtists({ artists: "Tiago & ola" }, schedule).map((a) => a.id)).toEqual(["tiago", "ola"]);
     expect(sessionArtists({ artists: "Jaden and Ola" }, schedule).map((a) => a.id)).toEqual(["jai", "ola"]);
     expect(sessionArtists({ artists: "Jay, Tiago + Ola / Kim" }, schedule).map((a) => a.id)).toEqual(["jai", "tiago", "ola"]);
+  });
+
+  it("splits on the conjunctions of every app language (ARCH-SCHED-7)", () => {
+    for (const joiner of ["and", "y", "i", "e", "et", "und", "en", "AND", "Und"]) {
+      expect(sessionArtists({ artists: `Ola ${joiner} Tiago` }, schedule).map((a) => a.id), joiner).toEqual(["ola", "tiago"]);
+    }
+    // A conjunction inside a word, or a name that merely contains one, is not a separator.
+    expect(sessionArtists({ artists: "Olaf" }, schedule)).toEqual([]);
+    expect(sessionArtists({ artists: "Ola Yin" }, schedule)).toEqual([]);
   });
 
   it("skips names without a photo and never repeats an artist", () => {

@@ -139,6 +139,11 @@ function buildEmailHtml(params: {
     `;
 }
 
+/** The one "required field is empty" rule; mirrored by templates/server/forms.mjs. */
+export function isMissingValue(value: unknown): boolean {
+  return value == null || value === "" || value === false || (Array.isArray(value) && value.length === 0);
+}
+
 router.post(
   "/submit-form",
   formLimiter,
@@ -164,15 +169,14 @@ router.post(
     // extra-key rejection only applies once we actually have field metadata
     // to validate against — otherwise every legacy submission would 400.
     // Values still go through escapeHtml either way, and the zod schema above
-    // already bounds key count/size. An empty array in `[field.required &&
-    // ...isMissing]` still counts as "missing" so a required multi-select
-    // can't be satisfied by submitting `[]`.
-    const isMissing = (value: unknown): boolean =>
-      value == null || value === "" || value === false || (Array.isArray(value) && value.length === 0);
+    // already bounds key count/size. "Missing" is the one rule shared with the
+    // exported server.js (templates/server/forms.mjs isMissingValue, pinned by a
+    // parity test): null/undefined, "", false or an empty array, so a required
+    // multi-select can't be satisfied by submitting `[]`.
     if (
       fields &&
       (Object.keys(formData).some((key) => !fields.some((field) => field.id === key)) ||
-        fields.some((field) => field.required && isMissing(formData[field.id])))
+        fields.some((field) => field.required && isMissingValue(formData[field.id])))
     ) {
       res.status(400).json({ error: "Invalid form values" }); return;
     }
@@ -203,10 +207,10 @@ router.post(
       const resend = new Resend(resendApiKey);
 
       const fieldRows = buildFieldRows(fields, formData);
-      const escapedFormTitle = formTitle ? escapeHtml(formTitle) : "";
       const htmlContent = buildEmailHtml({ fieldRows, formTitle });
-      const subject =
-        emailSubject ?? `New Form Submission${escapedFormTitle ? `: ${escapedFormTitle}` : ""}`;
+      // The subject is a plain-text mail header, not HTML: used unescaped (like the exported
+      // server.js); only the HTML body is escaped.
+      const subject = emailSubject ?? `New Form Submission${formTitle ? `: ${formTitle}` : ""}`;
 
       getLogger().info({ pageId }, "sending submission email");
 

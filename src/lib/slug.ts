@@ -11,6 +11,14 @@
 export const RESERVED_SLUGS = ["api", "assets", "media", "edit", "sign-in", "auth", "p"] as const;
 
 /**
+ * Slugs a page may no longer CLAIM (create, or rename to) but may keep when it already has
+ * them: the database trigger rejects them only on a new claim, so a page that already uses
+ * the URL keeps saving. `manage` is the wristband scanner screen: react-router ranks it above
+ * `/:slug`, so such a page prerenders as itself but hydrates as the scanner.
+ */
+export const NEW_ONLY_RESERVED_SLUGS = ["manage"] as const;
+
+/**
  * A valid page slug: lowercase ASCII letters/digits, single hyphens between
  * groups, no leading/trailing hyphen. Mirrors the trigger's `!~` regex verbatim.
  */
@@ -29,7 +37,13 @@ export function isReservedSlug(slug: string): boolean {
 /** True when `slug` matches the format AND is not reserved. Empty is NOT valid here;
  *  callers decide whether "no slug" is acceptable (it is for a draft page). */
 export function isValidPageSlug(slug: string): boolean {
-  return PAGE_SLUG_PATTERN.test(slug) && !isReservedSlug(slug);
+  return PAGE_SLUG_PATTERN.test(slug) && !isReservedSlug(slug) && !isNewOnlyReservedSlug(slug);
+}
+
+/** True for a slug a page may keep but not newly claim (see {@link NEW_ONLY_RESERVED_SLUGS}). */
+export function isNewOnlyReservedSlug(slug: string): boolean {
+  if (!slug) return false;
+  return (NEW_ONLY_RESERVED_SLUGS as readonly string[]).includes(slug.toLowerCase().trim());
 }
 
 /**
@@ -71,14 +85,24 @@ export const PAGE_SLUG_FORMAT_HINT = 'Use lowercase letters, numbers and single 
  * Validation message for a slug, or null when it is acceptable. An EMPTY slug is
  * acceptable (a page without a URL is a draft that renders nowhere) — use
  * `getPageSlugHint` for the neutral "needs a URL" nudge. `otherSlugs` are the slugs
- * of every OTHER route-owning section on the page (exact-match uniqueness).
+ * of every OTHER route-owning section on the page (exact-match uniqueness). `savedSlug`
+ * is the slug the page already has: keeping a new-only reserved one is allowed (see
+ * {@link getPageSlugWarning}), choosing it anew is not.
  */
-export function getPageSlugError(slug: string, otherSlugs: readonly string[] = []): string | null {
+export function getPageSlugError(slug: string, otherSlugs: readonly string[] = [], savedSlug = ""): string | null {
   if (!slug) return null;
   if (isReservedSlug(slug)) return `"/${slug}" is reserved for system use`;
+  if (isNewOnlyReservedSlug(slug) && slug !== savedSlug) return `"/${slug}" is reserved for system use`;
   if (!PAGE_SLUG_PATTERN.test(slug)) return PAGE_SLUG_FORMAT_HINT;
   if (otherSlugs.includes(slug)) return `"/${slug}" is already used by another page`;
   return null;
+}
+
+/** Non-blocking warning for a page that keeps a new-only reserved slug it already had (it still saves, but cannot be reached). */
+export function getPageSlugWarning(slug: string, savedSlug = ""): string | null {
+  return isNewOnlyReservedSlug(slug) && slug === savedSlug
+    ? `"/${slug}" is reserved for the wristband scanner: this page cannot be reached while wristbands are on. Rename it when you can.`
+    : null;
 }
 
 /** Non-blocking nudge shown when a page has no URL yet. */

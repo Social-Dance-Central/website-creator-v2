@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { InstagramExport } from "../InstagramExport";
-import { DEFAULT_POSTER_LAYOUT, posterLayoutJson } from "@/lib/editor/poster-layout";
+import { DEFAULT_POSTER_LAYOUT, POSTER_LAYOUT_MAX_BYTES, posterLayoutJson } from "@/lib/editor/poster-layout";
 import type { PublicSchedule } from "@/lib/public/schedule";
 
 const renderDayPosters = vi.hoisted(() => vi.fn());
@@ -76,6 +76,24 @@ describe("layout JSON", () => {
     fireEvent.change(screen.getByLabelText("Layout JSON file"), { target: { files: [layoutFile(JSON.stringify({ bogusKey: 1, version: "nope" }))] } });
     await waitFor(() => { expect(onLayoutChange).toHaveBeenCalled(); });
     expect(await screen.findByRole("status")).toHaveTextContent("Some settings were ignored:");
+  });
+
+  it("describes each dropped key through the translated catalog, not zod's English text", async () => {
+    const { onLayoutChange } = mount();
+    fireEvent.change(screen.getByLabelText("Layout JSON file"), { target: { files: [layoutFile(JSON.stringify({ grid: { mode: "diagonal" }, header: { daySize: 5 } }))] } });
+    await waitFor(() => { expect(onLayoutChange).toHaveBeenCalled(); });
+    const note = await screen.findByRole("status");
+    expect(note).toHaveTextContent("grid.mode: not one of the allowed choices");
+    expect(note).toHaveTextContent("header.daySize: out of range, too long or too many");
+    expect(note).not.toHaveTextContent(/Invalid option|Too small|expected/i);
+  });
+
+  it("refuses a layout file over the size cap without reading or saving it", async () => {
+    const { onLayoutChange } = mount();
+    const big = layoutFile(" ".repeat(POSTER_LAYOUT_MAX_BYTES + 1));
+    fireEvent.change(screen.getByLabelText("Layout JSON file"), { target: { files: [big] } });
+    expect(await screen.findByRole("alert")).toHaveTextContent("That file is too large (the limit is 256 kB).");
+    expect(onLayoutChange).not.toHaveBeenCalled();
   });
 
   it("rejects text that is not JSON without saving anything", async () => {

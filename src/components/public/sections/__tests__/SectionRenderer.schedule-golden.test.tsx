@@ -82,7 +82,7 @@ describe("schedule grid golden (SectionRenderer → ScheduleSection)", () => {
       const view = await renderGrid(flags.page);
       const days: Record<string, string> = { Friday: gridHtml(view.container) };
       for (const label of ["Saturday", "Sunday"]) {
-        await user.click(view.getByRole("tab", { name: label }));
+        await user.click(view.getByRole("tab", { name: (accessibleName) => accessibleName.startsWith(label) }));
         days[label] = gridHtml(view.container);
       }
       expect(days).toMatchSnapshot();

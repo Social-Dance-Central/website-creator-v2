@@ -286,6 +286,7 @@ Static/public template changes require republishing existing customer sites. Kee
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/shared/__tests__/html-escape.test.ts
+- server/web/routes/__tests__/forms.test.ts
 - server/worker/services/__tests__/app-plugins-export.characterization.test.ts
 - server/worker/services/__tests__/manage-route-parity.test.ts
 - server/worker/templates/__tests__/app-backend-health.test.ts

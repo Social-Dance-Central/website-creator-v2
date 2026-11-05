@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule-plan.ts",
   "purpose": "Pure, minutes-based presentation plan of one schedule day (blocks → rows → cells with offsets, capped end gaps, rises, chained/misaligned flags, start labels, track headers, colours) consumed by BOTH the app grid (ScheduleSection) and the admin poster (schedule-poster).",
   "confidence": "heuristic",
-  "reviewed_hash": "9a1285830c30",
+  "reviewed_hash": "f41dd0748eb8",
   "symbols": {
     "categoryColour": {
       "purpose": "A category's colour (resolver or its own colour), else the renderer's fallback colour; shared by the plan and the app's legend/dialog.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-plan.ts" language="ts" blast_radius="high" current_hash="9a1285830c30" review_status="verified">
+<file_context path="src/lib/public/schedule-plan.ts" language="ts" blast_radius="high" current_hash="f41dd0748eb8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,6 +37,7 @@ Audit Wave 1 PR 1.3 (ARCH-SCHED-4/6): the ~30 lines of presentation rules the ap
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] showPlace (exported) — The one place rule of both renderers (app card, poster meta line): a session's own `location` is always worth printing; its room only where the day has several room columns, and never for an all-rooms session (its car… [docstring]
 - [fn] categoryColour (exported) — A category's colour (resolver or its own colour), else the renderer's fallback colour; shared by the plan and the app's legend/dialog. [verified]
 - [fn] trackHeaders — Track header text per block column, read from any row of the block (app and poster alike). [verified]
 - [fn] sameList — Same length and the same value at every index. [docstring]

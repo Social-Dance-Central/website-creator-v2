@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/InstagramExport.tsx",
   "purpose": "Body of the Schedule tab's Instagram export group: background upload (export_background), Story/Post format, per-day chips, create (lazy-imported renderer), thumbnails with download / share and Download all.",
   "confidence": "heuristic",
-  "reviewed_hash": "5336fc0d887d",
+  "reviewed_hash": "24e6319246fc",
   "symbols": {
     "InstagramExport": {
       "purpose": "Controls and results for the per-day Instagram images; clears results when background, format or days change.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/InstagramExport.tsx" language="tsx" blast_radius="medium" current_hash="5336fc0d887d" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/InstagramExport.tsx" language="tsx" blast_radius="medium" current_hash="24e6319246fc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

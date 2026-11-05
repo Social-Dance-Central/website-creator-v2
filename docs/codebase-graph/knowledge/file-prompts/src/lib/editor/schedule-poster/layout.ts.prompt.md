@@ -6,7 +6,7 @@
   "path": "src/lib/editor/schedule-poster/layout.ts",
   "purpose": "Poster layout engine: spacing at a scale, wrapping + clamping a session cell (planCell), a table row (planRow), the time column's segments (timeMarks), a whole block (planBlock, cached per scale/input/block, rows cached per scale/input/row, so pagination trials and painting never re-wrap), block parts for a block taller than a page (blockPart: rows [from,to), first row re-based, track headers repeated) and greedy pagination under the header that splits such a block at row boundaries (paginate) plus the overflow check the fit search uses (overflows). Pure. Editor-only.",
   "confidence": "verified",
-  "reviewed_hash": "090f77098e3d",
+  "reviewed_hash": "6952b78d7b3f",
   "symbols": {
     "blocksHeight": {
       "purpose": "Height of a page's blocks at scale k.s (headers, block heights, row gaps).",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-poster/layout.ts" language="ts" blast_radius="medium" current_hash="090f77098e3d" review_status="verified">
+<file_context path="src/lib/editor/schedule-poster/layout.ts" language="ts" blast_radius="medium" current_hash="6952b78d7b3f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

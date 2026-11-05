@@ -40,13 +40,27 @@ afterEach(() => {
 });
 
 describe("day tabs", () => {
+  it("keep the visible date number in their accessible name (WCAG 2.5.3, ARCH-SCHED-12)", () => {
+    render(<ScheduleSection schedule={schedule} sectionId="s1" />);
+    expect(screen.getAllByRole("tab").map((t) => t.getAttribute("aria-label"))).toEqual(["Friday 27", "Saturday 28", "Sunday 29"]);
+    // The tab's visible text is "28" + "SAT": both are covered by the name.
+    expect(screen.getByRole("tab", { name: "Saturday 28" })).toHaveTextContent("28SAT");
+  });
+
+  it("session cards are buttons holding no headings, paragraphs or divs (phrasing content only, ARCH-SCHED-13)", () => {
+    render(<ScheduleSection schedule={schedule} sectionId="s1" />);
+    const card = screen.getByRole("button", { name: /Hear it/ });
+    expect(card.querySelector("h1,h2,h3,h4,h5,h6,p,div")).toBeNull();
+    expect(card).toHaveTextContent("Hear it");
+  });
+
   it("are a tablist whose tabs control one labelled tabpanel, with a roving tabindex", () => {
     render(<ScheduleSection schedule={schedule} sectionId="s1" />);
     const tabs = screen.getAllByRole("tab");
     expect(tabs.map((t) => t.getAttribute("tabindex"))).toEqual(["-1", "0", "-1"]); // today (Saturday) is selected
     const panel = screen.getByRole("tabpanel");
     for (const tab of tabs) expect(tab).toHaveAttribute("aria-controls", panel.id);
-    expect(panel).toHaveAttribute("aria-labelledby", screen.getByRole("tab", { name: "Saturday" }).id);
+    expect(panel).toHaveAttribute("aria-labelledby", screen.getByRole("tab", { name: /^Saturday/ }).id);
     expect(within(panel).getByRole("button", { name: /Hear it/ })).toBeInTheDocument();
     // The tabs and the panel are distinct elements, the panel holds the day's cards.
     expect(panel).not.toContainElement(tabs[0] ?? null);
@@ -55,9 +69,9 @@ describe("day tabs", () => {
   it("move with the arrow keys (wrapping), Home and End, selecting and focusing the tab", async () => {
     const user = userEvent.setup();
     render(<ScheduleSection schedule={schedule} sectionId="s1" />);
-    const fri = screen.getByRole("tab", { name: "Friday" });
-    const sat = screen.getByRole("tab", { name: "Saturday" });
-    const sun = screen.getByRole("tab", { name: "Sunday" });
+    const fri = screen.getByRole("tab", { name: /^Friday/ });
+    const sat = screen.getByRole("tab", { name: /^Saturday/ });
+    const sun = screen.getByRole("tab", { name: /^Sunday/ });
     act(() => { sat.focus(); });
 
     await user.keyboard("{ArrowRight}");

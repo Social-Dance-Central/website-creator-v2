@@ -125,12 +125,13 @@ function pillOf(input: PosterInput, k: Metrics, cell: PlannedCell, maxW: number)
   return { text, fill: cell.colour, w: Math.round(k.measure(text, f)) + k.m(PILL_PAD_X) * 2 };
 }
 
-/** The muted meta line: the place (several rooms or an own location) and the track, dot-separated. */
-function metaOf(input: PosterInput, session: PublicScheduleSession): string {
+/** The muted meta line: the place (the plan's shared `showPlace` rule) and the track, dot-separated. */
+function metaOf(input: PosterInput, planned: PlannedCell): string {
   const { schedule } = input;
   const { cell } = lay(input);
-  const showPlace = cell.showPlace && (schedule.rooms.length > 1 || Boolean(session.location));
-  return [showPlace ? sessionPlace(session, schedule) : "", cell.showTrack ? session.track ?? "" : ""].filter(Boolean).join(" · ");
+  const { session } = planned;
+  const place = cell.showPlace && planned.showPlace;
+  return [place ? sessionPlace(session, schedule) : "", cell.showTrack ? session.track ?? "" : ""].filter(Boolean).join(" · ");
 }
 
 /** Wrap and clamp one session's content cell (title ≤4 lines, artists ≤2, own time 1, meta 1) and place its pill. */
@@ -155,7 +156,7 @@ function planCell(
     : [];
   const ownTime = edges.ownTime ? withSeparator(sessionTime(session), L.timeColumn.separator) : "";
   const time = ownTime ? clamp(wrapText(ownTime, textW, CELL_TIME_FONT(k, input), k.measure), 1, CELL_TIME_FONT(k, input), textW, k.measure) : [];
-  const metaText = metaOf(input, session);
+  const metaText = metaOf(input, planned);
   const meta = metaText ? clamp(wrapText(metaText, textW, META_FONT(k, input), k.measure), 1, META_FONT(k, input), textW, k.measure) : [];
   const textH =
     title.length * lineH(k.m(L.cell.titleSize)) +

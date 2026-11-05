@@ -1877,6 +1877,7 @@
   {"source": "src/components/public/sections/schedule/ShareScheduleDialog.tsx", "target": "src/lib/slug.ts", "relationship": "imports", "criticality": "medium"},
   {"source": "src/components/public/sections/schedule/ShareScheduleDialog.tsx", "target": "src/lib/storage.ts", "relationship": "imports", "criticality": "medium"},
   {"source": "src/components/public/sections/schedule/ShareScheduleDialog.tsx", "target": "src/lib/utils.ts", "relationship": "imports", "criticality": "medium"},
+  {"source": "src/components/public/sections/schedule/ShareScheduleDialog.tsx::describeError", "target": "src/lib/public/ui-strings.ts::t", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/sections/schedule/ShareScheduleDialog.tsx::readStored", "target": "src/lib/storage.ts::readStorageString", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog", "target": "src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog", "target": "src/components/ui/button.tsx::Button", "relationship": "calls", "criticality": "medium"},

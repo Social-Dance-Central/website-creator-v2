@@ -38,7 +38,7 @@ BEGIN
   -- Malformed and reserved slugs are rejected, and the message names both the slug
   -- and the page so the editor can point at the offending row.
   FOREACH bad_slug IN ARRAY ARRAY['Próximos_Eventos','contacto--','-x','a--b','Upper',
-                                  'api','assets','media','edit','sign-in','auth','p'] LOOP
+                                  'api','assets','media','edit','sign-in','auth','p','manage'] LOOP
     BEGIN
       INSERT INTO sections(page_id,type,layout,label,design) VALUES
         ('dddddddd-dddd-4ddd-8ddd-dddddddddddd','metadata','full-width','Bad page',
@@ -129,6 +129,84 @@ BEGIN
     IF position('"/dup"' in SQLERRM) = 0 THEN
       RAISE EXCEPTION 'unexpected message: %', SQLERRM;
     END IF;
+  END;
+END $$;
+ROLLBACK;
+
+-- `manage` is reserved for NEW claims only (20261102174200): choosing it is rejected, but a
+-- page that already has it keeps saving (the whole-page deferred trigger must not wedge it).
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','66666666-6666-4666-8666-666666666666',true);
+DO $$
+BEGIN
+  SET CONSTRAINTS ALL IMMEDIATE;
+  -- Renaming an existing page to `manage` is rejected, naming the slug and the page.
+  BEGIN
+    UPDATE sections SET design = jsonb_set(design,'{page_slug}','"manage"')
+      WHERE id='d3d3d3d3-d3d3-4d3d-8d3d-d3d3d3d3d3d3';
+    RAISE EXCEPTION 'Rename to manage accepted';
+  EXCEPTION WHEN check_violation THEN
+    IF position('"/manage"' in SQLERRM) = 0 OR position('Festival' in SQLERRM) = 0 THEN
+      RAISE EXCEPTION 'unexpected message: %', SQLERRM;
+    END IF;
+  END;
+  -- Turning an existing scroll section into a `manage` page is a new claim too.
+  BEGIN
+    UPDATE sections SET design = '{"navigation_mode":"page","page_slug":"manage"}'
+      WHERE id='d4d4d4d4-d4d4-4d4d-8d4d-d4d4d4d4d4d4';
+    RAISE EXCEPTION 'Scroll to manage page accepted';
+  EXCEPTION WHEN check_violation THEN
+    IF position('"/manage"' in SQLERRM) = 0 THEN
+      RAISE EXCEPTION 'unexpected message: %', SQLERRM;
+    END IF;
+  END;
+END $$;
+ROLLBACK;
+
+BEGIN;
+-- Seed a page that ALREADY uses `manage` as the superuser, with triggers off (as if it
+-- predated the rule), then prove every later save still works.
+SET LOCAL session_replication_role = replica;
+INSERT INTO sections(id,page_id,type,layout,label,design,content) VALUES
+  ('d6d6d6d6-d6d6-4d6d-8d6d-d6d6d6d6d6d6','dddddddd-dddd-4ddd-8ddd-dddddddddddd','metadata','full-width','Old manage page',
+   '{"navigation_mode":"page","page_slug":"manage"}','{}');
+SET LOCAL session_replication_role = origin;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','66666666-6666-4666-8666-666666666666',true);
+DO $$
+DECLARE payload jsonb; saved bigint;
+BEGIN
+  -- The editor sends every section back; change the existing manage page's label and another page's label.
+  SELECT jsonb_agg(jsonb_build_object('id',id,'type',type,'layout',layout,
+      'label', CASE WHEN id='d6d6d6d6-d6d6-4d6d-8d6d-d6d6d6d6d6d6' THEN 'Renamed label' ELSE label END,
+      'design',design,'content',content))
+    INTO payload FROM sections WHERE page_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+  SET LOCAL ROLE service_role;
+  SELECT save_full_page_service('dddddddd-dddd-4ddd-8ddd-dddddddddddd','{}','{}',payload,'{}','{}') INTO saved;
+  SET LOCAL ROLE authenticated;
+  SET CONSTRAINTS ALL IMMEDIATE;
+  IF NOT EXISTS (SELECT 1 FROM sections WHERE id='d6d6d6d6-d6d6-4d6d-8d6d-d6d6d6d6d6d6'
+      AND label='Renamed label' AND design->>'page_slug'='manage') THEN
+    RAISE EXCEPTION 'The existing manage page was not saved';
+  END IF;
+  -- Plain UPDATEs of other columns keep working too.
+  UPDATE sections SET content = '{"title":"still saves"}' WHERE id='d6d6d6d6-d6d6-4d6d-8d6d-d6d6d6d6d6d6';
+  -- A second page cannot claim it, and moving away from it and back is a fresh claim.
+  BEGIN
+    INSERT INTO sections(page_id,type,layout,label,design) VALUES
+      ('dddddddd-dddd-4ddd-8ddd-dddddddddddd','metadata','full-width','Second manage',
+       '{"navigation_mode":"page","page_slug":"manage"}');
+    RAISE EXCEPTION 'Second claim accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  UPDATE sections SET design = '{"navigation_mode":"page","page_slug":"moved"}'
+    WHERE id='d6d6d6d6-d6d6-4d6d-8d6d-d6d6d6d6d6d6';
+  BEGIN
+    UPDATE sections SET design = '{"navigation_mode":"page","page_slug":"manage"}'
+      WHERE id='d6d6d6d6-d6d6-4d6d-8d6d-d6d6d6d6d6d6';
+    RAISE EXCEPTION 'Moving back to manage accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
   END;
 END $$;
 ROLLBACK;

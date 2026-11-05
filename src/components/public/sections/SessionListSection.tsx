@@ -61,9 +61,9 @@ export default function SessionListSection({ schedule, items }: SessionListSecti
       {blocks.map((block) => {
         if (block.kind === "heading") {
           return (
-            <p key={block.id} className="text-sm font-semibold uppercase tracking-wider text-accent">
+            <h3 key={block.id} className="text-sm font-semibold uppercase tracking-wider text-accent">
               {block.text}
-            </p>
+            </h3>
           );
         }
         if (block.kind === "session") {

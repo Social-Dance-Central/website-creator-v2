@@ -62,7 +62,7 @@ export function LevelBadge({ level, className, plainClassName = PLAIN_TAG }: { l
  */
 function HalfBodyPhoto({ artist }: { artist: PublicScheduleArtist }) {
   return (
-    <div data-artist-photo={artist.id} className="relative h-full min-w-0 flex-1 overflow-hidden">
+    <span data-artist-photo={artist.id} className="relative block h-full min-w-0 flex-1 overflow-hidden">
       <img
         {...scheduleImage(artist.photo, "artistCard")}
         alt={artist.name}
@@ -70,7 +70,7 @@ function HalfBodyPhoto({ artist }: { artist: PublicScheduleArtist }) {
         className="absolute left-1/2 top-0 w-auto max-w-none -translate-x-1/2"
         style={{ height: `${String(200 * artist.scale)}%` }}
       />
-    </div>
+    </span>
   );
 }
 
@@ -148,35 +148,36 @@ export function SessionCard({ session, photos, colour, category, level, team, te
       {bookmarked && (
         <Bookmark className={cn("absolute right-1.5 top-1.5 z-10 h-4 w-4 fill-current", ink)} aria-hidden />
       )}
-      <div className={cn("relative z-10", compact ? "min-h-[3.75rem]" : "min-h-[4rem]")}>
+      {/* Only phrasing content inside a <button>: spans styled as blocks (the button's accessible name is the label above). */}
+      <span className={cn("relative z-10 block", compact ? "min-h-[3.75rem]" : "min-h-[4rem]")}>
         {room && (
-          <p
+          <span
             data-session-room
-            className={cn("mb-0.5 pr-4 font-semibold uppercase tracking-wider opacity-70", ink, compact ? "text-[9px]" : "text-[10px]")}
+            className={cn("mb-0.5 block pr-4 font-semibold uppercase tracking-wider opacity-70", ink, compact ? "text-[9px]" : "text-[10px]")}
           >
             {room}
-          </p>
+          </span>
         )}
-        <h3
+        <span
           className={cn(
-            "line-clamp-2 pr-4 font-bold uppercase leading-tight tracking-wide",
+            "line-clamp-2 block pr-4 font-bold uppercase leading-tight tracking-wide",
             ink,
             compact ? "text-[11px]" : "text-sm",
           )}
           style={{ ...HEADING_FONT, textShadow: team ? undefined : READABLE_SHADOW }}
         >
           {heading}
-        </h3>
+        </span>
         {subtitle && (
-          <p className={cn("mt-0.5 line-clamp-3 leading-tight opacity-90", ink, compact ? "text-[11px]" : "text-sm")}>
+          <span className={cn("mt-0.5 line-clamp-3 block leading-tight opacity-90", ink, compact ? "text-[11px]" : "text-sm")}>
             {subtitle}
-          </p>
+          </span>
         )}
-        {showTime && !isWide && time && <p className={cn("mt-0.5 text-[11px] opacity-70", ink)}>{time}</p>}
+        {showTime && !isWide && time && <span className={cn("mt-0.5 block text-[11px] opacity-70", ink)}>{time}</span>}
         {/* Tag row (original app: level pill + type): the level in its colour, the
             category/type as a translucent pill in the card ink. */}
         {(level || category?.label.trim()) && (
-          <p className={cn("mt-1 flex flex-wrap gap-1", ink, compact ? "text-[9px]" : "text-[10px]")}>
+          <span className={cn("mt-1 flex flex-wrap gap-1", ink, compact ? "text-[9px]" : "text-[10px]")}>
             {level && <LevelBadge level={level} plainClassName={team ? PLAIN_TAG_ON_TEAM : PLAIN_TAG} />}
             {category?.label.trim() && (
               <span
@@ -189,18 +190,18 @@ export function SessionCard({ session, photos, colour, category, level, team, te
                 {category.label}
               </span>
             )}
-          </p>
+          </span>
         )}
-      </div>
+      </span>
       {/* Image area, always reserved so cards in a row line up: artist photos
           (half body), else the team emblem. */}
-      <div className={cn("relative z-10 mt-auto flex items-end justify-center gap-0.5", compact ? "h-20" : "h-24")}>
+      <span className={cn("relative z-10 mt-auto flex items-end justify-center gap-0.5", compact ? "h-20" : "h-24")}>
         {photos.length > 0
           ? photos.map((artist) => <HalfBodyPhoto key={artist.id} artist={artist} />)
           : team?.emblem && (
             <img {...scheduleImage(team.emblem, "emblem")} alt={tf("scheduleEmblem", lang, { team: team.fullName })} className="max-h-full w-auto object-contain" loading="lazy" />
           )}
-      </div>
+      </span>
     </button>
   );
 }

@@ -31,7 +31,8 @@ vi.mock("resend", () => ({ Resend: ResendMock }));
 
 import express from "express";
 import request from "supertest";
-import { formRoutes } from "../forms.js";
+import { formRoutes, isMissingValue } from "../forms.js";
+import { EXPRESS_SERVER_TEMPLATE } from "../../../worker/templates/scaffold.js";
 
 function makeApp() {
   const app = express();
@@ -262,5 +263,44 @@ describe("form submission bounds", () => {
     const response = await request(makeApp()).post("/api/v1/submit-form")
       .send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData: { styles: ["Bachata", "Salsa"] } });
     expect(response.status).toBe(200);
+  });
+});
+
+describe("editor / exported submit-form share one validation and subject rule", () => {
+  it("rejects an empty array for a required multi-select", async () => {
+    envMock.RESEND_API_KEY = "re_key";
+    formQuery.maybeSingle.mockResolvedValue({ data: { content: {
+      notificationEmail: "owner@example.com", fields: [{ id: "styles", label: "Styles", type: "checkbox", required: true }],
+    } }, error: null });
+    const response = await request(makeApp()).post("/api/v1/submit-form")
+      .send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData: { styles: [] } });
+    expect(response.status).toBe(400);
+    expect(sendMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps the plain-text subject unescaped (the HTML body stays escaped)", async () => {
+    envMock.RESEND_API_KEY = "re_key";
+    formQuery.maybeSingle.mockResolvedValue({ data: { content: {
+      notificationEmail: "owner@example.com", formTitle: "Q&A <night>", fields: [{ id: "name", label: "Name", type: "text" }],
+    } }, error: null });
+    const response = await request(makeApp()).post("/api/v1/submit-form")
+      .send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData: { name: "x" } });
+    expect(response.status).toBe(200);
+    const email = sendMock.mock.calls[0]?.[0] as { subject: string; html: string };
+    expect(email.subject).toBe("New Form Submission: Q&A <night>");
+    expect(email.html).toContain("Q&amp;A &lt;night&gt;");
+  });
+
+  it("the exported server.js's isMissingValue answers exactly like the editor's", () => {
+    const template = EXPRESS_SERVER_TEMPLATE;
+    const startAt = template.indexOf("function isMissingValue(value) {");
+    expect(startAt).toBeGreaterThan(-1);
+    const source = template.slice(startAt, template.indexOf("\n}\n", startAt) + 3);
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluates our own template source, not input
+    const inline = new Function(`${source}\nreturn isMissingValue;`)() as (value: unknown) => boolean;
+    for (const sample of [undefined, null, "", false, [], 0, true, "x", ["a"], 12, " "]) {
+      expect(inline(sample)).toBe(isMissingValue(sample));
+    }
+    expect(inline([])).toBe(true);
   });
 });

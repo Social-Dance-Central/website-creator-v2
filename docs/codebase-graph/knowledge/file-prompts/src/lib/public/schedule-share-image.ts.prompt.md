@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule-share-image.ts",
   "purpose": "My schedule plugin's share image: a visitor's bookmarked sessions as a 1080-wide Instagram story in the festival-app look (theme gradient + glow or a tinted team/hero photo, logo or app name, title, optional team row, frosted day headers, time-column cards, Powered-by footer), painted with Canvas 2D into a PNG, kept clear of Instagram's UI bands and scaled to stay 9:16 before growing taller.",
   "confidence": "verified",
-  "reviewed_hash": "ec97203b2703",
+  "reviewed_hash": "a891b4f287c6",
   "symbols": {
     "layoutStory": {
       "purpose": "Pure layout: backdrop (gradient or photo+scrim, glow), header (logo or app name, title, team row, day list), frosted day headers, time-column session cards, footer; centres short lists; returns draw ops + height; centres content between the safe bands, scales long lists down (to STORY_FIT_MIN_SCALE) before growing taller.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-share-image.ts" language="ts" blast_radius="medium" current_hash="ec97203b2703" review_status="verified">
+<file_context path="src/lib/public/schedule-share-image.ts" language="ts" blast_radius="medium" current_hash="a891b4f287c6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -105,6 +105,7 @@ Footer (2026-10-29, owner): NO site address any more — `StoryInput.footer` is 
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/sections/__tests__/SectionRenderer.extra.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.test.tsx
+- src/lib/public/__tests__/schedule-share-image.backdrop.test.ts
 - src/lib/public/__tests__/schedule-share-image.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

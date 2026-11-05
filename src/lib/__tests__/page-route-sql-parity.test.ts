@@ -14,7 +14,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { MAX_PAGE_DEPTH, PAGE_SLUG_PATTERN, RESERVED_SLUGS } from "@/lib/slug";
+import { MAX_PAGE_DEPTH, NEW_ONLY_RESERVED_SLUGS, PAGE_SLUG_PATTERN, RESERVED_SLUGS } from "@/lib/slug";
 
 const MIGRATION_SOURCES = import.meta.glob("../../../supabase/migrations/*.sql", {
   query: "?raw",
@@ -48,6 +48,18 @@ describe("page-route rules: editor ⇔ database trigger parity", () => {
   it("reserves exactly the same slugs, in the same order", () => {
     const list = RESERVED_SLUGS.map((s) => `'${s}'`).join(",");
     expect(sql).toContain(`IN (${list})`);
+  });
+
+  it("rejects the new-only reserved slugs only when a section newly claims them", () => {
+    const list = NEW_ONLY_RESERVED_SLUGS.map((s) => `'${s}'`).join(",");
+    // A row-level check on the firing row, with the old row consulted on UPDATE ...
+    expect(sql).toContain(`COALESCE(NEW.design->>'page_slug','') IN (${list})`);
+    expect(sql).toContain(`COALESCE(OLD.design->>'page_slug','') IN (${list})`);
+    expect(sql).toMatch(/IF TG_OP = 'UPDATE' THEN/);
+    // ... and never part of the whole-page reserved list (that would reject every save of an existing page).
+    const reservedList = RESERVED_SLUGS.map((s) => `'${s}'`).join(",");
+    for (const slug of NEW_ONLY_RESERVED_SLUGS) expect(reservedList).not.toContain(`'${slug}'`);
+    expect(sql).not.toContain(`IN (${reservedList},${list})`);
   });
 
   it("caps nesting at the same depth", () => {

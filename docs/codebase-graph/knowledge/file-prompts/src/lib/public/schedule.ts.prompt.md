@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule.ts",
   "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content (levels, teams with points, artist photos, display flags) and derive day order, grid rows, columns, labels, the initial day and the level/category filtering.",
   "confidence": "verified",
-  "reviewed_hash": "6d941fc9695c",
+  "reviewed_hash": "a71605f509dd",
   "symbols": {
     "isRecord": {
       "purpose": "True for a plain (non-array) object.",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="6d941fc9695c" review_status="verified">
+<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="a71605f509dd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -77,6 +77,7 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 - [fn] toSchedule (exported) — Normalize a schedule section's stored content with every feature on. [docstring]
 - [fn] scheduleFromContent (exported) — THE way to build a schedule from a Schedule section's stored `content` (any shape — raw exported JSON included). [docstring]
 - [fn] sortMinutes (exported) — Minutes since midnight for `HH:MM`, with pre-06:00 times pushed past midnight. [docstring]
+- [fn] endMinutes (exported) — Minutes since midnight of a session's end, in the same frame as its start. [docstring]
 - [fn] sessionsForDay (exported) — One day's sessions in display order (see file header for the rules). [docstring]
 - [fn] filterSessions (exported) — Sessions matching every chosen filter (a session without a level/category only matches "All"). [docstring]
 - [fn] sessionTime (exported) — The time shown for a session: its label override, `start-end`, or `start`. [docstring]

@@ -15,7 +15,7 @@
 
 import type { Section } from "@/types";
 import { sectionOwnsPageUrl } from "@/lib/public/page-url";
-import { MAX_PAGE_DEPTH, isReservedSlug } from "@/lib/slug";
+import { MAX_PAGE_DEPTH, isNewOnlyReservedSlug, isReservedSlug } from "@/lib/slug";
 
 // Re-exported so editor consumers can keep importing it from the Pages model.
 // The canonical definition lives in the export-safe `src/lib/public` zone because
@@ -167,7 +167,7 @@ export function routeSlugsOf(sections: readonly Section[], excludeId?: string): 
  */
 export function makeUniquePageSlug(base: string, taken: string[]): string {
   const takenSet = new Set(taken);
-  const isFree = (slug: string) => !takenSet.has(slug) && !isReservedSlug(slug);
+  const isFree = (slug: string) => !takenSet.has(slug) && !isReservedSlug(slug) && !isNewOnlyReservedSlug(slug);
   let candidate = `${base}-copy`;
   if (isFree(candidate)) return candidate;
   for (let n = 2; ; n++) {

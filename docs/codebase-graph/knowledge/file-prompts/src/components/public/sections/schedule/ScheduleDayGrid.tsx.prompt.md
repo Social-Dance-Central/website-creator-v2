@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleDayGrid.tsx",
   "purpose": "The Schedule section's day grid: the planned blocks of the selected day (planScheduleDay, shared with the poster) as sections of rows of session cards - track headers, one time per block, staggered offsets / end gaps / chained-row rise as pointer-events-none paddings, per-card start labels - plus the day's empty state. Export-safe.",
   "confidence": "verified",
-  "reviewed_hash": "dcb05b983e02",
+  "reviewed_hash": "319bb2e30979",
   "symbols": {
     "ScheduleDayGrid": {
       "purpose": "Render the day's blocks/rows/cards (and the no-sessions / no-match empty state).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleDayGrid.tsx" language="tsx" blast_radius="medium" current_hash="dcb05b983e02" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleDayGrid.tsx" language="tsx" blast_radius="medium" current_hash="319bb2e30979" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

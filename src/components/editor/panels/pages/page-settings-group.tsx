@@ -89,6 +89,7 @@ export function buildPageSettingsGroup({
       {hasUrl && (
         <>
           <NodeSlugInput
+            key={node.id}
             value={node.page_slug ?? ""}
             otherSlugs={otherSlugs}
             onChange={(slug) => {

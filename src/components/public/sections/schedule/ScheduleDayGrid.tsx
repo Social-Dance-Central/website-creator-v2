@@ -39,7 +39,7 @@ export function ScheduleDayGrid({ schedule, day, plan, filtering, bookmarked, ed
   const lang = usePublicLanguageCode();
   const { enableBookmarks } = schedule;
   const { categoryOf, levelOf, teamOf } = lookups;
-  const { sessions: daySessions, columnCount: roomCount, blocks } = plan;
+  const { sessions: daySessions, blocks } = plan;
   return (
     <>
       {daySessions.length === 0 && (
@@ -127,7 +127,7 @@ export function ScheduleDayGrid({ schedule, day, plan, filtering, bookmarked, ed
                           teamGlow={schedule.teamGlow}
                           compact={cols >= 3}
                           showTime={(cols < 3 || row.misaligned) && !spansAll}
-                          room={roomCount > 1 && !spansAll ? sessionPlace(session, schedule) : undefined}
+                          room={cell.showPlace ? sessionPlace(session, schedule) : undefined}
                           bookmarked={enableBookmarks && bookmarked.has(session.id)}
                           editing={editing}
                           onOpen={() => { if (editing) onToggleBookmark(session.id); else onOpenSession(session.id); }}

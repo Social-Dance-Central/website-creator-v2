@@ -206,6 +206,56 @@ describe("generateWebapp form data leak (W-H1)", () => {
   });
 });
 
+describe("generateWebapp public pageData.ts carries no editor-only fields", () => {
+  it("drops owner_id / github_repo_name / version / status and shrinks child_pages to what the routes read", async () => {
+    const project = mkdtempSync(join(tmpdir(), "public-page-data-"));
+    try {
+      const output = await generateWebapp(
+        {
+          pageData: {
+            id: "site",
+            slug: "site",
+            title: "Public fixture",
+            default_language: "en",
+            owner_id: "11111111-aaaa-4bbb-8ccc-222222222222",
+            github_repo_name: "private-owner/site-repo",
+            version: 41,
+            status: "published",
+            sections: [
+              {
+                id: "9f0b7a52-0000-4000-8000-000000000001",
+                type: "text",
+                show: true,
+                layout: "full",
+                label: "About us",
+                navigation_mode: "page",
+                page_slug: "about",
+                content: { title: "About body marker" },
+              },
+            ],
+          },
+          supabaseUrl: "https://example.supabase.co",
+          supabaseAnonKey: "fixture",
+        },
+        project,
+      );
+      expect(output.success).toBe(true);
+      const content = output.files.find((f) => f.path === "src/data/pageData.ts")?.content ?? "";
+      const shipped = JSON.parse(content.slice(content.indexOf("= {") + 2, content.lastIndexOf("}") + 1)) as Record<string, unknown>;
+      for (const field of ["owner_id", "github_repo_name", "version", "status"]) expect(shipped).not.toHaveProperty(field);
+      expect(content).not.toContain("11111111-aaaa-4bbb-8ccc-222222222222");
+      expect(content).not.toContain("private-owner/site-repo");
+      // The routes / 404 gate still read the slug; no raw section copy, no id (it was NaN → null).
+      expect(shipped.child_pages).toEqual([{ slug: "about", title: "About us", label: "About us", noindex: false }]);
+      expect(shipped.id).toBe("site");
+      // The section itself is still rendered from `sections`.
+      expect(content.match(/About body marker/g)).toHaveLength(1);
+    } finally {
+      rmSync(project, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("generateWebapp Railway deploy config (IaC, not legacy CaC)", () => {
   it("emits .railway/railway.ts and no longer ships railway.toml / railpack.json", async () => {
     const project = mkdtempSync(join(tmpdir(), "railway-iac-"));
@@ -392,7 +442,8 @@ describe("extractChildPages", () => {
     expect(result.map((p) => p.slug)).toEqual(["about", "secret", "untitled"]);
 
     const about = result[0]!;
-    expect(about.id).toBe(1);
+    // No `id`: section ids are UUIDs, so Number(id) was NaN (serialised as null).
+    expect(about).not.toHaveProperty("id");
     expect(about.title).toBe("About");
     expect(about.label).toBe("About");
 

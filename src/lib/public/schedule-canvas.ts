@@ -315,10 +315,22 @@ export function paintOp(ctx: CanvasRenderingContext2D, op: CanvasOp, images: Loa
   }
 }
 
+/**
+ * A canvas step that failed for a reason the visitor can act on. `reason` picks the
+ * translated line (ui-strings `shareErrorCanvas` / `shareErrorEncode`); `message` stays
+ * the English text for logs and tests.
+ */
+export class CanvasError extends Error {
+  constructor(readonly reason: "canvas" | "encode") {
+    super(reason === "canvas" ? "Canvas is not available" : "Could not create the image");
+    this.name = "CanvasError";
+  }
+}
+
 /** A text measurer backed by a scratch canvas in `doc`. */
 export function canvasMeasure(doc: Document): MeasureText {
   const ctx = doc.createElement("canvas").getContext("2d");
-  if (!ctx) throw new Error("Canvas is not available");
+  if (!ctx) throw new CanvasError("canvas");
   return (s, f) => {
     ctx.font = f;
     return ctx.measureText(s).width;
@@ -372,7 +384,7 @@ export async function loadLayoutFonts(doc: Document, ops: readonly CanvasOp[], t
 export async function paintLayoutToPng(doc: Document, layout: CanvasLayout, images: LoadedImages): Promise<Blob> {
   const canvas = doc.createElement("canvas");
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas is not available");
+  if (!ctx) throw new CanvasError("canvas");
   canvas.width = layout.width;
   canvas.height = layout.height;
   ctx.textBaseline = "alphabetic";
@@ -381,7 +393,7 @@ export async function paintLayoutToPng(doc: Document, layout: CanvasLayout, imag
   // Release the backing store right away (iOS keeps canvas memory until GC).
   canvas.width = 1;
   canvas.height = 1;
-  if (!blob) throw new Error("Could not create the image");
+  if (!blob) throw new CanvasError("encode");
   return blob;
 }
 
@@ -399,7 +411,7 @@ export async function renderLayoutToPng(
 ): Promise<Blob> {
   const draft = doc.createElement("canvas");
   const draftCtx = draft.getContext("2d");
-  if (!draftCtx) throw new Error("Canvas is not available");
+  if (!draftCtx) throw new CanvasError("canvas");
   await loadLayoutFonts(doc, layoutFor((s, f) => { draftCtx.font = f; return draftCtx.measureText(s).width; }).ops);
   draft.width = 1;
   draft.height = 1;

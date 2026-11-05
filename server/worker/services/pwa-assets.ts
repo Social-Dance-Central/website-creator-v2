@@ -26,7 +26,7 @@ import sharp from "sharp";
 import type { InMemoryFile } from "../../shared/types.js";
 import { getLogger } from "../../shared/logger.js";
 import { resolveImageRefBytes, type ImageRefContext } from "./favicon-asset.js";
-import { resolveAppIdentity } from "../../shared/app-identity.js";
+import { DEFAULT_APP_BACKGROUND_COLOR, resolveAppIdentity } from "../../shared/app-identity.js";
 import { UUID_RE } from "../../shared/uuid.js";
 
 export const PWA_ICON_PATHS = {
@@ -296,15 +296,24 @@ self.addEventListener("notificationclick", (event) => {
 }
 
 /**
- * sharp needs a plain colour; anything that is not hex (hsl()/named) falls back to black. Deliberately
- * stricter than HEX_COLOR_PATTERN (css-color.ts): only 3/6 digits, so an 8-digit value can never make the
- * icon background transparent.
+ * The icons' fill: the app identity's colour when sharp can parse it (hex, rgb()/hsl()
+ * including the converted legacy triplet, named colours) AND it is fully opaque (a value with
+ * alpha, e.g. an 8-digit hex, would make the icon background transparent); otherwise
+ * DEFAULT_APP_BACKGROUND_COLOR ("page background or #ffffff", app-identity.ts), never black.
  */
-const iconBackground = (color: string): string =>
-  /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color) ? color : "#000000";
+async function iconBackground(color: string): Promise<string> {
+  try {
+    const { data } = await sharp({ create: { width: 1, height: 1, channels: 4, background: color } })
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    return data[3] === 255 ? color : DEFAULT_APP_BACKGROUND_COLOR;
+  } catch {
+    return DEFAULT_APP_BACKGROUND_COLOR;
+  }
+}
 
 async function buildIcons(bytes: Buffer, config: PwaConfig): Promise<InMemoryFile[]> {
-  const background = iconBackground(config.backgroundColor);
+  const background = await iconBackground(config.backgroundColor);
   const square = (size: number) =>
     sharp(bytes).resize(size, size, { fit: "cover", position: "centre" }).png().toBuffer();
   // Maskable: launchers crop it to their own shape (circle / squircle) and fill the

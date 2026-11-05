@@ -126,6 +126,14 @@ export function removeLevelPatch(content: ScheduleContent, levelId: string): Pic
   };
 }
 
+/** Patch removing a category and unlinking its sessions (they stay in the schedule). */
+export function removeCategoryPatch(content: ScheduleContent, categoryId: string): Pick<ScheduleContent, "categories" | "sessions"> {
+  return {
+    categories: content.categories.filter((c) => c.id !== categoryId),
+    sessions: content.sessions.map((s) => (s.categoryId === categoryId ? { ...s, categoryId: "" } : s)),
+  };
+}
+
 /** Patch removing a team and unlinking its sessions (they stay in the schedule). */
 export function removeTeamPatch(content: ScheduleContent, teamId: string): Pick<ScheduleContent, "teams" | "sessions"> {
   return {
