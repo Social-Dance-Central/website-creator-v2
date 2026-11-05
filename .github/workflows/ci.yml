@@ -15,6 +15,12 @@ on:
 # See AGENTS.md "Continuous integration policy". docs A-7 is Accepted / won't-fix,
 # NOT an open finding: do not re-add PR-time lint/test/coverage.
 
+# Least privilege: every job only checks out code, installs and runs tests. The
+# artifact upload/download actions authenticate with the runner's own runtime token,
+# not GITHUB_TOKEN, so read-only contents is enough. Grant more per job if one needs it.
+permissions:
+  contents: read
+
 # A new push to the same PR branch cancels the in-flight run, cutting queue time.
 # Pushes to main/prod are NEVER cancelled: lint/test/coverage run only there, so
 # cancelling on a second merge would leave the first commit unvalidated.
@@ -72,7 +78,7 @@ jobs:
       # stale one would be tested instead of what the migrations really build.
       - name: App setup.sql matches the bundled migrations
         run: node scripts/build-app-setup-sql.mjs --check
-      # Cheap, deterministic drift guards (about 2 s, no DB, no network). These
+      # Cheap, deterministic drift guards (about 3 s, no DB, no network). These
       # are guards, not the suite: the lint/test/coverage cost policy above is
       # unchanged and the full suite still runs on push to main/prod only.
       # Every file here only reads source/SQL/config and compares it with a
@@ -96,6 +102,12 @@ jobs:
           src/lib/public/__tests__/app-identity-parity.test.ts
           src/lib/public/__tests__/reminder-plan.parity.test.ts
           src/lib/public/__tests__/app-plugins.test.ts
+          src/lib/public/__tests__/push-endpoint.parity.test.ts
+          src/lib/public/__tests__/blog-order.parity.test.ts
+          src/lib/public/__tests__/normalize-site-base-url.parity.test.ts
+          src/lib/supabase/__tests__/save-full-page-payload.parity.test.ts
+          server/worker/templates/__tests__/server-js-snapshot.test.ts
+          server/shared/__tests__/session-reminders.test.ts
           scripts/__tests__/app-setup-sql.test.ts
           scripts/__tests__/supabase-readme-current.test.ts
       # `i18next --fail-on-update` (extraction up to date) + every `es` value

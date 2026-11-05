@@ -24,6 +24,7 @@ import {
 } from "@supabase/supabase-js";
 import * as Y from "yjs";
 
+import { abortable, DATA_PLANE_TIMEOUT_MS, type AbortableQuery } from "../shared/deadline.js";
 import { rpcResponseToAppPage, type RpcFullPage } from "../shared/page-adapter.js";
 import {
   COLLAB_YDOC_SCHEMA_VERSION,
@@ -33,21 +34,12 @@ import {
 } from "../shared/page-ydoc.js";
 
 const PAGE_YDOC_TABLE = "page_ydoc";
-// 30s so persisting a large Y.Doc bytea doesn't abort mid-write (see projection.ts).
-const DATA_PLANE_TIMEOUT_MS = 30_000;
-
-type AbortableQuery<T> = PromiseLike<T> & {
-  abortSignal?: (signal: AbortSignal) => PromiseLike<T>;
-};
-
-/** Execute a Supabase RPC with a real abort deadline; tolerate simple test doubles. */
+/** Execute a Supabase RPC with a real abort deadline (fails closed without `abortSignal`). */
 async function executeRpc<T>(
   query: AbortableQuery<T>,
   signal: AbortSignal,
 ): Promise<T> {
-  return await (query.abortSignal
-    ? query.abortSignal(signal)
-    : query);
+  return await abortable(query, signal);
 }
 
 /**

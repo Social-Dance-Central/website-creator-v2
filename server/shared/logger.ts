@@ -17,6 +17,16 @@ import pino, { type Logger, type LoggerOptions } from "pino";
  */
 
 const isProd = process.env.NODE_ENV === "production";
+/**
+ * Vitest sets `VITEST`. The server logger then defaults to `silent`: thousands of JSON
+ * lines for failures the tests provoke on purpose buried the `[flaky]` lines and real
+ * failures in the test log. An explicit LOG_LEVEL still wins (LOG_LEVEL=debug npx vitest
+ * to see them), and tests that assert on log output build their own logger with a
+ * destination stream (setRootLogger(service, stream) is never silenced). It is a default, not
+ * an env value, because `LOG_LEVEL` is validated against pino's real levels by the
+ * env schemas, which "silent" would fail.
+ */
+const isTest = process.env.VITEST === "true";
 
 /** Fields whose values must never reach the logs. Pino redacts these in place. */
 const REDACT_PATHS = [
@@ -33,10 +43,10 @@ const REDACT_PATHS = [
   "token",
 ];
 
-function baseOptions(service: string): LoggerOptions {
+function baseOptions(service: string, captured = false): LoggerOptions {
   return {
-    // `debug` in dev, `info` in prod, overridable via LOG_LEVEL.
-    level: process.env.LOG_LEVEL || (isProd ? "info" : "debug"),
+    // `debug` in dev, `info` in prod, `silent` under vitest; overridable via LOG_LEVEL.
+    level: process.env.LOG_LEVEL || (isProd ? "info" : isTest && !captured ? "silent" : "debug"),
     base: { service },
     // ISO timestamps (human-scannable in Railway) instead of epoch millis.
     timestamp: pino.stdTimeFunctions.isoTime,
@@ -63,7 +73,7 @@ let rootLogger: Logger = pino(baseOptions("app"));
  */
 export function setRootLogger(service: string, destination?: DestinationStream): Logger {
   rootLogger = destination
-    ? pino(baseOptions(service), destination)
+    ? pino(baseOptions(service, true), destination)
     : pino(baseOptions(service));
   return rootLogger;
 }

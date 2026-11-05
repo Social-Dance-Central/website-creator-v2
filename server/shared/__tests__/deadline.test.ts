@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { withDeadline } from "../deadline.js";
+import { abortable, DATA_PLANE_TIMEOUT_MS, withDeadline } from "../deadline.js";
 
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });
@@ -58,5 +58,24 @@ describe("withDeadline", () => {
     void withDeadline(new Promise(() => undefined), 10, "b", { ref: true });
     expect(unref).toHaveBeenCalledTimes(1);
     spy.mockRestore();
+  });
+});
+
+describe("abortable (fails closed)", () => {
+  it("hands the signal to a builder that supports abortSignal and returns its result", () => {
+    const signal = new AbortController().signal;
+    const result = Promise.resolve({ data: 1 });
+    const abortSignal = vi.fn(() => result);
+    const builder = Object.assign(Promise.resolve({ data: 0 }), { abortSignal });
+    expect(abortable(builder, signal)).toBe(result);
+    expect(abortSignal).toHaveBeenCalledWith(signal);
+  });
+
+  it("throws for a builder without abortSignal instead of running it with no deadline", () => {
+    expect(() => abortable(Promise.resolve({ data: 0 }), new AbortController().signal)).toThrow(/no abortSignal/);
+  });
+
+  it("shares one 30 s data-plane ceiling", () => {
+    expect(DATA_PLANE_TIMEOUT_MS).toBe(30_000);
   });
 });

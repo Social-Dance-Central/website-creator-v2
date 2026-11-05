@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { getLogger } from "../../shared/logger.js";
 import { toCssColor } from "../../shared/css-color.js";
 import { resolveAppIdentity } from "../../shared/app-identity.js";
-import { escapeHtml } from "../../shared/html-escape.js";
+import { escapeHtml, serializeJsonLd } from "../../shared/html-escape.js";
 import type { ReminderPlan } from "../services/reminder-plan.js";
 
 // Moved to server/shared/css-color.ts (the app identity needs it in the browser too).
@@ -1096,7 +1096,7 @@ function generateJsonLdSchemas(pageData: Record<string, unknown>): string {
 
   // `data-schema-org="true"` so the client `useSchemaOrg` hook updates this script
   // in place (rather than appending a duplicate) if the page falls back to CSR.
-  const json = JSON.stringify(schemas).replace(/</g, "\\u003c");
+  const json = serializeJsonLd(schemas);
   return `<script type="application/ld+json" data-schema-org="true">${json}</script>`;
 }
 
@@ -1315,7 +1315,7 @@ ${ticketTailorHead}${appHead}
     <!-- Dynamic URL Resolution Script -->
     <script>
       (function() {
-        var base = ${JSON.stringify(canonicalBase).replace(/</g, "\\u003c")};
+        var base = ${serializeJsonLd(canonicalBase)};
         if (!base && typeof window !== 'undefined' && window.location && window.location.origin) {
           base = window.location.origin;
         }

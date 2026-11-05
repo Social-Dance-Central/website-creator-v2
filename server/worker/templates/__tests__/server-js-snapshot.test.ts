@@ -12,6 +12,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { generateServerJs } from "../scaffold.js";
+import { EXPECTED_APP_SCHEMA_VERSION } from "../../../shared/app-backend.js";
 
 /** Lines of `generated` that differ from `baseline` (same line count: substituted values are single-line JSON). */
 function changedLines(generated: string, baseline: string): string[] {
@@ -33,10 +34,15 @@ describe("exported server.js", () => {
       [" Owner@Example.com ", "owner@example.com"],
       { "form-1": { notificationEmail: "owner@example.com", formTitle: "Price in $'s", fields: [{ id: "name", label: "Name", required: true }] } },
       "https://media.example.com/live-scores/abc.json",
-      { url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "anon", pushPublicKey: "pub", notifications: true, expectedSchemaVersion: 7, tables: ["attendees"] },
+      { url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "anon", pushPublicKey: "pub", notifications: true, expectedSchemaVersion: EXPECTED_APP_SCHEMA_VERSION, tables: ["attendees"] },
       { siteName: "Fest", lang: "en", background: "#fff", text: "#000", accent: "#f00" },
       { leadMinutes: 10, sessions: [{ key: "s/1", at: 1767225600000, title: "Workshop", body: "Starts at 10:00", url: "/schedule" }] },
     );
-    expect(changedLines(configured, generateServerJs())).toMatchSnapshot();
+    // The schema version is the current constant, not a pinned literal: mask it so
+    // bumping EXPECTED_APP_SCHEMA_VERSION never needs a snapshot update.
+    const masked = changedLines(configured, generateServerJs()).map((line) =>
+      line.replace(`"expectedSchemaVersion":${String(EXPECTED_APP_SCHEMA_VERSION)},`, '"expectedSchemaVersion":"<EXPECTED_APP_SCHEMA_VERSION>",'),
+    );
+    expect(masked).toMatchSnapshot();
   });
 });

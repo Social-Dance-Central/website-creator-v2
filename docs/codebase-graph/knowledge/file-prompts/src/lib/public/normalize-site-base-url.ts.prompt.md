@@ -74,6 +74,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/lib/public/__tests__/normalize-site-base-url.parity.test.ts
 - src/lib/public/__tests__/normalize-site-base-url.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { escapeHtml } from "../html-escape.js";
+import { escapeHtml, serializeJsonLd } from "../html-escape.js";
 import { EXPRESS_SERVER_TEMPLATE } from "../../worker/templates/scaffold.js";
 
 describe("escapeHtml", () => {
@@ -57,5 +57,18 @@ describe("the exported server.js's inline escapeHtml (templates/server/forms.mjs
   it("coerces null/undefined to an empty string (the template's own contract)", () => {
     expect(inline(null)).toBe("");
     expect(inline(undefined)).toBe("");
+  });
+});
+
+describe("serializeJsonLd", () => {
+  it("escapes every < so no </script> or <!-- can end or confuse an inline script", () => {
+    const out = serializeJsonLd({ name: "</script><script>alert(1)</script><!--" });
+    expect(out).not.toContain("<");
+    expect(out).toContain("\\u003c/script>");
+  });
+
+  it("still round-trips through JSON.parse", () => {
+    const value = { "@type": "Event", name: "A < B", list: [1, "x</y>"] };
+    expect(JSON.parse(serializeJsonLd(value))).toEqual(value);
   });
 });

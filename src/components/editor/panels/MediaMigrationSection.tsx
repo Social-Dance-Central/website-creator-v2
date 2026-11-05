@@ -43,6 +43,20 @@ interface MediaMigrationSectionProps {
   storeApi: EditorStoreApi;
 }
 
+/**
+ * The server downloads every file and re-uploads it to R2 in one request, so a big page
+ * legitimately takes minutes: generous, but bounded (a stalled request must not leave the
+ * button spinning forever).
+ */
+const MIGRATE_MEDIA_TIMEOUT_MS = 5 * 60_000;
+/** The diagnostics read is one small JSON response. */
+const DIAGNOSTICS_TIMEOUT_MS = 15_000;
+
+/** `AbortSignal.timeout()` aborts with a `TimeoutError` DOMException. */
+function isTimeoutError(err: unknown): boolean {
+  return typeof err === "object" && err !== null && (err as { name?: unknown }).name === "TimeoutError";
+}
+
 interface MigrateResponse {
   configured: boolean;
   urlMapping?: Record<string, string>;
@@ -82,6 +96,7 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ pageId: page.id, urls }),
+        signal: AbortSignal.timeout(MIGRATE_MEDIA_TIMEOUT_MS),
       });
 
       if (!res.ok) {
@@ -143,7 +158,11 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
 
       rescan();
     } catch (err) {
-      const message = err instanceof Error ? err.message : t("Migration failed");
+      const message = isTimeoutError(err)
+        ? t("Migration timed out after {{minutes}} minutes. Some files may already have been copied: run it again.", {
+            minutes: MIGRATE_MEDIA_TIMEOUT_MS / 60_000,
+          })
+        : err instanceof Error ? err.message : t("Migration failed");
       toast.error(message);
     } finally {
       setIsMigrating(false);
@@ -167,6 +186,7 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
       // by the admin-only diagnostics endpoint as r2Media.publicUrl.
       const res = await fetch("/api/v1/health/diagnostics", {
         headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(DIAGNOSTICS_TIMEOUT_MS),
       });
       if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
       const health = (await res.json()) as { r2Media?: { publicUrl?: string } };
@@ -207,7 +227,11 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
       toast.success(t("Re-pointed {{count}} media link(s) to {{base}}", { count, base }));
       rescan();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t("Repair failed"));
+      toast.error(
+        isTimeoutError(err)
+          ? t("The server did not answer in time. Try again.")
+          : err instanceof Error ? err.message : t("Repair failed"),
+      );
     } finally {
       setIsRepairing(false);
     }

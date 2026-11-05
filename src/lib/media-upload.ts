@@ -235,6 +235,8 @@ function pageIdFromMediaUrl(url: string): string | undefined {
  * is swallowed — at worst the original bytes are served. Only meaningful for
  * R2-hosted uploads; the server no-ops other URLs.
  */
+const TRANSCODE_ENQUEUE_TIMEOUT_MS = 15_000;
+
 async function enqueueTranscode(url: string): Promise<void> {
   try {
     const supabase = getSupabaseClient();
@@ -248,6 +250,7 @@ async function enqueueTranscode(url: string): Promise<void> {
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({ url, pageId: pageIdFromMediaUrl(url) }),
+      signal: AbortSignal.timeout(TRANSCODE_ENQUEUE_TIMEOUT_MS),
     });
   } catch (error) {
     logger.warn("Transcode enqueue failed (non-fatal)", {
