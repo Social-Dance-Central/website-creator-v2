@@ -69,15 +69,15 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/worker/services/reminder-plan.ts::buildReminderPlan (calls, medium)
-- <- server/worker/services/reminder-plan.ts::remindersEnabled (calls, medium)
+- <- server/shared/reminder-plan.ts::buildReminderPlan (calls, medium)
+- <- server/shared/reminder-plan.ts::remindersEnabled (calls, medium)
 - <- src/components/editor/panels/settings/TimeZoneField.tsx::TimeZoneField (calls, medium)
 - <- src/components/public/sections/CountdownSection.tsx::resolveTargetMoment (calls, medium)
 - <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - <- src/lib/public/bookmark-sync.ts::collectLocalBookmarkKeys (calls, medium)
 - <- src/lib/public/schedule.ts::initialDayId (calls, medium)
 - <- src/lib/public/schedule.ts::sessionPlace (calls, medium)
-- <- server/worker/services/reminder-plan.ts (imports, medium)
+- <- server/shared/reminder-plan.ts (imports, medium)
 - <- src/components/editor/panels/settings/TimeZoneField.tsx (imports, medium)
 - <- src/components/public/sections/CountdownSection.tsx (imports, medium)
 - <- src/lib/public/app-config.ts (imports, medium)
@@ -114,6 +114,7 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/shared/__tests__/session-reminders.test.ts
+- src/lib/public/__tests__/in-app-reminders.test.ts
 - src/lib/public/__tests__/reminder-plan.parity.test.ts
 - src/lib/public/__tests__/schedule.test.ts
 <!-- AUTO:END test-files -->

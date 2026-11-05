@@ -17,8 +17,8 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/reminder-plan.ts
 - server/shared/session-reminders.ts
-- server/worker/services/reminder-plan.ts
 - src/lib/public/schedule.ts
 - src/lib/public/ui-strings.ts
 - src/test/fixtures/festival-schedule.ts

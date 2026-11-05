@@ -40,7 +40,7 @@ module.exports = [
     name: "Total JS (all chunks)",
     path: "dist/assets/*.js",
     gzip: true,
-    limit: collaborationBuild ? "930 KB" : "893 KB",
+    limit: collaborationBuild ? "942 KB" : "905 KB",
   },
   {
     name: "Total CSS",

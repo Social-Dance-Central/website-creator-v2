@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "66353fb9a314",
+  "reviewed_hash": "71a086b5d30a",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="66353fb9a314" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="71a086b5d30a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -89,6 +89,7 @@
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/media-keys.ts::liveScoresKeyForPage (calls, medium)
 - -> server/shared/r2-media.ts::mediaPublicUrlForKey (calls, medium)
+- -> server/shared/reminder-plan.ts::buildReminderPlan (calls, medium)
 - -> server/worker/services/favicon-asset.ts::buildFaviconIcoFile (calls, medium)
 - -> server/worker/services/file-collector.ts::collectConstantFiles (calls, medium)
 - -> server/worker/services/file-collector.ts::collectFontAssets (calls, medium)
@@ -104,7 +105,6 @@
 - -> server/worker/services/file-collector.ts::collectUIComponentFiles (calls, medium)
 - -> server/worker/services/media-embedder.ts::embedMedia (calls, medium)
 - -> server/worker/services/pwa-assets.ts::buildPwaFiles (calls, medium)
-- -> server/worker/services/reminder-plan.ts::buildReminderPlan (calls, medium)
 - -> server/worker/templates/scaffold.ts::canonicalHostFromUrl (calls, medium)
 - -> server/worker/templates/scaffold.ts::generateAppTsx (calls, medium)
 - -> server/worker/templates/scaffold.ts::generateIndexHtml (calls, medium)
@@ -118,12 +118,12 @@
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/media-keys.ts (imports, medium)
 - -> server/shared/r2-media.ts (imports, medium)
+- -> server/shared/reminder-plan.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
 - -> server/worker/config/env.ts (imports, medium)
 - -> server/worker/config/export-manifest.ts (imports, medium)
 - -> server/worker/services/favicon-asset.ts (imports, medium)
 - -> server/worker/services/file-collector.ts (imports, medium)
-- -> server/worker/services/media-embedder.ts (imports, medium)
 - …and 3 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>

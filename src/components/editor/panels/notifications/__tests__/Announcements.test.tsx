@@ -40,8 +40,8 @@ function fakeApi(initial: OrganizerSession | null) {
   let session = initial;
   const listeners = new Set<(s: OrganizerSession | null) => void>();
   const announcements: Announcement[] = [
-    { id: "n1", title: "Doors open", body: "Registration on the first floor.", url: null, publish_at: "2026-11-27T17:00:00Z", created_at: "2026-11-27T16:00:00Z", sent_at: "2026-11-27T17:00:10Z", announcement_deliveries: [{ sent: 118, failed: 2, finished_at: "2026-11-27T17:00:20Z" }] },
-    { id: "n2", title: "Secret afterparty", body: null, url: "/schedule", publish_at: "2099-01-01T00:00:00Z", created_at: "2026-11-27T16:00:00Z", sent_at: null, announcement_deliveries: [] },
+    { id: "n1", kind: "info", title: "Doors open", body: "Registration on the first floor.", url: null, publish_at: "2026-11-27T17:00:00Z", created_at: "2026-11-27T16:00:00Z", sent_at: "2026-11-27T17:00:10Z", announcement_deliveries: [{ sent: 118, failed: 2, finished_at: "2026-11-27T17:00:20Z" }] },
+    { id: "n2", kind: "urgent", title: "Secret afterparty", body: null, url: "/schedule", publish_at: "2099-01-01T00:00:00Z", created_at: "2026-11-27T16:00:00Z", sent_at: null, announcement_deliveries: [] },
   ];
   const api = {
     get session() { return session; },
@@ -56,8 +56,8 @@ function fakeApi(initial: OrganizerSession | null) {
     accessToken: vi.fn(async () => "tok"),
     pushStats: vi.fn(async () => ({ subscribers: 120, stale: 2 })),
     listAnnouncements: vi.fn(async () => [...announcements]),
-    createAnnouncement: vi.fn(async (input: { title: string; body?: string | null; url?: string | null; publish_at?: string }) => {
-      const row: Announcement = { id: `n${String(announcements.length + 1)}`, title: input.title.trim(), body: input.body ?? null, url: input.url ?? null, publish_at: input.publish_at ?? new Date().toISOString(), created_at: new Date().toISOString(), sent_at: null, announcement_deliveries: [] };
+    createAnnouncement: vi.fn(async (input: { title: string; body?: string | null; url?: string | null; publish_at?: string; kind?: Announcement["kind"] }) => {
+      const row: Announcement = { id: `n${String(announcements.length + 1)}`, kind: input.kind ?? "info", title: input.title.trim(), body: input.body ?? null, url: input.url ?? null, publish_at: input.publish_at ?? new Date().toISOString(), created_at: new Date().toISOString(), sent_at: null, announcement_deliveries: [] };
       announcements.unshift(row);
       return row;
     }),
@@ -125,7 +125,7 @@ describe("Announcements in the Notifications tab", () => {
     await user.type(screen.getByLabelText("Title"), "Workshop moved");
     await user.type(screen.getByLabelText("Message"), "Room B");
     await user.click(screen.getByRole("button", { name: "Send to all subscribers" }));
-    await waitFor(() => { expect(mocks.createAnnouncement).toHaveBeenCalledWith({ title: "Workshop moved", body: "Room B", url: "", publish_at: undefined }); });
+    await waitFor(() => { expect(mocks.createAnnouncement).toHaveBeenCalledWith({ title: "Workshop moved", body: "Room B", url: "", kind: "info", publish_at: undefined }); });
     await waitFor(() => { expect(toast.success).toHaveBeenCalledWith("Sent. 118 delivered, 2 failed."); });
     const dispatch = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.find((c) => String(c[0]).endsWith("/api/v1/announcements/dispatch"));
     expect(dispatch?.[0]).toBe("https://app.festival.test/api/v1/announcements/dispatch");
@@ -135,6 +135,34 @@ describe("Announcements in the Notifications tab", () => {
     expect(screen.getByText("120")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Clean stale subscriptions" }));
     await waitFor(() => { expect(toast.success).toHaveBeenCalledWith("Removed 2 stale subscriptions."); });
+  });
+
+  it("picks the announcement type (info by default), sends it, resets it, and names it in the history", async () => {
+    const user = userEvent.setup();
+    const { api, mocks } = fakeApi(signed);
+    renderPanel(page(), api);
+    await screen.findByText("120 phones");
+    await user.click(screen.getByText("New announcement"));
+    const type = screen.getByRole("radiogroup", { name: "Announcement type" });
+    expect(within(type).getAllByRole("radio").map((r) => r.textContent)).toEqual(["Info", "Schedule change", "Urgent"]);
+    expect(within(type).getByRole("radio", { name: "Info" })).toHaveAttribute("aria-checked", "true");
+    await user.click(within(type).getByRole("radio", { name: "Urgent" }));
+    await user.type(screen.getByLabelText("Title"), "Room 3 closed");
+    await user.click(screen.getByRole("button", { name: "Send to all subscribers" }));
+    await waitFor(() => { expect(mocks.createAnnouncement).toHaveBeenCalledWith(expect.objectContaining({ title: "Room 3 closed", kind: "urgent" })); });
+    await waitFor(() => { expect(within(type).getByRole("radio", { name: "Info" })).toHaveAttribute("aria-checked", "true"); });
+
+    await user.click(screen.getByText("History"));
+    const history = screen.getByRole("list");
+    const typed = [...history.querySelectorAll("[data-history-kind]")].map((el) => [el.getAttribute("data-history-kind"), el.textContent]);
+    expect(typed).toEqual([["urgent", "Urgent ·"], ["urgent", "Urgent ·"]]);
+    expect(within(history).getByText("Doors open").querySelector("[data-history-kind]")).toBeNull();
+  });
+
+  it("explains a typed announcement refused by a festival backend that is still at schema 9", async () => {
+    const { OrganizerApiError } = await import("@/lib/public/organizer-api");
+    const error = new OrganizerApiError("invalid", 400, "raw", "PGRST204", "kind_unsupported");
+    expect(describeError(error)).toMatch(/out of date: run the latest setup SQL/);
   });
 
   it("schedules for later with a future time and lets the organizer delete it", async () => {

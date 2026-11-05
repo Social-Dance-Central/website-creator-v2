@@ -53,6 +53,8 @@ Small on purpose: only @shared/app-backend is imported. organizer-api.ts and app
 - <- src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
 - <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
+- <- src/hooks/public/use-announcement-inbox.ts (imports, medium)
+- <- src/hooks/public/use-in-app-reminders.ts (imports, medium)
 - <- src/hooks/public/use-push-notifications.ts (imports, medium)
 - <- src/lib/public/app-backend-client.ts (imports, medium)
 - <- src/lib/public/app-config.ts (imports, medium)

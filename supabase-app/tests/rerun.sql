@@ -27,4 +27,12 @@ SELECT test_support.assert_true(
   AND to_regprocedure('public.claim_session_reminders(text[],integer)') IS NOT NULL
   AND (SELECT count(*) = 1 FROM pg_constraint WHERE conname = 'push_subscriptions_push_public_key_format'),
   'schema 9 functions and constraint exist once after re-running the setup');
+-- Schema 10: re-running keeps every announcement's type (0001 re-states the old column
+-- grants, 0010 adds kind back) and the kind check exists once.
+SELECT test_support.assert_true(
+  (SELECT kind = 'urgent' FROM public.announcements WHERE title = 'Workshop moved')
+  AND (SELECT kind = 'info' FROM public.announcements WHERE id = 'b0000000-0000-4000-8000-000000000001')
+  AND has_column_privilege('authenticated', 'public.announcements', 'kind', 'INSERT,UPDATE')
+  AND (SELECT count(*) = 1 FROM pg_constraint WHERE conname = 'announcements_kind_check'),
+  'schema 10 announcement types and grants survive re-running the setup');
 SELECT 'app schema re-run tests passed';

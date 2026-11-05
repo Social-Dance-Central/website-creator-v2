@@ -14,7 +14,7 @@ import {
   type AppBackendServerConfig,
   type ProfilePageConfig,
 } from "../scaffold.js";
-import type { ReminderPlan } from "../../services/reminder-plan.js";
+import type { ReminderPlan } from "../../../shared/reminder-plan.js";
 import type { AppBackendConfig, ProfilePage, ReminderPlan as TemplateReminderPlan } from "../server/types.js";
 
 /** A reader serving every module of SERVER_TEMPLATE_PARTS, with `overrides` for some. */

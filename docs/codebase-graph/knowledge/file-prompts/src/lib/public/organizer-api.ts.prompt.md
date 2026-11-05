@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/organizer-api.ts",
-  "purpose": "Client for the festival app backend used by /manage: organizer email-code sign-in (GoTrue REST), stored session with refresh, and attendee CRUD/wristband attach over PostgREST with the public anon key.",
+  "purpose": "Client for the festival app backend used by /manage and the editor's Notifications tab: organizer email-code sign-in, stored session, attendees, wristband codes and typed announcements over PostgREST.",
   "confidence": "verified",
-  "reviewed_hash": "f0b0f7f9c755",
+  "reviewed_hash": "a3128d773526",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -27,6 +27,10 @@
     "saveOrganizerSession": {
       "purpose": "Persist or clear the organizer session in localStorage (best effort).",
       "confidence": "verified"
+    },
+    "withKind": {
+      "purpose": "An announcement row with `kind` normalized (announcementKind: missing/unknown → info).",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -35,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="f0b0f7f9c755" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="a3128d773526" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,6 +54,8 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - [fn] loadOrganizerSession (exported) — Read the organizer session from localStorage, tolerating garbage. [verified]
 - [fn] saveOrganizerSession (exported) — Persist or clear the organizer session in localStorage (best effort). [verified]
 - [class] OrganizerApiError (exported) — Error with a UI-facing kind (network/auth/forbidden/conflict/invalid/server), HTTP status and Postgres code. [verified]
+- [fn] isMissingKindColumn — A missing `kind` column (schema 9): 42703 on select, PGRST204 on insert. [docstring]
+- [fn] withKind — An announcement row with `kind` normalized (announcementKind: missing/unknown → info). [verified]
 - [fn] errorFrom — Translate an Auth/PostgREST error response into an OrganizerApiError by status and code. [verified]
 - [fn] createOrganizerApi (exported) — Organizer client for one app backend. [docstring]
 - [fn] isHttpsOrigin — `https://host[:port]` and nothing else (mirrors the wristband_codes.base_url check). [docstring]
@@ -59,6 +65,7 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/announcement-kinds.ts::announcementKind (calls, medium)
 - -> src/lib/public/app-backend-client.ts::classifyRefreshAnswer (calls, medium)
 - -> src/lib/public/app-backend-client.ts::createBackendCall (calls, medium)
 - -> src/lib/public/app-backend-client.ts::isTokenFresh (calls, medium)
@@ -69,6 +76,7 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - -> src/lib/public/app-backend-client.ts::singleFlight (calls, medium)
 - -> src/lib/public/wristband-id.ts::generateWristbandId (calls, medium)
 - -> src/lib/storage.ts::removeStorageItemsWithPrefix (calls, medium)
+- -> server/shared/announcement-kinds.ts (imports, medium)
 - -> src/lib/public/app-backend-client.ts (imports, medium)
 - -> src/lib/public/app-backend-public.ts (imports, medium)
 - -> src/lib/public/wristband-id.ts (imports, medium)
@@ -125,6 +133,7 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Announcements (schema 10): listAnnouncements selects kind and, on 42703 (a schema-9 project), retries without it; createAnnouncement sends kind only when it is not info, retries untyped on a missing column, and refuses a typed one there with reason "kind_unsupported" (the composer explains: run the latest setup SQL).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

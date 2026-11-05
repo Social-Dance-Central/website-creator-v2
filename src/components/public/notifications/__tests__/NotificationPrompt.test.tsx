@@ -15,6 +15,7 @@ function push(): PushNotifications {
     shouldPrompt: true,
     isIosNonStandalone: false,
     registered: false,
+    registration: "off",
     busy: false,
     outcome: null,
     enable: vi.fn(async () => undefined),

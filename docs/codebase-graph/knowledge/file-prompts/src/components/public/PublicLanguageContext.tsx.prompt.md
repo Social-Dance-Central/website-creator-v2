@@ -52,6 +52,11 @@
 - <- src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::ManageApp (calls, medium)
 - <- src/components/public/navigation/AppHeader.tsx::AppHeader (calls, medium)
+- <- src/components/public/notifications/AnnouncementInbox.tsx::AnnouncementInbox (calls, medium)
+- <- src/components/public/notifications/AnnouncementInbox.tsx::AnnouncementRow (calls, medium)
+- <- src/components/public/notifications/AnnouncementInbox.tsx::PushRow (calls, medium)
+- <- src/components/public/notifications/AppNotifications.tsx::AppNotifications (calls, medium)
+- <- src/components/public/notifications/InAppBanners.tsx::InAppBanners (calls, medium)
 - <- src/components/public/notifications/NotificationBell.tsx::NotificationBell (calls, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - <- src/components/public/notifications/NotificationPrompt.tsx::NotificationPrompt (calls, medium)
@@ -76,12 +81,7 @@
 - <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
 - <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
 - <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
-- <- src/components/public/AppFooter.tsx (imports, medium)
-- <- src/components/public/AppInstallBanner.tsx (imports, medium)
-- <- src/components/public/AppMenu.tsx (imports, medium)
-- <- src/components/public/AppScoreboard.tsx (imports, medium)
-- <- src/components/public/CookieBanner.tsx (imports, medium)
-- …and 27 more — query the graph parts for the full list
+- …and 35 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -99,6 +99,9 @@
 - shares_data_with <- src/components/public/manage/ManageApp.tsx (medium)
 - shares_data_with <- src/components/public/manage/manage-ui.ts (medium)
 - shares_data_with <- src/components/public/navigation/AppHeader.tsx (medium)
+- shares_data_with <- src/components/public/notifications/AnnouncementInbox.tsx (medium)
+- shares_data_with <- src/components/public/notifications/AppNotifications.tsx (medium)
+- shares_data_with <- src/components/public/notifications/InAppBanners.tsx (medium)
 - shares_data_with <- src/components/public/notifications/NotificationBell.tsx (medium)
 - shares_data_with <- src/components/public/notifications/NotificationPopup.tsx (medium)
 - shares_data_with <- src/components/public/notifications/NotificationPrompt.tsx (medium)

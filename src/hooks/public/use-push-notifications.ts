@@ -12,9 +12,18 @@
  * behind by a key regeneration. Two localStorage
  * flags: the first-visit banner is done after any answer, and the opt-out set by
  * the bell. iPhones can only receive push from the installed (home-screen) app,
- * so in Safari the banner stays hidden and the bell explains. `registered` says
- * the subscription is stored for this session (what bookmark sync waits for).
- * Export-safe.
+ * so in Safari the banner stays hidden and the bell explains.
+ *
+ * Registration of this visit (`registration`): with notifications on, the app
+ * re-registers its subscription on every start. A failed registration is retried
+ * during the visit — after 30 s, 2 min and 10 min, then not again until a trigger —
+ * and at once whenever the device comes back online, the app returns to the
+ * foreground, or the service worker reports that the browser replaced the
+ * subscription (PUSH_SUBSCRIPTION_CHANGED, sw.js `pushsubscriptionchange`). One
+ * attempt at a time, each bounded by {@link REGISTER_ATTEMPT_TIMEOUT_MS}; nothing runs
+ * while opted out, without permission or after unmount. `registered` (=
+ * `registration === "registered"`) is what bookmark sync waits for; the in-app
+ * reminder fallback reads the full status. Export-safe.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { applicationServerKey, createAttendeeApi, type AttendeeApi } from "@/lib/public/attendee-api";
@@ -24,8 +33,22 @@ import type { AppBackendPublic } from "@/lib/public/app-backend-public";
 export const NOTIFICATION_BANNER_DONE_KEY = "notification-banner-done";
 export const NOTIFICATION_OPTED_OUT_KEY = "notification-opted-out";
 
+/** Waits between failed registrations of one visit; after the last one only a trigger retries. */
+export const REGISTER_RETRY_DELAYS_MS: readonly number[] = [30_000, 120_000, 600_000];
+/** One registration attempt gives up after this (a service worker that never becomes ready, a hung request). */
+export const REGISTER_ATTEMPT_TIMEOUT_MS = 20_000;
+/** The message sw.js posts to open windows after the browser replaced the push subscription. */
+export const PUSH_SUBSCRIPTION_CHANGED = "PUSH_SUBSCRIPTION_CHANGED";
+
 export type PushState = "unsupported" | "denied" | "granted" | "default";
 export type PushOutcome = "enabled" | "disabled" | "blocked" | "failed" | "install_first";
+/**
+ * This visit's registration in the festival project: "off" (notifications not on here:
+ * no permission, opted out, unsupported), "pending" (an attempt is running or about to),
+ * "registered" (confirmed this visit), "failed" (the last attempt failed; a retry may be
+ * scheduled).
+ */
+export type RegistrationStatus = "off" | "pending" | "registered" | "failed";
 
 function readFlag(key: string): boolean {
   return readStorageString(key) === "true";
@@ -77,6 +100,15 @@ async function subscriptionForKey(registration: ServiceWorkerRegistration, publi
   return registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
 }
 
+/** `promise`, or a rejection after `ms`. */
+function withDeadline<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const expired = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => { reject(new Error("registration timed out")); }, ms);
+  });
+  return Promise.race([promise, expired]).finally(() => { clearTimeout(timer); });
+}
+
 export interface UsePushNotificationsOptions {
   backend: AppBackendPublic;
   /** The site's VAPID public key (Admin → App backend → Push keys). */
@@ -90,8 +122,10 @@ export interface PushNotifications {
   /** First visit, not yet answered, and the device can receive push. */
   shouldPrompt: boolean;
   isIosNonStandalone: boolean;
-  /** This browser's subscription is registered in the festival project for this session (on app start or after enabling). */
+  /** This browser's subscription is registered in the festival project for this visit (= registration "registered"). */
   registered: boolean;
+  /** This visit's registration status (see RegistrationStatus). */
+  registration: RegistrationStatus;
   busy: boolean;
   /** What the last enable/disable attempt ended in (for the UI's short message). */
   outcome: PushOutcome | null;
@@ -107,7 +141,7 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
   const [bannerDone, setBannerDone] = useState(true);
   const [iosWeb, setIosWeb] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [registered, setRegistered] = useState(false);
+  const [registration, setRegistrationState] = useState<RegistrationStatus>("off");
   const [outcome, setOutcome] = useState<PushOutcome | null>(null);
   const apiRef = useRef<AttendeeApi | null>(apiProp ?? null);
   const cooldown = useRef(false);
@@ -122,10 +156,83 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
     publicKeyRef.current = publicKey;
   });
 
+  // The visit's registration retries (see the file header).
+  const registrationRef = useRef<RegistrationStatus>("off");
+  const retry = useRef<{ index: number; timer: ReturnType<typeof setTimeout> | undefined; inFlight: boolean; alive: boolean }>({
+    index: 0,
+    timer: undefined,
+    inFlight: false,
+    alive: true,
+  });
+  const setRegistration = useCallback((value: RegistrationStatus) => {
+    registrationRef.current = value;
+    setRegistrationState(value);
+  }, []);
+  const stopRetries = useCallback(() => {
+    clearTimeout(retry.current.timer);
+    retry.current.timer = undefined;
+    retry.current.index = 0;
+  }, []);
+
   const api = useCallback((): AttendeeApi => {
     apiRef.current ??= createAttendeeApi(backendRef.current);
     return apiRef.current;
   }, []);
+
+  /** Subscribe (replacing an old-key subscription) and store it for this session. Throws on failure. */
+  const subscribeAndRegister = useCallback(async (): Promise<void> => {
+    const sw = await navigator.serviceWorker.ready;
+    const subscription = await subscriptionForKey(sw, publicKeyRef.current, api);
+    const json = subscription.toJSON();
+    if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) throw new Error("subscription incomplete");
+    await api().registerPushSubscription({ endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth }, pushPublicKey: publicKeyRef.current }, navigator.userAgent);
+  }, [api]);
+
+  /**
+   * One registration attempt of this visit (app start, retry, trigger). Only while
+   * notifications are on here; one at a time; a failure schedules the next retry until
+   * the schedule is used up.
+   */
+  const attemptRegistration = useCallback(async (): Promise<void> => {
+    const r = retry.current;
+    // Read through a function: the flag changes while the attempt awaits (unmount).
+    const isAlive = () => retry.current.alive;
+    if (!r.alive || r.inFlight) return;
+    if (appPushState() !== "granted") {
+      stopRetries();
+      setRegistration("off");
+      return;
+    }
+    clearTimeout(r.timer);
+    r.timer = undefined;
+    r.inFlight = true;
+    setRegistration("pending");
+    try {
+      await withDeadline(subscribeAndRegister(), REGISTER_ATTEMPT_TIMEOUT_MS);
+      if (!isAlive()) return;
+      // Switched off while the attempt ran: the opt-out wins.
+      if (appPushState() !== "granted") {
+        setRegistration("off");
+        return;
+      }
+      r.index = 0;
+      setRegistration("registered");
+    } catch {
+      if (!isAlive()) return;
+      if (appPushState() !== "granted") {
+        setRegistration("off");
+        return;
+      }
+      setRegistration("failed");
+      const delay = REGISTER_RETRY_DELAYS_MS[r.index];
+      if (delay !== undefined) {
+        r.index += 1;
+        r.timer = setTimeout(() => { void attemptRegistration(); }, delay);
+      }
+    } finally {
+      r.inFlight = false;
+    }
+  }, [setRegistration, stopRetries, subscribeAndRegister]);
 
   const updateBusy = useCallback((value: boolean) => {
     busyRef.current = value;
@@ -143,29 +250,49 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
   }, []);
 
   useEffect(() => {
+    const r = retry.current;
+    r.alive = true;
     const current = appPushState();
     setState(current);
     setBannerDone(readFlag(NOTIFICATION_BANNER_DONE_KEY));
     setIosWeb(isIosNonStandalone(navigator as Navigator & { standalone?: boolean }, window.matchMedia("(display-mode: standalone)").matches));
-    if (current !== "granted") return;
     // Already subscribed: refresh the registration (new session after a reinstall, last_seen_at).
     // Permission without a subscription (storage cleared), or a subscription made with a
     // push key the site has since regenerated: subscribe again silently.
-    let cancelled = false;
-    void navigator.serviceWorker.ready
-      .then(async (registration) => {
-        if (cancelled) return;
-        const subscription = await subscriptionForKey(registration, publicKeyRef.current, api);
-        const json = subscription.toJSON();
-        if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) return;
-        await api().registerPushSubscription({ endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth }, pushPublicKey: publicKeyRef.current }, navigator.userAgent);
-        setRegistered(true);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
+    if (current === "granted") void attemptRegistration();
+
+    /** A trigger: retry at once (with a fresh schedule) while this visit is not registered. */
+    const trigger = () => {
+      const status = registrationRef.current;
+      if (status === "registered" || status === "pending") return;
+      if (appPushState() !== "granted") return;
+      r.index = 0;
+      void attemptRegistration();
     };
-  }, [api]);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") trigger();
+    };
+    // The browser replaced the subscription (sw.js pushsubscriptionchange): register the new one now.
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data as { type?: unknown } | null;
+      if (data?.type !== PUSH_SUBSCRIPTION_CHANGED || appPushState() !== "granted" || r.inFlight) return;
+      r.index = 0;
+      void attemptRegistration();
+    };
+    window.addEventListener("online", trigger);
+    document.addEventListener("visibilitychange", onVisible);
+    // Optional on purpose: some browsers (and older embedded views) expose no container or no events.
+    const sw = (navigator as { serviceWorker?: Partial<ServiceWorkerContainer> }).serviceWorker;
+    sw?.addEventListener?.("message", onMessage);
+    return () => {
+      r.alive = false;
+      clearTimeout(r.timer);
+      r.timer = undefined;
+      window.removeEventListener("online", trigger);
+      document.removeEventListener("visibilitychange", onVisible);
+      sw?.removeEventListener?.("message", onMessage);
+    };
+  }, [attemptRegistration]);
 
   const enable = useCallback(async () => {
     if (!guard()) return;
@@ -189,31 +316,43 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
         setOutcome(permission === "denied" ? "blocked" : "failed");
         return;
       }
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await subscriptionForKey(registration, publicKeyRef.current, api);
-      const json = subscription.toJSON();
-      if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) throw new Error("subscription incomplete");
-      await api().registerPushSubscription({ endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth }, pushPublicKey: publicKeyRef.current }, navigator.userAgent);
+      stopRetries();
+      setRegistration("pending");
+      await subscribeAndRegister();
       setState("granted");
-      setRegistered(true);
+      setRegistration("registered");
       setOutcome("enabled");
     } catch {
       setState(appPushState());
       setOutcome("failed");
+      // Permission is there but the registration failed: the visit's retries take over.
+      if (appPushState() === "granted") {
+        setRegistration("failed");
+        retry.current.index = 0;
+        clearTimeout(retry.current.timer);
+        const delay = REGISTER_RETRY_DELAYS_MS[0];
+        if (delay !== undefined) {
+          retry.current.index = 1;
+          retry.current.timer = setTimeout(() => { void attemptRegistration(); }, delay);
+        }
+      } else {
+        setRegistration("off");
+      }
     } finally {
       updateBusy(false);
     }
-  }, [api, guard, iosWeb, updateBusy]);
+  }, [attemptRegistration, guard, iosWeb, setRegistration, stopRetries, subscribeAndRegister, updateBusy]);
 
   const disable = useCallback(async () => {
     if (!guard()) return;
     writeFlag(NOTIFICATION_OPTED_OUT_KEY, true);
+    stopRetries();
     setState("default");
-    setRegistered(false);
+    setRegistration("off");
     updateBusy(true);
     try {
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
+      const sw = await navigator.serviceWorker.ready;
+      const subscription = await sw.pushManager.getSubscription();
       if (subscription) {
         await api().removePushSubscription(subscription.endpoint).catch(() => undefined);
         await subscription.unsubscribe();
@@ -224,7 +363,7 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
     } finally {
       updateBusy(false);
     }
-  }, [api, guard, updateBusy]);
+  }, [api, guard, setRegistration, stopRetries, updateBusy]);
 
   const dismiss = useCallback(() => {
     writeFlag(NOTIFICATION_BANNER_DONE_KEY, true);
@@ -235,7 +374,8 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
     state,
     shouldPrompt: state === "default" && !bannerDone && !iosWeb,
     isIosNonStandalone: iosWeb,
-    registered,
+    registered: registration === "registered",
+    registration,
     busy,
     outcome,
     enable,

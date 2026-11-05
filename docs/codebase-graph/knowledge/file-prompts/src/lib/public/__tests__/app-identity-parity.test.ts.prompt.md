@@ -18,8 +18,8 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - server/shared/app-identity.ts
+- server/shared/reminder-plan.ts
 - server/worker/services/pwa-assets.ts
-- server/worker/services/reminder-plan.ts
 - server/worker/templates/scaffold.ts
 - src/components/public/manage/ManageLayout.tsx
 - src/lib/public/app-config.ts

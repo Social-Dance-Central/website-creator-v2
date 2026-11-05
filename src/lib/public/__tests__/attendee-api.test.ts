@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { applicationServerKey, attendeeSessionKey, createAttendeeApi, fetchPublishedAnnouncement, isAllowedPushEndpoint } from "../attendee-api";
+import { applicationServerKey, attendeeSessionKey, createAttendeeApi, fetchPublishedAnnouncement, isAllowedPushEndpoint, listPublishedAnnouncements } from "../attendee-api";
 
 const backend = { url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "sb_publishable_anon" };
 const href = (input: string | URL | Request): string => (typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url);
@@ -119,11 +119,13 @@ describe("push endpoint allowlist", () => {
 describe("fetchPublishedAnnouncement", () => {
   const id = "b0000000-0000-4000-8000-000000000001";
 
-  it("reads one announcement by id with the anon key only (no session)", async () => {
-    const fetchFn = vi.fn(async () => json([{ id, title: "Doors open", body: "Now" }])) as unknown as typeof fetch;
-    await expect(fetchPublishedAnnouncement(backend, id, { fetch: fetchFn })).resolves.toEqual({ id, title: "Doors open", body: "Now" });
+  it("reads one announcement by id with the anon key only (no session), with its type", async () => {
+    const fetchFn = vi.fn(async () => json([{ id, title: "Doors open", body: "Now", url: "/schedule", publish_at: "2026-11-05T10:00:00Z", kind: "schedule" }])) as unknown as typeof fetch;
+    await expect(fetchPublishedAnnouncement(backend, id, { fetch: fetchFn })).resolves.toEqual({
+      id, title: "Doors open", body: "Now", url: "/schedule", publishAt: "2026-11-05T10:00:00Z", kind: "schedule",
+    });
     const [url, init] = (fetchFn as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit];
-    expect(url).toBe(`${backend.url}/rest/v1/announcements?select=id,title,body&id=eq.${id}&limit=1`);
+    expect(url).toBe(`${backend.url}/rest/v1/announcements?select=id,title,body,url,publish_at,kind&id=eq.${id}&limit=1`);
     expect(init.headers).toEqual({ apikey: "sb_publishable_anon", Accept: "application/json" });
   });
 
@@ -134,7 +136,66 @@ describe("fetchPublishedAnnouncement", () => {
     await expect(fetchPublishedAnnouncement(backend, id, { fetch: fetchFn })).resolves.toBeNull();
     await expect(fetchPublishedAnnouncement(backend, id, { fetch: vi.fn(async () => json({ message: "x" }, 401)) as unknown as typeof fetch })).resolves.toBeNull();
     await expect(fetchPublishedAnnouncement(backend, id, { fetch: vi.fn(async () => { throw new TypeError("offline"); }) as unknown as typeof fetch })).resolves.toBeNull();
-    await expect(fetchPublishedAnnouncement(backend, id, { fetch: vi.fn(async () => json([{ id: "c0000000-0000-4000-8000-000000000009", title: "Other" }])) as unknown as typeof fetch })).resolves.toBeNull();
+    await expect(fetchPublishedAnnouncement(backend, id, { fetch: vi.fn(async () => json([{ id: "c0000000-0000-4000-8000-000000000009", title: "Other", publish_at: "2026-11-05T10:00:00Z" }])) as unknown as typeof fetch })).resolves.toBeNull();
+  });
+});
+
+describe("listPublishedAnnouncements (the inbox)", () => {
+  const rows = [
+    { id: "a2", title: "Room 3 closed", body: "Leak", url: "https://tickets.example/x", publish_at: "2026-11-05T10:05:00Z", kind: "urgent" },
+    { id: "a1", title: "Doors open", body: null, url: "/schedule?day=fri", publish_at: "2026-11-05T09:00:00Z", kind: "info" },
+  ];
+
+  it("reads the newest 50 PUBLISHED announcements with the anon key only (row-level security serves published ones)", async () => {
+    const fetchFn = vi.fn(async () => json(rows)) as unknown as typeof fetch;
+    const list = await listPublishedAnnouncements(backend, { fetch: fetchFn });
+    expect(list.map((a) => [a.id, a.kind, a.url, a.publishAt])).toEqual([
+      ["a2", "urgent", "https://tickets.example/x", "2026-11-05T10:05:00Z"],
+      ["a1", "info", "/schedule?day=fri", "2026-11-05T09:00:00Z"],
+    ]);
+    const [url, init] = (fetchFn as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit];
+    expect(url).toBe(`${backend.url}/rest/v1/announcements?select=id,title,body,url,publish_at,kind&order=publish_at.desc,id.desc&limit=50`);
+    expect(init.headers).toEqual({ apikey: "sb_publishable_anon", Accept: "application/json" });
+  });
+
+  it("reads untyped rows, unknown types and missing types as info; drops rows that are not announcements and unsafe links", async () => {
+    const fetchFn = vi.fn(async () => json([
+      { id: "x1", title: "Old row", publish_at: "2026-11-05T09:00:00Z" },
+      { id: "x2", title: "Later schema", publish_at: "2026-11-05T09:00:00Z", kind: "party" },
+      { id: "x3", title: "No time" },
+      { id: "x4", title: "Bad time", publish_at: "soon" },
+      { id: "x5", title: "Evil link", publish_at: "2026-11-05T09:00:00Z", url: "//evil.test/p" },
+      { id: "x6", title: "Evil link 2", publish_at: "2026-11-05T09:00:00Z", url: "javascript:alert(1)" },
+      { id: "x7", title: "Evil link 3", publish_at: "2026-11-05T09:00:00Z", url: "/\\evil.test" },
+      null,
+    ])) as unknown as typeof fetch;
+    const list = await listPublishedAnnouncements(backend, { fetch: fetchFn });
+    expect(list.map((a) => [a.id, a.kind, a.url])).toEqual([
+      ["x1", "info", null], ["x2", "info", null], ["x5", "info", null], ["x6", "info", null], ["x7", "info", null],
+    ]);
+  });
+
+  it("falls back to the schema-9 columns once when the project has no kind yet, and remembers it", async () => {
+    const legacy = { url: "https://legacylegacylegacyxx.supabase.co", anonKey: "sb_publishable_anon" };
+    const urls: string[] = [];
+    const fetchFn = vi.fn(async (input: string | URL | Request) => {
+      const url = href(input);
+      urls.push(url.replace(legacy.url, ""));
+      return url.includes(",kind") ? json({ code: "42703", message: "column announcements.kind does not exist" }, 400) : json([{ id: "a1", title: "Doors", publish_at: "2026-11-05T09:00:00Z" }]);
+    }) as unknown as typeof fetch;
+    await expect(listPublishedAnnouncements(legacy, { fetch: fetchFn })).resolves.toMatchObject([{ id: "a1", kind: "info" }]);
+    await listPublishedAnnouncements(legacy, { fetch: fetchFn });
+    expect(urls).toEqual([
+      "/rest/v1/announcements?select=id,title,body,url,publish_at,kind&order=publish_at.desc,id.desc&limit=50",
+      "/rest/v1/announcements?select=id,title,body,url,publish_at&order=publish_at.desc,id.desc&limit=50",
+      "/rest/v1/announcements?select=id,title,body,url,publish_at&order=publish_at.desc,id.desc&limit=50",
+    ]);
+  });
+
+  it("throws on any other failure (the inbox backs off), never on a 400 that is not the missing column", async () => {
+    await expect(listPublishedAnnouncements(backend, { fetch: vi.fn(async () => json({ code: "PGRST100" }, 400)) as unknown as typeof fetch })).rejects.toMatchObject({ status: 400 });
+    await expect(listPublishedAnnouncements(backend, { fetch: vi.fn(async () => json({}, 503)) as unknown as typeof fetch })).rejects.toMatchObject({ status: 503 });
+    await expect(listPublishedAnnouncements(backend, { fetch: vi.fn(async () => { throw new TypeError("offline"); }) as unknown as typeof fetch })).rejects.toThrow();
   });
 });
 

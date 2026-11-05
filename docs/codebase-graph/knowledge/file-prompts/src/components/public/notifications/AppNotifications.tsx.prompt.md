@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/public/notifications/AppNotifications.tsx",
-  "purpose": "Attendee-facing Notifications plugin mounted by PageChrome on app screens (never the editor preview): owns one usePushNotifications and renders the first-visit prompt, the home-screen bell and the announcement popup.",
+  "purpose": "Attendee-facing Notifications plugin on app screens: first-visit prompt, bell + announcements inbox, new-announcement banner, popup, bookmark sync and the in-app reminder fallback.",
   "confidence": "verified",
-  "reviewed_hash": "aeb36d41a775",
+  "reviewed_hash": "c174484d238b",
   "symbols": {
     "AppNotifications": {
-      "purpose": "Owns usePushNotifications and renders the home bell, the first-visit prompt and the popup.",
+      "purpose": "Owns usePushNotifications, useAnnouncementInbox and useInAppReminders; renders the bell (home) or a bell-less inbox, InAppBanners, the prompt and the popup.",
       "confidence": "verified"
     }
   },
@@ -19,35 +19,49 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/AppNotifications.tsx" language="tsx" blast_radius="medium" current_hash="aeb36d41a775" review_status="verified">
+<file_context path="src/components/public/notifications/AppNotifications.tsx" language="tsx" blast_radius="medium" current_hash="c174484d238b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Attendee-facing Notifications plugin mounted by PageChrome on app screens (never the editor preview): owns one usePushNotifications and renders the first-visit prompt, the home-screen bell and the announcement popup.
+Mounted by PageChrome when resolveAppConfig(page).notifications (plugin ready) and not in the preview; gets `page` (language-resolved) for the reminder plan.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AppNotifications (exported) — Owns usePushNotifications and renders the home bell, the first-visit prompt and the popup. [verified]
+- [fn] AppNotifications (exported) — Owns usePushNotifications, useAnnouncementInbox and useInAppReminders; renders the bell (home) or a bell-less inbox, InAppBanners, the prompt and the popup. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/notifications/AnnouncementInbox.tsx::AnnouncementInbox (calls, medium)
+- -> src/components/public/notifications/InAppBanners.tsx::InAppBanners (calls, medium)
 - -> src/components/public/notifications/NotificationBell.tsx::NotificationBell (calls, medium)
 - -> src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - -> src/components/public/notifications/NotificationPrompt.tsx::NotificationPrompt (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
+- -> src/hooks/public/use-announcement-inbox.ts (calls, medium)
+- -> src/hooks/public/use-announcement-inbox.ts::useAnnouncementInbox (calls, medium)
 - -> src/hooks/public/use-bookmark-sync.ts::useBookmarkSync (calls, medium)
+- -> src/hooks/public/use-in-app-reminders.ts::useInAppReminders (calls, medium)
 - -> src/hooks/public/use-push-notifications.ts::usePushNotifications (calls, medium)
 - -> src/lib/public/attendee-api.ts::createAttendeeApi (calls, medium)
+- -> src/lib/public/in-app-reminders.ts::inAppReminderMode (calls, medium)
+- -> src/components/public/notifications/AnnouncementInbox.tsx (imports, medium)
+- -> src/components/public/notifications/InAppBanners.tsx (imports, medium)
 - -> src/components/public/notifications/NotificationBell.tsx (imports, medium)
 - -> src/components/public/notifications/NotificationPopup.tsx (imports, medium)
 - -> src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- -> src/hooks/public/use-announcement-inbox.ts (imports, medium)
 - -> src/hooks/public/use-bookmark-sync.ts (imports, medium)
+- -> src/hooks/public/use-in-app-reminders.ts (imports, medium)
 - -> src/hooks/public/use-push-notifications.ts (imports, medium)
 - -> src/lib/public/app-backend-public.ts (imports, medium)
 - -> src/lib/public/attendee-api.ts (imports, medium)
+- -> src/lib/public/in-app-reminders.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -61,15 +75,15 @@ Attendee-facing Notifications plugin mounted by PageChrome on app screens (never
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Mounted only when resolveAppConfig(page).notifications is true: plugin on + published backend + VAPID public key.
-- The bell renders on the app home only (`home` prop = appScreen 'home'); it joins the compact footer's social icons via app-footer-slot, floating top-right only without that footer.
-- One attendee client (createAttendeeApi, created once per mount) is shared by usePushNotifications and useBookmarkSync, so the anonymous session refreshes in one place; bookmark sync runs only with `reminders` && push.registered.
+- One attendee client (createAttendeeApi) is shared by usePushNotifications and useBookmarkSync; bookmark sync runs only with `reminders` && push.registered.
+- In-app reminders: mode = inAppReminderMode(reminders, push.registration) after mount (pushKnown): this visit's registration registered → none (push handles it), pending → held, failed / off → shown.
+- The banner is hidden while the inbox is open; the popup reports shown announcements (markShown) so they are never bannered.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

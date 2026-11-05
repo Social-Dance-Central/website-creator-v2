@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings.ts",
   "purpose": "Provide t() / tf() for translating baked-in UI-chrome strings keyed by UiStringKey and ISO 639-1 language code (English fallback); tf() fills {placeholders}. Base keys live here (pricing, cookies, blog, install, notifications); the festival-app keys live in ui-strings-app.ts and are merged in.",
   "confidence": "verified",
-  "reviewed_hash": "84dccbf7135c",
+  "reviewed_hash": "34fa1f081748",
   "symbols": {
     "t": {
       "purpose": "Translate a UiStringKey to the given lang with fallback to English.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings.ts" language="ts" blast_radius="high" current_hash="84dccbf7135c" review_status="verified">
+<file_context path="src/lib/public/ui-strings.ts" language="ts" blast_radius="high" current_hash="34fa1f081748" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,6 +40,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/announcement-kinds.ts (imports, medium)
 - -> src/lib/public/ui-strings-app.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -54,6 +55,10 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/public/navigation/AppHeader.tsx::AppHeader (calls, medium)
+- <- src/components/public/notifications/AnnouncementInbox.tsx::AnnouncementInbox (calls, medium)
+- <- src/components/public/notifications/AnnouncementInbox.tsx::AnnouncementRow (calls, medium)
+- <- src/components/public/notifications/AnnouncementInbox.tsx::PushRow (calls, medium)
+- <- src/components/public/notifications/InAppBanners.tsx::InAppBanners (calls, medium)
 - <- src/components/public/notifications/NotificationBell.tsx::NotificationBell (calls, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - <- src/components/public/notifications/NotificationPrompt.tsx::NotificationPrompt (calls, medium)
@@ -83,11 +88,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - <- src/lib/public/schedule.ts::toSchedule (calls, medium)
 - <- src/components/public/AppInstallBanner.tsx (imports, medium)
 - <- src/components/public/AppMenu.tsx (imports, medium)
-- <- src/components/public/AppScoreboard.tsx (imports, medium)
-- <- src/components/public/CookieBanner.tsx (imports, medium)
-- <- src/components/public/CookieConsent.tsx (imports, medium)
-- <- src/components/public/navigation/AppHeader.tsx (imports, medium)
-- …and 24 more — query the graph parts for the full list
+- …and 31 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -115,6 +116,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/lib/public/__tests__/announcement-kinds.parity.test.ts
 - src/lib/public/__tests__/reminder-plan.parity.test.ts
 - src/lib/public/__tests__/ui-strings.test.ts
 <!-- AUTO:END test-files -->

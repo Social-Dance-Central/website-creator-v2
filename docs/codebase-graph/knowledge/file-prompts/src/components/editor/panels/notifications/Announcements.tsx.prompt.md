@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/notifications/Announcements.tsx",
-  "purpose": "Announcement composer of the Notifications tab (BCR admin-page port) as PanelGroup bodies for NotificationsPanel: Subscribers (count + stale prune through the published app), Compose (send now via the app's dispatch route, or schedule) and History (delivery counts, delete scheduled rows), sharing one useAnnouncements state.",
+  "purpose": "Announcement composer of the Notifications tab as PanelGroup bodies: Subscribers (count + prune), Compose (type, title, message, link; send now or schedule) and History (type, delivery counts).",
   "confidence": "verified",
-  "reviewed_hash": "961d5d1e1c06",
+  "reviewed_hash": "12d909d0f8a5",
   "symbols": {
     "assertSafeOrigin": {
       "purpose": "Re-checks the origin with parsePublishedAppUrl right before the access token is read; throws otherwise.",
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="961d5d1e1c06" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="12d909d0f8a5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -83,6 +83,7 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 - [fn] useUnsetTargetMessage — Admin hint (set it in Admin → App backend) or, for non-admin organizers, 'ask an SDC admin' sentence when no published app address is set. [verified]
 - [fn] SendTargetNotice — Shows the unset-address sentence under Subscribers / Send now; nothing when the target is ready. [verified]
 - [fn] describeError (exported) — The one message for a failed organizer / app call: the error's own message, else a translated fallback (default 'Something went wrong.'). [verified]
+- [fn] useKindLabels — The composer's and history's name of each announcement type (the app shows its own, translated, labels). [docstring]
 - [fn] formatDate — A timestamp as a short date and time in the editor language (toasts and the history list). [docstring]
 - [fn] toLocalInput — Date → datetime-local value. [verified]
 - [fn] dispatchNow — POST the app's dispatch route with the organizer bearer. [verified]
@@ -107,6 +108,7 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 - -> src/lib/storage.ts::removeStorageItemsWithPrefix (calls, medium)
 - -> src/lib/utils.ts::pad2 (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
+- -> server/shared/announcement-kinds.ts (imports, medium)
 - -> server/shared/app-backend.ts (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
@@ -141,6 +143,7 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Rendered only by NotificationsPanel when the plugin is on, push keys are published and an organizer session exists (announcementsReady).
+- Type picker (ChromeSegmented over ANNOUNCEMENT_KINDS, info default, reset after a send); History names non-info types. A typed send to a schema-9 project fails with reason kind_unsupported, which describeError turns into the 'run the latest setup SQL' sentence.
 - 'Send now' = createAnnouncement (publish_at now) + POST `<app_published_url origin>/api/v1/announcements/dispatch` with the organizer bearer; a failed or missing address falls back to the app's minute timer with an explanatory toast.
 - The organizer bearer goes ONLY to `app_published_url` (admin-only: collab ADMIN_ONLY_PAGE_FIELDS + DB trigger protect_page_settings_admin_fields). Never derive the target from `canonical_url` (any page editor can change it). Without a valid https address nothing is sent and Clean is disabled.
 - Scheduling validates a future local time and sends ISO `publish_at`; only unsent future rows get Delete.

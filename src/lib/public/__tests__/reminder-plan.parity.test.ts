@@ -10,7 +10,7 @@
 import { describe, expect, it } from "vitest";
 import { bookmarkKey, sessionStartInstant } from "@shared/session-reminders";
 import { FESTIVAL_SCHEDULE_CONTENT } from "@/test/fixtures/festival-schedule";
-import { buildReminderPlan, startsAtTemplate } from "../../../../server/worker/services/reminder-plan";
+import { buildReminderPlan, startsAtTemplate } from "@shared/reminder-plan";
 import { sessionPlace, toSchedule, type ScheduleContentInput } from "../schedule";
 import { t } from "../ui-strings";
 

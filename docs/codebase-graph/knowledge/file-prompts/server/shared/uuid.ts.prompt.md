@@ -41,7 +41,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
+- <- src/components/public/notifications/NotificationPopup.tsx::announcementId (calls, medium)
 - <- src/lib/public/attendee-api.ts::fetchPublishedAnnouncement (calls, medium)
 - <- server/worker/services/pwa-assets.ts (imports, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)

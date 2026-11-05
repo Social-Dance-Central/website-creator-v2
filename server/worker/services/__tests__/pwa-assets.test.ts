@@ -67,7 +67,7 @@ describe("pwa-assets", () => {
   describe("push handlers", () => {
     interface Listener { (event: { data: { json: () => unknown } | null; waitUntil: (p: Promise<unknown>) => void }): void }
     interface ClickListener { (event: { notification: { close: () => void; data: Record<string, string> }; waitUntil: (p: Promise<unknown>) => void }): void }
-    function loadPushWorker(windows: { focus: () => Promise<void>; postMessage: (m: unknown) => void }[]) {
+    function loadPushWorker(windows: { focus: () => Promise<void>; postMessage: (m: unknown) => void }[], kindPrefixes?: Record<string, string>) {
       const listeners: Record<string, unknown> = {};
       const shown: { title: string; options: Record<string, unknown> }[] = [];
       const opened: string[] = [];
@@ -79,7 +79,7 @@ describe("pwa-assets", () => {
         addEventListener: (type: string, fn: unknown) => { listeners[type] = fn; },
       };
       // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluating the generated worker source
-      new Function("self", "caches", "fetch", "Response", "URL", buildServiceWorker("t", { appName: "BB26", icon: "/app-icons/icon-192.png" }))(
+      new Function("self", "caches", "fetch", "Response", "URL", buildServiceWorker("t", { appName: "BB26", icon: "/app-icons/icon-192.png", kindPrefixes }))(
         self, { open: () => Promise.resolve({ add: () => Promise.resolve() }), keys: () => Promise.resolve([]) }, () => Promise.reject(new Error("offline")), {}, URL,
       );
       return { push: listeners.push as Listener, click: listeners.notificationclick as ClickListener, shown, opened };
@@ -91,8 +91,93 @@ describe("pwa-assets", () => {
       let pending: Promise<unknown> | undefined;
       push({ data: { json: () => ({ id: "a1", title: "Doors open", body: "Now", url: "/schedule" }) }, waitUntil: (p) => { pending = p; } });
       await pending;
-      expect(shown).toEqual([{ title: "Doors open", options: { body: "Now", data: { id: "a1", title: "Doors open", body: "Now", url: "/schedule" }, tag: "a1", renotify: true, icon: "/app-icons/icon-192.png", badge: "/app-icons/icon-192.png" } }]);
-      expect(posted).toEqual([{ type: "PUSH_RECEIVED", title: "Doors open", body: "Now", url: "/schedule" }]);
+      expect(shown).toEqual([{ title: "Doors open", options: { body: "Now", data: { id: "a1", kind: "", title: "Doors open", body: "Now", url: "/schedule" }, tag: "a1", renotify: true, icon: "/app-icons/icon-192.png", badge: "/app-icons/icon-192.png" } }]);
+      expect(posted).toEqual([{ type: "PUSH_RECEIVED", id: "a1", kind: "", title: "Doors open", body: "Now", url: "/schedule" }]);
+    });
+
+    it("names a schedule change or an urgent announcement before its title; urgent stays on screen; unknown types change nothing", async () => {
+      const posted: unknown[] = [];
+      const { push, shown } = loadPushWorker([{ focus: () => Promise.resolve(), postMessage: (m) => posted.push(m) }], { schedule: "Cambio de horario", urgent: "Urgente" });
+      let pending: Promise<unknown> | undefined;
+      const send = async (data: Record<string, unknown>) => {
+        push({ data: { json: () => data }, waitUntil: (p) => { pending = p; } });
+        await pending;
+      };
+      await send({ id: "a1", kind: "urgent", title: "Sala 3 cerrada", body: "", url: "/" });
+      await send({ id: "a2", kind: "schedule", title: "El taller empieza a las 20:00", body: "", url: "/" });
+      await send({ id: "a3", kind: "info", title: "Puertas abiertas", body: "", url: "/" });
+      // A later schema's type, or a crafted one, never picks something that is not a baked prefix.
+      await send({ id: "a4", kind: "__proto__", title: "Raro", body: "", url: "/" });
+      await send({ id: "a5", title: "Sin tipo", body: "", url: "/" });
+      expect(shown.map((s) => s.title)).toEqual(["Urgente: Sala 3 cerrada", "Cambio de horario: El taller empieza a las 20:00", "Puertas abiertas", "Raro", "Sin tipo"]);
+      expect(shown.map((s) => s.options.requireInteraction)).toEqual([true, undefined, undefined, undefined, undefined]);
+      // The app gets the raw title and the type (its popup shows the type itself).
+      expect(posted[0]).toEqual({ type: "PUSH_RECEIVED", id: "a1", kind: "urgent", title: "Sala 3 cerrada", body: "", url: "/" });
+      expect((posted[3] as { kind: string }).kind).toBe("");
+    });
+
+    describe("pushsubscriptionchange (the browser replaced the subscription)", () => {
+      const KEY = "B" + "A".repeat(86);
+      function load(current: unknown, subscribe: (opts: { applicationServerKey: Uint8Array }) => Promise<unknown>, posted: unknown[], publicKey: string | undefined = KEY) {
+        const listeners: Record<string, (e: unknown) => void> = {};
+        const self = {
+          location: { origin: "https://app.test" },
+          skipWaiting: () => undefined,
+          clients: { claim: () => Promise.resolve(), matchAll: () => Promise.resolve([{ postMessage: (m: unknown) => posted.push(m) }]), openWindow: () => Promise.resolve(null) },
+          registration: { showNotification: () => Promise.resolve(), pushManager: { getSubscription: () => Promise.resolve(current), subscribe } },
+          addEventListener: (type: string, fn: (e: unknown) => void) => { listeners[type] = fn; },
+        };
+        // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluating the generated worker source
+        new Function("self", "caches", "fetch", "Response", "URL", "atob", buildServiceWorker("t", { appName: "BB26", publicKey }))(
+          self, { open: () => Promise.resolve({ add: () => Promise.resolve() }), keys: () => Promise.resolve([]) }, () => Promise.reject(new Error("offline")), {}, URL, atob,
+        );
+        return listeners.pushsubscriptionchange;
+      }
+      const fire = async (handler: ((e: unknown) => void) | undefined, event: Record<string, unknown> = {}) => {
+        let pending: Promise<unknown> | undefined;
+        handler?.({ ...event, waitUntil: (p: Promise<unknown>) => { pending = p; } });
+        await pending;
+      };
+
+      it("re-subscribes with the site's CURRENT baked key and tells open windows to register it", async () => {
+        const posted: unknown[] = [];
+        const subscribe = vi.fn(async () => ({ endpoint: "https://fcm.googleapis.com/fcm/send/new" }));
+        await fire(load(null, subscribe, posted), { oldSubscription: { options: { applicationServerKey: new Uint8Array([4, 9]).buffer } } });
+        expect(subscribe).toHaveBeenCalledTimes(1);
+        const opts = (subscribe.mock.calls as unknown as [{ userVisibleOnly: boolean; applicationServerKey: Uint8Array }][])[0]?.[0] ?? { userVisibleOnly: false, applicationServerKey: new Uint8Array() };
+        expect(opts.userVisibleOnly).toBe(true);
+        expect(Array.from(opts.applicationServerKey)).toEqual(Array.from(Buffer.from(KEY, "base64url")));
+        expect(posted).toEqual([{ type: "PUSH_SUBSCRIPTION_CHANGED" }]);
+      });
+
+      it("keeps a subscription the browser already replaced, falls back to the old key, and never throws", async () => {
+        const posted: unknown[] = [];
+        const subscribe = vi.fn(async () => ({}));
+        await fire(load({ endpoint: "https://fcm.googleapis.com/fcm/send/already" }, subscribe, posted));
+        expect(subscribe).not.toHaveBeenCalled();
+        const oldKey = new Uint8Array(65).fill(4).buffer;
+        await fire(load(null, subscribe, posted, ""), { oldSubscription: { options: { applicationServerKey: oldKey } } });
+        expect((subscribe.mock.calls as unknown as unknown[][])[0]?.[0]).toMatchObject({ applicationServerKey: oldKey });
+        // Permission revoked: subscribe refuses; the windows are still told.
+        await fire(load(null, vi.fn(async () => { throw new Error("NotAllowedError"); }), posted));
+        expect(posted).toHaveLength(3);
+      });
+
+      it("bakes the push key only into a Notifications-ready worker", async () => {
+        const pageData = { app_mode: true, title: "x", color_background: "#000" };
+        const swOf = async (ready: boolean) => (await buildPwaFiles({ ...ctx, version: "v", pageData, notificationsReady: ready, pushPublicKey: KEY })).files.find((f) => f.path === "public/sw.js")?.content ?? "";
+        expect(await swOf(true)).toContain(`"key":"${KEY}"`);
+        expect(await swOf(true)).toContain('addEventListener("pushsubscriptionchange"');
+        expect(await swOf(false)).not.toContain("pushsubscriptionchange");
+      });
+    });
+
+    it("bakes the type prefixes in the site's default language", async () => {
+      const pageData = { app_mode: true, title: "x", color_background: "#000", default_language: "de" };
+      const sw = (await buildPwaFiles({ ...ctx, version: "v", pageData, notificationsReady: true })).files.find((f) => f.path === "public/sw.js")?.content ?? "";
+      expect(sw).toContain('"kinds":{"schedule":"Programmänderung","urgent":"Dringend"}');
+      const en = (await buildPwaFiles({ ...ctx, version: "v", pageData: { ...pageData, default_language: undefined }, notificationsReady: true })).files.find((f) => f.path === "public/sw.js")?.content ?? "";
+      expect(en).toContain('"kinds":{"schedule":"Schedule change","urgent":"Urgent"}');
     });
 
     it("falls back to the app name, and to the app's home for an unusable link", async () => {
@@ -168,12 +253,12 @@ describe("pwa-assets", () => {
       withWindow.click({ notification: { close: () => undefined, data: { id, title: "Doors open", body: "Now", url: "/schedule" } }, waitUntil: (p) => { pending = p; } });
       await pending;
       expect(focus).toHaveBeenCalled();
-      expect(posted).toEqual([{ type: "NOTIFICATION_CLICK", id, title: "Doors open", body: "Now", url: "/schedule" }]);
+      expect(posted).toEqual([{ type: "NOTIFICATION_CLICK", id, kind: "", title: "Doors open", body: "Now", url: "/schedule" }]);
       expect(withWindow.opened).toEqual([]);
       // A reminder (not an announcement id): the page only, no announcement.
       withWindow.click({ notification: { close: () => undefined, data: { id: "reminder:sec/s1", title: "Bachata", body: "19:10", url: "/workshops" } }, waitUntil: (p) => { pending = p; } });
       await pending;
-      expect(posted[1]).toEqual({ type: "NOTIFICATION_CLICK", id: "", title: "Bachata", body: "19:10", url: "/workshops" });
+      expect(posted[1]).toEqual({ type: "NOTIFICATION_CLICK", id: "", kind: "", title: "Bachata", body: "19:10", url: "/workshops" });
 
       const closed = loadPushWorker([]);
       closed.click({ notification: { close: () => undefined, data: { id, title: "Doors open", body: "Now", url: "/schedule" } }, waitUntil: (p) => { pending = p; } });

@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { NOTIFICATION_BANNER_DONE_KEY, NOTIFICATION_OPTED_OUT_KEY, appPushState, isIosNonStandalone, usePushNotifications } from "../use-push-notifications";
+import { NOTIFICATION_BANNER_DONE_KEY, NOTIFICATION_OPTED_OUT_KEY, PUSH_SUBSCRIPTION_CHANGED, REGISTER_ATTEMPT_TIMEOUT_MS, REGISTER_RETRY_DELAYS_MS, appPushState, isIosNonStandalone, usePushNotifications } from "../use-push-notifications";
 import { applicationServerKey, type AttendeeApi } from "@/lib/public/attendee-api";
 
 const backend = { url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "sb_publishable_anon" };
@@ -28,9 +28,17 @@ function installBrowser(permission: NotificationPermission, existing: FakeSubscr
   const requestPermission = vi.fn(async () => answer);
   Object.defineProperty(window, "Notification", { configurable: true, value: { permission, requestPermission } });
   Object.defineProperty(window, "PushManager", { configurable: true, value: function PushManager() { /* marker */ } });
-  Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: { ready: Promise.resolve({ pushManager }) } });
+  const swListeners: ((e: MessageEvent) => void)[] = [];
+  Object.defineProperty(navigator, "serviceWorker", {
+    configurable: true,
+    value: {
+      ready: Promise.resolve({ pushManager }),
+      addEventListener: (_type: string, fn: (e: MessageEvent) => void) => { swListeners.push(fn); },
+      removeEventListener: (_type: string, fn: (e: MessageEvent) => void) => { swListeners.splice(swListeners.indexOf(fn), 1); },
+    },
+  });
   window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
-  return { pushManager, requestPermission, subscription };
+  return { pushManager, requestPermission, subscription, swListeners };
 }
 
 function fakeApi(): AttendeeApi & { registerPushSubscription: ReturnType<typeof vi.fn>; removePushSubscription: ReturnType<typeof vi.fn> } {
@@ -190,5 +198,159 @@ describe("usePushNotifications", () => {
     expect(result.current.outcome).toBe("install_first");
     expect(isIosNonStandalone({ userAgent: "iPhone", standalone: true }, false)).toBe(false);
     expect(isIosNonStandalone({ userAgent: "Macintosh", maxTouchPoints: 5 }, false)).toBe(true);
+  });
+});
+
+describe("usePushNotifications: this visit's registration (retries)", () => {
+  const currentKey = () => applicationServerKey(publicKey).buffer;
+  const existing = (): FakeSubscription => ({
+    endpoint: "https://fcm.googleapis.com/fcm/send/current",
+    options: { applicationServerKey: currentKey() },
+    toJSON: () => ({ endpoint: "https://fcm.googleapis.com/fcm/send/current", keys: { p256dh: "p", auth: "a" } }),
+    unsubscribe: vi.fn(async () => true),
+  });
+  const flush = async (ms = 0) => { await act(async () => { await vi.advanceTimersByTimeAsync(ms); }); };
+  let visibility: DocumentVisibilityState = "visible";
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    visibility = "visible";
+    Object.defineProperty(navigator, "userAgent", { configurable: true, value: "Mozilla/5.0 (Linux; Android 14) Chrome/130 Mobile" });
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => visibility });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "visible" });
+  });
+
+  it("retries a failed app-start registration after 30 s, 2 min and 10 min, then stops", async () => {
+    installBrowser("granted", existing());
+    const api = fakeApi();
+    api.registerPushSubscription.mockRejectedValue(new Error("offline"));
+    const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    await flush();
+    expect(api.registerPushSubscription).toHaveBeenCalledTimes(1);
+    expect(result.current.registration).toBe("failed");
+    expect(result.current.registered).toBe(false);
+    await flush(29_000);
+    expect(api.registerPushSubscription).toHaveBeenCalledTimes(1);
+    await flush(1_000);
+    expect(api.registerPushSubscription).toHaveBeenCalledTimes(2);
+    await flush(REGISTER_RETRY_DELAYS_MS[1]);
+    expect(api.registerPushSubscription).toHaveBeenCalledTimes(3);
+    await flush(REGISTER_RETRY_DELAYS_MS[2]);
+    expect(api.registerPushSubscription).toHaveBeenCalledTimes(4);
+    // Schedule used up: no loop.
+    await flush(60 * 60_000);
+    expect(api.registerPushSubscription).toHaveBeenCalledTimes(4);
+    expect(result.current.registration).toBe("failed");
+  });
+
+  it("is pending during an attempt and registered once a retry succeeds (bookmark sync may start)", async () => {
+    installBrowser("granted", existing());
+    const api = fakeApi();
+    api.registerPushSubscription.mockRejectedValueOnce(new Error("offline"));
+    const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    expect(result.current.registration).toBe("pending");
+    await flush();
+    expect(result.current.registration).toBe("failed");
+    await flush(REGISTER_RETRY_DELAYS_MS[0]);
+    expect(result.current.registration).toBe("registered");
+    expect(result.current.registered).toBe(true);
+    // Registered: no more attempts, not even on triggers.
+    act(() => { window.dispatchEvent(new Event("online")); });
+    await flush(60 * 60_000);
+    expect(api.registerPushSubscription).toHaveBeenCalledTimes(2);
+  });
+
+  it("retries at once when the device comes back online or the app returns to the foreground", async () => {
+    installBrowser("granted", existing());
+    const api = fakeApi();
+    api.registerPushSubscription.mockRejectedValueOnce(new Error("offline")).mockRejectedValueOnce(new Error("offline"));
+    const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    await flush();
+    act(() => { window.dispatchEvent(new Event("online")); });
+    await flush();
+    expect(api.registerPushSubscription).toHaveBeenCalledTimes(2);
+    visibility = "hidden";
+    act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+    await flush();
+    expect(api.registerPushSubscription).toHaveBeenCalledTimes(2);
+    visibility = "visible";
+    act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+    await flush();
+    expect(api.registerPushSubscription).toHaveBeenCalledTimes(3);
+    expect(result.current.registration).toBe("registered");
+  });
+
+  it("re-registers when the service worker reports a replaced subscription", async () => {
+    const { swListeners } = installBrowser("granted", existing());
+    const api = fakeApi();
+    const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    await flush();
+    expect(result.current.registration).toBe("registered");
+    act(() => { swListeners.forEach((fn) => { fn({ data: { type: PUSH_SUBSCRIPTION_CHANGED } } as MessageEvent); }); });
+    await flush();
+    expect(api.registerPushSubscription).toHaveBeenCalledTimes(2);
+    act(() => { swListeners.forEach((fn) => { fn({ data: { type: "OTHER" } } as MessageEvent); }); });
+    await flush();
+    expect(api.registerPushSubscription).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives up an attempt that never answers (no service worker) instead of staying pending", async () => {
+    installBrowser("granted", existing());
+    Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: { ready: new Promise(() => undefined) } });
+    const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api: fakeApi() }));
+    await flush();
+    expect(result.current.registration).toBe("pending");
+    await flush(REGISTER_ATTEMPT_TIMEOUT_MS);
+    expect(result.current.registration).toBe("failed");
+  });
+
+  it("never retries while opted out or without permission, and stops on disable and on unmount", async () => {
+    installBrowser("default");
+    const api = fakeApi();
+    const off = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    await flush();
+    act(() => { window.dispatchEvent(new Event("online")); });
+    await flush(60 * 60_000);
+    expect(api.registerPushSubscription).not.toHaveBeenCalled();
+    expect(off.result.current.registration).toBe("off");
+    off.unmount();
+
+    installBrowser("granted", existing());
+    api.registerPushSubscription.mockRejectedValue(new Error("offline"));
+    const { result, unmount } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    await flush();
+    expect(api.registerPushSubscription).toHaveBeenCalledTimes(1);
+    await act(async () => { await result.current.disable(); });
+    expect(result.current.registration).toBe("off");
+    await flush(60 * 60_000);
+    act(() => { window.dispatchEvent(new Event("online")); });
+    await flush();
+    expect(api.registerPushSubscription).toHaveBeenCalledTimes(1);
+    unmount();
+
+    localStorage.clear();
+    const again = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    await flush();
+    expect(api.registerPushSubscription).toHaveBeenCalledTimes(2);
+    again.unmount();
+    await flush(60 * 60_000);
+    expect(api.registerPushSubscription).toHaveBeenCalledTimes(2);
+  });
+
+  it("an enable whose registration fails keeps retrying during the visit", async () => {
+    installBrowser("default", null, "granted");
+    const notification = window.Notification as unknown as { permission: NotificationPermission; requestPermission: () => Promise<NotificationPermission> };
+    notification.requestPermission = vi.fn(async () => { notification.permission = "granted"; return "granted" as const; });
+    const api = fakeApi();
+    api.registerPushSubscription.mockRejectedValueOnce(new Error("offline"));
+    const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    await flush();
+    await act(async () => { await result.current.enable(); });
+    expect(result.current.outcome).toBe("failed");
+    expect(result.current.registration).toBe("failed");
+    await flush(REGISTER_RETRY_DELAYS_MS[0]);
+    expect(result.current.registration).toBe("registered");
   });
 });

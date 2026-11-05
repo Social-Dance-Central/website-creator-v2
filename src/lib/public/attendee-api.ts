@@ -9,12 +9,14 @@
  * removing it, and mirroring the attendee's bookmarks for
  * session reminders (list / add / remove / clear, schema 7). Only endpoints of the browsers' known push
  * services are registered (`isAllowedPushEndpoint`, mirrored by the app server and
- * the schema-6 CHECK). `fetchPublishedAnnouncement` reads one published
- * announcement without any session (the popup a tapped notification opens). Plain
+ * the schema-6 CHECK). `listPublishedAnnouncements` (the inbox) and
+ * `fetchPublishedAnnouncement` (the popup a tapped notification opens) read PUBLISHED
+ * announcements without any session, with their type (schema 10). Plain
  * `fetch` with the PUBLIC anon key the page was published with; row-level security
  * scopes every row to the session. Export-safe: no editor imports, no SDK.
  */
 
+import { announcementKind, type AnnouncementKind } from "@shared/announcement-kinds";
 import { BOOKMARK_KEY_RE, BOOKMARK_SYNC_MAX } from "@shared/session-reminders";
 import { isUuid } from "@shared/uuid";
 import {
@@ -102,18 +104,108 @@ export function isAllowedPushEndpoint(endpoint: unknown): endpoint is string {
   return typeof endpoint === "string" && endpoint.length <= 1024 && PUSH_ENDPOINT_RE.test(endpoint);
 }
 
-/** A published announcement as the popup shows it. */
+/** A published announcement as the inbox and the popup show it. */
 export interface PublishedAnnouncement {
   id: string;
   title: string;
   body: string | null;
+  /** An https link or a path of the app ("/schedule"); null when none (or not a safe one). */
+  url: string | null;
+  /** ISO publish time (the inbox's order and its unread marker). */
+  publishAt: string;
+  /** Schema 10; `info` for rows from before it and on a schema-9 project. */
+  kind: AnnouncementKind;
 }
 
 
+/** How many published announcements the inbox lists (newest first). */
+export const INBOX_LIMIT = 50;
+
 /**
- * One PUBLISHED announcement by id, read with the public anon key and no session
- * (row-level security serves anon only announcements whose publish time has come).
- * Null for a malformed id, an unknown or scheduled announcement, or any failure.
+ * The columns the app reads. A festival project still at schema 9 has no `kind`, and
+ * PostgREST refuses a select naming an unknown column (400, Postgres 42703), so the
+ * read is retried once without it and that project is remembered (per page load) as
+ * one without types: an app published after schema 10 never stops showing
+ * announcements because its project was not upgraded yet.
+ */
+const ANNOUNCEMENT_COLUMNS = "id,title,body,url,publish_at,kind";
+const ANNOUNCEMENT_COLUMNS_SCHEMA_9 = "id,title,body,url,publish_at";
+const projectsWithoutKind = new Set<string>();
+
+/** Characters a link may never contain (the schema-6 CHECK refuses them too). */
+// eslint-disable-next-line no-control-regex -- control characters are exactly what is refused
+const CONTROL_CHARS_RE = /[\u0000-\u001f\u007f]/;
+
+/** A link the app may open: an https URL or a path of the app (never `//host`, `/\host` or control characters). */
+function safeAnnouncementUrl(raw: unknown): string | null {
+  if (typeof raw !== "string" || raw.length > 2048 || CONTROL_CHARS_RE.test(raw)) return null;
+  if (/^https:\/\//i.test(raw)) return raw;
+  return raw.startsWith("/") && !/^\/[/\\]/.test(raw) ? raw : null;
+}
+
+/** One announcement row as the app shows it, or null when it is not one. */
+function toPublishedAnnouncement(raw: unknown): PublishedAnnouncement | null {
+  const row = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
+  if (typeof row.id !== "string" || typeof row.title !== "string" || typeof row.publish_at !== "string") return null;
+  if (Number.isNaN(Date.parse(row.publish_at))) return null;
+  return {
+    id: row.id,
+    title: row.title,
+    body: typeof row.body === "string" ? row.body : null,
+    url: safeAnnouncementUrl(row.url),
+    publishAt: row.publish_at,
+    kind: announcementKind(row.kind),
+  };
+}
+
+/**
+ * GET published announcements with the public anon key and NO session: row-level
+ * security serves anon only announcements whose publish time has come (schema 1's
+ * `announcements_published_read`, judged by the project's clock, not the phone's), so
+ * this works without push permission or an attendee account. Retries once without
+ * `kind` on a schema-9 project (see ANNOUNCEMENT_COLUMNS). Throws on any failure.
+ */
+async function readAnnouncements(backend: AppBackendPublic, query: string, doFetch: typeof fetch): Promise<unknown[]> {
+  const get = async (columns: string) => {
+    const timeout = timeoutSignal(BACKEND_TIMEOUT_MS);
+    try {
+      const res = await doFetch(`${backend.url}/rest/v1/announcements?select=${columns}&${query}`, {
+        headers: { apikey: backend.anonKey, Accept: "application/json" },
+        signal: timeout.signal,
+      });
+      return { status: res.status, body: await readBody(res) };
+    } finally {
+      timeout.clear();
+    }
+  };
+  const legacy = projectsWithoutKind.has(backend.url);
+  let answer = await get(legacy ? ANNOUNCEMENT_COLUMNS_SCHEMA_9 : ANNOUNCEMENT_COLUMNS);
+  if (!legacy && answer.status === 400 && (answer.body as { code?: unknown } | null)?.code === "42703") {
+    projectsWithoutKind.add(backend.url);
+    answer = await get(ANNOUNCEMENT_COLUMNS_SCHEMA_9);
+  }
+  if (answer.status !== 200 || !Array.isArray(answer.body)) throw new AttendeeApiError(answer.status, "Could not load announcements.");
+  return answer.body as unknown[];
+}
+
+/**
+ * The inbox: the newest {@link INBOX_LIMIT} PUBLISHED announcements, newest first
+ * (`publish_at` desc, then id). Throws on failure (the inbox backs off and retries later).
+ */
+export async function listPublishedAnnouncements(
+  backend: AppBackendPublic,
+  deps: Pick<Deps, "fetch"> = {},
+): Promise<PublishedAnnouncement[]> {
+  const rows = await readAnnouncements(backend, `order=publish_at.desc,id.desc&limit=${String(INBOX_LIMIT)}`, deps.fetch ?? defaultFetch);
+  return rows.flatMap((row) => {
+    const announcement = toPublishedAnnouncement(row);
+    return announcement ? [announcement] : [];
+  });
+}
+
+/**
+ * One PUBLISHED announcement by id (the popup a tapped notification opens), read like
+ * the inbox. Null for a malformed id, an unknown or scheduled announcement, or any failure.
  */
 export async function fetchPublishedAnnouncement(
   backend: AppBackendPublic,
@@ -121,22 +213,12 @@ export async function fetchPublishedAnnouncement(
   deps: Pick<Deps, "fetch"> = {},
 ): Promise<PublishedAnnouncement | null> {
   if (!isUuid(id)) return null;
-  const doFetch = deps.fetch ?? defaultFetch;
-  const timeout = timeoutSignal(BACKEND_TIMEOUT_MS);
   try {
-    const res = await doFetch(`${backend.url}/rest/v1/announcements?select=id,title,body&id=eq.${encodeURIComponent(id)}&limit=1`, {
-      headers: { apikey: backend.anonKey, Accept: "application/json" },
-      signal: timeout.signal,
-    });
-    if (!res.ok) return null;
-    const rows = await readBody(res);
-    const row = (Array.isArray(rows) ? rows[0] : null) as Record<string, unknown> | null | undefined;
-    if (!row || typeof row.title !== "string" || typeof row.id !== "string" || row.id.toLowerCase() !== id.toLowerCase()) return null;
-    return { id: row.id, title: row.title, body: typeof row.body === "string" ? row.body : null };
+    const rows = await readAnnouncements(backend, `id=eq.${encodeURIComponent(id)}&limit=1`, deps.fetch ?? defaultFetch);
+    const found = toPublishedAnnouncement(rows[0]);
+    return found && found.id.toLowerCase() === id.toLowerCase() ? found : null;
   } catch {
     return null;
-  } finally {
-    timeout.clear();
   }
 }
 

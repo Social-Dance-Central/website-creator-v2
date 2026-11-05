@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/dev/fixtures/app-harness.ts",
-  "purpose": "`?app=1` fixture for the dev editor harness: turns the sample page into a festival app (menu pages, scored Schedule, social links) and applies the lang/dark/friday/export_bg/notifications knobs.",
+  "purpose": "`?app=1` fixture for the dev harnesses: turns the sample page into a festival app and applies the lang/dark/friday/export_bg/notifications/reminder_in knobs.",
   "confidence": "heuristic",
-  "reviewed_hash": "4bb4946542ad",
+  "reviewed_hash": "851e0dee1b8a",
   "symbols": {
     "applyAppHarness": {
       "purpose": "Returns the sample page turned into a festival app per the URL params.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/dev/fixtures/app-harness.ts" language="ts" blast_radius="medium" current_hash="4bb4946542ad" review_status="verified">
+<file_context path="src/dev/fixtures/app-harness.ts" language="ts" blast_radius="medium" current_hash="851e0dee1b8a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,7 +42,9 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/pages/DevAppPreview.tsx::DevAppPreview (calls, medium)
 - <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
+- <- src/pages/DevAppPreview.tsx (imports, medium)
 - <- src/pages/DevEditorPreview.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

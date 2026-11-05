@@ -46,7 +46,7 @@ Single source of truth for app-mode plugins (Wave 1.1 of the 2026-10-31 quality 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/worker/services/reminder-plan.ts::remindersEnabled (calls, medium)
+- <- server/shared/reminder-plan.ts::remindersEnabled (calls, medium)
 - <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx::buildPluginsGroup (calls, medium)
@@ -59,7 +59,7 @@ Single source of truth for app-mode plugins (Wave 1.1 of the 2026-10-31 quality 
 - <- src/lib/public/app-config.ts::withRenderableTypes (calls, medium)
 - <- server/collab/admin-only-fields.ts (imports, medium)
 - <- server/shared/page-adapter.ts (imports, medium)
-- <- server/worker/services/reminder-plan.ts (imports, medium)
+- <- server/shared/reminder-plan.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 - <- src/components/editor/AddSectionDialog.tsx (imports, medium)
 - <- src/components/editor/EditorLayout.tsx (imports, medium)
@@ -99,7 +99,7 @@ Single source of truth for app-mode plugins (Wave 1.1 of the 2026-10-31 quality 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/shared/__tests__/app-plugins.test.ts
-- server/worker/services/__tests__/reminder-plan.test.ts
+- server/shared/__tests__/reminder-plan.test.ts
 - src/components/editor/panels/advanced/__tests__/plugins-group.test.ts
 - src/lib/public/__tests__/app-config.characterization.test.ts
 - src/lib/public/__tests__/app-plugins.test.ts

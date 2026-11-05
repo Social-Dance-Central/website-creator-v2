@@ -35,6 +35,7 @@ const EDITOR_ONLY_ROUTES = new Set<string>([
   "/edit/:pageId",
   "/dev/editor",
   "/dev/manage", // dev-only harness for the published app's /manage screen (exports get it via MANAGE_PAGE)
+  "/dev/app", // dev-only harness for the published app home (Notifications inbox, banners, reminders)
   "/p/:slug", // in-app preview; exports serve the prerendered files directly
 ]);
 

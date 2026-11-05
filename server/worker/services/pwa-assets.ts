@@ -28,6 +28,7 @@ import { getLogger } from "../../shared/logger.js";
 import { resolveImageRefBytes, type ImageRefContext } from "./favicon-asset.js";
 import { DEFAULT_APP_BACKGROUND_COLOR, resolveAppIdentity } from "../../shared/app-identity.js";
 import { UUID_RE } from "../../shared/uuid.js";
+import { pushKindPrefixes } from "../../shared/announcement-kinds.js";
 
 export const PWA_ICON_PATHS = {
   icon192: "/app-icons/icon-192.png",
@@ -89,6 +90,18 @@ export interface ServiceWorkerPushOptions {
   appName: string;
   /** Notification icon path (the 192px app icon), when the export has one. */
   icon?: string;
+  /**
+   * Title prefix per announcement type (schema 10) in the site's default language
+   * (`pushKindPrefixes`, @shared/announcement-kinds): "Urgent: Room 2 is closed". Every
+   * type but info; a push without a (known) type keeps its title.
+   */
+  kindPrefixes?: Partial<Record<string, string>>;
+  /**
+   * The site's VAPID public key (base64url, already validated by isVapidPublicKey): the
+   * worker re-subscribes with it when the browser replaces the subscription
+   * (`pushsubscriptionchange`).
+   */
+  publicKey?: string;
 }
 
 /** The offline service worker. `version` busts the cache on every export. */
@@ -220,7 +233,7 @@ ${push ? buildPushHandlers(push) : ""}`;
  *  - anything else (`javascript:`, `data:`, `http:`, `//other`, `/\other`) opens "/".
  */
 function buildPushHandlers(push: ServiceWorkerPushOptions): string {
-  const defaults = JSON.stringify({ title: push.appName, icon: push.icon ?? null });
+  const defaults = JSON.stringify({ title: push.appName, icon: push.icon ?? null, kinds: push.kindPrefixes ?? {}, key: push.publicKey ?? "" });
   return `
 // Notifications plugin: Web Push from the app's own server.
 const PUSH_DEFAULTS = ${defaults};
@@ -229,12 +242,23 @@ function readPush(event) {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : "" }; }
   const text = (v) => (typeof v === "string" ? v : "");
+  const kind = text(data.kind);
   return {
     id: text(data.id),
+    // Announcement type (schema 10): only a known one is kept, so it can only ever pick a baked prefix.
+    kind: Object.prototype.hasOwnProperty.call(PUSH_DEFAULTS.kinds, kind) ? kind : "",
     title: text(data.title) || PUSH_DEFAULTS.title,
     body: text(data.body),
     url: tapTarget(text(data.url)),
   };
+}
+
+// The notification's title: a schedule change or an urgent announcement is named first
+// ("Urgent: Room 2 is closed"). A title prefix is the one mark every platform shows: iOS
+// ignores icon and badge, Android draws the badge as a monochrome mask.
+function shownTitle(message) {
+  const prefix = message.kind ? PUSH_DEFAULTS.kinds[message.kind] : "";
+  return prefix ? prefix + ": " + message.title : message.title;
 }
 
 // Where a tap goes: a path of this app (same origin), an https page elsewhere (written
@@ -258,10 +282,12 @@ self.addEventListener("push", (event) => {
   const message = readPush(event);
   const options = { body: message.body, data: message, tag: message.id || undefined, renotify: !!message.id };
   if (PUSH_DEFAULTS.icon) { options.icon = PUSH_DEFAULTS.icon; options.badge = PUSH_DEFAULTS.icon; }
+  // An urgent announcement stays on screen until it is dismissed where the platform allows it (Android, desktop).
+  if (message.kind === "urgent") options.requireInteraction = true;
   event.waitUntil(Promise.all([
-    self.registration.showNotification(message.title, options),
+    self.registration.showNotification(shownTitle(message), options),
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
-      windows.forEach((w) => { w.postMessage({ type: "PUSH_RECEIVED", title: message.title, body: message.body, url: message.url }); });
+      windows.forEach((w) => { w.postMessage({ type: "PUSH_RECEIVED", id: message.id, kind: message.kind, title: message.title, body: message.body, url: message.url }); });
     }),
   ]));
 });
@@ -282,7 +308,7 @@ self.addEventListener("notificationclick", (event) => {
       const open = windows.find((w) => "focus" in w);
       if (open) {
         // The open app moves to the page in place and, for an announcement, shows it (NotificationPopup).
-        open.postMessage({ type: "NOTIFICATION_CLICK", id: id, title: message.title || "", body: message.body || "", url: target });
+        open.postMessage({ type: "NOTIFICATION_CLICK", id: id, kind: message.kind || "", title: message.title || "", body: message.body || "", url: target });
         return open.focus();
       }
       const href = new URL(target, self.location.origin);
@@ -291,6 +317,42 @@ self.addEventListener("notificationclick", (event) => {
       return self.clients.openWindow(href.href);
     }),
   );
+});
+
+// base64url → bytes (the baked VAPID public key).
+function keyBytes(text) {
+  try {
+    const base64 = text.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (text.length % 4)) % 4);
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return bytes.length === 65 ? bytes : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+// The browser replaced or dropped this app's push subscription (an expired or rotated
+// endpoint). The worker has no attendee session (it lives in the page's storage), so it
+// only re-subscribes with the site's CURRENT push key and tells every open window to
+// register the new subscription now (PUSH_SUBSCRIPTION_CHANGED, use-push-notifications);
+// with no window open the app registers it on its next start, as it does on every start.
+// The old endpoint is refused by its push service and dropped by the app server.
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil((async () => {
+    try {
+      const current = await self.registration.pushManager.getSubscription();
+      if (!current) {
+        const old = event.oldSubscription;
+        const key = keyBytes(PUSH_DEFAULTS.key) || (old && old.options ? old.options.applicationServerKey : null);
+        if (key) await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+      }
+    } catch (e) {
+      /* permission revoked or the push service refused: the next app start sees it */
+    }
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    windows.forEach((w) => { w.postMessage({ type: "PUSH_SUBSCRIPTION_CHANGED" }); });
+  })());
 });
 `;
 }
@@ -366,6 +428,8 @@ export async function buildPwaFiles(
      * `resolveAppPlugins` call. Only then does sw.js carry the push handlers.
      */
     notificationsReady?: boolean;
+    /** The site's validated VAPID public key (resolveAppBackendConfig), baked into sw.js for pushsubscriptionchange. */
+    pushPublicKey?: string;
   },
 ): Promise<BuildPwaResult> {
   if (input.pageData.app_mode !== true) return { files: [] };
@@ -391,7 +455,12 @@ export async function buildPwaFiles(
       // Push handlers only with the Notifications plugin `ready` (a valid backend and
       // push key too): an app that cannot subscribe gets no push-capable worker.
       text("public/sw.js", buildServiceWorker(version, input.notificationsReady === true
-        ? { appName: config.name, icon: icons.length > 0 ? PWA_ICON_PATHS.icon192 : undefined }
+        ? {
+            appName: config.name,
+            icon: icons.length > 0 ? PWA_ICON_PATHS.icon192 : undefined,
+            kindPrefixes: pushKindPrefixes(typeof input.pageData.default_language === "string" ? input.pageData.default_language.trim() || undefined : undefined),
+            publicKey: input.pushPublicKey || undefined,
+          }
         : undefined)),
       text("public/version.json", JSON.stringify({ build: version })),
       ...icons,

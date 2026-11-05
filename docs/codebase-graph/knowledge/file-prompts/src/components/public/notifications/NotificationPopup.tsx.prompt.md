@@ -6,10 +6,10 @@
   "path": "src/components/public/notifications/NotificationPopup.tsx",
   "purpose": "In-app announcement popup (Notifications plugin): opens for the published announcement whose `?nid=<uuid>` the service worker used to launch the app (loaded from the festival project, then the URL is cleaned), or from the worker's PUSH_RECEIVED / NOTIFICATION_CLICK messages while the app is open.",
   "confidence": "verified",
-  "reviewed_hash": "c2948c90e82c",
+  "reviewed_hash": "576e7891ed2b",
   "symbols": {
     "NotificationPopup": {
-      "purpose": "Modal with the announcement title/body; fed by the published announcement named in `?nid` and by the service worker's messages (never by text in the URL).",
+      "purpose": "Modal with the announcement's type icon/name, title and body; fed by the `?nid` published announcement and the worker's messages; reports what it shows via onShown.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/NotificationPopup.tsx" language="tsx" blast_radius="medium" current_hash="c2948c90e82c" review_status="verified">
+<file_context path="src/components/public/notifications/NotificationPopup.tsx" language="tsx" blast_radius="medium" current_hash="576e7891ed2b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,19 +29,24 @@ In-app announcement popup (Notifications plugin): opens for the published announ
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] announcementId — An announcement id posted by the service worker, or undefined (a reminder, or an older worker). [docstring]
 - [fn] appPath — A notification link as a path of this app (path + query + hash), or null when it is not one: the service worker already resolves links to app paths, and this re-checks what arrives by message. [docstring]
-- [fn] NotificationPopup (exported) — Modal with the announcement title/body; fed by the published announcement named in `?nid` and by the service worker's messages (never by text in the URL). [verified]
+- [fn] NotificationPopup (exported) — Modal with the announcement's type icon/name, title and body; fed by the `?nid` published announcement and the worker's messages; reports what it shows via onShown. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/announcement-kinds.ts::announcementKind (calls, medium)
 - -> server/shared/uuid.ts::isUuid (calls, medium)
+- -> src/components/public/notifications/app-surface.tsx::AnnouncementKindIcon (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/public/SiteNavigateContext.tsx::useSiteNavigate (calls, medium)
 - -> src/lib/public/attendee-api.ts::fetchPublishedAnnouncement (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> server/shared/announcement-kinds.ts (imports, medium)
 - -> server/shared/uuid.ts (imports, medium)
+- -> src/components/public/notifications/app-surface.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/SiteNavigateContext.tsx (imports, medium)
 - -> src/lib/public/app-backend-public.ts (imports, medium)
@@ -67,7 +72,7 @@ In-app announcement popup (Notifications plugin): opens for the published announ
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Message names must match the service worker built by pwa-assets.ts (PUSH_RECEIVED, NOTIFICATION_CLICK) and the query param `nid`.
+- Message names must match the service worker built by pwa-assets.ts (PUSH_RECEIVED, NOTIFICATION_CLICK) and the query param `nid`; schema-10 workers add `id` and `kind` to PUSH_RECEIVED and `kind` to NOTIFICATION_CLICK — an older worker's messages without them read as an untyped announcement.
 - NOTIFICATION_CLICK (SEC-APP-4): navigates to `data.url` only when it is a same-origin path (appPath re-checks), via useSiteNavigate (react-router, in place) or `location.assign` without a router; skipped when already on that page. The popup opens only for an announcement uuid `id` (a reminder tap only navigates); a message with no `id` at all (older worker) still opens it.
 - Plain fixed overlay inside the themed root (no portal) so theme variables and the heading font apply; a tap outside or 'Got it!' closes.
 - Needs the page's app backend (`backend` prop): the `nid` announcement is read with the anon key (fetchPublishedAnnouncement); nothing renders when it is unknown, scheduled or unreachable.

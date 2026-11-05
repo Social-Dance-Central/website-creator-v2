@@ -7,7 +7,7 @@
  * - the published app's schedule and bookmark sync (`src/lib/public/schedule.ts`,
  *   `src/lib/public/bookmark-sync.ts`): the festival "today" in the festival's time
  *   zone, and the key a bookmark is stored under in the festival project;
- * - the export (`server/worker/services/reminder-plan.ts`), which turns every
+ * - the export (`server/shared/reminder-plan.ts`), which turns every
  *   session's local day + start time into an instant baked into server.js;
  * - the schedule reading rules both sides must agree on so a reminder's key matches the
  *   bookmark the app stored: the positional item id ({@link scheduleItemId}), where a

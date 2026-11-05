@@ -56,16 +56,16 @@ Wave 1.2 of the 2026-10-31 quality audit unified the call sites (#624); the owne
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/shared/reminder-plan.ts::buildReminderPlan (calls, medium)
 - <- server/worker/services/pwa-assets.ts::resolvePwaConfig (calls, medium)
-- <- server/worker/services/reminder-plan.ts::buildReminderPlan (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateIndexHtml (calls, medium)
 - <- server/worker/templates/scaffold.ts::profilePageConfig (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::AppBackendSettings (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::CodeLists (calls, medium)
 - <- src/components/public/manage/ManageLayout.tsx::ManageLayout (calls, medium)
 - <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
+- <- server/shared/reminder-plan.ts (imports, medium)
 - <- server/worker/services/pwa-assets.ts (imports, medium)
-- <- server/worker/services/reminder-plan.ts (imports, medium)
 - <- server/worker/templates/scaffold.ts (imports, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)

@@ -4,16 +4,16 @@
 ```json
 {
   "path": "src/components/public/notifications/NotificationBell.tsx",
-  "purpose": "The bell on the app home (Notifications plugin): toggles push on/off through the hook, sits first in the compact footer's icon row (app-footer-slot) or floats top-right, and shows each outcome as a Base UI anchored toast on the bell; the editor preview draws it still via PREVIEW_PUSH.",
+  "purpose": "The app-home bell (Notifications plugin): opens the announcements inbox, badges unread announcements, shows push on/off by icon, and toasts outcomes while the inbox is closed.",
   "confidence": "verified",
-  "reviewed_hash": "46ada6a34fed",
+  "reviewed_hash": "15737eebfc80",
   "symbols": {
     "noop": {
       "purpose": "Resolved-promise no-op used for PREVIEW_PUSH's enable/disable.",
       "confidence": "verified"
     },
     "NotificationBell": {
-      "purpose": "Toggle (Bell/BellOff, never a primary fill) portalled into the footer slot when available, else fixed top-right; turns each push outcome into one anchored toast (side top/align start in the footer) and clears it on the hook; hidden when push is unsupported.",
+      "purpose": "Bell/BellOff (push state, data-push-on) with an unread badge; tap toggles the inbox (aria-expanded); portalled into the footer slot or fixed top-right; renders AnnouncementInbox anchored to itself.",
       "confidence": "verified"
     },
     "OutcomeToasts": {
@@ -31,11 +31,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/NotificationBell.tsx" language="tsx" blast_radius="medium" current_hash="46ada6a34fed" review_status="verified">
+<file_context path="src/components/public/notifications/NotificationBell.tsx" language="tsx" blast_radius="medium" current_hash="15737eebfc80" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-The bell on the app home (Notifications plugin): toggles push on/off through the hook and shows the last outcome (enabled, blocked, iPhone install hint) for a few seconds.
+Since the app inbox PR the bell no longer toggles push: push on/off lives in the inbox's top row. It stays visible where push is unsupported (it is the inbox's door). The preview bell (PREVIEW_PUSH, no inbox) opens nothing.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -43,20 +43,27 @@ The bell on the app home (Notifications plugin): toggles push on/off through the
 <!-- AUTO:BEGIN owns -->
 - [fn] OutcomeToasts — Renders the bell's Base UI toasts (Positioner + Root + Arrow + Description) portalled into the themed root, styled like the app (page background, heading colour, 16px). [verified]
 - [fn] noop — Resolved-promise no-op used for PREVIEW_PUSH's enable/disable. [verified]
-- [fn] NotificationBell (exported) — Toggle (Bell/BellOff, never a primary fill) portalled into the footer slot when available, else fixed top-right; turns each push outcome into one anchored toast (side top/align start in the footer) and clears it on the hook; hidden when push is unsupported. [verified]
+- [fn] NotificationBell (exported) — Bell/BellOff (push state, data-push-on) with an unread badge; tap toggles the inbox (aria-expanded); portalled into the footer slot or fixed top-right; renders AnnouncementInbox anchored to itself. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/app-footer-slot.tsx::useAppFooterSlot (calls, medium)
+- -> src/components/public/notifications/AnnouncementInbox.tsx::AnnouncementInbox (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
-- -> src/hooks/public/use-push-notifications.ts (calls, medium)
+- -> src/hooks/public/use-announcement-inbox.ts (calls, medium)
+- -> src/lib/public/announcement-inbox.ts::unreadBadgeText (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> src/lib/public/ui-strings.ts::tf (calls, medium)
 - -> src/components/public/app-footer-slot.tsx (imports, medium)
 - -> src/components/public/AppFooter.tsx (imports, medium)
+- -> src/components/public/notifications/AnnouncementInbox.tsx (imports, medium)
+- -> src/components/public/notifications/app-surface.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- -> src/hooks/public/use-announcement-inbox.ts (imports, medium)
 - -> src/hooks/public/use-push-notifications.ts (imports, medium)
+- -> src/lib/public/announcement-inbox.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -80,15 +87,15 @@ The bell on the app home (Notifications plugin): toggles push on/off through the
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Hidden when the browser cannot do push (`state === 'unsupported'`); `aria-pressed` mirrors the on state.
-- Fixed top-right under the safe-area inset so it never collides with the app header's own buttons (home has no app header).
+- On/off is told by the icon only, never a primary fill; the badge is accent-coloured, aria-hidden (the count is in the label, "Announcements, N new").
+- Fixed top-right under the safe-area inset when there is no compact footer.
 - PREVIEW_PUSH carries `registered: false` (the preview never syncs bookmarks).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- The outcome auto-clears via `push.clearOutcome` after 4 s (9 s for the install hint); don't make it permanent — it overlays the hero.
+- The outcome toast auto-clears after 4 s (9 s for the install hint) and is skipped while the inbox is open (its push row shows the outcome) — the toast would sit under the popover.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

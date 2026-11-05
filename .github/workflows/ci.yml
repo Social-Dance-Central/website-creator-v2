@@ -103,6 +103,7 @@ jobs:
           src/lib/public/__tests__/reminder-plan.parity.test.ts
           src/lib/public/__tests__/app-plugins.test.ts
           src/lib/public/__tests__/push-endpoint.parity.test.ts
+          src/lib/public/__tests__/announcement-kinds.parity.test.ts
           src/lib/public/__tests__/blog-order.parity.test.ts
           src/lib/public/__tests__/normalize-site-base-url.parity.test.ts
           src/lib/supabase/__tests__/save-full-page-payload.parity.test.ts

@@ -41,8 +41,10 @@ Owns the `schedule-bookmarks:` storage prefix (use-schedule-bookmarks builds its
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/hooks/public/use-bookmark-sync.ts::useBookmarkSync (calls, medium)
+- <- src/hooks/public/use-in-app-reminders.ts::useInAppReminders (calls, medium)
 - <- src/hooks/public/use-schedule-bookmarks.ts::useScheduleBookmarks (calls, medium)
 - <- src/hooks/public/use-bookmark-sync.ts (imports, medium)
+- <- src/hooks/public/use-in-app-reminders.ts (imports, medium)
 - <- src/hooks/public/use-schedule-bookmarks.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

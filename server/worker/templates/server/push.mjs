@@ -56,6 +56,11 @@ const PUSH_PASS_DEADLINE_MS = 5 * 60 * 1000;
 // Web Push caps the encrypted record at 4096 bytes (FCM: 4 KB of payload); the JSON
 // payload stays well below that after encryption overhead. The body is cut by BYTES.
 const PUSH_PAYLOAD_MAX_BYTES = 3000;
+// The due-announcement read. Schema 10 adds the type (info / schedule / urgent); a project
+// still at schema 9 refuses a select naming it, so the pass then reads without it and
+// sends every announcement untyped instead of none.
+const ANNOUNCEMENT_COLUMNS = "id,title,body,url,publish_at,kind";
+const ANNOUNCEMENT_COLUMNS_SCHEMA_9 = "id,title,body,url,publish_at";
 // At most one "[push] … failed" log line per this interval (the timer runs every minute).
 const PUSH_ERROR_LOG_INTERVAL_MS = 10 * 60 * 1000;
 // 401/403 from a push service = the VAPID JWT was refused. For a subscription made with
@@ -103,7 +108,10 @@ function subscriptionKeyState(sub, currentKey) {
 /** The push message as JSON, at most PUSH_PAYLOAD_MAX_BYTES (UTF-8): the body is cut with "…". */
 /** @param {Announcement} announcement @returns {string} */
 export function buildPushPayload(announcement) {
+  /** @type {{ id: string, title: string, body: string, url: string, kind?: string }} */
   const message = { id: announcement.id, title: announcement.title, body: announcement.body || "", url: announcement.url || "/" };
+  // Schema 10: the type travels for the worker's title prefix and the in-app popup; untyped (info) adds nothing.
+  if (announcement.kind === "schedule" || announcement.kind === "urgent") message.kind = announcement.kind;
   /** @param {object} m @returns {number} */
   const size = function (m) { return Buffer.byteLength(JSON.stringify(m), "utf8"); };
   if (size(message) <= PUSH_PAYLOAD_MAX_BYTES) return JSON.stringify(message);
@@ -362,9 +370,15 @@ async function sendToAll(config, env, announcement, subscriptions, deps) {
 async function dispatchDueAnnouncements(config, env, deps) {
   const serviceKey = String(env["APP_SUPABASE_SERVICE_KEY"] || "").trim();
   const nowIso = new Date(deps.now ? deps.now() : Date.now()).toISOString();
-  const due = await pushCall(deps, config.url + "/rest/v1/announcements?select=id,title,body,url,publish_at&sent_at=is.null&publish_at=lte." + encodeURIComponent(nowIso) + "&order=publish_at.asc&limit=" + PUSH_BATCH, {
-    headers: pushHeaders(serviceKey),
-  });
+  /** @param {string} columns */
+  const dueWith = function (columns) {
+    return pushCall(deps, config.url + "/rest/v1/announcements?select=" + columns + "&sent_at=is.null&publish_at=lte." + encodeURIComponent(nowIso) + "&order=publish_at.asc&limit=" + PUSH_BATCH, {
+      headers: pushHeaders(serviceKey),
+    });
+  };
+  let due = await dueWith(ANNOUNCEMENT_COLUMNS);
+  // A project still at schema 9 has no kind (PostgREST: 400, Postgres 42703): send untyped.
+  if (due.status === 400 && due.json && due.json.code === "42703") due = await dueWith(ANNOUNCEMENT_COLUMNS_SCHEMA_9);
   if (due.status !== 200 || !Array.isArray(due.json)) return { ok: false, error: pushErrorCode("announcements", due), results: [] };
   /** @type {AnnouncementResult[]} */
   const results = [];
@@ -516,7 +530,7 @@ if (PUSH_ON) {
   try { webpushLib = (await import("web-push")).default; } catch (error) { console.error("[push] web-push unavailable:", error && error.message); }
 }
 // Bookmark reminders (schema 7): every session's start instant + notification text, baked
-// at export (server/worker/services/reminder-plan.ts); {} when reminders are off (no
+// at export (server/shared/reminder-plan.ts); {} when reminders are off (no
 // festival time zone, or the Notifications / My schedule plugin is off).
 /** @type {ReminderPlan} */
 const APP_REMINDERS = /*SCAFFOLD:APP_REMINDERS*/ {};

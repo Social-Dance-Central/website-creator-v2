@@ -175,4 +175,15 @@ done
 "${db_test_upgrade8_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-8-fixture.sql"
 "${db_test_upgrade8_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
 "${db_test_upgrade8_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-8.sql"
+
+# Upgrading a live schema-9 project: migrations 0001–0009, untyped announcements and an organizer, then today's setup.sql.
+"${db_test_psql[@]}" -c "CREATE DATABASE app_upgrade9_test"
+db_test_upgrade9_psql=("${db_test_psql[@]:0:${#db_test_psql[@]}-1}" app_upgrade9_test)
+"${db_test_upgrade9_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/bootstrap.sql"
+for db_test_app_migration in "$db_test_repo"/supabase-app/migrations/000[1-9]_*.sql; do
+  "${db_test_upgrade9_psql[@]}" -f - < "$db_test_app_migration"
+done
+"${db_test_upgrade9_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-9-fixture.sql"
+"${db_test_upgrade9_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
+"${db_test_upgrade9_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-9.sql"
 echo "Database security tests passed (disposable PostgreSQL cluster)."

@@ -3,10 +3,10 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "server/worker/services/reminder-plan.ts",
-  "purpose": "Builds the bookmark-reminder plan baked into server.js: each schedule session's start instant in app_timezone, localized text and same-origin page path.",
+  "path": "server/shared/reminder-plan.ts",
+  "purpose": "Builds the one bookmark-reminder plan (server.js bakes it, the app rebuilds it for its in-app fallback): session start instants in app_timezone, text, page path.",
   "confidence": "docstring",
-  "reviewed_hash": "ca1c864c483c",
+  "reviewed_hash": "c3fbe1749917",
   "symbols": {
     "buildReminderPlan": {
       "purpose": "Every remindable session (key, start instant, title, body, path), soonest first, given the generator's plugin context; empty when reminders are off.",
@@ -43,11 +43,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/reminder-plan.ts" language="ts" blast_radius="medium" current_hash="ca1c864c483c" review_status="verified">
+<file_context path="server/shared/reminder-plan.ts" language="ts" blast_radius="high" current_hash="c3fbe1749917" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Called by webapp-generator.ts with its one plugin context ({backendOk, pushKeyOk} from resolveAppBackendConfig); the result goes to generateServerJs as the APP_REMINDERS marker and from there into the push dispatcher's `deps.reminders`. Computing instants at export keeps time-zone math out of server.js (one tested implementation in @shared/session-reminders).
+Moved to server/shared (2026-11-05, app inbox PR) so the published app can rebuild the SAME plan: webapp-generator.ts calls it with its one plugin context ({backendOk, pushKeyOk} from resolveAppBackendConfig) and bakes it into server.js as APP_REMINDERS (the push dispatcher's `deps.reminders`); use-in-app-reminders.ts calls it from the language-resolved page with `default_language` set to the visitor's language for the in-app fallback (src/lib/public/in-app-reminders.ts). Computing instants here keeps time-zone math out of server.js (one tested implementation in @shared/session-reminders). Pure and browser-safe: on the @shared allow-list and in EXPORT_MANIFEST.sharedRegistryFiles.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -84,8 +84,12 @@ Called by webapp-generator.ts with its one plugin context ({backendOk, pushKeyOk
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
+- <- src/hooks/public/use-in-app-reminders.ts::useInAppReminders (calls, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 - <- server/worker/templates/scaffold.ts (imports, medium)
+- <- src/components/public/notifications/InAppBanners.tsx (imports, medium)
+- <- src/hooks/public/use-in-app-reminders.ts (imports, medium)
+- <- src/lib/public/in-app-reminders.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -107,17 +111,18 @@ Called by webapp-generator.ts with its one plugin context ({backendOk, pushKeyOk
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- The worker cannot import src/: changes to toSchedule ids or sessionPlace must be mirrored here.
+- Must stay browser-safe (it ships in exports): no Node globals, relative `.js` imports of other shared modules only (all three are in EXPORT_MANIFEST.sharedRegistryFiles). The server side cannot import src/: changes to toSchedule ids or sessionPlace must be mirrored here.
 - A schedule under a draft (slugless) or hidden page renders nowhere and is skipped; a schedule on the main page opens "/".
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- server/worker/services/__tests__/reminder-plan.test.ts
+- server/shared/__tests__/reminder-plan.test.ts
 - server/worker/templates/__tests__/express-server.runtime.test.ts
 - server/worker/templates/__tests__/server-template.test.ts
 - src/lib/public/__tests__/app-identity-parity.test.ts
+- src/lib/public/__tests__/in-app-reminders.test.ts
 - src/lib/public/__tests__/reminder-plan.parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

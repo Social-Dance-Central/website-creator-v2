@@ -208,6 +208,36 @@ describe("dispatchDueAnnouncements", () => {
     const deps = { fetch: vi.fn(async () => json({ message: "permission denied" }, 403)) as unknown as typeof fetch, webpush: { sendNotification: vi.fn() } };
     await expect(mod.dispatchDueAnnouncements(config, env, deps)).resolves.toEqual({ ok: false, error: "announcements_http_403", results: [] });
   });
+
+  it("reads the type (schema 10) and pushes it for a schedule change or an urgent announcement; info adds nothing", async () => {
+    const project = fakeProject();
+    const a1 = project.announcements[0] as Record<string, unknown>;
+    a1.kind = "urgent";
+    project.announcements.push({ id: "a3", title: "Lunch", body: null, url: null, publish_at: "2026-11-27T17:30:00Z", sent_at: null, kind: "info" } as never);
+    await mod.dispatchDueAnnouncements(config, env, project.deps);
+    expect(project.calls[0]?.url).toContain("/rest/v1/announcements?select=id,title,body,url,publish_at,kind&sent_at=is.null&publish_at=lte.");
+    const payloads = project.sendNotification.mock.calls.map((c) => JSON.parse((c as unknown as [unknown, string])[1]) as Record<string, unknown>);
+    expect(payloads.filter((p) => p.id === "a1").every((p) => p.kind === "urgent")).toBe(true);
+    expect(payloads.filter((p) => p.id === "a3").every((p) => !("kind" in p))).toBe(true);
+    expect(JSON.parse(mod.buildPushPayload({ id: "a4", title: "T", kind: "schedule" } as never))).toEqual({ id: "a4", title: "T", body: "", url: "/", kind: "schedule" });
+    expect(JSON.parse(mod.buildPushPayload({ id: "a5", title: "T", kind: "party" } as never))).toEqual({ id: "a5", title: "T", body: "", url: "/" });
+  });
+
+  it("keeps sending, untyped, from a festival project still at schema 9 (no kind column)", async () => {
+    const project = fakeProject();
+    const originalFetch = project.deps.fetch;
+    project.deps.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      if (href(input).includes("/rest/v1/announcements?select=") && href(input).includes(",kind")) return json({ code: "42703", message: "column announcements.kind does not exist" }, 400);
+      return originalFetch(input, init);
+    }) as typeof fetch;
+    const result = await mod.dispatchDueAnnouncements(config, env, project.deps);
+    expect(result.results).toEqual([{ id: "a1", title: "Doors open", total: 3, sent: 1, failed: 2, removed: 1 }]);
+    expect(project.calls[0]?.url).toContain("select=id,title,body,url,publish_at&sent_at=is.null");
+    // Any other refusal is still a failed pass.
+    const other = { fetch: vi.fn(async () => json({ code: "PGRST100" }, 400)) as unknown as typeof fetch, webpush: { sendNotification: vi.fn() } };
+    await expect(mod.dispatchDueAnnouncements(config, env, other)).resolves.toMatchObject({ ok: false, error: "announcements_http_400" });
+    expect(other.fetch).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("push hardening (SEC-APP-1 / SEC-APP-4 / DEAD-HYG-6)", () => {
