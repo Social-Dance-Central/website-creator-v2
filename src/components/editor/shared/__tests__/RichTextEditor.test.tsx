@@ -1232,13 +1232,20 @@ describe("RichTextEditor component", () => {
         expect(document.querySelector("[contenteditable]")).toBeInTheDocument();
       });
 
+      // Count transactions from just before the user's edit. The edit fires
+      // onUpdate -> onChange -> the wrapper's setState -> a re-render that
+      // passes the SAME html back down as `content` (an echo). React runs that
+      // echo's effect inside the same act(), so the spy must be cleared BEFORE
+      // the edit — clearing it afterwards (as an earlier version of this test
+      // did) measured nothing and only caught a stray selection transaction from
+      // focus("end"), which made it flaky on loaded CI runners.
+      dispatchSpy.mockClear();
+
       // A real edit, driven through the actual editor instance rather than a
       // raw DOM "input" event — jsdom's synthetic input events aren't
       // reliably observed by ProseMirror's own DOM-mutation path (see the
       // flakiness note on the "calls onChange when the editor content is
-      // updated programmatically" test above). This fires onUpdate, which
-      // calls onChange -> the wrapper's setState -> a re-render that passes
-      // the SAME html back down as `content`: an echo of what we just emitted.
+      // updated programmatically" test above).
       await act(async () => {
         getEditor()?.chain().focus("end").insertContent(" world").run();
       });
@@ -1248,20 +1255,16 @@ describe("RichTextEditor component", () => {
         expect(document.querySelector("[contenteditable]")?.textContent).toContain("Hello world");
       });
 
-      dispatchSpy.mockClear();
-
-      // Give the echoed `content` prop a chance to flow through and settle.
-      await waitFor(() => {
-        expect(document.querySelector("[contenteditable]")?.textContent).toContain("Hello world");
-      });
-
-      // No further transaction should have been dispatched by the
-      // reverse-sync effect re-applying the echo — that's exactly the
-      // `content === lastEmittedHtmlRef.current` guard under test. Without
-      // it, this is the feedback loop (onChange -> setState -> setContent ->
-      // onChange -> …) that caused the original "Maximum update depth
-      // exceeded" crash.
-      expect(dispatchSpy).not.toHaveBeenCalled();
+      // Exactly one document-changing transaction: the user's insert. If the
+      // reverse-sync effect re-applied the echo (the `content ===
+      // lastEmittedHtmlRef.current` / applied / getHTML guards), its setContent
+      // would add a second one — the feedback loop (onChange -> setState ->
+      // setContent -> onChange -> …) behind the original "Maximum update depth
+      // exceeded" crash. Selection-only transactions (focus) are ignored.
+      const docChanging = dispatchSpy.mock.calls.filter(
+        ([tr]) => (tr as { docChanged?: boolean } | undefined)?.docChanged === true,
+      );
+      expect(docChanging).toHaveLength(1);
     } finally {
       restore();
     }
