@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/color-maintenance-group.tsx",
   "purpose": "Builds AdvancedPanel's Colour maintenance PanelGroup (bulk theme-color apply with confirmation).",
   "confidence": "verified",
-  "reviewed_hash": "55d675fd8138",
+  "reviewed_hash": "b27419632bb4",
   "symbols": {
     "buildColorMaintenanceGroup": {
       "purpose": "Builds AdvancedPanel's Colour maintenance PanelGroup, with the apply-theme-color confirmation dialog nested inside.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/color-maintenance-group.tsx" language="tsx" blast_radius="medium" current_hash="55d675fd8138" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/color-maintenance-group.tsx" language="tsx" blast_radius="medium" current_hash="b27419632bb4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,6 +34,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/PanelCallout.tsx::PanelCallout (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
@@ -47,6 +48,7 @@
 - -> src/components/ui/alert-dialog.tsx::AlertDialogTrigger (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/editor/panels/advanced/color-maintenance.ts (imports, medium)
+- -> src/components/editor/shared/PanelCallout.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/alert-dialog.tsx (imports, medium)

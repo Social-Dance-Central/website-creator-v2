@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/collaborators-group.tsx",
   "purpose": "Builds AdvancedPanel's Collaborators PanelGroup: current-collaborator list with role switch + remove, plus add-by-email form.",
   "confidence": "verified",
-  "reviewed_hash": "478def3971b3",
+  "reviewed_hash": "2ee3c4c37cb1",
   "symbols": {
     "buildCollaboratorsGroup": {
       "purpose": "Factory returning the Collaborators <PanelGroup>: list rows (email + viewer/editor ChromeSegmented or read-only RoleBadge + remove) and an add-by-email form.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/collaborators-group.tsx" language="tsx" blast_radius="medium" current_hash="478def3971b3" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/collaborators-group.tsx" language="tsx" blast_radius="medium" current_hash="2ee3c4c37cb1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

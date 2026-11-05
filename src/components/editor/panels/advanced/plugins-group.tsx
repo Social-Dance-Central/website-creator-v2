@@ -13,7 +13,7 @@ import { Puzzle } from "lucide-react";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { i18nextEditor } from "@/i18n/i18n";
-import { APP_PLUGINS, appPlugin, resolveAppPlugins, type AppPluginId } from "@/lib/public/app-plugins";
+import { APP_PLUGINS, appPlugin, resolveAppPlugins, type AppPluginId } from "@shared/app-plugins";
 import { isVapidPublicKey, resolveAppBackendConfig } from "@shared/app-backend";
 import type { Page } from "@/types";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
@@ -80,7 +80,7 @@ export function buildPluginsGroup(page: Page, updatePage: (updates: Partial<Page
   const plugins = resolveAppPlugins(page, { backendOk, pushKeyOk: isVapidPublicKey(page.app_push_public_key) });
   const onCount = APP_PLUGINS.filter((p) => plugins[p.id].switch).length;
   return (
-    <PanelGroup
+    <PanelGroup id="plugins-group"
       key="app-plugins"
       title={i18nextEditor.t("Plugins")}
       summary={i18nextEditor.t("{{count}} on", { count: onCount })}

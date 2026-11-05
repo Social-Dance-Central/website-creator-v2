@@ -21,7 +21,7 @@ import { sectionTypesByCategory } from "@/constants/section-types";
 import { sectionTypeSummary } from "@/lib/editor/panel-summaries";
 import { i18nextEditor } from "@/i18n/i18n";
 import type { LucideIcon } from "lucide-react";
-import type { AppPluginId } from "@/lib/public/app-plugins";
+import type { AppPluginId } from "@shared/app-plugins";
 import type { Section, SectionLayout, SectionType } from "@/types";
 import { LayoutPicker, SpacingPicker, InsetPicker } from "./layout-pickers";
 
@@ -49,7 +49,7 @@ export function buildTypeLayoutGroup({
   plugins?: ReadonlySet<AppPluginId>;
 }) {
   return (
-    <PanelGroup key="type-layout" title={i18nextEditor.t("Type & layout")} summary={sectionTypeSummary(section)}>
+    <PanelGroup id="type-layout-group" key="type-layout" title={i18nextEditor.t("Type & layout")} summary={sectionTypeSummary(section)}>
       <div>
         <PanelFieldLabel>{i18nextEditor.t("Section type")}</PanelFieldLabel>
         <Select value={section.type} onValueChange={(v) => { if (v) handleTypeSelect(v); }}>

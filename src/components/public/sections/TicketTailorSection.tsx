@@ -13,6 +13,7 @@ interface ParsedTicketTailor {
 
 const TICKETTAILOR_URL_PATTERN = /^https:\/\/(www\.)?tickettailor\.com\//;
 const ALPHANUMERIC_HYPHEN_UNDERSCORE = /^[a-zA-Z0-9_-]+$/;
+// Its own, looser contract on purpose (optional "#", 3-8 digits), kept so saved widgets keep validating; not HEX_COLOR_PATTERN (css-color.ts).
 const HEX_COLOR = /^#?[0-9a-fA-F]{3,8}$/;
 
 function isValidAttrValue(key: string, value: string): boolean {

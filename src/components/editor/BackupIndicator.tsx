@@ -2,13 +2,13 @@
  * @file BackupIndicator.tsx
  * @description Auto-backup status indicator for the editor toolbar — cloud icon
  * (green when a backup exists), relative "Backed up X ago" text, and a tooltip.
- * Relative time is computed inline (no date-fns dependency) and refreshed on a timer.
+ * Relative time comes from the shared relativeTime (lib/editor/format) and is refreshed on a timer.
  */
 
 import { useState, useEffect } from "react";
 import { Cloud, CloudOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { i18nextEditor } from "@/i18n/i18n";
+import { relativeTime } from "@/lib/editor/format";
 import { cn } from "@/lib/utils";
 import {
   Tooltip,
@@ -20,16 +20,6 @@ import {
 interface BackupIndicatorProps {
   lastBackupTime: Date | null;
   className?: string;
-}
-
-function relativeTime(from: Date): string {
-  const seconds = Math.floor((Date.now() - from.getTime()) / 1000);
-  if (seconds < 45) return i18nextEditor.t("just now");
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return i18nextEditor.t("{{minutes}}m ago", { minutes });
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return i18nextEditor.t("{{hours}}h ago", { hours });
-  return i18nextEditor.t("{{days}}d ago", { days: Math.floor(hours / 24) });
 }
 
 export function BackupIndicator({ lastBackupTime, className }: BackupIndicatorProps) {

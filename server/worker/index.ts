@@ -11,6 +11,7 @@ import { workerEnvSchema } from "../shared/env.js";
 import { setRootLogger, getLogger, runWithLogger } from "../shared/logger.js";
 import { connectWithRetry, createTransientErrorRateLimiter, isTransientDbError, releasePgBoss } from "../shared/pg-boss-lifecycle.js";
 import { isNonRetryableJobError } from "../shared/job-errors.js";
+import { softDeadline } from "../shared/soft-deadline.js";
 // Job handlers are imported lazily inside startWorker() (the env-valid branch).
 // They transitively load config/env.js, which THROWS on invalid env — importing
 // them statically would crash the process before the stub-mode fallback below
@@ -617,16 +618,9 @@ if (!envResult.success) {
       // server/shared/pg-boss-lifecycle.ts), and pool.end() waits for
       // checked-out clients — so a wedged in-flight query would hang the
       // process here until the platform SIGKILLs it. Race a hard deadline.
-      await Promise.race([
-        boss.stop({ graceful: true, timeout: SHUTDOWN_GRACE_MS }),
-        new Promise<void>((resolve) => {
-          const timer = setTimeout(() => {
-            getLogger().warn({ ms: SHUTDOWN_DEADLINE_MS }, "pg-boss stop did not settle — exiting anyway");
-            resolve();
-          }, SHUTDOWN_DEADLINE_MS);
-          timer.unref();
-        }),
-      ]);
+      await softDeadline(boss.stop({ graceful: true, timeout: SHUTDOWN_GRACE_MS }), SHUTDOWN_DEADLINE_MS, () => {
+        getLogger().warn({ ms: SHUTDOWN_DEADLINE_MS }, "pg-boss stop did not settle — exiting anyway");
+      });
       // Flush buffered Sentry events before exit (no-op without a DSN).
       await Sentry.flush(2000);
       process.exit(0);

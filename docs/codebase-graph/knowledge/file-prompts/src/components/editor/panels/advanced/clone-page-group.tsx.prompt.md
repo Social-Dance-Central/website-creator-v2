@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/clone-page-group.tsx",
   "purpose": "Builds AdvancedPanel's admin-only 'Clone page' PanelGroup: a single confirming action (AlertDialog) that duplicates the whole page into a new admin-owned site, mirroring ownership-group.tsx's element-returning shape.",
   "confidence": "verified",
-  "reviewed_hash": "95c2aab74792",
+  "reviewed_hash": "82620cc4fd6d",
   "symbols": {
     "buildClonePageGroup": {
       "purpose": "Render the Clone page PanelGroup from useClonePage state: a confirming AlertDialog whose action invokes handleClonePage; copy notes the original is untouched and the clone gets a fresh slug and no linked repository.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/clone-page-group.tsx" language="tsx" blast_radius="medium" current_hash="95c2aab74792" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/clone-page-group.tsx" language="tsx" blast_radius="medium" current_hash="82620cc4fd6d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

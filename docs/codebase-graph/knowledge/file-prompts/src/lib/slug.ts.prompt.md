@@ -6,7 +6,7 @@
   "path": "src/lib/slug.ts",
   "purpose": "Single source of truth for page-route (slug) rules — format regex, reserved routes, depth cap, normalisation and the shared validation message — mirrored verbatim by the DB trigger validate_page_navigation and pinned by a parity test.",
   "confidence": "verified",
-  "reviewed_hash": "4c988a254ac1",
+  "reviewed_hash": "3d8276c9d26d",
   "symbols": {
     "isReservedSlug": {
       "purpose": "fn",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/slug.ts" language="ts" blast_radius="high" current_hash="4c988a254ac1" review_status="verified">
+<file_context path="src/lib/slug.ts" language="ts" blast_radius="high" current_hash="3d8276c9d26d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,7 @@
 - [fn] isReservedSlug (exported) — fn [verified]
 - [fn] isValidPageSlug (exported) — True when `slug` matches the format AND is not reserved. [docstring]
 - [fn] normalizePageSlug (exported) — Best-effort conversion of free text into a valid slug: strips accents, lowercases, turns every run of non-alphanumerics into a single hyphen and trims hyphens. [docstring]
+- [fn] normalizePageSlugWhileTyping (exported) — `normalizePageSlug` for a slug that is still being typed: the same folding (accents stripped so "café" is "cafe", separators collapsed, no leading hyphen) but a single trailing hyphen is kept, so the user can type "my… [docstring]
 - [fn] slugifyAscii (exported) — ASCII, file-name-safe slug for generated downloads (schedule PNGs/posters): `normalizePageSlug` (accents stripped, so "Café" is "cafe"), or `fallback` when nothing usable is left. [docstring]
 - [fn] getPageSlugError (exported) — Validation message for a slug, or null when it is acceptable. [docstring]
 - [fn] getPageSlugHint (exported) — Non-blocking nudge shown when a page has no URL yet. [docstring]
@@ -52,17 +53,16 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/components/editor/panels/pages/NodeSlugInput.tsx::NodeSlugInput (calls, medium)
-- <- src/components/editor/shared/NavigationModeSelector.tsx::PageSlugInput (calls, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
 - <- src/lib/editor/schedule-poster/render.ts::renderDayPosters (calls, medium)
+- <- src/lib/editor/wristband-print.ts::batchFileName (calls, medium)
 - <- src/lib/page-nodes.ts::makeUniquePageSlug (calls, medium)
-- <- src/lib/page-nodes.ts::validatePageRoutes (calls, medium)
 - <- src/pages/PagePreview.tsx::PagePreview (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/editor/panels/pages/NodeSlugInput.tsx (imports, medium)
-- <- src/components/editor/shared/NavigationModeSelector.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
 - <- src/lib/editor/schedule-poster/render.ts (imports, medium)
+- <- src/lib/editor/wristband-print.ts (imports, medium)
 - <- src/lib/page-nodes.ts (imports, medium)
 - <- src/pages/PagePreview.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

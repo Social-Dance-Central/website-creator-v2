@@ -21,10 +21,5 @@
   ],
   "ignoreBinaries": ["supabase", "psql"],
   "ignoreExportsUsedInFile": true,
-  "ignoreIssues": {
-    "src/components/**": ["types"],
-    "src/store/**": ["types"],
-    "src/types/**": ["types"]
-  },
   "rules": { "nsExports": "off", "nsTypes": "off", "enumMembers": "off", "duplicates": "off" }
 }

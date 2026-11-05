@@ -34,7 +34,7 @@ export function buildAdvancedSeoGroup({
 }) {
   const t = i18nextEditor.t.bind(i18nextEditor);
   return (
-    <PanelGroup
+    <PanelGroup id="advanced-seo-group"
       key="advanced-seo"
       title={t("Advanced SEO")}
       summary={advancedSeoSummary(advancedSeoEnabled)}

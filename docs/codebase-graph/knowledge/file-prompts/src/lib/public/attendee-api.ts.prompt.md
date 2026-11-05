@@ -6,7 +6,7 @@
   "path": "src/lib/public/attendee-api.ts",
   "purpose": "Published app's attendee client for the festival app backend: anonymous Supabase session per browser (kept in localStorage per project), the push-subscription register/remove calls (browser push services only), and a session-less read of one published announcement, with plain fetch and the public anon key.",
   "confidence": "verified",
-  "reviewed_hash": "fac2c00a1b3f",
+  "reviewed_hash": "71951b517781",
   "symbols": {
     "applicationServerKey": {
       "purpose": "base64url VAPID public key → ArrayBuffer-backed bytes for PushManager.subscribe.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="medium" current_hash="fac2c00a1b3f" review_status="verified">
+<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="medium" current_hash="71951b517781" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -65,6 +65,7 @@ Published app's attendee client for the festival app backend: anonymous Supabase
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/uuid.ts::isUuid (calls, medium)
 - -> src/lib/public/app-backend-client.ts::classifyRefreshAnswer (calls, medium)
 - -> src/lib/public/app-backend-client.ts::createBackendCall (calls, medium)
 - -> src/lib/public/app-backend-client.ts::isTokenFresh (calls, medium)
@@ -78,6 +79,7 @@ Published app's attendee client for the festival app backend: anonymous Supabase
 - -> src/lib/public/timeout-signal.ts::timeoutSignal (calls, medium)
 - -> src/lib/storage.ts::browserStorage (calls, medium)
 - -> server/shared/session-reminders.ts (imports, medium)
+- -> server/shared/uuid.ts (imports, medium)
 - -> src/lib/public/app-backend-client.ts (imports, medium)
 - -> src/lib/public/timeout-signal.ts (imports, medium)
 - -> src/lib/storage.ts (imports, medium)

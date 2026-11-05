@@ -1,6 +1,6 @@
 # Legacy-content fix list — prod
 
-Generated 2026-09-21T22:15:56.916633+00:00 · 2a05:d019:cf3:6a02:ee4c:a808:f7cc:9b26/128/postgres
+Generated 2026-09-21T22:15:56.916633+00:00 · prod/postgres
 Source: read-only `scripts/list-legacy-occurrences.mjs` (companion to the count scanner).
 
 ## Summary

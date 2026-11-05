@@ -39,10 +39,8 @@ import type { EditorState, EditorStore, EditorStoreApi, SaveStatus } from "./edi
 // `editor-store.yjs.ts` import from.
 export type {
   EditorState,
-  EditorActions,
   EditorStore,
   EditorStoreApi,
-  PageUpdate,
   UpdatePage,
 } from "./editor-store.shared";
 

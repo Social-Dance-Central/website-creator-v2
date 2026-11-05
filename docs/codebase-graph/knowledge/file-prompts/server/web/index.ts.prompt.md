@@ -6,7 +6,7 @@
   "path": "server/web/index.ts",
   "purpose": "Bootstrap the process: build the API app, append the Vite/static/SPA handlers, register Sentry and the error handler last, listen, and shut down gracefully.",
   "confidence": "verified",
-  "reviewed_hash": "8002afb4ffc8",
+  "reviewed_hash": "e38016ac22e9",
   "symbols": {
     "start": {
       "purpose": "Compose createApp() with the dev Vite middleware or the production static/SPA fallback, install the trailing error handlers, listen, and wire SIGTERM/SIGINT draining.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/index.ts" language="ts" blast_radius="low" current_hash="8002afb4ffc8" review_status="verified">
+<file_context path="server/web/index.ts" language="ts" blast_radius="low" current_hash="e38016ac22e9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,9 +37,11 @@ The bootstrap integration test exercises actual router and middleware ordering w
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/logger.ts::setRootLogger (calls, medium)
+- -> server/shared/soft-deadline.ts::softDeadline (calls, medium)
 - -> server/web/app.ts::createApp (calls, medium)
 - -> server/web/services/job-queue.ts::stopWebBoss (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
+- -> server/shared/soft-deadline.ts (imports, medium)
 - -> server/web/app.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/instrument.ts (imports, medium)

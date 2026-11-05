@@ -8,7 +8,8 @@
 import { describe, expect, it } from "vitest";
 import { toSchedule } from "@/lib/public/schedule";
 import type { CanvasTheme, MeasureText } from "@/lib/public/schedule-canvas";
-import { POSTER_SIZES, layoutDayPoster, type PosterInput } from "../schedule-poster";
+import { layoutDayPoster } from "../schedule-poster/fit";
+import { POSTER_SIZES, type PosterInput } from "../schedule-poster/model";
 import { FESTIVAL_SCHEDULE_CONTENT } from "@/test/fixtures/festival-schedule";
 
 const theme: CanvasTheme = { background: "rgb(0, 0, 0)", gradientEnd: "rgb(17, 17, 17)", glow: "rgb(0, 255, 255)", card: "rgb(17, 17, 17)", text: "#fff", cardText: "#eee", muted: "#999", accent: "#f0f", primary: "#0a84ff", headingFont: "H", bodyFont: "B" };

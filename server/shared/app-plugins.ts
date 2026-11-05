@@ -24,8 +24,7 @@
  * Editor copy (label, help) lives in plugins-group.tsx as a Record<AppPluginId, …>.
  *
  * Pure, import-free and browser-safe: the editor and every exported site ship it
- * (`@shared/app-plugins`, EXPORT_MANIFEST.sharedRegistryFiles); src/lib/public/app-plugins.ts
- * re-exports it for existing imports.
+ * (`@shared/app-plugins`, EXPORT_MANIFEST.sharedRegistryFiles); import it from there everywhere.
  */
 
 const PLUGIN_DEFS = [

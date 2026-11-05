@@ -10,10 +10,17 @@ import { setRootLogger, getLogger } from "../shared/logger.js";
 import { createApp } from "./app.js";
 import { errorHandler } from "./middleware/error-handler.js";
 import { stopWebBoss } from "./services/job-queue.js";
+import { softDeadline } from "../shared/soft-deadline.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 setRootLogger("web");
 const isDev = env.NODE_ENV !== "production";
+
+// Shutdown budget: drain in-flight requests, then release the pg-boss pool + flush Sentry, each
+// bounded; the sum stays under the hard exit so the sequence always finishes first.
+const SHUTDOWN_DRAIN_MS = 5_000;
+const SHUTDOWN_RELEASE_MS = 4_000;
+const SHUTDOWN_HARD_EXIT_MS = 10_000;
 
 async function start() {
   const app = createApp();
@@ -59,7 +66,7 @@ async function start() {
     const closeServer = new Promise<void>((resolve) => {
       server.close(() => { resolve(); });
     });
-    setTimeout(() => { process.exit(1); }, 10_000);
+    setTimeout(() => { process.exit(1); }, SHUTDOWN_HARD_EXIT_MS);
     // Drain in-flight HTTP requests first (they may still enqueue on the shared
     // pg-boss pool). On Node ≥ 19 server.close() also destroys idle keep-alive
     // sockets, so this normally resolves in milliseconds; the 5 s cap only
@@ -67,14 +74,8 @@ async function start() {
     // Postgres connections so a redeploy doesn't stack old + new replicas
     // against the session pooler, and flush buffered Sentry events — also
     // bounded, so the whole sequence always finishes before the hard exit.
-    await Promise.race([
-      closeServer,
-      new Promise<void>((resolve) => { setTimeout(resolve, 5_000); }),
-    ]);
-    await Promise.race([
-      Promise.all([stopWebBoss(), Sentry.flush(2000)]),
-      new Promise<void>((resolve) => { setTimeout(resolve, 4_000); }),
-    ]);
+    await softDeadline(closeServer, SHUTDOWN_DRAIN_MS);
+    await softDeadline(Promise.all([stopWebBoss(), Sentry.flush(2000)]), SHUTDOWN_RELEASE_MS);
     process.exit(0);
   };
 

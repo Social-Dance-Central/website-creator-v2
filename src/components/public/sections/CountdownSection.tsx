@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { zonedTimeToInstant } from "@shared/session-reminders";
 import { withAlpha } from "@/lib/colors";
 import { pad2 } from "@/lib/utils";
 
@@ -12,21 +13,15 @@ interface CountdownSectionProps {
   glowColor?: string;
 }
 
+/**
+ * The instant of `date` at `time` in `timezone` (the shared zone math, DST-correct: the
+ * offset is read at the target instant, not at a UTC reading of the wall time). Without a
+ * zone, or with one that is not a valid IANA zone or a date/time that is not
+ * `YYYY-MM-DD` / `HH:MM`, it falls back to the visitor's local time like a plain date.
+ */
 function resolveTargetMoment(date: string, time: string, timezone?: string): Date {
-  if (!timezone) return new Date(`${date}T${time}:00`);
-  const asUtc = new Date(`${date}T${time}:00Z`);
-  if (Number.isNaN(asUtc.getTime())) return asUtc;
-  try {
-    const tzWall = new Date(asUtc.toLocaleString("en-US", { timeZone: timezone }));
-    const utcWall = new Date(asUtc.toLocaleString("en-US", { timeZone: "UTC" }));
-    const offset = tzWall.getTime() - utcWall.getTime();
-    return new Date(asUtc.getTime() - offset);
-  } catch {
-    // `timezone` isn't a valid IANA zone (e.g. stale/malformed stored value) —
-    // `toLocaleString` throws a RangeError for those. Fall back to local-time
-    // interpretation, same as the no-timezone branch above.
-    return new Date(`${date}T${time}:00`);
-  }
+  const instant = timezone ? zonedTimeToInstant(date, time, timezone) : null;
+  return instant === null ? new Date(`${date}T${time}:00`) : new Date(instant);
 }
 
 interface TimeLeft {

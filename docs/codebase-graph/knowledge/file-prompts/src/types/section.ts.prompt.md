@@ -6,7 +6,7 @@
   "path": "src/types/section.ts",
   "purpose": "Section-shape types (Section, UnknownSection, SectionType, SectionLayout, BackgroundType, NavigationMode) as z.infer<> derivations of src/schemas/section.ts; re-exported from the @/types barrel (src/types/index.ts).",
   "confidence": "heuristic",
-  "reviewed_hash": "b36f5d5210d8",
+  "reviewed_hash": "f38dc726bc1f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/types/section.ts" language="ts" blast_radius="medium" current_hash="b36f5d5210d8" review_status="verified">
+<file_context path="src/types/section.ts" language="ts" blast_radius="medium" current_hash="f38dc726bc1f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

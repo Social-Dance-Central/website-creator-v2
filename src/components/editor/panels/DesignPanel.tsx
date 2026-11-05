@@ -141,7 +141,7 @@ export function DesignPanel({ page, storeApi }: DesignPanelProps) {
   return (
     <>
     <PanelList scope="branding" toolbar>
-      <PanelGroup
+      <PanelGroup id="brand"
         title={t("Brand")}
         icon={ImageIcon}
         summary={page.logo ? t("Logo set") : t("No logo")}
@@ -149,11 +149,11 @@ export function DesignPanel({ page, storeApi }: DesignPanelProps) {
         <BrandMediaEditor page={page} storeApi={storeApi} />
       </PanelGroup>
 
-      <PanelGroup title={t("Navbar")} icon={PanelTop} summary={navbarSummary(page)}>
+      <PanelGroup id="navbar" title={t("Navbar")} icon={PanelTop} summary={navbarSummary(page)}>
         <NavbarEditor page={page} storeApi={storeApi} />
       </PanelGroup>
 
-      <PanelGroup title={t("Colour presets")} icon={Paintbrush} summary={presetSummary(page)}>
+      <PanelGroup id="colour-presets" title={t("Colour presets")} icon={Paintbrush} summary={presetSummary(page)}>
         <div className="grid grid-cols-2 gap-2">
           {COLOR_PRESETS.map((preset) => {
             const isActive =
@@ -210,27 +210,27 @@ export function DesignPanel({ page, storeApi }: DesignPanelProps) {
         </button>
       </PanelGroup>
 
-      <PanelGroup title={t("Colours")} icon={Palette} summary={colourSummary(page)}>
+      <PanelGroup id="colours" title={t("Colours")} icon={Palette} summary={colourSummary(page)}>
         <ColorsEditor page={page} storeApi={storeApi} />
       </PanelGroup>
 
-      <PanelGroup title={t("Typography")} icon={Type} summary={typographySummary(page)}>
+      <PanelGroup id="typography" title={t("Typography")} icon={Type} summary={typographySummary(page)}>
         <TypographyEditor page={page} storeApi={storeApi} hideHeading />
       </PanelGroup>
 
-      <PanelGroup title={t("Animations")} icon={Sparkles} summary={animationSummary(page)}>
+      <PanelGroup id="animations" title={t("Animations")} icon={Sparkles} summary={animationSummary(page)}>
         <AnimationEditor page={page} storeApi={storeApi} />
       </PanelGroup>
 
-      <PanelGroup title={t("Card effects")} icon={Square} summary={cardEffectSummary(page)}>
+      <PanelGroup id="card-effects" title={t("Card effects")} icon={Square} summary={cardEffectSummary(page)}>
         <EffectsEditor page={page} storeApi={storeApi} />
       </PanelGroup>
 
-      <PanelGroup title={t("Button effects")} icon={MousePointerClick} summary={buttonStyleSummary(page)}>
+      <PanelGroup id="button-effects" title={t("Button effects")} icon={MousePointerClick} summary={buttonStyleSummary(page)}>
         <ButtonEffectsEditor page={page} storeApi={storeApi} />
       </PanelGroup>
 
-      <PanelGroup title={t("Footbar")} icon={PanelBottom} summary={footbarSummary(page)}>
+      <PanelGroup id="footbar" title={t("Footbar")} icon={PanelBottom} summary={footbarSummary(page)}>
         <FootbarEditor page={page} storeApi={storeApi} />
       </PanelGroup>
     </PanelList>

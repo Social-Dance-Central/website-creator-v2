@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/deadline.ts" language="ts" blast_radius="medium" current_hash="e37537016a82" review_status="verified">
+<file_context path="server/shared/deadline.ts" language="ts" blast_radius="high" current_hash="e37537016a82" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,10 +38,12 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/collab/collab-server.ts::withServerDeadline (calls, medium)
 - <- server/collab/collab-server.ts::withServerTimeout (calls, medium)
+- <- server/collab/index.ts::main (calls, medium)
 - <- server/shared/pg-boss-lifecycle.ts::releasePgBoss (calls, medium)
 - <- server/web/routes/forms.ts (calls, medium)
 - <- server/web/services/health-checks.ts::runProbe (calls, medium)
 - <- server/collab/collab-server.ts (imports, medium)
+- <- server/collab/index.ts (imports, medium)
 - <- server/shared/pg-boss-lifecycle.ts (imports, medium)
 - <- server/web/routes/forms.ts (imports, medium)
 - <- server/web/services/health-checks.ts (imports, medium)

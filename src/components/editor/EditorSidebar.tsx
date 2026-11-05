@@ -233,42 +233,42 @@ export function EditorSidebar({
                     scope="personalise"
                     language={<EditorLanguageChip page={page} storeApi={storeApi} />}
                   >
-                    <PanelGroup
+                    <PanelGroup id="main-hero-section"
                       title={t("Main hero section")}
                       summary={heroDisplaySummary(page)}
                       icon={LayoutTemplate}
                     >
                       <HeroMainFields page={page} storeApi={storeApi} />
                     </PanelGroup>
-                    <PanelGroup
+                    <PanelGroup id="main-hero-layout-and-height"
                       title={t("Main hero layout & height")}
                       summary={heroLayoutSummary(page)}
                       icon={Rows3}
                     >
                       <HeroLayoutFields page={page} storeApi={storeApi} />
                     </PanelGroup>
-                    <PanelGroup
+                    <PanelGroup id="main-hero-media"
                       title={t("Main hero media")}
                       summary={heroMediaSummary(page)}
                       icon={ImageIcon}
                     >
                       <HeroMediaFields page={page} storeApi={storeApi} />
                     </PanelGroup>
-                    <PanelGroup
+                    <PanelGroup id="call-to-action"
                       title={t("Call to action")}
                       summary={ctaSummary(page)}
                       icon={MousePointerClick}
                     >
                       <CTAPanel page={page} storeApi={storeApi} />
                     </PanelGroup>
-                    <PanelGroup
+                    <PanelGroup id="social-links"
                       title={t("Social links")}
                       summary={socialSummary(page)}
                       icon={Share2}
                     >
                       <SocialLinksEditor page={page} storeApi={storeApi} hideHeading />
                     </PanelGroup>
-                    <PanelGroup title={t("Footer")} summary={t("Info + links")} icon={PanelBottom}>
+                    <PanelGroup id="footer" title={t("Footer")} summary={t("Info + links")} icon={PanelBottom}>
                       <FooterInfoEditor page={page} updatePage={updatePage} hideHeading />
                       <FooterLinksEditor page={page} storeApi={storeApi} hideHeading />
                     </PanelGroup>

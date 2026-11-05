@@ -15,6 +15,7 @@
  */
 import { escapeHtml } from "@shared/html-escape";
 import { wristbandQrText } from "@/lib/public/wristband-id";
+import { slugifyAscii } from "@/lib/slug";
 
 export interface PrintableCode {
   id: string;
@@ -70,8 +71,7 @@ export function buildCodesCsv(codes: readonly PrintableCode[]): string {
 
 /** A file-name-safe slug of the batch label. */
 export function batchFileName(batch: string, extension: string): string {
-  const slug = batch.normalize("NFKD").replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase() || "wristbands";
-  return `${slug}.${extension}`;
+  return `${slugifyAscii(batch, "wristbands")}.${extension}`;
 }
 
 type RenderSvg = (text: string, options: { ecc: "Q"; border: number }) => string;

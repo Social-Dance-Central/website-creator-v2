@@ -28,7 +28,7 @@ import { buildCardBackgroundGroup } from "./card-background-group";
 import { buildBackgroundGroup } from "./background-group";
 import { useSectionDetailFields } from "./use-section-detail-fields";
 import { useLineBackground } from "./use-line-background";
-import { enabledPlugins } from "@/lib/public/app-plugins";
+import { enabledPlugins } from "@shared/app-plugins";
 
 interface DetailViewProps {
   section: Section;

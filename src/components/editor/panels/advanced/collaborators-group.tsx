@@ -51,7 +51,7 @@ export function buildCollaboratorsGroup({
   handleRemove,
 }: ReturnType<typeof useCollaborators>) {
   return (
-    <PanelGroup
+    <PanelGroup id="collaborators-group"
       key="collaborators"
       title={i18nextEditor.t("Collaborators")}
       summary={i18nextEditor.t("Share with viewers & editors")}

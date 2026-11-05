@@ -61,7 +61,16 @@ Single source of truth for app-mode plugins (Wave 1.1 of the 2026-10-31 quality 
 - <- server/shared/page-adapter.ts (imports, medium)
 - <- server/worker/services/reminder-plan.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
-- <- src/lib/public/app-plugins.ts (imports, medium)
+- <- src/components/editor/AddSectionDialog.tsx (imports, medium)
+- <- src/components/editor/EditorLayout.tsx (imports, medium)
+- <- src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
+- <- src/components/editor/panels/sections/DetailView.tsx (imports, medium)
+- <- src/components/editor/panels/sections/type-layout-group.tsx (imports, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+- <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
+- <- src/constants/section-types.ts (imports, medium)
+- <- src/lib/public/app-config.ts (imports, medium)
 - <- src/schemas/page.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -91,6 +100,9 @@ Single source of truth for app-mode plugins (Wave 1.1 of the 2026-10-31 quality 
 <!-- AUTO:BEGIN test-files -->
 - server/shared/__tests__/app-plugins.test.ts
 - server/worker/services/__tests__/reminder-plan.test.ts
+- src/components/editor/panels/advanced/__tests__/plugins-group.test.ts
+- src/lib/public/__tests__/app-config.characterization.test.ts
+- src/lib/public/__tests__/app-plugins.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 server/shared/__tests__/app-plugins.test.ts (levels, derived lists); the export/client characterization snapshots pin every gate's output.

@@ -20,3 +20,7 @@ local-exports/
 .claude/*
 !.claude/skills/
 !.claude/settings.json
+# Local agent scratch space (page_url harness inputs, reports); never committed
+.context/
+# Written by `npm run db:types`; nothing imports it
+src/types/database.generated.ts

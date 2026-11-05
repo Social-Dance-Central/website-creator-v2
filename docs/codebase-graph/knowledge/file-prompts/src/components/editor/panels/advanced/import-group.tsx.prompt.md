@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/import-group.tsx",
   "purpose": "Builds AdvancedPanel's Import PanelGroup (full-page JSON download/upload).",
   "confidence": "verified",
-  "reviewed_hash": "18a0fca5ebcb",
+  "reviewed_hash": "73448e326cd1",
   "symbols": {
     "buildImportGroup": {
       "purpose": "Builds AdvancedPanel's Import PanelGroup: full-page JSON download/upload controls.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/import-group.tsx" language="tsx" blast_radius="medium" current_hash="18a0fca5ebcb" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/import-group.tsx" language="tsx" blast_radius="medium" current_hash="73448e326cd1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

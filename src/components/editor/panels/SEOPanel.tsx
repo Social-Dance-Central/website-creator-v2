@@ -22,7 +22,7 @@ import { PanelList } from "@/components/editor/shared/PanelList";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { FaviconDimensionHint } from "./FaviconDimensionHint";
-import { Search, Share2, Bot, TrendingUp, AlertTriangle } from "lucide-react";
+import { Search, Share2, Bot, TrendingUp } from "lucide-react";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { SEOScorePanel } from "./seo/SEOScorePanel";
 import { isValidCanonicalUrl } from "@/lib/public/url-utils";
@@ -31,6 +31,7 @@ import { useTranslation } from "react-i18next";
 import type { Page, Translation } from "@/types";
 import type { UpdatePage } from "@/store";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
+import { PanelCallout } from "@/components/editor/shared/PanelCallout";
 
 interface SEOPanelProps {
   page: Page;
@@ -107,7 +108,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
 
   return (
     <PanelList scope="analytics" toolbar>
-      <PanelGroup
+      <PanelGroup id="seo-score-and-preview"
         title={t("SEO score & preview")}
         summary={t("{{score}} / 100", { score: seoScore })}
         icon={TrendingUp}
@@ -115,7 +116,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
         <SEOScorePanel page={page} />
       </PanelGroup>
 
-      <PanelGroup
+      <PanelGroup id="search-engine-optimization"
         title={t("Search engine optimization")}
         summary={t("{{count}} chars · {{status}}", {
           count: seoTitle.length,
@@ -180,13 +181,10 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
         </FieldRow>
 
         {!canonicalValid && (
-          <div className="flex items-start gap-2 rounded-chrome-sm border border-chrome-warn bg-chrome-warn-bg p-3 text-[length:var(--chrome-help-size)] text-chrome-warn">
-            <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-chrome-warn" />
-            <div>
-              {t("Canonical URL is recommended for sitemap and search-engine discovery.")}
-              <span className="block text-[10.5px] mt-1 opacity-80">{t("Example: https://yourdomain.com")}</span>
-            </div>
-          </div>
+          <PanelCallout>
+            {t("Canonical URL is recommended for sitemap and search-engine discovery.")}
+            <span className="mt-1 block opacity-80">{t("Example: https://yourdomain.com")}</span>
+          </PanelCallout>
         )}
 
         <FieldRow
@@ -212,7 +210,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
         </FieldRow>
       </PanelGroup>
 
-      <PanelGroup
+      <PanelGroup id="search-engine-crawling"
         title={t("Search engine crawling")}
         summary={`${page.robots_index !== false ? t("Index") : t("No-index")} · ${page.robots_follow !== false ? t("follow") : t("nofollow")}`}
         icon={Bot}
@@ -232,7 +230,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
         />
       </PanelGroup>
 
-      <PanelGroup
+      <PanelGroup id="social-media-sharing"
         title={t("Social media sharing")}
         summary={t("OG + Twitter")}
         icon={Share2}

@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, User } from "lucide-react";
 import { withAlpha } from "@/lib/colors";
-import type { BlogPost, EffectiveColors } from "@/types";
+import type { BlogPost } from "@/types";
 
 export interface BlogPostCardColors {
   text?: string;
@@ -244,6 +244,3 @@ export function BlogPostListCard({
     </Link>
   );
 }
-
-// Re-export EffectiveColors type alias used by consumers
-export type { EffectiveColors };

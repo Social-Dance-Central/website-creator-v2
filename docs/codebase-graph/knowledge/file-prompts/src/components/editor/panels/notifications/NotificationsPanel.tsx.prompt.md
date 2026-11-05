@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/notifications/NotificationsPanel.tsx",
   "purpose": "Render the app-mode Notifications tab: Notifications and QR code wristbands plugin header switches, festival sign-in, the QR address field, and wristband code lists (generate, CSV, print sheet, delete).",
   "confidence": "verified",
-  "reviewed_hash": "dc4fd2d48cd2",
+  "reviewed_hash": "3c0f08d7b891",
   "symbols": {
     "CodeLists": {
       "purpose": "Generate batches into wristband_codes and offer CSV / print sheet / delete per batch, with attached counts.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="dc4fd2d48cd2" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="3c0f08d7b891" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -80,6 +80,7 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 - -> src/components/editor/panels/notifications/Announcements.tsx::subscribersSummary (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx::useAnnouncements (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/editor/shared/PanelCallout.tsx::PanelCallout (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
@@ -93,6 +94,7 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 - -> src/components/ui/alert-dialog.tsx::AlertDialogTitle (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
+- -> src/hooks/editor/use-draft-field.ts::useDraftField (calls, medium)
 - -> src/lib/editor/wristband-print.ts::batchFileName (calls, medium)
 - -> src/lib/editor/wristband-print.ts::buildCodesCsv (calls, medium)
 - -> src/lib/editor/wristband-print.ts::buildPrintSheetHtml (calls, medium)
@@ -102,10 +104,8 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 - -> src/store/auth-store.ts (calls, medium)
 - -> server/shared/app-backend.ts (imports, medium)
 - -> server/shared/app-identity.ts (imports, medium)
-- -> src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
-- -> src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
-- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
-- …and 12 more — query the graph parts for the full list
+- -> server/shared/app-plugins.ts (imports, medium)
+- …and 16 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

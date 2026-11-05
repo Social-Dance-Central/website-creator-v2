@@ -46,7 +46,7 @@ import type {
   SaveHealth,
   StaleDraftRecovery,
 } from "@/store/editor-store.shared";
-import { enabledPlugins } from "@/lib/public/app-plugins";
+import { enabledPlugins } from "@shared/app-plugins";
 import type { Section, SectionType } from "@/types";
 import type { PageSummary } from "@/lib/supabase/queries";
 import { readStorageString, writeStorageString } from "@/lib/storage";

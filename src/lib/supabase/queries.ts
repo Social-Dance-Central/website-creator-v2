@@ -503,22 +503,6 @@ async function readPageGithubRepository(
   return persisted;
 }
 
-/** Persist the admin-only GitHub target with the caller's authenticated identity. */
-export async function setPageGithubRepository(pageId: string, repoName: string): Promise<void> {
-  const state: GithubRepositoryWriteState = {
-    desired: repoName,
-    persisted: "",
-    expectedPersisted: null,
-    initialized: false,
-    dirty: true,
-    recovered: false,
-    conflict: false,
-    inFlight: null,
-  };
-  await readPageGithubRepository(pageId, state);
-  await writePageGithubRepository(pageId, repoName, state.persisted);
-}
-
 /** Load the protected GitHub target outside the collaboration Y.Doc. */
 export async function getPageGithubRepository(
   userId: string,

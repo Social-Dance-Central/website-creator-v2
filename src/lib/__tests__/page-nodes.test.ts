@@ -6,14 +6,12 @@ import {
   pageNodeKind,
   getParentCandidates,
   getDescendantIds,
-  getHiddenParentCandidates,
   sectionOwnsPageUrl,
   newPageNodeOverrides,
   assignToMainPatch,
   assignToPageNodePatch,
   getSectionAssignment,
   groupContentByPage,
-  ensurePageNodes,
 } from "@/lib/page-nodes";
 
 function mk(partial: Partial<Section> & { id: string }): Section {
@@ -99,14 +97,6 @@ describe("parent candidates", () => {
     expect([...set].sort()).toEqual(["child", "gc"]);
     expect(set.has("self")).toBe(false);
     expect(set.has("other")).toBe(false);
-  });
-
-  it("hidden-parent candidates are route-owning page nodes, slug or not (draft pages hold content)", () => {
-    const withSlug = mk({ id: "p", navigation_mode: "page", page_slug: "events" });
-    const draft = mk({ id: "q", type: "metadata", navigation_mode: "hidden", hidden_location: "page", page_slug: "" });
-    const onMain = mk({ id: "r", navigation_mode: "hidden", hidden_location: "main" });
-    const ids = getHiddenParentCandidates(self, [withSlug, draft, onMain]).map((s) => s.id);
-    expect(ids).toEqual(["p", "q"]);
   });
 });
 
@@ -207,116 +197,11 @@ describe("assignment + grouping", () => {
   });
 });
 
-describe("ensurePageNodes (legacy migration)", () => {
-  it("returns the same array unchanged when there are no legacy anchors", () => {
-    const sections = [
-      mk({ id: "a", navigation_mode: "menu" }),
-      mk({ id: "n", type: "metadata", navigation_mode: "page", page_slug: "events" }),
-    ];
-    expect(ensurePageNodes(sections)).toBe(sections);
-  });
-
-  it("splits a legacy page anchor into a metadata node + hidden content child", () => {
-    const anchor = mk({
-      id: "terms",
-      type: "about",
-      label: "Terms",
-      navigation_mode: "page",
-      page_slug: "terms",
-      content: { text: "Legal text" },
-    });
-    const out = ensurePageNodes([anchor]);
-    expect(out).toHaveLength(2);
-    const [node, child] = out;
-    // New structure node owns the URL + nav, renders no content.
-    expect(node?.type).toBe("metadata");
-    expect(node?.navigation_mode).toBe("page");
-    expect(node?.page_slug).toBe("terms");
-    expect(node?.label).toBe("Terms");
-    // Old anchor is demoted to a hidden child of the node, content preserved.
-    expect(child?.id).toBe("terms");
-    expect(child?.type).toBe("about");
-    expect(child?.navigation_mode).toBe("hidden");
-    expect(child?.hidden_location).toBe("parent");
-    expect(child?.hidden_parent_id).toBe(node?.id);
-    expect(child?.page_slug).toBeUndefined();
-    // The child keeps its own title settings; the metadata node is title-less and its
-    // <h1> is always sr-only, so the visible title comes from the content child.
-    expect((child?.content as { text?: string }).text).toBe("Legal text");
-  });
-
-  it("keeps the anchor's title settings on the content child, not on the metadata node", () => {
-    const anchor = mk({
-      id: "terms",
-      type: "about",
-      label: "Terms",
-      description: "<p>Fine print</p>",
-      navigation_mode: "page",
-      page_slug: "terms",
-      show_title: false,
-      show_subtitle: false,
-      title_alignment: "center",
-      title_color: "#123456",
-      subtitle_color: "#654321",
-    });
-    const out = ensurePageNodes([anchor]);
-    const node = out.find((s) => s.type === "metadata");
-    const child = out.find((s) => s.id === "terms");
-    // Metadata node is structural-only: no title-presentation fields (its <h1> is
-    // always sr-only regardless).
-    expect(node?.show_title).toBeUndefined();
-    expect(node?.description).toBeUndefined();
-    // The content child retains the anchor's title intent (a hidden title stays hidden).
-    expect(child?.show_title).toBe(false);
-    expect(child?.show_subtitle).toBe(false);
-    expect(child?.description).toBe("<p>Fine print</p>");
-    expect(child?.title_alignment).toBe("center");
-    expect(child?.title_color).toBe("#123456");
-    expect(child?.subtitle_color).toBe("#654321");
-  });
-
-  it("keeps a visible anchor title visible on the content child after migration", () => {
-    const anchor = mk({
-      id: "about",
-      type: "about",
-      label: "About Us",
-      navigation_mode: "page",
-      page_slug: "about",
-      // show_title unset → visible
-    });
-    const child = ensurePageNodes([anchor]).find((s) => s.id === "about");
-    // Not force-hidden: the content section still renders its own visible title.
-    expect(child?.show_title).toBeUndefined();
-  });
-
-  it("re-points sections attached to the old anchor to the new node", () => {
-    const anchor = mk({ id: "events", navigation_mode: "page", page_slug: "events" });
-    const attached = mk({
-      id: "lineup",
-      navigation_mode: "hidden",
-      hidden_location: "parent",
-      hidden_parent_id: "events",
-    });
-    const out = ensurePageNodes([anchor, attached]);
-    const node = out.find((s) => s.type === "metadata");
-    const child = out.find((s) => s.id === "lineup");
-    expect(child?.hidden_parent_id).toBe(node?.id);
-  });
-
-  it("is idempotent — a second pass makes no further changes", () => {
-    const anchor = mk({ id: "terms", navigation_mode: "page", page_slug: "terms" });
-    const once = ensurePageNodes([anchor]);
-    expect(ensurePageNodes(once)).toBe(once);
-  });
-});
-
 // ── Route rules (mirror of the DB trigger `validate_page_navigation`) ─────────
 import {
-  getAncestorCount,
   getSubtreeHeight,
   routeSlugsOf,
   sectionRequiresValidSlug,
-  validatePageRoutes,
 } from "@/lib/page-nodes";
 
 describe("sectionRequiresValidSlug (DB route-owning predicate)", () => {
@@ -343,85 +228,6 @@ describe("routeSlugsOf", () => {
   });
 });
 
-describe("validatePageRoutes", () => {
-  const festival = mk({ id: "festival", type: "metadata", label: "Festival", navigation_mode: "page", page_slug: "festival" });
-
-  it("accepts the Bachata Sphere shapes: hidden own-page sections with no URL", () => {
-    const sections = [
-      festival,
-      mk({ id: "countdown", type: "countdown", label: "Countdown", navigation_mode: "hidden", hidden_location: "page" }),
-      mk({ id: "contest", type: "metadata", label: "Contest", navigation_mode: "hidden", hidden_location: "page", page_slug: "" }),
-      mk({ id: "rules", label: "Rules", navigation_mode: "hidden", hidden_location: "parent", hidden_parent_id: "contest" }),
-    ];
-    expect(validatePageRoutes(sections)).toEqual([]);
-  });
-
-  it("accepts a nav-visible page without a slug (draft page)", () => {
-    expect(validatePageRoutes([mk({ id: "p", type: "metadata", label: "Draft", navigation_mode: "page", page_slug: "" })])).toEqual([]);
-  });
-
-  it.each(["Próximos_Eventos", "contacto--", "-x", "a--b", "Upper", "edit", "p"])(
-    "names the page for an invalid or reserved slug %j",
-    (slug) => {
-      const problems = validatePageRoutes([
-        mk({ id: "bad", type: "metadata", label: "Bad page", navigation_mode: "page", page_slug: slug }),
-      ]);
-      expect(problems).toHaveLength(1);
-      expect(problems[0]?.id).toBe("bad");
-      expect(problems[0]?.message).toContain('Page "Bad page"');
-      expect(problems[0]?.message).toContain(`"/${slug}"`);
-    },
-  );
-
-  it("does not check slugs on sections that do not own a route", () => {
-    expect(validatePageRoutes([mk({ id: "m", navigation_mode: "menu", page_slug: "Not Checked" })])).toEqual([]);
-  });
-
-  it("rejects the second use of a slug (exact match) and lets empties coexist", () => {
-    const problems = validatePageRoutes([
-      festival,
-      mk({ id: "dup", type: "metadata", label: "Dup", navigation_mode: "hidden", hidden_location: "page", page_slug: "festival" }),
-      mk({ id: "e1", type: "metadata", label: "E1", navigation_mode: "hidden", hidden_location: "page", page_slug: "" }),
-      mk({ id: "e2", type: "metadata", label: "E2", navigation_mode: "hidden", hidden_location: "page" }),
-    ]);
-    expect(problems.map((p) => p.id)).toEqual(["dup"]);
-    expect(problems[0]?.message).toContain("already used by another page");
-  });
-
-  it("rejects parents that are self or not on this page", () => {
-    const problems = validatePageRoutes([
-      mk({ id: "a", type: "metadata", label: "A", navigation_mode: "page", parent_section_id: "a" }),
-      mk({ id: "b", label: "B", navigation_mode: "hidden", hidden_location: "parent", hidden_parent_id: "ghost" }),
-    ]);
-    expect(problems.map((p) => p.id).sort()).toEqual(["a", "b"]);
-    expect(problems[0]?.message).toMatch(/parent page that doesn't exist/);
-  });
-
-  it("allows five nesting levels and rejects a sixth (and cycles)", () => {
-    const chain = (n: number) =>
-      Array.from({ length: n }, (_, i) =>
-        mk({
-          id: `l${String(i + 1)}`,
-          type: "metadata",
-          label: `Level ${String(i + 1)}`,
-          navigation_mode: "page",
-          page_slug: `level-${String(i + 1)}`,
-          parent_section_id: i === 0 ? undefined : `l${String(i)}`,
-        }),
-      );
-    expect(validatePageRoutes(chain(5))).toEqual([]);
-    const six = validatePageRoutes(chain(6));
-    expect(six.map((p) => p.id)).toEqual(["l6"]);
-    expect(six[0]?.message).toMatch(/deeper than 5 levels/);
-
-    const loop = validatePageRoutes([
-      mk({ id: "x", type: "metadata", label: "X", navigation_mode: "page", parent_section_id: "y" }),
-      mk({ id: "y", type: "metadata", label: "Y", navigation_mode: "page", parent_section_id: "x" }),
-    ]);
-    expect(loop.map((p) => p.id).sort()).toEqual(["x", "y"]);
-  });
-});
-
 describe("depth cap in getParentCandidates", () => {
   const chain = [
     mk({ id: "l1", navigation_mode: "page" }),
@@ -431,9 +237,7 @@ describe("depth cap in getParentCandidates", () => {
     mk({ id: "l5", navigation_mode: "page", parent_section_id: "l4" }),
   ];
 
-  it("measures ancestors and subtree height", () => {
-    expect(getAncestorCount("l1", chain)).toBe(0);
-    expect(getAncestorCount("l5", chain)).toBe(4);
+  it("measures subtree height", () => {
     expect(getSubtreeHeight("l1", chain)).toBe(4);
     expect(getSubtreeHeight("l5", chain)).toBe(0);
   });

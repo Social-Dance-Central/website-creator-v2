@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/app-backend-group.tsx",
   "purpose": "Admin → App backend PanelGroup: festival Supabase setup steps, Copy setup SQL, public URL/anon key, browser VAPID keys, Check setup via the published app.",
   "confidence": "verified",
-  "reviewed_hash": "fd467a5358db",
+  "reviewed_hash": "0e04033b01cb",
   "symbols": {
     "advisoryMessage": {
       "purpose": "Translated guidance for one auth-settings advisory (anonymous per-IP limit, sign-in email abuse, sign-ups off).",
@@ -75,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="fd467a5358db" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="0e04033b01cb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -113,6 +113,7 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 - -> server/shared/app-backend.ts::parsePublishedAppUrl (calls, medium)
 - -> server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/editor/shared/PanelCallout.tsx::PanelCallout (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
@@ -127,6 +128,7 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 - -> src/components/ui/alert-dialog.tsx::AlertDialogTitle (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
+- -> src/hooks/editor/use-draft-field.ts::useDraftField (calls, medium)
 - -> src/lib/editor/app-backend-email.ts::signInCodeEmail (calls, medium)
 - -> src/lib/editor/app-backend-email.ts::signInSenderName (calls, medium)
 - -> src/lib/editor/app-backend-setup.ts::withFirstOrganizer (calls, medium)
@@ -138,15 +140,13 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 - -> server/shared/app-backend.ts (imports, medium)
 - -> server/shared/app-identity.ts (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/components/editor/shared/PanelCallout.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/alert-dialog.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
-- -> src/i18n/i18n.ts (imports, medium)
-- -> src/lib/editor/app-backend-email.ts (imports, medium)
-- -> src/lib/editor/app-backend-setup.ts (imports, medium)
-- …and 6 more — query the graph parts for the full list
+- …and 10 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

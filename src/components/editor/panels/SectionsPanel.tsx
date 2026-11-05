@@ -29,7 +29,7 @@ import { useSectionGroupToggle } from "./sections/use-section-group-toggle";
 import { useSectionsDnd } from "./sections/use-sections-dnd";
 import { useSectionListActions } from "./sections/use-section-list-actions";
 import { isPageNodeSection } from "@/lib/page-nodes";
-import { enabledPlugins } from "@/lib/public/app-plugins";
+import { enabledPlugins } from "@shared/app-plugins";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 interface SectionsPanelProps {

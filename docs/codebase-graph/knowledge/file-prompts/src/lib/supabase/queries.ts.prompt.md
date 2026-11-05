@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/queries.ts",
   "purpose": "Read and save pages, and safely stage protected GitHub repository changes with durable drafts and database compare-and-swap conflict detection.",
   "confidence": "verified",
-  "reviewed_hash": "a0a5f34bcba0",
+  "reviewed_hash": "89b2036298a6",
   "symbols": {
     "addCollaborator": {
       "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
@@ -68,10 +68,6 @@
       "purpose": "Upsert a blog post row keyed on the primary-key id conflict target (UNIQUE(page_id,slug) still guards duplicate slugs).",
       "confidence": "verified"
     },
-    "setPageGithubRepository": {
-      "purpose": "Persist github_repo_name through a narrowly-scoped authenticated admin RPC, translating authorization and collaboration-authority failures for the editor.",
-      "confidence": "verified"
-    },
     "transferPageOwnership": {
       "purpose": "Transfer page ownership by email via the admin-only transfer_page_ownership RPC.",
       "confidence": "verified"
@@ -83,7 +79,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="a0a5f34bcba0" review_status="verified">
+<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="89b2036298a6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -110,7 +106,6 @@
 - [fn] stagePageGithubRepository (exported) — Stage the protected setting synchronously and in browser storage so Publish or a later page load can recover keystrokes captured before blur. [docstring]
 - [fn] flushPageGithubRepository (exported) — Drain every staged repository change through the authenticated admin RPC. [docstring]
 - [fn] readPageGithubRepository — Refresh the persisted protected value while preserving a newer dirty draft. [docstring]
-- [fn] setPageGithubRepository (exported) — Persist github_repo_name through a narrowly-scoped authenticated admin RPC, translating authorization and collaboration-authority failures for the editor. [verified]
 - [fn] getPageGithubRepository (exported) — Load the protected GitHub target outside the collaboration Y.Doc. [docstring]
 - [fn] reloadPageGithubRepository (exported) — Re-read the server value after a failed blur, without erasing newer typing. [docstring]
 - [fn] revertPageGithubRepository (exported) — Explicitly discard a protected-setting draft and return the current server value. [docstring]
@@ -206,7 +201,7 @@ save_full_page_v2 requires a persisted expected revision and explicit deletion t
 - Non-blocking load (D4): `fetchPage` no longer stamps any blocking warning on the returned Page — the old `loadWarning`/`recoveryData` fields were removed from `pageSchema` entirely. A degraded/quarantined load is surfaced ONLY as transient UI state (`loadDiagnostics`, derived in `editor-store.ts`'s `setPage` from the quarantine markers); `savePage` does not refuse and autosave does not suppress on it. This replaces the pre-#393 behavior AND the interim `loadWarning`-blocks-saving fix — `loadWarning` had hard-locked editors (banner + save refusal + autosave off + silent Publish no-op) out of otherwise-fine pages; now data is never lost (quarantined, not dropped) so there is nothing left to block on.
 - `savePage` THROWS on failure and returns the new revision on success (A-27). It used to resolve `false`, which every caller dropped on the floor, so a failed explicit save was invisible. Callers surface `error.message`.
 - `savePage` translates SQLSTATE `55000` into a reload-required error: once an active `page_ydoc` exists, normalized legacy writers are rejected rather than allowed to race and later be overwritten.
-- `setPageGithubRepository` is intentionally authenticated and admin-only. It is the only collaboration-safe write path for that protected column; the service-role projection leaves it unchanged. Collaboration UI stages each keystroke in both an in-memory queue and localStorage keyed by authenticated user id plus page id. Blur and Publish drain the queue, successful persistence removes the durable draft, and failed or crash-interrupted values remain retryable without crossing account switches.
+- The GitHub target is a protected column written only through the authenticated `writePageGithubRepository` path (the unused one-shot `setPageGithubRepository` was removed); the service-role projection leaves it unchanged. Collaboration UI stages each keystroke in both an in-memory queue and localStorage keyed by authenticated user id plus page id. Blur and Publish drain the queue, successful persistence removes the durable draft, and failed or crash-interrupted values remain retryable without crossing account switches.
 - `getPageGithubRepository` reads the protected column separately for collaboration UI. It preserves a newer staged draft across a slower initial read; `reloadPageGithubRepository` reverts only the exact failed draft and never newer typing. A caller signal reaches both PostgREST reads and RPC writes; otherwise each query gets a default 15-second signal so an existing queue cannot remain pending forever. Do not copy either value into the shared Y.Doc.
 - `savePage` enforces the A-21 floor: if the in-memory page has sections but the serializer produced none, it throws BEFORE the RPC instead of sending a payload whose deletion tombstones would wipe every section row. Quarantined sections don't count toward `liveSectionCount` (they're intentionally excluded from serialization).
 - Enum-safety hold-out is now single-sourced: `save_full_page_v2` hard-casts each section's `type`/`layout`/`bg_type` to Postgres enums; a value outside those sets raises `22P02` and rolls back the WHOLE save. The enum-safety filter itself (`isEnumSafeDbSection`) moved into `@shared/save-full-page-payload` (`buildSaveFullPagePayload`) — the SAME function the server collab projection (`server/collab/projection.ts`) uses — so this file no longer defines or imports it directly; `savePage` just reads `payload.enumHeldOutSections` (for logging) off the builder's result. Both quarantined ids (from `page` AND `baseline`, for defense in depth) and enum-unsafe ids are collected into `payload.heldOutIds` by the shared builder, which is also subtracted from `p_deletions.sections` so a held-out section is never tombstoned — its server row survives untouched (tombstone-only semantics: absence from the payload ≠ deletion, only explicit `p_deletions` ids are removed).

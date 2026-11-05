@@ -17,8 +17,8 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/app-plugins.ts
 - src/components/editor/panels/advanced/plugins-group.tsx
-- src/lib/public/app-plugins.ts
 <!-- AUTO:END covers -->
 </covers>
 

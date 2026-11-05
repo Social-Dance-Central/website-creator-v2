@@ -78,11 +78,11 @@
 - <- src/components/editor/shared/MediaUpload.tsx::MediaUpload (calls, medium)
 - <- src/components/editor/shared/ObjectRow.tsx (calls, medium)
 - <- src/components/editor/shared/ObjectRow.tsx::ObjectRowMenuItem (calls, medium)
+- <- src/components/editor/shared/PanelCallout.tsx::PanelCallout (calls, medium)
 - <- src/components/editor/shared/PanelDivision.tsx::PanelDivision (calls, medium)
 - <- src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - <- src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
-- <- src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
-- …and 168 more — query the graph parts for the full list
+- …and 170 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

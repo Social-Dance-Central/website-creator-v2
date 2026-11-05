@@ -189,7 +189,7 @@ export interface AppBackendPublicConfig {
  * is dropped (""), never baked. Never returns a secret-shaped key.
  *
  * The ONE backend-config check: the export (pageData + server.js), the editor and the
- * published app's client (organizer-api.ts `appBackendFromPage`, which feeds
+ * published app's client (app-backend-public.ts `appBackendFromPage`, which feeds
  * resolveAppConfig and the attendee / organizer APIs) all call it. `allowLocalDev`
  * (the local Supabase CLI gateway) only outside production: a non-production worker,
  * and in the browser only a Vite dev build (`import.meta.env.DEV`).

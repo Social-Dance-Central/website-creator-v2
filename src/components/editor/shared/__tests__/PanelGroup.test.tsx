@@ -7,7 +7,7 @@ import { PanelGroup } from "../PanelGroup";
 describe("PanelGroup", () => {
   it("renders its summary in the collapsed header", () => {
     render(
-      <PanelGroup title="Colours" summary="21 fields · 3 overridden" open={false} onToggle={vi.fn()}>
+      <PanelGroup id="colours" title="Colours" summary="21 fields · 3 overridden" open={false} onToggle={vi.fn()}>
         <div>body</div>
       </PanelGroup>,
     );
@@ -16,13 +16,13 @@ describe("PanelGroup", () => {
 
   it("omits the body when closed and shows it when open", () => {
     const { rerender } = render(
-      <PanelGroup title="Colours" summary="21 fields" open={false} onToggle={vi.fn()}>
+      <PanelGroup id="colours" title="Colours" summary="21 fields" open={false} onToggle={vi.fn()}>
         <div>the body</div>
       </PanelGroup>,
     );
     expect(screen.queryByText("the body")).not.toBeInTheDocument();
     rerender(
-      <PanelGroup title="Colours" summary="21 fields" open onToggle={vi.fn()}>
+      <PanelGroup id="colours" title="Colours" summary="21 fields" open onToggle={vi.fn()}>
         <div>the body</div>
       </PanelGroup>,
     );
@@ -34,7 +34,7 @@ describe("PanelGroup", () => {
     function Harness() {
       const [open, setOpen] = useState(false);
       return (
-        <PanelGroup title="Colours" summary="21 fields" open={open} onToggle={() => { setOpen((o) => !o); }}>
+        <PanelGroup id="colours" title="Colours" summary="21 fields" open={open} onToggle={() => { setOpen((o) => !o); }}>
           <div>body</div>
         </PanelGroup>
       );
@@ -52,6 +52,7 @@ describe("PanelGroup", () => {
     const onChange = vi.fn();
     render(
       <PanelGroup
+        id="colours"
         title="Language Switcher"
         summary="Flags · floating"
         open={false}
@@ -68,7 +69,7 @@ describe("PanelGroup", () => {
 
   it("renders the danger left border for the danger tone", () => {
     const { container } = render(
-      <PanelGroup title="Colour maintenance" summary="Care" tone="danger" open={false} onToggle={vi.fn()}>
+      <PanelGroup id="colour-maintenance" title="Colour maintenance" summary="Care" tone="danger" open={false} onToggle={vi.fn()}>
         <div>body</div>
       </PanelGroup>,
     );
@@ -79,6 +80,7 @@ describe("PanelGroup", () => {
   it("disables (but does not hide) the body when a header toggle is off", () => {
     render(
       <PanelGroup
+        id="colours"
         title="Language Switcher"
         summary="Off"
         open
