@@ -12,7 +12,7 @@
   {
     "advisory": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
     "package": "minimatch",
-    "range": "<11.0.1",
+    "range": ">=7.0.0 <11.0.1",
     "directory": ".",
     "severity": "moderate",
     "expires": "2027-01-31T00:00:00Z",
@@ -22,7 +22,7 @@
   {
     "advisory": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
     "package": "minimatch",
-    "range": "<11.0.1",
+    "range": ">=7.0.0 <11.0.1",
     "directory": "server/worker/export-package",
     "severity": "moderate",
     "expires": "2027-01-31T00:00:00Z",
