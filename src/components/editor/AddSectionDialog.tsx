@@ -19,7 +19,7 @@ import { sectionTypesByCategory } from "@/constants/section-types";
 import { getSectionTypeIcon } from "@/components/editor/panels/sectionTypeIcon";
 import { getSectionTileClass } from "@/components/editor/panels/sectionVisual";
 import { cn } from "@/lib/utils";
-import type { AppPluginId } from "@/lib/public/app-plugins";
+import type { AppPluginId } from "@shared/app-plugins";
 import type { SectionType } from "@/types";
 
 export function AddSectionDialog({

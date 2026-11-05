@@ -13,7 +13,7 @@ import { NavigationAssign, navSummary } from "./NavigationAssign";
 
 export function buildNavigationGroup(section: Section, page: Page, storeApi: EditorStoreApi) {
   return (
-    <PanelGroup key="navigation" title={i18nextEditor.t("Navigation")} summary={navSummary(section, page)}>
+    <PanelGroup id="navigation-group" key="navigation" title={i18nextEditor.t("Navigation")} summary={navSummary(section, page)}>
       <NavigationAssign section={section} page={page} storeApi={storeApi} />
     </PanelGroup>
   );

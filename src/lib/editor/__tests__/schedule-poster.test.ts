@@ -2,15 +2,15 @@ import { describe, expect, it } from "vitest";
 import { toSchedule } from "@/lib/public/schedule";
 import type { CanvasOp, CanvasTheme, MeasureText } from "@/lib/public/schedule-canvas";
 import { parsePosterLayout } from "../poster-layout";
+import { layoutDayPoster } from "../schedule-poster/fit";
 import {
   MIN_SCALE,
   POSTER_SIZES,
   dayItems,
-  layoutDayPoster,
   posterDate,
   type PosterFormat,
   type PosterInput,
-} from "../schedule-poster";
+} from "../schedule-poster/model";
 import { geometry } from "../schedule-poster/paint";
 
 /** 0.5em per character: deterministic stand-in for canvas measureText. */

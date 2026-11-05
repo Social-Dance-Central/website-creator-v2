@@ -24,7 +24,7 @@ export function buildCardBackgroundGroup({
   upSection: (updates: Partial<Omit<Section, "type" | "id">>) => void;
 }) {
   return (
-    <PanelGroup key="card-background" title={i18nextEditor.t("Card background")} summary={cardBackgroundSummary(section)}>
+    <PanelGroup id="card-background-group" key="card-background" title={i18nextEditor.t("Card background")} summary={cardBackgroundSummary(section)}>
       <CardBackgroundEditor
         hideHeading
         backgroundType={section.card_background_type ?? "default"}

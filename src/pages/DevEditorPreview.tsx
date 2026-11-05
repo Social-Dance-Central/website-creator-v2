@@ -91,7 +91,7 @@ export default function DevEditorPreview() {
       useChromeThemeStore.getState().setChromeTheme(chromeTheme);
     }
     // Optional `?open=<scope>:<groupId>` pre-opens a PanelList group (for the
-    // visual-review screenshot pass), e.g. ?open=personalise:Main hero section.
+    // visual-review screenshot pass), e.g. ?open=personalise:main-hero-section.
     const open = params.get("open");
     if (open) {
       const idx = open.indexOf(":");

@@ -45,7 +45,7 @@ const sharedImportPatterns = (modules, extra = "") => [
 const EDITOR_SHARED_MODULES = [
   "app-backend", "app-identity", "app-plugins", "color-tokens", "css-color", "html-escape", "image-variants",
   "page-adapter", "page-normalization", "page-ydoc", "plain-text", "save-full-page-payload", "section-enums",
-  "session-reminders",
+  "session-reminders", "uuid",
 ];
 // Public/exported zone: EXACTLY the shared modules the export ships
 // (EXPORT_MANIFEST.sharedRegistryFiles, server/worker/config/export-manifest.ts). A
@@ -54,7 +54,7 @@ const EDITOR_SHARED_MODULES = [
 // server/worker/config/__tests__/export-shared-allowlist.test.ts — change both together.
 const EXPORT_SHARED_MODULES = [
   "app-backend", "app-identity", "app-plugins", "color-tokens", "css-color", "html-escape", "image-variants",
-  "plain-text", "session-reminders",
+  "plain-text", "session-reminders", "uuid",
 ];
 const SHARED_IMPORT_PATTERNS = sharedImportPatterns(EDITOR_SHARED_MODULES);
 const PUBLIC_SHARED_IMPORT_PATTERNS = sharedImportPatterns(

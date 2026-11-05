@@ -24,7 +24,7 @@ export function buildGithubGroup(
   revertRepository?: () => void,
 ) {
   return (
-    <PanelGroup
+    <PanelGroup id="github-group"
       key="github"
       title={i18nextEditor.t("GitHub")}
       summary={githubSummary(page)}

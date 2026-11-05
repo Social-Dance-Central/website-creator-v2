@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/github-group.tsx",
   "purpose": "Build the GitHub repository field with existence status plus visible Retry/Revert controls for protected-setting failures and conflicts.",
   "confidence": "verified",
-  "reviewed_hash": "413b32e1280a",
+  "reviewed_hash": "6814fb91af84",
   "symbols": {
     "buildGithubGroup": {
       "purpose": "Builds AdvancedPanel's GitHub PanelGroup: repository name field + existence-check badge.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/github-group.tsx" language="tsx" blast_radius="medium" current_hash="413b32e1280a" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/github-group.tsx" language="tsx" blast_radius="medium" current_hash="6814fb91af84" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

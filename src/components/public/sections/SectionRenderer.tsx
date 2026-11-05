@@ -48,7 +48,7 @@ import { scheduleFromContent, scheduleFromSections, toSessionListItems } from "@
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { resolveAppConfig } from "@/lib/public/app-config";
 import { SECTION_TYPE, sectionTypeRenders } from "@/constants/section-types";
-import { enabledPlugins } from "@/lib/public/app-plugins";
+import { enabledPlugins } from "@shared/app-plugins";
 import { pageMenuParentId } from "@/components/public/navigation/build-nav-items";
 import {
   AboutSection,

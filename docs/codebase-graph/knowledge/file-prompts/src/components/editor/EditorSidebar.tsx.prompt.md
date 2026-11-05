@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorSidebar.tsx",
   "purpose": "Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer links + footer information), Pages, Sections, Blog, Design, Analytics, Settings, and admin-only Advanced panels.",
   "confidence": "verified",
-  "reviewed_hash": "70682c30b9ea",
+  "reviewed_hash": "63ae6e069554",
   "symbols": {
     "ctaSummary": {
       "purpose": "Count enabled hero, footer and floating CTA placements for the sidebar summary.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" blast_radius="medium" current_hash="70682c30b9ea" review_status="verified">
+<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" blast_radius="medium" current_hash="63ae6e069554" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

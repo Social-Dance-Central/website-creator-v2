@@ -6,7 +6,7 @@
   "path": "src/components/editor/AddSectionDialog.tsx",
   "purpose": "Render a grouped section-type picker dialog used by both the sidebar and the preview's inter-section '+' gaps.",
   "confidence": "verified",
-  "reviewed_hash": "46bd3c538206",
+  "reviewed_hash": "ad28564151a0",
   "symbols": {
     "AddSectionDialog": {
       "purpose": "Dialog component listing all section types from SECTION_TYPES_BY_CATEGORY; calls onAdd(type) and closes on selection.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/AddSectionDialog.tsx" language="tsx" blast_radius="medium" current_hash="46bd3c538206" review_status="verified">
+<file_context path="src/components/editor/AddSectionDialog.tsx" language="tsx" blast_radius="medium" current_hash="ad28564151a0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,12 +43,12 @@
 - -> src/components/ui/dialog.tsx::DialogTitle (calls, medium)
 - -> src/constants/section-types.ts::sectionTypesByCategory (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
+- -> server/shared/app-plugins.ts (imports, medium)
 - -> src/components/editor/panels/sectionTypeIcon.ts (imports, medium)
 - -> src/components/editor/panels/sectionVisual.ts (imports, medium)
 - -> src/components/editor/shared/ChromeSearchField.tsx (imports, medium)
 - -> src/components/ui/dialog.tsx (imports, medium)
 - -> src/constants/section-types.ts (imports, medium)
-- -> src/lib/public/app-plugins.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

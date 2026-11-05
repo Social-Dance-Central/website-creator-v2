@@ -41,7 +41,7 @@ export function buildPageSettingsGroup({
 }) {
   const t = i18nextEditor.t.bind(i18nextEditor);
   return (
-    <PanelGroup key="page-settings" title={t("Page settings")} summary={pageSettingsSummary(node)}>
+    <PanelGroup id="page-settings-group" key="page-settings" title={t("Page settings")} summary={pageSettingsSummary(node)}>
       {kind === "hidden" && (
         <PanelNote className="rounded-chrome-sm bg-chrome-surface-3 px-2.5 py-2">
           {t("A hidden page isn’t shown in the navigation — it’s only reachable by its own direct URL below.")}

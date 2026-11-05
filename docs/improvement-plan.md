@@ -1,4 +1,10 @@
-# Current improvement backlog
+# Improvement backlog (frozen 2026-09-10 snapshot)
+
+> **Status (2026-11-02):** this file is a frozen snapshot, kept because task IDs (A-/B-/C-/D-/KG-/T-)
+> are cited from code comments, graph prompts and audit reports. It is **not** re-reconciled: rows that
+> are not marked here may be done, superseded or still open. Current findings and their order live in the
+> dated audit reports under [`history/`](history/) (latest: `2026-11-02-reaudit.md`). New work should be
+> tracked there and in PRs, not by adding rows here.
 
 Reconciled against the merged source on 2026-09-10. This file tracks remaining work; completed
 implementation belongs in Git history. The [production audit](history/2026-09-production-readiness-audit.md)
@@ -35,13 +41,13 @@ against source and removed from the tables below.
 - **C4** — `SectionsPanel.tsx`, `PagesPanel.tsx` and `AdvancedPanel.tsx` were split into
   `panels/sections/`, `panels/pages/` and `panels/advanced/` responsibility modules. Landed in #412.
 - **T5** — `src/types/index.ts` is now a re-export barrel over `section.ts`, `page.ts`, `common.ts`,
-  `style.ts` and `section-content.ts`; existing `@/types` imports are unaffected. Landed in #413.
+  `style.ts` (and, until 2026-11, `section-content.ts`, whose unused aliases were removed); existing `@/types` imports are unaffected. Landed in #413.
 
 ## Priority 1 — operational and runtime follow-ups
 
 | ID | Confirmed remaining work | Evidence and acceptance criteria |
 |---|---|---|
-| A-13 | Retire the temporary dependency exceptions. | `scripts/audit-security.mjs` already gates both manifests at moderate severity. `docs/security-audit-exceptions.json` permits specific OpenTelemetry and Tiptap advisories until 2026-10-09. Upgrade the affected dependency families, verify instrumentation and rich-text compatibility, remove the exceptions, and pass `npm run audit:security`. |
+| A-13 | Retire the temporary dependency exceptions. | `scripts/audit-security.mjs` already gates both manifests at moderate severity. The OpenTelemetry and Tiptap exceptions this row named are gone (2026-10). `docs/security-audit-exceptions.json` now holds three entries (glob and minimatch, via `@sentry/bundler-plugins` and the dev tooling) that expire 2027-01-31; re-check for bumped dependents before then and remove them. |
 | A-24 / deep/C7 | Verify active-job overlap and stale-job recovery. | `server/shared/queue-policy.ts` has retries, dead letters, expiry and queued push deduplication; its `short` policy only prevents duplicate queued jobs. Prove a slow/expired push cannot race a replacement for the same export, add recovery for stale application job rows, and exercise concurrent and expired-job scenarios against pg-boss. `started_at`/`completed_at` already exist. |
 
 ### Deployment checks requiring operator evidence

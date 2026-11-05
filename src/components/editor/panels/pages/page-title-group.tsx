@@ -33,7 +33,7 @@ export function buildPageTitleGroup({ page, content, updateContent, subtitle, on
   const app = resolveAppConfig(page);
   const shown = showsPageTitle(app, content);
   return (
-    <PanelGroup
+    <PanelGroup id="page-title-group"
       key="page-title"
       title={t("Page title")}
       summary={shown ? (subtitle ? t("Title + subtitle") : t("Title")) : t("Hidden")}

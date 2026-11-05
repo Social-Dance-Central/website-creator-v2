@@ -6,7 +6,7 @@
   "path": "server/worker/index.ts",
   "purpose": "Run worker queues with retry propagation, dead-letter reporting, and media authorization rechecks.",
   "confidence": "verified",
-  "reviewed_hash": "7f46b665fc06",
+  "reviewed_hash": "42893fbed681",
   "symbols": {
     "job:generate-export": {
       "purpose": "Run generate-export inline (generation + GitHub push in one job, no queued hand-off) at a 1s poll interval; acknowledge permanent failures and rethrow retryable ones.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/index.ts" language="ts" blast_radius="high" current_hash="7f46b665fc06" review_status="verified">
+<file_context path="server/worker/index.ts" language="ts" blast_radius="high" current_hash="42893fbed681" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,6 +62,7 @@
 - -> server/shared/queue-policy.ts::deadLetterQueueRowPolicy (calls, medium)
 - -> server/shared/queue-policy.ts::jobInserts (calls, medium)
 - -> server/shared/queue-policy.ts::queueRowPolicy (calls, medium)
+- -> server/shared/soft-deadline.ts::softDeadline (calls, medium)
 - -> server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
 - -> server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
 - -> server/worker/jobs/push-to-github.ts::handlePushToGitHub (calls, medium)
@@ -73,6 +74,7 @@
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/pg-boss-lifecycle.ts (imports, medium)
 - -> server/shared/queue-policy.ts (imports, medium)
+- -> server/shared/soft-deadline.ts (imports, medium)
 - -> server/worker/instrument.ts (imports, medium)
 - -> server/worker/jobs/generate-export.ts (imports, medium)
 - -> server/worker/jobs/generate-image-variants.ts (imports, medium)

@@ -82,7 +82,7 @@
 - <- src/components/editor/section-editors/CountdownEditor.tsx::CountdownEditor (calls, medium)
 - <- src/components/editor/section-editors/DetailsEditor.tsx::DetailsEditor (calls, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
-- …and 90 more — query the graph parts for the full list
+- …and 87 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

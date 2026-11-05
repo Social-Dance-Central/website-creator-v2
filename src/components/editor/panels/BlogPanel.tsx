@@ -270,7 +270,7 @@ function BlogPostDetail({
 
       <div className="mt-3 px-1 pb-6">
         <PanelList scope="blog-detail">
-          <PanelGroup title={t("Post")} summary={postSummary} icon={FileText}>
+          <PanelGroup id="post" title={t("Post")} summary={postSummary} icon={FileText}>
             <div>
               <PanelFieldLabel>{t("Title")}</PanelFieldLabel>
               <Input
@@ -310,7 +310,7 @@ function BlogPostDetail({
             </div>
           </PanelGroup>
 
-          <PanelGroup title={t("Featured image")} summary={imageSummary} icon={ImageIcon}>
+          <PanelGroup id="featured-image" title={t("Featured image")} summary={imageSummary} icon={ImageIcon}>
             <ImageUpload
               label={t("Featured image")}
               value={form.featured_image ?? ""}
@@ -328,7 +328,7 @@ function BlogPostDetail({
             </div>
           </PanelGroup>
 
-          <PanelGroup title={t("Meta")} summary={metaSummary} icon={Tags}>
+          <PanelGroup id="meta" title={t("Meta")} summary={metaSummary} icon={Tags}>
             <div>
               <PanelFieldLabel>{t("Author")}</PanelFieldLabel>
               <Input
@@ -349,7 +349,7 @@ function BlogPostDetail({
             </div>
           </PanelGroup>
 
-          <PanelGroup
+          <PanelGroup id="call-to-action"
             title={t("Call to action")}
             summary={ctaSummary}
             icon={MousePointerClick}
@@ -384,7 +384,7 @@ function BlogPostDetail({
             </div>
           </PanelGroup>
 
-          <PanelGroup title={t("SEO")} summary={seoSummary} icon={Search}>
+          <PanelGroup id="seo" title={t("SEO")} summary={seoSummary} icon={Search}>
             <div>
               <PanelFieldLabel>{t("SEO title")}</PanelFieldLabel>
               <Input

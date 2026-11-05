@@ -5,8 +5,7 @@
 
 import { useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { pluralize } from "@/lib/editor/format";
-import { formatDistanceToNow } from "date-fns";
+import { pluralize, relativeTime } from "@/lib/editor/format";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -72,9 +71,7 @@ export function BackupRecoveryDialog({
 
   if (!backup) return null;
 
-  const timeAgo = formatDistanceToNow(new Date(backup.timestamp), {
-    addSuffix: true,
-  });
+  const timeAgo = relativeTime(new Date(backup.timestamp));
 
   return (
     <AlertDialog open={open}>

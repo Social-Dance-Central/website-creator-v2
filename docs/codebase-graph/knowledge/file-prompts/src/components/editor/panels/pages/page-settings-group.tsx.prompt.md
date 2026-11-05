@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/page-settings-group.tsx",
   "purpose": "Builds PageDetail's Page settings PanelGroup (slug, parent, hide-nav/footer toggles).",
   "confidence": "verified",
-  "reviewed_hash": "442f983b12e0",
+  "reviewed_hash": "a9d7d63672a8",
   "symbols": {
     "buildPageSettingsGroup": {
       "purpose": "Builds PageDetail's Page settings PanelGroup: slug, parent select, hide-nav/footer toggles.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/page-settings-group.tsx" language="tsx" blast_radius="medium" current_hash="442f983b12e0" review_status="verified">
+<file_context path="src/components/editor/panels/pages/page-settings-group.tsx" language="tsx" blast_radius="medium" current_hash="a9d7d63672a8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

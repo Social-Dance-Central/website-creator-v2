@@ -167,13 +167,15 @@ components should follow this split.
 
 | To build… | Use | Rules |
 |---|---|---|
-| A collapsible settings group | **`PanelGroup`** | `summary` is **required** (never empty); a `PanelGroup` may never contain a `PanelGroup`; no bordered box or heading inside its body — sub-divide with `PanelEyebrow`. |
+| A collapsible settings group | **`PanelGroup`** | `id` is **required** and stable (kebab-case English, never the translated title, so the persisted open state survives a language change); `summary` is **required** (never empty); a `PanelGroup` may never contain a `PanelGroup`; no bordered box or heading inside its body — sub-divide with `PanelEyebrow`. |
+| A helper / status line in a panel body | **`PanelNote`** | the one `--chrome-help-size` text style; tones `muted` / `strong` / `danger`. No hand-rolled `<p className="text-[11px] text-chrome-ink-3">`. |
+| A boxed warning / alert / notice | **`PanelCallout`** | tones `warn` / `danger` / `info`, optional icon and bold `lead`; pass `role="alert"` only when it appears in response to an action. No hand-rolled `border-chrome-warn bg-chrome-warn-bg` boxes. Both guarded by `panel-note-guard.test.ts`. |
 | A list of groups (one-open-at-a-time) | **`PanelList`** | owns single-open + filter state, persisted at `editor:panel:<scope>:*`. |
 | Collapsible sub-groups **inside** a `PanelGroup` body (multi-open) | **`PanelDivision`** | flat hairline-divided groups, no card/summary; each owns its own state (`defaultOpen`, or `open`/`onToggle`). The one sanctioned multi-open exception (panel-system §2.1) — use only for in-body sub-grouping (e.g. Hero / Enhanced-Gallery editors), never as a top-level list. Replaced `ui/accordion` in the editor. |
 | A master-list row (page/section/blog) | **`ObjectRow`** | selection = border + ring (never a fill); hidden objects keep full contrast + an `OFF` badge (no `opacity-60`). `levelColor={{bg,ink}}` colour-codes the 26px tile by nesting depth (Pages tree only). |
 | An empty-state block | **`EmptyState`** (in `PanelSection.tsx`) | glyph + title + description + action. |
 | The editing-language chip | **`EditorLanguageChip`** | replaced the old "Editing in…" banner. |
-| Section navigation mode | **`NavigationModeSelector`** | — |
+| Section navigation (which page, in menu or hidden) | **`NavigationAssign`** (`panels/sections/`) | — |
 
 Derived group **summaries** live in `src/lib/editor/panel-summaries.ts` (never store them); shared
 editor-only helpers live in `src/lib/editor/` (`color-presets.ts`, `history.ts`).

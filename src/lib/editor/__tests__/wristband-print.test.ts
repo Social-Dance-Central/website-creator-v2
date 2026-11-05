@@ -38,6 +38,8 @@ describe("CSV for the printer", () => {
   it("names files after the batch", () => {
     expect(batchFileName("Batch 1 — VIP", "csv")).toBe("batch-1-vip.csv");
     expect(batchFileName("***", "html")).toBe("wristbands.html");
+    // Accents fold to their base letter (the same rule as every other generated file name).
+    expect(batchFileName("Día de Camí", "csv")).toBe("dia-de-cami.csv");
   });
 });
 

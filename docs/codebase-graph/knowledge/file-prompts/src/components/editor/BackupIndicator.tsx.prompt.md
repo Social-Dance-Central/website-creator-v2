@@ -6,14 +6,10 @@
   "path": "src/components/editor/BackupIndicator.tsx",
   "purpose": "Display a Cloud/CloudOff icon with relative-time label in the editor toolbar showing local backup status.",
   "confidence": "verified",
-  "reviewed_hash": "9eaef9b22e9f",
+  "reviewed_hash": "fad104c4c9fa",
   "symbols": {
     "BackupIndicator": {
       "purpose": "Toolbar widget: shows green Cloud when lastBackupTime is set, refreshes label every 30 s via setInterval, renders tooltip with storage hint.",
-      "confidence": "verified"
-    },
-    "relativeTime": {
-      "purpose": "Converts a Date to a human-readable relative string (just now / Xm ago / Xh ago / Xd ago) without date-fns.",
       "confidence": "verified"
     }
   },
@@ -30,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/BackupIndicator.tsx" language="tsx" blast_radius="medium" current_hash="9eaef9b22e9f" review_status="verified">
+<file_context path="src/components/editor/BackupIndicator.tsx" language="tsx" blast_radius="medium" current_hash="fad104c4c9fa" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,7 +35,6 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] relativeTime — Converts a Date to a human-readable relative string (just now / Xm ago / Xh ago / Xd ago) without date-fns. [verified]
 - [fn] BackupIndicator (exported) — Toolbar widget: shows green Cloud when lastBackupTime is set, refreshes label every 30 s via setInterval, renders tooltip with storage hint. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -50,9 +45,10 @@
 - -> src/components/ui/tooltip.tsx::TooltipContent (calls, medium)
 - -> src/components/ui/tooltip.tsx::TooltipProvider (calls, medium)
 - -> src/components/ui/tooltip.tsx::TooltipTrigger (calls, medium)
+- -> src/lib/editor/format.ts::relativeTime (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/ui/tooltip.tsx (imports, medium)
-- -> src/i18n/i18n.ts (imports, medium)
+- -> src/lib/editor/format.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -75,7 +71,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - The 30-second refresh interval is only active when lastBackupTime is non-null; no interval leaks when there is no backup.
-- relativeTime has no dependency on date-fns; thresholds are: <45 s → "just now", <60 min → "Xm ago", <24 h → "Xh ago", else "Xd ago".
+- The label comes from the shared `relativeTime` (src/lib/editor/format.ts), also used by BackupRecoveryDialog; thresholds are: <45 s → "just now", <60 min → "Xm ago", <24 h → "Xh ago", else "Xd ago".
 - Component is purely display-only: it receives lastBackupTime as a prop (from useAutoBackup via EditorLayout/EditorToolbar) and does not read localStorage directly.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

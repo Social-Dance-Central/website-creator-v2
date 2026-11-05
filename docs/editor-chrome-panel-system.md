@@ -582,7 +582,7 @@ As built:
 | `Content` (default open) | e.g. `6 images` | `SectionEditorRegistry` **flat** — no bordered wrapper or `<h4>Content</h4>` (`content-group.tsx`) |
 | `Type & layout` | `sectionTypeSummary` | the grouped type `Select` (category `SelectLabel` + per-type icon) and the layout `Select` gated by `getAllowedLayouts`; `Borderless` switch for card layouts; the type-change `AlertDialog` (`type-layout-group.tsx`) |
 | `Title & subtitle` | `H2 · left` | title `Input`; colour + heading level + alignment + show/hide collapsed into one "Title style" `Popover`; the "supports **bold**, *italic*, [link](url)" hint is the input's placeholder + a `Tooltip`; then the subtitle `RichTextEditor` (`title-subtitle-group.tsx`) |
-| `Navigation` | `In menu` / `Submenu` / `Hidden` | `NavigationModeSelector`, without its own "Navigation" heading (`navigation-group.tsx`) |
+| `Navigation` | `In menu` / `Submenu` / `Hidden` | `NavigationAssign` (`panels/sections/NavigationAssign.tsx`): which page the section renders on and whether it appears in the menu (`navigation-group.tsx`) |
 | `Card background` | `Default` / `Gradient` / `Image` | `SectionBackgroundEditor` flat, no bordered wrapper or `<h4>Background</h4>` (`background-group.tsx`, `card-background-group.tsx`) |
 
 3. The language chip inside the content group is real state, restyled with `chrome-accent-bg`

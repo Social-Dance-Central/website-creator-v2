@@ -6,7 +6,7 @@
   "path": "src/types/index.ts",
   "purpose": "The @/types barrel: re-exports every application TypeScript type from the domain modules in src/types/ (section.ts, page.ts, common.ts, style.ts, section-content.ts) via `export type *`, so the ~250 existing `@/types` importers keep a single stable import path. Contains zero type definitions of its own and zero runtime values.",
   "confidence": "verified",
-  "reviewed_hash": "29afbb585e54",
+  "reviewed_hash": "51955ef2ec66",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/types/index.ts" language="ts" blast_radius="high" current_hash="29afbb585e54" review_status="verified">
+<file_context path="src/types/index.ts" language="ts" blast_radius="high" current_hash="51955ef2ec66" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -31,7 +31,6 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/types/common.ts (imports, medium)
 - -> src/types/page.ts (imports, medium)
-- -> src/types/section-content.ts (imports, medium)
 - -> src/types/section.ts (imports, medium)
 - -> src/types/style.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -80,7 +79,7 @@
 - <- src/components/editor/panels/pages/sections-on-page-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/SortablePageRow.tsx (imports, medium)
 - <- src/components/editor/panels/pages/use-page-actions.ts (imports, medium)
-- …and 144 more — query the graph parts for the full list
+- …and 143 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -162,7 +161,6 @@
 - src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx
 - src/components/editor/panels/settings/__tests__/app-settings-groups.test.tsx
 - src/components/editor/section-editors/__tests__/GalleryUploadTile.test.tsx
-- src/components/editor/shared/__tests__/NavigationModeSelector.test.tsx
 - src/components/public/__tests__/BottomCTA.test.tsx
 - src/components/public/__tests__/CardGridRow.test.tsx
 - src/components/public/__tests__/FooterSection.test.tsx

@@ -16,6 +16,7 @@
  */
 
 import { BOOKMARK_KEY_RE, BOOKMARK_SYNC_MAX } from "@shared/session-reminders";
+import { isUuid } from "@shared/uuid";
 import {
   BACKEND_TIMEOUT_MS,
   classifyRefreshAnswer,
@@ -108,7 +109,6 @@ export interface PublishedAnnouncement {
   body: string | null;
 }
 
-const ANNOUNCEMENT_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * One PUBLISHED announcement by id, read with the public anon key and no session
@@ -120,7 +120,7 @@ export async function fetchPublishedAnnouncement(
   id: string,
   deps: Pick<Deps, "fetch"> = {},
 ): Promise<PublishedAnnouncement | null> {
-  if (!ANNOUNCEMENT_ID_RE.test(id)) return null;
+  if (!isUuid(id)) return null;
   const doFetch = deps.fetch ?? defaultFetch;
   const timeout = timeoutSignal(BACKEND_TIMEOUT_MS);
   try {

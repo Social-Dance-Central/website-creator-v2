@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SectionsPanel.tsx",
   "purpose": "The Sections tab: a master -> detail editor over content sections, assembling hooks + views from ./sections/* (store mirror, selection sync, group toggling, drag-and-drop, detail view).",
   "confidence": "verified",
-  "reviewed_hash": "3ea709d4cd3f",
+  "reviewed_hash": "bdc1c6d0e047",
   "symbols": {
     "SectionsPanel": {
       "purpose": "Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" blast_radius="medium" current_hash="3ea709d4cd3f" review_status="verified">
+<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" blast_radius="medium" current_hash="bdc1c6d0e047" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,6 +47,7 @@ Known high-cognitive-load file. `SortableSectionRow` owns most per-section editi
 - -> src/components/editor/panels/sections/use-sections-list.ts::useSectionsList (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/lib/page-nodes.ts::isPageNodeSection (calls, medium)
+- -> server/shared/app-plugins.ts (imports, medium)
 - -> src/components/editor/AddSectionDialog.tsx (imports, medium)
 - -> src/components/editor/panels/sections/DetailView.tsx (imports, medium)
 - -> src/components/editor/panels/sections/SectionGroupList.tsx (imports, medium)
@@ -58,7 +59,6 @@ Known high-cognitive-load file. `SortableSectionRow` owns most per-section editi
 - -> src/components/editor/panels/sections/use-sections-list.ts (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/lib/page-nodes.ts (imports, medium)
-- -> src/lib/public/app-plugins.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -105,7 +105,7 @@ Known high-cognitive-load file. `SortableSectionRow` owns most per-section editi
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Test file: `src/components/editor/panels/__tests__/SectionsPanel.test.tsx`
 - Run: `npx vitest run src/components/editor/panels/__tests__/SectionsPanel.test.tsx`
-- Heavy mocks: RichTextEditor, ColorPickerPopover, SectionEditorRegistry, SectionBackgroundEditor, NavigationModeSelector, AddSectionDialog, useEffectiveColors, sonner/toast.
+- Heavy mocks: RichTextEditor, ColorPickerPopover, SectionEditorRegistry, SectionBackgroundEditor, AddSectionDialog, useEffectiveColors, sonner/toast.
 - Store seeded via `createEditorStore()` directly (no MSW).
 - DnD interactions are NOT covered by tests (dnd-kit requires pointer events not supported in jsdom); test coverage is limited to render, visibility toggle, type select, and Import/Export button presence.
 <!-- SEMANTIC:END testing-notes -->

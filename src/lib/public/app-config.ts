@@ -13,7 +13,7 @@
  * Export-safe: pure, no React / store / editor imports.
  */
 
-import { enabledPlugins, resolveAppPlugins } from "@/lib/public/app-plugins";
+import { enabledPlugins, resolveAppPlugins } from "@shared/app-plugins";
 import { sectionTypeRenders } from "@/constants/section-types";
 import { appBackendFromPage, type AppBackendPublic } from "@/lib/public/app-backend-public";
 import { isVapidPublicKey } from "@shared/app-backend";

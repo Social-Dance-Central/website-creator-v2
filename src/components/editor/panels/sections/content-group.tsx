@@ -36,7 +36,7 @@ export function buildContentGroup({
   onContentChange: (updates: Record<string, unknown>) => void;
 }) {
   return (
-    <PanelGroup key="content" title={i18nextEditor.t("Content")} summary={sectionContentSummary(section)}>
+    <PanelGroup id="content-group" key="content" title={i18nextEditor.t("Content")} summary={sectionContentSummary(section)}>
       <div
         className={cn(
           "flex items-center gap-2 rounded-chrome-sm px-2.5 py-1.5 text-[11.5px] font-semibold",

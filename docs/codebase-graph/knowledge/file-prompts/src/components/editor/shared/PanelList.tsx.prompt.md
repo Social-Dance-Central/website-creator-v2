@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/PanelList.tsx",
   "purpose": "Wraps a set of <PanelGroup>s into the editor's one-open-at-a-time disclosure list — owns single-open + filter state, persists both to localStorage per scope, renders the optional toolbar, and roves ↑/↓ focus between headers.",
   "confidence": "heuristic",
-  "reviewed_hash": "633d136a5239",
+  "reviewed_hash": "01f1201f1857",
   "symbols": {
     "PanelList": {
       "purpose": "Coordinate one-open panel groups, persisted filtering, toolbar actions and keyboard focus between group headers.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/PanelList.tsx" language="tsx" blast_radius="high" current_hash="633d136a5239" review_status="verified">
+<file_context path="src/components/editor/shared/PanelList.tsx" language="tsx" blast_radius="high" current_hash="01f1201f1857" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,7 +38,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] readStored — Read a persisted panel setting, returning null when localStorage is unavailable. [verified]
 - [fn] writeStored — Persist or remove one panel setting without failing the editor when storage is unavailable. [verified]
-- [fn] childId — Stable id for a PanelGroup child, mirroring PanelGroup's own `id ?? title`. [docstring]
+- [fn] childId — Stable id for a PanelGroup child: its (required) `id`, never the translated title. [docstring]
 - [fn] PanelList (exported) — Coordinate one-open panel groups, persisted filtering, toolbar actions and keyboard focus between group headers. [verified]
 <!-- AUTO:END owns -->
 </owns>

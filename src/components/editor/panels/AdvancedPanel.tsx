@@ -195,7 +195,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
         {buildTrackingSettingsGroups(page, updatePage)}
 
         {/* Media */}
-        <PanelGroup title={t("Media")} summary={t("Migrate external images")} icon={ImageIcon}>
+        <PanelGroup id="media" title={t("Media")} summary={t("Migrate external images")} icon={ImageIcon}>
           <MediaMigrationSection page={page} storeApi={storeApi} />
         </PanelGroup>
 

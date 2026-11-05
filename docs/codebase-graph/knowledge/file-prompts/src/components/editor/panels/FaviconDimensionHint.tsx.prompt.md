@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/FaviconDimensionHint.tsx",
   "purpose": "SEO-panel favicon field helper: measures the uploaded image client-side and warns when it is not square (or is too small/large) so users don't ship a distorted favicon.",
   "confidence": "verified",
-  "reviewed_hash": "aa05f7118cf4",
+  "reviewed_hash": "732e2f2a6427",
   "symbols": {
     "assessFavicon": {
       "purpose": "pure classification of favicon pixel dims → ok/info/warning with a message (non-square = warning)",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/FaviconDimensionHint.tsx" language="tsx" blast_radius="medium" current_hash="aa05f7118cf4" review_status="verified">
+<file_context path="src/components/editor/panels/FaviconDimensionHint.tsx" language="tsx" blast_radius="medium" current_hash="732e2f2a6427" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,6 +44,8 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/PanelCallout.tsx::PanelCallout (calls, medium)
+- -> src/components/editor/shared/PanelCallout.tsx (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

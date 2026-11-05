@@ -15,7 +15,7 @@
 
 import type { Section } from "@/types";
 import { sectionOwnsPageUrl } from "@/lib/public/page-url";
-import { MAX_PAGE_DEPTH, getPageSlugError, isReservedSlug } from "@/lib/slug";
+import { MAX_PAGE_DEPTH, isReservedSlug } from "@/lib/slug";
 
 // Re-exported so editor consumers can keep importing it from the Pages model.
 // The canonical definition lives in the export-safe `src/lib/public` zone because
@@ -52,7 +52,7 @@ export function pageNodeKind(s: Section): PageNodeKind {
   return "page";
 }
 
-// ── Parent-candidate rules (ported verbatim from NavigationModeSelector) ───────
+// ── Parent-candidate rules ─────────────────────────────────────────────────────
 
 /**
  * All transitive descendant ids of `sectionId` following `parent_section_id`
@@ -78,15 +78,6 @@ export function getDescendantIds(sectionId: string, allSections: Section[]): Set
     for (const child of childrenOf.get(id) ?? []) stack.push(child);
   }
   return out;
-}
-
-/**
- * Number of `parent_section_id` hops from `sectionId` up to a root (0 for a root).
- * Cycle-safe; a dangling parent id ends the walk. The DB trigger walks the same
- * chain and raises once the hop count exceeds `MAX_PAGE_DEPTH - 1`.
- */
-export function getAncestorCount(sectionId: string, allSections: Section[]): number {
-  return countAncestors(sectionId, new Map(allSections.map((s) => [s.id, s])));
 }
 
 function countAncestors(sectionId: string, byId: ReadonlyMap<string, Section>): number {
@@ -143,13 +134,6 @@ export function getParentCandidates(section: Section, allSections: Section[]): S
   });
 }
 
-/** Sections that can serve as a hidden-parent page: any route-owning page node,
- *  including a draft page with no URL yet (its content simply renders nowhere
- *  until the owner sets one — e.g. Bachata Sphere's "Contest" page). */
-export function getHiddenParentCandidates(section: Section, allSections: Section[]): Section[] {
-  return allSections.filter((s) => s.id !== section.id && sectionRequiresValidSlug(s));
-}
-
 // ── Route rules (mirror of the DB trigger `validate_page_navigation`) ─────────
 
 /**
@@ -172,63 +156,6 @@ export function routeSlugsOf(sections: readonly Section[], excludeId?: string): 
   return sections
     .filter((s) => s.id !== excludeId && sectionRequiresValidSlug(s) && !!s.page_slug)
     .map((s) => s.page_slug as string);
-}
-
-export interface PageRouteProblem {
-  id: string;
-  label: string;
-  message: string;
-}
-
-/**
- * Every rule the DB trigger `validate_page_navigation` raises for, evaluated
- * client-side so a save fails fast with a message that names the page (the
- * trigger is the backstop, never the first line of defence):
- * - a present slug must match the format and not be reserved (empty is fine)
- * - present slugs are unique per page (exact match; empties never collide)
- * - `parent_section_id` / `hidden_parent_id` must be another section of this page
- * - the parent chain has no cycle and at most `MAX_PAGE_DEPTH` levels
- * Returns [] when the page will save.
- */
-export function validatePageRoutes(sections: readonly Section[]): PageRouteProblem[] {
-  const problems: PageRouteProblem[] = [];
-  const byId = new Map(sections.map((s) => [s.id, s]));
-  const seenSlugs = new Set<string>();
-  const pageName = (s: Section) => s.label || "Untitled page";
-
-  for (const s of sections) {
-    if (sectionRequiresValidSlug(s) && s.page_slug) {
-      const slug = s.page_slug;
-      const error = getPageSlugError(slug, seenSlugs.has(slug) ? [slug] : []);
-      if (error) {
-        problems.push({ id: s.id, label: pageName(s), message: `Page "${pageName(s)}" has an invalid URL "/${slug}": ${error}` });
-      }
-      seenSlugs.add(slug);
-    }
-    let parentInvalid = false;
-    for (const parent of [s.parent_section_id, s.hidden_parent_id]) {
-      if (!parent) continue;
-      if (parent === s.id || !byId.has(parent)) {
-        parentInvalid = true;
-        problems.push({ id: s.id, label: pageName(s), message: `Page "${pageName(s)}" points at itself or at a parent page that doesn't exist on this page` });
-        break;
-      }
-    }
-    if (parentInvalid) continue; // one problem per page; the chain walk would repeat it
-    const visited = new Set<string>([s.id]);
-    let depth = 0;
-    let parent = s.parent_section_id;
-    while (parent) {
-      depth++;
-      if (visited.has(parent) || depth > MAX_PAGE_DEPTH - 1) {
-        problems.push({ id: s.id, label: pageName(s), message: `Page "${pageName(s)}" is nested in a loop or deeper than ${String(MAX_PAGE_DEPTH)} levels` });
-        break;
-      }
-      visited.add(parent);
-      parent = byId.get(parent)?.parent_section_id;
-    }
-  }
-  return problems;
 }
 
 // ── Slug helpers ─────────────────────────────────────────────────────────────
@@ -359,88 +286,4 @@ export function groupContentByPage(sections: Section[]): GroupedContent {
     }
   }
   return { main, byNodeId };
-}
-
-// ── Legacy migration ──────────────────────────────────────────────────────────
-
-/**
- * A "legacy anchor" is a CONTENT section that predates the Pages tab and itself
- * carries a page's structure — `navigation_mode: "page"` (or `"hidden"` +
- * `hidden_location: "page"`) with a `page_slug`. In the old model the anchor both
- * owns the URL AND holds the page's content, so the Pages/Sections tabs can't tell
- * structure from content (it shows "0 sections" because nothing is attached to it).
- */
-function isLegacyAnchor(s: Section): boolean {
-  return (
-    s.type !== "metadata" &&
-    !!s.page_slug &&
-    (s.navigation_mode === "page" ||
-      (s.navigation_mode === "hidden" && s.hidden_location === "page"))
-  );
-}
-
-/**
- * Normalise legacy pages into the metadata-node model. For every legacy anchor we
- * insert a dedicated `metadata` page node that owns the structure (slug / nav /
- * parent) and demote the old anchor to a hidden child of that node — its content is
- * preserved and rendered under the page, with its own heading hidden so the page's
- * <h1> (from the new node) isn't duplicated. Sections/pages that referenced the old
- * anchor are re-pointed to the new node. Idempotent: returns the SAME array when
- * there are no legacy anchors, so it is safe to run on every page load.
- */
-export function ensurePageNodes(sections: Section[]): Section[] {
-  if (!sections.some(isLegacyAnchor)) return sections;
-
-  const remap = new Map<string, string>(); // old anchor id -> new metadata node id
-  const out: Section[] = [];
-
-  for (const s of sections) {
-    if (!isLegacyAnchor(s)) {
-      out.push(s);
-      continue;
-    }
-    const nodeId = crypto.randomUUID();
-    remap.set(s.id, nodeId);
-    // Structure node — purely structural. Its `label` is the page/nav name and is
-    // only used for the page's canonical (SEO) <h1>, which the renderers keep
-    // permanently `sr-only`; a metadata node never shows a visible title.
-    out.push({
-      id: nodeId,
-      type: "metadata",
-      label: s.label,
-      show: s.show,
-      sort_order: 0,
-      layout: "card",
-      content: {},
-      navigation_mode: s.navigation_mode,
-      page_slug: s.page_slug,
-      parent_section_id: s.parent_section_id,
-      hidden_location: s.hidden_location,
-    } as Section);
-    // Old anchor becomes a content child of the new node. It keeps its own title
-    // and `show_title` so the visible page title comes from the content (respecting
-    // the user's eye-icon setting) — the structural node above stays title-less.
-    out.push({
-      ...s,
-      navigation_mode: "hidden",
-      hidden_location: "parent",
-      hidden_parent_id: nodeId,
-      page_slug: undefined,
-      parent_section_id: undefined,
-    } as Section);
-  }
-
-  // Re-point references to migrated anchors + reindex sort_order (= nav order).
-  return out.map((s, i) => ({
-    ...s,
-    sort_order: i,
-    parent_section_id:
-      s.parent_section_id && remap.has(s.parent_section_id)
-        ? remap.get(s.parent_section_id)
-        : s.parent_section_id,
-    hidden_parent_id:
-      s.hidden_parent_id && remap.has(s.hidden_parent_id)
-        ? remap.get(s.hidden_parent_id)
-        : s.hidden_parent_id,
-  }));
 }

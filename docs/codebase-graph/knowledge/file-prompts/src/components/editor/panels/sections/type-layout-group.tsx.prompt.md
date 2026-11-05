@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/type-layout-group.tsx",
   "purpose": "Builds DetailView's Type & layout PanelGroup (type select + layout/spacing/inset pickers).",
   "confidence": "verified",
-  "reviewed_hash": "7f7d4047a5d0",
+  "reviewed_hash": "c0b8be3b333c",
   "symbols": {
     "buildTypeLayoutGroup": {
       "purpose": "Builds DetailView's Type & layout PanelGroup: section-type select + the layout/spacing/inset pickers.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/type-layout-group.tsx" language="tsx" blast_radius="medium" current_hash="7f7d4047a5d0" review_status="verified">
+<file_context path="src/components/editor/panels/sections/type-layout-group.tsx" language="tsx" blast_radius="medium" current_hash="c0b8be3b333c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,6 +50,7 @@
 - -> src/constants/section-types.ts::sectionTypesByCategory (calls, medium)
 - -> src/lib/editor/panel-summaries.ts::sectionTypeSummary (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
+- -> server/shared/app-plugins.ts (imports, medium)
 - -> src/components/editor/panels/sections/layout-pickers.tsx (imports, medium)
 - -> src/components/editor/panels/sectionTypeIcon.ts (imports, medium)
 - -> src/components/editor/panels/sectionVisual.ts (imports, medium)
@@ -58,7 +59,6 @@
 - -> src/constants/section-types.ts (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/editor/panel-summaries.ts (imports, medium)
-- -> src/lib/public/app-plugins.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

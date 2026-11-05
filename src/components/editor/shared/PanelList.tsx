@@ -55,9 +55,9 @@ function writeStored(key: string, value: string | null): void {
   else writeStorageString(key, value);
 }
 
-/** Stable id for a PanelGroup child, mirroring PanelGroup's own `id ?? title`. */
+/** Stable id for a PanelGroup child: its (required) `id`, never the translated title. */
 function childId(props: PanelGroupProps): string {
-  return props.id ?? props.title;
+  return props.id;
 }
 
 export function PanelList({

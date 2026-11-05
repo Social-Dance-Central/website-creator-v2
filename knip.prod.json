@@ -1,0 +1,80 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/main.tsx!",
+    "server/web/index.ts!",
+    "server/web/instrument.ts!",
+    "server/worker/index.ts!",
+    "server/worker/instrument.ts!",
+    "server/collab/index.ts!",
+    "server/collab/instrument.ts!",
+    "server/start-all.mjs!",
+    "scripts/export-local.ts!",
+    "src/store/editor-store-runtime.yjs.ts!",
+    "src/i18n/dynamic-keys.ts!",
+    "src/components/public/AuthorScriptsContext.tsx!",
+    "src/components/public/BottomCTA.tsx!",
+    "src/components/public/CookieConsent.tsx!",
+    "src/components/public/FloatingCTA.tsx!",
+    "src/components/public/FooterSection.tsx!",
+    "src/components/public/PageTransition.tsx!",
+    "src/components/public/PublicLanding.tsx!",
+    "src/components/public/PublicLanguageContext.tsx!",
+    "src/components/public/ScrollManager.tsx!",
+    "src/components/public/SectionPagePreview.tsx!",
+    "src/components/public/SiteNavigateContext.tsx!",
+    "src/components/public/blog/BlogIndexContent.tsx!",
+    "src/components/public/blog/BlogPostContent.tsx!",
+    "src/components/public/blog/BlogPostsContext.tsx!",
+    "src/components/public/manage/ManageApp.tsx!",
+    "src/components/public/navigation/NavigationHeader.tsx!",
+    "src/hooks/public/use-cta-handlers.ts!",
+    "src/hooks/public/use-document-head.ts!",
+    "src/hooks/public/use-effective-colors.ts!",
+    "src/hooks/public/use-style-settings.ts!",
+    "src/lib/colors.ts!",
+    "src/lib/public/blog-post-schema.ts!",
+    "src/lib/public/blog-post-title.ts!",
+    "src/lib/public/blog-posts.ts!",
+    "src/lib/public/head-serialize.ts!",
+    "src/lib/public/navbar-config.ts!",
+    "src/lib/public/route-head.ts!",
+    "src/pages/Blog.tsx!",
+    "src/pages/BlogPost.tsx!",
+    "src/pages/Index.tsx!",
+    "src/pages/NotFound.tsx!",
+    "src/pages/SectionPage.tsx!"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}!",
+    "server/**/*.{ts,mjs}!",
+    "!**/__tests__/**!",
+    "!src/test/**!",
+    "!server/test/**!",
+    "!src/dev/**!"
+  ],
+  "ignore": [
+    "src/components/ui/**",
+    "server/worker/templates/server/**",
+    "scripts/archive/**",
+    "src/pages/Dev*.tsx"
+  ],
+  "ignoreDependencies": [
+    "eslint-plugin-security",
+    "tw-animate-css",
+    "shadcn",
+    "tailwindcss",
+    "express-4-export"
+  ],
+  "ignoreBinaries": [
+    "supabase",
+    "psql"
+  ],
+  "ignoreExportsUsedInFile": true,
+  "rules": {
+    "nsExports": "off",
+    "nsTypes": "off",
+    "enumMembers": "off",
+    "duplicates": "off"
+  }
+}

@@ -33,6 +33,7 @@ export function buildBackgroundGroup({
   return (
     <PanelGroup
       key="background"
+      id="background-group"
       title={isGridLine ? i18nextEditor.t("Background (line)") : i18nextEditor.t("Background")}
       summary={lineBgSummary}
     >

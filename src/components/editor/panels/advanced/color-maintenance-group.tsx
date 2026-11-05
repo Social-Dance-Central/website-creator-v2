@@ -22,13 +22,14 @@ import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { i18nextEditor } from "@/i18n/i18n";
 import type { useThemeColorMaintenance } from "./color-maintenance";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
+import { PanelCallout } from "@/components/editor/shared/PanelCallout";
 
 export function buildColorMaintenanceGroup({
   themeTextColor,
   handleApplyThemeColors,
 }: ReturnType<typeof useThemeColorMaintenance>) {
   return (
-    <PanelGroup
+    <PanelGroup id="color-maintenance-group"
       key="color-maintenance"
       title={i18nextEditor.t("Colour maintenance")}
       summary={i18nextEditor.t("Bulk-rewrites stored section colours")}
@@ -36,7 +37,7 @@ export function buildColorMaintenanceGroup({
       tone="danger"
       badge={{ label: i18nextEditor.t("CARE"), tone: "danger" }}
     >
-      <div className="rounded-[var(--chrome-control-r)] border border-chrome-danger bg-chrome-danger-bg p-3 space-y-2">
+      <PanelCallout tone="danger" icon={false}>
         <PanelNote tone="danger">
           {i18nextEditor.t(
             "Apply the current theme text color to all uncolored text across this page's sections. Custom colors are preserved.",
@@ -66,7 +67,7 @@ export function buildColorMaintenanceGroup({
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-      </div>
+      </PanelCallout>
     </PanelGroup>
   );
 }

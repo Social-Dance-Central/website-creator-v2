@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/advanced-seo-group.tsx",
   "purpose": "Builds PageDetail's Advanced SEO PanelGroup (per-page title/description/canonical).",
   "confidence": "verified",
-  "reviewed_hash": "6b8b8a8af20f",
+  "reviewed_hash": "ba43ca5bc522",
   "symbols": {
     "buildAdvancedSeoGroup": {
       "purpose": "Builds PageDetail's Advanced SEO PanelGroup: per-page title/description/noindex/canonical.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/advanced-seo-group.tsx" language="tsx" blast_radius="medium" current_hash="6b8b8a8af20f" review_status="verified">
+<file_context path="src/components/editor/panels/pages/advanced-seo-group.tsx" language="tsx" blast_radius="medium" current_hash="ba43ca5bc522" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

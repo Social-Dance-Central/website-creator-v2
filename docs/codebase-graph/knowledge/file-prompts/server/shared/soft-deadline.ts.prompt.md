@@ -3,10 +3,10 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/types/section-content.ts",
-  "purpose": "Per-section-type content payload types (AboutContent, HighlightsContent, InfoContent, ... ShortcodeContent — one per SECTION_TYPE) as z.infer<> derivations of src/schemas/section-content.ts; re-exported from the @/types barrel (src/types/index.ts).",
+  "path": "server/shared/soft-deadline.ts",
+  "purpose": "softDeadline: wait for a promise but resolve to DEADLINE_PASSED after N ms instead of rejecting, used by the web and worker shutdown sequences so a wedged step never blocks process exit.",
   "confidence": "heuristic",
-  "reviewed_hash": "44f2eff04411",
+  "reviewed_hash": "40bfa2b7bd9d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/types/section-content.ts" language="ts" blast_radius="medium" current_hash="44f2eff04411" review_status="verified">
+<file_context path="server/shared/soft-deadline.ts" language="ts" blast_radius="medium" current_hash="40bfa2b7bd9d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -23,20 +23,23 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-(none detected)
+- [fn] softDeadline (exported) — Settles like `p`, or resolves to {@link DEADLINE_PASSED} once `ms` have passed. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/schemas/section-content.ts (imports, medium)
+(none detected)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/types/index.ts (imports, medium)
+- <- server/web/index.ts::start (calls, medium)
+- <- server/worker/index.ts (calls, medium)
+- <- server/web/index.ts (imports, medium)
+- <- server/worker/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -48,17 +51,20 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Resolve-on-timeout sibling of withDeadline (deadline.ts, which rejects). The timer is cleared when the promise settles and is unref'd; the underlying work is not cancelled and a rejection before the deadline still propagates.
+- Server-only: not in EXPORT_MANIFEST.sharedRegistryFiles and not importable from src/.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- A caller that must keep its timer alive without other handles (the collab shutdown) should use withDeadline with `ref: true`, not this helper.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- server/shared/__tests__/soft-deadline.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

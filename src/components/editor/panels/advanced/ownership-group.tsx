@@ -37,7 +37,7 @@ export function buildOwnershipGroup({
 }: ReturnType<typeof useOwnershipTransfer>) {
   const newOwnerEmailTrimmed = newOwnerEmail.trim();
   return (
-    <PanelGroup key="ownership" title={i18nextEditor.t("Ownership")} summary={i18nextEditor.t("Transfer to another account")} icon={UserCog}>
+    <PanelGroup id="ownership-group" key="ownership" title={i18nextEditor.t("Ownership")} summary={i18nextEditor.t("Transfer to another account")} icon={UserCog}>
       <div className="flex flex-col gap-[var(--chrome-label-gap)]">
         <Label className={fieldLabelClass}>{i18nextEditor.t("Current owner")}</Label>
         <p className="text-sm text-chrome-ink-3">

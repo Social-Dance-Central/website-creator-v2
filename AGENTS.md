@@ -94,7 +94,7 @@ data. This is the one place the harness parameters are listed. They are parsed i
   - `?tab=<content|pages|sections|blog|schedule|notifications|design|analytics|settings|advanced>`
     deep-links a sidebar tab (`schedule` and `notifications` need app mode, e.g. `&app=1`).
     `&slug=<page>` opens a sub-page in the preview, `&open=<scope>:<group id>` pre-opens one
-    `PanelList` group (e.g. `?open=personalise:Main hero section`), `&chrome-theme=dark|light`
+    `PanelList` group (e.g. `?open=personalise:main-hero-section`), `&chrome-theme=dark|light`
     previews the chrome dark toggle.
   - `?app=1` turns the sample into a festival app (menu pages, a Workshops page with a Schedule,
     teams, an email footer), e.g. `?app=1&tab=schedule&slug=workshops`. With it: `&friday=N` adds N
@@ -405,13 +405,21 @@ published app reports `outdated`, or `setup.sql` silently differs from what the 
   `main`/`prod` pushes in the `lint` job, not on pull requests. Fix findings by deleting the code. If a
   symbol is deliberately kept (documented API surface), tag its JSDoc `@public`; an unavoidable false
   positive (a package used only by a config file) goes in `ignoreDependencies`.
-  Only the generated `server/worker/templates/server/**` modules (copied verbatim into exports) are exempt
-  from unused-file checks, and unused exported types are reported everywhere except `src/components`,
-  `src/store` and `src/types` (`ignoreIssues` in `knip.json`).
+  Exemptions in `knip.json`: the generated `server/worker/templates/server/**` modules (copied verbatim
+  into exports), the vendored `src/components/ui/**` and the frozen `scripts/archive/**` are exempt from
+  unused-file checks; every file under `scripts/**` is an entry, so an unused script is never flagged
+  (remove dead scripts by hand); `src/pages/Dev*.tsx` are entries. Unused exported types are reported
+  everywhere.
+- Test files count as consumers in `npm run knip`, so test-only exports pass it. `npm run knip:prod`
+  (`knip --production`, config `knip.prod.json`: the real runtime entries plus every `@/...` module the
+  export scaffold imports) ignores tests and lists code only tests use. It is advisory: the remaining
+  items are mostly test hooks (`clear*Cache`, `reset*`) and are not yet a CI step. Run it before a
+  clean-up and when deleting a feature; keep the scaffold-entry list in `knip.prod.json` in step with the
+  `@/...` imports in `server/worker/templates/scaffold.ts`.
 - Dependencies are pinned exactly. Do not import a package that is only present transitively; add it to
   `package.json` (that is how `esbuild` and `@hocuspocus/common` were fixed).
 - One-off scripts (data migrations, incident recoveries) move to `scripts/archive/<yyyy-mm>-<name>/` in
-  the PR that applies them; see `scripts/archive/README.md`. Delete them after two release cycles.
+  the PR that applies them; see `scripts/archive/README.md`. Delete them 90 days after they were applied (the README table lists the date).
 - `npm run size` and `npm run size:collab` check a startup (entry + static imports) budget, a total JS
   budget and CSS. When one must be raised, keep real headroom and log the reason in
   `docs/size-budget-history.md`, not in `.size-limit.cjs`.
@@ -433,8 +441,8 @@ published app reports `outdated`, or `setup.sql` silently differs from what the 
 - Module boundaries are lint-enforced: `src/` may import from `server/shared` only the
   browser-safe modules allow-listed in `eslint.config.js` (`SHARED_IMPORT_PATTERNS`: today
   `app-backend`, `app-identity`, `app-plugins`, `color-tokens`, `css-color`, `html-escape`, `image-variants`, `page-adapter`,
-  `page-normalization`, `page-ydoc`, `plain-text`, `save-full-page-payload`, `section-enums` and
-  `session-reminders`); public/export-safe
+  `page-normalization`, `page-ydoc`, `plain-text`, `save-full-page-payload`, `section-enums`,
+  `session-reminders` and `uuid`); public/export-safe
   directories (`src/components/public`, `src/lib/public`, `src/hooks/public`,
   `src/components/shared`) may not import the store, editor code, Supabase, zustand/zundo/immer, or
   tanstack.

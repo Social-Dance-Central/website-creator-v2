@@ -6,7 +6,7 @@
  * add/change-section content pickers. `sectionTypeIcon.ts` derives its icon
  * union from `SECTION_TYPES`, so a new type here should also get an icon.
  */
-import type { AppPluginId } from "@/lib/public/app-plugins";
+import type { AppPluginId } from "@shared/app-plugins";
 
 export const SECTION_TYPE = {
   ABOUT: "about",

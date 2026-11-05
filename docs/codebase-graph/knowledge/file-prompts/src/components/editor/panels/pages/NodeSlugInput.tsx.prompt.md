@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/NodeSlugInput.tsx",
   "purpose": "Slug input with reserved + duplicate validation for PageDetail's Page settings group.",
   "confidence": "verified",
-  "reviewed_hash": "6e61d6d2f650",
+  "reviewed_hash": "c296d813aefe",
   "symbols": {
     "NodeSlugInput": {
       "purpose": "Slug input with reserved + duplicate validation for PageDetail's Page settings group.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/NodeSlugInput.tsx" language="tsx" blast_radius="medium" current_hash="6e61d6d2f650" review_status="verified">
+<file_context path="src/components/editor/panels/pages/NodeSlugInput.tsx" language="tsx" blast_radius="medium" current_hash="c296d813aefe" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,6 +39,7 @@
 - -> src/lib/slug.ts::getPageSlugError (calls, medium)
 - -> src/lib/slug.ts::getPageSlugHint (calls, medium)
 - -> src/lib/slug.ts::normalizePageSlug (calls, medium)
+- -> src/lib/slug.ts::normalizePageSlugWhileTyping (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
@@ -73,7 +74,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/editor/panels/pages/__tests__/NodeSlugInput.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

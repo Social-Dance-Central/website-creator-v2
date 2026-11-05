@@ -11,7 +11,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { resolveAppConfig } from "../app-config";
-import { enabledPlugins } from "../app-plugins";
+import { enabledPlugins } from "@shared/app-plugins";
 import type { Page } from "@/types";
 
 const BACKEND_URL = "https://abcdefghijklmnopqrst.supabase.co";
