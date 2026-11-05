@@ -43,12 +43,21 @@ export function isValidPageSlug(slug: string): boolean {
  * to stored data — only to what the user is typing (on blur) and to new-page defaults.
  */
 export function normalizePageSlug(input: string): string {
+  return normalizePageSlugWhileTyping(input).replace(/-+$/, "");
+}
+
+/**
+ * `normalizePageSlug` for a slug that is still being typed: the same folding (accents
+ * stripped so "café" is "cafe", separators collapsed, no leading hyphen) but a single
+ * trailing hyphen is kept, so the user can type "my-" on the way to "my-page".
+ */
+export function normalizePageSlugWhileTyping(input: string): string {
   return input
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/^-+/, "");
 }
 
 /**

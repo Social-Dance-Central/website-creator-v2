@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
   "purpose": "Wire advanced admin controls, including durable conflict-aware protected GitHub repository editing with Retry/Revert recovery.",
   "confidence": "verified",
-  "reviewed_hash": "a1016f85d334",
+  "reviewed_hash": "f95f7c1f97a9",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="a1016f85d334" review_status="verified">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="f95f7c1f97a9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

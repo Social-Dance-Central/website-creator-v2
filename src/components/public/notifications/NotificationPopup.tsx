@@ -15,6 +15,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { Bell, X } from "lucide-react";
+import { isUuid } from "@shared/uuid";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { useSiteNavigate } from "@/components/public/SiteNavigateContext";
 import { fetchPublishedAnnouncement } from "@/lib/public/attendee-api";
@@ -27,7 +28,6 @@ interface Announcement {
 }
 
 const LAUNCH_PARAMS = ["nid", "ntitle", "nbody"];
-const ANNOUNCEMENT_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * A notification link as a path of this app (path + query + hash), or null when it is not one: the
@@ -93,7 +93,7 @@ export function NotificationPopup({ appName, backend }: { appName: string; backe
       }
       // An announcement also shows as the popup; a reminder only opens its page. (A worker from
       // before the id was posted sends none: keep showing the popup then.)
-      if (data.id === undefined || (typeof data.id === "string" && ANNOUNCEMENT_ID_RE.test(data.id))) {
+      if (data.id === undefined || isUuid(data.id)) {
         setAnnouncement({ title: data.title || appName, body: data.body ?? "" });
       }
     };

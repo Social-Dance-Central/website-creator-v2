@@ -10,7 +10,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toSchedule } from "@/lib/public/schedule";
 import { readCanvasTheme } from "@/lib/public/schedule-canvas";
 import { FESTIVAL_SCHEDULE_CONTENT } from "@/test/fixtures/festival-schedule";
-import { POSTER_SIZES, layoutDayPoster, type PosterInput } from "../schedule-poster";
+import { layoutDayPoster } from "../schedule-poster/fit";
+import { POSTER_SIZES, type PosterInput } from "../schedule-poster/model";
 import { renderDayPosters } from "../schedule-poster/render";
 
 vi.mock("@/lib/public/schedule-canvas", async (importOriginal) => ({

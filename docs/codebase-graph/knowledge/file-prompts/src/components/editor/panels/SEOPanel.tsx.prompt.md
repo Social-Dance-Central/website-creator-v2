@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SEOPanel.tsx",
   "purpose": "Render the editor's SEO tab with four collapsible cards: SEO score preview, search-engine optimization fields (translation-aware title/description), crawling toggles, and social-sharing metadata.",
   "confidence": "verified",
-  "reviewed_hash": "beca3c4ce8f1",
+  "reviewed_hash": "6b1896bdb86f",
   "symbols": {
     "SEOPanel": {
       "purpose": "Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" blast_radius="medium" current_hash="beca3c4ce8f1" review_status="verified">
+<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" blast_radius="medium" current_hash="6b1896bdb86f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,6 +39,7 @@
 - -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
+- -> src/components/editor/shared/PanelCallout.tsx::PanelCallout (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
@@ -57,6 +58,7 @@
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
+- -> src/components/editor/shared/PanelCallout.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelList.tsx (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)

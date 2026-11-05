@@ -38,4 +38,22 @@ describe("supabase/README.md index", () => {
     const missing = [...defined].filter((name) => !readme.includes(`\`${name}\``));
     expect(missing).toEqual([]);
   });
+
+  it("names the newest defining migration as each function's owner", () => {
+    const newestDefiner = new Map<string, string>();
+    for (const file of migrations) {
+      const text = readFileSync(join(root, "supabase", "migrations", file), "utf8");
+      for (const m of text.matchAll(/CREATE (?:OR REPLACE )?FUNCTION\s+(?:public\.)?([a-z_0-9]+)/g)) {
+        newestDefiner.set(m[1] as string, file);
+      }
+    }
+    const wrong: string[] = [];
+    // Rows whose owner cell starts with a backticked file name; "DROPPED by ..." rows are skipped.
+    for (const row of readme.matchAll(/^\| `([a-z_0-9]+)` \| `(\d{14}_[^`]+\.sql)` \|/gm)) {
+      const [, name, owner] = row as unknown as [string, string, string];
+      const expected = newestDefiner.get(name);
+      if (expected && expected !== owner) wrong.push(`${name}: README says ${owner}, newest definer is ${expected}`);
+    }
+    expect(wrong).toEqual([]);
+  });
 });

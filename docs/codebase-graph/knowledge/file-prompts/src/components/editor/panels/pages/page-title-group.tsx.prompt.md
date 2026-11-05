@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/page-title-group.tsx",
   "purpose": "PageDetail's Page title group for any site: show/hide the visible sub-page title, subtitle, and the site-wide title glow.",
   "confidence": "heuristic",
-  "reviewed_hash": "0c67616f8671",
+  "reviewed_hash": "e746e2d7e0f8",
   "symbols": {
     "buildPageTitleGroup": {
       "purpose": "Build the Page title PanelGroup writing show_page_title/page_subtitle to the node and app_title_glow to the page.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/page-title-group.tsx" language="tsx" blast_radius="medium" current_hash="0c67616f8671" review_status="verified">
+<file_context path="src/components/editor/panels/pages/page-title-group.tsx" language="tsx" blast_radius="medium" current_hash="e746e2d7e0f8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -168,7 +168,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
       )}
 
       <PanelList scope="schedule" toolbar={false}>
-        <PanelGroup
+        <PanelGroup id="sessions"
           title={t("Sessions")}
           icon={Clock}
           summary={t("{{count}} sessions", { count: content.sessions.length })}
@@ -184,7 +184,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
           />
         </PanelGroup>
 
-        <PanelGroup
+        <PanelGroup id="days"
           title={t("Days")}
           icon={CalendarDays}
           summary={t("{{count}} days", { count: content.days.length })}
@@ -192,7 +192,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
           <DaysGroupBody content={content} update={update} />
         </PanelGroup>
 
-        <PanelGroup
+        <PanelGroup id="rooms"
           title={t("Rooms")}
           icon={DoorOpen}
           summary={t("{{count}} rooms", { count: content.rooms.length })}
@@ -200,7 +200,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
           <RoomsGroupBody content={content} update={update} />
         </PanelGroup>
 
-        <PanelGroup
+        <PanelGroup id="categories"
           title={t("Categories")}
           icon={Palette}
           summary={t("{{count}} categories", { count: content.categories.length })}
@@ -208,7 +208,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
           <CategoriesGroupBody content={content} update={update} />
         </PanelGroup>
 
-        <PanelGroup
+        <PanelGroup id="levels"
           title={t("Levels")}
           icon={GraduationCap}
           summary={content.levels.length > 0 ? t("{{count}} levels", { count: content.levels.length }) : t("Optional")}
@@ -217,7 +217,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
         </PanelGroup>
 
         {teamsOn && (
-          <PanelGroup
+          <PanelGroup id="teams"
             title={t("Teams")}
             icon={Shield}
             summary={content.teams.length > 0 ? t("{{count}} teams", { count: content.teams.length }) : t("Optional")}
@@ -226,7 +226,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
           </PanelGroup>
         )}
 
-        <PanelGroup
+        <PanelGroup id="artists"
           title={t("Artists")}
           icon={UserRound}
           summary={content.artists.length > 0 ? t("{{count}} artists", { count: content.artists.length }) : t("Optional")}
@@ -234,7 +234,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
           <ArtistsGroupBody content={content} pageId={page.id} update={update} />
         </PanelGroup>
 
-        <PanelGroup
+        <PanelGroup id="display"
           title={t("Display")}
           icon={Settings2}
           summary={[schedule.showLegend ? t("Legend") : null, schedule.showFilters ? t("Filters") : null, app.mySchedule && schedule.enableBookmarks ? t("Bookmarks") : null]
@@ -244,7 +244,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
           <DisplayGroupBody schedule={schedule} raw={raw} teamsOn={teamsOn} mySchedule={app.mySchedule} update={update} />
         </PanelGroup>
 
-        <PanelGroup
+        <PanelGroup id="instagram-export"
           title={t("Instagram export")}
           icon={Images}
           summary={exportBackground ? t("Custom background") : t("Theme background")}

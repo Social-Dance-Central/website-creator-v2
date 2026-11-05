@@ -117,7 +117,7 @@ is the last one in filename order; earlier ones are superseded. `save_full_page_
 | `protect_section_page_identity` | `20260910030000_section_page_identity.sql` | — |
 | `persist_page_ydoc` | `20260917050000_collab_schema_write_fence.sql` | — |
 | `reset_nav_validation_marker` | `20260911030000_navigation_trigger_perf.sql` | — |
-| `save_full_page` | `20260910000000_scope_section_upserts.sql` | `20260509000000`, `20260530000000`, `20260602000000`, `20260612000001`, `20260731000000` |
+| `save_full_page` | **DROPPED by `20260921030000_drop_dead_save_full_page.sql`** (it had been a reload-required tombstone since `20260910010000`; `save_full_page_service` is the only writer) | last defined `20260910010000`; earlier `20260910000000`, `20260509000000`, `20260530000000`, `20260602000000`, `20260612000001`, `20260731000000` |
 | `save_full_page_service` | `20260921010000_skip_orphan_section_translations.sql` | `20260917020000` |
 | `save_full_page_v2` | **DROPPED by `20260921010000_skip_orphan_section_translations.sql`** (legacy authenticated writer removed; collab/Y.docs is the sole write path) | last defined `20260917040000`; earlier `20260910010000`, `20260911050000`, `20260911060000`, `20260911070000`, `20260917030000` |
 | `set_page_github_repo_name` | `20260917060000_github_repository_compare_and_swap.sql` | `20260917030000` |

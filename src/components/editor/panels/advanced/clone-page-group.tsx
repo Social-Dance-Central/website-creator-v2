@@ -29,7 +29,7 @@ export function buildClonePageGroup({
   handleClonePage,
 }: ReturnType<typeof useClonePage>) {
   return (
-    <PanelGroup key="clone-page" title={i18nextEditor.t("Clone page")} summary={i18nextEditor.t("Duplicate into a new site")} icon={Copy}>
+    <PanelGroup id="clone-page-group" key="clone-page" title={i18nextEditor.t("Clone page")} summary={i18nextEditor.t("Duplicate into a new site")} icon={Copy}>
       <p className="text-sm text-chrome-ink-3">
         {i18nextEditor.t(
           "Create a full copy of this page as a new site you own. The original is left untouched; the copy gets a fresh URL slug and no linked repository.",

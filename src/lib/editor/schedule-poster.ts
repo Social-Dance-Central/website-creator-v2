@@ -59,13 +59,8 @@
 //  - paint:       page geometry, header and `composePage` (the paint ops)
 //  - fit:         `layoutDayPoster` (scale search + pages)
 //  - render:      fonts + images + PNG (`renderDayPosters`)
-export {
-  MIN_SCALE,
-  POSTER_SIZES,
-  dayItems,
-  posterDate,
-  type PosterFormat,
-  type PosterInput,
-} from "./schedule-poster/model";
-export { layoutDayPoster } from "./schedule-poster/fit";
+//
+// The barrel exports only what the panel consumes (`renderDayPosters` and its two types);
+// tests import the engine pieces from the concern modules below.
+export type { PosterFormat } from "./schedule-poster/model";
 export { renderDayPosters, type PosterImage } from "./schedule-poster/render";

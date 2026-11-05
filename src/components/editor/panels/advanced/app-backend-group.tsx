@@ -19,6 +19,7 @@
  * `ownership-group.tsx`; the stateful body is a component.
  */
 import { useEffect, useState } from "react";
+import { useDraftField } from "@/hooks/editor/use-draft-field";
 import { CheckCircle2, CircleDashed, Copy, ExternalLink, KeyRound, Loader2, Mail, ServerCog, XCircle, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
@@ -47,6 +48,7 @@ import { fetchAuthAdvisories, type AuthAdvisoryId } from "@/lib/editor/auth-advi
 import { appBackendFromPage } from "@/lib/public/app-backend-public";
 import type { Page } from "@/types";
 import { PanelNote, panelNoteClass } from "@/components/editor/shared/PanelNote";
+import { PanelCallout } from "@/components/editor/shared/PanelCallout";
 
 const t = (key: string, options?: Record<string, unknown>) => i18nextEditor.t(key, options);
 const SUPABASE_DASHBOARD = "https://supabase.com/dashboard";
@@ -113,16 +115,22 @@ function canonicalOrigin(canonicalUrl: string | undefined): string | null {
 function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (updates: Partial<Page>) => void }) {
   const email = useAuthStore((state) => state.user?.email ?? null);
   const [setupSql, setSetupSql] = useState<string | null>(null);
-  const [urlDraft, setUrlDraft] = useState(page.app_backend_url ?? "");
-  const [keyDraft, setKeyDraft] = useState(page.app_backend_anon_key ?? "");
-  const [publishedDraft, setPublishedDraft] = useState(page.app_published_url ?? "");
+  // Each input keeps its own draft and follows remote edits (another admin, undo) to the page value;
+  // its own commits never rewrite what is being typed (see useDraftField).
+  const { draft: urlDraft, setDraft: setUrlDraft, commit: commitUrl } = useDraftField(
+    page.app_backend_url ?? "",
+    (value) => { updatePage({ app_backend_url: value }); },
+  );
+  const { draft: keyDraft, setDraft: setKeyDraft, commit: commitKey } = useDraftField(
+    page.app_backend_anon_key ?? "",
+    (value) => { updatePage({ app_backend_anon_key: value }); },
+  );
+  const { draft: publishedDraft, setDraft: setPublishedDraft, commit: commitPublished } = useDraftField(
+    page.app_published_url ?? "",
+    (value) => { updatePage({ app_published_url: value }); },
+  );
   const [pendingKeys, setPendingKeys] = useState<VapidKeyPair | null>(null);
   const [confirmRegenerate, setConfirmRegenerate] = useState(false);
-
-  // Follow remote edits (another admin, undo) while the field isn't being edited.
-  useEffect(() => { setUrlDraft(page.app_backend_url ?? ""); }, [page.app_backend_url]);
-  useEffect(() => { setKeyDraft(page.app_backend_anon_key ?? ""); }, [page.app_backend_anon_key]);
-  useEffect(() => { setPublishedDraft(page.app_published_url ?? ""); }, [page.app_published_url]);
 
   // The setup SQL is a lazy chunk, loaded when this group opens so the copy
   // itself stays synchronous (clipboard writes need the click's user activation).
@@ -137,8 +145,8 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
   const changePublished = (value: string) => {
     setPublishedDraft(value);
     const parsed = parsePublishedAppUrl(value, { allowLocalDev });
-    if (parsed.ok) updatePage({ app_published_url: parsed.origin });
-    else if (parsed.reason === "empty") updatePage({ app_published_url: "" });
+    if (parsed.ok) commitPublished(parsed.origin);
+    else if (parsed.reason === "empty") commitPublished("");
   };
 
   const pushKey = page.app_push_public_key ?? "";
@@ -211,8 +219,8 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
             const value = e.target.value;
             setUrlDraft(value);
             const parsed = parseAppBackendUrl(value, { allowLocalDev });
-            if (parsed.ok) updatePage({ app_backend_url: parsed.origin });
-            else if (parsed.reason === "empty") updatePage({ app_backend_url: "" });
+            if (parsed.ok) commitUrl(parsed.origin);
+            else if (parsed.reason === "empty") commitUrl("");
           }}
           onBlur={() => {
             const parsed = parseAppBackendUrl(urlDraft, { allowLocalDev });
@@ -235,8 +243,8 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
             const value = e.target.value;
             setKeyDraft(value);
             // Never store a secret-shaped (or unrecognisable) key: it would be published.
-            if (isPublicAnonKey(value)) updatePage({ app_backend_anon_key: value.trim() });
-            else if (!value.trim()) updatePage({ app_backend_anon_key: "" });
+            if (isPublicAnonKey(value)) commitKey(value.trim());
+            else if (!value.trim()) commitKey("");
           }}
           onBlur={() => { if (isPublicAnonKey(keyDraft)) setKeyDraft(keyDraft.trim()); }}
         />
@@ -244,11 +252,10 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
 
       <PanelEyebrow>{t("Push keys")}</PanelEyebrow>
       {pendingKeys ? (
-        <div role="alert" className="space-y-2 rounded-chrome border border-chrome-warn bg-chrome-warn-bg p-3 text-xs text-chrome-ink">
-          <p className="flex items-start gap-2 font-semibold text-chrome-warn">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            {t("Copy the private key into the app's Railway variables now. It is shown only once and is never saved.")}
-          </p>
+        <PanelCallout
+          role="alert"
+          lead={t("Copy the private key into the app's Railway variables now. It is shown only once and is never saved.")}
+        >
           <FieldRow label="VAPID_PRIVATE_KEY">
             <Input readOnly value={pendingKeys.privateKey} className="font-mono text-xs" onFocus={(e) => { e.currentTarget.select(); }} />
           </FieldRow>
@@ -263,9 +270,9 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
               {t("Copy for Railway")}
             </Button>
           </div>
-          <p className="text-chrome-ink-2">
+          <PanelNote tone="strong">
             {t("The public key is saved on this page and published with the app, so Railway only needs the private key.")}
-          </p>
+          </PanelNote>
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
@@ -282,7 +289,7 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
               {t("Discard")}
             </Button>
           </div>
-        </div>
+        </PanelCallout>
       ) : (
         <>
           <PanelNote tone="strong" className="flex items-center gap-2">

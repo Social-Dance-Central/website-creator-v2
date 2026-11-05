@@ -243,12 +243,14 @@ describe("pwa-assets", () => {
       ["25 33% 95%", [246, 241, 238]],
       ["rgb(10 20 30)", [10, 20, 30]],
       ["rebeccapurple", [102, 51, 153]],
-      ["#aabbccdd", [170, 187, 204]],
+      ["#aabbcc", [170, 187, 204]],
     ] as const) {
       expect(await cornersOf(color), color).toEqual([[...rgb], [...rgb]]);
     }
     // An unparseable colour (hsl with a unit sharp does not know) falls back to white, like app-identity.
     expect(await cornersOf("hsl(0.5turn 50% 50%)")).toEqual([[255, 255, 255], [255, 255, 255]]);
+    // A colour with alpha (8-digit hex) must never make the icon background transparent.
+    expect(await cornersOf("#aabbccdd")).toEqual([[255, 255, 255], [255, 255, 255]]);
   });
 
   it("still ships the manifest and worker when the icon is unusable", async () => {

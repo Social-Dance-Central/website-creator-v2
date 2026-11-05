@@ -84,8 +84,8 @@ describe("BackupRecoveryDialog", () => {
 
     it("shows the relative time of the backup", () => {
       renderDialog();
-      // The backup is 5 minutes ago — date-fns renders something like "5 minutes ago"
-      expect(screen.getByText(/minutes ago/i)).toBeInTheDocument();
+      // The backup is 5 minutes ago: the shared relativeTime renders "5m ago"
+      expect(screen.getByText("5m ago")).toBeInTheDocument();
     });
   });
 

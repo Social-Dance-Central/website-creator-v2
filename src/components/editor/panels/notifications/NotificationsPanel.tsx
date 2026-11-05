@@ -19,7 +19,8 @@
  * with the organizer's own session in the festival project; the editor's
  * server is never involved.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useDraftField } from "@/hooks/editor/use-draft-field";
 import { useTranslation } from "react-i18next";
 import { Bell, Clock, Download, KeyRound, Link2, LogOut, Printer, QrCode, Send, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -39,7 +40,7 @@ import { PanelList } from "@/components/editor/shared/PanelList";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { useAuthStore } from "@/store/auth-store";
-import { appPlugin, resolveAppPlugins, type AppPluginId } from "@/lib/public/app-plugins";
+import { appPlugin, resolveAppPlugins, type AppPluginId } from "@shared/app-plugins";
 import {
   MAX_CODES_PER_BATCH,
   createOrganizerApi,
@@ -55,6 +56,7 @@ import { Compose, History, describeError, Subscribers, forgetLegacyTrustedOrigin
 import type { Page } from "@/types";
 import { APP_ADDRESS_MAX } from "@/schemas/page";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
+import { PanelCallout } from "@/components/editor/shared/PanelCallout";
 
 const allowLocalDev = import.meta.env.DEV;
 
@@ -300,17 +302,10 @@ function useOrganizerSession(api: OrganizerApi): OrganizerSession | null {
 function WristbandAddress({ page, updatePage }: { page: Page; updatePage: (updates: Partial<Page>) => void }) {
   const { t } = useTranslation("editor");
   const saved = page.app_wristband_url ?? "";
-  const [draft, setDraft] = useState(saved);
-  // The value this field last wrote. A page value that differs came from
-  // elsewhere (another editor, undo) and replaces the draft; our own writes don't,
-  // so normalisation ("social.x" → "https://social.x") never rewrites what is being typed.
-  const lastWritten = useRef(saved);
-  useEffect(() => {
-    if (saved !== lastWritten.current) {
-      lastWritten.current = saved;
-      setDraft(saved);
-    }
-  }, [saved]);
+  // A page value that differs from the last one this field wrote came from elsewhere (another
+  // editor, undo) and replaces the draft; our own writes don't, so normalisation
+  // ("social.x" → "https://social.x") never rewrites what is being typed.
+  const { draft, setDraft, commit } = useDraftField(saved, (value) => { updatePage({ app_wristband_url: value || undefined }); });
   const parsed = parsePrintBaseUrl(draft);
   const error = !parsed.ok && parsed.reason !== "empty"
     ? parsed.reason === "not_https"
@@ -324,8 +319,7 @@ function WristbandAddress({ page, updatePage }: { page: Page; updatePage: (updat
     const result = parsePrintBaseUrl(value);
     const next = !value.trim() ? "" : result.ok ? result.origin : null;
     if (next === null || next === saved) return;
-    lastWritten.current = next;
-    updatePage({ app_wristband_url: next || undefined });
+    commit(next);
   };
 
   const change = (value: string) => {
@@ -355,9 +349,9 @@ function WristbandAddress({ page, updatePage }: { page: Page; updatePage: (updat
         />
       </FieldRow>
       {parsed.ok && parsed.temporary && (
-        <p role="alert" className="rounded-chrome border border-chrome-warn bg-chrome-warn-bg p-2 text-[length:var(--chrome-help-size)] text-chrome-ink">
+        <PanelCallout role="alert" icon={false}>
           {t("This is a temporary hosting address. Connect the app's own domain (for example social.yourfestival.com) before printing, or every wristband will depend on it.")}
-        </p>
+        </PanelCallout>
       )}
     </div>
   );

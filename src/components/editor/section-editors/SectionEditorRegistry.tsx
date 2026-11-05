@@ -9,7 +9,7 @@ import type { EditableSectionType, EditorProps } from "./section-editor-props";
 // (the registry lazy-imports every editor, so an editor importing the type back from
 // here would be a cyclic import that `graph:check` forbids). Re-exported for the
 // editors and any existing consumers that import it from the registry.
-export type { EditableSectionType, EditorProps } from "./section-editor-props";
+export type { EditableSectionType } from "./section-editor-props";
 
 type RegisteredEditor = LazyExoticComponent<ComponentType<EditorProps>>;
 

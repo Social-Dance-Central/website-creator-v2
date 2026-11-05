@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/title-subtitle-group.tsx",
   "purpose": "Builds DetailView's Title & subtitle PanelGroup (title input, style popover, subtitle editor).",
   "confidence": "verified",
-  "reviewed_hash": "729a88b83ed0",
+  "reviewed_hash": "ede53bfb8dcf",
   "symbols": {
     "buildTitleSubtitleGroup": {
       "purpose": "Builds DetailView's Title & subtitle PanelGroup: title input, style popover, subtitle editor.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/title-subtitle-group.tsx" language="tsx" blast_radius="medium" current_hash="729a88b83ed0" review_status="verified">
+<file_context path="src/components/editor/panels/sections/title-subtitle-group.tsx" language="tsx" blast_radius="medium" current_hash="ede53bfb8dcf" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

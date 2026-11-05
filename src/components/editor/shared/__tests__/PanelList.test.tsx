@@ -64,4 +64,19 @@ describe("PanelList", () => {
     expect(screen.queryByText("body A")).not.toBeInTheDocument();
     expect(localStorage.getItem("editor:panel:collapse:open")).toBe("");
   });
+
+  it("keeps the open group when the titles change (editor language switch)", async () => {
+    const user = userEvent.setup();
+    const Titled = ({ gamma }: { gamma: string }) => (
+      <PanelList scope="lang">
+        <PanelGroup id="a" title="Alpha" summary="first"><div>body A</div></PanelGroup>
+        <PanelGroup id="c" title={gamma} summary="third"><div>body C</div></PanelGroup>
+      </PanelList>
+    );
+    const { rerender } = render(<Titled gamma="Gamma" />);
+    await user.click(screen.getByRole("button", { name: /Gamma/ }));
+    rerender(<Titled gamma="Gamma (es)" />);
+    expect(screen.getByText("body C")).toBeInTheDocument();
+    expect(localStorage.getItem("editor:panel:lang:open")).toBe("c");
+  });
 });

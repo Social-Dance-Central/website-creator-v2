@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/sections-on-page-group.tsx",
   "purpose": "Builds PageDetail's Sections on this page PanelGroup (read-only assigned-sections list).",
   "confidence": "verified",
-  "reviewed_hash": "da0ab60a946b",
+  "reviewed_hash": "1e5be2a74b44",
   "symbols": {
     "buildSectionsOnPageGroup": {
       "purpose": "Builds PageDetail's Sections on this page PanelGroup: read-only assigned-sections list.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/sections-on-page-group.tsx" language="tsx" blast_radius="medium" current_hash="da0ab60a946b" review_status="verified">
+<file_context path="src/components/editor/panels/pages/sections-on-page-group.tsx" language="tsx" blast_radius="medium" current_hash="1e5be2a74b44" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -16,6 +16,12 @@ file for the authoritative detail.
 - **Chrome / chrome tokens** — the editor app's own UI skin (toolbar, sidebar, panels), styled with
   `--chrome-*` CSS variables defined in `src/chrome.css` and scoped to `[data-editor]`. Editor-only;
   never shipped to an exported customer site. Contrast with site tokens.
+- **Collab / Y.Doc / Hocuspocus** — real-time collaborative editing. Each open page is a Yjs `Y.Doc`
+  (client: `src/lib/editor/yjs/`, store `src/store/editor-store.yjs.ts`) synced over a websocket to the
+  self-hosted Hocuspocus service (`server/collab/`, Railway service `collab`, one replica). The collab
+  server persists the document to the `page_ydoc` table and projects it back into the normalized
+  `pages_v2` / `sections` rows (`server/collab/projection.ts`); admin-only fields are protected
+  server-side (`server/collab/admin-only-fields.ts`).
 - **Effective colors** — the resolved per-page color values (including defaults and gradients)
   computed by `useEffectiveColors` (`src/hooks/public/use-effective-colors.ts`) from a page's raw
   `color_*` fields; consumed by public renderers and `buildThemeVars`.
@@ -38,12 +44,19 @@ file for the authoritative detail.
   `.claude/skills/codebase-knowledge-graph/SKILL.md`.
 - **Layout matrix** — `src/lib/section-layout-matrix.ts`, the single source of truth for which
   `SectionLayout` values are valid for each `SectionType`; drives the editor's layout dropdown.
+- **Live scores** — Teams & scores "Publish scores" (`POST /api/v1/live-scores`, `server/web/routes/live-scores.ts`)
+  writes the team points to `pages/{pageId}/live/scores.json` on R2; the exported `server.js` serves it at
+  `/api/live-scores` and an installed app prefers it over the points baked into its bundle when it is newer
+  than the build, so scores update without a republish.
 - **Magic link** — the editor's only auth method (Supabase email OTP link, no passwords); see
   `docs/LOCAL_DEVELOPMENT.md` for the local Mailpit-based sign-in flow.
 - **ObjectRow** — the list-row primitive (`src/components/editor/shared/ObjectRow.tsx`) used for
   master/detail lists (pages, sections, blog posts) in the editor sidebar.
 - **Page** — a persisted `pages_v2` row and its `Section[]` tree (`Page` type in `src/types`); the
   unit that gets edited, saved, published, and exported.
+- **Page menu** — an app-mode-only section type (`page_menu`, `PageMenuSection.tsx`): one full-width button
+  per sub-page of a page (the page it sits on, the top-level pages, or a chosen page), built from the same
+  navigation tree as the navbar (`buildPageMenuItems`). Used to build nested app menus.
 - **Page node** — a structural, non-rendering section (`type: "metadata"`) that carries the
   navigation fields (slug, nav mode, parent) for a page/subpage/submenu/hidden entry. Managed in
   the Pages tab, not the Sections tab, and deliberately excluded from the section-type picker.
@@ -59,6 +72,10 @@ file for the authoritative detail.
   `notifications`, `wristbands`), declared once in `PLUGIN_DEFS` (`server/shared/app-plugins.ts`).
   Gates read `resolveAppPlugins`: `switch` (the stored flag), `enabled` (switch + app mode) and
   `ready` (enabled + backend/push key present). See AGENTS.md "Add an app plugin".
+- **Poster / Instagram export** — Schedule tab → Instagram export: renders the schedule as one PNG per day
+  (story 1080x1920, post 1080x1350) in the editor preview's document (`src/lib/editor/schedule-poster/`, entry
+  `renderDayPosters`). An optional per-festival layout JSON stored on the schedule section
+  (`export_layout`, schema `src/lib/editor/poster-layout.ts`) overrides rows, bands, fonts and footer.
 - **Prerender** — the SSR build step (`server/worker/templates/prerender.mjs`, driven during
   `npm run build`) that fills `#root` with real HTML for an exported site, ahead of hydration.
 - **Prompt file** — a per-source-file `.prompt.md` under
@@ -84,6 +101,9 @@ file for the authoritative detail.
   bookmarked, when the Notifications and My schedule plugins are on and the festival time zone
   (`app_timezone`) is set. The export bakes the plan into `server.js`; its minute timer claims each
   reminder once via `claim_session_reminders()` (schema 7). See `supabase-app/README.md`.
+- **Schedule** — the app-mode `schedule` section (sessions per day, rooms/tracks, levels). One plan
+  (`src/lib/public/schedule-plan.ts`) lays out staggered rows and overlapping blocks for the app grid and,
+  scaled to pixels, for the Instagram poster; sessions feed My schedule bookmarks and reminders.
 - **Section** — one content block in a page's `Section[]` tree, with a `type`, `layout`, and
   `content` payload; the unit `npm run new:section` scaffolds.
 - **Section editor** — the editor-side UI component for a section type, registered in
@@ -114,6 +134,10 @@ file for the authoritative detail.
   `content.images` key, testimonial `author`/`photo`, the card-grid line-background shim) are also
   removed. "Ported from v1" notes elsewhere are historical provenance only — nothing consumes v1
   data at runtime.
+- **VAPID** — the Web Push application-server key pair. Only the public half (`app_push_public_key`,
+  validated by `isVapidPublicKey` in `server/shared/app-backend.ts`) is stored on the page; the private
+  key lives in the exported site's environment, and `server.js` uses it to send pushes (announcements and
+  session reminders).
 - **Wristband** — the printed band an attendee wears. Its QR code is a link
   `HTTPS://<app host>/<wristband id>` (id: 8 Crockford base32 characters, the last a check character;
   `src/lib/public/wristband-id.ts`). A phone camera opens the public profile page; organizers scan it

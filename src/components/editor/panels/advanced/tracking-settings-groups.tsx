@@ -33,7 +33,7 @@ function ga4LeadEventLabel(key: Ga4LeadEventKey): string {
 export function buildTrackingSettingsGroups(page: Page, updatePage: (updates: Partial<Page>) => void) {
   return [
 
-        <PanelGroup
+        <PanelGroup id="cookie-consent"
           key="consent"
           title={i18nextEditor.t("Cookie Consent")}
           summary={
@@ -92,7 +92,7 @@ export function buildTrackingSettingsGroups(page: Page, updatePage: (updates: Pa
             />
           </FieldRow>
         </PanelGroup>,
-        <PanelGroup
+        <PanelGroup id="posthog"
           key="posthog"
           title={i18nextEditor.t("PostHog")}
           summary={consentDependentSummary(page, page.posthog_enabled === true)}
@@ -144,7 +144,7 @@ export function buildTrackingSettingsGroups(page: Page, updatePage: (updates: Pa
             }
           />
         </PanelGroup>,
-        <PanelGroup
+        <PanelGroup id="meta-pixel"
           key="meta"
           title={i18nextEditor.t("Meta Pixel")}
           summary={consentDependentSummary(page, page.meta_pixel_enabled === true)}
@@ -171,7 +171,7 @@ export function buildTrackingSettingsGroups(page: Page, updatePage: (updates: Pa
             />
           </FieldRow>
         </PanelGroup>,
-        <PanelGroup
+        <PanelGroup id="google-tags"
           key="google"
           title={i18nextEditor.t("Google tags")}
           summary={

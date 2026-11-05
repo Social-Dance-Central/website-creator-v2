@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/card-background-group.tsx",
   "purpose": "Builds DetailView's Card background PanelGroup.",
   "confidence": "verified",
-  "reviewed_hash": "628d5e49e59e",
+  "reviewed_hash": "594f52c94993",
   "symbols": {
     "buildCardBackgroundGroup": {
       "purpose": "Builds DetailView's Card background PanelGroup.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/card-background-group.tsx" language="tsx" blast_radius="medium" current_hash="628d5e49e59e" review_status="verified">
+<file_context path="src/components/editor/panels/sections/card-background-group.tsx" language="tsx" blast_radius="medium" current_hash="594f52c94993" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

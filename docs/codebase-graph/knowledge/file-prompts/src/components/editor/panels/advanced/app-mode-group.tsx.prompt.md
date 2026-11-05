@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/app-mode-group.tsx",
   "purpose": "Build the admin-only App mode PanelGroup for AdvancedPanel: the header switch for page.app_mode (its optional features moved to the sibling Plugins group).",
   "confidence": "verified",
-  "reviewed_hash": "7b7e5011ae38",
+  "reviewed_hash": "22e5da8b66ae",
   "symbols": {
     "buildAppModeGroup": {
       "purpose": "Return the App mode <PanelGroup> (summary App/Website, header toggle for app_mode, description).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/app-mode-group.tsx" language="tsx" blast_radius="medium" current_hash="7b7e5011ae38" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/app-mode-group.tsx" language="tsx" blast_radius="medium" current_hash="22e5da8b66ae" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

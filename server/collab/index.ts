@@ -4,6 +4,7 @@ import "./instrument.js";
 import * as Sentry from "@sentry/node";
 
 import { setRootLogger, getLogger } from "../shared/logger.js";
+import { withDeadline } from "../shared/deadline.js";
 import { env } from "./config/env.js";
 import { createCollabServer, deriveShutdownDurabilityTimeoutMs } from "./collab-server.js";
 
@@ -92,14 +93,10 @@ async function main(): Promise<void> {
     getLogger().info({ signal }, "shutting down collab service");
     let exitCode = 0;
     try {
-      await Promise.race([
-        server.destroy(),
-        new Promise<never>((_resolve, reject) => {
-          setTimeout(() => {
-            reject(new Error("Timed out waiting for collaboration documents to become durable"));
-          }, SHUTDOWN_DURABILITY_TIMEOUT_MS);
-        }),
-      ]);
+      await withDeadline(server.destroy(), SHUTDOWN_DURABILITY_TIMEOUT_MS, "collab shutdown", {
+        message: "Timed out waiting for collaboration documents to become durable",
+        ref: true, // the timer must keep firing even if nothing else holds the loop
+      });
     } catch (err) {
       exitCode = 1;
       getLogger().fatal({ err }, "collab shutdown could not make every document durable");

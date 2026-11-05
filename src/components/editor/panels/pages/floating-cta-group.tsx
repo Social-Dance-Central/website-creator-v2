@@ -41,7 +41,7 @@ export function buildFloatingCtaGroup({
   sections: LinkTargetOption[];
 }) {
   return (
-    <PanelGroup
+    <PanelGroup id="floating-cta-group"
       key="floating-cta"
       title={i18nextEditor.t("Floating button")}
       summary={floatingCtaOverrideSummary(enabled)}

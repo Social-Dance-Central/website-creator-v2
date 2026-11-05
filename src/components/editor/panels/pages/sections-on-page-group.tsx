@@ -20,7 +20,7 @@ import { PanelNote } from "@/components/editor/shared/PanelNote";
 export function buildSectionsOnPageGroup(attachedContent: Section[]) {
   const t = i18nextEditor.t.bind(i18nextEditor);
   return (
-    <PanelGroup
+    <PanelGroup id="sections-on-page-group"
       key="sections-on-page"
       title={t("Sections on this page")}
       summary={assignedSectionsSummary(attachedContent.length)}

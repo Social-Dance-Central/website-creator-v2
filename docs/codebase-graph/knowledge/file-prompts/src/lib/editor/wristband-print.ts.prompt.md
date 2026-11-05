@@ -6,7 +6,7 @@
   "path": "src/lib/editor/wristband-print.ts",
   "purpose": "Turn a batch of wristband codes into printer files: CSV (code, uppercase QR text, batch) and a self-contained A4 print sheet of level-Q QR SVGs (lazy uqr).",
   "confidence": "verified",
-  "reviewed_hash": "fc9a760a3cb5",
+  "reviewed_hash": "d0c5457a6f37",
   "symbols": {
     "batchFileName": {
       "purpose": "File-name-safe slug of a batch label.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/wristband-print.ts" language="ts" blast_radius="medium" current_hash="fc9a760a3cb5" review_status="verified">
+<file_context path="src/lib/editor/wristband-print.ts" language="ts" blast_radius="medium" current_hash="d0c5457a6f37" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -66,8 +66,10 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/html-escape.ts::escapeHtml (calls, medium)
 - -> src/lib/public/wristband-id.ts::wristbandQrText (calls, medium)
+- -> src/lib/slug.ts::slugifyAscii (calls, medium)
 - -> server/shared/html-escape.ts (imports, medium)
 - -> src/lib/public/wristband-id.ts (imports, medium)
+- -> src/lib/slug.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

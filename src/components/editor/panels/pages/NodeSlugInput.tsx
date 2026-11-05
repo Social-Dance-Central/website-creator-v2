@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getPageSlugError, getPageSlugHint, normalizePageSlug } from "@/lib/slug";
+import { getPageSlugError, getPageSlugHint, normalizePageSlug, normalizePageSlugWhileTyping } from "@/lib/slug";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 
 export function NodeSlugInput({
@@ -33,7 +33,7 @@ export function NodeSlugInput({
         <span className="text-xs text-chrome-ink-3">/</span>
         <Input
           value={value}
-          onChange={(e) => { onChange(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-")); }}
+          onChange={(e) => { onChange(normalizePageSlugWhileTyping(e.target.value)); }}
           onBlur={() => {
             // Tidy hyphens; never blank a typed slug (the format error stays visible).
             const normalized = normalizePageSlug(value);

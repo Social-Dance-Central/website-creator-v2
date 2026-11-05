@@ -6,7 +6,7 @@
   "path": "src/lib/editor/schedule-poster.ts",
   "purpose": "Public entry of the admin's Instagram schedule export (editor-only, loaded on click from InstagramExport): documents the poster design and re-exports the API (layoutDayPoster, renderDayPosters, dayItems, posterDate, sizes/types) from the schedule-poster/ modules - model, time-column, layout, paint, fit, render - so importers do not change.",
   "confidence": "verified",
-  "reviewed_hash": "f1cde1d45096",
+  "reviewed_hash": "4b1b0f5011d0",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-poster.ts" language="ts" blast_radius="medium" current_hash="f1cde1d45096" review_status="verified">
+<file_context path="src/lib/editor/schedule-poster.ts" language="ts" blast_radius="medium" current_hash="4b1b0f5011d0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,7 +37,6 @@ Layout config (2026-10-29): `PosterInput.layout` (default DEFAULT_POSTER_LAYOUT 
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/editor/schedule-poster/fit.ts (imports, medium)
 - -> src/lib/editor/schedule-poster/model.ts (imports, medium)
 - -> src/lib/editor/schedule-poster/render.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -71,10 +70,7 @@ Layout config (2026-10-29): `PosterInput.layout` (default DEFAULT_POSTER_LAYOUT 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/lib/editor/__tests__/schedule-poster.golden.test.ts
-- src/lib/editor/__tests__/schedule-poster.measure-count.test.ts
-- src/lib/editor/__tests__/schedule-poster.render.test.ts
-- src/lib/editor/__tests__/schedule-poster.test.ts
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Concurrency regression: 7 slots × 3 rooms (21 workshops) must stay on ONE post image; one-per-row layout split it into 2 pages at scale 0.62.

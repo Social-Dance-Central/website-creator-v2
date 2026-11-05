@@ -18,9 +18,9 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - server/collab/admin-only-fields.ts
+- server/shared/app-plugins.ts
 - server/shared/page-adapter.ts
 - src/lib/public/app-config.ts
-- src/lib/public/app-plugins.ts
 - src/schemas/page.ts
 <!-- AUTO:END covers -->
 </covers>

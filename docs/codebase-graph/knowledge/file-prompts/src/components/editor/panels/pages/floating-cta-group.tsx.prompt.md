@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/floating-cta-group.tsx",
   "purpose": "Builds PageDetail's 'Floating button' PanelGroup — a per-sub-page override for the site-wide floating CTA, stored in the page-node section's content bag.",
   "confidence": "verified",
-  "reviewed_hash": "7d4e43846a7d",
+  "reviewed_hash": "bf0b05de72b6",
   "symbols": {
     "buildFloatingCtaGroup": {
       "purpose": "Returns a <PanelGroup> whose master toggle writes floating_cta_override and whose body (visibility switch + ButtonConfigEditor) writes the floating_cta_* override fields into the page-node content.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/floating-cta-group.tsx" language="tsx" blast_radius="medium" current_hash="7d4e43846a7d" review_status="verified">
+<file_context path="src/components/editor/panels/pages/floating-cta-group.tsx" language="tsx" blast_radius="medium" current_hash="bf0b05de72b6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

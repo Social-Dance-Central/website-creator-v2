@@ -1,7 +1,6 @@
 {
   "generatedAt": "2026-09-21T22:09:39.315291+00:00",
   "db": {
-    "host": "192.168.97.2/32",
     "database": "postgres"
   },
   "rows": [

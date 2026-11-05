@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/ownership-group.tsx",
   "purpose": "Builds AdvancedPanel's Ownership PanelGroup (current owner + transfer-to-email flow).",
   "confidence": "verified",
-  "reviewed_hash": "3324d39182c2",
+  "reviewed_hash": "bc90b872e002",
   "symbols": {
     "buildOwnershipGroup": {
       "purpose": "Builds AdvancedPanel's Ownership PanelGroup, with the transfer confirmation dialog nested inside.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/ownership-group.tsx" language="tsx" blast_radius="medium" current_hash="3324d39182c2" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/ownership-group.tsx" language="tsx" blast_radius="medium" current_hash="bc90b872e002" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

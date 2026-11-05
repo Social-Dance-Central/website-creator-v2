@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/content-group.tsx",
   "purpose": "Builds DetailView's Content PanelGroup (language chip + SectionEditorRegistry).",
   "confidence": "verified",
-  "reviewed_hash": "c1d0cccd01fc",
+  "reviewed_hash": "fb024d25fe02",
   "symbols": {
     "buildContentGroup": {
       "purpose": "Builds DetailView's Content PanelGroup: language chip + the per-type SectionEditorRegistry body.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/content-group.tsx" language="tsx" blast_radius="medium" current_hash="c1d0cccd01fc" review_status="verified">
+<file_context path="src/components/editor/panels/sections/content-group.tsx" language="tsx" blast_radius="medium" current_hash="fb024d25fe02" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

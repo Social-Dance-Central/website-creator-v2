@@ -6,7 +6,7 @@
   "path": "src/store/index.ts",
   "purpose": "Re-export the build-time-selected editor factory, shared editor types, and the UI/auth/chrome-theme stores through the single @/store barrel.",
   "confidence": "verified",
-  "reviewed_hash": "cbd13037f90d",
+  "reviewed_hash": "fc3ea20324c8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/index.ts" language="ts" blast_radius="high" current_hash="cbd13037f90d" review_status="verified">
+<file_context path="src/store/index.ts" language="ts" blast_radius="high" current_hash="fc3ea20324c8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

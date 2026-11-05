@@ -20,7 +20,7 @@ import { PanelNote } from "@/components/editor/shared/PanelNote";
 export function buildAppModeGroup(page: Page, updatePage: (updates: Partial<Page>) => void) {
   const on = page.app_mode === true;
   return (
-    <PanelGroup
+    <PanelGroup id="app-mode-group"
       key="app-mode"
       title={i18nextEditor.t("App mode")}
       summary={on ? i18nextEditor.t("App") : i18nextEditor.t("Website")}

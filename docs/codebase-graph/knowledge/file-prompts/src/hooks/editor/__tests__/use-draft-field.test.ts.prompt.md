@@ -3,9 +3,9 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/lib/__tests__/site-name.test.ts",
-  "purpose": "Verify defaultSiteTitleFromEmail derives possessive titles from email local parts including dot/underscore/hyphen word splitting and fallbacks for empty input.",
-  "confidence": "verified",
+  "path": "src/hooks/editor/__tests__/use-draft-field.test.ts",
+  "purpose": "Covers useDraftField: initial draft, following external page values, ignoring the echo of its own commits, and following an external change after one.",
+  "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -13,11 +13,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/site-name.test.ts" language="ts" template="light">
+<file_context path="src/hooks/editor/__tests__/use-draft-field.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->
-- src/lib/site-name.ts
+- src/hooks/editor/use-draft-field.ts
 <!-- AUTO:END covers -->
 </covers>
 

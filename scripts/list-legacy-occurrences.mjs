@@ -16,9 +16,10 @@
 //     --environment production --service worker \
 //     -- node scripts/list-legacy-occurrences.mjs prod
 //
-// Output (both committed to a TRACKED path — .context/ is gitignored here):
-//   docs/legacy-audit/fix-list-<label>.md    human checklist
-//   docs/legacy-audit/fix-list-<label>.json  raw rows
+// Output (one-off reports, kept under docs/history/ for the audit trail; the report
+// deliberately records no host address or role name):
+//   docs/history/legacy-audit/fix-list-<label>.md    human checklist
+//   docs/history/legacy-audit/fix-list-<label>.json  raw rows
 //
 // Correctness gate: the per-category row totals printed here MUST equal the
 // aggregate counts scan-legacy-content.mjs reports for the same DB. A mismatch means
@@ -147,7 +148,7 @@ WITH occ AS (
 )
 SELECT json_build_object(
   'generatedAt', now(),
-  'db', json_build_object('host', inet_server_addr()::text, 'database', current_database()),
+  'db', json_build_object('database', current_database()),
   'rows', coalesce((SELECT json_agg(occ) FROM occ), '[]'::json)
 )`;
 
@@ -266,7 +267,7 @@ const pageList = [...pages.values()].sort(
 const md = [];
 md.push(`# Legacy-content fix list — ${label}`);
 md.push("");
-md.push(`Generated ${report.generatedAt} · ${report.db.host ?? "?"}/${report.db.database}`);
+md.push(`Generated ${report.generatedAt} · ${label}/${report.db.database}`);
 md.push(`Source: read-only \`scripts/list-legacy-occurrences.mjs\` (companion to the count scanner).`);
 md.push("");
 md.push("## Summary");
@@ -329,14 +330,14 @@ for (const cat of ORDER.filter((k) => CATS[k].kind === "appendix")) {
 }
 
 // ── Write artifacts ───────────────────────────────────────────────────────────
-const mdPath = `docs/legacy-audit/fix-list-${label}.md`;
-const jsonPath = `docs/legacy-audit/fix-list-${label}.json`;
+const mdPath = `docs/history/legacy-audit/fix-list-${label}.md`;
+const jsonPath = `docs/history/legacy-audit/fix-list-${label}.json`;
 mkdirSync(dirname(mdPath), { recursive: true });
 writeFileSync(mdPath, md.join("\n") + "\n");
 writeFileSync(jsonPath, JSON.stringify(report, null, 2));
 
 // ── Console summary ───────────────────────────────────────────────────────────
-console.log(`\nLegacy-occurrence list — ${label} (${report.db.host ?? "?"}/${report.db.database})`);
+console.log(`\nLegacy-occurrence list — ${label} (${report.db.database})`);
 console.log(`  ${report.generatedAt}`);
 console.log(`  ${rows.length} total occurrences across ${pages.size} page(s)`);
 console.log("  per-category counts (cross-check vs scan-legacy-content.mjs):");

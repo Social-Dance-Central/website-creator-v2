@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { APP_PLUGINS, appPlugin } from "@/lib/public/app-plugins";
+import { APP_PLUGINS, appPlugin } from "@shared/app-plugins";
 import { pluginCopy, pluginSwitchState } from "../plugins-group";
 
 describe("plugins-group editor copy", () => {

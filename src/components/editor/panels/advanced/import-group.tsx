@@ -21,7 +21,7 @@ export function buildImportGroup({
   "importInputRef" | "handleExportFullPage" | "handleImportFile"
 >) {
   return (
-    <PanelGroup key="import" title={i18nextEditor.t("Import")} summary={i18nextEditor.t("Full-page import")} icon={Upload}>
+    <PanelGroup id="import-group" key="import" title={i18nextEditor.t("Import")} summary={i18nextEditor.t("Full-page import")} icon={Upload}>
       <div className="space-y-2">
         <p className="text-xs text-chrome-ink-3">
           {i18nextEditor.t(

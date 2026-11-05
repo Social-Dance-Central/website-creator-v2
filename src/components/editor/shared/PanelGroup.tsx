@@ -28,10 +28,12 @@ export type BadgeTone = "neutral" | "success" | "warning" | "danger" | "accent";
 
 export interface PanelGroupProps {
   /**
-   * Stable identity used by <PanelList> for single-open state, persistence and
-   * filtering. Optional when a PanelGroup is driven directly via `open`/`onToggle`.
+   * Stable identity used by <PanelList> for single-open state, persistence (and the dev
+   * harness' `&open=<scope>:<id>`) and filtering. REQUIRED, and never the translated title:
+   * a title-derived key would lose the persisted open state whenever the editor language
+   * changes. Use a short kebab-case English name ("plugins-group", "main-hero-section").
    */
-  id?: string;
+  id: string;
   /** Group title. Sentence case, matching the panel's own label. 12.5px/700. */
   title: string;
   /** REQUIRED. Current value, right-aligned + truncated. Never empty — fall back
@@ -97,7 +99,7 @@ export function PanelGroup({
 }: PanelGroupProps) {
   const ctx = useContext(PanelGroupContext);
   const reactId = useId();
-  const groupId = id ?? title;
+  const groupId = id;
   // Controlled props win; otherwise fall back to the PanelList context.
   const open = openProp ?? (ctx ? ctx.isOpen(groupId) : false);
   const onToggle = onToggleProp ?? (ctx ? () => { ctx.toggle(groupId); } : () => {});

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { APP_PLUGINS, appPlugin, enabledPlugins, isPluginEnabled, pluginSwitch } from "../app-plugins";
+import { APP_PLUGINS, appPlugin, enabledPlugins, isPluginEnabled, pluginSwitch } from "@shared/app-plugins";
 import { resolveAppConfig } from "../app-config";
 import { SETTINGS_JSONB_FIELDS } from "@shared/page-adapter";
 import { ADMIN_ONLY_PAGE_FIELDS } from "../../../../server/collab/admin-only-fields";

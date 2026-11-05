@@ -6,7 +6,7 @@
   "path": "src/components/editor/BackupRecoveryDialog.tsx",
   "purpose": "Show an AlertDialog when a newer localStorage backup exists, letting the user restore or discard it.",
   "confidence": "verified",
-  "reviewed_hash": "34514bb32c1e",
+  "reviewed_hash": "20d5ed494d76",
   "symbols": {
     "BackupRecoveryDialog": {
       "purpose": "AlertDialog component: displays backup age (date-fns formatDistanceToNow) and changed-section count; calls onRestore or onDiscard; focuses container div on open to suppress button focus rings.",
@@ -30,7 +30,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/BackupRecoveryDialog.tsx" language="tsx" blast_radius="medium" current_hash="34514bb32c1e" review_status="verified">
+<file_context path="src/components/editor/BackupRecoveryDialog.tsx" language="tsx" blast_radius="medium" current_hash="20d5ed494d76" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,6 +55,7 @@
 - -> src/components/ui/alert-dialog.tsx::AlertDialogHeader (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogTitle (calls, medium)
 - -> src/lib/editor/format.ts::pluralize (calls, medium)
+- -> src/lib/editor/format.ts::relativeTime (calls, medium)
 - -> src/components/ui/alert-dialog.tsx (imports, medium)
 - -> src/lib/backup.ts (imports, medium)
 - -> src/lib/editor/format.ts (imports, medium)

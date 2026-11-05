@@ -60,6 +60,7 @@ import {
   getPageSlugHint,
   isValidPageSlug,
   normalizePageSlug,
+  normalizePageSlugWhileTyping,
 } from "@/lib/slug";
 
 describe("PAGE_SLUG_PATTERN / isValidPageSlug", () => {
@@ -84,6 +85,20 @@ describe("PAGE_SLUG_PATTERN / isValidPageSlug", () => {
 
   it("caps nesting at five levels (the trigger raises at depth > 4)", () => {
     expect(MAX_PAGE_DEPTH).toBe(5);
+  });
+});
+
+describe("normalizePageSlugWhileTyping", () => {
+  it.each([
+    ["café", "cafe"],
+    ["my-", "my-"],
+    ["my ", "my-"],
+    ["-x", "x"],
+    ["My  Page", "my-page"],
+    ["Próximos_", "proximos-"],
+    ["", ""],
+  ])("%j → %j", (input, expected) => {
+    expect(normalizePageSlugWhileTyping(input)).toBe(expected);
   });
 });
 

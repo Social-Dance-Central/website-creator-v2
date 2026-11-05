@@ -67,7 +67,6 @@ vi.mock("@/lib/supabase/queries", () => ({
   addCollaborator: vi.fn().mockResolvedValue({ status: "ok" }),
   removeCollaborator: vi.fn().mockResolvedValue(true),
   updateCollaboratorRole: vi.fn().mockResolvedValue(true),
-  setPageGithubRepository: vi.fn().mockResolvedValue(undefined),
   getPageGithubRepository: vi.fn().mockResolvedValue(""),
   stagePageGithubRepository: vi.fn().mockReturnValue(true),
   flushPageGithubRepository: vi.fn().mockResolvedValue(undefined),
@@ -598,7 +597,6 @@ describe("AdvancedPanel", () => {
     });
 
     it("leaves legacy repository persistence to the revision-checked full-page save", async () => {
-      const { setPageGithubRepository } = await import("@/lib/supabase/queries");
       const updatePage = vi.fn();
       renderPanel(makePage({ id: "page-1", github_repo_name: "" }), updatePage);
       await openGroup("GitHub");
@@ -607,7 +605,6 @@ describe("AdvancedPanel", () => {
       fireEvent.blur(repoInput, { target: { value: "site-repo" } });
 
       expect(updatePage).toHaveBeenCalledWith({ github_repo_name: "site-repo" });
-      expect(setPageGithubRepository).not.toHaveBeenCalled();
     });
 
     it("ignores a prior page's delayed repository recovery after navigation", async () => {

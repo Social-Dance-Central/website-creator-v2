@@ -7,14 +7,14 @@ These rules govern how page URLs (slugs), parent-child relationships, and nestin
 | Rule | What it means | Editor enforcement | Database enforcement |
 |------|---------------|-------------------|----------------------|
 | **Route-owning definition** | A section that owns a page URL: `navigation_mode: "page"` or `navigation_mode: "hidden"` + `hidden_location: "page"` | `sectionRequiresValidSlug()` detects these | `validate_page_navigation()` loop checks only these |
-| **Slug is optional** | A route-owning section may have an empty slug; it renders nowhere and is not exported | `PagesPanel` and `NavigationModeSelector` show a neutral "needs a URL" hint, not an error | Empty slug passes validation; uniqueness check skips empties |
+| **Slug is optional** | A route-owning section may have an empty slug; it renders nowhere and is not exported | `PagesPanel` and the section `NavigationAssign` control show a neutral "needs a URL" hint, not an error | Empty slug passes validation; uniqueness check skips empties |
 | **Slug format** | When present: `^[a-z0-9]+(-[a-z0-9]+)*$` (lowercase, digits, single hyphens between groups, no leading/trailing hyphens) | `getPageSlugError()` checks format; `normalizePageSlug()` on blur converts input to valid form | Regex check with message naming the page and invalid slug |
 | **Reserved slugs** | Never use: `api`, `assets`, `media`, `edit`, `sign-in`, `auth`, `p`, `manage` (reserved for app/export routes); `blog` is allowed | `getPageSlugError()` rejects against `RESERVED_SLUGS` | `validate_page_navigation()` rejects against the same list |
 | **Uniqueness** | Two route-owning sections on the same page cannot share a non-empty slug; empties never collide | `routeSlugsOf(sections)` collects all non-empty slugs; `getPageSlugError()` rejects duplicates | `NULLIF(trim(page_slug), '')` groups slugs; first duplicate fails with both slug and page name |
 | **Parent same-page** | A `parent_section_id` / `hidden_parent_id` must point to another section on this page, never to itself | Parent picker in `PagesPanel` offers only same-page sections | Trigger checks `parent_section_id` and `hidden_parent_id` exist and are not self |
 | **No cycles** | Parent chain cannot form a loop | `getDescendantIds()` excludes candidates whose descendants would create a cycle | Walk the parent chain; visit set catches cycles |
 | **Depth limit** | Maximum nesting: 5 levels (root = 1, a child = 2, … grandchild of grandchild = 5) | `getParentCandidates()` excludes candidates that would exceed `MAX_PAGE_DEPTH` after the move | Depth walk raises if `depth > MAX_PAGE_DEPTH - 1` |
-| **Error names the page** | When validation fails, the message includes the offending page name (label or "Untitled page") | `validatePageRoutes()` returns `{ id, label, message }[]`; all messages include the page name | Trigger `RAISE` message includes the page label |
+| **Error names the page** | When validation fails, the message includes the offending page name (label or "Untitled page") | Slug errors come from `getPageSlugError()` in the Pages tab; there is no client-side whole-page validator (the former `validatePageRoutes()` was never wired into Save and was removed) | Trigger `RAISE` message includes the page label |
 
 ## Rationale
 
@@ -51,7 +51,7 @@ Before modifying slug validation, follow this checklist:
 
 1. **Read the rationale above.** Any change has ripple effects: error messages, export paths, sitemap generation, nav rendering, backward compatibility with live sites.
 2. **Edit `src/lib/slug.ts`.** Update `PAGE_SLUG_PATTERN`, `RESERVED_SLUGS`, or `MAX_PAGE_DEPTH`, and the functions that use them (`isValidPageSlug()`, `getPageSlugError()`, etc.).
-3. **Edit `src/lib/page-nodes.ts`.** Update `sectionRequiresValidSlug()`, `routeSlugsOf()`, `validatePageRoutes()`, or `getParentCandidates()` to mirror the change.
+3. **Edit `src/lib/page-nodes.ts`.** Update `sectionRequiresValidSlug()`, `routeSlugsOf()`, or `getParentCandidates()` to mirror the change.
 4. **Create a migration.** `supabase/migrations/YYYYMMDDHHMMSS_<desc>.sql`: `CREATE OR REPLACE FUNCTION validate_page_navigation()` to match the new rules exactly. Update the migration index in `supabase/README.md`.
 5. **Run tests.** `npm run test:db:security` applies every migration to a test database and verifies the trigger compiles. The parity test (`src/lib/__tests__/page-route-sql-parity.test.ts`) asserts the constants appear verbatim in the newest migration.
 6. **Update this doc.** Revise the rule table and rationale sections above.

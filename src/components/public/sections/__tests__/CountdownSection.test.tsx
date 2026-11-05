@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { render } from "@testing-library/react";
 import CountdownSection from "../CountdownSection";
 
@@ -130,5 +130,31 @@ describe("CountdownSection — alignment", () => {
       <CountdownSection targetDate="2020-01-01" expiredText="done" />,
     );
     expect(container.querySelector(".justify-center")).not.toBeNull();
+  });
+});
+
+describe("CountdownSection — time zone (DST)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("reads the offset at the target instant, not at a UTC reading of the wall time", () => {
+    // Madrid springs forward on 2026-03-29 at 01:00 UTC. 01:30 local that morning is still
+    // CET (+1), i.e. 00:30 UTC. Reading the offset at 01:30 UTC (already CEST) would land an
+    // hour early, in the past, and show the expired text.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-03-29T00:00:00Z"));
+    const { getByText, queryByText } = render(
+      <CountdownSection targetDate="2026-03-29" targetTime="01:30" timezone="Europe/Madrid" />,
+    );
+    expect(queryByText("Event Started!")).toBeNull();
+    expect(getByText("30")).toBeTruthy(); // 30 minutes left
+  });
+
+  it("falls back to local time for an unknown zone", () => {
+    const { getByText } = render(
+      <CountdownSection targetDate="2020-01-01" targetTime="00:00" timezone="Mars/Olympus" expiredText="gone" />,
+    );
+    expect(getByText("gone")).toBeTruthy();
   });
 });

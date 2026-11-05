@@ -38,7 +38,7 @@ export function buildTitleSubtitleGroup({
   upSection: (updates: Partial<Omit<Section, "type" | "id">>) => void;
 }) {
   return (
-    <PanelGroup key="title-subtitle" title={i18nextEditor.t("Title & subtitle")} summary={titleStyleSummary(section)}>
+    <PanelGroup id="title-subtitle-group" key="title-subtitle" title={i18nextEditor.t("Title & subtitle")} summary={titleStyleSummary(section)}>
       <div>
         <PanelFieldLabel>{i18nextEditor.t("Title")}</PanelFieldLabel>
         <div className="flex items-center gap-1.5">
