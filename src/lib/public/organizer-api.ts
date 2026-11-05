@@ -26,6 +26,7 @@ import {
 import { appBackendFromPage, type AppBackendPublic } from "./app-backend-public";
 import { removeStorageItemsWithPrefix, type EnumerableStorage } from "../storage";
 import { WRISTBAND_ID_PATTERN, generateWristbandId } from "./wristband-id";
+import { DEFAULT_ANNOUNCEMENT_KIND, announcementKind, type AnnouncementKind } from "@shared/announcement-kinds";
 
 export { appBackendFromPage };
 export type { AppBackendPublic };
@@ -133,6 +134,8 @@ export interface Announcement {
   title: string;
   body: string | null;
   url: string | null;
+  /** Schema 10 (normalized: `info` for rows from before it and on a schema-9 project). */
+  kind: AnnouncementKind;
   /** ISO; in the future = scheduled. */
   publish_at: string;
   created_at: string;
@@ -148,6 +151,8 @@ export interface AnnouncementInput {
   url?: string | null;
   /** ISO; omitted = now. */
   publish_at?: string;
+  /** Schema 10; omitted or `info` = an untyped announcement (accepted by a schema-9 project too). */
+  kind?: AnnouncementKind;
 }
 
 /** organizer_push_stats(): subscribed phones and the ones that keep failing. */
@@ -156,7 +161,19 @@ export interface PushStats {
   stale: number;
 }
 
-const ANNOUNCEMENT_COLUMNS = "id,title,body,url,publish_at,created_at,sent_at,announcement_deliveries(sent,failed,finished_at)";
+const ANNOUNCEMENT_COLUMNS = "id,title,body,url,publish_at,kind,created_at,sent_at,announcement_deliveries(sent,failed,finished_at)";
+/** A schema-9 project has no `kind` column: PostgREST refuses a select naming it (Postgres 42703). */
+const ANNOUNCEMENT_COLUMNS_SCHEMA_9 = "id,title,body,url,publish_at,created_at,sent_at,announcement_deliveries(sent,failed,finished_at)";
+
+/** A missing `kind` column (schema 9): 42703 on select, PGRST204 on insert. */
+function isMissingKindColumn(error: unknown): boolean {
+  return error instanceof OrganizerApiError && (error.code === "42703" || error.code === "PGRST204");
+}
+
+const withKind = (row: unknown): Announcement => {
+  const a = row as Announcement;
+  return { ...a, kind: announcementKind((a as { kind?: unknown }).kind) };
+};
 
 /**
  * The columns organizers write. Never `profile_public`: a profile is private unless
@@ -324,25 +341,52 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
       return (await ensureFresh()).accessToken;
     },
 
-    /** Newest 50 announcements (scheduled ones included) with their delivery logs. */
+    /**
+     * Newest 50 announcements (scheduled ones included) with their delivery logs. A project
+     * still at schema 9 (no `kind`) is read without it: every row is then `info`.
+     */
     async listAnnouncements(): Promise<Announcement[]> {
-      const { data } = await rest(`/announcements?select=${ANNOUNCEMENT_COLUMNS}&order=publish_at.desc&limit=50`);
-      return Array.isArray(data) ? (data as Announcement[]) : [];
+      const query = "&order=publish_at.desc&limit=50";
+      let data: unknown;
+      try {
+        ({ data } = await rest(`/announcements?select=${ANNOUNCEMENT_COLUMNS}${query}`));
+      } catch (err) {
+        if (!isMissingKindColumn(err)) throw err;
+        ({ data } = await rest(`/announcements?select=${ANNOUNCEMENT_COLUMNS_SCHEMA_9}${query}`));
+      }
+      return Array.isArray(data) ? data.map(withKind) : [];
     },
 
+    /**
+     * Save an announcement. `kind` is sent only when it is not `info`, so an untyped
+     * announcement still saves on a schema-9 project; a typed one there fails with
+     * reason "kind_unsupported" (the project must run the latest setup SQL).
+     */
     async createAnnouncement(input: AnnouncementInput): Promise<Announcement> {
       const title = input.title.trim();
       if (!title) throw new OrganizerApiError("invalid", 400, "Enter a title.");
+      const kind = announcementKind(input.kind);
       const body: Record<string, unknown> = { title, body: input.body?.trim() || null, url: input.url?.trim() || null };
       if (input.publish_at) body.publish_at = input.publish_at;
-      const { data } = await rest(`/announcements?select=${ANNOUNCEMENT_COLUMNS}`, {
+      if (kind !== DEFAULT_ANNOUNCEMENT_KIND) body.kind = kind;
+      const post = (columns: string) => rest(`/announcements?select=${columns}`, {
         method: "POST",
         headers: { Prefer: "return=representation" },
         body: JSON.stringify(body),
       });
-      const row = Array.isArray(data) ? (data[0] as Announcement | undefined) : undefined;
+      let data: unknown;
+      try {
+        ({ data } = await post(ANNOUNCEMENT_COLUMNS));
+      } catch (err) {
+        if (!isMissingKindColumn(err)) throw err;
+        if (body.kind !== undefined) {
+          throw new OrganizerApiError("invalid", 400, "This festival backend is out of date: run the latest setup SQL (Admin → App backend) to send typed announcements.", (err as OrganizerApiError).code, "kind_unsupported");
+        }
+        ({ data } = await post(ANNOUNCEMENT_COLUMNS_SCHEMA_9));
+      }
+      const row = Array.isArray(data) ? (data[0] as unknown) : undefined;
       if (!row) throw new OrganizerApiError("server", 200, "The announcement was not returned.");
-      return row;
+      return withKind(row);
     },
 
     async deleteAnnouncement(id: string): Promise<void> {

@@ -115,8 +115,34 @@ export function applyAppHarness(page: Page): Page {
   // (installed by the harness, see fake-festival-backend.ts) so the Notifications
   // tab can be driven end to end.
   const notifications = search.get("notifications") != null;
+  // `&reminder_in=N` (with `?notifications=1`): Friday becomes today in the browser's time
+  // zone (the festival zone) and a "Soon" session starts N minutes from now, so the
+  // session reminder (push, or the in-app fallback) can be looked at. The /dev/app
+  // harness also bookmarks it.
+  const reminderIn = search.get("reminder_in");
+  let reminderFields: Record<string, unknown> = {};
+  if (notifications && reminderIn !== null) {
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const start = new Date(Date.now() + Math.max(1, Number(reminderIn) || 5) * 60_000);
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+        .formatToParts(start)
+        .map((p) => [p.type, p.value]),
+    );
+    const schedule = sections.find((s) => s.id === "app-schedule");
+    const content = schedule?.content as { days: { id: string; date?: string }[]; sessions: unknown[] } | undefined;
+    if (content) {
+      content.days = content.days.map((d) => (d.id === "fri" ? { ...d, date: `${parts.year ?? ""}-${parts.month ?? ""}-${parts.day ?? ""}` } : d));
+      content.sessions = [
+        { id: "soon", dayId: "fri", title: "Bachata footwork with Ana & Leo", artists: "Ana & Leo", start: `${parts.hour ?? ""}:${parts.minute ?? ""}`, roomId: "r2", categoryId: "ws", levelId: "open" },
+        ...content.sessions,
+      ];
+    }
+    reminderFields = { app_timezone: timeZone };
+  }
   return {
     ...page,
+    ...reminderFields,
     app_mode: true,
     app_teams: true,
     ...(notifications

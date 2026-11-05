@@ -414,7 +414,9 @@ describe("announcements (Notifications tab)", () => {
       return json({}, 404);
     });
     const api = createOrganizerApi(backend, { fetch: fn });
-    await expect(api.listAnnouncements()).resolves.toEqual([row]);
+    // A row without a type reads as info.
+    await expect(api.listAnnouncements()).resolves.toEqual([{ ...row, kind: "info" }]);
+    expect(calls[0]?.url).toContain("select=id,title,body,url,publish_at,kind,created_at");
     expect(calls[0]?.url).toContain("announcement_deliveries(sent,failed,finished_at)");
     expect(calls[0]?.init.headers.Authorization).toBe("Bearer tok");
 
@@ -429,5 +431,32 @@ describe("announcements (Notifications tab)", () => {
 
     await expect(api.pushStats()).resolves.toEqual({ subscribers: 12, stale: 1 });
     await expect(api.accessToken()).resolves.toBe("tok");
+  });
+
+  it("sends the type only when it is not info (schema 10)", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(({ init }) => json([{ id: "n9", title: "x", body: null, url: null, publish_at: "2026-11-27T17:00:00Z", created_at: "2026-11-27T16:00:00Z", sent_at: null, announcement_deliveries: [], kind: (JSON.parse(init.body ?? "{}") as { kind?: string }).kind ?? "info" }]));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    await expect(api.createAnnouncement({ title: "Room 3 closed", kind: "urgent" })).resolves.toMatchObject({ kind: "urgent" });
+    expect(JSON.parse(calls[0]?.init.body ?? "{}")).toMatchObject({ kind: "urgent" });
+    await api.createAnnouncement({ title: "Doors", kind: "info" });
+    expect(JSON.parse(calls[1]?.init.body ?? "{}")).not.toHaveProperty("kind");
+    await api.createAnnouncement({ title: "Doors" });
+    expect(JSON.parse(calls[2]?.init.body ?? "{}")).not.toHaveProperty("kind");
+  });
+
+  it("keeps working on a festival project still at schema 9: lists and saves untyped, refuses a typed one clearly", async () => {
+    signedIn();
+    const row = { id: "n1", title: "Doors open", body: null, url: null, publish_at: "2026-11-27T17:00:00Z", created_at: "2026-11-27T16:00:00Z", sent_at: null, announcement_deliveries: [] };
+    const { fn, calls } = fetchMock(({ url, init }) => {
+      if (url.includes(",kind")) return json({ code: "42703", message: "column announcements.kind does not exist" }, 400);
+      if (init.method === "POST" && "kind" in (JSON.parse(init.body ?? "{}") as object)) return json({ code: "PGRST204", message: "Could not find the 'kind' column" }, 400);
+      return json([row]);
+    });
+    const api = createOrganizerApi(backend, { fetch: fn });
+    await expect(api.listAnnouncements()).resolves.toEqual([{ ...row, kind: "info" }]);
+    expect(calls.map((c) => c.url.includes(",kind"))).toEqual([true, false]);
+    await expect(api.createAnnouncement({ title: "Doors open" })).resolves.toMatchObject({ id: "n1", kind: "info" });
+    await expect(api.createAnnouncement({ title: "Room 3 closed", kind: "urgent" })).rejects.toMatchObject({ reason: "kind_unsupported", kind: "invalid" });
   });
 });

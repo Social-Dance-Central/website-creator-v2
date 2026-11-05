@@ -85,8 +85,10 @@ App mode (`page.app_mode === true`): the home body is replaced by the hero (no s
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
+- <- src/pages/DevAppPreview.tsx::DevAppPreview (calls, medium)
 - <- src/pages/PagePreview.tsx::PagePreview (calls, medium)
 - <- src/components/editor/LivePreview.tsx (imports, medium)
+- <- src/pages/DevAppPreview.tsx (imports, medium)
 - <- src/pages/PagePreview.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

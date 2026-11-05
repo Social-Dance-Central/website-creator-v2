@@ -6,7 +6,7 @@
   "path": "server/worker/services/pwa-assets.ts",
   "purpose": "Emit the app-mode PWA export files: manifest.webmanifest, an offline service worker (sw.js), version.json and sharp-resized home-screen icons.",
   "confidence": "verified",
-  "reviewed_hash": "be6533e82f0e",
+  "reviewed_hash": "d29c18ff8347",
   "symbols": {
     "buildIcons": {
       "purpose": "Resize the icon bytes into the 192/512/maskable PNGs under app-icons/ plus the flattened 180px iOS icon at the root (apple-touch-icon.png + -precomposed); the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="be6533e82f0e" review_status="verified">
+<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="d29c18ff8347" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -57,9 +57,11 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/announcement-kinds.ts::pushKindPrefixes (calls, medium)
 - -> server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/worker/services/favicon-asset.ts::resolveImageRefBytes (calls, medium)
+- -> server/shared/announcement-kinds.ts (imports, medium)
 - -> server/shared/app-identity.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
@@ -90,6 +92,7 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 - Navigation: after NAV_TIMEOUT (4s) the cached page (or "/") answers if one exists, otherwise it keeps waiting for the network; the network response still refreshes the cache (waitUntil).
 - manifest background_color = splashColor (app_splash_color, else page background); the icons keep the page background as their fill.
 - Push handlers ship only with `notificationsReady` (the generator's `plugins.notifications.ready`: valid backend + push key; owner decision Q2); the option defaults to off.
+- Announcement types (schema 10): PUSH_DEFAULTS.kinds = pushKindPrefixes(default_language) (@shared/announcement-kinds); readPush keeps only a baked kind (own-property check), shownTitle prefixes "Urgent: …" / "Schedule change: …", urgent sets requireInteraction, and PUSH_RECEIVED / NOTIFICATION_CLICK carry id + kind with the RAW title.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -110,7 +113,7 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 server/worker/services/__tests__/pwa-assets.test.ts; head tags in server/worker/templates/__tests__/scaffold.test.ts.
-pwa-assets.test.ts evaluates the generated worker against fake caches/fetch with fake timers (in-time network, slow network → cache, slow network without cache, offline).
+pwa-assets.test.ts evaluates the generated worker against fake caches/fetch with fake timers (in-time network, slow network → cache, slow network without cache, offline), the push/notificationclick handlers and pushsubscriptionchange (re-subscribe with the baked PUSH_DEFAULTS.key, else the old subscription's key; then PUSH_SUBSCRIPTION_CHANGED to every window; the worker never registers itself — it has no attendee session).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

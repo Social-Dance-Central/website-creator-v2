@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SiteNavigateContext.tsx" language="tsx" blast_radius="medium" current_hash="41c319a0931b" review_status="verified">
+<file_context path="src/components/public/SiteNavigateContext.tsx" language="tsx" blast_radius="high" current_hash="41c319a0931b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,9 +42,13 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
+- <- src/components/public/notifications/AnnouncementInbox.tsx::AnnouncementRow (calls, medium)
+- <- src/components/public/notifications/InAppBanners.tsx::InAppBanners (calls, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - <- src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx (imports, medium)
+- <- src/components/public/notifications/AnnouncementInbox.tsx (imports, medium)
+- <- src/components/public/notifications/InAppBanners.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
 - <- src/lib/public/cta-link.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -54,6 +58,8 @@
 <!-- AUTO:BEGIN shared_state -->
 - global: context:SiteNavigateContext
 - shares_data_with <- src/components/public/navigation/NavigationHeader.tsx (medium)
+- shares_data_with <- src/components/public/notifications/AnnouncementInbox.tsx (medium)
+- shares_data_with <- src/components/public/notifications/InAppBanners.tsx (medium)
 - shares_data_with <- src/components/public/notifications/NotificationPopup.tsx (medium)
 - shares_data_with <- src/lib/public/cta-link.ts (medium)
 <!-- AUTO:END shared_state -->

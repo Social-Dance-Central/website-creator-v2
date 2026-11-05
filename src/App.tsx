@@ -35,6 +35,16 @@ const devManagePreviewRoute = import.meta.env.DEV
     />
   : null;
 
+// Dev-only harness for the published app's home screen (Notifications inbox, banners, reminders).
+const DEV_APP_PREVIEW_PATH = "/src/pages/DevAppPreview.tsx";
+const devAppPreviewRoute = import.meta.env.DEV
+  ? <Route
+      path="/dev/app"
+      lazy={() => import(/* @vite-ignore */ DEV_APP_PREVIEW_PATH)
+        .then((module: { default: ComponentType }) => ({ Component: module.default }))}
+    />
+  : null;
+
 const router = createBrowserRouter(createRoutesFromElements(
   <Route element={<><Toaster /><ScrollManager /><Outlet /></>}>
         <Route path="/" element={<Index />} />
@@ -44,6 +54,7 @@ const router = createBrowserRouter(createRoutesFromElements(
         <Route path="/edit/:pageId" element={<Edit />} />
         {devEditorPreviewRoute}
         {devManagePreviewRoute}
+        {devAppPreviewRoute}
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/p/:slug" element={<PagePreview />} />

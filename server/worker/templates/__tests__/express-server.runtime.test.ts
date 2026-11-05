@@ -33,7 +33,7 @@ import { fileURLToPath } from "node:url";
 import type { AddressInfo } from "node:net";
 import request from "supertest";
 import { generateServerJs, type AppBackendServerConfig, type ProfilePageConfig } from "../scaffold.js";
-import type { ReminderPlan } from "../../services/reminder-plan.js";
+import type { ReminderPlan } from "../../../shared/reminder-plan.js";
 import { EXPECTED_APP_SCHEMA_VERSION } from "../../../shared/app-backend.js";
 
 // ── fixtures ──────────────────────────────────────────────────────────────────

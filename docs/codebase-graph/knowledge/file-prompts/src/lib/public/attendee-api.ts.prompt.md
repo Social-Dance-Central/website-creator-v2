@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/attendee-api.ts",
-  "purpose": "Published app's attendee client for the festival app backend: anonymous Supabase session per browser (kept in localStorage per project), the push-subscription register/remove calls (browser push services only), and a session-less read of one published announcement, with plain fetch and the public anon key.",
+  "purpose": "Published app's attendee client for the festival app backend: anonymous session, push-subscription calls, bookmark sync, and session-less reads of published announcements (inbox list and one by id) with their type.",
   "confidence": "verified",
-  "reviewed_hash": "71951b517781",
+  "reviewed_hash": "9d08b3fc35c3",
   "symbols": {
     "applicationServerKey": {
       "purpose": "base64url VAPID public key → ArrayBuffer-backed bytes for PushManager.subscribe.",
@@ -43,11 +43,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="medium" current_hash="71951b517781" review_status="verified">
+<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="high" current_hash="9d08b3fc35c3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Published app's attendee client for the festival app backend: anonymous Supabase session per browser (kept in localStorage per project), the push-subscription register/remove calls (browser push services only), and a session-less read of one published announcement, with plain fetch and the public anon key.
+listPublishedAnnouncements (the inbox, newest 50) and fetchPublishedAnnouncement (the popup's ?nid) read with the anon key and NO session: RLS serves anon only announcements whose publish_at has come (project clock), so the inbox works without push permission. Both select kind and fall back once (remembered per page load) to the schema-9 columns on 42703. Rows without id/title/valid publish_at are dropped; links other than https or a same-site path (no //, /\, control chars) become null.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -56,6 +56,10 @@ Published app's attendee client for the festival app backend: anonymous Supabase
 - [fn] attendeeSessionKey (exported) — localStorage key, one per festival project host. [verified]
 - [class] AttendeeApiError (exported) — Error with the HTTP status of the failing call (0 = no connection). [verified]
 - [fn] isAllowedPushEndpoint (exported) — True only for an https endpoint of a browser push service (FCM, Mozilla autopush, Apple, Windows WNS), ≤1024 chars. [verified]
+- [fn] safeAnnouncementUrl — A link the app may open: an https URL or a path of the app (never `//host`, `/\host` or control characters). [docstring]
+- [fn] toPublishedAnnouncement — One announcement row as the app shows it, or null when it is not one. [docstring]
+- [fn] readAnnouncements — GET published announcements with the public anon key and NO session: row-level security serves anon only announcements whose publish time has come (schema 1's `announcements_published_read`, judged by the project's cl… [docstring]
+- [fn] listPublishedAnnouncements (exported) — The inbox: the newest {@link INBOX_LIMIT} PUBLISHED announcements, newest first (`publish_at` desc, then id). [docstring]
 - [fn] fetchPublishedAnnouncement (exported) — One published announcement by uuid with the anon key and no session (RLS serves anon only publish_at <= now()); null for a malformed id, unknown/scheduled id or any failure. [verified]
 - [fn] sessionFrom — Parse a GoTrue session payload into AttendeeSession (null when incomplete). [verified]
 - [fn] createAttendeeApi (exported) — Attendee client: ensureSession (anonymous sign-up/refresh) + register/remove push subscription. [verified]
@@ -65,6 +69,7 @@ Published app's attendee client for the festival app backend: anonymous Supabase
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/announcement-kinds.ts::announcementKind (calls, medium)
 - -> server/shared/uuid.ts::isUuid (calls, medium)
 - -> src/lib/public/app-backend-client.ts::classifyRefreshAnswer (calls, medium)
 - -> src/lib/public/app-backend-client.ts::createBackendCall (calls, medium)
@@ -78,6 +83,7 @@ Published app's attendee client for the festival app backend: anonymous Supabase
 - -> src/lib/public/timeout-signal.ts (calls, medium)
 - -> src/lib/public/timeout-signal.ts::timeoutSignal (calls, medium)
 - -> src/lib/storage.ts::browserStorage (calls, medium)
+- -> server/shared/announcement-kinds.ts (imports, medium)
 - -> server/shared/session-reminders.ts (imports, medium)
 - -> server/shared/uuid.ts (imports, medium)
 - -> src/lib/public/app-backend-client.ts (imports, medium)
@@ -93,9 +99,13 @@ Published app's attendee client for the festival app backend: anonymous Supabase
 - <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - <- src/hooks/public/use-push-notifications.ts::subscriptionForKey (calls, medium)
 - <- src/hooks/public/use-push-notifications.ts::usePushNotifications (calls, medium)
+- <- src/components/public/notifications/AnnouncementInbox.tsx (imports, medium)
 - <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
+- <- src/components/public/notifications/InAppBanners.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
+- <- src/hooks/public/use-announcement-inbox.ts (imports, medium)
 - <- src/hooks/public/use-push-notifications.ts (imports, medium)
+- <- src/lib/public/announcement-inbox.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -129,6 +139,7 @@ Published app's attendee client for the festival app backend: anonymous Supabase
 <!-- AUTO:BEGIN test-files -->
 - scripts/__tests__/app-setup-sql.test.ts
 - src/hooks/public/__tests__/use-push-notifications.test.tsx
+- src/lib/public/__tests__/announcement-inbox.test.ts
 - src/lib/public/__tests__/attendee-api.auth.test.ts
 - src/lib/public/__tests__/attendee-api.test.ts
 - src/lib/public/__tests__/push-endpoint.parity.test.ts

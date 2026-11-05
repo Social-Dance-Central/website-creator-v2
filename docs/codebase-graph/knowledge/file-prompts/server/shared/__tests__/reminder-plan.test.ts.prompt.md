@@ -3,7 +3,7 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "server/worker/services/__tests__/reminder-plan.test.ts",
+  "path": "server/shared/__tests__/reminder-plan.test.ts",
   "purpose": "Tests the reminder plan: gating (incl. backend + push key ready), instants with rollover + DST, localized text and caps, identity fallback title, page paths, keys, malformed content.",
   "confidence": "docstring",
   "symbols": {},
@@ -13,12 +13,12 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/reminder-plan.test.ts" language="ts" template="light">
+<file_context path="server/shared/__tests__/reminder-plan.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->
 - server/shared/app-plugins.ts
-- server/worker/services/reminder-plan.ts
+- server/shared/reminder-plan.ts
 <!-- AUTO:END covers -->
 </covers>
 

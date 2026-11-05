@@ -289,16 +289,18 @@ describe("PublicLanding — app mode look options", () => {
 
     it("draws a still bell in the compact footer's icon row", async () => {
       wrap(<PublicLanding page={withNotifications()} isPreview />);
-      const bell = await screen.findByRole("button", { name: "Turn on notifications" });
+      const bell = await screen.findByRole("button", { name: "Announcements" });
       expect(document.querySelector("[data-app-footer]")).toContainElement(bell);
-      expect(bell).toHaveAttribute("aria-pressed", "false");
+      // Off, told by the icon; the preview bell opens nothing (the plugin never runs there).
+      expect(bell).toHaveAttribute("data-push-on", "false");
+      expect(bell).not.toHaveAttribute("aria-expanded");
       // Preview only: no first-visit prompt.
       expect(screen.queryByText("Stay updated!")).toBeNull();
     });
 
     it("draws nothing while the plugin is not live (no backend)", () => {
       wrap(<PublicLanding page={withNotifications({ app_backend_url: "" })} isPreview />);
-      expect(screen.queryByRole("button", { name: "Turn on notifications" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Announcements" })).toBeNull();
     });
   });
 });

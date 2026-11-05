@@ -233,6 +233,31 @@ describe("supabase-app schema", () => {
     });
   });
 
+  describe("schema 10 (announcement types)", () => {
+    const v10 = readFileSync(join(dir, "migrations", "0010_announcement_kinds.sql"), "utf8").toLowerCase();
+
+    it("adds kind with an info default (existing rows become info) and a CHECK on the three types", () => {
+      expect(v10).toContain("alter table public.announcements add column if not exists kind text not null default 'info';");
+      expect(v10).toContain("drop constraint if exists announcements_kind_check;");
+      expect(v10).toContain("check (kind in ('info', 'schedule', 'urgent'))");
+    });
+
+    it("lets organizers write kind but never created_by or sent_at, and re-states every role's grants", () => {
+      expect(v10).toContain("grant insert (title, body, url, publish_at, kind) on public.announcements to authenticated;");
+      expect(v10).toContain("grant update (title, body, url, publish_at, kind) on public.announcements to authenticated;");
+      expect(v10).toContain("grant select on public.announcements to anon, authenticated;");
+      expect(v10).toContain("grant select, insert, update, delete on public.announcements to service_role;");
+      expect(v10).not.toMatch(/grant (insert|update) \([^)]*(sent_at|created_by)/);
+    });
+
+    it("comes after schema 1 in setup.sql, so a re-run re-grants kind after 0001 re-states the old column grants", () => {
+      const v1 = sql.indexOf("grant insert (title, body, url, publish_at) on public.announcements to authenticated;");
+      const v10Grant = sql.indexOf("grant insert (title, body, url, publish_at, kind) on public.announcements to authenticated;");
+      expect(v1).toBeGreaterThan(-1);
+      expect(v10Grant).toBeGreaterThan(v1);
+    });
+  });
+
   describe("schema 7 (bookmark reminders)", () => {
     const v7 = readFileSync(join(dir, "migrations", "0007_session_reminders.sql"), "utf8").toLowerCase();
 

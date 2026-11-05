@@ -148,6 +148,8 @@ export interface Announcement {
   title: string;
   body?: string | null;
   url?: string | null;
+  /** Schema 10: "info" | "schedule" | "urgent"; absent on a schema-9 project. */
+  kind?: string | null;
 }
 
 export interface AnnouncementResult extends SendSummary {

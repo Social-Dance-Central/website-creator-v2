@@ -53,12 +53,14 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/lib/public/attendee-api.ts::createAttendeeApi (calls, medium)
-- <- src/lib/public/attendee-api.ts::fetchPublishedAnnouncement (calls, medium)
+- <- src/lib/public/attendee-api.ts::readAnnouncements (calls, medium)
 - <- src/lib/public/attendee-api.ts::sessionFrom (calls, medium)
 - <- src/lib/public/organizer-api.ts::createOrganizerApi (calls, medium)
 - <- src/lib/public/organizer-api.ts::loadOrganizerSession (calls, medium)
 - <- src/lib/public/organizer-api.ts::saveOrganizerSession (calls, medium)
+- <- src/lib/public/announcement-inbox.ts (imports, medium)
 - <- src/lib/public/attendee-api.ts (imports, medium)
+- <- src/lib/public/in-app-reminders.ts (imports, medium)
 - <- src/lib/public/organizer-api.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

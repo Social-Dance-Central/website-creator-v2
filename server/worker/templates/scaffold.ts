@@ -12,7 +12,7 @@ import { getLogger } from "../../shared/logger.js";
 import { toCssColor } from "../../shared/css-color.js";
 import { resolveAppIdentity } from "../../shared/app-identity.js";
 import { escapeHtml, serializeJsonLd } from "../../shared/html-escape.js";
-import type { ReminderPlan } from "../services/reminder-plan.js";
+import type { ReminderPlan } from "../../shared/reminder-plan.js";
 
 // Moved to server/shared/css-color.ts (the app identity needs it in the browser too).
 export { toCssColor };

@@ -78,9 +78,13 @@ export const EXPORT_MANIFEST = {
   // (app-config.ts); app-identity imports css-color + plain-text relatively, and
   // rich-text.ts re-exports plain-text. app-backend: the one backend / push-key
   // validator the published app's client checks with (organizer-api.ts, app-config.ts).
+  // announcement-kinds: the announcement types the inbox shows; reminder-plan: the
+  // reminder plan the app rebuilds for its in-app reminder fallback (imports
+  // session-reminders, app-plugins and app-identity relatively).
   sharedRegistryFiles: [
     "color-tokens.ts", "image-variants.ts", "session-reminders.ts",
     "app-plugins.ts", "app-identity.ts", "css-color.ts", "plain-text.ts", "app-backend.ts", "html-escape.ts", "uuid.ts",
+    "announcement-kinds.ts", "reminder-plan.ts",
   ] as readonly string[],
   /**
    * Empty today: the two swapped hooks (useFormSubmit, use-mobile) and the whole

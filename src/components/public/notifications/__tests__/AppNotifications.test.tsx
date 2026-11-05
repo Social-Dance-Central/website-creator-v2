@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
@@ -10,6 +10,7 @@ import { SiteNavigateProvider } from "@/components/public/SiteNavigateContext";
 import { AppFooter } from "@/components/public/AppFooter";
 import { AppFooterSlotProvider } from "@/components/public/app-footer-slot";
 import { BOOKMARK_SYNC_DEBOUNCE_MS } from "@/hooks/public/use-bookmark-sync";
+import { resetInboxCache } from "@/hooks/public/use-announcement-inbox";
 import type { Page } from "@/types";
 import type * as PushModule from "@/hooks/public/use-push-notifications";
 import type { PushNotifications } from "@/hooks/public/use-push-notifications";
@@ -26,6 +27,7 @@ function push(over: Partial<PushNotifications> = {}): PushNotifications {
     shouldPrompt: true,
     isIosNonStandalone: false,
     registered: false,
+    registration: over.registered ? "registered" : "off",
     busy: false,
     outcome: null,
     enable: vi.fn(async () => undefined),
@@ -47,9 +49,24 @@ function renderApp(p: PushNotifications, { home = true, lang = "en" } = {}) {
   );
 }
 
+/** What the festival project serves the inbox (published announcements, newest first). */
+let inboxRows: Record<string, unknown>[];
+const inboxRequests: string[] = [];
+
 let listeners: Record<string, ((e: MessageEvent) => void)[]>;
 beforeEach(() => {
   localStorage.clear();
+  resetInboxCache();
+  inboxRows = [];
+  inboxRequests.length = 0;
+  // The inbox reads published announcements with the anon key; nothing else is expected here.
+  vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+    if (input.includes("/rest/v1/announcements")) {
+      inboxRequests.push(input.replace(backend.url, ""));
+      return new Response(JSON.stringify(inboxRows), { status: 200 });
+    }
+    return new Response("{}", { status: 404 });
+  }));
   listeners = {};
   Object.defineProperty(navigator, "serviceWorker", {
     configurable: true,
@@ -63,8 +80,12 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   window.history.replaceState(null, "", "/");
 });
+
+const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
+const row = (id: string, title: string, m: number, extra: Record<string, unknown> = {}) => ({ id, title, body: null, url: null, publish_at: minutesAgo(m), kind: "info", ...extra });
 
 describe("AppNotifications", () => {
   it("shows the first-visit prompt (no install banner mounted); Enable and Not now call the hook", async () => {
@@ -78,26 +99,127 @@ describe("AppNotifications", () => {
     expect(p.dismiss).toHaveBeenCalled();
   });
 
-  it("shows the bell on the home screen only, toggling on/off, with the outcome in the chosen language", async () => {
+  it("shows the bell on the home screen only; it opens the inbox, whose top row switches push on and off", async () => {
     const user = userEvent.setup();
-    const off = push({ shouldPrompt: false, outcome: "install_first" });
+    const off = push({ shouldPrompt: false });
     const { unmount } = renderApp(off, { lang: "es" });
-    const bell = screen.getByRole("button", { name: "Activar notificaciones" });
-    expect(bell).toHaveAttribute("aria-pressed", "false");
+    const bell = screen.getByRole("button", { name: "Avisos" });
+    expect(bell).toHaveAttribute("aria-expanded", "false");
+    expect(bell).toHaveAttribute("data-push-on", "false");
     await user.click(bell);
+    expect(bell).toHaveAttribute("aria-expanded", "true");
+    const inbox = await screen.findByRole("dialog", { name: "Avisos" });
+    expect(inbox).toHaveTextContent("Las notificaciones están desactivadas");
+    await user.click(within(inbox).getByRole("button", { name: "Activar" }));
     expect(off.enable).toHaveBeenCalled();
-    // The outcome is announced through the toast live region, then handed back to the hook.
-    expect(await screen.findByRole("region", { name: "Notifications" })).toHaveTextContent(/iPhone/);
-    expect(off.clearOutcome).toHaveBeenCalled();
+    // The bell toggles the inbox closed again (its press is not an "outside" press that reopens it).
+    await user.click(bell);
+    await waitFor(() => { expect(screen.queryByRole("dialog", { name: "Avisos" })).not.toBeInTheDocument(); });
     unmount();
 
     const on = push({ state: "granted", shouldPrompt: false });
     renderApp(on);
-    await user.click(screen.getByRole("button", { name: /Notifications are on/ }));
+    await user.click(screen.getByRole("button", { name: "Announcements" }));
+    const open = await screen.findByRole("dialog", { name: "Announcements" });
+    expect(open).toHaveTextContent("Notifications are on");
+    await user.click(within(open).getByRole("button", { name: "Turn off" }));
     expect(on.disable).toHaveBeenCalled();
+    await user.keyboard("{Escape}");
+    await waitFor(() => { expect(screen.queryByRole("dialog", { name: "Announcements" })).not.toBeInTheDocument(); });
+  });
 
+  it("keeps the enable/disable outcome messages: in the open inbox's push row, else as the bell's bubble", async () => {
+    const user = userEvent.setup();
+    const p = push({ shouldPrompt: false, isIosNonStandalone: true, state: "unsupported" });
+    const { rerender } = renderApp(p);
+    await user.click(screen.getByRole("button", { name: "Announcements" }));
+    const inbox = await screen.findByRole("dialog", { name: "Announcements" });
+    // Safari on iPhone: no push outside the installed app, so the row explains how to get it.
+    expect(inbox).toHaveTextContent(/add the app to your Home Screen first/);
+    pushState.current = { ...p, outcome: "install_first" };
+    rerender(<PublicLanguageProvider value="en"><AppNotifications backend={backend} publicKey={"B" + "A".repeat(86)} appName="BB26" home /></PublicLanguageProvider>);
+    expect(await within(inbox).findByRole("status")).toHaveTextContent(/iPhone/);
+    expect(p.clearOutcome).toHaveBeenCalled();
+    expect(screen.queryByRole("region", { name: "Notifications" })?.textContent ?? "").not.toMatch(/iPhone/);
+    // (The real hook clears the outcome once it was handed over.)
+    pushState.current = { ...p, outcome: null };
+    rerender(<PublicLanguageProvider value="en"><AppNotifications backend={backend} publicKey={"B" + "A".repeat(86)} appName="BB26" home /></PublicLanguageProvider>);
+
+    // Inbox closed (the first-visit card's Enable): the bell's anchored bubble, then handed back to the hook.
+    await user.keyboard("{Escape}");
+    await waitFor(() => { expect(screen.queryByRole("dialog", { name: "Announcements" })).not.toBeInTheDocument(); });
+    const blocked = push({ shouldPrompt: false, state: "denied", outcome: "blocked" });
+    pushState.current = blocked;
+    rerender(<PublicLanguageProvider value="en"><AppNotifications backend={backend} publicKey={"B" + "A".repeat(86)} appName="BB26" home /></PublicLanguageProvider>);
+    expect(await screen.findByRole("region", { name: "Notifications" })).toHaveTextContent(/blocked/);
+    expect(blocked.clearOutcome).toHaveBeenCalled();
+  });
+
+  it("lists published announcements newest first with type, relative time, message and link; no session needed", async () => {
+    const user = userEvent.setup();
+    inboxRows = [
+      row("a3", "Room 3 is closed", 4, { kind: "urgent", body: "Water leak." }),
+      row("a2", "Lab starts at 20:00", 35, { kind: "schedule", url: "/workshops" }),
+      row("a1", "Doors open", 90, { url: "https://tickets.example/bb" }),
+    ];
     renderApp(push({ shouldPrompt: false }), { home: false });
-    expect(screen.queryByRole("button", { name: "Turn on notifications" })).not.toBeInTheDocument();
+    // No bell off the home screen; the list was still read (the badge/banner need it).
+    expect(screen.queryByRole("button", { name: /Announcements/ })).not.toBeInTheDocument();
+    await waitFor(() => { expect(inboxRequests).toHaveLength(1); });
+    expect(inboxRequests[0]).toBe("/rest/v1/announcements?select=id,title,body,url,publish_at,kind&order=publish_at.desc,id.desc&limit=50");
+    const init = (vi.mocked(fetch).mock.calls[0] as unknown as [string, RequestInit])[1];
+    expect(new Headers(init.headers).has("Authorization")).toBe(false);
+    // The banner (newest unread) opens the inbox even on a screen without the bell.
+    await user.click(await screen.findByRole("button", { name: /Urgent.*Room 3 is closed/ }));
+    const inbox = await screen.findByRole("dialog", { name: "Announcements" });
+    const items = within(inbox).getAllByRole("listitem");
+    expect(items.map((li) => li.getAttribute("data-kind"))).toEqual(["urgent", "schedule", "info"]);
+    expect(items[0]).toHaveTextContent("Urgent");
+    expect(items[0]).toHaveTextContent("4 minutes ago");
+    expect(items[0]).toHaveTextContent("Water leak.");
+    expect(items[1]).toHaveTextContent("Schedule change");
+    expect(within(items[1] as HTMLElement).getByRole("link", { name: "Open" })).toHaveAttribute("href", "/workshops");
+    const external = within(items[2] as HTMLElement).getByRole("link", { name: "Open" });
+    expect(external).toHaveAttribute("href", "https://tickets.example/bb");
+    expect(external).toHaveAttribute("target", "_blank");
+    // Every item was unread when the inbox opened (it was never opened before).
+    expect(within(inbox).getAllByText("New")).toHaveLength(3);
+  });
+
+  it("badges the bell with the announcements published since the inbox was last opened; opening marks them read", async () => {
+    const user = userEvent.setup();
+    inboxRows = [row("a2", "Second", 5), row("a1", "First", 60)];
+    // Read up to "First" on an earlier visit.
+    localStorage.setItem("sdc-inbox-read:abcdefghijklmnopqrst.supabase.co", minutesAgo(60));
+    localStorage.setItem("sdc-inbox-banner:abcdefghijklmnopqrst.supabase.co", minutesAgo(5));
+    renderApp(push({ shouldPrompt: false }));
+    const bell = await screen.findByRole("button", { name: "Announcements, 1 new" });
+    expect(bell.querySelector("[data-unread-badge]")).toHaveTextContent("1");
+    // Already bannered on the earlier visit: no banner this time.
+    expect(screen.queryByRole("button", { name: /Second/ })).not.toBeInTheDocument();
+    await user.click(bell);
+    const inbox = await screen.findByRole("dialog", { name: "Announcements" });
+    expect(within(inbox).getAllByText("New")).toHaveLength(1);
+    await waitFor(() => { expect(screen.getByRole("button", { name: "Announcements" })).not.toHaveAttribute("aria-label", "Announcements, 1 new"); });
+    expect(bell.querySelector("[data-unread-badge]")).toBeNull();
+    expect(localStorage.getItem("sdc-inbox-read:abcdefghijklmnopqrst.supabase.co")).toBe(new Date(inboxRows[0]?.publish_at as string).toISOString());
+  });
+
+  it("shows the new-announcement banner once, for the newest unread one; never for what was read", async () => {
+    const user = userEvent.setup();
+    inboxRows = [row("a2", "Workshop moved", 3, { kind: "schedule" }), row("a1", "Doors open", 30)];
+    const first = renderApp(push({ shouldPrompt: false }));
+    const banner = await screen.findByRole("button", { name: /Schedule change.*Workshop moved/ });
+    expect(screen.getAllByRole("status").some((s) => s.hasAttribute("data-new-announcement-banner"))).toBe(true);
+    await user.click(within(banner.parentElement as HTMLElement).getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("button", { name: /Workshop moved/ })).not.toBeInTheDocument();
+    first.unmount();
+
+    // The next visit: still unread (badge), but already bannered.
+    resetInboxCache();
+    renderApp(push({ shouldPrompt: false }));
+    expect(await screen.findByRole("button", { name: "Announcements, 2 new" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Workshop moved/ })).not.toBeInTheDocument();
   });
 
   it("puts the bell in the compact footer's icon row with the social buttons' look, never a primary fill", async () => {
@@ -111,15 +233,42 @@ describe("AppNotifications", () => {
         </AppFooterSlotProvider>
       </PublicLanguageProvider>,
     );
-    const bell = await screen.findByRole("button", { name: /Notifications are on/ });
+    const bell = await screen.findByRole("button", { name: "Announcements" });
     const row = screen.getByRole("link", { name: "Instagram" }).parentElement;
     expect(row).toContainElement(bell);
     // First in the row, ahead of the social links.
     expect(row?.querySelector("a, button")).toBe(bell);
     expect(bell.closest("[data-notification-bell]")).not.toHaveClass("fixed");
-    expect(bell).toHaveAttribute("aria-pressed", "true");
+    // On is told by the icon (Bell, not BellOff), never a fill.
+    expect(bell).toHaveAttribute("data-push-on", "true");
+    expect(bell.querySelector(".lucide-bell")).not.toBeNull();
     expect(bell.className).not.toMatch(/bg-primary/);
     expect(bell.style.color).toBe("var(--heading-color)");
+  });
+
+  it("opens the inbox upward from the footer's bell and downward from the floating one, in the app's look at 16px", async () => {
+    const user = userEvent.setup();
+    pushState.current = push({ shouldPrompt: false });
+    const { unmount } = render(
+      <PublicLanguageProvider value="en">
+        <AppFooterSlotProvider available>
+          <AppNotifications backend={backend} publicKey={"B" + "A".repeat(86)} appName="BB26" home />
+          <AppFooter page={{} as Page} />
+        </AppFooterSlotProvider>
+      </PublicLanguageProvider>,
+    );
+    await user.click(await screen.findByRole("button", { name: "Announcements" }));
+    const popup = await screen.findByRole("dialog", { name: "Announcements" });
+    expect(popup.parentElement).toHaveAttribute("data-side", "top");
+    expect(popup).toHaveClass("text-base");
+    expect(popup.style.backgroundColor).toBe("var(--background)");
+    expect(popup.style.color).toBe("var(--heading-color)");
+    expect(popup.className).not.toMatch(/bg-primary|text-xs/);
+    unmount();
+
+    renderApp(push({ shouldPrompt: false }));
+    await user.click(screen.getByRole("button", { name: "Announcements" }));
+    expect((await screen.findByRole("dialog", { name: "Announcements" })).parentElement).toHaveAttribute("data-side", "bottom");
   });
 
   it("shows the outcome bubble above the footer row, anchored above the bell and opening rightwards, in readable 16px text", async () => {
@@ -153,20 +302,69 @@ describe("AppNotifications", () => {
         </AppFooterSlotProvider>
       </PublicLanguageProvider>,
     );
-    const bell = await screen.findByRole("button", { name: "Turn on notifications" });
+    const bell = await screen.findByRole("button", { name: "Announcements" });
     expect(bell.closest("footer")).not.toBeNull();
   });
 
   it("floating bell keeps the same neutral look when on", () => {
     renderApp(push({ state: "granted", shouldPrompt: false }));
-    const bell = screen.getByRole("button", { name: /Notifications are on/ });
+    const bell = screen.getByRole("button", { name: "Announcements" });
     expect(bell.closest("[data-notification-bell]")).toHaveClass("fixed");
     expect(bell.className).not.toMatch(/bg-primary/);
   });
 
-  it("hides the bell when the browser cannot do push", () => {
+  it("keeps the bell (the inbox's door) where the browser cannot do push; the inbox says why there is no switch", async () => {
+    const user = userEvent.setup();
     renderApp(push({ state: "unsupported", shouldPrompt: false }));
-    expect(screen.queryByRole("button", { name: /notifications/i })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Announcements" }));
+    const inbox = await screen.findByRole("dialog", { name: "Announcements" });
+    expect(inbox).toHaveTextContent("This browser can't show notifications. New announcements always appear here.");
+    expect(within(inbox).queryByRole("button", { name: "Turn on" })).not.toBeInTheDocument();
+  });
+
+  it("reads announcements on return to the foreground and every 2 minutes while visible, backing off after failures", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: false });
+    let fail = true;
+    vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+      inboxRequests.push(input);
+      return fail ? new Response("{}", { status: 503 }) : new Response("[]", { status: 200 });
+    }));
+    let visibility: DocumentVisibilityState = "visible";
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => visibility });
+    try {
+      renderApp(push({ shouldPrompt: false }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+      expect(inboxRequests).toHaveLength(1);
+      // Failed: the next try waits 4 minutes (2 × the poll), not a loop.
+      await act(async () => { await vi.advanceTimersByTimeAsync(3 * 60_000); });
+      expect(inboxRequests).toHaveLength(1);
+      await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+      expect(inboxRequests).toHaveLength(2);
+      // Failed again: 8 minutes.
+      await act(async () => { await vi.advanceTimersByTimeAsync(7 * 60_000); });
+      expect(inboxRequests).toHaveLength(2);
+      fail = false;
+      await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+      expect(inboxRequests).toHaveLength(3);
+      // Back to every 2 minutes after a success.
+      await act(async () => { await vi.advanceTimersByTimeAsync(2 * 60_000); });
+      expect(inboxRequests).toHaveLength(4);
+      // Hidden: no polling at all; visible again: one read right away.
+      visibility = "hidden";
+      act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(30 * 60_000); });
+      expect(inboxRequests).toHaveLength(4);
+      visibility = "visible";
+      act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+      expect(inboxRequests).toHaveLength(5);
+      // A quick hide/show again within 15 s does not read again.
+      act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+      expect(inboxRequests).toHaveLength(5);
+    } finally {
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "visible" });
+    }
   });
 
   it("has no axe violations", async () => {
@@ -174,6 +372,142 @@ describe("AppNotifications", () => {
     Object.defineProperty(navigator, "userAgent", { configurable: true, value: "Mozilla/5.0 (X11; Linux x86_64) Chrome/130" });
     const { container } = renderApp(push());
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("in-app reminder fallback", () => {
+  // Friday 2026-11-06 19:00 in Madrid = 18:00 UTC; the reminder window opens at 17:50 UTC.
+  const page = {
+    title: "Fest",
+    app_mode: true,
+    app_notifications: true,
+    app_timezone: "Europe/Madrid",
+    default_language: "en",
+    sections: [{
+      id: "sec",
+      type: "schedule",
+      navigation_mode: "page",
+      page_slug: "workshops",
+      content: {
+        days: [{ id: "fri", label: "Friday", date: "2026-11-06" }],
+        rooms: [{ id: "r1", name: "Room 1" }],
+        sessions: [
+          { id: "s1", dayId: "fri", title: "Bachata basics", start: "19:00", roomId: "r1" },
+          { id: "s2", dayId: "fri", title: "Not bookmarked", start: "19:00", roomId: "r1" },
+        ],
+      },
+    }],
+  } as unknown as Page;
+  const view = (lang = "en", navigate?: (to: string) => void) => {
+    const app = <AppNotifications backend={backend} publicKey={"B" + "A".repeat(86)} appName="Fest" home={false} reminders page={page} />;
+    return (
+      <PublicLanguageProvider value={lang}>
+        {navigate ? <SiteNavigateProvider value={navigate}>{app}</SiteNavigateProvider> : app}
+      </PublicLanguageProvider>
+    );
+  };
+  const reminderBanner = () => document.querySelector<HTMLElement>("[data-in-app-reminder]");
+
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: false });
+    vi.setSystemTime(new Date("2026-11-06T17:45:00Z"));
+    localStorage.setItem("schedule-bookmarks:sec", JSON.stringify(["s1"]));
+  });
+
+  it("reminds of a bookmarked session 10 minutes before it starts, once per device, when push is off; a tap opens its page", async () => {
+    pushState.current = push({ shouldPrompt: false });
+    const navigate = vi.fn();
+    const first = render(view("en", navigate));
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    // 15 minutes before: not yet.
+    expect(reminderBanner()).toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(5 * 60_000); });
+    const banner = reminderBanner();
+    expect(banner).toHaveTextContent("Starting soon");
+    expect(banner).toHaveTextContent("Bachata basics");
+    // The same text as the push (the shared plan), in the visitor's language.
+    expect(banner).toHaveTextContent("Starts at 19:00 · Room 1");
+    expect(document.body).not.toHaveTextContent("Not bookmarked");
+    act(() => { within(banner as HTMLElement).getByRole("button", { name: /Bachata basics/ }).click(); });
+    expect(navigate).toHaveBeenCalledWith("/workshops");
+    expect(reminderBanner()).toBeNull();
+    first.unmount();
+
+    // Opening the app again inside the window: already shown on this device.
+    render(view("en", navigate));
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(reminderBanner()).toBeNull();
+  });
+
+  it("opening the app 4 minutes before still reminds; after the start it never does; the text follows the visitor's language", async () => {
+    pushState.current = push({ shouldPrompt: false, state: "denied" });
+    vi.setSystemTime(new Date("2026-11-06T17:56:00Z"));
+    const { unmount } = render(view("es"));
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(reminderBanner()).toHaveTextContent("Empieza a las 19:00 · Room 1");
+    // Removed once the session has started.
+    await act(async () => { await vi.advanceTimersByTimeAsync(4 * 60_000 + 1000); });
+    expect(reminderBanner()).toBeNull();
+    unmount();
+
+    localStorage.removeItem("sdc-reminders-shown:abcdefghijklmnopqrst.supabase.co");
+    vi.setSystemTime(new Date("2026-11-06T18:00:30Z"));
+    render(view());
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(reminderBanner()).toBeNull();
+  });
+
+  it("never shows an in-app reminder while this device's push is on (server.js pushes it)", async () => {
+    pushState.current = push({ shouldPrompt: false, state: "granted", registered: true });
+    vi.setSystemTime(new Date("2026-11-06T17:55:00Z"));
+    render(view());
+    await act(async () => { await vi.advanceTimersByTimeAsync(2 * 60_000); });
+    expect(reminderBanner()).toBeNull();
+    expect(localStorage.getItem("sdc-reminders-shown:abcdefghijklmnopqrst.supabase.co")).toBeNull();
+  });
+
+  it("push permitted but this visit's registration FAILED: the app reminds (accepting a rare duplicate from an older registration)", async () => {
+    pushState.current = push({ shouldPrompt: false, state: "granted", registration: "failed" });
+    vi.setSystemTime(new Date("2026-11-06T17:55:00Z"));
+    render(view());
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(reminderBanner()).toHaveTextContent("Bachata basics");
+  });
+
+  it("registration pending: holds a due reminder, then shows it at most a minute late; never once registered", async () => {
+    pushState.current = push({ shouldPrompt: false, state: "granted", registration: "pending" });
+    vi.setSystemTime(new Date("2026-11-06T17:50:10Z"));
+    const pending = render(view());
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(reminderBanner()).toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(49_000); });
+    expect(reminderBanner()).toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(2_000); });
+    expect(reminderBanner()).toHaveTextContent("Bachata basics");
+    pending.unmount();
+
+    // The same moment, but the registration was confirmed before the hold ran out: push handles it.
+    localStorage.removeItem("sdc-reminders-shown:abcdefghijklmnopqrst.supabase.co");
+    vi.setSystemTime(new Date("2026-11-06T17:50:10Z"));
+    pushState.current = push({ shouldPrompt: false, state: "granted", registration: "pending" });
+    const { rerender } = render(view());
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    pushState.current = push({ shouldPrompt: false, state: "granted", registered: true });
+    rerender(view());
+    await act(async () => { await vi.advanceTimersByTimeAsync(5 * 60_000); });
+    expect(reminderBanner()).toBeNull();
+  });
+
+  it("picks up a bookmark made while the app is open", async () => {
+    pushState.current = push({ shouldPrompt: false, state: "unsupported", isIosNonStandalone: true });
+    localStorage.removeItem("schedule-bookmarks:sec");
+    vi.setSystemTime(new Date("2026-11-06T17:55:00Z"));
+    render(view());
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(reminderBanner()).toBeNull();
+    localStorage.setItem("schedule-bookmarks:sec", JSON.stringify(["s1"]));
+    act(() => { window.dispatchEvent(new Event("sdc:schedule-bookmarks-changed")); });
+    expect(reminderBanner()).toHaveTextContent("Bachata basics");
   });
 });
 
@@ -186,7 +520,7 @@ describe("NotificationPopup", () => {
 
   it("opens the published announcement whose id the service worker put in the URL, and cleans the address bar", async () => {
     const user = userEvent.setup();
-    const fetchFn = vi.fn(async () => new Response(JSON.stringify([{ id, title: "Doors open", body: "Now" }]), { status: 200 }));
+    const fetchFn = vi.fn(async () => new Response(JSON.stringify([{ id, title: "Doors open", body: "Now", url: null, publish_at: "2026-11-05T10:00:00Z", kind: "urgent" }]), { status: 200 }));
     vi.stubGlobal("fetch", fetchFn);
     window.history.replaceState(null, "", `/schedule?nid=${id}&day=fri`);
     renderPopup();
@@ -195,7 +529,9 @@ describe("NotificationPopup", () => {
     expect(dialog).toHaveTextContent("Now");
     expect(window.location.search).toBe("?day=fri");
     // Read from the festival project with the public key: the announcement must be published there.
-    expect((fetchFn.mock.calls[0] as unknown as [string])[0]).toBe(`${backend.url}/rest/v1/announcements?select=id,title,body&id=eq.${id}&limit=1`);
+    expect((fetchFn.mock.calls[0] as unknown as [string])[0]).toBe(`${backend.url}/rest/v1/announcements?select=id,title,body,url,publish_at,kind&id=eq.${id}&limit=1`);
+    // Its type shows above the title.
+    expect(dialog).toHaveTextContent("Urgent");
     await user.click(screen.getByRole("button", { name: "Got it!" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
@@ -228,6 +564,8 @@ describe("NotificationPopup", () => {
     localStorage.setItem("schedule-bookmarks:sec", JSON.stringify(["s1"]));
     const requests: string[] = [];
     vi.stubGlobal("fetch", vi.fn(async (input: string, init?: RequestInit) => {
+      // (The inbox reads announcements too; this test is about bookmarks.)
+      if (input.includes("/rest/v1/announcements")) return new Response("[]", { status: 200 });
       requests.push(`${init?.method ?? "GET"} ${input.replace(backend.url, "")}`);
       if (input.endsWith("/auth/v1/signup")) return new Response(JSON.stringify({ access_token: "t", refresh_token: "r", expires_in: 3600, user: { id: "u1" } }), { status: 200 });
       if (input.includes("/rest/v1/bookmarks") && (init?.method ?? "GET") === "GET") return new Response("[]", { status: 200 });

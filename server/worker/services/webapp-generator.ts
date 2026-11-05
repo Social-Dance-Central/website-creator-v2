@@ -28,7 +28,7 @@ import {
 import { embedMedia } from "./media-embedder.js";
 import { buildFaviconIcoFile } from "./favicon-asset.js";
 import { buildPwaFiles } from "./pwa-assets.js";
-import { buildReminderPlan } from "./reminder-plan.js";
+import { buildReminderPlan } from "../../shared/reminder-plan.js";
 import { mediaPublicUrlForKey } from "../../shared/r2-media.js";
 import { liveScoresKeyForPage } from "../../shared/media-keys.js";
 import { APP_BACKEND_TABLES, EXPECTED_APP_SCHEMA_VERSION, resolveAppBackendConfig } from "../../shared/app-backend.js";
@@ -586,6 +586,7 @@ export async function generateWebapp(
       mediaFiles,
       version: buildId,
       notificationsReady: plugins.notifications.ready,
+      pushPublicKey: appBackendPublic?.pushPublicKey ?? "",
     });
     files.push(...pwaResult.files);
     if (pwaResult.error) errors.push(pwaResult.error);

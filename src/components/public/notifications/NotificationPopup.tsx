@@ -11,23 +11,32 @@
  * project serves as a PUBLISHED announcement with that id — never text from the
  * URL, so a crafted link cannot pass attacker text off as an official
  * announcement (the old `?ntitle=…&nbody=…` parameters are ignored and removed).
- * Export-safe; rendered inside the themed root.
+ * The announcement's type (schema 10) shows as its icon and, for a schedule change or an
+ * urgent one, its name above the title; a push from a worker that sends no type is an
+ * untyped (info) announcement. Every announcement it shows is reported (`onShown`) so the
+ * inbox reloads and never banners it again. Export-safe; rendered inside the themed root.
  */
 import { useEffect, useRef, useState } from "react";
-import { Bell, X } from "lucide-react";
+import { X } from "lucide-react";
 import { isUuid } from "@shared/uuid";
+import { announcementKind, type AnnouncementKind } from "@shared/announcement-kinds";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { useSiteNavigate } from "@/components/public/SiteNavigateContext";
 import { fetchPublishedAnnouncement } from "@/lib/public/attendee-api";
 import type { AppBackendPublic } from "@/lib/public/app-backend-public";
 import { t } from "@/lib/public/ui-strings";
+import { AnnouncementKindIcon, KIND_LABEL_KEY, URGENT_COLOR } from "./app-surface";
 
 interface Announcement {
   title: string;
   body: string;
+  kind: AnnouncementKind;
 }
 
 const LAUNCH_PARAMS = ["nid", "ntitle", "nbody"];
+
+/** An announcement id posted by the service worker, or undefined (a reminder, or an older worker). */
+const announcementId = (id: unknown): string | undefined => (isUuid(id) ? id : undefined);
 
 /**
  * A notification link as a path of this app (path + query + hash), or null when it is not one: the
@@ -43,15 +52,24 @@ function appPath(url: unknown): string | null {
   }
 }
 
-export function NotificationPopup({ appName, backend }: { appName: string; backend: AppBackendPublic }) {
+export interface NotificationPopupProps {
+  appName: string;
+  backend: AppBackendPublic;
+  /** An announcement was shown (its id when known): the inbox never banners it again and reloads. */
+  onShown?: (id: string | undefined) => void;
+}
+
+export function NotificationPopup({ appName, backend, onShown }: NotificationPopupProps) {
   const lang = usePublicLanguageCode();
   const [announcement, setAnnouncement] = useState<Announcement | null>(null);
   // react-router's in-app navigate (null outside the published app's router: full navigation then).
   const navigate = useSiteNavigate();
   const navigateRef = useRef(navigate);
+  const onShownRef = useRef(onShown);
   useEffect(() => {
     navigateRef.current = navigate;
-  }, [navigate]);
+    onShownRef.current = onShown;
+  }, [navigate, onShown]);
 
   useEffect(() => {
     let cancelled = false;
@@ -65,7 +83,9 @@ export function NotificationPopup({ appName, backend }: { appName: string; backe
       }
       if (id) {
         void fetchPublishedAnnouncement(backend, id).then((found) => {
-          if (!cancelled && found) setAnnouncement({ title: found.title || appName, body: found.body ?? "" });
+          if (cancelled || !found) return;
+          setAnnouncement({ title: found.title || appName, body: found.body ?? "", kind: found.kind });
+          onShownRef.current?.(found.id);
         });
       }
     } catch {
@@ -78,10 +98,12 @@ export function NotificationPopup({ appName, backend }: { appName: string; backe
       };
     }
     const onMessage = (event: MessageEvent) => {
-      const data = event.data as { type?: string; id?: unknown; title?: string; body?: string; url?: unknown } | null;
+      const data = event.data as { type?: string; id?: unknown; kind?: unknown; title?: string; body?: string; url?: unknown } | null;
       if (!data) return;
       if (data.type === "PUSH_RECEIVED") {
-        setAnnouncement({ title: data.title || appName, body: data.body ?? "" });
+        // (A worker from before schema 10 posts no id or kind: an untyped announcement then.)
+        setAnnouncement({ title: data.title || appName, body: data.body ?? "", kind: announcementKind(data.kind) });
+        onShownRef.current?.(announcementId(data.id));
         return;
       }
       if (data.type !== "NOTIFICATION_CLICK") return;
@@ -93,8 +115,9 @@ export function NotificationPopup({ appName, backend }: { appName: string; backe
       }
       // An announcement also shows as the popup; a reminder only opens its page. (A worker from
       // before the id was posted sends none: keep showing the popup then.)
-      if (data.id === undefined || isUuid(data.id)) {
-        setAnnouncement({ title: data.title || appName, body: data.body ?? "" });
+      if (data.id === undefined || announcementId(data.id)) {
+        setAnnouncement({ title: data.title || appName, body: data.body ?? "", kind: announcementKind(data.kind) });
+        onShownRef.current?.(announcementId(data.id));
       }
     };
     navigator.serviceWorker.addEventListener("message", onMessage);
@@ -126,8 +149,13 @@ export function NotificationPopup({ appName, backend }: { appName: string; backe
         </button>
         <div className="flex flex-col items-center text-center">
           <span className="mb-4 rounded-full bg-primary/10 p-3 text-primary" aria-hidden>
-            <Bell className="h-8 w-8" />
+            <AnnouncementKindIcon kind={announcement.kind} className="h-8 w-8" />
           </span>
+          {announcement.kind !== "info" && (
+            <p data-popup-kind className="mb-1 text-base font-semibold" style={announcement.kind === "urgent" ? { color: URGENT_COLOR } : undefined}>
+              {t(KIND_LABEL_KEY[announcement.kind], lang)}
+            </p>
+          )}
           <h2 className="mb-3 text-xl font-bold text-primary" style={{ fontFamily: "var(--font-heading)" }}>{announcement.title}</h2>
           {announcement.body && <p className="mb-5 whitespace-pre-line text-base leading-relaxed">{announcement.body}</p>}
           <button type="button" onClick={close} className="rounded-full bg-primary px-10 py-3 text-base font-semibold text-primary-foreground">

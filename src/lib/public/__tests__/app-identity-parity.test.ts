@@ -17,7 +17,7 @@ import { resolveAppConfig } from "../app-config";
 import { resolveAppIdentity, type AppIdentityPage } from "@shared/app-identity";
 import { resolvePwaConfig } from "../../../../server/worker/services/pwa-assets";
 import { generateIndexHtml, profilePageConfig } from "../../../../server/worker/templates/scaffold";
-import { buildReminderPlan } from "../../../../server/worker/services/reminder-plan";
+import { buildReminderPlan } from "@shared/reminder-plan";
 import type { Page } from "@/types";
 
 const CASES: Record<string, AppIdentityPage> = {

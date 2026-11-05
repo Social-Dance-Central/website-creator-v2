@@ -74,6 +74,12 @@ BEGIN
     NOT has_column_privilege('authenticated', 'public.announcements', 'sent_at', 'INSERT,UPDATE')
     AND NOT has_column_privilege('authenticated', 'public.announcements', 'created_by', 'INSERT,UPDATE'),
     'organizers cannot set sent_at / created_by');
+  -- Schema 10: organizers write the announcement type; anon never does.
+  PERFORM test_support.assert_true(
+    has_column_privilege('authenticated', 'public.announcements', 'kind', 'INSERT,UPDATE')
+    AND NOT has_column_privilege('anon', 'public.announcements', 'kind', 'INSERT,UPDATE')
+    AND has_column_privilege('anon', 'public.announcements', 'kind', 'SELECT'),
+    'organizers write the announcement kind; everyone reads it');
   PERFORM test_support.assert_true(
     NOT has_function_privilege('anon', 'public.app_rls_status()', 'EXECUTE')
     AND NOT has_function_privilege('authenticated', 'public.app_rls_status()', 'EXECUTE')
@@ -89,7 +95,7 @@ BEGIN
     AND to_regprocedure('public.claim_session_reminders(text[])') IS NULL,
     'the pre-schema-9 overloads are gone');
   PERFORM test_support.assert_true(
-    (SELECT max(version) FROM public.app_schema_version) = 9, 'schema version 9 recorded');
+    (SELECT max(version) FROM public.app_schema_version) = 10, 'schema version 10 recorded');
   -- Schema 6: profiles are private by default, and organizers cannot publish them.
   PERFORM test_support.assert_true(
     (SELECT column_default FROM information_schema.columns
@@ -139,6 +145,14 @@ RESET ROLE;
 -- Visitors without a session: published announcements only, nothing else.
 SET ROLE anon;
 SELECT test_support.assert_true((SELECT count(*) FROM public.announcements) = 1, 'anon sees only published announcements');
+-- The inbox read (schema 10): the published one with its type, rows from before the type default to info.
+SELECT test_support.assert_true(
+  (SELECT kind = 'info' FROM public.announcements WHERE id = 'b0000000-0000-4000-8000-000000000001'),
+  'anon reads the kind of a published announcement (default info)');
+SELECT test_support.assert_true(
+  NOT EXISTS (SELECT 1 FROM public.announcements WHERE id = 'b0000000-0000-4000-8000-000000000002'),
+  'anon never reads a scheduled announcement, even by id');
+SELECT test_support.assert_denied($q$UPDATE public.announcements SET kind = 'urgent'$q$);
 SELECT test_support.assert_denied($q$INSERT INTO public.announcements (title) VALUES ('spam')$q$);
 SELECT test_support.assert_denied($q$SELECT * FROM public.bookmarks$q$);
 SELECT test_support.assert_denied($q$SELECT * FROM public.push_subscriptions$q$);
@@ -241,7 +255,26 @@ SELECT test_support.assert_true(public.is_app_organizer(), 'a code session that 
 SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
 SELECT test_support.assert_true(public.is_app_organizer(), 'listed confirmed user is an organizer (email case-insensitive)');
 SELECT test_support.assert_true((SELECT count(*) FROM public.announcements) = 2, 'organizer sees scheduled announcements too');
-INSERT INTO public.announcements (title, body, url) VALUES ('Workshop moved', 'Room B', '/schedule');
+INSERT INTO public.announcements (title, body, url, kind) VALUES ('Workshop moved', 'Room B', '/schedule', 'schedule');
+SELECT test_support.assert_true(
+  (SELECT kind = 'schedule' FROM public.announcements WHERE title = 'Workshop moved'), 'organizer writes the announcement kind');
+UPDATE public.announcements SET kind = 'urgent' WHERE title = 'Workshop moved';
+SELECT test_support.assert_true(
+  (SELECT kind = 'urgent' FROM public.announcements WHERE title = 'Workshop moved'), 'organizer changes the announcement kind');
+DO $$
+BEGIN
+  BEGIN
+    INSERT INTO public.announcements (title, kind) VALUES ('x', 'party');
+    RAISE EXCEPTION 'unknown announcement kind accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO public.announcements (title, kind) VALUES ('x', NULL);
+    RAISE EXCEPTION 'null announcement kind accepted';
+  EXCEPTION WHEN not_null_violation THEN NULL;
+  END;
+END;
+$$;
 SELECT test_support.assert_true(
   (SELECT created_by = 'a0000000-0000-4000-8000-000000000003' FROM public.announcements WHERE title = 'Workshop moved'),
   'created_by defaults to the organizer');

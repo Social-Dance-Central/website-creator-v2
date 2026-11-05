@@ -16,5 +16,5 @@ SELECT test_support.assert_true(
   AND to_regprocedure('public.claim_session_reminders(text[],integer)') IS NOT NULL,
   'a failed re-run left the pre-schema-9 overloads behind');
 SELECT test_support.assert_true(
-  (SELECT max(version) FROM public.app_schema_version) = 9, 'schema version unchanged by the failed re-run');
+  (SELECT max(version) FROM public.app_schema_version) = 10, 'schema version unchanged by the failed re-run');
 SELECT 'app schema failed re-run tests passed';

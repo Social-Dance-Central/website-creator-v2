@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-push-notifications.ts",
   "purpose": "Attendee push state machine of the Notifications plugin (port of the BCR app's useNotifications): browser permission filtered through the attendee's opt-out flag, first-visit banner flag, enable (permission → PushManager.subscribe with the site's VAPID key → register under the anonymous session) and disable, plus the iPhone-Safari 'install first' case.",
   "confidence": "verified",
-  "reviewed_hash": "ae3c0b6aa149",
+  "reviewed_hash": "d57442dc76ef",
   "symbols": {
     "appPushState": {
       "purpose": "Browser permission filtered through the opt-out flag.",
@@ -33,7 +33,11 @@
       "confidence": "verified"
     },
     "usePushNotifications": {
-      "purpose": "The hook: state, shouldPrompt, enable/disable/dismiss and the last outcome.",
+      "purpose": "The hook: state, shouldPrompt, registration (off/pending/registered/failed) + registered, enable/disable/dismiss and the last outcome; retries a failed registration during the visit.",
+      "confidence": "verified"
+    },
+    "withDeadline": {
+      "purpose": "A promise or a rejection after N ms (one registration attempt never stays pending).",
       "confidence": "verified"
     },
     "writeFlag": {
@@ -47,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-push-notifications.ts" language="ts" blast_radius="medium" current_hash="ae3c0b6aa149" review_status="verified">
+<file_context path="src/hooks/public/use-push-notifications.ts" language="ts" blast_radius="medium" current_hash="d57442dc76ef" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -64,7 +68,8 @@ Attendee push state machine of the Notifications plugin (port of the BCR app's u
 - [fn] appPushState (exported) — Browser permission filtered through the opt-out flag. [verified]
 - [fn] subscribedWithKey (exported) — Whether a PushSubscription was made with the given VAPID key bytes (options.applicationServerKey); unknown key → true. [verified]
 - [fn] subscriptionForKey — The browser's subscription for the CURRENT push key: an old-key one is removed from the backend, unsubscribed and replaced. [verified]
-- [fn] usePushNotifications (exported) — The hook: state, shouldPrompt, enable/disable/dismiss and the last outcome. [verified]
+- [fn] withDeadline — A promise or a rejection after N ms (one registration attempt never stays pending). [verified]
+- [fn] usePushNotifications (exported) — The hook: state, shouldPrompt, registration (off/pending/registered/failed) + registered, enable/disable/dismiss and the last outcome; retries a failed registration during the visit. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -85,9 +90,10 @@ Attendee push state machine of the Notifications plugin (port of the BCR app's u
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/notifications/AnnouncementInbox.tsx::PushRow (calls, medium)
 - <- src/components/public/notifications/AppNotifications.tsx::AppNotifications (calls, medium)
-- <- src/components/public/notifications/NotificationBell.tsx::NotificationBell (calls, medium)
 - <- src/components/public/notifications/NotificationPrompt.tsx::NotificationPrompt (calls, medium)
+- <- src/components/public/notifications/AnnouncementInbox.tsx (imports, medium)
 - <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationBell.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
@@ -106,8 +112,8 @@ Attendee push state machine of the Notifications plugin (port of the BCR app's u
 - `notification-opted-out` wins over a 'granted' browser permission (permissions never revert); `notification-banner-done` is set by any answer and never cleared.
 - iOS without home-screen install (`isIosNonStandalone`): no banner, `enable()` reports `install_first` instead of asking (Safari has no push there).
 - On mount with permission granted it re-registers the existing subscription (new anonymous session after a reinstall, `last_seen_at`), subscribing again silently if the browser lost it — or if it was made with a push key the admin has since regenerated (subscriptionForKey compares options.applicationServerKey; never re-register an old-key subscription, it resets failed_count on a dead endpoint).
-- A 3 s cooldown guards double taps; `outcome` is the UI's one-line feedback, cleared by the bell after a few seconds.
-- `registered` turns true only after registerPushSubscription succeeded (mount refresh or enable) and false on disable; AppNotifications gates bookmark sync on it.
+- Registration of the visit (`registration`): one attempt at a time, each ≤ REGISTER_ATTEMPT_TIMEOUT_MS (20 s); a failure retries after 30 s, 2 min, 10 min, then only on a trigger: `online`, visibilitychange → visible, or the worker's PUSH_SUBSCRIPTION_CHANGED message (a trigger restarts the schedule; a registered or pending visit ignores online/visible). Nothing runs while opted out, without permission (→ "off"), after disable() or unmount. `registered` = registration "registered" (bookmark sync); the in-app reminder fallback reads the full status.
+- A 3 s cooldown guards double taps; `outcome` is the UI's one-line message.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

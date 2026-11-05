@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/dev/fake-festival-backend.ts",
-  "purpose": "In-memory fake of a festival project (Auth + REST) and the published app push routes for the dev editor harness; patches window.fetch for the two fake origins and returns a restore function.",
+  "purpose": "In-memory fake of a festival project (Auth + REST, one typed announcement of each kind; session-less reads get published ones only) and the published app push routes for the dev harnesses.",
   "confidence": "heuristic",
-  "reviewed_hash": "3efe8b8ab760",
+  "reviewed_hash": "6b4f1bacffa5",
   "symbols": {
     "installFakeFestivalBackend": {
       "purpose": "Wraps window.fetch for the fake origins; returns the restore function.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/dev/fake-festival-backend.ts" language="ts" blast_radius="medium" current_hash="3efe8b8ab760" review_status="verified">
+<file_context path="src/dev/fake-festival-backend.ts" language="ts" blast_radius="medium" current_hash="6b4f1bacffa5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,8 +41,10 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/pages/DevAppPreview.tsx::DevAppPreview (calls, medium)
 - <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
 - <- src/dev/fixtures/app-harness.ts (imports, medium)
+- <- src/pages/DevAppPreview.tsx (imports, medium)
 - <- src/pages/DevEditorPreview.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

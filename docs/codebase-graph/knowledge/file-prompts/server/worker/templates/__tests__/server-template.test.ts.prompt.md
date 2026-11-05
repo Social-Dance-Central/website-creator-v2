@@ -17,7 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
-- server/worker/services/reminder-plan.ts
+- server/shared/reminder-plan.ts
 - server/worker/templates/scaffold.ts
 <!-- AUTO:END covers -->
 </covers>

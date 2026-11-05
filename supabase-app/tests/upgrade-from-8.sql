@@ -2,7 +2,7 @@
 -- schema-8 festival project to schema 9 (push delivery correctness).
 DO $$
 BEGIN
-  IF (SELECT max(version) FROM public.app_schema_version) IS DISTINCT FROM 9 THEN
+  IF NOT EXISTS (SELECT 1 FROM public.app_schema_version WHERE version = 9) THEN
     RAISE EXCEPTION 'upgrade did not record schema 9';
   END IF;
   -- Existing subscriptions, bookmarks and sent reminders are kept; their push key is unknown.

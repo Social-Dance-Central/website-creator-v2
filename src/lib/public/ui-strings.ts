@@ -13,6 +13,7 @@
  * markup with no other changes.
  */
 
+import { ANNOUNCEMENT_KIND_LABELS } from "@shared/announcement-kinds";
 import { APP_UI_STRINGS, type AppUiStringKey } from "./ui-strings-app";
 
 type BaseUiStringKey =
@@ -48,15 +49,33 @@ type BaseUiStringKey =
   | "notifyPromptBody"
   | "notifyEnable"
   | "notifyEnabling"
-  | "notifyBellOn"
-  | "notifyBellOff"
   | "notifyEnabled"
   | "notifyDisabled"
   | "notifyBlocked"
   | "notifyFailed"
   | "notifyInstallFirst"
   | "notifyGotIt"
-  | "notifyPopupLabel";
+  | "notifyPopupLabel"
+  | "notifyInboxTitle"
+  | "notifyInboxUnread"
+  | "notifyInboxNew"
+  | "notifyInboxEmpty"
+  | "notifyInboxLoading"
+  | "notifyInboxError"
+  | "notifyClose"
+  | "notifyOpenLink"
+  | "notifyPushOn"
+  | "notifyPushOff"
+  | "notifyPushOnHint"
+  | "notifyPushOffHint"
+  | "notifyPushUnsupported"
+  | "notifyTurnOn"
+  | "notifyTurnOff"
+  | "notifyNewBanner"
+  | "notifyReminderBanner"
+  | "notifyKindInfo"
+  | "notifyKindSchedule"
+  | "notifyKindUrgent";
 
 /** Every built-in UI string key (the festival-app ones live in ./ui-strings-app.ts). */
 export type UiStringKey = BaseUiStringKey | AppUiStringKey;
@@ -544,26 +563,6 @@ const BASE_UI_STRINGS: Record<BaseUiStringKey, LangTable> = {
     pt: "Ativando…",
     nl: "Inschakelen…",
   },
-  notifyBellOn: {
-    en: "Notifications are on. Tap to turn them off.",
-    es: "Las notificaciones están activadas. Toca para desactivarlas.",
-    ca: "Les notificacions estan activades. Toca per desactivar-les.",
-    fr: "Les notifications sont activées. Touchez pour les désactiver.",
-    de: "Benachrichtigungen sind an. Tippen zum Ausschalten.",
-    it: "Le notifiche sono attive. Tocca per disattivarle.",
-    pt: "As notificações estão ativadas. Toque para desativar.",
-    nl: "Meldingen staan aan. Tik om ze uit te zetten.",
-  },
-  notifyBellOff: {
-    en: "Turn on notifications",
-    es: "Activar notificaciones",
-    ca: "Activa les notificacions",
-    fr: "Activer les notifications",
-    de: "Benachrichtigungen einschalten",
-    it: "Attiva le notifiche",
-    pt: "Ativar notificações",
-    nl: "Meldingen inschakelen",
-  },
   notifyEnabled: {
     en: "Notifications enabled. You'll receive festival updates.",
     es: "Notificaciones activadas. Recibirás las novedades del festival.",
@@ -634,6 +633,183 @@ const BASE_UI_STRINGS: Record<BaseUiStringKey, LangTable> = {
     pt: "Aviso",
     nl: "Aankondiging",
   },
+
+  // The announcements inbox the bell opens (AnnouncementInbox.tsx), its push row, the
+  // unread banner and the in-app session reminder (InAppBanners.tsx).
+  notifyInboxTitle: {
+    en: "Announcements",
+    es: "Avisos",
+    ca: "Avisos",
+    fr: "Annonces",
+    de: "Ankündigungen",
+    it: "Annunci",
+    pt: "Avisos",
+    nl: "Aankondigingen",
+  },
+  notifyInboxUnread: {
+    en: "Announcements, {count} new",
+    es: "Avisos, {count} nuevos",
+    ca: "Avisos, {count} nous",
+    fr: "Annonces, {count} nouvelles",
+    de: "Ankündigungen, {count} neu",
+    it: "Annunci, {count} nuovi",
+    pt: "Avisos, {count} novos",
+    nl: "Aankondigingen, {count} nieuw",
+  },
+  notifyInboxNew: {
+    en: "New",
+    es: "Nuevo",
+    ca: "Nou",
+    fr: "Nouveau",
+    de: "Neu",
+    it: "Nuovo",
+    pt: "Novo",
+    nl: "Nieuw",
+  },
+  notifyInboxEmpty: {
+    en: "No announcements yet. They will appear here.",
+    es: "Aún no hay avisos. Aparecerán aquí.",
+    ca: "Encara no hi ha avisos. Apareixeran aquí.",
+    fr: "Pas encore d'annonces. Elles apparaîtront ici.",
+    de: "Noch keine Ankündigungen. Sie erscheinen hier.",
+    it: "Ancora nessun annuncio. Compariranno qui.",
+    pt: "Ainda não há avisos. Eles aparecerão aqui.",
+    nl: "Nog geen aankondigingen. Ze verschijnen hier.",
+  },
+  notifyInboxLoading: {
+    en: "Loading announcements…",
+    es: "Cargando avisos…",
+    ca: "Carregant avisos…",
+    fr: "Chargement des annonces…",
+    de: "Ankündigungen werden geladen…",
+    it: "Caricamento degli annunci…",
+    pt: "Carregando avisos…",
+    nl: "Aankondigingen laden…",
+  },
+  notifyInboxError: {
+    en: "Couldn't load the announcements. Check your connection; the app tries again shortly.",
+    es: "No se han podido cargar los avisos. Revisa la conexión; la app lo volverá a intentar en breve.",
+    ca: "No s'han pogut carregar els avisos. Revisa la connexió; l'app ho tornarà a provar aviat.",
+    fr: "Impossible de charger les annonces. Vérifiez votre connexion ; l'app réessaiera bientôt.",
+    de: "Die Ankündigungen konnten nicht geladen werden. Prüfe deine Verbindung; die App versucht es gleich erneut.",
+    it: "Impossibile caricare gli annunci. Controlla la connessione; l'app riproverà a breve.",
+    pt: "Não foi possível carregar os avisos. Verifique a conexão; o app tentará novamente em breve.",
+    nl: "De aankondigingen konden niet worden geladen. Controleer je verbinding; de app probeert het zo opnieuw.",
+  },
+  notifyClose: {
+    en: "Close",
+    es: "Cerrar",
+    ca: "Tanca",
+    fr: "Fermer",
+    de: "Schließen",
+    it: "Chiudi",
+    pt: "Fechar",
+    nl: "Sluiten",
+  },
+  notifyOpenLink: {
+    en: "Open",
+    es: "Abrir",
+    ca: "Obre",
+    fr: "Ouvrir",
+    de: "Öffnen",
+    it: "Apri",
+    pt: "Abrir",
+    nl: "Openen",
+  },
+  notifyPushOn: {
+    en: "Notifications are on",
+    es: "Las notificaciones están activadas",
+    ca: "Les notificacions estan activades",
+    fr: "Les notifications sont activées",
+    de: "Benachrichtigungen sind an",
+    it: "Le notifiche sono attive",
+    pt: "As notificações estão ativadas",
+    nl: "Meldingen staan aan",
+  },
+  notifyPushOff: {
+    en: "Notifications are off",
+    es: "Las notificaciones están desactivadas",
+    ca: "Les notificacions estan desactivades",
+    fr: "Les notifications sont désactivées",
+    de: "Benachrichtigungen sind aus",
+    it: "Le notifiche sono disattivate",
+    pt: "As notificações estão desativadas",
+    nl: "Meldingen staan uit",
+  },
+  notifyPushOnHint: {
+    en: "This phone gets announcements and reminders, even with the app closed.",
+    es: "Este móvil recibe avisos y recordatorios, incluso con la app cerrada.",
+    ca: "Aquest mòbil rep avisos i recordatoris, fins i tot amb l'app tancada.",
+    fr: "Ce téléphone reçoit les annonces et les rappels, même app fermée.",
+    de: "Dieses Handy bekommt Ankündigungen und Erinnerungen, auch wenn die App geschlossen ist.",
+    it: "Questo telefono riceve annunci e promemoria, anche con l'app chiusa.",
+    pt: "Este celular recebe avisos e lembretes, mesmo com o app fechado.",
+    nl: "Deze telefoon krijgt aankondigingen en herinneringen, ook als de app dicht is.",
+  },
+  notifyPushOffHint: {
+    en: "Turn them on to get announcements and reminders when the app is closed. New announcements always appear here.",
+    es: "Actívalas para recibir avisos y recordatorios con la app cerrada. Los avisos nuevos siempre aparecen aquí.",
+    ca: "Activa-les per rebre avisos i recordatoris amb l'app tancada. Els avisos nous sempre apareixen aquí.",
+    fr: "Activez-les pour recevoir annonces et rappels app fermée. Les nouvelles annonces apparaissent toujours ici.",
+    de: "Schalte sie ein, um Ankündigungen und Erinnerungen bei geschlossener App zu bekommen. Neue Ankündigungen erscheinen immer hier.",
+    it: "Attivale per ricevere annunci e promemoria con l'app chiusa. I nuovi annunci compaiono sempre qui.",
+    pt: "Ative-as para receber avisos e lembretes com o app fechado. Os avisos novos sempre aparecem aqui.",
+    nl: "Zet ze aan om aankondigingen en herinneringen te krijgen als de app dicht is. Nieuwe aankondigingen verschijnen altijd hier.",
+  },
+  notifyPushUnsupported: {
+    en: "This browser can't show notifications. New announcements always appear here.",
+    es: "Este navegador no puede mostrar notificaciones. Los avisos nuevos siempre aparecen aquí.",
+    ca: "Aquest navegador no pot mostrar notificacions. Els avisos nous sempre apareixen aquí.",
+    fr: "Ce navigateur ne peut pas afficher de notifications. Les nouvelles annonces apparaissent toujours ici.",
+    de: "Dieser Browser kann keine Benachrichtigungen anzeigen. Neue Ankündigungen erscheinen immer hier.",
+    it: "Questo browser non può mostrare notifiche. I nuovi annunci compaiono sempre qui.",
+    pt: "Este navegador não pode mostrar notificações. Os avisos novos sempre aparecem aqui.",
+    nl: "Deze browser kan geen meldingen tonen. Nieuwe aankondigingen verschijnen altijd hier.",
+  },
+  notifyTurnOn: {
+    en: "Turn on",
+    es: "Activar",
+    ca: "Activa",
+    fr: "Activer",
+    de: "Einschalten",
+    it: "Attiva",
+    pt: "Ativar",
+    nl: "Aanzetten",
+  },
+  notifyTurnOff: {
+    en: "Turn off",
+    es: "Desactivar",
+    ca: "Desactiva",
+    fr: "Désactiver",
+    de: "Ausschalten",
+    it: "Disattiva",
+    pt: "Desativar",
+    nl: "Uitzetten",
+  },
+  notifyNewBanner: {
+    en: "New announcement",
+    es: "Nuevo aviso",
+    ca: "Nou avís",
+    fr: "Nouvelle annonce",
+    de: "Neue Ankündigung",
+    it: "Nuovo annuncio",
+    pt: "Novo aviso",
+    nl: "Nieuwe aankondiging",
+  },
+  notifyReminderBanner: {
+    en: "Starting soon",
+    es: "Empieza pronto",
+    ca: "Comença aviat",
+    fr: "Bientôt",
+    de: "Beginnt gleich",
+    it: "Sta per iniziare",
+    pt: "Começa em breve",
+    nl: "Begint zo",
+  },
+  // The announcement types: one table with the push title prefix (@shared/announcement-kinds).
+  notifyKindInfo: ANNOUNCEMENT_KIND_LABELS.info,
+  notifyKindSchedule: ANNOUNCEMENT_KIND_LABELS.schedule,
+  notifyKindUrgent: ANNOUNCEMENT_KIND_LABELS.urgent,
 };
 
 const UI_STRINGS: Record<UiStringKey, LangTable> = { ...BASE_UI_STRINGS, ...APP_UI_STRINGS };

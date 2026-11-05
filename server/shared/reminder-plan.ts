@@ -1,15 +1,21 @@
 /**
- * @file reminder-plan.ts
- * @description Export step for bookmark reminders (Notifications plugin): turns every
- * session of the page's Schedule sections into the list the published server.js
- * reminds from — the bookmark key, the start instant, and the notification text in
- * the site's default language — baked into server.js (the APP_REMINDERS scaffold marker).
+ * @file server/shared/reminder-plan.ts
+ * @description The bookmark-reminder plan (Notifications plugin): every session of the
+ * page's Schedule sections as the bookmark key, the start instant, and the notification
+ * text. ONE plan for both channels:
+ *
+ * - the export bakes it into server.js (the APP_REMINDERS scaffold marker,
+ *   server/worker/services/webapp-generator.ts) in the site's default language, and
+ *   server.js pushes each bookmarked session {@link REMINDER_LEAD_MINUTES} minutes before
+ *   it starts;
+ * - the published app builds the same plan from the same page in the visitor's language
+ *   for its in-app fallback (src/lib/public/in-app-reminders.ts): a device whose push is
+ *   not on still sees the reminder while the app is open.
  *
  * The start instant comes from the session's festival day date + start time in the
  * page's festival time zone (`app_timezone`, Settings → App → Time zone), with the
  * schedule's 06:00 rollover (a 01:30 party on Friday is Saturday 01:30) and the DST
- * rules of `@shared/session-reminders`. Computing it here, once per publish, keeps the
- * time-zone math out of server.js and in one tested module.
+ * rules of `@shared/session-reminders`.
  *
  * Reminders are OFF (empty plan) unless the page is an app with the Notifications
  * plugin and the My schedule plugin (bookmarks) `ready` — a valid app backend and push
@@ -17,8 +23,10 @@
  * skipped without a start time, a day with a date, a valid bookmark key, or a page it
  * renders on. The ids, the place rule and the stock all-rooms label come from
  * `@shared/session-reminders` — the SAME functions the app's `toSchedule` / `sessionPlace`
- * call (the worker never imports the client tree), and `reminder-plan.parity.test.ts`
- * runs both over the festival fixture.
+ * call, and `reminder-plan.parity.test.ts` runs both over the festival fixture.
+ *
+ * Pure and browser-safe (no Node globals): on the `@shared/*` allow-list and collected
+ * into exported sites (`EXPORT_MANIFEST.sharedRegistryFiles`).
  */
 import {
   REMINDER_LEAD_MINUTES,
@@ -28,9 +36,9 @@ import {
   scheduleItemId,
   sessionPlaceOf,
   sessionStartInstant,
-} from "../../shared/session-reminders.js";
-import { resolveAppPlugins, type AppPluginContext } from "../../shared/app-plugins.js";
-import { resolveAppIdentity } from "../../shared/app-identity.js";
+} from "./session-reminders.js";
+import { resolveAppPlugins, type AppPluginContext } from "./app-plugins.js";
+import { resolveAppIdentity } from "./app-identity.js";
 
 /** One remindable session, as server.js reads it. */
 export interface ReminderEntry {

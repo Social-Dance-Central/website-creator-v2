@@ -69,6 +69,7 @@
 - <- src/components/public/sections/schedule/use-schedule-tutorial.ts::tutorialSeen (calls, medium)
 - <- src/components/public/sections/schedule/use-schedule-tutorial.ts::useScheduleTutorial (calls, medium)
 - <- src/hooks/public/use-bookmark-sync.ts::useBookmarkSync (calls, medium)
+- <- src/hooks/public/use-in-app-reminders.ts::useInAppReminders (calls, medium)
 - <- src/hooks/public/use-live-scores.ts::readStored (calls, medium)
 - <- src/hooks/public/use-live-scores.ts::useLiveTeams (calls, medium)
 - <- src/hooks/public/use-public-language.ts::getStoredLanguage (calls, medium)
@@ -88,16 +89,15 @@
 - <- src/lib/cookie-consent.ts::saveCookiePreferences (calls, medium)
 - <- src/lib/lazy-with-reload.ts::reloadedWithinCooldown (calls, medium)
 - <- src/lib/lazy-with-reload.ts::reloadForFreshChunks (calls, medium)
+- <- src/lib/public/announcement-inbox.ts::advanceMarker (calls, medium)
+- <- src/lib/public/announcement-inbox.ts::readMarker (calls, medium)
 - <- src/lib/public/app-backend-client.ts::loadStoredSession (calls, medium)
 - <- src/lib/public/app-backend-client.ts::saveStoredSession (calls, medium)
 - <- src/lib/public/attendee-api.ts::createAttendeeApi (calls, medium)
+- <- src/lib/public/in-app-reminders.ts::readShownReminders (calls, medium)
+- <- src/lib/public/in-app-reminders.ts::recordShownReminders (calls, medium)
 - <- src/lib/public/organizer-api.ts::forgetOrganizerSessions (calls, medium)
-- <- src/lib/supabase/queries.ts::clearGithubRepositoryDraft (calls, medium)
-- <- src/lib/supabase/queries.ts::loadGithubRepositoryDraft (calls, medium)
-- <- src/lib/supabase/queries.ts::saveGithubRepositoryDraft (calls, medium)
-- <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
-- <- src/store/safe-storage.ts::makeSafeStorage (calls, medium)
-- …and 20 more — query the graph parts for the full list
+- …and 30 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

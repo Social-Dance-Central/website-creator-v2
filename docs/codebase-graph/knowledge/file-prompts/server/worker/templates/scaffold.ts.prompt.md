@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "bcb282e9cfd3",
+  "reviewed_hash": "3d8d2636fce5",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -151,7 +151,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="bcb282e9cfd3" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="3d8d2636fce5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -209,7 +209,7 @@
 - -> server/shared/css-color.ts (imports, medium)
 - -> server/shared/html-escape.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
-- -> server/worker/services/reminder-plan.ts (imports, medium)
+- -> server/shared/reminder-plan.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

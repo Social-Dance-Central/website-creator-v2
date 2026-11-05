@@ -44,7 +44,7 @@
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
 - <- src/hooks/public/use-live-scores.ts::useLiveTeams (calls, medium)
 - <- src/lib/public/app-backend-client.ts::createBackendCall (calls, medium)
-- <- src/lib/public/attendee-api.ts::fetchPublishedAnnouncement (calls, medium)
+- <- src/lib/public/attendee-api.ts::readAnnouncements (calls, medium)
 - <- src/components/public/sections/FormSection.tsx (imports, medium)
 - <- src/hooks/public/use-live-scores.ts (imports, medium)
 - <- src/lib/public/app-backend-client.ts (imports, medium)

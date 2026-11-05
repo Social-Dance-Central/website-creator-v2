@@ -10,7 +10,7 @@
  *  - generateIndexHtml (server/worker/templates/scaffold.ts): the app-mode
  *    `theme-color` meta and the iOS `apple-mobile-web-app-title`;
  *  - profilePageConfig (scaffold.ts): the wristband profile page's site name;
- *  - buildReminderPlan (server/worker/services/reminder-plan.ts): the reminder title
+ *  - buildReminderPlan (server/shared/reminder-plan.ts): the reminder title
  *    of a session without one.
  *
  * The rules (owner decisions of 2026-11-01, Q7–Q10 of the Wave 1 refactor, #624):

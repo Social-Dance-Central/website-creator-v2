@@ -187,7 +187,7 @@ export function PageChrome({
       {/* Notifications plugin: first-visit prompt, home bell and announcement popup; never in the editor preview,
           which only draws the bell, still, where the attendee will see it. */}
       {!isPreview && isApp && app.notifications && app.backend && (
-        <AppNotifications backend={app.backend} publicKey={app.pushPublicKey} appName={app.name} home={appScreen === "home"} reminders={app.reminders} />
+        <AppNotifications backend={app.backend} publicKey={app.pushPublicKey} appName={app.name} home={appScreen === "home"} reminders={app.reminders} page={page} />
       )}
       {isPreview && isApp && app.notifications && appScreen === "home" && <NotificationBell push={PREVIEW_PUSH} />}
 

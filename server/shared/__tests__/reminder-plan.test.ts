@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { buildReminderPlan as buildPlan, remindersEnabled as enabledWith, startsAtTemplate } from "../reminder-plan.js";
-import type { AppPluginContext } from "../../../shared/app-plugins.js";
+import type { AppPluginContext } from "../app-plugins.js";
 
 /** A valid app backend and push key (what the generator's plugin context says for a good page). */
 const READY: AppPluginContext = { backendOk: true, pushKeyOk: true };

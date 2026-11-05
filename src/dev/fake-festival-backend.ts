@@ -5,8 +5,10 @@
  * `installFakeFestivalBackend()` wraps window.fetch for the two fake origins only
  * and returns a restore function that puts the original fetch back; the harness
  * calls it from an effect so the patch never outlives the preview. Any code is
- * accepted at sign-in; announcements persist while installed. Dev-only; never
- * imported by product code.
+ * accepted at sign-in; announcements (one of each type, schema 10) persist while
+ * installed, and a read without a session (the published app's inbox) gets only the
+ * published ones, as row-level security would serve them. Dev-only; never imported by
+ * product code.
  */
 
 export const FAKE_BACKEND_URL = "https://abcdefghijklmnopqrst.supabase.co";
@@ -20,9 +22,12 @@ export const FAKE_PUSH_PUBLIC_KEY = "B" + "A".repeat(86);
  * that was in place before back, unless something else has wrapped it since.
  */
 export function installFakeFestivalBackend(): () => void {
+  const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
   const announcements: Array<Record<string, unknown>> = [
-    { id: "n1", title: "Doors open at 18:00", body: "Registration is on the first floor.", url: null, publish_at: new Date(Date.now() - 3600_000).toISOString(), created_at: new Date(Date.now() - 3600_000).toISOString(), sent_at: new Date(Date.now() - 3500_000).toISOString(), announcement_deliveries: [{ sent: 118, failed: 2, finished_at: new Date(Date.now() - 3490_000).toISOString() }] },
-    { id: "n2", title: "Secret afterparty", body: "Room 2, after the show.", url: "/schedule", publish_at: new Date(Date.now() + 86400_000).toISOString(), created_at: new Date().toISOString(), sent_at: null, announcement_deliveries: [] },
+    { id: "n4", kind: "urgent", title: "Room 3 is closed this afternoon", body: "Water leak. Workshops from Room 3 move to Room 1; the schedule is updated.", url: null, publish_at: ago(4 * 60_000), created_at: ago(4 * 60_000), sent_at: ago(4 * 60_000), announcement_deliveries: [{ sent: 118, failed: 0, finished_at: ago(3 * 60_000) }] },
+    { id: "n3", kind: "schedule", title: "Musicality lab starts at 20:00", body: "Daniel & Desirée start 10 minutes later.", url: "/workshops", publish_at: ago(35 * 60_000), created_at: ago(35 * 60_000), sent_at: ago(35 * 60_000), announcement_deliveries: [{ sent: 117, failed: 1, finished_at: ago(34 * 60_000) }] },
+    { id: "n1", kind: "info", title: "Doors open at 18:00", body: "Registration is on the first floor.", url: null, publish_at: ago(3600_000), created_at: ago(3600_000), sent_at: ago(3500_000), announcement_deliveries: [{ sent: 118, failed: 2, finished_at: ago(3490_000) }] },
+    { id: "n2", kind: "info", title: "Secret afterparty", body: "Room 2, after the show.", url: "/schedule", publish_at: new Date(Date.now() + 86400_000).toISOString(), created_at: new Date().toISOString(), sent_at: null, announcement_deliveries: [] },
   ];
   let subscribers = 120;
   let stale = 2;
@@ -43,7 +48,7 @@ export function installFakeFestivalBackend(): () => void {
     if (url.includes("/rest/v1/announcements")) {
       const idMatch = /id=eq\.([^&]+)/.exec(url);
       if (method === "POST") {
-        const row = { id: `n${String(announcements.length + 1)}`, title: body.title, body: body.body ?? null, url: body.url ?? null, publish_at: body.publish_at ?? new Date().toISOString(), created_at: new Date().toISOString(), sent_at: null, announcement_deliveries: [] };
+        const row = { id: `n${String(announcements.length + 1)}`, kind: body.kind ?? "info", title: body.title, body: body.body ?? null, url: body.url ?? null, publish_at: body.publish_at ?? new Date().toISOString(), created_at: new Date().toISOString(), sent_at: null, announcement_deliveries: [] };
         announcements.unshift(row);
         return json([row]);
       }
@@ -52,7 +57,10 @@ export function installFakeFestivalBackend(): () => void {
         if (i >= 0) announcements.splice(i, 1);
         return new Response(null, { status: 204 });
       }
-      return json([...announcements].sort((a, b) => String(b.publish_at).localeCompare(String(a.publish_at))));
+      const newestFirst = [...announcements].sort((a, b) => String(b.publish_at).localeCompare(String(a.publish_at)));
+      // No session (the app's inbox, anon key only): row-level security serves published ones only.
+      const anon = !new Headers(init?.headers).has("Authorization");
+      return json(anon ? newestFirst.filter((a) => String(a.publish_at) <= new Date().toISOString()) : newestFirst);
     }
     if (url.endsWith("/api/v1/announcements/dispatch")) {
       const due = announcements.filter((a) => !a.sent_at && new Date(String(a.publish_at)).getTime() <= Date.now());

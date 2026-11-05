@@ -4,8 +4,9 @@
  * original festival app's admin notifications page), rendered as PanelGroups
  * inside NotificationsPanel once the Notifications plugin is on and the
  * organizer is signed in to the festival project: subscriber count with a
- * stale clean-up, a compose form (title, message, optional link; send now or
- * schedule) and the history with delivery counts. Announcements are rows in the
+ * stale clean-up, a compose form (type — info, schedule change or urgent, schema 10 —
+ * title, message, optional link; send now or schedule) and the history with delivery
+ * counts and each announcement's type. Announcements are rows in the
  * festival project; "send now" also asks the published app's server to push them
  * straight away, otherwise its minute timer does. That request carries the
  * organizer's festival-project access token, so it only goes to the page's
@@ -25,6 +26,7 @@ import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { OrganizerApiError, type Announcement, type OrganizerApi, type PushStats } from "@/lib/public/organizer-api";
 import { parsePublishedAppUrl } from "@shared/app-backend";
+import { ANNOUNCEMENT_KINDS, DEFAULT_ANNOUNCEMENT_KIND, type AnnouncementKind } from "@shared/announcement-kinds";
 import { useAuthStore } from "@/store/auth-store";
 import { i18nextEditor } from "@/i18n/i18n";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
@@ -96,7 +98,16 @@ function SendTargetNotice({ target }: { target: SendTarget }) {
  * a more specific situation pass their own fallback.
  */
 export function describeError(error: unknown, fallback: string = i18nextEditor.t("Something went wrong.")): string {
+  if (error instanceof OrganizerApiError && error.reason === "kind_unsupported") {
+    return i18nextEditor.t("This festival backend is out of date: run the latest setup SQL (Admin → App backend) to send typed announcements.");
+  }
   return error instanceof OrganizerApiError || error instanceof Error ? error.message || fallback : fallback;
+}
+
+/** The composer's and history's name of each announcement type (the app shows its own, translated, labels). */
+function useKindLabels(): Record<AnnouncementKind, string> {
+  const { t } = useTranslation("editor");
+  return { info: t("Info"), schedule: t("Schedule change"), urgent: t("Urgent") };
 }
 
 /** A timestamp as a short date and time in the editor language (toasts and the history list). */
@@ -211,6 +222,8 @@ export function Compose({ api, state, target, when, onWhenChange }: { api: Organ
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [url, setUrl] = useState("");
+  const [kind, setKind] = useState<AnnouncementKind>(DEFAULT_ANNOUNCEMENT_KIND);
+  const kindLabels = useKindLabels();
   const [at, setAt] = useState(() => toLocalInput(new Date(Date.now() + DEFAULT_SCHEDULE_OFFSET_MS)));
   const [sending, setSending] = useState(false);
   const unsetMessage = useUnsetTargetMessage();
@@ -228,10 +241,11 @@ export function Compose({ api, state, target, when, onWhenChange }: { api: Organ
     }
     setSending(true);
     try {
-      await api.createAnnouncement({ title, body, url, publish_at: publishAt ? publishAt.toISOString() : undefined });
+      await api.createAnnouncement({ title, body, url, kind, publish_at: publishAt ? publishAt.toISOString() : undefined });
       setTitle("");
       setBody("");
       setUrl("");
+      setKind(DEFAULT_ANNOUNCEMENT_KIND);
       if (publishAt) {
         toast.success(t("Scheduled for {{time}}. The app sends it then.", { time: formatDate(publishAt.toISOString(), i18n.language) }));
       } else if (target.status === "ready") {
@@ -259,6 +273,15 @@ export function Compose({ api, state, target, when, onWhenChange }: { api: Organ
 
   return (
     <form onSubmit={(e) => { void send(e); }} className="space-y-3">
+      <div className="space-y-1.5" data-announcement-type>
+        <ChromeSegmented
+          ariaLabel={t("Announcement type")}
+          value={kind}
+          onChange={setKind}
+          options={ANNOUNCEMENT_KINDS.map((k) => ({ value: k, label: kindLabels[k] }))}
+        />
+        <PanelNote>{t("Shown in the app's inbox and on the notification: a schedule change or an urgent announcement is named before its title.")}</PanelNote>
+      </div>
       <FieldRow label={t("Title")}>
         <Input value={title} maxLength={200} onChange={(e) => { setTitle(e.target.value); }} placeholder={t("Doors open at 8")} />
       </FieldRow>
@@ -290,6 +313,7 @@ export function Compose({ api, state, target, when, onWhenChange }: { api: Organ
 
 export function History({ api, state }: { api: OrganizerApi; state: AnnouncementsState }) {
   const { t, i18n } = useTranslation("editor");
+  const kindLabels = useKindLabels();
   const { history, setHistory } = state;
   const remove = async (announcement: Announcement) => {
     try {
@@ -318,7 +342,10 @@ export function History({ api, state }: { api: OrganizerApi; state: Announcement
           <li key={a.id} className="rounded-chrome border border-chrome-line bg-chrome-surface-2 p-2.5">
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[12.5px] font-bold text-chrome-ink">{a.title}</p>
+                <p className="truncate text-[12.5px] font-bold text-chrome-ink">
+                  {a.kind !== DEFAULT_ANNOUNCEMENT_KIND && <span data-history-kind={a.kind} className="mr-1.5 font-semibold text-chrome-accent">{kindLabels[a.kind]} ·</span>}
+                  {a.title}
+                </p>
                 {a.body && <PanelNote tone="strong" className="line-clamp-3 whitespace-pre-line">{a.body}</PanelNote>}
                 <PanelNote className="mt-1">{status(a)}</PanelNote>
               </div>
