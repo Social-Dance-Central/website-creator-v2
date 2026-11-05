@@ -6,7 +6,7 @@
   "path": "src/lib/slug.ts",
   "purpose": "Single source of truth for page-route (slug) rules — format regex, reserved routes, depth cap, normalisation and the shared validation message — mirrored verbatim by the DB trigger validate_page_navigation and pinned by a parity test.",
   "confidence": "verified",
-  "reviewed_hash": "eac21ca62ed5",
+  "reviewed_hash": "66a4fc35ecf9",
   "symbols": {
     "isReservedSlug": {
       "purpose": "fn",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/slug.ts" language="ts" blast_radius="high" current_hash="eac21ca62ed5" review_status="verified">
+<file_context path="src/lib/slug.ts" language="ts" blast_radius="high" current_hash="66a4fc35ecf9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,10 +34,12 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] isReservedSlug (exported) — fn [verified]
 - [fn] isValidPageSlug (exported) — True when `slug` matches the format AND is not reserved. [docstring]
+- [fn] isNewOnlyReservedSlug (exported) — True for a slug a page may keep but not newly claim (see {@link NEW_ONLY_RESERVED_SLUGS}). [docstring]
 - [fn] normalizePageSlug (exported) — Best-effort conversion of free text into a valid slug: strips accents, lowercases, turns every run of non-alphanumerics into a single hyphen and trims hyphens. [docstring]
 - [fn] normalizePageSlugWhileTyping (exported) — `normalizePageSlug` for a slug that is still being typed: the same folding (accents stripped so "café" is "cafe", separators collapsed, no leading hyphen) but a single trailing hyphen is kept, so the user can type "my… [docstring]
 - [fn] slugifyAscii (exported) — ASCII, file-name-safe slug for generated downloads (schedule PNGs/posters): `normalizePageSlug` (accents stripped, so "Café" is "cafe"), or `fallback` when nothing usable is left. [docstring]
 - [fn] getPageSlugError (exported) — Validation message for a slug, or null when it is acceptable. [docstring]
+- [fn] getPageSlugWarning (exported) — Non-blocking warning for a page that keeps a new-only reserved slug it already had (it still saves, but cannot be reached). [docstring]
 - [fn] getPageSlugHint (exported) — Non-blocking nudge shown when a page has no URL yet. [docstring]
 <!-- AUTO:END owns -->
 </owns>

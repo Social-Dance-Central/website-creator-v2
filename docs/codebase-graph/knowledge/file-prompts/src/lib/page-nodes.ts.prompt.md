@@ -6,7 +6,7 @@
   "path": "src/lib/page-nodes.ts",
   "purpose": "Shared model for the Pages tab: derives page nodes (sub-page/submenu/hidden) and their kind from a section's existing navigation fields (never from type alone, so legacy anchors auto-adopt), and builds the field patches that create a node or attach content to a page — all without changing the Postgres shape.",
   "confidence": "heuristic",
-  "reviewed_hash": "de2700e59e74",
+  "reviewed_hash": "0262386f7645",
   "symbols": {
     "countAncestors": {
       "purpose": "Cycle-safe parent-hop counter over a prebuilt id map; used by the O(n) depth cap in getParentCandidates.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/page-nodes.ts" language="ts" blast_radius="high" current_hash="de2700e59e74" review_status="verified">
+<file_context path="src/lib/page-nodes.ts" language="ts" blast_radius="high" current_hash="0262386f7645" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,6 +47,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/slug.ts::isNewOnlyReservedSlug (calls, medium)
 - -> src/lib/slug.ts::isReservedSlug (calls, medium)
 - -> src/lib/public/page-url.ts (imports, medium)
 - -> src/lib/slug.ts (imports, medium)

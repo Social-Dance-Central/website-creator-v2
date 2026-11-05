@@ -70,7 +70,7 @@ precedence over its function and RLS rows:
 | `20261031110000_clone_page_strip_app_backend.sql` | **Redefines `clone_page`**: a clone starts without `app_backend_url`, `app_backend_anon_key` and `app_push_public_key`. |
 | `20261101130000_app_published_url_admin_only.sql` | **Owns `protect_page_settings_admin_fields` and `clone_page` at head.** Adds `app_published_url` to the admin-only keys and to the keys `clone_page` strips. The collab guard (`server/collab/admin-only-fields.ts`) must list the same keys (`admin-only-fields-sql-parity.test.ts`). |
 | `20261101150500_page_settings_revoke_client_delete.sql` | `REVOKE DELETE, TRUNCATE ON page_settings FROM anon, authenticated`: the trigger above does not fire on DELETE, so DELETE-then-INSERT could wipe the admin-only keys. `service_role` keeps DELETE; deleting a page still cascades through the `pages_v2` FK. |
-| `20261102174200_reserve_manage_slug.sql` | **Owns `validate_page_navigation` at head.** Adds `manage` (the wristband scanner route) to the reserved page URLs; the body is otherwise `20260911030000` unchanged. A page already using `/manage` is rejected on its next save, naming the slug and page. |
+| `20261102174200_reserve_manage_slug.sql` | **Owns `validate_page_navigation` at head.** Reserves `manage` (the wristband scanner route) for NEW claims only: a row-level check at the top of the function rejects a section that newly claims `/manage` (INSERT, or UPDATE where the old row did not already own that route). The whole-page loop and its reserved list are `20260911030000` unchanged, so a page that already uses `/manage` keeps saving. |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.

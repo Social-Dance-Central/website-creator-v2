@@ -2081,6 +2081,7 @@
   {"source": "src/components/editor/panels/pages/NodeSlugInput.tsx::NodeSlugInput", "target": "src/components/ui/input.tsx::Input", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/pages/NodeSlugInput.tsx::NodeSlugInput", "target": "src/lib/slug.ts::getPageSlugError", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/pages/NodeSlugInput.tsx::NodeSlugInput", "target": "src/lib/slug.ts::getPageSlugHint", "relationship": "calls", "criticality": "medium"},
+  {"source": "src/components/editor/panels/pages/NodeSlugInput.tsx::NodeSlugInput", "target": "src/lib/slug.ts::getPageSlugWarning", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/pages/NodeSlugInput.tsx::NodeSlugInput", "target": "src/lib/slug.ts::normalizePageSlug", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/pages/NodeSlugInput.tsx::NodeSlugInput", "target": "src/lib/slug.ts::normalizePageSlugWhileTyping", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/pages/NodeSlugInput.tsx::NodeSlugInput", "target": "src/lib/utils.ts::cn", "relationship": "calls", "criticality": "medium"},
