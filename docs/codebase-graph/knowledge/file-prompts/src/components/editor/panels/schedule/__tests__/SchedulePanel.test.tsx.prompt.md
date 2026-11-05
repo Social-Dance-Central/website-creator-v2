@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/panels/schedule/SchedulePanel.tsx
+- src/hooks/editor/use-festival-organizer.ts
 - src/lib/editor/schedule-editing.ts
 - src/store/editor-store.ts
 - src/store/index.ts

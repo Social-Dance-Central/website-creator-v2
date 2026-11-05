@@ -22,7 +22,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDraftField } from "@/hooks/editor/use-draft-field";
 import { useTranslation } from "react-i18next";
-import { Bell, Clock, Download, KeyRound, Link2, LogOut, Printer, QrCode, Send, Trash2, Users } from "lucide-react";
+import { Bell, Clock, Download, KeyRound, Link2, Printer, QrCode, Send, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,22 +43,20 @@ import { useAuthStore } from "@/store/auth-store";
 import { appPlugin, resolveAppPlugins, type AppPluginId } from "@shared/app-plugins";
 import {
   MAX_CODES_PER_BATCH,
-  createOrganizerApi,
   type OrganizerApi,
-  type OrganizerSession,
   type WristbandCode,
 } from "@/lib/public/organizer-api";
 import { batchFileName, buildCodesCsv, buildPrintSheetHtml, parsePrintBaseUrl } from "@/lib/editor/wristband-print";
-import { isVapidPublicKey, resolveAppBackendConfig } from "@shared/app-backend";
+import { isVapidPublicKey } from "@shared/app-backend";
 import { resolveAppIdentity } from "@shared/app-identity";
 import { pluginSwitchState } from "../advanced/plugins-group";
+import { useFestivalOrganizer, useOrganizerSessionOf } from "@/hooks/editor/use-festival-organizer";
+import { FestivalSignIn } from "./FestivalSignIn";
 import { Compose, History, describeError, Subscribers, forgetLegacyTrustedOrigins, resolveSendTarget, subscribersSummary, useAnnouncements } from "./Announcements";
 import type { Page } from "@/types";
 import { APP_ADDRESS_MAX } from "@/schemas/page";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { PanelCallout } from "@/components/editor/shared/PanelCallout";
-
-const allowLocalDev = import.meta.env.DEV;
 
 export interface NotificationsPanelProps {
   page: Page;
@@ -81,18 +79,9 @@ function download(name: string, type: string, text: string): void {
 export function NotificationsPanel({ page, updatePage, api: apiProp }: NotificationsPanelProps) {
   const { t } = useTranslation("editor");
   const isAdmin = useAuthStore((state) => state.isAdmin);
-  // Memoized on the primitive settings, not on `page`: the page object changes on every
-  // edit (the wristband address saves while typing), and a new backend object would
-  // create a new organizer client and refetch announcements and push stats.
-  const { app_backend_url: backendUrl, app_backend_anon_key: backendAnonKey, app_push_public_key: pushPublicKey } = page;
-  const backend = useMemo(
-    () => resolveAppBackendConfig({ app_backend_url: backendUrl, app_backend_anon_key: backendAnonKey, app_push_public_key: pushPublicKey }, { allowLocalDev }),
-    [backendUrl, backendAnonKey, pushPublicKey],
-  );
-  const api = useMemo(
-    () => (apiProp !== undefined ? apiProp : backend ? createOrganizerApi({ url: backend.url, anonKey: backend.anonKey }) : null),
-    [apiProp, backend],
-  );
+  // One validator, one organizer client per backend for the editor session (shared with the
+  // Schedule tab's "Publish scores"), memoized on the primitive settings, not on `page`.
+  const { backend, api, session } = useFestivalOrganizer(page, apiProp);
   const hasPushKey = isVapidPublicKey(page.app_push_public_key);
   // The plugin contract (server/shared/app-plugins.ts): the header switches show
   // `switch`; the groups below unlock on `ready` (app mode + switch + needs met).
@@ -100,7 +89,6 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
   const wristbandsOn = plugins.wristbands.ready;
   // Plugin live with its backend; the push key is checked on its own below, to say what is missing.
   const notificationsOn = plugins.notifications.enabled && backend !== null;
-  const session = useOptionalOrganizerSession(api);
   // The composer needs the plugin ready (backend + published push keys) and a signed-in organizer.
   const announcementsReady = plugins.notifications.ready && api !== null && session !== null;
   // "Send now" / "Clean" send the organizer's token only to the admin-set published
@@ -196,103 +184,6 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
   );
 }
 
-/** Email → code sign-in to the festival project (organizers listed in app_organizers). */
-function FestivalSignIn({ api }: { api: OrganizerApi }) {
-  const { t } = useTranslation("editor");
-  const editorEmail = useAuthStore((state) => state.user?.email ?? "");
-  const session = useOrganizerSession(api);
-  const [email, setEmail] = useState(editorEmail);
-  const [code, setCode] = useState("");
-  const [step, setStep] = useState<"email" | "code">("email");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | undefined>();
-
-  if (session) {
-    return (
-      <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="min-w-0 truncate text-chrome-ink-2">{t("Signed in as {{email}}", { email: session.email })}</span>
-        <Button type="button" variant="ghost" size="sm" onClick={() => { void api.signOut(); }}>
-          <LogOut className="mr-1.5 h-3.5 w-3.5" aria-hidden />
-          {t("Sign out")}
-        </Button>
-      </div>
-    );
-  }
-
-  const run = async (action: () => Promise<unknown>, after?: () => void) => {
-    setBusy(true);
-    setError(undefined);
-    try {
-      await action();
-      after?.();
-    } catch (err) {
-      setError(describeError(err, t("Something went wrong.")));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="space-y-2">
-      <PanelNote>
-        {t("Code lists and announcements live in the festival's own project. Sign in with an organizer email: we email you a one-time code.")}
-      </PanelNote>
-      {step === "email" ? (
-        <FieldRow label={t("Organizer email")} error={error}>
-          <Input type="email" value={email} onChange={(e) => { setEmail(e.target.value); }} autoComplete="email" />
-        </FieldRow>
-      ) : (
-        <FieldRow
-          label={t("Code from the email")}
-          help={t("Sent to {{email}}. Got a link instead of a code? Update Supabase's Magic Link and Confirm signup templates (Admin → App backend → Organizer sign-in emails).", { email: email.trim().toLowerCase() })}
-          error={error}
-        >
-          <Input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => { setCode(e.target.value); }} />
-        </FieldRow>
-      )}
-      <div className="flex gap-2">
-        {step === "email" ? (
-          <Button type="button" size="sm" disabled={busy || !email.trim()} onClick={() => { void run(() => api.requestCode(email), () => { setStep("code"); }); }}>
-            {t("Send code")}
-          </Button>
-        ) : (
-          <>
-            <Button type="button" size="sm" disabled={busy || !code.trim()} onClick={() => { void run(() => api.verifyCode(email, code)); }}>
-              {t("Sign in")}
-            </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={() => { setStep("email"); setCode(""); setError(undefined); }}>
-              {t("Change email")}
-            </Button>
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/** Like useOrganizerSession, for a client that may not exist yet (no backend). */
-function useOptionalOrganizerSession(api: OrganizerApi | null): OrganizerSession | null {
-  const [session, setSession] = useState<OrganizerSession | null>(api?.session ?? null);
-  useEffect(() => {
-    if (!api) {
-      setSession(null);
-      return;
-    }
-    setSession(api.session);
-    return api.onSession(setSession);
-  }, [api]);
-  return session;
-}
-
-function useOrganizerSession(api: OrganizerApi): OrganizerSession | null {
-  const [session, setSession] = useState<OrganizerSession | null>(api.session);
-  useEffect(() => {
-    setSession(api.session);
-    return api.onSession(setSession);
-  }, [api]);
-  return session;
-}
-
 /**
  * The https address printed in every QR code, saved on the page as soon as the
  * field holds a valid address. Saving must not wait for blur: on macOS, Firefox
@@ -366,7 +257,7 @@ interface Batch {
 /** Generate batches and hand them to the printer. */
 function CodeLists({ api, page }: { api: OrganizerApi; page: Page }) {
   const { t } = useTranslation("editor");
-  const session = useOrganizerSession(api);
+  const session = useOrganizerSessionOf(api);
   const [codes, setCodes] = useState<WristbandCode[] | null>(null);
   const [attachedIds, setAttachedIds] = useState<ReadonlySet<string>>(new Set());
   const [loadError, setLoadError] = useState<string | null>(null);

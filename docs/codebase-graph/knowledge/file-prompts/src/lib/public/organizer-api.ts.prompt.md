@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend used by /manage and the editor's Notifications tab: organizer email-code sign-in, stored session, attendees, wristband codes and typed announcements over PostgREST.",
   "confidence": "verified",
-  "reviewed_hash": "a3128d773526",
+  "reviewed_hash": "5f13246a5d45",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="a3128d773526" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="5f13246a5d45" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -93,19 +93,20 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - <- src/components/editor/panels/notifications/Announcements.tsx::History (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx::Subscribers (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx::useAnnouncements (calls, medium)
+- <- src/components/editor/panels/notifications/FestivalSignIn.tsx::FestivalSignIn (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::CodeLists (calls, medium)
-- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::FestivalSignIn (calls, medium)
-- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
-- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::useOptionalOrganizerSession (calls, medium)
-- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::useOrganizerSession (calls, medium)
 - <- src/components/public/manage/AttendeeForm.tsx::AttendeeForm (calls, medium)
 - <- src/components/public/manage/ScanAttach.tsx::ScanAttach (calls, medium)
 - <- src/components/public/manage/SignIn.tsx::SignIn (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
+- <- src/hooks/editor/use-festival-organizer.ts::festivalOrganizerApi (calls, medium)
+- <- src/hooks/editor/use-festival-organizer.ts::useOrganizerSessionOf (calls, medium)
+- <- src/hooks/editor/use-publish-scores.ts::usePublishScores (calls, medium)
 - <- src/hooks/public/use-organizer-session.ts::useOrganizerSession (calls, medium)
 - <- src/pages/DevManagePreview.tsx::DevManagePreview (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
+- <- src/components/editor/panels/notifications/FestivalSignIn.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/public/manage/AttendeeForm.tsx (imports, medium)
 - <- src/components/public/manage/AttendeesPanel.tsx (imports, medium)
@@ -118,6 +119,8 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - <- src/components/public/manage/SignIn.tsx (imports, medium)
 - <- src/components/public/manage/Workspace.tsx (imports, medium)
 - <- src/dev/fake-manage-backend.ts (imports, medium)
+- <- src/hooks/editor/use-festival-organizer.ts (imports, medium)
+- <- src/hooks/editor/use-publish-scores.ts (imports, medium)
 - <- src/hooks/public/use-organizer-session.ts (imports, medium)
 - <- src/lib/public/manage-errors.ts (imports, medium)
 - <- src/pages/DevManagePreview.tsx (imports, medium)
@@ -134,6 +137,7 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Announcements (schema 10): listAnnouncements selects kind and, on 42703 (a schema-9 project), retries without it; createAnnouncement sends kind only when it is not info, retries untyped on a missing column, and refuses a typed one there with reason "kind_unsupported" (the composer explains: run the latest setup SQL).
+- publishLiveScores (Teams & scores with a backend): upsert live_scores (merge-duplicates on team_id; ids 1–80 chars, |points| ≤ 1e9, ≤ 200 teams), DELETE the teams not in the set, then DELETE + INSERT live_scores_meta {id: 1} so the column default stamps the time with the project's clock; RLS lets only organizers write.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -148,6 +152,7 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.refetch.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
 - src/components/public/manage/__tests__/ManageApp.test.tsx
+- src/hooks/editor/__tests__/use-publish-scores.test.tsx
 - src/lib/public/__tests__/manage-errors.test.ts
 - src/lib/public/__tests__/organizer-api.test.ts
 <!-- AUTO:END test-files -->

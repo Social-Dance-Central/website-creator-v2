@@ -165,6 +165,11 @@ const ANNOUNCEMENT_COLUMNS = "id,title,body,url,publish_at,kind,created_at,sent_
 /** A schema-9 project has no `kind` column: PostgREST refuses a select naming it (Postgres 42703). */
 const ANNOUNCEMENT_COLUMNS_SCHEMA_9 = "id,title,body,url,publish_at,created_at,sent_at,announcement_deliveries(sent,failed,finished_at)";
 
+/** live_scores bounds (schema 1 CHECKs: team_id 1–80 chars, points ±1e9) and the scoreboard size server.js reads. */
+const LIVE_SCORE_TEAM_ID_MAX = 80;
+const LIVE_SCORE_POINTS_MAX = 1_000_000_000;
+const LIVE_SCORE_TEAMS_MAX = 200;
+
 /** A missing `kind` column (schema 9): 42703 on select, PGRST204 on insert. */
 function isMissingKindColumn(error: unknown): boolean {
   return error instanceof OrganizerApiError && (error.code === "42703" || error.code === "PGRST204");
@@ -387,6 +392,44 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
       const row = Array.isArray(data) ? (data[0] as unknown) : undefined;
       if (!row) throw new OrganizerApiError("server", 200, "The announcement was not returned.");
       return withKind(row);
+    },
+
+    /**
+     * Teams & scores → "Publish scores" into the festival project (organizers only, RLS):
+     * the scoreboard becomes exactly `points` (team id → points; ids and values bounded
+     * like the CHECKs: 1–80 chars, ±1e9), then the publish time is rewritten so the
+     * PROJECT's clock stamps it (live_scores_meta is deleted and re-inserted: its
+     * `updated_at` takes the column default, never the editor's clock). Points are
+     * written before the time, so an app never sees a new time over old points; the
+     * published app's server.js reads both (`/api/live-scores`). Returns the new time.
+     */
+    async publishLiveScores(points: Readonly<Record<string, number>>): Promise<{ updatedAt: string }> {
+      const rowsToWrite = Object.entries(points)
+        .filter(([id, n]) => id.length >= 1 && id.length <= LIVE_SCORE_TEAM_ID_MAX && Number.isFinite(n) && Math.abs(n) <= LIVE_SCORE_POINTS_MAX)
+        .slice(0, LIVE_SCORE_TEAMS_MAX)
+        .map(([team_id, n]) => ({ team_id, points: n }));
+      if (rowsToWrite.length > 0) {
+        await rest("/live_scores", {
+          method: "POST",
+          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify(rowsToWrite),
+        });
+      }
+      // Teams that are no longer on the scoreboard.
+      const keep = rowsToWrite.map((r) => `"${r.team_id.replace(/["\\]/g, (c) => `\\${c}`)}"`).join(",");
+      await rest(keep ? `/live_scores?team_id=not.in.${encodeURIComponent(`(${keep})`)}` : "/live_scores?team_id=not.is.null", {
+        method: "DELETE",
+        headers: { Prefer: "return=minimal" },
+      });
+      await rest("/live_scores_meta?id=eq.1", { method: "DELETE", headers: { Prefer: "return=minimal" } });
+      const { data } = await rest("/live_scores_meta?select=updated_at", {
+        method: "POST",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ id: 1 }),
+      });
+      const row = Array.isArray(data) ? (data[0] as { updated_at?: unknown } | undefined) : undefined;
+      if (typeof row?.updated_at !== "string") throw new OrganizerApiError("server", 200, "The festival project did not confirm the scores.");
+      return { updatedAt: row.updated_at };
     },
 
     async deleteAnnouncement(id: string): Promise<void> {

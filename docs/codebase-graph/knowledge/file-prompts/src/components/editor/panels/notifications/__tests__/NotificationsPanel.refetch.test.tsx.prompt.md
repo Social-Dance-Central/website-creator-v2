@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/panels/notifications/NotificationsPanel.tsx
+- src/hooks/editor/use-festival-organizer.ts
 - src/lib/public/organizer-api.ts
 - src/store/auth-store.ts
 - src/types/index.ts

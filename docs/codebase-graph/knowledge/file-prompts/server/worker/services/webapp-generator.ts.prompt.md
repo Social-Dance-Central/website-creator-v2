@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "71a086b5d30a",
+  "reviewed_hash": "dbae012b9e47",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="71a086b5d30a" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="dbae012b9e47" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -149,6 +149,7 @@ Ship the committed export manifest and lockfile, Node 24 Dockerfile, Railway Doc
 - The blocked-file list lives in `EXPORT_MANIFEST.blockedFiles`, not inline here: every export exception belongs in the manifest.
 - One buildId/builtAt per export (start of generateWebapp) feeds buildPwaFiles(version), generateIndexHtml(appBuild) and thus sw.js, version.json and window.__SDC_APP__.
 - Every plugin gate of the export comes from ONE `resolveAppPlugins(pageRecord, { backendOk: appBackendPublic !== null, pushKeyOk: VAPID key baked })` call: liveScoresUrl (R2 configured + `teams.ready` + string pageData.id), wristbandsOn (`wristbands.ready` → /manage, Manage.tsx, PROFILE_PAGE) APP_BACKEND.notifications and the sw.js push handlers (`notifications.ready`, passed to buildPwaFiles as notificationsReady) and the reminder plan (buildReminderPlan(pageRecord, pluginContext)) — owner decisions Q1–Q3 of 2026-11-01.
+- Live scores source (live-scores PR): `liveScoresFromBackend` = teams.ready && a valid app backend → APP_BACKEND.liveScores = true and no LIVE_SCORES_URL (server.js reads the festival project with the anon key); otherwise the R2 media URL as before. index.html `__SDC_APP__.liveScores` is true for either source.
 - server.js gets the festival app backend's PUBLIC config only for app-mode pages and only via resolveAppBackendConfig (https://<ref>.supabase.co + publishable key; local CLI gateway only outside production); otherwise `{}`. Never pass a secret into generateServerJs.
 - Client pageData.ts carries the app-backend fields only through withPublicAppBackendFields (validated public config or nothing), so a secret smuggled into app_backend_anon_key is never published.
 - server.js also gets the bookmark-reminder plan (buildReminderPlan with the same plugin context: Notifications + My schedule ready, i.e. valid backend AND push key, plus a time zone); `{}` when reminders are off or no session qualifies.

@@ -30,6 +30,14 @@ describe("parseLiveScores / applyLiveScores", () => {
     expect(parseLiveScores({ updatedAt: "nope", points: {} })).toBeNull();
   });
 
+  it("reads the festival-project source exactly like the CDN JSON (same shape, ISO time from server.js)", () => {
+    // server.js (live-scores.mjs, backend source) answers { v: 1, updatedAt: <toISOString of the
+    // project's updated_at>, points } — what installed apps on any build already parse.
+    const fromBackend = { v: 1, updatedAt: new Date(Date.parse("2026-11-05T20:00:00.123456+00:00")).toISOString(), points: { red: 12, blue: 7.5 } };
+    expect(parseLiveScores(fromBackend)).toEqual({ updatedAt: Date.parse("2026-11-05T20:00:00.123Z"), points: { red: 12, blue: 7.5 } });
+    expect(parseLiveScores(scores("2026-11-05T20:00:00.123Z", { red: 12, blue: 7.5 }))).toEqual(parseLiveScores(fromBackend));
+  });
+
   it("overrides only the teams the scores mention", () => {
     const live = { updatedAt: 1, points: { blue: 9 } };
     expect(applyLiveScores(TEAMS, live).map((t) => t.points)).toEqual([1, 9]);

@@ -220,7 +220,7 @@ push public key with each subscription. When a push service refuses a send (HTTP
 An announcement is claimed only after the subscriptions loaded, so a failed load never loses it.
 Attendees' apps record their key automatically the next time they open.
 
-The unused `live_scores` / `live_scores_meta` tables are kept (live scores still travel through the media CDN).
+**Live scores (Teams & scores).** With a valid app backend, the editor's *Publish scores* writes `live_scores` (team points) and re-inserts the single `live_scores_meta` row (its `updated_at` default stamps the publish with the project's clock) with the ORGANIZER's session, and the published app's `GET /api/live-scores` reads both with the public anon key (no Railway secret needed). The editor's server is not involved. Sites without a valid backend keep the media-CDN path. Teams & scores does not need the Notifications plugin, only the backend; an app published before this change keeps reading the CDN until it is republished.
 
 ## Security model
 

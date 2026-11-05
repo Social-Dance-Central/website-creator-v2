@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { NotificationsPanel } from "../NotificationsPanel";
 import { useAuthStore } from "@/store/auth-store";
+import { festivalOrganizerApi, resetFestivalOrganizerClients } from "@/hooks/editor/use-festival-organizer";
 import type * as OrganizerApiModule from "@/lib/public/organizer-api";
 import type { OrganizerApi, OrganizerSession } from "@/lib/public/organizer-api";
 import type { Page } from "@/types";
@@ -49,6 +50,8 @@ const page = (over: Partial<Page> = {}) =>
   }) as unknown as Page;
 
 beforeEach(() => {
+  // The editor keeps one organizer client per festival project for the session (shared with Schedule → Teams).
+  resetFestivalOrganizerClients();
   created.calls = 0;
   created.pushStats.mockReset().mockResolvedValue({ subscribers: 120, stale: 0 });
   created.listAnnouncements.mockReset().mockResolvedValue([]);
@@ -70,6 +73,16 @@ describe("NotificationsPanel organizer client lifetime", () => {
     expect(created.calls).toBe(1);
     expect(created.pushStats).toHaveBeenCalledTimes(1);
     expect(created.listAnnouncements).toHaveBeenCalledTimes(1);
+  });
+
+  it("shares one client per festival project across mounts (the Schedule tab signs in with the same one)", async () => {
+    const first = render(<NotificationsPanel page={page()} updatePage={vi.fn()} />);
+    await screen.findByText("120 phones");
+    first.unmount();
+    render(<NotificationsPanel page={page()} updatePage={vi.fn()} />);
+    await screen.findByText("120 phones");
+    expect(created.calls).toBe(1);
+    expect(festivalOrganizerApi({ url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "sb_publishable_anon" })).toBe(festivalOrganizerApi({ url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "sb_publishable_anon" }));
   });
 
   it("does build a new client when the festival project itself changes", async () => {

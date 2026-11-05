@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/hooks/editor/use-publish-scores.ts",
-  "purpose": "Editor hook for Teams & scores → Publish scores: POST the current team points to /api/v1/live-scores and track the last result (toast + state).",
+  "purpose": "Editor hook for Teams & scores → Publish scores: writes the points into the festival project (organizer session) with a valid backend, else POSTs /api/v1/live-scores (CDN).",
   "confidence": "verified",
-  "reviewed_hash": "b0da0bec2dbf",
+  "reviewed_hash": "dc1382748a10",
   "symbols": {
     "usePublishScores": {
-      "purpose": "Returns {state, publish(teams)}; state is idle/sending/sent(at)/failed(error).",
+      "purpose": "Returns {state, publish(teams), destination backend|cdn, api, session, needsSignIn}; backend publishing calls organizer-api publishLiveScores and never the editor server.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-publish-scores.ts" language="ts" blast_radius="medium" current_hash="b0da0bec2dbf" review_status="verified">
+<file_context path="src/hooks/editor/use-publish-scores.ts" language="ts" blast_radius="medium" current_hash="dc1382748a10" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,15 +29,20 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] teamPoints (exported) — Team id → points for every team with an id (unset points count as 0). [docstring]
-- [fn] usePublishScores (exported) — Returns {state, publish(teams)}; state is idle/sending/sent(at)/failed(error). [verified]
+- [fn] usePublishScores (exported) — Returns {state, publish(teams), destination backend|cdn, api, session, needsSignIn}; backend publishing calls organizer-api publishLiveScores and never the editor server. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/hooks/editor/use-export.ts::getAuthHeader (calls, medium)
+- -> src/hooks/editor/use-festival-organizer.ts::useFestivalOrganizer (calls, medium)
+- -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/hooks/editor/use-export.ts (imports, medium)
+- -> src/hooks/editor/use-festival-organizer.ts (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
+- -> src/lib/public/organizer-api.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -59,8 +64,9 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Sends the editor's live (possibly unsaved) points; it does not Save the page. The points persist on the next Save like any other edit.
-- Reuses getAuthHeader from use-export.ts (Supabase bearer token).
+- Destination rule = the export's (webapp-generator.ts): a valid app backend (resolveAppBackendConfig, Notifications NOT required) → festival project; otherwise → editor server → media CDN.
+- Backend destination without an organizer session: needsSignIn (the Teams group shows FestivalSignIn); publish() fails instead of falling back.
+- Sends the editor's live (possibly unsaved) points; it does not Save the page.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -74,7 +80,7 @@
 - src/hooks/editor/__tests__/use-publish-scores.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Covered through SchedulePanel.test.tsx ("publishes only the team points to the live app").
+use-publish-scores.test.tsx (both destinations) and SchedulePanel.test.tsx (CDN POST; backend: sign-in shown, then POST/DELETE/DELETE/POST to the project).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -79,7 +79,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
   const [chosenId, setChosenId] = useState<string | null>(null);
   const [dayId, setDayId] = useState<string | null>(null);
   const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
-  const scores = usePublishScores(page.id);
+  const scores = usePublishScores(page);
 
   const section = sections.find((s) => s.id === chosenId) ?? sections[0];
   const app = resolveAppConfig(page);

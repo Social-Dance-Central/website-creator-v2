@@ -23,6 +23,11 @@ export interface AppBackendServerConfig {
   anonKey: string;
   pushPublicKey: string;
   notifications: boolean;
+  /**
+   * Teams & scores is `ready` with this backend: `/api/live-scores` reads the scoreboard
+   * from the festival project (live_scores + live_scores_meta) instead of the media CDN.
+   */
+  liveScores: boolean;
   expectedSchemaVersion: number;
   tables: readonly string[];
 }

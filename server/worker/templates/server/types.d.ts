@@ -41,6 +41,8 @@ export interface AppBackendConfig {
   anonKey?: string;
   pushPublicKey?: string;
   notifications?: boolean;
+  /** Teams & scores reads the scoreboard from this festival project (live-scores.mjs). */
+  liveScores?: boolean;
   expectedSchemaVersion?: number;
   tables?: readonly string[];
 }

@@ -293,6 +293,17 @@ INSERT INTO public.live_scores (team_id, points) VALUES ('red', 12), ('blue', 7.
 INSERT INTO public.live_scores_meta (id) VALUES (1);
 UPDATE public.live_scores SET points = 13 WHERE team_id = 'red';
 UPDATE public.live_scores_meta SET updated_at = now();
+-- The editor's "Publish scores" with a festival backend (organizer-api publishLiveScores):
+-- upsert the points, drop the teams that left, then delete + re-insert the meta row so
+-- the PROJECT's clock (the column default) stamps the publish.
+INSERT INTO public.live_scores (team_id, points) VALUES ('red', 13), ('gone', 1)
+  ON CONFLICT (team_id) DO UPDATE SET points = excluded.points;
+DELETE FROM public.live_scores WHERE team_id NOT IN ('red', 'blue');
+DELETE FROM public.live_scores_meta WHERE id = 1;
+INSERT INTO public.live_scores_meta (id) VALUES (1);
+SELECT test_support.assert_true(
+  (SELECT count(*) = 2 FROM public.live_scores) AND (SELECT updated_at > now() - interval '1 minute' FROM public.live_scores_meta),
+  'the organizer publish sequence leaves the scoreboard and a fresh publish time');
 RESET ROLE;
 
 -- Everyone reads live scores; only organizers write them.
@@ -307,12 +318,15 @@ SELECT test_support.assert_true((SELECT count(*) = 2 FROM public.live_scores), '
 SELECT test_support.assert_denied($q$INSERT INTO public.live_scores (team_id, points) VALUES ('green', 1)$q$);
 UPDATE public.live_scores SET points = 1000;
 DELETE FROM public.live_scores;
+DELETE FROM public.live_scores_meta;
 SELECT test_support.assert_denied($q$INSERT INTO public.live_scores_meta (id) VALUES (1) ON CONFLICT (id) DO UPDATE SET updated_at = now()$q$);
 SELECT test_support.act('a0000000-0000-4000-8000-000000000004', false);
 SELECT test_support.assert_denied($q$INSERT INTO public.live_scores (team_id, points) VALUES ('green', 1)$q$);
 RESET ROLE;
 SELECT test_support.assert_true(
   (SELECT count(*) = 2 AND max(points) = 13 FROM public.live_scores), 'non-organizer updates/deletes on live scores were no-ops');
+SELECT test_support.assert_true(
+  (SELECT count(*) = 1 FROM public.live_scores_meta), 'a non-organizer cannot delete the publish time (the app would fall back to its last copy)');
 SELECT test_support.assert_true(
   (SELECT count(*) FROM public.announcements) = 2 AND
   (SELECT title FROM public.announcements WHERE id = 'b0000000-0000-4000-8000-000000000001') = 'Doors open at 8',

@@ -62,6 +62,7 @@ const BACKEND: AppBackendServerConfig = {
   anonKey: "sb_publishable_anon",
   pushPublicKey: VAPID_PUBLIC,
   notifications: true,
+  liveScores: false,
   expectedSchemaVersion: EXPECTED_APP_SCHEMA_VERSION,
   tables: ["t1"],
 };
@@ -578,6 +579,79 @@ describe("express-server runtime: /api/live-scores", () => {
     expect(elapsed).toBeGreaterThanOrEqual(3500);
     expect(elapsed).toBeLessThan(9000);
   }, 20000);
+
+  describe("from the festival project (a valid app backend)", () => {
+    const LIVE_BACKEND: AppBackendServerConfig = { ...BACKEND, notifications: false, liveScores: true };
+    /** A fake festival project serving live_scores + live_scores_meta to the anon key. */
+    const project = (meta: unknown[], rows: unknown[], status = 200) => (call: Call) => {
+      if (call.url.includes("/rest/v1/live_scores_meta?")) return json(meta, status);
+      if (call.url.includes("/rest/v1/live_scores?")) return json(rows, status);
+      return json({ error: "unexpected outbound call" }, 500);
+    };
+
+    it("answers the SAME JSON shape as the CDN path, read with the anon key only (never the service key), memoised for 5 s", async () => {
+      clockOffset = 0;
+      const site = await startSite({
+        appBackend: LIVE_BACKEND,
+        liveScoresUrl: "",
+        env: { APP_SUPABASE_SERVICE_KEY: "sb_secret_service" },
+        handler: project([{ updated_at: "2026-11-05T20:00:00.123456+00:00" }], [{ team_id: "red", points: 12 }, { team_id: "blue", points: "7.5" }, { team_id: "bad", points: "x" }]),
+      });
+      const res = await site.api.get("/api/live-scores");
+      expect(res.status).toBe(200);
+      expect(res.headers["cache-control"]).toBe("no-store");
+      expect(res.headers["content-type"]).toContain("application/json");
+      expect(res.body).toEqual({ v: 1, updatedAt: "2026-11-05T20:00:00.123Z", points: { red: 12, blue: 7.5 } });
+      await Promise.all([site.api.get("/api/live-scores"), site.api.get("/api/live-scores")]);
+      // One read = the two tables, once.
+      expect(site.calls.map((c) => c.url.replace(SUPABASE, ""))).toEqual([
+        "/rest/v1/live_scores_meta?select=updated_at&id=eq.1",
+        "/rest/v1/live_scores?select=team_id,points&order=team_id.asc&limit=1000",
+      ]);
+      for (const call of site.calls) {
+        expect(call.headers.apikey).toBe("sb_publishable_anon");
+        expect(JSON.stringify(call.headers)).not.toContain("sb_secret");
+        expect(call.signal).toBeInstanceOf(AbortSignal);
+      }
+      clockOffset = 6000;
+      await site.api.get("/api/live-scores");
+      expect(site.calls).toHaveLength(4);
+    });
+
+    it("204 until the first publish; keeps the last good copy when the project fails or a publish is half-way", async () => {
+      clockOffset = 0;
+      const site = await startSite({ appBackend: LIVE_BACKEND, handler: project([], []) });
+      expect((await site.api.get("/api/live-scores")).status).toBe(204);
+      site.setHandler(project([{ updated_at: "2026-11-05T20:00:00+00:00" }], [{ team_id: "red", points: 1 }]));
+      clockOffset = 6000;
+      const first = await site.api.get("/api/live-scores");
+      expect(first.body).toEqual({ v: 1, updatedAt: "2026-11-05T20:00:00.000Z", points: { red: 1 } });
+      // The organizer's publish deletes and re-inserts the meta row: no time for a moment.
+      site.setHandler(project([], [{ team_id: "red", points: 2 }]));
+      clockOffset = 12000;
+      expect((await site.api.get("/api/live-scores")).body).toEqual(first.body);
+      site.setHandler(project([], [], 503));
+      clockOffset = 18000;
+      expect((await site.api.get("/api/live-scores")).body).toEqual(first.body);
+      site.setHandler(() => Promise.reject(new TypeError("fetch failed")));
+      clockOffset = 24000;
+      expect((await site.api.get("/api/live-scores")).body).toEqual(first.body);
+    });
+
+    it("never touches the CDN URL when the backend is the source; a backend without Teams & scores keeps the CDN path", async () => {
+      const onBackend = await startSite({ appBackend: LIVE_BACKEND, liveScoresUrl: SCORES, handler: project([], []) });
+      await onBackend.api.get("/api/live-scores");
+      expect(onBackend.calls.some((c) => c.url.startsWith("https://media.example.com"))).toBe(false);
+
+      const cdn = await startSite({ appBackend: { ...LIVE_BACKEND, liveScores: false }, liveScoresUrl: SCORES, handler: () => json({ v: 1, updatedAt: "2026-11-05T20:00:00Z", points: { red: 3 } }) });
+      expect((await cdn.api.get("/api/live-scores")).body).toEqual({ v: 1, updatedAt: "2026-11-05T20:00:00Z", points: { red: 3 } });
+      expect(cdn.calls[0]?.url).toMatch(/^https:\/\/media\.example\.com\//);
+
+      const off = await startSite({ appBackend: { ...LIVE_BACKEND, liveScores: false } });
+      expect((await off.api.get("/api/live-scores")).status).toBe(404);
+      expect(off.calls).toHaveLength(0);
+    });
+  });
 });
 
 // ── app-backend health ────────────────────────────────────────────────────────

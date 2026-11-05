@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx",
-  "purpose": "Body of the Schedule tab's Teams group (only with Teams & scores on): team list (names, points, colour, emblem, logo, artwork), competition logo + alt text and the live Publish scores button; the publish state is owned by SchedulePanel. Editor-only.",
+  "purpose": "Body of the Schedule tab's Teams group: team list, competition logo and Publish scores — or the festival sign-in when the backend path needs an organizer session.",
   "confidence": "verified",
-  "reviewed_hash": "69a053dfbf0c",
+  "reviewed_hash": "d929dd0eed3a",
   "symbols": {
     "TeamsGroupBody": {
-      "purpose": "Teams list editor, competition logo and Publish scores.",
+      "purpose": "Teams list editor, competition logo, and Publish scores (with its destination-specific note) or FestivalSignIn while scores.needsSignIn.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx" language="tsx" blast_radius="medium" current_hash="69a053dfbf0c" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx" language="tsx" blast_radius="medium" current_hash="d929dd0eed3a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,12 +28,13 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] TeamsGroupBody (exported) — Teams list editor, competition logo and Publish scores. [verified]
+- [fn] TeamsGroupBody (exported) — Teams list editor, competition logo, and Publish scores (with its destination-specific note) or FestivalSignIn while scores.needsSignIn. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/panels/notifications/FestivalSignIn.tsx::FestivalSignIn (calls, medium)
 - -> src/components/editor/panels/schedule/use-schedule-list.ts (calls, medium)
 - -> src/components/editor/panels/schedule/use-schedule-list.ts::useScheduleList (calls, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
@@ -47,6 +48,7 @@
 - -> src/hooks/editor/use-publish-scores.ts (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::nextPaletteColor (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::removeTeamPatch (calls, medium)
+- -> src/components/editor/panels/notifications/FestivalSignIn.tsx (imports, medium)
 - -> src/components/editor/panels/schedule/use-schedule-list.ts (imports, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
 - -> src/components/editor/shared/ColorField.tsx (imports, medium)
