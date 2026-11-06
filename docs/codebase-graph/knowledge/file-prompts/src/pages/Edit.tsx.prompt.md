@@ -6,7 +6,7 @@
   "path": "src/pages/Edit.tsx",
   "purpose": "Load authorized editor pages and cached lists while exposing original-data recovery for malformed loads.",
   "confidence": "verified",
-  "reviewed_hash": "a9595c706cac",
+  "reviewed_hash": "3693bda66a2c",
   "symbols": {
     "Edit": {
       "purpose": "default export editor route component",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Edit.tsx" language="tsx" blast_radius="medium" current_hash="a9595c706cac" review_status="verified">
+<file_context path="src/pages/Edit.tsx" language="tsx" blast_radius="medium" current_hash="3693bda66a2c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,7 +48,6 @@
 - -> src/lib/supabase/queries.ts::createPage (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
-- -> src/store/editor-store.shared.ts::getCollabStore (calls, medium)
 - -> src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
 - -> src/components/editor/EditorErrorBoundary.tsx (imports, medium)
 - -> src/components/editor/EditorLayout.tsx (imports, medium)
@@ -57,7 +56,6 @@
 - -> src/lib/editor/server-state.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
-- -> src/store/editor-store.shared.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -80,13 +78,13 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Keep one editor store per mounted route. Auth gates data loading; list refresh errors surface visibly. Failed malformed loads offer original JSON download before retry.
-- Pass the surviving store to EditorErrorBoundary. Forward both render-function arguments (skipBackupRecovery and onBackupRecoveryResolved) to EditorLayout so recovery is skipped only after startup recovery is resolved, not merely after a retry. The full-screen loading branch unmounts the boundary only on the INITIAL load, resetting recovery for the first page.
+- Wrap EditorLayout in EditorErrorBoundary (no store prop, no render-function children). The full-screen loading branch unmounts the boundary only on the INITIAL load.
 - The full-screen `LoadingScreen` shows only for the initial load (`!isAuthChecked || (isPageLoading && !hasEverLoaded)`); once a page has loaded, subsequent switches keep EditorLayout mounted and pass `isSwitchingPage={isPageLoading}` so switching shows an in-content overlay instead of blanking the editor. `hasEverLoaded` latches on the `isPageLoading` true→false transition (via `wasPageLoadingRef`), NOT on `store.page`, because collab transiently empties the materialized page mid-switch — latching on `page` would reset and re-blank the editor.
 - `createEditorStore()` is called once per mount via `useRef` guard — this is THE store-lifetime contract. The store must NOT be re-created on re-render; all editor state lives in this single instance for the duration of the page visit.
 - Editor is behind magic-link auth: unauthenticated users are redirected to `/sign-in` both on initial check and on any subsequent auth-state-change event (subscription wired in the same effect).
 - The `:pageId` URL param is the source of truth; navigating to `/edit/:id` triggers `loadPageById` independently of the already-loaded page, making deep links and browser refresh safe.
 - `refreshPages` is called after auth succeeds AND after page creation, keeping the page list in sync without a full remount.
-- A dedicated unmount-only effect calls `getCollabStore(store)?.getState().disconnect()` to tear down the collab provider (flag-ON only) when the editor route unmounts, releasing the websocket + doc listeners. `getCollabStore` returns `null` on the default Immer store (no `.collab` slice), so this is a no-op on the flag-OFF path.
+- A dedicated unmount-only effect calls `store.collab.getState().disconnect()` to tear down the collab provider when the editor route unmounts, releasing the websocket + doc listeners.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

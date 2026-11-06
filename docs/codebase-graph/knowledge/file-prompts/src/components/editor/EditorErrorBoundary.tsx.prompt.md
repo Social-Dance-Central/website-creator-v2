@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/EditorErrorBoundary.tsx",
-  "purpose": "Catch editor render errors and provide retry or reload recovery that preserves the surviving session and backs up unsaved edits.",
+  "purpose": "Catch editor render errors and provide retry (keeps the surviving store and its unsynced edits) or hard-reload recovery (the collab provider re-hydrates the page).",
   "confidence": "verified",
-  "reviewed_hash": "2ae211945191",
+  "reviewed_hash": "7d58eba71acb",
   "symbols": {
     "EditorErrorBoundary": {
       "purpose": "React.Component error boundary; catches child render errors, reports them via reportError, and renders EditorErrorFallback with a soft-reset ('Try again') that re-mounts children",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorErrorBoundary.tsx" language="tsx" blast_radius="medium" current_hash="2ae211945191" review_status="verified">
+<file_context path="src/components/editor/EditorErrorBoundary.tsx" language="tsx" blast_radius="medium" current_hash="7d58eba71acb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,19 +40,13 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/ui/button.tsx::Button (calls, medium)
-- -> src/lib/backup.ts::getLatestBackup (calls, medium)
-- -> src/lib/backup.ts::isBackupNewer (calls, medium)
-- -> src/lib/backup.ts::saveBackup (calls, medium)
 - -> src/lib/report-error.ts::reportError (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/store/chrome-theme.ts (calls, medium)
 - -> src/components/ui/button.tsx (imports, medium)
-- -> src/lib/backup.ts (imports, medium)
 - -> src/lib/report-error.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
 - -> src/store/chrome-theme.ts (imports, medium)
-- -> src/store/editor-store.ts (imports, medium)
-- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -76,8 +70,8 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Complements PanelErrorBoundary (which scopes sidebar panels). This one covers everything OUTSIDE the panels: mounted `variant="screen"` around `<EditorLayout>` in Edit.tsx, and `variant="region" label="preview"` around each LivePreview in EditorLayout.tsx.
 - The `variant="screen"` fallback re-establishes its OWN `data-editor` (+ `.dark`) scope because it can render outside EditorLayout's data-editor div; without it chrome tokens would not resolve.
-- Recovery contract: storeApi survives the shell. Function children receive skipBackupRecovery and onBackupRecoveryResolved. The mutable session survives retries and is shared with nested preview boundaries through BackupRecoveryContext; only a completed startup check or a restore/discard choice resolves recovery. Retry must still offer an unresolved candidate.
-- Reload reads the current store and makes a BEST-EFFORT backup of the page before navigation regardless of saveStatus: undo/redo restores only page and can leave a stale clean status. Preserve a newer previous-session backup when recovery is unresolved and the immutable page reference still matches the initial load (including migration-only dirty state). Actual page edits change that reference. A FAILED backup write (e.g. localStorage quota) must NOT block the reload — reload always proceeds, so a quota-exhausted tab is never trapped on the crash screen.
+- Recovery contract: the store (and its Y.Doc) lives above the boundary, so Retry re-mounts the children with unsynced edits intact. The boundary takes no store prop and renders its children directly; there is no startup-backup session or render-function children.
+- Reload is a plain `window.location.reload()`: the next load re-hydrates from the collab server and replays any IndexedDB offline draft. No localStorage snapshot is taken (the old backup/recovery dialog was removed with the explicit-save machinery).
 - All caught errors are routed through reportError (the single telemetry seam) — never log directly here.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
@@ -85,7 +79,7 @@
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Error boundaries do not catch failures from their own render function. Function children must return child elements rather than execute fallible shell logic inline.
-- Auto-backup and before-unload hooks unmount on a shell crash. Never rely on them to flush or warn during reload; the boundary must save from the surviving store before navigation.
+- The before-unload hook unmounts on a shell crash, so the unload prompt is not shown during a crash-screen reload; the collab offline draft is the safety net.
 - A boundary only catches errors in its CHILDREN, not in its own render. The editor-wide instance sits in Edit.tsx (above EditorLayout) precisely so it catches EditorLayout's own render/hooks; do not move it inside EditorLayout or that coverage is lost.
 - "Try again" re-mounts children against unchanged state — if the throw is deterministic (bad persisted data), it will immediately re-catch. That is intended (the user still has Reload); do not add auto-retry loops.
 <!-- SEMANTIC:END danger-zones -->
@@ -94,12 +88,11 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/EditorErrorBoundary.test.tsx
-- src/components/editor/__tests__/EditorRecovery.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Regression cases include initial crashes before recovery, interrupted dialogs, resolved restore/discard followed by a crash, migration-only reload, late-mounted fullscreen preview backups, and undo/redo after saving with a stale clean status in both shell and preview fallbacks.
+Regression cases: both variants, retry recovery, the reload action, and the reportError telemetry seam.
 
-Run: `npx vitest run src/components/editor/__tests__/EditorErrorBoundary.test.tsx src/components/editor/__tests__/EditorRecovery.test.tsx`. Covers both variants, the label in region copy, the screen variant's data-editor scope, the retry recovery path (external flag flipped off → children re-render), and the reportError telemetry seam (spied, boundary context asserted). Suppress console.error in beforeEach/afterEach.
+Run: `npx vitest run src/components/editor/__tests__/EditorErrorBoundary.test.tsx`. Covers both variants, the label in region copy, the screen variant's data-editor scope, the retry recovery path (external flag flipped off → children re-render), and the reportError telemetry seam (spied, boundary context asserted). Suppress console.error in beforeEach/afterEach.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

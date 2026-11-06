@@ -1,10 +1,10 @@
 /**
  * @file EditorLayout.tsx
  * @description Root editor layout — toolbar, resizable sidebar/preview panels,
- * mobile sheet sidebar, fullscreen preview overlay, backup recovery dialog.
+ * mobile sheet sidebar, fullscreen preview overlay, discard-unsynced dialog.
  */
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useStore } from "zustand";
 import {
   ResizablePanelGroup,
@@ -18,25 +18,19 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { useUIStore, useChromeThemeStore } from "@/store";
 import { SaveRecovery } from "./SaveRecovery";
-import { usePageCrud } from "@/hooks/editor/use-page-crud";
-import { trackSaveMarker, unsavedCount } from "@/lib/editor/history";
-import { useBackupRecovery } from "@/hooks/editor/use-backup-recovery";
 import { useEditorPublish } from "@/hooks/editor/use-editor-publish";
 import { useBeforeUnload } from "@/hooks/editor/use-before-unload";
 import { useKeyboardShortcuts } from "@/hooks/editor/use-keyboard-shortcuts";
-import { useAutoBackup } from "@/hooks/editor/use-auto-backup";
 import { EditorToolbar } from "./EditorToolbar";
 import { EditorSidebar } from "./EditorSidebar";
 import { EditorErrorBoundary } from "./EditorErrorBoundary";
 import { LivePreview } from "./LivePreview";
 import { EditorStatusBar } from "./EditorStatusBar";
-import { BackupRecoveryDialog } from "./BackupRecoveryDialog";
 import { DiscardChangesDialog } from "./DiscardChangesDialog";
 import { useDiscardEscapeHatch } from "./useDiscardEscapeHatch";
 import { AddSectionDialog } from "./AddSectionDialog";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
 import { EditorI18nProvider } from "@/i18n/EditorI18nProvider";
-import { getCollabStore, isCollabEditor } from "@/store/editor-store.shared";
 import type { EditorStore, EditorStoreApi } from "@/store";
 import type {
   CollabConnection,
@@ -60,13 +54,9 @@ const MAX_SIDEBAR_SIZE = 50;
 // store, so they can never be inline arrow functions that allocate.
 /** Select the page currently being edited. */
 const selectPage = (s: EditorStore) => s.page;
-/** Select the save-lifecycle status driving the status strip's dot. */
-const selectSaveStatus = (s: EditorStore) => s.saveStatus;
-/** Select the timestamp of the last successful save. */
-const selectLastSavedAt = (s: EditorStore) => s.lastSavedAt;
-/** Count the zundo undo stack (drives `canUndo` + the unsaved-change counter). */
+/** Count the undo stack (drives `canUndo` and the history badge). */
 const selectPastCount = (t: { pastStates: unknown[] }) => t.pastStates.length;
-/** Count the zundo redo stack (drives `canRedo`). */
+/** Count the redo stack (drives `canRedo`). */
 const selectFutureCount = (t: { futureStates: unknown[] }) => t.futureStates.length;
 
 function getInitialSidebarSize(): number {
@@ -93,10 +83,6 @@ interface EditorLayoutProps {
   onSelectPage: (id: string) => void;
   /** Create a new page and navigate to it. */
   onCreatePage: () => void;
-  /** Startup recovery was already resolved in the surviving shell session. */
-  skipBackupRecovery?: boolean;
-  /** No candidate needs recovery, or the user has restored/discarded it. */
-  onBackupRecoveryResolved?: () => void;
   /**
    * A page switch is in flight (a page has already loaded once). Keeps the chrome
    * mounted and overlays the content area with a loading state instead of the
@@ -105,7 +91,7 @@ interface EditorLayoutProps {
   isSwitchingPage?: boolean;
 }
 
-export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSwitchingPage = false, skipBackupRecovery = false, onBackupRecoveryResolved }: EditorLayoutProps) {
+export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSwitchingPage = false }: EditorLayoutProps) {
   const { t } = useTranslation("editor");
   const { isFullScreenPreview, toggleFullScreenPreview, setActiveSectionId, activeSectionId } =
     useUIStore();
@@ -131,8 +117,6 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
     return () => { root.classList.remove("editor-chrome-dark"); };
   }, [isDarkChrome]);
 
-  const { savePage } = usePageCrud(storeApi);
-
   const [mobileEditorOpen, setMobileEditorOpen] = useState(false);
   const [sidebarSize] = useState<number>(getInitialSidebarSize);
   const [focusSectionId, setFocusSectionId] = useState<string | null>(null);
@@ -143,59 +127,27 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
     overrides?: Partial<Section>;
   } | null>(null);
 
-  const { handlePublish, isPublishing, isMonitoringPaused, exportError, checkAgain } = useEditorPublish(storeApi, savePage);
-  const { backup: recoverableBackup, handleRestore: handleRestoreBackup, handleDiscard: handleDiscardBackup } =
-    useBackupRecovery(storeApi, {
-      skipRecovery: skipBackupRecovery,
-      onResolved: onBackupRecoveryResolved,
-    });
-
-  // Auto-backup (replaces inline setInterval)
-  const { lastBackupTime, triggerBackup } = useAutoBackup(storeApi);
-  // A shell retry canceled the old hook's pending write. Flush the surviving
-  // page on remount only after startup recovery has already been resolved.
-  const [resumeBackupOnMount] = useState(skipBackupRecovery);
-  useEffect(() => {
-    if (resumeBackupOnMount) triggerBackup();
-  }, [resumeBackupOnMount, triggerBackup]);
+  const { handlePublish, isPublishing, isMonitoringPaused, exportError, checkAgain } = useEditorPublish(storeApi);
 
   // Subscribe to the editor store through zustand's useStore (useSyncExternalStore
   // under the hood), so React owns the subscription: no mount-vs-subscribe gap and
   // no extra render pass per state field.
   const page = useStore(storeApi, selectPage);
-  const saveStatus = useStore(storeApi, selectSaveStatus);
-  const lastSavedAt = useStore(storeApi, selectLastSavedAt);
 
-  // COLLAB MODE (C4c): drive a passive sync indicator from the `.collab` slice
-  // instead of the retired Save/dirty chrome. `collabStatus` stays `undefined` on
-  // the default (flag-off / Immer) path, so the toolbar + status bar render the
-  // byte-identical Save button and save-state strip there. The collab store is
-  // stable per mount, so this subscription's presence never toggles across
-  // renders (no conditional-hook hazard).
-  const collabStore = getCollabStore(storeApi);
-  const inCollab = isCollabEditor(storeApi);
-  const [collabStatus, setCollabStatus] = useState<CollabStatus | undefined>(() =>
-    inCollab && collabStore ? collabStore.getState().status : undefined,
-  );
+  // Drive the passive sync indicator from the store's `.collab` slice (the doc syncs
+  // continuously; there is no explicit Save). The collab store is stable per mount.
+  const collabStore = storeApi.collab;
+  const [collabStatus, setCollabStatus] = useState<CollabStatus>(() => collabStore.getState().status);
   // Server-side durability health (C4e): "error" when the collab server's last
   // persist/projection to Supabase failed, so the indicator warns instead of
-  // showing a false "Synced". `undefined` on the flag-off path (no `.collab`).
-  const [saveHealth, setSaveHealth] = useState<SaveHealth | undefined>(() =>
-    inCollab && collabStore ? collabStore.getState().saveHealth : undefined,
-  );
+  // showing a false "Synced".
+  const [saveHealth, setSaveHealth] = useState<SaveHealth>(() => collabStore.getState().saveHealth);
   // Live socket state + unsynced-edit count (C4f): drive the mid-session
-  // "Offline — reconnecting" / "Saving…" cues. `undefined` on the flag-off path.
-  const [connection, setConnection] = useState<CollabConnection | undefined>(() =>
-    inCollab && collabStore ? collabStore.getState().connection : undefined,
-  );
-  const [pendingChanges, setPendingChanges] = useState<number | undefined>(() =>
-    inCollab && collabStore ? collabStore.getState().pendingChanges : undefined,
-  );
-  const [staleDraft, setStaleDraft] = useState<StaleDraftRecovery | null>(() =>
-    inCollab && collabStore ? collabStore.getState().staleDraft : null,
-  );
+  // "Offline — reconnecting" / "Saving…" cues.
+  const [connection, setConnection] = useState<CollabConnection>(() => collabStore.getState().connection);
+  const [pendingChanges, setPendingChanges] = useState<number>(() => collabStore.getState().pendingChanges);
+  const [staleDraft, setStaleDraft] = useState<StaleDraftRecovery | null>(() => collabStore.getState().staleDraft);
   useEffect(() => {
-    if (!inCollab || !collabStore) return;
     const s0 = collabStore.getState();
     setCollabStatus(s0.status);
     setSaveHealth(s0.saveHealth);
@@ -209,19 +161,15 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
       setPendingChanges(s.pendingChanges);
       setStaleDraft(s.staleDraft);
     });
-  }, [inCollab, collabStore]);
+  }, [collabStore]);
 
   // Collaborator presence (C4d): the OTHER users on this page, driven by the
-  // same `.collab` slice. `undefined` on the default (flag-off) path, matching
-  // `collabStatus`'s optionality — the toolbar renders no presence UI there.
-  const [presence, setPresence] = useState<PresenceUser[] | undefined>(() =>
-    inCollab && collabStore ? collabStore.getState().presence : undefined,
-  );
+  // same `.collab` slice.
+  const [presence, setPresence] = useState<PresenceUser[]>(() => collabStore.getState().presence);
   useEffect(() => {
-    if (!inCollab || !collabStore) return;
     setPresence(collabStore.getState().presence);
     return collabStore.subscribe((s) => { setPresence(s.presence); });
-  }, [inCollab, collabStore]);
+  }, [collabStore]);
 
   // Escape hatch for a wedged save (C4e): when the server has been failing to
   // persist for >60s the bad local edits are trapped in the offline cache with
@@ -247,18 +195,6 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
   const futureCount = useStore(storeApi.temporal, selectFutureCount);
   const canUndo = historyCount > 0;
   const canRedo = futureCount > 0;
-
-  // Unsaved-change count for the status strip (§2.2) — derived from the same
-  // zundo temporal store, tracked against a save marker (history.ts).
-  const [unsavedChanges, setUnsavedChanges] = useState(() => unsavedCount(storeApi));
-  useEffect(() => {
-    const untrack = trackSaveMarker(storeApi);
-    const recompute = () => { setUnsavedChanges(unsavedCount(storeApi)); };
-    recompute();
-    const unsubStore = storeApi.subscribe(recompute);
-    const unsubTemporal = storeApi.temporal.subscribe(recompute);
-    return () => { untrack(); unsubStore(); unsubTemporal(); };
-  }, [storeApi]);
 
   const handleUndo = useCallback(() => {
     storeApi.temporal.getState().undo();
@@ -329,26 +265,12 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
     [addGap, storeApi, setActiveSectionId],
   );
 
-  const handleSave = useCallback(async () => {
-    // COLLAB MODE (C4c): explicit save is retired — the doc persists continuously
-    // via the provider/server, so the ⌘S shortcut is inert (Publish is the one
-    // explicit action). Never fires the client `savePage`/`SaveConflictError` path.
-    if (inCollab) return;
-    await savePage();
-  }, [savePage, inCollab]);
-
   // Prevent tab close when there are unsaved changes
   useBeforeUnload(storeApi);
 
-  // Keyboard shortcuts: Ctrl+S save, Ctrl+Z undo, Ctrl+Shift+Z redo, Escape exit
-  // fullscreen. The options object is memoized: useKeyboardShortcuts depends on
-  // `onSave`, so a fresh inline callback would re-register the window keydown
-  // listener on every render of the whole editor.
-  const shortcutOptions = useMemo(
-    () => ({ onSave: () => { void handleSave(); } }),
-    [handleSave],
-  );
-  useKeyboardShortcuts(storeApi, shortcutOptions);
+  // Keyboard shortcuts: Ctrl+Z undo, Ctrl+Shift+Z redo, Escape exit fullscreen, and
+  // Ctrl+S swallowed (explicit save is retired — the doc syncs continuously).
+  useKeyboardShortcuts(storeApi);
 
   const sidebarProps = {
     page,
@@ -395,7 +317,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
           </Button>
         </div>
       )}
-      {inCollab && showDiscardEscapeHatch && (
+      {showDiscardEscapeHatch && (
         <div role="alert" className="flex flex-wrap items-center gap-3 border-b border-chrome-danger bg-chrome-surface-2 px-4 py-2 text-sm text-chrome-danger">
           <AlertTriangle aria-hidden className="size-4 shrink-0" />
           <span>{t("Your recent changes couldn't be saved after repeated attempts.")}</span>
@@ -411,9 +333,6 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
         pages={pages}
         onSelectPage={onSelectPage}
         onCreatePage={onCreatePage}
-        saveStatus={saveStatus}
-        lastSavedAt={lastSavedAt}
-        lastBackupTime={lastBackupTime}
         collabStatus={collabStatus}
         saveHealth={saveHealth}
         connection={connection}
@@ -425,7 +344,6 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
         historyCount={historyCount}
         onUndo={handleUndo}
         onRedo={handleRedo}
-        onSave={() => { void handleSave(); }}
         onPublish={() => { void handlePublish(); }}
       />
 
@@ -479,7 +397,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
               defaultSize={100 - sidebarSize}
               className="h-full min-w-0 overflow-hidden"
             >
-              <EditorErrorBoundary storeApi={storeApi} variant="region" label="preview">
+              <EditorErrorBoundary variant="region" label="preview">
                 <LivePreview
                   key={page?.id}
                   page={page}
@@ -495,7 +413,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
 
         {/* Mobile: preview only (sidebar is in Sheet above) */}
         <div className="lg:hidden flex-1 h-full">
-          <EditorErrorBoundary storeApi={storeApi} variant="region" label="preview">
+          <EditorErrorBoundary variant="region" label="preview">
             <LivePreview
               key={page?.id}
               page={page}
@@ -510,15 +428,10 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
 
       {/* Bottom status bar (desktop) */}
       <EditorStatusBar
-        saveStatus={saveStatus}
-        unsavedCount={unsavedChanges}
-        historyCount={historyCount}
         syncStatus={collabStatus}
         saveHealth={saveHealth}
         connection={connection}
         pendingChanges={pendingChanges}
-        onUndo={handleUndo}
-        onSaveNow={() => { void savePage(); }}
       />
 
       {/* Section-type picker for the preview "+" gaps */}
@@ -530,20 +443,11 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
         plugins={page ? enabledPlugins(page) : undefined}
       />
 
-      {/* Backup recovery dialog */}
-      <BackupRecoveryDialog
-        open={recoverableBackup != null}
-        backup={recoverableBackup}
-        currentSections={page?.sections}
-        onRestore={handleRestoreBackup}
-        onDiscard={handleDiscardBackup}
-      />
-
       {/* Discard-unsynced-changes escape hatch (confirmation for the banner) */}
       <DiscardChangesDialog
         open={discardDialogOpen}
         onOpenChange={setDiscardDialogOpen}
-        onConfirm={() => { void collabStore?.getState().discardUnsyncedChanges(); }}
+        onConfirm={() => { void collabStore.getState().discardUnsyncedChanges(); }}
       />
 
       {/* Fullscreen preview overlay */}
@@ -560,7 +464,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
               <X className="h-5 w-5" />
             </Button>
           </div>
-          <EditorErrorBoundary storeApi={storeApi} variant="region" label="preview">
+          <EditorErrorBoundary variant="region" label="preview">
             <LivePreview key={page?.id} page={page} activeSectionId={null} isFullScreen />
           </EditorErrorBoundary>
         </div>

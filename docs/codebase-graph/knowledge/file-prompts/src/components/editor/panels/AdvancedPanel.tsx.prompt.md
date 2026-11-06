@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
   "purpose": "Wire advanced admin controls, including durable conflict-aware protected GitHub repository editing with Retry/Revert recovery.",
   "confidence": "verified",
-  "reviewed_hash": "f95f7c1f97a9",
+  "reviewed_hash": "8d17776ead2d",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="f95f7c1f97a9" review_status="verified">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="8d17776ead2d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -61,7 +61,6 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 - -> src/lib/supabase/queries.ts::revertPageGithubRepository (calls, medium)
 - -> src/lib/supabase/queries.ts::stagePageGithubRepository (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
-- -> src/store/editor-store.shared.ts::isCollabEditor (calls, medium)
 - -> src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/app-mode-group.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/clone-page-group.tsx (imports, medium)
@@ -75,7 +74,8 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 - -> src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/tracking-settings-groups.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/use-clone-page.ts (imports, medium)
-- …and 12 more — query the graph parts for the full list
+- -> src/components/editor/panels/advanced/use-collaborators.ts (imports, medium)
+- …and 10 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

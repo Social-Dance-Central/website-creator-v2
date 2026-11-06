@@ -1,36 +1,18 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { fetchEditorPage } from "@/lib/editor/server-state";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { awaitWithSignal } from "@/lib/operation-timeout";
 import { logger } from "@/lib/logger";
 import { useAuthStore, useUIStore } from "@/store";
 import type { EditorStoreApi } from "@/store/editor-store";
-import { getCollabStore, isCollabEditor } from "@/store/editor-store.shared";
-import type { Page } from "@/types";
 
 const COLLAB_LOAD_TIMEOUT_MS = 15_000;
 
 export interface UsePageCrudResult {
   isLoading: boolean;
-  isSaving: boolean;
   error: string | null;
   recoveryData: unknown;
   loadPage: () => Promise<void>;
   loadPageById: (pageId: string) => Promise<void>;
-  /**
-   * Save the live page. Returns `false` for two distinct reasons a caller may
-   * need to tell apart: a hard failure (network/validation/version-conflict
-   * error — `error`/`saveConflict` state is set, a toast already fired), OR a
-   * "soft" false where the save itself succeeded but `store.getState().page`
-   * had already moved on to a newer edit by the time the RPC resolved (no
-   * error, nothing to surface — the newer edit's own save is what matters).
-   * Also resolves `false` synchronously with no error when there is no page
-   * to save or a prior conflict is still unresolved. Callers that only care
-   * about "did my in-flight save actually persist" (e.g. publish, which
-   * re-checks `store.getState().page !== page` itself) should not treat every
-   * `false` as an error to report.
-   */
-  savePage: () => Promise<boolean>;
 }
 
 export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
@@ -43,41 +25,13 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
     loadRequestRef.current += 1;
   }, []);
 
-  // Load a page into the store, then reset the undo history. Switching/loading
-  // a page starts a fresh baseline — the previous page's temporal snapshots must
-  // not survive into the newly loaded page, or "go back" would revert into it.
-  // Clearing must happen after setPage: setPage mutates the tracked `page`, which
-  // pushes the prior state onto pastStates; clear() then empties past + future.
-  const loadPageIntoStore = useCallback(
-    (page: Page) => {
-      const state = store.getState();
-      if (state.page?.id === page.id && state.saveStatus !== "clean") return;
-      store.getState().setPage(page);
-      store.temporal.getState().clear();
-      // Switching/loading a page must start on the main/home page. The previous
-      // page's previewSlug points at a sub-page that usually doesn't exist here,
-      // which would render "Section not found" in the live preview.
-      useUIStore.getState().setPreviewSlug(null);
-      // Same reasoning for the selected section: activeSectionId is a UI-store
-      // singleton, so a stale id from the previous page survives the switch and
-      // "scroll to section" silently no-ops against a section that isn't here.
-      useUIStore.getState().setActiveSectionId(null);
-    },
-    [store],
-  );
-
-  // FLAG-ON provider mode: bind the store's Y.Doc to the collab service and wait
-  // for the server to hydrate it (onLoadDocument) instead of fetching + setPage.
-  // The materializer renders `page` once the doc syncs; content is never seeded
-  // client-side here (the server owns hydration). Blog posts still load
-  // separately (LivePreview's fetchBlogPosts), unchanged.
-  const connectViaCollab = useCallback(
+  // Bind the store's Y.Doc to the collab service and wait for the server to
+  // hydrate it (onLoadDocument). The materializer renders `page` once the doc
+  // syncs; content is never seeded client-side here (the server owns hydration).
+  // Blog posts load separately (LivePreview's fetchBlogPosts).
+  const hydrateResolvedPage = useCallback(
     async (pageId: string, requestId: number): Promise<void> => {
-      const collab = getCollabStore(store);
-      // Defensive: only reachable when the flag is on AND the Y.Doc store is
-      // mounted; the Immer store has no `.collab`.
-      if (!collab) return;
-
+      const collab = store.collab;
       const supabase = getSupabaseClient();
       const deadline = Date.now() + COLLAB_LOAD_TIMEOUT_MS;
       const signal = AbortSignal.timeout(COLLAB_LOAD_TIMEOUT_MS);
@@ -126,31 +80,12 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         user,
       });
       if (requestId !== loadRequestRef.current) return;
-      // Fresh baseline + reset preview, mirroring loadPageIntoStore's non-content
-      // side effects (the doc itself was hydrated by the server, not setPage).
+      // Fresh undo baseline + reset preview (the doc itself was hydrated by the
+      // server, not seeded client-side).
       store.temporal.getState().clear();
       useUIStore.getState().setPreviewSlug(null);
     },
     [store],
-  );
-
-  // Hydrate an already-resolved page id: provider mode when the mounted store carries
-  // a collab slice, else the plain fetch + setPage path (test doubles).
-  const hydrateResolvedPage = useCallback(
-    async (pageId: string, requestId: number): Promise<void> => {
-      if (getCollabStore(store)) {
-        await connectViaCollab(pageId, requestId);
-        return;
-      }
-      const page = await fetchEditorPage(pageId);
-      if (requestId !== loadRequestRef.current) return;
-      if (page) {
-        loadPageIntoStore(page);
-      } else {
-        setError("Failed to load page data. Please try refreshing.");
-      }
-    },
-    [store, connectViaCollab, loadPageIntoStore],
   );
 
   const loadPage = useCallback(async () => {
@@ -265,22 +200,5 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
     }
   }, [hydrateResolvedPage]);
 
-  // COLLAB MODE owns persistence via the server-side projection (Y.Doc →
-  // save_full_page_service). The legacy authenticated write path
-  // (save_full_page_v2) was removed, so the explicit-save affordances
-  // (Cmd+S / onSaveNow) have nothing to write here — collab persists everything.
-  // No-op, report success — but ONLY while collab is actually active. Callers
-  // (handleSave) gate on `isCollabEditor` and skip calling this when collab IS
-  // active, so in the product this function is effectively never invoked. A store
-  // without a collab slice has genuinely nowhere to write — resolving `true` there
-  // would silently discard the user's edits, so fail loudly instead.
-  const savePage = useCallback((): Promise<boolean> => {
-    if (isCollabEditor(store)) return Promise.resolve(true);
-    const message =
-      "savePage called without an active collab session — no write path exists";
-    logger.error(message);
-    return Promise.reject(new Error(message));
-  }, [store]);
-
-  return { isLoading, isSaving: false, error, recoveryData, loadPage, loadPageById, savePage };
+  return { isLoading, error, recoveryData, loadPage, loadPageById };
 }

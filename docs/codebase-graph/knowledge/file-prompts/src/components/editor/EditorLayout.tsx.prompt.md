@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/EditorLayout.tsx",
-  "purpose": "Coordinate editor saving, backup recovery, publishing, persistent recovery controls, and (C4c/C4d) the collab sync-status + presence indicators.",
+  "purpose": "Coordinate the editor shell: publishing, the collab sync-status + presence indicators, the discard-unsynced escape hatch, and the stale-draft banner.",
   "confidence": "verified",
-  "reviewed_hash": "126e753d201e",
+  "reviewed_hash": "bc0f71cad500",
   "symbols": {
     "EditorLayout": {
-      "purpose": "Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout.",
+      "purpose": "Root editor layout component: wires storeApi subscriptions, the `.collab` slice mirror, useEditorPublish, useBeforeUnload, useKeyboardShortcuts, the sync-then-export publish flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout.",
       "confidence": "verified"
     },
     "getInitialSidebarSize": {
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="high" current_hash="126e753d201e" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="medium" current_hash="bc0f71cad500" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,12 +33,10 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] selectPage — Select the page currently being edited. [docstring]
-- [fn] selectSaveStatus — Select the save-lifecycle status driving the status strip's dot. [docstring]
-- [fn] selectLastSavedAt — Select the timestamp of the last successful save. [docstring]
-- [fn] selectPastCount — Count the zundo undo stack (drives `canUndo` + the unsaved-change counter). [docstring]
-- [fn] selectFutureCount — Count the zundo redo stack (drives `canRedo`). [docstring]
+- [fn] selectPastCount — Count the undo stack (drives `canUndo` and the history badge). [docstring]
+- [fn] selectFutureCount — Count the redo stack (drives `canRedo`). [docstring]
 - [fn] getInitialSidebarSize — Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25. [verified]
-- [fn] EditorLayout (exported) — Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout. [verified]
+- [fn] EditorLayout (exported) — Root editor layout component: wires storeApi subscriptions, the `.collab` slice mirror, useEditorPublish, useBeforeUnload, useKeyboardShortcuts, the sync-then-export publish flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -46,7 +44,6 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/app-plugins.ts::enabledPlugins (calls, medium)
 - -> src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
-- -> src/components/editor/BackupRecoveryDialog.tsx::BackupRecoveryDialog (calls, medium)
 - -> src/components/editor/DiscardChangesDialog.tsx::DiscardChangesDialog (calls, medium)
 - -> src/components/editor/EditorErrorBoundary.tsx::EditorErrorBoundary (calls, medium)
 - -> src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
@@ -63,28 +60,29 @@
 - -> src/components/ui/sheet.tsx::SheetContent (calls, medium)
 - -> src/components/ui/sheet.tsx::SheetTrigger (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::EditorLanguageProvider (calls, medium)
-- -> src/hooks/editor/use-auto-backup.ts::useAutoBackup (calls, medium)
-- -> src/hooks/editor/use-backup-recovery.ts::useBackupRecovery (calls, medium)
 - -> src/hooks/editor/use-before-unload.ts::useBeforeUnload (calls, medium)
 - -> src/hooks/editor/use-editor-publish.ts::useEditorPublish (calls, medium)
 - -> src/hooks/editor/use-keyboard-shortcuts.ts::useKeyboardShortcuts (calls, medium)
-- -> src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
 - -> src/i18n/EditorI18nProvider.tsx::EditorI18nProvider (calls, medium)
-- -> src/lib/editor/history.ts::trackSaveMarker (calls, medium)
-- -> src/lib/editor/history.ts::unsavedCount (calls, medium)
 - -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/store/chrome-theme.ts (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
-- -> src/store/editor-store.shared.ts::getCollabStore (calls, medium)
-- -> src/store/editor-store.shared.ts::isCollabEditor (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> server/shared/app-plugins.ts (imports, medium)
 - -> src/components/editor/AddSectionDialog.tsx (imports, medium)
-- -> src/components/editor/BackupRecoveryDialog.tsx (imports, medium)
 - -> src/components/editor/DiscardChangesDialog.tsx (imports, medium)
-- …and 25 more — query the graph parts for the full list
+- -> src/components/editor/EditorErrorBoundary.tsx (imports, medium)
+- -> src/components/editor/EditorSidebar.tsx (imports, medium)
+- -> src/components/editor/EditorStatusBar.tsx (imports, medium)
+- -> src/components/editor/EditorToolbar.tsx (imports, medium)
+- -> src/components/editor/LivePreview.tsx (imports, medium)
+- -> src/components/editor/SaveRecovery.tsx (imports, medium)
+- -> src/components/editor/useDiscardEscapeHatch.ts (imports, medium)
+- -> src/components/ui/button.tsx (imports, medium)
+- -> src/components/ui/resizable.tsx (imports, medium)
+- …and 12 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -103,26 +101,24 @@
 - shares_data_with -> src/contexts/EditorLanguageContext.tsx (medium)
 - shares_data_with -> src/store/chrome-theme.ts (medium)
 - shares_data_with -> src/store/ui-store.ts (medium)
-- shares_data_with <- src/hooks/editor/use-auto-backup.ts (high) — Writes localStorage keys sdc_backup_<pageId>_<index> / sdc_backup_index_<pageId>; EditorLayout reads them directly via getLatestBackup/isBackupNewer to offer the recovery dialog and clears them via clearBackups after restore/discard.
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Document and temporal state are read through zustand's `useStore(storeApi, selector)` (useSyncExternalStore), NOT a hand-rolled `useState` + `subscribe` mirror: React owns the subscription, so there is no mount-vs-subscribe gap and no extra render pass per field. Selectors are module-level consts — an inline arrow allocates a new function each render and, for a derived value, a new snapshot each check. The options object handed to `useKeyboardShortcuts` is memoized on `handleSave`, because the hook depends on `onSave` and a fresh inline callback would re-register the window keydown listener on every render of the whole editor.
-Main's useBackupRecovery and useEditorPublish own recovery and publishing. Start autosave only once startup recovery is resolved, retain manual Save and SaveRecovery, and expose Check again from the same export hook that starts publishing.
+Document and temporal state are read through zustand's `useStore(storeApi, selector)` (useSyncExternalStore), NOT a hand-rolled `useState` + `subscribe` mirror: React owns the subscription, so there is no mount-vs-subscribe gap and no extra render pass per field. Selectors are module-level consts — an inline arrow allocates a new function each render and, for a derived value, a new snapshot each check.
+useEditorPublish owns publishing (collab sync barrier, flush, export) and exposes Check again; the shell only wires it. There is no explicit Save and no local backup: the doc persists continuously through the collab provider/server, and ⌘S is swallowed by `useKeyboardShortcuts`.
 - In collaboration mode, an obsolete-generation draft is shown in an editor-wide banner (including mobile) with explicit Download draft and Dismiss actions as soon as it is detected, including when durable quarantine storage fails; the footer cannot be its only recovery surface.
-- COLLAB MODE (C4c/C4d): `collabStatus`/`presence` are read from `getCollabStore(storeApi)` via a plain `useState` + `collabStore.subscribe` pair (NOT `useStore`, because the collab store's presence/existence itself varies by build — `getCollabStore` returns `null` on the Immer store). Both effects bail out early when `!inCollab || !collabStore`, so the collab store is stable per mount and this never toggles across renders (no conditional-hook hazard). `collabStatus`/`presence` stay `undefined` on the flag-off path, and `EditorToolbar`/`EditorStatusBar` key their collab UI off that `undefined`-ness to stay byte-identical there. `handleSave` no-ops when `inCollab` — the doc persists continuously via the provider/server, so the retired explicit-save path (`savePage`/`SaveConflictError`) is never reachable in collab mode.
+- `collabStatus`/`saveHealth`/`connection`/`pendingChanges`/`staleDraft`/`presence` mirror `storeApi.collab` via plain `useState` + `collabStore.subscribe` pairs (NOT `useStore`). Every real store carries the `.collab` slice (`createEditorStore` always attaches it), so there is no null/flag-off branch and the subscription never toggles across renders.
 - `isSwitchingPage` (a page switch is in flight after the first load) overlays ONLY the main content area (`relative` wrapper around the sidebar+preview) with a `role="status"` loading layer; the toolbar/page-selector render above it and stay interactive so the user can keep navigating. The whole layout already tolerates a transient null `page` (every access is `page?.`-guarded, `key={page?.id ?? "new"}`), which is required because a collab switch transiently empties the materialized page while the overlay is shown.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-A monitoring timeout is not a failed server job. Do not overwrite unresolved local backups or dirty drafts during reload.
-- Backup recovery and publishing logic live in their hooks; duplicating policy in the shell would create independently testable but divergent implementations.
-- The surviving boundary must receive startup resolution before a later retry may flush the current document. Keep the mount-only resumeBackupOnMount behavior.
-- History count arithmetic remains the existing session-local read model; save-state safety is controlled by editor-store and the unload/page-selector guards.
+A monitoring timeout is not a failed server job. Never discard unsynced collab edits on reload; the discard escape hatch is gated by a confirmation dialog.
+- Publishing logic lives in `use-editor-publish`; duplicating policy in the shell would create independently testable but divergent implementations.
+- The history badge/undo/redo counts come from the `.temporal` facade lengths only; unsynced-edit safety is controlled by the collab slice (`hasUnsyncedCollabChanges`) in the unload and navigation guards.
 - Any new `useStore` selector must return a stable value for an unchanged store. A selector that builds an object/array (`s.page?.sections ?? []`) must hoist the fallback to a module const, or useSyncExternalStore loops forever.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
@@ -130,14 +126,13 @@ A monitoring timeout is not a failed server job. Do not overwrite unresolved loc
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/EditorLayout.test.tsx
-- src/components/editor/__tests__/EditorRecovery.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-- EditorRecovery.test.tsx uses real backup hooks and migrations to cover pending writes, quota failures, unresolved recovery across initial/interrupted crashes, restore/discard resolution, migration-only reload, and late-mounted fullscreen preview reload.
+- Layout tests mock the heavy children and drive the real collab slice via `store.collab.setState` (sync status, presence, stale draft).
 - Test file: `src/components/editor/__tests__/EditorLayout.test.tsx`
 - Run: `npx vitest run src/components/editor/__tests__/EditorLayout.test.tsx`
-- Key cases: publish flow (save then export), backup recovery (restore merges, discard clears), undo/redo state propagation, keyboard shortcut wiring, tab title updates.
-Run: `npx vitest run src/components/editor/__tests__/EditorLayout.test.tsx src/components/editor/__tests__/EditorRecovery.test.tsx src/hooks/editor/__tests__/use-editor-publish.test.ts src/hooks/editor/__tests__/use-backup-recovery.test.ts`. Keep crash/recovery tests on real backup hooks; publishing tests include real snapshot-safe page saves.
+- Key cases: title/tab updates, fullscreen overlay, gap-insert dialog, collab sync/presence wiring, stale-draft banner.
+Publishing is covered by `src/hooks/editor/__tests__/use-editor-publish.test.ts`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -147,11 +142,10 @@ Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies 
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 - This is the root editor shell; changes here affect all editor pages (Edit.tsx and DevEditorPreview.tsx).
-- Adding a new editor-wide hook or dialog: mount it here alongside the existing pattern (useAutoBackup, useBeforeUnload, etc.).
-- Changing the publish flow (save-then-export sequence) must preserve the invariant that savePage() is awaited and checked before startExport() is called.
-- Changing the backup recovery logic requires reviewing src/lib/backup.ts (getLatestBackup, isBackupNewer, clearBackups) for contract changes.
+- Adding a new editor-wide hook or dialog: mount it here alongside the existing pattern (useBeforeUnload, useEditorPublish, etc.).
+- Changing the publish flow (sync barrier, flush, then export) belongs in `use-editor-publish`; the shell must keep passing only the store.
 - The shared_state edges to editor-store and ui-store are high criticality — any change to store action signatures must be reflected here.
-The shell composes existing chrome components and focused lifecycle hooks. Update use-editor-publish for publishing behavior and use-backup-recovery for recovery policy. Preserve the boundary startup-resolution contract.
+The shell composes existing chrome components and focused lifecycle hooks. Update use-editor-publish for publishing behavior.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

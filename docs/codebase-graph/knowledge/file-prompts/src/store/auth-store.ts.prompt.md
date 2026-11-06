@@ -104,6 +104,7 @@ Permission changes still require server authorization; client admin flags are pr
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/EditorLayout.test.tsx
+- src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 - src/components/editor/panels/advanced/__tests__/app-backend-auth-advisories.test.tsx
 - src/components/editor/panels/advanced/__tests__/app-backend-group.test.tsx
@@ -112,7 +113,7 @@ Permission changes still require server authorization; client admin flags are pr
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.refetch.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.reminders.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
-- src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
+- src/hooks/editor/__tests__/use-editor-publish.test.ts
 - src/store/__tests__/auth-store.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

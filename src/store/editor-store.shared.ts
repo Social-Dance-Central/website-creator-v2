@@ -16,16 +16,9 @@ import type { PresenceUser } from "@/lib/editor/yjs/presence";
 
 export type { PresenceUser } from "@/lib/editor/yjs/presence";
 
-export type SaveStatus = "clean" | "dirty" | "saving" | "error";
-
 export interface EditorState {
   page: Page | null;
   blogPosts: BlogPost[];
-  persistedPage: Page | null;
-  saveError: string | null;
-  saveConflict: boolean;
-  saveStatus: SaveStatus;
-  lastSavedAt: Date | null;
   /**
    * Transient, load-time-only diagnostics (D4): the ids of sections that loaded
    * degraded (quarantined opaque blobs). Derived from the loaded page's quarantine
@@ -49,9 +42,8 @@ export type UpdatePage = (updates: PageUpdate) => void;
 export interface EditorActions {
   setPage: (page: Page) => void;
   /**
-   * Swap in a wholesale-rewritten page (e.g. a media-URL migration) and mark it
-   * dirty. Unlike {@link EditorActions.setPage} this is an edit, not a load, so
-   * it must not reset `saveStatus` to "clean".
+   * Swap in a wholesale-rewritten page (e.g. a media-URL migration) as a tracked,
+   * synced edit. Unlike {@link EditorActions.setPage} this is an edit, not a load.
    */
   replacePage: (page: Page) => void;
   setBlogPosts: (posts: BlogPost[]) => void;
@@ -91,26 +83,15 @@ export interface EditorActions {
    * edit another handler made since that render.
    */
   updatePage: UpdatePage;
-
-  // Save lifecycle
-  markDirty: () => void;
-  markSaving: () => void;
-  markSaved: (snapshot?: Page, version?: number) => void;
-  markError: () => void;
 }
 
 export type EditorStore = EditorState & EditorActions;
 
 /**
  * The subset of the `.temporal` surface every consumer actually reads —
- * `EditorLayout`, `use-keyboard-shortcuts`, `use-page-crud`, `history.ts`, the
- * panels — via `undo`/`redo`/`clear` and `pastStates`/`futureStates.length`.
- * Zundo's real `TemporalState` (used by {@link createImmerEditorStore}, via
- * the `temporal` zustand middleware) has additional fields (`isTracking`,
- * `pause`, `resume`, `setOnSave`) that structurally satisfy this narrower
- * shape; the Y.Doc store's hand-rolled `TemporalFacade` (in
- * `editor-store.yjs.ts`) matches it exactly. Both factories' return values are
- * therefore assignable to {@link EditorStoreApi} with no consumer changes.
+ * `EditorLayout`, `use-keyboard-shortcuts`, `use-page-crud`, the panels — via
+ * `undo`/`redo`/`clear` and `pastStates`/`futureStates.length`. The Y.Doc store's
+ * hand-rolled `TemporalFacade` (in `editor-store.yjs.ts`) provides exactly this.
  */
 export interface TemporalStateShape {
   undo: (steps?: number) => void;
@@ -121,19 +102,19 @@ export interface TemporalStateShape {
 }
 
 /**
- * The editor store API surface, defined structurally so it depends on neither
+ * The editor store API surface, defined structurally so it does not depend on the
  * store factory (breaking the import cycle between `editor-store.ts` and
- * `editor-store.yjs.ts`). Both the Immer+Zundo factory
- * ({@link createImmerEditorStore}) and the Y.Doc-backed factory (C1b,
- * `createYjsEditorStore`) return a value assignable to this type, so
- * consumers never branch on the flag.
+ * `editor-store.yjs.ts`). The Y.Doc-backed factory (`createYjsEditorStore`) is the only
+ * store; it always attaches the `.temporal` façade and the `.collab` sync slice, so
+ * consumers read `store.collab` directly and never branch on its presence.
  */
-export type EditorStoreApi = StoreApi<EditorStore> & { temporal: StoreApi<TemporalStateShape> };
+export type EditorStoreApi = StoreApi<EditorStore> & {
+  temporal: StoreApi<TemporalStateShape>;
+  collab: CollabStoreApi;
+};
 
 /**
- * Collab (C3c) sync lifecycle, exposed by the Y.Doc-backed store ONLY. The Immer
- * store never carries a `.collab` slice, so the accessor below returns `null`
- * there and the default (flag-off) load path is untouched.
+ * Collab (C3c) sync lifecycle, exposed by the store's `.collab` slice.
  *
  * - `idle`       — no provider bound (initial / after disconnect).
  * - `connecting` — a provider is opening / awaiting the first server sync.
@@ -197,7 +178,7 @@ export interface CollabState {
   /**
    * Server-side persist/projection health ({@link SaveHealth}). Optimistically
    * `"ok"` until the server broadcasts a failing store; reset to `"ok"` on every
-   * (re)connect. Never surfaced on the Immer store (no `.collab` slice).
+   * (re)connect.
    */
   saveHealth: SaveHealth;
   /** Coarse reason for a `saveHealth === "error"` (e.g. `"save-failed"`,
@@ -208,8 +189,7 @@ export interface CollabState {
   /**
    * Page-level presence (C4d): the OTHER collaborators currently connected to
    * this page — self excluded, deduped by user id. Empty when solo or before
-   * the first Awareness update; always empty on the Immer store (no `.collab`
-   * slice exists there at all). Rich text is opaque/section-level, so this is
+   * the first Awareness update. Rich text is opaque/section-level, so this is
    * WHO is on the page, not in-text cursor positions.
    */
   presence: PresenceUser[];
@@ -242,8 +222,7 @@ export interface CollabState {
    * permanently discarded. Clearing the offline record BEFORE reload is required:
    * a plain reload would otherwise replay it back into the doc. The clears are
    * awaited, then `window.location.reload()` is requested and the promise
-   * resolves; in a browser the reload then supersedes this context. No-op on the
-   * Immer store (no `.collab` slice).
+   * resolves; in a browser the reload then supersedes this context.
    */
   discardUnsyncedChanges: () => Promise<void>;
 }
@@ -251,31 +230,8 @@ export interface CollabState {
 export type CollabStoreApi = StoreApi<CollabState>;
 
 /**
- * The Y.Doc-backed store attaches a `.collab` slice (like `.temporal`); the
- * Immer store does not. Returns it when present, else `null` — callers branch on
- * `null` to keep the flag-off path fetch-based and byte-identical.
- */
-export function getCollabStore(store: EditorStoreApi): CollabStoreApi | null {
-  return (store as EditorStoreApi & { collab?: CollabStoreApi }).collab ?? null;
-}
-
-/**
- * True when the mounted store carries a `.collab` slice, i.e. the editor is in COLLAB MODE
- * (C4c). Every store `createEditorStore` builds does, so this is true in the product; it is
- * false only for test doubles that model a store with no write path. In this mode the doc
- * syncs continuously to the server (C3) and projects to Supabase (C4a), so the old
- * explicit-save machinery (client `savePage`, local backup/recovery) is obsolete and the
- * hooks that drive it no-op.
- */
-export function isCollabEditor(store: EditorStoreApi): boolean {
-  return getCollabStore(store) != null;
-}
-
-/**
  * Precise collab "unsaved" signal for the navigation guard and the beforeunload prompt:
- * local edits the server has not acknowledged, or a failing server-side persist. The coarse
- * `saveStatus` sits at "dirty" throughout active collab editing (it only clears on the
- * sync-health broadcast), so it would fire those warnings continuously.
+ * local edits the server has not acknowledged, or a failing server-side persist.
  */
 export function hasUnsyncedCollabChanges(state: Pick<CollabState, "pendingChanges" | "saveHealth">): boolean {
   return state.pendingChanges > 0 || state.saveHealth === "error";

@@ -55,9 +55,6 @@
 - <- src/components/editor/shared/MediaUpload.tsx::MediaUpload (calls, medium)
 - <- src/components/public/SectionDivider.tsx::SectionDivider (calls, medium)
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
-- <- src/lib/backup.ts::getAllBackups (calls, medium)
-- <- src/lib/backup.ts::getLatestBackup (calls, medium)
-- <- src/lib/backup.ts::saveBackup (calls, medium)
 - <- src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
 - <- src/lib/media-upload.ts::enqueueTranscode (calls, medium)
 - <- src/lib/report-error.ts::reportError (calls, medium)
@@ -82,7 +79,6 @@
 - <- src/components/editor/shared/MediaUpload.tsx (imports, medium)
 - <- src/components/public/SectionDivider.tsx (imports, medium)
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
-- <- src/lib/backup.ts (imports, medium)
 - <- src/lib/media-upload.ts (imports, medium)
 - <- src/lib/report-error.ts (imports, medium)
 - <- src/lib/supabase/queries.ts (imports, medium)
@@ -111,7 +107,6 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/hooks/editor/__tests__/use-page-crud.test.ts
 - src/lib/__tests__/logger.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

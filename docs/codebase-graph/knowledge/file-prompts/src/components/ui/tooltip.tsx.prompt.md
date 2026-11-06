@@ -57,11 +57,9 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/BackupIndicator.tsx::BackupIndicator (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx::TipButton (calls, medium)
 - <- src/components/editor/PresenceStack.tsx::PresenceStack (calls, medium)
-- <- src/components/editor/BackupIndicator.tsx (imports, medium)
 - <- src/components/editor/EditorToolbar.tsx (imports, medium)
 - <- src/components/editor/PresenceStack.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -80,7 +78,7 @@
 - Includes a styled `Arrow` sub-component; arrow position adapts per `data-side`.
 - Supports a `kbd` slot: child with `data-slot=kbd` triggers `pr-1.5` on the popup.
 - Animation triggers on `data-[state=delayed-open]` AND `data-open`; ensure TooltipProvider delay is consistent with animation expectations.
-- Editor-only; currently only wired to `BackupIndicator`.
+- Editor-only; used by the editor toolbar icon buttons and `PresenceStack`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -94,7 +92,7 @@
 No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No automated tests. Manual: hover over the BackupIndicator in the editor header, verify tooltip appears with arrow pointing correctly and fades in.
+No automated tests. Manual: hover over an editor toolbar icon button, verify tooltip appears with arrow pointing correctly and fades in.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

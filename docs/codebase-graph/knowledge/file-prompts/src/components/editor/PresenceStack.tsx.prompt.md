@@ -13,7 +13,7 @@
       "confidence": "verified"
     },
     "PresenceStack": {
-      "purpose": "Render up to `max` (default 4) collaborator avatars plus an overflow \"+K\" chip; renders nothing when `users` is empty. Self-contained TooltipProvider so it renders correctly standalone (same pattern as BackupIndicator). Carries one aria-label listing every name for screen readers, plus a per-avatar sighted-pointer Tooltip.",
+      "purpose": "Render up to `max` (default 4) collaborator avatars plus an overflow \"+K\" chip; renders nothing when `users` is empty. Self-contained TooltipProvider so it renders correctly standalone. Carries one aria-label listing every name for screen readers, plus a per-avatar sighted-pointer Tooltip.",
       "confidence": "verified"
     }
   },
@@ -34,7 +34,7 @@ PAGE-level presence, not in-text cursors — rich text is opaque/section-level i
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] initialFor — Return the uppercased first character of a trimmed name, or "?" for an empty/whitespace name — the glyph shown inside each avatar. [verified]
-- [fn] PresenceStack (exported) — Render up to `max` (default 4) collaborator avatars plus an overflow "+K" chip; renders nothing when `users` is empty. Self-contained TooltipProvider so it renders correctly standalone (same pattern as BackupIndicator). Carries one aria-label listing every name for screen readers, plus a per-avatar sighted-pointer Tooltip. [verified]
+- [fn] PresenceStack (exported) — Render up to `max` (default 4) collaborator avatars plus an overflow "+K" chip; renders nothing when `users` is empty. Self-contained TooltipProvider so it renders correctly standalone. Carries one aria-label listing every name for screen readers, plus a per-avatar sighted-pointer Tooltip. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

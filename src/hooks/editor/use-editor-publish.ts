@@ -10,7 +10,7 @@ import {
 } from "@/lib/supabase/queries";
 import { resolveCollabHttpUrl } from "@/lib/editor/yjs/collab-url";
 import type { EditorStoreApi } from "@/store/editor-store";
-import { getCollabStore, isCollabPublishReady } from "@/store/editor-store.shared";
+import { isCollabPublishReady } from "@/store/editor-store.shared";
 import { useAuthStore } from "@/store/auth-store";
 
 /** Budget for the small repository RPCs that run before the flush. */
@@ -107,14 +107,12 @@ function describeFlushFailure(failure: FlushFailure): string {
   }
 }
 
-/** Save the current document before exporting, and surface the export outcome. */
-export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<boolean>) {
+/** Sync + flush the live document before exporting, and surface the export outcome. */
+export function useEditorPublish(store: EditorStoreApi) {
   const { startExport, isExporting, status, result, isMonitoringPaused, error: exportError, checkAgain } = useExport();
   const [isSavingForPublish, setIsSavingForPublish] = useState(false);
   const publishingRef = useRef(false);
-  // Present on every Y.Doc store; `null` only for a store double without a collab slice
-  // (save → export).
-  const collab = getCollabStore(store);
+  const collab = store.collab;
 
   const handlePublish = useCallback(async () => {
     const page = store.getState().page;
@@ -122,81 +120,67 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
     publishingRef.current = true;
     setIsSavingForPublish(true);
     try {
-      if (collab) {
-        const signal = AbortSignal.timeout(COLLAB_REPOSITORY_TIMEOUT_MS);
-        // C4b barrier: (1) block until fully synced, (2) force-flush+project on
-        // the server, (3) export only after the projection commits.
-        //
-        // "Fully synced" means more than the one-shot `status === "synced"`
-        // (which is sticky after the first sync): the socket must be CONNECTED
-        // and there must be NO unacknowledged local edits. Otherwise the server
-        // flush would project its OWN in-memory doc, which lacks the client's
-        // un-transmitted edits → a stale/partial export while offline.
-        const c = collab.getState();
-        if (c.authorityEpoch === null || !isCollabPublishReady(c, c.authorityEpoch)) {
-          toast.error(i18nextEditor.t("Still syncing — try again in a moment"));
-          return;
-        }
-        const authorityEpoch = c.authorityEpoch;
-        const stillPublishingSameSnapshot = (): boolean => (
-          store.getState().page?.id === page.id
-          && isCollabPublishReady(collab.getState(), authorityEpoch)
-        );
-        let targetRepo: string | undefined;
-        try {
-          const userId = useAuthStore.getState().user?.id;
-          if (!userId) throw new Error(i18nextEditor.t("Not authenticated"));
-          await flushPageGithubRepository(userId, page.id, signal);
-          targetRepo = (await getPageGithubRepository(userId, page.id, signal)).trim() || undefined;
-        } catch (error) {
-          toast.error(i18nextEditor.t("Couldn't save the repository setting"), {
-            description: error instanceof Error ? error.message : i18nextEditor.t("Please try again."),
-          });
-          return;
-        }
-        // Repository RPCs are asynchronous. Remote collaboration updates may
-        // legitimately re-materialize the Page object while this runs, so gate
-        // on page identity + the live sync predicates instead of object identity.
-        if (!stillPublishingSameSnapshot()) {
-          toast.error(i18nextEditor.t("Still syncing — try again in a moment"));
-          return;
-        }
-        // The flush gets its OWN budget: the repository RPCs above must not eat
-        // into the time the server needs to read + project a large page.
-        const flushed = await flushCollabProjection(
-          page.id,
-          authorityEpoch,
-          AbortSignal.timeout(COLLAB_FLUSH_TIMEOUT_MS),
-        );
-        if (!flushed.ok) {
-          toast.error(i18nextEditor.t("Couldn't sync before publishing"), {
-            description: describeFlushFailure(flushed),
-          });
-          return;
-        }
-        // A local/remote edit or reconnect can race the flush itself. Export
-        // only if this page and authority generation are still fully synced.
-        if (!stillPublishingSameSnapshot()) {
-          toast.error(i18nextEditor.t("Still syncing — try again in a moment"));
-          return;
-        }
-        // Current servers resolve and revalidate the protected target themselves.
-        // Forward the separately server-read value as a compatibility hint for
-        // the previous server version during a rolling deployment.
-        await startExport(page.id, targetRepo);
+      const signal = AbortSignal.timeout(COLLAB_REPOSITORY_TIMEOUT_MS);
+      // C4b barrier: (1) block until fully synced, (2) force-flush+project on
+      // the server, (3) export only after the projection commits.
+      //
+      // "Fully synced" means more than the one-shot `status === "synced"`
+      // (which is sticky after the first sync): the socket must be CONNECTED
+      // and there must be NO unacknowledged local edits. Otherwise the server
+      // flush would project its OWN in-memory doc, which lacks the client's
+      // un-transmitted edits → a stale/partial export while offline.
+      const c = collab.getState();
+      if (c.authorityEpoch === null || !isCollabPublishReady(c, c.authorityEpoch)) {
+        toast.error(i18nextEditor.t("Still syncing — try again in a moment"));
         return;
       }
-
-      // FLAG-OFF path (unchanged): the worker reads persisted content. A save
-      // superseded by newer edits returns false, so publishing cannot silently
-      // omit those edits.
-      if (!await savePage() || store.getState().page !== page) {
-        toast.error(i18nextEditor.t("Publish failed"), {
-          description: i18nextEditor.t("Couldn't save your latest changes. Please try again."),
+      const authorityEpoch = c.authorityEpoch;
+      const stillPublishingSameSnapshot = (): boolean => (
+        store.getState().page?.id === page.id
+        && isCollabPublishReady(collab.getState(), authorityEpoch)
+      );
+      let targetRepo: string | undefined;
+      try {
+        const userId = useAuthStore.getState().user?.id;
+        if (!userId) throw new Error(i18nextEditor.t("Not authenticated"));
+        await flushPageGithubRepository(userId, page.id, signal);
+        targetRepo = (await getPageGithubRepository(userId, page.id, signal)).trim() || undefined;
+      } catch (error) {
+        toast.error(i18nextEditor.t("Couldn't save the repository setting"), {
+          description: error instanceof Error ? error.message : i18nextEditor.t("Please try again."),
         });
         return;
       }
-      await startExport(page.id, page.github_repo_name?.trim() || undefined);
+      // Repository RPCs are asynchronous. Remote collaboration updates may
+      // legitimately re-materialize the Page object while this runs, so gate
+      // on page identity + the live sync predicates instead of object identity.
+      if (!stillPublishingSameSnapshot()) {
+        toast.error(i18nextEditor.t("Still syncing — try again in a moment"));
+        return;
+      }
+      // The flush gets its OWN budget: the repository RPCs above must not eat
+      // into the time the server needs to read + project a large page.
+      const flushed = await flushCollabProjection(
+        page.id,
+        authorityEpoch,
+        AbortSignal.timeout(COLLAB_FLUSH_TIMEOUT_MS),
+      );
+      if (!flushed.ok) {
+        toast.error(i18nextEditor.t("Couldn't sync before publishing"), {
+          description: describeFlushFailure(flushed),
+        });
+        return;
+      }
+      // A local/remote edit or reconnect can race the flush itself. Export
+      // only if this page and authority generation are still fully synced.
+      if (!stillPublishingSameSnapshot()) {
+        toast.error(i18nextEditor.t("Still syncing — try again in a moment"));
+        return;
+      }
+      // Current servers resolve and revalidate the protected target themselves.
+      // Forward the separately server-read value as a compatibility hint for
+      // the previous server version during a rolling deployment.
+      await startExport(page.id, targetRepo);
     } catch {
       toast.error(i18nextEditor.t("Publish failed"), {
         description: i18nextEditor.t("Something went wrong while publishing. Please try again."),
@@ -205,7 +189,7 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
       publishingRef.current = false;
       setIsSavingForPublish(false);
     }
-  }, [store, savePage, startExport, isExporting, collab]);
+  }, [store, startExport, isExporting, collab]);
 
   useEffect(() => {
     if (status === "done") {

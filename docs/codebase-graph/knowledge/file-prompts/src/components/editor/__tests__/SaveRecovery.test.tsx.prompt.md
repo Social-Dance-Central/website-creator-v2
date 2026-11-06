@@ -18,10 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/SaveRecovery.tsx
-- src/store/editor-store.shared.ts
 - src/store/editor-store.ts
-- src/store/editor-store.yjs.ts
-- src/test/local-editor-store.ts
 <!-- AUTO:END covers -->
 </covers>
 

@@ -20,6 +20,7 @@
 - src/components/editor/panels/AdvancedPanel.tsx
 - src/lib/full-page-transfer.ts
 - src/lib/supabase/queries.ts
+- src/store/auth-store.ts
 - src/store/index.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->

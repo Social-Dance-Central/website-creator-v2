@@ -21,8 +21,8 @@ import type { SaveHealth } from "@/store/editor-store.shared";
 export const DISCARD_ESCAPE_HATCH_DELAY_MS = 60_000;
 
 /**
- * @param saveHealth Current collab persist/projection health. `undefined` on the
- *   Immer/flag-off path, which never surfaces the hatch.
+ * @param saveHealth Current collab persist/projection health. `undefined` when
+ *   the collab slice has not reported (never surfaces the hatch).
  * @returns Whether to show the discard escape hatch.
  */
 export function useDiscardEscapeHatch(saveHealth: SaveHealth | undefined): boolean {
@@ -40,7 +40,7 @@ export function useDiscardEscapeHatch(saveHealth: SaveHealth | undefined): boole
         }, DISCARD_ESCAPE_HATCH_DELAY_MS);
       }
     } else {
-      // Recovered (or Immer path): cancel the pending timer and hide the hatch,
+      // Recovered (or not yet reporting): cancel the pending timer and hide the hatch,
       // so a later failure restarts the full grace window from zero.
       if (timerRef.current !== null) {
         clearTimeout(timerRef.current);

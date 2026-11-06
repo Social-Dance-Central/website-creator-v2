@@ -6,8 +6,10 @@
  * back. Two presentations:
  *  - `variant="screen"` (default): full-screen recovery card. Mounted around
  *    `<EditorLayout>` in Edit.tsx — the widest catch point. The Zustand store
- *    lives ABOVE this boundary (Edit.tsx `storeApiRef`), so "Try again" (a soft
- *    reset) re-mounts the editor with unsaved edits intact. It renders its own
+ *    (and its Y.Doc) lives ABOVE this boundary (Edit.tsx `storeApiRef`), so "Try
+ *    again" (a soft reset) re-mounts the editor with unsynced edits intact, and a
+ *    hard reload re-hydrates from the collab server plus the IndexedDB offline
+ *    draft — no separate crash snapshot is needed. It renders its own
  *    `data-editor` scope so chrome tokens + dark mode apply even though it sits
  *    outside EditorLayout's `data-editor` div.
  *  - `variant="region"`: inline card that fills its container. Mounted around the
@@ -20,25 +22,10 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { reportError } from "@/lib/report-error";
-import { getLatestBackup, isBackupNewer, saveBackup } from "@/lib/backup";
 import { useChromeThemeStore } from "@/store/chrome-theme";
-import type { EditorStoreApi } from "@/store/editor-store";
-import type { Page } from "@/types";
-
-interface BackupRecoverySession {
-  initialPage: Page | null;
-  resolved: boolean;
-}
-
-// Nested preview boundaries share the shell's startup recovery decision, even
-// when a preview mounts later (for example, when entering fullscreen).
-const BackupRecoveryContext = React.createContext<BackupRecoverySession | null>(null);
 
 interface EditorErrorBoundaryProps {
-  /** Startup recovery stays pending across retries until checked or dismissed. */
-  children: React.ReactNode | ((skipBackupRecovery: boolean, onBackupRecoveryResolved: () => void) => React.ReactNode);
-  /** Survives a shell crash, allowing reload to back up the latest edits. */
-  storeApi: EditorStoreApi;
+  children: React.ReactNode;
   /** `"screen"` = full-screen card (default); `"region"` = inline card. */
   variant?: "screen" | "region";
   /** Region name surfaced in the message + telemetry (e.g. "preview"). */
@@ -53,22 +40,7 @@ export class EditorErrorBoundary extends React.Component<
   EditorErrorBoundaryProps,
   EditorErrorBoundaryState
 > {
-  static contextType = BackupRecoveryContext;
-  declare context: React.ContextType<typeof BackupRecoveryContext>;
-
   state: EditorErrorBoundaryState = { error: null };
-  private ownRecoverySession: BackupRecoverySession = {
-    initialPage: this.props.storeApi.getState().page,
-    resolved: false,
-  };
-
-  private get recoverySession(): BackupRecoverySession {
-    return this.context ?? this.ownRecoverySession;
-  }
-
-  private handleBackupRecoveryResolved = (): void => {
-    this.recoverySession.resolved = true;
-  };
 
   static getDerivedStateFromError(error: Error): Partial<EditorErrorBoundaryState> {
     return { error };
@@ -83,29 +55,12 @@ export class EditorErrorBoundary extends React.Component<
 
   private handleRetry = (): void => {
     // Clear the error so children re-mount. For the editor-wide boundary the
-    // store lives above this component, so a successful retry restores unsaved
+    // store lives above this component, so a successful retry restores unsynced
     // edits; for the preview region it re-renders the canvas.
     this.setState({ error: null });
   };
 
   private handleReload = (): void => {
-    const { page } = this.props.storeApi.getState();
-    // A shell crash cancels useAutoBackup's pending write. Read the surviving
-    // store now, including any edits made while a preview fallback was open.
-    // setPage can mark an initial migration dirty without any user edits. Keep
-    // its previous-session recovery candidate until startup recovery is resolved.
-    const session = this.recoverySession;
-    const pendingBackup = page && !session.resolved && page === session.initialPage
-      ? getLatestBackup(page.id)
-      : null;
-    const preserveBackup = pendingBackup && isBackupNewer(pendingBackup, page?.updated_at ?? null);
-    // Undo/redo only restores page, so saveStatus can remain clean despite
-    // unsaved changes. Snapshot regardless of status before leaving this tab.
-    // The backup is best-effort: if localStorage is full it must NOT trap the
-    // user on a crashed screen — reload is the only escape, so always proceed.
-    if (page && !preserveBackup) {
-      saveBackup(page.id, page);
-    }
     window.location.reload();
   };
 
@@ -121,13 +76,7 @@ export class EditorErrorBoundary extends React.Component<
         />
       );
     }
-    return (
-      <BackupRecoveryContext.Provider value={this.recoverySession}>
-        {typeof this.props.children === "function"
-          ? this.props.children(this.recoverySession.resolved, this.handleBackupRecoveryResolved)
-          : this.props.children}
-      </BackupRecoveryContext.Provider>
-    );
+    return this.props.children;
   }
 }
 
@@ -141,10 +90,9 @@ interface EditorErrorFallbackProps {
 
 /**
  * Functional fallback so it can read the chrome theme store and use chrome
- * tokens (a class component cannot use hooks). Reload is the hard fallback:
- * the boundary makes a best-effort backup of unsaved edits, then always
- * reloads (a full localStorage must never trap the user on a crashed screen),
- * and the recovery dialog offers that snapshot on load.
+ * tokens (a class component cannot use hooks). Reload is the hard fallback: the
+ * collab provider re-hydrates the page from the server (and replays any
+ * unsynced IndexedDB offline draft) on the next load.
  */
 function EditorErrorFallback({
   variant,

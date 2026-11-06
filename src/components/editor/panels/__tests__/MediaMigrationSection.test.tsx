@@ -1,7 +1,7 @@
 /**
  * MediaMigrationSection tests.
  *
- * Mocks: supabase client, use-page-crud, fetch, sonner/toast.
+ * Mocks: supabase client, fetch, sonner/toast.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
@@ -20,11 +20,6 @@ vi.mock("@/lib/supabase/client", () => ({
       getSession: mockGetSession,
     },
   }),
-}));
-
-const mockSavePage = vi.fn().mockResolvedValue(true);
-vi.mock("@/hooks/editor/use-page-crud", () => ({
-  usePageCrud: () => ({ savePage: mockSavePage }),
 }));
 
 vi.mock("sonner", () => ({
@@ -50,13 +45,10 @@ function makeStore(page: Page): EditorStoreApi {
   const state = {
     page,
     setPage: vi.fn((next: Page) => { state.page = next; }),
-    // The migration/repair flows write through replacePage (an edit, which keeps
-    // the document dirty), never setPage (a load, which resets it to clean).
+    // The migration/repair flows write through replacePage (an edit),
+    // never setPage (a load).
     replacePage: vi.fn((next: Page) => { state.page = next; }),
     updatePage: vi.fn(),
-    markSaving: vi.fn(),
-    markSaved: vi.fn(),
-    markError: vi.fn(),
   };
   return {
     getState: () => state,
@@ -145,7 +137,7 @@ describe("MediaMigrationSection", () => {
       await user.click(screen.getByRole("button", { name: /Fix media links/i }));
 
       await waitFor(() => {
-        expect(mockSavePage).toHaveBeenCalledOnce();
+        expect(store.getState().replacePage).toHaveBeenCalledOnce();
       });
       expect(mockFetch).toHaveBeenCalledExactlyOnceWith("/api/v1/health/diagnostics", {
         headers: { Authorization: "Bearer tok-123" },
@@ -171,7 +163,6 @@ describe("MediaMigrationSection", () => {
       });
       expect(mockFetch).not.toHaveBeenCalled();
       expect(store.getState().replacePage).not.toHaveBeenCalled();
-      expect(mockSavePage).not.toHaveBeenCalled();
       expect(screen.getByRole("button", { name: /Fix media links/i })).toBeEnabled();
     });
 
@@ -201,7 +192,6 @@ describe("MediaMigrationSection", () => {
         expect(toast.error).toHaveBeenCalledWith(`HTTP ${String(status)}`);
       });
       expect(store.getState().replacePage).not.toHaveBeenCalled();
-      expect(mockSavePage).not.toHaveBeenCalled();
     });
   });
 

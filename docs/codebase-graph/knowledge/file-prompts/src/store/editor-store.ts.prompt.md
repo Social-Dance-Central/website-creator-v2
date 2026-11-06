@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.ts",
   "purpose": "Public entry point of the editor store: re-exports the shared store types and exposes the Y.Doc-backed factory as createEditorStore.",
   "confidence": "verified",
-  "reviewed_hash": "3ea925ad9763",
+  "reviewed_hash": "a3264680713d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.ts" language="ts" blast_radius="high" current_hash="3ea925ad9763" review_status="verified">
+<file_context path="src/store/editor-store.ts" language="ts" blast_radius="high" current_hash="a3264680713d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,16 +37,12 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/EditorErrorBoundary.tsx (imports, medium)
 - <- src/components/editor/SaveRecovery.tsx (imports, medium)
-- <- src/hooks/editor/use-auto-backup.ts (imports, medium)
-- <- src/hooks/editor/use-backup-recovery.ts (imports, medium)
 - <- src/hooks/editor/use-before-unload.ts (imports, medium)
 - <- src/hooks/editor/use-editor-publish.ts (imports, medium)
 - <- src/hooks/editor/use-keyboard-shortcuts.ts (imports, medium)
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
 - <- src/store/index.ts (imports, medium)
-- <- src/test/local-editor-store.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -59,19 +55,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-This file holds no logic. `createEditorStore` IS `createYjsEditorStore` (the Y.Doc-backed store is the only editor store since the `VITE_YJS_EDITOR` flag and the Immer + Zundo store were removed); the types come from `editor-store.shared.ts`, which both store modules and the collab predicates import so there is no cycle. Behavioural invariants (persistedPage vs undoable page, markSaved only cleaning the matching snapshot, `updatePage` recipe form, dense sort_order re-indexing, `replacePage` marking dirty) are documented on `editor-store.yjs.ts`.
+This file holds no logic. `createEditorStore` IS `createYjsEditorStore` (the Y.Doc-backed store is the only editor store since the `VITE_YJS_EDITOR` flag and the Immer + Zundo store were removed); the types come from `editor-store.shared.ts`, which both store modules and the collab predicates import so there is no cycle. Behavioural invariants (`updatePage` recipe form, dense sort_order re-indexing, `replacePage` as a tracked edit) are documented on `editor-store.yjs.ts`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Do not re-add a second implementation behind this name: hooks branch on `isCollabEditor(store)` (a `.collab` slice), not on a build flag. Tests that need a store with no write path use `createLocalEditorStore` from `src/test/local-editor-store.ts`.
+Do not re-add a second implementation behind this name: `EditorStoreApi` requires the `.collab` slice, so consumers read `store.collab` directly and there is no `isCollabEditor`/`getCollabStore` branch. Tests use `createEditorStore` with a mocked `@hocuspocus/provider`; the old collab-less `createLocalEditorStore` helper is gone.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/components/editor/__tests__/EditorErrorBoundary.test.tsx
+- src/components/editor/__tests__/EditorLayout.test.tsx
 - src/components/editor/__tests__/SaveRecovery.test.tsx
 - src/components/editor/panels/__tests__/DesignPanel.test.tsx
 - src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx
@@ -83,8 +79,9 @@ Do not re-add a second implementation behind this name: hooks branch on `isColla
 - src/components/editor/panels/sections/__tests__/section-order.test.ts
 - src/components/editor/panels/sections/__tests__/use-section-detail-fields.test.tsx
 - src/components/editor/panels/sections/__tests__/use-section-list-actions.test.tsx
+- src/hooks/editor/__tests__/use-before-unload.test.ts
 - src/hooks/editor/__tests__/use-keyboard-shortcuts.test.ts
-- src/lib/editor/__tests__/history.test.ts
+- src/hooks/editor/__tests__/use-page-crud.test.ts
 - src/store/__tests__/editor-store.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

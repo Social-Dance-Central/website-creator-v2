@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import type { EditorStoreApi } from "@/store/editor-store";
-import { getCollabStore, hasUnsyncedCollabChanges, isCollabEditor } from "@/store/editor-store.shared";
+import { hasUnsyncedCollabChanges } from "@/store/editor-store.shared";
 
 export function useBeforeUnload(store: EditorStoreApi): void {
   useEffect(() => {
@@ -21,15 +21,11 @@ export function useBeforeUnload(store: EditorStoreApi): void {
       }
     }
 
-    const collabStore = isCollabEditor(store) ? getCollabStore(store) : null;
-    const unsubscribe = collabStore
-      ? collabStore.subscribe((state) => { setGuardActive(hasUnsyncedCollabChanges(state)); })
-      : store.subscribe((state) => { setGuardActive(state.saveStatus !== "clean"); });
+    const collabStore = store.collab;
+    const unsubscribe = collabStore.subscribe((state) => { setGuardActive(hasUnsyncedCollabChanges(state)); });
 
     // Check initial state
-    setGuardActive(collabStore
-      ? hasUnsyncedCollabChanges(collabStore.getState())
-      : store.getState().saveStatus !== "clean");
+    setGuardActive(hasUnsyncedCollabChanges(collabStore.getState()));
 
     return () => {
       unsubscribe();

@@ -7,7 +7,7 @@
  * ## Shape
  * Returns the SAME `EditorStoreApi` surface (EditorState + EditorActions + a
  * `.temporal` façade) so every consumer — panels, `use-page-crud`,
- * `use-editor-publish`, `use-keyboard-shortcuts`, `EditorLayout`, `history.ts` —
+ * `use-editor-publish`, `use-keyboard-shortcuts`, `EditorLayout` —
  * works UNMODIFIED.
  *
  * ## Model
@@ -16,11 +16,9 @@
  * - A plain (NON-immer, NON-zundo) Zustand store is a synced *view*: `observeDeep`
  *   drives the incremental materializer (`src/lib/editor/yjs/materialize`), which
  *   reuses object references for untouched sections — reproducing Immer's
- *   structural-sharing identity that `markSaved` and the save-race guards depend
- *   on.
- * - Every mutating action is ONE `doc.transact(..., LOCAL_ORIGIN)`. Save-status
- *   and other non-doc fields are plain `setState` writes (out of undo scope, like
- *   the Immer store's `partialize`).
+ *   structural-sharing identity that memoized selectors depend on.
+ * - Every mutating action is ONE `doc.transact(..., LOCAL_ORIGIN)`. Non-doc
+ *   fields (e.g. `loadDiagnostics`) are plain `setState` writes, out of undo scope.
  * - Undo/redo is a `Y.UndoManager` over the two doc roots; `.temporal` is a thin
  *   Zustand store mirroring its stacks. Hydration uses a distinct origin excluded
  *   from the manager, so loading a page is never undoable.
@@ -185,7 +183,7 @@ function createNewSection(
 
 /** The `.temporal` façade state — the subset of the zundo temporal surface the
  * editor actually consumes (`EditorLayout`, `use-keyboard-shortcuts`,
- * `use-page-crud`, `history.ts`). `pastStates`/`futureStates` carry only length. */
+ * `use-page-crud`). `pastStates`/`futureStates` carry only length. */
 interface TemporalFacade {
   undo: (steps?: number) => void;
   redo: (steps?: number) => void;
@@ -195,16 +193,9 @@ interface TemporalFacade {
 }
 
 /**
- * Length-only placeholder arrays: every WIRED `.temporal` consumer reads only
- * `.length` (EditorLayout undo/redo counts, history.ts `unsavedCount`/`historyCount`).
- *
- * CAVEAT: the PARKED History-popover path in `src/lib/editor/history.ts`
- * (`trackHistory`/`summarizeChange`) reads `pastStates[last].page` to diff states.
- * Under this façade those elements are `{}`, so per-entry summaries would degrade to
- * the generic "Edited page". This is inert today (that popover is unshipped) — but if
- * the History popover is shipped, source the
- * summaries from a real snapshot (e.g. Y.UndoManager stack-item metadata) instead of
- * these placeholders. See history.ts summarizeChange.
+ * Length-only placeholder arrays: every `.temporal` consumer reads only `.length`
+ * (EditorLayout undo/redo counts and history badge). A future History popover would
+ * need real snapshots (e.g. Y.UndoManager stack-item metadata) instead of these.
  */
 function lenArray(n: number): unknown[] {
   return Array.from({ length: n }, () => ({}));
@@ -314,13 +305,12 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       const max = ordered.at(-1)?.order ?? -1;
       return Array.from({ length: count }, (_, index) => max + index + 1);
     };
-    /** After a local edit: split the undo item, cap history, sync façade, dirty. */
+    /** After a local edit: split the undo item, cap history, sync façade. */
     const commitLocalEdit = (): void => {
       undoManager.stopCapturing();
       const overflow = undoManager.undoStack.length - MAX_HISTORY;
       if (overflow > 0) undoManager.undoStack.splice(0, overflow);
       syncTemporal();
-      set({ saveStatus: "dirty" });
     };
 
     // Drop a removed section's per-locale translation overrides from the doc.
@@ -346,11 +336,6 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
     return {
       page: null,
       blogPosts: [],
-      persistedPage: initialState?.page ?? null,
-      saveError: null,
-      saveConflict: false,
-      saveStatus: "clean",
-      lastSavedAt: null,
       loadDiagnostics: null,
       ...initialState,
 
@@ -358,7 +343,6 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         // Migrate legacy pages + backfill stable item ids (same idempotent chain
         // as the Immer store) BEFORE hydrating the doc.
         const migratedPage = normalizePageForYDoc(page);
-        const anyMigration = migratedPage !== page;
         const quarantinedSectionIds = (page.sections ?? [])
           .filter((s) => isQuarantinedSection(s))
           .map((s) => s.id);
@@ -369,12 +353,8 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         undoManager.clear();
         syncTemporal();
         set({
-          persistedPage: page,
-          saveError: null,
-          saveConflict: false,
           loadDiagnostics:
             quarantinedSectionIds.length > 0 ? { quarantinedSectionIds } : null,
-          saveStatus: anyMigration ? "dirty" : "clean",
         });
       },
 
@@ -686,23 +666,6 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         commitLocalEdit();
       },
 
-      markDirty: () => { set({ saveStatus: "dirty" }); },
-      markSaving: () => { set({ saveStatus: "saving" }); },
-      markSaved: (snapshot, version) => {
-        const state = get();
-        if (snapshot && state.page?.id !== snapshot.id) return;
-        // The incremental materializer keeps `page` reference-stable between doc
-        // mutations, and a save never mutates the doc — so `state.page === snapshot`
-        // is clean iff no edit landed since the snapshot was captured at save start
-        // (the direct analog of the Immer `original(page) === snapshot` check).
-        set({
-          saveStatus: !snapshot || state.page === snapshot ? "clean" : "dirty",
-          ...(snapshot ? { persistedPage: { ...snapshot, version } } : {}),
-          saveError: null,
-          lastSavedAt: new Date(),
-        });
-      },
-      markError: () => { set({ saveStatus: "error" }); },
     };
   });
 
@@ -787,18 +750,14 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
     syncTemporal();
   }
 
-  // ── Undo/redo drivers (mark dirty on a real change, no new history) ────────
+  // ── Undo/redo drivers (no new history) ────────
   function doUndo(steps: number): void {
-    const before = store.getState().page;
     for (let i = 0; i < steps; i++) undoManager.undo();
     syncTemporal();
-    if (store.getState().page !== before) store.getState().markDirty();
   }
   function doRedo(steps: number): void {
-    const before = store.getState().page;
     for (let i = 0; i < steps; i++) undoManager.redo();
     syncTemporal();
-    if (store.getState().page !== before) store.getState().markDirty();
   }
   function doClear(): void {
     undoManager.clear();
@@ -1188,13 +1147,6 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
                 // contains the only recovery copy. Current server durability
                 // must not delete that older-generation record.
                 if (!offlineWritesBlocked) void clearOfflineUpdate(nextOfflineKey);
-                const live = store.getState().page;
-                store.setState({
-                  persistedPage: live,
-                  saveStatus: "clean",
-                  saveError: null,
-                  lastSavedAt: new Date(),
-                });
               }
             },
             onSynced: (isSynced) => {
@@ -1222,7 +1174,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
               }
               if (!staleOfflineDraft && pendingReadSucceeded) resumeOfflineWrites();
               // The server has hydrated the doc; `observeDeep` already
-              // materialized `page`. Mark a clean baseline (mirrors the
+              // materialized `page`. Refresh the load diagnostics (mirrors the
               // post-load state of `setPage`) WITHOUT re-seeding content — the
               // server owns hydration in provider mode.
               const live = store.getState().page;
@@ -1230,10 +1182,6 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
                 .filter((section) => isQuarantinedSection(section))
                 .map((section) => section.id);
               store.setState({
-                persistedPage: live,
-                saveError: null,
-                saveConflict: false,
-                saveStatus: replayedOffline ? "dirty" : "clean",
                 loadDiagnostics: quarantinedSectionIds.length > 0
                   ? { quarantinedSectionIds }
                   : null,
@@ -1263,7 +1211,6 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
                       if (offlineRecordEpoch(recovered) === authorityEpoch(doc)) {
                         retryOfflineFence = null;
                         Y.applyUpdate(doc, recovered.update, LOCAL_ORIGIN);
-                        store.setState({ saveStatus: "dirty" });
                       } else if (!isCurrentConnection()) {
                         // A page switch/unmount may be the operation that
                         // finally recovers IndexedDB. Move the stale generation
@@ -1406,7 +1353,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
   }));
 
   // Attach the `.temporal` façade + `.collab` slice so the returned api matches
-  // EditorStoreApi (and exposes collab via getCollabStore).
+  // EditorStoreApi (and exposes `.collab`).
   const api = store as StoreApi<EditorStore> & {
     temporal: StoreApi<TemporalFacade>;
     collab: StoreApi<CollabState>;

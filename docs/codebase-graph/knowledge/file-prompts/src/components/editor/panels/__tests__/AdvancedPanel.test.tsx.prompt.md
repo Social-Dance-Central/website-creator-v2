@@ -21,7 +21,6 @@
 - src/lib/full-page-transfer.ts
 - src/lib/supabase/queries.ts
 - src/store/auth-store.ts
-- src/store/editor-store.yjs.ts
 - src/store/index.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->

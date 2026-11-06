@@ -19,7 +19,10 @@
 <!-- AUTO:BEGIN covers -->
 - src/hooks/editor/use-editor-publish.ts
 - src/hooks/editor/use-export.ts
-- src/test/local-editor-store.ts
+- src/lib/supabase/client.ts
+- src/store/auth-store.ts
+- src/store/editor-store.shared.ts
+- src/store/editor-store.yjs.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>

@@ -6,7 +6,7 @@
   "path": "src/components/editor/PageSelector.tsx",
   "purpose": "Render a dropdown for switching between pages or creating a new one, with an unsaved-changes guard dialog before navigation.",
   "confidence": "verified",
-  "reviewed_hash": "3b98a7e65095",
+  "reviewed_hash": "a8e77af47592",
   "symbols": {
     "PageSelector": {
       "purpose": "Dropdown + confirmation dialog component; gates page-switch and page-create on hasUnsavedChanges",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/PageSelector.tsx" language="tsx" blast_radius="medium" current_hash="3b98a7e65095" review_status="verified">
+<file_context path="src/components/editor/PageSelector.tsx" language="tsx" blast_radius="medium" current_hash="a8e77af47592" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,14 +35,6 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/RoleBadge.tsx::RoleBadge (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogCancel (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogContent (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogDescription (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogFooter (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogHeader (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogTitle (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/dropdown-menu.tsx::DropdownMenu (calls, medium)
 - -> src/components/ui/dropdown-menu.tsx::DropdownMenuContent (calls, medium)
@@ -51,7 +43,6 @@
 - -> src/components/ui/dropdown-menu.tsx::DropdownMenuTrigger (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/editor/shared/RoleBadge.tsx (imports, medium)
-- -> src/components/ui/alert-dialog.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/dropdown-menu.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)

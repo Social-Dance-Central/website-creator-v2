@@ -44,15 +44,10 @@ import userEvent from "@testing-library/user-event";
 import { AdvancedPanel } from "../AdvancedPanel";
 import type { Page } from "@/types";
 import { createEditorStore } from "@/store";
-import { createYjsEditorStore } from "@/store/editor-store.yjs";
 import { useAuthStore } from "@/store/auth-store";
 import type { EditorStoreApi } from "@/store";
 
 // ── Mocks ──────────────────────────────────────────────────────────────────
-
-// Collab detection still requires a store with a `.collab` slice, so legacy
-// store cases remain legacy while the dedicated navigation-race case can run in
-// both feature-mode test invocations.
 
 vi.mock("@/lib/supabase/queries", () => ({
   getPageOwnerEmail: vi.fn().mockResolvedValue("owner@example.com"),
@@ -152,6 +147,13 @@ async function openGroup(title: string): Promise<void> {
 }
 
 // ── Tests ──────────────────────────────────────────────────────────────────
+
+/** Sign in and make the protected repository RPC report `name` for the current page. */
+async function primeRepository(name: string) {
+  const queries = await import("@/lib/supabase/queries");
+  useAuthStore.setState({ user: { id: "admin-1" } as never });
+  vi.mocked(queries.getPageGithubRepository).mockResolvedValue(name);
+}
 
 describe("AdvancedPanel", () => {
   beforeEach(() => {
@@ -582,29 +584,35 @@ describe("AdvancedPanel", () => {
       ).toBeInTheDocument();
     });
 
-    it("calls updatePage with github_repo_name when input is typed into", async () => {
+    it("stages the typed repository draft instead of writing it through updatePage", async () => {
+      const queries = await import("@/lib/supabase/queries");
+      useAuthStore.setState({ user: { id: "admin-1" } as never });
       const user = userEvent.setup();
       const updatePage = vi.fn();
-      renderPanel(makePage({ github_repo_name: "" }), updatePage);
+      renderPanel(makePage({ id: "page-1" }), updatePage);
       await openGroup("GitHub");
       const repoInput = await screen.findByPlaceholderText("my-dance-website");
       await user.type(repoInput, "r");
       await waitFor(() => {
-        expect(updatePage).toHaveBeenCalledWith(
-          expect.objectContaining({ github_repo_name: "r" }),
-        );
+        expect(queries.stagePageGithubRepository).toHaveBeenCalledWith("admin-1", "page-1", "r");
       });
+      expect(updatePage).not.toHaveBeenCalled();
     });
 
-    it("leaves legacy repository persistence to the revision-checked full-page save", async () => {
+    it("persists the protected repository setting on blur", async () => {
+      const queries = await import("@/lib/supabase/queries");
+      useAuthStore.setState({ user: { id: "admin-1" } as never });
       const updatePage = vi.fn();
-      renderPanel(makePage({ id: "page-1", github_repo_name: "" }), updatePage);
+      renderPanel(makePage({ id: "page-1" }), updatePage);
       await openGroup("GitHub");
       const repoInput = await screen.findByPlaceholderText("my-dance-website");
       fireEvent.change(repoInput, { target: { value: "site-repo" } });
       fireEvent.blur(repoInput, { target: { value: "site-repo" } });
 
-      expect(updatePage).toHaveBeenCalledWith({ github_repo_name: "site-repo" });
+      await waitFor(() => {
+        expect(queries.flushPageGithubRepository).toHaveBeenCalledWith("admin-1", "page-1");
+      });
+      expect(updatePage).not.toHaveBeenCalled();
     });
 
     it("ignores a prior page's delayed repository recovery after navigation", async () => {
@@ -621,7 +629,7 @@ describe("AdvancedPanel", () => {
         resolvePageARecovery = resolve;
       }));
       useAuthStore.setState({ user: { id: "admin-1" } as never });
-      const storeApi = createYjsEditorStore();
+      const storeApi = createEditorStore();
       const pageA = makePage({ id: "page-a" });
       const pageB = makePage({ id: "page-b" });
       const updatePage = vi.fn();
@@ -650,7 +658,7 @@ describe("AdvancedPanel", () => {
       const getRepository = vi.mocked(queries.getPageGithubRepository);
       getRepository.mockResolvedValue("owner/real-page");
       useAuthStore.setState({ user: { id: "admin-1" } as never });
-      const storeApi = createYjsEditorStore();
+      const storeApi = createEditorStore();
       const updatePage = vi.fn();
       // Collab page-switch first materializes an empty page (no id) before the
       // room hydrates; the load effect must skip it rather than query undefined.
@@ -1000,7 +1008,8 @@ describe("AdvancedPanel", () => {
         ok: true,
         json: async () => ({ exists: true }),
       });
-      renderPanel(makePage({ github_repo_name: "my-repo" }));
+      await primeRepository("my-repo");
+      renderPanel(makePage());
       await openGroup("GitHub");
       // The component debounces 500ms then sets repoStatus="exists" → renders a
       // "REPO FOUND" badge. We wait for the fetch to resolve and the status to update.
@@ -1020,7 +1029,8 @@ describe("AdvancedPanel", () => {
         ok: true,
         json: async () => ({ exists: false }),
       });
-      renderPanel(makePage({ github_repo_name: "missing-repo" }));
+      await primeRepository("missing-repo");
+      renderPanel(makePage());
       await openGroup("GitHub");
       await waitFor(
         () => {

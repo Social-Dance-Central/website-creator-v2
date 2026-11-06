@@ -94,7 +94,6 @@ import {
   offlineDocumentKey,
   saveOfflineUpdate,
 } from "@/lib/editor/yjs/offline-update-store";
-import { getCollabStore } from "@/store/editor-store.shared";
 import { COLLAB_YDOC_SCHEMA_VERSION, pageToYDoc } from "@/lib/editor/yjs/page-ydoc";
 import type { Page } from "@/types";
 
@@ -142,11 +141,11 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
 
   it("empties the doc when connecting to a DIFFERENT page (no section bleed)", async () => {
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store);
+    const collab = store.collab;
     expect(collab).not.toBeNull();
 
     // Connected to page A, with A's sections hydrated into the shared doc.
-    void collab!.getState().connect({ pageId: "page-A", token: "t" });
+    void collab.getState().connect({ pageId: "page-A", token: "t" });
     await waitForProviderCount(1);
     store.getState().setPage(pageWith("page-A", ["a1", "a2"]));
     expect(store.getState().page?.sections?.map((s) => s.id)).toEqual(["a1", "a2"]);
@@ -154,7 +153,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     // Switch to page B: the doc must be reset FIRST so A's sections can't merge
     // into B's room. (B's own content would arrive from the server afterwards;
     // the provider is mocked here, so the doc is simply left empty.)
-    void collab!.getState().connect({ pageId: "page-B", token: "t" });
+    void collab.getState().connect({ pageId: "page-B", token: "t" });
     await waitForProviderCount(2);
 
     const sectionsAfter = store.getState().page?.sections ?? [];
@@ -165,21 +164,21 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
 
   it("does NOT reset on a same-page reconnect (preserves the doc)", async () => {
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store);
+    const collab = store.collab;
 
-    void collab!.getState().connect({ pageId: "page-A", token: "t" });
+    void collab.getState().connect({ pageId: "page-A", token: "t" });
     await waitForProviderCount(1);
     store.getState().setPage(pageWith("page-A", ["a1", "a2"]));
 
     // Reconnect to the SAME page (e.g. after a dropped socket) — content stays.
-    void collab!.getState().connect({ pageId: "page-A", token: "t" });
+    void collab.getState().connect({ pageId: "page-A", token: "t" });
 
     expect(store.getState().page?.sections?.map((s) => s.id)).toEqual(["a1", "a2"]);
   });
 
   it("rebuilds the doc before joining a newer generation of the same page", async () => {
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
 
     const firstConnection = collab.getState().connect({ pageId: "page-A", token: "t" });
     await waitForProviderCount(1);
@@ -208,7 +207,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
 
   it("ignores a superseded provider's late synced callback", async () => {
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
 
     const firstConnection = collab.getState().connect({ pageId: "page-A", token: "t" });
     await waitForProviderCount(1);
@@ -234,7 +233,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
 
   it("ignores every stateful callback from a superseded provider", async () => {
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
 
     const firstConnection = collab.getState().connect({
       pageId: "page-A",
@@ -281,7 +280,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
   it("retries a transient live-key read failure and allows a later page switch", async () => {
     vi.mocked(loadOfflineUpdate).mockRejectedValueOnce(new Error("temporary IndexedDB failure"));
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
     const user = { id: "user-1" };
 
     const firstConnection = collab.getState().connect({ pageId: "page-A", token: "t", user });
@@ -314,7 +313,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
       .mockRejectedValueOnce(new Error("initial IndexedDB failure"))
       .mockRejectedValueOnce(new Error("eager retry failure"));
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
     const user = { id: "user-1" };
 
     const firstConnection = collab.getState().connect({ pageId: "page-A", token: "t", user });
@@ -354,7 +353,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
       .mockRejectedValueOnce(new Error("eager retry failure"));
     mocks.authorityEpoch = 2;
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
     const user = { id: "user-1" };
 
     const firstConnection = collab.getState().connect({ pageId: "page-A", token: "t", user });
@@ -387,7 +386,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
 
   it("blocks a page switch when pending edits cannot be stored durably", async () => {
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
     const user = { id: "user-1" };
 
     void collab.getState().connect({ pageId: "page-A", token: "t", user });
@@ -412,7 +411,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
   it("bounds a page switch when browser storage never settles", async () => {
     vi.useFakeTimers();
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
 
     void collab.getState().connect({ pageId: "page-A", token: "t", user: { id: "user-1" } });
     await waitForProviderCount(1);
@@ -436,7 +435,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
   it("always tears down on disconnect when browser storage never settles", async () => {
     vi.useFakeTimers();
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
 
     void collab.getState().connect({ pageId: "page-A", token: "t", user: { id: "user-1" } });
     await waitForProviderCount(1);
@@ -452,7 +451,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
 
   it("reconnects the same page while an earlier disconnect snapshot is still pending", async () => {
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
     const user = { id: "user-1" };
     const firstConnection = collab.getState().connect({ pageId: "page-A", token: "t", user });
     await waitForProviderCount(1);
@@ -487,7 +486,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
 
   it("restores unsent edits after an offline page switch", async () => {
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
     const user = { id: "user-1" };
 
     void collab.getState().connect({ pageId: "page-A", token: "t", user });
@@ -525,7 +524,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     });
 
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
     const connection = collab.getState().connect({
       pageId: "page-A",
       token: "t",
@@ -572,7 +571,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     mocks.quarantineLoadFailure = new Error("quarantine index unavailable");
 
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
     const connection = collab.getState().connect({
       pageId: "page-A",
       token: "t",
@@ -595,7 +594,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
   it("does not reuse a live key when its recovery read fails", async () => {
     mocks.liveLoadFailure = new Error("live key read failed");
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
     const connection = collab.getState().connect({
       pageId: "page-A",
       token: "t",
@@ -635,7 +634,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     mocks.quarantineFailure = new Error("IndexedDB quota exceeded");
 
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
     const connection = collab.getState().connect({
       pageId: "page-A",
       token: "t",
@@ -694,7 +693,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     mocks.quarantineNeverSettles = true;
 
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
     const connection = collab.getState().connect({
       pageId: "page-A",
       token: "t",
@@ -722,7 +721,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
 
   it("clears a local draft only after a durable server vector covers it", async () => {
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
     const connection = collab.getState().connect({
       pageId: "page-A",
       token: "t",
@@ -752,7 +751,6 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     await Promise.resolve();
 
     expect(mocks.snapshots.has("user-1:page-A")).toBe(false);
-    expect(store.getState().saveStatus).toBe("clean");
   });
 
   it("does not resurrect the recovery banner after Dismiss (quarantine succeeds)", async () => {
@@ -767,7 +765,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     });
 
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
     const connection = collab.getState().connect({
       pageId: "page-A",
       token: "t",
@@ -801,7 +799,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
 
   it("clears the live offline draft on a clean disconnect", async () => {
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
     const connection = collab.getState().connect({
       pageId: "page-A",
       token: "t",
@@ -834,7 +832,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
 
   it("keeps the live offline draft when disconnecting with pending edits", async () => {
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
     const connection = collab.getState().connect({
       pageId: "page-A",
       token: "t",
@@ -865,8 +863,8 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
   it("preserves an item edit concurrent with a gallery reorder through real store actions", async () => {
     const leftStore = createYjsEditorStore();
     const rightStore = createYjsEditorStore();
-    void getCollabStore(leftStore)!.getState().connect({ pageId: "page-A", token: "t" });
-    void getCollabStore(rightStore)!.getState().connect({ pageId: "page-A", token: "t" });
+    void leftStore.collab.getState().connect({ pageId: "page-A", token: "t" });
+    void rightStore.collab.getState().connect({ pageId: "page-A", token: "t" });
     await waitForProviderCount(2);
     const leftProvider = mocks.providers[0]!.configuration as { document: Y.Doc };
     const rightProvider = mocks.providers[1]!.configuration as { document: Y.Doc };
@@ -912,8 +910,8 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
   it("preserves a section reorder concurrent with deleting another section", async () => {
     const leftStore = createYjsEditorStore();
     const rightStore = createYjsEditorStore();
-    void getCollabStore(leftStore)!.getState().connect({ pageId: "page-A", token: "t" });
-    void getCollabStore(rightStore)!.getState().connect({ pageId: "page-A", token: "t" });
+    void leftStore.collab.getState().connect({ pageId: "page-A", token: "t" });
+    void rightStore.collab.getState().connect({ pageId: "page-A", token: "t" });
     await waitForProviderCount(2);
     const leftDoc = mocks.providers[0]!.configuration.document as Y.Doc;
     const rightDoc = mocks.providers[1]!.configuration.document as Y.Doc;
@@ -935,8 +933,8 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
   it("does not let a concurrent insertion rewrite the reordered survivors", async () => {
     const leftStore = createYjsEditorStore();
     const rightStore = createYjsEditorStore();
-    void getCollabStore(leftStore)!.getState().connect({ pageId: "page-A", token: "t" });
-    void getCollabStore(rightStore)!.getState().connect({ pageId: "page-A", token: "t" });
+    void leftStore.collab.getState().connect({ pageId: "page-A", token: "t" });
+    void rightStore.collab.getState().connect({ pageId: "page-A", token: "t" });
     await waitForProviderCount(2);
     const leftDoc = mocks.providers[0]!.configuration.document as Y.Doc;
     const rightDoc = mocks.providers[1]!.configuration.document as Y.Doc;
@@ -964,8 +962,8 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
   it("preserves a concurrent reorder when whole-section maintenance changes content", async () => {
     const leftStore = createYjsEditorStore();
     const rightStore = createYjsEditorStore();
-    void getCollabStore(leftStore)!.getState().connect({ pageId: "page-A", token: "t" });
-    void getCollabStore(rightStore)!.getState().connect({ pageId: "page-A", token: "t" });
+    void leftStore.collab.getState().connect({ pageId: "page-A", token: "t" });
+    void rightStore.collab.getState().connect({ pageId: "page-A", token: "t" });
     await waitForProviderCount(2);
     const leftDoc = mocks.providers[0]!.configuration.document as Y.Doc;
     const rightDoc = mocks.providers[1]!.configuration.document as Y.Doc;
@@ -1002,7 +1000,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
   it("rejects an initial connection that never syncs instead of loading forever", async () => {
     vi.useFakeTimers();
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
     const connection = collab.getState().connect({ pageId: "page-A", token: "t" });
     await waitForProviderCount(1);
 
@@ -1016,7 +1014,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     vi.useFakeTimers();
     vi.mocked(loadOfflineUpdate).mockImplementationOnce(() => new Promise(() => undefined));
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
     const connection = collab.getState().connect({ pageId: "page-A", token: "t" });
 
     const rejected = expect(connection).rejects.toThrow("did not respond");
@@ -1027,7 +1025,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
 
   it("surfaces a server authorization close instead of staying falsely synced", async () => {
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
     const connection = collab.getState().connect({ pageId: "page-A", token: "t" });
     await waitForProviderCount(1);
     const provider = mocks.providers[0]!.configuration as {
@@ -1080,7 +1078,7 @@ describe("collab slice — discardUnsyncedChanges escape hatch", () => {
 
   it("clears this page's live + quarantined offline records, then reloads", async () => {
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
     // Connect so the slice adopts this page's offline key (set once the offline
     // reads settle, before the provider is created).
     void collab.getState().connect({ pageId: "page-A", token: "t", user: { id: "user-1" } });
@@ -1123,7 +1121,7 @@ describe("collab slice — discardUnsyncedChanges escape hatch", () => {
 
   it("still reloads when there is no offline key (nothing to clear)", async () => {
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
     // No connect → offlineKey stays null.
     const reload = vi.fn();
     Object.defineProperty(window, "location", { configurable: true, value: { reload } });
@@ -1136,7 +1134,7 @@ describe("collab slice — discardUnsyncedChanges escape hatch", () => {
 
   it("does not resurrect the record when an offline write was in flight at discard time", async () => {
     const store = createYjsEditorStore();
-    const collab = getCollabStore(store)!;
+    const collab = store.collab;
     const user = { id: "user-1" };
     const connection = collab.getState().connect({ pageId: "page-A", token: "t", user });
     await waitForProviderCount(1);

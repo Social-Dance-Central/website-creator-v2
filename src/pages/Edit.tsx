@@ -13,7 +13,6 @@ import { toast } from "sonner";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { useAuthStore } from "@/store";
 import { createEditorStore } from "@/store";
-import { getCollabStore } from "@/store/editor-store.shared";
 import { usePageCrud } from "@/hooks/editor/use-page-crud";
 import { checkIsAdmin, createPage } from "@/lib/supabase/queries";
 import { fetchEditorPages } from "@/lib/editor/server-state";
@@ -35,13 +34,12 @@ export default function Edit() {
     storeApiRef.current = createEditorStore();
   }
 
-  // Tear down the collab provider (flag-ON only) when the editor route unmounts,
-  // releasing the websocket + doc listeners. A no-op on the default Immer store
-  // (no `.collab` slice), so the flag-OFF path is unaffected.
+  // Tear down the collab provider when the editor route unmounts, releasing the
+  // websocket + doc listeners.
   useEffect(() => {
     const store = storeApiRef.current;
     return () => {
-      if (store) getCollabStore(store)?.getState().disconnect();
+      store?.collab.getState().disconnect();
     };
   }, []);
 
@@ -197,18 +195,14 @@ export default function Edit() {
 
   const storeApi = storeApiRef.current;
   return (
-    <EditorErrorBoundary storeApi={storeApi} variant="screen">
-      {(skipBackupRecovery, onBackupRecoveryResolved) => (
-        <EditorLayout
-          storeApi={storeApi}
-          pages={pages}
-          onSelectPage={handleSelectPage}
-          onCreatePage={() => { void handleCreatePage(); }}
-          isSwitchingPage={isPageLoading}
-          skipBackupRecovery={skipBackupRecovery}
-          onBackupRecoveryResolved={onBackupRecoveryResolved}
-        />
-      )}
+    <EditorErrorBoundary variant="screen">
+      <EditorLayout
+        storeApi={storeApi}
+        pages={pages}
+        onSelectPage={handleSelectPage}
+        onCreatePage={() => { void handleCreatePage(); }}
+        isSwitchingPage={isPageLoading}
+      />
     </EditorErrorBoundary>
   );
 }
