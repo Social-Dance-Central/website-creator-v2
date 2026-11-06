@@ -46,7 +46,6 @@ export const FESTIVAL_SCHEDULE_CONTENT: Record<string, unknown> = {
     { id: "a-lisa", name: "Lisa", aliases: "Lisa M", photo: "https://cdn.test/lisa.png" },
   ],
   all_rooms_label: "Main Hall",
-  team_glow: true,
   sessions: [
     // Friday: Bachata Beyond — rooms staggered by 30 min, slots 15 min apart, then a clean break.
     { id: "boost", dayId: "fri", title: "Boost your Bachata", artists: "Aaron", start: "18:00", end: "19:00", roomId: "r2", categoryId: "ws", levelId: "open", track: "Partnerwork" },

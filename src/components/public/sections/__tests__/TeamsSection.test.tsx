@@ -50,13 +50,8 @@ describe("TeamsSection", () => {
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
   });
 
-  it("adds the halo and pulsing emblem only when team glow is on", () => {
-    const { unmount } = render(<TeamsSection schedule={schedule} showSessions />);
-    const plain = document.querySelector('[data-team="pir"]') as HTMLElement;
-    expect(plain.style.boxShadow).toBe("");
-    expect(plain.querySelector("img.h-40")).not.toHaveClass("animate-neon-pulse");
-    unmount();
-    render(<TeamsSection schedule={{ ...schedule, teamGlow: true }} showSessions />);
+  it("gives every team card a halo and a pulsing emblem", () => {
+    render(<TeamsSection schedule={schedule} showSessions />);
     const glowing = document.querySelector('[data-team="pir"]') as HTMLElement;
     expect(glowing.style.boxShadow).toContain("color-mix");
     expect(glowing.querySelector("img.h-40")).toHaveClass("animate-neon-pulse");

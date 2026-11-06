@@ -103,8 +103,8 @@ export function SessionDialog({
               <img
                 {...scheduleImage(team.emblem, "emblem")}
                 alt={tf("scheduleEmblem", lang, { team: team.fullName })}
-                className={cn("max-h-full w-auto object-contain", schedule.teamGlow && "animate-neon-pulse")}
-                style={schedule.teamGlow ? neonGlowStyle(teamColor(team)) : undefined}
+                className="max-h-full w-auto object-contain animate-neon-pulse"
+                style={neonGlowStyle(teamColor(team))}
               />
             )}
           </div>

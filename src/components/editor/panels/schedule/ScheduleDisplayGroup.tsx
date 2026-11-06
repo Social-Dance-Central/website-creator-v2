@@ -1,9 +1,8 @@
 /**
  * @file ScheduleDisplayGroup.tsx
  * @description Body of the Schedule tab's Display group: the all-rooms label and the
- * switches for the category legend, the level/category filters, the team glow
- * (only with Teams & scores on) and the My schedule bookmarks (only with the My
- * schedule plugin on). Editor-only.
+ * switches for the category legend, the level/category filters and the My schedule
+ * bookmarks (only with the My schedule plugin on). Editor-only.
  */
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
@@ -16,13 +15,12 @@ interface DisplayGroupBodyProps {
   schedule: PublicSchedule;
   /** The schedule section's raw content bag (the stored all-rooms label). */
   raw: Record<string, unknown>;
-  teamsOn: boolean;
   /** The My schedule plugin is on (Admin → App mode). */
   mySchedule: boolean;
   update: ScheduleUpdate;
 }
 
-export function DisplayGroupBody({ schedule, raw, teamsOn, mySchedule, update }: DisplayGroupBodyProps) {
+export function DisplayGroupBody({ schedule, raw, mySchedule, update }: DisplayGroupBodyProps) {
   const { t } = useTranslation("editor");
   return (
     <div className="space-y-3">
@@ -45,14 +43,6 @@ export function DisplayGroupBody({ schedule, raw, teamsOn, mySchedule, update }:
         checked={schedule.showFilters}
         onChange={(on) => { update({ show_filters: on }); }}
       />
-      {teamsOn && (
-        <ChromeSwitchRow
-          label={t("Team glow effects")}
-          help={t("Halos in team colours and a pulsing team emblem.")}
-          checked={schedule.teamGlow}
-          onChange={(on) => { update({ team_glow: on }); }}
-        />
-      )}
       {mySchedule && (
         <ChromeSwitchRow
           label={t("My schedule bookmarks")}

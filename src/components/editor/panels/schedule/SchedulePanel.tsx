@@ -4,7 +4,7 @@
  * the page's Schedule section — days, rooms, categories, levels, sessions and
  * display options (legend, filters, bookmarks). With no schedule yet it offers to create a "Schedule" page holding one.
  * A session opens a detail form (master → detail, like the Blog tab) because a
- * festival has dozens of them. Teams (and the team glow switch) only show while
+ * festival has dozens of them. Teams only show while
  * Admin → App mode → Teams & scores is on; stored teams are kept either way.
  * Writes go through `updateSectionContent`, the same
  * collaborative path as the Sections tab's content editors (default language).
@@ -235,7 +235,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
             .filter(Boolean)
             .join(" · ") || t("Plain")}
         >
-          <DisplayGroupBody schedule={schedule} raw={raw} teamsOn={teamsOn} mySchedule={app.mySchedule} update={update} />
+          <DisplayGroupBody schedule={schedule} raw={raw} mySchedule={app.mySchedule} update={update} />
         </PanelGroup>
       </PanelList>
     </div>
