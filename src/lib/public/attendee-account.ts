@@ -23,8 +23,9 @@
  * for a sign-in THIS app asked for, warn when it did not (another device, the
  * organizer screens of the same project), and `verifyLink` refuses — and revokes —
  * a link that signs in another address than the one asked for. A device signed in
- * to one account never switches silently: the sheet asks, signs out (clearing the
- * device) and only then verifies.
+ * to one account never switches silently: the sheet asks, the link is verified first,
+ * and only a sign-in that is adopted signs the old account out (clearing the device);
+ * a refused link leaves it signed in (SEC-APP-5).
  *
  * A sign-in hands the account's session to the page's ONE attendee client
  * (`replaceSession`), so every existing call — push registration, bookmark sync —
@@ -50,7 +51,12 @@
  * memory for that reason. So every verify asks the project `rpc/is_app_organizer`
  * with the NEW token before adopting it; an organizer session (or an answer that
  * cannot tell, e.g. offline: fail closed) is ended (GoTrue logout, scope local) and
- * refused with `organizer_email`, and the device stays on its previous identity.
+ * refused with `organizer_email` (or `check_failed`: the code is spent, ask for a new
+ * one), and the device stays on its previous identity. An address can also become an
+ * organizer's later, so a stored account is asked again on every page load and after
+ * every token refresh this tab makes (`recheckOrganizer`): an organizer is signed out
+ * like `signOut` and the sheet says why (`organizer_signed_out`); a check that cannot
+ * be made keeps the session and is retried later.
  * Plain fetch with the PUBLIC anon key; no SDK. Export-safe.
  */
 import { bytesToBase64Url } from "@shared/base64url";
@@ -103,6 +109,11 @@ export const PENDING_SIGN_IN_MAX_AGE_MS = 60 * 60 * 1000;
 
 const TOKEN_HASH_RE = /^[A-Za-z0-9_-]{16,200}$/;
 
+/** The first wait before a stored account's organizer check that could not be made is asked again (SEC-APP-1). */
+export const ORGANIZER_RECHECK_RETRY_MS = 60_000;
+/** The longest wait between those retries (the wait doubles from {@link ORGANIZER_RECHECK_RETRY_MS}). */
+export const ORGANIZER_RECHECK_RETRY_MAX_MS = 30 * 60_000;
+
 /** Why an account call failed, as a stable id the UI translates. */
 export type AccountErrorReason =
   | "bad_email"
@@ -110,6 +121,10 @@ export type AccountErrorReason =
   | "link_expired"
   | "link_other_account"
   | "organizer_email"
+  /** The account signed in here became an organizer's address: this device was signed out (SEC-APP-1). */
+  | "organizer_signed_out"
+  /** The code or link was accepted (and so used up) but the organizer check could not be made (SEC-APP-2). */
+  | "check_failed"
   | "rate_limited"
   | "network"
   | "bad_name"
@@ -339,10 +354,16 @@ export function createAccountApi(backend: AppBackendPublic, attendee: AttendeeAp
     }
   };
 
-  const verify = async (payload: Record<string, string>, fallbackEmail: string, reason: "code_wrong" | "link_expired", expectedEmail: string | null) => {
-    // Never a silent switch from one account to another: the sheet signs out first (SEC-APP-1).
+  const verify = async (
+    payload: Record<string, string>,
+    fallbackEmail: string,
+    reason: "code_wrong" | "link_expired",
+    expectedEmail: string | null,
+    switchAccount = false,
+  ) => {
+    // Never a silent switch from one account to another: only an explicit switch (the sheet asked) goes on.
     const signedIn = current();
-    if (signedIn) throw new AccountApiError("failed", 409, "Sign out first.");
+    if (signedIn && !switchAccount) throw new AccountApiError("failed", 409, "Sign out first.");
     const { status, body } = await call("/auth/v1/verify", { method: "POST", body: JSON.stringify({ type: "email", ...payload }) });
     if (status < 200 || status >= 300) throw errorFrom(status, body, reason);
     const signIn = parseSignIn(body, fallbackEmail);
@@ -352,13 +373,25 @@ export function createAccountApi(backend: AppBackendPublic, attendee: AttendeeAp
       throw new AccountApiError("link_other_account", 200, "This link signs in another email address.");
     }
     // Never keep an organizer session in page storage (SEC-APP-1). Not adopted: the device keeps its
-    // previous (anonymous) identity. When the check itself fails the sign-in is refused too (fail closed).
+    // previous identity. When the check itself fails the sign-in is refused too (fail closed), and the
+    // code or link is spent by now, so the attendee is told to ask for a new one (SEC-APP-2).
     const organizer = await organizerSession(signIn.session.accessToken);
     if (organizer !== false) {
       await revoke(signIn.session.accessToken);
       if (organizer === true) throw new AccountApiError("organizer_email", 200, "This address is an organizer address: use another email for the app.");
-      throw new AccountApiError(organizer, 0, "The sign-in could not be checked. Try again.");
+      throw new AccountApiError("check_failed", 0, "The sign-in could not be finished. Send yourself a new code.");
     }
+    // A switch (SEC-APP-5): only now, with a sign-in that will be adopted, is the current account signed
+    // out (its bookmarks and shown reminders go, as with every sign-out). A refused link left it alone.
+    const before = current();
+    if (before && before.userId === signIn.next.userId) {
+      // The same account again: just the new session; the old one ends.
+      const old = attendee.session;
+      const adopted = adopt(signIn);
+      if (old) await revoke(old.accessToken);
+      return adopted;
+    }
+    if (before) await signOut();
     return adopt(signIn);
   };
 
@@ -394,6 +427,87 @@ export function createAccountApi(backend: AppBackendPublic, attendee: AttendeeAp
     }).catch(() => undefined);
     return token;
   };
+
+  /**
+   * Sign THIS device out (see the public `signOut`): bookmarks and shown reminders removed first,
+   * then the push subscription leaves the account and the session ends on the project.
+   */
+  const signOut = async (): Promise<void> => {
+    const session = attendee.session;
+    const accountSession = session && !isAnonymousSession(session) ? session : null;
+    clearDeviceBookmarks(storage);
+    removeStorageItem(remindersShownKey(backend), storage);
+    setAccount(null);
+    attendee.replaceSession(null);
+    if (!accountSession) return;
+    const token = await releasePush(accountSession);
+    await revoke(token);
+  };
+
+  // SEC-APP-1: an address may become an organizer's AFTER it signed in here (an admin adds it to
+  // `app_organizers`). Its session then is an organizer session in page storage, so the stored account
+  // is asked again on every page load and after every token refresh this tab makes. An organizer
+  // answer signs the device out as `signOut` does (it goes on as a new anonymous attendee) and leaves
+  // a notice for the sheet (`takeOrganizerNotice`); an answer that cannot tell (offline, an error)
+  // keeps the session and asks again later, never a sign-out on a blip.
+  let checkingToken: string | null = null;
+  let retryTimer: ReturnType<typeof setTimeout> | null = null;
+  let retryDelay = ORGANIZER_RECHECK_RETRY_MS;
+  let organizerNotice = false;
+  // Fire and forget: every failure inside is already handled (a retry, or a sign-out that swallows its own).
+  const recheckSoon = () => {
+    recheckOrganizer().catch(() => undefined);
+  };
+  const scheduleRecheck = () => {
+    if (retryTimer !== null) clearTimeout(retryTimer);
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      recheckSoon();
+    }, retryDelay);
+    retryDelay = Math.min(retryDelay * 2, ORGANIZER_RECHECK_RETRY_MAX_MS);
+  };
+  const recheckOrganizer = async (): Promise<void> => {
+    const signedIn = current();
+    let session = attendee.session;
+    if (!signedIn || !session) return;
+    if (!isTokenFresh(session.expiresAt, now)) {
+      // The stored token has expired: renewing it reaches the renewal listener below, which checks.
+      try {
+        session = await attendee.ensureSession();
+      } catch {
+        scheduleRecheck();
+        return;
+      }
+      if (current()?.userId !== signedIn.userId) return;
+    }
+    if (checkingToken === session.accessToken) return;
+    checkingToken = session.accessToken;
+    let organizer: Awaited<ReturnType<typeof organizerSession>>;
+    try {
+      organizer = await organizerSession(session.accessToken);
+    } finally {
+      checkingToken = null;
+    }
+    // Signed out, or another account, while it ran: nothing left to do for this one.
+    if (current()?.userId !== signedIn.userId) return;
+    if (organizer === false) {
+      retryDelay = ORGANIZER_RECHECK_RETRY_MS;
+      return;
+    }
+    if (organizer !== true) {
+      scheduleRecheck();
+      return;
+    }
+    if (retryTimer !== null) clearTimeout(retryTimer);
+    retryTimer = null;
+    organizerNotice = true;
+    await signOut();
+  };
+  attendee.onSessionRenewed((renewed) => {
+    if (account?.userId === renewed.userId && !isAnonymousSession(renewed)) recheckSoon();
+  });
+  // Once per page load, after the constructor returned (listeners can subscribe first).
+  if (current()) queueMicrotask(recheckSoon);
 
   return {
     /** The signed-in account on this device, or null. */
@@ -436,11 +550,14 @@ export function createAccountApi(backend: AppBackendPublic, attendee: AttendeeAp
     /**
      * Step 2b: the link from the email (`readLoginLinkToken`), ONLY after the attendee confirmed it
      * (never on page load). With `expectedEmail` (the pending request's address) a link that signs in
-     * another address is refused and its session ended. Refused while an account is signed in.
+     * another address is refused and its session ended. Refused while an account is signed in, unless
+     * `switchAccount` (the attendee confirmed the switch): then the link is verified FIRST, and only a
+     * sign-in that is adopted signs the current account out (SEC-APP-5); an expired, other-address,
+     * organizer or unchecked link leaves the device signed in, with its bookmarks.
      */
-    async verifyLink(tokenHash: string, options: { expectedEmail?: string | null } = {}): Promise<AttendeeAccount> {
+    async verifyLink(tokenHash: string, options: { expectedEmail?: string | null; switchAccount?: boolean } = {}): Promise<AttendeeAccount> {
       if (!TOKEN_HASH_RE.test(tokenHash)) throw new AccountApiError("link_expired", 400, "This sign-in link is not valid.");
-      return verify({ token_hash: tokenHash }, "", "link_expired", options.expectedEmail?.trim().toLowerCase() ?? null);
+      return verify({ token_hash: tokenHash }, "", "link_expired", options.expectedEmail?.trim().toLowerCase() ?? null, options.switchAccount === true);
     },
 
     /** Save the account's display name (asked right after a new account signs in). */
@@ -478,16 +595,18 @@ export function createAccountApi(backend: AppBackendPublic, attendee: AttendeeAp
      * account (see `releasePush`) and the session ends on the project. The next call is a new anonymous
      * attendee, so the device still gets announcements.
      */
-    async signOut(): Promise<void> {
-      const session = attendee.session;
-      const accountSession = session && !isAnonymousSession(session) ? session : null;
-      clearDeviceBookmarks(storage);
-      removeStorageItem(remindersShownKey(backend), storage);
-      setAccount(null);
-      attendee.replaceSession(null);
-      if (!accountSession) return;
-      const token = await releasePush(accountSession);
-      await revoke(token);
+    signOut(): Promise<void> {
+      return signOut();
+    },
+
+    /**
+     * Whether this device was signed out because its account's address became an organizer's
+     * (SEC-APP-1), once: the next call answers false. The sheet shows `organizer_signed_out`.
+     */
+    takeOrganizerNotice(): boolean {
+      const shown = organizerNotice;
+      organizerNotice = false;
+      return shown;
     },
   };
 }

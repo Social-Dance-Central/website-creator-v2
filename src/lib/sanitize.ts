@@ -18,8 +18,8 @@ function isAllowedIframeSrc(src: string): boolean {
   return true;
 }
 
-// Register once: strip any <iframe> with an empty/relative src. Real third-party
-// hosts are all allowed. This applies to every DOMPurify.sanitize call, but only
+// Register once: strip any <iframe> with an empty/relative src (and, on the editor
+// origin, one of the editor itself). Real third-party hosts are all allowed. This applies to every DOMPurify.sanitize call, but only
 // iframes survive the tag config in sanitizePermissive, so strict-mode output is
 // unaffected.
 let iframeHookRegistered = false;
@@ -29,17 +29,27 @@ function ensureIframeHook(): void {
     if (data.tagName !== "iframe") return;
     const el = node as Element;
     const src = el.getAttribute("src") ?? "";
-    if (!isAllowedIframeSrc(src)) {
+    // On the editor origin an iframe of the editor itself would get the sandbox below with
+    // `allow-scripts allow-same-origin`, i.e. no sandbox at all: a hidden `/#access_token=…` frame
+    // could swap the viewer's session, a transparent `/edit/…` frame could clickjack them. Dropped.
+    if (!isAllowedIframeSrc(src) || (sandboxActive && isCurrentOriginFrame(src))) {
       el.parentNode?.removeChild(el);
     }
   });
   // SEC-PUB-2: while `sandboxActive` (set synchronously around one sanitize call by
-  // `withIframeSandbox`), every surviving author iframe gets the sandbox below and
-  // loses its `allow=` permission list. Attributes set here are not re-validated.
+  // `withIframeSandbox`), every surviving author iframe gets the sandbox below and keeps
+  // only the harmless features of its `allow=` list, and a link (or area) that would
+  // navigate the editor tab (`target="_top"` / `"_parent"`, which from inside the preview
+  // iframe IS the editor) opens a new tab instead. Attributes set here are not re-validated.
   DOMPurify.addHook("afterSanitizeAttributes", (node) => {
-    if (!sandboxActive || node.nodeName.toLowerCase() !== "iframe") return;
+    if (!sandboxActive) return;
+    const target = node.getAttribute("target");
+    if (target !== null && /^\s*_(top|parent)\s*$/i.test(target)) node.setAttribute("target", "_blank");
+    if (node.nodeName.toLowerCase() !== "iframe") return;
     node.setAttribute("sandbox", AUTHOR_IFRAME_SANDBOX);
-    node.removeAttribute("allow");
+    const allow = sandboxedAllow(node.getAttribute("allow"));
+    if (allow) node.setAttribute("allow", allow);
+    else node.removeAttribute("allow");
   });
   iframeHookRegistered = true;
 }
@@ -48,13 +58,48 @@ function ensureIframeHook(): void {
  * The sandbox author `<iframe>`s get where author scripts are inert (the editor origin:
  * live preview, `/p/:slug`, `/:slug`, `/blog`). Embeds keep working (YouTube, Vimeo, maps,
  * ticket widgets: scripts, their own origin's storage, forms, popups that open as normal
- * tabs, fullscreen video), but the frame can never navigate the editor tab
- * (no `allow-top-navigation*`), and the author's `allow=` list is dropped so a frame
- * cannot ask for camera, microphone, location… under the editor's name. Exported sites
- * (their own origin) keep the iframes exactly as authored.
+ * tabs, fullscreen video, a widget's alert/confirm/print and its downloads), but the frame
+ * can never navigate the editor tab (no `allow-top-navigation*`). None of these tokens lets
+ * the frame reach the editor: `allow-same-origin` keeps the frame's OWN origin, which is why
+ * a frame of the editor's own origin is dropped altogether (`isCurrentOriginFrame`).
+ * Exported sites (their own origin) keep the iframes exactly as authored.
  */
 const AUTHOR_IFRAME_SANDBOX =
-  "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation";
+  "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-modals allow-downloads";
+
+/**
+ * The `allow=` features a sandboxed author iframe may keep: players need them (protected
+ * audio/video, picture-in-picture, fullscreen, autoplay) and none of them prompts the
+ * viewer. Everything else (camera, microphone, geolocation, payment, clipboard…) is
+ * dropped, so a frame cannot ask for it under the editor's name.
+ */
+const SANDBOXED_IFRAME_FEATURES: ReadonlySet<string> = new Set(["autoplay", "encrypted-media", "fullscreen", "picture-in-picture"]);
+
+/** The author's `allow=` list reduced to {@link SANDBOXED_IFRAME_FEATURES} (feature names only, no origin lists). */
+function sandboxedAllow(raw: string | null): string {
+  if (!raw) return "";
+  const kept = new Set<string>();
+  for (const directive of raw.split(";")) {
+    const feature = directive.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
+    if (SANDBOXED_IFRAME_FEATURES.has(feature)) kept.add(feature);
+  }
+  return [...kept].join("; ");
+}
+
+/**
+ * Whether an iframe `src` points at the page's own host (the editor, when sandboxing). The
+ * scheme and port are ignored on purpose: `http://<editor>` is upgraded to https by HSTS
+ * and would load the editor all the same. Without a `location` (no DOM) nothing matches.
+ */
+function isCurrentOriginFrame(src: string): boolean {
+  const here = typeof location === "undefined" ? "" : location.hostname.toLowerCase();
+  if (!here) return false;
+  try {
+    return new URL(src, location.href).hostname.toLowerCase() === here;
+  } catch {
+    return false;
+  }
+}
 
 let sandboxActive = false;
 
@@ -72,19 +117,22 @@ function withIframeSandbox(sandbox: boolean, run: () => string): string {
 /** Options for the iframe-keeping sanitizers. */
 interface IframeSanitizeOptions {
   /**
-   * Sandbox every author iframe with {@link AUTHOR_IFRAME_SANDBOX} and drop its `allow=`.
-   * SafeHtml sets it whenever the author-scripts policy is inert (everywhere but the
-   * exported site).
+   * The editor-origin rules: sandbox every author iframe with {@link AUTHOR_IFRAME_SANDBOX}
+   * (keeping only {@link SANDBOXED_IFRAME_FEATURES} of its `allow=`), drop an iframe of the
+   * page's own origin, and make `target="_top"`/`"_parent"` links open a new tab. SafeHtml
+   * sets it whenever the author-scripts policy is inert (everywhere but the exported site).
    */
   sandboxIframes?: boolean;
 }
 
-export function sanitizeStrict(dirty: string): string {
-  return DOMPurify.sanitize(dirty, {
+/** `options.sandboxIframes`: the editor-origin link rule (no `_top`/`_parent`), see {@link IframeSanitizeOptions}. */
+export function sanitizeStrict(dirty: string, options: IframeSanitizeOptions = {}): string {
+  ensureIframeHook();
+  return withIframeSandbox(options.sandboxIframes === true, () => DOMPurify.sanitize(dirty, {
     ALLOWED_TAGS: ["p", "br", "strong", "em", "u", "a", "ul", "ol", "li", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "img", "span"],
     ALLOWED_ATTR: ["href", "target", "rel", "src", "alt", "width", "height"],
     ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto):|[^a-z]|[a-z+.-]+(?:[^a-z+.-:]|$))/i,
-  });
+  }));
 }
 
 export function sanitizePermissive(dirty: string, options: IframeSanitizeOptions = {}): string {

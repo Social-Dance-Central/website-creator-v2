@@ -132,5 +132,28 @@ describe("SafeHtml", () => {
       expect(iframe?.hasAttribute("sandbox")).toBe(false);
       expect(iframe?.getAttribute("allow")).toBe("camera; geolocation");
     });
+
+    it("editor origin: an iframe of the editor itself is dropped; the exported site keeps it (SEC-PUB-1)", () => {
+      const self = `<iframe src="${window.location.origin}/#access_token=a&refresh_token=r" style="display:none"></iframe><p>text</p>`;
+      const editor = render(<SafeHtml html={self} mode="embed" />);
+      expect(editor.container.querySelector("iframe")).toBeNull();
+      expect(editor.container).toHaveTextContent("text");
+      editor.unmount();
+      const exported = render(
+        <AuthorScriptsProvider value={RUN_AUTHOR_SCRIPTS}>
+          <SafeHtml html={self} mode="embed" />
+        </AuthorScriptsProvider>,
+      );
+      expect(exported.container.querySelector("iframe")).not.toBeNull();
+    });
+
+    it("editor origin: no mode keeps a link that navigates the editor tab (SEC-PUB-5)", () => {
+      const link = '<a href="https://x.test" target="_top">x</a>';
+      for (const mode of ["strict", "embed"] as const) {
+        const { container, unmount } = render(<SafeHtml html={link} mode={mode} />);
+        expect(container.querySelector("a")?.getAttribute("target")).toBe("_blank");
+        unmount();
+      }
+    });
   });
 });

@@ -9,9 +9,13 @@
  * verifies only on a tap (SEC-APP-1): "Sign in as <email>?" when this app requested
  * that code (the pending request, which `verifyLink` also holds the link to), a
  * warning when it did not (another phone, someone else's link, an organizer screen),
- * and — when an account is already signed in here — sign out first (the device's
- * schedule is removed) and only then switch. A link for the account already signed
- * in just shows it. In iPhone Safari it then reminds that the home-screen app keeps
+ * and — when an account is already signed in here — a switch: the link is verified
+ * first and only a sign-in that is adopted signs the current account out (the
+ * device's schedule is removed); a refused link leaves it signed in (SEC-APP-5). A
+ * link for the account already signed in just shows it. A code or link that was
+ * spent but could not be checked asks for a new code (`check_failed`, focus on
+ * "Send a new code"); `initialError` opens it with the reason the device was signed
+ * out (`organizer_signed_out`, SEC-APP-1). In iPhone Safari it then reminds that the home-screen app keeps
  * its own sign-in. It is an AppDialog (focus trapped and restored, page behind inert); Escape, the close button and a tap outside close it. Export-safe.
  */
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type SyntheticEvent } from "react";
@@ -36,6 +40,8 @@ const ERROR_KEY: Record<AccountErrorReason, UiStringKey> = {
   link_expired: "accountErrLink",
   link_other_account: "accountErrLinkOther",
   organizer_email: "accountErrOrganizer",
+  organizer_signed_out: "accountErrOrganizerSignedOut",
+  check_failed: "accountErrCheckFailed",
   rate_limited: "accountErrRate",
   network: "accountErrNetwork",
   bad_name: "accountErrName",
@@ -61,10 +67,12 @@ interface AccountSheetProps {
   account: AttendeeAccount | null;
   /** The token of the sign-in link the page was opened with, verified once. */
   linkToken?: string | null;
+  /** Shown when the sheet opens (the device was signed out as an organizer: `organizer_signed_out`). */
+  initialError?: AccountErrorReason | null;
   onClose: () => void;
 }
 
-export function AccountSheet({ api, account, linkToken = null, onClose }: AccountSheetProps) {
+export function AccountSheet({ api, account, linkToken = null, initialError = null, onClose }: AccountSheetProps) {
   const lang = usePublicLanguageCode();
   const titleId = useId();
   // The code request this app made for the link's sign-in, if any (read once, when the sheet opens).
@@ -78,11 +86,17 @@ export function AccountSheet({ api, account, linkToken = null, onClose }: Accoun
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<AccountErrorReason | null>(null);
+  const [error, setError] = useState<AccountErrorReason | null>(initialError);
   const [notice, setNotice] = useState<UiStringKey | null>(null);
   const [devices, setDevices] = useState<number | null>(null);
   const [fromLink, setFromLink] = useState(false);
   const usedLink = useRef<string | null>(null);
+  const resendRef = useRef<HTMLButtonElement>(null);
+
+  // The code was accepted, so spent, but the sign-in could not be checked (SEC-APP-2): the way on is a new code.
+  useEffect(() => {
+    if (error === "check_failed" && step.kind === "code") resendRef.current?.focus();
+  }, [error, step.kind]);
 
   const go = (next: Step) => {
     setError(null);
@@ -103,14 +117,16 @@ export function AccountSheet({ api, account, linkToken = null, onClose }: Accoun
     if (!token || usedLink.current === token) return;
     void run(async () => {
       usedLink.current = token;
+      const expectedEmail = pendingLink?.email ?? null;
       try {
-        // Already signed in to an account: sign out cleanly (the device's schedule goes) before switching.
-        if (api.account) await api.signOut();
-        const result = await api.verifyLink(token, { expectedEmail: pendingLink?.email ?? null });
+        // Already signed in to an account: a switch. The link is verified first, and only a sign-in that
+        // is adopted signs the current account out (the device's schedule goes); a refused link leaves
+        // the device signed in, with its schedule (SEC-APP-5).
+        const result = await api.verifyLink(token, api.account ? { expectedEmail, switchAccount: true } : { expectedEmail });
         setFromLink(true);
         signedIn(result);
       } catch (err) {
-        go({ kind: "email" });
+        go(api.account ? { kind: "account" } : { kind: "email" });
         throw err;
       }
     });
@@ -259,7 +275,7 @@ export function AccountSheet({ api, account, linkToken = null, onClose }: Accoun
             {busy ? t("accountVerifying", lang) : t("accountVerify", lang)}
           </button>
           <div className="flex flex-wrap justify-between gap-3">
-            <button type="button" className={LINK_CLASS} disabled={busy} onClick={() => { resend(address); }}>{t("accountResend", lang)}</button>
+            <button ref={resendRef} type="button" className={LINK_CLASS} disabled={busy} onClick={() => { resend(address); }}>{t("accountResend", lang)}</button>
             <button type="button" className={LINK_CLASS} disabled={busy} onClick={() => { go({ kind: "email" }); }}>{t("accountOtherEmail", lang)}</button>
           </div>
         </form>
