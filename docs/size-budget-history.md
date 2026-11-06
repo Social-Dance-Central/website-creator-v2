@@ -71,3 +71,10 @@ Re-measured on 2026-11-06 after the lazy `AppPluginChrome` chunk (PR 7.3b; same 
 A plain site's first load drops by 37.5 KB gzipped and never requests the new chunk (it still sits in `dist/assets`, which is why the total, a sum of every file, grows 6.9 KB); an app-mode site's first load drops 36.7 KB and the chunk is requested right after the entry script.
 
 Dropping the 13 unreachable `src/components/ui` primitives (and `react-resizable-panels`) from exports in the same PR does not change these numbers (the bundler already tree-shook them); it removes source files, an install-time dependency and its CVE surface from every customer repository.
+
+Raised on 2026-11-06 for the compact footer's folded contact & social links button (#686: the button + its 3 × 8-language strings in the static footer, the `AppFooterLinksSheet` dialog as its own lazy chunk). Local clean builds, origin/main 7d03de5b -> this PR: plain 244.14 -> 245.69 / 366.38 -> 369.46 KB, app-mode 260.94 -> 262.50 / 428.74 -> 431.85 KB (startup / total); CI measured 246.07 / 369.71 and 263.00 / 432.39 KB. Caps re-set to CI + ~5 KB:
+
+| Site | Startup cap | Total cap |
+| --- | --- | --- |
+| plain (blog) | 249 -> 251 | 370 -> 375 |
+| app-mode | 266 -> 268 | 432 -> 438 |
