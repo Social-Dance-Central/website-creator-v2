@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { APP_BACKEND_TABLES, EXPECTED_APP_SCHEMA_VERSION } from "../../server/shared/app-backend";
 import { buildAppSetupSql, FIRST_ORGANIZER_PLACEHOLDER, migrationBody } from "../build-app-setup-sql.mjs";
 import { FIRST_ORGANIZER_PLACEHOLDER as EDITOR_PLACEHOLDER } from "../../src/lib/editor/app-backend-setup";
-import { PUSH_ENDPOINT_RE } from "../../src/lib/public/attendee-api";
+import { PUSH_AUTH_MAX, PUSH_ENDPOINT_RE, PUSH_P256DH_MAX } from "../../src/lib/public/attendee-api";
 
 const dir = join(process.cwd(), "supabase-app");
 const migrations = readdirSync(join(dir, "migrations")).filter((f) => f.endsWith(".sql")).sort();
@@ -255,6 +255,41 @@ describe("supabase-app schema", () => {
       const v10Grant = sql.indexOf("grant insert (title, body, url, publish_at, kind) on public.announcements to authenticated;");
       expect(v1).toBeGreaterThan(-1);
       expect(v10Grant).toBeGreaterThan(v1);
+    });
+  });
+
+  describe("schema 12 (attendee rows refuse password sessions)", () => {
+    const v12 = readFileSync(join(dir, "migrations", "0012_attendee_code_sessions.sql"), "utf8").toLowerCase();
+
+    it("trusts only anonymous and emailed-code sessions, in a pinned invoker function closed to anon", () => {
+      const fn = /create or replace function public\.is_trusted_attendee_session\(\)[\s\S]*?\$\$;/.exec(v12)?.[0] ?? "";
+      expect(fn).toContain("(auth.jwt() ->> 'is_anonymous')::boolean");
+      expect(fn).toContain(`coalesce(auth.jwt() -> 'amr', '[]'::jsonb) @> '[{"method": "otp"}]'::jsonb`);
+      expect(fn).not.toContain("security definer");
+      expect(fn).toContain("set search_path = public, pg_temp");
+      expect(v12).toContain("revoke all on function public.is_trusted_attendee_session() from public, anon, authenticated;");
+      expect(v12).toContain("grant execute on function public.is_trusted_attendee_session() to authenticated, service_role;");
+    });
+
+    it("requires it on every attendee-owned policy and in register_push_subscription, as the last definitions", () => {
+      for (const policy of ["push_subscriptions_own_select", "push_subscriptions_own_insert", "push_subscriptions_own_update", "push_subscriptions_own_delete", "bookmarks_own_select", "bookmarks_own_insert", "bookmarks_own_delete"]) {
+        const definitions = [...sql.matchAll(new RegExp(`create policy ${policy} [\\s\\S]*?;`, "g"))].map((m) => m[0]);
+        expect(definitions.at(-1), policy).toContain("(select public.is_trusted_attendee_session())");
+      }
+      const register = [...sql.matchAll(/create or replace function public\.register_push_subscription\([\s\S]*?\$\$;/g)].at(-1)?.[0] ?? "";
+      expect(register).toContain("if not public.is_trusted_attendee_session() then");
+      expect(register).toContain("security definer");
+    });
+
+    it("bounds the push keys NOT VALID, in step with the attendee client", () => {
+      expect(v12).toMatch(/drop constraint if exists push_subscriptions_key_lengths;\s*alter table public\.push_subscriptions add constraint push_subscriptions_key_lengths check \([\s\S]*?\) not valid;/);
+      expect(v12).toContain(`char_length(p256dh) <= ${String(PUSH_P256DH_MAX)} and char_length(auth) <= ${String(PUSH_AUTH_MAX)}`);
+    });
+
+    it("re-states every role's grants on the attendee tables", () => {
+      expect(v12).toContain("grant select, insert, update, delete on public.push_subscriptions to authenticated;");
+      expect(v12).toContain("grant select, insert, delete on public.bookmarks to authenticated;");
+      expect(v12).toContain("grant select, insert, update, delete on public.push_subscriptions, public.bookmarks to service_role;");
     });
   });
 

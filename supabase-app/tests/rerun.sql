@@ -35,4 +35,12 @@ SELECT test_support.assert_true(
   AND has_column_privilege('authenticated', 'public.announcements', 'kind', 'INSERT,UPDATE')
   AND (SELECT count(*) = 1 FROM pg_constraint WHERE conname = 'announcements_kind_check'),
   'schema 10 announcement types and grants survive re-running the setup');
+-- Schema 12: 0001 re-creates the attendee policies without the session check; 0012 puts it back on all seven.
+SELECT test_support.assert_true(
+  (SELECT count(*) = 7 FROM pg_policies
+   WHERE schemaname = 'public' AND tablename IN ('bookmarks', 'push_subscriptions')
+     AND coalesce(qual, with_check) LIKE '%is_trusted_attendee_session%')
+  AND pg_get_functiondef('public.register_push_subscription(text,text,text,text,text)'::regprocedure) LIKE '%is_trusted_attendee_session%'
+  AND (SELECT count(*) = 1 FROM pg_constraint WHERE conname = 'push_subscriptions_key_lengths'),
+  'schema 12 session checks and key bounds survive re-running the setup');
 SELECT 'app schema re-run tests passed';

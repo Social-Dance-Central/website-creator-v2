@@ -6,7 +6,7 @@
   "path": "src/lib/public/attendee-account.ts",
   "purpose": "Attendee accounts on the festival backend (Accounts plugin): email code/link sign-in that is also sign-up, display name in user metadata, device count, local sign-out that clears device bookmarks; hands the session to the shared attendee client.",
   "confidence": "verified",
-  "reviewed_hash": "9f5d1e835c57",
+  "reviewed_hash": "8a1051bf3817",
   "symbols": {
     "AccountApiError": {
       "purpose": "Account call failure with a stable reason id (bad_email, code_wrong, link_expired, rate_limited, network, bad_name, failed) and HTTP status.",
@@ -27,10 +27,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-account.ts" language="ts" blast_radius="high" current_hash="9f5d1e835c57" review_status="verified">
+<file_context path="src/lib/public/attendee-account.ts" language="ts" blast_radius="high" current_hash="8a1051bf3817" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Wave 7 (2026-11-06): requestCode stores the pending marker `sdc-attendee-sign-in:<host>` = {email, at} (valid PENDING_SIGN_IN_MAX_AGE_MS, cleared on adopt); verify refuses (409, before spending) while an account is signed in, and with expectedEmail refuses + revokes a session for another address (`link_other_account`). signOut clears bookmarks + `sdc-reminders-shown:<host>` and replaces the session synchronously first, then `releasePush`: register the device's subscription (deps.pushSubscription, default the SW's) as the new anonymous attendee, else DELETE it with the account token (renewed once if about to expire), then logout. onSessionChange also ADOPTS the stored account when the new session (another tab's) is that user; a storage event on the account key reloads the name.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -38,10 +39,13 @@
 <!-- AUTO:BEGIN owns -->
 - [class] AccountApiError (exported) — Account call failure with a stable reason id (bad_email, code_wrong, link_expired, rate_limited, network, bad_name, failed) and HTTP status. [verified]
 - [fn] attendeeAccountKey (exported) — Where this festival project's account is remembered on the device. [docstring]
+- [fn] pendingSignInKey (exported) — Where this app remembers the sign-in it asked a code for (`requestCode`). [docstring]
 - [fn] normalizeDisplayName (exported) — A display name as stored: control characters dropped, spaces collapsed, at most DISPLAY_NAME_MAX. [docstring]
 - [fn] readLoginLinkToken (exported) — The token hash of a sign-in link this page was opened with (`#sdc-login=…`), or null. [docstring]
 - [fn] loadAccount — The remembered account record for this project from localStorage, or null when absent/corrupt. [verified]
 - [fn] errorFrom — Map a GoTrue answer to an AccountApiError: rate limits, a refused code/link (4xx), else the caller's fallback or 'failed'. [verified]
+- [fn] base64Url — base64url without padding (a VAPID key as push_subscriptions.push_public_key stores it). [docstring]
+- [fn] browserPushSubscription — This browser's push subscription, as the attendee client registers it (null when there is none). [docstring]
 - [fn] createAccountApi (exported) — Account client for one app backend, on top of the page's attendee client. [docstring]
 - [fn] sharedAccountApi (exported) — The ONE account client of this page for `backend`, on the page's shared attendee client. [docstring]
 <!-- AUTO:END owns -->
@@ -50,12 +54,15 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/public/app-backend-client.ts::createBackendCall (calls, medium)
+- -> src/lib/public/app-backend-client.ts::isTokenFresh (calls, medium)
 - -> src/lib/public/app-backend-client.ts::parseTokenAnswer (calls, medium)
+- -> src/lib/public/app-backend-client.ts::refreshTokenRequest (calls, medium)
 - -> src/lib/public/attendee-api.ts (calls, medium)
 - -> src/lib/public/attendee-api.ts::attendeeSessionKey (calls, medium)
 - -> src/lib/public/attendee-api.ts::isAnonymousSession (calls, medium)
 - -> src/lib/public/attendee-api.ts::sharedAttendeeApi (calls, medium)
 - -> src/lib/public/bookmark-sync.ts::clearDeviceBookmarks (calls, medium)
+- -> src/lib/public/in-app-reminders.ts::remindersShownKey (calls, medium)
 - -> src/lib/storage.ts::browserStorage (calls, medium)
 - -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> src/lib/storage.ts::removeStorageItem (calls, medium)
@@ -63,6 +70,7 @@
 - -> src/lib/public/app-backend-client.ts (imports, medium)
 - -> src/lib/public/attendee-api.ts (imports, medium)
 - -> src/lib/public/bookmark-sync.ts (imports, medium)
+- -> src/lib/public/in-app-reminders.ts (imports, medium)
 - -> src/lib/storage.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -102,6 +110,7 @@
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/account/__tests__/AccountSheet.test.tsx
 - src/lib/public/__tests__/attendee-account.test.ts
+- src/lib/public/__tests__/bookmark-sync.identity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

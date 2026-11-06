@@ -6,7 +6,7 @@
   "path": "src/components/public/account/AccountSheet.tsx",
   "purpose": "Accounts plugin modal in the app's own look: email → emailed code (or link) → display name for new accounts; signed-in view with device count, change name and confirmed sign-out that clears this phone's schedule.",
   "confidence": "verified",
-  "reviewed_hash": "61350ade1318",
+  "reviewed_hash": "f0a257fa0e23",
   "symbols": {
     "AccountSheet": {
       "purpose": "Step machine (email/code/name/account/sign_out/verifying) over an AccountApi; verifies a sign-in link token once and maps AccountApiError reasons to translated messages.",
@@ -23,10 +23,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/AccountSheet.tsx" language="tsx" blast_radius="medium" current_hash="61350ade1318" review_status="verified">
+<file_context path="src/components/public/account/AccountSheet.tsx" language="tsx" blast_radius="medium" current_hash="f0a257fa0e23" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Link step (SEC-APP-1): never verifies on open; `pendingLink = api.pendingSignIn()` decides the text (confirm "as <email>", or the not-requested warning), the tap runs signOut first when an account is signed in, then verifyLink(token, { expectedEmail }). A link for the account already signed in opens the account step without spending it.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

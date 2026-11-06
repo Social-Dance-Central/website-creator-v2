@@ -35,6 +35,7 @@ vi.mock("../../config/env.js", () => ({
   } as Record<string, string | undefined>,
 }));
 
+import { EXPECTED_APP_SCHEMA_VERSION } from "../../../shared/app-backend.js";
 import { generateWebapp } from "../webapp-generator.js";
 import { generateServerJs } from "../../templates/scaffold.js";
 
@@ -126,6 +127,10 @@ function serverTokens(serverJs: string): string[] {
       const first = sessions[0];
       const firstAt = first ? { ...first, at: new Date(first.at as number).toISOString() } : null;
       out.push(`${name}{leadMinutes=${String(value.leadMinutes)} sessions=${String(sessions.length)} first=${firstAt ? JSON.stringify(firstAt) : "none"}}`);
+    } else if (name === "APP_BACKEND" && typeof value === "object") {
+      // The schema version is the shared constant, not a literal: a schema bump never needs a snapshot update.
+      const version = value.expectedSchemaVersion === EXPECTED_APP_SCHEMA_VERSION ? "<EXPECTED_APP_SCHEMA_VERSION>" : value.expectedSchemaVersion;
+      out.push(`${name}=${brief({ ...value, expectedSchemaVersion: version })}`);
     } else if (name === "LIVE_SCORES_URL") {
       out.push(`${name}=${value === "" ? "off" : "on"}`);
     } else {

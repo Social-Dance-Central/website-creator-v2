@@ -5,9 +5,14 @@
  * → "check your email" (the code, or the link on this device) → for a new account,
  * the display name. Signed in: the name and email, how many devices get
  * notifications, change name, and sign out (confirmed: it also removes this
- * phone's saved schedule). Opened by a sign-in link (`linkToken`), it verifies the
- * link first; in iPhone Safari it then reminds that the home-screen app keeps its
- * own sign-in. Escape, the close button and a tap outside close it. Export-safe.
+ * phone's saved schedule). Opened by a sign-in link (`linkToken`), it ASKS first and
+ * verifies only on a tap (SEC-APP-1): "Sign in as <email>?" when this app requested
+ * that code (the pending request, which `verifyLink` also holds the link to), a
+ * warning when it did not (another phone, someone else's link, an organizer screen),
+ * and — when an account is already signed in here — sign out first (the device's
+ * schedule is removed) and only then switch. A link for the account already signed
+ * in just shows it. In iPhone Safari it then reminds that the home-screen app keeps
+ * its own sign-in. Escape, the close button and a tap outside close it. Export-safe.
  */
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type SyntheticEvent } from "react";
 import { X } from "lucide-react";
@@ -22,12 +27,13 @@ type Step =
   | { kind: "name"; editing: boolean }
   | { kind: "account" }
   | { kind: "sign_out" }
-  | { kind: "verifying" };
+  | { kind: "link" };
 
 const ERROR_KEY: Record<AccountErrorReason, UiStringKey> = {
   bad_email: "accountErrBadEmail",
   code_wrong: "accountErrCode",
   link_expired: "accountErrLink",
+  link_other_account: "accountErrLinkOther",
   rate_limited: "accountErrRate",
   network: "accountErrNetwork",
   bad_name: "accountErrName",
@@ -66,7 +72,13 @@ interface AccountSheetProps {
 export function AccountSheet({ api, account, linkToken = null, onClose }: AccountSheetProps) {
   const lang = usePublicLanguageCode();
   const titleId = useId();
-  const [step, setStep] = useState<Step>(() => (linkToken ? { kind: "verifying" } : account ? { kind: "account" } : { kind: "email" }));
+  // The code request this app made for the link's sign-in, if any (read once, when the sheet opens).
+  const [pendingLink] = useState(() => (linkToken ? api.pendingSignIn() : null));
+  const [step, setStep] = useState<Step>(() => {
+    // A link for the account already signed in here: nothing to switch, nothing to spend.
+    if (linkToken && !(account && pendingLink?.email === account.email.toLowerCase())) return { kind: "link" };
+    return account ? { kind: "account" } : { kind: "email" };
+  });
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
@@ -75,7 +87,7 @@ export function AccountSheet({ api, account, linkToken = null, onClose }: Accoun
   const [notice, setNotice] = useState<UiStringKey | null>(null);
   const [devices, setDevices] = useState<number | null>(null);
   const [fromLink, setFromLink] = useState(false);
-  const verifiedLink = useRef<string | null>(null);
+  const usedLink = useRef<string | null>(null);
 
   const go = (next: Step) => {
     setError(null);
@@ -90,22 +102,24 @@ export function AccountSheet({ api, account, linkToken = null, onClose }: Accoun
     }
   };
 
-  // A sign-in link: verify it once (React may run the effect twice in development).
-  useEffect(() => {
-    if (!linkToken || verifiedLink.current === linkToken) return;
-    verifiedLink.current = linkToken;
-    void api.verifyLink(linkToken).then(
-      (result) => {
+  // A sign-in link is verified only on the attendee's tap (SEC-APP-1), and only once.
+  const confirmLink = () => {
+    const token = linkToken;
+    if (!token || usedLink.current === token) return;
+    void run(async () => {
+      usedLink.current = token;
+      try {
+        // Already signed in to an account: sign out cleanly (the device's schedule goes) before switching.
+        if (api.account) await api.signOut();
+        const result = await api.verifyLink(token, { expectedEmail: pendingLink?.email ?? null });
         setFromLink(true);
         signedIn(result);
-      },
-      (err: unknown) => {
-        setStep({ kind: "email" });
-        setError(reasonOf(err));
-      },
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per link token
-  }, [api, linkToken]);
+      } catch (err) {
+        go({ kind: "email" });
+        throw err;
+      }
+    });
+  };
 
   // Signed out elsewhere (another tab, a refused refresh) while the sheet shows the account.
   // (Read live from the client: the prop may trail a sign-in by one render.)
@@ -189,8 +203,23 @@ export function AccountSheet({ api, account, linkToken = null, onClose }: Accoun
   let title: UiStringKey = "accountSignInTitle";
   let body: ReactNode = null;
   switch (step.kind) {
-    case "verifying":
-      body = <p className="text-base" aria-live="polite">{t("accountVerifying", lang)}</p>;
+    case "link":
+      body = (
+        <div className="space-y-4" data-account-link-confirm>
+          {account ? (
+            <p className="text-base leading-relaxed">{tf("accountLinkSwitch", lang, { email: account.email })}</p>
+          ) : pendingLink ? (
+            <p className="text-base leading-relaxed">{tf("accountLinkConfirm", lang, { email: pendingLink.email })}</p>
+          ) : null}
+          {!pendingLink && <p className="text-base leading-relaxed" data-account-link-unrequested>{t("accountLinkUnrequested", lang)}</p>}
+          <button type="button" className={PRIMARY_CLASS} disabled={busy} onClick={confirmLink}>
+            {busy ? t("accountVerifying", lang) : t(account ? "accountLinkSwitchButton" : "accountVerify", lang)}
+          </button>
+          <button type="button" className={SECONDARY_CLASS} style={FIELD_STYLE} disabled={busy} onClick={onClose}>
+            {t("accountCancel", lang)}
+          </button>
+        </div>
+      );
       break;
     case "email":
       body = (

@@ -112,10 +112,22 @@ wait "$db_test_writer_pid" || {
 # because admins may paste it again; it must be idempotent.
 "${db_test_psql[@]}" -c "CREATE DATABASE app_test"
 db_test_app_psql=("${db_test_psql[@]:0:${#db_test_psql[@]}-1}" app_test)
+# The current app schema version = the highest migration number (scripts/__tests__/app-setup-sql.test.ts
+# ties it to EXPECTED_APP_SCHEMA_VERSION), handed to the SQL tests as :app_version.
+db_test_app_version=0
+for db_test_app_migration in "$db_test_repo"/supabase-app/migrations/[0-9][0-9][0-9][0-9]_*.sql; do
+  db_test_app_number="${db_test_app_migration##*/}"
+  db_test_app_number=$((10#${db_test_app_number:0:4}))
+  if [ "$db_test_app_number" -gt "$db_test_app_version" ]; then db_test_app_version=$db_test_app_number; fi
+done
+db_test_with_version() {
+  printf '\\set app_version %s\n' "$db_test_app_version"
+  cat "$1"
+}
 "${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/bootstrap.sql"
 "${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
 "${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
-"${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/rls.sql"
+db_test_with_version "$db_test_repo/supabase-app/tests/rls.sql" | "${db_test_app_psql[@]}" -f -
 # Once more after real data exists: one-time steps (schema 6's profile backfill) must not repeat.
 "${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
 "${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/rerun.sql"
@@ -130,7 +142,7 @@ grep -q "division by zero" "$db_test_root/partial-rerun.log" || {
   cat "$db_test_root/partial-rerun.log" >&2
   exit 1
 }
-"${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/partial-rerun.sql"
+db_test_with_version "$db_test_repo/supabase-app/tests/partial-rerun.sql" | "${db_test_app_psql[@]}" -f -
 
 # Upgrading a live schema-5 project: migrations 0001–0005, existing rows, then today's setup.sql.
 "${db_test_psql[@]}" -c "CREATE DATABASE app_upgrade_test"
@@ -186,4 +198,26 @@ done
 "${db_test_upgrade9_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-9-fixture.sql"
 "${db_test_upgrade9_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
 "${db_test_upgrade9_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-9.sql"
+
+# Upgrading a live schema-10 project: migrations 0001–0010, an anonymous attendee at the old device cap, then today's setup.sql.
+"${db_test_psql[@]}" -c "CREATE DATABASE app_upgrade10_test"
+db_test_upgrade10_psql=("${db_test_psql[@]:0:${#db_test_psql[@]}-1}" app_upgrade10_test)
+"${db_test_upgrade10_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/bootstrap.sql"
+for db_test_app_migration in "$db_test_repo"/supabase-app/migrations/000[1-9]_*.sql "$db_test_repo"/supabase-app/migrations/0010_*.sql; do
+  "${db_test_upgrade10_psql[@]}" -f - < "$db_test_app_migration"
+done
+"${db_test_upgrade10_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-10-fixture.sql"
+"${db_test_upgrade10_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
+"${db_test_upgrade10_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-10.sql"
+
+# Upgrading a live schema-11 project: migrations 0001–0011, an account read by a password session and an oversized push key, then today's setup.sql.
+"${db_test_psql[@]}" -c "CREATE DATABASE app_upgrade11_test"
+db_test_upgrade11_psql=("${db_test_psql[@]:0:${#db_test_psql[@]}-1}" app_upgrade11_test)
+"${db_test_upgrade11_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/bootstrap.sql"
+for db_test_app_migration in "$db_test_repo"/supabase-app/migrations/000[1-9]_*.sql "$db_test_repo"/supabase-app/migrations/001[01]_*.sql; do
+  "${db_test_upgrade11_psql[@]}" -f - < "$db_test_app_migration"
+done
+"${db_test_upgrade11_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-11-fixture.sql"
+"${db_test_upgrade11_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
+"${db_test_upgrade11_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-11.sql"
 echo "Database security tests passed (disposable PostgreSQL cluster)."

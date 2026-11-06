@@ -94,8 +94,6 @@ BEGIN
     to_regprocedure('public.register_push_subscription(text,text,text,text)') IS NULL
     AND to_regprocedure('public.claim_session_reminders(text[])') IS NULL,
     'the pre-schema-9 overloads are gone');
-  PERFORM test_support.assert_true(
-    (SELECT max(version) FROM public.app_schema_version) = 11, 'schema version 11 recorded');
   -- Schema 6: profiles are private by default, and organizers cannot publish them.
   PERFORM test_support.assert_true(
     (SELECT column_default FROM information_schema.columns
@@ -130,6 +128,10 @@ BEGIN
   END LOOP;
 END;
 $$;
+-- The current schema version: scripts/test-db-security.sh sets :app_version from the highest
+-- migration, which scripts/__tests__/app-setup-sql.test.ts ties to EXPECTED_APP_SCHEMA_VERSION.
+SELECT test_support.assert_true(
+  (SELECT max(version) FROM public.app_schema_version) = :app_version, 'the current schema version is recorded');
 
 -- Service role (the app server): seeds one published and one scheduled announcement.
 SET ROLE service_role;
@@ -731,6 +733,79 @@ END;
 $$;
 RESET ROLE;
 DELETE FROM auth.users WHERE id = 'a0000000-0000-4000-8000-000000000011';
+
+-- ── Attendee rows refuse password sessions (schema 12) ───────────────────────
+-- An attendee account whose address someone pre-registered with a password: the
+-- attendee signs in with a code (amr otp); the attacker's password session for the
+-- SAME user must see and change nothing.
+SELECT test_support.assert_true(
+  (SELECT NOT prosecdef AND proconfig @> ARRAY['search_path=public, pg_temp'] FROM pg_proc
+   WHERE oid = 'public.is_trusted_attendee_session()'::regprocedure)
+  AND NOT has_function_privilege('anon', 'public.is_trusted_attendee_session()', 'EXECUTE')
+  AND has_function_privilege('authenticated', 'public.is_trusted_attendee_session()', 'EXECUTE'),
+  'is_trusted_attendee_session is a pinned invoker function for signed-in callers');
+INSERT INTO auth.users (id, email, email_confirmed_at, is_anonymous) VALUES
+  ('a0000000-0000-4000-8000-000000000012', 'victim@fest.test', now(), false);
+SET ROLE authenticated;
+-- The attendee's own code session: full use of their rows.
+SELECT test_support.act('a0000000-0000-4000-8000-000000000012', false);
+SELECT test_support.assert_true(public.is_trusted_attendee_session(), 'an emailed-code session is trusted');
+INSERT INTO public.bookmarks (session_id) VALUES ('sec-12/s-1');
+SELECT public.register_push_subscription('https://fcm.googleapis.com/fcm/send/victim', 'p', 'x', 'victim-phone', null);
+SELECT test_support.assert_true(
+  (SELECT count(*) = 1 FROM public.bookmarks) AND (SELECT count(*) = 1 FROM public.push_subscriptions),
+  'the code session reads its own bookmarks and devices');
+-- The same user with a PASSWORD session (the pre-registration): nothing.
+SELECT test_support.act_amr('a0000000-0000-4000-8000-000000000012', false, '[{"method":"password","timestamp":1793571371}]');
+SELECT test_support.assert_true(NOT public.is_trusted_attendee_session(), 'a password session is not trusted');
+SELECT test_support.assert_true(
+  (SELECT count(*) = 0 FROM public.bookmarks) AND (SELECT count(*) = 0 FROM public.push_subscriptions),
+  'a password session reads none of the account''s bookmarks or devices');
+SELECT test_support.assert_denied($q$INSERT INTO public.bookmarks (session_id) VALUES ('sec-12/forged')$q$);
+SELECT test_support.assert_denied($q$INSERT INTO public.push_subscriptions (endpoint, p256dh, auth) VALUES ('https://fcm.googleapis.com/fcm/send/attacker', 'p', 'x')$q$);
+SELECT test_support.assert_denied($q$SELECT public.register_push_subscription('https://fcm.googleapis.com/fcm/send/attacker', 'p', 'x', null, null)$q$);
+-- Re-claiming the victim's device by its endpoint is refused too.
+SELECT test_support.assert_denied($q$SELECT public.register_push_subscription('https://fcm.googleapis.com/fcm/send/victim', 'p', 'x', null, null)$q$);
+DELETE FROM public.bookmarks;
+DELETE FROM public.push_subscriptions;
+UPDATE public.push_subscriptions SET failed_count = 7;
+-- Neither a session without an amr claim, nor a password+totp one.
+SELECT test_support.act_amr('a0000000-0000-4000-8000-000000000012', false, NULL);
+SELECT test_support.assert_true((SELECT count(*) = 0 FROM public.bookmarks), 'a session without amr reads nothing');
+SELECT test_support.act_amr('a0000000-0000-4000-8000-000000000012', false, '[{"method":"totp","timestamp":2},{"method":"password","timestamp":1}]');
+SELECT test_support.assert_true((SELECT count(*) = 0 FROM public.push_subscriptions), 'password + totp reads nothing');
+RESET ROLE;
+SELECT test_support.assert_true(
+  (SELECT count(*) = 1 FROM public.bookmarks WHERE user_id = 'a0000000-0000-4000-8000-000000000012')
+  AND (SELECT user_id = 'a0000000-0000-4000-8000-000000000012' AND failed_count = 0 AND user_agent = 'victim-phone'
+       FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/victim')
+  AND NOT EXISTS (SELECT 1 FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/attacker'),
+  'the password session''s deletes, update and registrations changed nothing');
+-- Anonymous attendees (no email, nothing to pre-register) keep working.
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000001', true);
+SELECT test_support.assert_true(public.is_trusted_attendee_session(), 'an anonymous session is trusted');
+INSERT INTO public.bookmarks (session_id) VALUES ('sec-12/anon');
+DELETE FROM public.bookmarks WHERE session_id = 'sec-12/anon';
+-- Bounded push keys (the app server reads subscriptions a page at a time under a size cap).
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.register_push_subscription('https://fcm.googleapis.com/fcm/send/long-key', repeat('p', 101), 'x', null, null);
+    RAISE EXCEPTION 'a p256dh longer than 100 characters was accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO public.push_subscriptions (endpoint, p256dh, auth) VALUES ('https://fcm.googleapis.com/fcm/send/long-auth', 'p', repeat('a', 33));
+    RAISE EXCEPTION 'an auth secret longer than 32 characters was accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+END;
+$$;
+SELECT public.register_push_subscription('https://fcm.googleapis.com/fcm/send/real-sized', 'B' || repeat('A', 86), repeat('a', 22), null, null);
+DELETE FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/real-sized';
+RESET ROLE;
+DELETE FROM auth.users WHERE id = 'a0000000-0000-4000-8000-000000000012';
 
 -- Re-running the setup is safe (idempotent) — exercised by the runner applying it twice.
 SELECT 'app schema RLS tests passed';

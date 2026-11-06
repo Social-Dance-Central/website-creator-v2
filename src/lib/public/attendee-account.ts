@@ -11,20 +11,34 @@
  * app-backend-email.ts): on an iPhone, an app on the home screen keeps its storage
  * apart from Safari, so a link from Mail signs Safari in, not the installed app;
  * the code works anywhere. The link lands on `<app>/#sdc-login=<token hash>`
- * (`readLoginLinkToken`) and is verified by this page's script, so a mail scanner
- * that merely opens it does not spend it.
+ * (`readLoginLinkToken`) and is NEVER verified on page load (SEC-APP-1): a link
+ * someone else sent would otherwise sign this phone into their account (login
+ * CSRF), and a mail scanner that runs the page would spend the one-time token (and
+ * the code with it). The account sheet asks first, and `verifyLink` only runs on
+ * that tap. `requestCode` leaves a pending-request marker (`{email, at}`, valid
+ * {@link PENDING_SIGN_IN_MAX_AGE_MS}) so the sheet can say "Sign in as <email>?"
+ * for a sign-in THIS app asked for, warn when it did not (another device, the
+ * organizer screens of the same project), and `verifyLink` refuses — and revokes —
+ * a link that signs in another address than the one asked for. A device signed in
+ * to one account never switches silently: the sheet asks, signs out (clearing the
+ * device) and only then verifies.
  *
  * A sign-in hands the account's session to the page's ONE attendee client
  * (`replaceSession`), so every existing call — push registration, bookmark sync —
  * now acts as the account: the push subscription is re-registered to it (the
  * endpoint moves from the device's anonymous identity) and the device's bookmarks
  * merge into the account's. Signing out forgets this device's session (GoTrue
- * `scope=local`: the account's other devices stay signed in) AND its bookmarks
- * (shared phones, owner decision); the next call is a new anonymous attendee, so
- * the device keeps receiving announcements. The account is remembered per festival
+ * `scope=local`: the account's other devices stay signed in), its bookmarks and the
+ * reminders it already showed (shared phones, owner decision), and moves the
+ * device's push subscription off the account AT ONCE: it is registered to the new
+ * anonymous attendee, or — when that is not possible (no anonymous sign-in on the
+ * venue wifi) — deleted with the account's token, never left on the account
+ * (SEC-APP-6). The device keeps its browser subscription, so it keeps receiving
+ * announcements once registered again. The account is remembered per festival
  * project (`sdc-attendee-account:<host>`) and only counts while the attendee
  * client's session is still that user: a refresh GoTrue refuses (account deleted,
- * signed out everywhere) turns it back into an anonymous device.
+ * signed out everywhere) turns it back into an anonymous device; another tab's
+ * sign-in or sign-out is followed through the attendee client's cross-tab session.
  * Plain fetch with the PUBLIC anon key; no SDK. Export-safe.
  */
 import {
@@ -33,9 +47,18 @@ import {
   sharedAttendeeApi,
   type AttendeeApi,
   type AttendeeSession,
+  type PushSubscriptionInput,
 } from "./attendee-api";
-import { createBackendCall, parseTokenAnswer, type AppBackendPublic, type BackendDeps } from "./app-backend-client";
+import {
+  createBackendCall,
+  isTokenFresh,
+  parseTokenAnswer,
+  refreshTokenRequest,
+  type AppBackendPublic,
+  type BackendDeps,
+} from "./app-backend-client";
 import { clearDeviceBookmarks } from "./bookmark-sync";
+import { remindersShownKey } from "./in-app-reminders";
 import { browserStorage, readStorageString, removeStorageItem, writeStorageString } from "../storage";
 
 /** The signed-in attendee account. */
@@ -52,6 +75,9 @@ export const DISPLAY_NAME_MAX = 60;
 /** The fragment a sign-in link lands on: `#sdc-login=<token hash>`. */
 export const LOGIN_LINK_PARAM = "sdc-login";
 
+/** How long a code request of this app counts as "this device asked" (GoTrue's default code lifetime). */
+export const PENDING_SIGN_IN_MAX_AGE_MS = 60 * 60 * 1000;
+
 /** GoTrue sign-out of this device's session only (the account's other devices stay signed in). */
 const LOGOUT_PATH = "/auth/v1/logout?scope=local";
 
@@ -59,7 +85,15 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TOKEN_HASH_RE = /^[A-Za-z0-9_-]{16,200}$/;
 
 /** Why an account call failed, as a stable id the UI translates. */
-export type AccountErrorReason = "bad_email" | "code_wrong" | "link_expired" | "rate_limited" | "network" | "bad_name" | "failed";
+export type AccountErrorReason =
+  | "bad_email"
+  | "code_wrong"
+  | "link_expired"
+  | "link_other_account"
+  | "rate_limited"
+  | "network"
+  | "bad_name"
+  | "failed";
 
 export class AccountApiError extends Error {
   readonly reason: AccountErrorReason;
@@ -77,6 +111,11 @@ export function attendeeAccountKey(backend: AppBackendPublic): string {
   return attendeeSessionKey(backend).replace("sdc-attendee-session:", "sdc-attendee-account:");
 }
 
+/** Where this app remembers the sign-in it asked a code for (`requestCode`). */
+export function pendingSignInKey(backend: AppBackendPublic): string {
+  return attendeeSessionKey(backend).replace("sdc-attendee-session:", "sdc-attendee-sign-in:");
+}
+
 /** A display name as stored: control characters dropped, spaces collapsed, at most DISPLAY_NAME_MAX. */
 export function normalizeDisplayName(value: string): string {
   // eslint-disable-next-line no-control-regex -- strips control characters on purpose
@@ -90,9 +129,11 @@ export function readLoginLinkToken(hash: string): string | null {
   return token && TOKEN_HASH_RE.test(token) ? token : null;
 }
 
-function loadAccount(key: string): AttendeeAccount | null {
+type AccountStorage = Pick<Storage, "length" | "key" | "getItem" | "setItem" | "removeItem">;
+
+function loadAccount(key: string, storage: AccountStorage | null): AttendeeAccount | null {
   try {
-    const raw = readStorageString(key);
+    const raw = readStorageString(key, storage);
     const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
     if (!parsed || typeof parsed.userId !== "string" || typeof parsed.email !== "string") return null;
     return { userId: parsed.userId, email: parsed.email, displayName: typeof parsed.displayName === "string" ? parsed.displayName : "" };
@@ -114,36 +155,88 @@ function errorFrom(status: number, body: unknown, fallback: AccountErrorReason):
   return new AccountApiError(reason, status, message ?? "Something went wrong. Try again.");
 }
 
+/** base64url without padding (a VAPID key as push_subscriptions.push_public_key stores it). */
+function base64Url(buffer: ArrayBuffer): string {
+  let binary = "";
+  for (const byte of new Uint8Array(buffer)) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/** This browser's push subscription, as the attendee client registers it (null when there is none). */
+async function browserPushSubscription(): Promise<PushSubscriptionInput | null> {
+  if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return null;
+  const registration = await navigator.serviceWorker.getRegistration();
+  const subscription = await registration?.pushManager.getSubscription();
+  if (!subscription) return null;
+  const json = subscription.toJSON();
+  if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) return null;
+  const key = subscription.options.applicationServerKey;
+  return { endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth }, pushPublicKey: key ? base64Url(key) : undefined };
+}
+
 interface Deps extends BackendDeps {
   /** The page the sign-in link returns to (default: this app's home). */
   redirectTo?: string;
+  /** Device storage (default localStorage). */
+  storage?: AccountStorage | null;
+  /** This browser's push subscription (default: the service worker's); moved off the account on sign-out. */
+  pushSubscription?: () => Promise<PushSubscriptionInput | null>;
+  /** Where other tabs' `storage` events arrive (default `window`; null = none). */
+  storageEvents?: Pick<Window, "addEventListener"> | null;
+}
+
+/** The sign-in this app asked a code for, while recent (see PENDING_SIGN_IN_MAX_AGE_MS). */
+export interface PendingSignIn {
+  email: string;
+  /** Epoch ms of the request. */
+  at: number;
 }
 
 /**
  * Account client for one app backend, on top of the page's attendee client. Listeners
- * (`onChange`) hear every sign-in, sign-out and name change.
+ * (`onChange`) hear every sign-in, sign-out and name change, this tab's or another's.
  */
 export function createAccountApi(backend: AppBackendPublic, attendee: AttendeeApi, deps: Deps = {}) {
   const now = deps.now ?? (() => Date.now());
+  const storage = deps.storage !== undefined ? deps.storage : browserStorage();
   const key = attendeeAccountKey(backend);
+  const pendingKey = pendingSignInKey(backend);
+  const pushSubscription = deps.pushSubscription ?? browserPushSubscription;
   const call = createBackendCall(backend, deps, () => new AccountApiError("network", 0, "No connection."));
   const listeners = new Set<() => void>();
-  let account = loadAccount(key);
+  let account = loadAccount(key, storage);
 
   const emit = () => {
     for (const listener of listeners) listener();
   };
   const setAccount = (next: AttendeeAccount | null) => {
     account = next;
-    if (next) writeStorageString(key, JSON.stringify(next));
-    else removeStorageItem(key);
+    if (next) writeStorageString(key, JSON.stringify(next), storage);
+    else removeStorageItem(key, storage);
     emit();
   };
 
-  // The attendee client moved on to another identity (a refused refresh started a new anonymous
-  // attendee, or another tab signed out): this device is no longer signed in.
+  // The attendee client moved on to another identity: a refused refresh started a new anonymous
+  // attendee, or ANOTHER TAB signed in or out (its session was adopted). Follow it.
   attendee.onSessionChange((next) => {
-    if (account && next?.userId !== account.userId) setAccount(null);
+    if (account && next?.userId === account.userId) return;
+    const stored = loadAccount(key, storage);
+    if (next && stored?.userId === next.userId && !isAnonymousSession(next)) {
+      account = stored;
+      emit();
+      return;
+    }
+    if (account) setAccount(null);
+  });
+  // Another tab changed the account's name.
+  const events = deps.storageEvents !== undefined ? deps.storageEvents : typeof window === "undefined" ? null : window;
+  events?.addEventListener("storage", (event: StorageEvent) => {
+    if (event.key !== key) return;
+    const stored = loadAccount(key, storage);
+    if (stored && stored.userId === attendee.session?.userId) {
+      account = stored;
+      emit();
+    }
   });
 
   /** The account, while the attendee client still acts as it. */
@@ -153,29 +246,94 @@ export function createAccountApi(backend: AppBackendPublic, attendee: AttendeeAp
     return account;
   };
 
-  const adopt = (body: unknown, fallbackEmail: string): AttendeeAccount => {
+  const pending = (): PendingSignIn | null => {
+    try {
+      const raw = readStorageString(pendingKey, storage);
+      const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
+      if (!parsed || typeof parsed.email !== "string" || typeof parsed.at !== "number") return null;
+      const age = now() - parsed.at;
+      return age >= 0 && age <= PENDING_SIGN_IN_MAX_AGE_MS ? { email: parsed.email, at: parsed.at } : null;
+    } catch {
+      return null;
+    }
+  };
+
+  /** The session of a verify answer, and the account it signs in (not adopted yet). */
+  const parseSignIn = (body: unknown, fallbackEmail: string): { next: AttendeeAccount; session: AttendeeSession } => {
     const answer = parseTokenAnswer(body, now);
     const id = answer?.user.id;
     if (!answer || typeof id !== "string") throw new AccountApiError("failed", 200, "The sign-in answer was incomplete.");
     const meta = (typeof answer.user.user_metadata === "object" && answer.user.user_metadata !== null ? answer.user.user_metadata : {}) as Record<string, unknown>;
-    const next: AttendeeAccount = {
-      userId: id,
-      email: typeof answer.user.email === "string" ? answer.user.email : fallbackEmail,
-      displayName: typeof meta.display_name === "string" ? normalizeDisplayName(meta.display_name) : "",
+    return {
+      next: {
+        userId: id,
+        email: typeof answer.user.email === "string" ? answer.user.email : fallbackEmail,
+        displayName: typeof meta.display_name === "string" ? normalizeDisplayName(meta.display_name) : "",
+      },
+      session: { accessToken: answer.accessToken, refreshToken: answer.refreshToken, expiresAt: answer.expiresAt, userId: id },
     };
-    const session: AttendeeSession = { accessToken: answer.accessToken, refreshToken: answer.refreshToken, expiresAt: answer.expiresAt, userId: id };
+  };
+
+  const adopt = ({ next, session }: { next: AttendeeAccount; session: AttendeeSession }): AttendeeAccount => {
     // The account first, so the session-change listener above sees a matching account.
     account = next;
-    writeStorageString(key, JSON.stringify(next));
+    writeStorageString(key, JSON.stringify(next), storage);
+    removeStorageItem(pendingKey, storage);
     attendee.replaceSession(session);
     emit();
     return next;
   };
 
-  const verify = async (payload: Record<string, string>, fallbackEmail: string, reason: "code_wrong" | "link_expired") => {
+  /** End a session on the project (GoTrue logout of that session only); failures are ignored. */
+  const revoke = (accessToken: string) =>
+    call(LOGOUT_PATH, { method: "POST", headers: { Authorization: "Bearer " + accessToken } }).then(() => undefined, () => undefined);
+
+  const verify = async (payload: Record<string, string>, fallbackEmail: string, reason: "code_wrong" | "link_expired", expectedEmail: string | null) => {
+    // Never a silent switch from one account to another: the sheet signs out first (SEC-APP-1).
+    const signedIn = current();
+    if (signedIn) throw new AccountApiError("failed", 409, "Sign out first.");
     const { status, body } = await call("/auth/v1/verify", { method: "POST", body: JSON.stringify({ type: "email", ...payload }) });
     if (status < 200 || status >= 300) throw errorFrom(status, body, reason);
-    return adopt(body, fallbackEmail);
+    const signIn = parseSignIn(body, fallbackEmail);
+    if (expectedEmail !== null && signIn.next.email.trim().toLowerCase() !== expectedEmail) {
+      // A link for another address than the one this app asked for: someone else's link. Not adopted, and ended.
+      await revoke(signIn.session.accessToken);
+      throw new AccountApiError("link_other_account", 200, "This link signs in another email address.");
+    }
+    return adopt(signIn);
+  };
+
+  /** A token the account can still use for a last call (renewed once when it is about to expire). */
+  const lastToken = async (session: AttendeeSession): Promise<string> => {
+    if (isTokenFresh(session.expiresAt, now)) return session.accessToken;
+    try {
+      const refresh = refreshTokenRequest(session.refreshToken);
+      const { status, body } = await call(refresh.path, refresh.init);
+      return (status === 200 ? parseTokenAnswer(body, now)?.accessToken : null) ?? session.accessToken;
+    } catch {
+      return session.accessToken;
+    }
+  };
+
+  /**
+   * Move this device's push subscription off the signed-out account (SEC-APP-6): register it to the
+   * new anonymous attendee, or delete it with the account's token. Returns the token for the logout.
+   */
+  const releasePush = async (accountSession: AttendeeSession): Promise<string> => {
+    const subscription = await pushSubscription().catch(() => null);
+    if (!subscription) return accountSession.accessToken;
+    try {
+      const as = await attendee.registerPushSubscription(subscription, typeof navigator === "undefined" ? undefined : navigator.userAgent);
+      if (as !== accountSession.userId) return accountSession.accessToken;
+    } catch {
+      /* no anonymous attendee now (sign-ups refused, offline): remove it from the account instead */
+    }
+    const token = await lastToken(accountSession);
+    await call("/rest/v1/push_subscriptions?endpoint=eq." + encodeURIComponent(subscription.endpoint), {
+      method: "DELETE",
+      headers: { Authorization: "Bearer " + token, Prefer: "return=minimal" },
+    }).catch(() => undefined);
+    return token;
   };
 
   return {
@@ -191,6 +349,11 @@ export function createAccountApi(backend: AppBackendPublic, attendee: AttendeeAp
       };
     },
 
+    /** The sign-in this app asked a code for in the last hour, or null (a link it did not ask for). */
+    pendingSignIn(): PendingSignIn | null {
+      return pending();
+    },
+
     /** Step 1: email a code and a link to `email` (creates the account the first time). */
     async requestCode(email: string): Promise<void> {
       const address = email.trim().toLowerCase();
@@ -199,6 +362,8 @@ export function createAccountApi(backend: AppBackendPublic, attendee: AttendeeAp
       const query = redirectTo ? "?redirect_to=" + encodeURIComponent(redirectTo) : "";
       const { status, body } = await call("/auth/v1/otp" + query, { method: "POST", body: JSON.stringify({ email: address, create_user: true }) });
       if (status < 200 || status >= 300) throw errorFrom(status, body, "failed");
+      // This device asked: the link may be accepted for this address (SEC-APP-1).
+      writeStorageString(pendingKey, JSON.stringify({ email: address, at: now() } satisfies PendingSignIn), storage);
     },
 
     /** Step 2a: the code from the email. */
@@ -206,13 +371,17 @@ export function createAccountApi(backend: AppBackendPublic, attendee: AttendeeAp
       const address = email.trim().toLowerCase();
       const token = code.replace(/\s+/g, "");
       if (!/^\d{6,10}$/.test(token)) throw new AccountApiError("code_wrong", 400, "Enter the code from the email.");
-      return verify({ email: address, token }, address, "code_wrong");
+      return verify({ email: address, token }, address, "code_wrong", null);
     },
 
-    /** Step 2b: the link from the email (`readLoginLinkToken`). */
-    async verifyLink(tokenHash: string): Promise<AttendeeAccount> {
+    /**
+     * Step 2b: the link from the email (`readLoginLinkToken`), ONLY after the attendee confirmed it
+     * (never on page load). With `expectedEmail` (the pending request's address) a link that signs in
+     * another address is refused and its session ended. Refused while an account is signed in.
+     */
+    async verifyLink(tokenHash: string, options: { expectedEmail?: string | null } = {}): Promise<AttendeeAccount> {
       if (!TOKEN_HASH_RE.test(tokenHash)) throw new AccountApiError("link_expired", 400, "This sign-in link is not valid.");
-      return verify({ token_hash: tokenHash }, "", "link_expired");
+      return verify({ token_hash: tokenHash }, "", "link_expired", options.expectedEmail?.trim().toLowerCase() ?? null);
     },
 
     /** Save the account's display name (asked right after a new account signs in). */
@@ -244,17 +413,22 @@ export function createAccountApi(backend: AppBackendPublic, attendee: AttendeeAp
     },
 
     /**
-     * Sign THIS device out: its bookmarks are removed (a shared phone must not keep the schedule),
-     * and the next call is a new anonymous attendee, so the device still gets announcements.
+     * Sign THIS device out: its bookmarks and the reminders it showed are removed (a shared phone must
+     * not keep the schedule), at once and before anything else, so a sync still in flight finds the
+     * identity gone (it is pinned to it) and writes nothing back. The push subscription then leaves the
+     * account (see `releasePush`) and the session ends on the project. The next call is a new anonymous
+     * attendee, so the device still gets announcements.
      */
     async signOut(): Promise<void> {
       const session = attendee.session;
-      clearDeviceBookmarks(browserStorage());
+      const accountSession = session && !isAnonymousSession(session) ? session : null;
+      clearDeviceBookmarks(storage);
+      removeStorageItem(remindersShownKey(backend), storage);
       setAccount(null);
       attendee.replaceSession(null);
-      if (session && !isAnonymousSession(session)) {
-        await call(LOGOUT_PATH, { method: "POST", headers: { Authorization: "Bearer " + session.accessToken } }).catch(() => undefined);
-      }
+      if (!accountSession) return;
+      const token = await releasePush(accountSession);
+      await revoke(token);
     },
   };
 }

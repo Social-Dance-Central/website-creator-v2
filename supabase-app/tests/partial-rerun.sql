@@ -16,5 +16,11 @@ SELECT test_support.assert_true(
   AND to_regprocedure('public.claim_session_reminders(text[],integer)') IS NOT NULL,
   'a failed re-run left the pre-schema-9 overloads behind');
 SELECT test_support.assert_true(
-  (SELECT max(version) FROM public.app_schema_version) = 11, 'schema version unchanged by the failed re-run');
+  (SELECT max(version) FROM public.app_schema_version) = :app_version, 'schema version unchanged by the failed re-run');
+-- 0001 re-created the attendee policies without schema 12's session check: rolled back too.
+SELECT test_support.assert_true(
+  (SELECT count(*) = 7 FROM pg_policies
+   WHERE schemaname = 'public' AND tablename IN ('bookmarks', 'push_subscriptions')
+     AND coalesce(qual, with_check) LIKE '%is_trusted_attendee_session%'),
+  'a failed re-run left an attendee policy without the trusted-session check');
 SELECT 'app schema failed re-run tests passed';

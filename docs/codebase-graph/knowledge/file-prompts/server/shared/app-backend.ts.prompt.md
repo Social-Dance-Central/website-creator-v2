@@ -6,7 +6,7 @@
   "path": "server/shared/app-backend.ts",
   "purpose": "Pure, browser-safe rules for a festival's app backend: Supabase URL guard, key classification, the one VAPID key check, schema version/tables, bakeable public config.",
   "confidence": "verified",
-  "reviewed_hash": "2eb6b3d42223",
+  "reviewed_hash": "2b434ee78cc0",
   "symbols": {
     "APP_BACKEND_TABLES": {
       "purpose": "Every table supabase-app creates; the health check requires RLS on each.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/app-backend.ts" language="ts" blast_radius="high" current_hash="2eb6b3d42223" review_status="verified">
+<file_context path="server/shared/app-backend.ts" language="ts" blast_radius="high" current_hash="2b434ee78cc0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -128,6 +128,7 @@ The editor stores only the PUBLIC half of a festival's Supabase connection on th
 <!-- AUTO:BEGIN test-files -->
 - scripts/__tests__/app-setup-sql.test.ts
 - server/shared/__tests__/app-backend.test.ts
+- server/worker/services/__tests__/app-plugins-export.characterization.test.ts
 - server/worker/templates/__tests__/app-backend-health.test.ts
 - server/worker/templates/__tests__/express-server.runtime.test.ts
 - server/worker/templates/__tests__/server-js-snapshot.test.ts

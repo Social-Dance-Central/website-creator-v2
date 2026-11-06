@@ -5,10 +5,13 @@ import {
   attendeeAccountKey,
   createAccountApi,
   normalizeDisplayName,
+  PENDING_SIGN_IN_MAX_AGE_MS,
+  pendingSignInKey,
   readLoginLinkToken,
   sharedAccountApi,
 } from "../attendee-account";
 import { BOOKMARKS_REPLACED_EVENT } from "../bookmark-sync";
+import { remindersShownKey } from "../in-app-reminders";
 
 const backend = { url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "sb_publishable_anon" };
 const href = (input: string | URL | Request): string => (typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url);
@@ -33,12 +36,13 @@ function memoryStorage() {
 interface Call { url: string; init?: RequestInit }
 
 /** A festival project: anonymous sign-up, code/link verify, user update, logout, subscription count. */
-function project(overrides: Partial<Record<"otp" | "verify" | "user", () => Response>> = {}) {
+function project(overrides: Partial<Record<"otp" | "verify" | "user" | "signup" | "register", () => Response>> = {}) {
   const calls: Call[] = [];
   const fetchFn = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
     const url = href(input);
     calls.push({ url, init });
-    if (url.endsWith("/auth/v1/signup")) return json({ access_token: ANON, refresh_token: "ar", expires_in: 3600, user: { id: "anon-1" } });
+    if (url.endsWith("/auth/v1/signup")) return overrides.signup?.() ?? json({ access_token: ANON, refresh_token: "ar", expires_in: 3600, user: { id: "anon-1" } });
+    if (url.includes("/rest/v1/rpc/register_push_subscription")) return overrides.register?.() ?? new Response(null, { status: 204 });
     if (url.includes("/auth/v1/otp")) return overrides.otp?.() ?? json({});
     if (url.endsWith("/auth/v1/verify")) {
       return overrides.verify?.() ?? json({ access_token: ACCOUNT, refresh_token: "cr", expires_in: 3600, user: { id: "acc-1", email: "dancer@fest.test", user_metadata: {} } });
@@ -51,11 +55,11 @@ function project(overrides: Partial<Record<"otp" | "verify" | "user", () => Resp
   return { calls, fetchFn };
 }
 
-function setup(overrides?: Parameters<typeof project>[0]) {
+function setup(overrides?: Parameters<typeof project>[0], accountDeps: Partial<Parameters<typeof createAccountApi>[2]> = {}) {
   const { calls, fetchFn } = project(overrides);
   const storage = memoryStorage();
   const attendee = createAttendeeApi(backend, { fetch: fetchFn, storage, now: () => 1_000_000 });
-  const account = createAccountApi(backend, attendee, { fetch: fetchFn, now: () => 1_000_000, redirectTo: "https://app.fest.test/" });
+  const account = createAccountApi(backend, attendee, { fetch: fetchFn, now: () => 1_000_000, redirectTo: "https://app.fest.test/", ...accountDeps });
   const path = (c: Call) => c.url.replace(backend.url, "");
   return { calls, fetchFn, storage, attendee, account, path };
 }
@@ -186,6 +190,114 @@ describe("attendee accounts", () => {
     first.storage.setItem(attendeeSessionKey(backend), JSON.stringify({ accessToken: ANON, refreshToken: "r", expiresAt: 1, userId: "acc-1" }));
     const anon = createAccountApi(backend, createAttendeeApi(backend, { fetch: first.fetchFn, storage: first.storage }), { fetch: first.fetchFn });
     expect(anon.account).toBeNull();
+  });
+
+  describe("sign-in links (SEC-APP-1)", () => {
+    const TOKEN = "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6";
+
+    it("remembers the sign-in this app asked for, for an hour", async () => {
+      let clock = 1_000_000;
+      const { fetchFn } = project();
+      const attendee = createAttendeeApi(backend, { fetch: fetchFn, storage: memoryStorage(), now: () => clock });
+      const account = createAccountApi(backend, attendee, { fetch: fetchFn, now: () => clock, redirectTo: "https://app.fest.test/" });
+      expect(account.pendingSignIn()).toBeNull();
+      await account.requestCode(" Dancer@Fest.test ");
+      expect(account.pendingSignIn()).toEqual({ email: "dancer@fest.test", at: 1_000_000 });
+      expect(localStorage.getItem(pendingSignInKey(backend))).toContain("dancer@fest.test");
+      clock += PENDING_SIGN_IN_MAX_AGE_MS + 1;
+      expect(account.pendingSignIn()).toBeNull();
+    });
+
+    it("does not remember a request the project refused", async () => {
+      const { account } = setup({ otp: () => json({ error_code: "over_email_send_rate_limit" }, 429) });
+      await expect(account.requestCode("dancer@fest.test")).rejects.toMatchObject({ reason: "rate_limited" });
+      expect(account.pendingSignIn()).toBeNull();
+    });
+
+    it("signs in with the link this app asked for, and forgets the request", async () => {
+      const { account } = setup();
+      await account.requestCode("dancer@fest.test");
+      await account.verifyLink(TOKEN, { expectedEmail: "Dancer@fest.test" });
+      expect(account.account?.email).toBe("dancer@fest.test");
+      expect(account.pendingSignIn()).toBeNull();
+    });
+
+    it("refuses — and ends — a link that signs in another address than the one asked for (someone else's link)", async () => {
+      const ATTACKER = jwt({ sub: "acc-x", is_anonymous: false });
+      const { calls, account, attendee, path } = setup({
+        verify: () => json({ access_token: ATTACKER, refresh_token: "xr", expires_in: 3600, user: { id: "acc-x", email: "attacker@evil.test" } }),
+      });
+      await attendee.ensureSession();
+      await account.requestCode("dancer@fest.test");
+      await expect(account.verifyLink(TOKEN, { expectedEmail: "dancer@fest.test" })).rejects.toMatchObject({ reason: "link_other_account" });
+      expect(account.account).toBeNull();
+      // The device stays the anonymous attendee it was: nothing merges into the attacker's account.
+      expect(attendee.session?.userId).toBe("anon-1");
+      const logout = calls.find((c) => path(c).startsWith("/auth/v1/logout"));
+      expect((logout?.init?.headers as Record<string, string>).Authorization).toBe("Bearer " + ATTACKER);
+    });
+
+    it("never switches from a signed-in account silently: it refuses before spending the token", async () => {
+      const { calls, account, path } = setup();
+      await account.verifyCode("dancer@fest.test", "123456");
+      const before = calls.length;
+      await expect(account.verifyLink(TOKEN)).rejects.toMatchObject({ reason: "failed", status: 409 });
+      expect(calls.slice(before).filter((c) => path(c) === "/auth/v1/verify")).toHaveLength(0);
+      expect(account.account?.userId).toBe("acc-1");
+    });
+  });
+
+  describe("sign-out moves the push subscription off the account at once (SEC-APP-6)", () => {
+    const SUB = { endpoint: "https://fcm.googleapis.com/fcm/send/dev", keys: { p256dh: "p", auth: "a" }, pushPublicKey: "B" + "A".repeat(86) };
+
+    it("re-registers it to the new anonymous attendee, and clears the reminders this phone showed", async () => {
+      const { calls, account, attendee, path } = setup(undefined, { pushSubscription: async () => SUB });
+      await account.verifyCode("dancer@fest.test", "123456");
+      localStorage.setItem(remindersShownKey(backend), JSON.stringify({ "sec/s1": 1 }));
+      const before = calls.length;
+      await account.signOut();
+      const after = calls.slice(before).map((c) => `${c.init?.method ?? "GET"} ${path(c).split("?")[0] ?? ""} ${(c.init?.headers as Record<string, string> | undefined)?.Authorization ?? "-"}`);
+      expect(after).toEqual([
+        "POST /auth/v1/signup -",
+        `POST /rest/v1/rpc/register_push_subscription Bearer ${ANON}`,
+        `POST /auth/v1/logout Bearer ${ACCOUNT}`,
+      ]);
+      expect(JSON.parse(calls[before + 1]?.init?.body as string)).toMatchObject({ p_endpoint: SUB.endpoint, p_push_public_key: SUB.pushPublicKey });
+      expect(attendee.session?.userId).toBe("anon-1");
+      expect(localStorage.getItem(remindersShownKey(backend))).toBeNull();
+    });
+
+    it("deletes it with the account's token when no anonymous attendee can be made (venue wifi limit)", async () => {
+      const { calls, account, path } = setup({ signup: () => json({ error_code: "over_request_rate_limit" }, 429) }, { pushSubscription: async () => SUB });
+      await account.verifyCode("dancer@fest.test", "123456");
+      const before = calls.length;
+      await account.signOut();
+      const after = calls.slice(before).map((c) => `${c.init?.method ?? "GET"} ${path(c)} ${(c.init?.headers as Record<string, string> | undefined)?.Authorization ?? "-"}`);
+      expect(after).toEqual([
+        "POST /auth/v1/signup -",
+        `DELETE /rest/v1/push_subscriptions?endpoint=eq.${encodeURIComponent(SUB.endpoint)} Bearer ${ACCOUNT}`,
+        `POST /auth/v1/logout?scope=local Bearer ${ACCOUNT}`,
+      ]);
+      expect(account.account).toBeNull();
+    });
+
+    it("does nothing with push when the device has no subscription", async () => {
+      const { calls, account, path } = setup(undefined, { pushSubscription: async () => null });
+      await account.verifyCode("dancer@fest.test", "123456");
+      const before = calls.length;
+      await account.signOut();
+      expect(calls.slice(before).map((c) => path(c))).toEqual(["/auth/v1/logout?scope=local"]);
+    });
+  });
+
+  it("follows another tab's sign-in (the stored account of the session the attendee client adopted)", () => {
+    const { attendee, account } = setup();
+    const changes = vi.fn();
+    account.onChange(changes);
+    localStorage.setItem(attendeeAccountKey(backend), JSON.stringify({ userId: "acc-1", email: "dancer@fest.test", displayName: "Ana" }));
+    attendee.replaceSession({ accessToken: ACCOUNT, refreshToken: "cr", expiresAt: 9_999_999_999, userId: "acc-1" });
+    expect(account.account).toEqual({ userId: "acc-1", email: "dancer@fest.test", displayName: "Ana" });
+    expect(changes).toHaveBeenCalled();
   });
 
   it("shares one client per project on the page", () => {
