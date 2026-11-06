@@ -110,6 +110,10 @@ describe("layoutStory", () => {
     ]);
   });
 
+  it("does not repeat a single day above its own heading", () => {
+    expect(texts(["ws"])).toEqual(["BCR 2026", "ANA'S SCHEDULE", "SATURDAY", "10:00", "11:00", "FOOTWORK", "Ana & Leo", "Prague"]);
+  });
+
   it("centres a short list vertically, clear of the bands Instagram covers", () => {
     const layout = layoutStory(input(["ws"]), measure);
     const title = layout.ops.find((op) => op.kind === "text" && op.text === "ANA'S SCHEDULE");
