@@ -11,7 +11,6 @@ import {
   blockTime,
   groupBlocks,
   groupRows,
-  ROW_STAGGER_MAX_MINUTES,
   rowIsSynchronized,
   rowOverlapMinutes,
   rowRiseMinutes,
@@ -178,7 +177,7 @@ describe("grid", () => {
     expect(rows[3]!.items.map((s) => rowEndGapMinutes(rows[3]!, s))).toEqual([15, 0]);
   });
 
-  it("with a stagger limit, a session starting ≤30 min into a running row joins it, offset by the gap", () => {
+  it("a session starting ≤30 min into a running row joins it, offset by the gap", () => {
     const staggered = toSchedule({
       ...base,
       sessions: [
@@ -203,9 +202,7 @@ describe("grid", () => {
       ],
     });
     const list = sessionsForDay(staggered.sessions, "sat");
-    expect(groupRows(list, staggered.rooms).map((r) => r.items.map((s) => s.id)))
-      .toEqual([["a"], ["b"], ["c"], ["c2"], ["late"], ["near"], ["x"], ["y"], ["z"], ["p"], ["q"], ["open"], ["soon"]]);
-    const rows = groupRows(list, staggered.rooms, { staggerMinutes: ROW_STAGGER_MAX_MINUTES });
+    const rows = groupRows(list, staggered.rooms);
     expect(rows.map((r) => r.items.map((s) => s.id)))
       .toEqual([["a", "b", "c"], ["c2"], ["late", "near"], ["x", "y"], ["z"], ["p"], ["q"], ["open"], ["soon"]]);
     expect(rows[0]!.start).toBe("10:00");
@@ -235,7 +232,7 @@ describe("grid", () => {
         session({ id: "q", start: "23:15", end: "23:45", roomId: "r3" }),
       ],
     });
-    const rows = groupRows(sessionsForDay(bb.sessions, "sat"), bb.rooms, { staggerMinutes: ROW_STAGGER_MAX_MINUTES });
+    const rows = groupRows(sessionsForDay(bb.sessions, "sat"), bb.rooms);
     expect(rows.map((r) => r.items.map((s) => s.id))).toEqual([["boost", "dance"], ["move", "touch"], ["rumble"], ["x", "y"], ["p", "q"]]);
     const blocks = groupBlocks(rows);
     expect(blocks.map((b) => b.map((r) => r.start))).toEqual([["18:00", "19:15"], ["21:00"], ["22:30"], ["23:15"]]);
@@ -255,7 +252,7 @@ describe("grid", () => {
       session({ id: "c", start: "19:15", end: "20:45", roomId: "r2" }),
       session({ id: "d", start: "19:45", end: "20:45", roomId: "r1" }),
     ] });
-    const tightRows = groupRows(sessionsForDay(tight.sessions, "sat"), tight.rooms, { staggerMinutes: ROW_STAGGER_MAX_MINUTES });
+    const tightRows = groupRows(sessionsForDay(tight.sessions, "sat"), tight.rooms);
     expect(rowRiseMinutes(tightRows[0]!, tightRows[1]!, tight.rooms)).toBe(0);
     // No overlap → no rise.
     expect(rowRiseMinutes(rows[1]!, rows[2]!, bb.rooms)).toBe(0);
@@ -288,7 +285,7 @@ describe("an end after the 06:00 rollover reads as the same night (ARCH-SCHED-8)
         session({ id: "later", start: "02:20", end: "03:30", roomId: "r3" }),
       ],
     });
-    const [row] = groupRows(sessionsForDay(night.sessions, "sat"), night.rooms, { staggerMinutes: ROW_STAGGER_MAX_MINUTES });
+    const [row] = groupRows(sessionsForDay(night.sessions, "sat"), night.rooms);
     expect(row!.items.map((s) => s.id)).toEqual(["party", "short", "later"]);
     const gap = (id: string) => rowEndGapMinutes(row!, row!.items.find((s) => s.id === id)!);
     expect([gap("party"), gap("short")]).toEqual([0, 240]);

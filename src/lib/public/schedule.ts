@@ -393,15 +393,6 @@ export const ROW_STAGGER_MAX_MINUTES = 30;
  */
 export const ROW_END_GAP_MAX_MINUTES = 60;
 
-export interface GroupRowsOptions {
-  /**
-   * Also merge a session into the previous row when it starts at most this
-   * many minutes after the row and every session in the row is still running
-   * (known `end` after its start). 0 (default) = only exact same-start sessions.
-   */
-  staggerMinutes?: number;
-}
-
 /** Minutes from the row's start to a session's start (0 when equal, earlier, or unknown). */
 export function rowOffsetMinutes(row: ScheduleRow, session: PublicScheduleSession): number {
   const rowStart = sortMinutes(row.start);
@@ -440,14 +431,14 @@ function staggersInto(row: ScheduleRow, session: PublicScheduleSession, limit: n
 /**
  * Group consecutive sessions into grid rows: sessions sharing a start time sit
  * side by side, an all-rooms session always gets its own row, and a room never
- * holds two cards in one row. With `staggerMinutes`, a session that starts up to
- * that much later while the row's sessions are still running joins the row too
- * (its card is drawn offset by {@link rowOffsetMinutes}).
+ * holds two cards in one row. A session that starts up to
+ * {@link ROW_STAGGER_MAX_MINUTES} later while the row's sessions are still running
+ * (known `end` after its start) joins the row too (its card is drawn offset by
+ * {@link rowOffsetMinutes}).
  */
 export function groupRows(
   sessions: readonly PublicScheduleSession[],
   rooms: readonly PublicScheduleRoom[],
-  { staggerMinutes = 0 }: GroupRowsOptions = {},
 ): ScheduleRow[] {
   const rows: ScheduleRow[] = [];
   for (const session of sessions) {
@@ -456,7 +447,7 @@ export function groupRows(
     const fits = last
       && session.roomId !== ALL_ROOMS
       && last.items.every((item) => item.roomId !== ALL_ROOMS)
-      && (last.start === start || (staggerMinutes > 0 && staggersInto(last, session, staggerMinutes)))
+      && (last.start === start || staggersInto(last, session, ROW_STAGGER_MAX_MINUTES))
       && !last.items.some((item) => roomColumn(item, rooms) === roomColumn(session, rooms));
     if (fits) last.items.push(session);
     else rows.push({ start, items: [session] });
