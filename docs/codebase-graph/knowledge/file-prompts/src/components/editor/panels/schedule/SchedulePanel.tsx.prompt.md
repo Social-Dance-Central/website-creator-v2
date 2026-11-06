@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/SchedulePanel.tsx",
   "purpose": "Editor Schedule tab (app mode): edit the page's Schedule section — sessions (master/detail), days, rooms, categories, teams with points (Teams & scores plugin only, with Publish scores), artist photos and display options (bookmarks switch only with the My schedule plugin).",
   "confidence": "verified",
-  "reviewed_hash": "781470ad983d",
+  "reviewed_hash": "3f99ad67eeca",
   "symbols": {
     "createSchedulePage": {
       "purpose": "Add a 'Schedule' page node with a free slug plus a schedule section (starter content) under it, and preview it.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="781470ad983d" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="3f99ad67eeca" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -108,7 +108,7 @@ The admin Instagram export group (per-day poster images) was removed on 2026-11-
 - The session list is shown in display order (sessionsForDay) but edits address sessions by id in the stored flat list.
 - createSchedulePage locates the new page node by its unique slug (addSection does not return ids).
 - Teams group: deleting a team unlinks (does not delete) its sessions (removeTeamPatch).
-- Teams are optional and generic (teams, houses, crews…); new teams take a neutral palette colour (nextPaletteColor), never an event's branding. Display group owns the `team_glow` switch.
+- Teams are optional and generic (teams, houses, crews…); new teams take a neutral palette colour (nextPaletteColor), never an event's branding. Team glow is always on (no switch).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

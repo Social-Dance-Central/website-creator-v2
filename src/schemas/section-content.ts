@@ -289,7 +289,7 @@ export const scheduleContentSchema = z.object({
   show_filters: z.boolean().optional(),
   /** "My schedule" bookmarks, stored on the visitor's device (default on). */
   enable_bookmarks: z.boolean().optional(),
-  /** Glowing team colours: halos on team cards and a pulsing emblem (default off). */
+  /** Legacy team glow switch, ignored: team halos and the pulsing emblem always show. */
   team_glow: z.boolean().optional(),
   /** Competition logo shown under the app-home scoreboard (Teams & scores plugin). */
   competition_logo: z.string().optional(),

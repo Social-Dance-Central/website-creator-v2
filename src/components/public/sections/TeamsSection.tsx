@@ -2,7 +2,7 @@
  * @file TeamsSection.tsx
  * @description Festival app: one card per team of the page's schedule — its
  * artwork, a pulsing emblem, wordmark logo (or name), tagline and, optionally,
- * the team's own sessions. Glow effects follow the schedule's team glow setting.
+ * the team's own sessions. Each card has a halo in the team colour.
  * Data comes from the Schedule section (`scheduleFromSections`). Export-safe.
  */
 import { teamColor, glow, neonGlowStyle } from "@/lib/public/festival-style";
@@ -40,7 +40,7 @@ export default function TeamsSection({ schedule, showSessions }: TeamsSectionPro
             key={team.id}
             data-team={team.id}
             className="relative overflow-hidden rounded-3xl border-2 shadow-card"
-            style={{ borderColor: color, boxShadow: schedule.teamGlow ? glow(color, 28, 25) : undefined }}
+            style={{ borderColor: color, boxShadow: glow(color, 28, 25) }}
           >
             {team.background && (
               <img
@@ -58,8 +58,8 @@ export default function TeamsSection({ schedule, showSessions }: TeamsSectionPro
                 <img
                   {...scheduleImage(team.emblem, "emblem")}
                   alt=""
-                  className={schedule.teamGlow ? "h-40 w-auto animate-neon-pulse" : "h-40 w-auto"}
-                  style={schedule.teamGlow ? neonGlowStyle(color) : undefined}
+                  className="h-40 w-auto animate-neon-pulse"
+                  style={neonGlowStyle(color)}
                 />
               )}
               {team.logo ? (

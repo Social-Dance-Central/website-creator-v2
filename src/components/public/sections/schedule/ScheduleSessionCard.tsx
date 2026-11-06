@@ -83,8 +83,6 @@ interface SessionCardProps {
   category: PublicScheduleCategory | undefined;
   level: PublicScheduleLevel | undefined;
   team: PublicScheduleTeam | undefined;
-  /** Halo in the team colour (schedule's team glow setting). */
-  teamGlow: boolean;
   compact: boolean;
   showTime: boolean;
   /** Room name shown on the card (rows size to their cards, so there is no room header). */
@@ -95,10 +93,10 @@ interface SessionCardProps {
   onOpen: () => void;
 }
 
-/** The bookmarked ring (original app: ring-2 ring-primary ring-offset-2), as a box-shadow so it composes with the team glow. */
+/** The bookmarked ring (original app: ring-2 ring-primary ring-offset-2), as a box-shadow so it composes with the team halo. */
 const BOOKMARK_RING = "0 0 0 2px var(--background), 0 0 0 4px var(--primary)";
 
-export function SessionCard({ session, photos, colour, category, level, team, teamGlow, compact, showTime, room, bookmarked, editing = false, onOpen }: SessionCardProps) {
+export function SessionCard({ session, photos, colour, category, level, team, compact, showTime, room, bookmarked, editing = false, onOpen }: SessionCardProps) {
   const lang = usePublicLanguageCode();
   const time = sessionTime(session);
   const heading = session.artists || session.title;
@@ -133,7 +131,7 @@ export function SessionCard({ session, photos, colour, category, level, team, te
         ...(team
           ? { borderColor: teamColor(team) }
           : { backgroundColor: colour }),
-        boxShadow: [bookmarked && BOOKMARK_RING, team && teamGlow && glow(teamColor(team), 16, 33)].filter(Boolean).join(", ") || undefined,
+        boxShadow: [bookmarked && BOOKMARK_RING, team && glow(teamColor(team), 16, 33)].filter(Boolean).join(", ") || undefined,
       }}
     >
       {team?.background && (

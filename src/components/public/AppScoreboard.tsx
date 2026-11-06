@@ -8,8 +8,8 @@
  * app the points update live from "Publish scores" (use-live-scores). The list stays in
  * rank order in the DOM (screen readers read 1st, 2nd, 3rd); only CSS `order`
  * moves the cards into podium positions. Renders nothing without teams. Reads
- * the theme CSS variables set by PageChrome; team glow follows the schedule's
- * glow setting. The optional competition logo (Schedule tab → Teams) sits
+ * the theme CSS variables set by PageChrome; each team card has a halo in its
+ * colour. The optional competition logo (Schedule tab → Teams) sits
  * under the cards and comes and goes with the scoreboard. Export-safe.
  */
 
@@ -41,12 +41,10 @@ const READABLE_SHADOW = "0 1px 3px rgb(0 0 0 / 0.7)";
 function TeamCard({
   team,
   rank,
-  glowOn,
   style,
 }: {
   team: PublicScheduleTeam;
   rank: number;
-  glowOn: boolean;
   style?: React.CSSProperties;
 }) {
   const lang = usePublicLanguageCode();
@@ -59,7 +57,7 @@ function TeamCard({
       style={{
         borderColor: color,
         backgroundColor: "var(--background)",
-        boxShadow: glowOn ? glow(color, 16, 30) : undefined,
+        boxShadow: glow(color, 16, 30),
         ...style,
       }}
     >
@@ -119,7 +117,6 @@ export function AppScoreboard({ schedule, logoFallbackAlt, className }: AppScore
             key={team.id}
             team={team}
             rank={index + 1}
-            glowOn={schedule.teamGlow}
             style={{ order: PODIUM_ORDER[index] }}
           />
         ))}
@@ -127,7 +124,7 @@ export function AppScoreboard({ schedule, logoFallbackAlt, className }: AppScore
       {rest.length > 0 && (
         <ol start={4} className="mt-5 grid grid-cols-3 gap-2">
           {rest.map((team, index) => (
-            <TeamCard key={team.id} team={team} rank={index + 4} glowOn={schedule.teamGlow} />
+            <TeamCard key={team.id} team={team} rank={index + 4} />
           ))}
         </ol>
       )}

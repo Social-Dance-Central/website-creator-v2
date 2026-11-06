@@ -119,8 +119,6 @@ export interface PublicSchedule {
   /** Level + category filter dropdowns above the grid. */
   showFilters: boolean;
   enableBookmarks: boolean;
-  /** Halos and pulsing emblems in team colours (opt-in look). */
-  teamGlow: boolean;
   /** Competition logo under the app-home scoreboard (Teams & scores). */
   competitionLogo?: string;
   competitionLogoAlt?: string;
@@ -140,7 +138,6 @@ export interface ScheduleContentInput {
   show_legend?: boolean;
   show_filters?: boolean;
   enable_bookmarks?: boolean;
-  team_glow?: boolean;
   competition_logo?: string;
   competition_logo_alt?: string;
 }
@@ -263,7 +260,6 @@ export function toSchedule(content: ScheduleContentInput, language?: string): Pu
     showLegend: content.show_legend !== false,
     showFilters: content.show_filters !== false,
     enableBookmarks: content.enable_bookmarks !== false,
-    teamGlow: content.team_glow === true,
     competitionLogo: nonEmpty(content.competition_logo),
     competitionLogoAlt: nonEmpty(content.competition_logo_alt),
   };
