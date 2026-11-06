@@ -6,7 +6,7 @@
   "path": "src/components/public/AppFooterLinksSheet.tsx",
   "purpose": "The sheet the compact app footer's folded links button opens: one 16px row per contact & social link, no visible heading, an AppDialog loaded lazily by AppFooter.",
   "confidence": "verified",
-  "reviewed_hash": "3653e4100b7a",
+  "reviewed_hash": "30baba5625c1",
   "symbols": {
     "AppFooterLinksSheet": {
       "purpose": "AppDialog (sheet placement) listing the footer's links with icon + human name; a link click or the close button closes it.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppFooterLinksSheet.tsx" language="tsx" blast_radius="medium" current_hash="3653e4100b7a" review_status="verified">
+<file_context path="src/components/public/AppFooterLinksSheet.tsx" language="tsx" blast_radius="medium" current_hash="30baba5625c1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -65,6 +65,7 @@ Owner decision 2026-11-06: no visible heading (it said "Follow <festival>" in th
 <!-- SEMANTIC:BEGIN invariants -->
 - Loaded only via AppFooter's lazyWithReload when opened, so AppDialog (Base UI) stays out of the startup and export bundles; import it statically nowhere.
 - Text is 16px (text-base), rows ≥ 48px tall, separators use APP_HAIRLINE (app look, readable).
+- Owner decision 2026-11-06: no empty band on top — the 48px close button sits on the first row's line (first row keeps pr-10 so a long name never runs under it); separators start under the name (left-9 = 20px icon + 16px gap) and run to the right edge.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
