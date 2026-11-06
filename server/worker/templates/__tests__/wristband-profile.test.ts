@@ -20,8 +20,10 @@ const end = template.indexOf("// ---WRISTBAND_PROFILE_END---");
 // The renderer shares the template's single module-level `escapeHtml` (lifted verbatim, too).
 const escapeStart = template.indexOf("function escapeHtml(value) {");
 const escapeSource = template.slice(escapeStart, template.indexOf("\n}\n", escapeStart) + 3);
+// The lookup reads the answer with the program's one capped reader (../server/core.mjs), lifted verbatim too.
+const readCapped = template.slice(template.indexOf("// ---READ_CAPPED_START---"), template.indexOf("// ---READ_CAPPED_END---"));
 // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluates our own template source, not input
-const block = new Function(`${escapeSource}\n${template.slice(start, end)}\nreturn { normalizeWristbandId, lookupPublicProfile, renderProfilePage };`)() as {
+const block = new Function(`${escapeSource}\n${readCapped}\n${template.slice(start, end)}\nreturn { normalizeWristbandId, lookupPublicProfile, renderProfilePage };`)() as {
   normalizeWristbandId: Normalize;
   lookupPublicProfile: Lookup;
   renderProfilePage: Render;
@@ -91,6 +93,22 @@ describe("lookupPublicProfile", () => {
     const fetchMock = vi.fn();
     expect((await block.lookupPublicProfile({}, ID, { fetch: fetchMock as unknown as typeof fetch })).status).toBe("none");
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("stops reading an answer past 64 KiB instead of buffering it whole, and reports an error (SEC-PUB-3)", async () => {
+    let pulled = 0;
+    const endless = async () => new Response(new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1;
+        if (pulled > 1000) { controller.close(); return; }
+        controller.enqueue(new Uint8Array(16 * 1024).fill(0x20));
+      },
+    }), { status: 200, headers: { "content-type": "application/json" } });
+    expect(await block.lookupPublicProfile(config, ID, { fetch: endless as unknown as typeof fetch })).toEqual({ status: "error" });
+    // 64 KiB is 4 chunks of 16 KiB: it stopped a few chunks past the cap, not after 16 MB.
+    expect(pulled).toBeLessThan(10);
+    // A body that is not JSON is an error too.
+    expect(await block.lookupPublicProfile(config, ID, { fetch: (async () => new Response("<html>", { status: 200 })) as unknown as typeof fetch })).toEqual({ status: "error" });
   });
 });
 

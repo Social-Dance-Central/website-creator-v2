@@ -3,7 +3,7 @@
 // and wristband-profile parts) and GET /api/v1/app-backend/health, the editor's
 // "Check setup" checklist. Assembly contract: core.mjs.
 /** @import { AppBackendConfig, Env, HealthCallResult, HealthDeps, HealthItem, HealthResult, HealthStatus } from "./types.js" */
-import { app, clientIp, createECDH, makeWindowLimiter } from "./core.mjs";
+import { app, clientIp, createECDH, makeWindowLimiter, readCappedJson } from "./core.mjs";
 
 // ---SERVER_PART:app-backend-health---
 // Festival app backend (Admin → App backend in the editor): the festival's OWN Supabase
@@ -47,14 +47,13 @@ async function appBackendHealth(config, env, deps) {
   const jwtRole = function (key) {
     try { return JSON.parse(Buffer.from(key.split(".")[1] || "", "base64url").toString("utf8")).role || null; } catch { return null; }
   };
-  // One time-boxed call; redirects are never followed and parsed bodies are truncated at 256 KB.
+  // One time-boxed call; redirects are never followed and bodies are streamed under 256 KB
+  // (readCappedJson, core.mjs: a bigger one is never buffered, its json is null).
   /** @param {string} url @param {RequestInit} init @returns {Promise<HealthCallResult>} */
   const call = async function (url, init) {
     try {
       const res = await deps.fetch(url, Object.assign({ redirect: "manual", signal: AbortSignal.timeout(TIMEOUT_MS) }, init));
-      const text = (await res.text()).slice(0, 262144);
-      let json = null;
-      try { json = text ? JSON.parse(text) : null; } catch { json = null; }
+      const json = await readCappedJson(res, 262144);
       return { status: res.status, json: json };
     } catch (error) {
       return { status: 0, json: null, error: error && error.name === "TimeoutError" ? "timeout" : "network" };

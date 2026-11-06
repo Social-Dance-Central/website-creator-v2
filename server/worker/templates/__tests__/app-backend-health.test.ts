@@ -18,8 +18,10 @@ type Health = (config: object, env: Record<string, string | undefined>, deps: { 
 const template = EXPRESS_SERVER_TEMPLATE;
 const start = template.indexOf("// ---APP_BACKEND_HEALTH_START---");
 const end = template.indexOf("// ---APP_BACKEND_HEALTH_END---");
+// The checklist reads bodies with the program's one capped reader (../server/core.mjs), lifted verbatim too.
+const readCapped = template.slice(template.indexOf("// ---READ_CAPPED_START---"), template.indexOf("// ---READ_CAPPED_END---"));
 // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluates our own template source, not input
-const appBackendHealth = new Function(`${template.slice(start, end)}\nreturn appBackendHealth;`)() as Health;
+const appBackendHealth = new Function(`${readCapped}\n${template.slice(start, end)}\nreturn appBackendHealth;`)() as Health;
 
 const URL_ = "https://abcdefghijklmnopqrst.supabase.co";
 const ecdh = createECDH("prime256v1");
@@ -161,6 +163,22 @@ describe("app backend health (published server.js)", () => {
     expect(redirect.byId.anon_key?.code).toBe("redirect");
     const down = await run({ fetch: project({ settings: () => Promise.reject(new TypeError("fetch failed")) }) });
     expect(down.byId.anon_key?.code).toBe("network");
+  });
+
+  it("stops reading an answer past 256 KB instead of buffering it whole (SEC-PUB-3)", async () => {
+    let pulled = 0;
+    const endless = () => new Response(new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1;
+        if (pulled > 1000) { controller.close(); return; }
+        controller.enqueue(new Uint8Array(64 * 1024).fill(0x20));
+      },
+    }), { status: 200, headers: { "content-type": "application/json" } });
+    const { result } = await run({ fetch: project({ version: endless }) });
+    // The over-cap answer has no JSON: the schema check fails instead of passing.
+    expect(result.items.find((i) => i.id === "schema")?.status).toBe("fail");
+    // 256 KB is 4 chunks of 64 KiB: it stopped a few chunks past the cap, not after 64 MB.
+    expect(pulled).toBeLessThan(10);
   });
 });
 

@@ -623,10 +623,11 @@ describe("express-server runtime: /api/live-scores", () => {
       expect(res.headers["content-type"]).toContain("application/json");
       expect(res.body).toEqual({ v: 1, updatedAt: "2026-11-05T20:00:00.123Z", points: { red: 12, blue: 7.5 } });
       await Promise.all([site.api.get("/api/live-scores"), site.api.get("/api/live-scores")]);
-      // One read = the two tables, once.
+      // One read = the publish time, the points, the publish time again (a seqlock), once.
       expect(site.calls.map((c) => c.url.replace(SUPABASE, ""))).toEqual([
         "/rest/v1/live_scores_meta?select=updated_at&id=eq.1",
         "/rest/v1/live_scores?select=team_id,points&order=team_id.asc&limit=1000",
+        "/rest/v1/live_scores_meta?select=updated_at&id=eq.1",
       ]);
       for (const call of site.calls) {
         expect(call.headers.apikey).toBe("sb_publishable_anon");
@@ -635,7 +636,61 @@ describe("express-server runtime: /api/live-scores", () => {
       }
       clockOffset = 6000;
       await site.api.get("/api/live-scores");
-      expect(site.calls).toHaveLength(4);
+      expect(site.calls).toHaveLength(6);
+    });
+
+    it("never pairs a new publish time with the points of the publish before it: a publish landing mid-read keeps the last copy until a clean read (SEC-APP-2)", async () => {
+      clockOffset = 0;
+      // A fake project whose tables change like publish_live_scores() (one commit). The meta
+      // answer is a snapshot taken a moment AFTER its request arrives (a slow request); with
+      // `publishAfterPoints` the publish commits right after the points were read. Two parallel
+      // reads then give { new time, OLD points }, which phones keep forever (they refuse a later
+      // copy with the same time).
+      let state = { at: "2026-11-05T20:00:00+00:00", rows: [{ team_id: "red", points: 1 }] };
+      const next = { at: "2026-11-05T20:05:00+00:00", rows: [{ team_id: "red", points: 9 }] };
+      let publishAfterPoints = false;
+      const torn: Handler = async (call) => {
+        if (call.url.includes("/rest/v1/live_scores_meta?")) {
+          await new Promise((resolve) => setTimeout(resolve, 30));
+          return json([{ updated_at: state.at }]);
+        }
+        const answer = json(state.rows);
+        if (publishAfterPoints) { publishAfterPoints = false; state = next; }
+        return answer;
+      };
+      const site = await startSite({ appBackend: LIVE_BACKEND, handler: torn });
+      const first = await site.api.get("/api/live-scores");
+      expect(first.body).toEqual({ v: 1, updatedAt: "2026-11-05T20:00:00.000Z", points: { red: 1 } });
+
+      // The publish lands between the points and the second time read: the times differ, so
+      // the last good copy stays.
+      publishAfterPoints = true;
+      clockOffset = 6000;
+      expect((await site.api.get("/api/live-scores")).body).toEqual(first.body);
+
+      // The next refresh reads the new publish cleanly.
+      clockOffset = 12000;
+      expect((await site.api.get("/api/live-scores")).body).toEqual({ v: 1, updatedAt: "2026-11-05T20:05:00.000Z", points: { red: 9 } });
+    });
+
+    it("never buffers a festival project answer past 256 kB: the last good copy stays (SEC-PUB-3)", async () => {
+      clockOffset = 0;
+      const site = await startSite({ appBackend: LIVE_BACKEND, handler: project([{ updated_at: "2026-11-05T20:00:00+00:00" }], [{ team_id: "red", points: 1 }]) });
+      const first = await site.api.get("/api/live-scores");
+      expect(first.body).toEqual({ v: 1, updatedAt: "2026-11-05T20:00:00.000Z", points: { red: 1 } });
+      let pulled = 0;
+      site.setHandler((call) => (call.url.includes("/rest/v1/live_scores?")
+        ? new Response(new ReadableStream<Uint8Array>({
+          pull(controller) {
+            pulled += 1;
+            if (pulled > 1000) { controller.close(); return; }
+            controller.enqueue(new Uint8Array(64 * 1024).fill(0x20));
+          },
+        }), { status: 200, headers: { "content-type": "application/json" } })
+        : json([{ updated_at: "2026-11-05T20:05:00+00:00" }])));
+      clockOffset = 6000;
+      expect((await site.api.get("/api/live-scores")).body).toEqual(first.body);
+      expect(pulled).toBeLessThan(10);
     });
 
     it("204 until the first publish; keeps the last good copy when the project fails or a publish is half-way", async () => {
@@ -646,7 +701,7 @@ describe("express-server runtime: /api/live-scores", () => {
       clockOffset = 6000;
       const first = await site.api.get("/api/live-scores");
       expect(first.body).toEqual({ v: 1, updatedAt: "2026-11-05T20:00:00.000Z", points: { red: 1 } });
-      // The organizer's publish deletes and re-inserts the meta row: no time for a moment.
+      // A schema-12 project gets the editor's separate requests, which delete and re-insert the meta row: no time for a moment.
       site.setHandler(project([], [{ team_id: "red", points: 2 }]));
       clockOffset = 12000;
       expect((await site.api.get("/api/live-scores")).body).toEqual(first.body);

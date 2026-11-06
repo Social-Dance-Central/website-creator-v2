@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend used by /manage and the editor's Notifications tab: organizer email-code sign-in, stored session, attendees, wristband codes, typed announcements and live scores (one publish_live_scores call, schema-12 fallback, ≤ 200 teams) over PostgREST.",
   "confidence": "verified",
-  "reviewed_hash": "f392edc2b5b8",
+  "reviewed_hash": "6e6888c629d1",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="f392edc2b5b8" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="6e6888c629d1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,6 +55,7 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - [fn] saveOrganizerSession (exported) — Persist or clear the organizer session in localStorage (best effort). [verified]
 - [fn] createMemoryOrganizerSessionStore (exported) — Memory only: the tokens live as long as the page, so a reload signs the organizer out (they sign in again with a code). [docstring]
 - [class] OrganizerApiError (exported) — Error with a UI-facing kind (network/auth/forbidden/conflict/invalid/server), HTTP status and Postgres code. [verified]
+- [fn] isLiveScoreEntry (exported) — Is this team id → points entry inside the live-score bounds (id 1–80 chars, points finite and within ±1e9)? [docstring]
 - [fn] isMissingFunction — PostgREST's answer for an RPC the project does not have yet (a schema-12 project has no publish_live_scores). [docstring]
 - [fn] isMissingKindColumn — A missing `kind` column (schema 9): 42703 on select, PGRST204 on insert. [docstring]
 - [fn] withKind — An announcement row with `kind` normalized (announcementKind: missing/unknown → info). [verified]
@@ -104,6 +105,7 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - <- src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
 - <- src/hooks/editor/use-festival-organizer.ts::festivalOrganizerApi (calls, medium)
 - <- src/hooks/editor/use-festival-organizer.ts::useOrganizerSessionOf (calls, medium)
+- <- src/hooks/editor/use-publish-scores.ts::outOfBoundsTeam (calls, medium)
 - <- src/hooks/editor/use-publish-scores.ts::usePublishScores (calls, medium)
 - <- src/hooks/public/use-organizer-session.ts::useOrganizerSession (calls, medium)
 - <- src/pages/DevManagePreview.tsx::DevManagePreview (calls, medium)
@@ -111,6 +113,7 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/FestivalSignIn.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
+- <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx (imports, medium)
 - <- src/components/public/manage/AttendeeForm.tsx (imports, medium)
 - <- src/components/public/manage/AttendeesPanel.tsx (imports, medium)
 - <- src/components/public/manage/manage-ui.ts (imports, medium)
@@ -140,7 +143,7 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Announcements (schema 10): listAnnouncements selects kind and, on 42703 (a schema-9 project), retries without it; createAnnouncement sends kind only when it is not info, retries untyped on a missing column, and refuses a typed one there with reason "kind_unsupported" (the composer explains: run the latest setup SQL).
-- publishLiveScores (Teams & scores with a backend): upsert live_scores (merge-duplicates on team_id; ids 1–80 chars, |points| ≤ 1e9, ≤ 200 teams), DELETE the teams not in the set, then DELETE + INSERT live_scores_meta {id: 1} so the column default stamps the time with the project's clock; RLS lets only organizers write.
+- publishLiveScores (Teams & scores with a backend): refuses before any request > 200 teams (too_many_teams) and any entry outside isLiveScoreEntry (ids 1–80 chars, finite |points| ≤ 1e9: score_out_of_bounds, params {team, max}); never drops an entry silently, since the publish deletes every team it is not given (ARCH-SCHED-7). Schema 13: one publish_live_scores() call. Schema-12 fallback: upsert live_scores (merge-duplicates on team_id), DELETE the teams not in the set, then DELETE + INSERT live_scores_meta {id: 1} so the column default stamps the time with the project's clock; RLS lets only organizers write. server.js reads meta → points → meta and serves only matching times (live-scores.mjs).
 - Session storage is injected (`deps.sessionStore`): default `persistentOrganizerSessionStore` (localStorage, the EDITOR: author scripts are inert there, logout runs forgetOrganizerSessions); the published `/manage` passes `createMemoryOrganizerSessionStore()` (SEC-PUB-2).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

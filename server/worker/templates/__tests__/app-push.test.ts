@@ -38,8 +38,10 @@ interface PushModule {
 const template = EXPRESS_SERVER_TEMPLATE;
 const start = template.indexOf("// ---APP_PUSH_START---");
 const end = template.indexOf("// ---APP_PUSH_END---");
+// pushCall reads bodies with the program's one capped reader (../server/core.mjs), lifted verbatim too.
+const readCapped = template.slice(template.indexOf("// ---READ_CAPPED_START---"), template.indexOf("// ---READ_CAPPED_END---"));
 // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluates our own template source, not input
-const mod = new Function(`${template.slice(start, end)}\nreturn { pushConfigured, verifyOrganizer, dispatchDueAnnouncements, pruneSubscriptions, createDispatchRunner, buildPushPayload, isAllowedPushEndpoint, dispatchDueReminders, dueReminderSessions, buildReminderPayload };`)() as PushModule;
+const mod = new Function(`${readCapped}\n${template.slice(start, end)}\nreturn { pushConfigured, verifyOrganizer, dispatchDueAnnouncements, pruneSubscriptions, createDispatchRunner, buildPushPayload, isAllowedPushEndpoint, dispatchDueReminders, dueReminderSessions, buildReminderPayload };`)() as PushModule;
 
 const URL_ = "https://abcdefghijklmnopqrst.supabase.co";
 const href = (input: string | URL | Request): string => (typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url);
@@ -563,23 +565,58 @@ describe("push hardening (SEC-APP-1 / SEC-APP-4 / DEAD-HYG-6)", () => {
     expect(next.results).toEqual([{ id: "a1", title: "Doors open", total: 3, sent: 1, failed: 2, removed: 1 }]);
   });
 
-  it("reads the subscriptions 250 rows a page until a short page, and sends to every row", async () => {
+  it("reads the subscriptions 250 rows a page by key (id order, ids after the last one read) until a short page, and sends to every row", async () => {
     const project = fakeProject();
-    project.subscriptions.splice(0, project.subscriptions.length, ...Array.from({ length: 600 }, (_, i) => ({ id: `s${String(i)}`, endpoint: `https://fcm.googleapis.com/fcm/send/ok${String(i)}`, p256dh: "p", auth: "a", failed_count: 0 })));
+    const pad = (i: number) => String(i).padStart(3, "0");
+    project.subscriptions.splice(0, project.subscriptions.length, ...Array.from({ length: 600 }, (_, i) => ({ id: `s${pad(i)}`, endpoint: `https://fcm.googleapis.com/fcm/send/ok${pad(i)}`, p256dh: "p", auth: "a", failed_count: 0 })));
     const realFetch = project.deps.fetch;
-    const ranges: string[] = [];
+    const pages: string[] = [];
     project.deps.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      const url = href(input);
       const headers = (init?.headers ?? {}) as Record<string, string>;
-      if (href(input).includes("/rest/v1/push_subscriptions") && (init?.method ?? "GET") === "GET" && headers.Range) {
-        ranges.push(headers.Range);
-        const [from, to] = headers.Range.split("-").map(Number) as [number, number];
-        return json(project.subscriptions.slice(from, to + 1), 206);
+      if (url.includes("/rest/v1/push_subscriptions?select=") && (init?.method ?? "GET") === "GET") {
+        // PostgREST keyset paging: order=id.asc, limit=N, id=gt.<last id> (no offset Range).
+        expect(headers.Range).toBeUndefined();
+        const query = new URL(url).searchParams;
+        pages.push(`${query.get("order") ?? ""} ${query.get("limit") ?? ""} ${query.get("id") ?? ""}`);
+        const after = (query.get("id") ?? "").replace(/^gt\./, "");
+        const rows = [...project.subscriptions].sort((a, b) => (a.id < b.id ? -1 : 1)).filter((s) => !after || s.id > after);
+        const page = rows.slice(0, Number(query.get("limit")));
+        // While the pages load, another instance removes two rows of the first page (a dead
+        // endpoint, a sign-out): an offset window would now skip two devices of the next page.
+        if (!after) for (const id of ["s010", "s020"]) project.subscriptions.splice(project.subscriptions.findIndex((s) => s.id === id), 1);
+        return json(page, 200);
       }
       return realFetch(input, init);
     }) as typeof fetch;
     const result = await mod.dispatchDueAnnouncements(config, env, project.deps);
-    expect(ranges).toEqual(["0-249", "250-499", "500-749"]);
+    expect(pages).toEqual(["id.asc 250 ", "id.asc 250 gt.s249", "id.asc 250 gt.s499"]);
+    // Every device got the announcement, the two removed ones included (they were read before).
     expect(result.results).toEqual([{ id: "a1", title: "Doors open", total: 600, sent: 600, failed: 0, removed: 0 }]);
+    const sentTo = new Set(project.sendNotification.mock.calls.map((c) => (c[0] as { endpoint: string }).endpoint));
+    expect(sentTo.size).toBe(600);
+  });
+
+  it("stops reading a festival project answer past its 1 MiB cap instead of buffering it whole (SEC-PUB-3)", async () => {
+    const project = fakeProject();
+    const realFetch = project.deps.fetch;
+    let pulled = 0;
+    project.deps.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      if (href(input).includes("/rest/v1/push_subscriptions?select=") && (init?.method ?? "GET") === "GET") {
+        return new Response(new ReadableStream<Uint8Array>({
+          pull(controller) {
+            pulled += 1;
+            if (pulled > 1000) { controller.close(); return; }
+            controller.enqueue(new Uint8Array(64 * 1024).fill(0x20));
+          },
+        }), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      return realFetch(input, init);
+    }) as typeof fetch;
+    const result = await mod.createDispatchRunner(config, env, { ...project.deps, log: () => undefined })();
+    expect(result).toEqual({ ok: true, results: [], errors: ["subscriptions_bad_page"] });
+    // 1 MiB is 16 chunks of 64 KiB: it stopped a few chunks past the cap, not after 64 MB.
+    expect(pulled).toBeLessThan(25);
   });
 
   it("loads the subscriptions once per pass, and again only after a fan-out removed rows (SEC-PUB-11)", async () => {

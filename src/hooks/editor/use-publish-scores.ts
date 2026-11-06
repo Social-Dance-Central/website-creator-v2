@@ -9,18 +9,21 @@
  * - the page has a valid festival app backend (`resolveAppBackendConfig`; Teams &
  *   scores does NOT need the Notifications plugin) → the points go into the festival
  *   project's live_scores tables with the ORGANIZER's own session (organizer-api
- *   `publishLiveScores`; row-level security lets only organizers write) AND, at the
- *   same time, through POST `/api/v1/live-scores` to the media-CDN copy, so an app
- *   published before the backend was connected (or before #663), which still reads the
- *   CDN, keeps updating until it is republished. A server without media storage
+ *   `publishLiveScores`; row-level security lets only organizers write) and THEN,
+ *   only once the project accepted them, through POST `/api/v1/live-scores` to the
+ *   media-CDN copy, so an app published before the backend was connected (or before
+ *   #663), which still reads the CDN, keeps updating until it is republished. A refused
+ *   project write (not an organizer) therefore reaches no app; a failed CDN copy after
+ *   it is reported as a partial success (warning). A server without media storage
  *   answers 503 to the CDN copy: that is not an error, the project alone is the
  *   destination. Signed out → `needsSignIn`, and the Teams group shows the same
  *   email-code sign-in as the Notifications tab;
  * - otherwise → only POST `/api/v1/live-scores`, which writes them to the media CDN
  *   (server/web/routes/live-scores.ts), as before.
  *
- * More than `LIVE_SCORE_TEAMS_MAX` teams are refused before anything is sent (both
- * destinations refuse them). The toast says where the points went. Nothing else on the page is sent. Tracks the
+ * More than `LIVE_SCORE_TEAMS_MAX` teams, or a team outside the live-score bounds (points
+ * beyond ±1e9, an id over 80 characters), are refused before anything is sent, with a
+ * message naming the team (both destinations refuse them). The toast says where the points went. Nothing else on the page is sent. Tracks the
  * last result for the panel. Not covered: an app published WITH a backend that was
  * removed afterwards reads the project the editor no longer writes; it needs a
  * republish (the editor cannot see what a published build reads).
@@ -30,7 +33,7 @@ import { toast } from "sonner";
 import { i18nextEditor } from "@/i18n/i18n";
 import { getAuthHeader } from "@/hooks/editor/use-export";
 import { useFestivalOrganizer } from "@/hooks/editor/use-festival-organizer";
-import { LIVE_SCORE_TEAMS_MAX, type OrganizerApi, type OrganizerSession } from "@/lib/public/organizer-api";
+import { isLiveScoreEntry, LIVE_SCORE_POINTS_MAX, LIVE_SCORE_TEAM_ID_MAX, LIVE_SCORE_TEAMS_MAX, type OrganizerApi, type OrganizerSession } from "@/lib/public/organizer-api";
 import type { Page } from "@/types";
 
 export type PublishScoresState =
@@ -46,6 +49,25 @@ export function teamPoints(teams: readonly { id?: string; points?: number }[]): 
     if (team.id) points[team.id] = typeof team.points === "number" && Number.isFinite(team.points) ? team.points : 0;
   }
   return points;
+}
+
+/**
+ * Why the first team outside the live-score bounds cannot be published (translated, naming
+ * the team), or null when every team is inside them. Both destinations refuse such a
+ * scoreboard (`publish_live_scores()`, organizer-api, the media-CDN route), so it is said
+ * here before either is written.
+ */
+function outOfBoundsTeam(teams: readonly { id?: string; name?: string; points?: number }[]): string | null {
+  for (const [index, team] of teams.entries()) {
+    if (!team.id) continue;
+    const points = typeof team.points === "number" && Number.isFinite(team.points) ? team.points : 0;
+    if (isLiveScoreEntry(team.id, points)) continue;
+    const name = team.name?.trim() || i18nextEditor.t("Team {{n}}", { n: index + 1 });
+    return team.id.length > LIVE_SCORE_TEAM_ID_MAX
+      ? i18nextEditor.t("{{team}} cannot be published: its id is longer than {{max}} characters.", { team: name, max: LIVE_SCORE_TEAM_ID_MAX })
+      : i18nextEditor.t("{{team}} cannot be published: points must be between -{{max}} and {{max}}.", { team: name, max: LIVE_SCORE_POINTS_MAX.toLocaleString(i18nextEditor.language) });
+  }
+  return null;
 }
 
 /** Auth header lookup + POST share this one budget. */
@@ -83,7 +105,7 @@ async function postCdnCopy(
 
 export interface PublishScores {
   state: PublishScoresState;
-  publish: (teams: readonly { id?: string; points?: number }[]) => Promise<void>;
+  publish: (teams: readonly { id?: string; name?: string; points?: number }[]) => Promise<void>;
   /** "backend": the festival project (organizer session) plus the media-CDN copy; "cdn": the editor's server → media CDN only. */
   destination: "backend" | "cdn";
   /** The festival project's organizer client (backend destination only). */
@@ -101,7 +123,7 @@ export function usePublishScores(page: ScoresPage, apiOverride?: OrganizerApi | 
   const pageId = page.id;
 
   const publish = useCallback(
-    async (teams: readonly { id?: string; points?: number }[]) => {
+    async (teams: readonly { id?: string; name?: string; points?: number }[]) => {
       setState({ status: "sending" });
       try {
         const points = teamPoints(teams);
@@ -110,17 +132,22 @@ export function usePublishScores(page: ScoresPage, apiOverride?: OrganizerApi | 
         if (Object.keys(points).length > LIVE_SCORE_TEAMS_MAX) {
           throw new Error(i18nextEditor.t("Too many teams: at most {{max}} can be published.", { max: LIVE_SCORE_TEAMS_MAX }));
         }
+        const outOfBounds = outOfBoundsTeam(teams);
+        if (outOfBounds) throw new Error(outOfBounds);
         if (destination === "backend") {
           if (!api || !api.session) throw new Error(i18nextEditor.t("Sign in to the festival project first."));
-          const [project, cdn] = await Promise.allSettled([
-            api.publishLiveScores(points),
-            postCdnCopy(pageId, points, { unavailableOk: true }),
-          ]);
-          if (project.status === "rejected") throw project.reason;
+          // The project is the authority: the CDN copy is written only once it accepted the
+          // points, so a refused publish (not an organizer, RLS) never reaches any app.
+          await api.publishLiveScores(points);
           setState({ status: "sent", at: new Date() });
-          if (cdn.status === "rejected") {
-            toast.warning(i18nextEditor.t("Scores published to the festival project, but the media CDN copy failed ({{error}}). An app published before the festival project was connected will not show them until it is republished.", { error: errorMessage(cdn.reason) }));
-          } else if (cdn.value === "written") {
+          let cdn: "written" | "unavailable";
+          try {
+            cdn = await postCdnCopy(pageId, points, { unavailableOk: true });
+          } catch (err) {
+            toast.warning(i18nextEditor.t("Scores published to the festival project, but the media CDN copy failed ({{error}}). An app published before the festival project was connected will not show them until it is republished.", { error: errorMessage(err) }));
+            return;
+          }
+          if (cdn === "written") {
             toast.success(i18nextEditor.t("Scores published to the festival project and the media CDN"));
           } else {
             toast.success(i18nextEditor.t("Scores published to the festival project"));

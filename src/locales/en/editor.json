@@ -86,6 +86,8 @@
   "{{ownerEmail}} will lose access to this page. If {{newOwnerEmail}} is a registered user, they become the new owner. This takes effect immediately.": "{{ownerEmail}} will lose access to this page. If {{newOwnerEmail}} is a registered user, they become the new owner. This takes effect immediately.",
   "{{posts}} failed to import.": "{{posts}} failed to import.",
   "{{score}} / 100": "{{score}} / 100",
+  "{{team}} cannot be published: its id is longer than {{max}} characters.": "{{team}} cannot be published: its id is longer than {{max}} characters.",
+  "{{team}} cannot be published: points must be between -{{max}} and {{max}}.": "{{team}} cannot be published: points must be between -{{max}} and {{max}}.",
   "{{uploaded}} of {{total}} uploaded": "{{uploaded}} of {{total}} uploaded",
   "{{where}} hit an unexpected error. Try again to keep editing, or reload after backing up your latest changes.": "{{where}} hit an unexpected error. Try again to keep editing, or reload after backing up your latest changes.",
   "**bold**, *italic*, [link](url)": "**bold**, *italic*, [link](url)",

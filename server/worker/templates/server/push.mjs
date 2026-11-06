@@ -7,7 +7,7 @@
 // APP_PUSH_START/END block app-push.test.ts evaluates. Assembly contract: core.mjs.
 /** @import { Request, Response, NextFunction } from "express" */
 /** @import { Announcement, AnnouncementResult, AppBackendConfig, DispatchResult, Env, PruneResult, PushCallResult, PushDeps, PushJob, PushLimits, PushSubscriptionRow, ReminderPlan, SendSummary, WebPush } from "./types.js" */
-import { app, clientIp, makeWindowLimiter } from "./core.mjs";
+import { app, clientIp, makeWindowLimiter, readCappedJson } from "./core.mjs";
 import { APP_BACKEND } from "./app-backend-health.mjs";
 import { dispatchDueReminders, hasReminders, withReminderResult } from "./reminders.mjs";
 
@@ -45,8 +45,10 @@ import { dispatchDueReminders, hasReminders, withReminderResult } from "./remind
 const PUSH_TTL_SECONDS = 6 * 60 * 60;
 const PUSH_CONCURRENCY = 16;
 // Subscriptions are read 250 rows a page: a row can serialise to about 1.5 kB (a 1024-char
-// endpoint, keys, the push key), so a full page stays far below pushCall's 1 MiB body cut.
+// endpoint, keys, the push key), so a full page stays far below pushCall's 1 MiB body cap.
 const PUSH_PAGE_SIZE = 250;
+// The most of a festival project's answer pushCall reads (readCappedJson, core.mjs).
+const PUSH_CALL_MAX_BYTES = 1048576;
 const PUSH_BATCH = 10;
 // web-push's socket timeout per send; the send itself is also abandoned a little later
 // (a push service that trickles bytes keeps the socket "active").
@@ -177,14 +179,16 @@ export function pushHeaders(key, extra) {
   return Object.assign(headers, extra || {});
 }
 
-/** One time-boxed call to the festival project: { status, json, headers } (status 0 = unreachable). */
+/**
+ * One time-boxed call to the festival project: { status, json, headers } (status 0 =
+ * unreachable). The body is streamed under PUSH_CALL_MAX_BYTES: a bigger one is never
+ * buffered, and its json is null.
+ */
 /** @param {PushDeps} deps @param {string} url @param {RequestInit} init @returns {Promise<PushCallResult>} */
 export async function pushCall(deps, url, init) {
   try {
     const res = await deps.fetch(url, Object.assign({ redirect: "manual", signal: AbortSignal.timeout(PUSH_CALL_TIMEOUT_MS) }, init));
-    const text = (await res.text()).slice(0, 1048576);
-    let json = null;
-    try { json = text ? JSON.parse(text) : null; } catch { json = null; }
+    const json = await readCappedJson(res, PUSH_CALL_MAX_BYTES);
     return { status: res.status, json: json, headers: res.headers };
   } catch (error) {
     return { status: 0, json: null, headers: null, error: error && error.name === "TimeoutError" ? "timeout" : "network" };
@@ -209,25 +213,31 @@ async function verifyOrganizer(config, token, deps) {
 }
 
 /**
- * Every push subscription row, PUSH_PAGE_SIZE rows a page. A page that is not a JSON
- * array (a body cut at 1 MiB no longer parses) is an ERROR, never "the last page": read
- * as an empty page it would mean "nobody to send to", and the announcement would be
- * marked sent with no phone reached.
+ * Every push subscription row, PUSH_PAGE_SIZE rows a page, paged by key: ordered by the
+ * unique id, each page asks for the ids after the last one read (`id=gt.<last>`), so rows
+ * deleted or added while the pages load (an eviction, a sign-out, another instance
+ * removing a dead endpoint) never shift the window and skip a device, as an offset did.
+ * A page that is not a JSON array (a body over pushCall's 1 MiB cap is not parsed) is an
+ * ERROR, never "the last page": read as an empty page it would mean "nobody to send to",
+ * and the announcement would be marked sent with no phone reached.
  */
 /** @param {AppBackendConfig} config @param {string} serviceKey @param {PushDeps} deps @returns {Promise<PushSubscriptionRow[]>} */
 async function loadSubscriptions(config, serviceKey, deps) {
   /** @type {PushSubscriptionRow[]} */
   const rows = [];
-  for (let from = 0; ; from += PUSH_PAGE_SIZE) {
-    const r = await pushCall(deps, config.url + "/rest/v1/push_subscriptions?select=id,endpoint,p256dh,auth,failed_count,push_public_key&order=created_at.asc", {
-      headers: pushHeaders(serviceKey, { Range: from + "-" + (from + PUSH_PAGE_SIZE - 1), "Range-Unit": "items" }),
+  let after = "";
+  for (;;) {
+    const r = await pushCall(deps, config.url + "/rest/v1/push_subscriptions?select=id,endpoint,p256dh,auth,failed_count,push_public_key&order=id.asc&limit=" + PUSH_PAGE_SIZE + (after ? "&id=gt." + encodeURIComponent(after) : ""), {
+      headers: pushHeaders(serviceKey),
     });
     if (r.status !== 200 && r.status !== 206) throw new Error("subscriptions_" + (r.status === 0 ? r.error : "http_" + r.status));
     if (!Array.isArray(r.json)) throw new Error("subscriptions_bad_page");
     /** @type {PushSubscriptionRow[]} */
     const page = r.json;
     rows.push(...page);
-    if (page.length < PUSH_PAGE_SIZE) return rows;
+    const last = page[page.length - 1];
+    if (page.length < PUSH_PAGE_SIZE || !last || typeof last.id !== "string" || !last.id) return rows;
+    after = last.id;
   }
 }
 

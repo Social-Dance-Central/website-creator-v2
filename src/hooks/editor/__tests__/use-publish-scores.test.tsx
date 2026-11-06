@@ -186,13 +186,54 @@ describe("usePublishScores with a valid festival app backend", () => {
     }
   });
 
-  it("reports what the festival project refused (a non-organizer, RLS)", async () => {
+  it("reports what the festival project refused (a non-organizer, RLS), and then never writes the CDN copy (SEC-APP-6)", async () => {
     fetchMock.mockResolvedValue({ ok: true });
     const api = organizer(true);
     api.publishLiveScores.mockRejectedValueOnce(new Error("This email is not an organizer of this app."));
     const { result } = renderHook(() => usePublishScores(BACKEND_PAGE, api));
     await act(async () => { await result.current.publish([{ id: "a", points: 3 }]); });
     expect(result.current.state).toEqual({ status: "failed", error: "This email is not an organizer of this app." });
+    // Apps reading the CDN must not show points the editor reports as not published.
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith("Could not publish scores: This email is not an organizer of this app.");
+  });
+
+  it("writes the project first and the CDN copy only after the project accepted (SEC-APP-6)", async () => {
+    const order: string[] = [];
+    let accept: (v: { updatedAt: string }) => void = () => undefined;
+    const api = organizer(true);
+    api.publishLiveScores.mockReturnValueOnce(new Promise((r) => { accept = r; }));
+    fetchMock.mockImplementation(() => { order.push("cdn"); return Promise.resolve({ ok: true }); });
+    const { result } = renderHook(() => usePublishScores(BACKEND_PAGE, api));
+    let pending: Promise<void> = Promise.resolve();
+    act(() => { pending = result.current.publish([{ id: "a", points: 3 }]); });
+    // Give the hook every chance to start the CDN copy early (auth header, microtasks).
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    expect(api.publishLiveScores).toHaveBeenCalledTimes(1);
+    order.push("project:start");
+    expect(order).toEqual(["project:start"]);
+    await act(async () => { order.push("project:accepted"); accept({ updatedAt: "2026-11-05T20:00:00.000Z" }); await pending; });
+    expect(order).toEqual(["project:start", "project:accepted", "cdn"]);
+    expect(toast.success).toHaveBeenCalledWith("Scores published to the festival project and the media CDN");
+  });
+
+  it("refuses a team outside the live-score bounds before writing either destination, naming the team (ARCH-SCHED-7)", async () => {
+    for (const api of [organizer(true), undefined]) {
+      vi.clearAllMocks();
+      const { result } = renderHook(() => (api ? usePublishScores(BACKEND_PAGE, api) : usePublishScores(CDN_PAGE)));
+      await act(async () => { await result.current.publish([{ id: "a", name: "Reds", points: 3 }, { id: "b", name: "Blues", points: 1e12 }]); });
+      expect(result.current.state).toEqual({ status: "failed", error: "Blues cannot be published: points must be between -1,000,000,000 and 1,000,000,000." });
+      expect(toast.error).toHaveBeenCalledWith("Could not publish scores: Blues cannot be published: points must be between -1,000,000,000 and 1,000,000,000.");
+      expect(fetchMock).not.toHaveBeenCalled();
+      if (api) expect(api.publishLiveScores).not.toHaveBeenCalled();
+
+      // A team without a name is named by its position; an over-long id is its own message.
+      await act(async () => { await result.current.publish([{ id: "a", points: -2e9 }]); });
+      expect(result.current.state).toEqual({ status: "failed", error: "Team 1 cannot be published: points must be between -1,000,000,000 and 1,000,000,000." });
+      await act(async () => { await result.current.publish([{ id: "a", points: 1 }, { id: "x".repeat(81), name: " ", points: 1 }]); });
+      expect(result.current.state).toEqual({ status: "failed", error: "Team 2 cannot be published: its id is longer than 80 characters." });
+      expect(fetchMock).not.toHaveBeenCalled();
+    }
   });
 
   it("a malformed backend counts as none: the media-CDN path (the one validator)", () => {

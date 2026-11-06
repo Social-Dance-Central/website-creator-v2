@@ -2351,6 +2351,7 @@
   {"source": "src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx", "target": "src/components/ui/input.tsx", "relationship": "imports", "criticality": "medium"},
   {"source": "src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx", "target": "src/hooks/editor/use-publish-scores.ts", "relationship": "imports", "criticality": "medium"},
   {"source": "src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx", "target": "src/lib/editor/schedule-editing.ts", "relationship": "imports", "criticality": "medium"},
+  {"source": "src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx", "target": "src/lib/public/organizer-api.ts", "relationship": "imports", "criticality": "medium"},
   {"source": "src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx::TeamsGroupBody", "target": "src/components/editor/panels/notifications/FestivalSignIn.tsx::FestivalSignIn", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx::TeamsGroupBody", "target": "src/components/editor/panels/schedule/use-schedule-list.ts", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx::TeamsGroupBody", "target": "src/components/editor/panels/schedule/use-schedule-list.ts::useScheduleList", "relationship": "calls", "criticality": "medium"},

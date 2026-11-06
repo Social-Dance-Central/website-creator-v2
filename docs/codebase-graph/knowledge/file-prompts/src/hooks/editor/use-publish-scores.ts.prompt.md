@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/hooks/editor/use-publish-scores.ts",
-  "purpose": "Editor hook for Teams & scores → Publish scores: with a valid backend writes the festival project (organizer session) AND the media-CDN copy (POST /api/v1/live-scores, 503 = no media storage, fine); else only the CDN copy. The toast names the destination.",
+  "purpose": "Editor hook for Teams & scores → Publish scores: with a valid backend writes the festival project (organizer session) FIRST and the media-CDN copy (POST /api/v1/live-scores, 503 = no media storage, fine) only after the project accepted; else only the CDN copy. Out-of-bound teams / > 200 teams are refused first with a message naming the team. The toast names the destination.",
   "confidence": "verified",
-  "reviewed_hash": "481b26c3b7df",
+  "reviewed_hash": "1a6e8deccfb1",
   "symbols": {
     "usePublishScores": {
       "purpose": "Returns {state, publish(teams), destination backend|cdn, api, session, needsSignIn}; backend publishing calls organizer-api publishLiveScores and never the editor server.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-publish-scores.ts" language="ts" blast_radius="medium" current_hash="481b26c3b7df" review_status="verified">
+<file_context path="src/hooks/editor/use-publish-scores.ts" language="ts" blast_radius="medium" current_hash="1a6e8deccfb1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,6 +29,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] teamPoints (exported) — Team id → points for every team with an id (unset points count as 0). [docstring]
+- [fn] outOfBoundsTeam — Why the first team outside the live-score bounds cannot be published (translated, naming the team), or null when every team is inside them. [docstring]
 - [fn] errorMessage — The message of a thrown value (an Error's message, anything else stringified). [docstring]
 - [fn] postCdnCopy — POST the points to the editor's server, which writes the media-CDN copy. [docstring]
 - [fn] usePublishScores (exported) — Returns {state, publish(teams), destination backend|cdn, api, session, needsSignIn}; backend publishing calls organizer-api publishLiveScores and never the editor server. [verified]
@@ -40,6 +41,7 @@
 - -> src/hooks/editor/use-export.ts::getAuthHeader (calls, medium)
 - -> src/hooks/editor/use-festival-organizer.ts::useFestivalOrganizer (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
+- -> src/lib/public/organizer-api.ts::isLiveScoreEntry (calls, medium)
 - -> src/hooks/editor/use-export.ts (imports, medium)
 - -> src/hooks/editor/use-festival-organizer.ts (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
@@ -66,10 +68,11 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- A published app reads the source its BUILD baked (webapp-generator.ts), not the page's current settings. So with a valid app backend (resolveAppBackendConfig, Notifications NOT required) the points go to the festival project AND, in parallel, to the media-CDN copy (editor session, never the organizer token), keeping apps built before the backend (or before #663) live (SEC-PUB-3). A failed project write fails the publish; a failed CDN copy only warns; a 503 (no media storage) is silent. Without a backend → only the CDN copy (503 is then an error).
+- A published app reads the source its BUILD baked (webapp-generator.ts), not the page's current settings. So with a valid app backend (resolveAppBackendConfig, Notifications NOT required) the points go to the festival project and THEN, only once it accepted them, to the media-CDN copy (editor session, never the organizer token), keeping apps built before the backend (or before #663) live (SEC-PUB-3). Sequential on purpose (SEC-APP-6): a failed project write fails the publish and writes no CDN copy, so no app shows points the editor reports as unpublished; a failed CDN copy afterwards only warns (partial success); a 503 (no media storage) is silent. Without a backend → only the CDN copy (503 is then an error).
 - Not covered: an app built WITH a backend that was later removed reads the project the editor no longer writes; republish.
 - Backend destination without an organizer session: needsSignIn (the Teams group shows FestivalSignIn); publish() fails instead of falling back.
 - Sends the editor's live (possibly unsaved) points; it does not Save the page.
+- Bounds (ARCH-SCHED-7): more than LIVE_SCORE_TEAMS_MAX teams, or any team outside isLiveScoreEntry (organizer-api: id 1–80 chars, points finite and within ±1e9), fails the publish before either destination is written, with a translated message naming the team (its name, or "Team N"). Never drop such a team silently: publish_live_scores() deletes every team it is not given.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -83,7 +86,7 @@
 - src/hooks/editor/__tests__/use-publish-scores.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-use-publish-scores.test.tsx (both destinations, dual-write toasts, 503 handling) and SchedulePanel.test.tsx (CDN POST; backend: sign-in shown, then POST/DELETE/DELETE/POST to the project plus one CDN POST with the editor session).
+use-publish-scores.test.tsx (both destinations, project-then-CDN order and no CDN write after a refused project, toasts, 503 handling, out-of-bound refusal) and SchedulePanel.test.tsx (CDN POST; backend: sign-in shown, then POST/DELETE/DELETE/POST to the project plus one CDN POST with the editor session).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

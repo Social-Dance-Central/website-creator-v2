@@ -116,6 +116,8 @@
   "{{ownerEmail}} will lose access to this page. If {{newOwnerEmail}} is a registered user, they become the new owner. This takes effect immediately.": "{{ownerEmail}} perderá el acceso a esta página. Si {{newOwnerEmail}} es un usuario registrado, pasará a ser el nuevo propietario. Esto se aplica de inmediato.",
   "{{posts}} failed to import.": "No se pudieron importar {{posts}}.",
   "{{score}} / 100": "{{score}} / 100",
+  "{{team}} cannot be published: its id is longer than {{max}} characters.": "No se puede publicar {{team}}: su id tiene más de {{max}} caracteres.",
+  "{{team}} cannot be published: points must be between -{{max}} and {{max}}.": "No se puede publicar {{team}}: los puntos deben estar entre -{{max}} y {{max}}.",
   "{{uploaded}} of {{total}} uploaded": "{{uploaded}} de {{total}} subidos",
   "{{where}} hit an unexpected error. Try again to keep editing, or reload after backing up your latest changes.": "{{where}} ha encontrado un error inesperado. Inténtalo de nuevo para seguir editando, o recarga después de hacer una copia de seguridad de tus últimos cambios.",
   "**bold**, *italic*, [link](url)": "**negrita**, *cursiva*, [enlace](url)",
