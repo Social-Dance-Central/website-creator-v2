@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend used by /manage and the editor's Notifications tab: organizer email-code sign-in, stored session, attendees, wristband codes and typed announcements over PostgREST.",
   "confidence": "verified",
-  "reviewed_hash": "5f13246a5d45",
+  "reviewed_hash": "c452ce50a7fa",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="5f13246a5d45" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="c452ce50a7fa" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,6 +53,7 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - [fn] forgetOrganizerSessions (exported) — Forget every festival project's organizer session stored in this browser (the editor's logout: the next person at a shared computer must not inherit organizer access to attendee data). [docstring]
 - [fn] loadOrganizerSession (exported) — Read the organizer session from localStorage, tolerating garbage. [verified]
 - [fn] saveOrganizerSession (exported) — Persist or clear the organizer session in localStorage (best effort). [verified]
+- [fn] createMemoryOrganizerSessionStore (exported) — Memory only: the tokens live as long as the page, so a reload signs the organizer out (they sign in again with a code). [docstring]
 - [class] OrganizerApiError (exported) — Error with a UI-facing kind (network/auth/forbidden/conflict/invalid/server), HTTP status and Postgres code. [verified]
 - [fn] isMissingKindColumn — A missing `kind` column (schema 9): 42703 on select, PGRST204 on insert. [docstring]
 - [fn] withKind — An announcement row with `kind` normalized (announcementKind: missing/unknown → info). [verified]
@@ -138,11 +139,13 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 <!-- SEMANTIC:BEGIN invariants -->
 - Announcements (schema 10): listAnnouncements selects kind and, on 42703 (a schema-9 project), retries without it; createAnnouncement sends kind only when it is not info, retries untyped on a missing column, and refuses a typed one there with reason "kind_unsupported" (the composer explains: run the latest setup SQL).
 - publishLiveScores (Teams & scores with a backend): upsert live_scores (merge-duplicates on team_id; ids 1–80 chars, |points| ≤ 1e9, ≤ 200 teams), DELETE the teams not in the set, then DELETE + INSERT live_scores_meta {id: 1} so the column default stamps the time with the project's clock; RLS lets only organizers write.
+- Session storage is injected (`deps.sessionStore`): default `persistentOrganizerSessionStore` (localStorage, the EDITOR: author scripts are inert there, logout runs forgetOrganizerSessions); the published `/manage` passes `createMemoryOrganizerSessionStore()` (SEC-PUB-2).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Never give the published app's `/manage` a page-readable store (localStorage / sessionStorage): page editors' Script and Shortcode blocks run on that origin and could read the organizer's refresh token.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -153,6 +156,7 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
 - src/components/public/manage/__tests__/ManageApp.test.tsx
 - src/hooks/editor/__tests__/use-publish-scores.test.tsx
+- src/hooks/public/__tests__/use-organizer-session.test.tsx
 - src/lib/public/__tests__/manage-errors.test.ts
 - src/lib/public/__tests__/organizer-api.test.ts
 <!-- AUTO:END test-files -->

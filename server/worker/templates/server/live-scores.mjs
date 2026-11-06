@@ -24,6 +24,9 @@ const LIVE_SCORES_URL = /*SCAFFOLD:LIVE_SCORES_URL*/ "";
 const LIVE_SCORES_BUCKET_MS = 10000;
 const LIVE_SCORES_FETCH_TIMEOUT_MS = 4000;
 const LIVE_SCORES_MAX_TEAMS = 1000;
+// The CDN copy is written by the editor's "Publish scores" (its route accepts 128 kB of
+// JSON); a bigger body is not ours, so it is never buffered past this and never served.
+const LIVE_SCORES_CDN_MAX_BYTES = 256 * 1024;
 /** @type {{ at: number, body: string, pending: Promise<void> | null }} */
 let liveScores = { at: 0, body: "", pending: null };
 /** Where this app's scores live: the festival project, the media CDN, or nowhere. */
@@ -65,14 +68,44 @@ function readBackendScores() {
     return JSON.stringify({ v: 1, updatedAt: new Date(at).toISOString(), points: points });
   });
 }
+/**
+ * The CDN body read as a stream and dropped (null) once it passes
+ * LIVE_SCORES_CDN_MAX_BYTES, so a wrong or hostile object never fills memory.
+ */
+/** @param {globalThis.Response} r @returns {Promise<string | null>} */
+async function readCdnScores(r) {
+  if (!r.body) return "";
+  const reader = r.body.getReader();
+  /** @type {Uint8Array[]} */
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const step = await reader.read();
+    if (step.done) break;
+    size += step.value.byteLength;
+    if (size > LIVE_SCORES_CDN_MAX_BYTES) {
+      reader.cancel().catch(function () {});
+      return null;
+    }
+    chunks.push(step.value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+/** The scoreboard JSON from the media CDN (no redirects followed), or the last good copy. */
+/** @param {number} now @returns {Promise<string>} */
+function readCdnScoresCopy(now) {
+  return fetch(LIVE_SCORES_URL + "?b=" + Math.floor(now / LIVE_SCORES_BUCKET_MS), { signal: AbortSignal.timeout(LIVE_SCORES_FETCH_TIMEOUT_MS), redirect: "error" })
+    .then(function (r) {
+      if (r.status === 404) return "";
+      if (!r.ok) return liveScores.body;
+      return readCdnScores(r).then(function (body) { return body === null ? liveScores.body : body; });
+    });
+}
 /** @returns {Promise<void>} */
 function refreshLiveScores() {
   if (!liveScores.pending) {
     const now = Date.now();
-    const next = liveScoresSource() === "backend"
-      ? readBackendScores()
-      : fetch(LIVE_SCORES_URL + "?b=" + Math.floor(now / LIVE_SCORES_BUCKET_MS), { signal: AbortSignal.timeout(LIVE_SCORES_FETCH_TIMEOUT_MS) })
-        .then(function (r) { return r.status === 404 ? "" : r.ok ? r.text() : liveScores.body; });
+    const next = liveScoresSource() === "backend" ? readBackendScores() : readCdnScoresCopy(now);
     liveScores.pending = next
       .catch(function () { return liveScores.body; })
       .then(function (body) { liveScores = { at: Date.now(), body: body, pending: null }; });

@@ -79,7 +79,7 @@ const DIST_FILES: Record<string, string> = {
   "favicon.png": "png",
 };
 
-interface Call { url: string; method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal | null }
+interface Call { url: string; method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal | null; redirect?: RequestRedirect }
 type Handler = (call: Call) => Response | Promise<Response>;
 
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}): Response =>
@@ -156,6 +156,7 @@ async function startSite(options: SiteOptions = {}): Promise<Site> {
       headers: (init?.headers ?? {}) as Record<string, string>,
       body: typeof init?.body === "string" ? init.body : undefined,
       signal: init?.signal,
+      redirect: init?.redirect,
     };
     calls.push(call);
     return handler(call);
@@ -562,6 +563,25 @@ describe("express-server runtime: /api/live-scores", () => {
     site.setHandler(() => Promise.reject(new TypeError("fetch failed")));
     clockOffset = 12000;
     expect((await site.api.get("/api/live-scores")).body).toEqual({ teams: [{ name: "A", points: 1 }] });
+  });
+
+  it("never follows a CDN redirect and never buffers or serves a body past 256 kB: the last good copy stays (SEC-PUB-8)", async () => {
+    clockOffset = 0;
+    const site = await startSite({ liveScoresUrl: SCORES, handler: () => json({ v: 1, updatedAt: "2026-11-05T20:00:00Z", points: { red: 1 } }) });
+    expect((await site.api.get("/api/live-scores")).body).toEqual({ v: 1, updatedAt: "2026-11-05T20:00:00Z", points: { red: 1 } });
+    expect(site.calls[0]?.redirect).toBe("error");
+    let pulled = 0;
+    site.setHandler(() => new Response(new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1;
+        if (pulled > 1000) { controller.close(); return; }
+        controller.enqueue(new Uint8Array(64 * 1024).fill(0x20));
+      },
+    }), { status: 200, headers: { "content-type": "application/json" } }));
+    clockOffset = 6000;
+    expect((await site.api.get("/api/live-scores")).body).toEqual({ v: 1, updatedAt: "2026-11-05T20:00:00Z", points: { red: 1 } });
+    // Stopped reading a few chunks past the cap, not after the whole 64 MB.
+    expect(pulled).toBeLessThan(10);
   });
 
   it("gives up on a silent upstream after its 4 s budget (aborted via the fetch signal) and answers 204 if never published", async () => {

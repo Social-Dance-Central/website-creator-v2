@@ -54,6 +54,9 @@ export function SignIn({ api }: { api: OrganizerApi }) {
       {step === "email" ? (
         <>
           <p className="mt-1 text-sm text-muted-foreground">{text("signInIntro")}</p>
+          <p className="mt-1 text-xs text-muted-foreground" data-testid="sign-in-memory-note">
+            {text("signInMemoryNote")}
+          </p>
           <label className="mt-4 block text-sm font-medium" htmlFor="manage-email">
             {text("email")}
           </label>

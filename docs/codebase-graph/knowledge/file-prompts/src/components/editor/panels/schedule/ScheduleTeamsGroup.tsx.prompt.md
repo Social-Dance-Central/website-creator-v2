@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx",
   "purpose": "Body of the Schedule tab's Teams group: team list, competition logo and Publish scores — or the festival sign-in when the backend path needs an organizer session.",
   "confidence": "verified",
-  "reviewed_hash": "d929dd0eed3a",
+  "reviewed_hash": "9924ea717156",
   "symbols": {
     "TeamsGroupBody": {
       "purpose": "Teams list editor, competition logo, and Publish scores (with its destination-specific note) or FestivalSignIn while scores.needsSignIn.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx" language="tsx" blast_radius="medium" current_hash="d929dd0eed3a" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx" language="tsx" blast_radius="medium" current_hash="9924ea717156" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

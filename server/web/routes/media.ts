@@ -11,7 +11,7 @@ import { requireAuth, requireAdmin } from "../middleware/auth.js";
 import { authorizeOwnership, isPageMediaKey } from "../middleware/authorize.js";
 import { validated } from "../middleware/validate.js";
 import { uploadLimiter, deleteMediaLimiter } from "../middleware/rate-limit.js";
-import { jsonBody, SVG_BODY_LIMIT, URL_LIST_BODY_LIMIT } from "../middleware/json-body.js";
+import { DELETE_KEYS_BODY_LIMIT, jsonBody, SVG_BODY_LIMIT, URL_LIST_BODY_LIMIT } from "../middleware/json-body.js";
 import {
   isR2MediaConfigured,
   generateMediaUploadUrl,
@@ -197,7 +197,7 @@ router.post(
   requireAuth,
   requireAdmin,
   deleteMediaLimiter,
-  jsonBody("256kb"),
+  jsonBody(DELETE_KEYS_BODY_LIMIT),
   authorizeOwnership,
   validated(deleteMediaSchema, async (req, res) => {
     const { pageId, keys } = req.body;

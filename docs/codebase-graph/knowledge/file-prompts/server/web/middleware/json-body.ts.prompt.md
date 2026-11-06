@@ -6,7 +6,7 @@
   "path": "server/web/middleware/json-body.ts",
   "purpose": "The editor API's per-route JSON body parser and the body-size ceilings, so no body is read before a route's limiter and auth gate have run.",
   "confidence": "inferred",
-  "reviewed_hash": "b5fc372767eb",
+  "reviewed_hash": "cb41c5ac7e65",
   "symbols": {
     "jsonBody": {
       "purpose": "Return express.json with the given limit (default 64 kB) for one route, mounted after limiter and auth and before authorizeOwnership/validated.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/json-body.ts" language="ts" blast_radius="high" current_hash="b5fc372767eb" review_status="verified">
+<file_context path="server/web/middleware/json-body.ts" language="ts" blast_radius="high" current_hash="cb41c5ac7e65" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

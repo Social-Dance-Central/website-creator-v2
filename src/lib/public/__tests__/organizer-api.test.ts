@@ -4,6 +4,7 @@ import {
   OrganizerApiError,
   organizerSessionKey,
   appBackendFromPage,
+  createMemoryOrganizerSessionStore,
   createOrganizerApi,
   forgetOrganizerSessions,
   loadOrganizerSession,
@@ -88,6 +89,47 @@ describe("appBackendFromPage / session storage", () => {
     expect(loadOrganizerSession()).toBeNull();
     saveOrganizerSession(null);
     expect(localStorage.getItem(ORGANIZER_SESSION_KEY)).toBeNull();
+  });
+});
+
+describe("session store (SEC-PUB-2)", () => {
+  const verifyAndRefresh = () => fetchMock(({ url }) => {
+    if (url.endsWith("/auth/v1/otp")) return json({});
+    if (url.endsWith("/auth/v1/verify")) return json({ access_token: "at", refresh_token: "rt", expires_in: 30, user: { email: "org@fest.test" } });
+    if (url.includes("grant_type=refresh_token")) return json({ access_token: "fresh", refresh_token: "rt2", expires_in: 3600 });
+    if (url.includes("/rest/v1/attendees")) return json([]);
+    if (url.includes("/auth/v1/logout")) return json({});
+    throw new Error("unexpected " + url);
+  });
+
+  it("the default (editor) store keeps the session in localStorage across clients", async () => {
+    const api = createOrganizerApi(backend, { fetch: verifyAndRefresh().fn, now: () => NOW });
+    await api.verifyCode("org@fest.test", "123456");
+    expect(localStorage.getItem(KEY)).toContain("\"refreshToken\":\"rt\"");
+    // A reload (a new client) is still signed in.
+    expect(createOrganizerApi(backend, { fetch: verifyAndRefresh().fn }).session?.email).toBe("org@fest.test");
+  });
+
+  it("a memory store never writes the tokens to localStorage or sessionStorage, through sign-in, refresh and sign-out", async () => {
+    sessionStorage.clear();
+    const sessionStore = createMemoryOrganizerSessionStore();
+    const api = createOrganizerApi(backend, { fetch: verifyAndRefresh().fn, now: () => NOW, sessionStore });
+    await api.verifyCode("org@fest.test", "123456");
+    expect(api.session?.accessToken).toBe("at");
+    // expires_in 30 s → the next call refreshes first.
+    await api.listAttendees();
+    expect(api.session?.accessToken).toBe("fresh");
+    expect(sessionStore.load(KEY)?.refreshToken).toBe("rt2");
+    expect(localStorage.length).toBe(0);
+    expect(sessionStorage.length).toBe(0);
+    await api.signOut();
+    expect(sessionStore.load(KEY)).toBeNull();
+    expect(localStorage.length).toBe(0);
+  });
+
+  it("with a memory store a reload (a new client, a new store) starts signed out, and ignores a stored session", () => {
+    signedIn();
+    expect(createOrganizerApi(backend, { sessionStore: createMemoryOrganizerSessionStore() }).session).toBeNull();
   });
 });
 

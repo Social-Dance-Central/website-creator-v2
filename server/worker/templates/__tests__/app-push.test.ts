@@ -536,6 +536,65 @@ describe("push hardening (SEC-APP-1 / SEC-APP-4 / DEAD-HYG-6)", () => {
     expect(next.results).toEqual([{ id: "a1", title: "Doors open", total: 3, sent: 1, failed: 2, removed: 1 }]);
   });
 
+  it("a subscriptions page cut at the 1 MiB read cap is an error, never 'nobody to send to': the announcement stays due (SEC-PUB-1)", async () => {
+    const project = fakeProject();
+    const realFetch = project.deps.fetch;
+    let oversized = true;
+    project.deps.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      if (oversized && href(input).includes("/rest/v1/push_subscriptions") && (init?.method ?? "GET") === "GET") {
+        // A page of long (but allowed) endpoints over 1 MiB: pushCall keeps the first 1 MiB, which no longer parses.
+        const row = { id: "x", endpoint: `https://fcm.googleapis.com/fcm/send/${"e".repeat(1000)}`, p256dh: "p".repeat(200), auth: "a".repeat(60), failed_count: 0, push_public_key: config.pushPublicKey };
+        return new Response(JSON.stringify(Array.from({ length: 1000 }, (_, i) => ({ ...row, id: `x${String(i)}` }))), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      return realFetch(input, init);
+    }) as typeof fetch;
+    const lines: string[] = [];
+    const runner = mod.createDispatchRunner(config, env, { ...project.deps, log: (line) => lines.push(line) });
+    const result = await runner();
+    expect(result).toEqual({ ok: true, results: [], errors: ["subscriptions_bad_page"] });
+    expect(lines).toEqual(["[push] announcement dispatch failed: subscriptions_bad_page"]);
+    // Not claimed, no "0 delivered" logged: the next pass sends it.
+    expect(project.announcements.find((a) => a.id === "a1")?.sent_at).toBeNull();
+    expect(project.calls.some((c) => c.url.includes("/announcement_deliveries"))).toBe(false);
+    expect(project.sendNotification).not.toHaveBeenCalled();
+
+    oversized = false;
+    const next = await runner();
+    expect(next.results).toEqual([{ id: "a1", title: "Doors open", total: 3, sent: 1, failed: 2, removed: 1 }]);
+  });
+
+  it("reads the subscriptions 250 rows a page until a short page, and sends to every row", async () => {
+    const project = fakeProject();
+    project.subscriptions.splice(0, project.subscriptions.length, ...Array.from({ length: 600 }, (_, i) => ({ id: `s${String(i)}`, endpoint: `https://fcm.googleapis.com/fcm/send/ok${String(i)}`, p256dh: "p", auth: "a", failed_count: 0 })));
+    const realFetch = project.deps.fetch;
+    const ranges: string[] = [];
+    project.deps.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      const headers = (init?.headers ?? {}) as Record<string, string>;
+      if (href(input).includes("/rest/v1/push_subscriptions") && (init?.method ?? "GET") === "GET" && headers.Range) {
+        ranges.push(headers.Range);
+        const [from, to] = headers.Range.split("-").map(Number) as [number, number];
+        return json(project.subscriptions.slice(from, to + 1), 206);
+      }
+      return realFetch(input, init);
+    }) as typeof fetch;
+    const result = await mod.dispatchDueAnnouncements(config, env, project.deps);
+    expect(ranges).toEqual(["0-249", "250-499", "500-749"]);
+    expect(result.results).toEqual([{ id: "a1", title: "Doors open", total: 600, sent: 600, failed: 0, removed: 0 }]);
+  });
+
+  it("loads the subscriptions once per pass, and again only after a fan-out removed rows (SEC-PUB-11)", async () => {
+    const project = fakeProject();
+    project.announcements.push(
+      { id: "a3", title: "Second", body: null, url: null, publish_at: "2026-11-27T17:10:00Z", sent_at: null },
+      { id: "a4", title: "Third", body: null, url: null, publish_at: "2026-11-27T17:20:00Z", sent_at: null },
+    );
+    const loads = () => project.calls.filter((c) => c.method === "GET" && c.url.includes("/rest/v1/push_subscriptions")).length;
+    const result = await mod.dispatchDueAnnouncements(config, env, project.deps);
+    // a1 removed the dead endpoint → reload once for a3; a3 removed nothing → a4 reuses it.
+    expect(result.results.map((r) => [r.id, r.total, r.removed])).toEqual([["a1", 3, 1], ["a3", 2, 0], ["a4", 2, 0]]);
+    expect(loads()).toBe(2);
+  });
+
   it("reports a pass whose delivery log could not be written", async () => {
     const project = fakeProject();
     const realFetch = project.deps.fetch;

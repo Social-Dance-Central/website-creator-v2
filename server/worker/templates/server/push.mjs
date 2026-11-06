@@ -44,7 +44,9 @@ import { dispatchDueReminders, hasReminders, withReminderResult } from "./remind
 // scaffold tests run the exact shipped code with a mocked fetch and web-push.
 const PUSH_TTL_SECONDS = 6 * 60 * 60;
 const PUSH_CONCURRENCY = 16;
-const PUSH_PAGE_SIZE = 1000;
+// Subscriptions are read 250 rows a page: a row can serialise to about 1.5 kB (a 1024-char
+// endpoint, keys, the push key), so a full page stays far below pushCall's 1 MiB body cut.
+const PUSH_PAGE_SIZE = 250;
 const PUSH_BATCH = 10;
 // web-push's socket timeout per send; the send itself is also abandoned a little later
 // (a push service that trickles bytes keeps the socket "active").
@@ -206,7 +208,12 @@ async function verifyOrganizer(config, token, deps) {
   return r.json === true ? { ok: true } : { ok: false, status: 403 };
 }
 
-/** Every push subscription row (paged, PostgREST caps a page at 1000). */
+/**
+ * Every push subscription row, PUSH_PAGE_SIZE rows a page. A page that is not a JSON
+ * array (a body cut at 1 MiB no longer parses) is an ERROR, never "the last page": read
+ * as an empty page it would mean "nobody to send to", and the announcement would be
+ * marked sent with no phone reached.
+ */
 /** @param {AppBackendConfig} config @param {string} serviceKey @param {PushDeps} deps @returns {Promise<PushSubscriptionRow[]>} */
 async function loadSubscriptions(config, serviceKey, deps) {
   /** @type {PushSubscriptionRow[]} */
@@ -216,7 +223,9 @@ async function loadSubscriptions(config, serviceKey, deps) {
       headers: pushHeaders(serviceKey, { Range: from + "-" + (from + PUSH_PAGE_SIZE - 1), "Range-Unit": "items" }),
     });
     if (r.status !== 200 && r.status !== 206) throw new Error("subscriptions_" + (r.status === 0 ? r.error : "http_" + r.status));
-    const page = Array.isArray(r.json) ? r.json : [];
+    if (!Array.isArray(r.json)) throw new Error("subscriptions_bad_page");
+    /** @type {PushSubscriptionRow[]} */
+    const page = r.json;
     rows.push(...page);
     if (page.length < PUSH_PAGE_SIZE) return rows;
   }
@@ -384,15 +393,19 @@ async function dispatchDueAnnouncements(config, env, deps) {
   const results = [];
   /** @type {string[]} */
   const errors = [];
+  /** @type {PushSubscriptionRow[] | null} */
+  let subscriptions = null;
   for (const announcement of due.json) {
-    /** @type {PushSubscriptionRow[]} */
-    let subscriptions;
-    try {
-      subscriptions = await loadSubscriptions(config, serviceKey, deps);
-    } catch (error) {
-      // Not claimed: the next pass tries again (the next announcement would fail the same way).
-      errors.push(error && typeof error.message === "string" && /^subscriptions_[a-z0-9_]+$/.test(error.message) ? error.message : "subscriptions_failed");
-      break;
+    // Loaded once per pass, before the first claim; read again only after a fan-out
+    // removed rows (dead endpoints), so the next announcement never targets them.
+    if (subscriptions === null) {
+      try {
+        subscriptions = await loadSubscriptions(config, serviceKey, deps);
+      } catch (error) {
+        // Not claimed: the next pass tries again (the next announcement would fail the same way).
+        errors.push(error && typeof error.message === "string" && /^subscriptions_[a-z0-9_]+$/.test(error.message) ? error.message : "subscriptions_failed");
+        break;
+      }
     }
     const claim = await pushCall(deps, config.url + "/rest/v1/announcements?id=eq." + encodeURIComponent(announcement.id) + "&sent_at=is.null", {
       method: "PATCH",
@@ -410,6 +423,7 @@ async function dispatchDueAnnouncements(config, env, deps) {
       errors.push("send_failed");
       summary = { total: 0, sent: 0, failed: 0, removed: 0 };
     }
+    if (summary.removed > 0) subscriptions = null;
     const authCode = pushAuthErrorCode(summary);
     if (summary.stopped && summary.sent === 0) {
       // Our credentials were refused and no one got it: give the claim back for a pass that works.

@@ -20,7 +20,7 @@ import { env } from "../config/env.js";
 
 const router = Router();
 
-// This route is public and accepts up to 10mb of JSON. Check sizes against
+// This route is public and accepts up to FORM_BODY_LIMIT (64 kB) of JSON. Check sizes against
 // `unknown` (which never fails per element) and only `pipe` into the real schema
 // once in bounds, so a huge body of bad values cannot build a per-element issue
 // list (GHSA-mrhx-c7xc-m3w5 class); a failed size check stops the pipe.

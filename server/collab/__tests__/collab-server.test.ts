@@ -12,6 +12,7 @@ import {
   extractBearerToken,
   createCollabServer,
   createFixedWindowRateLimiter,
+  deriveClientKey,
   createPageOperationSerializer,
   formatCollabRoomName,
   isValidPageId,
@@ -1635,6 +1636,41 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
 
     expect(first.getStatus()).toBe(200);
     expect(second.getStatus()).toBe(200);
+  });
+
+  it("keys the per-IP limit of IPv6 clients by their /64 (SEC-PUB-4)", async () => {
+    const onRequest = makeOnRequest({
+      ...requestDeps(),
+      persist: vi.fn<PersistDocumentFn>(async () => {}),
+      project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
+      rateLimiters: {
+        session: createFixedWindowRateLimiter({ max: 1 }),
+        flush: createFixedWindowRateLimiter({ max: 1 }),
+      },
+      trustRailwayProxy: true,
+      allowedOrigins: new Set(),
+    });
+    const statusFor = async (realIp: string) => {
+      const res = makeResponse();
+      await expect(onRequest({
+        request: makeRequest({ url: `${SESSION_PATH}?pageId=${PAGE_ID}`, realIp }),
+        response: res.response,
+        instance: makeInstance(new Y.Doc()),
+      })).rejects.toBeUndefined();
+      return res.getStatus();
+    };
+
+    expect(await statusFor("2001:db8:abcd:12::1")).toBe(200);
+    // Same /64, another address: the same bucket.
+    expect(await statusFor("2001:db8:abcd:12:ffff:1:2:3")).toBe(429);
+    // Another /64: its own bucket.
+    expect(await statusFor("2001:db8:abcd:13::1")).toBe(200);
+  });
+
+  it("derives the IPv4 address from an IPv4-mapped socket peer", () => {
+    const request = { headers: {}, socket: { remoteAddress: "::ffff:203.0.113.5" } } as unknown as IncomingMessage;
+    expect(deriveClientKey(request, false)).toBe("203.0.113.5");
+    expect(deriveClientKey({ headers: { "x-real-ip": "2001:db8::7" }, socket: { remoteAddress: "10.0.0.1" } } as unknown as IncomingMessage, true)).toBe("2001:db8:0:0");
   });
 
   it("returns 503 rather than misreporting a session storage failure as unauthorized", async () => {

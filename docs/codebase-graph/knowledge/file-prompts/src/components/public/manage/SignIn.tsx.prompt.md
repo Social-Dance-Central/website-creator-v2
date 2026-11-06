@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/SignIn.tsx",
   "purpose": "Two-step email then one-time-code organizer sign-in form.",
   "confidence": "heuristic",
-  "reviewed_hash": "955104e2c5d0",
+  "reviewed_hash": "f0fce234b6ab",
   "symbols": {
     "SignIn": {
       "purpose": "Requests the emailed code, then verifies it; shows backend errors.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/SignIn.tsx" language="tsx" blast_radius="medium" current_hash="955104e2c5d0" review_status="verified">
+<file_context path="src/components/public/manage/SignIn.tsx" language="tsx" blast_radius="medium" current_hash="f0fce234b6ab" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

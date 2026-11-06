@@ -88,6 +88,8 @@ describe("ManageApp", () => {
     const user = userEvent.setup();
     render(<ManageApp page={page} api={api} />);
     await user.type(await screen.findByLabelText("Email"), "Org@Fest.test");
+    // The session lasts the page (SEC-PUB-2): the sign-in says so up front.
+    expect(screen.getByTestId("sign-in-memory-note")).toHaveTextContent("after a reload or when you come back, sign in again with a new code");
     await user.click(screen.getByRole("button", { name: "Send code" }));
     expect(api.requestCode).toHaveBeenCalledWith("Org@Fest.test");
     expect(await screen.findByTestId("link-instead-of-code")).toHaveTextContent("Magic Link and Confirm signup");
@@ -283,6 +285,7 @@ describe("ManageApp in the site language", () => {
     expect(await screen.findByRole("heading", { name: "Acceso de organizadores" })).toBeInTheDocument();
     expect(screen.getByLabelText("Correo electrónico")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Enviar código" })).toBeInTheDocument();
+    expect(screen.getByTestId("sign-in-memory-note")).toHaveTextContent("inicia sesión de nuevo con otro código");
     expect(screen.getByText("Gestión")).toBeInTheDocument();
     expect(screen.queryByText("Organizer sign-in")).not.toBeInTheDocument();
   });

@@ -165,7 +165,7 @@ export function TeamsGroupBody({ content, raw, pageId, update, scores }: TeamsGr
                   time: scores.state.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
                 })
               : scores.destination === "backend"
-                ? t("Sends only the points to the festival's project, signed in as {{email}}; the installed app shows them live, without a full publish. The app must have been published once with Teams & scores on.", { email: scores.session?.email ?? "" })
+                ? t("Sends only the points to the festival's project, signed in as {{email}}, and a copy to the media CDN for apps published before the project was connected; the installed app shows them live, without a full publish. The app must have been published once with Teams & scores on.", { email: scores.session?.email ?? "" })
                 : t("Sends only the points to the installed app, live, without a full publish. The app must have been published once with Teams & scores on.")}
           </PanelNote>
         </div>

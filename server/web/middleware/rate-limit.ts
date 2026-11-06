@@ -2,6 +2,7 @@ import { isIP } from "node:net";
 import type { Request } from "express";
 import rateLimit, { MemoryStore } from "express-rate-limit";
 import { trustedCloudflareClientIp } from "./cloudflare-origin.js";
+import { limiterKey } from "../../shared/limiter-key.js";
 import { env } from "../config/env.js";
 
 /**
@@ -9,7 +10,7 @@ import { env } from "../config/env.js";
  * contain a variable number of CDN/internal hops. Only trust the former when a
  * Railway-provided environment marker confirms that the process runs there.
  */
-function clientIpKey(req: Request): string {
+function clientIp(req: Request): string {
   // In the production Cloudflare -> Railway topology, Railway sees a Cloudflare
   // edge as its remote client. Prefer Cloudflare's single-value visitor header,
   // but only after the origin-secret middleware has made it non-spoofable.
@@ -23,6 +24,16 @@ function clientIpKey(req: Request): string {
 
   // Fail closed on the direct peer instead of trusting client-supplied headers.
   return req.socket.remoteAddress ?? "unknown";
+}
+
+/**
+ * The per-IP bucket key: the client address through `limiterKey` (IPv4 as is,
+ * IPv6 by its /64, IPv4-mapped as IPv4). express-rate-limit 7 keys whatever this
+ * returns verbatim, so without the /64 one IPv6 network could rotate addresses
+ * and get a fresh budget on every request (the public form limit included).
+ */
+function clientIpKey(req: Request): string {
+  return limiterKey(clientIp(req));
 }
 
 /**

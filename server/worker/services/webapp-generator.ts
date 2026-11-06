@@ -505,8 +505,10 @@ export async function generateWebapp(
       pushKeyOk: (appBackendPublic?.pushPublicKey ?? "") !== "",
     };
     const plugins = resolveAppPlugins(pageRecord, pluginContext);
-    // App mode + Teams & scores: where server.js's /api/live-scores reads the scoreboard.
-    // The rule (the editor's "Publish scores" follows the same one, use-publish-scores.ts):
+    // App mode + Teams & scores: where server.js's /api/live-scores reads the scoreboard,
+    // fixed for this build until the next publish. The editor's "Publish scores"
+    // (use-publish-scores.ts) writes the project AND the CDN copy when the page has a
+    // valid backend, so a build baked before the backend existed keeps updating:
     //  - a valid app backend (resolveAppBackendConfig; Teams & scores does NOT need the
     //    Notifications plugin) → the festival project's live_scores tables, which the
     //    organizer writes; server.js reads them with the baked anon key (`liveScores`);

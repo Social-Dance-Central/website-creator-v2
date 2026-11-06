@@ -237,7 +237,7 @@ describe("SchedulePanel", () => {
       expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it("signed in, writes the points into the festival project; the editor server is never called", async () => {
+    it("signed in, writes the points into the festival project and the media-CDN copy for older builds (SEC-PUB-3)", async () => {
       const user = userEvent.setup();
       localStorage.setItem("sdc-organizer-session:abcdefghijklmnopqrst.supabase.co", JSON.stringify({ accessToken: "org", refreshToken: "r", expiresAt: 9_999_999_999, email: "org@fest.test" }));
       const calls: { method: string; url: string; body?: string; auth?: string }[] = [];
@@ -255,15 +255,21 @@ describe("SchedulePanel", () => {
       await user.click(screen.getByRole("button", { name: /Publish scores/ }));
       expect(await screen.findByText(/Scores sent at/)).toBeInTheDocument();
       const teamId = scheduleContent(store).teams[0]?.id ?? "";
-      expect(calls.map((c) => `${c.method} ${c.url.split("?")[0] ?? ""}`)).toEqual([
+      const project = calls.filter((c) => c.url.startsWith("/rest/v1/"));
+      expect(project.map((c) => `${c.method} ${c.url.split("?")[0] ?? ""}`)).toEqual([
         "POST /rest/v1/live_scores",
         "DELETE /rest/v1/live_scores",
         "DELETE /rest/v1/live_scores_meta",
         "POST /rest/v1/live_scores_meta",
       ]);
-      expect(JSON.parse(calls[0]?.body ?? "[]")).toEqual([{ team_id: teamId, points: 42 }]);
-      expect(calls.every((c) => c.auth === "Bearer org")).toBe(true);
-      expect(calls.some((c) => c.url.includes("/api/v1/live-scores"))).toBe(false);
+      expect(JSON.parse(project[0]?.body ?? "[]")).toEqual([{ team_id: teamId, points: 42 }]);
+      expect(project.every((c) => c.auth === "Bearer org")).toBe(true);
+      // The CDN copy goes through the editor's server with the EDITOR session, never the organizer token.
+      const cdn = calls.filter((c) => c.url === "/api/v1/live-scores");
+      expect(cdn).toHaveLength(1);
+      expect(cdn[0]?.auth).toBe("Bearer t");
+      expect(JSON.parse(cdn[0]?.body ?? "{}")).toEqual({ pageId: "p1", points: { [teamId]: 42 } });
+      expect(calls).toHaveLength(5);
     });
   });
 

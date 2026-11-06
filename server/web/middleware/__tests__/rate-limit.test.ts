@@ -15,6 +15,7 @@ const { envMock } = vi.hoisted(() => ({
   envMock: {
     CLOUDFLARE_ORIGIN_SECRET: undefined as string | undefined,
     RAILWAY_ENVIRONMENT_ID: undefined as string | undefined,
+    GLOBAL_RATE_LIMIT_MAX: undefined as number | undefined,
   },
 }));
 
@@ -80,6 +81,24 @@ describe("rate-limit middleware", () => {
       // express-rate-limit standardHeaders:true sets RateLimit-* headers
       expect(res.headers).toHaveProperty("ratelimit-limit");
       expect(res.headers).toHaveProperty("ratelimit-remaining");
+    });
+
+    it("keys IPv6 clients by their /64: rotating the low 64 bits gets no fresh budget (SEC-PUB-4)", async () => {
+      envMock.RAILWAY_ENVIRONMENT_ID = "environment-id";
+      envMock.GLOBAL_RATE_LIMIT_MAX = 3;
+      try {
+        const { globalLimiter } = await freshModule();
+        const app = makeApp(globalLimiter);
+        for (let i = 1; i <= 3; i++) {
+          const res = await request(app).get("/test").set("x-real-ip", `2001:db8:abcd:12::${String(i)}`);
+          expect(res.status).toBe(200);
+        }
+        expect((await request(app).get("/test").set("x-real-ip", "2001:db8:abcd:12:ffff:1:2:3")).status).toBe(429);
+        // Another /64 has its own budget.
+        expect((await request(app).get("/test").set("x-real-ip", "2001:db8:abcd:13::1")).status).toBe(200);
+      } finally {
+        envMock.GLOBAL_RATE_LIMIT_MAX = undefined;
+      }
     });
   });
 
@@ -191,6 +210,22 @@ describe("rate-limit middleware", () => {
 
       const res = await request(app).get("/test").set("x-real-ip", "203.0.113.20");
       expect(res.status).toBe(429);
+    });
+
+    it("keys IPv6 submitters by their /64 and IPv4-mapped addresses as IPv4 (SEC-PUB-4)", async () => {
+      envMock.RAILWAY_ENVIRONMENT_ID = "environment-id";
+      const { formLimiter } = await freshModule();
+      const app = makeApp(formLimiter);
+      for (let i = 1; i <= 5; i++) {
+        const res = await request(app).get("/test").set("x-real-ip", `2001:db8:1:2:${String(i)}::${String(i)}`);
+        expect(res.status).toBe(200);
+      }
+      const rotated = await request(app).get("/test").set("x-real-ip", "2001:db8:1:2:aaaa:bbbb:cccc:dddd");
+      expect(rotated.status).toBe(429);
+      expect((await request(app).get("/test").set("x-real-ip", "2001:db8:1:3::1")).status).toBe(200);
+
+      for (let i = 0; i < 5; i++) expect((await request(app).get("/test").set("x-real-ip", "198.51.100.7")).status).toBe(200);
+      expect((await request(app).get("/test").set("x-real-ip", "::ffff:198.51.100.7")).status).toBe(429);
     });
 
     it("sets legacyHeaders false (no X-RateLimit-* headers)", async () => {
