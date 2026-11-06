@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/shared/PanelDivision.tsx",
-  "purpose": "Render an independent collapsible group inside an editor panel, supporting controlled or local multi-open state.",
+  "purpose": "Render an independent collapsible group inside an editor panel, with an optional right-aligned summary, supporting controlled or local multi-open state.",
   "confidence": "verified",
-  "reviewed_hash": "7e7b06a1e73b",
+  "reviewed_hash": "51acfcbec479",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/PanelDivision.tsx" language="tsx" blast_radius="medium" current_hash="7e7b06a1e73b" review_status="verified">
+<file_context path="src/components/editor/shared/PanelDivision.tsx" language="tsx" blast_radius="medium" current_hash="51acfcbec479" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,7 +29,9 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -37,8 +39,10 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx::EnhancedGalleryEditor (calls, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

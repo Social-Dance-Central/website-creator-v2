@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/notifications/Announcements.tsx",
-  "purpose": "Announcement composer of the Notifications tab as PanelGroup bodies: Subscribers (count + prune), Compose (type, title, message, link; send now or schedule) and History (type, delivery counts).",
+  "purpose": "Announcement composer of the Notifications tab as section bodies inside the Notifications group: Subscribers (count + prune), Compose (type, title, message, link; send now or schedule) and History (type, delivery counts, delete any announcement after a confirmation; a sent one leaves every phone's inbox on its next read).",
   "confidence": "verified",
-  "reviewed_hash": "12d909d0f8a5",
+  "reviewed_hash": "23c0d23b615d",
   "symbols": {
     "assertSafeOrigin": {
       "purpose": "Re-checks the origin with parsePublishedAppUrl right before the access token is read; throws otherwise.",
@@ -29,7 +29,7 @@
       "confidence": "verified"
     },
     "History": {
-      "purpose": "Newest 50 announcements with status lines and Delete for scheduled ones.",
+      "purpose": "Newest 50 announcements with status lines and a confirmed Delete on every one (scheduled: cancels it; sent: removes it from every phone's inbox, push notifications already shown stay).",
       "confidence": "verified"
     },
     "resolveSendTarget": {
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="12d909d0f8a5" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="23c0d23b615d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -91,7 +91,7 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 - [fn] subscribersSummary (exported) — Group summary text ('120 phones'). [verified]
 - [fn] Subscribers (exported) — Count card with Refresh and Clean stale subscriptions. [verified]
 - [fn] Compose (exported) — Title / message / link form with Send now or Schedule. [verified]
-- [fn] History (exported) — Newest 50 announcements with status lines and Delete for scheduled ones. [verified]
+- [fn] History (exported) — Newest 50 announcements with status lines and a confirmed Delete on every one (scheduled: cancels it; sent: removes it from every phone's inbox, push notifications already shown stay). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -101,6 +101,14 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialogCancel (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialogContent (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialogDescription (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialogFooter (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialogHeader (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialogTitle (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
@@ -113,6 +121,7 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
+- -> src/components/ui/alert-dialog.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)

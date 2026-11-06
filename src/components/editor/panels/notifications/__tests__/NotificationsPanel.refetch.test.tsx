@@ -52,6 +52,8 @@ const page = (over: Partial<Page> = {}) =>
 beforeEach(() => {
   // The editor keeps one organizer client per festival project for the session (shared with Schedule → Teams).
   resetFestivalOrganizerClients();
+  // The subscriber count is a section summary inside the Notifications group: start it open.
+  window.localStorage.setItem("editor:panel:notifications:open", "notifications");
   created.calls = 0;
   created.pushStats.mockReset().mockResolvedValue({ subscribers: 120, stale: 0 });
   created.listAnnouncements.mockReset().mockResolvedValue([]);
