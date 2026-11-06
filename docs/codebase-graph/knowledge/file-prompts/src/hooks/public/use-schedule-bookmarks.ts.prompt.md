@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-schedule-bookmarks.ts",
   "purpose": "\"My schedule\" bookmarks for the public Schedule section: a per-section set of session ids persisted in the visitor's localStorage.",
   "confidence": "heuristic",
-  "reviewed_hash": "d15df711e184",
+  "reviewed_hash": "f13a066a7706",
   "symbols": {
     "readBookmarks": {
       "purpose": "Read and validate the stored id list; any storage/parse failure yields an empty set.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-schedule-bookmarks.ts" language="ts" blast_radius="medium" current_hash="d15df711e184" review_status="verified">
+<file_context path="src/hooks/public/use-schedule-bookmarks.ts" language="ts" blast_radius="medium" current_hash="f13a066a7706" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -73,6 +73,7 @@ Visitor-side only; nothing is sent to a server. Export-safe (src/hooks/public).
 - The effect skips the update when nothing is stored, keeping hydration a single render (ssg-hydration test asserts no act warnings).
 - Storage failures degrade to in-memory state for the visit.
 - Every toggle fires `notifyBookmarksChanged()` after writing storage; the storage key prefix comes from bookmark-sync.ts (SCHEDULE_BOOKMARKS_PREFIX).
+- Re-reads the stored set on `sdc:schedule-bookmarks-replaced` (an account sync brought in another device's bookmarks, or a sign-out cleared them).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

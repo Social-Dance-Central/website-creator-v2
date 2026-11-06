@@ -1,5 +1,5 @@
 -- After upgrade-from-8-fixture.sql and the full setup.sql: upgrading a live
--- schema-8 festival project to schema 9 (push delivery correctness).
+-- schema-8 festival project to the current schema (9: push delivery correctness; 11: accounts).
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.app_schema_version WHERE version = 9) THEN

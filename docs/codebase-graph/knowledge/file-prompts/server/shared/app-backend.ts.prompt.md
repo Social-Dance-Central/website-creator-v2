@@ -6,7 +6,7 @@
   "path": "server/shared/app-backend.ts",
   "purpose": "Pure, browser-safe rules for a festival's app backend: Supabase URL guard, key classification, the one VAPID key check, schema version/tables, bakeable public config.",
   "confidence": "verified",
-  "reviewed_hash": "2417a0493d01",
+  "reviewed_hash": "2eb6b3d42223",
   "symbols": {
     "APP_BACKEND_TABLES": {
       "purpose": "Every table supabase-app creates; the health check requires RLS on each.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/app-backend.ts" language="ts" blast_radius="high" current_hash="2417a0493d01" review_status="verified">
+<file_context path="server/shared/app-backend.ts" language="ts" blast_radius="high" current_hash="2eb6b3d42223" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -81,6 +81,7 @@ The editor stores only the PUBLIC half of a festival's Supabase connection on th
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::canonicalOrigin (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::publishedUrlError (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::SetupCheck (calls, medium)
+- <- src/components/editor/panels/advanced/app-backend-group.tsx::SignInEmailSetup (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::urlError (calls, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx::buildPluginsGroup (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx::assertSafeOrigin (calls, medium)

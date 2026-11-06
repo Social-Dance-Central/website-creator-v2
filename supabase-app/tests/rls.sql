@@ -95,7 +95,7 @@ BEGIN
     AND to_regprocedure('public.claim_session_reminders(text[])') IS NULL,
     'the pre-schema-9 overloads are gone');
   PERFORM test_support.assert_true(
-    (SELECT max(version) FROM public.app_schema_version) = 10, 'schema version 10 recorded');
+    (SELECT max(version) FROM public.app_schema_version) = 11, 'schema version 11 recorded');
   -- Schema 6: profiles are private by default, and organizers cannot publish them.
   PERFORM test_support.assert_true(
     (SELECT column_default FROM information_schema.columns
@@ -684,6 +684,53 @@ SELECT test_support.assert_true(
   NOT EXISTS (SELECT 1 FROM public.bookmarks WHERE session_id = 'sec-9/big')
   AND NOT EXISTS (SELECT 1 FROM public.push_subscriptions WHERE endpoint LIKE 'https://fcm.googleapis.com/fcm/send/big-%'),
   'chunk fixture cleaned up');
+
+-- ── Attendee accounts (schema 11) ───────────────────────────────────────────
+-- An account used on many devices: the 11th device is never refused; the least
+-- recently seen ones make room, and a device re-claimed from another identity counts too.
+INSERT INTO auth.users (id, email, email_confirmed_at, is_anonymous) VALUES
+  ('a0000000-0000-4000-8000-000000000011', 'dancer@fest.test', now(), false);
+INSERT INTO public.push_subscriptions (user_id, endpoint, p256dh, auth, last_seen_at)
+  SELECT 'a0000000-0000-4000-8000-000000000011', 'https://fcm.googleapis.com/fcm/send/dev-' || g, 'p', 'x', now() - g * interval '1 day'
+  FROM generate_series(1, 10) g;
+INSERT INTO public.push_subscriptions (user_id, endpoint, p256dh, auth)
+  VALUES ('a0000000-0000-4000-8000-000000000002', 'https://fcm.googleapis.com/fcm/send/old-anon', 'p', 'x');
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000011', false);
+SELECT test_support.assert_true(NOT public.is_app_organizer(), 'an attendee account is not an organizer');
+SELECT public.register_push_subscription('https://fcm.googleapis.com/fcm/send/dev-new', 'p', 'x', 'ua', null);
+SELECT test_support.assert_true((SELECT count(*) = 10 FROM public.push_subscriptions), 'the account keeps 10 devices after adding an 11th');
+SELECT test_support.assert_true(
+  NOT EXISTS (SELECT 1 FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/dev-10')
+  AND EXISTS (SELECT 1 FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/dev-new'),
+  'the least recently seen device made room for the new one');
+-- Re-registering a device the account already has drops nothing.
+SELECT public.register_push_subscription('https://fcm.googleapis.com/fcm/send/dev-9', 'p', 'x', 'ua', null);
+SELECT test_support.assert_true((SELECT count(*) = 10 FROM public.push_subscriptions), 're-registering a known device keeps every device');
+SELECT test_support.assert_true(EXISTS (SELECT 1 FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/dev-8'), 'no device was dropped for a known one');
+-- A device signing in moves its endpoint from its anonymous identity to the account, within the cap.
+SELECT public.register_push_subscription('https://fcm.googleapis.com/fcm/send/old-anon', 'p', 'x', 'ua', null);
+SELECT test_support.assert_true((SELECT count(*) = 10 FROM public.push_subscriptions), 'a re-claimed device also stays within the cap');
+SELECT test_support.assert_true(
+  EXISTS (SELECT 1 FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/old-anon')
+  AND NOT EXISTS (SELECT 1 FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/dev-8'),
+  'the re-claimed device made room by dropping the least recently seen one');
+RESET ROLE;
+SELECT test_support.assert_true(
+  (SELECT user_id = 'a0000000-0000-4000-8000-000000000011' FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/old-anon'),
+  'the device now belongs to the account');
+-- Direct inserts (the table grant) still meet the row cap.
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000011', false);
+DO $$
+BEGIN
+  INSERT INTO public.push_subscriptions (endpoint, p256dh, auth) VALUES ('https://fcm.googleapis.com/fcm/send/direct', 'p', 'x');
+  RAISE EXCEPTION 'a direct insert past the cap was accepted';
+EXCEPTION WHEN program_limit_exceeded THEN NULL;
+END;
+$$;
+RESET ROLE;
+DELETE FROM auth.users WHERE id = 'a0000000-0000-4000-8000-000000000011';
 
 -- Re-running the setup is safe (idempotent) — exercised by the runner applying it twice.
 SELECT 'app schema RLS tests passed';

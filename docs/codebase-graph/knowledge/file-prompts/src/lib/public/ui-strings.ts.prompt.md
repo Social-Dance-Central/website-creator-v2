@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings.ts",
   "purpose": "Provide t() / tf() for translating baked-in UI-chrome strings keyed by UiStringKey and ISO 639-1 language code (English fallback); tf() fills {placeholders}. Base keys live here (pricing, cookies, blog, install, notifications); the festival-app keys live in ui-strings-app.ts and are merged in.",
   "confidence": "verified",
-  "reviewed_hash": "34fa1f081748",
+  "reviewed_hash": "ebdb7f9fc952",
   "symbols": {
     "t": {
       "purpose": "Translate a UiStringKey to the given lang with fallback to English.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings.ts" language="ts" blast_radius="high" current_hash="34fa1f081748" review_status="verified">
+<file_context path="src/lib/public/ui-strings.ts" language="ts" blast_radius="high" current_hash="ebdb7f9fc952" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,6 +41,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/announcement-kinds.ts (imports, medium)
+- -> src/lib/public/ui-strings-account.ts (imports, medium)
 - -> src/lib/public/ui-strings-app.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -48,6 +49,8 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/account/AccountButton.tsx::AccountButton (calls, medium)
+- <- src/components/public/account/AccountSheet.tsx::AccountSheet (calls, medium)
 - <- src/components/public/AppInstallBanner.tsx::AppInstallBanner (calls, medium)
 - <- src/components/public/AppMenu.tsx::AppMenu (calls, medium)
 - <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
@@ -86,9 +89,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - <- src/lib/public/schedule-share-image.ts::storyTitle (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::usesEnglishPossessive (calls, medium)
 - <- src/lib/public/schedule.ts::toSchedule (calls, medium)
-- <- src/components/public/AppInstallBanner.tsx (imports, medium)
-- <- src/components/public/AppMenu.tsx (imports, medium)
-- …and 31 more — query the graph parts for the full list
+- …and 35 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

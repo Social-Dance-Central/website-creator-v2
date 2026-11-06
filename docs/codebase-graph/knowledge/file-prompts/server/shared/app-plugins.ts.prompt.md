@@ -6,7 +6,7 @@
   "path": "server/shared/app-plugins.ts",
   "purpose": "The app-plugin contract: the one registry of app-mode plugins (id, Page switch field, defaultOn, needsBackend/needsPushKey) and resolveAppPlugins → switch / enabled / ready, read by the editor, public renderers and export.",
   "confidence": "verified",
-  "reviewed_hash": "761ac7693f3c",
+  "reviewed_hash": "ad9c88330cc0",
   "symbols": {
     "appPlugin": {
       "purpose": "Look up a plugin definition by id (throws on an unknown id).",
@@ -19,11 +19,12 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/app-plugins.ts" language="ts" blast_radius="high" current_hash="761ac7693f3c" review_status="verified">
+<file_context path="server/shared/app-plugins.ts" language="ts" blast_radius="high" current_hash="ad9c88330cc0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Single source of truth for app-mode plugins (Wave 1.1 of the 2026-10-31 quality audit). `AppPluginId`/`AppPluginField`, `APP_PLUGIN_FIELDS` and through it SETTINGS_JSONB_FIELDS, ADMIN_ONLY_PAGE_FIELDS and the pageSchema booleans are derived from `PLUGIN_DEFS`.
+Plugins: teams, my_schedule, notifications (needsBackend+needsPushKey), wristbands (needsBackend), accounts (needsBackend; attendee sign-in, 2026-11-05).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -49,6 +50,7 @@ Single source of truth for app-mode plugins (Wave 1.1 of the 2026-10-31 quality 
 - <- server/shared/reminder-plan.ts::remindersEnabled (calls, medium)
 - <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
+- <- src/components/editor/panels/advanced/app-backend-group.tsx::AppBackendSettings (calls, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx::buildPluginsGroup (calls, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx::pluginSwitchState (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
@@ -63,6 +65,7 @@ Single source of truth for app-mode plugins (Wave 1.1 of the 2026-10-31 quality 
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 - <- src/components/editor/AddSectionDialog.tsx (imports, medium)
 - <- src/components/editor/EditorLayout.tsx (imports, medium)
+- <- src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/sections/DetailView.tsx (imports, medium)

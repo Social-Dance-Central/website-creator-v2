@@ -12,8 +12,11 @@
  * (push off, denied, unsupported, or the registration failed), the app shows the same
  * reminder itself while open (useInAppReminders, `inAppReminderMode`; held while the
  * registration is pending), so a confirmed registration never gets both. The inbox reads published announcements with the public key and no session,
- * so it works without push permission (iPhone Safari included). Push and bookmark sync
- * share ONE attendee client, so the anonymous session is refreshed in one place. Needs
+ * so it works without push permission (iPhone Safari included). While an attendee
+ * account is signed in (`accounts`: Accounts plugin) the bookmarks always sync, merged
+ * across the account's devices. Push and bookmark sync use the page's ONE attendee
+ * client (sharedAttendeeApi, also the account screen's), so the session is refreshed in
+ * one place and a sign-in reaches the push registration at once. Needs
  * the page's app backend (project URL + anon key) and its push public key; PageChrome
  * only mounts it when the plugin is `ready` (resolveAppConfig → notifications).
  * Export-safe.
@@ -24,7 +27,9 @@ import { useBookmarkSync } from "@/hooks/public/use-bookmark-sync";
 import { useAnnouncementInbox } from "@/hooks/public/use-announcement-inbox";
 import { useInAppReminders } from "@/hooks/public/use-in-app-reminders";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
-import { createAttendeeApi } from "@/lib/public/attendee-api";
+import { sharedAttendeeApi } from "@/lib/public/attendee-api";
+import { sharedAccountApi } from "@/lib/public/attendee-account";
+import { useAttendeeAccount } from "@/hooks/public/use-attendee-account";
 import { inAppReminderMode } from "@/lib/public/in-app-reminders";
 import type { AppBackendPublic } from "@/lib/public/app-backend-public";
 import type { Page } from "@/types";
@@ -44,16 +49,20 @@ interface AppNotificationsProps {
   reminders?: boolean;
   /** The (language-resolved) page: the in-app reminder fallback builds the reminder plan from it. */
   page?: Partial<Page>;
+  /** The Accounts plugin is live (resolveAppConfig → accounts): a signed-in account's bookmarks always sync. */
+  accounts?: boolean;
 }
 
 const NO_PAGE: Partial<Page> = {};
 
-export function AppNotifications({ backend, publicKey, appName, home, reminders = false, page }: AppNotificationsProps) {
+export function AppNotifications({ backend, publicKey, appName, home, reminders = false, page, accounts = false }: AppNotificationsProps) {
   const lang = usePublicLanguageCode();
-  // One client per mount: the backend is a build-time constant of the page.
-  const [api] = useState(() => createAttendeeApi(backend));
+  // The page's one client: the backend is a build-time constant of the page.
+  const [api] = useState(() => sharedAttendeeApi(backend));
+  const [accountApi] = useState(() => (accounts ? sharedAccountApi(backend) : null));
+  const account = useAttendeeAccount(accountApi);
   const push = usePushNotifications({ backend, publicKey, api });
-  useBookmarkSync({ api, active: reminders && push.registered });
+  useBookmarkSync({ api, active: (reminders && push.registered) || account !== null, account: account?.userId ?? null });
   const inbox = useAnnouncementInbox({ backend });
   // The push state is read after mount (hydration-safe); the fallback waits for it, so a device
   // whose push is on never shows an in-app reminder on its first render.

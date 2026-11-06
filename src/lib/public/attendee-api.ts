@@ -11,7 +11,11 @@
  * services are registered (`isAllowedPushEndpoint`, mirrored by the app server and
  * the schema-6 CHECK). `listPublishedAnnouncements` (the inbox) and
  * `fetchPublishedAnnouncement` (the popup a tapped notification opens) read PUBLISHED
- * announcements without any session, with their type (schema 10). Plain
+ * announcements without any session, with their type (schema 10). The
+ * session may also be an attendee ACCOUNT (Accounts plugin, attendee-account.ts):
+ * `replaceSession` swaps the identity every call uses, `onSessionChange` tells the
+ * push registration and the bookmark sync, and `sharedAttendeeApi` gives every
+ * component of one app the same client. Plain
  * `fetch` with the PUBLIC anon key the page was published with; row-level security
  * scopes every row to the session. Export-safe: no editor imports, no SDK.
  */
@@ -222,6 +226,21 @@ export async function fetchPublishedAnnouncement(
   }
 }
 
+/**
+ * Whether a session is an anonymous attendee (the `is_anonymous` claim GoTrue signs into the access
+ * token); false for an attendee account, and for a token that cannot be read.
+ */
+export function isAnonymousSession(session: Pick<AttendeeSession, "accessToken"> | null | undefined): boolean {
+  if (!session) return false;
+  try {
+    const part = session.accessToken.split(".")[1] ?? "";
+    const json = atob(part.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (part.length % 4)) % 4));
+    return (JSON.parse(json) as { is_anonymous?: unknown }).is_anonymous === true;
+  } catch {
+    return false;
+  }
+}
+
 function sessionFrom(body: unknown, now: () => number): AttendeeSession | null {
   const answer = parseTokenAnswer(body, now);
   if (!answer || typeof answer.user.id !== "string") return null;
@@ -239,19 +258,29 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
   const key = attendeeSessionKey(backend);
 
   const load = (): AttendeeSession | null => loadStoredSession(key, "userId", storage);
-  const save = (session: AttendeeSession | null) => {
-    saveStoredSession(key, session, storage);
-  };
   let session: AttendeeSession | null = load();
+  const listeners = new Set<(next: AttendeeSession | null, previous: AttendeeSession | null) => void>();
+  // Read through a function: TypeScript narrows `session` across an await, but replaceSession may change it.
+  const currentSession = (): AttendeeSession | null => session;
+  /** Store the session; listeners hear about a change of identity (another user id, or none). */
+  const setSession = (next: AttendeeSession | null) => {
+    const previous = session;
+    session = next;
+    saveStoredSession(key, next, storage);
+    if (previous?.userId !== next?.userId) for (const listener of listeners) listener(next, previous);
+  };
 
   const call = createBackendCall(backend, deps, () => new AttendeeApiError(0, "No connection."));
 
   const signInAnonymously = async (): Promise<AttendeeSession> => {
+    const before = session;
     const { status, body } = await call("/auth/v1/signup", { method: "POST", body: JSON.stringify({ data: {} }) });
+    // An account signed in while this ran (replaceSession): keep it, never overwrite it.
+    const latest = currentSession();
+    if (latest && latest !== before) return latest;
     const next = status >= 200 && status < 300 ? sessionFrom(body, now) : null;
     if (!next) throw new AttendeeApiError(status, "Anonymous sign-in is not available.");
-    session = next;
-    save(next);
+    setSession(next);
     return next;
   };
 
@@ -264,19 +293,22 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
    */
   const obtainSession = singleFlight(async (): Promise<AttendeeSession> => {
     if (!session) return signInAnonymously();
-    const refresh = refreshTokenRequest(session.refreshToken);
+    const startedWith = session.refreshToken;
+    const refresh = refreshTokenRequest(startedWith);
     const { status, body } = await call(refresh.path, refresh.init);
     const verdict = classifyRefreshAnswer(status, body);
     if (verdict === "unavailable") throw new AttendeeApiError(status, "The session could not be renewed. Try again.");
     const next = verdict === "ok" ? sessionFrom(body, now) : null;
+    // A sign-in or sign-out while the refresh ran (replaceSession) wins over its answer.
+    const latest = currentSession();
+    if (latest?.refreshToken !== startedWith) return latest ?? signInAnonymously();
     if (next) {
-      session = next;
-      save(next);
+      setSession(next);
       return next;
     }
-    // The refresh token is gone (storage restored from a backup, project reset): start over.
-    session = null;
-    save(null);
+    // The refresh token is gone (storage restored from a backup, project reset, an account signed
+    // out everywhere): start over as a new anonymous attendee.
+    setSession(null);
     return signInAnonymously();
   });
 
@@ -303,6 +335,27 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
       return session;
     },
     ensureSession,
+
+    /**
+     * Use `next` for every call from now on (an attendee account just signed in), or forget the
+     * session (`null`: signed out; the next call signs in anonymously again).
+     */
+    replaceSession(next: AttendeeSession | null): void {
+      setSession(next);
+    },
+
+    /** Hear about every change of identity (sign-in, sign-out, a new anonymous attendee). */
+    onSessionChange(listener: (next: AttendeeSession | null, previous: AttendeeSession | null) => void): () => void {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+
+    /** An authenticated call as the current attendee (renewed once on a 401). */
+    request(path: string, init: BackendCallInit = {}) {
+      return authed(path, init);
+    },
 
     /** Store (or re-claim) this browser's push subscription for the signed-in attendee. */
     async registerPushSubscription(subscription: PushSubscriptionInput, userAgent?: string): Promise<void> {
@@ -382,6 +435,22 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
 }
 
 export type AttendeeApi = ReturnType<typeof createAttendeeApi>;
+
+const shared = new Map<string, AttendeeApi>();
+
+/**
+ * The ONE attendee client of this page for `backend`: the notifications, the account screen and the
+ * bookmark sync must share it, because each keeps the session in memory and a sign-in must reach all.
+ */
+export function sharedAttendeeApi(backend: AppBackendPublic): AttendeeApi {
+  const key = attendeeSessionKey(backend);
+  let api = shared.get(key);
+  if (!api) {
+    api = createAttendeeApi(backend);
+    shared.set(key, api);
+  }
+  return api;
+}
 
 /** The VAPID public key as `PushManager.subscribe` wants it (base64url → bytes). */
 export function applicationServerKey(publicKey: string): Uint8Array<ArrayBuffer> {

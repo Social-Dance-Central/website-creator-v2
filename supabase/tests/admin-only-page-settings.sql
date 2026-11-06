@@ -127,6 +127,10 @@ SELECT admin_fields_test.expect_trigger_denied($q$
   UPDATE public.page_settings SET settings = settings || '{"app_notifications":true}'
    WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
 $q$, 'owner adds a plugin switch');
+SELECT admin_fields_test.expect_trigger_denied($q$
+  UPDATE public.page_settings SET settings = settings || '{"app_accounts":true}'
+   WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
+$q$, 'owner switches on attendee accounts');
 -- SEC-APP-2: the published app address is where the organizer's token is sent.
 SELECT admin_fields_test.expect_trigger_denied($q$
   UPDATE public.page_settings SET settings = settings || '{"app_published_url":"https://attacker.example"}'

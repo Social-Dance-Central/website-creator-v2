@@ -57,6 +57,31 @@ describe("App backend group", () => {
     expect(writeText).toHaveBeenLastCalledWith(expect.stringContaining("{{ .Token }}"));
   });
 
+  it("with the Accounts plugin, the email carries the attendee sign-in link and the setup lists the URL settings", async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    renderGroup({ app_name: "Bachata Beyond", app_accounts: true, app_published_url: "https://app.fest.test" });
+    await open();
+    const attendee = screen.getByTestId("attendee-sign-in-setup");
+    expect(attendee).toHaveTextContent("Site URL");
+    expect(attendee).toHaveTextContent("https://app.fest.test/**");
+    expect(attendee).toHaveTextContent("Rate limit for sending emails");
+    await userEvent.click(screen.getByRole("button", { name: "Copy email body" }));
+    expect(writeText).toHaveBeenLastCalledWith(expect.stringContaining("#sdc-login={{ .TokenHash }}"));
+    await userEvent.click(screen.getByRole("button", { name: "Copy Redirect URL" }));
+    expect(writeText).toHaveBeenLastCalledWith("https://app.fest.test/**");
+  });
+
+  it("without the Accounts plugin there are no attendee sign-in steps and no link in the email", async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    renderGroup({ app_published_url: "https://app.fest.test" });
+    await open();
+    expect(screen.queryByTestId("attendee-sign-in-setup")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Copy email body" }));
+    expect(writeText).toHaveBeenLastCalledWith(expect.not.stringContaining("sdc-login"));
+  });
+
   it("names the sign-in email sender by the ONE app-identity rule (blank app name -> plain-text title)", async () => {
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });

@@ -6,10 +6,12 @@
  * (no hydration mismatch); storage failures (private mode, quota) degrade to an
  * in-memory set. Every change is announced (`notifyBookmarksChanged`) so the
  * Notifications plugin's bookmark sync can mirror it for session reminders; the
- * bookmarks themselves never depend on it. Export-safe.
+ * bookmarks themselves never depend on it. When a sync brings in another device's
+ * changes, or an account signs out (`BOOKMARKS_REPLACED_EVENT`), the set is read
+ * again. Export-safe.
  */
 import { useCallback, useEffect, useState } from "react";
-import { notifyBookmarksChanged, SCHEDULE_BOOKMARKS_PREFIX } from "@/lib/public/bookmark-sync";
+import { BOOKMARKS_REPLACED_EVENT, notifyBookmarksChanged, SCHEDULE_BOOKMARKS_PREFIX } from "@/lib/public/bookmark-sync";
 import { readStorageString, writeStorageString } from "@/lib/storage";
 
 export function scheduleBookmarksKey(sectionId: string): string {
@@ -35,6 +37,13 @@ export function useScheduleBookmarks(sectionId: string) {
     // Nothing saved (the common case): skip the no-op update so hydration stays
     // a single render. A section's id never changes while it is mounted.
     if (stored.size > 0) setBookmarked(stored);
+    const reload = () => {
+      setBookmarked(readBookmarks(key));
+    };
+    window.addEventListener(BOOKMARKS_REPLACED_EVENT, reload);
+    return () => {
+      window.removeEventListener(BOOKMARKS_REPLACED_EVENT, reload);
+    };
   }, [key]);
 
   const toggle = useCallback(

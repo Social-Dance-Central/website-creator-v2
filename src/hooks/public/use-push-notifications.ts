@@ -23,10 +23,14 @@
  * attempt at a time, each bounded by {@link REGISTER_ATTEMPT_TIMEOUT_MS}; nothing runs
  * while opted out, without permission or after unmount. `registered` (=
  * `registration === "registered"`) is what bookmark sync waits for; the in-app
- * reminder fallback reads the full status. Export-safe.
+ * reminder fallback reads the full status. When the attendee client's identity
+ * changes (an attendee account signs in or out, Accounts plugin) the subscription
+ * is registered again at once under the new one, so it follows the account; and a
+ * device that has not turned notifications on yet shows the banner again once an
+ * account signs in (rather too many notifications than too few). Export-safe.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { applicationServerKey, createAttendeeApi, type AttendeeApi } from "@/lib/public/attendee-api";
+import { applicationServerKey, createAttendeeApi, isAnonymousSession, type AttendeeApi } from "@/lib/public/attendee-api";
 import { readStorageString, removeStorageItem, writeStorageString } from "@/lib/storage";
 import type { AppBackendPublic } from "@/lib/public/app-backend-public";
 
@@ -158,12 +162,15 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
 
   // The visit's registration retries (see the file header).
   const registrationRef = useRef<RegistrationStatus>("off");
-  const retry = useRef<{ index: number; timer: ReturnType<typeof setTimeout> | undefined; inFlight: boolean; alive: boolean }>({
+  const retry = useRef<{ index: number; timer: ReturnType<typeof setTimeout> | undefined; inFlight: boolean; alive: boolean; again: boolean }>({
     index: 0,
     timer: undefined,
     inFlight: false,
     alive: true,
+    again: false,
   });
+  // The attendee identity the subscription was last registered under (Accounts plugin: it changes on sign-in/out).
+  const registeredAs = useRef<string | null>(null);
   const setRegistration = useCallback((value: RegistrationStatus) => {
     registrationRef.current = value;
     setRegistrationState(value);
@@ -216,6 +223,7 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
         return;
       }
       r.index = 0;
+      registeredAs.current = api().session?.userId ?? null;
       setRegistration("registered");
     } catch {
       if (!isAlive()) return;
@@ -232,7 +240,15 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
     } finally {
       r.inFlight = false;
     }
-  }, [setRegistration, stopRetries, subscribeAndRegister]);
+    // The identity changed while this attempt ran (an account signed in or out): register under the new one.
+    if (r.again && isAlive()) {
+      r.again = false;
+      if (api().session?.userId !== registeredAs.current) {
+        r.index = 0;
+        void attemptRegistration();
+      }
+    }
+  }, [api, setRegistration, stopRetries, subscribeAndRegister]);
 
   const updateBusy = useCallback((value: boolean) => {
     busyRef.current = value;
@@ -284,7 +300,28 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
     // Optional on purpose: some browsers (and older embedded views) expose no container or no events.
     const sw = (navigator as { serviceWorker?: Partial<ServiceWorkerContainer> }).serviceWorker;
     sw?.addEventListener?.("message", onMessage);
+    // Another identity (an attendee account signed in or out): register this device under it at
+    // once, and offer notifications again where they are not on yet once an account signed in
+    // (rather too many notifications than too few).
+    const offSession = api().onSessionChange((next) => {
+      const status = appPushState();
+      if (status === "granted") {
+        if (next && next.userId === registeredAs.current) return;
+        if (r.inFlight) {
+          r.again = true;
+          return;
+        }
+        r.index = 0;
+        void attemptRegistration();
+        return;
+      }
+      if (status === "default" && next && !isAnonymousSession(next)) {
+        writeFlag(NOTIFICATION_BANNER_DONE_KEY, false);
+        setBannerDone(false);
+      }
+    });
     return () => {
+      offSession();
       r.alive = false;
       clearTimeout(r.timer);
       r.timer = undefined;
@@ -292,7 +329,7 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
       document.removeEventListener("visibilitychange", onVisible);
       sw?.removeEventListener?.("message", onMessage);
     };
-  }, [attemptRegistration]);
+  }, [api, attemptRegistration]);
 
   const enable = useCallback(async () => {
     if (!guard()) return;

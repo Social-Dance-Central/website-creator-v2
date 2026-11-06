@@ -6,7 +6,7 @@
   "path": "src/lib/public/app-config.ts",
   "purpose": "Resolve a page's app_* settings into one normalized AppConfig with defaults (app-mode look/install, the Teams & scores and My schedule plugin gates via app-plugins.ts, plus the site-wide title glow), shared by public renderers and editor panels.",
   "confidence": "verified",
-  "reviewed_hash": "4f2e57d71746",
+  "reviewed_hash": "72cb50db411c",
   "symbols": {
     "pick": {
       "purpose": "Return value when it is one of the allowed enum strings, else the fallback.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="4f2e57d71746" review_status="verified">
+<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="72cb50db411c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -102,6 +102,7 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 - enabled is `app_mode === true` only.
 - `reminders` = remindersReady(plugins, app_timezone) (@shared/session-reminders) — the same function the export's reminder-plan.ts uses.
 - themeColor / splashColor are resolved safe CSS colours (never undefined): the editor's App install colour pickers use them as defaults.
+- `accounts` = the Accounts plugin's `ready` level (app mode + switch + valid published backend).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

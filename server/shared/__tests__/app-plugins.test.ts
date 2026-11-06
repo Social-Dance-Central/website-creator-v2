@@ -19,21 +19,24 @@ const CONTEXTS: AppPluginContext[] = [
 
 describe("resolveAppPlugins", () => {
   it("resolves switch (stored or default), enabled (+ app mode) and ready (+ needs)", () => {
-    const page = { app_mode: true, app_teams: true, app_notifications: true, app_wristbands: true };
+    const page = { app_mode: true, app_teams: true, app_notifications: true, app_wristbands: true, app_accounts: true };
     expect(resolveAppPlugins(page, { backendOk: true, pushKeyOk: true })).toEqual({
       teams: { switch: true, enabled: true, ready: true },
       my_schedule: { switch: true, enabled: true, ready: true },
       notifications: { switch: true, enabled: true, ready: true },
       wristbands: { switch: true, enabled: true, ready: true },
+      accounts: { switch: true, enabled: true, ready: true },
     });
     // No push key: only Notifications needs one.
     const noPush = resolveAppPlugins(page, { backendOk: true, pushKeyOk: false });
     expect(noPush.notifications).toEqual({ switch: true, enabled: true, ready: false });
     expect(noPush.wristbands.ready).toBe(true);
-    // No backend: both backend-bound plugins stay enabled but not ready.
+    expect(noPush.accounts.ready).toBe(true);
+    // No backend: every backend-bound plugin stay enabled but not ready.
     const noBackend = resolveAppPlugins(page, { backendOk: false, pushKeyOk: true });
     expect(noBackend.notifications.ready).toBe(false);
     expect(noBackend.wristbands).toEqual({ switch: true, enabled: true, ready: false });
+    expect(noBackend.accounts).toEqual({ switch: true, enabled: true, ready: false });
     expect(noBackend.teams.ready).toBe(true);
   });
 

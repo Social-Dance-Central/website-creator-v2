@@ -93,11 +93,11 @@
 - <- src/lib/public/announcement-inbox.ts::readMarker (calls, medium)
 - <- src/lib/public/app-backend-client.ts::loadStoredSession (calls, medium)
 - <- src/lib/public/app-backend-client.ts::saveStoredSession (calls, medium)
+- <- src/lib/public/attendee-account.ts::createAccountApi (calls, medium)
+- <- src/lib/public/attendee-account.ts::loadAccount (calls, medium)
 - <- src/lib/public/attendee-api.ts::createAttendeeApi (calls, medium)
 - <- src/lib/public/in-app-reminders.ts::readShownReminders (calls, medium)
-- <- src/lib/public/in-app-reminders.ts::recordShownReminders (calls, medium)
-- <- src/lib/public/organizer-api.ts::forgetOrganizerSessions (calls, medium)
-- …and 30 more — query the graph parts for the full list
+- …and 33 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

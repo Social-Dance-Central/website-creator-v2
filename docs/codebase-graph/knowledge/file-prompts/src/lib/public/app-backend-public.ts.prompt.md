@@ -51,6 +51,7 @@ Small on purpose: only @shared/app-backend is imported. organizer-api.ts and app
 - <- src/hooks/public/use-organizer-session.ts::useOrganizerSession (calls, medium)
 - <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
+- <- src/components/public/account/AppAccount.tsx (imports, medium)
 - <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
 - <- src/hooks/editor/use-festival-organizer.ts (imports, medium)

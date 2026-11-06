@@ -145,4 +145,45 @@ describe("useBookmarkSync", () => {
     expect(JSON.parse(localStorage.getItem("schedule-bookmarks:sec") ?? "[]")).toEqual(["s1"]);
     await flush(20);
   });
+
+  describe("attendee account (Accounts plugin)", () => {
+    function accountApi(remote: string[] = [], userId = "acc-1") {
+      return { ...fakeApi(remote), session: { userId } };
+    }
+
+    it("merges instead of mirroring: another device's bookmark reaches this one and the schedule re-reads it", async () => {
+      localStorage.setItem("schedule-bookmarks:sec", JSON.stringify(["mine"]));
+      const api = accountApi(["sec/theirs"]);
+      const { result } = renderHook(() => {
+        useBookmarkSync({ api, active: true, account: "acc-1", debounceMs: 5 });
+        return useScheduleBookmarks("sec");
+      });
+      await flush();
+      expect([...api.rows].sort()).toEqual(["sec/mine", "sec/theirs"]);
+      expect(api.removeBookmarks).not.toHaveBeenCalled();
+      expect([...result.current.bookmarked].sort()).toEqual(["mine", "theirs"]);
+    });
+
+    it("picks up other devices' changes when the app returns to the foreground", async () => {
+      const api = accountApi([]);
+      renderHook(() => { useBookmarkSync({ api, active: true, account: "acc-1", debounceMs: 5 }); });
+      await flush();
+      expect(api.listBookmarks).toHaveBeenCalledTimes(1);
+      api.rows.add("sec/later");
+      document.dispatchEvent(new Event("visibilitychange"));
+      await flush();
+      expect(api.listBookmarks).toHaveBeenCalledTimes(2);
+      expect(JSON.parse(localStorage.getItem("schedule-bookmarks:sec") ?? "[]")).toEqual(["later"]);
+    });
+
+    it("never removes an account's synced copy when it stops being active (its other devices still use it)", async () => {
+      const api = accountApi(["sec/s1"]);
+      const { rerender } = renderHook(({ active }) => { useBookmarkSync({ api, active, account: "acc-1", debounceMs: 5 }); }, { initialProps: { active: true } });
+      await flush();
+      rerender({ active: false });
+      await flush();
+      expect(api.clearBookmarks).not.toHaveBeenCalled();
+    });
+  });
 });
+

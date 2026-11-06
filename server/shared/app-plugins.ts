@@ -2,7 +2,7 @@
  * @file app-plugins.ts
  * @description The app-plugin contract: the ONE registry of app-mode plugins
  * (optional features an SDC admin switches on per site in Admin → App mode →
- * Plugins: Teams & scores, My schedule, Notifications, QR code wristbands) and the
+ * Plugins: Teams & scores, My schedule, Notifications, QR code wristbands, Accounts) and the
  * ONE resolver every gate reads — the editor, the public renderers and the export.
  *
  * Each plugin is one optional boolean Page field (stored in `page_settings.settings`).
@@ -36,6 +36,8 @@ const PLUGIN_DEFS = [
   { id: "notifications", field: "app_notifications", defaultOn: false, needsBackend: true, needsPushKey: true },
   /** QR code wristbands: the organizer management screen (/manage) with the camera scanner, the attendee list and the public /<wristband id> profile page. Off by default. */
   { id: "wristbands", field: "app_wristbands", defaultOn: false, needsBackend: true },
+  /** Attendee accounts: optional sign-in with an emailed code or link, so notifications and bookmarks follow the attendee to every device. Off by default. */
+  { id: "accounts", field: "app_accounts", defaultOn: false, needsBackend: true },
 ] as const satisfies readonly {
   id: string;
   field: `app_${string}`;

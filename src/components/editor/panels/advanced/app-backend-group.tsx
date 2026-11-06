@@ -46,6 +46,7 @@ import { SIGN_IN_EMAIL_SMTP, signInCodeEmail, signInSenderName } from "@/lib/edi
 import { generateVapidKeyPair, type VapidKeyPair } from "@/lib/editor/vapid-keys";
 import { fetchAuthAdvisories, type AuthAdvisoryId } from "@/lib/editor/auth-advisories";
 import { appBackendFromPage } from "@/lib/public/app-backend-public";
+import { pluginSwitch } from "@shared/app-plugins";
 import type { Page } from "@/types";
 import { PanelNote, panelNoteClass } from "@/components/editor/shared/PanelNote";
 import { PanelCallout } from "@/components/editor/shared/PanelCallout";
@@ -206,7 +207,7 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
           : t("Creates the tables with row-level security. Edit the last line to add the first organizer's email.")}
       </PanelNote>
 
-      <SignInEmailSetup appName={resolveAppIdentity(page).name} />
+      <SignInEmailSetup appName={resolveAppIdentity(page).name} accounts={pluginSwitch(page, "accounts")} publishedUrl={page.app_published_url ?? ""} />
 
       <PanelEyebrow>{t("Connection (public)")}</PanelEyebrow>
       <FieldRow label={t("Project URL")} help={t("Supabase → Project Settings → API.")} error={urlError(urlDraft)}>
@@ -376,7 +377,7 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
       </Button>
 
       <PanelEyebrow>{t("Check setup")}</PanelEyebrow>
-      <SetupCheck publishedUrl={page.app_published_url ?? ""} backend={appBackendFromPage(page)} />
+      <SetupCheck publishedUrl={page.app_published_url ?? ""} backend={appBackendFromPage(page)} accounts={pluginSwitch(page, "accounts")} />
     </div>
   );
 }
@@ -465,7 +466,10 @@ function advisoryLabel(id: AuthAdvisoryId): string {
   }
 }
 
-function advisoryMessage(id: AuthAdvisoryId): string {
+/** `accounts`: the Accounts plugin is on, so attendees sign up with their email too (no Before User Created hook). */
+function advisoryMessage(id: AuthAdvisoryId, accounts: boolean): string {
+  if (accounts && id === "signups_off") return t("Allow new users to sign up is off in Supabase. That refuses anonymous sign-ins and attendee accounts, so attendees could neither turn notifications on nor sign in. Turn it back on.");
+  if (accounts && id === "email_abuse") return t("Anyone with the project's public key can ask it to email a sign-in code to any address, using up the email quota and sending mail under the festival's sender name. Attendees sign in by email too (Accounts plugin), so keep Authentication → Rate Limits → Rate limit for sending emails just above the sign-ins you expect per hour. Don't use the Before User Created hook: it would refuse attendees.");
   switch (id) {
     case "signups_off": return t("Allow new users to sign up is off in Supabase. That also refuses anonymous sign-ins, so attendees could not turn notifications on. Turn it back on and use the Before User Created hook in the setup guide instead.");
     case "anonymous_ip_limit": return t("Supabase allows about 30 anonymous sign-ins per hour from the same network by default. At a venue where everyone shares one wifi, notifications stop turning on after that. Raise Authentication → Rate Limits → Rate limit for anonymous users before the festival.");
@@ -501,8 +505,9 @@ function CopyValue({ label, value }: { label: string; value: string }) {
  * templates send a link, so every festival project needs Social Dance Central's
  * SMTP settings and the code template. The Resend key goes into Supabase only.
  */
-function SignInEmailSetup({ appName }: { appName: string }) {
-  const template = signInCodeEmail(appName);
+function SignInEmailSetup({ appName, accounts, publishedUrl }: { appName: string; accounts: boolean; publishedUrl: string }) {
+  const template = signInCodeEmail(appName, { accounts });
+  const published = parsePublishedAppUrl(publishedUrl, { allowLocalDev });
   return (
     <>
       <PanelEyebrow>{t("Organizer sign-in emails")}</PanelEyebrow>
@@ -562,8 +567,36 @@ function SignInEmailSetup({ appName }: { appName: string }) {
           </Button>
         </div>
         <p className="text-chrome-ink-3">
-          {t("The body shows the code ({{token}}) in large type.", { token: "{{ .Token }}" })}
+          {accounts
+            ? t("The body shows the code ({{token}}) in large type and a Sign in link for attendees (Accounts plugin). Organizers keep using the code.", { token: "{{ .Token }}" })
+            : t("The body shows the code ({{token}}) in large type.", { token: "{{ .Token }}" })}
         </p>
+        {accounts && (
+          <div className="space-y-2" data-testid="attendee-sign-in-setup">
+            <p className="flex items-center gap-1.5 font-semibold text-chrome-ink">
+              <Mail className="h-3.5 w-3.5" aria-hidden />
+              {t("3. Attendee sign-in (Accounts plugin)")}
+            </p>
+            <ol className="list-decimal space-y-1 pl-5">
+              <li>{t("In Supabase, open Authentication → URL Configuration and set Site URL to the published app's address. The sign-in link opens it.")}</li>
+              <li>{t("Under Redirect URLs, add the same address followed by /**.")}</li>
+            </ol>
+            {published.ok ? (
+              <div className="divide-y divide-chrome-line rounded-md border border-chrome-line px-2">
+                <CopyValue label={t("Site URL")} value={published.origin} />
+                <CopyValue label={t("Redirect URL")} value={`${published.origin}/**`} />
+              </div>
+            ) : (
+              <p className="text-chrome-ink-3">{t("Enter the published app address below to get both values.")}</p>
+            )}
+            <p className="text-chrome-ink-3">
+              {t("Every attendee who signs in gets one email. Raise Authentication → Rate Limits → Rate limit for sending emails before the festival: once the hourly limit is reached, nobody gets a code until the hour is over.")}
+            </p>
+            <p className="text-chrome-ink-3">
+              {t("Re-copy the email body above after switching Accounts on: it adds the sign-in link.")}
+            </p>
+          </div>
+        )}
         <div className="rounded-chrome border border-chrome-line p-2" data-testid="template-troubleshooting">
           <p className="font-semibold text-chrome-ink">{t("Got a link instead of a code?")}</p>
           <ul className="mt-1 list-disc space-y-0.5 pl-4">
@@ -578,7 +611,7 @@ function SignInEmailSetup({ appName }: { appName: string }) {
 }
 
 /** Asks the app at the published app address (above) to check its own setup. */
-function SetupCheck({ publishedUrl, backend }: { publishedUrl: string; backend: { url: string; anonKey: string } | null }) {
+function SetupCheck({ publishedUrl, backend, accounts }: { publishedUrl: string; backend: { url: string; anonKey: string } | null; accounts: boolean }) {
   const [state, setState] = useState<CheckState>({ status: "idle" });
   const parsed = parsePublishedAppUrl(publishedUrl, { allowLocalDev });
   const origin = parsed.ok ? parsed.origin : null;
@@ -653,7 +686,7 @@ function SetupCheck({ publishedUrl, backend }: { publishedUrl: string; backend: 
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-chrome-warn" aria-label={t("Advice")} />
                 <span>
                   <span className="font-semibold text-chrome-ink">{advisoryLabel(id)}</span>
-                  <span className="block break-words text-chrome-ink-3">{advisoryMessage(id)}</span>
+                  <span className="block break-words text-chrome-ink-3">{advisoryMessage(id, accounts)}</span>
                 </span>
               </li>
             ))}

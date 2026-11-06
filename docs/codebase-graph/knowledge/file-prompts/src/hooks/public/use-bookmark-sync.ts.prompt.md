@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/hooks/public/use-bookmark-sync.ts",
-  "purpose": "Mirrors device bookmarks to the festival project while reminders are live: full sync on start/enable, debounced after changes, cleared on disable.",
+  "purpose": "Keeps the festival project's bookmarks in step with the device while needed: anonymous mirror while reminders are live, attendee-account merge while signed in (also on return to the foreground); clears only an anonymous device's copy on disable.",
   "confidence": "docstring",
-  "reviewed_hash": "dc7fda03e83c",
+  "reviewed_hash": "51d0a6c43221",
   "symbols": {
     "useBookmarkSync": {
       "purpose": "Runs reconcileBookmarks when `active` turns on and after bookmark-change/storage/online events; clears the remote copy on an active→inactive switch.",
@@ -19,11 +19,12 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-bookmark-sync.ts" language="ts" blast_radius="medium" current_hash="dc7fda03e83c" review_status="verified">
+<file_context path="src/hooks/public/use-bookmark-sync.ts" language="ts" blast_radius="medium" current_hash="51d0a6c43221" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Mounted by AppNotifications with the SAME attendee client as usePushNotifications (one anonymous session, one refresh path). `active` = resolveAppConfig().reminders && push.registered.
+`account` (user id of a signed-in attendee account) switches to mergeBookmarks; AppNotifications passes active = (reminders && registered) || signed in; AppAccount runs it itself when Notifications is off.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -35,7 +36,9 @@ Mounted by AppNotifications with the SAME attendee client as usePushNotification
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/bookmark-sync.ts (calls, medium)
 - -> src/lib/public/bookmark-sync.ts::collectLocalBookmarkKeys (calls, medium)
+- -> src/lib/public/bookmark-sync.ts::mergeBookmarks (calls, medium)
 - -> src/lib/public/bookmark-sync.ts::reconcileBookmarks (calls, medium)
 - -> src/lib/storage.ts::browserStorage (calls, medium)
 - -> src/lib/public/bookmark-sync.ts (imports, medium)
@@ -46,7 +49,9 @@ Mounted by AppNotifications with the SAME attendee client as usePushNotification
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/account/AppAccount.tsx::AppAccount (calls, medium)
 - <- src/components/public/notifications/AppNotifications.tsx::AppNotifications (calls, medium)
+- <- src/components/public/account/AppAccount.tsx (imports, medium)
 - <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -62,6 +67,7 @@ Mounted by AppNotifications with the SAME attendee client as usePushNotification
 - Never blocks or changes the local bookmarks; failures are swallowed and retried on the next change, app start or `online` event (no retry loop).
 - One sync at a time; a change during a sync queues exactly one more.
 - Only an active → inactive transition clears the remote copy; mounting inactive never touches the backend.
+- An account's synced copy is never cleared when the sync goes inactive (other devices use it).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
