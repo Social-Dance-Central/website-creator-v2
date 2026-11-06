@@ -24,7 +24,7 @@ import { APP_Z } from "@/components/public/app-layers";
 import { APP_SURFACE_STYLE } from "@/components/public/app-surface";
 import { t, tf } from "@/lib/public/ui-strings";
 import { readStorageString, writeStorageString } from "@/lib/storage";
-import { setInstallBannerShowing } from "@/lib/public/install-banner-state";
+import { setInstallBannerShowing, useCookieBannerShowing } from "@/lib/public/install-banner-state";
 import { APP_FOOTER_OFFSET_BOTTOM, appFooterOffsetPadding } from "./app-footer-offset";
 
 export const INSTALL_BANNER_DISMISSED_KEY = "app-install-banner-dismissed";
@@ -124,7 +124,9 @@ export function AppInstallBanner({ appName, iconUrl = "/app-icons/icon-192.png" 
     };
   }, []);
 
-  const showing = visible && platform !== null;
+  // The cookie banner (same bottom edge) goes first: wait while it is up.
+  const cookieBannerShowing = useCookieBannerShowing();
+  const showing = visible && platform !== null && !cookieBannerShowing;
   // Tell the notification prompt (same bottom edge) whether the card is really on screen.
   useEffect(() => {
     setInstallBannerShowing(showing);

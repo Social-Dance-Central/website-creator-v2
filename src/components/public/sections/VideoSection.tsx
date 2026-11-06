@@ -1,4 +1,6 @@
 import { decodeEntities } from "@/lib/public/decode-entities";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { t } from "@/lib/public/ui-strings";
 
 interface VideoSectionProps {
   videoType?: string;
@@ -27,6 +29,7 @@ export default function VideoSection({
   videoUrl = "",
   caption,
 }: VideoSectionProps) {
+  const lang = usePublicLanguageCode();
   if (!videoUrl) {
     return <p className="text-muted-foreground">No video added yet</p>;
   }
@@ -60,7 +63,7 @@ export default function VideoSection({
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           referrerPolicy="strict-origin-when-cross-origin"
           allowFullScreen
-          title="Video"
+          title={t("chromeVideo", lang)}
         />
       </div>
     );

@@ -174,6 +174,7 @@ components should follow this split.
 | Collapsible sub-groups **inside** a `PanelGroup` body (multi-open) | **`PanelDivision`** | flat hairline-divided groups, no card/summary; each owns its own state (`defaultOpen`, or `open`/`onToggle`). The one sanctioned multi-open exception (panel-system §2.1) — use only for in-body sub-grouping (e.g. Hero / Enhanced-Gallery editors), never as a top-level list. Replaced `ui/accordion` in the editor. |
 | A master-list row (page/section/blog) | **`ObjectRow`** | selection = border + ring (never a fill); hidden objects keep full contrast + an `OFF` badge (no `opacity-60`). `levelColor={{bg,ink}}` colour-codes the 26px tile by nesting depth (Pages tree only). |
 | An empty-state block | **`EmptyState`** (in `PanelSection.tsx`) | glyph + title + description + action. |
+| "Delete X?" confirmation for one item | **`ConfirmDialog`** | open while `target` is set; keeps the last target's wording while it animates closed (no `Delete “”?` flash). Use instead of a hand-rolled `AlertDialog` that reads a state cleared in the confirm click. |
 | The editing-language chip | **`EditorLanguageChip`** | replaced the old "Editing in…" banner. |
 | Section navigation (which page, in menu or hidden) | **`NavigationAssign`** (`panels/sections/`) | — |
 

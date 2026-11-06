@@ -89,7 +89,19 @@ type BaseUiStringKey =
   | "chromeGalleryScrollRight"
   | "chromeGalleryClose"
   | "chromeGalleryPrevious"
-  | "chromeGalleryNext";
+  | "chromeGalleryNext"
+  | "chromeGalleryCounter"
+  | "chromeClose"
+  | "chromeChooseFile"
+  | "chromeHome"
+  | "chromeCurrentLanguage"
+  | "chromeScrollNext"
+  | "chromeVideo"
+  | "chromeLogo"
+  | "chromeHeroImage"
+  | "chromeErrorTitle"
+  | "chromeErrorBody"
+  | "chromeErrorRefresh";
 
 /** Every built-in UI string key (the festival-app ones live in ./ui-strings-app.ts, the Accounts plugin's in ./ui-strings-account.ts). */
 export type UiStringKey = BaseUiStringKey | AppUiStringKey | AccountUiStringKey;
@@ -946,6 +958,136 @@ export const BASE_UI_STRINGS: Record<BaseUiStringKey, LangTable> = {
     it: "Immagine successiva",
     pt: "Próxima imagem",
     nl: "Volgende afbeelding",
+  },
+  // The lightbox's position, e.g. "3 of 12".
+  chromeGalleryCounter: {
+    en: "{current} of {total}",
+    es: "{current} de {total}",
+    ca: "{current} de {total}",
+    fr: "{current} sur {total}",
+    de: "{current} von {total}",
+    it: "{current} di {total}",
+    pt: "{current} de {total}",
+    nl: "{current} van {total}",
+  },
+  // The close button of the site's dialogs (session, share, tutorial, cookie preferences).
+  chromeClose: {
+    en: "Close",
+    es: "Cerrar",
+    ca: "Tanca",
+    fr: "Fermer",
+    de: "Schließen",
+    it: "Chiudi",
+    pt: "Fechar",
+    nl: "Sluiten",
+  },
+  // A form's file field before a file is picked.
+  chromeChooseFile: {
+    en: "Choose file",
+    es: "Elegir archivo",
+    ca: "Tria un fitxer",
+    fr: "Choisir un fichier",
+    de: "Datei auswählen",
+    it: "Scegli file",
+    pt: "Escolher arquivo",
+    nl: "Bestand kiezen",
+  },
+  // The navbar's optional Home link when the page sets no label of its own.
+  chromeHome: {
+    en: "Home",
+    es: "Inicio",
+    ca: "Inici",
+    fr: "Accueil",
+    de: "Startseite",
+    it: "Home",
+    pt: "Início",
+    nl: "Home",
+  },
+  // The compact language switcher's tooltip.
+  chromeCurrentLanguage: {
+    en: "Current: {language}. Click to change.",
+    es: "Actual: {language}. Haz clic para cambiar.",
+    ca: "Actual: {language}. Fes clic per canviar-lo.",
+    fr: "Actuelle : {language}. Cliquez pour changer.",
+    de: "Aktuell: {language}. Zum Ändern klicken.",
+    it: "Attuale: {language}. Fai clic per cambiare.",
+    pt: "Atual: {language}. Clique para mudar.",
+    nl: "Huidig: {language}. Klik om te wijzigen.",
+  },
+  // The hero's scroll-down button.
+  chromeScrollNext: {
+    en: "Scroll to next section",
+    es: "Ir a la siguiente sección",
+    ca: "Vés a la secció següent",
+    fr: "Aller à la section suivante",
+    de: "Zum nächsten Abschnitt",
+    it: "Vai alla sezione successiva",
+    pt: "Ir para a próxima seção",
+    nl: "Naar de volgende sectie",
+  },
+  // A video embed's frame title when the section has none.
+  chromeVideo: {
+    en: "Video",
+    es: "Vídeo",
+    ca: "Vídeo",
+    fr: "Vidéo",
+    de: "Video",
+    it: "Video",
+    pt: "Vídeo",
+    nl: "Video",
+  },
+  // The site logo's alt text when the page sets none.
+  chromeLogo: {
+    en: "Logo",
+    es: "Logotipo",
+    ca: "Logotip",
+    fr: "Logo",
+    de: "Logo",
+    it: "Logo",
+    pt: "Logotipo",
+    nl: "Logo",
+  },
+  // The hero image's alt text when the page has no title.
+  chromeHeroImage: {
+    en: "Hero",
+    es: "Imagen principal",
+    ca: "Imatge principal",
+    fr: "Image principale",
+    de: "Titelbild",
+    it: "Immagine principale",
+    pt: "Imagem principal",
+    nl: "Hoofdafbeelding",
+  },
+  // The exported site's last-resort error screen (scaffold.ts ErrorBoundary).
+  chromeErrorTitle: {
+    en: "Something went wrong",
+    es: "Algo ha ido mal",
+    ca: "Alguna cosa ha anat malament",
+    fr: "Un problème est survenu",
+    de: "Etwas ist schiefgelaufen",
+    it: "Si è verificato un problema",
+    pt: "Algo deu errado",
+    nl: "Er is iets misgegaan",
+  },
+  chromeErrorBody: {
+    en: "Please refresh the page to try again.",
+    es: "Actualiza la página para volver a intentarlo.",
+    ca: "Actualitza la pàgina per tornar-ho a provar.",
+    fr: "Actualisez la page pour réessayer.",
+    de: "Bitte lade die Seite neu, um es noch einmal zu versuchen.",
+    it: "Aggiorna la pagina per riprovare.",
+    pt: "Atualize a página para tentar novamente.",
+    nl: "Vernieuw de pagina om het opnieuw te proberen.",
+  },
+  chromeErrorRefresh: {
+    en: "Refresh",
+    es: "Actualizar",
+    ca: "Actualitza",
+    fr: "Actualiser",
+    de: "Neu laden",
+    it: "Aggiorna",
+    pt: "Atualizar",
+    nl: "Vernieuwen",
   },
 };
 

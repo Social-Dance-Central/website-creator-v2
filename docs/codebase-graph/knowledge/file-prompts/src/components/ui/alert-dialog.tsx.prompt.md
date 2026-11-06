@@ -109,11 +109,10 @@
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
-- <- src/components/editor/panels/notifications/Announcements.tsx::History (calls, medium)
-- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::CodeLists (calls, medium)
 - <- src/components/editor/panels/pages/PageDeleteDialog.tsx::PageDeleteDialog (calls, medium)
 - <- src/components/editor/panels/sections/DetailHeader.tsx::DetailHeader (calls, medium)
 - <- src/components/editor/panels/sections/TypeChangeDialog.tsx::TypeChangeDialog (calls, medium)
+- <- src/components/editor/shared/ConfirmDialog.tsx::ConfirmDialog (calls, medium)
 - <- src/components/editor/DiscardChangesDialog.tsx (imports, medium)
 - <- src/components/editor/EditorToolbar.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
@@ -124,11 +123,10 @@
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/editor/panels/DesignPanel.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx (imports, medium)
-- <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
-- <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/pages/PageDeleteDialog.tsx (imports, medium)
 - <- src/components/editor/panels/sections/DetailHeader.tsx (imports, medium)
 - <- src/components/editor/panels/sections/TypeChangeDialog.tsx (imports, medium)
+- <- src/components/editor/shared/ConfirmDialog.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

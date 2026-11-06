@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/app-layers.ts",
-  "purpose": "The named stacking order (z-index classes) of the public site floating UI: floating buttons, bottom-edge cards, inbox, in-app banners, dialogs.",
+  "purpose": "The named stacking order (z-index classes) of the public site floating UI: floating buttons, bottom-edge cards, inbox, in-app banners, dialogs (incl. the gallery lightbox), and select popups on top.",
   "confidence": "heuristic",
-  "reviewed_hash": "72f06054d0a5",
+  "reviewed_hash": "db80b9154d60",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/app-layers.ts" language="ts" blast_radius="high" current_hash="72f06054d0a5" review_status="verified">
+<file_context path="src/components/public/app-layers.ts" language="ts" blast_radius="high" current_hash="db80b9154d60" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,6 +48,8 @@ The named stacking order (z-index classes) of the public site floating UI: float
 - <- src/components/public/notifications/InAppBanners.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationBell.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
+- <- src/components/public/PageChrome.tsx (imports, medium)
+- <- src/components/public/sections/EnhancedGallerySection.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleTutorial.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
@@ -74,6 +76,8 @@ The order is visible behaviour: banner (58) sits over the floating bell and acco
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/select-layer.test.tsx
+- src/components/public/sections/__tests__/EnhancedGallerySection.lightbox-dialog.test.tsx
 - src/components/public/sections/schedule/__tests__/schedule-dialogs.z-layer.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

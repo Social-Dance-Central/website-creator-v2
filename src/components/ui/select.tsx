@@ -5,6 +5,7 @@ import { Select as SelectPrimitive } from "@base-ui/react/select"
 
 import { cn } from "@/lib/utils"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
+import { SelectLayerContext } from "@/components/ui/select-layer"
 
 /** Walk a subtree collecting every <SelectItem>'s value + label (its children). */
 function collectSelectItems(
@@ -107,6 +108,7 @@ function SelectContent({
   alignOffset = 0,
   alignItemWithTrigger = true,
   container,
+  layerClassName,
   "aria-label": ariaLabel,
   ...props
 }: SelectPrimitive.Popup.Props &
@@ -116,7 +118,11 @@ function SelectContent({
   > & {
     /** Portal target (default: document.body); public pages pass the themed root so the popup inherits the theme. */
     container?: SelectPrimitive.Portal.Props["container"]
+    /** Stacking class (a z-index utility) replacing the default `z-50`; else SelectLayerProvider's
+     *  (select-layer.ts: PageChrome sets the public `APP_Z.popup`). */
+    layerClassName?: string
   }) {
+  const contextLayer = React.useContext(SelectLayerContext)
   return (
     <SelectPrimitive.Portal container={container}>
       <SelectPrimitive.Positioner
@@ -125,7 +131,7 @@ function SelectContent({
         align={align}
         alignOffset={alignOffset}
         alignItemWithTrigger={alignItemWithTrigger}
-        className="isolate z-50"
+        className={cn("isolate z-50", layerClassName ?? contextLayer)}
       >
         <SelectPrimitive.Popup
           data-slot="select-content"

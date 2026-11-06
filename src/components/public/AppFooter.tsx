@@ -7,22 +7,27 @@
  * Notifications plugin's bell, and the Accounts plugin's account button), then the social links.
  * When those would make more than four round buttons (they no longer fit a phone), the
  * contact & social links fold into ONE button that opens a sheet listing them
- * (AppFooterLinksSheet, loaded only when opened): Settings → App → "Contact button"
- * picks its look, the first links' own icons stacked (default) or a "Contact" label.
+ * (AppFooterLinksSheet, loaded only when opened, behind OptionalChromeBoundary so a chunk
+ * that can't load never blanks the app): Settings → App → "Contact button" picks its look,
+ * the first links' own icons stacked (default) or a "Contact" label. The plugin buttons are
+ * counted from the page's settings (`footerSlotButtons`, app-footer-slot).
  * Rendered on the app home screen instead of the full FooterSection; app
  * sub-pages show no footer.
- * While on screen it publishes its visible height (app-footer-offset) so the
- * install banner and the notifications prompt sit above it, not over its buttons.
+ * While on screen it publishes its visible height (app-footer-offset, fed the element by a
+ * callback ref, so a footer that appears after mount publishes too) so the install banner,
+ * the notifications prompt and the cookie banner sit above it, not over its buttons.
  * Reads the theme CSS variables set by PageChrome. Export-safe.
  */
 
-import { Suspense, useRef, useState, type CSSProperties } from "react";
+import { Suspense, useState, type CSSProperties } from "react";
 import { MessagesSquare } from "lucide-react";
 import { getSocialIcon, socialLinkAnchor, socialPlatformLabel } from "./social-icons";
 import { usePublicLanguageCode } from "./PublicLanguageContext";
-import { AppFooterSlotTarget, useAppFooterSlot } from "./app-footer-slot";
+import { AppFooterSlotTarget, footerSlotButtons, useAppFooterSlot } from "./app-footer-slot";
 import { useAppFooterOffset } from "./app-footer-offset";
-import { resolveAppConfig, type AppFooterLinks } from "@/lib/public/app-config";
+import { useAppConfig } from "./AppConfigContext";
+import { OptionalChromeBoundary } from "./OptionalChromeBoundary";
+import type { AppFooterLinks } from "@/lib/public/app-config";
 import { lazyWithReload } from "@/lib/lazy-with-reload";
 import { t } from "@/lib/public/ui-strings";
 import type { Page, SocialLink } from "@/types";
@@ -58,7 +63,7 @@ export function foldsFooterLinks(pluginButtons: number, links: number): boolean 
 }
 
 /** The one button the links fold into: the links' icons stacked, or a "Contact" label. */
-function FoldedLinksButton({ links, look, lang, onOpen }: { links: readonly SocialLink[]; look: AppFooterLinks; lang: string; onOpen: () => void }) {
+function FoldedLinksButton({ links, look, lang, open, onOpen }: { links: readonly SocialLink[]; look: AppFooterLinks; lang: string; open: boolean; onOpen: () => void }) {
   const more = links.length - STACKED_ICONS;
   return (
     <button
@@ -66,6 +71,7 @@ function FoldedLinksButton({ links, look, lang, onOpen }: { links: readonly Soci
       onClick={onOpen}
       aria-label={t("appFooterLinks", lang)}
       aria-haspopup="dialog"
+      aria-expanded={open}
       data-app-footer-links={look}
       className={`flex h-10 shrink-0 items-center gap-2 rounded-full transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] ${look === "contact" ? "pl-3 pr-4" : "pl-1.5 pr-3"}`}
       style={APP_FOOTER_ICON_STYLE}
@@ -101,16 +107,17 @@ export function AppFooter({ page }: AppFooterProps) {
   const showBranding = page.show_footer_branding !== false;
   const slotWanted = useAppFooterSlot()?.wanted === true;
   const [sheetOpen, setSheetOpen] = useState(false);
-  const footerRef = useRef<HTMLElement>(null);
-  useAppFooterOffset(footerRef);
+  // A callback ref's element: the footer may first render nothing and appear once a plugin button registers.
+  const [footerEl, setFooterEl] = useState<HTMLElement | null>(null);
+  useAppFooterOffset(footerEl);
+  const { app } = useAppConfig(page);
   if (!showBranding && socials.length === 0 && !slotWanted) return null;
   // Known from the page's settings (not the slot, which fills after mount), so the prerendered row is already folded.
-  const app = resolveAppConfig(page);
-  const folded = foldsFooterLinks(Number(app.notifications) + Number(app.accounts), socials.length);
+  const folded = foldsFooterLinks(footerSlotButtons(app), socials.length);
 
   return (
     <footer
-      ref={footerRef}
+      ref={setFooterEl}
       data-app-footer
       className="relative z-10 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4"
     >
@@ -131,7 +138,7 @@ export function AppFooter({ page }: AppFooterProps) {
           {/* Plugin buttons (e.g. the notifications bell) portal in here, ahead of the socials. */}
           <AppFooterSlotTarget />
           {folded ? (
-            <FoldedLinksButton links={socials} look={app.footerLinks} lang={lang} onOpen={() => { setSheetOpen(true); }} />
+            <FoldedLinksButton links={socials} look={app.footerLinks} lang={lang} open={sheetOpen} onOpen={() => { setSheetOpen(true); }} />
           ) : socials.map((link: SocialLink) => (
             <a
               key={`${link.platform}-${link.url}`}
@@ -146,9 +153,11 @@ export function AppFooter({ page }: AppFooterProps) {
         </div>
       </div>
       {sheetOpen && (
-        <Suspense fallback={null}>
-          <AppFooterLinksSheet links={socials} lang={lang} onClose={() => { setSheetOpen(false); }} />
-        </Suspense>
+        <OptionalChromeBoundary name="footer links sheet" onError={() => { setSheetOpen(false); }}>
+          <Suspense fallback={null}>
+            <AppFooterLinksSheet links={socials} lang={lang} onClose={() => { setSheetOpen(false); }} />
+          </Suspense>
+        </OptionalChromeBoundary>
       )}
     </footer>
   );

@@ -10,9 +10,11 @@
  *   navigation (sticky header, dropdowns) keeps its own `z-50`, level with this one;
  * - `inbox` (55): the announcements inbox panel (over the edge cards, under the banners);
  * - `banner` (58): the in-app banners at the top (over the floating bell and account button);
- * - `dialog` (60): the modal dialogs (announcement popup, account sheet, and the `ui/dialog`
- *   modals: the schedule's session / share / tutorial dialogs and the cookie preferences, which
- *   pass it as `DialogContent`'s `layerClassName`), over everything.
+ * - `dialog` (60): the modal dialogs (announcement popup, account sheet, the gallery lightbox,
+ *   and the `ui/dialog` modals: the schedule's session / share / tutorial dialogs and the cookie
+ *   preferences, which pass it as `DialogContent`'s `layerClassName`);
+ * - `popup` (61): the open list of a `ui/select` (schedule filters, form fields), over
+ *   everything, since one can open inside a dialog (PageChrome's SelectLayerProvider).
  *
  * Values are full Tailwind class names so the compiler finds them. Values never change meaning:
  * move a layer by editing it here, not at the use site. Export-safe.
@@ -23,4 +25,5 @@ export const APP_Z = {
   inbox: "z-[55]",
   banner: "z-[58]",
   dialog: "z-[60]",
+  popup: "z-[61]",
 } as const;

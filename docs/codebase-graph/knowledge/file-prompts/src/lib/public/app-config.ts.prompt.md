@@ -72,7 +72,6 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 - <- src/components/editor/panels/settings/app-settings-groups.tsx::buildAppSettingsGroups (calls, medium)
 - <- src/components/public/AppConfigContext.tsx::useAppConfig (calls, medium)
 - <- src/components/public/AppConfigContext.tsx::useBuiltAppConfig (calls, medium)
-- <- src/components/public/AppFooter.tsx::AppFooter (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/components/editor/panels/pages/page-title-group.tsx (imports, medium)
@@ -80,6 +79,7 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 - <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
 - <- src/components/editor/panels/settings/app-settings-groups.tsx (imports, medium)
 - <- src/components/editor/section-editors/PageMenuEditor.tsx (imports, medium)
+- <- src/components/public/app-footer-slot.tsx (imports, medium)
 - <- src/components/public/AppConfigContext.tsx (imports, medium)
 - <- src/components/public/AppFooter.tsx (imports, medium)
 - <- src/components/public/AppMenu.tsx (imports, medium)
@@ -118,6 +118,7 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/__tests__/AppConfigContext.test.tsx
+- src/components/public/__tests__/AppFooter.chrome.test.tsx
 - src/dev/__tests__/accounts-harness.test.ts
 - src/lib/public/__tests__/app-config.characterization.test.ts
 - src/lib/public/__tests__/app-config.test.ts

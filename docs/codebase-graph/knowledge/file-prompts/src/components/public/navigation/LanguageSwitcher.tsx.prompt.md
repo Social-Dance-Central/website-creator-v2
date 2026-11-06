@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/LanguageSwitcher.tsx",
   "purpose": "Render a multi-style language switcher UI (dropdown, flags-only, compact, full-names) that calls a parent-supplied callback on language change.",
   "confidence": "verified",
-  "reviewed_hash": "07d160903233",
+  "reviewed_hash": "0666cef67ea8",
   "symbols": {
     "LanguageSwitcher": {
       "purpose": "Render language switcher with four display modes; returns null when enabledLanguages.length <= 1.",
@@ -30,7 +30,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/LanguageSwitcher.tsx" language="tsx" blast_radius="medium" current_hash="07d160903233" review_status="verified">
+<file_context path="src/components/public/navigation/LanguageSwitcher.tsx" language="tsx" blast_radius="medium" current_hash="0666cef67ea8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -51,6 +51,7 @@ Compact mode cycles through enabledLanguages by index on each click (no dropdown
 - -> src/lib/public/LanguageFlag.tsx::LanguageFlag (calls, medium)
 - -> src/lib/public/languages.ts::getLanguageByCode (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> src/lib/public/ui-strings.ts::tf (calls, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/LanguageFlag.tsx (imports, medium)
 - -> src/lib/public/languages.ts (imports, medium)

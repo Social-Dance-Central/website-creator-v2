@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/AppInstallBanner.tsx",
-  "purpose": "Install banner (App mode setting, Admin → App mode, on by default): phone-only bottom card inviting visitors to add the app to the home screen.",
+  "purpose": "Install banner (App mode setting, Admin → App mode, on by default): phone-only bottom card inviting visitors to add the app to the home screen; waits while the cookie banner is showing.",
   "confidence": "verified",
-  "reviewed_hash": "a1578003e9c5",
+  "reviewed_hash": "953b9586e076",
   "symbols": {
     "AppInstallBanner": {
       "purpose": "Render the install card after mount: Android once beforeinstallprompt is captured, iOS after 2.5s; Not now snoozes 14 days.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppInstallBanner.tsx" language="tsx" blast_radius="medium" current_hash="a1578003e9c5" review_status="verified">
+<file_context path="src/components/public/AppInstallBanner.tsx" language="tsx" blast_radius="medium" current_hash="953b9586e076" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,6 +50,7 @@ Mounted by PageChrome when app mode is on and its Install banner setting (app_in
 - -> src/components/public/app-footer-offset.ts::appFooterOffsetPadding (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/lib/public/install-banner-state.ts::setInstallBannerShowing (calls, medium)
+- -> src/lib/public/install-banner-state.ts::useCookieBannerShowing (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/lib/public/ui-strings.ts::tf (calls, medium)
 - -> src/lib/storage.ts::readStorageString (calls, medium)

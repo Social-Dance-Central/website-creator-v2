@@ -9,7 +9,7 @@
  * (APP_FOOTER_OFFSET_BOTTOM). Scrolled away from the footer the offset is 0 and
  * the cards sit on the screen edge as before. Export-safe.
  */
-import { useEffect, type RefObject } from "react";
+import { useEffect } from "react";
 
 export const APP_FOOTER_OFFSET_VAR = "--app-footer-offset";
 
@@ -33,12 +33,15 @@ export function visibleFooterHeight(rect: { top: number; bottom: number }, viewp
 
 /**
  * Publish the footer's visible height while it is mounted: on mount, scroll (any
- * scroller — captured), resize and footer size changes, at most once per frame.
- * Removes the variable on unmount, so pages without the footer keep the cards at the edge.
+ * scroller — captured), resize, and size changes of the footer or of the page body
+ * (content loading above the footer moves it without a scroll), at most once per frame.
+ * Takes the footer ELEMENT (a callback ref's state), not a ref object, so a footer that
+ * first renders nothing and appears later (a plugin button registering in its slot)
+ * still publishes. Removes the variable on unmount, so pages without the footer keep
+ * the cards at the edge.
  */
-export function useAppFooterOffset(ref: RefObject<HTMLElement | null>): void {
+export function useAppFooterOffset(el: HTMLElement | null): void {
   useEffect(() => {
-    const el = ref.current;
     const doc = el?.ownerDocument;
     const win = doc?.defaultView;
     if (!el || !doc || !win) return;
@@ -60,6 +63,7 @@ export function useAppFooterOffset(ref: RefObject<HTMLElement | null>): void {
     win.addEventListener("resize", schedule);
     const observer = typeof win.ResizeObserver === "function" ? new win.ResizeObserver(schedule) : undefined;
     observer?.observe(el);
+    observer?.observe(doc.body);
     return () => {
       if (frame) win.cancelAnimationFrame(frame);
       win.removeEventListener("scroll", schedule, { capture: true });
@@ -67,5 +71,5 @@ export function useAppFooterOffset(ref: RefObject<HTMLElement | null>): void {
       observer?.disconnect();
       root.style.removeProperty(APP_FOOTER_OFFSET_VAR);
     };
-  }, [ref]);
+  }, [el]);
 }

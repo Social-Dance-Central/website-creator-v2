@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/FormSection.tsx",
   "purpose": "Submit public form values by saved page and section identity.",
   "confidence": "verified",
-  "reviewed_hash": "3ac14239531d",
+  "reviewed_hash": "5abf40cb9f4d",
   "symbols": {
     "cls": {
       "purpose": "Joins truthy class strings into a single className string.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" blast_radius="medium" current_hash="3ac14239531d" review_status="verified">
+<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" blast_radius="medium" current_hash="5abf40cb9f4d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -101,6 +101,7 @@ Client honeypot/time checks are convenience defenses, not server authorization. 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/site-chrome-i18n.test.tsx
 - src/components/public/sections/__tests__/FormSection.a11y.test.tsx
 - src/components/public/sections/__tests__/FormSection.behavior.test.tsx
 - src/components/public/sections/__tests__/FormSection.coverage.test.tsx

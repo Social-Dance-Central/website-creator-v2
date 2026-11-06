@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/layouts/StackedLayout.tsx",
   "purpose": "Renders the stacked (centered, top-media then text) hero layout, including inline title/tagline rich-text and video/image fallback logic.",
   "confidence": "verified",
-  "reviewed_hash": "48ac90c12b48",
+  "reviewed_hash": "d8acf3d2ad9b",
   "symbols": {
     "StackedLayout": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/StackedLayout.tsx" language="tsx" blast_radius="medium" current_hash="48ac90c12b48" review_status="verified">
+<file_context path="src/components/public/hero/layouts/StackedLayout.tsx" language="tsx" blast_radius="medium" current_hash="d8acf3d2ad9b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,17 +37,21 @@ Unlike SplitLayout, StackedLayout owns its own rich-text rendering: it renders p
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/plain-text.ts::toPlainText (calls, medium)
 - -> src/components/public/FallbackVideo.tsx::FallbackVideo (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/hooks/public/use-video-fallback.ts::useVideoFallback (calls, medium)
 - -> src/lib/public/rich-text.ts::richTextHtml (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/components/public/FallbackVideo.tsx (imports, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/shared/rich-text-classes.ts (imports, medium)
 - -> src/components/shared/SafeHtml.tsx (imports, medium)
 - -> src/hooks/public/use-video-fallback.ts (imports, medium)
 - -> src/lib/public/responsive-image-css.ts (imports, medium)
 - -> src/lib/public/rich-text.ts (imports, medium)
 - -> src/lib/public/simple-markdown.ts (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -62,7 +66,7 @@ Unlike SplitLayout, StackedLayout owns its own rich-text rendering: it renders p
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -90,7 +94,7 @@ Unlike SplitLayout, StackedLayout owns its own rich-text rendering: it renders p
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/__tests__/site-chrome-i18n.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test coverage. Test via HeroSection integration tests with layout="stacked". Verify: (1) sr-only class applied when showTitle=false/showTagline=false, (2) FallbackVideo renders on videoFailed=false, img on videoFailed=true, (3) richTextContentClass present on tagline wrapper.

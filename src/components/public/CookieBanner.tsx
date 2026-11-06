@@ -8,6 +8,9 @@
  * and no still-valid decision exists, so it never shows in the editor preview, for returning
  * visitors, or before a decision has aged past the consent TTL. Granular per-category control
  * stays in the footer "Manage Cookies" dialog. Copy is rendered in the page's current language.
+ * It sits above the visible part of the compact app footer (app-footer-offset) and goes first
+ * among the bottom-edge cards: the app's install banner and notifications prompt wait while it
+ * is showing (install-banner-state).
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -15,6 +18,8 @@ import { Cookie } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { APP_Z } from "@/components/public/app-layers";
+import { APP_FOOTER_OFFSET_BOTTOM } from "@/components/public/app-footer-offset";
+import { setCookieBannerShowing } from "@/lib/public/install-banner-state";
 import { t } from "@/lib/public/ui-strings";
 import { resolveFooterTextColors } from "@/lib/public/color-contrast";
 import {
@@ -107,6 +112,12 @@ export function CookieBanner({
     return () => { document.removeEventListener("keydown", onKeyDown); };
   }, [isVisible, necessaryOnly]);
 
+  // The app's other bottom cards (install banner, notifications prompt) wait while this shows.
+  useEffect(() => {
+    setCookieBannerShowing(isVisible);
+    return () => { setCookieBannerShowing(false); };
+  }, [isVisible]);
+
   if (!isVisible) return null;
 
   // The banner sits on the footer background, so derive its text color the same
@@ -128,8 +139,8 @@ export function CookieBanner({
       role="region"
       aria-label={t("chromeCookieNotice", lang)}
       tabIndex={-1}
-      className={`fixed bottom-0 left-0 right-0 ${APP_Z.edge} border-t p-4 shadow-lg outline-none`}
-      style={{ backgroundColor: effectiveColorFooterBg, borderTopColor: effectiveColorBorder }}
+      className={`fixed left-0 right-0 ${APP_Z.edge} border-t p-4 shadow-lg outline-none`}
+      style={{ bottom: APP_FOOTER_OFFSET_BOTTOM, backgroundColor: effectiveColorFooterBg, borderTopColor: effectiveColorBorder }}
     >
       <div className="mx-auto flex max-w-4xl flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-2">

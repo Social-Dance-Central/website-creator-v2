@@ -25,10 +25,9 @@
  * reaches it through SectionPagePreview (it only owns the route's data lifecycle).
  */
 
-import { Component, Suspense, type ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import type { EffectiveColors, Page, Section, StyleSettings } from "@/types";
 import { toCSS } from "@/lib/colors";
-import { logger } from "@/lib/logger";
 import { buildThemeVars } from "@/lib/public/theme-vars";
 import { NavigationHeader } from "./navigation/NavigationHeader";
 import { buildNavbarProps } from "@/lib/public/navbar-config";
@@ -39,7 +38,10 @@ import { AppHeader } from "./navigation/AppHeader";
 import { HeaderActionsSlotProvider } from "./navigation/header-actions-slot";
 import { AppFooterSlotProvider } from "./app-footer-slot";
 import { lazyWithReload } from "@/lib/lazy-with-reload";
+import { OptionalChromeBoundary } from "./OptionalChromeBoundary";
 import { CookieConsent } from "./CookieConsent";
+import { SelectLayerProvider } from "@/components/ui/select-layer";
+import { APP_Z } from "./app-layers";
 import { CookieBanner } from "./CookieBanner";
 import { PreviewNavProvider, type PreviewNavigate } from "./PreviewNavContext";
 import { PublicLanguageProvider } from "./PublicLanguageContext";
@@ -50,30 +52,6 @@ import type { LanguageSwitcherSlots } from "./navigation/language-switcher-slots
 /** App-mode-only chrome (install banner, Notifications + Accounts plugins, the preview's still
  *  bell / account button): its own chunk, requested only by app-mode pages (AppPluginChrome). */
 const AppPluginChrome = lazyWithReload(() => import("./AppPluginChrome").then((m) => ({ default: m.AppPluginChrome })));
-
-/**
- * The app chrome is optional. If its chunk still fails after lazyWithReload's one reload (or the
- * chrome throws), render nothing and log it, instead of letting the error reach the exported app's
- * top-level ErrorBoundary, which renders null for a chunk error and would blank the whole page.
- * Logged through the export-safe `logger` (the public bundle ships no Sentry).
- */
-class OptionalChromeBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  override state = { failed: false };
-
-  static getDerivedStateFromError(): { failed: boolean } {
-    return { failed: true };
-  }
-
-  override componentDidCatch(error: unknown): void {
-    logger.error("[PageChrome] optional app chrome failed to load; rendering the page without it", {
-      error,
-    });
-  }
-
-  override render(): ReactNode {
-    return this.state.failed ? null : this.props.children;
-  }
-}
 
 export interface PageChromeProps {
   page: Page;
@@ -146,6 +124,8 @@ export function PageChrome({
     <SiteBaseUrlProvider value={page.canonical_url ?? null}>
     <AppConfigProvider value={appConfig}>
     <PublicLanguageProvider value={currentLanguage}>
+    {/* The site's select popups (schedule filters, form fields) open above the app banners and dialogs. */}
+    <SelectLayerProvider value={APP_Z.popup}>
     {/* Generic header actions slot: sections/plugins may portal controls into the app header. */}
     <HeaderActionsSlotProvider available={!hideNav && useAppHeader}>
     {/* Compact app footer's actions slot (the notifications bell): the app home with
@@ -214,7 +194,7 @@ export function PageChrome({
           account button) lives in one lazy chunk that plain websites never request. The export prerender awaits
           the boundary, so the prerendered HTML is unchanged; on the client the HTML stays until the chunk loads. */}
       {app.enabled && (
-        <OptionalChromeBoundary>
+        <OptionalChromeBoundary name="app chrome">
           <Suspense fallback={null}>
             <AppPluginChrome page={page} app={app} isPreview={isPreview} isApp={isApp} appScreen={appScreen} useCompactFooter={useCompactFooter} />
           </Suspense>
@@ -273,6 +253,7 @@ export function PageChrome({
     </div>
     </AppFooterSlotProvider>
     </HeaderActionsSlotProvider>
+    </SelectLayerProvider>
     </PublicLanguageProvider>
     </AppConfigProvider>
     </SiteBaseUrlProvider>

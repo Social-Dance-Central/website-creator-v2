@@ -160,7 +160,9 @@
 - src/components/editor/panels/settings/__tests__/app-settings-groups.test.tsx
 - src/components/editor/section-editors/__tests__/GalleryUploadTile.test.tsx
 - src/components/public/__tests__/AppConfigContext.test.tsx
+- src/components/public/__tests__/AppFooter.chrome.test.tsx
 - src/components/public/__tests__/AppFooter.links.test.tsx
+- src/components/public/__tests__/AppFooter.sheet-chunk-error.test.tsx
 - src/components/public/__tests__/BottomCTA.test.tsx
 - src/components/public/__tests__/CardGridRow.test.tsx
 - src/components/public/__tests__/FooterSection.test.tsx
@@ -180,6 +182,7 @@
 - src/components/public/__tests__/app-chrome-labels.test.tsx
 - src/components/public/__tests__/cta-hero-parity.test.tsx
 - src/components/public/__tests__/cta-parity.test.tsx
+- src/components/public/__tests__/select-layer.test.tsx
 - src/components/public/__tests__/site-chrome-i18n.test.tsx
 - src/components/public/__tests__/social-icons.test.tsx
 - src/components/public/__tests__/ssg-hydration.test.tsx

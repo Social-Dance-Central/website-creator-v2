@@ -389,7 +389,11 @@ published app (server.js, sw.js, the reminder plan, the client) gates on `ready`
    settings with `useAppConfig(page)` (`AppConfigContext.tsx`: built once per page by `PageChrome`)
    instead of calling `resolveAppConfig` per render. Stack floating UI on the `APP_Z` layers in
    `src/components/public/app-layers.ts` (never a literal `z-*`), and build a modal on
-   `AppDialog.tsx` (focus trap, inert page, two app dialogs never stack).
+   `AppDialog.tsx` (focus trap, inert page, two app dialogs never stack). A plugin that puts a
+   round button in the compact footer's slot adds its `resolveAppConfig` flag to
+   `FOOTER_SLOT_PLUGINS` (`app-footer-slot.tsx`, which decides whether the footer links fold;
+   `AppFooter.chrome.test.tsx` checks it against AppPluginChrome). Optional lazy chrome goes
+   behind `OptionalChromeBoundary` so a chunk that cannot load never blanks the app.
 6. **Admin-only SQL trigger** — the `protect_page_settings_admin_fields` key list cannot be derived:
    add a migration re-declaring the trigger function with the new `app_<id>` key, or
    `server/collab/__tests__/admin-only-fields-sql-parity.test.ts` fails.

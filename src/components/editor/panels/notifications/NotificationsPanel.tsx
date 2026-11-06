@@ -1,8 +1,8 @@
 /**
  * @file NotificationsPanel.tsx
  * @description The app-mode "Notifications" tab (next to Schedule): the
- * Notifications plugin and the QR code wristbands plugin, and — with wristbands
- * Two groups, each holding its own options as PanelDivisions:
+ * Notifications plugin and the QR code wristbands plugin, two groups, each holding
+ * its own options as PanelDivisions:
  * - Notifications: the "Database login" to the festival's own Supabase project
  *   (emailed code, organizers only; it says which features need it) and, with push
  *   keys generated, the announcement composer (Announcements.tsx): subscribers, a
@@ -10,8 +10,9 @@
  * - QR code wristbands: the address printed in every QR code (`app_wristband_url`)
  *   and the code lists: generate a batch (stored in the project's `wristband_codes`,
  *   unique across batches), download it as CSV, open a print sheet of QR codes
- *   (save as PDF), or delete it before printing. They use the same login (wristbands are
- *   always used together with notifications).
+ *   (save as PDF), or delete it before printing. They use the same login. When the
+ *   Notifications switch is off (a wristbands-only festival), its group's body is
+ *   disabled, so the login moves to the top of this group instead.
  *
  * The plugin switches write the same admin-only fields as Admin → Plugins (the
  * collab server reverts them for non-admins), so they are read-only here for
@@ -26,16 +27,6 @@ import { Bell, Download, Printer, QrCode, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { PanelList } from "@/components/editor/shared/PanelList";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { PanelDivision } from "@/components/editor/shared/PanelDivision";
@@ -58,6 +49,7 @@ import type { Page } from "@/types";
 import { APP_ADDRESS_MAX } from "@/schemas/page";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { PanelCallout } from "@/components/editor/shared/PanelCallout";
+import { ConfirmDialog } from "@/components/editor/shared/ConfirmDialog";
 
 export interface NotificationsPanelProps {
   page: Page;
@@ -114,8 +106,16 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
       : null;
 
   // One login to the festival's database serves announcements, code lists and live scores.
-  // It lives under Notifications: wristbands are always used together with notifications.
+  // It lives under Notifications; with that switch off its group body is disabled (PanelGroup),
+  // so a wristbands-only festival gets the login in the wristbands group instead.
   const showLogin = (wristbandsOn || (notificationsOn && hasPushKey)) && api !== null;
+  const loginInNotifications = plugins.notifications.switch;
+  const login = showLogin && (
+    <PanelDivision title={t("Database login")} summary={session ? t("Logged in") : t("Not logged in")}>
+      <DatabaseLoginUses />
+      <FestivalSignIn api={api} intro={t("Log in with an organizer email: we email you a one-time code.")} />
+    </PanelDivision>
+  );
 
   return (
     <PanelList scope="notifications">
@@ -139,14 +139,9 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
         {notificationsOn && hasPushKey && !session && (
           <PanelNote className="mt-1.5">{t("Log in under Database login below to send announcements.")}</PanelNote>
         )}
-        {(showLogin || announcementsReady) && (
+        {((showLogin && loginInNotifications) || announcementsReady) && (
           <div className="mt-2">
-            {showLogin && (
-              <PanelDivision title={t("Database login")} summary={session ? t("Logged in") : t("Not logged in")}>
-                <DatabaseLoginUses />
-                <FestivalSignIn api={api} intro={t("Log in with an organizer email: we email you a one-time code.")} />
-              </PanelDivision>
-            )}
+            {loginInNotifications && login}
             {announcementsReady && (
               <PanelDivision title={t("Subscribers")} summary={subscribersSummary(announcements.stats, t)}>
                 <Subscribers api={api} state={announcements} target={sendTarget} />
@@ -179,6 +174,7 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
         {lockNote && <PanelNote className="mt-1.5">{lockNote}</PanelNote>}
         {wristbandsOn && api && (
           <div className="mt-2">
+            {!loginInNotifications && login}
             <PanelDivision
               title={t("Wristband address")}
               summary={page.app_wristband_url ? page.app_wristband_url.replace(/^https:\/\//, "") : t("Not set")}
@@ -186,7 +182,7 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
               <WristbandAddress page={page} updatePage={updatePage} />
             </PanelDivision>
             <PanelDivision title={t("Code lists")} summary={t("For the printer")}>
-              <CodeLists api={api} page={page} />
+              <CodeLists api={api} page={page} loginAbove={!loginInNotifications} />
             </PanelDivision>
           </div>
         )}
@@ -281,7 +277,7 @@ interface Batch {
 }
 
 /** Generate batches and hand them to the printer. */
-function CodeLists({ api, page }: { api: OrganizerApi; page: Page }) {
+function CodeLists({ api, page, loginAbove }: { api: OrganizerApi; page: Page; loginAbove: boolean }) {
   const { t } = useTranslation("editor");
   const session = useOrganizerSessionOf(api);
   const [codes, setCodes] = useState<WristbandCode[] | null>(null);
@@ -320,7 +316,13 @@ function CodeLists({ api, page }: { api: OrganizerApi; page: Page }) {
   }, [codes, attachedIds]);
 
   if (!session) {
-    return <PanelNote>{t("Log in first (Notifications → Database login) to generate and download code lists.")}</PanelNote>;
+    return (
+      <PanelNote>
+        {loginAbove
+          ? t("Log in first (Database login above) to generate and download code lists.")
+          : t("Log in first (Notifications → Database login) to generate and download code lists.")}
+      </PanelNote>
+    );
   }
 
   const suggestedName = t("Batch {{n}}", { n: batches.length + 1 });
@@ -429,22 +431,15 @@ function CodeLists({ api, page }: { api: OrganizerApi; page: Page }) {
         {t("Send the CSV to printers that create the QR codes themselves (print the qr_text column as the QR, the code under it). Send the print sheet, saved as PDF, to printers that want the artwork.")}
       </PanelNote>
 
-      <AlertDialog open={confirmDelete !== null} onOpenChange={(open) => { if (!open) setConfirmDelete(null); }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("Delete {{name}}?", { name: confirmDelete?.name ?? "" })}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("Its {{count}} codes stop being recognised as yours. Only do this if the batch was never printed.", { count: confirmDelete?.codes.length ?? 0 })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
-            <AlertDialogAction onClick={() => { if (confirmDelete) void remove(confirmDelete); setConfirmDelete(null); }}>
-              {t("Delete")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        target={confirmDelete}
+        onClose={() => { setConfirmDelete(null); }}
+        onConfirm={(batch) => { void remove(batch); }}
+        title={(batch) => t("Delete {{name}}?", { name: batch.name })}
+        description={(batch) => t("Its {{count}} codes stop being recognised as yours. Only do this if the batch was never printed.", { count: batch.codes.length })}
+        confirmLabel={t("Delete")}
+        cancelLabel={t("Cancel")}
+      />
     </div>
   );
 }

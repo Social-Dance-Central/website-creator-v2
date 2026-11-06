@@ -6,7 +6,7 @@
   "path": "src/components/public/app-footer-slot.tsx",
   "purpose": "Generic actions slot at the start of the compact app footer's social-button row; plugins (the notifications bell) portal a round button into it.",
   "confidence": "verified",
-  "reviewed_hash": "53d2cc30f4f3",
+  "reviewed_hash": "4e168430e497",
   "symbols": {
     "AppFooterSlotProvider": {
       "purpose": "PageChrome provider: `available` = app home with the compact footer; tracks the target element and which fillers want the slot.",
@@ -14,6 +14,14 @@
     },
     "AppFooterSlotTarget": {
       "purpose": "display:contents span AppFooter renders before the social buttons; callback ref publishes the element.",
+      "confidence": "verified"
+    },
+    "FOOTER_SLOT_PLUGINS": {
+      "purpose": "The resolveAppConfig flags of the plugins that put a button in the slot (notifications, accounts); checked against AppPluginChrome by AppFooter.chrome.test.",
+      "confidence": "verified"
+    },
+    "footerSlotButtons": {
+      "purpose": "How many round buttons plugins add to the compact footer's slot for an AppConfig (the FOOTER_SLOT_PLUGINS flags that are on); AppFooter folds its links from it.",
       "confidence": "verified"
     },
     "useAppFooterSlot": {
@@ -27,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/app-footer-slot.tsx" language="tsx" blast_radius="medium" current_hash="53d2cc30f4f3" review_status="verified">
+<file_context path="src/components/public/app-footer-slot.tsx" language="tsx" blast_radius="medium" current_hash="4e168430e497" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,6 +44,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] footerSlotButtons (exported) — How many round buttons plugins add to the compact footer's slot for an AppConfig (the FOOTER_SLOT_PLUGINS flags that are on); AppFooter folds its links from it. [verified]
 - [fn] AppFooterSlotProvider (exported) — PageChrome provider: `available` = app home with the compact footer; tracks the target element and which fillers want the slot. [verified]
 - [fn] AppFooterSlotTarget (exported) — display:contents span AppFooter renders before the social buttons; callback ref publishes the element. [verified]
 - [fn] useAppFooterSlot (exported) — Reads the slot (null without a provider) — fillers decide footer vs fallback placement and register via want/unwant. [verified]
@@ -44,7 +53,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/lib/public/app-config.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -89,6 +98,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/AppFooter.chrome.test.tsx
 - src/components/public/notifications/__tests__/AppNotifications.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

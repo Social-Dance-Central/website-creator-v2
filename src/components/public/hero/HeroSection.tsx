@@ -5,6 +5,8 @@ import { heroHasContentBelowLogo, heroLogoOf } from "@/lib/public/hero-visibilit
 import { cdnImage, handleImgVariantError, imgVariantRecoveryRef } from "@/lib/public/image-cdn";
 import { ctaResolutionSections, useCtaAnchorProps } from "@/lib/public/cta-link";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { t } from "@/lib/public/ui-strings";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
 import { HeroBackground } from "./HeroBackground";
 import { HeroInfoLine } from "./HeroInfoLine";
@@ -76,6 +78,7 @@ export function HeroSection({
   heightClassName,
   topPaddingClassName = "pt-16",
 }: HeroSectionProps) {
+  const lang = usePublicLanguageCode();
   const resolvedSections = sections ?? sortedSections ?? [];
   const {
     getAnimationSpeedClass,
@@ -165,7 +168,7 @@ export function HeroSection({
       <div className={`${heroHasContentBelowLogo(page) ? "mb-8" : ""} ${animClass} ${animSpeedClass}`}>
         <img
           src={cdnImage(heroLogo, { width: 800, profile: "nearLossless" })}
-          alt={page.logo_alt ?? (toPlainText(page.title) || "Logo")}
+          alt={page.logo_alt ?? (toPlainText(page.title) || t("chromeLogo", lang))}
           decoding="async"
           onError={handleImgVariantError(heroLogo)}
           ref={imgVariantRecoveryRef(heroLogo)}

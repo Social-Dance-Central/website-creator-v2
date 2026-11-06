@@ -6,10 +6,14 @@
   "path": "src/components/public/PublicLanguageContext.tsx",
   "purpose": "Provide and expose the current page language code via React context so descendant section components can render UI-chrome strings in the correct language.",
   "confidence": "verified",
-  "reviewed_hash": "700921dec1a4",
+  "reviewed_hash": "09812a757ff1",
   "symbols": {
+    "PublicLanguageProvider": {
+      "purpose": "Provides the page language AND the translated close label of every ui/dialog below it (DialogCloseLabelProvider, ui-strings chromeClose).",
+      "confidence": "verified"
+    },
     "usePublicLanguageCode": {
-      "purpose": "verified",
+      "purpose": "Returns the current page language code, or \"en\" outside a provider.",
       "confidence": "verified"
     }
   },
@@ -19,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanguageContext.tsx" language="tsx" blast_radius="high" current_hash="700921dec1a4" review_status="verified">
+<file_context path="src/components/public/PublicLanguageContext.tsx" language="tsx" blast_radius="high" current_hash="09812a757ff1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,13 +32,17 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] usePublicLanguageCode (exported) — verified [verified]
+- [fn] PublicLanguageProvider (exported) — Provides the page language AND the translated close label of every ui/dialog below it (DialogCloseLabelProvider, ui-strings chromeClose). [verified]
+- [fn] usePublicLanguageCode (exported) — Returns the current page language code, or "en" outside a provider. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/components/ui/dialog-close-label.ts (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> src/components/ui/dialog-close-label.ts (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -51,6 +59,9 @@
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/public/hero/HeroInfoLine.tsx::HeroInfoLine (calls, medium)
+- <- src/components/public/hero/HeroScrollIndicator.tsx::HeroScrollIndicator (calls, medium)
+- <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
+- <- src/components/public/hero/layouts/StackedLayout.tsx::StackedLayout (calls, medium)
 - <- src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::ManageApp (calls, medium)
 - <- src/components/public/navigation/AppHeader.tsx::AppHeader (calls, medium)
@@ -78,16 +89,14 @@
 - <- src/components/public/sections/schedule/ScheduleHeaderButtons.tsx::ScheduleHeaderButtons (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleMyList.tsx::ScheduleMyList (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleNoMatch.tsx::NoMatch (calls, medium)
-- <- src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection (calls, medium)
-- <- src/components/public/sections/schedule/ScheduleSessionCard.tsx::SessionCard (calls, medium)
-- <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx::SessionDialog (calls, medium)
-- …and 45 more — query the graph parts for the full list
+- …and 53 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - global: context:PublicLanguageContext
+- shares_data_with -> src/components/ui/dialog-close-label.ts (medium)
 - shares_data_with <- src/components/public/AppFooter.tsx (medium)
 - shares_data_with <- src/components/public/AppInstallBanner.tsx (medium)
 - shares_data_with <- src/components/public/AppMenu.tsx (medium)
@@ -98,6 +107,9 @@
 - shares_data_with <- src/components/public/account/AccountButton.tsx (medium)
 - shares_data_with <- src/components/public/account/AccountSheet.tsx (medium)
 - shares_data_with <- src/components/public/hero/HeroInfoLine.tsx (medium)
+- shares_data_with <- src/components/public/hero/HeroScrollIndicator.tsx (medium)
+- shares_data_with <- src/components/public/hero/HeroSection.tsx (medium)
+- shares_data_with <- src/components/public/hero/layouts/StackedLayout.tsx (medium)
 - shares_data_with <- src/components/public/manage/ManageApp.tsx (medium)
 - shares_data_with <- src/components/public/manage/manage-ui.ts (medium)
 - shares_data_with <- src/components/public/navigation/AppHeader.tsx (medium)
@@ -117,6 +129,7 @@
 - shares_data_with <- src/components/public/sections/SectionRenderer.tsx (medium)
 - shares_data_with <- src/components/public/sections/SessionListSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/TeamsSection.tsx (medium)
+- shares_data_with <- src/components/public/sections/VideoSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/schedule/ScheduleDayGrid.tsx (medium)
 - shares_data_with <- src/components/public/sections/schedule/ScheduleDayTabs.tsx (medium)
 - shares_data_with <- src/components/public/sections/schedule/ScheduleFilterBar.tsx (medium)
@@ -159,6 +172,7 @@
 - src/components/public/account/__tests__/AccountSheet.test.tsx
 - src/components/public/hero/__tests__/hero-info-line.test.tsx
 - src/components/public/notifications/__tests__/AppNotifications.test.tsx
+- src/components/public/notifications/__tests__/NotificationPopup.replace.test.tsx
 - src/components/public/notifications/__tests__/NotificationPrompt.test.tsx
 - src/components/public/sections/__tests__/BlogSection.test.tsx
 - src/components/public/sections/__tests__/FormSection.behavior.test.tsx

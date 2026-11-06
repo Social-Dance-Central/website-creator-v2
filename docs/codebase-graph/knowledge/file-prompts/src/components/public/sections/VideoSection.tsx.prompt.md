@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/VideoSection.tsx",
   "purpose": "Render a YouTube, Vimeo, or uploaded video with 16:9 responsive iframe or native <video>, plus optional HTML-entity-decoded caption.",
   "confidence": "verified",
-  "reviewed_hash": "bfd5d647fc39",
+  "reviewed_hash": "67c7bfa5fa65",
   "symbols": {
     "getVimeoEmbedUrl": {
       "purpose": "extracts numeric Vimeo video ID; returns player.vimeo.com embed URL or null",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/VideoSection.tsx" language="tsx" blast_radius="medium" current_hash="bfd5d647fc39" review_status="verified">
+<file_context path="src/components/public/sections/VideoSection.tsx" language="tsx" blast_radius="medium" current_hash="67c7bfa5fa65" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,7 +46,11 @@ Uses youtube-nocookie.com embed domain (not youtube.com) to avoid "Error 153" pl
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/plain-text.ts::decodeEntities (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/lib/public/decode-entities.ts (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -59,7 +63,7 @@ Uses youtube-nocookie.com embed domain (not youtube.com) to avoid "Error 153" pl
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -84,6 +88,7 @@ Uses youtube-nocookie.com embed domain (not youtube.com) to avoid "Error 153" pl
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/site-chrome-i18n.test.tsx
 - src/components/public/sections/__tests__/VideoSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

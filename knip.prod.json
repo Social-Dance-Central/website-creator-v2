@@ -38,6 +38,7 @@
     "src/lib/public/head-serialize.ts!",
     "src/lib/public/navbar-config.ts!",
     "src/lib/public/route-head.ts!",
+    "src/lib/public/ui-strings.ts!",
     "src/pages/Blog.tsx!",
     "src/pages/BlogPost.tsx!",
     "src/pages/Index.tsx!",

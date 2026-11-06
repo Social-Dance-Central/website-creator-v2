@@ -4,16 +4,16 @@
 ```json
 {
   "path": "src/components/public/app-footer-offset.ts",
-  "purpose": "Keeps the app's fixed bottom cards (install banner, notifications prompt) above the compact app footer: the footer publishes its visible height as --app-footer-offset and the cards use it as their bottom.",
+  "purpose": "Keeps the app's fixed bottom cards (install banner, notifications prompt, cookie banner) above the compact app footer: the footer publishes its visible height as --app-footer-offset and the cards use it as their bottom.",
   "confidence": "verified",
-  "reviewed_hash": "2e7ec1d1fc74",
+  "reviewed_hash": "29acdf2167f7",
   "symbols": {
     "appFooterOffsetPadding": {
       "purpose": "Card bottom padding: at least the minimum, plus the safe-area inset only where the footer (which pads for it) isn't in between.",
       "confidence": "verified"
     },
     "useAppFooterOffset": {
-      "purpose": "Publish the footer's visible height on its own document root on mount, scroll (captured), resize and size changes, once per frame; removed on unmount.",
+      "purpose": "Takes the footer ELEMENT (callback-ref state, so a footer that appears after mount publishes too); publishes its visible height on its document root on mount, scroll (captured), resize and size changes of the footer or the body, once per frame; removed on unmount.",
       "confidence": "verified"
     },
     "visibleFooterHeight": {
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/app-footer-offset.ts" language="ts" blast_radius="medium" current_hash="2e7ec1d1fc74" review_status="verified">
+<file_context path="src/components/public/app-footer-offset.ts" language="ts" blast_radius="medium" current_hash="29acdf2167f7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,7 +38,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] appFooterOffsetPadding (exported) — Card bottom padding: at least the minimum, plus the safe-area inset only where the footer (which pads for it) isn't in between. [verified]
 - [fn] visibleFooterHeight (exported) — Height of the part of a rect inside the viewport (never negative). [verified]
-- [fn] useAppFooterOffset (exported) — Publish the footer's visible height on its own document root on mount, scroll (captured), resize and size changes, once per frame; removed on unmount. [verified]
+- [fn] useAppFooterOffset (exported) — Takes the footer ELEMENT (callback-ref state, so a footer that appears after mount publishes too); publishes its visible height on its document root on mount, scroll (captured), resize and size changes of the footer or the body, once per frame; removed on unmount. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -56,6 +56,7 @@
 - <- src/components/public/notifications/NotificationPrompt.tsx::NotificationPrompt (calls, medium)
 - <- src/components/public/AppFooter.tsx (imports, medium)
 - <- src/components/public/AppInstallBanner.tsx (imports, medium)
+- <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -75,12 +76,15 @@
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Do not go back to a ref object with a `[ref]` dep: a footer whose first render is null (no branding, no socials, slot not yet wanted) never re-ran the effect, so the offset was never published (round-6 APP-CONSIST-2). The body is observed too, so content loading above the footer re-measures it (APP-CONSIST-13).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/AppFooter.chrome.test.tsx
 - src/components/public/__tests__/app-footer-offset.test.tsx
+- src/components/public/notifications/__tests__/NotificationPrompt.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

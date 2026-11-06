@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
-import { createPortal } from "react-dom";
+import { Dialog } from "@base-ui/react/dialog";
 import { X, ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
@@ -10,7 +10,8 @@ import type { GalleryImage } from "@/types";
 import { distributeMasonryColumns, normalizeGalleryImages } from "@/lib/public/gallery";
 import { withAlpha } from "@/lib/colors";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
-import { t } from "@/lib/public/ui-strings";
+import { APP_Z } from "@/components/public/app-layers";
+import { t, tf } from "@/lib/public/ui-strings";
 
 interface EnhancedGallerySectionProps {
   images?: unknown[];
@@ -103,8 +104,9 @@ export default function EnhancedGallerySection({
   const preloadedRef = useRef(new Set<string>());
   const stripRef = useRef<HTMLDivElement>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-  // Portal the lightbox into the preview <iframe> document (and bind its
-  // keys/scroll-lock there) so it stays within the preview pane.
+  // The lightbox is a modal Base UI dialog (focus moved in, trapped and restored, the page
+  // behind inert) on the app layer scale, portalled into the page's themed root in the preview
+  // <iframe> document (keys and scroll lock bound there too) so it stays within the preview pane.
   const previewDoc = usePreviewDocument();
 
   const normalizedImages = useMemo(() => normalizeGalleryImages(images), [images]);
@@ -533,9 +535,12 @@ export default function EnhancedGallerySection({
 
   const currentImage = lightboxIndex !== null ? normalizedImages[lightboxIndex] : null;
 
+  const counter = lightboxIndex !== null ? tf("chromeGalleryCounter", lang, { current: lightboxIndex + 1, total: normalizedImages.length }) : "";
   const lightboxContent = lightboxIndex !== null && currentImage && (
-    <div
-      className="fixed inset-0 z-[9999] bg-black/95 flex items-center justify-center p-4"
+    <Dialog.Popup
+      data-gallery-lightbox=""
+      aria-label={currentImage.altText || counter}
+      className={`fixed inset-0 ${APP_Z.dialog} bg-black/95 flex items-center justify-center p-4 outline-none`}
       onClick={() => { setLightboxIndex(null); }}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
@@ -549,7 +554,7 @@ export default function EnhancedGallerySection({
       </button>
 
       <div className="absolute top-4 left-4 text-white text-sm z-10 bg-black/50 px-3 py-1 rounded-full">
-        {lightboxIndex + 1} of {normalizedImages.length}
+        {counter}
       </div>
 
       {normalizedImages.length > 1 && (
@@ -605,7 +610,7 @@ export default function EnhancedGallerySection({
           <ChevronRight className="h-8 w-8" />
         </Button>
       )}
-    </div>
+    </Dialog.Popup>
   );
 
   return (
@@ -619,7 +624,11 @@ export default function EnhancedGallerySection({
         <div ref={sentinelRef} aria-hidden="true" className="h-px w-full" />
       )}
 
-      {lightboxIndex !== null && createPortal(lightboxContent, previewDoc.body)}
+      <Dialog.Root open={lightboxIndex !== null} onOpenChange={(open) => { if (!open) setLightboxIndex(null); }}>
+        <Dialog.Portal container={lightboxIndex === null ? undefined : (previewDoc.querySelector<HTMLElement>("[data-theme-root]") ?? previewDoc.body)}>
+          {lightboxContent}
+        </Dialog.Portal>
+      </Dialog.Root>
     </>
   );
 }

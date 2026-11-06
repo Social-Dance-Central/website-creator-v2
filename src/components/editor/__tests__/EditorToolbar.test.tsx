@@ -124,6 +124,16 @@ describe("EditorToolbar", () => {
       expect(screen.getByText("Offline — reconnecting")).toBeInTheDocument();
     });
 
+    it("keeps the label text inside the live region at every width (visually hidden below sm, not display:none) (APP-CONSIST-14)", () => {
+      renderToolbar({ collabStatus: "synced", pendingChanges: 4 });
+      const status = screen.getByRole("status");
+      const label = screen.getByText("Saving…");
+      expect(status).toContainElement(label);
+      expect(label.className).toContain("sr-only");
+      expect(label.className).toContain("sm:not-sr-only");
+      expect(label.className.split(/\s+/)).not.toContain("hidden");
+    });
+
     it("keeps the Publish button as the one explicit action", () => {
       renderToolbar({ collabStatus: "synced" });
       expect(screen.getByRole("button", { name: /publish/i })).toBeInTheDocument();

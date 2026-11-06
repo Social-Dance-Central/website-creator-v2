@@ -6,7 +6,7 @@
   "path": "src/components/ui/dialog.tsx",
   "purpose": "Compose base-ui Dialog primitives into a styled modal system with backdrop blur, animated popup, optional close button (icon-sm Button), and header/footer/title/description slots.",
   "confidence": "verified",
-  "reviewed_hash": "6c2aff3b6ac4",
+  "reviewed_hash": "97fa56bf197d",
   "symbols": {
     "Dialog": {
       "purpose": "root wrapper over DialogPrimitive.Root",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "DialogContent": {
-      "purpose": "main popup; includes DialogOverlay, optional close XIcon Button, open/close animations",
+      "purpose": "main popup; includes DialogOverlay, optional close XIcon Button (accessible name `closeLabel`, else DialogCloseLabelProvider's, else \"Close\"), `layerClassName` stacking, open/close animations",
       "confidence": "verified"
     },
     "DialogDescription": {
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/dialog.tsx" language="tsx" blast_radius="high" current_hash="6c2aff3b6ac4" review_status="verified">
+<file_context path="src/components/ui/dialog.tsx" language="tsx" blast_radius="high" current_hash="97fa56bf197d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -69,7 +69,7 @@
 - [fn] DialogPortal — thin portal wrapper [verified]
 - [fn] DialogClose — thin close wrapper [verified]
 - [fn] DialogOverlay — backdrop with blur + fade animations; maps Backdrop.Props [verified]
-- [fn] DialogContent — main popup; includes DialogOverlay, optional close XIcon Button, open/close animations [verified]
+- [fn] DialogContent — main popup; includes DialogOverlay, optional close XIcon Button (accessible name `closeLabel`, else DialogCloseLabelProvider's, else "Close"), `layerClassName` stacking, open/close animations [verified]
 - [fn] DialogHeader — flex-col gap-2 layout slot [verified]
 - [fn] DialogFooter — bottom bar with optional built-in Close button; reverses column on mobile [verified]
 - [fn] DialogTitle — font-heading title slot [verified]
@@ -82,6 +82,7 @@
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/ui/button.tsx (imports, medium)
+- -> src/components/ui/dialog-close-label.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

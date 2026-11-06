@@ -49,7 +49,7 @@ Renders 'Loading…' until mounted so the prerendered /manage shell hydrates cle
 - -> src/components/public/manage/NoBackend.tsx::NoBackend (calls, medium)
 - -> src/components/public/manage/SignIn.tsx::SignIn (calls, medium)
 - -> src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
-- -> src/components/public/PublicLanguageContext.tsx (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx::PublicLanguageProvider (calls, medium)
 - -> src/hooks/public/use-organizer-session.ts::useOrganizerSession (calls, medium)
 - -> src/hooks/public/use-public-language.ts::usePublicLanguage (calls, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)

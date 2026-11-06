@@ -1,5 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { t } from "@/lib/public/ui-strings";
 import {
   HERO_SCROLL_ICON_MAP,
   type HeroScrollIcon,
@@ -20,6 +22,7 @@ export function HeroScrollIndicator({
   icon = "chevron",
 }: HeroScrollIndicatorProps) {
   const previewDoc = usePreviewDocument();
+  const lang = usePublicLanguageCode();
   const handleScroll = () => {
     if (targetSectionId) {
       const element = previewDoc.getElementById(targetSectionId);
@@ -37,7 +40,7 @@ export function HeroScrollIndicator({
   return (
     <button
       type="button"
-      aria-label="Scroll to next section"
+      aria-label={t("chromeScrollNext", lang)}
       className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce cursor-pointer z-10"
       onClick={handleScroll}
     >

@@ -34,16 +34,7 @@ import { ANNOUNCEMENT_KINDS, DEFAULT_ANNOUNCEMENT_KIND, type AnnouncementKind } 
 import { useAuthStore } from "@/store/auth-store";
 import { i18nextEditor } from "@/i18n/i18n";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/editor/shared/ConfirmDialog";
 import { removeStorageItemsWithPrefix } from "@/lib/storage";
 import { pad2 } from "@/lib/utils";
 
@@ -370,24 +361,17 @@ export function History({ api, state }: { api: OrganizerApi; state: Announcement
           </li>
         ))}
       </ul>
-      <AlertDialog open={confirmDelete !== null} onOpenChange={(open) => { if (!open) setConfirmDelete(null); }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("Delete “{{title}}”?", { title: confirmDelete?.title ?? "" })}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {confirmDelete && pending(confirmDelete)
-                ? t("It won't be sent.")
-                : t("It disappears from the announcements inbox on every phone within a couple of minutes. Push notifications already shown on a phone can't be taken back.")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
-            <AlertDialogAction onClick={() => { if (confirmDelete) void remove(confirmDelete); setConfirmDelete(null); }}>
-              {t("Delete")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        target={confirmDelete}
+        onClose={() => { setConfirmDelete(null); }}
+        onConfirm={(a) => { void remove(a); }}
+        title={(a) => t("Delete “{{title}}”?", { title: a.title })}
+        description={(a) => (pending(a)
+          ? t("It won't be sent.")
+          : t("It disappears from the announcements inbox on every phone within a couple of minutes. Push notifications already shown on a phone can't be taken back."))}
+        confirmLabel={t("Delete")}
+        cancelLabel={t("Cancel")}
+      />
     </>
   );
 }

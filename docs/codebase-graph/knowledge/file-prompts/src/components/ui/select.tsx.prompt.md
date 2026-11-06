@@ -6,14 +6,14 @@
   "path": "src/components/ui/select.tsx",
   "purpose": "Wrap @base-ui/react/select primitives into a fully styled dropdown with positioner, scroll arrows, and item-check indicator; marked 'use client'.",
   "confidence": "verified",
-  "reviewed_hash": "8423bc45d257",
+  "reviewed_hash": "0ac8c7db285e",
   "symbols": {
     "Select": {
       "purpose": "Root re-export of SelectPrimitive.Root (no wrapper).",
       "confidence": "verified"
     },
     "SelectContent": {
-      "purpose": "Popup via Portal+Positioner; accepts side/align/offset/alignItemWithTrigger; animated open/close with zoom+fade; scroll arrows rendered inside.",
+      "purpose": "Popup via Portal+Positioner; accepts side/align/offset/alignItemWithTrigger; the positioner's stacking is `layerClassName`, else SelectLayerProvider's, else z-50; animated open/close with zoom+fade; scroll arrows rendered inside.",
       "confidence": "verified"
     },
     "SelectGroup": {
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/select.tsx" language="tsx" blast_radius="high" current_hash="8423bc45d257" review_status="verified">
+<file_context path="src/components/ui/select.tsx" language="tsx" blast_radius="high" current_hash="0ac8c7db285e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -69,7 +69,7 @@
 - [fn] SelectGroup — Scroll-padded group container (scroll-my-1 p-1); data-slot='select-group'. [verified]
 - [fn] SelectValue — Flex value display (flex-1 text-left); data-slot='select-value'. [verified]
 - [fn] SelectTrigger — Trigger button with size prop (default h-9 | sm h-7); chevron icon appended via SelectPrimitive.Icon; data-placeholder muted colour. [verified]
-- [fn] SelectContent — Popup via Portal+Positioner; accepts side/align/offset/alignItemWithTrigger; animated open/close with zoom+fade; scroll arrows rendered inside. [verified]
+- [fn] SelectContent — Popup via Portal+Positioner; accepts side/align/offset/alignItemWithTrigger; the positioner's stacking is `layerClassName`, else SelectLayerProvider's, else z-50; animated open/close with zoom+fade; scroll arrows rendered inside. [verified]
 - [fn] SelectLabel — Muted xs group label inside SelectGroup. [verified]
 - [fn] SelectItem — Row item with absolute CheckIcon indicator at right-2; focus:bg-accent; data-disabled pointer-events-none. [verified]
 - [fn] SelectSeparator — Full-width 1px border-t divider (h-px bg-border). [verified]
@@ -81,6 +81,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/utils.ts::cn (calls, medium)
+- -> src/components/ui/select-layer.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -161,7 +162,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/__tests__/select-layer.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manual check: open a Select in TypographyEditor or ContentPanel; verify dropdown positions correctly (alignItemWithTrigger), scroll arrows appear on long lists, selected item shows CheckIcon, and keyboard navigation works.
