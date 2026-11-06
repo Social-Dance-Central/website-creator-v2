@@ -102,14 +102,16 @@ function validKeys(keys: readonly string[]): Set<string> {
 
 /**
  * The three-way merge of an account's bookmarks (see the file header): what to add to and remove
- * from the project, and the merged set this device should then hold. `baseline` null = this device
- * never synced with the account: a union. Additions beyond the per-attendee cap are dropped.
+ * from the project, and the merged set the account now holds (`result`, the next baseline).
+ * `baseline` null = this device never synced with the account: a union. Additions beyond the
+ * per-attendee cap are not synced (`unsynced`): they stay on this device, never removed from it
+ * (ARCH-SCHED-4), and are offered again by the next sync, when there may be room.
  */
 export function planBookmarkMerge(
   local: readonly string[],
   remote: readonly string[],
   baseline: readonly string[] | null,
-): { add: string[]; remove: string[]; result: string[] } {
+): { add: string[]; remove: string[]; result: string[]; unsynced: string[] } {
   const mine = validKeys(local);
   const theirs = validKeys(remote);
   const base = baseline ? validKeys(baseline) : null;
@@ -117,8 +119,9 @@ export function planBookmarkMerge(
   const kept = [...theirs].filter((k) => !remove.includes(k));
   const room = Math.max(0, BOOKMARK_SYNC_MAX - kept.length);
   // Kept here and in the baseline but gone there = removed on another device: not re-added.
-  const add = [...mine].filter((k) => !theirs.has(k) && !base?.has(k)).sort().slice(0, room);
-  return { add, remove: remove.sort(), result: [...kept, ...add].sort() };
+  const additions = [...mine].filter((k) => !theirs.has(k) && !base?.has(k)).sort();
+  const add = additions.slice(0, room);
+  return { add, remove: remove.sort(), result: [...kept, ...add].sort(), unsynced: additions.slice(room) };
 }
 
 /** The account's bookmarks as this device last synced them, or null when it never did. */
@@ -226,12 +229,13 @@ export async function mergeBookmarks(
     await api.addBookmarks(plan.add);
     if (!stillSignedIn()) return null;
   }
-  const merged = new Set(plan.result);
+  // This device keeps what the account holds plus its own additions that did not fit (unsynced).
+  const keep = new Set([...plan.result, ...plan.unsynced]);
   const localSet = new Set(local);
   const changedLocal = applyLocalBookmarkChanges(
     storage,
     plan.result.filter((k) => !localSet.has(k)),
-    local.filter((k) => !merged.has(k) && BOOKMARK_KEY_RE.test(k)),
+    local.filter((k) => !keep.has(k) && BOOKMARK_KEY_RE.test(k)),
   );
   saveBookmarkBaseline(storage, userId, plan.result);
   return { added: plan.add.length, removed: plan.remove.length, changedLocal };

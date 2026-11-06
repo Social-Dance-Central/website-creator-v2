@@ -7,12 +7,13 @@
  * first emailed code (or link) for an address creates the account, and a new
  * account is then asked for a display name (kept in the user's metadata).
  *
- * The email carries a 6-digit code AND a link (supabase-app/README.md,
- * app-backend-email.ts): on an iPhone, an app on the home screen keeps its storage
- * apart from Safari, so a link from Mail signs Safari in, not the installed app;
- * the code works anywhere. The link lands on `<app>/#sdc-login=<token hash>`
- * (`readLoginLinkToken`) and is NEVER verified on page load (SEC-APP-1): a link
- * someone else sent would otherwise sign this phone into their account (login
+ * The email carries a code (6 to 10 digits, the project's Email OTP Length) AND a
+ * link (supabase-app/README.md, app-backend-email.ts): on an iPhone, an app on the
+ * home screen keeps its storage apart from Safari, so a link from Mail signs Safari
+ * in, not the installed app; the code works anywhere. The link lands on
+ * `<Site URL>/#sdc-login=<token hash>` (the project's admin-set Site URL, i.e. the
+ * published app; SEC-APP-8) (`readLoginLinkToken`) and is NEVER verified on page
+ * load (SEC-APP-1): a link someone else sent would otherwise sign this phone into their account (login
  * CSRF), and a mail scanner that runs the page would spend the one-time token (and
  * the code with it). The account sheet asks first, and `verifyLink` only runs on
  * that tap. `requestCode` leaves a pending-request marker (`{email, at}`, valid
@@ -173,7 +174,11 @@ async function browserPushSubscription(): Promise<PushSubscriptionInput | null> 
 }
 
 interface Deps extends BackendDeps {
-  /** The page the sign-in link returns to (default: this app's home). */
+  /**
+   * Sent as `redirect_to` with the code request (default: this app's home). The template's link no longer
+   * uses it (it is built from the project's Site URL, SEC-APP-8); kept so a project still on the old
+   * `{{ .RedirectTo }}` template keeps linking to this app until the admin re-pastes it.
+   */
   redirectTo?: string;
   /** Device storage (default localStorage). */
   storage?: AccountStorage | null;

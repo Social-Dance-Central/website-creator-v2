@@ -174,6 +174,18 @@ describe("usePublishScores with a valid festival app backend", () => {
     expect(result.current.state).toEqual({ status: "failed", error: "Sign in to the festival project first." });
   });
 
+  it("refuses more than 200 teams before writing either destination (SEC-APP-10)", async () => {
+    const tooMany = Array.from({ length: 201 }, (_, i) => ({ id: `team-${String(i)}`, points: i }));
+    for (const api of [organizer(true), undefined]) {
+      vi.clearAllMocks();
+      const { result } = renderHook(() => (api ? usePublishScores(BACKEND_PAGE, api) : usePublishScores(CDN_PAGE)));
+      await act(async () => { await result.current.publish(tooMany); });
+      expect(result.current.state).toEqual({ status: "failed", error: "Too many teams: at most 200 can be published." });
+      expect(fetchMock).not.toHaveBeenCalled();
+      if (api) expect(api.publishLiveScores).not.toHaveBeenCalled();
+    }
+  });
+
   it("reports what the festival project refused (a non-organizer, RLS)", async () => {
     fetchMock.mockResolvedValue({ ok: true });
     const api = organizer(true);

@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-publish-scores.ts",
   "purpose": "Editor hook for Teams & scores → Publish scores: with a valid backend writes the festival project (organizer session) AND the media-CDN copy (POST /api/v1/live-scores, 503 = no media storage, fine); else only the CDN copy. The toast names the destination.",
   "confidence": "verified",
-  "reviewed_hash": "07ed7e6e2aa0",
+  "reviewed_hash": "481b26c3b7df",
   "symbols": {
     "usePublishScores": {
       "purpose": "Returns {state, publish(teams), destination backend|cdn, api, session, needsSignIn}; backend publishing calls organizer-api publishLiveScores and never the editor server.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-publish-scores.ts" language="ts" blast_radius="medium" current_hash="07ed7e6e2aa0" review_status="verified">
+<file_context path="src/hooks/editor/use-publish-scores.ts" language="ts" blast_radius="medium" current_hash="481b26c3b7df" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

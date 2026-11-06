@@ -19,7 +19,8 @@
  * - otherwise → only POST `/api/v1/live-scores`, which writes them to the media CDN
  *   (server/web/routes/live-scores.ts), as before.
  *
- * The toast says where the points went. Nothing else on the page is sent. Tracks the
+ * More than `LIVE_SCORE_TEAMS_MAX` teams are refused before anything is sent (both
+ * destinations refuse them). The toast says where the points went. Nothing else on the page is sent. Tracks the
  * last result for the panel. Not covered: an app published WITH a backend that was
  * removed afterwards reads the project the editor no longer writes; it needs a
  * republish (the editor cannot see what a published build reads).
@@ -29,7 +30,7 @@ import { toast } from "sonner";
 import { i18nextEditor } from "@/i18n/i18n";
 import { getAuthHeader } from "@/hooks/editor/use-export";
 import { useFestivalOrganizer } from "@/hooks/editor/use-festival-organizer";
-import type { OrganizerApi, OrganizerSession } from "@/lib/public/organizer-api";
+import { LIVE_SCORE_TEAMS_MAX, type OrganizerApi, type OrganizerSession } from "@/lib/public/organizer-api";
 import type { Page } from "@/types";
 
 export type PublishScoresState =
@@ -104,6 +105,11 @@ export function usePublishScores(page: ScoresPage, apiOverride?: OrganizerApi | 
       setState({ status: "sending" });
       try {
         const points = teamPoints(teams);
+        // Both destinations refuse a bigger scoreboard (organizer-api, server/web/routes/live-scores.ts):
+        // say so before either is written.
+        if (Object.keys(points).length > LIVE_SCORE_TEAMS_MAX) {
+          throw new Error(i18nextEditor.t("Too many teams: at most {{max}} can be published.", { max: LIVE_SCORE_TEAMS_MAX }));
+        }
         if (destination === "backend") {
           if (!api || !api.session) throw new Error(i18nextEditor.t("Sign in to the festival project first."));
           const [project, cdn] = await Promise.allSettled([

@@ -207,7 +207,7 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
           : t("Creates the tables with row-level security. Edit the last line to add the first organizer's email.")}
       </PanelNote>
 
-      <SignInEmailSetup appName={resolveAppIdentity(page).name} accounts={pluginSwitch(page, "accounts")} publishedUrl={page.app_published_url ?? ""} />
+      <SignInEmailSetup appName={resolveAppIdentity(page).name} accounts={pluginSwitch(page, "accounts")} publishedUrl={page.app_published_url ?? ""} lang={page.default_language} />
 
       <PanelEyebrow>{t("Connection (public)")}</PanelEyebrow>
       <FieldRow label={t("Project URL")} help={t("Supabase → Project Settings → API.")} error={urlError(urlDraft)}>
@@ -463,7 +463,13 @@ function advisoryLabel(id: AuthAdvisoryId): string {
     case "signups_off": return t("New sign-ups are turned off");
     case "anonymous_ip_limit": return t("Venue wifi limit");
     case "email_abuse": return t("Sign-in email abuse");
+    case "otp_strength": return t("Sign-in code length and expiry");
   }
+}
+
+/** SEC-APP-9: Supabase's default code is 6 digits, valid for an hour, with no per-address lockout. */
+function otpStrengthAdvice(): string {
+  return t("Supabase's default sign-in code has 6 digits and stays valid for an hour. Before the festival, in Authentication → Sign In / Providers → Email, set Email OTP Length to 8 and Email OTP Expiration to 600–900 seconds (10–15 minutes).");
 }
 
 /** `accounts`: the Accounts plugin is on, so attendees sign up with their email too (no Before User Created hook). */
@@ -474,6 +480,7 @@ function advisoryMessage(id: AuthAdvisoryId, accounts: boolean): string {
     case "signups_off": return t("Allow new users to sign up is off in Supabase. That also refuses anonymous sign-ins, so attendees could not turn notifications on. Turn it back on and use the Before User Created hook in the setup guide instead.");
     case "anonymous_ip_limit": return t("Supabase allows about 30 anonymous sign-ins per hour from the same network by default. At a venue where everyone shares one wifi, notifications stop turning on after that. Raise Authentication → Rate Limits → Rate limit for anonymous users before the festival.");
     case "email_abuse": return t("Anyone with the project's public key can ask it to email a sign-in code to any address, using up the email quota and sending mail under the festival's sender name. Lower Authentication → Rate Limits → Rate limit for sending emails, and consider the Before User Created hook in supabase-app/README.md.");
+    case "otp_strength": return otpStrengthAdvice();
   }
 }
 
@@ -505,8 +512,8 @@ function CopyValue({ label, value }: { label: string; value: string }) {
  * templates send a link, so every festival project needs Social Dance Central's
  * SMTP settings and the code template. The Resend key goes into Supabase only.
  */
-function SignInEmailSetup({ appName, accounts, publishedUrl }: { appName: string; accounts: boolean; publishedUrl: string }) {
-  const template = signInCodeEmail(appName, { accounts });
+function SignInEmailSetup({ appName, accounts, publishedUrl, lang }: { appName: string; accounts: boolean; publishedUrl: string; lang?: string }) {
+  const template = signInCodeEmail(appName, { accounts, lang });
   const published = parsePublishedAppUrl(publishedUrl, { allowLocalDev });
   return (
     <>
@@ -571,6 +578,7 @@ function SignInEmailSetup({ appName, accounts, publishedUrl }: { appName: string
             ? t("The body shows the code ({{token}}) in large type and a Sign in link for attendees (Accounts plugin). Organizers keep using the code.", { token: "{{ .Token }}" })
             : t("The body shows the code ({{token}}) in large type.", { token: "{{ .Token }}" })}
         </p>
+        <p className="text-chrome-ink-3" data-testid="otp-strength-advice">{otpStrengthAdvice()}</p>
         {accounts && (
           <div className="space-y-2" data-testid="attendee-sign-in-setup">
             <p className="flex items-center gap-1.5 font-semibold text-chrome-ink">

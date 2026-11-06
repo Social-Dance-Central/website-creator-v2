@@ -807,5 +807,111 @@ DELETE FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.c
 RESET ROLE;
 DELETE FROM auth.users WHERE id = 'a0000000-0000-4000-8000-000000000012';
 
+-- ── One-transaction score publish (schema 13) ───────────────────────────────
+SELECT test_support.assert_true(
+  (SELECT NOT prosecdef AND proconfig @> ARRAY['search_path=public, pg_temp'] FROM pg_proc
+   WHERE oid = 'public.publish_live_scores(jsonb)'::regprocedure)
+  AND NOT has_function_privilege('anon', 'public.publish_live_scores(jsonb)', 'EXECUTE')
+  AND has_function_privilege('authenticated', 'public.publish_live_scores(jsonb)', 'EXECUTE'),
+  'publish_live_scores is a pinned invoker function for signed-in callers');
+-- The scoreboard before: red 13, blue 7.5 (the organizer section above).
+SET ROLE anon;
+SELECT test_support.assert_denied($q$SELECT public.publish_live_scores('{"red": 1}'::jsonb)$q$);
+RESET ROLE;
+SET ROLE authenticated;
+-- An anonymous attendee, a signed-in non-organizer, and the organizer's PASSWORD session: refused.
+SELECT test_support.act('a0000000-0000-4000-8000-000000000001', true);
+SELECT test_support.assert_denied($q$SELECT public.publish_live_scores('{"red": 1}'::jsonb)$q$);
+SELECT test_support.act('a0000000-0000-4000-8000-000000000004', false);
+SELECT test_support.assert_denied($q$SELECT public.publish_live_scores('{"red": 1}'::jsonb)$q$);
+SELECT test_support.act_amr('a0000000-0000-4000-8000-000000000003', false, '[{"method":"password","timestamp":1793571371}]');
+SELECT test_support.assert_denied($q$SELECT public.publish_live_scores('{"red": 1}'::jsonb)$q$);
+RESET ROLE;
+SELECT test_support.assert_true(
+  (SELECT count(*) = 2 AND max(points) = 13 FROM public.live_scores), 'refused publishes changed no score');
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
+-- Shape and bounds (organizer-api.ts LIVE_SCORE_*; live-scores-bounds.parity.test.ts): refused before any write.
+DO $$
+DECLARE bad jsonb;
+BEGIN
+  FOREACH bad IN ARRAY ARRAY[
+    'null'::jsonb, '[]'::jsonb, '"red"'::jsonb,
+    '{"": 1}'::jsonb, jsonb_build_object(repeat('x', 81), 1),
+    '{"red": "12"}'::jsonb, '{"red": null}'::jsonb, '{"red": 1000000001}'::jsonb, '{"red": -1000000001}'::jsonb,
+    (SELECT jsonb_object_agg('team-' || g, g) FROM generate_series(1, 201) g)
+  ] LOOP
+    BEGIN
+      PERFORM public.publish_live_scores(bad);
+      RAISE EXCEPTION 'publish_live_scores accepted %', left(bad::text, 60);
+    EXCEPTION WHEN invalid_parameter_value THEN NULL;
+    END;
+  END LOOP;
+  BEGIN
+    PERFORM public.publish_live_scores(NULL);
+    RAISE EXCEPTION 'publish_live_scores accepted NULL';
+  EXCEPTION WHEN invalid_parameter_value THEN NULL;
+  END;
+END;
+$$;
+RESET ROLE;
+SELECT test_support.assert_true(
+  (SELECT count(*) = 2 AND max(points) = 13 FROM public.live_scores), 'an invalid publish changed no score');
+UPDATE public.live_scores_meta SET updated_at = now() - interval '1 day';
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
+-- One publish: red updated, blue dropped, green added, the publish time stamped by the project and returned.
+SELECT test_support.assert_true(
+  public.publish_live_scores('{"red": 20, "green": -3.5, "x": 1000000000}'::jsonb) > now() - interval '1 minute',
+  'the organizer publishes and gets the new publish time');
+RESET ROLE;
+SELECT test_support.assert_true(
+  (SELECT jsonb_object_agg(team_id, points) FROM public.live_scores) = '{"red": 20, "green": -3.5, "x": 1000000000}'::jsonb
+  AND (SELECT count(*) = 1 AND bool_and(updated_at > now() - interval '1 minute') FROM public.live_scores_meta),
+  'the scoreboard is exactly the published points, with a fresh publish time');
+-- Exactly 200 teams fit; an empty scoreboard clears every team and still stamps the time.
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
+SELECT public.publish_live_scores((SELECT jsonb_object_agg('team-' || g, g) FROM generate_series(1, 200) g));
+RESET ROLE;
+SELECT test_support.assert_true((SELECT count(*) = 200 FROM public.live_scores), '200 teams are published');
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
+SELECT public.publish_live_scores('{}'::jsonb);
+RESET ROLE;
+SELECT test_support.assert_true(
+  (SELECT count(*) = 0 FROM public.live_scores) AND (SELECT count(*) = 1 FROM public.live_scores_meta),
+  'an empty publish clears the scoreboard and keeps one publish time');
+-- Atomic: when the LAST write (the publish time) fails, after the points were upserted and
+-- the teams that left deleted, nothing of the publish remains (a trigger added for the test).
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
+SELECT public.publish_live_scores('{"red": 1, "blue": 2}'::jsonb);
+RESET ROLE;
+UPDATE public.live_scores_meta SET updated_at = '2026-01-01T00:00:00Z';
+CREATE FUNCTION test_support.refuse_meta() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'meta write refused (test)' USING ERRCODE = 'P0099';
+END;
+$$;
+CREATE TRIGGER test_refuse_meta BEFORE INSERT OR UPDATE ON public.live_scores_meta
+  FOR EACH ROW EXECUTE FUNCTION test_support.refuse_meta();
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
+DO $$
+BEGIN
+  PERFORM public.publish_live_scores('{"red": 5, "green": 1}'::jsonb);
+  RAISE EXCEPTION 'the publish with a refused meta write was accepted';
+EXCEPTION WHEN SQLSTATE 'P0099' THEN NULL;
+END;
+$$;
+RESET ROLE;
+DROP TRIGGER test_refuse_meta ON public.live_scores_meta;
+DROP FUNCTION test_support.refuse_meta();
+SELECT test_support.assert_true(
+  (SELECT jsonb_object_agg(team_id, points) FROM public.live_scores) = '{"red": 1, "blue": 2}'::jsonb
+  AND (SELECT updated_at = '2026-01-01T00:00:00Z' FROM public.live_scores_meta),
+  'a publish that failed at its last write changed neither the points, the teams nor the publish time');
+
 -- Re-running the setup is safe (idempotent) — exercised by the runner applying it twice.
 SELECT 'app schema RLS tests passed';

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/app-backend-email.ts",
-  "purpose": "Provide the Resend SMTP settings and the sign-in email (subject + HTML) an admin pastes into a festival's Supabase templates: the {{ .Token }} code for organizers, plus the attendee sign-in link ({{ .RedirectTo }}#sdc-login={{ .TokenHash }}) when the Accounts plugin is on.",
+  "purpose": "Provide the Resend SMTP settings and the sign-in email (subject + HTML, in the page's default language) an admin pastes into a festival's Supabase templates: the {{ .Token }} code for organizers, plus the attendee sign-in link built from the admin-set Site URL ({{ .SiteURL }}#sdc-login={{ .TokenHash }}, never {{ .RedirectTo }}) when the Accounts plugin is on.",
   "confidence": "verified",
-  "reviewed_hash": "53d273d7f218",
+  "reviewed_hash": "9a706a24d264",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/app-backend-email.ts" language="ts" blast_radius="medium" current_hash="53d273d7f218" review_status="verified">
+<file_context path="src/lib/editor/app-backend-email.ts" language="ts" blast_radius="medium" current_hash="9a706a24d264" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -24,14 +24,17 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] signInSenderName (exported) — "<App> · Social Dance Central", or just the platform name without an app name. [docstring]
-- [fn] signInCodeEmail (exported) — Subject and HTML body for both Supabase templates. [docstring]
+- [fn] signInCodeEmail (exported) — Subject and HTML body for both Supabase templates, in `lang` (the page's default language; English fallback). [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/html-escape.ts::escapeHtml (calls, medium)
+- -> server/shared/localized.ts::fillPlaceholders (calls, medium)
+- -> server/shared/localized.ts::pickLocalized (calls, medium)
 - -> server/shared/html-escape.ts (imports, medium)
+- -> server/shared/localized.ts (imports, medium)
 - -> src/lib/public/attendee-account.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

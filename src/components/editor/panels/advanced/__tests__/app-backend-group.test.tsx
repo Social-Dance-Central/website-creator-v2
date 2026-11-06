@@ -67,9 +67,21 @@ describe("App backend group", () => {
     expect(attendee).toHaveTextContent("https://app.fest.test/**");
     expect(attendee).toHaveTextContent("Rate limit for sending emails");
     await userEvent.click(screen.getByRole("button", { name: "Copy email body" }));
-    expect(writeText).toHaveBeenLastCalledWith(expect.stringContaining("#sdc-login={{ .TokenHash }}"));
+    expect(writeText).toHaveBeenLastCalledWith(expect.stringContaining("{{ .SiteURL }}#sdc-login={{ .TokenHash }}"));
     await userEvent.click(screen.getByRole("button", { name: "Copy Redirect URL" }));
     expect(writeText).toHaveBeenLastCalledWith("https://app.fest.test/**");
+  });
+
+  it("writes the email in the page's default language (SEC-APP-12)", async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    renderGroup({ app_name: "Bachata Beyond", app_accounts: true, default_language: "es" });
+    await open();
+    await userEvent.click(screen.getByRole("button", { name: "Copy subject" }));
+    expect(writeText).toHaveBeenLastCalledWith("Tu código de acceso a Bachata Beyond");
+    await userEvent.click(screen.getByRole("button", { name: "Copy email body" }));
+    expect(writeText).toHaveBeenLastCalledWith(expect.stringContaining("<h2>Inicia sesión en Bachata Beyond</h2>"));
+    expect(writeText).toHaveBeenLastCalledWith(expect.stringContaining("{{ .Token }}"));
   });
 
   it("without the Accounts plugin there are no attendee sign-in steps and no link in the email", async () => {

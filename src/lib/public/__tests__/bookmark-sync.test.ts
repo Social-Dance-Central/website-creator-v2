@@ -98,13 +98,13 @@ function fullStorage(entries: Record<string, string> = {}): Storage & { map: Map
 
 describe("planBookmarkMerge (attendee accounts)", () => {
   it("is a union the first time a device syncs with the account: nothing is lost", () => {
-    expect(planBookmarkMerge(["sec/a", "sec/b"], ["sec/b", "sec/c"], null)).toEqual({ add: ["sec/a"], remove: [], result: ["sec/a", "sec/b", "sec/c"] });
+    expect(planBookmarkMerge(["sec/a", "sec/b"], ["sec/b", "sec/c"], null)).toEqual({ add: ["sec/a"], remove: [], result: ["sec/a", "sec/b", "sec/c"], unsynced: [] });
   });
 
   it("sends this device's additions and removals, and takes the other devices' changes", () => {
     // Last sync: a, b. Since then this device added d and removed b; another device added c and removed a.
     const plan = planBookmarkMerge(["sec/a", "sec/d"], ["sec/b", "sec/c"], ["sec/a", "sec/b"]);
-    expect(plan).toEqual({ add: ["sec/d"], remove: ["sec/b"], result: ["sec/c", "sec/d"] });
+    expect(plan).toEqual({ add: ["sec/d"], remove: ["sec/b"], result: ["sec/c", "sec/d"], unsynced: [] });
   });
 
   it("ignores malformed keys and stays under the per-attendee cap", () => {
@@ -112,6 +112,7 @@ describe("planBookmarkMerge (attendee accounts)", () => {
     const plan = planBookmarkMerge(["sec/x", "sec/y", "bad key"], remote, null);
     expect(plan.add).toEqual(["sec/x"]);
     expect(plan.result).toHaveLength(1000);
+    expect(plan.unsynced).toEqual(["sec/y"]);
   });
 });
 
@@ -155,6 +156,29 @@ describe("mergeBookmarks", () => {
     expect(JSON.parse(storage.getItem("schedule-bookmarks:sec")!)).toEqual(["b"]);
     expect(api.removeBookmarks).toHaveBeenCalledWith(["sec/c"]);
     expect(api.addBookmarks).not.toHaveBeenCalled();
+  });
+
+  it("at the 1000-row cap, additions that don't fit stay on the device (only not synced) and sync once there is room (ARCH-SCHED-4)", async () => {
+    // The account already holds 999 bookmarks (other devices); this phone signs in with 3 of its own.
+    const theirs = Array.from({ length: 999 }, (_, i) => `other/r${String(i).padStart(3, "0")}`);
+    const storage = fullStorage({ "schedule-bookmarks:sec": JSON.stringify(["x", "y", "z"]) });
+    const api = accountApi(theirs);
+    await expect(mergeBookmarks(api, storage, "acc-1")).resolves.toMatchObject({ added: 1, removed: 0, changedLocal: true });
+    expect(api.rows.size).toBe(1000);
+    expect(api.rows.has("sec/x")).toBe(true);
+    // y and z did not fit: not synced, but the DEVICE keeps them (they used to vanish from it here).
+    expect(JSON.parse(storage.getItem("schedule-bookmarks:sec")!)).toEqual(["x", "y", "z"]);
+    expect(JSON.parse(storage.getItem("schedule-bookmarks:other")!)).toHaveLength(999);
+    // The next sync (nothing changed) keeps them too.
+    await mergeBookmarks(api, storage, "acc-1");
+    expect(JSON.parse(storage.getItem("schedule-bookmarks:sec")!)).toEqual(["x", "y", "z"]);
+    // Another device frees room: a later sync sends what was left out, and the device still has it all.
+    api.rows.delete("other/r000");
+    api.rows.delete("other/r001");
+    await mergeBookmarks(api, storage, "acc-1");
+    await mergeBookmarks(api, storage, "acc-1");
+    expect(api.rows.has("sec/y") && api.rows.has("sec/z")).toBe(true);
+    expect(JSON.parse(storage.getItem("schedule-bookmarks:sec")!)).toEqual(["x", "y", "z"]);
   });
 
   it("does nothing once the session belongs to someone else (signed out meanwhile)", async () => {

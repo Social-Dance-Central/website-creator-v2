@@ -112,6 +112,7 @@ jobs:
           src/lib/public/__tests__/normalize-site-base-url.parity.test.ts
           src/lib/supabase/__tests__/save-full-page-payload.parity.test.ts
           src/lib/public/__tests__/sign-in-link.parity.test.ts
+          src/lib/public/__tests__/live-scores-bounds.parity.test.ts
           src/lib/public/__tests__/sw-messages.parity.test.ts
           src/lib/public/__tests__/install-banner.parity.test.ts
           server/collab/__tests__/clone-page-strip-sql-parity.test.ts

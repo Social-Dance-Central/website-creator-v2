@@ -49,7 +49,13 @@ export function installFakeFestivalBackend(): () => void {
     if (url.includes("/auth/v1/verify")) return json({ access_token: "dev", refresh_token: "dev", expires_in: 3600, user: { id: FAKE_USER_ID, email: body.email, user_metadata: {} } });
     if (url.includes("/auth/v1/logout")) return json({});
     if (url.includes("/rest/v1/rpc/organizer_push_stats")) return json([{ subscribers, stale }]);
-    // Teams & scores → "Publish scores" with a backend (organizer-api publishLiveScores).
+    // Teams & scores → "Publish scores" with a backend (organizer-api publishLiveScores): schema 13's one call.
+    if (url.includes("/rest/v1/rpc/publish_live_scores")) {
+      liveScores.clear();
+      for (const [team, points] of Object.entries((body.points ?? {}) as Record<string, number>)) liveScores.set(team, points);
+      liveScoresAt = new Date().toISOString();
+      return json(liveScoresAt);
+    }
     if (url.includes("/rest/v1/live_scores_meta")) {
       if (method === "POST") liveScoresAt = new Date().toISOString();
       if (method === "DELETE") liveScoresAt = null;
