@@ -6,7 +6,7 @@
 - **Total JS**: every `dist/assets/*.js` chunk, gzipped and summed. It also grows when a build splits shared code into more chunks, so it is a guard against unbounded growth rather than a startup measure.
 - **CSS**: every `dist/assets/*.css`, gzipped.
 
-The editor budget is measured once (`npm run size`). Until 2026-11-06 it was measured twice, with the `VITE_YJS_EDITOR` flag off and on; the flag and the Immer store behind it are gone, so only the former collaboration-enabled caps remain (startup 784 KB, total 956 KB). Entries below that list two numbers (`+default / +collab`) are history: the second is the one that carries on. CI measures roughly 1.5 to 1.8 KB more than a local clean build (different gzip and chunk hashing), so check the CI number before choosing a cap.
+The editor budget is measured once (`npm run size`). Until 2026-11-06 it was measured twice, with the `VITE_YJS_EDITOR` flag off and on; the flag and the Immer store behind it are gone, so only the former collaboration-enabled caps remained (startup 784 KB, total 956 KB until the lazy app chrome entry below: startup 769 KB, total 967 KB). Entries below that list two numbers (`+default / +collab`) are history: the second is the one that carries on. CI measures roughly 1.5 to 1.8 KB more than a local clean build (different gzip and chunk hashing), so check the CI number before choosing a cap.
 
 ## Policy
 
@@ -47,6 +47,7 @@ Moved here verbatim from `.size-limit.cjs` on 2026-11-01. Entries are `+default 
 - +12 KB / +12 KB (2026-11-05, app inbox PR A): the Notifications announcements inbox (Base UI popover anchored to the bell, push row, typed list), the unread badge + new-announcement banner, the in-app session-reminder fallback (the reminder plan moved to @shared/reminder-plan and now ships to the app too), push registration retries + sw.js pushsubscriptionchange, announcement types (@shared/announcement-kinds) and ~22 ui-strings x 8 languages. Measured against origin/main a3499f43 (#660) on clean local builds: total 889.40 -> 899.22 KB / 926.07 -> 935.87 KB (+9.8 / +9.8); startup 714.59 -> 723.36 / 751.25 -> 759.95 (+8.8 / +8.7, still under the unchanged 732 / 769 caps). Loading the inbox as its own chunk was measured and made both numbers larger, so it stays in the bundle. Caps 905 / 942 leave ~4 KB over CI's usual +1.5-1.8 KB.
 - +15 KB / +14 KB total, +15 KB / +15 KB startup (2026-11-05, after the inbox #662 and live scores #663): Accounts plugin — optional attendee sign-in in the festival app (account client, account button + sign-in sheet, account bookmark merge, session switching in the attendee client and push hook, 38 ui-strings × 8 languages, Admin → App backend attendee sign-in steps, es/en editor strings). The public chrome is statically imported by the editor (PageChrome), so it lands in the startup bundle: measured against a clean build of main 26315aca, startup 724.89 -> 735.50 / 761.48 -> 771.88 KB and total 900.30 -> 912.64 / 936.90 -> 949.04 KB. Main's startup already sat ~5 KB under its cap at CI, so the startup cap also gets back some of the policy headroom. Loading the sheet lazily saved 0.9 KB of startup but added 1.7 KB to the total, so it stays static. CI measures ~1.5-1.8 KB more.
 - Consolidation (2026-11-06, re-audit Wave 7 PR 7.3a, DEAD-HYG-4): removed the `VITE_YJS_EDITOR` flag, the Immer + Zundo editor store and the second CI build + `size:collab`. One set of caps, the old collaboration-enabled ones (startup 784 KB, total 956 KB). Clean local builds of origin/main cd198ac7: flag off 735.46 / 912.84 KB (startup / total), flag on 772.32 / 949.76 KB; after this PR 772.15 / 949.56 KB (the only build). The default (flag-off) caps 747 / 920 KB are retired.
+- Startup -15 KB, total +11 KB (2026-11-06, re-audit Wave 7 PR 7.3b, TEST-REGR-1 / DEAD-HYG-15): the app-mode-only chrome of `PageChrome` (install banner, Notifications + Accounts plugins, the editor preview's still bell and account button) moved behind one `lazyWithReload` boundary (`AppPluginChrome`), requested only when `app.enabled`. Clean local builds of origin/main e62265e5 -> this PR: editor startup 774.97 -> 752.14 KB (-22.8), total 953.51 -> 959.68 KB (+6.2). Startup cap 784 -> 769 KB (measured + ~15 KB), total cap 956 -> 967 KB (measured + ~5 KB for CI's +1.5-1.8 KB). The total rises because the moved code is now its own chunk (per-chunk gzip loses cross-module compression, plus a few more shared-code splits); nobody downloads it unless the page is an app. Exported caps in the table below were re-set in the same PR.
 
 ## Exported site budget (`npm run size:export`)
 
@@ -58,5 +59,14 @@ Measured on 2026-11-06 (size-limit KB = 1000 bytes), with the caps set at +5 KB 
 | --- | --- | --- | --- | --- |
 | plain (blog) | 278.08 | 284 | 354.79 | 360 |
 | app-mode | 294.01 | 300 | 416.92 | 422 |
+
+Re-measured on 2026-11-06 after the lazy `AppPluginChrome` chunk (PR 7.3b; same builder, origin/main e62265e5 as base: plain 280.84 / 357.59, app-mode 296.74 / 419.75 KB), caps again +5 KB rounded up:
+
+| Site | Startup JS | Cap | Total JS | Cap |
+| --- | --- | --- | --- | --- |
+| plain (blog) | 243.32 | 249 | 364.44 | 370 |
+| app-mode | 260.04 | 266 | 426.90 | 432 |
+
+A plain site's first load drops by 37.5 KB gzipped and never requests the new chunk (it still sits in `dist/assets`, which is why the total, a sum of every file, grows 6.9 KB); an app-mode site's first load drops 36.7 KB and the chunk is requested right after the entry script.
 
 Dropping the 13 unreachable `src/components/ui` primitives (and `react-resizable-panels`) from exports in the same PR does not change these numbers (the bundler already tree-shook them); it removes source files, an install-time dependency and its CVE surface from every customer repository.

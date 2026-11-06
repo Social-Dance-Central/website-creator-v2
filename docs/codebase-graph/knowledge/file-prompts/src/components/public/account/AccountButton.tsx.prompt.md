@@ -50,9 +50,9 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/account/AppAccount.tsx::AppAccount (calls, medium)
-- <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
+- <- src/components/public/AppPluginChrome.tsx::AppPluginChrome (calls, medium)
 - <- src/components/public/account/AppAccount.tsx (imports, medium)
-- <- src/components/public/PageChrome.tsx (imports, medium)
+- <- src/components/public/AppPluginChrome.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
