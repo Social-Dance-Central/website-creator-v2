@@ -49,7 +49,7 @@
 - -> src/store/auth-store.ts (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/store/editor-store.shared.ts::getCollabStore (calls, medium)
-- -> src/store/editor-store.ts::createImmerEditorStore (calls, medium)
+- -> src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
 - -> src/components/editor/EditorErrorBoundary.tsx (imports, medium)
 - -> src/components/editor/EditorLayout.tsx (imports, medium)
 - -> src/components/shared/LoadingScreen.tsx (imports, medium)
@@ -74,7 +74,6 @@
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/lib/supabase/client.ts (high)
 - shares_data_with -> src/store/auth-store.ts (medium)
-- shares_data_with -> src/store/editor-store.ts (high)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

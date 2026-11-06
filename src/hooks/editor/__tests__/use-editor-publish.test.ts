@@ -2,14 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { toast } from "sonner";
 import { useEditorPublish } from "../use-editor-publish";
-import { createEditorStore } from "@/store/editor-store";
+import { createLocalEditorStore as createEditorStore } from "@/test/local-editor-store";
 import type { UseExportResult } from "../use-export";
 import type { Page } from "@/types";
 
 // FLAG-OFF (Immer) suite: the default save→export publish path. Pin the flag off
 // so `createEditorStore` is the Immer store under either test run; the FLAG-ON
 // C4b publish-barrier path is covered by use-editor-publish.collab.test.ts. (C4c)
-vi.mock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: false }));
 
 const { mockExport, mockSave } = vi.hoisted(() => ({ mockExport: vi.fn(), mockSave: vi.fn() }));
 vi.mock("../use-export", () => ({ useExport: mockExport }));
@@ -20,8 +19,14 @@ let exportState: UseExportResult;
 
 function makeStore() {
   const store = createEditorStore();
-  store.getState().setPage({ id: "p", owner_id: "owner", title: "Page", sections: [], github_repo_name: "site" } satisfies Page);
+  // setState, not setPage: the Y.Doc keeps only document fields, and this non-collab store double
+  // needs the settings field `github_repo_name` on the page the publish hook reads.
+  store.setState({ page: { id: "p", owner_id: "owner", title: "Page", sections: [], github_repo_name: "site" } satisfies Page });
   return store;
+}
+
+function setRepo(store: ReturnType<typeof makeStore>, github_repo_name: string | undefined) {
+  store.setState((state) => ({ page: state.page ? { ...state.page, github_repo_name } : state.page }));
 }
 
 describe("useEditorPublish", () => {
@@ -70,7 +75,7 @@ describe("useEditorPublish", () => {
 
   it.each(["", "  \t ", undefined])("publishes without a target repository when its value is %j", async (github_repo_name) => {
     const store = makeStore();
-    store.getState().updatePage({ github_repo_name });
+    setRepo(store, github_repo_name);
     const { result } = renderHook(() => useEditorPublish(store, vi.fn().mockResolvedValue(true)));
     await act(async () => { await result.current.handlePublish(); });
     expect(exportState.startExport).toHaveBeenCalledWith("p", undefined);
@@ -78,7 +83,7 @@ describe("useEditorPublish", () => {
 
   it("trims a nonempty repository name before requesting export", async () => {
     const store = makeStore();
-    store.getState().updatePage({ github_repo_name: "  site  " });
+    setRepo(store, "  site  ");
     const { result } = renderHook(() => useEditorPublish(store, vi.fn().mockResolvedValue(true)));
     await act(async () => { await result.current.handlePublish(); });
     expect(exportState.startExport).toHaveBeenCalledWith("p", "site");

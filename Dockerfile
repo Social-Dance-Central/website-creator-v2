@@ -11,9 +11,6 @@ ARG VITE_SENTRY_DSN
 # Pins the magic-link auth flow to ONE host so the per-origin Supabase session is
 # never split across the legacy/canonical hostnames. Unset for same-origin dev.
 ARG VITE_EDITOR_CANONICAL_ORIGIN
-# Opt-in Yjs (CRDT) editor store. Default empty so a normal prod build is
-# unchanged (flag OFF → Immer store). The local Docker stack passes "true".
-ARG VITE_YJS_EDITOR
 ARG VITE_COLLAB_URL
 # Railway injects the deploy commit SHA. vite.config.ts reads it at build time
 # for the client Sentry release id (the build stage has no git binary and
@@ -28,7 +25,6 @@ ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL \
     VITE_SUPABASE_PUBLISHABLE_KEY=$VITE_SUPABASE_PUBLISHABLE_KEY \
     VITE_SENTRY_DSN=$VITE_SENTRY_DSN \
     VITE_EDITOR_CANONICAL_ORIGIN=$VITE_EDITOR_CANONICAL_ORIGIN \
-    VITE_YJS_EDITOR=$VITE_YJS_EDITOR \
     VITE_COLLAB_URL=$VITE_COLLAB_URL \
     RAILWAY_GIT_COMMIT_SHA=$RAILWAY_GIT_COMMIT_SHA
 RUN npm run build && npm prune --omit=dev

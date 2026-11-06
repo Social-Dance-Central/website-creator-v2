@@ -115,14 +115,14 @@ jobs:
       # translated. Reads source only, about 1 s, deterministic.
       - name: Editor i18n catalogs are extracted and complete
         run: npm run i18n:check
-      - name: Build (collaboration disabled)
-        run: VITE_YJS_EDITOR=false npm run build
-      - name: Size limit (collaboration disabled)
+      - name: Build
+        run: npm run build
+      - name: Size limit (editor bundle)
         run: npm run size
-      - name: Build (collaboration enabled)
-        run: VITE_YJS_EDITOR=true npm run build
-      - name: Size limit (collaboration enabled)
-        run: npm run size:collab
+      # The exported customer site (plain + app-mode fixtures, real generator + vite
+      # build, about 10 s). Budgets: .size-limit.export.cjs.
+      - name: Size limit (exported site)
+        run: npm run size:export
 
   # Audit runs on its own, in parallel with `checks`. It depends on the state of
   # the public advisory database, not on this PR: a freshly published advisory

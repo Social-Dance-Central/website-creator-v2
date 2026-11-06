@@ -1,7 +1,5 @@
 const fs = require("node:fs");
 
-const collaborationBuild = process.env.SIZE_LIMIT_COLLAB === "true";
-
 // Budgets, how to raise them and the dated ratchet history: docs/size-budget-history.md.
 // Keep real headroom (see that doc); do not add dated comments here.
 
@@ -32,7 +30,7 @@ module.exports = [
     name: "Startup JS (entry + static imports)",
     path: startupChunks(),
     gzip: true,
-    limit: collaborationBuild ? "784 KB" : "747 KB",
+    limit: "784 KB",
   },
   {
     // Every chunk, gzipped and summed. Also grows when the bundler splits shared code
@@ -40,7 +38,7 @@ module.exports = [
     name: "Total JS (all chunks)",
     path: "dist/assets/*.js",
     gzip: true,
-    limit: collaborationBuild ? "956 KB" : "920 KB",
+    limit: "956 KB",
   },
   {
     name: "Total CSS",

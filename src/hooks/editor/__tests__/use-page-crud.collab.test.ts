@@ -1,16 +1,15 @@
 /**
  * @file use-page-crud.collab.test.ts
- * @description FLAG-ON provider-mode branch of the load path. With
- * `VITE_YJS_EDITOR` mocked on and a Y.Doc-backed store, `loadPage*` must CONNECT
+ * @description Provider-mode branch of the load path. With a
+ * Y.Doc-backed store, `loadPage*` must CONNECT
  * the collab provider (server-hydrated) and NOT call `fetchEditorPage`/`setPage`.
- * The provider module is mocked so no websocket server is required. The default
- * fetch-mode (flag-off) path is covered by use-page-crud.test.ts.
+ * The provider module is mocked so no websocket server is required. The fetch-mode path
+ * (a store without a collab slice) is covered by use-page-crud.test.ts.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 
 // Flag ON for this suite only.
-vi.mock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: true }));
 
 // Mock the provider so createCollabProvider records config + drives onSynced
 // without opening a socket.

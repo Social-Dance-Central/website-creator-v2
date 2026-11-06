@@ -72,7 +72,6 @@
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
 - <- src/components/editor/shared/LinkTargetField.tsx::LinkTargetField (calls, medium)
 - <- src/lib/editor/panel-summaries.ts::pageSettingsSummary (calls, medium)
-- <- src/store/editor-store.ts::createImmerEditorStore (calls, medium)
 - <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
 - <- src/components/editor/panels/pages/AddPageDialog.tsx (imports, medium)
@@ -91,7 +90,6 @@
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - <- src/components/editor/shared/LinkTargetField.tsx (imports, medium)
 - <- src/lib/editor/panel-summaries.ts (imports, medium)
-- <- src/store/editor-store.ts (imports, medium)
 - <- src/store/editor-store.yjs.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

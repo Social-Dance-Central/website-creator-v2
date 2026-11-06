@@ -20,8 +20,8 @@
 - src/components/editor/EditorErrorBoundary.tsx
 - src/components/editor/EditorLayout.tsx
 - src/lib/backup.ts
-- src/store/editor-store.ts
 - src/store/ui-store.ts
+- src/test/local-editor-store.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>

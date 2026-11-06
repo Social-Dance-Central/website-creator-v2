@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useBackupRecovery } from "@/hooks/editor/use-backup-recovery";
-import { createEditorStore } from "@/store/editor-store";
+import { createLocalEditorStore as createEditorStore } from "@/test/local-editor-store";
 import { saveBackup } from "@/lib/backup";
 import { appPageToDbWrites } from "@/lib/supabase/adapters";
 import type { Page, Section } from "@/types";
@@ -11,7 +11,6 @@ import type * as BackupModule from "@/lib/backup";
 // FLAG-OFF (Immer) suite: startup backup-recovery only runs off the collab path.
 // Pin the flag off so `createEditorStore` is the Immer store under either test
 // run; the collab no-op is covered by use-backup-recovery.collab.test.ts. (C4c)
-vi.mock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: false }));
 
 // ── Mocks ───────────────────────────────────────────────────────────────────
 
@@ -112,12 +111,11 @@ describe("useBackupRecovery — backup matches saved content", () => {
 
   it("hides recovery when backup content matches current page content", () => {
     const page = makePage("page-1", [makeSection("s1")], "2026-06-01T10:00:00.000Z");
-    // A newer backup with identical content has nothing to restore.
-    const backup = makeBackup(page, "2026-06-01T11:00:00.000Z");
-    mockGetLatestBackup.mockReturnValue(backup);
-
     const store = createEditorStore();
     store.getState().setPage(page);
+    // A newer backup with identical content has nothing to restore. Back up the page as the
+    // store holds it: the Y.Doc normalizes a loaded page, so the raw fixture differs.
+    mockGetLatestBackup.mockReturnValue(makeBackup(store.getState().page ?? page, "2026-06-01T11:00:00.000Z"));
     const { result } = renderHook(() => useBackupRecovery(store));
     expect(result.current.showRecovery).toBe(false);
   });

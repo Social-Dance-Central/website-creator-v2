@@ -9,7 +9,6 @@ import {
   getPageGithubRepository,
 } from "@/lib/supabase/queries";
 import { resolveCollabHttpUrl } from "@/lib/editor/yjs/collab-url";
-import { YJS_EDITOR_ENABLED } from "@/lib/editor/yjs/flag";
 import type { EditorStoreApi } from "@/store/editor-store";
 import { getCollabStore, isCollabPublishReady } from "@/store/editor-store.shared";
 import { useAuthStore } from "@/store/auth-store";
@@ -113,9 +112,9 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
   const { startExport, isExporting, status, result, isMonitoringPaused, error: exportError, checkAgain } = useExport();
   const [isSavingForPublish, setIsSavingForPublish] = useState(false);
   const publishingRef = useRef(false);
-  // Present ONLY on the flag-ON Y.Doc store; `null` keeps the flag-off path
-  // (save → export) byte-identical.
-  const collab = YJS_EDITOR_ENABLED ? getCollabStore(store) : null;
+  // Present on every Y.Doc store; `null` only for a store double without a collab slice
+  // (save → export).
+  const collab = getCollabStore(store);
 
   const handlePublish = useCallback(async () => {
     const page = store.getState().page;

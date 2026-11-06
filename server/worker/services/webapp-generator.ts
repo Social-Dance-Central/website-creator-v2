@@ -14,6 +14,7 @@ import { EXPORT_MANIFEST } from "../config/export-manifest.js";
 import {
   collectPublicComponentFiles,
   collectUIComponentFiles,
+  pruneUnreachableUiComponents,
   collectLibFiles,
   collectRootLibFiles,
   collectSharedRegistryFiles,
@@ -710,13 +711,20 @@ export async function generateWebapp(
     // ── Step 12: Filter blocked files ─────────────────────────────────────────
     getLogger().info("step 12: filtering blocked files");
 
-    const filteredFiles = files.filter((f) => {
+    const unblockedFiles = files.filter((f) => {
       if (EXPORT_MANIFEST.blockedFiles.includes(f.path)) {
         getLogger().info({ path: f.path }, "blocking file");
         return false;
       }
       return true;
     });
+
+    // Ship only the src/components/ui primitives the exported site actually imports.
+    const filteredFiles = pruneUnreachableUiComponents(unblockedFiles);
+    getLogger().info(
+      { pruned: unblockedFiles.length - filteredFiles.length },
+      "pruned unreachable ui components",
+    );
 
     getLogger().info(
       { fileCount: filteredFiles.length, mediaFileCount: mediaFiles.length },

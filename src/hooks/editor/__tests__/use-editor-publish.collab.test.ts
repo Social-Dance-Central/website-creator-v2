@@ -1,19 +1,18 @@
 /**
  * @file use-editor-publish.collab.test.ts
- * @description FLAG-ON C4b publish barrier. With `VITE_YJS_EDITOR` mocked on and
+ * @description C4b publish barrier. With
  * a Y.Doc-backed store (whose `.collab` slice is present), `handlePublish` must:
  *   1. BLOCK when the collab slice is not `synced` (never export a divergent copy);
  *   2. POST the Supabase token + page id to the collab `/api/flush` endpoint and
  *      export ONLY after that flush returns ok;
  *   3. ABORT (no export) when the flush is non-ok / errors / has no token.
- * The default flag-off save→export path is covered by use-editor-publish.test.ts.
+ * The save→export path of a store with no collab slice is covered by use-editor-publish.test.ts.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { toast } from "sonner";
 
 // Flag ON for this suite only.
-vi.mock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: true }));
 
 // The Y.Doc store imports the provider transitively; mock it so no socket opens.
 vi.mock("@hocuspocus/provider", () => {

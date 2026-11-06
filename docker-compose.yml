@@ -16,8 +16,6 @@ services:
         # Baked into the client JS for the browser (host loopback).
         VITE_SUPABASE_URL: http://127.0.0.1:54321
         VITE_SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY}
-        # Turn the Yjs editor store ON for this local stack.
-        VITE_YJS_EDITOR: "true"
         VITE_COLLAB_URL: ws://localhost:1234
     image: sdc-app:local
     ports:

@@ -8,7 +8,7 @@
  * file is the one place that fixes what counts as shared editor state.
  */
 
-export { createEditorStore } from "@/store/editor-store-runtime";
+export { createEditorStore } from "./editor-store";
 export type { EditorStore, EditorStoreApi, UpdatePage } from "./editor-store";
 export { useUIStore } from "./ui-store";
 export { useAuthStore } from "./auth-store";

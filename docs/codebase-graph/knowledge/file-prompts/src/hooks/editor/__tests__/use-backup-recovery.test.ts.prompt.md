@@ -20,7 +20,7 @@
 - src/hooks/editor/use-backup-recovery.ts
 - src/lib/backup.ts
 - src/lib/supabase/adapters.ts
-- src/store/editor-store.ts
+- src/test/local-editor-store.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>

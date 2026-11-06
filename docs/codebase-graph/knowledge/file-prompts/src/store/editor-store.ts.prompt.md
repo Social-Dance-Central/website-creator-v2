@@ -4,26 +4,17 @@
 ```json
 {
   "path": "src/store/editor-store.ts",
-  "purpose": "Implement the Immer+Zundo editor store and re-export shared store types. Runtime selection is handled by build-time-aliased facade modules so flag-off bundles do not import Yjs.",
+  "purpose": "Public entry point of the editor store: re-exports the shared store types and exposes the Y.Doc-backed factory as createEditorStore.",
   "confidence": "verified",
-  "reviewed_hash": "cb70a1b9df53",
-  "symbols": {
-    "createImmerEditorStore": {
-      "purpose": "Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY. Renamed from the former `createEditorStore` when the Y.Doc-backed alternative (createYjsEditorStore) was added; this is the flag-OFF (default) implementation.",
-      "confidence": "verified"
-    },
-    "createNewSection": {
-      "purpose": "Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides.",
-      "confidence": "verified"
-    }
-  },
+  "reviewed_hash": "3ea925ad9763",
+  "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.ts" language="ts" blast_radius="high" current_hash="cb70a1b9df53" review_status="verified">
+<file_context path="src/store/editor-store.ts" language="ts" blast_radius="high" current_hash="3ea925ad9763" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,49 +23,30 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] createNewSection — Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides. [verified]
-- [fn] createImmerEditorStore (exported) — Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY. Renamed from the former `createEditorStore` when the Y.Doc-backed alternative (createYjsEditorStore) was added; this is the flag-OFF (default) implementation. [verified]
+(none detected)
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/editor/yjs/page-normalization.ts::normalizePageForYDoc (calls, medium)
-- -> src/lib/page-nodes.ts::assignToMainPatch (calls, medium)
-- -> src/lib/page-nodes.ts::assignToPageNodePatch (calls, medium)
-- -> src/lib/page-nodes.ts::isPageNodeSection (calls, medium)
-- -> src/lib/page-nodes.ts::makeUniquePageSlug (calls, medium)
-- -> src/lib/section-layout-matrix.ts::getDefaultLayout (calls, medium)
-- -> src/lib/section-layout-matrix.ts::isLayoutAllowed (calls, medium)
-- -> src/schemas/section.ts::isQuarantinedSection (calls, medium)
-- -> src/store/editor-store.shared.ts (calls, medium)
-- -> src/constants/defaults.ts (imports, medium)
-- -> src/constants/limits.ts (imports, medium)
-- -> src/lib/editor/yjs/page-normalization.ts (imports, medium)
-- -> src/lib/page-nodes.ts (imports, medium)
-- -> src/lib/section-layout-matrix.ts (imports, medium)
-- -> src/schemas/section.ts (imports, medium)
 - -> src/store/editor-store.shared.ts (imports, medium)
-- -> src/types/index.ts (imports, medium)
+- -> src/store/editor-store.yjs.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
-- <- src/pages/Edit.tsx::Edit (calls, medium)
 - <- src/components/editor/EditorErrorBoundary.tsx (imports, medium)
 - <- src/components/editor/SaveRecovery.tsx (imports, medium)
 - <- src/hooks/editor/use-auto-backup.ts (imports, medium)
-- <- src/hooks/editor/use-autosave.ts (imports, medium)
 - <- src/hooks/editor/use-backup-recovery.ts (imports, medium)
 - <- src/hooks/editor/use-before-unload.ts (imports, medium)
 - <- src/hooks/editor/use-editor-publish.ts (imports, medium)
 - <- src/hooks/editor/use-keyboard-shortcuts.ts (imports, medium)
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
-- <- src/store/editor-store-runtime.ts (imports, medium)
 - <- src/store/index.ts (imports, medium)
+- <- src/test/local-editor-store.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -82,40 +54,24 @@
 <!-- AUTO:BEGIN shared_state -->
 - global: zustand:editorStore
 - shares_data_with <- src/hooks/editor/use-editor-publish.ts (high) — Reads the current immutable Page before saving and again before exporting; uses the caller’s snapshot-safe save operation.
-- shares_data_with <- src/pages/DevEditorPreview.tsx (high)
-- shares_data_with <- src/pages/Edit.tsx (high)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Store persistedPage separately from undoable page state. markSaved only cleans the matching snapshot and updates its revision; newer edits stay dirty. setPage establishes the baseline and recomputes `loadDiagnostics`.
-- `loadDiagnostics` (D4) is transient, load-time-only state: `setPage` derives `{ quarantinedSectionIds }` (or `null` when clean) by filtering the loaded page's sections through `isQuarantinedSection` — it is NEVER written back onto the `Page`/persisted anywhere, and it drives only the passive advisory in `SaveRecovery`. It does not block `saveStatus`, saving, or autosave.
-- `createImmerEditorStore` returns one new vanilla Zustand store per call; the route owns its lifetime. `src/store/editor-store-runtime.ts` re-exports it as `createEditorStore`, and Vite aliases that facade to the Yjs variant at build time when enabled. This module must not statically import Yjs.
-- Temporal history snapshots only page, excluding blogPosts and saveStatus. Factory-installed undo/redo wrappers mark dirty only when page identity changes; save-state mutations do not create undo entries. Redoing to a previously saved snapshot conservatively remains dirty.
-- `setPage` calls the shared dependency-free `normalizePageForYDoc`, which performs legacy page-node migration, stable content-item ID backfill, and lossless quarantine identically to collaboration hydration. Any normalization changes mark the loaded document dirty so one Save persists them; an already-normalized page stays clean by reference. Restore callers must additionally mark restored content dirty because `setPage` otherwise establishes a clean loaded baseline. `replacePage` is the *edit* counterpart: it swaps a wholesale-rewritten page in and marks it dirty, so a failed save cannot leave a rewritten page looking saved.
-- Section insertion/removal/reorder actions re-index sort_order densely. changeSectionType resets incompatible content and clamps layout; stale translation entries are ignored.
-- `updatePage` accepts either a literal `Partial<Page>` patch or a recipe `(livePage) => Partial<Page>`. Any handler that DERIVES its patch from the current page (recoloring the whole `sections` array, rewriting the whole `translations` object) must use the recipe form: the recipe is resolved against `get().page` at call time, whereas a value computed from a rendered `page` prop is a stale snapshot and writing a whole sub-object back from it silently reverts every edit made since that render.
-- Page mutations mark dirty; markSaved marks clean and records lastSavedAt. History is capped at MAX_HISTORY.
-- The zundo `equality` runs on EVERY store write (i.e. every keystroke), so it must be O(top-level keys), not O(page). A shallow per-key `===` is exact *because* Immer gives the page structural sharing: a real edit rewrites the object identity of the changed key and only that key.
+This file holds no logic. `createEditorStore` IS `createYjsEditorStore` (the Y.Doc-backed store is the only editor store since the `VITE_YJS_EDITOR` flag and the Immer + Zundo store were removed); the types come from `editor-store.shared.ts`, which both store modules and the collab predicates import so there is no cycle. Behavioural invariants (persistedPage vs undoable page, markSaved only cleaning the matching snapshot, `updatePage` recipe form, dense sort_order re-indexing, `replacePage` marking dirty) are documented on `editor-store.yjs.ts`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Do not copy stale revision values out of undo history or mark edits made during a request saved.
-- Keep history wrappers inside the store factory so keyboard, toolbar, and rollback callers all receive the same save-state reconciliation. No-op undo/redo must preserve saveStatus and history depth.
-- Never make the zundo `equality` deep (it used to `JSON.stringify` every top-level key on both sides, i.e. a full double serialization of the page per keystroke). It is only correct as a shallow compare while every write goes through Immer — a hand-rolled mutation that edits a key in place would make an edit invisible to undo.
-- `updatePage`'s recipe runs OUTSIDE the Immer draft (on `get().page`), so it must stay pure and must not be handed a draft: the returned patch is `Object.assign`ed into the draft.
-- Duplicate actions JSON-clone their serializable section data.
+Do not re-add a second implementation behind this name: hooks branch on `isCollabEditor(store)` (a `.collab` slice), not on a build flag. Tests that need a store with no write path use `createLocalEditorStore` from `src/test/local-editor-store.ts`.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/EditorErrorBoundary.test.tsx
-- src/components/editor/__tests__/EditorLayout.test.tsx
-- src/components/editor/__tests__/EditorRecovery.test.tsx
 - src/components/editor/__tests__/SaveRecovery.test.tsx
 - src/components/editor/panels/__tests__/DesignPanel.test.tsx
 - src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx
@@ -127,21 +83,12 @@ Do not copy stale revision values out of undo history or mark edits made during 
 - src/components/editor/panels/sections/__tests__/section-order.test.ts
 - src/components/editor/panels/sections/__tests__/use-section-detail-fields.test.tsx
 - src/components/editor/panels/sections/__tests__/use-section-list-actions.test.tsx
-- src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts
-- src/hooks/editor/__tests__/use-auto-backup.test.ts
-- src/hooks/editor/__tests__/use-autosave.test.ts
-- src/hooks/editor/__tests__/use-backup-recovery.test.ts
-- src/hooks/editor/__tests__/use-before-unload.test.ts
-- src/hooks/editor/__tests__/use-editor-publish.test.ts
 - src/hooks/editor/__tests__/use-keyboard-shortcuts.test.ts
-- src/hooks/editor/__tests__/use-page-crud.test.ts
 - src/lib/editor/__tests__/history.test.ts
 - src/store/__tests__/editor-store.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-- `npx vitest run src/store/__tests__/editor-store.test.ts`
-- Integration coverage via: `src/hooks/editor/__tests__/use-page-crud.test.ts`, `src/hooks/editor/__tests__/use-auto-backup.test.ts`, `src/components/editor/panels/__tests__/SectionsPanel.test.tsx`
-Run: `npx vitest run src/store/__tests__/editor-store.test.ts src/hooks/editor/__tests__/use-page-crud.test.ts src/hooks/editor/__tests__/use-auto-backup.test.ts src/components/editor/panels/__tests__/SectionsPanel.test.tsx`. Includes save→undo/redo dirty-state protection and no extra history entries.
+- `npx vitest run src/store/__tests__/editor-store.test.ts src/store/__tests__/editor-store.yjs.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

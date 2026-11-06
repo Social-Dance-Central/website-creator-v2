@@ -19,7 +19,7 @@
 <!-- AUTO:BEGIN covers -->
 - src/hooks/editor/use-editor-publish.ts
 - src/hooks/editor/use-export.ts
-- src/store/editor-store.ts
+- src/test/local-editor-store.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>

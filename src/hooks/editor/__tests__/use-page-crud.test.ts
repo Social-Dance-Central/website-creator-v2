@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { usePageCrud } from "@/hooks/editor/use-page-crud";
-import { createEditorStore } from "@/store/editor-store";
+import { createLocalEditorStore as createEditorStore } from "@/test/local-editor-store";
 import { createPage, fetchPage } from "@/lib/supabase/queries";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { logger } from "@/lib/logger";
@@ -12,7 +12,6 @@ import type { Page } from "@/types";
 // flag off so `createEditorStore` resolves to the Immer store even under the
 // flag-on test run — the FLAG-ON provider path is covered by
 // use-page-crud.collab.test.ts. (C4c)
-vi.mock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: false }));
 
 // ── Mocks ───────────────────────────────────────────────────────────────────
 

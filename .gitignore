@@ -24,3 +24,4 @@ local-exports/
 .context/
 # Written by `npm run db:types`; nothing imports it
 src/types/database.generated.ts
+.size-export/

@@ -45,7 +45,6 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/store/editor-store.ts (imports, medium)
 - <- src/store/editor-store.yjs.ts (imports, medium)
 - <- src/test/fixtures/all-sections-page.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

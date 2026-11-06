@@ -17,7 +17,6 @@ import { AlertTriangle, Loader2, Menu, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { useUIStore, useChromeThemeStore } from "@/store";
-import { useAutosave } from "@/hooks/editor/use-autosave";
 import { SaveRecovery } from "./SaveRecovery";
 import { usePageCrud } from "@/hooks/editor/use-page-crud";
 import { trackSaveMarker, unsavedCount } from "@/lib/editor/history";
@@ -150,8 +149,6 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
       skipRecovery: skipBackupRecovery,
       onResolved: onBackupRecoveryResolved,
     });
-
-  useAutosave(storeApi, savePage, recoverableBackup === null);
 
   // Auto-backup (replaces inline setInterval)
   const { lastBackupTime, triggerBackup } = useAutoBackup(storeApi);

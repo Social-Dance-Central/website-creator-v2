@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - server/shared/types.ts
+- server/worker/services/file-collector.ts
 - server/worker/services/webapp-generator.ts
 <!-- AUTO:END covers -->
 </covers>

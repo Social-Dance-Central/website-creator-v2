@@ -12,7 +12,7 @@ import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 // waitFor is used in backup recovery tests
 
 import { EditorLayout } from "../EditorLayout";
-import { createEditorStore } from "@/store/editor-store";
+import { createLocalEditorStore as createEditorStore } from "@/test/local-editor-store";
 import { useUIStore } from "@/store/ui-store";
 import { useAuthStore } from "@/store/auth-store";
 import { useChromeThemeStore } from "@/store/chrome-theme";
@@ -21,7 +21,6 @@ import type { Page } from "@/types";
 // This suite exercises the FLAG-OFF (Immer) layout wiring, incl. the local
 // backup-recovery dialog that C4c retires in collab mode. Pin the flag off so
 // `createEditorStore` is the Immer store even under the flag-on test run. (C4c)
-vi.mock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: false }));
 
 // ── Mocks ──────────────────────────────────────────────────────────────────
 
