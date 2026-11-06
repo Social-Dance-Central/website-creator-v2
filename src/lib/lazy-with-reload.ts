@@ -16,9 +16,9 @@
  * boundary can present a recoverable UI instead of looping.
  *
  * This module is intentionally dependency-free (no store/backup imports) so it is safe
- * in BOTH the editor and the published-site bundle. In the editor, `useAutoBackup`
- * already snapshots the page to localStorage every couple of seconds and the backup
- * recovery dialog offers it back on load, so a one-shot reload does not lose work.
+ * in BOTH the editor and the published-site bundle. In the editor the page lives in the
+ * collab Y.Doc (synced to the server, with an IndexedDB offline draft), so a one-shot
+ * reload does not lose work.
  */
 
 import { lazy } from "react";

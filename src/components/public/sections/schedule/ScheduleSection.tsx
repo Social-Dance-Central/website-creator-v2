@@ -120,7 +120,7 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
   const activeCategory = categoryOptions.some((c) => c.id === categoryFilter) ? categoryFilter : "";
   const filtering = activeLevel !== "" || activeCategory !== "";
   // The day's blocks → rows → cards (stagger, chained blocks, offsets, end gaps, labels,
-  // track headers, colours): the plan shared with the admin's poster.
+  // track headers, colours): see schedule-plan.ts.
   const dayId = day?.id;
   const plan = useMemo(
     () => (dayId === undefined
@@ -262,7 +262,7 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
             return team ? teamColor(team) : categoryColor(categoryOf(session));
           }}
           eyebrow={shareEyebrow}
-          images={schedule.exportLogo ? { ...shareImages, logo: schedule.exportLogo } : shareImages}
+          images={shareImages}
         />
       )}
     </div>

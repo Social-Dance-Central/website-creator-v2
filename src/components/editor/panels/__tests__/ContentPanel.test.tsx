@@ -231,6 +231,19 @@ describe("ContentPanel bodies", () => {
       );
     });
 
+    it("offers the home page logo upload only while the Logo chip is on", async () => {
+      renderBody(HeroMainFields, makePage({ show_hero_logo: false }));
+      expect(screen.queryByText("Home page logo")).not.toBeInTheDocument();
+    });
+
+    it("saves the home page logo as hero_logo", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderBody(HeroMainFields, makePage({ show_hero_logo: true }));
+      expect(screen.getByText("Home page logo")).toBeInTheDocument();
+      await user.type(screen.getByTestId("image-upload"), "h");
+      expect(updatePage).toHaveBeenCalledWith({ hero_logo: "h" });
+    });
+
     it("calls updatePage with show_hero_tagline=false when Tagline chip is toggled", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderBody(HeroMainFields, makePage({ show_hero_tagline: true }));

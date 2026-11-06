@@ -2,10 +2,6 @@ import { useEffect } from "react";
 import type { EditorStoreApi } from "@/store/editor-store";
 import { useUIStore } from "@/store/ui-store";
 
-export interface UseKeyboardShortcutsOptions {
-  onSave: () => void;
-}
-
 // True when the event originated inside an editable element (contenteditable,
 // <input>, <textarea>) — used to withhold the global undo/redo ONLY, so a
 // focused field's own undo history isn't fought by the page-level one.
@@ -16,12 +12,7 @@ function isEditableTarget(target: EventTarget | null): boolean {
   );
 }
 
-export function useKeyboardShortcuts(
-  store: EditorStoreApi,
-  options: UseKeyboardShortcutsOptions,
-): void {
-  const { onSave } = options;
-
+export function useKeyboardShortcuts(store: EditorStoreApi): void {
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent): void {
       const mod = e.metaKey || e.ctrlKey;
@@ -57,8 +48,9 @@ export function useKeyboardShortcuts(
       }
 
       if (e.key === "s") {
+        // Explicit save is retired (the doc syncs continuously): swallow the
+        // browser's "Save page as…" dialog and do nothing else.
         e.preventDefault();
-        onSave();
         return;
       }
     }
@@ -67,5 +59,5 @@ export function useKeyboardShortcuts(
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [store, onSave]);
+  }, [store]);
 }

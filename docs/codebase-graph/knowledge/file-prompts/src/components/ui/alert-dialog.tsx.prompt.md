@@ -99,10 +99,8 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/BackupRecoveryDialog.tsx::BackupRecoveryDialog (calls, medium)
 - <- src/components/editor/DiscardChangesDialog.tsx::DiscardChangesDialog (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
-- <- src/components/editor/PageSelector.tsx::PageSelector (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::AppBackendSettings (calls, medium)
 - <- src/components/editor/panels/advanced/clone-page-group.tsx::buildClonePageGroup (calls, medium)
 - <- src/components/editor/panels/advanced/color-maintenance-group.tsx::buildColorMaintenanceGroup (calls, medium)
@@ -115,10 +113,8 @@
 - <- src/components/editor/panels/pages/PageDeleteDialog.tsx::PageDeleteDialog (calls, medium)
 - <- src/components/editor/panels/sections/DetailHeader.tsx::DetailHeader (calls, medium)
 - <- src/components/editor/panels/sections/TypeChangeDialog.tsx::TypeChangeDialog (calls, medium)
-- <- src/components/editor/BackupRecoveryDialog.tsx (imports, medium)
 - <- src/components/editor/DiscardChangesDialog.tsx (imports, medium)
 - <- src/components/editor/EditorToolbar.tsx (imports, medium)
-- <- src/components/editor/PageSelector.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/clone-page-group.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/color-maintenance-group.tsx (imports, medium)

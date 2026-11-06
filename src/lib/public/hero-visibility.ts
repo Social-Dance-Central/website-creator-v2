@@ -16,6 +16,15 @@ function nonEmpty(value: string | null | undefined): boolean {
   return typeof value === "string" && value.trim() !== "";
 }
 
+/**
+ * The logo the page hero shows: the home-page-only `hero_logo` when set, else the
+ * main `logo` (shown everywhere else). Undefined when neither is set.
+ */
+export function heroLogoOf(page: Pick<Page, "logo" | "hero_logo">): string | undefined {
+  if (nonEmpty(page.hero_logo)) return page.hero_logo;
+  return nonEmpty(page.logo) ? page.logo : undefined;
+}
+
 /** Whether the hero has any background media configured. Checks the RAW `page.hero_*`
  *  fields — unlike HeroSection.tsx:134-137, which gates on `effectiveColors.heroImage`
  *  (= `page.hero_image ?? SDC_DEFAULTS.banner`, so it always has an image fallback).
@@ -67,7 +76,7 @@ export function heroHasContentBelowLogo(page: Page): boolean {
 export function isHeroEffectivelyVisible(page: Page): boolean {
   if (page.show_hero_section === false) return false;
 
-  const showLogo = (page.show_hero_logo ?? false) && nonEmpty(page.logo);
+  const showLogo = (page.show_hero_logo ?? false) && heroLogoOf(page) !== undefined;
   const showTitle = (page.show_hero_title ?? true) && nonEmpty(page.title);
   const showTagline = (page.show_hero_tagline ?? true) && nonEmpty(page.tagline);
   const showLocation = (page.show_hero_location ?? true) && nonEmpty(page.location_text);

@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/record.ts" language="ts" blast_radius="high" current_hash="ea5e93cc486a" review_status="verified">
+<file_context path="server/shared/record.ts" language="ts" blast_radius="medium" current_hash="ea5e93cc486a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,14 +55,12 @@ The one plain-object check (`isRecord`: object, not null, not an array) shared b
 - <- server/shared/page-ydoc.ts::syncStructuredArray (calls, medium)
 - <- server/shared/page-ydoc.ts::syncStructuredMap (calls, medium)
 - <- server/shared/reminder-plan.ts::buildReminderPlan (calls, medium)
-- <- src/lib/editor/poster-layout.ts::parsePosterLayout (calls, medium)
 - <- src/lib/public/schedule.ts::scheduleFromContent (calls, medium)
 - <- src/lib/public/schedule.ts::toSchedule (calls, medium)
 - <- src/lib/public/schedule.ts::toSessionListItems (calls, medium)
 - <- server/shared/page-normalization.ts (imports, medium)
 - <- server/shared/page-ydoc.ts (imports, medium)
 - <- server/shared/reminder-plan.ts (imports, medium)
-- <- src/lib/editor/poster-layout.ts (imports, medium)
 - <- src/lib/public/schedule.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

@@ -1,18 +1,15 @@
 /**
- * Tests for the `NavigationGuard` in src/components/editor/SaveRecovery.tsx.
+ * Tests for `SaveRecovery` (src/components/editor/SaveRecovery.tsx): the navigation
+ * guard and the degraded-load advisory.
  *
- * M2: the "unsaved changes" navigation guard must NOT fire on `saveStatus`
- * alone in collab mode — `saveStatus` sits at "dirty" throughout active collab
- * editing (it only clears on the sync-health broadcast), which produced a
- * near-continuous false "This page has unsaved changes. Leave and discard
- * them?" prompt with no Save action to resolve it. In collab mode the guard
- * must instead be driven by the precise collab signal (pendingChanges /
- * saveHealth), matching `isCollabPublishReady` in use-editor-publish.ts.
+ * The guard is driven by the precise collab signal (pendingChanges / saveHealth),
+ * matching `isCollabPublishReady` in use-editor-publish.ts. A degraded load shows a
+ * passive, non-blocking advisory with the untouched draft downloadable.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { createLocalEditorStore as createEditorStore } from "@/test/local-editor-store";
+import { createEditorStore } from "@/store/editor-store";
 import { SaveRecovery } from "../SaveRecovery";
 import type { EditorStoreApi } from "@/store/editor-store";
 
@@ -28,7 +25,7 @@ function renderWithRouter(store: EditorStoreApi) {
   return router;
 }
 
-describe("SaveRecovery NavigationGuard (non-collab)", () => {
+describe("SaveRecovery NavigationGuard", () => {
   let confirmSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
@@ -40,87 +37,65 @@ describe("SaveRecovery NavigationGuard (non-collab)", () => {
     confirmSpy.mockRestore();
   });
 
-  it("prompts when dirty and navigating to a different route", async () => {
-    const store = createEditorStore({ saveStatus: "dirty" });
-    const router = renderWithRouter(store);
-    await act(async () => { await router.navigate("/b"); });
-    expect(confirmSpy).toHaveBeenCalledWith("This page has unsaved changes. Leave and discard them?");
-  });
-
-  it("does not prompt when clean and navigating to a different route", async () => {
-    const store = createEditorStore({ saveStatus: "clean" });
-    const router = renderWithRouter(store);
-    await act(async () => { await router.navigate("/b"); });
-    expect(confirmSpy).not.toHaveBeenCalled();
-  });
-});
-
-describe("SaveRecovery NavigationGuard (collab mode)", () => {
-  let confirmSpy: ReturnType<typeof vi.spyOn>;
-
-  beforeEach(() => {
-    vi.resetModules();
-    vi.doMock("@hocuspocus/provider", () => {
-      class HocuspocusProvider {
-        synced = false;
-        destroy = vi.fn();
-      }
-      return { HocuspocusProvider };
-    });
-    confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
-  });
-
-  afterEach(() => {
-    cleanup();
-    confirmSpy.mockRestore();
-    vi.doUnmock("@hocuspocus/provider");
-    vi.resetModules();
-  });
-
-  async function makeCollabStore() {
-    const { createYjsEditorStore } = await import("@/store/editor-store.yjs");
-    const { getCollabStore } = await import("@/store/editor-store.shared");
-    const store = createYjsEditorStore();
-    // saveStatus stays "dirty" throughout collab editing — the pre-fix bug
-    // source: the coarse status must NOT drive the guard in collab mode.
-    store.setState({ saveStatus: "dirty" });
-    getCollabStore(store)!.setState({ pendingChanges: 0, saveHealth: "ok" });
-    return { store, collabStore: getCollabStore(store)! };
+  function makeStore() {
+    const store = createEditorStore();
+    store.collab.setState({ pendingChanges: 0, saveHealth: "ok" });
+    return store;
   }
 
-  async function renderCollabWithRouter(store: EditorStoreApi) {
-    const { SaveRecovery: SaveRecoveryCollab } = await import("../SaveRecovery");
-    const router = createMemoryRouter(
-      [
-        { path: "/a", element: <SaveRecoveryCollab store={store} /> },
-        { path: "/b", element: <SaveRecoveryCollab store={store} /> },
-      ],
-      { initialEntries: ["/a"] },
-    );
-    render(<RouterProvider router={router} />);
-    return router;
-  }
-
-  it("does not prompt when collab has no pending changes and healthy sync (saveStatus is dirty)", async () => {
-    const { store } = await makeCollabStore();
-    const router = await renderCollabWithRouter(store);
+  it("does not prompt when collab has no pending changes and healthy sync", async () => {
+    const store = makeStore();
+    const router = renderWithRouter(store);
     await act(async () => { await router.navigate("/b"); });
     expect(confirmSpy).not.toHaveBeenCalled();
   });
 
   it("prompts when collab has pending changes", async () => {
-    const { store, collabStore } = await makeCollabStore();
-    const router = await renderCollabWithRouter(store);
-    act(() => { collabStore.setState({ pendingChanges: 1 }); });
+    const store = makeStore();
+    const router = renderWithRouter(store);
+    act(() => { store.collab.setState({ pendingChanges: 1 }); });
     await act(async () => { await router.navigate("/b"); });
     expect(confirmSpy).toHaveBeenCalledWith("This page has unsaved changes. Leave and discard them?");
   });
 
   it("prompts when collab save health is error", async () => {
-    const { store, collabStore } = await makeCollabStore();
-    const router = await renderCollabWithRouter(store);
-    act(() => { collabStore.setState({ saveHealth: "error" }); });
+    const store = makeStore();
+    const router = renderWithRouter(store);
+    act(() => { store.collab.setState({ saveHealth: "error" }); });
     await act(async () => { await router.navigate("/b"); });
     expect(confirmSpy).toHaveBeenCalledWith("This page has unsaved changes. Leave and discard them?");
+  });
+
+  it("does not prompt for a same-route navigation", async () => {
+    const store = makeStore();
+    const router = renderWithRouter(store);
+    act(() => { store.collab.setState({ pendingChanges: 2 }); });
+    await act(async () => { await router.navigate("/a"); });
+    expect(confirmSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe("SaveRecovery degraded-load advisory", () => {
+  afterEach(() => { cleanup(); });
+
+  it("renders nothing when the load was clean", () => {
+    render(<SaveRecovery store={createEditorStore()} />);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("shows a passive advisory with Download draft / Reload actions when sections were quarantined", () => {
+    const store = createEditorStore();
+    store.setState({ loadDiagnostics: { quarantinedSectionIds: ["s1", "s2"] } });
+    render(<SaveRecovery store={store} />);
+    expect(screen.getByRole("alert")).toHaveTextContent(/2 sections couldn't be fully loaded/);
+    expect(screen.getByRole("button", { name: "Download draft" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reload saved page" })).toBeInTheDocument();
+  });
+
+  it("uses the singular noun for one quarantined section", () => {
+    const store = createEditorStore();
+    store.setState({ loadDiagnostics: { quarantinedSectionIds: ["s1"] } });
+    render(<SaveRecovery store={store} />);
+    expect(screen.getByRole("alert")).toHaveTextContent(/1 section couldn't be fully loaded/);
   });
 });

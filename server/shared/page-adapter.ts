@@ -171,7 +171,7 @@ export interface RpcFullPage {
 /** Flat `Page` fields packed into the `pages_v2.hero_content` jsonb. */
 export const HERO_CONTENT_FIELDS = [
   "title", "tagline", "location_text", "start_date", "end_date", "attributes",
-  "logo", "favicon", "banner", "hero_image", "hero_image_focal",
+  "logo", "hero_logo", "favicon", "banner", "hero_image", "hero_image_focal",
   "hero_image_mobile", "hero_image_mobile_focal", "hero_video",
   "hero_image_alt", "hero_background_type", "hero_height",
   "show_hero_scroll_indicator", "hero_scroll_icon",

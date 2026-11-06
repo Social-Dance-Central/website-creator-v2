@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-keyboard-shortcuts.ts",
   "purpose": "Registers global keydown shortcuts (Ctrl/Cmd+S save, Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z/Y redo, Escape exit fullscreen) for the editor.",
   "confidence": "verified",
-  "reviewed_hash": "c56d8e83f87e",
+  "reviewed_hash": "695d41d456d2",
   "symbols": {
     "isEditableTarget": {
       "purpose": "true when the event target is a contenteditable / INPUT / TEXTAREA; gates the global undo/redo shortcut so it does not hijack in-field editing (Tiptap/native undo owns those keys)",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-keyboard-shortcuts.ts" language="ts" blast_radius="medium" current_hash="c56d8e83f87e" review_status="verified">
+<file_context path="src/hooks/editor/use-keyboard-shortcuts.ts" language="ts" blast_radius="medium" current_hash="695d41d456d2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -122,8 +122,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
-- src/hooks/editor/__tests__/use-page-crud.collab.test.ts
+- src/hooks/editor/__tests__/use-editor-publish.test.ts
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

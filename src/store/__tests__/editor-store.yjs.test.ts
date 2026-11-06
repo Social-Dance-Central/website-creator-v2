@@ -5,9 +5,9 @@
  * `createYjsEditorStore` directly (independent of the build-time flag), plus a
  * C1a-backed digest round-trip check.
  *
- * Every OBSERVABLE-behavior assertion from the Immer suite is preserved: save
- * dirty/clean transitions, section CRUD results, undo/redo effects, reorder
- * results, and the save-race reference guards. The two "does not serialize the
+ * Every OBSERVABLE-behavior assertion from the Immer suite is preserved: section
+ * CRUD results, undo/redo effects, reorder results, and the reference-identity
+ * guards (the save-status transitions went away with the explicit-save UI). The two "does not serialize the
  * page" assertions are kept verbatim — the Yjs store also never JSON.stringifies
  * on a plain field/content write (Yjs stores opaque values by reference).
  */
@@ -41,25 +41,21 @@ function createTestPage(sectionCount = 3): Page {
 
 describe("editor-store.yjs (flag ON parity)", () => {
   describe("initial state", () => {
-    it("has null page and clean saveStatus", () => {
+    it("has a null page and no blog posts", () => {
       const store = createEditorStore();
       const state = store.getState();
       expect(state.page).toBeNull();
-      expect(state.saveStatus).toBe("clean");
       expect(state.blogPosts).toEqual([]);
-      expect(state.lastSavedAt).toBeNull();
     });
   });
 
   describe("setPage", () => {
-    it("sets the page and resets saveStatus to clean", () => {
+    it("sets the page", () => {
       const store = createEditorStore();
       const page = createTestPage();
-      store.getState().markDirty();
       store.getState().setPage(page);
       const state = store.getState();
       expect(state.page).toEqual(page);
-      expect(state.saveStatus).toBe("clean");
     });
   });
 
@@ -104,13 +100,6 @@ describe("editor-store.yjs (flag ON parity)", () => {
       expect(inserted?.hidden_parent_id).toBe(firstId);
     });
 
-    it("marks saveStatus dirty", () => {
-      const store = createEditorStore();
-      store.getState().setPage(createTestPage());
-      store.getState().addSection("enhanced_gallery");
-      expect(store.getState().saveStatus).toBe("dirty");
-    });
-
     it("assigns correct sort_order after insert", () => {
       const store = createEditorStore();
       store.getState().setPage(createTestPage(2));
@@ -145,14 +134,6 @@ describe("editor-store.yjs (flag ON parity)", () => {
       });
     });
 
-    it("marks saveStatus dirty", () => {
-      const store = createEditorStore();
-      store.getState().setPage(createTestPage(2));
-      const id = store.getState().page!.sections![0]!.id;
-      store.getState().removeSection(id);
-      expect(store.getState().saveStatus).toBe("dirty");
-    });
-
     it("prunes the removed section's translation overrides (orphan-safety)", () => {
       const store = createEditorStore();
       const page = createTestPage(3);
@@ -185,14 +166,6 @@ describe("editor-store.yjs (flag ON parity)", () => {
       expect((section?.content as Record<string, unknown>)["text"]).toBe("Updated text");
     });
 
-    it("marks saveStatus dirty", () => {
-      const store = createEditorStore();
-      store.getState().setPage(createTestPage());
-      const id = store.getState().page!.sections![0]!.id;
-      store.getState().updateSectionContent(id, { text: "hello" });
-      expect(store.getState().saveStatus).toBe("dirty");
-    });
-
     it("does not affect other sections", () => {
       const store = createEditorStore();
       store.getState().setPage(createTestPage(3));
@@ -216,13 +189,6 @@ describe("editor-store.yjs (flag ON parity)", () => {
       expect(section?.layout).toBe("full-width");
     });
 
-    it("marks saveStatus dirty", () => {
-      const store = createEditorStore();
-      store.getState().setPage(createTestPage());
-      const id = store.getState().page!.sections![0]!.id;
-      store.getState().updateSection(id, { label: "X" });
-      expect(store.getState().saveStatus).toBe("dirty");
-    });
   });
 
   describe("changeSectionType", () => {
@@ -276,26 +242,15 @@ describe("editor-store.yjs (flag ON parity)", () => {
       expect(section?.label).toBe("My Custom Title");
     });
 
-    it("marks saveStatus dirty", () => {
-      const store = createEditorStore();
-      store.getState().setPage(createTestPage());
-      const id = store.getState().page!.sections![0]!.id;
-      store.getState().markSaved();
-      store.getState().changeSectionType(id, "enhanced_gallery");
-      expect(store.getState().saveStatus).toBe("dirty");
-    });
-
     it("is a no-op when the new type equals the current type", () => {
       const store = createEditorStore();
       store.getState().setPage(createTestPage());
       const id = store.getState().page!.sections![0]!.id;
       const before = store.getState().page!.sections!.find((s) => s.id === id);
       const contentBefore = before?.content;
-      store.getState().markSaved();
       store.getState().changeSectionType(id, "about");
       const after = store.getState().page!.sections!.find((s) => s.id === id);
       expect(after?.content).toEqual(contentBefore);
-      expect(store.getState().saveStatus).toBe("clean");
     });
   });
 
@@ -397,71 +352,24 @@ describe("editor-store.yjs (flag ON parity)", () => {
     });
   });
 
-  describe("save lifecycle", () => {
-    it("marks undo and redo dirty after saving, without creating extra history", () => {
-      const store = createEditorStore();
-      store.getState().setPage(createTestPage());
-      store.temporal.getState().clear();
-      store.getState().updatePage({ title: "Saved edit" });
-      store.getState().markSaved();
-      store.temporal.getState().undo();
-      expect(store.getState().saveStatus).toBe("dirty");
-      expect(store.temporal.getState().pastStates).toHaveLength(0);
-      expect(store.temporal.getState().futureStates).toHaveLength(1);
-      store.getState().markSaved();
-      store.temporal.getState().redo();
-      expect(store.getState().page?.title).toBe("Saved edit");
-      expect(store.getState().saveStatus).toBe("dirty");
-      expect(store.temporal.getState().pastStates).toHaveLength(1);
-      expect(store.temporal.getState().futureStates).toHaveLength(0);
-      store.getState().markSaved();
-      store.temporal.getState().redo();
-      expect(store.getState().saveStatus).toBe("clean");
-    });
-
-    it("markDirty → markSaving → markSaved sets lastSavedAt", () => {
-      const store = createEditorStore();
-      store.getState().markDirty();
-      expect(store.getState().saveStatus).toBe("dirty");
-      store.getState().markSaving();
-      expect(store.getState().saveStatus).toBe("saving");
-      store.getState().markSaved();
-      expect(store.getState().saveStatus).toBe("clean");
-      expect(store.getState().lastSavedAt).toBeInstanceOf(Date);
-    });
-
-    it("markError sets error status", () => {
-      const store = createEditorStore();
-      store.getState().markError();
-      expect(store.getState().saveStatus).toBe("error");
-    });
-  });
-
-  // Save-race reference guards (use-page-crud.ts / use-editor-publish.ts): the
-  // materialized `page` reference is stable across a save (no doc mutation), so
-  // `getState().page === snapshot` holds iff no edit landed during the save.
-  describe("save-race reference guards", () => {
-    it("keeps page reference identity across markSaving + a clean markSaved", () => {
+  // Reference-identity guards: the materialized `page` reference is stable while the
+  // doc is not mutated, so `getState().page === snapshot` holds iff no edit landed.
+  describe("reference-identity guards", () => {
+    it("keeps the page reference identity while nothing is edited", () => {
       const store = createEditorStore();
       store.getState().setPage(createTestPage(2));
       const captured = store.getState().page;
-      store.getState().markSaving();
       expect(store.getState().page).toBe(captured);
-      store.getState().markSaved(captured!, 5);
       expect(store.getState().page).toBe(captured);
-      expect(store.getState().saveStatus).toBe("clean");
     });
 
-    it("marks dirty when an edit lands during a save (page reference changed)", () => {
+    it("changes the page reference when an edit lands (reference-identity guard)", () => {
       const store = createEditorStore();
       store.getState().setPage(createTestPage(2));
       const captured = store.getState().page;
-      store.getState().markSaving();
       // An edit lands mid-save → new materialized reference.
       store.getState().updateSectionContent("section-0", { text: "raced" });
       expect(store.getState().page).not.toBe(captured);
-      store.getState().markSaved(captured!, 6);
-      expect(store.getState().saveStatus).toBe("dirty");
     });
 
     it("reuses references for untouched sections after a single-section edit", () => {
@@ -515,14 +423,6 @@ describe("editor-store.yjs (flag ON parity)", () => {
       sections.forEach((s, i) => {
         expect(s.sort_order).toBe(i);
       });
-    });
-
-    it("sets saveStatus to dirty", () => {
-      const store = createEditorStore();
-      store.getState().setPage(createTestPage(2));
-      const id = store.getState().page!.sections![0]!.id;
-      store.getState().duplicateSection(id);
-      expect(store.getState().saveStatus).toBe("dirty");
     });
 
     it("returns the new section's id", () => {
@@ -629,12 +529,11 @@ describe("editor-store.yjs (flag ON parity)", () => {
       expect(sections[3]!.hidden_parent_id).toBe(newId);
     });
 
-    it("sets saveStatus to dirty and returns the new node id", () => {
+    it("returns the new node id", () => {
       const store = createEditorStore();
       store.getState().setPage(createPageWithSubPage());
       const newId = store.getState().duplicatePageNode("node-1");
       expect(newId).toBeTruthy();
-      expect(store.getState().saveStatus).toBe("dirty");
     });
 
     it("returns null for a non-existent or non-page-node id", () => {
@@ -684,15 +583,6 @@ describe("editor-store.yjs (flag ON parity)", () => {
       expect(title).toBe("Title 4");
     });
 
-    it("saveStatus changes do not create undo entries", () => {
-      const store = createEditorStore();
-      store.getState().setPage(createTestPage());
-      store.temporal.getState().clear();
-      store.getState().markDirty();
-      store.getState().markSaving();
-      store.getState().markSaved();
-      expect(store.temporal.getState().pastStates).toHaveLength(0);
-    });
   });
 
   describe("assignSectionToPage", () => {
@@ -705,7 +595,6 @@ describe("editor-store.yjs (flag ON parity)", () => {
       expect(s.navigation_mode).toBe("hidden");
       expect(s.hidden_location).toBe("parent");
       expect(s.hidden_parent_id).toBe("node-xyz");
-      expect(store.getState().saveStatus).toBe("dirty");
     });
 
     it("assigns to Main with/without nav visibility", () => {
@@ -855,8 +744,6 @@ describe("editor-store.yjs (flag ON parity)", () => {
 
       const spy = vi.spyOn(JSON, "stringify");
       try {
-        store.getState().markSaving();
-        store.getState().markSaved();
         expect(spy).not.toHaveBeenCalled();
       } finally {
         spy.mockRestore();
@@ -866,16 +753,14 @@ describe("editor-store.yjs (flag ON parity)", () => {
   });
 
   describe("replacePage", () => {
-    it("swaps the page in and marks it dirty (unlike setPage, which loads clean)", () => {
+    it("swaps the page in as an edit", () => {
       const store = createEditorStore();
       store.getState().setPage(createTestPage(1));
-      expect(store.getState().saveStatus).toBe("clean");
 
       const rewritten = { ...createTestPage(1), title: "Rewritten" };
       store.getState().replacePage(rewritten);
 
       expect(store.getState().page?.title).toBe("Rewritten");
-      expect(store.getState().saveStatus).toBe("dirty");
     });
   });
 
@@ -885,7 +770,6 @@ describe("editor-store.yjs (flag ON parity)", () => {
       store.getState().setPage(createTestPage(1));
       store.getState().updatePage({ title: "Patched" });
       expect(store.getState().page?.title).toBe("Patched");
-      expect(store.getState().saveStatus).toBe("dirty");
     });
 
     it("resolves the recipe form against the live page, not a stale snapshot", () => {
@@ -908,7 +792,6 @@ describe("editor-store.yjs (flag ON parity)", () => {
       const store = createEditorStore();
       store.getState().updatePage({ title: "Nope" });
       expect(store.getState().page).toBeNull();
-      expect(store.getState().saveStatus).toBe("clean");
     });
   });
 
@@ -925,7 +808,7 @@ describe("editor-store.yjs (flag ON parity)", () => {
       };
     }
 
-    it("marks the page dirty and stamps ids when content has id-less items", () => {
+    it("stamps ids when content has id-less items", () => {
       const store = createEditorStore();
       const page = {
         id: "p1",
@@ -937,24 +820,10 @@ describe("editor-store.yjs (flag ON parity)", () => {
       store.getState().setPage(page);
 
       const state = store.getState();
-      expect(state.saveStatus).toBe("dirty");
       const highlights = (state.page?.sections?.[0]?.content as { highlights: { id?: string }[] }).highlights;
       expect(highlights[0]?.id).toEqual(expect.any(String));
     });
 
-    it("stays clean when every item already has an id", () => {
-      const store = createEditorStore();
-      const page = {
-        id: "p1",
-        owner_id: "o1",
-        title: "Test",
-        sections: [mkSection({ highlights: [{ id: "h1", text: "Fast" }] })],
-      } as Page;
-
-      store.getState().setPage(page);
-
-      expect(store.getState().saveStatus).toBe("clean");
-    });
   });
 
   // Reuses the C1a digest-parity guarantee: a load → (no edit) → materialize →
@@ -966,7 +835,6 @@ describe("editor-store.yjs (flag ON parity)", () => {
       const page = createTestPage(3);
       store.getState().setPage(page);
       // createTestPage triggers no migration, so the load stays clean.
-      expect(store.getState().saveStatus).toBe("clean");
       const materialized = store.getState().page!;
       expect(appPageToDbWrites(materialized)).toEqual(appPageToDbWrites(page));
     });

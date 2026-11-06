@@ -78,7 +78,7 @@ Backgrounds are real img elements (object-cover, aria-hidden), not CSS backgroun
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Do NOT use this for the canvas painters (share image, poster): they draw the original through corsImageUrl so the canvas stays untainted and exportable.
+Do NOT use this for the canvas painter (the share image): it draws the original through corsImageUrl so the canvas stays untainted and exportable.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

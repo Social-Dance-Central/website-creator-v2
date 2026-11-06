@@ -6,7 +6,7 @@
   "path": "server/shared/page-adapter.ts",
   "purpose": "Adapt database page snapshots and own the browser/worker-shared serializer for the Admin full-page import envelope.",
   "confidence": "verified",
-  "reviewed_hash": "40be43f05e23",
+  "reviewed_hash": "adad05dc14d5",
   "symbols": {
     "DbSection": {
       "purpose": "Raw DB section row shape as returned by Supabase.",
@@ -59,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-adapter.ts" language="ts" blast_radius="high" current_hash="40be43f05e23" review_status="verified">
+<file_context path="server/shared/page-adapter.ts" language="ts" blast_radius="high" current_hash="adad05dc14d5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -108,6 +108,7 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `hero_logo` (home-page-only hero logo) rides in HERO_CONTENT_FIELDS next to `logo` (pages_v2.hero_content jsonb, no column).
 - `SETTINGS_JSONB_FIELDS` includes the local-SEO business fields `business_latitude`, `business_longitude` and `business_opening_hours` (array of `{id?, days, opens, closes}` rows) next to the structured-address keys; they are copied verbatim into/out of `page_settings.settings` and consumed by schema-org.ts (and the scaffold JSON-LD mirror).
 Preserve every gallery entry and pass the database version into the application page. Legacy optional fields remain readable without implying feature support.
 - `serializeFullPageExport` is the single browser/server implementation of the `full-page-v2` JSON envelope. Changing its discriminator or shape requires importer and worker-publish parity tests.

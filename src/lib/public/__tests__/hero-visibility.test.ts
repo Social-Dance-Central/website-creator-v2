@@ -63,6 +63,9 @@ describe("isHeroEffectivelyVisible", () => {
     expect(isHeroEffectivelyVisible(page({ ...base, show_hero_location: true, location_text: "x" }))).toBe(true);
     expect(isHeroEffectivelyVisible(page({ ...base, show_hero_dates: true, end_date: "2027-05-02" }))).toBe(true);
     expect(isHeroEffectivelyVisible(page({ ...base, show_hero_logo: true, logo: "l.png" }))).toBe(true);
+    // A home-page-only hero logo counts on its own (no main logo needed).
+    expect(isHeroEffectivelyVisible(page({ ...base, show_hero_logo: true, hero_logo: "h.png" }))).toBe(true);
+    expect(isHeroEffectivelyVisible(page({ ...base, show_hero_logo: true, hero_logo: "  " }))).toBe(false);
     expect(isHeroEffectivelyVisible(page({ ...base, show_hero_buttons: true, cta3_label: "Go" }))).toBe(true);
     expect(
       isHeroEffectivelyVisible(page({ ...base, show_media_card: true, hero_image: "h.jpg", hero_background_type: "image" })),

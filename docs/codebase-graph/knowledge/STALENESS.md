@@ -11,7 +11,7 @@
 > carry no `reviewed_hash`, never go stale, and are excluded from the counts below. `--stamp` on a test path is
 > a no-op. Their purposes are still gated by the empty-purpose ratchet.
 
-**676** verified · **0** stale (allowed 0) · **0** unreviewed (allowed 0) · 676 tracked files (+ 531 untracked test files = 1207 total)
+**659** verified · **0** stale (allowed 0) · **0** unreviewed (allowed 0) · 659 tracked files (+ 513 untracked test files = 1172 total)
 **Semantic debt:** 0 empty purposes (allowed 0) · 0 import cycles (allowed 0)
 
 ## Stale
@@ -24,7 +24,7 @@
 
 ## Orphaned META.symbols entries (symbol no longer in scan)
 
-(none)
+- src/lib/public/schedule.ts :: isRecord
 
 ## edge_overrides that matched no edge
 

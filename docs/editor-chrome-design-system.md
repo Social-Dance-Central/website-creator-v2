@@ -178,7 +178,7 @@ components should follow this split.
 | Section navigation (which page, in menu or hidden) | **`NavigationAssign`** (`panels/sections/`) | — |
 
 Derived group **summaries** live in `src/lib/editor/panel-summaries.ts` (never store them); shared
-editor-only helpers live in `src/lib/editor/` (`color-presets.ts`, `history.ts`).
+editor-only helpers live in `src/lib/editor/` (`color-presets.ts`).
 
 **Depth ramp (Pages-tree nesting levels).** The `--chrome-depth-{1..5}-{bg,ink}` tokens
 (`src/chrome.css`, both themes) colour-code page-nesting depth: L1 is the accent pair verbatim,

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import type { ComponentProps } from "react";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PageSelector } from "../PageSelector";
 import type { PageSummary } from "@/lib/supabase/queries";
@@ -20,7 +20,6 @@ function setup(overrides: Partial<ComponentProps<typeof PageSelector>> = {}) {
       currentTitle="Home"
       onSelectPage={onSelectPage}
       onCreatePage={onCreatePage}
-      hasUnsavedChanges={false}
       canCreatePage
       {...overrides}
     />,
@@ -60,39 +59,12 @@ describe("PageSelector", () => {
     expect(within(menu).getByText("Editor")).toBeInTheDocument();
   });
 
-  it("selects a different page immediately when there are no unsaved changes", async () => {
+  it("selects a different page immediately", async () => {
     const user = userEvent.setup();
     const { onSelectPage } = setup();
     await user.click(screen.getByRole("button", { name: /Home/ }));
     await user.click(await screen.findByText("About"));
     expect(onSelectPage).toHaveBeenCalledWith("p2");
-  });
-
-  it("does not switch immediately when there are unsaved changes; confirming proceeds", async () => {
-    const user = userEvent.setup();
-    const { onSelectPage } = setup({ hasUnsavedChanges: true });
-    await user.click(screen.getByRole("button", { name: /Home/ }));
-    await user.click(await screen.findByText("About"));
-
-    // Guard dialog appears; selection is deferred.
-    expect(onSelectPage).not.toHaveBeenCalled();
-    expect(await screen.findByText(/unsaved changes/i)).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: /Discard & switch/i }));
-    expect(onSelectPage).toHaveBeenCalledWith("p2");
-  });
-
-  it("cancels the switch when the guard dialog is dismissed", async () => {
-    const user = userEvent.setup();
-    const { onSelectPage } = setup({ hasUnsavedChanges: true });
-    await user.click(screen.getByRole("button", { name: /Home/ }));
-    await user.click(await screen.findByText("About"));
-    await user.click(screen.getByRole("button", { name: /Cancel/i }));
-
-    expect(onSelectPage).not.toHaveBeenCalled();
-    await waitFor(() => {
-      expect(screen.queryByText(/unsaved changes/i)).not.toBeInTheDocument();
-    });
   });
 
   it("does not re-select the current page", async () => {

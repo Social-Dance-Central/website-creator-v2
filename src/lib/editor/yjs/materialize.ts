@@ -2,9 +2,9 @@
  * @file materialize.ts
  * @description Incremental Y.Doc → `Page` materializer for the Y.Doc-backed
  * editor store (C1b). This is the load-bearing half of C1b: it reproduces Immer's
- * structural-sharing identity contract so that `markSaved`, the save-race guards
- * (`use-page-crud.ts`, `use-editor-publish.ts`) and `history.ts` — all of which
- * treat "same object reference ⇒ unchanged" — keep working over a CRDT.
+ * structural-sharing identity contract so that React memoization and the store
+ * selectors — which treat "same object reference ⇒ unchanged" — keep working over
+ * a CRDT.
  *
  * ## How it preserves identity
  * Granularity line is the SECTION boundary (same as {@link ../page-ydoc}). Each

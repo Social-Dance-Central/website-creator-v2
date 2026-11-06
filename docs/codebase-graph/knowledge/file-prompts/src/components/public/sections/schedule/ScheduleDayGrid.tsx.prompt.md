@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/public/sections/schedule/ScheduleDayGrid.tsx",
-  "purpose": "The Schedule section's day grid: the planned blocks of the selected day (planScheduleDay, shared with the poster) as sections of rows of session cards - track headers, one time per block, staggered offsets / end gaps / chained-row rise as pointer-events-none paddings, per-card start labels - plus the day's empty state. Export-safe.",
+  "purpose": "The Schedule section's day grid: the planned blocks of the selected day (planScheduleDay) as sections of rows of session cards - track headers, one time per block, staggered offsets / end gaps / chained-row rise as pointer-events-none paddings, per-card start labels - plus the day's empty state. Export-safe.",
   "confidence": "verified",
   "reviewed_hash": "319bb2e30979",
   "symbols": {

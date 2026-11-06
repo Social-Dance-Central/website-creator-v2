@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/EditorToolbar.tsx",
-  "purpose": "Render the top editor header bar with branding, page selector, role badge, undo/redo, backup indicator or collab presence/sync status (C4c/C4d), save, publish, fullscreen, chrome theme toggle, and logout controls.",
+  "purpose": "Render the top editor header bar with branding, page selector, role badge, undo/redo, the collab presence/sync status (C4c/C4d), publish, fullscreen, chrome theme toggle, and logout controls.",
   "confidence": "verified",
-  "reviewed_hash": "66d4821fc50e",
+  "reviewed_hash": "85c42a6f9763",
   "symbols": {
     "EditorToolbar": {
-      "purpose": "Top toolbar component; receives all editor action callbacks as props. When `collabStatus` is provided (COLLAB MODE, C4c), retires the Save button + BackupIndicator in favour of a passive sync-status indicator (via syncStatusView) and, when `presence` is non-empty, renders PresenceStack (C4d) instead.",
+      "purpose": "Top toolbar component; receives all editor action callbacks as props. Renders a passive sync-status indicator (via syncStatusView, from the required `collabStatus`) in place of a Save button and, when `presence` is non-empty, PresenceStack (C4d).",
       "confidence": "verified"
     },
     "handleLogout": {
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" blast_radius="medium" current_hash="66d4821fc50e" review_status="verified">
+<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" blast_radius="medium" current_hash="85c42a6f9763" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,13 +34,12 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] handleLogout — Sign out via Supabase, reset auth store, redirect to /sign-in [verified]
 - [fn] TipButton — Icon button with an accessible label + a Tooltip carrying the keyboard shortcut. [docstring]
-- [fn] EditorToolbar (exported) — Top toolbar component; receives all editor action callbacks as props. When `collabStatus` is provided (COLLAB MODE, C4c), retires the Save button + BackupIndicator in favour of a passive sync-status indicator (via syncStatusView) and, when `presence` is non-empty, renders PresenceStack (C4d) instead. [verified]
+- [fn] EditorToolbar (exported) — Top toolbar component; receives all editor action callbacks as props. Renders a passive sync-status indicator (via syncStatusView, from the required `collabStatus`) in place of a Save button and, when `presence` is non-empty, PresenceStack (C4d). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/editor/BackupIndicator.tsx::BackupIndicator (calls, medium)
 - -> src/components/editor/LanguageSwitcher.tsx::LanguageSwitcher (calls, medium)
 - -> src/components/editor/PageSelector.tsx::PageSelector (calls, medium)
 - -> src/components/editor/PresenceStack.tsx::PresenceStack (calls, medium)
@@ -66,7 +65,6 @@
 - -> src/store/auth-store.ts (calls, medium)
 - -> src/store/chrome-theme.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
-- -> src/components/editor/BackupIndicator.tsx (imports, medium)
 - -> src/components/editor/LanguageSwitcher.tsx (imports, medium)
 - -> src/components/editor/PageSelector.tsx (imports, medium)
 - -> src/components/editor/PresenceStack.tsx (imports, medium)
@@ -80,7 +78,7 @@
 - -> src/lib/supabase/client.ts (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
 - -> src/store/editor-store.shared.ts (imports, medium)
-- …and 1 more — query the graph parts for the full list
+- -> src/store/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -103,12 +101,11 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Save/publish/history actions are callbacks owned by the shell and its hooks. Keep the toolbar presentational.
-- Pass saveStatus !== clean to PageSelector, retaining discard confirmation during dirty, saving, and error states.
+- Publish/history actions are callbacks owned by the shell and its hooks. Keep the toolbar presentational. There is no Save button or backup indicator: the doc syncs continuously.
 - The role badge uses the selected page role, falling back to global admin or owner while unresolved.
 - Logout forgets the festival organizer sessions (forgetOrganizerSessions, SEC-APP-2), resets the auth store and redirects even if signOut throws; its confirmation remains separate from page switching.
-- `collabStatus`/`presence` are both `undefined` on the default (flag-off) path — `isCollab = collabStatus !== undefined` gates every collab-only render branch (PresenceStack, the sync-status indicator replacing Save+BackupIndicator, `hasUnsavedChanges={isCollab ? false : ...}` to PageSelector). This optionality convention (not a separate boolean prop) is what keeps the flag-off toolbar byte-identical.
-- PresenceStack only renders when `isCollab && presence && presence.length > 0` — solo collaborators (or the flag-off path) render no presence UI at all.
+- `collabStatus` is required (the store always has a `.collab` slice); `presence` stays optional and `saveHealth`/`connection`/`pendingChanges` default inside `syncStatusView`.
+- PresenceStack only renders when `presence && presence.length > 0` — solo editing renders no presence UI at all.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -123,7 +120,7 @@
 - src/components/editor/__tests__/EditorToolbar.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No dedicated test file. Covered indirectly via EditorLayout integration. To add tests: render with each saveStatus variant and assert button disabled states; mock useAuthStore isAdmin to verify badge fallback.
+Covered by `EditorToolbar.test.tsx` (sync indicator tones, presence stack, button states, callbacks, logout) and indirectly via EditorLayout integration.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

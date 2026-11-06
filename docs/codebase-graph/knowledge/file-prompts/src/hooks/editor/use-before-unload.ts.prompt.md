@@ -6,10 +6,10 @@
   "path": "src/hooks/editor/use-before-unload.ts",
   "purpose": "Warn before browser close whenever editor work is not clean.",
   "confidence": "verified",
-  "reviewed_hash": "71fe62b9f55b",
+  "reviewed_hash": "ead26f64302e",
   "symbols": {
     "useBeforeUnload": {
-      "purpose": "Hook(store: EditorStoreApi): void — in collab mode (isCollabEditor(store)), subscribes to the collab sub-store and drives the beforeunload listener off hasUnsyncedCollabChanges; otherwise subscribes to the main store and drives it off saveStatus !== \"clean\". Adds the listener when the active guard is true, removes it otherwise; cleanup unsubscribes and removes the listener unconditionally.",
+      "purpose": "Hook(store: EditorStoreApi): void — subscribes to the collab sub-store and drives the beforeunload listener off hasUnsyncedCollabChanges. Adds the listener when the active guard is true, removes it otherwise; cleanup unsubscribes and removes the listener unconditionally.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-before-unload.ts" language="ts" blast_radius="medium" current_hash="71fe62b9f55b" review_status="verified">
+<file_context path="src/hooks/editor/use-before-unload.ts" language="ts" blast_radius="medium" current_hash="ead26f64302e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,15 +28,13 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useBeforeUnload (exported) — Hook(store: EditorStoreApi): void — in collab mode (isCollabEditor(store)), subscribes to the collab sub-store and drives the beforeunload listener off hasUnsyncedCollabChanges; otherwise subscribes to the main store and drives it off saveStatus !== "clean". Adds the listener when the active guard is true, removes it otherwise; cleanup unsubscribes and removes the listener unconditionally. [verified]
+- [fn] useBeforeUnload (exported) — Hook(store: EditorStoreApi): void — subscribes to the collab sub-store and drives the beforeunload listener off hasUnsyncedCollabChanges. Adds the listener when the active guard is true, removes it otherwise; cleanup unsubscribes and removes the listener unconditionally. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/store/editor-store.shared.ts::getCollabStore (calls, medium)
 - -> src/store/editor-store.shared.ts::hasUnsyncedCollabChanges (calls, medium)
-- -> src/store/editor-store.shared.ts::isCollabEditor (calls, medium)
 - -> src/store/editor-store.shared.ts (imports, medium)
 - -> src/store/editor-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -60,14 +58,14 @@
 <!-- SEMANTIC:BEGIN invariants -->
 Guard dirty, saving and error states; cleanup listeners on unmount.
 - Dirty, saving, and error states all retain the beforeunload handler. Only clean removes it. The handler uses preventDefault; subscription cleanup removes the listener on unmount.
-- In collab mode the guard is driven by `hasUnsyncedCollabChanges` (collab sub-store's `pendingChanges`/`saveHealth`) instead of `saveStatus`, matching the same collab-gating fix as `NavigationGuard` in `src/components/editor/SaveRecovery.tsx` — both files define their own local copy of `hasUnsyncedCollabChanges` rather than sharing one.
+- The guard is driven by `hasUnsyncedCollabChanges` (collab sub-store's `pendingChanges`/`saveHealth`), the same precise signal as `NavigationGuard` in `src/components/editor/SaveRecovery.tsx`; there is no `saveStatus` any more.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Do not treat an in-flight or failed save as safely persisted.
-- Browser beforeunload protects document exit, not SPA navigation. EditorToolbar must also pass saveStatus !== clean to PageSelector. addEventListener deduplicates the stable handler reference.
+- Browser beforeunload protects document exit, not SPA navigation (that is `NavigationGuard`). addEventListener deduplicates the stable handler reference.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -76,7 +74,7 @@ Do not treat an in-flight or failed save as safely persisted.
 - src/hooks/editor/__tests__/use-before-unload.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Behaviour requires a browser-like environment with window.addEventListener and BeforeUnloadEvent; tests use jsdom and a mock EditorStoreApi that emits saveStatus changes.
+Behaviour requires a browser-like environment with window.addEventListener and BeforeUnloadEvent; tests use jsdom and a real `createEditorStore()` whose `.collab` slice is driven with `setState`.
 Run: `npx vitest run src/hooks/editor/__tests__/use-before-unload.test.ts`. Tests cover initial clean/dirty states, subscription transitions, cleanup, event cancellation, and saving/error protection until markSaved.
 <!-- SEMANTIC:END testing-notes -->
 </testing>

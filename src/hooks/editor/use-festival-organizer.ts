@@ -29,7 +29,7 @@ export function festivalOrganizerApi(backend: AppBackendPublic): OrganizerApi {
   return api;
 }
 
-/** Test seam: forget the cached clients. */
+/** Test seam: forget the cached clients. @internal */
 export function resetFestivalOrganizerClients(): void {
   clients.clear();
 }

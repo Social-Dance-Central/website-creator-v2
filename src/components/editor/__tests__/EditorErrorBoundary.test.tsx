@@ -10,7 +10,6 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { EditorErrorBoundary } from "../EditorErrorBoundary";
-import { createEditorStore } from "@/store/editor-store";
 import * as reportErrorModule from "@/lib/report-error";
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -33,11 +32,9 @@ function FlaggedChild(): ReactNode {
 // ── Tests ──────────────────────────────────────────────────────────────────
 
 describe("EditorErrorBoundary", () => {
-  let store: ReturnType<typeof createEditorStore>;
   let consoleErrorSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
-    store = createEditorStore();
     consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
 
@@ -49,7 +46,7 @@ describe("EditorErrorBoundary", () => {
   describe("normal children", () => {
     it("renders children when no error is thrown", () => {
       render(
-        <EditorErrorBoundary storeApi={store}>
+        <EditorErrorBoundary>
           <div data-testid="child">Hello</div>
         </EditorErrorBoundary>,
       );
@@ -60,7 +57,7 @@ describe("EditorErrorBoundary", () => {
   describe("error fallback", () => {
     it("renders the recovery card and hides the child when a child throws", () => {
       render(
-        <EditorErrorBoundary storeApi={store}>
+        <EditorErrorBoundary>
           <ThrowingChild message="widget exploded" />
         </EditorErrorBoundary>,
       );
@@ -72,7 +69,7 @@ describe("EditorErrorBoundary", () => {
 
     it('screen variant re-establishes a data-editor chrome scope', () => {
       const { container } = render(
-        <EditorErrorBoundary storeApi={store} variant="screen">
+        <EditorErrorBoundary variant="screen">
           <ThrowingChild message="boom" />
         </EditorErrorBoundary>,
       );
@@ -81,7 +78,7 @@ describe("EditorErrorBoundary", () => {
 
     it("region variant references the label in the message", () => {
       render(
-        <EditorErrorBoundary storeApi={store} variant="region" label="preview">
+        <EditorErrorBoundary variant="region" label="preview">
           <ThrowingChild message="boom" />
         </EditorErrorBoundary>,
       );
@@ -90,7 +87,7 @@ describe("EditorErrorBoundary", () => {
 
     it("offers Try again and Reload page actions", () => {
       render(
-        <EditorErrorBoundary storeApi={store}>
+        <EditorErrorBoundary>
           <ThrowingChild message="boom" />
         </EditorErrorBoundary>,
       );
@@ -104,7 +101,7 @@ describe("EditorErrorBoundary", () => {
       const user = userEvent.setup();
       childShouldThrow = true;
       render(
-        <EditorErrorBoundary storeApi={store}>
+        <EditorErrorBoundary>
           <FlaggedChild />
         </EditorErrorBoundary>,
       );
@@ -122,11 +119,32 @@ describe("EditorErrorBoundary", () => {
     });
   });
 
+  describe("reload", () => {
+    it("Reload page reloads the document (the collab provider re-hydrates it)", async () => {
+      const user = userEvent.setup();
+      const reload = vi.fn();
+      // jsdom's real Location.reload is non-configurable: override only the lookup.
+      vi.stubGlobal("window", new Proxy(window, {
+        get(target, key) {
+          return key === "location" ? { reload } : Reflect.get(target, key);
+        },
+      }));
+      render(
+        <EditorErrorBoundary>
+          <ThrowingChild message="boom" />
+        </EditorErrorBoundary>,
+      );
+      await user.click(screen.getByRole("button", { name: /reload page/i }));
+      expect(reload).toHaveBeenCalledOnce();
+      vi.unstubAllGlobals();
+    });
+  });
+
   describe("telemetry", () => {
     it("reports the caught error with boundary context", () => {
       const spy = vi.spyOn(reportErrorModule, "reportError");
       render(
-        <EditorErrorBoundary storeApi={store} label="preview">
+        <EditorErrorBoundary label="preview">
           <ThrowingChild message="tracked" />
         </EditorErrorBoundary>,
       );
@@ -139,7 +157,7 @@ describe("EditorErrorBoundary", () => {
     it("defaults the boundary label to 'editor' when unlabelled", () => {
       const spy = vi.spyOn(reportErrorModule, "reportError");
       render(
-        <EditorErrorBoundary storeApi={store}>
+        <EditorErrorBoundary>
           <ThrowingChild message="x" />
         </EditorErrorBoundary>,
       );
