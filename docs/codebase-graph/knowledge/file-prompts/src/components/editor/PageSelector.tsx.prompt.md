@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/PageSelector.tsx",
-  "purpose": "Render a dropdown for switching between pages or creating a new one, with an unsaved-changes guard dialog before navigation.",
+  "purpose": "Render a toolbar dropdown for switching between the owner's pages (with a search box on long lists) or creating a new one; switching is immediate and not gated here.",
   "confidence": "verified",
   "reviewed_hash": "a8e77af47592",
   "symbols": {
     "PageSelector": {
-      "purpose": "Dropdown + confirmation dialog component; gates page-switch and page-create on hasUnsavedChanges",
+      "purpose": "Dropdown component: lists pages with role badges and a live title for the current one, optional search, and a New Page item shown only when canCreatePage.",
       "confidence": "verified"
     }
   },
@@ -23,12 +23,13 @@
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+The page switcher in the editor toolbar. It only reports the user's choice upward (`onSelectPage` / `onCreatePage`); it holds no navigation guard.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PageSelector (exported) — Dropdown + confirmation dialog component; gates page-switch and page-create on hasUnsavedChanges [verified]
+- [fn] PageSelector (exported) — Dropdown component: lists pages with role badges and a live title for the current one, optional search, and a New Page item shown only when canCreatePage. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -66,16 +67,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Navigation (select or create) is always gated through handleSelect/handleCreate; direct calls to onSelectPage/onCreatePage are never made without checking hasUnsavedChanges.
-- Selecting the already-current page is a no-op (early return in handleSelect line 65); this prevents spurious confirmation dialogs.
+- Switching is NOT gated here: `handleSelect` calls `onSelectPage` straight away. Unsynced collab edits are protected by the router navigation blocker in `SaveRecovery` (and the beforeunload guard), not by a dialog in this component. There is no confirmation state.
+- Selecting the already-current page is a no-op (early return in `handleSelect`).
+- The current page's row (and the trigger) render the live `currentTitle`, because the page list is fetched once and its titles can lag a rename.
+- The search box appears only when there are more than `SEARCH_THRESHOLD` (8) pages (in practice admins) and filters by title or slug; keystrokes are kept inside the input so the menu's typeahead does not steal them.
 - canCreatePage=false hides the "New Page" item entirely; admins are the only callers who may set it true.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- lines 64-79: unsaved-changes guard — if hasUnsavedChanges prop is stale (e.g., parent doesn't update it in time), navigation fires without confirmation; parent must keep this prop current.
-- lines 81-84: handleConfirm — discards changes unconditionally; there is no save-first path in the confirmation dialog.
+- Do not re-add a discard/confirm step here: the page switch happens while the doc keeps syncing in the background, and the real protection lives in SaveRecovery's blocker. Adding a second guard would double-prompt.
+- `titleFor` is deliberately not memoized into `filteredPages` (an eslint-disable covers the dependency list); keep `currentPageId`/`currentTitle` in that list or the filter shows stale titles.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -86,7 +89,7 @@
 <!-- SEMANTIC:BEGIN testing-notes -->
 Test file: src/components/editor/__tests__/PageSelector.test.tsx
 Run: `npx vitest run src/components/editor/__tests__/PageSelector.test.tsx`
-Key scenarios: selecting same page does nothing; selecting different page with hasUnsavedChanges=true opens dialog; confirming calls onSelectPage; cancelling leaves pendingAction null; canCreatePage=false hides New Page item.
+Key scenarios: trigger shows the current title; list + New Page item; New Page hidden without canCreatePage; role tags; selecting a different page calls onSelectPage immediately; re-selecting the current page does nothing; live currentTitle in the current row; search box shown and filtering for long lists, hidden for short ones.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

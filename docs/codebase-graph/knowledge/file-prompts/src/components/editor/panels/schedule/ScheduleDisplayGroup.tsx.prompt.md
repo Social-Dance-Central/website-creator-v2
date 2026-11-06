@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/ScheduleDisplayGroup.tsx",
   "purpose": "Body of the Schedule tab's Display group: the all-rooms label and the switches for the category legend, level/category filters and My schedule bookmarks (My schedule plugin only). Editor-only.",
   "confidence": "verified",
-  "reviewed_hash": "6652893a7bb1",
+  "reviewed_hash": "06a555049ab1",
   "symbols": {
     "DisplayGroupBody": {
       "purpose": "All-rooms label + display switches.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/ScheduleDisplayGroup.tsx" language="tsx" blast_radius="medium" current_hash="6652893a7bb1" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/ScheduleDisplayGroup.tsx" language="tsx" blast_radius="medium" current_hash="06a555049ab1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

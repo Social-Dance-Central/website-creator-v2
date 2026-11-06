@@ -124,6 +124,7 @@ Moved to server/shared (2026-11-05, app inbox PR) so the published app can rebui
 - src/lib/public/__tests__/app-identity-parity.test.ts
 - src/lib/public/__tests__/in-app-reminders.test.ts
 - src/lib/public/__tests__/reminder-plan.parity.test.ts
+- src/lib/public/__tests__/schedule-item-id-backfill.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

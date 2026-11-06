@@ -6,10 +6,10 @@
   "path": "server/worker/services/pwa-assets.ts",
   "purpose": "Emit the app-mode PWA export files: manifest.webmanifest, an offline service worker (sw.js), version.json and sharp-resized home-screen icons.",
   "confidence": "verified",
-  "reviewed_hash": "5d20a01a31f6",
+  "reviewed_hash": "47a3936af271",
   "symbols": {
     "buildIcons": {
-      "purpose": "Resize the icon bytes into the 192/512/maskable PNGs under app-icons/ plus the flattened 180px iOS icon at the root (apple-touch-icon.png + -precomposed); the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos.",
+      "purpose": "Decode the owner image ONCE (sharp limitInputPixels = PWA_ICON_MAX_INPUT_PIXELS) into a 1024px-bounded lossless PNG working copy, then cut the 192/512/maskable PNGs under app-icons/ plus the flattened 180px iOS icon at the root (apple-touch-icon.png + -precomposed) from it; the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos.",
       "confidence": "verified"
     },
     "buildManifest": {
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="5d20a01a31f6" review_status="verified">
+<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="47a3936af271" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,7 +50,7 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 - [fn] buildServiceWorker (exported) — Versioned offline worker: network-first navigations with a 4s cached fallback (immediate offline), cache-first same-origin static assets; home-screen icons (app-icons/, apple-touch-icon*) bypass it. [verified]
 - [fn] buildPushHandlers — Push handlers (Notifications plugin): a push message from the app's own server (server.js, Web Push with the site's VAPID keys) becomes an OS notification, and every open window is told about it so the app can show it… [docstring]
 - [fn] iconBackground — The icons' fill: the app identity's colour when sharp can parse it (hex, rgb()/hsl() including the converted legacy triplet, named colours) AND it is fully opaque (a value with alpha, e.g. [docstring]
-- [fn] buildIcons — Resize the icon bytes into the 192/512/maskable PNGs under app-icons/ plus the flattened 180px iOS icon at the root (apple-touch-icon.png + -precomposed); the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos. [verified]
+- [fn] buildIcons — Decode the owner image ONCE (sharp limitInputPixels = PWA_ICON_MAX_INPUT_PIXELS) into a 1024px-bounded lossless PNG working copy, then cut the 192/512/maskable PNGs under app-icons/ plus the flattened 180px iOS icon at the root (apple-touch-icon.png + -precomposed) from it; the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos. [verified]
 - [fn] buildPwaFiles (exported) — Return manifest + sw + icons for app-mode pages (no-op for websites); sw.js gets push handlers only with notificationsReady; icon failure is a non-fatal warning. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -89,6 +89,7 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 <!-- SEMANTIC:BEGIN invariants -->
 - Image refs resolve via favicon-asset's resolveImageRefBytes (allowlist, size cap, path containment).
 - sharp backgrounds must be hex (iconBackground).
+- SEC-PUB-7: the owner's image is decoded exactly once, with `limitInputPixels: PWA_ICON_MAX_INPUT_PIXELS` (40 MP; sharp's default is ~268 MP); every icon is cut from the bounded working copy. An over-limit image is refused before decoding and the export ships without icons (non-fatal `error`). pwa-icon-decode.test.ts pins both.
 - sw.js cache name, version.json `{build}` and index.html's window.__SDC_APP__.build all use the same per-export id (webapp-generator buildId); the update check compares them.
 - Navigation: after NAV_TIMEOUT (4s) the cached page (or "/") answers if one exists, otherwise it keeps waiting for the network; the network response still refreshes the cache (waitUntil).
 - manifest background_color = splashColor (app_splash_color, else page background); the icons keep the page background as their fill.
@@ -110,6 +111,7 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/worker/services/__tests__/pwa-assets.test.ts
+- server/worker/services/__tests__/pwa-icon-decode.test.ts
 - src/lib/public/__tests__/app-identity-parity.test.ts
 - src/lib/public/__tests__/install-banner.parity.test.ts
 - src/lib/public/__tests__/sw-messages.parity.test.ts

@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/editor/PresenceStack.tsx",
-  "purpose": "Page-level collaborator-presence avatar stack (C4d), rendered in the editor toolbar only in collab mode: overlapping colored initial-avatars for other connected collaborators, collapsing overflow into a +K chip, with per-avatar tooltips.",
+  "purpose": "Page-level collaborator-presence avatar stack (C4d), rendered in the editor toolbar only when other collaborators are present: overlapping colored initial-avatars for other connected collaborators, collapsing overflow into a +K chip, with per-avatar tooltips.",
   "confidence": "verified",
   "reviewed_hash": "81699122431b",
   "symbols": {

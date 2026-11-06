@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/store/__tests__/editor-store.test.ts",
-  "purpose": "Test editor-store section CRUD, reorder, undo/redo (limit=30), save lifecycle, layout-clamping on section type changes, replacePage dirty-marking, updatePage's live read-modify-write recipe, and the serialization-free history equality.",
+  "purpose": "Test the editor store entry point (createEditorStore, the Y.Doc-backed store) end to end: section CRUD, reorder, page nodes, undo/redo (limit 30), layout clamping on section type changes, replacePage as an edit, updatePage's live read-modify-write recipe, and the serialization-free history equality.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -25,7 +25,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Verify temporal undo/redo mark actual document changes dirty after saving without adding history entries; no-op redo remains clean.
+Exercises the store through `@/store/editor-store`; the history-equality cases assert exactly one undo step per write, no JSON serialization on a page-changing write, and that an unchanged page identity records nothing.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

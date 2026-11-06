@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/public/__tests__/url-utils.test.ts",
-  "purpose": "Tests internalPathSlug, isExternalUrl, and normalizeUrl contracts: slug extraction, root mapping, external URL rejection, and special-scheme nullification.",
+  "purpose": "Tests internalPathSlug, sameSiteRelativeTarget and normalizeUrl contracts: slug extraction, root mapping, external URL rejection, and special-scheme nullification.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

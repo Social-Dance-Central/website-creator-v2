@@ -63,7 +63,8 @@ export interface ReminderPlan {
 const MAX_REMINDER_SESSIONS = 2000;
 const TITLE_MAX = 120;
 const PLACE_MAX = 80;
-// Mirror of PAGE_SLUG_PATTERN (src/lib/slug.ts; the worker never imports src/).
+// Mirror of PAGE_SLUG_PATTERN (src/lib/slug.ts; the worker never imports src/);
+// src/lib/__tests__/page-route-sql-parity.test.ts keeps the two identical.
 // eslint-disable-next-line security/detect-unsafe-regex -- linear: every repeat starts with a literal "-", so there is no ambiguous split.
 const PAGE_SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 

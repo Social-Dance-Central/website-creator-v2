@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorToolbar.tsx",
   "purpose": "Render the top editor header bar with branding, page selector, role badge, undo/redo, the collab presence/sync status (C4c/C4d), publish, fullscreen, chrome theme toggle, and logout controls.",
   "confidence": "verified",
-  "reviewed_hash": "85c42a6f9763",
+  "reviewed_hash": "c219ac43f192",
   "symbols": {
     "EditorToolbar": {
       "purpose": "Top toolbar component; receives all editor action callbacks as props. Renders a passive sync-status indicator (via syncStatusView, from the required `collabStatus`) in place of a Save button and, when `presence` is non-empty, PresenceStack (C4d).",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" blast_radius="medium" current_hash="85c42a6f9763" review_status="verified">
+<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" blast_radius="medium" current_hash="c219ac43f192" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -111,7 +111,7 @@
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Keep page-selector protection aligned with useBeforeUnload. A pending or failed save is not a persisted clean document. Role fallback can temporarily show owner before page roles load; the hardcoded AI assistant URL is maintained here.
+- The page selector is not gated: unsynced edits are protected by the router blocker in SaveRecovery and by useBeforeUnload, so do not add a second guard here. Pending or failing server persistence is not a clean document; the toolbar only displays it (sync indicator). Role fallback can temporarily show owner before page roles load.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

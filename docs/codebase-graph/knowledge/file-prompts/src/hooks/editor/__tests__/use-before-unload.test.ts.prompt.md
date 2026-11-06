@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/hooks/editor/__tests__/use-before-unload.test.ts",
-  "purpose": "Verify useBeforeUnload registers/removes beforeunload listeners on dirty/clean transitions and preventDefaults only when dirty.",
+  "purpose": "Verify useBeforeUnload registers/removes the beforeunload listener as the collab slice moves between unsynced (pending changes or saveHealth error) and synced, and preventDefaults only while edits are unsynced.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -24,7 +24,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Use a real store and cancelable events to cover clean/dirty transitions plus pending and failed saves.
+Use a real store (its `.collab` slice driven with setState) and cancelable events to cover the synced/unsynced transitions, pending changes and a failing server persist.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -87,6 +87,7 @@ Cross-tab (ARCH-SCHED-2, 2026-11-06): a toggle reads storage first and flips onl
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/sections/__tests__/SectionRenderer.extra.test.tsx
+- src/components/public/sections/schedule/__tests__/ScheduleSection.a11y.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.header.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.i18n.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.test.tsx

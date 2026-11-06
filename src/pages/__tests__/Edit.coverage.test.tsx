@@ -39,7 +39,6 @@ vi.mock("@/lib/supabase/queries", () => ({
   createPage: vi.fn().mockResolvedValue("new-page-id"),
   listMyPages: vi.fn().mockResolvedValue([]),
   fetchPage: vi.fn(),
-  savePage: vi.fn(),
 }));
 
 vi.mock("@/hooks/editor/use-page-crud", () => ({

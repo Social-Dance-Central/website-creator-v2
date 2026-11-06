@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/record.ts" language="ts" blast_radius="medium" current_hash="ea5e93cc486a" review_status="verified">
+<file_context path="server/shared/record.ts" language="ts" blast_radius="high" current_hash="ea5e93cc486a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -58,10 +58,13 @@ The one plain-object check (`isRecord`: object, not null, not an array) shared b
 - <- src/lib/public/schedule.ts::scheduleFromContent (calls, medium)
 - <- src/lib/public/schedule.ts::toSchedule (calls, medium)
 - <- src/lib/public/schedule.ts::toSessionListItems (calls, medium)
+- <- src/store/editor-store.yjs.ts::applyPatchToYMap (calls, medium)
+- <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
 - <- server/shared/page-normalization.ts (imports, medium)
 - <- server/shared/page-ydoc.ts (imports, medium)
 - <- server/shared/reminder-plan.ts (imports, medium)
 - <- src/lib/public/schedule.ts (imports, medium)
+- <- src/store/editor-store.yjs.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -79,7 +82,7 @@ Arrays are NOT records here. section-fields.ts / section-items.ts keep a looser 
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Tightening or loosening it changes every reader that guards on it (page normalization, Y.Doc materialization, reminder plan, schedule, poster layout).
+Tightening or loosening it changes every reader that guards on it (page normalization, Y.Doc materialization, the reminder plan, and the public schedule helpers).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

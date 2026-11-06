@@ -625,9 +625,8 @@ describe("editor-store", () => {
     });
   });
 
-  // P1: the zundo `equality` runs on every store write (i.e. every keystroke).
-  // It used to JSON.stringify each top-level page key on both sides; under immer
-  // a shallow per-key `===` is exact, and must never serialize anything.
+  // P1: a store write happens on every keystroke. History must record exactly one
+  // undo step per edit, skip no-op writes, and never serialize the page.
   describe("history equality", () => {
     it("records exactly one past state per updateSectionContent", () => {
       const store = createEditorStore();

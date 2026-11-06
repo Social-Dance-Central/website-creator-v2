@@ -82,7 +82,7 @@ export function sessionPlaceOf(
   return room ? room.name.trim() : allRoomsLabel;
 }
 
-/** Most bookmarks one attendee mirrors to the festival project (the schema-1 row cap trigger enforces the same). */
+/** Most bookmarks one attendee mirrors to the festival project (the schema-1 row cap trigger enforces the same; session-reminders.test.ts keeps them equal). */
 export const BOOKMARK_SYNC_MAX = 1000;
 
 /**
@@ -229,18 +229,42 @@ export function addDays(date: string, days: number): string {
   return `${String(next.getUTCFullYear()).padStart(4, "0")}-${pad(next.getUTCMonth() + 1)}-${pad(next.getUTCDate())}`;
 }
 
+const DAY_MINUTES = 24 * 60;
+/** One past the last clock time a festival night can be written with: `29:59` (05:59 the next morning, counted on from midnight). */
+const FESTIVAL_NIGHT_END_MINUTES = DAY_MINUTES + DAY_ROLLOVER_MINUTES;
+
 /**
- * When a session on festival day `dayDate` starting at `start` (`HH:MM`) begins,
- * as an instant: a start before {@link DAY_ROLLOVER_MINUTES} belongs to that
- * festival night, i.e. the next calendar day (Friday's 01:30 party is Saturday
- * 01:30). Null without a valid date, time or zone.
+ * THE reading of a schedule clock time (`HH:MM`) on its festival day, in minutes since
+ * that day's midnight: a start before {@link DAY_ROLLOVER_MINUTES} belongs to the same
+ * festival night, so it counts on past midnight (`00:30` → 1470), and the past-midnight
+ * spelling some imports use reads the same (`24:30` → 1470, up to `29:59`). Undefined for
+ * anything else (`TBA`, `10:75`, `30:00`). The app's schedule order (`sortMinutes` in
+ * `src/lib/public/schedule.ts`) and the reminder instants ({@link sessionStartInstant})
+ * both read times through this, so a session the app shows at a time always gets its
+ * reminder (ARCH-SCHED-12).
+ */
+export function festivalMinutes(time: string | undefined): number | undefined {
+  const t = HH_MM.exec(time?.trim() ?? "");
+  if (!t) return undefined;
+  const minute = Number(t[2]);
+  const minutes = Number(t[1]) * 60 + minute;
+  if (minute > 59 || minutes >= FESTIVAL_NIGHT_END_MINUTES) return undefined;
+  return minutes < DAY_ROLLOVER_MINUTES ? minutes + DAY_MINUTES : minutes;
+}
+
+/**
+ * When a session on festival day `dayDate` starting at `start` (`HH:MM`, read by
+ * {@link festivalMinutes}) begins, as an instant: a start before
+ * {@link DAY_ROLLOVER_MINUTES}, or one written past midnight (`24:30`), belongs to that
+ * festival night, i.e. the next calendar day (Friday's 01:30 party is Saturday 01:30).
+ * Null without a valid date, time or zone.
  */
 export function sessionStartInstant(dayDate: string | undefined, start: string | undefined, timeZone: string): number | null {
-  const t = HH_MM.exec(start?.trim() ?? "");
-  if (!dayDate || !t) return null;
-  const minutes = Number(t[1]) * 60 + Number(t[2]);
-  const date = minutes < DAY_ROLLOVER_MINUTES ? addDays(dayDate.trim(), 1) : dayDate.trim();
-  return zonedTimeToInstant(date, start ?? "", timeZone);
+  const minutes = festivalMinutes(start);
+  if (!dayDate || minutes === undefined) return null;
+  const clock = minutes % DAY_MINUTES;
+  const date = minutes >= DAY_MINUTES ? addDays(dayDate.trim(), 1) : dayDate.trim();
+  return zonedTimeToInstant(date, `${pad(Math.floor(clock / 60))}:${pad(clock % 60)}`, timeZone);
 }
 
 /**

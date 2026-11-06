@@ -14,7 +14,6 @@
  */
 
 import { glow, teamColor } from "@/lib/public/festival-style";
-import { cdnImage, handleImgVariantError, imgVariantRecoveryRef } from "@/lib/public/image-cdn";
 import { scheduleImage } from "@/lib/public/schedule-images";
 import { rankTeams, type PublicSchedule, type PublicScheduleTeam } from "@/lib/public/schedule";
 import { useLiveTeams } from "@/hooks/public/use-live-scores";
@@ -130,11 +129,9 @@ export function AppScoreboard({ schedule, logoFallbackAlt, className }: AppScore
       )}
       {schedule.competitionLogo && (
         <img
-          src={cdnImage(schedule.competitionLogo, { width: 800, profile: "nearLossless" })}
+          {...scheduleImage(schedule.competitionLogo, "competitionLogo")}
           alt={schedule.competitionLogoAlt ?? logoFallbackAlt ?? ""}
           decoding="async"
-          ref={imgVariantRecoveryRef(schedule.competitionLogo)}
-          onError={handleImgVariantError(schedule.competitionLogo)}
           data-competition-logo
           className="mx-auto mt-4 h-auto max-h-28 w-full max-w-xs object-contain"
         />

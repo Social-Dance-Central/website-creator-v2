@@ -10,9 +10,9 @@
  * debounced `onStoreDocument` calls this AFTER persisting the Y.Doc binary.
  *
  * SINGLE SOURCE. The doc → payload serialization + guards are single-sourced in
- * `@shared/save-full-page-payload` (`buildSaveFullPagePayload`) — the EXACT same
- * function the editor client's `savePage` uses — so the projection can never fork
- * the client's serialization, enum/quarantine hold-outs, or deletion diff.
+ * `@shared/save-full-page-payload` (`buildSaveFullPagePayload`), the isomorphic
+ * module the editor's adapters re-export, so the serialization, enum/quarantine
+ * hold-outs and deletion diff exist once (save-full-page-payload.parity.test.ts).
  *
  * AUTHORITY MODEL. The Y.Doc is authoritative, so the write goes through the
  * service-role `save_full_page_service` RPC with no optimistic lock

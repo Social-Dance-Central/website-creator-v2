@@ -83,7 +83,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
   const section = sections.find((s) => s.id === chosenId) ?? sections[0];
   const app = resolveAppConfig(page);
   const teamsOn = app.teams;
-  // The public model of the edited content, as the app and the poster see it (Teams &
+  // The public model of the edited content, as the published app sees it (Teams &
   // scores off → no team data at all), rebuilt only when the content or a switch changes.
   const sectionContent = section?.content;
   const schedule = useMemo(

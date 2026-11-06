@@ -161,7 +161,7 @@
 No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No automated tests. Manual check: open any editor dialog (e.g. delete-section confirm in SectionsPanel, BackupRecoveryDialog) and verify overlay blur, size variants, and Cancel/Action buttons dismiss or act correctly.
+No automated tests. Manual check: open any editor dialog (e.g. the logout confirm in EditorToolbar, DiscardChangesDialog, the Import confirm in the Advanced panel) and verify overlay blur, size variants, and Cancel/Action buttons dismiss or act correctly.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

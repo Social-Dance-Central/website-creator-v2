@@ -70,7 +70,6 @@
     "psql"
   ],
   "ignoreExportsUsedInFile": true,
-  "tags": ["-@internal"],
   "rules": {
     "nsExports": "off",
     "nsTypes": "off",

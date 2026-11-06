@@ -117,7 +117,8 @@ export function RichTextEditor({ content, onChange, placeholder, minHeight = "20
       // event still bubbles to the window-level useKeyboardShortcuts handler,
       // which ALSO runs the page-level undo/redo, cancelling out + resetting the
       // cursor. Stop propagation for just these keys so Tiptap owns undo/redo
-      // while focused; other keys (e.g. Cmd+S) still bubble so save keeps working.
+      // while focused; other keys (e.g. Cmd+S) still bubble, so the global handler
+      // still swallows the browser's "Save page as…" dialog.
       handleKeyDown: (_view, event) => {
         const mod = event.metaKey || event.ctrlKey;
         if (mod && (event.key === "z" || event.key === "y")) {

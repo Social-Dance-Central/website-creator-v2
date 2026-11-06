@@ -74,7 +74,7 @@ export function useSectionListActions(storeApi: EditorStoreApi, pageId: string) 
           return;
         }
         // Hard cap: an unbounded section list silently exceeds the collab frame /
-        // save-payload limits and the page can no longer save (see MAX_SECTIONS).
+        // projection-payload limits and the page stops syncing (see MAX_SECTIONS).
         if (existing.length + accepted.length > MAX_SECTIONS) {
           toast.error(
             `Can't import: this page would exceed the ${String(MAX_SECTIONS)}-section limit ` +

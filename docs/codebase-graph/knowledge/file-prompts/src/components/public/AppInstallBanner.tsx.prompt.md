@@ -6,7 +6,7 @@
   "path": "src/components/public/AppInstallBanner.tsx",
   "purpose": "Install banner (App mode setting, Admin → App mode, on by default): phone-only bottom card inviting visitors to add the app to the home screen.",
   "confidence": "verified",
-  "reviewed_hash": "9f8a30b23d6c",
+  "reviewed_hash": "a1578003e9c5",
   "symbols": {
     "AppInstallBanner": {
       "purpose": "Render the install card after mount: Android once beforeinstallprompt is captured, iOS after 2.5s; Not now snoozes 14 days.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppInstallBanner.tsx" language="tsx" blast_radius="medium" current_hash="9f8a30b23d6c" review_status="verified">
+<file_context path="src/components/public/AppInstallBanner.tsx" language="tsx" blast_radius="medium" current_hash="a1578003e9c5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

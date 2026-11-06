@@ -1,15 +1,13 @@
 /**
  * @file editor-store.yjs.test.ts
- * @description Flag-ON parity suite for the Y.Doc-backed editor store (C1b). It
- * re-runs the SAME behavioral assertions as `editor-store.test.ts` against
- * `createYjsEditorStore` directly (independent of the build-time flag), plus a
- * C1a-backed digest round-trip check.
+ * @description Behaviour suite for the Y.Doc-backed editor store (C1b), run against
+ * `createYjsEditorStore` directly (`editor-store.test.ts` covers the same store through
+ * its public `createEditorStore` name), plus a C1a-backed digest round-trip check.
  *
- * Every OBSERVABLE-behavior assertion from the Immer suite is preserved: section
- * CRUD results, undo/redo effects, reorder results, and the reference-identity
- * guards (the save-status transitions went away with the explicit-save UI). The two "does not serialize the
- * page" assertions are kept verbatim — the Yjs store also never JSON.stringifies
- * on a plain field/content write (Yjs stores opaque values by reference).
+ * It covers section CRUD results, undo/redo effects, reorder results, and the
+ * reference-identity guards. The two "does not serialize the page" assertions check
+ * that the store never JSON.stringifies on a plain field/content write (Yjs stores
+ * opaque values by reference).
  */
 
 import { createYjsEditorStore } from "@/store/editor-store.yjs";
@@ -17,7 +15,7 @@ import { appPageToDbWrites } from "@/lib/supabase/adapters";
 import { DEFAULT_SECTION_LABELS } from "@/constants/defaults";
 import type { Page } from "@/types";
 
-/** Local alias so the ported cases read identically to the Immer suite. */
+/** Local alias so the cases read like `editor-store.test.ts`. */
 const createEditorStore = createYjsEditorStore;
 
 function createTestPage(sectionCount = 3): Page {
@@ -39,7 +37,7 @@ function createTestPage(sectionCount = 3): Page {
   } as Page;
 }
 
-describe("editor-store.yjs (flag ON parity)", () => {
+describe("editor-store.yjs", () => {
   describe("initial state", () => {
     it("has a null page and no blog posts", () => {
       const store = createEditorStore();

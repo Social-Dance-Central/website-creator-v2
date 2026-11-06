@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule.ts",
   "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content (levels, teams with points, artist photos, display flags) and derive day order, grid rows, columns, labels, the initial day and the level/category filtering.",
   "confidence": "verified",
-  "reviewed_hash": "0c107e46b4df",
+  "reviewed_hash": "c4f022214632",
   "symbols": {
     "nonEmpty": {
       "purpose": "Trimmed string, or undefined when missing/blank.",
@@ -51,15 +51,15 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="0c107e46b4df" review_status="verified">
+<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="c4f022214632" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Shared by the public ScheduleSection, Teams, Session list, the app-home scoreboard and the editor's Schedule tab. `scheduleFromContent(content, { teams, mySchedule, timeZone })` is THE production normalizer (2026-11-01, audit ARCH-SCHED-3): it reads the whole content bag (no field-by-field copy — the H3 export_logo bug), applies Teams off (no teams, no session `teamId`) and My schedule off (no bookmarks) once, and carries `timeZone`; `scheduleFromSections` delegates to it; callers memoize on content identity. `toSchedule` is the raw all-features-on form for tests/fixtures — a guard test fails if production code calls it. Exported sites render page JSON raw, so `toSchedule` is the tolerance layer for partial/legacy items (non-array lists read as []). `shownEndGapMinutes` is the one end-gap cap (used by `rowRiseMinutes` and schedule-plan). It also carries schedule-wide Teams & scores settings: `teamGlow` and the optional `competitionLogo` / `competitionLogoAlt` (blank = unset) that AppScoreboard draws under the cards. Artists carry `scale` (stored `size` percent / 100, default 1, clamped to ARTIST_SIZE_MIN–MAX = 50–200) so the renderer can size photos relative to one another.
+Shared by the public ScheduleSection, Teams, Session list, the app-home scoreboard and the editor's Schedule tab. `scheduleFromContent(content, { teams, mySchedule, timeZone })` is THE production normalizer (2026-11-01, audit ARCH-SCHED-3): it reads the whole content bag (no field-by-field copy, so a new content key is never silently dropped), applies Teams off (no teams, no session `teamId`) and My schedule off (no bookmarks) once, and carries `timeZone`; `scheduleFromSections` delegates to it; callers memoize on content identity. `toSchedule` is the raw all-features-on form for tests/fixtures — a guard test fails if production code calls it. Exported sites render page JSON raw, so `toSchedule` is the tolerance layer for partial/legacy items (non-array lists read as []). `shownEndGapMinutes` is the one end-gap cap (used by `rowRiseMinutes` and schedule-plan). It also carries schedule-wide Teams & scores settings: the optional `competitionLogo` / `competitionLogoAlt` (blank = unset) that AppScoreboard draws under the cards. Artists carry `scale` (stored `size` percent / 100, default 1, clamped to ARTIST_SIZE_MIN–MAX = 50–200) so the renderer can size photos relative to one another.
 Levels (`levels`, PublicScheduleLevel: label + optional badge colour) are the original app's "Level"; a session's `levelId` is kept only when that level exists (like teamId). `showFilters` (stored `show_filters`, default true) toggles the public Level/Category filter row; `filterSessions` is the pure filter (unset = All; a session without a level/category only matches All).
-Row grouping: `groupRows` merges exact same-start sessions by default; with `{ staggerMinutes }` (the app grid passes ROW_STAGGER_MAX_MINUTES = 30) a session that starts up to 30 min (inclusive — Bachata Beyond staggers rooms by exactly 30 min) later while every session in the previous row is still running (known `end` after its start) joins that row too, so overlapping workshops in different rooms show as parallel cards; `rowOffsetMinutes` gives the renderer the gap to offset the later card's top and `rowEndGapMinutes` (to the row's latest known end) the gap to pull its bottom up, so both edges of a row reflect the real times. ROW_END_GAP_MAX_MINUTES (60) caps the drawn end gap.
+Row grouping: `groupRows` merges same-start sessions, and (always, ROW_STAGGER_MAX_MINUTES = 30; the exact-start-only mode was poster residue, removed in Wave 8.5) a session that starts up to 30 min (inclusive — Bachata Beyond staggers rooms by exactly 30 min) later while every session in the previous row is still running (known `end` after its start) joins that row too, so overlapping workshops in different rooms show as parallel cards; `rowOffsetMinutes` gives the renderer the gap to offset the later card's top and `rowEndGapMinutes` (to the row's latest known end) the gap to pull its bottom up, so both edges of a row reflect the real times. ROW_END_GAP_MAX_MINUTES (60) caps the drawn end gap.
 Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts before the previous row's latest end (`rowOverlapMinutes` > 0) chains into the previous block; a synchronized row or a clean break starts a new one. Renderers label BLOCKS, not rows: `blockTime` = rowTime for a lone synchronized row, else "first start-latest end"; every row of a block is laid out on `blockColumns` (union of room columns) and a chained row rises into the one above by `rowRiseMinutes` (the time overlap, limited so no room's next card touches the card above; renderers add their start-label band above every card of a chained row, so the label needs no reserve here), so in every room two cards sit exactly their break apart ("continuous, not a jump").
-No `exportLogo` any more (removed 2026-11-06 with the admin Instagram export): the share image always draws the main page logo; a stale stored `export_logo` is ignored.
+The schedule model carries no logo override (the admin Instagram export's `exportLogo` was removed in #674): the visitor share image always draws the main page logo.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -71,7 +71,7 @@ No `exportLogo` any more (removed 2026-11-06 with the admin Instagram export): t
 - [fn] nonEmpty — Trimmed string, or undefined when missing/blank. [verified]
 - [fn] toSchedule (exported) — Normalize a schedule section's stored content with every feature on. [docstring]
 - [fn] scheduleFromContent (exported) — THE way to build a schedule from a Schedule section's stored `content` (any shape — raw exported JSON included). [docstring]
-- [fn] sortMinutes (exported) — Minutes since midnight for `HH:MM`, with pre-06:00 times pushed past midnight. [docstring]
+- [fn] sortMinutes (exported) — Minutes since midnight for `HH:MM`, with pre-06:00 times pushed past midnight (`24:30` reads like `00:30`): the shared `festivalMinutes` rule, the same reading the reminder plan's instants use, so every session shown … [docstring]
 - [fn] endMinutes (exported) — Minutes since midnight of a session's end, in the same frame as its start. [docstring]
 - [fn] sessionsForDay (exported) — One day's sessions in display order (see file header for the rules). [docstring]
 - [fn] filterSessions (exported) — Sessions matching every chosen filter (a session without a level/category only matches "All"). [docstring]
@@ -110,6 +110,7 @@ No `exportLogo` any more (removed 2026-11-06 with the admin Instagram export): t
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/record.ts::isRecord (calls, medium)
 - -> server/shared/session-reminders.ts::festivalDate (calls, medium)
+- -> server/shared/session-reminders.ts::festivalMinutes (calls, medium)
 - -> server/shared/session-reminders.ts::sessionPlaceOf (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> server/shared/record.ts (imports, medium)
@@ -124,6 +125,7 @@ No `exportLogo` any more (removed 2026-11-06 with the admin Instagram export): t
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
 - <- src/components/editor/panels/schedule/ScheduleSessionsGroup.tsx::SessionsGroupBody (calls, medium)
 - <- src/components/editor/panels/sections/content-group.tsx::buildContentGroup (calls, medium)
+- <- src/components/editor/section-editors/SessionListEditor.tsx::SessionListEditor (calls, medium)
 - <- src/components/editor/section-editors/SessionListEditor.tsx::sessionOptionLabel (calls, medium)
 - <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
@@ -160,8 +162,7 @@ No `exportLogo` any more (removed 2026-11-06 with the admin Instagram export): t
 - <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
 - <- src/components/public/sections/schedule/use-schedule-lookups.ts (imports, medium)
-- <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
-- …and 7 more — query the graph parts for the full list
+- …and 8 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -174,14 +175,14 @@ No `exportLogo` any more (removed 2026-11-06 with the admin Instagram export): t
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Pure + export-safe (src/lib/public, auto-collected); its only runtime import is the export-safe @shared/session-reminders.
-- Times before 06:00 sort after midnight (DAY_ROLLOVER_MINUTES); an untimed session inherits the sort key of the session before it, so authored placement is kept.
+- Times before 06:00 sort after midnight (DAY_ROLLOVER_MINUTES); `sortMinutes` IS `festivalMinutes` from @shared/session-reminders (the one time reading: `24:30`-style past-midnight times up to `29:59` read like `00:30`; `30:00` or `10:75` are not times), so every session the grid shows at a time also gets a reminder (ARCH-SCHED-12). An untimed session inherits the sort key of the session before it, so authored placement is kept.
 - A session whose roomId is unknown/missing resolves to ALL_ROOMS (spans every column) instead of disappearing.
-- groupRows never puts two cards in one room column and never shares a row with an all-rooms session; a staggered merge (opt-in) requires offset in (0, staggerMinutes] AND a known end on every row session that is after the new start — an open-ended session never gets a staggered neighbour. Only the LAST row is considered (consecutive grouping).
+- groupRows never puts two cards in one room column and never shares a row with an all-rooms session; a staggered merge requires offset in (0, ROW_STAGGER_MAX_MINUTES] AND a known end on every row session that is after the new start — an open-ended session never gets a staggered neighbour. Only the LAST row is considered (consecutive grouping).
 - initialDayId compares LOCAL dates (localIsoDate), not UTC.
 - Teams: `teams` normalize with fullName falling back to name; a session's teamId is kept only when that team exists.
 - scheduleFromSections picks the FIRST schedule section by sort_order — the page's single festival data source for the Teams and Session list sections.
 - toSessionListItems drops unknown kinds.
-- Generic, event-agnostic model. Teams are an optional layer on top of the schedule (empty `teams` = feature off). `team_glow` (default false) opts into halos and pulsing emblems.
+- Generic, event-agnostic model. Teams are an optional layer on top of the schedule (empty `teams` = feature off). Team glow (halos, pulsing emblems) is always on in the renderers; the "Team glow effects" switch was removed in #675.
 - groupBlocks only chains STAGGERED rows: a synchronized row always starts a block, even when it overlaps the previous one (owner: "until the next time all workshops start together").
 - "Today" (initialDayId) is the festival's date in `app_timezone` when the page passes a valid zone (zonedIsoDate), else the visitor's local date; DAY_ROLLOVER_MINUTES comes from @shared/session-reminders so reminder dates and grid order agree.
 <!-- SEMANTIC:END invariants -->
@@ -210,6 +211,7 @@ No `exportLogo` any more (removed 2026-11-06 with the admin Instagram export): t
 - src/hooks/public/__tests__/use-live-scores.test.ts
 - src/lib/editor/__tests__/schedule-editing.test.ts
 - src/lib/public/__tests__/reminder-plan.parity.test.ts
+- src/lib/public/__tests__/schedule-item-id-backfill.test.ts
 - src/lib/public/__tests__/schedule-plan.test.ts
 - src/lib/public/__tests__/schedule-share-image.test.ts
 - src/lib/public/__tests__/schedule.test.ts

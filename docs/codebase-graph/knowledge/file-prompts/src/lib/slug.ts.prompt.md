@@ -36,7 +36,7 @@
 - [fn] isNewOnlyReservedSlug (exported) — True for a slug a page may keep but not newly claim (see {@link NEW_ONLY_RESERVED_SLUGS}). [docstring]
 - [fn] normalizePageSlug (exported) — Best-effort conversion of free text into a valid slug: strips accents, lowercases, turns every run of non-alphanumerics into a single hyphen and trims hyphens. [docstring]
 - [fn] normalizePageSlugWhileTyping (exported) — `normalizePageSlug` for a slug that is still being typed: the same folding (accents stripped so "café" is "cafe", separators collapsed, no leading hyphen) but a single trailing hyphen is kept, so the user can type "my… [docstring]
-- [fn] slugifyAscii (exported) — ASCII, file-name-safe slug for generated downloads (schedule PNGs/posters): `normalizePageSlug` (accents stripped, so "Café" is "cafe"), or `fallback` when nothing usable is left. [docstring]
+- [fn] slugifyAscii (exported) — ASCII, file-name-safe slug for generated downloads (the visitor's schedule share PNG, the wristband print files): `normalizePageSlug` (accents stripped, so "Café" is "cafe"), or `fallback` when nothing usable is left. [docstring]
 - [fn] getPageSlugError (exported) — Validation message for a slug, or null when it is acceptable. [docstring]
 - [fn] getPageSlugWarning (exported) — Non-blocking warning for a page that keeps a new-only reserved slug it already had (it still saves, but cannot be reached). [docstring]
 - [fn] getPageSlugHint (exported) — Non-blocking nudge shown when a page has no URL yet. [docstring]

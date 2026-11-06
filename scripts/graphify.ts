@@ -21,12 +21,17 @@
  *          stale/unreviewed files keep their status)
  *
  * Freshness hashes are taken over the *normalised* source (comments/formatting
- * stripped); test files are untracked (no reviewed_hash, never stale).
+ * stripped); test files are untracked (no reviewed_hash, never stale). Because the
+ * hash cannot see wording, every run also scans prompts, README/AGENTS and source
+ * comments for the names of removed features (scripts/graphlib/removed-vocabulary.ts):
+ * a warning on build, an error under --check.
  */
 import { runStructural } from "./graphlib/structural.ts";
 import { KNOWLEDGE_DIR_REL } from "./graphlib/prompts.ts";
 import { scanKnowledge } from "./graphlib/scan.ts";
 import { buildKnowledge } from "./graphlib/knowledge-emit.ts";
+import { ROOT } from "./graphlib/structural.ts";
+import { formatRemovedVocabularyHit, scanRemovedVocabulary } from "./graphlib/removed-vocabulary.ts";
 
 function main() {
   const args = process.argv.slice(2);
@@ -72,8 +77,15 @@ function main() {
   if (check) {
     for (const file of differences) process.stderr.write(`STALE ARTIFACT: ${file}\n`);
   }
+  const removed = scanRemovedVocabulary(ROOT);
+  for (const hit of removed) {
+    process.stderr.write(`${check ? "REMOVED VOCABULARY" : "warn: removed vocabulary"}: ${formatRemovedVocabularyHit(hit)}\n`);
+  }
 
-  if (outcome.errors.length > 0 || (check && (outcome.ratchetViolations.length > 0 || differences.length > 0))) {
+  if (
+    outcome.errors.length > 0 ||
+    (check && (outcome.ratchetViolations.length > 0 || differences.length > 0 || removed.length > 0))
+  ) {
     process.exitCode = 1;
   }
 }

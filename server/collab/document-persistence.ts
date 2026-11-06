@@ -26,6 +26,7 @@ import * as Y from "yjs";
 
 import { abortable, DATA_PLANE_TIMEOUT_MS, type AbortableQuery } from "../shared/deadline.js";
 import { rpcResponseToAppPage, type RpcFullPage } from "../shared/page-adapter.js";
+import { isUuid } from "../shared/uuid.js";
 import {
   COLLAB_YDOC_SCHEMA_VERSION,
   normalizePageForYDoc,
@@ -49,9 +50,8 @@ async function executeRpc<T>(
  * that gate — keep them safe in isolation (defense-in-depth; PostgREST
  * parameterization already prevents injection).
  */
-const PAGE_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function assertValidPageId(pageId: string): void {
-  if (!PAGE_ID_RE.test(pageId)) {
+  if (!isUuid(pageId)) {
     throw new Error("Invalid pageId: expected a UUID");
   }
 }

@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/__tests__/page-route-sql-parity.test.ts",
-  "purpose": "Assert the page-route rules in src/lib/slug.ts (slug regex, reserved list, depth cap, empty slug allowed) appear verbatim in the newest migration defining validate_page_navigation.",
+  "purpose": "Assert the page-route rules in src/lib/slug.ts (slug regex, reserved list, depth cap, empty slug allowed) appear verbatim in the newest migration defining validate_page_navigation, and that reminder-plan.ts's PAGE_SLUG_RE copy equals PAGE_SLUG_PATTERN.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

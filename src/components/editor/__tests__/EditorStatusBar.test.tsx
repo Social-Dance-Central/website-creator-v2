@@ -38,9 +38,11 @@ describe("EditorStatusBar", () => {
       expect(screen.getByText("Offline — reconnecting")).toBeInTheDocument();
     });
 
-    it("is a polite live region", () => {
-      render(<EditorStatusBar syncStatus="synced" />);
-      expect(screen.getByRole("status")).toHaveAttribute("aria-live", "polite");
+    it("is not a second live region (the toolbar's indicator announces sync changes once)", () => {
+      const { container } = render(<EditorStatusBar syncStatus="synced" pendingChanges={1} />);
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+      expect(container.querySelector("[aria-live]")).toBeNull();
+      expect(container.querySelector("[data-editor-sync-strip]")).toHaveTextContent("Saving…");
     });
 
     it("never shows a dirty/unsaved count", () => {
@@ -50,11 +52,17 @@ describe("EditorStatusBar", () => {
   });
 
   describe("keyboard shortcuts", () => {
-    it("renders the shortcut labels + badges", () => {
+    it("renders the undo/redo labels + badges", () => {
       render(<EditorStatusBar syncStatus="synced" />);
-      expect(screen.getByText("Save")).toBeInTheDocument();
+      expect(screen.getByText("Undo")).toBeInTheDocument();
       expect(screen.getByText("Redo")).toBeInTheDocument();
-      expect(document.querySelectorAll("kbd").length).toBeGreaterThanOrEqual(3);
+      expect([...document.querySelectorAll("kbd")].map((k) => k.textContent)).toEqual(["⌘Z", "⌘⇧Z"]);
+    });
+
+    it("does not advertise ⌘S: explicit save is retired and the key does nothing", () => {
+      render(<EditorStatusBar syncStatus="synced" />);
+      expect(screen.queryByText("Save")).not.toBeInTheDocument();
+      expect(screen.queryByText("⌘S")).not.toBeInTheDocument();
     });
   });
 });

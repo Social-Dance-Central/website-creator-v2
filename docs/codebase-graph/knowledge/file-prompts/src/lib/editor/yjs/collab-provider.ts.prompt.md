@@ -27,7 +27,7 @@
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-A THIN, pure wrapper around @hocuspocus/provider's HocuspocusProvider: it holds NO editor-store knowledge, so it's unit-testable with the provider module mocked (no running websocket server required). The store-facing lifecycle (status slice, connect/disconnect, page switching) lives in the Y.Doc store (src/store/editor-store.yjs.ts), which owns the doc this binds to. FLAG-OFF NOTE: nothing on the default (Immer) editor path imports this module, so the @hocuspocus/provider dependency never reaches a default build.
+A THIN, pure wrapper around @hocuspocus/provider's HocuspocusProvider: it holds NO editor-store knowledge, so it's unit-testable with the provider module mocked (no running websocket server required). The store-facing lifecycle (status slice, connect/disconnect, page switching) lives in the Y.Doc store (src/store/editor-store.yjs.ts), which owns the doc this binds to. The only runtime importer of this module is the Y.Doc store (editor-store.shared.ts takes just the CollabToken type); it resolves the endpoint through the dependency-free collab-url.ts, which the publish hook also uses without importing this file.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

@@ -27,7 +27,7 @@
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-This is the reverse of C3a hydration (document-persistence.ts's loadOrHydrateYDoc seeds the Y.Doc from normalized data on first open; this module keeps the normalized data current FROM the Y.Doc). SINGLE SOURCE: the doc -> payload serialization + guards are single-sourced in @shared/save-full-page-payload (buildSaveFullPagePayload) — the EXACT same function the editor client's savePage uses — so this projection can never fork the client's serialization, enum/quarantine hold-outs, or deletion diff.
+This is the reverse of C3a hydration (document-persistence.ts's loadOrHydrateYDoc seeds the Y.Doc from normalized data on first open; this module keeps the normalized data current FROM the Y.Doc). SINGLE SOURCE: the doc -> payload serialization + guards live in @shared/save-full-page-payload (buildSaveFullPagePayload / appPageToDbWrites), which the client adapter (src/lib/supabase/adapters.ts) wraps only for tests (parity/round-trip suites), so serialization, enum/quarantine hold-outs and the deletion diff have exactly one implementation. This projection is the only runtime writer of the normalized rows: the editor has no save call of its own (removed in #673).
 Both baseline and save RPCs share one abort signal supplied by the collab operation deadline (or a 30s standalone `DATA_PLANE_TIMEOUT_MS` default — long enough for a large page's normalized projection to finish upserting many sections), so a timed-out projection cannot later commit outside the page serializer.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
@@ -74,7 +74,7 @@ Both baseline and save RPCs share one abort signal supplied by the collab operat
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- AUTHORITY MODEL: the Y.Doc is authoritative, so the write uses `save_full_page_service` with NO `p_expected_version` optimistic lock (last-projection-wins) — unlike the client's `save_full_page_v2`. It skips the per-call edit check (the collab connection was already authorized at onAuthenticate) but is otherwise byte-identical: tombstone-only deletions (only ids in p_deletions are removed) and the md5 no-op short-circuit.
+- AUTHORITY MODEL: the Y.Doc is authoritative, so the write uses `save_full_page_service` with NO `p_expected_version` optimistic lock (last-projection-wins) — there is no client-side save RPC any more (removed in #673). It skips the per-call edit check (the collab connection was already authorized at onAuthenticate) but is otherwise byte-identical: tombstone-only deletions (only ids in p_deletions are removed) and the md5 no-op short-circuit.
 - The deletion BASELINE is the CURRENT normalized state (read fresh via `get_full_page_service` each call), not a cached snapshot — "baseline sections not in the doc" is the deletion diff, so it must reflect what's live in the tables right now.
 - A-21: if `payload.liveSectionCount > 0 && payload.serializedSectionCount === 0`, ABORT (`status: "aborted", reason: "empty-sections"`) rather than write — never let a projection wipe every section row.
 - NEVER throws for an expected DB failure (get_full_page_service error, save_full_page_service error) — always returns a `ProjectionResult` so callers (onStoreDocument's best-effort catch, the C4b flush's synchronous await) can act on the outcome without a try/catch of their own for the expected cases.
@@ -86,7 +86,7 @@ Both baseline and save RPCs share one abort signal supplied by the collab operat
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Do not add a `p_expected_version` here — that would reintroduce optimistic-lock conflicts against a process that has no concept of "the client's last-seen version" (the Y.Doc, not a versioned snapshot, is authoritative).
-- Keep using `buildSaveFullPagePayload`/`appPageToDbWrites` from `@shared/save-full-page-payload`, never a local reimplementation — that's the whole point of C4a (client save and server projection can never fork).
+- Keep using `buildSaveFullPagePayload`/`appPageToDbWrites` from `@shared/save-full-page-payload`, never a local reimplementation — that's the whole point of C4a (the shared builder and the tests that pin it must never fork from this projection).
 - `enumHeldOutSections` are logged (`log.warn`) per section but MUST still be excluded from `p_sections`/deletions by the shared builder — do not add a second enum-safety check here that could disagree with the shared one.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>

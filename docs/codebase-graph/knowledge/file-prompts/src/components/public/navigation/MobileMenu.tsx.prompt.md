@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/MobileMenu.tsx",
   "purpose": "Renders the collapsible mobile navigation drawer with accordion sub-menus, scroll-anchor links, and preview-mode intercept support.",
   "confidence": "verified",
-  "reviewed_hash": "174964f5ce6e",
+  "reviewed_hash": "9c1145012e1b",
   "symbols": {
     "MobileMenu": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/MobileMenu.tsx" language="tsx" blast_radius="medium" current_hash="174964f5ce6e" review_status="verified">
+<file_context path="src/components/public/navigation/MobileMenu.tsx" language="tsx" blast_radius="medium" current_hash="9c1145012e1b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,12 +35,16 @@ Handles three NavItem link types: "scroll" (hash anchor `/#section-{target}`), "
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/colors.ts::withAlpha (calls, medium)
 - -> src/lib/public/section-navigation.ts::sectionHref (calls, medium)
+- -> src/lib/public/ui-strings.ts::tf (calls, medium)
 - -> src/components/public/navigation/navigation-types.ts (imports, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/section-navigation.ts (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -55,7 +59,7 @@ Handles three NavItem link types: "scroll" (hash anchor `/#section-{target}`), "
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -80,6 +84,7 @@ Handles three NavItem link types: "scroll" (hash anchor `/#section-{target}`), "
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/site-chrome-i18n.test.tsx
 - src/components/public/navigation/__tests__/MobileMenu.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

@@ -35,8 +35,9 @@ function NavigationGuard({ store }: { store: EditorStoreApi }) {
 /**
  * Guard navigation away from unsynced collab edits, and keep a degraded load visible
  * with the untouched draft downloadable. A degraded load surfaces a PASSIVE,
- * non-blocking advisory (D4) — the quarantined sections stay editable/saveable,
- * they're just shown read-only and preserved as-is on save.
+ * non-blocking advisory (D4) — the rest of the page stays editable; quarantined
+ * sections are shown read-only and the collab projection never rewrites or deletes
+ * their stored rows.
  */
 export function SaveRecovery({ store }: { store: EditorStoreApi }) {
   const { t } = useTranslation("editor");
@@ -44,7 +45,7 @@ export function SaveRecovery({ store }: { store: EditorStoreApi }) {
   const quarantinedCount = useStore(store, state => state.loadDiagnostics?.quarantinedSectionIds.length ?? 0);
   // TODO(i18n): plural — "section"/"sections" word choice isn't localized
   const message = quarantinedCount > 0
-    ? t("{{count}} {{noun}} couldn't be fully loaded; shown read-only and preserved as-is when you save.", {
+    ? t("{{count}} {{noun}} couldn't be fully loaded; shown read-only and kept unchanged.", {
         count: quarantinedCount,
         noun: quarantinedCount === 1 ? t("section") : t("sections"),
       })

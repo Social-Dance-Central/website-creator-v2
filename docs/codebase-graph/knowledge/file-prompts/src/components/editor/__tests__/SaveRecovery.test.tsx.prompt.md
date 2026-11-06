@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/editor/__tests__/SaveRecovery.test.tsx",
-  "purpose": "Verify NavigationGuard prompts on unsaved-change navigation in non-collab mode using saveStatus, and in collab mode is instead driven by the precise collab signal (pendingChanges/saveHealth) rather than the coarse saveStatus that stays \"dirty\" throughout active collab editing.",
+  "purpose": "Verify SaveRecovery: the navigation guard prompts on a route change only when the collab signal says edits are unsynced (pendingChanges or saveHealth error), ignores same-route navigation, and the degraded-load advisory (quarantined sections) shows Download draft / Reload actions.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],
@@ -24,6 +24,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Uses a real `createEditorStore` inside a memory router with `window.confirm` spied. Guard cases: no prompt when collab is clean, prompt on pending changes, prompt on saveHealth error, no prompt for a same-route navigation. Advisory cases: nothing on a clean load, passive alert with actions when sections were quarantined, singular noun for one section.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

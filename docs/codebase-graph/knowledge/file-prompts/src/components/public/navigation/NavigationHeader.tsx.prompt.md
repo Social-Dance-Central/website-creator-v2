@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/NavigationHeader.tsx",
   "purpose": "Render the sticky navigation bar with logo, desktop/mobile nav tree, scroll-progress bar, and optional language switcher, handling both preview-iframe and published-site scroll contexts.",
   "confidence": "verified",
-  "reviewed_hash": "ce2b5b0d0d89",
+  "reviewed_hash": "868646a8dfc6",
   "symbols": {
     "NavigationHeader": {
       "purpose": "Sticky nav component that builds a NavItem tree from sections via useMemo(buildNavItems), tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" blast_radius="medium" current_hash="ce2b5b0d0d89" review_status="verified">
+<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" blast_radius="medium" current_hash="868646a8dfc6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,6 +44,7 @@ navItems is built via useMemo from the pure `buildNavItems` (./build-nav-items.t
 - -> src/components/public/navigation/LanguageSwitcher.tsx::LanguageSwitcher (calls, medium)
 - -> src/components/public/navigation/MobileMenu.tsx::MobileMenu (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx::usePreviewDocument (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/public/SiteNavigateContext.tsx::useSiteNavigate (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
@@ -54,11 +55,13 @@ navItems is built via useMemo from the pure `buildNavItems` (./build-nav-items.t
 - -> src/lib/public/image-cdn.ts::imgVariantRecoveryRef (calls, medium)
 - -> src/lib/public/section-navigation.ts::goToSection (calls, medium)
 - -> src/lib/public/section-navigation.ts::sectionHref (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/components/public/navigation/build-nav-items.ts (imports, medium)
 - -> src/components/public/navigation/LanguageSwitcher.tsx (imports, medium)
 - -> src/components/public/navigation/MobileMenu.tsx (imports, medium)
 - -> src/components/public/navigation/navigation-types.ts (imports, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/SiteNavigateContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
@@ -66,6 +69,7 @@ navItems is built via useMemo from the pure `buildNavItems` (./build-nav-items.t
 - -> src/lib/public/image-cdn.ts (imports, medium)
 - -> src/lib/public/navbar-config.ts (imports, medium)
 - -> src/lib/public/section-navigation.ts (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -85,6 +89,7 @@ navItems is built via useMemo from the pure `buildNavItems` (./build-nav-items.t
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/components/public/PreviewDocumentContext.tsx (medium)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 - shares_data_with -> src/components/public/SiteNavigateContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
@@ -114,6 +119,7 @@ navItems is built via useMemo from the pure `buildNavItems` (./build-nav-items.t
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/site-chrome-i18n.test.tsx
 - src/components/public/navigation/__tests__/MobileMenu.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.coverage.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.draft-page.test.tsx

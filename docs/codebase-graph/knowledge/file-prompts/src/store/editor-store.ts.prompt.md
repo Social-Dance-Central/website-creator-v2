@@ -18,6 +18,7 @@
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+The import path every editor consumer uses (`@/store/editor-store`, `@/store`): it re-exports the shared store types and names the Y.Doc-backed factory `createEditorStore`. `src/pages/Edit.tsx` creates one store per route mount.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -49,19 +50,19 @@
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - global: zustand:editorStore
-- shares_data_with <- src/hooks/editor/use-editor-publish.ts (high) — Reads the current immutable Page before saving and again before exporting; uses the caller’s snapshot-safe save operation.
+- shares_data_with <- src/hooks/editor/use-editor-publish.ts (high) — Reads the current Page and the .collab slice: waits until the doc is fully synced, re-checks that the same page is still loaded after the flush, then exports.
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-This file holds no logic. `createEditorStore` IS `createYjsEditorStore` (the Y.Doc-backed store is the only editor store since the `VITE_YJS_EDITOR` flag and the Immer + Zundo store were removed); the types come from `editor-store.shared.ts`, which both store modules and the collab predicates import so there is no cycle. Behavioural invariants (`updatePage` recipe form, dense sort_order re-indexing, `replacePage` as a tracked edit) are documented on `editor-store.yjs.ts`.
+This file holds no logic. `createEditorStore` IS `createYjsEditorStore`: the Y.Doc-backed store is the only editor store (the build flag and the old local store were removed in #668). The types come from `editor-store.shared.ts`, which this module and the Y.Doc store module both import so there is no cycle. Behavioural invariants (`updatePage` recipe form, dense sort_order re-indexing, `replacePage` as a tracked edit) are documented on `editor-store.yjs.ts`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Do not re-add a second implementation behind this name: `EditorStoreApi` requires the `.collab` slice, so consumers read `store.collab` directly and there is no `isCollabEditor`/`getCollabStore` branch. Tests use `createEditorStore` with a mocked `@hocuspocus/provider`; the old collab-less `createLocalEditorStore` helper is gone.
+Do not re-add a second implementation behind this name: `EditorStoreApi` requires the `.collab` slice, so consumers read `store.collab` directly, with no collab/non-collab branch (the old gate helpers and the collab-less test store were removed in #668). Tests use `createEditorStore` with a mocked `@hocuspocus/provider`.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

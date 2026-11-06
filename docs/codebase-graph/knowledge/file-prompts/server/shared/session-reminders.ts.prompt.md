@@ -6,7 +6,7 @@
   "path": "server/shared/session-reminders.ts",
   "purpose": "Shares bookmark-reminder rules: 10-minute lead, 06:00 rollover, bookmark keys and Intl-only IANA time-zone math (DST gap → forward, overlap → earlier).",
   "confidence": "docstring",
-  "reviewed_hash": "6f9c57f4818d",
+  "reviewed_hash": "d78effdba5ae",
   "symbols": {
     "formatterFor": {
       "purpose": "Cached en-US Intl.DateTimeFormat (h23, Y-M-D h:m:s) for one time zone; throws RangeError for an unknown zone.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/session-reminders.ts" language="ts" blast_radius="high" current_hash="6f9c57f4818d" review_status="verified">
+<file_context path="server/shared/session-reminders.ts" language="ts" blast_radius="high" current_hash="d78effdba5ae" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,7 +55,8 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 - [fn] zonedIsoDate (exported) — The calendar date (`YYYY-MM-DD`) at `instant` in `timeZone`. [docstring]
 - [fn] zonedTimeToInstant (exported) — The instant (epoch ms) of local `date` (`YYYY-MM-DD`) at `time` (`HH:MM`) in `timeZone`, or null for a malformed date/time or an unknown zone. [docstring]
 - [fn] addDays (exported) — `date` (`YYYY-MM-DD`) plus `days` calendar days. [docstring]
-- [fn] sessionStartInstant (exported) — When a session on festival day `dayDate` starting at `start` (`HH:MM`) begins, as an instant: a start before {@link DAY_ROLLOVER_MINUTES} belongs to that festival night, i.e. [docstring]
+- [fn] festivalMinutes (exported) — THE reading of a schedule clock time (`HH:MM`) on its festival day, in minutes since that day's midnight: a start before {@link DAY_ROLLOVER_MINUTES} belongs to the same festival night, so it counts on past midnight (… [docstring]
+- [fn] sessionStartInstant (exported) — When a session on festival day `dayDate` starting at `start` (`HH:MM`, read by {@link festivalMinutes}) begins, as an instant: a start before {@link DAY_ROLLOVER_MINUTES}, or one written past midnight (`24:30`), belon… [docstring]
 - [fn] festivalDate (exported) — The festival date (`YYYY-MM-DD`) at `instant` — what "today" means for a schedule: wall-clock times before {@link DAY_ROLLOVER_MINUTES} still belong to the previous festival night, so 00:30 on Saturday is Friday's night. [docstring]
 <!-- AUTO:END owns -->
 </owns>
@@ -70,6 +71,7 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/shared/page-normalization.ts::stableItemIds (calls, medium)
 - <- server/shared/reminder-plan.ts::buildReminderPlan (calls, medium)
 - <- server/shared/reminder-plan.ts::remindersEnabled (calls, medium)
 - <- src/components/editor/panels/settings/TimeZoneField.tsx::TimeZoneField (calls, medium)
@@ -78,6 +80,8 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 - <- src/lib/public/bookmark-sync.ts::collectLocalBookmarkKeys (calls, medium)
 - <- src/lib/public/schedule.ts::initialDayId (calls, medium)
 - <- src/lib/public/schedule.ts::sessionPlace (calls, medium)
+- <- src/lib/public/schedule.ts::sortMinutes (calls, medium)
+- <- server/shared/page-normalization.ts (imports, medium)
 - <- server/shared/reminder-plan.ts (imports, medium)
 - <- src/components/editor/panels/settings/TimeZoneField.tsx (imports, medium)
 - <- src/components/public/sections/CountdownSection.tsx (imports, medium)
@@ -99,7 +103,7 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 <!-- SEMANTIC:BEGIN invariants -->
 - `zonedTimeToInstant` resolves DST like Temporal "compatible": a wall time in the spring-forward gap uses the pre-transition offset (02:30 → 03:30); a wall time in the fall-back overlap takes the EARLIER instant. Candidates are the offsets 12 h either side of the wall time.
 - `BOOKMARK_KEY_RE` must stay byte-identical to the 0007 CHECK and to `REMINDER_KEY_RE` in templates/server/reminders.mjs (session-reminders.test.ts parity test).
-- `DAY_ROLLOVER_MINUTES` is imported by src/lib/public/schedule.ts (`sortMinutes`), so the grid order and reminder dates agree.
+- `festivalMinutes` is THE schedule time reading: `sortMinutes` in src/lib/public/schedule.ts returns it and `sessionStartInstant` converts it (≥ 1440 → next calendar day, clock = minutes mod 1440), so the grid order and the reminder instants agree, `24:30`-style times included (ARCH-SCHED-12). `zonedTimeToInstant` itself stays strict (hour 0-23; the Countdown section uses it).
 - `remindersReady` takes the plugin states structurally (no import of app-plugins) so the client and the export share one gate.
 - No imports, no Node globals: the file is copied into every exported site.
 <!-- SEMANTIC:END invariants -->

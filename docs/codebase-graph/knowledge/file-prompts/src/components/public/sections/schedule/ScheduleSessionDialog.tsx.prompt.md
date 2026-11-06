@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleSessionDialog.tsx",
   "purpose": "The Schedule section's session popup: artists' whole photos (or team emblem) over the category/team backdrop, eyebrow, title, artists, time, place, level badge, rich-text description and the add/remove my-schedule button; portalled into the page's themed root. Renders nothing without a session. Export-safe.",
   "confidence": "verified",
-  "reviewed_hash": "afc626568ff0",
+  "reviewed_hash": "b74773c3bf61",
   "symbols": {
     "SessionDialog": {
       "purpose": "Session popup for one session; portals into the themed root so it inherits theme variables.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleSessionDialog.tsx" language="tsx" blast_radius="medium" current_hash="afc626568ff0" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleSessionDialog.tsx" language="tsx" blast_radius="medium" current_hash="b74773c3bf61" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -84,6 +84,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The add/remove button reads at 16 px (`text-base`). Unbookmarked = the primary call to action (default fill). Bookmarked ("Remove from my schedule", `data-bookmarked`) = a ghost button outlined in the dialog's own `text-foreground` (`border-current`, transparent fill), never the theme's secondary fill: `--secondary` can be as pale as the card while `--secondary-foreground` is the white button text, which made the label unreadable. App toggles never show "on" as a primary fill.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

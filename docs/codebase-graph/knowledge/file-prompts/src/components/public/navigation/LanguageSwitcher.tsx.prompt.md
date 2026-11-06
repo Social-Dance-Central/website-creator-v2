@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/LanguageSwitcher.tsx",
   "purpose": "Render a multi-style language switcher UI (dropdown, flags-only, compact, full-names) that calls a parent-supplied callback on language change.",
   "confidence": "verified",
-  "reviewed_hash": "34940d219d17",
+  "reviewed_hash": "07d160903233",
   "symbols": {
     "LanguageSwitcher": {
       "purpose": "Render language switcher with four display modes; returns null when enabledLanguages.length <= 1.",
@@ -30,7 +30,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/LanguageSwitcher.tsx" language="tsx" blast_radius="medium" current_hash="34940d219d17" review_status="verified">
+<file_context path="src/components/public/navigation/LanguageSwitcher.tsx" language="tsx" blast_radius="medium" current_hash="07d160903233" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,9 +50,11 @@ Compact mode cycles through enabledLanguages by index on each click (no dropdown
 - -> src/lib/colors.ts::withAlpha (calls, medium)
 - -> src/lib/public/LanguageFlag.tsx::LanguageFlag (calls, medium)
 - -> src/lib/public/languages.ts::getLanguageByCode (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/LanguageFlag.tsx (imports, medium)
 - -> src/lib/public/languages.ts (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -94,6 +96,7 @@ Compact mode cycles through enabledLanguages by index on each click (no dropdown
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/site-chrome-i18n.test.tsx
 - src/components/public/navigation/__tests__/LanguageSwitcher.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

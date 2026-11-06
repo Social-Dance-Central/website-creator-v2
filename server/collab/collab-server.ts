@@ -184,7 +184,17 @@ export interface CollabRateLimiters {
   socketMessages: CollabRateLimiter;
 }
 
-/** In-memory fixed-window limiter; the collab deployment is intentionally single-replica. */
+/**
+ * In-memory fixed-window limiter; the collab deployment is intentionally single-replica.
+ *
+ * Bounded without ever refusing a caller for being NEW (same policy as the exported
+ * server's `makeWindowLimiter` in core.mjs): every bucket has the same window, so Map
+ * insertion order is also expiry order. Expired buckets are swept off the front on each
+ * call and, when `maxKeys` live buckets are tracked, the OLDEST one is evicted to admit
+ * the new key. Flooding the table with fake keys (a routed /48 gives 65,536 /64 keys) can
+ * only make old counters start over; it cannot lock new editors out of `/session` and
+ * `/flush`, which this limiter guards before auth (SEC-PUB-4).
+ */
 export function createFixedWindowRateLimiter(options: {
   max: number;
   windowMs?: number;
@@ -198,24 +208,15 @@ export function createFixedWindowRateLimiter(options: {
   return {
     consume(key): RateLimitDecision {
       const checkedAt = now();
-      let entry = entries.get(key);
-      if (entry && entry.resetsAt <= checkedAt) {
-        entries.delete(key);
-        entry = undefined;
+      for (const [candidate, value] of entries) {
+        if (value.resetsAt > checkedAt) break;
+        entries.delete(candidate);
       }
+      let entry = entries.get(key);
       if (!entry) {
         if (entries.size >= maxKeys) {
-          // Reclaim only EXPIRED buckets. Evicting a still-in-window bucket to
-          // admit a new key would hand the evicted key a fresh quota, softening
-          // the limiter under a >maxKeys-distinct-key flood (audit L2). If every
-          // bucket is live, REJECT the new key instead — the memory bound holds
-          // and no in-window bucket is reset.
-          for (const [candidate, value] of entries) {
-            if (value.resetsAt <= checkedAt) entries.delete(candidate);
-          }
-          if (entries.size >= maxKeys) {
-            return { allowed: false, retryAfterSeconds: Math.max(1, Math.ceil(windowMs / 1_000)) };
-          }
+          const oldest = entries.keys().next();
+          if (!oldest.done) entries.delete(oldest.value);
         }
         entry = { count: 0, resetsAt: checkedAt + windowMs };
         entries.set(key, entry);

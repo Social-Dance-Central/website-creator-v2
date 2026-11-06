@@ -22,6 +22,9 @@ export default {
     "src/components/editor/**/*.{ts,tsx}",
     "src/hooks/editor/**/*.{ts,tsx}",
     "src/lib/editor/**/*.{ts,tsx}",
+    // The editor route itself (its toasts, loading and error screens). Only this
+    // page: the other src/pages are public pages or dev harnesses.
+    "src/pages/Edit.tsx",
     // Registry of keys used only via dynamic t(variable) calls (see the file).
     "src/i18n/dynamic-keys.ts",
     "!src/**/*.test.{ts,tsx}",

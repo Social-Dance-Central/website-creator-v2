@@ -15,10 +15,12 @@
  * published app's client, which goes live with a backend / push key only when it
  * passes here too (one rule everywhere).
  *
- * Browser-safe on purpose (no Node globals, no imports): it is on the eslint
- * allow-list of `@shared/*` modules the client may import. The app-project schema
- * lives in `supabase-app/` (NOT supabase/migrations, which apply to the editor DB).
+ * Browser-safe on purpose (no Node globals; its only import is the shared base64url
+ * codec): it is on the eslint allow-list of `@shared/*` modules the client may import.
+ * The app-project schema lives in `supabase-app/` (NOT supabase/migrations, which
+ * apply to the editor DB).
  */
+import { base64UrlToBytes } from "./base64url.js";
 
 /** `app_schema_version` the editor expects the festival project to be at (supabase-app/migrations). */
 export const EXPECTED_APP_SCHEMA_VERSION = 13;
@@ -134,20 +136,6 @@ export function classifySupabaseKey(raw: string): SupabaseKeyKind {
  */
 export function isPublicAnonKey(raw: string): boolean {
   return raw.trim().length <= 2048 && classifySupabaseKey(raw) === "publishable";
-}
-
-const BASE64URL = /^[A-Za-z0-9_-]+$/;
-
-/** Decode unpadded base64url to bytes (browser + Node: atob is global in both). */
-export function base64UrlToBytes(value: string): Uint8Array | null {
-  if (!BASE64URL.test(value)) return null;
-  try {
-    const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
-    const binary = atob(base64 + "=".repeat((4 - (base64.length % 4)) % 4));
-    return Uint8Array.from(binary, (c) => c.charCodeAt(0));
-  } catch {
-    return null;
-  }
 }
 
 /**

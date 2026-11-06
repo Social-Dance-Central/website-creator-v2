@@ -1,4 +1,5 @@
-# Keeps the SHA-pinned GitHub Actions in .github/workflows/ci.yml current. Actions only:
+# Keeps the SHA-pinned GitHub Actions in .github/workflows/ci.yml and the Docker base image
+# current. No npm entry:
 # npm dependencies are pinned exactly on purpose (AGENTS.md, "Dependencies are pinned exactly")
 # and are bumped by hand with the lockfile and the size budgets in view.
 version: 2
@@ -10,5 +11,23 @@ updates:
     open-pull-requests-limit: 3
     commit-message:
       prefix: "ci"
+    labels:
+      - dependencies
+  # The Node base image of the editor's Dockerfile (tag-pinned, e.g. node:24.21.0-bookworm-slim).
+  # The exported site's Dockerfile is a template string (EXPORT_DOCKERFILE in
+  # server/worker/templates/scaffold.ts) Dependabot cannot see: docker-base-image.parity.test.ts
+  # (PR drift guards) fails the bump PR until the template names the same image.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    # Stay on the Node major that CI, `engines` and the export run (a major move is a
+    # deliberate, hand-made change across all of them).
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: "build"
     labels:
       - dependencies

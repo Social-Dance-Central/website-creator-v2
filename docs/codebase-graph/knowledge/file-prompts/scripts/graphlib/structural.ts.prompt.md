@@ -141,6 +141,7 @@ Extracted from the original scripts/graphify.ts and shared with the knowledge ph
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - scripts/graphlib/__tests__/knowledge-compile.test.ts
+- scripts/graphlib/__tests__/removed-vocabulary.test.ts
 - scripts/graphlib/__tests__/scan.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

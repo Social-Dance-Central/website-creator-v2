@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/public/__tests__/wristband-id.sql-parity.test.ts",
-  "purpose": "Parity guard: the wristband id regex in the app migrations, setup.sql and the exported server template must equal WRISTBAND_ID_PATTERN and the alphabet.",
+  "purpose": "Parity guard: the wristband id regex in the app migrations, setup.sql and the exported server template must equal WRISTBAND_ID_PATTERN and the alphabet; the server.js normalizeWristbandId block, evaluated, agrees with the app module on generated ids, aliases and bad check characters.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

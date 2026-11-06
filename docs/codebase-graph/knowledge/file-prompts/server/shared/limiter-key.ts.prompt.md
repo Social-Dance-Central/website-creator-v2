@@ -51,7 +51,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Mirror contract: the exported server.js carries its own copy (`limiterKey` in server/worker/templates/server/core.mjs, which cannot import this module). server/shared/__tests__/limiter-key.test.ts runs both over the same addresses; change them together.
+- Mirror contract: the exported server.js carries its own copy (`limiterKey` in server/worker/templates/server/core.mjs, which cannot import this module). server/shared/__tests__/limiter-key.parity.test.ts (on the PR drift-guard list) runs both over the same addresses; change them together.
 - Node-only callers today (server/web, server/collab); pure and import-free, so it would also be browser-safe.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
@@ -64,7 +64,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- server/shared/__tests__/limiter-key.test.ts
+- server/shared/__tests__/limiter-key.parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

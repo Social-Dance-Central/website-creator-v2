@@ -10,7 +10,7 @@
  * there the share sheet is the only way out (it offers "Save Image" itself).
  * Opened from the Share button at the top of the Schedule section. Export-safe.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { teamColor } from "@/lib/public/festival-style";
 import { cdnImage } from "@/lib/public/image-cdn";
 import { cn } from "@/lib/utils";
@@ -34,6 +34,74 @@ import {
 
 const NAME_KEY = "schedule-share-name";
 const TEAM_KEY = "schedule-share-team";
+
+interface TeamOption {
+  id: string;
+  label: string;
+  color: string | undefined;
+}
+
+/**
+ * The "Your team" choice: a WAI-ARIA radio group with a roving tabindex (only the
+ * checked option is in the tab order; the arrow keys, Home and End move focus and the
+ * choice together, wrapping), like the day tabs.
+ */
+function ShareTeamPicker({ options, selectedId, onSelect, label }: {
+  options: readonly TeamOption[];
+  selectedId: string;
+  onSelect: (id: string) => void;
+  label: string;
+}) {
+  const radios = useRef(new Map<string, HTMLButtonElement>());
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const index = options.findIndex((o) => o.id === selectedId);
+    const win = e.currentTarget.ownerDocument.defaultView;
+    const rtl = win?.getComputedStyle(e.currentTarget).direction === "rtl";
+    let next: number;
+    if (e.key === "ArrowDown" || e.key === (rtl ? "ArrowLeft" : "ArrowRight")) next = index + 1;
+    else if (e.key === "ArrowUp" || e.key === (rtl ? "ArrowRight" : "ArrowLeft")) next = index - 1;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = options.length - 1;
+    else return;
+    e.preventDefault();
+    const target = options[(next + options.length) % options.length];
+    if (!target) return;
+    onSelect(target.id);
+    radios.current.get(target.id)?.focus();
+  };
+  return (
+    <div role="radiogroup" aria-label={label} onKeyDown={onKeyDown} className="space-y-1.5">
+      <span className="block text-sm font-medium" aria-hidden>{label}</span>
+      <div className="flex flex-wrap gap-2">
+        {options.map((opt) => {
+          const active = opt.id === selectedId;
+          return (
+            <button
+              key={opt.id || "none"}
+              ref={(el) => {
+                if (el) radios.current.set(opt.id, el);
+                else radios.current.delete(opt.id);
+              }}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              tabIndex={active ? 0 : -1}
+              onClick={() => { onSelect(opt.id); }}
+              className={cn(
+                "flex items-center gap-1.5 rounded-full border-2 px-3 py-1 text-sm font-semibold transition-colors",
+                active ? "bg-foreground/10" : "border-current/20 opacity-80 hover:opacity-100",
+              )}
+              style={active && opt.color ? { borderColor: opt.color } : undefined}
+            >
+              {opt.color && <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: opt.color }} aria-hidden />}
+              {opt.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 function readStored(key: string): string {
   return readStorageString(key) ?? "";
@@ -192,31 +260,15 @@ export default function ShareScheduleDialog({
         </label>
 
         {schedule.teams.length > 0 && (
-          <div role="radiogroup" aria-label={t("shareYourTeam", lang)} className="space-y-1.5">
-            <span className="block text-sm font-medium">{t("shareYourTeam", lang)}</span>
-            <div className="flex flex-wrap gap-2">
-              {[{ id: "", label: t("shareNoTeam", lang), color: undefined as string | undefined }, ...schedule.teams.map((t) => ({ id: t.id, label: t.name, color: teamColor(t) }))].map((opt) => {
-                const active = opt.id === (team?.id ?? "");
-                return (
-                  <button
-                    key={opt.id || "none"}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    onClick={() => { setTeamId(opt.id); }}
-                    className={cn(
-                      "flex items-center gap-1.5 rounded-full border-2 px-3 py-1 text-sm font-semibold transition-colors",
-                      active ? "bg-foreground/10" : "border-current/20 opacity-80 hover:opacity-100",
-                    )}
-                    style={active && opt.color ? { borderColor: opt.color } : undefined}
-                  >
-                    {opt.color && <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: opt.color }} aria-hidden />}
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <ShareTeamPicker
+            options={[
+              { id: "", label: t("shareNoTeam", lang), color: undefined },
+              ...schedule.teams.map((t) => ({ id: t.id, label: t.name, color: teamColor(t) })),
+            ]}
+            selectedId={team?.id ?? ""}
+            onSelect={setTeamId}
+            label={t("shareYourTeam", lang)}
+          />
         )}
 
         {image ? (

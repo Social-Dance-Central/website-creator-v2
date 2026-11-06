@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { internalPathSlug, isExternalUrl, normalizeUrl, sameSiteRelativeTarget } from "../url-utils";
+import { internalPathSlug, normalizeUrl, sameSiteRelativeTarget } from "../url-utils";
 
 describe("internalPathSlug", () => {
   it("extracts the slug from an absolute internal path", () => {
@@ -38,10 +38,9 @@ describe("internalPathSlug", () => {
 
   // Guards the contract relied on by ButtonSection/LinksSection/etc.: an
   // internal target normalizes to a leading-slash path while externals do not.
-  it("agrees with normalizeUrl / isExternalUrl", () => {
+  it("agrees with normalizeUrl", () => {
     expect(normalizeUrl("/eventos").startsWith("/")).toBe(true);
-    expect(isExternalUrl("/eventos")).toBe(false);
-    expect(isExternalUrl("https://example.com")).toBe(true);
+    expect(normalizeUrl("https://example.com")).toBe("https://example.com");
   });
 });
 

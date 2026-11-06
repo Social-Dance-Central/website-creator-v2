@@ -71,7 +71,7 @@ Generic: everything shown is entered in the editor. Reads teams/sessions via sch
 - Export-safe, site theme tokens only.
 - With a logo the team name is an sr-only h2 (the logo alt carries it); without one the name is a visible heading in the team colour.
 - Sessions are listed in day then display order (sessionsForTeam).
-- Glow effects (card halo, `.animate-neon-pulse` emblem) always show; there is no switch (the legacy `team_glow` content key is ignored).
+- Glow effects (card halo, `.animate-neon-pulse` emblem) always show; the "Team glow effects" switch was removed in #675 (a stored `team_glow` content key is ignored; the schema keeps it only so old pages still parse).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

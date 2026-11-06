@@ -91,7 +91,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Shared kit: the one repeatable-list control for the sidebar (social links, footer links; board 18c / §3.5). Reuse this before hand-rolling any add/reorder/delete list of items. See docs/editor-chrome-design-system.md.
-- Presentation-only: every mutation is delegated via `onReorder`/`onAdd`/per-item `onDelete` (callers route through the store's zundo-tracked `updatePage`). Delete is IMMEDIATE and UNDOABLE — deliberately NO confirmation dialog (Undo + change-count strip cover it).
+- Presentation-only: every mutation is delegated via `onReorder`/`onAdd`/per-item `onDelete` (callers route through the store's `updatePage`, one undoable Y.Doc transaction). Delete is IMMEDIATE and UNDOABLE — deliberately NO confirmation dialog (Undo covers it).
 - Reorder (when `reorderable`, default) is dnd-kit pointer drag (8px activation so a click still focuses the grip) AND Alt+↑/Alt+↓ keyboard move with a polite live-region announcement. Chrome-only tokens.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

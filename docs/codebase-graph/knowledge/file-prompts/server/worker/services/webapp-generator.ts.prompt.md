@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "281a69ae0fbf",
+  "reviewed_hash": "52870b6713c8",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="281a69ae0fbf" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="52870b6713c8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -72,7 +72,7 @@
 - [fn] stripSubmitOnlyFields — Returns `content` with the submit-only fields (recipient email, email subject) omitted — resolved server-side instead, from server.js's own ALLOWED_RECIPIENTS/FORM_CONFIGS (see extractFormRecipients above). [docstring]
 - [fn] stripFormSubmitOnlyFields (exported) — Deep-clone `pageData` and strip submit-only form config (recipient email, email subject) from every form section's `content` — including per-language translation overrides and the raw section copies carried on `child_… [docstring]
 - [fn] withPublicAppBackendFields (exported) — The app-backend fields ship in the client bundle only as the validated public config (resolveAppBackendConfig): a raw value that is not a Supabase URL / publishable key / VAPID public key — e.g. [docstring]
-- [fn] withPublicPageFields (exported) — The page data as the PUBLIC bundle (src/data/pageData.ts) may carry it: the editor-only fields above are dropped, and `child_pages` shrinks to what the site's routes and 404 gate read (slug, title, label, noindex) ins… [docstring]
+- [fn] withPublicPageFields (exported) — The page data as the PUBLIC bundle (src/data/pageData.ts) may carry it: only the fields in the explicit allowlist (PUBLIC_PAGE_FIELDS, public-page-fields.ts) ship, so a new private page or settings field stays out of … [docstring]
 - [fn] generatePageDataFile — Emit src/data/pageData.ts with sanitized page data typed as Page [verified]
 - [fn] generateBlogDataFile — Emit src/data/blogData.ts with sanitized blog posts typed as BlogPost[] plus blogData alias [verified]
 - [fn] collectIndexCss — Read src/index.css from project root into an InMemoryFile, or return null if absent [verified]
@@ -124,7 +124,7 @@
 - -> server/worker/config/env.ts (imports, medium)
 - -> server/worker/config/export-manifest.ts (imports, medium)
 - -> server/worker/services/favicon-asset.ts (imports, medium)
-- …and 4 more — query the graph parts for the full list
+- …and 5 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -149,6 +149,7 @@
 Ship the committed export manifest and lockfile, Node 24 Dockerfile, Railway Docker configuration, collected runtime files, and section-keyed saved form definitions. Preserve gallery order and complete serialized data.
 - Media strategy is expressed as `shouldEmbedMedia()` (the inverse of `isR2Configured()`), read from the VALIDATED worker env so this module and server/worker/jobs/generate-export.ts always pick the same sink. When R2 is configured nothing is embedded and the exported site keeps referencing R2/CDN URLs — which only resolve because generate-export uploaded every file.
 - The blocked-file list lives in `EXPORT_MANIFEST.blockedFiles`, not inline here: every export exception belongs in the manifest.
+- `src/data/pageData.ts` is shaped by an ALLOWLIST (SEC-PUB-6): `withPublicPageFields` keeps only `PUBLIC_PAGE_FIELDS` (public-page-fields.ts); unknown and NON_PUBLIC fields (owner_id, github_repo_name, version, status, editor-only fields) never ship. A new page field must be classified there (public-page-fields.parity.test.ts). Only pageData.ts is shaped: index.html, manifest, robots and server.js config still read the full page.
 - One buildId/builtAt per export (start of generateWebapp) feeds buildPwaFiles(version), generateIndexHtml(appBuild) and thus sw.js, version.json and window.__SDC_APP__.
 - Every plugin gate of the export comes from ONE `resolveAppPlugins(pageRecord, { backendOk: appBackendPublic !== null, pushKeyOk: VAPID key baked })` call: liveScoresUrl (R2 configured + `teams.ready` + string pageData.id), wristbandsOn (`wristbands.ready` → /manage, Manage.tsx, PROFILE_PAGE) APP_BACKEND.notifications and the sw.js push handlers (`notifications.ready`, passed to buildPwaFiles as notificationsReady) and the reminder plan (buildReminderPlan(pageRecord, pluginContext)) — owner decisions Q1–Q3 of 2026-11-01.
 - Live scores source (live-scores PR): `liveScoresFromBackend` = teams.ready && a valid app backend → APP_BACKEND.liveScores = true and no LIVE_SCORES_URL (server.js reads the festival project with the anon key); otherwise the R2 media URL as before. index.html `__SDC_APP__.liveScores` is true for either source.
@@ -169,6 +170,7 @@ Manifest path validation is covered by the collector tests; the generator no lon
 - server/worker/services/__tests__/app-plugins-export.characterization.test.ts
 - server/worker/services/__tests__/export-import-resolution.test.ts
 - server/worker/services/__tests__/manage-route-parity.test.ts
+- server/worker/services/__tests__/public-page-fields.parity.test.ts
 - server/worker/services/__tests__/sentry-export-safety.test.ts
 - server/worker/services/__tests__/webapp-generator.test.ts
 - server/worker/templates/__tests__/generated-project.test.ts

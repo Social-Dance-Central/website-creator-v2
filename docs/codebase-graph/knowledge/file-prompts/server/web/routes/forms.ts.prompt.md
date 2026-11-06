@@ -107,6 +107,7 @@ Public visitors do not authenticate, so the database lookup is the delivery auth
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/web/routes/__tests__/forms-missing-value.parity.test.ts
 - server/web/routes/__tests__/forms.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

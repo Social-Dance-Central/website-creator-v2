@@ -19,7 +19,6 @@
 <!-- AUTO:BEGIN covers -->
 - server/test/supabase-mock.ts
 - server/web/routes/forms.ts
-- server/worker/templates/scaffold.ts
 <!-- AUTO:END covers -->
 </covers>
 

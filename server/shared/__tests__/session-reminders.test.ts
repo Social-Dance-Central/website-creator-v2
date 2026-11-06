@@ -1,9 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   BOOKMARK_KEY_RE,
+  BOOKMARK_SYNC_MAX,
   DAY_ROLLOVER_MINUTES,
   REMINDER_LEAD_MINUTES,
   ALL_ROOMS,
@@ -12,6 +13,7 @@ import {
   bookmarkKey,
   defaultAllRoomsLabel,
   festivalDate,
+  festivalMinutes,
   isValidTimeZone,
   scheduleItemId,
   sessionPlaceOf,
@@ -76,6 +78,33 @@ describe("zonedTimeToInstant", () => {
   });
 });
 
+describe("festivalMinutes (the one schedule time reading)", () => {
+  it("counts pre-06:00 times and past-midnight spellings on from midnight", () => {
+    expect(festivalMinutes("06:00")).toBe(360);
+    expect(festivalMinutes("23:59")).toBe(23 * 60 + 59);
+    expect(festivalMinutes("00:30")).toBe(24 * 60 + 30);
+    expect(festivalMinutes(" 24:30 ")).toBe(24 * 60 + 30);
+    expect(festivalMinutes("5:59")).toBe(29 * 60 + 59);
+    expect(festivalMinutes("29:59")).toBe(29 * 60 + 59);
+  });
+
+  it("rejects what no clock shows", () => {
+    for (const bad of ["30:00", "99:00", "10:60", "10:75", "TBA", "", "1030", "10:5", undefined]) {
+      expect(festivalMinutes(bad)).toBeUndefined();
+    }
+  });
+
+  it("gives every time it accepts a reminder instant, and only those (ARCH-SCHED-12)", () => {
+    for (let h = 0; h < 40; h += 1) {
+      for (const m of [0, 30, 59, 60]) {
+        const time = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+        const instant = sessionStartInstant("2026-07-10", time, "Europe/Madrid");
+        expect(instant !== null, time).toBe(festivalMinutes(time) !== undefined);
+      }
+    }
+  });
+});
+
 describe("sessionStartInstant (the schedule's 06:00 rollover)", () => {
   it("puts pre-06:00 starts on the next calendar day", () => {
     expect(DAY_ROLLOVER_MINUTES).toBe(360);
@@ -94,6 +123,15 @@ describe("sessionStartInstant (the schedule's 06:00 rollover)", () => {
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
     expect(addDays("2028-02-28", 1)).toBe("2028-02-29");
     expect(iso(sessionStartInstant("2026-12-31", "01:00", "UTC"))).toBe("2027-01-01T01:00:00.000Z");
+  });
+
+  it("reads past-midnight spellings (24:30) as that festival night's time (ARCH-SCHED-12)", () => {
+    expect(iso(sessionStartInstant("2026-07-10", "24:30", "Europe/Madrid"))).toBe(iso(sessionStartInstant("2026-07-10", "00:30", "Europe/Madrid")));
+    expect(iso(sessionStartInstant("2026-07-10", "24:30", "Europe/Madrid"))).toBe("2026-07-10T22:30:00.000Z");
+    expect(iso(sessionStartInstant("2026-07-10", "25:00", "UTC"))).toBe("2026-07-11T01:00:00.000Z");
+    expect(iso(sessionStartInstant("2026-12-31", "29:59", "UTC"))).toBe("2027-01-01T05:59:00.000Z");
+    expect(sessionStartInstant("2026-07-10", "30:00", "UTC")).toBeNull();
+    expect(sessionStartInstant("2026-07-10", "10:75", "UTC")).toBeNull();
   });
 
   it("needs a day date and a start time", () => {
@@ -136,6 +174,19 @@ describe("bookmark keys", () => {
     expect(inSql).toBeTruthy();
     expect(unescapeSlashes(BOOKMARK_KEY_RE.source)).toBe(inSql);
     expect(unescapeSlashes(inServer)).toBe(inSql);
+  });
+
+  it("caps synced bookmarks where the festival schema's row-cap trigger does (ARCH-SCHED-5)", () => {
+    // The newest supabase-app migration (re)defining app_enforce_row_caps() holds the live cap.
+    const dir = join(process.cwd(), "supabase-app/migrations");
+    const defining = readdirSync(dir)
+      .filter((f) => f.endsWith(".sql"))
+      .sort()
+      .map((f) => readFileSync(join(dir, f), "utf8"))
+      .filter((sql) => /create or replace function public\.app_enforce_row_caps\(\)/i.test(sql));
+    const cap = /when 'bookmarks' then (\d+)/.exec(defining.at(-1) ?? "")?.[1];
+    expect(cap, "a migration defines the bookmarks row cap").toBeTruthy();
+    expect(BOOKMARK_SYNC_MAX).toBe(Number(cap));
   });
 
   it("reminds 10 minutes ahead", () => {

@@ -33,6 +33,7 @@ import {
   EXPORT_RAILWAY_IAC,
   PACKAGE_JSON,
   MAIN_TSX,
+  STALE_CHUNK_RECOVERY,
   ENTRY_SERVER_TSX,
   PRERENDER_MJS,
   SITE_CONFIG,
@@ -294,6 +295,16 @@ describe("MAIN_TSX", () => {
     expect(MAIN_TSX).toContain("location.reload");
     // Guarded so a persistently-unfetchable chunk can't loop.
     expect(MAIN_TSX).toContain("PRELOAD_RELOAD_KEY");
+  });
+
+  // DEAD-HYG-13: main.tsx and App.tsx carry ONE snippet (one guard key, one cooldown), not two hand copies.
+  it("shares one stale-chunk recovery snippet with App.tsx's error boundary", () => {
+    expect(MAIN_TSX).toContain(STALE_CHUNK_RECOVERY);
+    expect(generateAppTsx({}, false)).toContain(STALE_CHUNK_RECOVERY);
+    expect(STALE_CHUNK_RECOVERY).toContain('const PRELOAD_RELOAD_KEY = "sdc:preload-reload-ts";');
+    for (const file of [MAIN_TSX, generateAppTsx({}, false)]) {
+      expect(file.match(/function recoverFromStaleChunk\(/g)).toHaveLength(1);
+    }
   });
 });
 
@@ -1710,6 +1721,23 @@ describe("generateIndexHtml — app mode (installable app)", () => {
     expect(generateIndexHtml({ title: "T", app_mode: true })).toContain(capture);
     expect(generateIndexHtml({ title: "T", app_mode: true, app_install_banner: false })).not.toContain(capture);
     expect(generateIndexHtml({ title: "T" })).not.toContain(capture);
+  });
+
+  it("drops the captured install event once the app is installed (a used prompt is never re-offered)", () => {
+    const html = generateIndexHtml({ title: "T", app_mode: true });
+    const script = /<script>\s*(if \("serviceWorker"[\s\S]*?)<\/script>/.exec(html)?.[1] ?? "";
+    expect(script).toContain('window.addEventListener("appinstalled"');
+    const listeners: Record<string, (e: unknown) => void> = {};
+    const win: Record<string, unknown> = {
+      addEventListener: (type: string, fn: (e: unknown) => void) => { listeners[type] = fn; },
+    };
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- runs the generated inline head script
+    new Function("window", "navigator", "fetch", script)(win, {}, () => Promise.resolve());
+    const prompt = { preventDefault: () => undefined };
+    listeners.beforeinstallprompt?.(prompt);
+    expect(win.__sdcInstallPrompt).toBe(prompt);
+    listeners.appinstalled?.({});
+    expect(win.__sdcInstallPrompt).toBeUndefined();
   });
 
   it("bakes the build info for the update check and live scores, apps only", () => {

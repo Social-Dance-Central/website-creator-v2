@@ -37,6 +37,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # No token left in .git/config for `npm ci` lifecycle scripts to read (SEC-PUB-8).
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -68,6 +71,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # No token left in .git/config for `npm ci` lifecycle scripts to read (SEC-PUB-8).
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -94,10 +100,14 @@ jobs:
           server/worker/config/__tests__/export-shared-allowlist.test.ts
           server/collab/__tests__/admin-only-fields-sql-parity.test.ts
           server/worker/services/__tests__/manage-route-parity.test.ts
+          server/worker/services/__tests__/public-page-fields.parity.test.ts
+          server/worker/templates/__tests__/docker-base-image.parity.test.ts
           server/worker/templates/__tests__/export-route-parity.test.ts
           server/worker/templates/__tests__/json-ld-field-parity.test.ts
           server/worker/templates/__tests__/business-type-parity.test.ts
           server/shared/__tests__/html-escape.test.ts
+          server/shared/__tests__/limiter-key.parity.test.ts
+          server/web/routes/__tests__/forms-missing-value.parity.test.ts
           src/schemas/__tests__/section-type-sql-parity.test.ts
           src/schemas/__tests__/section-enum-shared-parity.test.ts
           src/lib/__tests__/page-route-sql-parity.test.ts
@@ -148,6 +158,9 @@ jobs:
     continue-on-error: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # No token left in .git/config for `npm ci` lifecycle scripts to read (SEC-PUB-8).
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -160,6 +173,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # No token left in .git/config for `npm ci` lifecycle scripts to read (SEC-PUB-8).
+          persist-credentials: false
       # A duplicate 14-digit version prefix across two migration files is a real
       # past incident: some migration runners key applied history off the prefix
       # alone, so the second file with the same prefix is silently skipped
@@ -192,6 +208,9 @@ jobs:
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # No token left in .git/config for `npm ci` lifecycle scripts to read (SEC-PUB-8).
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -230,6 +249,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # No token left in .git/config for `npm ci` lifecycle scripts to read (SEC-PUB-8).
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24

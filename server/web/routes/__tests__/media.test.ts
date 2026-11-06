@@ -20,6 +20,7 @@ vi.mock("../../middleware/auth.js", () => ({
 vi.mock("../../middleware/rate-limit.js", () => ({
   uploadLimiter: (_q: any, _s: any, n: any) => n(),
   deleteMediaLimiter: vi.fn((_q: any, _s: any, n: any) => n()),
+  cleanupPageMediaLimiter: vi.fn((_q: any, _s: any, n: any) => n()),
   formLimiter: (_q: any, _s: any, n: any) => n(),
   exportLimiter: (_q: any, _s: any, n: any) => n(),
   globalLimiter: (_q: any, _s: any, n: any) => n(),
@@ -47,7 +48,7 @@ vi.mock("../../../shared/r2-media.js", () => ({
 import express from "express";
 import request from "supertest";
 import { mediaRoutes } from "../media.js";
-import { deleteMediaLimiter } from "../../middleware/rate-limit.js";
+import { cleanupPageMediaLimiter, deleteMediaLimiter } from "../../middleware/rate-limit.js";
 import {
   isR2MediaConfigured,
   generateMediaUploadUrl,
@@ -204,6 +205,23 @@ describe("POST /cleanup-page-media", () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ success: true, deleted: 1 });
+    expect(cleanupPageMediaLimiter).toHaveBeenCalledTimes(1);
+    expect(deleteMediaLimiter).not.toHaveBeenCalled();
+  });
+
+  // SEC-PUB-9: the bulk delete has its own per-route budget, checked before the body is parsed.
+  it("429s without deleting when the cleanup limiter refuses", async () => {
+    vi.mocked(isR2MediaConfigured).mockReturnValue(true);
+    vi.mocked(cleanupPageMediaLimiter).mockImplementationOnce((_q: any, res: any) => {
+      res.status(429).json({ error: "Media cleanup rate limit exceeded" });
+    });
+    const res = await request(makeApp())
+      .post("/api/v1/cleanup-page-media")
+      .send({ pageId: VALID_UUID });
+
+    expect(res.status).toBe(429);
+    expect(listKeysByPrefix).not.toHaveBeenCalled();
+    expect(deleteMediaObjects).not.toHaveBeenCalled();
   });
 });
 

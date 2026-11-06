@@ -6,7 +6,7 @@
  * image area with the artists' half-body photos (else the team emblem). Also
  * exports `LevelBadge`, shared with the popup. Category cards sit on the category
  * colour (white ink); team cards on the theme card colour with the team's border,
- * artwork and optional glow. Export-safe.
+ * artwork and glow (always on). Export-safe.
  */
 import { Bookmark } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -21,7 +21,7 @@ import {
   type PublicScheduleSession,
 } from "@/lib/public/schedule";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
-import { tf } from "@/lib/public/ui-strings";
+import { t, tf } from "@/lib/public/ui-strings";
 import { scheduleImage } from "@/lib/public/schedule-images";
 import { HEADING_FONT, READABLE_SHADOW } from "./schedule-style";
 
@@ -113,6 +113,8 @@ export function SessionCard({ session, photos, colour, category, level, team, co
     room,
     level?.label.trim(),
     category?.label.trim(),
+    // The bookmark icon is decorative; outside edit mode (where aria-pressed carries it) the name says it.
+    bookmarked && !editing && t("scheduleCardInMine", lang),
   ].filter(Boolean).join(", ");
   return (
     <button

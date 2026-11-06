@@ -7,7 +7,8 @@ The new editor for Social Dance Central — a full-stack website builder for dan
 **Editor (browser)**
 
 - React 19 + TypeScript + Vite
-- Zustand + zundo (state management with undo/redo)
+- Zustand (editor state, a synced view of the page's Y.Doc) + Yjs and Hocuspocus (real-time
+  collaboration, the editor's only save path; undo/redo is a `Y.UndoManager`)
 - Tailwind 4 + shadcn/ui — the underlying primitives are [`@base-ui/react`](https://base-ui.com),
   not Radix; the editor's own chrome is a separate token layer (`src/chrome.css`)
 - Tiptap (rich-text editing)

@@ -29,6 +29,7 @@ import {
 import { embedMedia } from "./media-embedder.js";
 import { buildFaviconIcoFile } from "./favicon-asset.js";
 import { buildPwaFiles } from "./pwa-assets.js";
+import { PUBLIC_PAGE_FIELDS } from "./public-page-fields.js";
 import { buildReminderPlan } from "../../shared/reminder-plan.js";
 import { mediaPublicUrlForKey } from "../../shared/r2-media.js";
 import { liveScoresKeyForPage } from "../../shared/media-keys.js";
@@ -315,20 +316,17 @@ export function withPublicAppBackendFields(pageData: Record<string, unknown>): R
 }
 
 /**
- * Editor/database bookkeeping that the published site never reads: the owner's auth UUID,
- * the GitHub repository it deploys to, and the row's optimistic-lock version and status.
- */
-const NON_PUBLIC_PAGE_FIELDS = ["owner_id", "github_repo_name", "version", "status"] as const;
-
-/**
- * The page data as the PUBLIC bundle (src/data/pageData.ts) may carry it: the editor-only
- * fields above are dropped, and `child_pages` shrinks to what the site's routes and
- * 404 gate read (slug, title, label, noindex) instead of a second raw copy of every
- * child-page section (the sections themselves are already in `sections`).
+ * The page data as the PUBLIC bundle (src/data/pageData.ts) may carry it: only the
+ * fields in the explicit allowlist (PUBLIC_PAGE_FIELDS, public-page-fields.ts) ship, so
+ * a new private page or settings field stays out of every customer site by default
+ * (owner_id, github_repo_name, version, status and other editor-only fields never ship).
+ * `child_pages` shrinks to what the site's routes and 404 gate read (slug, title, label,
+ * noindex) instead of a second raw copy of every child-page section (the sections
+ * themselves are already in `sections`).
  */
 export function withPublicPageFields(pageData: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = Object.fromEntries(
-    Object.entries(pageData).filter(([key]) => !(NON_PUBLIC_PAGE_FIELDS as readonly string[]).includes(key)),
+    Object.entries(pageData).filter(([key]) => PUBLIC_PAGE_FIELDS.has(key)),
   );
   if (Array.isArray(out.child_pages)) {
     out.child_pages = (out.child_pages as Array<Record<string, unknown>>).map(

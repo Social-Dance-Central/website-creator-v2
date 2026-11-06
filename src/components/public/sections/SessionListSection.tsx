@@ -25,7 +25,8 @@ interface SessionListSectionProps {
 type Block =
   | { kind: "heading"; id: string; text: string }
   | { kind: "session"; id: string; session: PublicScheduleSession; detail?: string }
-  | { kind: "teams"; id: string; sessions: PublicScheduleSession[] };
+  // Team rows keep their entry id: the same session may be listed twice in a row.
+  | { kind: "teams"; id: string; rows: { id: string; session: PublicScheduleSession }[] };
 
 /** Resolve entries against the schedule and group consecutive team rows into one list. */
 function toBlocks(items: PublicSessionListItem[], schedule: PublicSchedule): Block[] {
@@ -43,8 +44,8 @@ function toBlocks(items: PublicSessionListItem[], schedule: PublicSchedule): Blo
       continue;
     }
     const last = blocks.at(-1);
-    if (last?.kind === "teams") last.sessions.push(session);
-    else blocks.push({ kind: "teams", id: item.id, sessions: [session] });
+    if (last?.kind === "teams") last.rows.push({ id: item.id, session });
+    else blocks.push({ kind: "teams", id: item.id, rows: [{ id: item.id, session }] });
   }
   return blocks;
 }
@@ -79,11 +80,11 @@ export default function SessionListSection({ schedule, items }: SessionListSecti
         }
         return (
           <ul key={block.id} className="space-y-2">
-            {block.sessions.map((session) => {
+            {block.rows.map(({ id, session }) => {
               const team = session.teamId ? teamById.get(session.teamId) : undefined;
               const color = team ? teamColor(team) : "var(--border)";
               return (
-                <li key={session.id} className="flex items-center gap-3 rounded-2xl border-2 bg-card p-3" style={{ borderColor: color }}>
+                <li key={id} className="flex items-center gap-3 rounded-2xl border-2 bg-card p-3" style={{ borderColor: color }}>
                   {team?.emblem && <img {...scheduleImage(team.emblem, "emblem")} alt="" className="h-14 w-auto shrink-0" />}
                   <div className="min-w-0">
                     <p

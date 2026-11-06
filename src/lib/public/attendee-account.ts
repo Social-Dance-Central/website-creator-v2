@@ -53,6 +53,7 @@
  * refused with `organizer_email`, and the device stays on its previous identity.
  * Plain fetch with the PUBLIC anon key; no SDK. Export-safe.
  */
+import { bytesToBase64Url } from "@shared/base64url";
 import {
   isAnonymousSession,
   sharedAttendeeApi,
@@ -191,13 +192,6 @@ function errorFrom(status: number, body: unknown, fallback: AccountErrorReason):
   return new AccountApiError(reason, status, gotrueMessage(b) ?? "Something went wrong. Try again.");
 }
 
-/** base64url without padding (a VAPID key as push_subscriptions.push_public_key stores it). */
-function base64Url(buffer: ArrayBuffer): string {
-  let binary = "";
-  for (const byte of new Uint8Array(buffer)) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
 /** This browser's push subscription, as the attendee client registers it (null when there is none). */
 async function browserPushSubscription(): Promise<PushSubscriptionInput | null> {
   if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return null;
@@ -207,7 +201,7 @@ async function browserPushSubscription(): Promise<PushSubscriptionInput | null> 
   const json = subscription.toJSON();
   if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) return null;
   const key = subscription.options.applicationServerKey;
-  return { endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth }, pushPublicKey: key ? base64Url(key) : undefined };
+  return { endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth }, pushPublicKey: key ? bytesToBase64Url(new Uint8Array(key)) : undefined };
 }
 
 interface Deps extends BackendDeps {

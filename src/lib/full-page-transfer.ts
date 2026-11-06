@@ -12,7 +12,8 @@
  *
  * Pure functions — no side effects, no network. Blog posts are returned with
  * fresh ids but their `page_id` is left untouched: the caller must set it to the
- * target page id (and persist them, since blog posts don't ride `save_full_page`).
+ * target page id (and persist them, since blog posts are not part of the page's
+ * Y.Doc nor of the projection's `save_full_page_service` payload).
  */
 
 import { pageSchema } from "@/schemas/page";
@@ -121,8 +122,9 @@ function remapSectionIdReferences(
  * Section translation overrides are keyed by section id
  * (`translations[locale].sections[sectionId]`). Section ids are regenerated on
  * import, so those keys must be remapped too or every translated section would
- * dangle — `save_full_page` rejects a translation that targets a missing section
- * ("Translation targets a missing section", SQLSTATE 22023). Keys with no entry
+ * dangle — an override whose section is missing is an orphan, which the shared
+ * payload builder and `save_full_page_service` drop, so the translation would be
+ * silently lost. Keys with no entry
  * in `idMap` reference a section that isn't in this import and are DROPPED (never
  * kept as a dangling override). Mutates `updates.translations` in place.
  */

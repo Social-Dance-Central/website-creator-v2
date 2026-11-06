@@ -6,10 +6,10 @@
   "path": "src/lib/public/schedule-plan.ts",
   "purpose": "Pure, minutes-based presentation plan of one schedule day (blocks → rows → cells with offsets, capped end gaps, rises, chained/misaligned flags, start labels, track headers, colours) consumed by the app grid (ScheduleSection).",
   "confidence": "heuristic",
-  "reviewed_hash": "aa26bd6641a2",
+  "reviewed_hash": "435a34436542",
   "symbols": {
     "categoryColour": {
-      "purpose": "A category's colour (resolver or its own colour), else the renderer's fallback colour; shared by the plan and the app's legend/dialog.",
+      "purpose": "A category's own colour, else the site's primary colour (`primaryColour`); shared by the plan and the app's legend/dialog.",
       "confidence": "verified"
     },
     "planScheduleDay": {
@@ -27,18 +27,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-plan.ts" language="ts" blast_radius="medium" current_hash="aa26bd6641a2" review_status="verified">
+<file_context path="src/lib/public/schedule-plan.ts" language="ts" blast_radius="medium" current_hash="435a34436542" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Audit Wave 1 PR 1.3 (ARCH-SCHED-4/6): the presentation rules (misaligned/own-time predicate, end-gap cap, start-label gap, track headers, fallback colour) live here once. Units are MINUTES; the app converts at 2px/min into CSS paddings/margins. The admin Instagram poster that also consumed the plan (and its `grid: "rows"` mode) was removed on 2026-11-06.
+Audit Wave 1 PR 1.3 (ARCH-SCHED-4/6): the presentation rules (misaligned/own-time predicate, end-gap cap, start-label gap, track headers, fallback colour) live here once. Units are MINUTES; the app converts at 2px/min into CSS paddings/margins. The admin Instagram poster that also consumed the plan (and its `grid: "rows"` mode) was removed in #674; the app's room grid is the only consumer. Its poster-only residue (`PlannedBlock.single`, `PlannedRow.start`, `ScheduleDayPlan.columnCount`, the `categoryColour` resolver option, `groupRows`' exact-start-only mode) was removed in Wave 8.5 (ARCH-SCHED-3).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] showPlace (exported) — The one place rule of the app card: a session's own `location` is always worth printing; its room only where the day has several room columns, and never for an all-rooms session (its card spans every column already). [docstring]
-- [fn] categoryColour (exported) — A category's colour (resolver or its own colour), else the renderer's fallback colour; shared by the plan and the app's legend/dialog. [verified]
+- [fn] categoryColour (exported) — A category's own colour, else the site's primary colour (`primaryColour`); shared by the plan and the app's legend/dialog. [verified]
 - [fn] trackHeaders — Track header text per block column, read from any row of the block. [verified]
 - [fn] sameList — Same length and the same value at every index. [docstring]
 - [fn] planScheduleDay (exported) — Lay out one day: filter + group rows (stagger ≤30 min) into blocks and compute every per-block/row/cell flag the grid draws. [verified]
@@ -54,7 +54,6 @@ Audit Wave 1 PR 1.3 (ARCH-SCHED-4/6): the presentation rules (misaligned/own-tim
 - -> src/lib/public/schedule.ts::groupBlocks (calls, medium)
 - -> src/lib/public/schedule.ts::groupRows (calls, medium)
 - -> src/lib/public/schedule.ts::roomColumn (calls, medium)
-- -> src/lib/public/schedule.ts::rowIsSynchronized (calls, medium)
 - -> src/lib/public/schedule.ts::rowItemsByRoom (calls, medium)
 - -> src/lib/public/schedule.ts::rowOffsetMinutes (calls, medium)
 - -> src/lib/public/schedule.ts::rowRiseMinutes (calls, medium)
