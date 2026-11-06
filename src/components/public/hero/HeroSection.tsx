@@ -1,7 +1,7 @@
 import type React from "react";
 import { toCSS } from "@/lib/colors";
 import { toPlainText } from "@/lib/public/rich-text";
-import { heroHasContentBelowLogo } from "@/lib/public/hero-visibility";
+import { heroHasContentBelowLogo, heroLogoOf } from "@/lib/public/hero-visibility";
 import { cdnImage, handleImgVariantError, imgVariantRecoveryRef } from "@/lib/public/image-cdn";
 import { ctaResolutionSections, useCtaAnchorProps } from "@/lib/public/cta-link";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
@@ -119,6 +119,7 @@ export function HeroSection({
   const heroHeight = page.hero_height ?? "full";
   const showMediaCard = page.show_media_card ?? false;
   const showHeroLogo = page.show_hero_logo ?? false;
+  const heroLogo = heroLogoOf(page);
   const showTitle = page.show_hero_title ?? true;
   const showTagline = page.show_hero_tagline ?? true;
   const showLocation = page.show_hero_location ?? true;
@@ -160,14 +161,14 @@ export function HeroSection({
   ) : null;
 
   const heroLogoNode =
-    showHeroLogo && page.logo ? (
+    showHeroLogo && heroLogo ? (
       <div className={`${heroHasContentBelowLogo(page) ? "mb-8" : ""} ${animClass} ${animSpeedClass}`}>
         <img
-          src={cdnImage(page.logo, { width: 800, profile: "nearLossless" })}
+          src={cdnImage(heroLogo, { width: 800, profile: "nearLossless" })}
           alt={page.logo_alt ?? (toPlainText(page.title) || "Logo")}
           decoding="async"
-          onError={handleImgVariantError(page.logo)}
-          ref={imgVariantRecoveryRef(page.logo)}
+          onError={handleImgVariantError(heroLogo)}
+          ref={imgVariantRecoveryRef(heroLogo)}
           className="h-24 md:h-32 w-auto mx-auto object-contain"
         />
       </div>

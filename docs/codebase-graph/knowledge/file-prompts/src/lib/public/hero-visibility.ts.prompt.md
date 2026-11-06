@@ -6,7 +6,7 @@
   "path": "src/lib/public/hero-visibility.ts",
   "purpose": "Single source of truth for whether the built-in page hero renders any VISIBLE content, so callers can treat an effectively-empty hero (e.g. show_hero_section undefined but every display flag off) the same as a hidden one — skip the hero and flush the first section under the navbar instead of leaving an empty band. Sub-flag defaults mirror HeroSection.tsx exactly.",
   "confidence": "verified",
-  "reviewed_hash": "f2f3b9fe3a40",
+  "reviewed_hash": "153d214037b0",
   "symbols": {
     "heroHasMedia": {
       "purpose": "True when a hero background image/video is configured on the RAW page.hero_* fields (not effectiveColors, which has a banner fallback). Only feeds the media-card path, which D1 excludes from visibility.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/hero-visibility.ts" language="ts" blast_radius="medium" current_hash="f2f3b9fe3a40" review_status="verified">
+<file_context path="src/lib/public/hero-visibility.ts" language="ts" blast_radius="medium" current_hash="153d214037b0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,6 +41,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] nonEmpty — Guard: true only when a value is a string with non-whitespace content (rejects empty/whitespace text/media fields). [verified]
+- [fn] heroLogoOf (exported) — The logo the page hero shows: the home-page-only `hero_logo` when set, else the main `logo` (shown everywhere else). [docstring]
 - [fn] heroHasMedia — True when a hero background image/video is configured on the RAW page.hero_* fields (not effectiveColors, which has a banner fallback). Only feeds the media-card path, which D1 excludes from visibility. [verified]
 - [fn] heroHasVisibleButtons — True when at least one hero CTA button would render (show_hero_buttons !== false AND a non-empty main/secondary/cta3/cta4 label). Mirrors HeroSection's button build. [verified]
 - [fn] heroHasContentBelowLogo (exported) — True when the hero renders text or buttons below its logo (title, tagline, location, dates or a CTA). [docstring]
@@ -74,6 +75,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `heroLogoOf` is the one hero-logo rule: the home-page-only `hero_logo` when non-blank, else the main `logo`; both `isHeroEffectivelyVisible` and HeroSection use it (2026-11-06).
 - `heroHasContentBelowLogo` mirrors the same visibility rules for everything that renders under the logo (title, tagline, location, dates, CTAs); HeroSection drops the logo block's bottom margin when it is false, so a logo-only hero (plus caption) ends at the logo.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

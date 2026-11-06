@@ -14,8 +14,7 @@
  * stay 9:16 before the image is allowed to grow taller.
  *
  * Drawn with the Canvas 2D API; the primitives (ops, painter, theme reading,
- * CORS image loading, font preloading, wrapping) are shared with the admin's day
- * posters in `schedule-canvas.ts`. Split in two so the layout is testable
+ * CORS image loading, font preloading, wrapping) live in `schedule-canvas.ts`. Split in two so the layout is testable
  * without a canvas: `layoutStory` turns the content into absolute draw ops using
  * an injected text measurer; `renderStoryImage` loads the images and hands the
  * layout to the shared painter. Export-safe.

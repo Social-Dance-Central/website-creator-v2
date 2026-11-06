@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/google-fonts.ts" language="ts" blast_radius="high" current_hash="67f63942a9d9" review_status="verified">
+<file_context path="src/lib/public/google-fonts.ts" language="ts" blast_radius="medium" current_hash="67f63942a9d9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,13 +55,9 @@ Fixes preview fidelity: the editor preview never loaded brand fonts before; Live
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
 - <- src/components/editor/panels/TypographyEditor.tsx::CustomFontField (calls, medium)
 - <- src/hooks/public/use-theme-fonts.ts::useThemeFonts (calls, medium)
-- <- src/lib/editor/schedule-poster/model.ts::withLayoutFonts (calls, medium)
-- <- src/lib/editor/schedule-poster/render.ts::loadLayoutGoogleFonts (calls, medium)
 - <- src/components/editor/LivePreview.tsx (imports, medium)
 - <- src/components/editor/panels/TypographyEditor.tsx (imports, medium)
 - <- src/hooks/public/use-theme-fonts.ts (imports, medium)
-- <- src/lib/editor/schedule-poster/model.ts (imports, medium)
-- <- src/lib/editor/schedule-poster/render.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

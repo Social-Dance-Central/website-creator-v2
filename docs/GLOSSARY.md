@@ -79,10 +79,6 @@ file for the authoritative detail.
   `notifications`, `wristbands`, `accounts`), declared once in `PLUGIN_DEFS` (`server/shared/app-plugins.ts`).
   Gates read `resolveAppPlugins`: `switch` (the stored flag), `enabled` (switch + app mode) and
   `ready` (enabled + backend/push key present). See AGENTS.md "Add an app plugin".
-- **Poster / Instagram export** — Schedule tab → Instagram export: renders the schedule as one PNG per day
-  (story 1080x1920, post 1080x1350) in the editor preview's document (`src/lib/editor/schedule-poster/`, entry
-  `renderDayPosters`). An optional per-festival layout JSON stored on the schedule section
-  (`export_layout`, schema `src/lib/editor/poster-layout.ts`) overrides rows, bands, fonts and footer.
 - **Prerender** — the SSR build step (`server/worker/templates/prerender.mjs`, driven during
   `npm run build`) that fills `#root` with real HTML for an exported site, ahead of hydration.
 - **Prompt file** — a per-source-file `.prompt.md` under
@@ -109,8 +105,8 @@ file for the authoritative detail.
   (`app_timezone`) is set. The export bakes the plan into `server.js`; its minute timer claims each
   reminder once via `claim_session_reminders()` (schema 7). See `supabase-app/README.md`.
 - **Schedule** — the app-mode `schedule` section (sessions per day, rooms/tracks, levels). One plan
-  (`src/lib/public/schedule-plan.ts`) lays out staggered rows and overlapping blocks for the app grid and,
-  scaled to pixels, for the Instagram poster; sessions feed My schedule bookmarks and reminders.
+  (`src/lib/public/schedule-plan.ts`) lays out staggered rows and overlapping blocks for the app grid;
+  sessions feed My schedule bookmarks and reminders.
 - **Section** — one content block in a page's `Section[]` tree, with a `type`, `layout`, and
   `content` payload; the unit `npm run new:section` scaffolds.
 - **Section editor** — the editor-side UI component for a section type, registered in

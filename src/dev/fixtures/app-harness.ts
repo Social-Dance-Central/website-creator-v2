@@ -2,7 +2,7 @@
  * @file app-harness.ts
  * @description `?app=1` fixture for the dev editor harness: turns the sample page
  * into a festival app (menu pages, a scored Schedule, social links) and applies the
- * `&lang=`, `&dark=`, `&friday=`, `&export_bg=` and `?notifications=1` / `?accounts=1` knobs. Pure:
+ * `&lang=`, `&dark=`, `&friday=` and `?notifications=1` / `?accounts=1` knobs. Pure:
  * it only builds the page; the fake festival backend that `?notifications=1` needs
  * is installed separately by the harness (see fake-festival-backend.ts). Dev-only
  * fixture; never imported by product code.
@@ -16,16 +16,13 @@ import { FAKE_APP_ORIGIN, FAKE_BACKEND_URL, FAKE_PUSH_PUBLIC_KEY } from "@/dev/f
  * Teams & scores on — five menu pages (one external), a Workshops page holding a
  * Schedule with three scored teams and two days of sessions (bookmark them to try
  * the My schedule share image), and an email link in the compact footer.
- * Schedule tab → Instagram export test knobs: `&friday=N` adds N extra Friday
- * sessions (a stress case for the poster's fit/split) and `&export_bg=<url>`
- * pre-sets the export background (the harness has no upload backend).
+ * `&friday=N` adds N extra Friday sessions (a stress case for a long day).
  */
 export function applyAppHarness(page: Page): Page {
   if (typeof window === "undefined") return page;
   if (new URLSearchParams(window.location.search).get("app") == null) return page;
   const search = new URLSearchParams(window.location.search);
   const extraFriday = Math.min(80, Math.max(0, Number(search.get("friday")) || 0));
-  const exportBackground = search.get("export_bg") ?? "";
   // Sample levels, spread pseudo-randomly over the sessions (stable per index so screenshots don't shuffle).
   const SAMPLE_LEVELS = ["open", "inter", "adv-lvl"] as const;
   const randomLevel = (i: number) => SAMPLE_LEVELS[(i * 7 + 3) % SAMPLE_LEVELS.length] ?? "open";
@@ -103,7 +100,6 @@ export function applyAppHarness(page: Page): Page {
           { id: "s2b", dayId: "sat", title: "Musicality lab", artists: "Daniel & Desirée", start: "12:40", end: "13:30", roomId: "r1", categoryId: "ws", teamId: "ele", levelId: "inter" },
           ...stressSessions,
         ],
-        ...(exportBackground ? { export_background: exportBackground } : {}),
       },
     } as unknown as Section,
     node("battles", "Battles & Challenges", 2),

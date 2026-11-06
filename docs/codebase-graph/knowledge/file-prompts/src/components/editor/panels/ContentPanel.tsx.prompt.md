@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ContentPanel.tsx",
   "purpose": "Provide reusable hero-content, layout, and media field groups for the editor Content tab, with page updates and translation-aware text editing.",
   "confidence": "verified",
-  "reviewed_hash": "cd23888a4fa0",
+  "reviewed_hash": "cb60adbe98eb",
   "symbols": {
     "HeroLayoutFields": {
       "purpose": "Render hero layout, height, visibility, date, and per-text color controls.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" blast_radius="medium" current_hash="cd23888a4fa0" review_status="verified">
+<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" blast_radius="medium" current_hash="cb60adbe98eb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,7 +55,9 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 - -> src/components/editor/shared/DatePair.tsx::toDateInputValue (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/FocalPointPicker.tsx::FocalPointPicker (calls, medium)
+- -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - -> src/components/editor/shared/ToggleChip.tsx::ToggleChip (calls, medium)
 - -> src/components/editor/shared/VideoUpload.tsx::VideoUpload (calls, medium)
@@ -79,15 +81,13 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 - -> src/components/editor/shared/DatePair.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/FocalPointPicker.tsx (imports, medium)
+- -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx (imports, medium)
 - -> src/components/editor/shared/ToggleChip.tsx (imports, medium)
 - -> src/components/editor/shared/VideoUpload.tsx (imports, medium)
-- -> src/components/public/hero/hero-scroll-icons.ts (imports, medium)
-- -> src/components/ui/input.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
-- -> src/components/ui/select.tsx (imports, medium)
-- …and 7 more — query the graph parts for the full list
+- …and 11 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -107,7 +107,7 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Translatable page fields written: `title`, `tagline`, `location_text` (via `setT`). Non-translatable page fields written: `hero_layout`, `hero_height`, `show_hero_section` (master toggle that hides the whole main hero — the visible hero is not rendered, but PublicLanding keeps the canonical page `<h1>` as sr-only for SEO), `show_hero_logo`, `show_hero_title`, `show_hero_tagline`, `show_hero_location`, `show_hero_dates`, `show_media_card`, `hero_title_color`, `hero_tagline_color`, `hero_info_color`, `start_date`, `end_date`, `hero_image_alt`, `hero_background_type`, `hero_image`, `hero_video`, `hero_blur`, `hero_overlay_opacity`, `hero_shadow_enabled`, `hero_shadow_intensity` (all via `up`). Hero per-text color pickers (`hero_title_color`, `hero_tagline_color`, `hero_info_color`) write non-empty hex strings or empty string on reset — they do NOT map to `color_*` columns consumed by `useEffectiveColors`; they are separate per-hero override fields read directly by the hero renderer. The color-no-op rule does not apply to these hero-specific override fields.
+Translatable page fields written: `title`, `tagline`, `location_text` (via `setT`). Non-translatable page fields written: `hero_layout`, `hero_height`, `show_hero_section` (master toggle that hides the whole main hero — the visible hero is not rendered, but PublicLanding keeps the canonical page `<h1>` as sr-only for SEO), `show_hero_logo`, `hero_logo` (the optional home page logo upload, shown only while the Logo chip is on), `show_hero_title`, `show_hero_tagline`, `show_hero_location`, `show_hero_dates`, `show_media_card`, `hero_title_color`, `hero_tagline_color`, `hero_info_color`, `start_date`, `end_date`, `hero_image_alt`, `hero_background_type`, `hero_image`, `hero_video`, `hero_blur`, `hero_overlay_opacity`, `hero_shadow_enabled`, `hero_shadow_intensity` (all via `up`). Hero per-text color pickers (`hero_title_color`, `hero_tagline_color`, `hero_info_color`) write non-empty hex strings or empty string on reset — they do NOT map to `color_*` columns consumed by `useEffectiveColors`; they are separate per-hero override fields read directly by the hero renderer. The color-no-op rule does not apply to these hero-specific override fields.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
