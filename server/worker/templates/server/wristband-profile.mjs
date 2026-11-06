@@ -4,7 +4,7 @@
 // RPC; a prerendered page with the same path always wins. Also declares distPath, which
 // core.mjs's static part serves. Assembly contract: core.mjs.
 /** @import { AppBackendConfig, ProfileLookup, ProfilePage, ProfileState, PublicProfile } from "./types.js" */
-import { __dirname, app, clientIp, existsSync, makeWindowLimiter, path } from "./core.mjs";
+import { __dirname, app, clientIp, existsSync, makeWindowLimiter, path, readCappedJson } from "./core.mjs";
 import { escapeHtml } from "./forms.mjs";
 import { APP_BACKEND } from "./app-backend-health.mjs";
 
@@ -36,6 +36,7 @@ function normalizeWristbandId(raw) {
   return WRISTBAND_ALPHABET[sum % 32] === id[7] ? id : "";
 }
 const PROFILE_LOOKUP_TIMEOUT_MS = 5000;
+const PROFILE_LOOKUP_MAX_BYTES = 65536;
 // One time-boxed RPC call with the public key; never follows redirects, never throws.
 // Returns { status: "ok", profile } | { status: "none" } | { status: "error" }.
 /** @param {AppBackendConfig} config @param {string} id @param {{ fetch: typeof fetch }} deps @returns {Promise<ProfileLookup>} */
@@ -52,7 +53,9 @@ async function lookupPublicProfile(config, id, deps) {
       redirect: "manual", signal: AbortSignal.timeout(PROFILE_LOOKUP_TIMEOUT_MS),
     });
     if (res.status !== 200) return { status: "error", http: res.status };
-    const rows = JSON.parse((await res.text()).slice(0, 65536));
+    // Streamed under 64 KiB (readCappedJson, core.mjs): a bigger or broken body is an error.
+    const rows = await readCappedJson(res, PROFILE_LOOKUP_MAX_BYTES);
+    if (rows === null) return { status: "error" };
     const row = Array.isArray(rows) ? rows[0] : null;
     if (!row || typeof row !== "object" || typeof row.name !== "string" || !row.name) return { status: "none" };
     /** @param {unknown} v @param {number} max @returns {string} */

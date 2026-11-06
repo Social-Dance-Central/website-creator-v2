@@ -22,6 +22,7 @@ import { nextPaletteColor, removeTeamPatch, SCHEDULE_PALETTE, type ScheduleConte
 import type { usePublishScores } from "@/hooks/editor/use-publish-scores";
 import { useScheduleList, type ScheduleUpdate } from "./use-schedule-list";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
+import { LIVE_SCORE_POINTS_MAX } from "@/lib/public/organizer-api";
 import { FestivalSignIn } from "../notifications/FestivalSignIn";
 
 interface TeamsGroupBodyProps {
@@ -81,6 +82,8 @@ export function TeamsGroupBody({ content, raw, pageId, update, scores }: TeamsGr
                   <Input
                     type="number"
                     inputMode="numeric"
+                    min={-LIVE_SCORE_POINTS_MAX}
+                    max={LIVE_SCORE_POINTS_MAX}
                     value={typeof f.points === "number" ? String(f.points) : ""}
                     onChange={(e) => {
                       const n = e.target.valueAsNumber;

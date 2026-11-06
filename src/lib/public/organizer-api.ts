@@ -207,6 +207,12 @@ export const LIVE_SCORE_TEAM_ID_MAX = 80;
 export const LIVE_SCORE_POINTS_MAX = 1_000_000_000;
 export const LIVE_SCORE_TEAMS_MAX = 200;
 
+/** Is this team id → points entry inside the live-score bounds (id 1–80 chars, points finite and within ±1e9)? */
+export function isLiveScoreEntry(teamId: string, points: unknown): boolean {
+  return teamId.length >= 1 && teamId.length <= LIVE_SCORE_TEAM_ID_MAX
+    && typeof points === "number" && Number.isFinite(points) && Math.abs(points) <= LIVE_SCORE_POINTS_MAX;
+}
+
 /** PostgREST's answer for an RPC the project does not have yet (a schema-12 project has no publish_live_scores). */
 function isMissingFunction(error: unknown): boolean {
   return error instanceof OrganizerApiError && (error.code === "PGRST202" || error.status === 404);
@@ -441,25 +447,34 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
 
     /**
      * Teams & scores → "Publish scores" into the festival project (organizers only, RLS):
-     * the scoreboard becomes exactly `points` (team id → points; ids and values bounded
-     * like the CHECKs: 1–80 chars, ±1e9; entries outside them are left out) and the
-     * PROJECT's clock stamps the publish time, never the editor's. More than
-     * LIVE_SCORE_TEAMS_MAX teams are refused before anything is written ("Too many
-     * teams", like the media-CDN route). Schema 13: ONE call, `publish_live_scores()`,
-     * one transaction. A project still at schema 12 (no such function: PGRST202 / 404)
-     * gets the older separate requests: upsert the points, delete the teams that left,
-     * delete and re-insert live_scores_meta (its `updated_at` takes the column default);
-     * points are written before the time, so an app never sees a new time over old
-     * points. The published app's server.js reads both (`/api/live-scores`). Returns the
-     * new time.
+     * the scoreboard becomes exactly `points` (team id → points) and the PROJECT's clock
+     * stamps the publish time, never the editor's. Like `publish_live_scores()` and the
+     * media-CDN route, it refuses before anything is written: more than
+     * LIVE_SCORE_TEAMS_MAX teams ("too_many_teams"), and any entry outside the CHECKs
+     * (team id 1–80 chars, points finite and within ±1e9: "score_out_of_bounds", with the
+     * team id). Leaving such an entry out instead would DELETE that team from the live
+     * scoreboard (the publish keeps only the teams it is given) while reporting success.
+     * Schema 13: ONE call, `publish_live_scores()`, one transaction. A project still at
+     * schema 12 (no such function: PGRST202 / 404) gets the older separate requests:
+     * upsert the points, delete the teams that left, delete and re-insert
+     * live_scores_meta (its `updated_at` takes the column default). The published app's
+     * server.js reads the time, the points and the time again (`/api/live-scores`) and
+     * serves them only when both times match, so it never pairs a new time with older
+     * points. Returns the new time.
      */
     async publishLiveScores(points: Readonly<Record<string, number>>): Promise<{ updatedAt: string }> {
-      const rowsToWrite = Object.entries(points)
-        .filter(([id, n]) => id.length >= 1 && id.length <= LIVE_SCORE_TEAM_ID_MAX && Number.isFinite(n) && Math.abs(n) <= LIVE_SCORE_POINTS_MAX)
-        .map(([team_id, n]) => ({ team_id, points: n }));
-      if (rowsToWrite.length > LIVE_SCORE_TEAMS_MAX) {
+      const entries = Object.entries(points);
+      if (entries.length > LIVE_SCORE_TEAMS_MAX) {
         throw new OrganizerApiError("invalid", 400, "Too many teams", "", "too_many_teams", { max: String(LIVE_SCORE_TEAMS_MAX) });
       }
+      const outOfBounds = entries.find(([id, n]) => !isLiveScoreEntry(id, n));
+      if (outOfBounds) {
+        throw new OrganizerApiError("invalid", 400, "A team id or score is out of bounds", "", "score_out_of_bounds", {
+          team: outOfBounds[0],
+          max: String(LIVE_SCORE_POINTS_MAX),
+        });
+      }
+      const rowsToWrite = entries.map(([team_id, n]) => ({ team_id, points: n }));
       try {
         const { data } = await rest("/rpc/publish_live_scores", {
           method: "POST",

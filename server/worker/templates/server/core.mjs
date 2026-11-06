@@ -137,6 +137,41 @@ export function makeWindowLimiter(options) {
 }
 // ---WINDOW_LIMITER_END---
 
+// ---READ_CAPPED_START---
+// ONE body reader for every upstream answer this program reads (the festival project's
+// REST API, the media CDN): the body is read as a stream and given up as soon as it passes
+// maxBytes (the stream is cancelled, so a wrong or hostile upstream never fills this
+// server's memory). readCapped answers the text ("" for no body) or null when too big;
+// readCappedJson answers the parsed JSON, or null when the body is empty, too big or not
+// JSON. The block tests (app-push, app-backend-health, wristband-profile) cut this block
+// out together with their own.
+/** @param {globalThis.Response} res @param {number} maxBytes @returns {Promise<string | null>} */
+export async function readCapped(res, maxBytes) {
+  if (!res.body) return "";
+  const reader = res.body.getReader();
+  /** @type {Uint8Array[]} */
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const step = await reader.read();
+    if (step.done) break;
+    size += step.value.byteLength;
+    if (size > maxBytes) {
+      reader.cancel().catch(function () {});
+      return null;
+    }
+    chunks.push(step.value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+/** @param {globalThis.Response} res @param {number} maxBytes @returns {Promise<unknown>} */
+export async function readCappedJson(res, maxBytes) {
+  const text = await readCapped(res, maxBytes);
+  if (!text) return null;
+  try { return JSON.parse(text); } catch { return null; }
+}
+// ---READ_CAPPED_END---
+
 // Security headers, set on EVERY response (static assets, API, canonical redirects,
 // 404s) since this runs first and just decorates res before calling next(). helmet is
 // deliberately kept out of exported sites (it's an editor-only dependency), so these are

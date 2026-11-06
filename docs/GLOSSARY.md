@@ -52,7 +52,7 @@ file for the authoritative detail.
   the organizer's session, and the exported `server.js` reads them with the public anon key. Otherwise
   (no backend, or an app published before it was connected) `POST /api/v1/live-scores`
   (`server/web/routes/live-scores.ts`) writes `pages/{pageId}/live/scores.json` on R2 and `server.js`
-  reads that copy from the media CDN; with a backend, "Publish scores" writes the CDN copy too while the
+  reads that copy from the media CDN; with a backend, "Publish scores" writes the CDN copy too (once the project accepted the points) while the
   editor has media storage. Either way `server.js` serves `/api/live-scores`, and an installed app
   prefers it over the points baked into its bundle when it is newer than the build.
 - **Magic link** — the editor's only auth method (Supabase email OTP link, no passwords); see
