@@ -25,6 +25,12 @@
  * `@shared/session-reminders` — the SAME functions the app's `toSchedule` / `sessionPlace`
  * call, and `reminder-plan.parity.test.ts` runs both over the festival fixture.
  *
+ * Known limit (ARCH-SCHED-9, accepted): the plan reads the DEFAULT-language lists. The app
+ * merges a locale's section override shallowly, so a locale that overrides `sessions`/`days`
+ * with different ids or times would show keys/instants these push reminders do not use.
+ * Schedules are edited in the default language only (the Schedule tab), so that takes an
+ * import or a bulk translation that rewrites the lists.
+ *
  * Pure and browser-safe (no Node globals): on the `@shared/*` allow-list and collected
  * into exported sites (`EXPORT_MANIFEST.sharedRegistryFiles`).
  */
@@ -33,7 +39,7 @@ import {
   bookmarkKey,
   defaultAllRoomsLabel,
   remindersReady,
-  scheduleItemId,
+  scheduleItemIds,
   sessionPlaceOf,
   sessionStartInstant,
 } from "./session-reminders.js";
@@ -92,8 +98,11 @@ const cut = (value: string, max: number): string => {
   const chars = Array.from(value);
   return chars.length > max ? chars.slice(0, max - 1).join("") + "…" : value;
 };
-/** toSchedule's ids: the stored id, else positional (`session-3`) — the shared rule. */
-const itemId = scheduleItemId;
+/** toSchedule's ids of one stored list: the stored id (trimmed), else positional (`session-3`) — the shared rule. */
+function listIds(value: unknown, prefix: string): { list: unknown[]; ids: string[] } {
+  const list = Array.isArray(value) ? (value as unknown[]) : [];
+  return { list, ids: scheduleItemIds(list, prefix) };
+}
 
 function routeSlug(section: Rec): string | null {
   const owns = section.navigation_mode === "page" || (section.navigation_mode === "hidden" && section.hidden_location === "page");
@@ -145,23 +154,27 @@ export function buildReminderPlan(page: Rec, ctx: AppPluginContext): ReminderPla
     if (!path) continue;
     const sectionId = trimmed(section.id);
     const dayDates = new Map<string, string>();
-    (Array.isArray(content.days) ? content.days : []).forEach((day, i) => {
-      if (isRecord(day)) dayDates.set(itemId(day, "day", i), trimmed(day.date));
+    const days = listIds(content.days, "day");
+    days.list.forEach((day, i) => {
+      if (isRecord(day)) dayDates.set(days.ids[i] ?? "", trimmed(day.date));
     });
     const rooms: { id: string; name: string }[] = [];
-    (Array.isArray(content.rooms) ? content.rooms : []).forEach((room, i) => {
-      if (isRecord(room)) rooms.push({ id: itemId(room, "room", i), name: str(room.name) });
+    const roomList = listIds(content.rooms, "room");
+    roomList.list.forEach((room, i) => {
+      if (isRecord(room)) rooms.push({ id: roomList.ids[i] ?? "", name: str(room.name) });
     });
     // An unset label reads like the app's: the stock one in the site language.
     const allRooms = trimmed(content.all_rooms_label) || defaultAllRoomsLabel(language);
 
-    (Array.isArray(content.sessions) ? content.sessions : []).forEach((session, i) => {
+    const sessions = listIds(content.sessions, "session");
+    sessions.list.forEach((session, i) => {
       if (!isRecord(session)) return;
-      const key = bookmarkKey(sectionId, itemId(session, "session", i));
+      const key = bookmarkKey(sectionId, sessions.ids[i] ?? "");
       const start = trimmed(session.start);
-      const at = key ? sessionStartInstant(dayDates.get(str(session.dayId)), start, timeZone) : null;
+      // References are read trimmed, like the ids they name (the app's rule, ARCH-SCHED-4).
+      const at = key ? sessionStartInstant(dayDates.get(trimmed(session.dayId)), start, timeZone) : null;
       if (!key || at === null) return;
-      const place = sessionPlaceOf({ location: trimmed(session.location), roomId: str(session.roomId) }, rooms, allRooms);
+      const place = sessionPlaceOf({ location: trimmed(session.location), roomId: trimmed(session.roomId) }, rooms, allRooms);
       const when = template.replace("{time}", start);
       plan.sessions.push({
         key,

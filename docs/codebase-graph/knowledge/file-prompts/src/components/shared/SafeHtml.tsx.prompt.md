@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/shared/SafeHtml.tsx",
-  "purpose": "Sanitize and render HTML in strict, permissive, or embed mode, isolating embed content that contains a <style> block into an open shadow root to prevent global CSS leakage.",
+  "purpose": "Sanitize and render HTML in strict, permissive, or embed mode, isolating embed content that contains a <style> block into an open shadow root to prevent global CSS leakage; where author scripts are inert every mode gets the editor-origin rules (sandboxed iframes, no own-origin iframe, no _top/_parent links).",
   "confidence": "verified",
-  "reviewed_hash": "6a31c792233b",
+  "reviewed_hash": "ca7543e10ad3",
   "symbols": {
     "EmbedShadow": {
       "purpose": "Internal component that mounts sanitized embed HTML into an open shadow root via useEffect, injecting a baseline :host style and optional HTML-block media sizing rules to prevent page CSS cross-contamination.",
@@ -34,7 +34,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/shared/SafeHtml.tsx" language="tsx" blast_radius="high" current_hash="6a31c792233b" review_status="verified">
+<file_context path="src/components/shared/SafeHtml.tsx" language="tsx" blast_radius="high" current_hash="ca7543e10ad3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

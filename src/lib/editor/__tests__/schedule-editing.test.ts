@@ -12,6 +12,7 @@ import {
   scheduleSections,
   sessionRowMeta,
   starterScheduleContent,
+  timeInputValue,
 } from "../schedule-editing";
 import type { Page, Section } from "@/types";
 
@@ -44,9 +45,9 @@ describe("schedule editing", () => {
     expect(scheduleSections(null)).toEqual([]);
   });
 
-  it("reads only record items", () => {
+  it("reads only record items (keeping their list index for the positional id)", () => {
     expect(readScheduleContent({ days: ["x", null, { label: "Fri" }], rooms: "nope" })).toEqual({
-      days: [{ label: "Fri" }],
+      days: [{ id: "day-2", label: "Fri" }],
       rooms: [],
       categories: [],
       levels: [],
@@ -54,6 +55,33 @@ describe("schedule editing", () => {
       teams: [],
       artists: [],
     });
+  });
+
+  it("reads every list with the ids the app reads: trimmed, positional, never duplicated (ARCH-SCHED-1/4)", () => {
+    const read = readScheduleContent({
+      days: [{ label: "Fri" }, { id: " sat ", label: "Sat" }],
+      rooms: [{ id: "room-1", name: "B" }, { name: "A" }],
+      sessions: [{ id: "session-1" }, { dayId: " sat ", roomId: " room-1 ", teamId: "  " }],
+    });
+    expect(read.days.map((d) => d.id)).toEqual(["day-0", "sat"]);
+    expect(read.rooms.map((r) => r.id)).toEqual(["room-1", "room-1-2"]);
+    expect(read.sessions).toEqual([
+      { id: "session-1" },
+      { id: "session-1-2", dayId: "sat", roomId: "room-1", teamId: "" },
+    ]);
+    // Content that already carries clean ids is read as stored.
+    const clean = { days: [{ id: "fri", label: "Fri" }] };
+    expect(readScheduleContent(clean).days[0]).toBe(clean.days[0]);
+  });
+
+  it("shows stored times the way a time input can (ARCH-SCHED-3)", () => {
+    expect(timeInputValue("24:30")).toBe("00:30");
+    expect(timeInputValue("29:59")).toBe("05:59");
+    expect(timeInputValue("24:00")).toBe("00:00");
+    expect(timeInputValue("9:00")).toBe("09:00");
+    expect(timeInputValue(" 18:05 ")).toBe("18:05");
+    expect(timeInputValue("00:30")).toBe("00:30");
+    for (const unreadable of [undefined, "", "TBA", "10:75", "30:00"]) expect(timeInputValue(unreadable)).toBe("");
   });
 
   it("starts a schedule with a day, a room and the starter categories", () => {
@@ -86,6 +114,14 @@ describe("schedule editing", () => {
       categoryId: "ws",
     });
     expect(newSession(readScheduleContent({}), "fri", () => "n")).toMatchObject({ start: "", roomId: ALL_ROOMS, categoryId: "" });
+  });
+
+  it("copies a past-midnight end as a time the input can show", () => {
+    const late = readScheduleContent({ sessions: [{ id: "x", dayId: "fri", start: "23:00", end: "25:30" }] });
+    expect(newSession(late, "fri", () => "n").start).toBe("01:30");
+    // Not a time: copied as written (the organiser sees and replaces it).
+    const tba = readScheduleContent({ sessions: [{ id: "x", dayId: "fri", start: "TBA" }] });
+    expect(newSession(tba, "fri", () => "n").start).toBe("TBA");
   });
 
   it("deletes a day together with its sessions", () => {

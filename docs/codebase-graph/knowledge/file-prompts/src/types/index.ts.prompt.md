@@ -257,6 +257,7 @@
 - src/store/__tests__/editor-store.test.ts
 - src/store/__tests__/editor-store.yjs.collab.test.ts
 - src/store/__tests__/editor-store.yjs.test.ts
+- src/store/__tests__/schedule-import-ids.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No direct tests; the types are validated indirectly by every test that constructs Page/Section/etc. objects.

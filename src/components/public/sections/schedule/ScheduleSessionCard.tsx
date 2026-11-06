@@ -105,12 +105,14 @@ export function SessionCard({ session, photos, colour, category, level, team, co
   // Category cards sit on a saturated category colour → white text. Team cards sit
   // on the theme's card colour (light on light themes) → the card's own text colour.
   const ink = team ? "text-card-foreground" : "text-white";
-  // The accessible name carries everything the card shows: title, artists, time, room, level, category.
+  // The accessible name carries everything the card shows: title, artists, time, room, team
+  // (otherwise only its colours and emblem, whose alt the name hides), level, category.
   const label = [
     session.title,
     session.artists && tf("scheduleCardWith", lang, { artists: session.artists }),
     time,
     room,
+    team?.fullName.trim(),
     level?.label.trim(),
     category?.label.trim(),
     // The bookmark icon is decorative; outside edit mode (where aria-pressed carries it) the name says it.

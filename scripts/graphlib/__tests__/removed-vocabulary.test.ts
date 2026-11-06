@@ -47,6 +47,17 @@ describe("removed-vocabulary denylist", () => {
     expect(findRemovedVocabulary("x.md", "the flag-off bundle")).toHaveLength(1);
   });
 
+  it("flags groupRows' removed options bag (#691, ARCH-SCHED-8)", () => {
+    const hits = findRemovedVocabulary(
+      "x.prompt.md",
+      "groups with `groupRows(…, { staggerMinutes: ROW_STAGGER_MAX_MINUTES })`\nGroupRowsOptions\nROW_STAGGER_MAX_MINUTES",
+    );
+    expect(hits.map((hit) => [hit.line, hit.term, hit.removedIn])).toEqual([
+      [1, "staggerMinutes", "#691"],
+      [2, "GroupRowsOptions", "#691"],
+    ]);
+  });
+
   it("scans prompts, README and AGENTS fully, and non-test source only for inSource names", () => {
     const root = fixture({
       "README.md": "- Zustand + zundo\n",

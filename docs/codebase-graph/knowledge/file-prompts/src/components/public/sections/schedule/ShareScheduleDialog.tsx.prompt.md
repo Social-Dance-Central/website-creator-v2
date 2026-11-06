@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ShareScheduleDialog.tsx",
   "purpose": "My schedule plugin dialog: visitor name and (when the schedule has teams, i.e. Teams & scores on) team picker, both remembered in localStorage; create the story image, then share via the Web Share API (Instagram → Story) or download; resized CDN backdrop, error detail shown, Download hidden in an installed iOS app (where it would trap the visitor).",
   "confidence": "verified",
-  "reviewed_hash": "b5262b92adfb",
+  "reviewed_hash": "06a5de96aab6",
   "symbols": {
     "describeError": {
       "purpose": "Short error detail (DOMException name + message) for the error line.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ShareScheduleDialog.tsx" language="tsx" blast_radius="medium" current_hash="b5262b92adfb" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ShareScheduleDialog.tsx" language="tsx" blast_radius="medium" current_hash="06a5de96aab6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -112,6 +112,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Strings are hardcoded English like the rest of the public schedule (UI-chrome strings auto-translate on export).
 - Share button only when `navigator.canShare({ files })` is true; Download always. Changing name or bookmarks invalidates the image; object URLs are revoked.
+- Every team-picker radio has a name: `name` trimmed, else `fullName`, else the localized `scheduleTeamN` ("Team 2") (ARCH-SCHED-7d).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

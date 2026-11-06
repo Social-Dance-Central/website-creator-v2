@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule.ts",
   "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content (levels, teams with points, artist photos, display flags) and derive day order, grid rows, columns, labels, the initial day and the level/category filtering.",
   "confidence": "verified",
-  "reviewed_hash": "c4f022214632",
+  "reviewed_hash": "0703052883b9",
   "symbols": {
     "nonEmpty": {
       "purpose": "Trimmed string, or undefined when missing/blank.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="c4f022214632" review_status="verified">
+<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="0703052883b9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -67,8 +67,10 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 <!-- AUTO:BEGIN owns -->
 - [fn] str — Return the value when it is a string, else undefined. [verified]
 - [fn] list — A stored list, or [] for anything that is not an array (raw exported page JSON). [docstring]
-- [fn] points — A finite number from a number or numeric string, else 0. [docstring]
+- [fn] teamPointsValue (exported) — A team's points as the app shows them: a finite number from a number or a numeric string (`"12"` → 12, imports store strings), else 0. [docstring]
 - [fn] nonEmpty — Trimmed string, or undefined when missing/blank. [verified]
+- [fn] withIds — A stored list's records with their ids: the stored id (trimmed), else positional — the one shared rule (`scheduleItemIds`), also used by the reminder plan, the collab backfill and the editor. [docstring]
+- [fn] ref — A reference to another schedule item (`dayId`, `roomId`, …), trimmed like the ids it names. [docstring]
 - [fn] toSchedule (exported) — Normalize a schedule section's stored content with every feature on. [docstring]
 - [fn] scheduleFromContent (exported) — THE way to build a schedule from a Schedule section's stored `content` (any shape — raw exported JSON included). [docstring]
 - [fn] sortMinutes (exported) — Minutes since midnight for `HH:MM`, with pre-06:00 times pushed past midnight (`24:30` reads like `00:30`): the shared `festivalMinutes` rule, the same reading the reminder plan's instants use, so every session shown … [docstring]
@@ -111,6 +113,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - -> server/shared/record.ts::isRecord (calls, medium)
 - -> server/shared/session-reminders.ts::festivalDate (calls, medium)
 - -> server/shared/session-reminders.ts::festivalMinutes (calls, medium)
+- -> server/shared/session-reminders.ts::scheduleItemIds (calls, medium)
 - -> server/shared/session-reminders.ts::sessionPlaceOf (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> server/shared/record.ts (imports, medium)
@@ -124,6 +127,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
 - <- src/components/editor/panels/schedule/ScheduleSessionsGroup.tsx::SessionsGroupBody (calls, medium)
+- <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx::TeamsGroupBody (calls, medium)
 - <- src/components/editor/panels/sections/content-group.tsx::buildContentGroup (calls, medium)
 - <- src/components/editor/section-editors/SessionListEditor.tsx::SessionListEditor (calls, medium)
 - <- src/components/editor/section-editors/SessionListEditor.tsx::sessionOptionLabel (calls, medium)
@@ -138,6 +142,8 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
 - <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
 - <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
+- <- src/hooks/editor/use-publish-scores.ts::outOfBoundsTeam (calls, medium)
+- <- src/hooks/editor/use-publish-scores.ts::teamPoints (calls, medium)
 - <- src/lib/public/schedule-plan.ts::planScheduleDay (calls, medium)
 - <- src/lib/public/schedule-plan.ts::trackHeaders (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::layoutStory (calls, medium)
@@ -146,6 +152,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - <- src/components/editor/panels/schedule/ScheduleDisplayGroup.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/ScheduleSessionsGroup.tsx (imports, medium)
+- <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SessionDetail.tsx (imports, medium)
 - <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
 - <- src/components/editor/section-editors/section-editor-props.ts (imports, medium)
@@ -158,11 +165,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - <- src/components/public/sections/schedule/ScheduleLegend.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleMyList.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleSection.tsx (imports, medium)
-- <- src/components/public/sections/schedule/ScheduleSessionCard.tsx (imports, medium)
-- <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx (imports, medium)
-- <- src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
-- <- src/components/public/sections/schedule/use-schedule-lookups.ts (imports, medium)
-- …and 8 more — query the graph parts for the full list
+- …and 13 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -185,6 +188,8 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - Generic, event-agnostic model. Teams are an optional layer on top of the schedule (empty `teams` = feature off). Team glow (halos, pulsing emblems) is always on in the renderers; the "Team glow effects" switch was removed in #675.
 - groupBlocks only chains STAGGERED rows: a synchronized row always starts a block, even when it overlaps the previous one (owner: "until the next time all workshops start together").
 - "Today" (initialDayId) is the festival's date in `app_timezone` when the page passes a valid zone (zonedIsoDate), else the visitor's local date; DAY_ROLLOVER_MINUTES comes from @shared/session-reminders so reminder dates and grid order agree.
+- Ids come from `withIds` → `scheduleItemIds` (one call per stored list: trimmed stored id, else positional, never duplicated); session references (`dayId`, `roomId`, `categoryId`, `levelId`, `teamId`) are read trimmed, so a padded reference resolves like the padded id it names (ARCH-SCHED-4).
+- `teamPointsValue` (exported) is THE points reader (number or numeric string → number, else 0): the editor's Points field and Publish scores' `teamPoints` use it, so imported string points (`"12"`) show and publish as the app shows them (ARCH-SCHED-5).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -215,6 +220,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - src/lib/public/__tests__/schedule-plan.test.ts
 - src/lib/public/__tests__/schedule-share-image.test.ts
 - src/lib/public/__tests__/schedule.test.ts
+- src/store/__tests__/schedule-import-ids.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 src/lib/public/__tests__/schedule.test.ts; rendering in src/components/public/sections/__tests__/ScheduleSection.test.tsx.

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx",
   "purpose": "Body of the Schedule tab's Teams group: team list, competition logo and Publish scores — or the festival sign-in when the backend path needs an organizer session.",
   "confidence": "verified",
-  "reviewed_hash": "ee0b8c8f952c",
+  "reviewed_hash": "023f24cf4444",
   "symbols": {
     "TeamsGroupBody": {
       "purpose": "Teams list editor, competition logo, and Publish scores (with its destination-specific note) or FestivalSignIn while scores.needsSignIn.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx" language="tsx" blast_radius="medium" current_hash="ee0b8c8f952c" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx" language="tsx" blast_radius="medium" current_hash="023f24cf4444" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,6 +48,7 @@
 - -> src/hooks/editor/use-publish-scores.ts (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::nextPaletteColor (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::removeTeamPatch (calls, medium)
+- -> src/lib/public/schedule.ts::teamPointsValue (calls, medium)
 - -> src/components/editor/panels/notifications/FestivalSignIn.tsx (imports, medium)
 - -> src/components/editor/panels/schedule/use-schedule-list.ts (imports, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
@@ -61,6 +62,7 @@
 - -> src/hooks/editor/use-publish-scores.ts (imports, medium)
 - -> src/lib/editor/schedule-editing.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
+- -> src/lib/public/schedule.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -80,6 +82,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The Points field shows `teamPointsValue(points)` (imported `"12"` shows 12, like the app); unset stays blank (ARCH-SCHED-5).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

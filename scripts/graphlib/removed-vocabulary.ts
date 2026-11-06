@@ -60,6 +60,9 @@ export const REMOVED_VOCABULARY: readonly RemovedTerm[] = [
   // #675 — the "Team glow effects" switch (glow is always on; the stored key is ignored).
   { term: "teamGlow", pattern: /\bteamGlow\b/, removedIn: "#675", inSource: true },
   { term: "team_glow", pattern: /\bteam_glow\b/, removedIn: "#675", inSource: false },
+  // #691 — groupRows' options bag: the row stagger is built in (ROW_STAGGER_MAX_MINUTES), not an option.
+  { term: "staggerMinutes", pattern: /\bstaggerMinutes\b/, removedIn: "#691", inSource: true },
+  { term: "GroupRowsOptions", pattern: /\bGroupRowsOptions\b/, removedIn: "#691", inSource: true },
 ];
 
 /** A line that names the PR which removed the thing is history, not a claim about today. */

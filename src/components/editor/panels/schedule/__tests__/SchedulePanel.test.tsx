@@ -174,6 +174,70 @@ describe("SchedulePanel", () => {
     expect(screen.queryByRole("button", { name: /^Teams/ })).not.toBeInTheDocument();
   });
 
+  it("shows past-midnight and one-digit times in the time inputs, and changes nothing until edited (ARCH-SCHED-3)", async () => {
+    const user = userEvent.setup();
+    const sections = seeded();
+    const scheduleSection = sections[1] as Section & { content: { sessions: Record<string, unknown>[] } };
+    scheduleSection.content.sessions = [
+      { id: "late", dayId: "fri", title: "Late party", start: "24:30", end: "26:00", roomId: "r1" },
+      { id: "early", dayId: "fri", title: "Early class", start: "9:00", end: "9:45", roomId: "r1" },
+    ];
+    const store = makeStore(sections);
+    renderPanel(store);
+    await user.click(screen.getByRole("button", { name: /Sessions/ }));
+    await user.click(screen.getByText("Late party"));
+    expect(screen.getByLabelText("Starts")).toHaveValue("00:30");
+    expect(screen.getByLabelText("Ends")).toHaveValue("02:00");
+    await user.click(screen.getByRole("button", { name: "All sessions" }));
+    await user.click(screen.getByText("Early class"));
+    expect(screen.getByLabelText("Starts")).toHaveValue("09:00");
+    // Looking is not writing: the stored spelling stays until the organiser edits the field.
+    expect(scheduleContent(store).sessions.find((s) => s.id === "late")).toMatchObject({ start: "24:30", end: "26:00" });
+
+    // Add session after a past-midnight end: the copied start is one the input can show.
+    await user.click(screen.getByRole("button", { name: "All sessions" }));
+    await user.click(screen.getByRole("button", { name: /Add session/ }));
+    expect(scheduleContent(store).sessions.at(-1)?.start).toBe("09:45");
+  });
+
+  it("finds sessions whose stored ids and references are padded (ARCH-SCHED-4)", async () => {
+    const user = userEvent.setup();
+    const sections = seeded();
+    const scheduleSection = sections[1] as Section & { content: Record<string, unknown> };
+    // As an import stores them (the collab backfill only trims on the next hydration).
+    scheduleSection.content.days = [{ id: " fri ", label: "Friday" }];
+    scheduleSection.content.sessions = [{ id: " a ", dayId: " fri ", title: "Opening", start: "20:00", roomId: " r1 " }];
+    const store = makeStore([]);
+    store.getState().updatePage({ sections });
+    renderPanel(store);
+    await user.click(screen.getByRole("button", { name: /Sessions/ }));
+    expect(screen.getByText("20:00 · Room 1")).toBeInTheDocument();
+    await user.click(screen.getByText("Opening"));
+    const title = screen.getByLabelText("Title");
+    await user.type(title, "!");
+    expect(scheduleContent(store).sessions).toEqual([
+      expect.objectContaining({ id: "a", dayId: "fri", roomId: "r1", title: "Opening!" }),
+    ]);
+  });
+
+  it("shows and publishes imported string points like the app reads them (ARCH-SCHED-5)", async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({ updatedAt: "x" }) });
+    vi.stubGlobal("fetch", fetchMock);
+    const sections = seeded();
+    const scheduleSection = sections[1] as Section & { content: Record<string, unknown> };
+    scheduleSection.content.teams = [{ id: " reds ", name: "Reds", points: "12" }];
+    const store = makeStore([], { app_teams: true });
+    store.getState().updatePage({ sections });
+    renderPanel(store);
+    await user.click(screen.getByRole("button", { name: /^Teams/ }));
+    expect(screen.getByLabelText("Team 1 points")).toHaveValue(12);
+    await user.click(screen.getByRole("button", { name: /Publish scores/ }));
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(JSON.parse(init.body as string)).toEqual({ pageId: "p1", points: { reds: 12 } });
+    vi.unstubAllGlobals();
+  });
+
   it("edits a team's scoreboard points", async () => {
     const user = userEvent.setup();
     const store = makeStore(seeded(), { app_teams: true });

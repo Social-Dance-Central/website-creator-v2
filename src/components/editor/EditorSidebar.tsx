@@ -133,6 +133,14 @@ function PlaceholderPanel({ name }: { name: string }) {
   );
 }
 
+/** While a lazy panel's chunk loads: a pulse, not "No page loaded" (the page IS loaded). */
+function LoadingPanel() {
+  const { t } = useTranslation("editor");
+  return (
+    <div role="status" aria-label={t("Loading…")} className="py-6 animate-pulse bg-chrome-surface-2 rounded-lg" />
+  );
+}
+
 export function EditorSidebar({
   page,
   storeApi,
@@ -330,7 +338,7 @@ export function EditorSidebar({
                 wristband code lists for the printer (festival project). */}
             <PanelErrorBoundary key={activeTab}>
               {page ? (
-                <Suspense fallback={<PlaceholderPanel name={t("Notifications")} />}>
+                <Suspense fallback={<LoadingPanel />}>
                   <NotificationsPanel page={page} updatePage={updatePage} />
                 </Suspense>
               ) : (

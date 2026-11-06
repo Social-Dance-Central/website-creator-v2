@@ -23,7 +23,7 @@ import {
   ALL_ROOMS,
   festivalDate,
   festivalMinutes,
-  scheduleItemId,
+  scheduleItemIds,
   sessionPlaceOf,
 } from "@shared/session-reminders";
 import { isRecord } from "@shared/record";
@@ -151,8 +151,13 @@ function list(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
-/** A finite number from a number or numeric string, else 0. */
-function points(value: unknown): number {
+/**
+ * A team's points as the app shows them: a finite number from a number or a numeric
+ * string (`"12"` → 12, imports store strings), else 0. The one points reader: the
+ * editor's Points field and "Publish scores" read stored points through it too
+ * (ARCH-SCHED-5).
+ */
+export function teamPointsValue(value: unknown): number {
   const n = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
   return typeof n === "number" && Number.isFinite(n) ? n : 0;
 }
@@ -162,8 +167,21 @@ function nonEmpty(value: unknown): string | undefined {
   return s ? s : undefined;
 }
 
-/** Item id, falling back to a positional id for legacy items without one (the one shared rule, also used by the reminder plan). */
-const itemId = scheduleItemId;
+/**
+ * A stored list's records with their ids: the stored id (trimmed), else positional — the
+ * one shared rule (`scheduleItemIds`), also used by the reminder plan, the collab
+ * backfill and the editor. Non-record entries are skipped but keep their index.
+ */
+function withIds(value: unknown, prefix: string): { item: Record<string, unknown>; id: string }[] {
+  const items = list(value);
+  const ids = scheduleItemIds(items, prefix);
+  return items.flatMap((item, i) => (isRecord(item) ? [{ item, id: ids[i] ?? "" }] : []));
+}
+
+/** A reference to another schedule item (`dayId`, `roomId`, …), trimmed like the ids it names. */
+function ref(value: unknown): string | undefined {
+  return str(value)?.trim();
+}
 
 /**
  * Normalize a schedule section's stored content with every feature on. Never throws.
@@ -172,34 +190,27 @@ const itemId = scheduleItemId;
  * form is for tests and fixtures.
  */
 export function toSchedule(content: ScheduleContentInput, language?: string): PublicSchedule {
-  const days = list(content.days).flatMap((item, i) =>
-    isRecord(item)
-      ? [{ id: itemId(item, "day", i), label: str(item.label) ?? "", date: nonEmpty(item.date) }]
-      : [],
-  );
-  const rooms = list(content.rooms).flatMap((item, i) =>
-    isRecord(item) ? [{ id: itemId(item, "room", i), name: str(item.name) ?? "" }] : [],
-  );
-  const categories = list(content.categories).flatMap((item, i) =>
-    isRecord(item)
-      ? [{
-          id: itemId(item, "category", i),
-          label: str(item.label) ?? "",
-          color: nonEmpty(item.color),
-          hideInLegend: item.hideInLegend === true,
-        }]
-      : [],
-  );
-  const levels = list(content.levels).flatMap((item, i) =>
-    isRecord(item)
-      ? [{ id: itemId(item, "level", i), label: str(item.label) ?? "", color: nonEmpty(item.color) }]
-      : [],
-  );
-  const teams = list(content.teams).flatMap((item, i) => {
-    if (!isRecord(item)) return [];
+  const days = withIds(content.days, "day").map(({ item, id }) => ({
+    id,
+    label: str(item.label) ?? "",
+    date: nonEmpty(item.date),
+  }));
+  const rooms = withIds(content.rooms, "room").map(({ item, id }) => ({ id, name: str(item.name) ?? "" }));
+  const categories = withIds(content.categories, "category").map(({ item, id }) => ({
+    id,
+    label: str(item.label) ?? "",
+    color: nonEmpty(item.color),
+    hideInLegend: item.hideInLegend === true,
+  }));
+  const levels = withIds(content.levels, "level").map(({ item, id }) => ({
+    id,
+    label: str(item.label) ?? "",
+    color: nonEmpty(item.color),
+  }));
+  const teams = withIds(content.teams, "team").map(({ item, id }) => {
     const name = str(item.name) ?? "";
-    return [{
-      id: itemId(item, "team", i),
+    return {
+      id,
       name,
       fullName: nonEmpty(item.fullName) ?? name,
       tagline: nonEmpty(item.tagline),
@@ -207,17 +218,16 @@ export function toSchedule(content: ScheduleContentInput, language?: string): Pu
       emblem: nonEmpty(item.emblem),
       logo: nonEmpty(item.logo),
       background: nonEmpty(item.background),
-      points: points(item.points),
-    }];
+      points: teamPointsValue(item.points),
+    };
   });
-  const artists = list(content.artists).flatMap((item, i) => {
-    if (!isRecord(item)) return [];
+  const artists = withIds(content.artists, "artist").flatMap(({ item, id }) => {
     const name = str(item.name)?.trim() ?? "";
     const photo = nonEmpty(item.photo);
     if (!name || !photo) return [];
     const aliases = (str(item.aliases) ?? "").split(",").map((a) => a.trim()).filter(Boolean);
     return [{
-      id: itemId(item, "artist", i),
+      id,
       name,
       photo,
       keys: [name, ...aliases].map((k) => k.toLowerCase()),
@@ -228,25 +238,28 @@ export function toSchedule(content: ScheduleContentInput, language?: string): Pu
   const categoryIds = new Set(categories.map((c) => c.id));
   const levelIds = new Set(levels.map((l) => l.id));
   const teamIds = new Set(teams.map((f) => f.id));
-  const sessions = list(content.sessions).flatMap((item, i) => {
-    if (!isRecord(item)) return [];
-    const roomId = str(item.roomId);
-    return [{
-      id: itemId(item, "session", i),
-      dayId: str(item.dayId) ?? "",
+  // References are read trimmed, like the ids they name (ARCH-SCHED-4).
+  const sessions = withIds(content.sessions, "session").map(({ item, id }) => {
+    const roomId = ref(item.roomId);
+    const categoryId = ref(item.categoryId);
+    const levelId = ref(item.levelId);
+    const teamId = ref(item.teamId);
+    return {
+      id,
+      dayId: ref(item.dayId) ?? "",
       title: str(item.title) ?? "",
       artists: str(item.artists) ?? "",
       start: nonEmpty(item.start),
       end: nonEmpty(item.end),
       timeLabel: nonEmpty(item.timeLabel),
       roomId: roomId && roomIds.has(roomId) ? roomId : ALL_ROOMS,
-      categoryId: categoryIds.has(str(item.categoryId) ?? "") ? str(item.categoryId) : undefined,
-      levelId: levelIds.has(str(item.levelId) ?? "") ? str(item.levelId) : undefined,
-      teamId: teamIds.has(str(item.teamId) ?? "") ? str(item.teamId) : undefined,
+      categoryId: categoryId && categoryIds.has(categoryId) ? categoryId : undefined,
+      levelId: levelId && levelIds.has(levelId) ? levelId : undefined,
+      teamId: teamId && teamIds.has(teamId) ? teamId : undefined,
       track: nonEmpty(item.track),
       location: nonEmpty(item.location),
       description: nonEmpty(item.description),
-    }];
+    };
   });
   return {
     days,
@@ -680,10 +693,10 @@ const SESSION_LIST_KINDS = new Set(["session", "team", "heading"]);
 
 /** Normalize a Session list section's entries; unknown kinds are dropped. */
 export function toSessionListItems(items: unknown[] | undefined): PublicSessionListItem[] {
-  return (items ?? []).flatMap((item, i) => {
-    if (!isRecord(item) || !SESSION_LIST_KINDS.has(str(item.kind) ?? "")) return [];
+  return withIds(items, "item").flatMap(({ item, id }) => {
+    if (!SESSION_LIST_KINDS.has(str(item.kind) ?? "")) return [];
     return [{
-      id: itemId(item, "item", i),
+      id,
       kind: item.kind as PublicSessionListItem["kind"],
       sessionId: nonEmpty(item.sessionId),
       text: nonEmpty(item.text),

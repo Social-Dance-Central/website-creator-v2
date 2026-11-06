@@ -6,7 +6,7 @@
   "path": "src/lib/editor/schedule-editing.ts",
   "purpose": "Pure helpers for the editor Schedule tab: find schedule sections, starter content, new-session defaults, day deletion patch and session row meta.",
   "confidence": "heuristic",
-  "reviewed_hash": "b3144eb449b4",
+  "reviewed_hash": "e983041ab086",
   "symbols": {
     "records": {
       "purpose": "Keep only object items of a stored list.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-editing.ts" language="ts" blast_radius="high" current_hash="b3144eb449b4" review_status="verified">
+<file_context path="src/lib/editor/schedule-editing.ts" language="ts" blast_radius="high" current_hash="e983041ab086" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,9 +32,10 @@ Levels: `levels` in ScheduleContent/readScheduleContent; STARTER_LEVELS (Open le
 <!-- AUTO:BEGIN owns -->
 - [fn] records — Keep only object items of a stored list. [verified]
 - [fn] scheduleSections (exported) — The page's schedule sections, in page order. [docstring]
-- [fn] readScheduleContent (exported) — Read the editable lists out of a schedule section's content bag. [docstring]
+- [fn] readScheduleContent (exported) — Read the editable lists out of a schedule section's content bag, with the app's ids (see the file header). [docstring]
 - [fn] nextPaletteColor (exported) — The first palette colour not already used, cycling when all are taken. [docstring]
 - [fn] starterScheduleContent (exported) — Content for a brand-new schedule: one day, one room, the starter categories and levels. [docstring]
+- [fn] timeInputValue (exported) — A stored schedule time as `<input type="time">` can show it (`HH:MM`, 00–23): the browser blanks anything else, so `24:30` (past-midnight spelling) shows as `00:30` and `9:00` as `09:00` — the same time under the shar… [docstring]
 - [fn] newSession (exported) — A new session for `dayId`: starts when the day's last session ends, in the first room, with the first category — the common "next slot" case. [docstring]
 - [fn] removeDayPatch (exported) — Patch removing a day and every session on it (orphans would never render). [docstring]
 - [fn] removeLevelPatch (exported) — Patch removing a level and unlinking its sessions (they stay in the schedule). [docstring]
@@ -46,7 +47,14 @@ Levels: `levels` in ScheduleContent/readScheduleContent; STARTER_LEVELS (Open le
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/page-normalization.ts::positionalSectionItemIds (calls, medium)
+- -> server/shared/session-reminders.ts::festivalMinutes (calls, medium)
+- -> src/lib/utils.ts::pad2 (calls, medium)
+- -> server/shared/page-normalization.ts (imports, medium)
+- -> server/shared/record.ts (imports, medium)
+- -> server/shared/session-reminders.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
+- -> src/lib/utils.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -84,6 +92,8 @@ Levels: `levels` in ScheduleContent/readScheduleContent; STARTER_LEVELS (Open le
 - removeDayPatch removes the day's sessions too (orphans would never render).
 - newSession starts at the day's last session end, first room, first category.
 - Generic by design: the starter (Day 1, Room 1, Workshop/Social/Party) and SCHEDULE_PALETTE carry no event branding; organisers set names and colours in the editor. New categories take the first unused palette colour (nextPaletteColor).
+- `readScheduleContent` reads the lists through `positionalSectionItemIds` (the app's ids, references trimmed): a live doc still holding id-less imported items shows its sessions (days have ids, Add session works), and the first whole-list write stores the app's ids instead of shifting them (ARCH-SCHED-1/4).
+- `timeInputValue` turns a stored time into what `<input type="time">` can show (`24:30` → `00:30`, `9:00` → `09:00`, the same festivalMinutes time; "" for TBA/invalid); `newSession` writes a copied time that way. Nothing is rewritten until the organiser edits the field (ARCH-SCHED-3).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -97,6 +107,7 @@ Levels: `levels` in ScheduleContent/readScheduleContent; STARTER_LEVELS (Open le
 - src/components/editor/panels/schedule/__tests__/ScheduleGroups.test.tsx
 - src/components/editor/panels/schedule/__tests__/SchedulePanel.test.tsx
 - src/lib/editor/__tests__/schedule-editing.test.ts
+- src/store/__tests__/schedule-import-ids.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 src/lib/editor/__tests__/schedule-editing.test.ts

@@ -43,7 +43,7 @@ import { GRID_PLAN, categoryColor } from "./schedule-style";
 import type { StoryImageSources } from "@/lib/public/schedule-share-image";
 import { cn } from "@/lib/utils";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
-import { t } from "@/lib/public/ui-strings";
+import { t, tf } from "@/lib/public/ui-strings";
 import { getSocialIcon } from "@/components/public/social-icons";
 import { teamColor } from "@/lib/public/festival-style";
 import { initialDayId, type PublicSchedule } from "@/lib/public/schedule";
@@ -200,7 +200,11 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
             <Bookmark className={cn("h-4 w-4", mySchedule && "fill-current")} aria-hidden />
             {t("scheduleMine", lang)}
             {bookmarkCount > 0 && (
-              <span className="rounded-full bg-current/15 px-1.5 text-xs tabular-nums">{bookmarkCount}</span>
+              <>
+                {/* Read like the header button: "My schedule (3 bookmarked)", not "My schedule 3". */}
+                <span aria-hidden className="rounded-full bg-current/15 px-1.5 text-xs tabular-nums">{bookmarkCount}</span>
+                <span className="sr-only"> {tf("scheduleBookmarkedCount", lang, { count: bookmarkCount })}</span>
+              </>
             )}
           </button>
         </div>

@@ -211,6 +211,29 @@ describe("attendee api: refresh on expiry", () => {
     expect(b.expiresAt).toBe(NOW_S + 100);
   });
 
+  it("tells renewal listeners about this tab's refresh of the same user only (SEC-APP-1 re-check)", async () => {
+    const storage = memoryStorage({ [attendeeSessionKey(backend)]: expired });
+    const { fn } = scriptedFetch((path) => {
+      if (path.startsWith("/auth/v1/token")) return json(authBody("renewed", "u1"));
+      if (path === "/auth/v1/signup") return json(authBody("fresh", "u9"));
+      return json({}, 404);
+    });
+    const api = createAttendeeApi(backend, { fetch: fn, storage, now });
+    const renewed = vi.fn();
+    const off = api.onSessionRenewed(renewed);
+    await api.ensureSession();
+    expect(renewed).toHaveBeenCalledTimes(1);
+    expect(renewed).toHaveBeenCalledWith(expect.objectContaining({ accessToken: "renewed", userId: "u1" }));
+    // A change of identity is not a renewal (onSessionChange tells those).
+    api.replaceSession(null);
+    await api.ensureSession();
+    expect(renewed).toHaveBeenCalledTimes(1);
+    off();
+    api.replaceSession({ accessToken: "x", refreshToken: "ref-x", expiresAt: NOW_S - 10, userId: "u9" });
+    await api.ensureSession();
+    expect(renewed).toHaveBeenCalledTimes(1);
+  });
+
   it("starts over with a new anonymous sign-in when the refresh token is refused", async () => {
     const storage = memoryStorage({ [attendeeSessionKey(backend)]: expired });
     const { fn, calls } = scriptedFetch((path) => {

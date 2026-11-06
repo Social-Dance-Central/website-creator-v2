@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/SessionDetail.tsx",
   "purpose": "Schedule tab detail form for one session (title, artists, times, time text, room, category, track, place, description, delete).",
   "confidence": "heuristic",
-  "reviewed_hash": "fc7956560667",
+  "reviewed_hash": "f646d1ff6b35",
   "symbols": {
     "SessionDetail": {
       "purpose": "Render the session form; every change is written immediately through onChange.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/SessionDetail.tsx" language="tsx" blast_radius="medium" current_hash="fc7956560667" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/SessionDetail.tsx" language="tsx" blast_radius="medium" current_hash="f646d1ff6b35" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,6 +46,7 @@
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::sessionRowMeta (calls, medium)
+- -> src/lib/editor/schedule-editing.ts::timeInputValue (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx (imports, medium)
@@ -76,6 +77,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - No save step: each field change patches the session in the section content.
 - Room select offers ALL_ROOMS plus rooms; an unknown room shows as all rooms.
+- Start/End inputs show `timeInputValue(stored)` (`24:30` → `00:30`, `9:00` → `09:00`) instead of the blank a time input renders for those spellings; the stored value changes only when edited (ARCH-SCHED-3).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

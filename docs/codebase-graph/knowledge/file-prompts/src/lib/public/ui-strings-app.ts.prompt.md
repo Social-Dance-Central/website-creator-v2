@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings-app.ts",
   "purpose": "Built-in translations (en, es, ca, fr, de, it, pt, nl) of the festival-app chrome: Schedule section, share dialog, story-image title, scoreboard, Teams/Session-list empty states, app header. Merged into the table behind t()/tf() in ui-strings.ts.",
   "confidence": "heuristic",
-  "reviewed_hash": "18d01aa56894",
+  "reviewed_hash": "5fa0227dedb0",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings-app.ts" language="ts" blast_radius="medium" current_hash="18d01aa56894" review_status="verified">
+<file_context path="src/lib/public/ui-strings-app.ts" language="ts" blast_radius="medium" current_hash="5fa0227dedb0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,6 +49,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Add a key here (not in ui-strings.ts) for app chrome; give it all eight languages with the same {placeholders} (a test enforces both). Other languages fall back to English. Day labels, team names and session text are page content, translated by the page's own translations, never from here.
+- `scheduleTeamN` ("Team {n}", 8 languages) names a team with no name in the share picker.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -4,7 +4,7 @@
  */
 import { isRecord } from "./record.js";
 import { SECTION_LAYOUT_VALUES } from "./section-enums.js";
-import { scheduleItemId } from "./session-reminders.js";
+import { SESSION_REFERENCE_KEYS, scheduleItemIds } from "./session-reminders.js";
 
 export type NormalizedPageLike = Record<string, unknown>;
 type NormalizedSectionLike = Record<string, unknown>;
@@ -33,7 +33,7 @@ const ITEM_ARRAY_KEYS = new Set([
 ]);
 /**
  * Lists whose items the published app already identifies by POSITION when they have no
- * id (`scheduleItemId`: `session-3`, `day-0`, …): visitors' bookmarks and the export's
+ * id (`scheduleItemIds`: `session-3`, `day-0`, …): visitors' bookmarks and the export's
  * reminder keys are built from those ids, and sessions point at days/rooms/… by them. An
  * id-less item in one of these lists gets that same positional id, never a random one,
  * so the first editor load and publish keep every id already in use (ARCH-SCHED-8).
@@ -73,22 +73,62 @@ const OPTIONAL_STRING_KEYS = [
 const OPTIONAL_BOOLEAN_KEYS = ["show_title", "show_subtitle", "card_hide_border"] as const;
 const OPTIONAL_NUMBER_KEYS = ["overlay_opacity", "card_overlay_opacity"] as const;
 
-function stableItemIds(content: Record<string, unknown>): Record<string, unknown> {
+/** A trimmed copy of a session whose reference fields (`dayId`, `roomId`, …) carry padding; the same object otherwise. */
+function trimSessionReferences(item: Record<string, unknown>): Record<string, unknown> {
+  let next = item;
+  for (const key of SESSION_REFERENCE_KEYS) {
+    const value = item[key];
+    if (typeof value !== "string" || value.trim() === value) continue;
+    if (next === item) next = { ...item };
+    next[key] = value.trim();
+  }
+  return next;
+}
+
+/**
+ * The schedule lists of one section's content with the ids the published app reads
+ * (`scheduleItemIds`): an id-less item gets its positional id (`session-3`), a padded
+ * stored id is stored trimmed (the app already reads it trimmed), and a positional id
+ * another item uses gets a suffix, so no two items share one. A session's padded
+ * `dayId`/`roomId`/… references are trimmed the same way (ARCH-SCHED-4). Deterministic
+ * (never a random id), so applying it twice, or to two copies of the same import, gives
+ * the same content. Returns `content` itself when nothing changes.
+ *
+ * Every path that writes section content into a page's Y.Doc applies it: the first
+ * collab hydration (via {@link normalizePageForYDoc}) and the editor's Sections → Import
+ * and full-page import (`src/lib/section-transfer.ts`, `src/lib/full-page-transfer.ts`),
+ * which write straight into a LIVE doc that is never re-hydrated (ARCH-SCHED-1).
+ */
+export function positionalSectionItemIds(content: Record<string, unknown>): Record<string, unknown> {
   let next = content;
-  for (const key of ITEM_ARRAY_KEYS) {
+  for (const [key, prefix] of Object.entries(POSITIONAL_ID_PREFIXES)) {
     const value = content[key];
     if (!Array.isArray(value)) continue;
     const sourceItems = value as unknown[];
-    const prefix = POSITIONAL_ID_PREFIXES[key];
+    const ids = scheduleItemIds(sourceItems, prefix);
     const items = sourceItems.map((item: unknown, index): unknown => {
       if (!isRecord(item)) return item;
-      if (prefix !== undefined) {
-        // A stored non-blank id is kept as written (the app trims it when reading).
-        const hasId = typeof item.id === "string" && item.id.trim() !== "";
-        return hasId ? item : { ...item, id: scheduleItemId(item, prefix, index) };
-      }
-      return typeof item.id !== "string" ? { ...item, id: crypto.randomUUID() } : item;
+      const withRefs = key === "sessions" ? trimSessionReferences(item) : item;
+      return withRefs.id === ids[index] ? withRefs : { ...withRefs, id: ids[index] };
     });
+    if (items.some((item, index) => item !== sourceItems[index])) {
+      if (next === content) next = { ...content };
+      next[key] = items;
+    }
+  }
+  return next;
+}
+
+function stableItemIds(content: Record<string, unknown>): Record<string, unknown> {
+  let next = positionalSectionItemIds(content);
+  for (const key of ITEM_ARRAY_KEYS) {
+    if (POSITIONAL_ID_PREFIXES[key] !== undefined) continue;
+    const value = next[key];
+    if (!Array.isArray(value)) continue;
+    const sourceItems = value as unknown[];
+    const items = sourceItems.map((item: unknown): unknown =>
+      isRecord(item) && typeof item.id !== "string" ? { ...item, id: crypto.randomUUID() } : item,
+    );
     if (items.some((item, index) => item !== sourceItems[index])) {
       if (next === content) next = { ...content };
       next[key] = items;

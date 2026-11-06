@@ -158,6 +158,7 @@ The editor's only store. A Y.Doc is authoritative for the edited page; a plain Z
 - src/hooks/editor/__tests__/use-editor-publish.test.ts
 - src/store/__tests__/editor-store.yjs.collab.test.ts
 - src/store/__tests__/editor-store.yjs.test.ts
+- src/store/__tests__/schedule-import-ids.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

@@ -249,6 +249,16 @@ describe("express-server runtime: headers on every response", () => {
     }
   });
 
+  it("never lets anything frame the organizer screen (/manage), other pages stay SAMEORIGIN (SEC-APP-6)", async () => {
+    const site = await startSite();
+    for (const url of ["/manage", "/manage/", "/MANAGE"]) {
+      expect((await site.api.get(url)).headers["x-frame-options"], url).toBe("DENY");
+    }
+    for (const url of ["/", "/manager", "/manage-tickets", "/schedule"]) {
+      expect((await site.api.get(url)).headers["x-frame-options"], url).toBe("SAMEORIGIN");
+    }
+  });
+
   it("does not advertise the framework (no X-Powered-By) on any response", async () => {
     const site = await startSite();
     for (const url of ["/", "/assets/index-abc123.js", "/api/health", "/does-not-exist"]) {
