@@ -97,17 +97,9 @@ function idToString(v: unknown): string | undefined {
  * fields (`hidden_parent_id`, `parent_section_id`) through the old→new id map
  * so anchor↔child linkage survives re-id-ing. Ids are string-coerced before
  * lookup (older exports may carry numeric ids); references that don't resolve to a known
- * section are dropped.
- * @internal used by scripts/clone-pages-generic.mjs (outside the production graph) and tests.
- */
-export function remapReferences(rawSections: RawSection[]): RawSection[] {
-  return remapReferencesWithIdMap(rawSections).sections;
-}
-
-/**
- * Like {@link remapReferences} but also returns the old→new id map, so callers
- * (e.g. the full-page importer) can remap id references that live outside the
- * section objects — page-level CTA targets, scroll-to-section buttons, etc.
+ * section are dropped. Also returns the old→new id map, so callers can remap id
+ * references that live outside the section objects — page-level CTA targets,
+ * scroll-to-section buttons, etc.
  */
 export function remapReferencesWithIdMap(
   rawSections: RawSection[],

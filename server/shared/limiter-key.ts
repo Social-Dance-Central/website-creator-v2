@@ -10,7 +10,7 @@
  * The exported site's server.js cannot import this module (it is one standalone
  * program), so it carries its own copy, `limiterKey` in
  * server/worker/templates/server/core.mjs. The two must stay identical:
- * server/shared/__tests__/limiter-key.test.ts runs both over the same addresses.
+ * server/shared/__tests__/limiter-key.parity.test.ts runs both over the same addresses.
  */
 export function limiterKey(ip: string | undefined | null): string {
   const address = (ip || "unknown").split("%")[0]?.toLowerCase() ?? "unknown";

@@ -1038,7 +1038,7 @@ describe("RichTextEditor component", () => {
     }
   });
 
-  it("M-1: does NOT stop propagation for other keys, so global Cmd+S save still bubbles from within the field", async () => {
+  it("M-1: does NOT stop propagation for other keys, so Cmd+S still bubbles to the global handler from within the field", async () => {
     render(
       <RichTextEditor content="<p>Save test</p>" onChange={vi.fn()} />,
     );

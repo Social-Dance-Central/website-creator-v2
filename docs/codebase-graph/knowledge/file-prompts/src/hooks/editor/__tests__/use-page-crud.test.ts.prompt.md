@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/hooks/editor/__tests__/use-page-crud.test.ts",
-  "purpose": "Test usePageCrud: savePage success/failure/no-page paths including the A-27 failure toast and saveError, loadPage owned-page and admin random-fallback branches, loadPageById happy/error/loading-state paths, and non-admin empty-state error.",
+  "purpose": "Test usePageCrud in provider mode: loadPageById connects the collab provider (the server hydrates the page), bounded token lookups, session-less and never-settling auth errors, undo-history reset and preview-slug reset on sync; loadPage owned-page, collaborator, admin random-fallback and empty-state branches; request ordering (stale errors ignored, no connect after unmount).",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -26,8 +26,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run `npx vitest run src/hooks/editor/__tests__/use-page-crud.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
-Use deferred promises to cover snapshot-safe saves, coordination across two hook instances, both load orders, stale errors, supersession and unmount.
+Run `npx vitest run src/hooks/editor/__tests__/use-page-crud.test.ts`. Preserve the explicit failure and permission assertions (no session token, provider connect failure, non-admin empty state). Deferred promises cover load-order races, stale errors, supersession and unmount. There is no save path in this hook any more (removed in #673).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

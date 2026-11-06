@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/EditorStatusBar.tsx",
-  "purpose": "Render a slim footer bar showing live save status (dot + text) — or, in COLLAB MODE (C4c), a passive sync-status strip — plus hardwired keyboard shortcut hints.",
+  "purpose": "Render a slim desktop footer bar: a passive collab sync strip (icon + label from syncStatusView) plus the Undo/Redo keyboard shortcut hints.",
   "confidence": "verified",
-  "reviewed_hash": "1b9cc5877b43",
+  "reviewed_hash": "e8cdb1d953f8",
   "symbols": {
     "EditorStatusBar": {
       "purpose": "Footer bar component: the passive collab sync strip from `syncStatusView` (synced / saving / offline / not saved) plus the keyboard-shortcut legend.",
@@ -19,10 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorStatusBar.tsx" language="tsx" blast_radius="medium" current_hash="1b9cc5877b43" review_status="verified">
+<file_context path="src/components/editor/EditorStatusBar.tsx" language="tsx" blast_radius="medium" current_hash="e8cdb1d953f8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+The footer of the editor shell (desktop only). Left: the passive collab sync strip. Right: the keyboard shortcuts that exist today (Undo, Redo). It carries no save state of its own and no controls.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -56,17 +57,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- The four saveStatus values ("clean" | "dirty" | "saving" | "error") map 1-to-1 to dot colours (green / amber / amber / destructive) and status text; adding a fifth state requires updating both.
-- SHORTCUTS is a static constant — it documents keyboard shortcuts wired in use-keyboard-shortcuts, not registered here; it must stay in sync with that hook.
-- The bar is intentionally hidden on small viewports (`hidden lg:flex`); it must never be the sole place save feedback appears.
-- `syncStatus?: CollabStatus` follows the same optionality convention as `EditorToolbar`'s `collabStatus`: `undefined` (flag-off path) renders the byte-identical four-state save strip below; only when provided does `syncStatusView(syncStatus)` (src/lib/editor/sync-status.ts) drive the passive collab strip instead. The collab branch never reports `unsavedCount`/`historyCount` — the doc persists continuously, so there is no dirty count to show.
+- The left strip is driven entirely by `syncStatusView({ status, saveHealth, connection, pendingChanges })` (src/lib/editor/sync-status.ts): its `tone` ("syncing" / "offline" / "error" / otherwise synced) picks the icon (spinner / cloud-off / alert / check) and the label; `syncStatus` is a required prop, the other three are optional. The strip never reports an unsaved or dirty count — the doc persists continuously and there is no Save control.
+- SHORTCUTS is a static constant with only `⌘Z Undo` and `⌘⇧Z Redo`; it documents bindings wired in use-keyboard-shortcuts (⌘S is swallowed there and deliberately NOT advertised) and must stay in sync with that hook.
+- The bar is intentionally hidden on small viewports (`hidden lg:flex`), so it must never be the only place sync problems surface (EditorLayout also shows banners and the toolbar indicator).
+- The strip is a single polite `aria-live` `role="status"` region.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- lines 27-43: dot colour + status text mapping — both branches must stay in sync; a mismatch silently shows wrong colour.
-- lines 20-23: SHORTCUTS array — must mirror actual key bindings in use-keyboard-shortcuts; stale labels confuse users.
+- The tone-to-icon/colour chain in the strip: it must cover every `tone` value `syncStatusView` can return; a missing branch silently falls through to the green "synced" check.
+- The SHORTCUTS array must mirror actual key bindings in use-keyboard-shortcuts; stale labels confuse users (re-adding a Save hint would be wrong while ⌘S is swallowed).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -75,7 +76,7 @@
 - src/components/editor/__tests__/EditorStatusBar.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No dedicated test file. Covered indirectly via EditorLayout integration tests. Snapshot-test the four saveStatus states and verify dot class names if adding a test.
+`__tests__/EditorStatusBar.test.tsx` is a pure render test (no mocks): it pins the sync labels (Autosaved / Saving… / Offline — reconnecting / Not saved — retrying) for synced, connecting/idle, error, disconnected, pendingChanges and saveHealth inputs, the polite live region, that no unsaved-count text appears, and the shortcut legend (labels + `kbd` badges).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -190,7 +190,8 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
     };
   }, [page?.title, t]);
 
-  // Undo/redo from the zundo temporal store (a zustand store of its own).
+  // Undo/redo counts from the store's `.temporal` façade (a zustand store of its own
+  // mirroring the Y.UndoManager stacks).
   const historyCount = useStore(storeApi.temporal, selectPastCount);
   const futureCount = useStore(storeApi.temporal, selectFutureCount);
   const canUndo = historyCount > 0;
@@ -265,7 +266,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
     [addGap, storeApi, setActiveSectionId],
   );
 
-  // Prevent tab close when there are unsaved changes
+  // Prevent tab close while local edits have not synced to the collab server yet
   useBeforeUnload(storeApi);
 
   // Keyboard shortcuts: Ctrl+Z undo, Ctrl+Shift+Z redo, Escape exit fullscreen, and
@@ -287,7 +288,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
       <EditorI18nProvider>
       <div
         data-editor
-        // The editor chrome is translated by our own i18n layer (Lingui, see
+        // The editor chrome is translated by our own i18n layer (react-i18next, see
         // src/i18n) — the user picks the language explicitly. `translate="no"`
         // stays to block BROWSER auto-translate (Chrome "Translate this page"),
         // which mangles the tool: the brand becomes "Centro de baile social",

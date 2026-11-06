@@ -6,7 +6,7 @@
  * image area with the artists' half-body photos (else the team emblem). Also
  * exports `LevelBadge`, shared with the popup. Category cards sit on the category
  * colour (white ink); team cards on the theme card colour with the team's border,
- * artwork and optional glow. Export-safe.
+ * artwork and glow (always on). Export-safe.
  */
 import { Bookmark } from "lucide-react";
 import { cn } from "@/lib/utils";

@@ -18,6 +18,7 @@
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+The types and pure predicates every editor consumer imports: `editor-store.ts` re-exports the one factory (`createYjsEditorStore` as `createEditorStore`) and this module holds the shapes, so neither side imports the other's internals. `hasUnsyncedCollabChanges` (pending edits or failing server persist) drives the navigation guard and the beforeunload prompt; `isCollabPublishReady` is the publish barrier.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -92,7 +93,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - `EditorStoreApi` (and `TemporalStateShape`) are defined STRUCTURALLY, not via `ReturnType<typeof createYjsEditorStore>` — this is the property that breaks the cycle: this file must depend on neither store factory. `EditorStoreApi` includes a required `collab: CollabStoreApi`, because the Y.Doc store always attaches the slice.
-- Consumers (hooks, EditorLayout, SaveRecovery, Edit.tsx's unmount teardown) read `store.collab` directly; the former `getCollabStore`/`isCollabEditor` gate was removed once the non-collab (test-double) branches were deleted. The save-lifecycle fields (`saveStatus`, `persistedPage`, `markSaved`, …) are gone too: the explicit-save UI that read them no longer exists.
+- Consumers (hooks, EditorLayout, SaveRecovery, Edit.tsx's unmount teardown) read `store.collab` directly: the Y.Doc store is the only store, so there is no collab/non-collab gate (that gate and the explicit-save lifecycle fields were removed in #668 and #673).
 - `CollabState.authorityEpoch` is null until authenticated session bootstrap succeeds; publish and room construction must use the resolved value rather than infer a generation locally.
 - `CollabState.staleDraft` exposes download/discard actions only for an immutable quarantined offline snapshot; current live edits use a separate key.
 - `CollabState.connect` accepts an optional remaining `timeoutMs`; callers that spend part of a larger load deadline on authentication pass only the remaining budget so phases cannot each consume a full timeout.
@@ -102,7 +103,7 @@
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Do not import `editor-store.ts` or `editor-store.yjs.ts` from this file (in either direction) — doing so reintroduces the import cycle this module exists to eliminate.
-- Do not widen `EditorStoreApi`/`TemporalStateShape` by deriving them from one factory's concrete return type; keep them structural so both factories keep satisfying them without a cast at either call site.
+- Do not widen `EditorStoreApi`/`TemporalStateShape` by deriving them from the factory's concrete return type; keep them structural so consumers and test doubles depend on the shape, not on the factory.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

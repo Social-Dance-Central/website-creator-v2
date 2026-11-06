@@ -34,7 +34,7 @@ type FlushFailure =
 type FlushOutcome = { ok: true } | ({ ok: false } & FlushFailure);
 
 /**
- * C4b publish barrier (flag-ON): force the collab SERVER to flush the live
+ * C4b publish barrier: force the collab SERVER to flush the live
  * authoritative Y.Doc and project it → normalized rows BEFORE export reads them.
  * POSTs to the same-host `/api/flush` endpoint with the Supabase access token +
  * page id. Returns `{ ok: true }` only when the projection committed (HTTP 2xx).

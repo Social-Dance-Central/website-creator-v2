@@ -115,7 +115,7 @@
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-scheduleContentSchema: the admin Instagram export's `export_background` / `export_layout` / `export_logo` keys were dropped from the schema on 2026-11-06 (the main page logo shows everywhere) (the schema is `.loose()`, so stored values pass through untouched).
+scheduleContentSchema: the admin Instagram export (day posters) and its stored keys were removed in #674, so the schema declares no export-related keys; the schema is `.loose()`, so stale stored values pass through untouched and are ignored. Likewise the "Team glow effects" switch was removed in #675: the schema still declares an optional `team_glow` boolean, but only so old pages parse; it has no effect.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

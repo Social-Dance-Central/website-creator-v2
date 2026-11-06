@@ -8,8 +8,8 @@
  *   digest-parity invariant holds for both.
  *
  * Converts a `Page` to/from a `Y.Doc`. The doc is a plain in-memory CRDT
- * snapshot; this layer never encodes/decodes, subscribes, or wraps the doc in
- * immer. `yjs` is isomorphic, so this module runs unchanged in the browser and
+ * snapshot; this layer never encodes/decodes or subscribes to the doc. `yjs` is
+ * isomorphic, so this module runs unchanged in the browser and
  * in Node.
  *
  * NOTE: This module is intentionally loosely typed — it operates on
@@ -60,9 +60,9 @@ const STRUCTURED_SECTION_KEYS = new Set(["content"]);
 const ARRAY_ORDER_KEY = "__collab_order";
 const ARRAY_PRIMITIVE_ID_KEY = "__collab_primitive_id";
 const ARRAY_PRIMITIVE_VALUE_KEY = "__collab_primitive_value";
-// Kept as a global symbol so the dependency-free editor helper can preserve
-// wrapper identities without importing this Yjs module into the flag-off
-// bundle. Symbol properties are deliberately non-enumerable/JSON-invisible.
+// Kept as a global symbol so the dependency-free editor helper
+// (src/lib/editor/primitive-array-identity.ts) can preserve wrapper identities
+// without importing this Yjs module. Symbol properties are deliberately non-enumerable/JSON-invisible.
 const PRIMITIVE_ARRAY_IDENTITIES = Symbol.for("website-creator.collab-primitive-identities");
 const PROTECTED_PAGE_FIELDS = new Set(["github_repo_name"]);
 

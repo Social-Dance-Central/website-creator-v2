@@ -86,12 +86,12 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Migration flow: scan (`scanExternalMediaUrls`) → POST `/api/v1/migrate-media-to-r2` with `{ pageId, urls }` and Supabase Bearer token → receive `{ configured, urlMapping, errors, migrated }` → if `migrated > 0`, apply URL mapping across `JSON.stringify(page)` → `replacePage(next)` then `savePage()`.
-- Both the migration and repair paths write through `replacePage`, NOT `setPage`. `setPage` is a load and resets `saveStatus` to "clean", which would leave a failed save looking saved while the rewritten URLs exist only in memory. `replacePage` is the edit counterpart and keeps the document dirty until the save lands.
+- Migration flow: scan (`scanExternalMediaUrls`) → POST `/api/v1/migrate-media-to-r2` with `{ pageId, urls }` and Supabase Bearer token → receive `{ configured, urlMapping, errors, migrated }` → if `migrated > 0`, apply URL mapping across `JSON.stringify(page)` → `replacePage(next)`; the edit then syncs through the collab provider like any other (there is no separate save step).
+- Both the migration and repair paths write through `replacePage`, NOT `setPage`. `setPage` is a load: it hydrates the Y.Doc under `HYDRATE_ORIGIN`, clears undo history and is not tracked as a local edit, so the rewritten URLs would not be synced. `replacePage` is the edit counterpart: a `LOCAL_ORIGIN` Y.Doc transaction that is undoable and flows to the collab server.
 - If `result.configured === false`, migration aborts with a toast and no page writes.
 - Repair obtains the Supabase session bearer token and GETs `/api/v1/health/diagnostics`; the server requires an admin role. Never read configuration from the minimal public `/api/v1/health` probe.
 - Missing sessions, failed diagnostics responses, or invalid `r2Media.publicUrl` values abort repair before page writes and reset the busy state.
-- Successful repair replaces this page's `pages/<id>/media/...` URL prefixes with the diagnostic public base, then calls `replacePage` and `savePage`.
+- Successful repair replaces this page's `pages/<id>/media/...` URL prefixes with the diagnostic public base, then calls `replacePage`.
 - Migration and repair buttons are disabled while either operation is active.
 - URL scan state is initialized from the page prop and refreshed after migration/repair from the live store.
 <!-- SEMANTIC:END invariants -->
@@ -102,7 +102,7 @@
 - handleMigrate replaces URLs across the full serialized page JSON using `split/join` — a naive string replace that could corrupt a URL if a source URL appears as a substring of another. No collision detection.
 - handleRepair builds a regex from the page UUID (`escId`) to match R2 media keys; the eslint disable comment acknowledges the dynamic RegExp (UUID is regex-escaped, so not a real injection risk, but changes to the key path format `pages/<id>/media/` would silently miss existing refs).
 - `JSON.parse(serialized)` after replace — malformed JSON from a bad URL would throw and leave the store unmodified (caught by the outer try/catch), which is correct behavior but can be confusing.
-- `savePage` now throws through `usePageCrud`, which toasts the reason; do not add a second failure toast here.
+- Failures of the sync itself are surfaced by the collab status UI (sync strip, discard banner), not by this panel; this component only toasts migration/repair outcomes.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

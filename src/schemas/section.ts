@@ -214,9 +214,10 @@ export function parseSection(
 /** Stamped `true` on a section that failed even the lenient {@link unknownSectionSchema}
  *  parse at load (non-object content, missing base fields, etc.). */
 export const QUARANTINE_FLAG_KEY = "__quarantined" as const;
-/** Holds the raw section row verbatim so nothing is lost, and a later "Download
- * @internal read by the Yjs materialization test.
- *  draft" can surface the original bytes. */
+/** Holds the raw section row verbatim so nothing is lost, and the degraded-load
+ * "Download draft" (`SaveRecovery`) can surface the original bytes.
+ * @internal read by the Yjs materialization test (production writes the literal key in
+ * `server/shared/page-normalization.ts`). */
 export const QUARANTINE_RAW_KEY = "__rawSection" as const;
 
 /**
@@ -224,7 +225,8 @@ export const QUARANTINE_RAW_KEY = "__rawSection" as const;
  * a `__quarantined` flag and the raw row (`__rawSection`) verbatim. Rather than DROP
  * a section that fails every other parse — silent data loss a save would make
  * permanent — the loader wraps it in this shape. It renders read-only (the renderer
- * reads content defensively) and is held OUT of the save payload (see `savePage`), so
+ * reads content defensively) and is held OUT of the save payload (see
+ * `buildSaveFullPagePayload` in `server/shared/save-full-page-payload.ts`), so
  * the untouched server row is preserved rather than tombstoned.
  */
 export const quarantinedSectionSchema = z.object({

@@ -1,7 +1,7 @@
 import {
   parseSectionsFromJson,
   exportSectionsToJson,
-  remapReferences,
+  remapReferencesWithIdMap,
   dedupeImportedSections,
   sectionContentKey,
   type SectionExportPayload,
@@ -176,13 +176,14 @@ describe("dedupeImportedSections — the section-import balloon guard", () => {
   });
 });
 
-describe("remapReferences", () => {
+describe("remapReferencesWithIdMap", () => {
   it("rewrites references and drops dangling ones", () => {
     const raw: RawSection[] = [
       { id: 10, type: "about", hidden_parent_id: 99 }, // 99 doesn't exist → dropped
       { id: 20, type: "about", hidden_parent_id: 10 }, // → maps to 10's new id
     ];
-    const out = remapReferences(raw);
+    const { sections: out, idMap } = remapReferencesWithIdMap(raw);
+    expect(idMap.get("10")).toBe(out[0]!.id);
     expect(out[0]!.id).toMatch(UUID_RE);
     expect(out[1]!.id).toMatch(UUID_RE);
     expect(out[0]!.hidden_parent_id).toBeUndefined();

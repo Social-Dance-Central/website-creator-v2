@@ -1,7 +1,7 @@
 /**
  * @file collab-provider.ts
  * @description Client-side HocuspocusProvider factory (C3c) — the seam that
- * binds a flag-ON editor's Y.Doc to the C3b collab service over websockets.
+ * binds the editor's Y.Doc to the C3b collab service over websockets.
  *
  * This is a THIN, pure wrapper around `@hocuspocus/provider`'s
  * {@link HocuspocusProvider}: it resolves the collab URL, wires the auth token,
@@ -9,10 +9,9 @@
  * editor-store knowledge, so it can be unit-tested with the provider module
  * mocked (no running websocket server required). The store-facing lifecycle
  * (status slice, connect/disconnect, page switching) lives in the Y.Doc store
- * (`src/store/editor-store.yjs.ts`), which owns the doc this binds to.
- *
- * FLAG-OFF NOTE: nothing on the default (Immer) editor path imports this module,
- * so the `@hocuspocus/provider` dependency never reaches a default build.
+ * (`src/store/editor-store.yjs.ts`), which owns the doc this binds to. The
+ * collaboration server is the editor's only write path, so every editor session
+ * goes through this provider.
  */
 import { HocuspocusProvider } from "@hocuspocus/provider";
 import type * as Y from "yjs";

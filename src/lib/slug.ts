@@ -65,7 +65,8 @@ export function normalizePageSlugWhileTyping(input: string): string {
 }
 
 /**
- * ASCII, file-name-safe slug for generated downloads (schedule PNGs/posters): `normalizePageSlug`
+ * ASCII, file-name-safe slug for generated downloads (the visitor's schedule share PNG, the
+ * wristband print files): `normalizePageSlug`
  * (accents stripped, so "Café" is "cafe"), or `fallback` when nothing usable is left.
  */
 export function slugifyAscii(text: string, fallback: string): string {

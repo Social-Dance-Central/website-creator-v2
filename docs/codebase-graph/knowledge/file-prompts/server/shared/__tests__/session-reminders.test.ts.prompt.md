@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/shared/__tests__/session-reminders.test.ts",
-  "purpose": "Tests time-zone conversion (Madrid DST weekends, non-DST zones, overlaps), the 06:00 rollover, bookmark keys and their SQL/server.js parity.",
+  "purpose": "Tests time-zone conversion (Madrid DST weekends, non-DST zones, overlaps), the 06:00 rollover, bookmark keys and their SQL/server.js parity, and BOOKMARK_SYNC_MAX = the app_enforce_row_caps bookmarks cap.",
   "confidence": "docstring",
   "symbols": {},
   "edges_extra": [],

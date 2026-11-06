@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/editor/primitive-array-identity.ts",
-  "purpose": "Dependency-free immutable array helpers that preserve hidden Yjs primitive-wrapper identities across editor list operations without adding Yjs to the flag-off bundle.",
+  "purpose": "Dependency-free immutable array helpers that preserve hidden Yjs primitive-wrapper identities across editor list operations without importing Yjs into the section editors that use them.",
   "confidence": "verified",
   "reviewed_hash": "d4a76579602c",
   "symbols": {
@@ -86,13 +86,13 @@ Bridges the plain `string[]` editor API and the identity-bearing Y.Map wrappers 
 <!-- SEMANTIC:BEGIN invariants -->
 - All operations are immutable and return an ordinary Array.
 - Existing sidecar positions must undergo the exact same index transform as their values. New values receive `undefined`, causing the Y.Doc reconciler to allocate a fresh wrapper identity.
-- Arrays without a sidecar stay ordinary arrays, preserving flag-off behavior.
+- Arrays without a sidecar stay ordinary arrays, so values that never came from the Y.Doc materializer behave like plain lists.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Do not import Yjs or the shared Page/Y.Doc module here: Details, Pricing, and Form editors are statically reachable in flag-off builds, and such an import would regress the bundle split. Keep the global symbol string exactly aligned with `server/shared/page-ydoc.ts`.
+Do not import Yjs or the shared Page/Y.Doc module here: the Details, Pricing and Form editors import this module only for the symbol sidecar, and such an import would couple those UI components to the CRDT runtime. Keep the global symbol string exactly aligned with `server/shared/page-ydoc.ts`.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

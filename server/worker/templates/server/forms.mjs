@@ -34,7 +34,7 @@ export function escapeHtml(value) {
 
 // The ONE "required field is empty" rule: null/undefined, "", false or an empty array (so a
 // required multi-select cannot be satisfied by `[]`). Mirrors isMissingValue in
-// server/web/routes/forms.ts; server/web/routes/__tests__/forms.test.ts keeps the two identical.
+// server/web/routes/forms.ts; forms-missing-value.parity.test.ts keeps the two identical.
 /** @param {unknown} value @returns {boolean} */
 function isMissingValue(value) {
   return value == null || value === "" || value === false || (Array.isArray(value) && value.length === 0);

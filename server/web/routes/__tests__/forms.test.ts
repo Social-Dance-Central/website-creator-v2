@@ -31,8 +31,7 @@ vi.mock("resend", () => ({ Resend: ResendMock }));
 
 import express from "express";
 import request from "supertest";
-import { formRoutes, isMissingValue } from "../forms.js";
-import { EXPRESS_SERVER_TEMPLATE } from "../../../worker/templates/scaffold.js";
+import { formRoutes } from "../forms.js";
 
 function makeApp() {
   const app = express();
@@ -289,18 +288,5 @@ describe("editor / exported submit-form share one validation and subject rule", 
     const email = sendMock.mock.calls[0]?.[0] as { subject: string; html: string };
     expect(email.subject).toBe("New Form Submission: Q&A <night>");
     expect(email.html).toContain("Q&amp;A &lt;night&gt;");
-  });
-
-  it("the exported server.js's isMissingValue answers exactly like the editor's", () => {
-    const template = EXPRESS_SERVER_TEMPLATE;
-    const startAt = template.indexOf("function isMissingValue(value) {");
-    expect(startAt).toBeGreaterThan(-1);
-    const source = template.slice(startAt, template.indexOf("\n}\n", startAt) + 3);
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluates our own template source, not input
-    const inline = new Function(`${source}\nreturn isMissingValue;`)() as (value: unknown) => boolean;
-    for (const sample of [undefined, null, "", false, [], 0, true, "x", ["a"], 12, " "]) {
-      expect(inline(sample)).toBe(isMissingValue(sample));
-    }
-    expect(inline([])).toBe(true);
   });
 });

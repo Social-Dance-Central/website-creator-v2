@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/__tests__/section-transfer.test.ts",
-  "purpose": "Verify parseSectionsFromJson/exportSectionsToJson round-trip and remapReferences correctly assign UUID ids, relink anchor↔child references, and reject invalid JSON.",
+  "purpose": "Verify parseSectionsFromJson/exportSectionsToJson round-trip and remapReferencesWithIdMap correctly assign UUID ids, relink anchor↔child references, and reject invalid JSON.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/editor/__tests__/PageSelector.test.tsx",
-  "purpose": "Verify PageSelector dropdown lists pages with role tags, guards unsaved-change switches with a confirmation dialog, and fires onSelectPage.",
+  "purpose": "Verify PageSelector lists pages with role tags and a live current title, hides New Page without canCreatePage, selects a different page immediately (no confirmation) while ignoring the current one, and shows/filters the search box only for long lists.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

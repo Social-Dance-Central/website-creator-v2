@@ -7,8 +7,9 @@
  * index-based editor operations, including the otherwise ambiguous case where
  * one of two equal strings is deleted while a peer edits the other.
  *
- * This module intentionally has no Yjs import, so editor components may use it
- * without pulling collaboration code into the flag-off production bundle.
+ * This module intentionally has no Yjs import: the editor components that use it
+ * only need the symbol sidecar, not the CRDT runtime. The symbol key must stay
+ * identical to the one in `server/shared/page-ydoc.ts`.
  */
 const PRIMITIVE_ARRAY_IDENTITIES = Symbol.for("website-creator.collab-primitive-identities");
 

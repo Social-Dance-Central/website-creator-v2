@@ -1,10 +1,9 @@
 /**
  * @file sync-status.ts
  * @description Maps the collab (`.collab`) sync lifecycle status to the passive
- * sync-status indicator shown in COLLAB MODE (C4c), where the doc syncs
- * continuously to the server and the old explicit Save button is retired. Shared
- * by `EditorToolbar` (the indicator that replaces Save) and `EditorStatusBar`
- * (the sync-based status strip) so both read one source of truth.
+ * sync-status indicator (C4c): the doc syncs continuously to the server, so there
+ * is no Save button. Shared by `EditorToolbar` (the toolbar indicator) and
+ * `EditorStatusBar` (the status strip) so both read one source of truth.
  */
 
 import type {

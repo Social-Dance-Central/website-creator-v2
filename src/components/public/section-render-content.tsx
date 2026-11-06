@@ -3,9 +3,9 @@
  * @description The shared "render one section" helper for the public page renderers.
  * Extracted from the byte-identical `renderContent` / `renderSectionContent` copies in
  * PublicLanding and SectionPagePreview: it wires a `Section` into `<SectionRenderer>`
- * with the page-derived prop (pageId). Export-safe (public tree).
- * NB: SectionPage keeps its own null-safe variant (its page/pageId can be
- * undefined mid-load), so it is intentionally not folded in here.
+ * with the page-derived prop (pageId). Export-safe (public tree). The hosted `/:slug`
+ * route (src/pages/SectionPage.tsx) renders through SectionPagePreview, so it uses
+ * this helper too.
  */
 
 import type { Section, Page, EffectiveColors, StyleSettings } from "@/types";

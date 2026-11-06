@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/store/__tests__/editor-store.yjs.test.ts",
-  "purpose": "Flag-ON parity suite for the Y.Doc-backed editor store (C1b): re-runs the same behavioral assertions as editor-store.test.ts directly against createYjsEditorStore (independent of the build-time flag) — save dirty/clean transitions, section CRUD, undo/redo, reorder, save-race reference guards — plus a C1a digest round-trip check via appPageToDbWrites.",
+  "purpose": "Behavioral suite for the Y.Doc-backed editor store (C1b), run directly against its implementation module: section CRUD, page nodes, undo/redo, reorder (including repeated same-gap inserts), reference-identity guards for untouched sections and pages, history equality, replacePage and updatePage — plus a C1a digest round-trip check via appPageToDbWrites.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -26,6 +26,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+The reference-identity cases pin the materializer's structural sharing (untouched sections keep their object after a single-section edit). The digest case asserts that load -> materialize -> appPageToDbWrites equals appPageToDbWrites of the loaded page, so the server's md5 no-op guard still fires for an untouched round trip.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

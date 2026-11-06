@@ -249,7 +249,7 @@ export function EditorToolbar({
         <div
           role="status"
           aria-live="polite"
-          aria-label={`Sync status: ${sync.label}`}
+          aria-label={t("Sync status: {{label}}", { label: sync.label })}
           className="flex h-8 sm:h-9 items-center gap-1.5 px-2 sm:px-3 text-sm text-chrome-ink-2"
         >
           {sync.tone === "syncing" ? (

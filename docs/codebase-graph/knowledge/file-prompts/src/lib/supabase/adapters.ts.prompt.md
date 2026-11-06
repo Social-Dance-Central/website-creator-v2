@@ -4,16 +4,16 @@
 ```json
 {
   "path": "src/lib/supabase/adapters.ts",
-  "purpose": "Translate between DB rows/RPC responses and app-model types for sections and pages, wrapping the single-sourced shared/page-adapter.",
+  "purpose": "Typed (Page/Section) wrappers over the single-sourced shared adapters: the read path (rpcResponseToAppPage, used by fetchPage) and the write-direction serializers, which the app itself no longer calls (the server collab projection writes pages) but the parity and round-trip tests do.",
   "confidence": "verified",
   "reviewed_hash": "fcdf15cbf277",
   "symbols": {
     "appPageToDbWrites": {
-      "purpose": "Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC, excluding quarantined sections and skipping any translation entry that isn't an object.",
+      "purpose": "Test-side typed wrapper that decomposes a Page into the page/settings/sections DB write payload by delegating to the shared serializer (quarantined sections held out, non-object translations skipped).",
       "confidence": "verified"
     },
     "appSectionToDb": {
-      "purpose": "Convert a Section app model to DbSectionForSave for editor saves.",
+      "purpose": "Test-side typed wrapper converting a Section app model to DbSectionForSave via the shared serializer.",
       "confidence": "verified"
     },
     "dbSectionToApp": {
@@ -21,7 +21,7 @@
       "confidence": "verified"
     },
     "rpcResponseToAppPage": {
-      "purpose": "Convert an RpcFullPage RPC response to a Page app model, patching github_repo_name from the column.",
+      "purpose": "Convert an RpcFullPage RPC response to a Page app model (typed cast over the shared adapter, which reads the repo name from the pages_v2 column).",
       "confidence": "verified"
     }
   },
@@ -35,16 +35,16 @@
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-This file is the DB ↔ app model boundary for the editor save path. The shared adapter (server/shared/page-adapter.ts) handles read/load; this file adds the write direction and the save-side DbSectionForSave type. It is the single source of truth for which Section fields are persisted to which DB columns.
+This file is the typed Page/Section face of the DB <-> app boundary. The mapping logic is single-sourced in server/shared/page-adapter.ts (read) and server/shared/save-full-page-payload.ts (write); here they are pure casts. Only `rpcResponseToAppPage` is on a runtime path (queries.ts `fetchPage`). `appPageToDbWrites`, `appSectionToDb` and `dbSectionToApp` are `@internal` test-side wrappers: the editor never saves (removed in #673) and the collab projection serializes on the server, but the parity/round-trip suites call them to pin the shared code.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] dbSectionToApp (exported) — Convert a DbSection row to a Section app model (delegates to shared adapter). [verified]
-- [fn] appSectionToDb (exported) — Convert a Section app model to DbSectionForSave for editor saves. [verified]
-- [fn] rpcResponseToAppPage (exported) — Convert an RpcFullPage RPC response to a Page app model, patching github_repo_name from the column. [verified]
-- [fn] appPageToDbWrites (exported) — Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC, excluding quarantined sections and skipping any translation entry that isn't an object. [verified]
+- [fn] appSectionToDb (exported) — Test-side typed wrapper converting a Section app model to DbSectionForSave via the shared serializer. [verified]
+- [fn] rpcResponseToAppPage (exported) — Convert an RpcFullPage RPC response to a Page app model (typed cast over the shared adapter, which reads the repo name from the pages_v2 column). [verified]
+- [fn] appPageToDbWrites (exported) — Test-side typed wrapper that decomposes a Page into the page/settings/sections DB write payload by delegating to the shared serializer (quarantined sections held out, non-object translations skipped). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -76,22 +76,19 @@ This file is the DB ↔ app model boundary for the editor save path. The shared 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- dbSectionToApp and rpcResponseToAppPage are thin typed wrappers over the shared adapter; the real mapping logic lives in server/shared/page-adapter.ts.
-- appSectionToDb packs bg_type/bg_value from background_type + background_color/image/video; the four bg_type values ("default","solid","gradient","image","video") must stay in sync with the DB enum and the shared adapter.
-- appPageToDbWrites uses COLOR_DB_KEYS from shared color-tokens as the source of truth for color field names in settings jsonb; adding a new color token requires updating color-tokens.ts, not this file.
-- rpcResponseToAppPage prefers the pages_v2.github_repo_name column over the legacy settings jsonb value when the column is non-null (migration compatibility).
-- appPageToDbWrites sets custom_css and custom_head_html to undefined (not null) so save_full_page's COALESCE guard leaves those columns unchanged.
-- appSectionToDb packs the `sections.design` jsonb by looping the shared `SECTION_DESIGN_FIELDS` registry (server/shared/page-adapter.ts) — the same registry-driven pattern as HERO_CONTENT_FIELDS/SETTINGS_JSONB_FIELDS. `dbSectionToApp` (in the shared adapter) unpacks the identical array, so this file never maintains its own separate design-field list.
-- `appPageToDbWrites` filters `appPage.sections` through `isQuarantinedSection` (from `@/schemas/section`) before mapping to DB rows: a quarantined opaque blob is never sent to `save_full_page_v2`. Since the RPC is tombstone-only, omitting it (rather than sending a bogus row) keeps the untouched server row intact — this must stay symmetric with the same filter applied to the baseline in `savePage` (queries.ts), or a quarantined section could be misdiagnosed as "absent" and tombstoned.
-- The translation-serialization loop (D3) guards each `rawTranslation` with `rawTranslation === null || typeof rawTranslation !== "object"` before destructuring, because `lenientPageSchema`'s `translations` field is a passthrough `z.record(z.unknown())` — a malformed override (e.g. a string or `null`) must be skipped, not thrown, so one bad translation can never fail the whole save.
+- All four exports are thin typed casts over the shared modules; there is no mapping logic to maintain here. Any change to which Section field maps to which DB column belongs in server/shared/page-adapter.ts / save-full-page-payload.ts.
+- `appSectionToDb` packs bg_type/bg_value and the `sections.design` jsonb in the shared serializer, driven by the shared `SECTION_DESIGN_FIELDS` registry; `dbSectionToApp` (shared adapter) unpacks the identical array, so the two directions cannot drift.
+- `appPageToDbWrites` takes color field names from the shared color-tokens source of truth (COLOR_DB_KEYS); adding a color token means updating color-tokens.ts, not this file.
+- The shared serializer holds quarantined sections out of the section payload (the server write is tombstone-only, so an omitted quarantined row stays intact server-side), skips non-object translation overrides rather than throwing, and sets `custom_css`/`custom_head_html` to undefined (not null) so the COALESCE-guarded save leaves those columns unchanged.
+- `rpcResponseToAppPage` reads the repo name straight from the admin-guarded pages_v2 column via the shared adapter; no client-side override is applied.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- appSectionToDb's design-field loop drives off the shared `SECTION_DESIGN_FIELDS` registry (server/shared/page-adapter.ts), imported here — NOT a local list. Any field added to Section's design shape must be added to that registry (it round-trips automatically on both write, here, and read, `dbSectionToApp` in the shared adapter) or it will be silently dropped on save. The two sides import the same array, so they cannot diverge.
-- Lines 159-183: settingsFields list in appPageToDbWrites — same: new Page-level settings fields must be added to SETTINGS_JSONB_FIELDS to persist.
-- Lines 120-126: github_repo_name column patch in rpcResponseToAppPage — null-check uses != null (not !== undefined) to catch both null and undefined; be careful not to tighten to strict equality.
+- Do not add logic here: this file must stay a pure typed cast so the tests that call it exercise exactly the shared code that the server projection runs.
+- New Page-level settings fields must be registered in the shared SETTINGS_JSONB_FIELDS / HERO_CONTENT_FIELDS registries (the page-field-registry test enforces it) or they are accepted by the editor, dropped by the serializer, and blank on reload.
+- Keep `rpcResponseToAppPage` typed against `RpcFullPage` (re-exported here for queries.ts and the tests).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

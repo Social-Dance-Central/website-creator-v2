@@ -1,8 +1,8 @@
 /**
  * @file materialize.ts
  * @description Incremental Y.Doc → `Page` materializer for the Y.Doc-backed
- * editor store (C1b). This is the load-bearing half of C1b: it reproduces Immer's
- * structural-sharing identity contract so that React memoization and the store
+ * editor store (C1b). This is the load-bearing half of C1b: it keeps the
+ * structural-sharing identity contract (an untouched section keeps its object) so that React memoization and the store
  * selectors — which treat "same object reference ⇒ unchanged" — keep working over
  * a CRDT.
  *
@@ -18,8 +18,8 @@
  * reference straight out of the meta map.
  *
  * A naive full re-materialize per keystroke would be correct data-wise but would
- * rewrite every section's identity on every edit, breaking the zundo-equivalent
- * change detection and the save-race guards — hence the incremental cache.
+ * rewrite every section's identity on every edit, so every memoized section editor
+ * and preview would re-render on each keystroke — hence the incremental cache.
  */
 
 import * as Y from "yjs";

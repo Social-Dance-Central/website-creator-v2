@@ -386,4 +386,35 @@ describe("supabase-app schema", () => {
       expect(v7).toMatch(/drop constraint if exists bookmarks_session_key;\s*alter table public\.bookmarks add constraint bookmarks_session_key check \([\s\S]*?\) not valid;/);
     });
   });
+
+  describe("every schema bump has its upgrade test wired (TEST-REGR-7)", () => {
+    // Each block in scripts/test-db-security.sh applies migrations 0001..K by hand-written
+    // globs, then a fixture, today's setup.sql and the assertions. A new schema N must add
+    // the upgrade-from-(N-1) block, or a live schema-(N-1) project's upgrade is never tested.
+    const script = readFileSync(join(process.cwd(), "scripts/test-db-security.sh"), "utf8");
+    const lines = script.split("\n");
+    const numberOf = (file: string) => Number(/^(\d{4})_/.exec(file)?.[1]);
+    const latest = Math.max(...migrations.map(numberOf));
+    const globToRegExp = (glob: string) =>
+      new RegExp(`^${glob.replace(/[.+^${}()|\\]/g, "\\$&").replace(/\*/g, ".*")}$`);
+
+    it("knows the migrations (schema 6 is where upgrade tests start)", () => {
+      expect(latest).toBeGreaterThanOrEqual(6);
+    });
+
+    for (let from = 5; from < Math.max(latest, 6); from += 1) {
+      it(`upgrade-from-${String(from)}: fixture + assertions exist, run, and start from exactly migrations 0001-${String(from).padStart(4, "0")}`, () => {
+        for (const file of [`upgrade-from-${String(from)}-fixture.sql`, `upgrade-from-${String(from)}.sql`]) {
+          expect(readdirSync(join(dir, "tests")), `supabase-app/tests/${file}`).toContain(file);
+          expect(script, `test-db-security.sh runs ${file}`).toContain(`supabase-app/tests/${file}"`);
+        }
+        const fixtureLine = lines.findIndex((l) => l.includes(`tests/upgrade-from-${String(from)}-fixture.sql`));
+        const loop = lines.slice(0, fixtureLine).reverse().find((l) => l.startsWith("for db_test_app_migration in "));
+        expect(loop, "the block applies the old migrations in a for loop").toBeTruthy();
+        const globs = [...(loop ?? "").matchAll(/supabase-app\/migrations\/([^"\s;]+)/g)].map((m) => globToRegExp(m[1] ?? ""));
+        const applied = migrations.filter((f) => globs.some((g) => g.test(f)));
+        expect(applied).toEqual(migrations.filter((f) => numberOf(f) <= from));
+      });
+    }
+  });
 });

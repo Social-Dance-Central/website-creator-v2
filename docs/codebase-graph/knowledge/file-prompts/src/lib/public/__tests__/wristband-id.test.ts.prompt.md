@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/public/__tests__/wristband-id.test.ts",
-  "purpose": "Verify the id format, check character, normalisation aliases, scan parsing, QR text, and agreement with the server.js mirror.",
+  "purpose": "Verify the id format, check character, normalisation aliases, scan parsing and QR text (the server.js mirror check lives in wristband-id.sql-parity.test.ts).",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

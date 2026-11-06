@@ -18,7 +18,7 @@
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-These three arrays exist ONLY because save_full_page_v2 hard-casts each section's type/layout/bg_type to Postgres enums (section_type_v2/section_layout_v2/section_bg_type_v2); a value outside these sets raises 22P02 and rolls back the WHOLE save, so save-full-page-payload.ts's isEnumSafeDbSection holds such a section OUT of the payload instead. The client Zod schemas in src/schemas/section.ts (sectionTypeSchema/sectionLayoutSchema/backgroundTypeSchema) remain the authoritative enum declaration for the editor; these mirror their `.options`.
+These three arrays exist ONLY because `save_full_page_service` (the server projection's writer) hard-casts each section's type/layout/bg_type to Postgres enums (section_type_v2/section_layout_v2/section_bg_type_v2); a value outside these sets raises 22P02 and rolls back the WHOLE save, so save-full-page-payload.ts's isEnumSafeDbSection holds such a section OUT of the payload instead. The client Zod schemas in src/schemas/section.ts (sectionTypeSchema/sectionLayoutSchema/backgroundTypeSchema) remain the authoritative enum declaration for the editor; these mirror their `.options`.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

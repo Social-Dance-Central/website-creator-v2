@@ -1,22 +1,20 @@
 /**
  * @file editor-store.yjs.ts
- * @description Y.Doc-backed editor store (C1b) — the editor's only store (the Immer+Zundo
- * store and the `VITE_YJS_EDITOR` flag were removed). Exposed as `createEditorStore` from
- * {@link ./editor-store}.
+ * @description Y.Doc-backed editor store (C1b) — the editor's only store. Exposed as
+ * `createEditorStore` from {@link ./editor-store}.
  *
  * ## Shape
- * Returns the SAME `EditorStoreApi` surface (EditorState + EditorActions + a
- * `.temporal` façade) so every consumer — panels, `use-page-crud`,
- * `use-editor-publish`, `use-keyboard-shortcuts`, `EditorLayout` —
- * works UNMODIFIED.
+ * Returns the `EditorStoreApi` surface (EditorState + EditorActions + the `.collab`
+ * slice + a `.temporal` undo façade) that every consumer — panels, `use-page-crud`,
+ * `use-editor-publish`, `use-keyboard-shortcuts`, `EditorLayout` — reads.
  *
  * ## Model
  * - A `Y.Doc` is authoritative for the edited page (`meta` map + `sections`
  *   array, via the pure C1a layer in `src/lib/editor/yjs/page-ydoc`).
- * - A plain (NON-immer, NON-zundo) Zustand store is a synced *view*: `observeDeep`
- *   drives the incremental materializer (`src/lib/editor/yjs/materialize`), which
- *   reuses object references for untouched sections — reproducing Immer's
- *   structural-sharing identity that memoized selectors depend on.
+ * - A plain Zustand store is a synced *view*: `observeDeep` drives the incremental
+ *   materializer (`src/lib/editor/yjs/materialize`), which reuses object
+ *   references for untouched sections — the structural sharing that memoized
+ *   selectors depend on.
  * - Every mutating action is ONE `doc.transact(..., LOCAL_ORIGIN)`. Non-doc
  *   fields (e.g. `loadDiagnostics`) are plain `setState` writes, out of undo scope.
  * - Undo/redo is a `Y.UndoManager` over the two doc roots; `.temporal` is a thin
@@ -150,8 +148,8 @@ function durableVectorCoversDoc(document: Y.Doc, encoded: string): boolean {
 }
 
 /** Apply a partial patch INTO a section map: `undefined` deletes, else sets.
- * Mirrors `Object.assign(section, patch)` where the Immer store would leave an
- * `undefined`-valued key that serialization drops — here the key is removed. */
+ * Like `Object.assign(section, patch)`, except that an `undefined` value removes
+ * the key (serialization would drop it anyway). */
 function applyPatchToYMap(sy: Y.Map<unknown>, patch: Record<string, unknown>): void {
   for (const [key, value] of Object.entries(patch)) {
     if (value === undefined) sy.delete(key);
@@ -181,8 +179,8 @@ function createNewSection(
   return { ...baseSection, ...overrides, type } as Section;
 }
 
-/** The `.temporal` façade state — the subset of the zundo temporal surface the
- * editor actually consumes (`EditorLayout`, `use-keyboard-shortcuts`,
+/** The `.temporal` façade state — the undo/redo surface (mirroring the
+ * `Y.UndoManager` stacks) the editor actually consumes (`EditorLayout`, `use-keyboard-shortcuts`,
  * `use-page-crud`). `pastStates`/`futureStates` carry only length. */
 interface TemporalFacade {
   undo: (steps?: number) => void;
@@ -203,7 +201,7 @@ function lenArray(n: number): unknown[] {
 
 export function createYjsEditorStore(initialState?: Partial<EditorState>): EditorStoreApi {
   // Origins: LOCAL edits are undoable; HYDRATE (page load) is excluded so a load
-  // never becomes an undo step (replaces the Immer store's `temporal.clear()`).
+  // never becomes an undo step.
   const LOCAL_ORIGIN = { local: true } as const;
   const HYDRATE_ORIGIN = { hydrate: true } as const;
 
@@ -340,8 +338,9 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       ...initialState,
 
       setPage: (page) => {
-        // Migrate legacy pages + backfill stable item ids (same idempotent chain
-        // as the Immer store) BEFORE hydrating the doc.
+        // Migrate legacy pages + backfill stable item ids (the same idempotent
+        // `normalizePageForYDoc` chain the server's first hydration runs) BEFORE
+        // hydrating the doc.
         const migratedPage = normalizePageForYDoc(page);
         const quarantinedSectionIds = (page.sections ?? [])
           .filter((s) => isQuarantinedSection(s))
@@ -581,8 +580,8 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       },
 
       updatePage: (updates) => {
-        // Resolve the recipe against the LIVE materialized page, exactly like the
-        // Immer store resolves it outside the draft.
+        // Resolve the recipe against the LIVE materialized page, then write the
+        // resulting patch into the doc.
         const live = get().page;
         if (!live) return;
         const patch = typeof updates === "function" ? updates(live) : updates;
@@ -765,11 +764,11 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
   }
 
   // ── Collab (C3c): provider-backed real-time sync ──────────────────────────
-  // Binds THIS store's Y.Doc to the C3b collab service. In flag-ON provider mode
-  // the SERVER hydrates the doc (onLoadDocument) — the load path connects and
-  // waits for `synced` instead of calling `setPage`, so page content is never
-  // seeded client-side here. Sync state is surfaced so C4's publish barrier can
-  // later block until synced (not built here).
+  // Binds THIS store's Y.Doc to the C3b collab service. The SERVER hydrates the
+  // doc (onLoadDocument) — the load path connects and waits for `synced` instead
+  // of calling `setPage`, so page content is never seeded client-side here. Sync
+  // state is surfaced on the `.collab` slice; the publish barrier in
+  // `use-editor-publish` waits on it.
   let collabHandle: CollabProviderHandle | null = null;
   let collabPageId: string | null = null;
   let collabAuthorityEpoch: number | null = null;
@@ -1361,9 +1360,9 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
   api.temporal = temporal;
   api.collab = collab;
 
-  // The Yjs store and the Immer store are structurally different runtime objects
-  // (a manual `.temporal` store vs zundo's). They expose the identical surface the
-  // app consumes; this single boundary cast reconciles the nominal types.
+  // The runtime object is a vanilla zustand store with the `.temporal` façade and
+  // the `.collab` slice attached afterwards; this single boundary cast gives it
+  // the nominal `EditorStoreApi` type the app consumes.
   return api as unknown as EditorStoreApi;
 }
 

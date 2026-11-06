@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/constants/limits.ts",
-  "purpose": "Declare numeric limits and timing constants (undo depth, upload sizes, debounces, poll intervals) shared across backup, upload, store, and export subsystems.",
+  "purpose": "Declare the numeric limits shared by the editor: sections-per-page backstop, undo depth (Y.UndoManager cap) and the file/image/video upload size ceilings.",
   "confidence": "verified",
   "reviewed_hash": "c1d4452331a5",
   "symbols": {
@@ -72,17 +72,16 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Every constant here must have a real consumer. An exported "limit" that nothing reads is worse than no constant: it reads as an enforced rule that isn't. `MAX_BLOG_POSTS`, `SAVE_DEBOUNCE_MS` and `BACKUP_RECOVERY_THRESHOLD_MS` were exactly that and were deleted — do not re-add one without wiring it.
+- Every constant here must have a real consumer. An exported "limit" that nothing reads is worse than no constant: it reads as an enforced rule that isn't (`MAX_BLOG_POSTS`, `SAVE_DEBOUNCE_MS` and `BACKUP_RECOVERY_THRESHOLD_MS` were exactly that and were deleted — do not re-add one without wiring it).
 - `MAX_SECTIONS` (5000) is a backstop against runaway section-count growth; it IS wired — enforced at the section-import boundary in `src/components/editor/panels/sections/use-section-list-actions.ts`. It is set well above the largest legitimate page (~1.9k sections); the primary defence against duplication is `dedupeImportedSections` in `src/lib/section-transfer.ts`, not this cap.
-- EXPORT_POLL_INTERVAL_MS (2000) is hardcoded as refetchInterval in useExport's useQuery — the constant and the hook value must agree.
-- JSON_BODY_LIMIT is a server-side string consumed by Express middleware, not enforced client-side.
+- `MAX_HISTORY` (30) is the undo-stack cap applied by the Y.UndoManager in `src/store/editor-store.yjs.ts`; the upload size ceilings are read by `src/lib/media-upload.ts` (all three) and `RichTextEditor.tsx` (image).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- MAX_EXPORT_MEDIA_SIZE is a soft advisory limit referenced in export logic, not enforced by the file-size check on individual uploads.
-- `MAX_SECTIONS` is only enforced on the Sections-tab import path; it does NOT gate the full-page importer or the save path, so a legitimately large page (or a full-page re-import) is never blocked by it. `useBackupRecovery` has no time threshold: every newer differing backup is eligible.
+- The upload ceilings are enforced CLIENT-side only; the server worker jobs (transcode, image variants) do not re-check them, so a raised value here is not backed by any server limit.
+- `MAX_SECTIONS` is only enforced on the Sections-tab import path (`use-section-list-actions.ts`); it does not gate other ways of adding sections, so it is a backstop, not a guarantee.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -91,7 +90,7 @@
 - src/lib/__tests__/media-upload.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Covered indirectly via backup and media-upload tests. Run: `npx vitest run src/lib/__tests__/backup.test.ts src/lib/__tests__/media-upload.test.ts`.
+Covered indirectly via the media-upload tests. Run: `npx vitest run src/lib/__tests__/media-upload.test.ts`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

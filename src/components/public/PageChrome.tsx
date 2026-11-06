@@ -22,8 +22,7 @@
  *
  * Chrome-free / site-theme only: this renders inside the preview iframe and ships
  * to exports, so it reads site tokens, never `--chrome-*`. src/pages/SectionPage.tsx
- * deliberately does NOT use this shell (different provider set/order, `<main>`
- * className, SEO hooks, and data lifecycle).
+ * reaches it through SectionPagePreview (it only owns the route's data lifecycle).
  */
 
 import { Component, Suspense, type ReactNode } from "react";
