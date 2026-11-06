@@ -40,8 +40,6 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/AddSectionDialog.tsx (imports, medium)
-- <- src/components/editor/BackupRecoveryDialog.tsx (imports, medium)
-- <- src/components/editor/EditorErrorBoundary.tsx (imports, medium)
 - <- src/components/editor/EditorLayout.tsx (imports, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
 - <- src/components/editor/LivePreview.tsx (imports, medium)
@@ -79,7 +77,9 @@
 - <- src/components/editor/panels/pages/sections-on-page-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/SortablePageRow.tsx (imports, medium)
 - <- src/components/editor/panels/pages/use-page-actions.ts (imports, medium)
-- …and 148 more — query the graph parts for the full list
+- <- src/components/editor/panels/pages/use-page-tree.ts (imports, medium)
+- <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
+- …and 142 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -104,9 +104,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/components/editor/__tests__/BackupRecoveryDialog.test.tsx
 - src/components/editor/__tests__/EditorLayout.test.tsx
-- src/components/editor/__tests__/EditorRecovery.test.tsx
 - src/components/editor/__tests__/EditorSidebar.test.tsx
 - src/components/editor/__tests__/LivePreview.author-scripts.test.tsx
 - src/components/editor/__tests__/LivePreview.test.tsx
@@ -211,23 +209,16 @@
 - src/components/public/sections/__tests__/SectionRenderer.schedule-memo.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.test.tsx
 - src/contexts/__tests__/EditorLanguageContext.test.tsx
-- src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts
-- src/hooks/editor/__tests__/use-auto-backup.test.ts
-- src/hooks/editor/__tests__/use-backup-recovery.test.ts
-- src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
 - src/hooks/editor/__tests__/use-editor-publish.test.ts
-- src/hooks/editor/__tests__/use-page-crud.test.ts
 - src/hooks/public/__tests__/use-cta-handlers.test.ts
 - src/hooks/public/__tests__/use-effective-colors.test.ts
 - src/hooks/public/__tests__/use-public-language.test.ts
 - src/hooks/public/__tests__/use-public-styles.test.ts
 - src/hooks/public/__tests__/use-schema-org.coverage.test.ts
 - src/hooks/public/__tests__/use-schema-org.test.ts
-- src/lib/__tests__/backup.test.ts
 - src/lib/__tests__/full-page-transfer.test.ts
 - src/lib/__tests__/page-nodes.test.ts
 - src/lib/__tests__/section-layout-matrix.test.ts
-- src/lib/editor/__tests__/history.test.ts
 - src/lib/editor/__tests__/panel-summaries.test.ts
 - src/lib/editor/__tests__/schedule-editing.test.ts
 - src/lib/editor/yjs/__tests__/page-ydoc.test.ts

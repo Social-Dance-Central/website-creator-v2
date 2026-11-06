@@ -6,14 +6,10 @@
   "path": "src/lib/editor/server-state.ts",
   "purpose": "Reuse auth-scoped React Query requests for editor pages, page lists and blog posts.",
   "confidence": "verified",
-  "reviewed_hash": "a4faa271f9ed",
+  "reviewed_hash": "8b8f67c822d2",
   "symbols": {
     "editorQueryKey": {
       "purpose": "Scope editor cache identity by authenticated user and resource.",
-      "confidence": "verified"
-    },
-    "fetchEditorPage": {
-      "purpose": "Deduplicate page reads in the auth-scoped query cache.",
       "confidence": "verified"
     },
     "fetchEditorPages": {
@@ -35,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/server-state.ts" language="ts" blast_radius="high" current_hash="a4faa271f9ed" review_status="verified">
+<file_context path="src/lib/editor/server-state.ts" language="ts" blast_radius="medium" current_hash="8b8f67c822d2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,7 +41,6 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] editorQueryKey (exported) — Scope editor cache identity by authenticated user and resource. [verified]
-- [fn] fetchEditorPage (exported) — Deduplicate page reads in the auth-scoped query cache. [verified]
 - [fn] fetchEditorPosts (exported) — Cache blog reads by authenticated user and page. [verified]
 - [fn] fetchEditorPages (exported) — Load and optionally invalidate the user's page list. [verified]
 - [fn] invalidateEditorData (exported) — Invalidate editor server data after mutations. [verified]
@@ -55,7 +50,6 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/supabase/queries.ts::fetchBlogPosts (calls, medium)
-- -> src/lib/supabase/queries.ts::fetchPage (calls, medium)
 - -> src/lib/supabase/queries.ts::listMyPages (calls, medium)
 - -> src/lib/query-client.ts (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
@@ -69,12 +63,10 @@
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
 - <- src/components/editor/panels/advanced/use-github-repo-status.ts::useGithubRepoStatus (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
-- <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
 - <- src/components/editor/LivePreview.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/use-github-repo-status.ts (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
-- <- src/hooks/editor/use-page-crud.ts (imports, medium)
 - <- src/pages/Edit.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -100,7 +92,6 @@ Returning cached data must not overwrite dirty drafts. Clear caches on auth chan
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/LivePreview.test.tsx
-- src/hooks/editor/__tests__/use-page-crud.collab.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

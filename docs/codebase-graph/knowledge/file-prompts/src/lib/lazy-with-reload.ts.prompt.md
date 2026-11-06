@@ -113,9 +113,9 @@ the page once to pick up the fresh bundle.
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Only chunk-load errors (`isChunkLoadError`) trigger a reload. Widening the regex risks reloading on
   ordinary render/runtime errors and masking real bugs behind a reload.
-- Auto-reload discards in-memory state. In the editor this is acceptable ONLY because `useAutoBackup`
-  snapshots the page every ~2s and backup recovery restores it on load — never rely on this helper to
-  persist unsaved work.
+- Auto-reload discards in-memory state. In the editor this is acceptable ONLY because the page
+  lives in the collab Y.Doc (synced to the server, with an IndexedDB offline draft) — never rely on
+  this helper to persist unsaved work.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

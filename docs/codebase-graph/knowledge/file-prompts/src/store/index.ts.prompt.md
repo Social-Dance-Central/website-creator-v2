@@ -79,7 +79,7 @@
 - <- src/components/editor/panels/sections/use-line-background.ts (imports, medium)
 - <- src/components/editor/panels/sections/use-section-detail-fields.ts (imports, medium)
 - <- src/components/editor/panels/sections/use-section-list-actions.ts (imports, medium)
-- …and 12 more — query the graph parts for the full list
+- …and 11 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -135,7 +135,6 @@
 - src/components/editor/panels/pages/__tests__/use-page-actions.test.tsx
 - src/components/editor/panels/schedule/__tests__/SchedulePanel.test.tsx
 - src/components/editor/panels/sections/__tests__/use-section-list-actions.test.tsx
-- src/hooks/editor/__tests__/use-page-crud.collab.test.ts
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 - src/pages/__tests__/DevEditorPreview.test.tsx
 <!-- AUTO:END test-files -->

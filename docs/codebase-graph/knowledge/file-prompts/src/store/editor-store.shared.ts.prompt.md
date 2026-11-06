@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/store/editor-store.shared.ts",
-  "purpose": "Cycle-breaker module: holds the editor-state TYPES (SaveStatus, EditorState, EditorActions, EditorStore, PageUpdate, UpdatePage, TemporalStateShape, EditorStoreApi) and the C3c/C4 collab-slice types (CollabStatus, CollabState, CollabStoreApi, getCollabStore, isCollabEditor) — shared by BOTH editor-store.ts (Immer+Zundo factory) and editor-store.yjs.ts (Y.Doc-backed factory). Neither store file imports the other; both import their shared types from here, so there is no import cycle between the two store implementations.",
+  "purpose": "Cycle-breaker module: holds the editor-state TYPES (EditorState, EditorActions, EditorStore, PageUpdate, UpdatePage, TemporalStateShape, EditorStoreApi) and the C3c/C4 collab-slice types (CollabStatus, CollabState, CollabStoreApi) plus the pure predicates hasUnsyncedCollabChanges / isCollabPublishReady — shared by editor-store.ts (public entry) and editor-store.yjs.ts (the Y.Doc-backed factory). Neither imports the other, so there is no import cycle.",
   "confidence": "verified",
-  "reviewed_hash": "977f9097a88d",
+  "reviewed_hash": "1dc410923ee2",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.shared.ts" language="ts" blast_radius="high" current_hash="977f9097a88d" review_status="verified">
+<file_context path="src/store/editor-store.shared.ts" language="ts" blast_radius="high" current_hash="1dc410923ee2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -23,8 +23,6 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getCollabStore (exported) — The Y.Doc-backed store attaches a `.collab` slice (like `.temporal`); the Immer store does not. [docstring]
-- [fn] isCollabEditor (exported) — True when the mounted store carries a `.collab` slice, i.e. [docstring]
 - [fn] hasUnsyncedCollabChanges (exported) — Precise collab "unsaved" signal for the navigation guard and the beforeunload prompt: local edits the server has not acknowledged, or a failing server-side persist. [docstring]
 - [fn] isCollabPublishReady (exported) — Every live collaboration predicate required at an export boundary (the publish barrier). [docstring]
 <!-- AUTO:END owns -->
@@ -45,7 +43,6 @@
 - <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
 - <- src/components/editor/panels/advanced/color-maintenance.ts::useThemeColorMaintenance (calls, medium)
 - <- src/components/editor/panels/advanced/use-full-page-transfer.ts::useFullPageTransfer (calls, medium)
-- <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/AnimationEditor.tsx::AnimationEditor (calls, medium)
 - <- src/components/editor/panels/BrandMediaEditor.tsx::BrandMediaEditor (calls, medium)
 - <- src/components/editor/panels/ButtonEffectsEditor.tsx::ButtonEffectsEditor (calls, medium)
@@ -81,7 +78,8 @@
 - <- src/components/editor/panels/TypographyEditor.tsx::TypographyEditor (calls, medium)
 - <- src/components/editor/SaveRecovery.tsx::NavigationGuard (calls, medium)
 - <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
-- …and 25 more — query the graph parts for the full list
+- <- src/hooks/editor/use-before-unload.ts::useBeforeUnload (calls, medium)
+- …and 16 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -93,8 +91,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `EditorStoreApi` (and `TemporalStateShape`) are defined STRUCTURALLY, not via `ReturnType<typeof createImmerEditorStore>` — this is the property that breaks the cycle: this file must depend on neither store factory. Both `createImmerEditorStore`'s zundo-backed `.temporal` and `createYjsEditorStore`'s hand-rolled `.temporal` façade satisfy the shape as-is.
-- `getCollabStore`/`isCollabEditor` are the ONE gate every collab-aware consumer (hooks, EditorLayout/EditorToolbar/EditorStatusBar, Edit.tsx's unmount teardown) uses to branch collab-mode vs a store with no write path (test doubles): `getCollabStore` duck-types a `.collab` slice off the passed `EditorStoreApi` and returns `null` when absent (only a test double lacks one), so callers never need to import `editor-store.yjs.ts` directly. `isCollabEditor` is just `getCollabStore(store) != null`; there is no build flag.
+- `EditorStoreApi` (and `TemporalStateShape`) are defined STRUCTURALLY, not via `ReturnType<typeof createYjsEditorStore>` — this is the property that breaks the cycle: this file must depend on neither store factory. `EditorStoreApi` includes a required `collab: CollabStoreApi`, because the Y.Doc store always attaches the slice.
+- Consumers (hooks, EditorLayout, SaveRecovery, Edit.tsx's unmount teardown) read `store.collab` directly; the former `getCollabStore`/`isCollabEditor` gate was removed once the non-collab (test-double) branches were deleted. The save-lifecycle fields (`saveStatus`, `persistedPage`, `markSaved`, …) are gone too: the explicit-save UI that read them no longer exists.
 - `CollabState.authorityEpoch` is null until authenticated session bootstrap succeeds; publish and room construction must use the resolved value rather than infer a generation locally.
 - `CollabState.staleDraft` exposes download/discard actions only for an immutable quarantined offline snapshot; current live edits use a separate key.
 - `CollabState.connect` accepts an optional remaining `timeoutMs`; callers that spend part of a larger load deadline on authentication pass only the remaining budget so phases cannot each consume a full timeout.
@@ -111,13 +109,9 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/PresenceStack.test.tsx
-- src/components/editor/__tests__/SaveRecovery.test.tsx
 - src/components/editor/__tests__/useDiscardEscapeHatch.test.ts
-- src/hooks/editor/__tests__/use-before-unload.test.ts
-- src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
-- src/hooks/editor/__tests__/use-page-crud.collab.test.ts
+- src/hooks/editor/__tests__/use-editor-publish.test.ts
 - src/store/__tests__/editor-store.shared.collab-predicates.test.ts
-- src/store/__tests__/editor-store.yjs.collab.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

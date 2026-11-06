@@ -7,7 +7,7 @@
  * copied-from sites — see `scanExternalMediaUrls`) → POST them to
  * `/api/v1/migrate-media-to-r2` (server downloads + re-uploads to R2) → apply
  * the returned `originalUrl → r2Url` mapping by string-replacing across the page
- * JSON, replace the page in the store (dirty), then persist via `savePage()`.
+ * JSON and replace the page in the store; the collab layer then syncs/persists it.
  *
  * Requires R2 to be configured server-side; the endpoint returns
  * `{ configured: false }` otherwise, which surfaces a toast here.
@@ -30,7 +30,6 @@ import {
 } from "@/components/ui/card";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { logger } from "@/lib/logger";
-import { usePageCrud } from "@/hooks/editor/use-page-crud";
 import { toast } from "sonner";
 import { CloudUpload, Loader2, RefreshCw, Wrench } from "lucide-react";
 import { scanExternalMediaUrls } from "@/lib/media/external-media-urls";
@@ -66,7 +65,6 @@ interface MigrateResponse {
 
 export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionProps) {
   const { t } = useTranslation("editor");
-  const { savePage } = usePageCrud(storeApi);
   const [urls, setUrls] = useState<string[]>(() => scanExternalMediaUrls(page).urls);
   const [isMigrating, setIsMigrating] = useState(false);
   const [isRepairing, setIsRepairing] = useState(false);
@@ -132,11 +130,9 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
         }
         const next = JSON.parse(serialized) as Page;
 
-        // replacePage, not setPage: this is an edit, not a load. setPage resets
-        // saveStatus to "clean", which would leave a failed save below looking
-        // saved while the rewritten URLs exist only in memory.
+        // replacePage, not setPage: this is an edit (a tracked, synced Y.Doc
+        // write), not a load.
         storeApi.getState().replacePage(next);
-        await savePage();
       }
 
       if (errorCount > 0) {
@@ -167,7 +163,7 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
     } finally {
       setIsMigrating(false);
     }
-  }, [urls, isMigrating, page, storeApi, savePage, rescan, t]);
+  }, [urls, isMigrating, page, storeApi, rescan, t]);
 
   const handleRepair = useCallback(async () => {
     if (isMigrating || isRepairing) return;
@@ -220,10 +216,8 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
         return;
       }
 
-      // See the migration path above: replacePage keeps the document dirty until
-      // the save actually lands.
+      // See the migration path above: replacePage is a synced edit, not a load.
       storeApi.getState().replacePage(JSON.parse(fixed) as Page);
-      await savePage();
       toast.success(t("Re-pointed {{count}} media link(s) to {{base}}", { count, base }));
       rescan();
     } catch (err) {
@@ -235,7 +229,7 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
     } finally {
       setIsRepairing(false);
     }
-  }, [isMigrating, isRepairing, page, storeApi, savePage, rescan, t]);
+  }, [isMigrating, isRepairing, page, storeApi, rescan, t]);
 
   return (
     <Card size="sm">

@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.yjs.ts",
   "purpose": "Y.Doc-backed editor store with stable CRDT mutations, lifecycle-safe provider generations, durable offline recovery, undo, sync health, and presence.",
   "confidence": "verified",
-  "reviewed_hash": "09314f054855",
+  "reviewed_hash": "cf4c4c66cbab",
   "symbols": {
     "authorityEpoch": {
       "purpose": "Read and validate the current collaboration authority generation carried inside a Y.Doc.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="09314f054855" review_status="verified">
+<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="cf4c4c66cbab" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -61,7 +61,7 @@
 - [fn] durableVectorCoversDoc — Return true only when a server-durable state vector covers every client clock in the current local Y.Doc. [verified]
 - [fn] applyPatchToYMap — Apply a partial patch INTO a section map: `undefined` deletes, else sets. [docstring]
 - [fn] createNewSection — Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides — mirrors editor-store.ts's createNewSection so addSection produces identical section shapes under either store implementation. [verified]
-- [fn] lenArray — Length-only placeholder arrays: every WIRED `.temporal` consumer reads only `.length` (EditorLayout undo/redo counts, history.ts `unsavedCount`/`historyCount`). [docstring]
+- [fn] lenArray — Length-only placeholder arrays: every `.temporal` consumer reads only `.length` (EditorLayout undo/redo counts and history badge). [docstring]
 - [fn] createYjsEditorStore (exported) — Construct one Y.Doc-backed editor store instance: creates the Y.Doc + Y.UndoManager + incremental materializer, wires observeDeep to keep the view store's `page` in sync, attaches the `.collab` slice (connect/disconnect a createCollabProvider binding, tracks status/synced/error/presence), and returns the result cast to EditorStoreApi with `.temporal` + `.collab` attached. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -96,7 +96,6 @@
 - -> src/lib/section-layout-matrix.ts::getDefaultLayout (calls, medium)
 - -> src/lib/section-layout-matrix.ts::isLayoutAllowed (calls, medium)
 - -> src/schemas/section.ts::isQuarantinedSection (calls, medium)
-- -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/constants/defaults.ts (imports, medium)
 - -> src/constants/limits.ts (imports, medium)
 - -> src/lib/editor/yjs/collab-provider.ts (imports, medium)
@@ -108,7 +107,7 @@
 - -> src/lib/section-layout-matrix.ts (imports, medium)
 - -> src/schemas/section.ts (imports, medium)
 - -> src/store/editor-store.shared.ts (imports, medium)
-- …and 1 more — query the graph parts for the full list
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -117,7 +116,6 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
-- <- src/test/local-editor-store.ts::createLocalEditorStore (calls, medium)
 - <- src/store/editor-store.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -130,10 +128,10 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Every mutating action wraps its Y.Doc mutations in exactly ONE `doc.transact(..., LOCAL_ORIGIN)`; non-doc fields (`saveStatus`, etc.) are plain `set()` writes, out of undo scope — mirroring the Immer store's zundo `partialize`.
-- `setPage` hydrates under `HYDRATE_ORIGIN`, which the `Y.UndoManager` does not track, so loading a page is never itself an undo step (replaces the Immer store's `temporal.clear()`). `commitLocalEdit` (called after every LOCAL edit) stops undo capturing, caps `undoManager.undoStack` at `MAX_HISTORY`, resyncs the `.temporal` façade, and marks dirty.
+- Every mutating action wraps its Y.Doc mutations in exactly ONE `doc.transact(..., LOCAL_ORIGIN)`; non-doc fields (`loadDiagnostics`) are plain `set()` writes, out of undo scope.
+- `setPage` hydrates under `HYDRATE_ORIGIN`, which the `Y.UndoManager` does not track, so loading a page is never itself an undo step (replaces the Immer store's `temporal.clear()`). `commitLocalEdit` (called after every LOCAL edit) stops undo capturing, caps `undoManager.undoStack` at `MAX_HISTORY`, and resyncs the `.temporal` façade.
 - `setPage` runs the same dependency-free `normalizePageForYDoc` as the Immer store and server hydration before writing into the document; legacy anchors, item IDs, and quarantine therefore have one flag-independent implementation.
-- `markSaved`'s clean/dirty decision uses page-REFERENCE identity (`state.page === snapshot`), not Immer's `original(page) === snapshot`; this only holds because the incremental materializer (`materialize.ts`) keeps `page` reference-stable across doc mutations that didn't touch the changed section.
+- The incremental materializer (`materialize.ts`) keeps `page` reference-stable across doc mutations that didn't touch the changed section; memoized selectors and the publish snapshot checks rely on that identity.
 - `.temporal` is a hand-rolled façade over the `Y.UndoManager` stacks; `pastStates`/`futureStates` are length-only placeholder arrays (see `lenArray`'s docstring) — every WIRED consumer reads only `.length`. Do not add a consumer that reads per-entry content off them without addressing the PRE-FLIP CAVEAT documented on `lenArray` (the parked History popover would degrade to generic summaries).
 - `.collab.connect` first fetches the authenticated server session/authority epoch, then constructs the generation/schema-specific provider. The client never writes the server-owned authority map. A page or epoch change recreates the Y.Doc before sync; offline recovery replays only when its epoch matches. Live-key and quarantine reads settle independently: a quarantine-index failure cannot discard a successfully loaded live draft, while a failed live-key read keeps writes fenced because absence was not proven. A stale draft is exposed as downloadable page JSON immediately, then atomically moved to an immutable quarantine key and rediscovered after reload. Quarantine is time-bounded; after failure or timeout explicit dismissal can clear the live key and resume durable writes. Dismissal is idempotent (a single discard closure) and a successful quarantine only resumes writes — it never re-exposes the recovery banner, so one dismiss clears it permanently instead of looping.
 - If the durable snapshot fails, page switching rejects with a visible error and retains the prior provider/document. A transient initial live-key read failure installs an automatic and switch-time retry that reconciles same-epoch drafts or quarantines stale ones before releasing the write fence, so one failed read cannot trap the session. Both switch-time and unmount snapshots have a three-second cap: switching stays blocked on an actual unresolved storage failure, while route disconnect always destroys the provider after the best-effort attempt so a broken IndexedDB implementation cannot leak a socket.
@@ -160,13 +158,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/components/editor/__tests__/SaveRecovery.test.tsx
-- src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
-- src/hooks/editor/__tests__/use-auto-backup.collab.test.ts
-- src/hooks/editor/__tests__/use-backup-recovery.collab.test.ts
-- src/hooks/editor/__tests__/use-before-unload.test.ts
-- src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
-- src/hooks/editor/__tests__/use-page-crud.collab.test.ts
+- src/hooks/editor/__tests__/use-editor-publish.test.ts
 - src/store/__tests__/editor-store.yjs.collab.test.ts
 - src/store/__tests__/editor-store.yjs.test.ts
 <!-- AUTO:END test-files -->

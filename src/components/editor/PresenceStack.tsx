@@ -7,7 +7,7 @@
  *
  * Solo (no other collaborators) renders nothing — an empty stack would just be
  * toolbar noise. Self-contained (own TooltipProvider) so it renders correctly
- * standalone in tests, same pattern as `BackupIndicator`.
+ * standalone in tests.
  */
 
 import { useTranslation } from "react-i18next";

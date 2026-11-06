@@ -4,7 +4,7 @@ import { UNSAFE_DataRouterContext, useBlocker } from "react-router";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { EditorStoreApi } from "@/store/editor-store";
-import { getCollabStore, hasUnsyncedCollabChanges, isCollabEditor } from "@/store/editor-store.shared";
+import { hasUnsyncedCollabChanges } from "@/store/editor-store.shared";
 
 function downloadDraft(store: EditorStoreApi): void {
   const { page, blogPosts } = store.getState();
@@ -16,17 +16,12 @@ function downloadDraft(store: EditorStoreApi): void {
 
 function NavigationGuard({ store }: { store: EditorStoreApi }) {
   const { t } = useTranslation("editor");
-  const inCollab = isCollabEditor(store);
-  const collabStore = getCollabStore(store);
-  const saveStatusDirty = useStore(store, state => state.saveStatus !== "clean");
-  const [collabDirty, setCollabDirty] = useState(() =>
-    collabStore ? hasUnsyncedCollabChanges(collabStore.getState()) : false);
+  const collabStore = store.collab;
+  const [dirty, setDirty] = useState(() => hasUnsyncedCollabChanges(collabStore.getState()));
   useEffect(() => {
-    if (!collabStore) return;
-    setCollabDirty(hasUnsyncedCollabChanges(collabStore.getState()));
-    return collabStore.subscribe((state) => { setCollabDirty(hasUnsyncedCollabChanges(state)); });
+    setDirty(hasUnsyncedCollabChanges(collabStore.getState()));
+    return collabStore.subscribe((state) => { setDirty(hasUnsyncedCollabChanges(state)); });
   }, [collabStore]);
-  const dirty = inCollab ? collabDirty : saveStatusDirty;
   const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty &&
     currentLocation.pathname + currentLocation.search !== nextLocation.pathname + nextLocation.search);
   useEffect(() => {
@@ -38,23 +33,22 @@ function NavigationGuard({ store }: { store: EditorStoreApi }) {
 }
 
 /**
- * Keep save/load failures visible and make the untouched draft downloadable.
- * A save error is a hard failure; a degraded load surfaces a PASSIVE, non-blocking
- * advisory (D4) — the quarantined sections stay editable/saveable, they're just
- * shown read-only and preserved as-is on save.
+ * Guard navigation away from unsynced collab edits, and keep a degraded load visible
+ * with the untouched draft downloadable. A degraded load surfaces a PASSIVE,
+ * non-blocking advisory (D4) — the quarantined sections stay editable/saveable,
+ * they're just shown read-only and preserved as-is on save.
  */
 export function SaveRecovery({ store }: { store: EditorStoreApi }) {
   const { t } = useTranslation("editor");
   const router = useContext(UNSAFE_DataRouterContext);
-  const saveError = useStore(store, state => state.saveError);
   const quarantinedCount = useStore(store, state => state.loadDiagnostics?.quarantinedSectionIds.length ?? 0);
   // TODO(i18n): plural — "section"/"sections" word choice isn't localized
-  const message = saveError ?? (quarantinedCount > 0
+  const message = quarantinedCount > 0
     ? t("{{count}} {{noun}} couldn't be fully loaded; shown read-only and preserved as-is when you save.", {
         count: quarantinedCount,
         noun: quarantinedCount === 1 ? t("section") : t("sections"),
       })
-    : null);
+    : null;
   return <>
     {router && <NavigationGuard store={store} />}
     {message && <div role="alert" className="flex flex-wrap items-center gap-3 border-b border-chrome-line bg-chrome-surface px-4 py-2 text-sm text-chrome-ink">

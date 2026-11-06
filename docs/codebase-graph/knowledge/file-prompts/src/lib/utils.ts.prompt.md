@@ -43,7 +43,6 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
-- <- src/components/editor/BackupIndicator.tsx::BackupIndicator (calls, medium)
 - <- src/components/editor/EditorErrorBoundary.tsx::EditorErrorFallback (calls, medium)
 - <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::AppBackendSettings (calls, medium)
@@ -82,7 +81,8 @@
 - <- src/components/editor/shared/PanelDivision.tsx::PanelDivision (calls, medium)
 - <- src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - <- src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
-- …and 170 more — query the graph parts for the full list
+- <- src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
+- …and 168 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

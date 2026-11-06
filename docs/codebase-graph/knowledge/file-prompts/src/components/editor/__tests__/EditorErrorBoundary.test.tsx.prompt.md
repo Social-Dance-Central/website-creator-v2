@@ -19,7 +19,6 @@
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/EditorErrorBoundary.tsx
 - src/lib/report-error.ts
-- src/store/editor-store.ts
 <!-- AUTO:END covers -->
 </covers>
 

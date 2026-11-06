@@ -1,7 +1,7 @@
 /**
  * EditorToolbar tests.
  *
- * Mocks: BackupIndicator, PageSelector, @/lib/supabase/client.
+ * Mocks: PageSelector, PresenceStack, @/lib/supabase/client.
  * Drives useUIStore / useAuthStore via setState (real zustand stores).
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -12,13 +12,9 @@ import { useUIStore, useAuthStore } from "@/store";
 
 // ── Mocks ──────────────────────────────────────────────────────────────────
 
-vi.mock("../BackupIndicator", () => ({
-  BackupIndicator: () => <div data-testid="backup-indicator" />,
-}));
-
 vi.mock("../PageSelector", () => ({
-  PageSelector: ({ currentTitle, hasUnsavedChanges }: { currentTitle: string; hasUnsavedChanges: boolean }) => (
-    <div data-testid="page-selector" data-unsaved={hasUnsavedChanges}>{currentTitle}</div>
+  PageSelector: ({ currentTitle }: { currentTitle: string }) => (
+    <div data-testid="page-selector">{currentTitle}</div>
   ),
 }));
 
@@ -54,16 +50,13 @@ function renderToolbar(overrides: Partial<Parameters<typeof EditorToolbar>[0]> =
     pages: [],
     onSelectPage: vi.fn(),
     onCreatePage: vi.fn(),
-    saveStatus: "clean" as const,
-    lastSavedAt: null,
-    lastBackupTime: null,
+    collabStatus: "synced" as const,
     isPublishing: false,
     canUndo: false,
     canRedo: false,
     historyCount: 0,
     onUndo: vi.fn(),
     onRedo: vi.fn(),
-    onSave: vi.fn(),
     onPublish: vi.fn(),
     ...overrides,
   };
@@ -86,11 +79,6 @@ describe("EditorToolbar", () => {
       expect(screen.getByTestId("page-selector")).toHaveTextContent("Dance Studio");
     });
 
-    it("renders the Save button", () => {
-      renderToolbar();
-      expect(screen.getByRole("button", { name: /save/i })).toBeInTheDocument();
-    });
-
     it("renders the Publish Changes button", () => {
       renderToolbar();
       expect(screen.getByRole("button", { name: /publish/i })).toBeInTheDocument();
@@ -106,15 +94,10 @@ describe("EditorToolbar", () => {
       expect(screen.getByRole("button", { name: "Redo" })).toBeInTheDocument();
     });
 
-    it("renders the BackupIndicator stub", () => {
-      renderToolbar();
-      expect(screen.getByTestId("backup-indicator")).toBeInTheDocument();
-    });
   });
 
-  // COLLAB MODE (C4c): passing `collabStatus` retires the explicit Save button +
-  // backup indicator in favour of a passive sync-status indicator.
-  describe("collab mode (sync indicator replaces Save)", () => {
+  // The doc syncs continuously, so a passive sync-status indicator stands in for Save.
+  describe("sync indicator (there is no Save button)", () => {
     it("renders 'Autosaved' and no Save button when collab is synced", () => {
       renderToolbar({ collabStatus: "synced" });
       expect(screen.getByText("Autosaved")).toBeInTheDocument();
@@ -141,37 +124,26 @@ describe("EditorToolbar", () => {
       expect(screen.getByText("Offline — reconnecting")).toBeInTheDocument();
     });
 
-    it("hides the backup indicator and drops the dirty flag in collab mode", () => {
-      renderToolbar({ collabStatus: "synced", saveStatus: "dirty" });
-      expect(screen.queryByTestId("backup-indicator")).not.toBeInTheDocument();
-      expect(screen.getByTestId("page-selector")).toHaveAttribute("data-unsaved", "false");
-    });
-
     it("keeps the Publish button as the one explicit action", () => {
       renderToolbar({ collabStatus: "synced" });
       expect(screen.getByRole("button", { name: /publish/i })).toBeInTheDocument();
     });
 
-    it("still renders the Save button on the default (flag-off) path", () => {
-      renderToolbar();
-      expect(screen.getByRole("button", { name: /save/i })).toBeInTheDocument();
-      expect(screen.getByTestId("backup-indicator")).toBeInTheDocument();
-    });
   });
 
-  // Collaborator presence (C4d): an avatar stack in collab mode only.
+  // Collaborator presence (C4d): an avatar stack when others are on the page.
   describe("collaborator presence", () => {
-    it("renders no presence UI on the default (flag-off) path", () => {
+    it("renders no presence UI before any presence is known", () => {
       renderToolbar();
       expect(screen.queryByTestId("presence-stack")).not.toBeInTheDocument();
     });
 
-    it("renders no presence UI in collab mode when solo (no other collaborators)", () => {
+    it("renders no presence UI when solo (no other collaborators)", () => {
       renderToolbar({ collabStatus: "synced", presence: [] });
       expect(screen.queryByTestId("presence-stack")).not.toBeInTheDocument();
     });
 
-    it("renders the presence stack in collab mode with other collaborators", () => {
+    it("renders the presence stack with other collaborators", () => {
       renderToolbar({
         collabStatus: "synced",
         presence: [{ clientId: 1, id: "u1", name: "Alice", color: "#111111" }],
@@ -180,34 +152,11 @@ describe("EditorToolbar", () => {
     });
   });
 
-  describe("save status is not duplicated in the toolbar", () => {
-    it.each(["dirty", "saving", "error"] as const)("guards page switching while %s", (saveStatus) => {
-      renderToolbar({ saveStatus });
-      expect(screen.getByTestId("page-selector")).toHaveAttribute("data-unsaved", "true");
-    });
-
-    it("allows page switching without confirmation when clean", () => {
+  describe("no explicit Save", () => {
+    it("has no Save button and no backup indicator", () => {
       renderToolbar();
-      expect(screen.getByTestId("page-selector")).toHaveAttribute("data-unsaved", "false");
-    });
-
-    // The save-state readout now lives solely in the status bar (a single
-    // aria-live region) plus the Save button's own spinner — the toolbar no
-    // longer renders a "Unsaved changes" / "Saved …" / "Save failed" subtitle.
-    it("does not render a save-status subtitle when dirty", () => {
-      renderToolbar({ saveStatus: "dirty" });
-      expect(screen.queryByText("Unsaved changes")).not.toBeInTheDocument();
-    });
-
-    it("does not render a save-status subtitle when error", () => {
-      renderToolbar({ saveStatus: "error" });
-      expect(screen.queryByText("Save failed")).not.toBeInTheDocument();
-    });
-
-    it("does not render a saved-time subtitle when clean", () => {
-      const date = new Date(2024, 0, 1, 14, 30);
-      renderToolbar({ saveStatus: "clean", lastSavedAt: date });
-      expect(screen.queryByText(/Saved \d/)).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /^save$/i })).not.toBeInTheDocument();
+      expect(screen.queryByText(/backed up|no local backup/i)).not.toBeInTheDocument();
     });
   });
 
@@ -253,13 +202,6 @@ describe("EditorToolbar", () => {
   });
 
   describe("callbacks", () => {
-    it("calls onSave when Save button is clicked", async () => {
-      const user = userEvent.setup();
-      const { onSave } = renderToolbar();
-      await user.click(screen.getByRole("button", { name: /save/i }));
-      expect(onSave).toHaveBeenCalledOnce();
-    });
-
     it("calls onPublish when Publish button is clicked", async () => {
       const user = userEvent.setup();
       const { onPublish } = renderToolbar();

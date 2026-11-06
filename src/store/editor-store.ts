@@ -14,7 +14,6 @@
  */
 
 export type {
-  EditorState,
   EditorStore,
   EditorStoreApi,
   UpdatePage,

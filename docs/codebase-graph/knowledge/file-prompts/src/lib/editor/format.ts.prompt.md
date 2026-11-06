@@ -6,7 +6,7 @@
   "path": "src/lib/editor/format.ts",
   "purpose": "Format editor-chrome count labels with configurable zero and irregular plural forms.",
   "confidence": "inferred",
-  "reviewed_hash": "f7b540ebd502",
+  "reviewed_hash": "2bdb6d59480b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/format.ts" language="ts" blast_radius="high" current_hash="f7b540ebd502" review_status="verified">
+<file_context path="src/lib/editor/format.ts" language="ts" blast_radius="high" current_hash="2bdb6d59480b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -24,21 +24,18 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] pluralize (exported) — `"3 sections"` / `"1 section"` / `"0 sections"`. [docstring]
-- [fn] relativeTime (exported) — The editor's one "how long ago" text: "just now", "5m ago", "3h ago" or "2d ago", in the editor language. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/i18n/i18n.ts (imports, medium)
+(none detected)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/BackupIndicator.tsx::BackupIndicator (calls, medium)
-- <- src/components/editor/BackupRecoveryDialog.tsx::BackupRecoveryDialog (calls, medium)
 - <- src/components/editor/EditorSidebar.tsx::ctaSummary (calls, medium)
 - <- src/components/editor/EditorSidebar.tsx::socialSummary (calls, medium)
 - <- src/components/editor/panels/advanced/use-full-page-transfer.ts::useFullPageTransfer (calls, medium)
@@ -47,8 +44,6 @@
 - <- src/components/editor/panels/pages/PageDeleteDialog.tsx::PageDeleteDialog (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
 - <- src/components/editor/panels/sections/use-section-list-actions.ts::useSectionListActions (calls, medium)
-- <- src/components/editor/BackupIndicator.tsx (imports, medium)
-- <- src/components/editor/BackupRecoveryDialog.tsx (imports, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/use-full-page-transfer.ts (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)

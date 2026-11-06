@@ -1,7 +1,7 @@
 /**
  * @file EditorToolbar.tsx
  * @description Top toolbar for the editor — branding, page title + role badge,
- * undo/redo, backup indicator, save, publish, fullscreen, AI assistant, logout.
+ * undo/redo, sync-status indicator, presence, publish, fullscreen, logout.
  */
 
 import type { ComponentProps, ReactNode } from "react";
@@ -34,7 +34,6 @@ import {
   Maximize2,
   Moon,
   Redo2,
-  Save,
   Sun,
   Undo2,
 } from "lucide-react";
@@ -42,7 +41,6 @@ import { useTranslation } from "react-i18next";
 import { useUIStore, useAuthStore, useChromeThemeStore } from "@/store";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { forgetOrganizerSessions } from "@/lib/public/organizer-api";
-import { BackupIndicator } from "./BackupIndicator";
 import { PageSelector } from "./PageSelector";
 import { PresenceStack } from "./PresenceStack";
 import { LanguageSwitcher } from "./LanguageSwitcher";
@@ -62,33 +60,23 @@ interface EditorToolbarProps {
   pages: PageSummary[];
   onSelectPage: (id: string) => void;
   onCreatePage: () => void;
-  saveStatus: "clean" | "dirty" | "saving" | "error";
-  lastSavedAt: Date | null;
-  lastBackupTime: Date | null;
   /**
-   * COLLAB MODE (C4c): when provided, the explicit Save button + backup
-   * indicator are retired in favour of a passive sync-status indicator driven by
-   * the collab `.collab` slice. `undefined` (the default/flag-off path) keeps the
-   * Save button + backup indicator byte-identical.
+   * Collab sync lifecycle (C4c): drives the passive sync-status indicator (the doc
+   * syncs continuously; there is no explicit Save button).
    */
-  collabStatus?: CollabStatus;
+  collabStatus: CollabStatus;
   /**
-   * COLLAB MODE server durability (C4e): `"error"` when the collab server's last
+   * Server durability (C4e): `"error"` when the collab server's last
    * persist/projection to Supabase failed, turning the indicator into a "Not
    * saved — retrying" warning instead of "Synced". `undefined`/`"ok"` shows the
-   * normal synced state; `undefined` on the flag-off path.
+   * normal synced state.
    */
   saveHealth?: SaveHealth;
-  /** COLLAB MODE live socket state (C4f): a drop after first sync → "Offline —
-   *  reconnecting". `undefined` on the flag-off path. */
+  /** Live socket state (C4f): a drop after first sync → "Offline — reconnecting". */
   connection?: CollabConnection;
-  /** COLLAB MODE unsynced local-edit count (C4f): >0 → transient "Saving…". */
+  /** Unsynced local-edit count (C4f): >0 → transient "Saving…". */
   pendingChanges?: number;
-  /**
-   * COLLAB MODE presence (C4d): the OTHER collaborators currently on this page
-   * (self excluded). `undefined` on the default (flag-off) path — same
-   * optionality convention as `collabStatus` — renders no presence UI there.
-   */
+  /** Presence (C4d): the OTHER collaborators currently on this page (self excluded). */
   presence?: PresenceUser[];
   isPublishing: boolean;
   canUndo: boolean;
@@ -96,7 +84,6 @@ interface EditorToolbarProps {
   historyCount: number;
   onUndo: () => void;
   onRedo: () => void;
-  onSave: () => void;
   onPublish: () => void;
 }
 
@@ -144,8 +131,6 @@ export function EditorToolbar({
   pages,
   onSelectPage,
   onCreatePage,
-  saveStatus,
-  lastBackupTime,
   collabStatus,
   saveHealth,
   connection,
@@ -157,7 +142,6 @@ export function EditorToolbar({
   historyCount,
   onUndo,
   onRedo,
-  onSave,
   onPublish,
 }: EditorToolbarProps) {
   const { t } = useTranslation("editor");
@@ -166,14 +150,8 @@ export function EditorToolbar({
   const chromeTheme = useChromeThemeStore((s) => s.chromeTheme);
   const toggleChromeTheme = useChromeThemeStore((s) => s.toggleChromeTheme);
   const isDarkChrome = chromeTheme === "dark";
-  const isSaving = saveStatus === "saving";
-  // COLLAB MODE (C4c): the doc syncs continuously, so the passive sync indicator
-  // replaces Save + the dirty-based cues. `undefined` ⇒ default (flag-off) chrome.
-  const isCollab = collabStatus !== undefined;
-  const sync =
-    collabStatus !== undefined
-      ? syncStatusView({ status: collabStatus, saveHealth, connection, pendingChanges })
-      : null;
+  // The doc syncs continuously, so a passive sync indicator stands in for a Save button.
+  const sync = syncStatusView({ status: collabStatus, saveHealth, connection, pendingChanges });
 
   // Reflect the selected page's role; fall back to global admin/owner status
   // when no current page is resolved (e.g. during the initial load).
@@ -204,8 +182,6 @@ export function EditorToolbar({
           </span>
         </div>
         <div className="h-6 w-px bg-chrome-line shrink-0" />
-        {/* Single-line: the save-state readout lives only in the status bar now
-            (plus the Save button's own spinner) — no longer duplicated here. */}
         <div className="flex items-center gap-2 min-w-0">
           <PageSelector
             pages={pages}
@@ -213,7 +189,6 @@ export function EditorToolbar({
             currentTitle={pageTitle}
             onSelectPage={onSelectPage}
             onCreatePage={onCreatePage}
-            hasUnsavedChanges={isCollab ? false : saveStatus !== "clean"}
             canCreatePage={isAdmin}
           />
           <RoleBadge role={currentRole} isSelf />
@@ -261,68 +236,41 @@ export function EditorToolbar({
 
         <div className="hidden sm:block h-6 w-px bg-chrome-line shrink-0" />
 
-        {/* Backup status — retired in collab mode (the server persists continuously). */}
-        {!isCollab && (
-          <>
-            <BackupIndicator lastBackupTime={lastBackupTime} className="hidden md:flex" />
-            <div className="hidden md:block h-6 w-px bg-chrome-line shrink-0" />
-          </>
-        )}
-
-        {/* Collaborator presence (C4d) — collab mode only; solo renders nothing. */}
-        {isCollab && presence && presence.length > 0 && (
+        {/* Collaborator presence (C4d) — solo renders nothing. */}
+        {presence && presence.length > 0 && (
           <>
             <PresenceStack users={presence} />
             <div className="hidden sm:block h-6 w-px bg-chrome-line shrink-0" />
           </>
         )}
 
-        {sync ? (
-          /* COLLAB MODE (C4c): passive sync-status indicator replaces Save. The
-             doc syncs continuously; Publish stays the one explicit action. */
-          <div
-            role="status"
-            aria-live="polite"
-            aria-label={`Sync status: ${sync.label}`}
-            className="flex h-8 sm:h-9 items-center gap-1.5 px-2 sm:px-3 text-sm text-chrome-ink-2"
+        {/* Passive sync-status indicator. The doc syncs continuously; Publish is the
+            one explicit action. */}
+        <div
+          role="status"
+          aria-live="polite"
+          aria-label={`Sync status: ${sync.label}`}
+          className="flex h-8 sm:h-9 items-center gap-1.5 px-2 sm:px-3 text-sm text-chrome-ink-2"
+        >
+          {sync.tone === "syncing" ? (
+            <Loader2 className="h-4 w-4 animate-spin text-chrome-ink-3" />
+          ) : sync.tone === "offline" ? (
+            <CloudOff className="h-4 w-4 text-chrome-danger" />
+          ) : sync.tone === "error" ? (
+            <AlertTriangle className="h-4 w-4 text-chrome-danger" />
+          ) : (
+            <Check className="h-4 w-4 text-chrome-confirm" />
+          )}
+          <span
+            className={
+              sync.tone === "error"
+                ? "hidden sm:inline text-chrome-danger"
+                : "hidden sm:inline"
+            }
           >
-            {sync.tone === "syncing" ? (
-              <Loader2 className="h-4 w-4 animate-spin text-chrome-ink-3" />
-            ) : sync.tone === "offline" ? (
-              <CloudOff className="h-4 w-4 text-chrome-danger" />
-            ) : sync.tone === "error" ? (
-              <AlertTriangle className="h-4 w-4 text-chrome-danger" />
-            ) : (
-              <Check className="h-4 w-4 text-chrome-confirm" />
-            )}
-            <span
-              className={
-                sync.tone === "error"
-                  ? "hidden sm:inline text-chrome-danger"
-                  : "hidden sm:inline"
-              }
-            >
-              {sync.label}
-            </span>
-          </div>
-        ) : (
-          /* Save — secondary: Clarity ½ on a warm line, never grey (rule 01). */
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={onSave}
-            disabled={isSaving}
-            aria-label={t("Save")}
-            className="h-8 sm:h-9 px-2 sm:px-3 border border-chrome-secondary-line"
-          >
-            {isSaving ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Save className="h-4 w-4" />
-            )}
-            <span className="ml-1 sm:ml-2 hidden sm:inline">{t("Save")}</span>
-          </Button>
-        )}
+            {sync.label}
+          </span>
+        </div>
 
         {/* Fullscreen preview */}
         <TipButton
@@ -341,7 +289,7 @@ export function EditorToolbar({
           variant="default"
           size="sm"
           onClick={onPublish}
-          disabled={isSaving || isPublishing}
+          disabled={isPublishing}
           aria-label={t("Publish changes")}
           className="h-8 sm:h-9 px-2 sm:px-3"
         >

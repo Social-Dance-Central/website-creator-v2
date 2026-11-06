@@ -48,7 +48,6 @@ import {
   stagePageGithubRepository,
 } from "@/lib/supabase/queries";
 import { toast } from "sonner";
-import { isCollabEditor } from "@/store/editor-store.shared";
 import { useAuthStore } from "@/store/auth-store";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
@@ -61,7 +60,6 @@ interface AdvancedPanelProps {
 
 export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps) {
   const { t } = useTranslation("editor");
-  const collabMode = isCollabEditor(storeApi);
   const userId = useAuthStore((state) => state.user?.id ?? "");
   const [protectedRepository, setProtectedRepository] = useState("");
   const [repositoryError, setRepositoryError] = useState<string | null>(null);
@@ -84,7 +82,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
     // Y.Doc (the empty doc materializes to a page with no id until the room
     // hydrates). Skipping the load then avoids a doomed `id=eq.undefined` query
     // that Postgres rejects as `invalid input syntax for type uuid: "undefined"`.
-    if (!collabMode || !userId || !page.id) return;
+    if (!userId || !page.id) return;
     let active = true;
     const operation = beginRepositoryRequest();
     setProtectedRepository("");
@@ -101,12 +99,10 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
         });
       });
     return () => { active = false; };
-  }, [beginRepositoryRequest, collabMode, isCurrentRepositoryRequest, page.id, userId, t]);
-  const githubPage = collabMode
-    ? { ...page, github_repo_name: protectedRepository }
-    : page;
+  }, [beginRepositoryRequest, isCurrentRepositoryRequest, page.id, userId, t]);
+  const githubPage = { ...page, github_repo_name: protectedRepository };
   const fullPageTransfer = useFullPageTransfer(page, updatePage, storeApi);
-  const repoStatus = useGithubRepoStatus(githubPage.github_repo_name ?? "", page.id);
+  const repoStatus = useGithubRepoStatus(protectedRepository, page.id);
   const ownershipTransfer = useOwnershipTransfer(page.id, updatePage);
   const clonePage = useClonePage(page.id);
   const collaborators = useCollaborators(page.id);
@@ -173,23 +169,21 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
 
         {buildGithubGroup(
           githubPage,
-          collabMode
-            ? (updates) => {
-              const name = updates.github_repo_name ?? "";
-              repositoryRequestRef.current += 1;
-              setProtectedRepository(name);
-              setRepositoryError(null);
-              if (userId && !stagePageGithubRepository(userId, page.id, name)) {
-                setRepositoryError(t("This draft could not be stored in the browser. Saving it now…"));
-                persistProtectedRepository(name);
-              }
+          (updates) => {
+            const name = updates.github_repo_name ?? "";
+            repositoryRequestRef.current += 1;
+            setProtectedRepository(name);
+            setRepositoryError(null);
+            if (userId && !stagePageGithubRepository(userId, page.id, name)) {
+              setRepositoryError(t("This draft could not be stored in the browser. Saving it now…"));
+              persistProtectedRepository(name);
             }
-            : updatePage,
+          },
           repoStatus,
-          collabMode ? persistProtectedRepository : undefined,
-          collabMode ? repositoryError : null,
-          collabMode ? () => { persistProtectedRepository(protectedRepository); } : undefined,
-          collabMode ? revertProtectedRepository : undefined,
+          persistProtectedRepository,
+          repositoryError,
+          () => { persistProtectedRepository(protectedRepository); },
+          revertProtectedRepository,
         )}
 
         {buildTrackingSettingsGroups(page, updatePage)}

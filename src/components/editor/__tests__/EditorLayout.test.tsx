@@ -2,31 +2,23 @@
  * EditorLayout tests.
  *
  * Strategy: mock every heavy child (EditorToolbar, EditorSidebar, LivePreview,
- * EditorStatusBar, BackupRecoveryDialog, AddSectionDialog, all editor hooks)
- * and seed the editor store with createEditorStore(). This lets us test layout
- * behaviour (title update, fullscreen overlay, gap-insert dialog, backup
- * recovery) without rendering any real panel internals.
+ * EditorStatusBar, AddSectionDialog, the export/unload/shortcut hooks) and seed the
+ * real collab-backed editor store with createEditorStore(). This lets us test layout
+ * behaviour (title update, fullscreen overlay, gap-insert dialog, the collab sync /
+ * presence wiring and the discard escape hatch) without rendering any real panel
+ * internals.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
-// waitFor is used in backup recovery tests
+import { act, render, screen } from "@testing-library/react";
 
 import { EditorLayout } from "../EditorLayout";
-import { createLocalEditorStore as createEditorStore } from "@/test/local-editor-store";
+import { createEditorStore } from "@/store/editor-store";
 import { useUIStore } from "@/store/ui-store";
 import { useAuthStore } from "@/store/auth-store";
 import { useChromeThemeStore } from "@/store/chrome-theme";
 import type { Page } from "@/types";
 
-// This suite exercises the FLAG-OFF (Immer) layout wiring, incl. the local
-// backup-recovery dialog that C4c retires in collab mode. Pin the flag off so
-// `createEditorStore` is the Immer store even under the flag-on test run. (C4c)
-
 // ── Mocks ──────────────────────────────────────────────────────────────────
-
-vi.mock("@/hooks/editor/use-page-crud", () => ({
-  usePageCrud: () => ({ savePage: vi.fn().mockResolvedValue(true) }),
-}));
 
 vi.mock("@/hooks/editor/use-export", () => ({
   useExport: () => ({
@@ -39,16 +31,6 @@ vi.mock("@/hooks/editor/use-export", () => ({
 
 vi.mock("@/hooks/editor/use-before-unload", () => ({ useBeforeUnload: vi.fn() }));
 vi.mock("@/hooks/editor/use-keyboard-shortcuts", () => ({ useKeyboardShortcuts: vi.fn() }));
-vi.mock("@/hooks/editor/use-auto-backup", () => ({
-  useAutoBackup: () => ({ lastBackupTime: null }),
-}));
-
-vi.mock("@/lib/backup", () => ({
-  getLatestBackup: vi.fn().mockReturnValue(null),
-  isBackupNewer: vi.fn().mockReturnValue(false),
-  clearBackups: vi.fn(),
-}));
-
 vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() },
 }));
@@ -57,14 +39,20 @@ vi.mock("sonner", () => ({
 vi.mock("@/components/editor/EditorToolbar", () => ({
   EditorToolbar: (props: {
     pageTitle: string;
-    onSave: () => void;
+    collabStatus: string;
+    saveHealth?: string;
+    connection?: string;
+    pendingChanges?: number;
+    presence?: { id: string }[];
     onPublish: () => void;
     onUndo: () => void;
     onRedo: () => void;
   }) => (
     <div data-testid="editor-toolbar">
       <span data-testid="toolbar-title">{props.pageTitle}</span>
-      <button onClick={props.onSave}>Save</button>
+      <span data-testid="toolbar-sync">
+        {[props.collabStatus, props.saveHealth, props.connection, String(props.pendingChanges), String(props.presence?.length)].join("|")}
+      </span>
       <button onClick={props.onPublish}>Publish</button>
       <button onClick={props.onUndo}>Undo</button>
       <button onClick={props.onRedo}>Redo</button>
@@ -83,25 +71,9 @@ vi.mock("@/components/editor/LivePreview", () => ({
 }));
 
 vi.mock("@/components/editor/EditorStatusBar", () => ({
-  EditorStatusBar: () => <div data-testid="editor-status-bar" />,
-}));
-
-vi.mock("@/components/editor/BackupRecoveryDialog", () => ({
-  BackupRecoveryDialog: ({
-    open,
-    onRestore,
-    onDiscard,
-  }: {
-    open: boolean;
-    onRestore: () => void;
-    onDiscard: () => void;
-  }) =>
-    open ? (
-      <div data-testid="backup-recovery-dialog">
-        <button onClick={onRestore}>Restore Backup</button>
-        <button onClick={onDiscard}>Discard Backup</button>
-      </div>
-    ) : null,
+  EditorStatusBar: ({ syncStatus, pendingChanges }: { syncStatus: string; pendingChanges?: number }) => (
+    <div data-testid="editor-status-bar">{syncStatus}|{String(pendingChanges)}</div>
+  ),
 }));
 
 vi.mock("@/components/editor/AddSectionDialog", () => ({
@@ -243,83 +215,42 @@ describe("EditorLayout", () => {
     });
   });
 
-  describe("backup recovery dialog", () => {
-    it("does not show backup recovery dialog when no backup exists", () => {
+  describe("collab wiring", () => {
+    it("mirrors the collab slice into the toolbar and status bar, and follows its updates", () => {
+      const { store } = renderLayout(makePage());
+      expect(screen.getByTestId("toolbar-sync")).toHaveTextContent("idle|ok|connecting|0|0");
+      act(() => {
+        store.collab.setState({
+          status: "synced",
+          connection: "connected",
+          pendingChanges: 3,
+          presence: [{ id: "u2", name: "Ana" }] as never,
+        });
+      });
+      expect(screen.getByTestId("toolbar-sync")).toHaveTextContent("synced|ok|connected|3|1");
+      expect(screen.getByTestId("editor-status-bar")).toHaveTextContent("synced|3");
+    });
+
+    it("offers a downloadable stale-draft banner from the collab slice", () => {
+      const download = vi.fn();
+      const discard = vi.fn();
+      const { store } = renderLayout(makePage());
+      expect(screen.queryByText(/offline draft from an older editing session/i)).not.toBeInTheDocument();
+      act(() => {
+        store.collab.setState({ staleDraft: { quarantinedAt: 1, download, discard } });
+      });
+      expect(screen.getByText(/offline draft from an older editing session/i)).toBeInTheDocument();
+    });
+
+    it("does not render the discard escape-hatch banner while saves are healthy", () => {
       renderLayout(makePage());
-      expect(screen.queryByTestId("backup-recovery-dialog")).not.toBeInTheDocument();
-    });
-
-    it("shows backup recovery dialog when a newer backup is found", async () => {
-      const { getLatestBackup, isBackupNewer } = await import("@/lib/backup");
-      const page = makePage({ updated_at: "2024-01-01T00:00:00Z" });
-      const fakeBackup = {
-        id: "b-1",
-        pageId: page.id,
-        timestamp: new Date().toISOString(),
-        sectionCount: 2,
-        page: { ...page, sections: [{ id: "s1" }] },
-      };
-      vi.mocked(getLatestBackup).mockReturnValue(fakeBackup as never);
-      vi.mocked(isBackupNewer).mockReturnValue(true);
-
-      renderLayout(page);
-
-      await waitFor(() => {
-        expect(screen.getByTestId("backup-recovery-dialog")).toBeInTheDocument();
-      });
-    });
-
-    it("hides backup recovery dialog when Discard is clicked", async () => {
-      const { getLatestBackup, isBackupNewer } = await import("@/lib/backup");
-      const page = makePage({ updated_at: "2024-01-01T00:00:00Z" });
-      const fakeBackup = {
-        id: "b-1",
-        pageId: page.id,
-        timestamp: new Date().toISOString(),
-        sectionCount: 2,
-        page: { ...page, sections: [{ id: "s1" }] },
-      };
-      vi.mocked(getLatestBackup).mockReturnValue(fakeBackup as never);
-      vi.mocked(isBackupNewer).mockReturnValue(true);
-
-      renderLayout(page);
-      await screen.findByTestId("backup-recovery-dialog");
-      fireEvent.click(screen.getByRole("button", { name: /Discard Backup/i }));
-
-      await waitFor(() => {
-        expect(screen.queryByTestId("backup-recovery-dialog")).not.toBeInTheDocument();
-      });
-    });
-
-    it("restores backup when Restore Backup is clicked", async () => {
-      const { getLatestBackup, isBackupNewer } = await import("@/lib/backup");
-      const page = makePage({ updated_at: "2024-01-01T00:00:00Z" });
-      const restoredSection = { id: "s-restored", type: "about", label: "Restored", show: true, sort_order: 0, layout: "card", content: {}, navigation_mode: "menu" };
-      const fakeBackup = {
-        id: "b-1",
-        pageId: page.id,
-        timestamp: new Date().toISOString(),
-        sectionCount: 1,
-        page: { ...page, sections: [restoredSection] },
-      };
-      vi.mocked(getLatestBackup).mockReturnValue(fakeBackup as never);
-      vi.mocked(isBackupNewer).mockReturnValue(true);
-
-      const { store } = renderLayout(page);
-      await screen.findByTestId("backup-recovery-dialog");
-      fireEvent.click(screen.getByRole("button", { name: /Restore Backup/i }));
-
-      await waitFor(() => {
-        expect(screen.queryByTestId("backup-recovery-dialog")).not.toBeInTheDocument();
-        expect(store.getState().page?.sections).toHaveLength(1);
-      });
+      expect(screen.queryByText(/couldn't be saved after repeated attempts/i)).not.toBeInTheDocument();
     });
   });
 
   describe("toolbar actions", () => {
-    it("renders Save and Publish buttons in the toolbar", () => {
+    it("renders a Publish button in the toolbar", () => {
       renderLayout(makePage());
-      expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Publish" })).toBeInTheDocument();
     });
   });

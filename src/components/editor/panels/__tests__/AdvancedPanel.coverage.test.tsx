@@ -22,6 +22,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AdvancedPanel } from "../AdvancedPanel";
+import { useAuthStore } from "@/store/auth-store";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -430,7 +431,10 @@ describe("AdvancedPanel coverage gaps", () => {
             }, 100);
           }),
       );
-      renderPanel(makePage({ github_repo_name: "my-repo" }));
+      const queries = await import("@/lib/supabase/queries");
+      useAuthStore.setState({ user: { id: "admin-1" } as never });
+      vi.mocked(queries.getPageGithubRepository).mockResolvedValueOnce("my-repo");
+      renderPanel(makePage());
       await openGroup("GitHub");
       // After fetch resolves we should see the "REPO FOUND" badge.
       await waitFor(
@@ -447,17 +451,18 @@ describe("AdvancedPanel coverage gaps", () => {
 
   describe("github — repo name cleared resets status to idle", () => {
     it("clears repo status when the repo name is emptied", async () => {
+      const queries = await import("@/lib/supabase/queries");
+      useAuthStore.setState({ user: { id: "admin-1" } as never });
       const user = userEvent.setup();
-      const updatePage = vi.fn();
-      renderPanel(makePage({ github_repo_name: "" }), updatePage);
+      renderPanel(makePage({ id: "page-1" }));
       await openGroup("GitHub");
       const repoInput = await screen.findByPlaceholderText("my-dance-website");
       // Type then clear
       await user.type(repoInput, "r");
       await user.clear(repoInput);
-      // updatePage is called — repo name is now empty which triggers idle reset
+      // The now-empty draft is staged, which resets the status to idle
       await waitFor(() => {
-        expect(updatePage).toHaveBeenCalled();
+        expect(queries.stagePageGithubRepository).toHaveBeenLastCalledWith("admin-1", "page-1", "");
       });
     });
   });

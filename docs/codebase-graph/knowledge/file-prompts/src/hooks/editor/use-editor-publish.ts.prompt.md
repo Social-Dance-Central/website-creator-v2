@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-editor-publish.ts",
   "purpose": "Coordinate safe publish, export only a current projection, and surface the worker's sanitized actionable outcome to the editor.",
   "confidence": "verified",
-  "reviewed_hash": "bbd0dde3a2a6",
+  "reviewed_hash": "f7fbcb364cf4",
   "symbols": {
     "useEditorPublish": {
       "purpose": "Coordinate snapshot-safe save-before-export, publishing busy state, and sanitized actionable outcome notifications.",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="bbd0dde3a2a6" review_status="verified">
+<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="f7fbcb364cf4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,7 +50,6 @@
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/lib/supabase/queries.ts::flushPageGithubRepository (calls, medium)
 - -> src/lib/supabase/queries.ts::getPageGithubRepository (calls, medium)
-- -> src/store/editor-store.shared.ts::getCollabStore (calls, medium)
 - -> src/store/editor-store.shared.ts::isCollabPublishReady (calls, medium)
 - -> src/hooks/editor/use-export.ts (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
@@ -83,13 +82,12 @@
 <!-- SEMANTIC:BEGIN invariants -->
 Save before publishing and verify the current page still matches the submitted snapshot. Reuse one export hook for starting and monitoring; expose its pause/error/Check again state to the layout without starting a second job.
 - In collaboration mode, require both the provider's live `synced` bit and connected/sticky status, zero pending changes, healthy durability, and a known authority epoch. Revalidate page id, authority epoch, and every sync predicate after protected-repository work and again after the server flush; do not require Page object identity because synchronized collaborator edits legitimately re-materialize it. Protected-repository queries share one 15-second signal; the server flush gets its OWN 60-second signal (`COLLAB_FLUSH_TIMEOUT_MS`) because the collab server reads + projects the whole page under 30-second operation deadlines and large gallery pages exceeded a shared 15-second budget, failing publish deterministically. The auth promise is bounded with `awaitWithSignal`. `flushCollabProjection` returns a typed outcome (no-token / timed-out / network / rejected with HTTP status + server `reason`) and the toast description names that cause via `describeFlushFailure`. Pass the server-read repository only as a rolling-deployment hint for the prior export server; current servers independently resolve and validate it.
-- In legacy mode, retain snapshot-safe `savePage` ordering and identity checks before export.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- savePage is a callback contract. The production caller supplies usePageCrud, whose true result acknowledges only its submitted immutable snapshot. Keep the additional identity check before startExport.
+- The hook takes only the store: there is no save callback. Publishing is the collab barrier (synced + connected + no pending edits + healthy + same authority epoch), the server flush, then `startExport`.
 - Export result notifications follow useExport status/result transitions. Do not duplicate them in EditorLayout.
 - Failed-job errors returned by useExport have already crossed the server's user-facing error boundary; prefer that actionable text (for example, a public-repository block) and retain the generic fallback when no detail exists.
 - This hook reads the shared editor store through its parameter; the explicit shares_data_with edge records coupling the scanner cannot infer.
@@ -101,7 +99,6 @@ Save before publishing and verify the current page still matches the submitted s
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
 - src/hooks/editor/__tests__/use-editor-publish.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

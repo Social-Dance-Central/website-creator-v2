@@ -6,18 +6,10 @@
   "path": "src/components/editor/EditorStatusBar.tsx",
   "purpose": "Render a slim footer bar showing live save status (dot + text) — or, in COLLAB MODE (C4c), a passive sync-status strip — plus hardwired keyboard shortcut hints.",
   "confidence": "verified",
-  "reviewed_hash": "1eb89464458b",
+  "reviewed_hash": "1b9cc5877b43",
   "symbols": {
     "EditorStatusBar": {
-      "purpose": "Footer bar component; when `syncStatus` is provided (COLLAB MODE, C4c) renders the passive sync-based strip via `syncStatusView`, else the four-state dirty/saving/error save strip driven by `saveStatus`/`unsavedCount`/`historyCount`.",
-      "confidence": "verified"
-    },
-    "plural": {
-      "purpose": "Format a count with its singular or plural status label.",
-      "confidence": "verified"
-    },
-    "StripAction": {
-      "purpose": "Render an accessible text button for save, retry or undo in the status strip.",
+      "purpose": "Footer bar component: the passive collab sync strip from `syncStatusView` (synced / saving / offline / not saved) plus the keyboard-shortcut legend.",
       "confidence": "verified"
     }
   },
@@ -27,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorStatusBar.tsx" language="tsx" blast_radius="medium" current_hash="1eb89464458b" review_status="verified">
+<file_context path="src/components/editor/EditorStatusBar.tsx" language="tsx" blast_radius="medium" current_hash="1b9cc5877b43" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,9 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] plural — Format a count with its singular or plural status label. [verified]
-- [fn] StripAction — Render an accessible text button for save, retry or undo in the status strip. [verified]
-- [fn] EditorStatusBar (exported) — Footer bar component; when `syncStatus` is provided (COLLAB MODE, C4c) renders the passive sync-based strip via `syncStatusView`, else the four-state dirty/saving/error save strip driven by `saveStatus`/`unsavedCount`/`historyCount`. [verified]
+- [fn] EditorStatusBar (exported) — Footer bar component: the passive collab sync strip from `syncStatusView` (synced / saving / offline / not saved) plus the keyboard-shortcut legend. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

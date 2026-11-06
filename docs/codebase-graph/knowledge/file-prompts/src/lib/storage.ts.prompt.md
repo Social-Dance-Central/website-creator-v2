@@ -78,11 +78,6 @@
 - <- src/hooks/public/use-push-notifications.ts::writeFlag (calls, medium)
 - <- src/hooks/public/use-schedule-bookmarks.ts::readStoredBookmarks (calls, medium)
 - <- src/hooks/public/use-schedule-bookmarks.ts::useScheduleBookmarks (calls, medium)
-- <- src/lib/backup.ts::clearBackups (calls, medium)
-- <- src/lib/backup.ts::getAllBackups (calls, medium)
-- <- src/lib/backup.ts::getCurrentIndex (calls, medium)
-- <- src/lib/backup.ts::getLatestBackup (calls, medium)
-- <- src/lib/backup.ts::saveBackup (calls, medium)
 - <- src/lib/cookie-consent.ts::getBannerSeen (calls, medium)
 - <- src/lib/cookie-consent.ts::getCookiePreferences (calls, medium)
 - <- src/lib/cookie-consent.ts::markBannerSeen (calls, medium)
@@ -97,7 +92,12 @@
 - <- src/lib/public/attendee-account.ts::loadAccount (calls, medium)
 - <- src/lib/public/attendee-api.ts::createAttendeeApi (calls, medium)
 - <- src/lib/public/in-app-reminders.ts::readShownReminders (calls, medium)
-- …and 33 more — query the graph parts for the full list
+- <- src/lib/public/in-app-reminders.ts::recordShownReminders (calls, medium)
+- <- src/lib/public/organizer-api.ts::forgetOrganizerSessions (calls, medium)
+- <- src/lib/supabase/queries.ts::clearGithubRepositoryDraft (calls, medium)
+- <- src/lib/supabase/queries.ts::loadGithubRepositoryDraft (calls, medium)
+- <- src/lib/supabase/queries.ts::saveGithubRepositoryDraft (calls, medium)
+- …and 27 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

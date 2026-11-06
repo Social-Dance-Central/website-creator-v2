@@ -2,7 +2,7 @@
  * useKeyboardShortcuts tests.
  *
  * The hook attaches a keydown listener to window. We fire synthetic keyboard
- * events and verify that the correct store methods / callbacks are invoked.
+ * events and verify that the correct store methods are invoked.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook } from "@testing-library/react";
@@ -40,29 +40,34 @@ describe("useKeyboardShortcuts", () => {
     useUIStore.setState({ isFullScreenPreview: false });
   });
 
-  describe("Ctrl/Cmd+S — save", () => {
-    it("calls onSave when Ctrl+S is pressed", () => {
-      const onSave = vi.fn();
+  describe("Ctrl/Cmd+S — retired explicit save", () => {
+    it("swallows the browser's Save dialog for Ctrl+S and Cmd+S", () => {
       const store = makeStore();
-      renderHook(() => { useKeyboardShortcuts(store, { onSave }); });
-      fireKey("s", { ctrlKey: true });
-      expect(onSave).toHaveBeenCalledOnce();
+      renderHook(() => { useKeyboardShortcuts(store); });
+      for (const init of [{ ctrlKey: true }, { metaKey: true }]) {
+        const event = new KeyboardEvent("keydown", { key: "s", bubbles: true, cancelable: true, ...init });
+        window.dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(true);
+      }
     });
 
-    it("calls onSave when Meta+S (Cmd+S) is pressed", () => {
-      const onSave = vi.fn();
+    it("leaves a bare S keypress alone", () => {
       const store = makeStore();
-      renderHook(() => { useKeyboardShortcuts(store, { onSave }); });
-      fireKey("s", { metaKey: true });
-      expect(onSave).toHaveBeenCalledOnce();
+      renderHook(() => { useKeyboardShortcuts(store); });
+      const event = new KeyboardEvent("keydown", { key: "s", bubbles: true, cancelable: true });
+      window.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
     });
 
-    it("does not call onSave when S is pressed without modifier", () => {
-      const onSave = vi.fn();
+    it("still swallows Ctrl+S when it targets an <input>", () => {
       const store = makeStore();
-      renderHook(() => { useKeyboardShortcuts(store, { onSave }); });
-      fireKey("s");
-      expect(onSave).not.toHaveBeenCalled();
+      renderHook(() => { useKeyboardShortcuts(store); });
+      const input = document.createElement("input");
+      document.body.appendChild(input);
+      const event = new KeyboardEvent("keydown", { key: "s", ctrlKey: true, bubbles: true, cancelable: true });
+      input.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+      input.remove();
     });
   });
 
@@ -70,7 +75,7 @@ describe("useKeyboardShortcuts", () => {
     it("calls store.temporal undo when Ctrl+Z is pressed", () => {
       const undo = vi.fn();
       const store = makeStore({ undo });
-      renderHook(() => { useKeyboardShortcuts(store, { onSave: vi.fn() }); });
+      renderHook(() => { useKeyboardShortcuts(store); });
       fireKey("z", { ctrlKey: true });
       expect(undo).toHaveBeenCalledOnce();
     });
@@ -78,7 +83,7 @@ describe("useKeyboardShortcuts", () => {
     it("does not call undo when Ctrl+Shift+Z is pressed", () => {
       const undo = vi.fn();
       const store = makeStore({ undo });
-      renderHook(() => { useKeyboardShortcuts(store, { onSave: vi.fn() }); });
+      renderHook(() => { useKeyboardShortcuts(store); });
       fireKey("z", { ctrlKey: true, shiftKey: true });
       expect(undo).not.toHaveBeenCalled();
     });
@@ -86,7 +91,7 @@ describe("useKeyboardShortcuts", () => {
     it("does not call undo when the event target is an <input>", () => {
       const undo = vi.fn();
       const store = makeStore({ undo });
-      renderHook(() => { useKeyboardShortcuts(store, { onSave: vi.fn() }); });
+      renderHook(() => { useKeyboardShortcuts(store); });
       const input = document.createElement("input");
       document.body.appendChild(input);
       input.dispatchEvent(new KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true }));
@@ -97,7 +102,7 @@ describe("useKeyboardShortcuts", () => {
     it("does not call undo when the event target is a <textarea>", () => {
       const undo = vi.fn();
       const store = makeStore({ undo });
-      renderHook(() => { useKeyboardShortcuts(store, { onSave: vi.fn() }); });
+      renderHook(() => { useKeyboardShortcuts(store); });
       const textarea = document.createElement("textarea");
       document.body.appendChild(textarea);
       textarea.dispatchEvent(new KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true }));
@@ -110,7 +115,7 @@ describe("useKeyboardShortcuts", () => {
     it("calls redo when Ctrl+Shift+Z is pressed", () => {
       const redo = vi.fn();
       const store = makeStore({ redo });
-      renderHook(() => { useKeyboardShortcuts(store, { onSave: vi.fn() }); });
+      renderHook(() => { useKeyboardShortcuts(store); });
       fireKey("z", { ctrlKey: true, shiftKey: true });
       expect(redo).toHaveBeenCalledOnce();
     });
@@ -118,31 +123,18 @@ describe("useKeyboardShortcuts", () => {
     it("calls redo when Ctrl+Y is pressed", () => {
       const redo = vi.fn();
       const store = makeStore({ redo });
-      renderHook(() => { useKeyboardShortcuts(store, { onSave: vi.fn() }); });
+      renderHook(() => { useKeyboardShortcuts(store); });
       fireKey("y", { ctrlKey: true });
       expect(redo).toHaveBeenCalledOnce();
     });
 
   });
 
-  describe("Ctrl/Cmd+S from within an editable field (M-1: save must still work)", () => {
-    it("still calls onSave when Ctrl+S targets an <input>", () => {
-      const onSave = vi.fn();
-      const store = makeStore();
-      renderHook(() => { useKeyboardShortcuts(store, { onSave }); });
-      const input = document.createElement("input");
-      document.body.appendChild(input);
-      input.dispatchEvent(new KeyboardEvent("keydown", { key: "s", ctrlKey: true, bubbles: true }));
-      expect(onSave).toHaveBeenCalledOnce();
-      input.remove();
-    });
-  });
-
   describe("Escape — exit fullscreen preview", () => {
     it("calls toggleFullScreenPreview when Escape is pressed and preview is fullscreen", () => {
       useUIStore.setState({ isFullScreenPreview: true });
       const store = makeStore();
-      renderHook(() => { useKeyboardShortcuts(store, { onSave: vi.fn() }); });
+      renderHook(() => { useKeyboardShortcuts(store); });
       fireKey("Escape");
       expect(useUIStore.getState().isFullScreenPreview).toBe(false);
     });
@@ -150,7 +142,7 @@ describe("useKeyboardShortcuts", () => {
     it("does not toggle fullscreen when Escape is pressed and preview is not fullscreen", () => {
       useUIStore.setState({ isFullScreenPreview: false });
       const store = makeStore();
-      renderHook(() => { useKeyboardShortcuts(store, { onSave: vi.fn() }); });
+      renderHook(() => { useKeyboardShortcuts(store); });
       fireKey("Escape");
       expect(useUIStore.getState().isFullScreenPreview).toBe(false);
     });
@@ -158,14 +150,14 @@ describe("useKeyboardShortcuts", () => {
 
   describe("cleanup", () => {
     it("removes the keydown listener when the hook unmounts", () => {
-      const onSave = vi.fn();
-      const store = makeStore();
+      const undo = vi.fn();
+      const store = makeStore({ undo });
       const { unmount } = renderHook(() => {
-        useKeyboardShortcuts(store, { onSave });
+        useKeyboardShortcuts(store);
       });
       unmount();
-      fireKey("s", { ctrlKey: true });
-      expect(onSave).not.toHaveBeenCalled();
+      fireKey("z", { ctrlKey: true });
+      expect(undo).not.toHaveBeenCalled();
     });
   });
 });

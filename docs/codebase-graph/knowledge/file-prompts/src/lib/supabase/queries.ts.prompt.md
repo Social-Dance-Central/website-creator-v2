@@ -157,7 +157,6 @@
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/hooks/editor/use-editor-publish.ts::useEditorPublish (calls, medium)
-- <- src/lib/editor/server-state.ts::fetchEditorPage (calls, medium)
 - <- src/lib/editor/server-state.ts::fetchEditorPages (calls, medium)
 - <- src/lib/editor/server-state.ts::fetchEditorPosts (calls, medium)
 - <- src/pages/Blog.tsx::Blog (calls, medium)
@@ -226,7 +225,6 @@ Missing payload entries must not imply deletion. Never silently discard malforme
 - src/components/editor/__tests__/PageSelector.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
-- src/hooks/editor/__tests__/use-page-crud.test.ts
 - src/lib/supabase/__tests__/collaborators.test.ts
 - src/lib/supabase/__tests__/github-repository-writes.test.ts
 - src/lib/supabase/__tests__/ownership.test.ts
