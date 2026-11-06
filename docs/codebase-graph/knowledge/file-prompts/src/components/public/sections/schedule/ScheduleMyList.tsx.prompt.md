@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleMyList.tsx",
   "purpose": "The Schedule section's 'my schedule' view: the visitor's bookmarked sessions of the selected day as a single column of cards under their time - place line, with the empty states (filters leave nothing; nothing bookmarked yet, with the app-header hint when the controls live there). Export-safe.",
   "confidence": "verified",
-  "reviewed_hash": "304b32029e86",
+  "reviewed_hash": "70e7bf2baa12",
   "symbols": {
     "ScheduleMyList": {
       "purpose": "Render the bookmarked sessions of the selected day, or the right empty state.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleMyList.tsx" language="tsx" blast_radius="medium" current_hash="304b32029e86" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleMyList.tsx" language="tsx" blast_radius="medium" current_hash="70e7bf2baa12" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

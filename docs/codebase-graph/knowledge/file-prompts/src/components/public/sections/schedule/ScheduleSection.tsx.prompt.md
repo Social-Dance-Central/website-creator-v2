@@ -105,7 +105,7 @@ Bookmark count (ARCH-SCHED-18): the pill / header badge / empty-state count only
 - Header mode: with an app header (`useHeaderActionsSlot().available`) the section claims the slot (first mounted wins; a second schedule section keeps its inline pill and inherits the slot if the first unmounts) and `createPortal`s ScheduleHeaderButtons into the slot element once it owns it. Until the claim resolves it counts as owner, so the inline pill never flashes. Mode state (all/mine/edit) lives in useScheduleMode inside the section; edit mode (card tap toggles bookmark, unbookmarked cards dimmed) exists only in header mode.
 - The Share button is always at the top of the section (above the day tabs), as in the original app.
 - First-visit tutorial opens in an effect, once, only when `tutorial` is true (SectionRenderer passes `!isPreview`).
-- The bookmarked ring is an inline box-shadow so it composes with the team glow.
+- The bookmarked ring is an inline box-shadow so it composes with the team halo.
 - Misaligned cards use padding on the grid cell (the card is h-full): a later start → padding-top (holding the start label), an earlier end → padding-bottom (≤ 60 min drawn); starts more than 30 min apart are separate rows.
 - Artist photos: the card slot draws each photo at 200% × the artist's `scale` (editor "Photo size"), top-aligned and clipped, so the crop stays the upper body and the size dial only changes how big the person appears. The popup normalises the session's scales so the largest photo fills the band (heights are relative, never overflow).
 - `timeZone` (page.app_timezone, passed by SectionRenderer) picks the festival's "today" after mount; unset → the visitor's date.

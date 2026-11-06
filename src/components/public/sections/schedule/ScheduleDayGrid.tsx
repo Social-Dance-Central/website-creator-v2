@@ -124,7 +124,6 @@ export function ScheduleDayGrid({ schedule, day, plan, filtering, bookmarked, ed
                           category={categoryOf(session)}
                           level={levelOf(session)}
                           team={teamOf(session)}
-                          teamGlow={schedule.teamGlow}
                           compact={cols >= 3}
                           showTime={(cols < 3 || row.misaligned) && !spansAll}
                           room={cell.showPlace ? sessionPlace(session, schedule) : undefined}

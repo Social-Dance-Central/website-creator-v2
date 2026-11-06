@@ -22,7 +22,7 @@ const schedule = {
   days: [{ id: "fri", label: "Friday" }, { id: "sat", label: "Saturday" }, { id: "sun", label: "Sunday" }],
   rooms: [], categories: [], levels: [], teams: [], artists: [],
   sessions: [{ id: "a", dayId: "fri", title: "A", artists: "", roomId: "all" }, { id: "b", dayId: "sat", title: "B", artists: "", roomId: "all" }],
-  allRoomsLabel: "All", showLegend: false, showFilters: false, enableBookmarks: false, teamGlow: false,
+  allRoomsLabel: "All", showLegend: false, showFilters: false, enableBookmarks: false,
 } as unknown as PublicSchedule;
 
 const poster = (dayId: string, label: string) => ({ dayId, label, slug: label.toLowerCase(), blob: new Blob(["png"], { type: "image/png" }), width: 1080, height: 1350 });

@@ -79,7 +79,6 @@ export function ScheduleMyList({ schedule, day, sessions, filtering, inHeader, b
               category={categoryOf(session)}
               level={levelOf(session)}
               team={teamOf(session)}
-              teamGlow={schedule.teamGlow}
               compact={false}
               showTime={false}
               bookmarked

@@ -6,7 +6,7 @@
   "path": "src/test/fixtures/festival-schedule.ts",
   "purpose": "Rich Bachata Beyond-like raw Schedule section content shared by the schedule golden tests (app grid DOM + poster ops) and schedule-plan tests.",
   "confidence": "heuristic",
-  "reviewed_hash": "9a0646368258",
+  "reviewed_hash": "78e4b0cb992c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/test/fixtures/festival-schedule.ts" language="ts" blast_radius="low" current_hash="9a0646368258" review_status="verified">
+<file_context path="src/test/fixtures/festival-schedule.ts" language="ts" blast_radius="low" current_hash="78e4b0cb992c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
