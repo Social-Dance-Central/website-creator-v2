@@ -12,7 +12,7 @@ import {
   extractBearerToken,
   createCollabServer,
   createFixedWindowRateLimiter,
-  deriveClientKey,
+  derivePreAuthClientKey,
   createPageOperationSerializer,
   formatCollabRoomName,
   isValidPageId,
@@ -1440,6 +1440,7 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
     url?: string;
     realIp?: string;
     remoteAddress?: string;
+    headers?: Record<string, string>;
   }): IncomingMessage {
     return {
       method: overrides.method ?? "POST",
@@ -1449,6 +1450,7 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
         ...(overrides.origin ? { origin: overrides.origin } : {}),
         ...(overrides.authorization ? { authorization: overrides.authorization } : {}),
         ...(overrides.realIp ? { "x-real-ip": overrides.realIp } : {}),
+        ...overrides.headers,
       },
       socket: { remoteAddress: overrides.remoteAddress ?? "127.0.0.1" },
     } as unknown as IncomingMessage;
@@ -1640,41 +1642,75 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
     expect(authorizePage).toHaveBeenCalledOnce();
   });
 
-  it("uses Railway's edge-overwritten client IP only in a trusted Railway runtime", async () => {
-    const trustedLimiter = createFixedWindowRateLimiter({ max: 1 });
-    const trusted = makeOnRequest({
+  // SEC-PUB-2: behind Cloudflare -> Railway, X-Real-IP is the shared Cloudflare EDGE
+  // address. A pre-auth bucket on it let one client 429 every editor behind that edge
+  // (the #512 incident on the websocket path). Those requests now get no pre-auth bucket
+  // and are limited per authenticated user instead.
+  const EDGE_IP = "172.70.1.1";
+  const ORIGIN_SECRET = "test-cloudflare-origin-secret-123456789";
+  const userAuthorize: AuthorizePageFn = async ({ token }) => {
+    if (!token.startsWith("user-")) throw new Error("unauthorized");
+    return {
+      userId: token, isAdmin: false, accessToken: token, authorizedAt: Date.now(), pageId: PAGE_ID,
+      presence: PRESENCE,
+    };
+  };
+
+  async function statusOf(
+    onRequest: ReturnType<typeof makeOnRequest>,
+    request: IncomingMessage,
+  ): Promise<{ status: number | undefined; headers: Record<string, string> }> {
+    const res = makeResponse();
+    await expect(onRequest({
+      request,
+      response: res.response,
+      instance: makeInstance(new Y.Doc()),
+    })).rejects.toBeUndefined();
+    return { status: res.getStatus(), headers: res.headers };
+  }
+
+  it("never keys a pre-auth bucket on the shared Cloudflare edge address; one client cannot 429 other editors (SEC-PUB-2)", async () => {
+    const authorizePage = vi.fn(userAuthorize);
+    const onRequest = makeOnRequest({
       ...requestDeps(),
+      authorizePage,
       persist: vi.fn<PersistDocumentFn>(async () => {}),
       project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
       rateLimiters: {
-        session: trustedLimiter,
-        flush: createFixedWindowRateLimiter({ max: 1 }),
+        session: createFixedWindowRateLimiter({ max: 2 }),
+        flush: createFixedWindowRateLimiter({ max: 2 }),
       },
       trustRailwayProxy: true,
       allowedOrigins: new Set(),
     });
-    const first = makeResponse();
-    const second = makeResponse();
+    const session = (token: string) => makeRequest({
+      url: `${SESSION_PATH}?pageId=${PAGE_ID}`,
+      realIp: EDGE_IP,
+      authorization: `Bearer ${token}`,
+    });
 
-    await expect(trusted({
-      request: makeRequest({ url: `${SESSION_PATH}?pageId=${PAGE_ID}`, realIp: "203.0.113.1" }),
-      response: first.response,
-      instance: makeInstance(new Y.Doc()),
-    })).rejects.toBeUndefined();
-    await expect(trusted({
-      request: makeRequest({ url: `${SESSION_PATH}?pageId=${PAGE_ID}`, realIp: "203.0.113.2" }),
-      response: second.response,
-      instance: makeInstance(new Y.Doc()),
-    })).rejects.toBeUndefined();
-
-    expect(first.getStatus()).toBe(200);
-    expect(second.getStatus()).toBe(200);
+    // An unauthenticated flood through the same edge is refused as unauthorized, not
+    // counted against the editors who share that edge.
+    for (let i = 0; i < 10; i += 1) {
+      expect((await statusOf(onRequest, session("forged"))).status).toBe(401);
+    }
+    expect((await statusOf(onRequest, session("user-a"))).status).toBe(200);
+    expect((await statusOf(onRequest, session("user-b"))).status).toBe(200);
+    expect((await statusOf(onRequest, session("user-b"))).status).toBe(200);
+    // The per-user budget still bounds one editor...
+    const limited = await statusOf(onRequest, session("user-b"));
+    expect(limited.status).toBe(429);
+    expect(limited.headers["Retry-After"]).toBeDefined();
+    // ...without touching another editor behind the same edge.
+    expect((await statusOf(onRequest, session("user-a"))).status).toBe(200);
   });
 
-  it("keys the per-IP limit of IPv6 clients by their /64 (SEC-PUB-4)", async () => {
+  it("limits /api/flush per authenticated user behind the shared edge and never runs a throttled flush (SEC-PUB-2)", async () => {
+    const persist = vi.fn<PersistDocumentFn>(async () => {});
     const onRequest = makeOnRequest({
       ...requestDeps(),
-      persist: vi.fn<PersistDocumentFn>(async () => {}),
+      authorizePage: userAuthorize,
+      persist,
       project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
       rateLimiters: {
         session: createFixedWindowRateLimiter({ max: 1 }),
@@ -1683,27 +1719,84 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
       trustRailwayProxy: true,
       allowedOrigins: new Set(),
     });
-    const statusFor = async (realIp: string) => {
-      const res = makeResponse();
-      await expect(onRequest({
-        request: makeRequest({ url: `${SESSION_PATH}?pageId=${PAGE_ID}`, realIp }),
-        response: res.response,
-        instance: makeInstance(new Y.Doc()),
-      })).rejects.toBeUndefined();
-      return res.getStatus();
-    };
+    const flush = (token: string) => makeRequest({ realIp: EDGE_IP, authorization: `Bearer ${token}` });
 
-    expect(await statusFor("2001:db8:abcd:12::1")).toBe(200);
-    // Same /64, another address: the same bucket.
-    expect(await statusFor("2001:db8:abcd:12:ffff:1:2:3")).toBe(429);
-    // Another /64: its own bucket.
-    expect(await statusFor("2001:db8:abcd:13::1")).toBe(200);
+    expect((await statusOf(onRequest, flush("forged"))).status).toBe(401);
+    expect((await statusOf(onRequest, flush("forged"))).status).toBe(401);
+    expect((await statusOf(onRequest, flush("user-a"))).status).toBe(200);
+    const limited = await statusOf(onRequest, flush("user-a"));
+    expect(limited.status).toBe(429);
+    expect(limited.headers["Retry-After"]).toBeDefined();
+    expect((await statusOf(onRequest, flush("user-b"))).status).toBe(200);
+    expect(persist).toHaveBeenCalledTimes(2);
   });
 
-  it("derives the IPv4 address from an IPv4-mapped socket peer", () => {
-    const request = { headers: {}, socket: { remoteAddress: "::ffff:203.0.113.5" } } as unknown as IncomingMessage;
-    expect(deriveClientKey(request, false)).toBe("203.0.113.5");
-    expect(deriveClientKey({ headers: { "x-real-ip": "2001:db8::7" }, socket: { remoteAddress: "10.0.0.1" } } as unknown as IncomingMessage, true)).toBe("2001:db8:0:0");
+  it("keys the pre-auth limit by the verified Cloudflare visitor address, IPv6 by its /64 (SEC-PUB-2)", async () => {
+    const authorizePage = vi.fn(userAuthorize);
+    const onRequest = makeOnRequest({
+      ...requestDeps(),
+      authorizePage,
+      persist: vi.fn<PersistDocumentFn>(async () => {}),
+      project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
+      rateLimiters: {
+        session: createFixedWindowRateLimiter({ max: 1 }),
+        flush: createFixedWindowRateLimiter({ max: 1 }),
+      },
+      trustRailwayProxy: true,
+      cloudflareOriginSecret: ORIGIN_SECRET,
+      allowedOrigins: new Set(),
+    });
+    let user = 0;
+    const fromVisitor = (visitorIp: string) => {
+      user += 1;
+      return makeRequest({
+        url: `${SESSION_PATH}?pageId=${PAGE_ID}`,
+        realIp: EDGE_IP,
+        authorization: `Bearer user-${String(user)}`,
+        headers: { "x-sdc-origin-verify": ORIGIN_SECRET, "cf-connecting-ip": visitorIp },
+      });
+    };
+
+    expect((await statusOf(onRequest, fromVisitor("198.51.100.7"))).status).toBe(200);
+    // Same visitor: refused before any authorization work.
+    expect((await statusOf(onRequest, fromVisitor("198.51.100.7"))).status).toBe(429);
+    expect(authorizePage).toHaveBeenCalledOnce();
+    // Another visitor behind the same edge: their own bucket.
+    expect((await statusOf(onRequest, fromVisitor("198.51.100.8"))).status).toBe(200);
+    expect((await statusOf(onRequest, fromVisitor("2001:db8:abcd:12::1"))).status).toBe(200);
+    // Same /64, another address: the same bucket.
+    expect((await statusOf(onRequest, fromVisitor("2001:db8:abcd:12:ffff:1:2:3"))).status).toBe(429);
+    // Another /64: its own bucket.
+    expect((await statusOf(onRequest, fromVisitor("2001:db8:abcd:13::1"))).status).toBe(200);
+  });
+
+  it("derives the pre-auth key from the editor host's one client-IP rule (SEC-PUB-2)", () => {
+    const req = (headers: Record<string, string>, remoteAddress = "10.0.0.1") =>
+      ({ headers, socket: { remoteAddress } }) as unknown as IncomingMessage;
+    const railway = { onRailway: true, cloudflareOriginSecret: ORIGIN_SECRET };
+
+    // Direct peer (local / self-hosted), IPv4-mapped unwrapped, IPv6 by its /64.
+    expect(derivePreAuthClientKey(req({}, "::ffff:203.0.113.5"), { onRailway: false })).toBe("203.0.113.5");
+    expect(derivePreAuthClientKey(req({}, "2001:db8::7"), { onRailway: false })).toBe("2001:db8:0:0");
+    // Off Railway, neither header is trusted.
+    expect(derivePreAuthClientKey(req({ "x-real-ip": "203.0.113.9", "cf-connecting-ip": "203.0.113.9" }), { onRailway: false }))
+      .toBe("10.0.0.1");
+    // On Railway, X-Real-IP is the shared edge: no pre-auth bucket.
+    expect(derivePreAuthClientKey(req({ "x-real-ip": EDGE_IP }), railway)).toBeNull();
+    // A CF-Connecting-IP without (or with a wrong) origin secret is client-supplied: ignored,
+    // so it can neither mint fresh buckets nor exhaust a victim's.
+    expect(derivePreAuthClientKey(req({ "x-real-ip": EDGE_IP, "cf-connecting-ip": "198.51.100.7" }), railway)).toBeNull();
+    expect(derivePreAuthClientKey(req({
+      "x-real-ip": EDGE_IP,
+      "cf-connecting-ip": "198.51.100.7",
+      "x-sdc-origin-verify": "x".repeat(ORIGIN_SECRET.length),
+    }), railway)).toBeNull();
+    // With the secret, the visitor address is the key.
+    expect(derivePreAuthClientKey(req({
+      "x-real-ip": EDGE_IP,
+      "cf-connecting-ip": "2001:db8:abcd:12::9",
+      "x-sdc-origin-verify": ORIGIN_SECRET,
+    }), railway)).toBe("2001:db8:abcd:12");
   });
 
   it("returns 503 rather than misreporting a session storage failure as unauthorized", async () => {

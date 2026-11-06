@@ -39,7 +39,8 @@ The transform must overwrite the header rather than preserve a caller-supplied v
 
 ## Railway setting
 
-Set this variable on the **web service only** to the same value used by the Cloudflare transform:
+Set this variable on the **web service** (and optionally the collab service, see below) to the same
+value used by the Cloudflare transform:
 
 ```text
 CLOUDFLARE_ORIGIN_SECRET=<same random 32+ character value>
@@ -56,6 +57,19 @@ hooks remove the origin header before sending events.
 
 Until the secret is configured, Cloudflare visitor headers remain untrusted and requests may still
 share a Cloudflare edge's rate-limit bucket. Deploying the code alone does not complete the fix.
+
+### Collab service (optional)
+
+The collab service (`collab.socialdancecentral.com`) reads the same rule from
+`server/shared/client-ip.ts`, but **only to key** the pre-auth `/api/session` and `/api/flush`
+rate limits; it never rejects a request for a missing or wrong header. Without the secret, a
+request whose only address is Railway's `X-Real-IP` (the shared Cloudflare edge) gets no
+pre-auth bucket, and both endpoints are limited per authenticated user instead, so one client
+cannot throttle every editor behind an edge. To also bound unauthenticated calls per visitor:
+first extend the transform rule's match to the collab host (e.g.
+`http.host in {"websitecreator.socialdancecentral.com" "collab.socialdancecentral.com"}`), then
+set `CLOUDFLARE_ORIGIN_SECRET` (the same value) on the collab service. A Cloudflare rate-limit
+rule on the collab host's `/api/session` and `/api/flush` is the other option.
 
 ## Rollout verification
 

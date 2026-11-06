@@ -100,6 +100,17 @@ const rawEnvSchema = z
         (v) => new Set(v.split(",").map((origin) => origin.trim()).filter((origin) => origin.length > 0)),
       ),
 
+    // Optional. The same 32+ character value as the web service's, set only once a
+    // Cloudflare Request Header Transform Rule also writes X-SDC-Origin-Verify on the
+    // collab host. Then CF-Connecting-IP (the real visitor) keys the pre-auth
+    // /api/session + /api/flush limits; without it those requests are limited per
+    // authenticated user only (server/shared/client-ip.ts, SEC-PUB-2). Never used to
+    // reject a request, so a missing or wrong rule cannot lock editors out.
+    CLOUDFLARE_ORIGIN_SECRET: z.preprocess(
+      (v) => (v === "" ? undefined : v),
+      z.string().min(32).optional(),
+    ),
+
     SENTRY_DSN: optionalUrl,
     SENTRY_TRACES_SAMPLE_RATE: z.coerce.number().min(0).max(1).optional(),
     LOG_LEVEL: z.preprocess(

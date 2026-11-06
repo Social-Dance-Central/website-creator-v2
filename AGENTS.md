@@ -434,6 +434,9 @@ A new mirror gets a row here and a test named `*.parity.test.ts` on the PR `Drif
 | HTML escaper | `server/shared/html-escape.ts` and the inline `escapeHtml` in `server/worker/templates/server/forms.mjs` | `server/shared/__tests__/html-escape.test.ts` |
 | Required-field rule (`isMissingValue`) | `server/web/routes/forms.ts` and the copy in `server/worker/templates/server/forms.mjs` | `server/web/routes/__tests__/forms-missing-value.parity.test.ts` |
 | Per-IP rate-limit bucket (`limiterKey`, IPv6 /64) | `server/shared/limiter-key.ts` and the copy in `server/worker/templates/server/core.mjs` | `server/shared/__tests__/limiter-key.parity.test.ts` |
+| Client address behind every per-IP limit (`CF-Connecting-IP` only with the origin secret, else Railway's `X-Real-IP` only when the Railway marker is set, else the socket peer) | `server/shared/client-ip.ts` (web `rate-limit.ts` / `cloudflare-origin.ts` and the collab server's pre-auth key) and `clientIp` in `server/worker/templates/server/core.mjs` (the Railway/peer half: published sites have no origin secret). On collab, a Railway `X-Real-IP` is the shared Cloudflare edge and gets no pre-auth bucket; `/api/session` and `/api/flush` are also limited per authenticated user | `server/shared/__tests__/client-ip.parity.test.ts` |
+| Fixed-window limiter policy (window per key, sweep expired, evict the oldest when full) | `createFixedWindowRateLimiter` in `server/collab/collab-server.ts` and `makeWindowLimiter` in `server/worker/templates/server/core.mjs` | `server/collab/__tests__/window-limiter.parity.test.ts` |
+| Stale-chunk reload guard (one sessionStorage key, 10 s cooldown, no reload when storage is unreadable) | `reloadForFreshChunks` in `src/lib/lazy-with-reload.ts` and `STALE_CHUNK_RECOVERY` in `server/worker/templates/scaffold.ts` (exported `main.tsx` / `App.tsx`) | `src/lib/__tests__/stale-chunk-guard.parity.test.ts` |
 | Doc → `save_full_page_service` payload | `buildSaveFullPagePayload` / `appPageToDbWrites` in `server/shared/save-full-page-payload.ts` and the editor's typed wrapper in `src/lib/supabase/adapters.ts` | `src/lib/supabase/__tests__/save-full-page-payload.parity.test.ts` |
 | Upload file types | `ALLOWED_FILE_TYPES` (`src/lib/media-upload.ts`) and `ALLOWED_CONTENT_TYPES` (`server/web/routes/media.ts`) | `src/lib/__tests__/upload-allowlist-parity.test.ts` |
 | Exported route table | `src/App.tsx` public routes and `generateAppTsx` in `server/worker/templates/scaffold.ts` | `server/worker/templates/__tests__/export-route-parity.test.ts` |
@@ -444,7 +447,9 @@ A new mirror gets a row here and a test named `*.parity.test.ts` on the PR `Drif
 | The PR drift-guard list | `Drift guards` step in `.github/workflows/ci.yml` and every `*parity*` test file, plus every test that reads the exported `server.js` | `scripts/__tests__/ci-drift-list.test.ts` (a new parity test, or a non-mirror server.js test with a reason in its exemption list) |
 | Shared modules shipped in exports | `EXPORT_SHARED_MODULES` in `eslint.config.js` and `EXPORT_MANIFEST.sharedRegistryFiles` | `server/worker/config/__tests__/export-shared-allowlist.test.ts` |
 | Page fields baked into the exported client bundle (`src/data/pageData.ts`) | the allowlist `PUBLIC_PAGE_FIELDS` / `NON_PUBLIC_PAGE_FIELDS` (`server/worker/services/public-page-fields.ts`), the Page schema (`src/schemas/page.ts`) and every page field the exported code reads. A new Page field must be classified; a field the site reads must be public | `server/worker/services/__tests__/public-page-fields.parity.test.ts` |
-| Node base image | `FROM` in the root `Dockerfile` (bumped by Dependabot) and `EXPORT_DOCKERFILE` in `server/worker/templates/scaffold.ts` | `server/worker/templates/__tests__/docker-base-image.parity.test.ts` |
+| Blog post fields baked into the exported client bundle (`src/data/blogData.ts`) | the allowlist `PUBLIC_BLOG_FIELDS` / `NON_PUBLIC_BLOG_FIELDS` (`server/worker/services/public-blog-fields.ts`), `blogPostSchema` (`src/schemas/blog.ts`) and every `blog_posts` column in `supabase/migrations/`. A new column must be classified; a private one must not be read by exported code | `server/worker/services/__tests__/public-blog-fields.parity.test.ts` |
+| Node base image | `FROM` in the root `Dockerfile` and in `server/worker/export-package/Dockerfile` (read by scaffold.ts as `EXPORT_DOCKERFILE`); Dependabot's grouped `docker` entry bumps both in one PR | `server/worker/templates/__tests__/docker-base-image.parity.test.ts` |
+| Export package pins | `server/worker/export-package/package.json` and the root `package.json` (equal pins for every shared package, except the listed Express 4 differences) | `server/worker/services/__tests__/export-package-pins.parity.test.ts` |
 
 **Bumping the festival app backend (`supabase-app/`) schema** is a fixed sequence. Skip a step and the
 published app reports `outdated`, or `setup.sql` silently differs from what the tests ran:
@@ -483,10 +488,10 @@ published app reports `outdated`, or `setup.sql` silently differs from what the 
   `@tiptap/core` and the extensions. Declaring them pins the one copy both sides share (two copies of
   Yjs protocol or ProseMirror state break collaboration and the editor at runtime). knip passes because
   they are peers; do not remove them as unused, and bump them together with the packages that need them.
-- `.github/dependabot.yml` covers GitHub Actions and the Docker base image (the root `Dockerfile`).
-  The exported site's Dockerfile is a template string (`EXPORT_DOCKERFILE`, `scaffold.ts`) that
-  Dependabot cannot see; `docker-base-image.parity.test.ts` (PR drift guards) fails the bump PR until
-  both name the same image.
+- `.github/dependabot.yml` covers GitHub Actions and the Docker base image of both the root
+  `Dockerfile` and the exported site's `server/worker/export-package/Dockerfile` (a real file that
+  `scaffold.ts` reads as `EXPORT_DOCKERFILE`), grouped into one bump PR;
+  `docker-base-image.parity.test.ts` (PR drift guards) still fails a hand edit of only one of them.
 - One-off scripts (data migrations, incident recoveries) move to `scripts/archive/<yyyy-mm>-<name>/` in
   the PR that applies them; see `scripts/archive/README.md`. Delete them 90 days after they were applied (the README table lists the date).
 - `npm run size` (the editor bundle) checks a startup (entry + static imports) budget, a total JS

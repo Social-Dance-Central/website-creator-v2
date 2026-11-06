@@ -6,7 +6,7 @@
   "path": "server/web/middleware/rate-limit.ts",
   "purpose": "Limit editor requests using authenticated identities and trusted proxy client IPs, with headroom for 1,000-image uploads and a resettable store per limiter.",
   "confidence": "verified",
-  "reviewed_hash": "14aa2c9fde94",
+  "reviewed_hash": "08b7b33e0a3d",
   "symbols": {
     "clientIpKey": {
       "purpose": "Derive a non-spoofable anonymous key from verified Cloudflare IP, Railway client IP, or the direct socket peer.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/rate-limit.ts" language="ts" blast_radius="high" current_hash="14aa2c9fde94" review_status="verified">
+<file_context path="server/web/middleware/rate-limit.ts" language="ts" blast_radius="high" current_hash="08b7b33e0a3d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,7 +43,7 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] clientIp — Railway overwrites X-Real-IP at its edge, but its X-Forwarded-For chain may contain a variable number of CDN/internal hops. [docstring]
+- [fn] clientIp — The client address: Cloudflare's `CF-Connecting-IP` behind the origin secret, else Railway's edge-overwritten `X-Real-IP` when the Railway marker is set, else the direct peer. [docstring]
 - [fn] clientIpKey — Derive a non-spoofable anonymous key from verified Cloudflare IP, Railway client IP, or the direct socket peer. [verified]
 - [fn] limiterStore — Construct a MemoryStore and register it so resetRateLimiters() can clear every limiter's hit counts. [verified]
 - [fn] resetRateLimiters (exported) — Test-only: clear every limiter's in-memory hit counts so module-scoped stores cannot leak a quota between tests. [verified]
@@ -52,8 +52,10 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/client-ip.ts::resolveClientIp (calls, medium)
 - -> server/shared/limiter-key.ts::limiterKey (calls, medium)
-- -> server/web/middleware/cloudflare-origin.ts::trustedCloudflareClientIp (calls, medium)
+- -> server/web/middleware/cloudflare-origin.ts::expressClientIpRequest (calls, medium)
+- -> server/shared/client-ip.ts (imports, medium)
 - -> server/shared/limiter-key.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/middleware/cloudflare-origin.ts (imports, medium)

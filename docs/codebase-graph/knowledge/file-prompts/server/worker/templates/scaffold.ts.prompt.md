@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "eeb509143865",
+  "reviewed_hash": "be7bcb6934a8",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -151,7 +151,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="eeb509143865" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="be7bcb6934a8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -286,6 +286,8 @@ Static/public template changes require republishing existing customer sites. Kee
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/collab/__tests__/window-limiter.parity.test.ts
+- server/shared/__tests__/client-ip.parity.test.ts
 - server/shared/__tests__/html-escape.test.ts
 - server/shared/__tests__/limiter-key.parity.test.ts
 - server/web/routes/__tests__/forms-missing-value.parity.test.ts
@@ -302,6 +304,7 @@ Static/public template changes require republishing existing customer sites. Kee
 - server/worker/templates/__tests__/server-js-snapshot.test.ts
 - server/worker/templates/__tests__/server-template.test.ts
 - server/worker/templates/__tests__/wristband-profile.test.ts
+- src/lib/__tests__/stale-chunk-guard.parity.test.ts
 - src/lib/public/__tests__/app-identity-parity.test.ts
 - src/lib/public/__tests__/install-banner.parity.test.ts
 - src/lib/public/__tests__/normalize-site-base-url.parity.test.ts

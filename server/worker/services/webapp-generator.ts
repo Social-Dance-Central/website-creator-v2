@@ -30,6 +30,7 @@ import { embedMedia } from "./media-embedder.js";
 import { buildFaviconIcoFile } from "./favicon-asset.js";
 import { buildPwaFiles } from "./pwa-assets.js";
 import { PUBLIC_PAGE_FIELDS } from "./public-page-fields.js";
+import { withPublicBlogFields } from "./public-blog-fields.js";
 import { buildReminderPlan } from "../../shared/reminder-plan.js";
 import { mediaPublicUrlForKey } from "../../shared/r2-media.js";
 import { liveScoresKeyForPage } from "../../shared/media-keys.js";
@@ -348,7 +349,8 @@ export const pageData: Page = ${JSON.stringify(sanitized, null, 2)} as Page;
 }
 
 function generateBlogDataFile(blogData: Array<Record<string, unknown>>): InMemoryFile {
-  const sanitized = blogData.map((post) => sanitizeForExport(post));
+  // Allowlisted like pageData (SEC-PUB-3): the job reads whole rows (`select *`).
+  const sanitized = blogData.map((post) => sanitizeForExport(withPublicBlogFields(post)));
   const content = `// Auto-generated - do not edit
 import type { BlogPost } from "@/types";
 

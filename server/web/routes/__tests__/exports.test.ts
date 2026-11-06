@@ -273,6 +273,38 @@ describe("POST /exports: logo near-lossless enqueue", () => {
     expect(nlKeys).toEqual([logoKey, compKey]);
   });
 
+  it("enqueues only this page's own media, like /generate-image-variants (SEC-PUB-8)", async () => {
+    const ownKey = `pages/${VALID_UUID}/logo.png`;
+    const foreignKey = "pages/99999999-9999-4999-8999-999999999999/logo.png";
+    createClientMock.mockReturnValue(
+      makeClient({
+        rpcResult: { data: true, error: null },
+        tableResults: {
+          pages_v2: {
+            data: {
+              github_repo_name: null,
+              hero_content: { logo: mediaPublicUrlForKey(foreignKey), hero_logo: mediaPublicUrlForKey(ownKey) },
+            },
+            error: null,
+          },
+          sections: { data: [{ competition_logo: mediaPublicUrlForKey("uploads/legacy.png") }], error: null },
+          export_jobs: { data: null, error: null },
+        },
+      }),
+    );
+
+    const res = await request(makeApp())
+      .post("/api/v1/exports")
+      .set("Authorization", BEARER)
+      .send({ pageId: VALID_UUID });
+
+    expect(res.status).toBe(202);
+    const nlKeys = sendSpy.mock.calls
+      .filter(([queue]) => queue === "generate-image-variants")
+      .map(([, data]) => (data as { key: string }).key);
+    expect(nlKeys).toEqual([ownKey]);
+  });
+
   it("still publishes when the competition logo lookup fails", async () => {
     createClientMock.mockReturnValue(
       makeClient({

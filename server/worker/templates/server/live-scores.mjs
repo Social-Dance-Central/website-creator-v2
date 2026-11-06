@@ -94,8 +94,11 @@ async function readBackendScores() {
 function readCdnScoresCopy(now) {
   return fetch(LIVE_SCORES_URL + "?b=" + Math.floor(now / LIVE_SCORES_BUCKET_MS), { signal: AbortSignal.timeout(LIVE_SCORES_FETCH_TIMEOUT_MS), redirect: "error" })
     .then(function (r) {
-      if (r.status === 404) return "";
-      if (!r.ok) return liveScores.body;
+      if (r.status === 404 || !r.ok) {
+        // The body is not needed: release the connection instead of leaving it to GC.
+        r.body?.cancel().catch(function () {});
+        return r.status === 404 ? "" : liveScores.body;
+      }
       return readCapped(r, LIVE_SCORES_MAX_BYTES).then(function (body) { return body === null ? liveScores.body : body; });
     });
 }

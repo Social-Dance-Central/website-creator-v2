@@ -107,6 +107,15 @@ const AVIF_EFFORT = 3;
 // pattern as MAX_TRANSCODE_INPUT_BYTES in transcode-video.ts.)
 const MAX_VARIANT_SOURCE_BYTES = 25 * 1024 * 1024;
 
+/**
+ * Largest image the variant job decodes: 100 MP (a 61 MP full-frame camera fits with room).
+ * sharp's default (~268 MP) let a 25 MB decompression-bomb PNG cost GB-scale decodes,
+ * multiplied by the parallel clone() encodes (SEC-PUB-7; the PWA icon builder has its own,
+ * lower cap, PWA_ICON_MAX_INPUT_PIXELS). Passed to EVERY sharp() call on the upload, and an
+ * image over it is skipped permanently from its header, before any pixel is decoded.
+ */
+export const VARIANT_MAX_INPUT_PIXELS = 100_000_000;
+
 /** Output kinds a rung can be encoded to. */
 type EncodeKind = "webp" | "avif" | "nl";
 
@@ -190,11 +199,17 @@ export async function handleGenerateImageVariants(
   // `<= 0` check, since `undefined <= 0` is `false` and would slip through to
   // `Math.min(width, undefined)` → NaN → a throwing resize().
   let origWidth: number | undefined;
+  let origHeight: number | undefined;
   try {
-    const metadata = await sharp(body).metadata();
+    const metadata = await sharp(body, { limitInputPixels: VARIANT_MAX_INPUT_PIXELS }).metadata();
     origWidth = metadata.width;
+    origHeight = metadata.height;
   } catch (error) {
     getLogger().warn({ key, err: error }, "skipping: cannot read image metadata");
+    return;
+  }
+  if (typeof origWidth === "number" && typeof origHeight === "number" && origWidth * origHeight > VARIANT_MAX_INPUT_PIXELS) {
+    getLogger().warn({ key, origWidth, origHeight }, "skipping: image above the pixel limit");
     return;
   }
   if (typeof origWidth !== "number" || origWidth <= 0) {
@@ -208,7 +223,7 @@ export async function handleGenerateImageVariants(
   // encodes concurrently cuts single-image time ~1.7× with byte-identical output
   // (a raw-buffer decode would be faster still but drops colour management and
   // shifts the result — measurably, dssim ≈ 1e-3 — so it is deliberately avoided).
-  const base = sharp(body);
+  const base = sharp(body, { limitInputPixels: VARIANT_MAX_INPUT_PIXELS });
 
   /** Encode one rung from a fresh clone of the shared decode. */
   const encode = (targetWidth: number, kind: EncodeKind, quality: number): Promise<Buffer> => {

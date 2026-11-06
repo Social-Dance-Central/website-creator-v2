@@ -9,12 +9,8 @@ const { envMock } = vi.hoisted(() => ({
 
 vi.mock("../../config/env.js", () => ({ env: envMock }));
 
-import {
-  CLOUDFLARE_ORIGIN_HEADER,
-  enforceCloudflareOrigin,
-  trustedCloudflareClientIp,
-  validIp,
-} from "../cloudflare-origin.js";
+import { enforceCloudflareOrigin, expressClientIpRequest } from "../cloudflare-origin.js";
+import { CLOUDFLARE_ORIGIN_HEADER, trustedCloudflareClientIp, validIp } from "../../../shared/client-ip.js";
 
 const ORIGIN_SECRET = "test-cloudflare-origin-secret-123456789";
 
@@ -22,7 +18,7 @@ function makeApp() {
   const app = express();
   app.use(enforceCloudflareOrigin);
   app.get("/{*splat}", (req, res) => {
-    res.json({ clientIp: trustedCloudflareClientIp(req) ?? null });
+    res.json({ clientIp: trustedCloudflareClientIp(expressClientIpRequest(req), envMock.CLOUDFLARE_ORIGIN_SECRET) ?? null });
   });
   return app;
 }

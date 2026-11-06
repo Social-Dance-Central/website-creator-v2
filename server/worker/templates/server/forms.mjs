@@ -5,7 +5,7 @@
 // body, so it mounts the program's only body parser. Assembly contract: core.mjs.
 /** @import { Request, Response, NextFunction } from "express" */
 /** @import { FormConfig } from "./types.js" */
-import { app, clientIp, express, makeWindowLimiter } from "./core.mjs";
+import { app, clientIp, express, makeWindowLimiter, readCapped } from "./core.mjs";
 
 // ---SERVER_PART:forms---
 // The set of email addresses this site is allowed to notify — one per form section's
@@ -155,8 +155,9 @@ app.post("/api/v1/submit-form", formRateLimit, parseFormBody, async (req, res) =
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      console.error("Resend API error:", errorText);
+      // Capped like every upstream body (readCapped, core.mjs): only the first 4 KiB are logged.
+      const errorText = await readCapped(response, 4096);
+      console.error("Resend API error:", errorText === null ? "(error body over 4 KiB)" : errorText);
       return res.status(500).json({ error: "Failed to send email notification" });
     }
 

@@ -471,7 +471,7 @@ describe("announcements (Notifications tab)", () => {
       if (url.includes("/rest/v1/rpc/organizer_push_stats")) return json([{ subscribers: 12, stale: 1 }]);
       if (url.includes("/rest/v1/announcements")) {
         if (init.method === "POST") return json([{ ...row, title: (JSON.parse(init.body ?? "{}") as { title: string }).title }]);
-        if (init.method === "DELETE") return new Response(null, { status: 204 });
+        if (init.method === "DELETE") return json([{ id: "n1" }]);
         return json([row]);
       }
       return json({}, 404);
@@ -488,12 +488,32 @@ describe("announcements (Notifications tab)", () => {
     expect(JSON.parse(calls[1]?.init.body ?? "{}")).toEqual({ title: "Secret afterparty", body: "Room 2", url: null, publish_at: "2026-11-28T01:00:00Z" });
     await expect(api.createAnnouncement({ title: "  " })).rejects.toMatchObject({ kind: "invalid" });
 
+    const before = calls.length;
     await api.deleteAnnouncement("n1");
-    expect(calls.at(-1)?.url).toContain("/announcements?id=eq.n1");
+    expect(calls).toHaveLength(before + 1);
+    expect(calls.at(-1)?.url).toContain("/announcements?id=eq.n1&select=id");
     expect(calls.at(-1)?.init.method).toBe("DELETE");
+    expect(calls.at(-1)?.init.headers.Prefer).toBe("return=representation");
 
     await expect(api.pushStats()).resolves.toEqual({ subscribers: 12, stale: 1 });
     await expect(api.accessToken()).resolves.toBe("tok");
+  });
+
+  it("reports a delete RLS filtered to zero rows as forbidden, never as done (SEC-APP-3)", async () => {
+    signedIn();
+    // A non-organizer session: it can read published announcements, but its DELETE is
+    // filtered by RLS to zero rows and PostgREST still answers success.
+    const { fn, calls } = fetchMock(({ init }) => (init.method === "DELETE" ? json([]) : json([{ id: "n1" }])));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    await expect(api.deleteAnnouncement("n1")).rejects.toMatchObject({ kind: "forbidden", reason: "not_organizer" });
+    expect(calls.map((c) => c.init.method ?? "GET")).toEqual(["DELETE", "GET"]);
+  });
+
+  it("treats a zero-row delete of an announcement that is already gone as done", async () => {
+    signedIn();
+    const { fn } = fetchMock(() => json([]));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    await expect(api.deleteAnnouncement("n1")).resolves.toBeUndefined();
   });
 
   /** PostgREST's answer for an RPC a schema-12 project does not have. */
