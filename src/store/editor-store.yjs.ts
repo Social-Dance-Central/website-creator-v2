@@ -38,6 +38,7 @@ import {
   makeUniquePageSlug,
 } from "@/lib/page-nodes";
 import { isQuarantinedSection } from "@/schemas/section";
+import { isRecord } from "@shared/record";
 import {
   applyPageToYDoc,
   sectionToYMap,
@@ -97,10 +98,6 @@ function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
       },
     );
   });
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function authorityEpoch(document: Y.Doc): number {

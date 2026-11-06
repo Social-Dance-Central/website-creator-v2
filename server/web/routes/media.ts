@@ -10,7 +10,7 @@ import { z } from "zod";
 import { requireAuth, requireAdmin } from "../middleware/auth.js";
 import { authorizeOwnership, isPageMediaKey } from "../middleware/authorize.js";
 import { validated } from "../middleware/validate.js";
-import { uploadLimiter, deleteMediaLimiter } from "../middleware/rate-limit.js";
+import { uploadLimiter, deleteMediaLimiter, cleanupPageMediaLimiter } from "../middleware/rate-limit.js";
 import { DELETE_KEYS_BODY_LIMIT, jsonBody, SVG_BODY_LIMIT, URL_LIST_BODY_LIMIT } from "../middleware/json-body.js";
 import {
   isR2MediaConfigured,
@@ -361,6 +361,7 @@ router.post(
   // pageId, so it must not be callable by arbitrary authenticated users
   // (mirrors the admin gate on migrate-media-to-r2).
   requireAdmin,
+  cleanupPageMediaLimiter,
   jsonBody(),
   authorizeOwnership,
   validated(cleanupPageMediaSchema, async (req, res) => {

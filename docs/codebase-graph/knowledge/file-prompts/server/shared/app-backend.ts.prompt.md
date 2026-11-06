@@ -6,7 +6,7 @@
   "path": "server/shared/app-backend.ts",
   "purpose": "Pure, browser-safe rules for a festival's app backend: Supabase URL guard, key classification, the one VAPID key check, schema version/tables, bakeable public config.",
   "confidence": "verified",
-  "reviewed_hash": "18e9b15f2951",
+  "reviewed_hash": "edc5d6397c6e",
   "symbols": {
     "APP_BACKEND_TABLES": {
       "purpose": "Every table supabase-app creates; the health check requires RLS on each.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/app-backend.ts" language="ts" blast_radius="high" current_hash="18e9b15f2951" review_status="verified">
+<file_context path="server/shared/app-backend.ts" language="ts" blast_radius="high" current_hash="edc5d6397c6e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -57,7 +57,6 @@ The editor stores only the PUBLIC half of a festival's Supabase connection on th
 - [fn] parsePublishedAppUrl (exported) — Validate app_published_url and normalise it to an origin: https only (http loopback with allowLocalDev), explicit scheme, no credentials/path/query/hash, ≤200 chars. Gate for where the organizer token may be sent. [verified]
 - [fn] classifySupabaseKey (exported) — Classify a Supabase API key without verifying it: new-style `sb_publishable_…` / `sb_secret_…` keys by prefix, legacy JWT keys by their `role` claim (`anon` → publishable, `service_role` → secret). [docstring]
 - [fn] isPublicAnonKey (exported) — Whether `raw` may be stored/baked as the public (anon) key: a publishable key by shape. [docstring]
-- [fn] base64UrlToBytes (exported) — Decode unpadded base64url to bytes (browser + Node: atob is global in both). [docstring]
 - [fn] isVapidPublicKey (exported) — The one push-key check (type guard): a trimmed base64url string decoding to an uncompressed P-256 point (65 bytes, 0x04). Used by the client, editor and export. [verified]
 - [fn] jwtRole — Read the `role` claim of a JWT payload segment (base64url JSON) or null; no signature check. [verified]
 - [fn] resolveAppBackendConfig (exported) — The one backend-config check: valid URL + publishable anon key → {url, anonKey, pushPublicKey("" unless VAPID)}, else null. Export, editor and published client all call it. [verified]
@@ -66,7 +65,8 @@ The editor stores only the PUBLIC half of a festival's Supabase connection on th
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/base64url.ts::base64UrlToBytes (calls, medium)
+- -> server/shared/base64url.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

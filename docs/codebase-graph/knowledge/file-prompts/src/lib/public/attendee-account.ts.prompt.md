@@ -6,7 +6,7 @@
   "path": "src/lib/public/attendee-account.ts",
   "purpose": "Attendee accounts on the festival backend (Accounts plugin): email code/link sign-in that is also sign-up, display name in user metadata, device count, local sign-out that clears device bookmarks; hands the session to the shared attendee client.",
   "confidence": "verified",
-  "reviewed_hash": "73e3071c385c",
+  "reviewed_hash": "a5a9f4f28912",
   "symbols": {
     "AccountApiError": {
       "purpose": "Account call failure with a stable reason id (bad_email, code_wrong, link_expired, link_other_account, organizer_email, rate_limited, network, bad_name, failed) and HTTP status.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-account.ts" language="ts" blast_radius="high" current_hash="73e3071c385c" review_status="verified">
+<file_context path="src/lib/public/attendee-account.ts" language="ts" blast_radius="high" current_hash="a5a9f4f28912" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,7 +46,6 @@ Wave 8 (2026-11-06, SEC-APP-1): after every successful verify (code or link) and
 - [fn] takeLoginLinkToken (exported) — The sign-in link token this page was opened with, ONCE (the next call returns null). [docstring]
 - [fn] loadAccount — The remembered account record for this project from localStorage, or null when absent/corrupt. [verified]
 - [fn] errorFrom — Map a GoTrue answer to an AccountApiError: rate limits, a refused code/link (4xx), else the caller's fallback or 'failed'. [verified]
-- [fn] base64Url — base64url without padding (a VAPID key as push_subscriptions.push_public_key stores it). [docstring]
 - [fn] browserPushSubscription — This browser's push subscription, as the attendee client registers it (null when there is none). [docstring]
 - [fn] createAccountApi (exported) — Account client for one app backend, on top of the page's attendee client. [docstring]
 - [fn] sharedAccountApi (exported) — The ONE account client of this page for `backend`, on the page's shared attendee client. [docstring]
@@ -55,6 +54,7 @@ Wave 8 (2026-11-06, SEC-APP-1): after every successful verify (code or link) and
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/base64url.ts::bytesToBase64Url (calls, medium)
 - -> src/lib/public/app-backend-client.ts::createBackendCall (calls, medium)
 - -> src/lib/public/app-backend-client.ts::gotrueMessage (calls, medium)
 - -> src/lib/public/app-backend-client.ts::isTokenFresh (calls, medium)
@@ -70,6 +70,7 @@ Wave 8 (2026-11-06, SEC-APP-1): after every successful verify (code or link) and
 - -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> src/lib/storage.ts::removeStorageItem (calls, medium)
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
+- -> server/shared/base64url.ts (imports, medium)
 - -> src/lib/public/app-backend-client.ts (imports, medium)
 - -> src/lib/public/attendee-api.ts (imports, medium)
 - -> src/lib/public/bookmark-sync.ts (imports, medium)

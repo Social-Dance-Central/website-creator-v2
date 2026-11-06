@@ -11,15 +11,11 @@
  * private key = the 32-byte scalar (JWK `d`), both base64url without padding.
  */
 
+import { bytesToBase64Url } from "@shared/base64url";
+
 export interface VapidKeyPair {
   publicKey: string;
   privateKey: string;
-}
-
-function bytesToBase64Url(bytes: Uint8Array): string {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
 /** A fresh P-256 VAPID key pair from WebCrypto (`subtle` defaults to the global one). */

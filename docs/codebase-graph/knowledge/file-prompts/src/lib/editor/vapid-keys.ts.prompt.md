@@ -6,20 +6,15 @@
   "path": "src/lib/editor/vapid-keys.ts",
   "purpose": "Generate a VAPID (Web Push) key pair in the browser with WebCrypto, encoded as web-push expects (raw P-256 point + JWK d, base64url).",
   "confidence": "verified",
-  "reviewed_hash": "509d99a44697",
-  "symbols": {
-    "bytesToBase64Url": {
-      "purpose": "Encode bytes as unpadded base64url via btoa.",
-      "confidence": "verified"
-    }
-  },
+  "reviewed_hash": "eb0c1cbf8166",
+  "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/vapid-keys.ts" language="ts" blast_radius="medium" current_hash="509d99a44697" review_status="verified">
+<file_context path="src/lib/editor/vapid-keys.ts" language="ts" blast_radius="medium" current_hash="eb0c1cbf8166" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,14 +23,14 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] bytesToBase64Url — Encode bytes as unpadded base64url via btoa. [verified]
 - [fn] generateVapidKeyPair (exported) — A fresh P-256 VAPID key pair from WebCrypto (`subtle` defaults to the global one). [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/base64url.ts::bytesToBase64Url (calls, medium)
+- -> server/shared/base64url.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

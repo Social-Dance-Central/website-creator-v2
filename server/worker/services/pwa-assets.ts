@@ -377,26 +377,44 @@ async function iconBackground(color: string): Promise<string> {
   }
 }
 
+/**
+ * Largest owner image the icon builder decodes (40 MP, e.g. 8000 × 5000). sharp's default
+ * (~268 MP) lets a few-MB decompression-bomb PNG cost GB-scale decodes in a worker that
+ * already runs close to its memory limit (SEC-PUB-7). A larger image is refused before
+ * any pixel is decoded, and the export ships without home-screen icons (with a warning).
+ */
+export const PWA_ICON_MAX_INPUT_PIXELS = 40_000_000;
+
+/** Side of the working copy every icon is cut from: twice the largest icon (512). */
+const PWA_ICON_MASTER_SIZE = 1024;
+
 async function buildIcons(bytes: Buffer, config: PwaConfig): Promise<InMemoryFile[]> {
   const background = await iconBackground(config.backgroundColor);
+  // Decode the owner's image ONCE, into a bounded lossless working copy (aspect kept,
+  // never enlarged); every icon below is cut from that small copy instead of decoding
+  // the original again.
+  const master = await sharp(bytes, { limitInputPixels: PWA_ICON_MAX_INPUT_PIXELS })
+    .resize(PWA_ICON_MASTER_SIZE, PWA_ICON_MASTER_SIZE, { fit: "inside", withoutEnlargement: true })
+    .png()
+    .toBuffer();
   const square = (size: number) =>
-    sharp(bytes).resize(size, size, { fit: "cover", position: "centre" }).png().toBuffer();
+    sharp(master).resize(size, size, { fit: "cover", position: "centre" }).png().toBuffer();
   // Maskable: launchers crop it to their own shape (circle / squircle) and fill the
   // whole tile with it. Opaque artwork is already a full tile, so it goes edge to edge —
   // padding it would show a band of background colour around it. A transparent logo
   // sits at 80% on the background so the crop cannot clip it.
-  const { isOpaque } = await sharp(bytes).stats();
+  const { isOpaque } = await sharp(master).stats();
   const maskable = isOpaque
     ? await square(512)
     : await sharp({ create: { width: 512, height: 512, channels: 4, background } })
         .composite([{
-          input: await sharp(bytes).resize(410, 410, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer(),
+          input: await sharp(master).resize(410, 410, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer(),
           gravity: "centre",
         }])
         .png()
         .toBuffer();
   // iOS shows transparency as black: flatten the touch icon onto the background.
-  const appleTouch = await sharp(bytes)
+  const appleTouch = await sharp(master)
     .resize(180, 180, { fit: "cover", position: "centre" })
     .flatten({ background })
     .png()

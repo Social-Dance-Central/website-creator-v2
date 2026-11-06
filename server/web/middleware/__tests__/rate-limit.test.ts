@@ -31,6 +31,7 @@ interface RateLimitModule {
   exportLimiter: RateLimitMiddleware;
   uploadLimiter: RateLimitMiddleware;
   deleteMediaLimiter: RateLimitMiddleware;
+  cleanupPageMediaLimiter: RateLimitMiddleware;
   liveScoresLimiter: RateLimitMiddleware;
 }
 
@@ -113,6 +114,22 @@ describe("rate-limit middleware", () => {
       const blocked = await request(app).get("/test");
       expect(blocked.status).toBe(429);
       expect(blocked.body).toEqual({ error: "Media deletion rate limit exceeded" });
+    });
+  });
+
+  describe("cleanupPageMediaLimiter (SEC-PUB-9)", () => {
+    it("allows 30 page cleanups per user then 429s the 31st, on its own counter", async () => {
+      const { cleanupPageMediaLimiter, deleteMediaLimiter } = await freshModule();
+      const app = makeApp(cleanupPageMediaLimiter, { id: "admin-1" });
+      for (let i = 0; i < 30; i++) {
+        const res = await request(app).get("/test");
+        expect(res.status).toBe(200);
+      }
+      const blocked = await request(app).get("/test");
+      expect(blocked.status).toBe(429);
+      expect(blocked.body).toEqual({ error: "Media cleanup rate limit exceeded" });
+      // The selective-delete budget is untouched by page cleanups.
+      expect((await request(makeApp(deleteMediaLimiter, { id: "admin-1" })).get("/test")).status).toBe(200);
     });
   });
 

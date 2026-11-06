@@ -6,7 +6,7 @@
   "path": "server/worker/config/export-manifest.ts",
   "purpose": "Declare every exceptional static-export allowlist, exclusion, source swap, and output-path rewrite in one registry.",
   "confidence": "verified",
-  "reviewed_hash": "0cfc537a3450",
+  "reviewed_hash": "e20ed5ebf927",
   "symbols": {
     "manifestPathProblems": {
       "purpose": "Return a '<field>: <path>' line for every manifest entry that no longer resolves under the project root (empty array = clean)",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/config/export-manifest.ts" language="ts" blast_radius="medium" current_hash="0cfc537a3450" review_status="verified">
+<file_context path="server/worker/config/export-manifest.ts" language="ts" blast_radius="medium" current_hash="e20ed5ebf927" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -60,6 +60,7 @@ Convention-based public directories are collected recursively and do not belong 
 - `blockedFiles` are paths that must never reach an export even if some collector produces them; unlike every other list they are NOT required to exist.
 - sharedRegistryFiles includes session-reminders.ts (pure Intl time-zone math + bookmark keys, imported by src/lib/public/schedule.ts, bookmark-sync.ts, attendee-api.ts, app-config.ts).
 - sharedRegistryFiles includes app-backend.ts: the published client validates its backend / push key with it (organizer-api.ts, app-config.ts).
+- sharedRegistryFiles includes base64url.ts: the one base64url codec; app-backend.ts imports it relatively, attendee-api / attendee-account use it for push keys and the JWT claim (DEAD-HYG-9). Must stay equal to EXPORT_SHARED_MODULES in eslint.config.js.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

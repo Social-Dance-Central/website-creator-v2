@@ -6,7 +6,7 @@
   "path": "server/collab/document-persistence.ts",
   "purpose": "Server-side Y.Doc durability and normalized-row hydration with monotonic schema upgrades, exact-byte migration CAS, and database-enforced epoch/schema write fences.",
   "confidence": "verified",
-  "reviewed_hash": "2c03eae2df47",
+  "reviewed_hash": "9fb75c452e7b",
   "symbols": {
     "assertValidPageId": {
       "purpose": "Reject a non-UUID pageId before any service-role query — defense-in-depth (the collab server's onAuthenticate already UUID-validates the room name) for these exported functions being callable from a future entry point without that gate.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/document-persistence.ts" language="ts" blast_radius="medium" current_hash="2c03eae2df47" review_status="verified">
+<file_context path="server/collab/document-persistence.ts" language="ts" blast_radius="medium" current_hash="9fb75c452e7b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -75,9 +75,11 @@ Every Supabase query/RPC accepts one caller-supplied abort signal for the comple
 - -> server/shared/page-normalization.ts::normalizePageForYDoc (calls, medium)
 - -> server/shared/page-ydoc.ts::pageToYDoc (calls, medium)
 - -> server/shared/page-ydoc.ts::yDocToPage (calls, medium)
+- -> server/shared/uuid.ts::isUuid (calls, medium)
 - -> server/shared/deadline.ts (imports, medium)
 - -> server/shared/page-adapter.ts (imports, medium)
 - -> server/shared/page-ydoc.ts (imports, medium)
+- -> server/shared/uuid.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

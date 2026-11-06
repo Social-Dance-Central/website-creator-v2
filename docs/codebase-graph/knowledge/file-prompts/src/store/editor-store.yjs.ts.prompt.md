@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.yjs.ts",
   "purpose": "Y.Doc-backed editor store with stable CRDT mutations, lifecycle-safe provider generations, durable offline recovery, undo, sync health, and presence.",
   "confidence": "verified",
-  "reviewed_hash": "cf4c4c66cbab",
+  "reviewed_hash": "ced625206691",
   "symbols": {
     "authorityEpoch": {
       "purpose": "Read and validate the current collaboration authority generation carried inside a Y.Doc.",
@@ -28,10 +28,6 @@
       "purpose": "Return true only when a server-durable state vector covers every client clock in the current local Y.Doc.",
       "confidence": "verified"
     },
-    "isRecord": {
-      "purpose": "Type guard narrowing an unknown value to Record<string, unknown>; lets updateSectionContent safely spread a section's existing `content` blob before merging the caller's patch.",
-      "confidence": "verified"
-    },
     "offlineRecordEpoch": {
       "purpose": "Resolve an offline record's authority epoch, including backward-compatible extraction from legacy raw Y.Doc records.",
       "confidence": "verified"
@@ -43,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="cf4c4c66cbab" review_status="verified">
+<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="ced625206691" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -54,7 +50,6 @@ The editor's only store. A Y.Doc is authoritative for the edited page; a plain Z
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] withTimeout — Bound one phase of initial collaboration setup by the remaining shared deadline. [docstring]
-- [fn] isRecord — Type guard narrowing an unknown value to Record<string, unknown>; lets updateSectionContent safely spread a section's existing `content` blob before merging the caller's patch. [verified]
 - [fn] authorityEpoch — Read and validate the current collaboration authority generation carried inside a Y.Doc. [verified]
 - [fn] offlineRecordEpoch — Resolve an offline record's authority epoch, including backward-compatible extraction from legacy raw Y.Doc records. [verified]
 - [fn] downloadOfflineDraft — Materialize a quarantined Y.Doc snapshot into user-recoverable page JSON. [docstring]
@@ -72,6 +67,7 @@ The editor's only store. A Y.Doc is authoritative for the edited page; a plain Z
 - -> server/shared/page-ydoc.ts::setStructuredMapValue (calls, medium)
 - -> server/shared/page-ydoc.ts::structuredRecordToYMap (calls, medium)
 - -> server/shared/page-ydoc.ts::syncStructuredMap (calls, medium)
+- -> server/shared/record.ts::isRecord (calls, medium)
 - -> src/lib/editor/yjs/collab-provider.ts (calls, medium)
 - -> src/lib/editor/yjs/collab-provider.ts::createCollabProvider (calls, medium)
 - -> src/lib/editor/yjs/collab-provider.ts::fetchCollabSession (calls, medium)
@@ -97,6 +93,7 @@ The editor's only store. A Y.Doc is authoritative for the edited page; a plain Z
 - -> src/lib/section-layout-matrix.ts::getDefaultLayout (calls, medium)
 - -> src/lib/section-layout-matrix.ts::isLayoutAllowed (calls, medium)
 - -> src/schemas/section.ts::isQuarantinedSection (calls, medium)
+- -> server/shared/record.ts (imports, medium)
 - -> src/constants/defaults.ts (imports, medium)
 - -> src/constants/limits.ts (imports, medium)
 - -> src/lib/editor/yjs/collab-provider.ts (imports, medium)
@@ -107,8 +104,7 @@ The editor's only store. A Y.Doc is authoritative for the edited page; a plain Z
 - -> src/lib/page-nodes.ts (imports, medium)
 - -> src/lib/section-layout-matrix.ts (imports, medium)
 - -> src/schemas/section.ts (imports, medium)
-- -> src/store/editor-store.shared.ts (imports, medium)
-- -> src/types/index.ts (imports, medium)
+- …and 2 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
