@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule-canvas.ts",
   "purpose": "Canvas 2D primitives of the visitor's My schedule story image: draw-op types, text wrapping, theme reading from the themed root, CORS-safe image loading with a cache-busting param, font preloading with sample text under a timeout, uniform op scaling, painter and PNG encoding on a post-font-load canvas.",
   "confidence": "heuristic",
-  "reviewed_hash": "4d8008719fad",
+  "reviewed_hash": "8152163a41e1",
   "symbols": {
     "canvasFont": {
       "purpose": "CSS font shorthand for a canvas context (weight, px size, family).",
@@ -28,14 +28,6 @@
       "purpose": "Load the layout's fonts, then measure, paint and encode a PNG on a canvas created after they settled.",
       "confidence": "verified"
     },
-    "scaleFont": {
-      "purpose": "A CSS font shorthand with its px size multiplied by a scale.",
-      "confidence": "verified"
-    },
-    "scaleOps": {
-      "purpose": "Shrink laid-out ops uniformly about a centre line and y = 0 (positions, sizes, radii, font px).",
-      "confidence": "verified"
-    },
     "withAlpha": {
       "purpose": "Run a draw call at a given globalAlpha, then restore full opacity.",
       "confidence": "verified"
@@ -47,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-canvas.ts" language="ts" blast_radius="medium" current_hash="4d8008719fad" review_status="verified">
+<file_context path="src/lib/public/schedule-canvas.ts" language="ts" blast_radius="medium" current_hash="8152163a41e1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,8 +54,6 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] canvasFont (exported) — CSS font shorthand for a canvas context (weight, px size, family). [verified]
 - [fn] wrapText (exported) — Greedy word wrap; a single word wider than the line is kept whole. [docstring]
-- [fn] scaleFont — A CSS font shorthand with its px size multiplied by a scale. [verified]
-- [fn] scaleOps (exported) — Shrink laid-out ops uniformly about a centre line and y = 0 (positions, sizes, radii, font px). [verified]
 - [fn] contain (exported) — Fit `size` inside a `maxW`×`maxH` box, keeping the aspect ratio. [docstring]
 - [fn] readCanvasTheme (exported) — Resolve the theme from the page's themed root: CSS variables are read through a probe element so `var(...)` / `color-mix(...)` values arrive as concrete colours the canvas understands. [docstring]
 - [fn] resolveCssColor (exported) — Resolve any CSS colour (including `var(...)`) inside `root` to a concrete one. [docstring]
@@ -93,6 +83,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
+- <- src/lib/public/schedule-share-image.ts::layoutContent (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::layoutStory (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::renderStoryImage (calls, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)

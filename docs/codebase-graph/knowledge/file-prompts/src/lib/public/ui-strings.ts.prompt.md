@@ -92,7 +92,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - <- src/components/public/sections/schedule/ScheduleNoMatch.tsx::NoMatch (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleSessionCard.tsx::SessionCard (calls, medium)
-- …and 57 more — query the graph parts for the full list
+- …and 58 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

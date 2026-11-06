@@ -4,12 +4,16 @@
 ```json
 {
   "path": "src/lib/public/schedule-share-image.ts",
-  "purpose": "My schedule plugin's share image: a visitor's bookmarked sessions as a 1080-wide Instagram story in the festival-app look (theme gradient + glow or a tinted team/hero photo, logo or app name, title, optional team row, frosted day headers, time-column cards, Powered-by footer), painted with Canvas 2D into a PNG, kept clear of Instagram's UI bands and scaled to stay 9:16 before growing taller.",
+  "purpose": "My schedule plugin's share image: a visitor's bookmarked sessions as a 1080-wide Instagram story in the festival-app look (theme gradient + glow or a tinted team/hero photo, logo or app name, title, optional team row, frosted day headers, full-width time-column cards, centred \"Powered by\" + Social Dance Central logo footer), painted with Canvas 2D into a PNG, kept clear of Instagram's UI bands; a long list is set denser (header first, then cards) to stay 9:16 before growing taller.",
   "confidence": "verified",
-  "reviewed_hash": "6229ee7c18b1",
+  "reviewed_hash": "ae154f55e72a",
   "symbols": {
+    "layoutContent": {
+      "purpose": "Header (logo or app name, title, team row, day list) and full-width time-column session cards from y = 0 at a header density and a card density (type, gaps, padding multiplied; side margins and card width fixed); returns ops + height.",
+      "confidence": "verified"
+    },
     "layoutStory": {
-      "purpose": "Pure layout: backdrop (gradient or photo+scrim, glow), header (logo or app name, title, team row, day list), frosted day headers, time-column session cards, footer; centres short lists; returns draw ops + height; centres content between the safe bands, scales long lists down (to STORY_FIT_MIN_SCALE) before growing taller.",
+      "purpose": "Pure layout: picks the largest densities that fit 9:16 (header shrinks to HEADER_MIN_SCALE first, then the cards to STORY_FIT_MIN_SCALE), else grows taller; centres the content between the safe bands; adds the backdrop (gradient or photo+scrim, glow) and the centred POWERED BY + SDC logo footer; returns draw ops + height.",
       "confidence": "verified"
     },
     "myScheduleDays": {
@@ -31,17 +35,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-share-image.ts" language="ts" blast_radius="medium" current_hash="6229ee7c18b1" review_status="verified">
+<file_context path="src/lib/public/schedule-share-image.ts" language="ts" blast_radius="medium" current_hash="ae154f55e72a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - Canvas 2D instead of html2canvas (what the Bachata Czech Republic app used): no dependency in editor or export, height capped (STORY_MAX_HEIGHT) under the iOS canvas limit.
 - Teams & scores: the dialog passes the picked team (name + resolved colour) and its background/emblem as image sources; the team photo replaces the page hero as backdrop.
 - No DOM rect reads: html2canvas captured the BCR template mid dialog entrance animation on fast iPhones (WebKit advances animation time between synchronous getBoundingClientRect calls → cards drifting left); a layout from pure ops cannot be affected.
-- Instagram covers the top/bottom bands of a story with its own UI (STORY_SAFE_TOP/BOTTOM = 250): header, cards and footer stay inside; a long list is scaled down to STORY_FIT_MIN_SCALE to remain 9:16 and only then does the image grow taller.
+- Instagram covers the top/bottom bands of a story with its own UI (STORY_SAFE_TOP/BOTTOM = 250): header, cards and footer stay inside.
+- Fit (2026-11-06, owner: "space is not properly used", "make it bigger"): NO uniform scale any more (it shrank the width too: ~570 px cards on 1080). The header gives way first (HEADER_MIN_SCALE 0.6), then the cards' type/spacing (STORY_FIT_MIN_SCALE 0.5 of 46 px titles ≈ the old 0.6 × 38 px minimum); cards always span 1080 − 2×48. Only then does the image grow taller.
 - Every weight ≤ 700 (BOLD): the exported site loads only the 400–700 faces (google-fonts.ts), so `fonts.load` and the canvas agree on the face.
-Footer (2026-10-29): no "Powered by Social Dance Central" text any more — the SDC wordmark (`POWERED_BY_LOGO` = /branding/sdc-logo.png, the app footer's) is drawn bottom right in SDC_LOGO_BOX 240×96, bottom-aligned with the site-address baseline. `sources.logo` is the page logo (ScheduleSection passes `shareImages` straight from SectionRenderer: page logo + hero photo); there is no per-schedule logo override (the admin Instagram export's `exportLogo` was removed in #674).
-Footer (2026-10-29, owner): NO site address any more — `StoryInput.footer` is gone; the footer holds only the SDC wordmark bottom right.
+- Footer (2026-11-06, owner, REVERSES 2026-10-29's logo-only footer): "POWERED BY" (ui-strings `storyPoweredBy`, in the site's language via `StoryInput.lang`) + the SDC wordmark (`POWERED_BY_LOGO` = /branding/sdc-logo.png) in SDC_LOGO_BOX 210×84, the pair centred and muted. Still NO site address. `sources.logo` is the page logo (main `logo`, not the home-only `hero_logo`); there is no per-schedule logo override (the admin Instagram export was removed in #674).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -50,7 +54,8 @@ Footer (2026-10-29, owner): NO site address any more — `StoryInput.footer` is 
 - [fn] myScheduleDays (exported) — Bookmarked sessions grouped by day in schedule order (sessionsForDay); empty days dropped. [verified]
 - [fn] storyTitle (exported) — Possessive uppercase title ("ANA'S SCHEDULE" / "JAMES' SCHEDULE" / "MY SCHEDULE"). [verified]
 - [fn] usesEnglishPossessive — English, or a language with no translation (it falls back to English): "ANA'S" / "JAMES'" is built from the name. [docstring]
-- [fn] layoutStory (exported) — Pure layout: backdrop (gradient or photo+scrim, glow), header (logo or app name, title, team row, day list), frosted day headers, time-column session cards, footer; centres short lists; returns draw ops + height; centres content between the safe bands, scales long lists down (to STORY_FIT_MIN_SCALE) before growing taller. [verified]
+- [fn] layoutStory (exported) — Pure layout: picks the largest densities that fit 9:16 (header shrinks to HEADER_MIN_SCALE first, then the cards to STORY_FIT_MIN_SCALE), else grows taller; centres the content between the safe bands; adds the backdrop (gradient or photo+scrim, glow) and the centred POWERED BY + SDC logo footer; returns draw ops + height. [verified]
+- [fn] layoutContent — Header (logo or app name, title, team row, day list) and full-width time-column session cards from y = 0 at a header density and a card density (type, gaps, padding multiplied; side margins and card width fixed); returns ops + height. [verified]
 - [fn] renderStoryImage (exported) — Load logo/background/emblem (CORS, skipped if blocked) and the same-origin SDC symbol, preload fonts in the root's document, lay out, paint, encode PNG. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -61,7 +66,6 @@ Footer (2026-10-29, owner): NO site address any more — `StoryInput.footer` is 
 - -> src/lib/public/schedule-canvas.ts::imageSizes (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::loadImage (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::renderLayoutToPng (calls, medium)
-- -> src/lib/public/schedule-canvas.ts::scaleOps (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::wrapText (calls, medium)
 - -> src/lib/public/schedule.ts::sessionPlace (calls, medium)
 - -> src/lib/public/schedule.ts::sessionsForDay (calls, medium)

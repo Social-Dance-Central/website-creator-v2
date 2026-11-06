@@ -13,7 +13,7 @@ import {
   type StoryInput,
   type StoryOp,
 } from "../schedule-share-image";
-import { fontSamples, scaleOps, wrapText } from "../schedule-canvas";
+import { fontSamples, wrapText } from "../schedule-canvas";
 
 const schedule = toSchedule({
   days: [{ id: "fri", label: "Friday" }, { id: "sat", label: "Saturday" }, { id: "sun", label: "Sunday" }],
@@ -135,21 +135,19 @@ describe("layoutStory", () => {
     return { ...input([]), schedule: many, days: myScheduleDays(many, new Set(many.sessions.map((s) => s.id))) };
   };
 
-  it("scales a medium list down to stay 9:16 instead of growing", () => {
+  it("sets a medium list denser to stay 9:16, on full-width cards", () => {
     const layout = layoutStory(manyInput(9), measure);
     expect(layout.height).toBe(STORY_MIN_HEIGHT);
     const title = textOp(layout, "SESSION 0");
-    // Card titles are laid out at 38px, then shrunk with the rest of the content.
+    // Card titles are 46px at full size; a longer list gets smaller type, not narrower cards.
     const size = Number(/(\d+)px/.exec(title?.font ?? "")?.[1]);
-    expect(size).toBeLessThan(38);
-    expect(size).toBeGreaterThanOrEqual(38 * STORY_FIT_MIN_SCALE);
-    // Cards keep their horizontal centre and stay inside the page.
+    expect(size).toBeLessThan(46);
+    expect(size).toBeGreaterThanOrEqual(Math.round(46 * STORY_FIT_MIN_SCALE));
     const cards = layout.ops.filter((op): op is Extract<StoryOp, { kind: "rect" }> => op.kind === "rect" && op.w > 500);
-    for (const card of cards) {
-      expect(card.x).toBeGreaterThan(72);
-      expect(card.x + card.w).toBeLessThan(STORY_WIDTH - 72);
-      expect(card.x + card.w / 2).toBeCloseTo(STORY_WIDTH / 2, 5);
-    }
+    expect(cards.length).toBeGreaterThan(0);
+    for (const card of cards) expect(card).toMatchObject({ x: 48, w: STORY_WIDTH - 96 });
+    // The header gave way first: the title is at its smallest before the cards shrink.
+    expect(textOp(layout, "ANA'S SCHEDULE")?.font).toContain(`${String(Math.round(92 * 0.6))}px`);
   });
 
   it("grows taller than 9:16 only once a long schedule can't fit at the minimum scale", () => {
@@ -158,19 +156,25 @@ describe("layoutStory", () => {
     // The Social Dance Central logo sits at the bottom of the taller image.
     const tall = layoutStory({ ...manyInput(30), images: { poweredBy: { width: 1920, height: 901 } } }, measure);
     const sdc = tall.ops.find((op) => op.kind === "image" && op.key === "poweredBy");
-    expect(sdc && sdc.kind === "image" ? sdc.y + sdc.h : 0).toBe(tall.height - STORY_SAFE_BOTTOM - 16 + 8);
+    expect(sdc && sdc.kind === "image" ? sdc.y + sdc.h : 0).toBe(tall.height - STORY_SAFE_BOTTOM - 16);
     const title = textOp(layout, "SESSION 0");
-    expect(title?.font).toContain(`${String(Math.round(38 * STORY_FIT_MIN_SCALE))}px`);
+    expect(title?.font).toContain(`${String(Math.round(46 * STORY_FIT_MIN_SCALE))}px`);
     // Nothing is drawn past the bottom edge.
     for (const op of layout.ops) expect(op.y).toBeLessThanOrEqual(layout.height);
   });
 
-  it("draws the Social Dance Central logo bottom right, as in the app's footer, instead of a Powered by line", () => {
+  it("credits Social Dance Central in a centred \"Powered by\" footer, in the site's language", () => {
     const layout = layoutStory({ ...input(["ws"]), images: { poweredBy: { width: 1920, height: 901 } } }, measure);
     const sdc = layout.ops.find((op) => op.kind === "image" && op.key === "poweredBy");
-    expect(sdc).toMatchObject({ h: 96, x: 1080 - 72 - Math.round(1920 * 96 / 901) });
-    expect(sdc && sdc.kind === "image" ? sdc.y + sdc.h : 0).toBe(STORY_MIN_HEIGHT - STORY_SAFE_BOTTOM - 16 + 8);
-    expect(layout.ops.some((op) => op.kind === "text" && op.text.startsWith("Powered by"))).toBe(false);
+    const label = layout.ops.find((op) => op.kind === "text" && op.text === "POWERED BY");
+    expect(sdc).toMatchObject({ h: 84, w: Math.round(1920 * 84 / 901) });
+    expect(sdc && sdc.kind === "image" ? sdc.y + sdc.h : 0).toBe(STORY_MIN_HEIGHT - STORY_SAFE_BOTTOM - 16);
+    // Label then logo, the pair centred on the page.
+    expect(label && sdc && sdc.kind === "image" ? (label.x + sdc.x + sdc.w) / 2 : 0).toBeCloseTo(STORY_WIDTH / 2, 0);
+    const es = layoutStory({ ...input(["ws"]), lang: "es", images: { poweredBy: { width: 1920, height: 901 } } }, measure);
+    expect(es.ops.some((op) => op.kind === "text" && op.text === "CON LA TECNOLOGÍA DE")).toBe(true);
+    // No logo loaded, no credit line on its own.
+    expect(layoutStory(input(["ws"]), measure).ops.some((op) => op.kind === "text" && op.text === "POWERED BY")).toBe(false);
   });
 
   it("puts the logo in place of the app name and the photo under a tint when they loaded", () => {
@@ -191,19 +195,6 @@ describe("layoutStory", () => {
     expect(layout.ops.find((op) => op.kind === "glow")).toMatchObject({ color: "#1faf7b" });
     const titleIndex = layout.ops.findIndex((op) => op.kind === "text" && op.text === "ANA'S SCHEDULE");
     expect(layout.ops[titleIndex + 1]).toMatchObject({ kind: "text", text: "THE PIROUFAE COLLECTIVE", fill: "#1faf7b" });
-  });
-});
-
-describe("scaleOps", () => {
-  it("shrinks positions, sizes and font sizes about the centre line, and is a no-op at 1", () => {
-    const ops: StoryOp[] = [
-      { kind: "rect", x: 100, y: 200, w: 880, h: 100, r: 28, fill: "#fff" },
-      { kind: "text", x: 540, y: 250, text: "Hi", font: "700 38px H", fill: "#000", align: "center" },
-    ];
-    expect(scaleOps(ops, 1, 540)).toBe(ops);
-    const [rect, text] = scaleOps(ops, 0.5, 540);
-    expect(rect).toMatchObject({ x: 320, y: 100, w: 440, h: 50, r: 14 });
-    expect(text).toMatchObject({ x: 540, y: 125, font: "700 19px H" });
   });
 });
 
