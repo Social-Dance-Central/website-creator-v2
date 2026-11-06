@@ -15,7 +15,7 @@ import {
   festivalDate,
   festivalMinutes,
   isValidTimeZone,
-  scheduleItemId,
+  scheduleItemIds,
   sessionPlaceOf,
   sessionStartInstant,
   zonedIsoDate,
@@ -224,11 +224,23 @@ describe("festivalDate (the festival 'today', ARCH-SCHED-1)", () => {
 });
 
 describe("shared schedule reading rules (ARCH-SCHED-4)", () => {
-  it("scheduleItemId: the stored id trimmed, else positional by list index", () => {
-    expect(scheduleItemId({ id: " abc " }, "session", 3)).toBe("abc");
-    expect(scheduleItemId({ id: "  " }, "session", 3)).toBe("session-3");
-    expect(scheduleItemId({}, "room", 0)).toBe("room-0");
-    expect(scheduleItemId({ id: 7 }, "day", 2)).toBe("day-2");
+  it("scheduleItemIds: the stored id trimmed, else positional by list index", () => {
+    expect(scheduleItemIds([{}, {}, {}, { id: " abc " }], "session")).toEqual(["session-0", "session-1", "session-2", "abc"]);
+    expect(scheduleItemIds([{}, {}, {}, { id: "  " }], "session")[3]).toBe("session-3");
+    expect(scheduleItemIds([{}], "room")).toEqual(["room-0"]);
+    expect(scheduleItemIds([{}, {}, { id: 7 }], "day")[2]).toBe("day-2");
+    // A non-record entry keeps its index (and gets no id).
+    expect(scheduleItemIds([null, {}], "day")).toEqual(["", "day-1"]);
+  });
+
+  it("scheduleItemIds never gives a positional id another item already uses (ARCH-SCHED-4)", () => {
+    expect(scheduleItemIds([{ id: "session-1" }, {}], "session")).toEqual(["session-1", "session-1-2"]);
+    // A later stored id is taken too, and a suffix that is itself stored is skipped.
+    expect(scheduleItemIds([{}, { id: "session-0" }, { id: "session-0-2" }], "session"))
+      .toEqual(["session-0-3", "session-0", "session-0-2"]);
+    const ids = scheduleItemIds([{ id: "room-2" }, { id: " room-1 " }, {}, {}], "room");
+    expect(ids).toEqual(["room-2", "room-1", "room-2-2", "room-3"]);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 
   it("sessionPlaceOf: location, else the room, else the all-rooms label", () => {

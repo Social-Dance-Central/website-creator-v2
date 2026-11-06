@@ -65,7 +65,8 @@ export default function TeamsSection({ schedule, showSessions }: TeamsSectionPro
               {team.logo ? (
                 <>
                   <h2 className="sr-only">{team.fullName}</h2>
-                  <img {...scheduleImage(team.logo, "teamLogo")} alt={team.fullName} className="mt-4 w-full max-w-[16rem]" />
+                  {/* The sr-only heading already names the team: the logo is decorative, so it is not read twice. */}
+                  <img {...scheduleImage(team.logo, "teamLogo")} alt="" className="mt-4 w-full max-w-[16rem]" />
                 </>
               ) : (
                 <h2

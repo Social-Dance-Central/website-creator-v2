@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-publish-scores.ts",
   "purpose": "Editor hook for Teams & scores → Publish scores: with a valid backend writes the festival project (organizer session) FIRST and the media-CDN copy (POST /api/v1/live-scores, 503 = no media storage, fine) only after the project accepted; else only the CDN copy. Out-of-bound teams / > 200 teams are refused first with a message naming the team. The toast names the destination.",
   "confidence": "verified",
-  "reviewed_hash": "1a6e8deccfb1",
+  "reviewed_hash": "ace838b56509",
   "symbols": {
     "usePublishScores": {
       "purpose": "Returns {state, publish(teams), destination backend|cdn, api, session, needsSignIn}; backend publishing calls organizer-api publishLiveScores and never the editor server.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-publish-scores.ts" language="ts" blast_radius="medium" current_hash="1a6e8deccfb1" review_status="verified">
+<file_context path="src/hooks/editor/use-publish-scores.ts" language="ts" blast_radius="medium" current_hash="ace838b56509" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] teamPoints (exported) — Team id → points for every team with an id (unset points count as 0). [docstring]
+- [fn] teamPoints (exported) — Team id → points for every team with an id, read exactly like the app reads them: the id trimmed and the points through the app's one reader (`teamPointsValue`: `"12"` → 12, unset → 0), so the live scores match what t… [docstring]
 - [fn] outOfBoundsTeam — Why the first team outside the live-score bounds cannot be published (translated, naming the team), or null when every team is inside them. [docstring]
 - [fn] errorMessage — The message of a thrown value (an Error's message, anything else stringified). [docstring]
 - [fn] postCdnCopy — POST the points to the editor's server, which writes the media-CDN copy. [docstring]
@@ -40,12 +40,16 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/hooks/editor/use-export.ts::getAuthHeader (calls, medium)
 - -> src/hooks/editor/use-festival-organizer.ts::useFestivalOrganizer (calls, medium)
+- -> src/lib/editor/organizer-errors.ts::organizerErrorMessage (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/lib/public/organizer-api.ts::isLiveScoreEntry (calls, medium)
+- -> src/lib/public/schedule.ts::teamPointsValue (calls, medium)
 - -> src/hooks/editor/use-export.ts (imports, medium)
 - -> src/hooks/editor/use-festival-organizer.ts (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
+- -> src/lib/editor/organizer-errors.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
+- -> src/lib/public/schedule.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -73,6 +77,8 @@
 - Backend destination without an organizer session: needsSignIn (the Teams group shows FestivalSignIn); publish() fails instead of falling back.
 - Sends the editor's live (possibly unsaved) points; it does not Save the page.
 - Bounds (ARCH-SCHED-7): more than LIVE_SCORE_TEAMS_MAX teams, or any team outside isLiveScoreEntry (organizer-api: id 1–80 chars, points finite and within ±1e9), fails the publish before either destination is written, with a translated message naming the team (its name, or "Team N"). Never drop such a team silently: publish_live_scores() deletes every team it is not given.
+- `teamPoints` / `outOfBoundsTeam` read like the app: trimmed team ids and `teamPointsValue` (numeric strings count), so live scores match the build (ARCH-SCHED-4/5).
+- A failed publish's toast/state text goes through `organizerErrorMessage` (src/lib/editor/organizer-errors.ts): festival-project errors are said in the editor's language, not the organizer API's English message (ARCH-SCHED-6).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

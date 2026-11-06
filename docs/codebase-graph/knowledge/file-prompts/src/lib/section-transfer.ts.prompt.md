@@ -6,7 +6,7 @@
   "path": "src/lib/section-transfer.ts",
   "purpose": "Serialize and parse section JSON for editor export/import, assigning fresh IDs and remapping anchor references for the v2-native payload format.",
   "confidence": "verified",
-  "reviewed_hash": "a94a0d5f55a1",
+  "reviewed_hash": "6570ff765332",
   "symbols": {
     "dedupeImportedSections": {
       "purpose": "Drop imported sections whose content already exists on the page (and within the batch).",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/section-transfer.ts" language="ts" blast_radius="medium" current_hash="a94a0d5f55a1" review_status="verified">
+<file_context path="src/lib/section-transfer.ts" language="ts" blast_radius="medium" current_hash="6570ff765332" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -74,7 +74,9 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/page-normalization.ts::positionalSectionItemIds (calls, medium)
 - -> src/schemas/section.ts::parseSection (calls, medium)
+- -> server/shared/page-normalization.ts (imports, medium)
 - -> src/schemas/section.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -108,6 +110,7 @@
 - `remapReferencesWithIdMap` and `finalizeSectionsWithIdMap` expose the old→new id map (the sections-only `remapReferences` wrapper was test-only and was deleted) so callers (e.g. the full-page importer) can remap id references that live outside section objects (CTA targets, scroll-to-section buttons).
 - Empty input to `parseSectionsFromJson` throws "No sections found"; empty input to `finalizeSections` returns `[]` (callers decide if empty is an error).
 - De-dup: `sectionContentKey` is a stable fingerprint over a section's content EXCLUDING `id`, `sort_order`, and reference fields (`hidden_parent_id`, `parent_section_id`) — those are regenerated on every import so they must not defeat matching. `dedupeImportedSections` uses it to drop imported sections already present on the page and collapse duplicates within the batch; the Sections-tab importer ADDS sections, so this guard is what stops a re-import of the same page from ballooning the list. (The full-page importer replaces, so it doesn't need this.)
+- `finalizeSectionsWithIdMap` (both importers) runs `positionalSectionItemIds` on every validated section's content: schedule items leave with the app's ids, because the import writes into a LIVE collab doc that is never re-hydrated (ARCH-SCHED-1). Deterministic, so `dedupeImportedSections` still recognises a re-import of the same file.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -124,6 +127,7 @@
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/panels/sections/__tests__/use-section-list-actions.test.tsx
 - src/lib/__tests__/section-transfer.test.ts
+- src/store/__tests__/schedule-import-ids.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Test file: `src/lib/__tests__/section-transfer.test.ts` — run with `npx vitest run src/lib/__tests__/section-transfer.test.ts`.

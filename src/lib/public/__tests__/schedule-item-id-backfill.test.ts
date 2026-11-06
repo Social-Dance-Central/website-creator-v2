@@ -1,9 +1,11 @@
 // @vitest-environment node
 /**
- * ARCH-SCHED-8: the editor's first load backfills ids on id-less list items. Schedule
+ * ARCH-SCHED-8: the first collab hydration (`normalizePageForYDoc`, run by the collab
+ * server when it activates a page's room) backfills ids on id-less list items. Schedule
  * lists must get the SAME positional id the published app and the reminder plan already
  * use (`session-3`, `day-0`, …), so a publish after that load keeps every visitor's
- * bookmark and reminder key, and every session's day/room reference.
+ * bookmark and reminder key, and every session's day/room reference. Imports into an
+ * already-live doc are covered by `src/store/__tests__/schedule-import-ids.test.ts`.
  */
 import { describe, expect, it } from "vitest";
 import { normalizePageForYDoc } from "@shared/page-normalization";
@@ -87,6 +89,44 @@ describe("schedule item id backfill on editor load (ARCH-SCHED-8)", () => {
     expect(ids(sectionContent(page, 1).entries)).toEqual(toSessionListItems(entries).map((e) => e.id));
     const [highlightId] = ids(sectionContent(page, 2).items);
     expect(highlightId).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it("stores padded ids and session references trimmed, as the app reads them (ARCH-SCHED-4)", () => {
+    const padded = {
+      days: [{ id: " fri ", label: "Friday", date: "2026-07-10" }],
+      rooms: [{ id: " r1 ", name: "Hall A" }],
+      teams: [{ id: " reds ", name: "Reds" }],
+      sessions: [{ id: " s1 ", dayId: " fri ", roomId: " r1 ", teamId: " reds ", title: "A", start: "18:00" }],
+    };
+    const app = toSchedule(padded as ScheduleContentInput, "en");
+    // The app resolves the padded references (it used to drop them: all rooms, no team).
+    expect(app.sessions[0]).toMatchObject({ id: "s1", dayId: "fri", roomId: "r1", teamId: "reds" });
+
+    const stored = sectionContent(normalizePageForYDoc(pageWith(padded)));
+    expect(ids(stored.days)).toEqual(["fri"]);
+    expect(ids(stored.rooms)).toEqual(["r1"]);
+    expect(stored.sessions).toEqual([expect.objectContaining({ id: "s1", dayId: "fri", roomId: "r1", teamId: "reds" })]);
+    expect(toSchedule(stored as ScheduleContentInput, "en")).toEqual(app);
+  });
+
+  it("never stores a duplicate id, so the Y.Doc keeps id-based list merging (ARCH-SCHED-4)", () => {
+    const clash = {
+      days: [{ label: "Friday", date: "2026-07-10" }],
+      sessions: [
+        { id: "session-1", dayId: "day-0", title: "Stored", start: "18:00" },
+        { dayId: "day-0", title: "Id-less", start: "19:00" },
+      ],
+    };
+    const published = pageWith(clash);
+    const stored = sectionContent(normalizePageForYDoc(published));
+    expect(ids(stored.sessions)).toEqual(["session-1", "session-1-2"]);
+    // The app and the reminder plan read the same two distinct ids from the id-less content.
+    expect(toSchedule(clash as ScheduleContentInput, "en").sessions.map((s) => s.id)).toEqual(["session-1", "session-1-2"]);
+    const keys = buildReminderPlan(published, { backendOk: true, pushKeyOk: true }).sessions.map((s) => s.key);
+    expect(keys).toEqual([`${SECTION}/session-1`, `${SECTION}/session-1-2`]);
+    // Unique ids → the list round-trips through the Y.Doc as an id-keyed list.
+    const reloaded = yDocToPage(pageToYDoc(normalizePageForYDoc(published)));
+    expect(ids(sectionContent(reloaded).sessions)).toEqual(["session-1", "session-1-2"]);
   });
 
   it("uses the same positional ids inside locale overrides", () => {

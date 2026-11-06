@@ -263,7 +263,12 @@ export default function ShareScheduleDialog({
           <ShareTeamPicker
             options={[
               { id: "", label: t("shareNoTeam", lang), color: undefined },
-              ...schedule.teams.map((t) => ({ id: t.id, label: t.name, color: teamColor(t) })),
+              // Every radio needs a name: the short name, else the full one, else "Team n".
+              ...schedule.teams.map((team, i) => ({
+                id: team.id,
+                label: team.name.trim() || team.fullName.trim() || tf("scheduleTeamN", lang, { n: i + 1 }),
+                color: teamColor(team),
+              })),
             ]}
             selectedId={team?.id ?? ""}
             onSelect={setTeamId}

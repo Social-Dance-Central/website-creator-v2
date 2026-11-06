@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/notifications/Announcements.tsx",
   "purpose": "Announcement composer of the Notifications tab as section bodies inside the Notifications group: Subscribers (count + prune), Compose (type, title, message, link; send now or schedule) and History (type, delivery counts, delete any announcement after a confirmation; a sent one leaves every phone's inbox on its next read).",
   "confidence": "verified",
-  "reviewed_hash": "23c0d23b615d",
+  "reviewed_hash": "3911c66b59ae",
   "symbols": {
     "assertSafeOrigin": {
       "purpose": "Re-checks the origin with parsePublishedAppUrl right before the access token is read; throws otherwise.",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "describeError": {
-      "purpose": "The one message for a failed organizer / app call: the error's own message, else a translated fallback (default 'Something went wrong.').",
+      "purpose": "The one message for a failed organizer / app call: organizerErrorMessage (festival-project errors in the editor's language, shared with Publish scores), else the error's own message, else a translated fallback.",
       "confidence": "verified"
     },
     "dispatchNow": {
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="23c0d23b615d" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="3911c66b59ae" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -82,7 +82,7 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 - [fn] assertSafeOrigin — Re-checks the origin with parsePublishedAppUrl right before the access token is read; throws otherwise. [verified]
 - [fn] useUnsetTargetMessage — Admin hint (set it in Admin → App backend) or, for non-admin organizers, 'ask an SDC admin' sentence when no published app address is set. [verified]
 - [fn] SendTargetNotice — Shows the unset-address sentence under Subscribers / Send now; nothing when the target is ready. [verified]
-- [fn] describeError (exported) — The one message for a failed organizer / app call: the error's own message, else a translated fallback (default 'Something went wrong.'). [verified]
+- [fn] describeError (exported) — The one message for a failed organizer / app call: organizerErrorMessage (festival-project errors in the editor's language, shared with Publish scores), else the error's own message, else a translated fallback. [verified]
 - [fn] useKindLabels — The composer's and history's name of each announcement type (the app shows its own, translated, labels). [docstring]
 - [fn] formatDate — A timestamp as a short date and time in the editor language (toasts and the history list). [docstring]
 - [fn] toLocalInput — Date → datetime-local value. [verified]
@@ -112,6 +112,7 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
+- -> src/lib/editor/organizer-errors.ts::organizerErrorMessage (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/lib/storage.ts::removeStorageItemsWithPrefix (calls, medium)
 - -> src/lib/utils.ts::pad2 (calls, medium)
@@ -126,6 +127,7 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
+- -> src/lib/editor/organizer-errors.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 - -> src/lib/storage.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
@@ -169,6 +171,7 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/panels/notifications/__tests__/Announcements.test.tsx
+- src/lib/editor/__tests__/organizer-errors.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

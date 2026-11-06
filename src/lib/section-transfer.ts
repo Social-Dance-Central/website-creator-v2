@@ -4,6 +4,7 @@
  */
 
 import { parseSection } from "@/schemas/section";
+import { positionalSectionItemIds } from "@shared/page-normalization";
 import type { Section } from "@/types";
 
 /** Loosely-typed raw section (pre-validation). Values come straight from JSON. */
@@ -190,6 +191,13 @@ export function finalizeSections(rawSections: RawSection[]): Section[] {
  * Like {@link finalizeSections} but also returns the old→new section id map,
  * for callers that need to remap id references outside the section objects
  * (page-level CTA targets, scroll-to-section buttons, etc.).
+ *
+ * Schedule lists (days, rooms, sessions, …) leave with the ids the published app
+ * reads (`positionalSectionItemIds`: the stored id trimmed, else `session-3`…). Both
+ * importers write straight into the LIVE collab doc, which is never re-hydrated, so
+ * an id-less session left without one would keep a positional id that shifts on the
+ * next delete or reorder and move visitors' bookmarks to other sessions (ARCH-SCHED-1).
+ * Deterministic, so re-importing the same file still de-duplicates.
  */
 export function finalizeSectionsWithIdMap(
   rawSections: RawSection[],
@@ -206,8 +214,9 @@ export function finalizeSectionsWithIdMap(
     // converter/native shapes don't carry it. Re-indexed by emission order.
     const raw: RawSection = { ...remapped[i], sort_order: i };
     try {
-      const section = parseSection(raw);
-      results.push(section as Section);
+      const section = parseSection(raw) as Section;
+      const content = positionalSectionItemIds(section.content as Record<string, unknown>);
+      results.push(content === section.content ? section : ({ ...section, content } as Section));
     } catch {
       const rawLabel = raw.label;
       const label =
