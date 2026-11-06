@@ -41,12 +41,16 @@ The named stacking order (z-index classes) of the public site floating UI: float
 - <- src/components/public/AppDialog.tsx (imports, medium)
 - <- src/components/public/AppInstallBanner.tsx (imports, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
+- <- src/components/public/CookieConsent.tsx (imports, medium)
 - <- src/components/public/FloatingCTA.tsx (imports, medium)
 - <- src/components/public/FloatingLanguageSwitcher.tsx (imports, medium)
 - <- src/components/public/notifications/AnnouncementInbox.tsx (imports, medium)
 - <- src/components/public/notifications/InAppBanners.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationBell.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ScheduleTutorial.tsx (imports, medium)
+- <- src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -70,7 +74,7 @@ The order is visible behaviour: banner (58) sits over the floating bell and acco
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/sections/schedule/__tests__/schedule-dialogs.z-layer.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

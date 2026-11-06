@@ -144,6 +144,7 @@
   {"id": "src/components/ui/tooltip.tsx::TooltipTrigger", "type": "function", "purpose": "trigger element (data-slot=tooltip-trigger)", "shared_globals": [], "language": "tsx", "parent": "src/components/ui/tooltip.tsx", "exported": false, "confidence": "verified"}
 ],
 "edges": [
+  {"source": "src/components/shared/__tests__/SafeHtml.test.tsx", "target": "src/components/public/AuthorScriptsContext.tsx", "relationship": "imports", "criticality": "low"},
   {"source": "src/components/shared/__tests__/SafeHtml.test.tsx", "target": "src/components/shared/SafeHtml.tsx", "relationship": "imports", "criticality": "low"},
   {"source": "src/components/shared/RichButtonLabel.tsx", "target": "src/components/shared/SafeHtml.tsx", "relationship": "imports", "criticality": "medium"},
   {"source": "src/components/shared/RichButtonLabel.tsx", "target": "src/lib/public/simple-markdown.ts", "relationship": "imports", "criticality": "medium"},
@@ -154,7 +155,10 @@
   {"source": "src/components/shared/RichTextContent.tsx", "target": "src/lib/public/rich-text.ts", "relationship": "imports", "criticality": "medium"},
   {"source": "src/components/shared/RichTextContent.tsx::RichTextContent", "target": "src/components/shared/SafeHtml.tsx::SafeHtml", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/shared/RichTextContent.tsx::RichTextContent", "target": "src/lib/public/rich-text.ts::richTextHtml", "relationship": "calls", "criticality": "medium"},
+  {"source": "src/components/shared/SafeHtml.tsx", "target": "src/components/public/AuthorScriptsContext.tsx", "relationship": "imports", "criticality": "medium"},
+  {"source": "src/components/shared/SafeHtml.tsx", "target": "src/components/public/AuthorScriptsContext.tsx", "relationship": "shares_data_with", "criticality": "medium"},
   {"source": "src/components/shared/SafeHtml.tsx", "target": "src/lib/sanitize.ts", "relationship": "imports", "criticality": "high"},
+  {"source": "src/components/shared/SafeHtml.tsx::SafeHtml", "target": "src/components/public/AuthorScriptsContext.tsx::useAuthorScriptsPolicy", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/shared/SafeHtml.tsx::SafeHtml", "target": "src/lib/sanitize.ts::sanitizeEmbed", "relationship": "calls", "criticality": "high"},
   {"source": "src/components/shared/SafeHtml.tsx::SafeHtml", "target": "src/lib/sanitize.ts::sanitizePermissive", "relationship": "calls", "criticality": "high"},
   {"source": "src/components/shared/SafeHtml.tsx::SafeHtml", "target": "src/lib/sanitize.ts::sanitizeStrict", "relationship": "calls", "criticality": "high"},

@@ -95,8 +95,35 @@ describe("NavigationHeader — personalisation props", () => {
     expect(css).toContain("[data-nav-links]");
     expect(css).toContain(":hover");
     // Must be !important, else each link's inline `style={{color}}` wins and the
-    // hover colour never shows.
-    expect(css).toContain("#ff0066 !important");
+    // hover colour never shows. The colour itself is a custom property on the nav.
+    expect(css).toContain("color:var(--nav-hover) !important");
+    expect(container.querySelector("nav")?.style.getPropertyValue("--nav-hover")).toBe("#ff0066");
+  });
+
+  // SEC-PUB-1: a stored hover colour must never reach CSS text, so it cannot close
+  // the rule and add global CSS on the editor origin or the exported site.
+  it("never puts the hover colour into the <style> text (CSS break-out payload)", () => {
+    const payload = "red}body{background:url(https://attacker.example/p.png)}a{color:red";
+    const { container } = wrap(
+      <NavigationHeader sections={SECTIONS} navLinkHoverColor={payload} />,
+    );
+    const css = container.querySelector("nav style")?.textContent ?? "";
+    expect(css).not.toContain("attacker.example");
+    expect(css).not.toContain("body{");
+    // Exactly one rule: the static scoped hover rule.
+    expect(css.split("{").length - 1).toBe(1);
+  });
+
+  it("buildNavbarProps drops the break-out payload (the page never reaches the navbar)", () => {
+    const payload = "red}body{background:url(https://attacker.example/p.png)}a{color:red";
+    const { container } = wrap(
+      <NavigationHeader
+        sections={SECTIONS}
+        {...buildNavbarProps({ color_nav_hover: payload } as Page)}
+      />,
+    );
+    expect(container.querySelector("nav style")).toBeNull();
+    expect(container.innerHTML).not.toContain("attacker.example");
   });
 
   it("injects no hover-colour style when none is set", () => {

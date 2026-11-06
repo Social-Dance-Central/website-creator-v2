@@ -12,6 +12,7 @@
  * (color_nav / color_nav_text) resolved via EffectiveColors and passed to
  * NavigationHeader as `backgroundColor` / `textColor` by the mount sites.
  */
+import { toCssColor } from "@shared/css-color";
 import type { Page } from "@/types";
 
 /** Resolved, render-ready navbar style props (all concrete — no enums/strings). */
@@ -79,6 +80,21 @@ function nonEmpty(v: string | undefined): string | undefined {
 }
 
 /**
+ * A navbar colour run through the ONE colour sanitiser (`toCssColor`): a safe
+ * hex / rgb() / hsl() / named colour (a bare HSL triplet is wrapped), or
+ * `undefined` (fall back to the default) for a blank or unsafe value. The hover
+ * colour reaches CSS text (NavigationHeader's scoped hover rule), so a value like
+ * `red}body{background:url(…)}` must never get through (SEC-PUB-1); the other nav
+ * colours go through it too, so every navbar colour is validated the same way.
+ */
+function navColor(v: string | undefined): string | undefined {
+  const t = nonEmpty(v);
+  if (!t) return undefined;
+  const safe = toCssColor(t, "");
+  return safe ? safe : undefined;
+}
+
+/**
  * Build the resolved navbar style props for a page. Accepts a nullable page (the
  * blog routes may not have one) and returns the pre-personalisation defaults in
  * that case.
@@ -97,16 +113,16 @@ export function buildNavbarProps(page: Page | null | undefined): NavbarStyleProp
     navLinkSize: page?.nav_link_size ?? 16,
     navLinkUppercase: page?.nav_link_uppercase === true,
     navLinkLetterSpacing: page?.nav_link_letter_spacing ?? 0,
-    navLinkHoverColor: nonEmpty(page?.color_nav_hover),
+    navLinkHoverColor: navColor(page?.color_nav_hover),
     navShowProgress: page?.nav_show_progress !== false,
-    navProgressColor: nonEmpty(page?.color_nav_progress),
+    navProgressColor: navColor(page?.color_nav_progress),
     navShowCta: page?.nav_show_cta === true,
     navCtaLabel: page?.nav_cta_label,
     navCtaTarget: page?.nav_cta_target,
     navCtaType: page?.nav_cta_type,
     navCtaStyle: page?.nav_cta_style === "outline" ? "outline" : "solid",
-    navCtaBgColor: nonEmpty(page?.color_nav_cta),
-    navCtaTextColor: nonEmpty(page?.color_nav_cta_text),
+    navCtaBgColor: navColor(page?.color_nav_cta),
+    navCtaTextColor: navColor(page?.color_nav_cta_text),
     navDropdownParentLink: page?.nav_dropdown_parent_link === true,
   };
 }

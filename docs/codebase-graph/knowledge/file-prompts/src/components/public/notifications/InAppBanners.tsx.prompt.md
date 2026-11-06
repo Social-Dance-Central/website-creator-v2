@@ -78,7 +78,7 @@ Pure view: AppNotifications feeds it useInAppReminders().visible and useAnnounce
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/sections/schedule/__tests__/schedule-dialogs.z-layer.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

@@ -9,6 +9,10 @@
  * API): the Share → "Add to Home Screen" steps. Never on desktop, inside the
  * installed app, in social in-app browsers (they cannot install), or in the
  * editor preview (PageChrome gates on isPreview). "Not now" hides it for 14 days.
+ * An accepted install (the Install dialog or the browser's `appinstalled`) is
+ * remembered in storage, so the card never comes back in that browser; the
+ * captured event is dropped from `window` once `prompt()` uses it (it works once),
+ * so a remount on the next page cannot re-offer it.
  * Decided after mount (hydration-safe). Export-safe.
  */
 import { useEffect, useState } from "react";
@@ -21,6 +25,8 @@ import { readStorageString, writeStorageString } from "@/lib/storage";
 import { setInstallBannerShowing } from "@/lib/public/install-banner-state";
 
 export const INSTALL_BANNER_DISMISSED_KEY = "app-install-banner-dismissed";
+/** Set (to the time) once the app was installed from this browser: no banner any more. */
+export const INSTALL_BANNER_INSTALLED_KEY = "app-install-banner-installed";
 const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
 /** iOS has no install event: show the steps once the visitor has settled in. */
 const IOS_DELAY_MS = 2500;
@@ -64,9 +70,17 @@ function isStandalone(): boolean {
 }
 
 function isSnoozed(): boolean {
+  if (readStorageString(INSTALL_BANNER_INSTALLED_KEY)) return true;
   // Unavailable storage reads as "never dismissed" (0), which is not snoozed.
   const at = Number(readStorageString(INSTALL_BANNER_DISMISSED_KEY) ?? "0");
   return Date.now() - at < SNOOZE_MS;
+}
+
+/** The app is installed: forget the (spent) prompt event and never offer the banner again. */
+function rememberInstalled(): void {
+  window.__sdcInstallPrompt = undefined;
+  // Storage unavailable: hidden for this page only.
+  writeStorageString(INSTALL_BANNER_INSTALLED_KEY, String(Date.now()));
 }
 
 interface AppInstallBannerProps {
@@ -92,7 +106,10 @@ export function AppInstallBanner({ appName, iconUrl = "/app-icons/icon-192.png" 
       setPromptEvent(event as BeforeInstallPromptEvent);
       setVisible(true);
     };
-    const onInstalled = () => { setVisible(false); };
+    const onInstalled = () => {
+      setVisible(false);
+      rememberInstalled();
+    };
     if (window.__sdcInstallPrompt) offer(window.__sdcInstallPrompt);
     window.addEventListener("beforeinstallprompt", offer);
     window.addEventListener("appinstalled", onInstalled);
@@ -120,11 +137,27 @@ export function AppInstallBanner({ appName, iconUrl = "/app-icons/icon-192.png" 
   };
   const install = async () => {
     if (!promptEvent) return;
-    await promptEvent.prompt();
-    const { outcome } = await promptEvent.userChoice;
+    // A prompt event works once: drop the copy index.html captured, so a remount
+    // (the next page) never re-offers a spent event.
+    window.__sdcInstallPrompt = undefined;
+    let outcome: "accepted" | "dismissed";
+    try {
+      await promptEvent.prompt();
+      ({ outcome } = await promptEvent.userChoice);
+    } catch {
+      // Already used or refused by the browser (InvalidStateError…): nothing left
+      // to offer on this page.
+      setPromptEvent(null);
+      setVisible(false);
+      return;
+    }
     setPromptEvent(null);
-    if (outcome === "accepted") setVisible(false);
-    else dismiss();
+    if (outcome === "accepted") {
+      setVisible(false);
+      rememberInstalled();
+    } else {
+      dismiss();
+    }
   };
 
   const [beforeShare = "", afterShare = ""] = t("installAppIos", lang).split("{share}");

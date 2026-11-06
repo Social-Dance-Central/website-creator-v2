@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ElementType } from "react";
 import { sanitizeStrict, sanitizePermissive, sanitizeEmbed } from "@/lib/sanitize";
+import { useAuthorScriptsPolicy } from "@/components/public/AuthorScriptsContext";
 
 interface SafeHtmlProps {
   html: string;
@@ -59,8 +60,13 @@ function EmbedShadow({
 }
 
 export function SafeHtml({ html, mode = "strict", className, style, as: Tag = "div" }: SafeHtmlProps) {
+  // Where author scripts are inert (the editor origin: live preview, /p/:slug, /:slug,
+  // /blog), author iframes are sandboxed too: no top-level navigation of the editor tab
+  // and no `allow=` permission prompts under the editor's name (SEC-PUB-2). The exported
+  // site (RUN_AUTHOR_SCRIPTS) keeps them as authored.
+  const sandboxIframes = !useAuthorScriptsPolicy().run;
   if (mode === "embed") {
-    const clean = sanitizeEmbed(html);
+    const clean = sanitizeEmbed(html, { sandboxIframes });
     // A <style> block is the only thing that can leak global CSS out to the page,
     // so isolate in a shadow root only when one is present. Otherwise render in
     // the light DOM, where page CSS (e.g. `prose`, `.html-block-content`) styles
@@ -74,6 +80,6 @@ export function SafeHtml({ html, mode = "strict", className, style, as: Tag = "d
     }
     return <Tag className={className} style={style} dangerouslySetInnerHTML={{ __html: clean }} />;
   }
-  const clean = mode === "strict" ? sanitizeStrict(html) : sanitizePermissive(html);
+  const clean = mode === "strict" ? sanitizeStrict(html) : sanitizePermissive(html, { sandboxIframes });
   return <Tag className={className} style={style} dangerouslySetInnerHTML={{ __html: clean }} />;
 }

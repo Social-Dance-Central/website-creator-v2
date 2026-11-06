@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleTutorial.tsx",
   "purpose": "First-visit 'Plan your schedule!' popup from the original app: bookmark / see only yours / share rows and a Got it! button; copy adapts to header vs inline controls.",
   "confidence": "heuristic",
-  "reviewed_hash": "fc2a518a6241",
+  "reviewed_hash": "414b6e90e5f4",
   "symbols": {
     "Row": {
       "purpose": "One tutorial row: round icon badge, bold title and a muted description.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleTutorial.tsx" language="tsx" blast_radius="medium" current_hash="fc2a518a6241" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleTutorial.tsx" language="tsx" blast_radius="medium" current_hash="414b6e90e5f4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -51,6 +51,7 @@
 - -> src/components/ui/dialog.tsx::DialogDescription (calls, medium)
 - -> src/components/ui/dialog.tsx::DialogTitle (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> src/components/public/app-layers.ts (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/social-icons.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
@@ -89,6 +90,7 @@
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/sections/schedule/__tests__/ScheduleSection.i18n.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleTutorial.test.tsx
+- src/components/public/sections/schedule/__tests__/schedule-dialogs.z-layer.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

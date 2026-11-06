@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ShareScheduleDialog.tsx",
   "purpose": "My schedule plugin dialog: visitor name and (when the schedule has teams, i.e. Teams & scores on) team picker, both remembered in localStorage; create the story image, then share via the Web Share API (Instagram → Story) or download; resized CDN backdrop, error detail shown, Download hidden in an installed iOS app (where it would trap the visitor).",
   "confidence": "verified",
-  "reviewed_hash": "9ba46eb10956",
+  "reviewed_hash": "74c7fa58ebf1",
   "symbols": {
     "describeError": {
       "purpose": "Short error detail (DOMException name + message) for the error line.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ShareScheduleDialog.tsx" language="tsx" blast_radius="medium" current_hash="9ba46eb10956" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ShareScheduleDialog.tsx" language="tsx" blast_radius="medium" current_hash="74c7fa58ebf1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -76,6 +76,7 @@
 - -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
+- -> src/components/public/app-layers.ts (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/dialog.tsx (imports, medium)
@@ -120,7 +121,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/sections/schedule/__tests__/schedule-dialogs.z-layer.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

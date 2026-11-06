@@ -41,9 +41,11 @@
 - <- server/worker/templates/scaffold.ts::generateIndexHtml (calls, medium)
 - <- server/worker/templates/scaffold.ts::profilePageConfig (calls, medium)
 - <- src/lib/colors.ts::toCSS (calls, medium)
+- <- src/lib/public/navbar-config.ts::navColor (calls, medium)
 - <- server/shared/app-identity.ts (imports, medium)
 - <- server/worker/templates/scaffold.ts (imports, medium)
 - <- src/lib/colors.ts (imports, medium)
+- <- src/lib/public/navbar-config.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

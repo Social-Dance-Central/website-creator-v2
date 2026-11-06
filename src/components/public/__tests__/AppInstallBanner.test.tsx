@@ -2,7 +2,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PublicLanguageProvider } from "../PublicLanguageContext";
-import { AppInstallBanner, INSTALL_BANNER_DISMISSED_KEY, installPlatform } from "../AppInstallBanner";
+import {
+  AppInstallBanner,
+  INSTALL_BANNER_DISMISSED_KEY,
+  INSTALL_BANNER_INSTALLED_KEY,
+  installPlatform,
+} from "../AppInstallBanner";
 
 const ANDROID = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36";
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
@@ -110,6 +115,64 @@ describe("AppInstallBanner", () => {
     ua = DESKTOP;
     render(<AppInstallBanner appName="BB 2026" />);
     act(() => { window.dispatchEvent(installEvent("dismissed")); });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  // APP-CONSIST-2: a prompt event works once. After an accepted install the next
+  // page (PageChrome remounts the banner on home <-> sub-page) must not re-offer it.
+  it("after an accepted install, a remount does not re-offer the spent event", async () => {
+    const user = userEvent.setup();
+    const event = installEvent("accepted");
+    window.__sdcInstallPrompt = event;
+    const first = render(<AppInstallBanner appName="BB 2026" />);
+    await user.click(screen.getByRole("button", { name: "Install" }));
+    expect(event.prompt).toHaveBeenCalledTimes(1);
+    expect(window.__sdcInstallPrompt).toBeUndefined();
+    expect(localStorage.getItem(INSTALL_BANNER_INSTALLED_KEY)).not.toBeNull();
+    first.unmount();
+
+    render(<AppInstallBanner appName="BB 2026" />);
+    // Even a fresh event (another tab, a later visit) gets no banner once installed.
+    act(() => { window.dispatchEvent(installEvent("dismissed")); });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Install" })).not.toBeInTheDocument();
+  });
+
+  it("a remount before Install is tapped still offers the captured event", () => {
+    window.__sdcInstallPrompt = installEvent("dismissed");
+    const first = render(<AppInstallBanner appName="BB 2026" />);
+    expect(screen.getByRole("button", { name: "Install" })).toBeInTheDocument();
+    first.unmount();
+    render(<AppInstallBanner appName="BB 2026" />);
+    expect(screen.getByRole("button", { name: "Install" })).toBeInTheDocument();
+  });
+
+  it("a prompt() that throws (already used) hides the card without an unhandled rejection", async () => {
+    const user = userEvent.setup();
+    const unhandled = vi.fn();
+    window.addEventListener("unhandledrejection", unhandled);
+    const event = installEvent("accepted");
+    event.prompt = vi.fn().mockRejectedValue(new DOMException("already used", "InvalidStateError"));
+    window.__sdcInstallPrompt = event;
+    render(<AppInstallBanner appName="BB 2026" />);
+    await user.click(screen.getByRole("button", { name: "Install" }));
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(window.__sdcInstallPrompt).toBeUndefined();
+    window.removeEventListener("unhandledrejection", unhandled);
+    expect(unhandled).not.toHaveBeenCalled();
+  });
+
+  it("the browser's appinstalled event is remembered too", () => {
+    const view = render(<AppInstallBanner appName="BB 2026" />);
+    act(() => { window.dispatchEvent(installEvent("dismissed")); });
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    act(() => { window.dispatchEvent(new Event("appinstalled")); });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(localStorage.getItem(INSTALL_BANNER_INSTALLED_KEY)).not.toBeNull();
+    view.unmount();
+    window.__sdcInstallPrompt = installEvent("dismissed");
+    render(<AppInstallBanner appName="BB 2026" />);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

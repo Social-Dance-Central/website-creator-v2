@@ -6,7 +6,7 @@
   "path": "src/components/public/PageChrome.tsx",
   "purpose": "Compose public-page providers, theme variables, navigation, one main landmark, footer, language controls and tracker-gated consent UI.",
   "confidence": "verified",
-  "reviewed_hash": "7868510d37ae",
+  "reviewed_hash": "cf1272aadaec",
   "symbols": {
     "PageChrome": {
       "purpose": "Render the shared public-page shell around host-owned content and CTA slots, preserving supplied navigation and language context.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="7868510d37ae" review_status="verified">
+<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="cf1272aadaec" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -31,6 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [class] OptionalChromeBoundary — The app chrome is optional. [docstring]
 - [fn] PageChrome (exported) — Render the shared public-page shell around host-owned content and CTA slots, preserving supplied navigation and language context. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -52,6 +53,7 @@
 - -> src/components/public/SiteBaseUrlContext.tsx (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/lazy-with-reload.ts::lazyWithReload (calls, medium)
+- -> src/lib/logger.ts (calls, medium)
 - -> src/lib/public/hero-visibility.ts::isHeroEffectivelyVisible (calls, medium)
 - -> src/lib/public/navbar-config.ts::buildNavbarProps (calls, medium)
 - -> src/lib/public/theme-vars.ts::buildThemeVars (calls, medium)
@@ -71,6 +73,7 @@
 - -> src/components/public/SiteBaseUrlContext.tsx (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/lazy-with-reload.ts (imports, medium)
+- -> src/lib/logger.ts (imports, medium)
 - -> src/lib/public/hero-visibility.ts (imports, medium)
 - -> src/lib/public/navbar-config.ts (imports, medium)
 - -> src/lib/public/theme-vars.ts (imports, medium)
@@ -103,6 +106,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - The themed root `<div>` carries `data-theme-root`: public portals (ScheduleSection's popup, the announcements inbox) mount inside it to inherit the theme variables/fonts. Keep the attribute on the element that holds `buildThemeVars`, and never give that element a transform/filter (it would break `position: fixed` portalled content).
 - Mounts AppInstallBanner when !isPreview && app mode && app.installBanner (App mode admin setting).
+- The lazy AppPluginChrome Suspense sits inside a local `OptionalChromeBoundary` (class in this file): if the chunk still fails after lazyWithReload's one reload, or the chrome throws, it renders nothing and logs through the export-safe `logger`, instead of the error reaching the exported app's top-level ErrorBoundary (which would blank the page). TEST-REGR-6.
 - Notifications: AppNotifications only when !isPreview; the preview draws just a still NotificationBell (PREVIEW_PUSH, no inbox) on the app home when the plugin is live.
 - Provides AppFooterSlotProvider (available = compact app footer on the app home) around the whole shell, so the footer slot also reaches the AppFooter PublicLanding renders inside main on the overlay home.
 - AppNotifications gets `reminders={app.reminders}` (bookmark sync + the in-app reminder fallback) and the language-resolved `page` (the reminder plan).

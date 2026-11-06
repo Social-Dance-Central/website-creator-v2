@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ContentPanel.tsx",
   "purpose": "Provide reusable hero-content, layout, and media field groups for the editor Content tab, with page updates and translation-aware text editing.",
   "confidence": "verified",
-  "reviewed_hash": "cb60adbe98eb",
+  "reviewed_hash": "aa9e3c4c980a",
   "symbols": {
     "HeroLayoutFields": {
       "purpose": "Render hero layout, height, visibility, date, and per-text color controls.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" blast_radius="medium" current_hash="cb60adbe98eb" review_status="verified">
+<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" blast_radius="medium" current_hash="aa9e3c4c980a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -6,7 +6,7 @@
   "path": "src/lib/sanitize.ts",
   "purpose": "Sanitize strict rich text and trusted-embed markup with explicit iframe URL scheme restrictions.",
   "confidence": "verified",
-  "reviewed_hash": "6176d5189b7d",
+  "reviewed_hash": "1013b4ecbd64",
   "symbols": {
     "ensureIframeHook": {
       "purpose": "Register the global one-time DOMPurify uponSanitizeElement hook that removes any iframe with an empty/relative src (iframes from any real host are allowed).",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/sanitize.ts" language="ts" blast_radius="high" current_hash="6176d5189b7d" review_status="verified">
+<file_context path="src/lib/sanitize.ts" language="ts" blast_radius="high" current_hash="1013b4ecbd64" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,6 +46,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] isAllowedIframeSrc — Accept an iframe src if it resolves to any real absolute host; reject only relative/empty/unparseable URLs. [verified]
 - [fn] ensureIframeHook — Register the global one-time DOMPurify uponSanitizeElement hook that removes any iframe with an empty/relative src (iframes from any real host are allowed). [verified]
+- [fn] withIframeSandbox — Run one synchronous sanitize call with (or without) the author-iframe sandbox. [docstring]
 - [fn] sanitizeStrict (exported) — Sanitize rich-text HTML to a fixed tag/attr whitelist with ALLOWED_URI_REGEXP limiting hrefs to http(s)/mailto — the XSS gate for markdown links. [verified]
 - [fn] sanitizePermissive (exported) — Sanitize with DOMPurify's html profile plus iframes from any host (empty/relative src dropped); forms/object/embed forbidden. [verified]
 - [fn] sanitizeEmbed (exported) — Sanitize like permissive but additionally keep <style> blocks (FORCE_BODY) and link target (new-tab links) for self-contained widget embeds; scripts/handlers still stripped; no rel is forced. [verified]
@@ -84,6 +85,7 @@ Keep DOMPurify strict/permissive/embed modes. Iframes may use arbitrary HTTP(S) 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Trusted Script/Shortcode execution remains an intentional editing-permission-controlled exception, not isolation. Styles and link `target` are only allowed in embed mode (owner-authored HTML/Script/Shortcode blocks); permissive still strips `target`, strict allows it for rich-text links.
+SEC-PUB-2: `sanitizePermissive` / `sanitizeEmbed` take `{ sandboxIframes }`. When set (SafeHtml sets it whenever the author-scripts policy is inert, i.e. everywhere but the exported site), an `afterSanitizeAttributes` hook gives every surviving iframe `sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation"` (never `allow-top-navigation*`) and removes `allow=`. The flag is a module variable set synchronously around one sanitize call (try/finally), so it never leaks into the next call.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

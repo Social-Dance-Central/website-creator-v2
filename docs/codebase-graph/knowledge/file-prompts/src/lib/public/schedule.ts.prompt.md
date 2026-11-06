@@ -206,6 +206,7 @@ No `exportLogo` any more (removed 2026-11-06 with the admin Instagram export): t
 - src/components/public/sections/schedule/__tests__/ScheduleSection.i18n.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleTutorial.test.tsx
+- src/components/public/sections/schedule/__tests__/schedule-dialogs.z-layer.test.tsx
 - src/hooks/public/__tests__/use-live-scores.test.ts
 - src/lib/editor/__tests__/schedule-editing.test.ts
 - src/lib/public/__tests__/reminder-plan.parity.test.ts

@@ -9,6 +9,7 @@
  */
 import { Bookmark, Eye } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { APP_Z } from "@/components/public/app-layers";
 import { Button } from "@/components/ui/button";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { t } from "@/lib/public/ui-strings";
@@ -46,6 +47,7 @@ export default function ScheduleTutorial({ open, onClose, container, inHeader }:
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
       <DialogContent
         container={container}
+        layerClassName={APP_Z.dialog}
         overlayClassName="bg-black/80 supports-backdrop-filter:backdrop-blur-none"
         className="w-[calc(100%-2rem)] max-w-sm gap-5 rounded-3xl border border-white/10 bg-card p-6 text-foreground sm:max-w-sm"
       >

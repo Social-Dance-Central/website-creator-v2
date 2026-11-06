@@ -524,7 +524,10 @@ describe("NotificationPopup", () => {
     vi.stubGlobal("fetch", fetchFn);
     window.history.replaceState(null, "", `/schedule?nid=${id}&day=fri`);
     renderPopup();
-    const dialog = await screen.findByRole("dialog", { name: "Announcement" });
+    // Named by its visible title (aria-labelledby on the h2); the X is "Close", like the other overlays.
+    const dialog = await screen.findByRole("dialog", { name: "Doors open" });
+    expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Not now" })).toBeNull();
     expect(dialog).toHaveTextContent("Doors open");
     expect(dialog).toHaveTextContent("Now");
     expect(window.location.search).toBe("?day=fri");

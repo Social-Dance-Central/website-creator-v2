@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react";
 import { SafeHtml } from "@/components/shared/SafeHtml";
+import { AuthorScriptsProvider, RUN_AUTHOR_SCRIPTS } from "@/components/public/AuthorScriptsContext";
 
 describe("SafeHtml", () => {
   it("isolates embed content with a <style> block in a shadow root", () => {
@@ -102,5 +103,34 @@ describe("SafeHtml", () => {
     const host = container.firstElementChild as HTMLElement;
     expect(host.shadowRoot).toBeNull();
     expect(host.innerHTML).toBe("<p>Hello</p>");
+  });
+
+  // SEC-PUB-2: author iframes follow the author-scripts policy.
+  describe("author iframes", () => {
+    const EMBED = '<iframe src="https://www.youtube.com/embed/abc" allow="camera; geolocation"></iframe>';
+    const SHADOW_EMBED = `<style>.v{width:100%}</style>${EMBED}`;
+
+    it("editor origin (no provider = inert): every iframe path is sandboxed and loses allow=", () => {
+      for (const [html, mode] of [[EMBED, "embed"], [SHADOW_EMBED, "embed"], [EMBED, "permissive"]] as const) {
+        const { container, unmount } = render(<SafeHtml html={html} mode={mode} />);
+        const host = container.firstElementChild as HTMLElement;
+        const iframe = (host.shadowRoot ?? host).querySelector("iframe");
+        expect(iframe?.getAttribute("sandbox")).toContain("allow-scripts");
+        expect(iframe?.getAttribute("sandbox")).not.toContain("allow-top-navigation");
+        expect(iframe?.hasAttribute("allow")).toBe(false);
+        unmount();
+      }
+    });
+
+    it("exported site (RUN_AUTHOR_SCRIPTS): iframes stay as authored", () => {
+      const { container } = render(
+        <AuthorScriptsProvider value={RUN_AUTHOR_SCRIPTS}>
+          <SafeHtml html={EMBED} mode="embed" />
+        </AuthorScriptsProvider>,
+      );
+      const iframe = container.querySelector("iframe");
+      expect(iframe?.hasAttribute("sandbox")).toBe(false);
+      expect(iframe?.getAttribute("allow")).toBe("camera; geolocation");
+    });
   });
 });

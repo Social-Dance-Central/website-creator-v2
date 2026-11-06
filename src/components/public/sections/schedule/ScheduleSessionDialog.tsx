@@ -8,6 +8,7 @@
  */
 import { Bookmark, Clock, MapPin } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { APP_Z } from "@/components/public/app-layers";
 import { Button } from "@/components/ui/button";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { cn } from "@/lib/utils";
@@ -73,6 +74,7 @@ export function SessionDialog({
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent
         container={container}
+        layerClassName={APP_Z.dialog}
         overlayClassName="bg-black/80 supports-backdrop-filter:backdrop-blur-none"
         className="w-[calc(100%-2rem)] max-w-md gap-0 overflow-hidden rounded-2xl border border-white/10 bg-card p-0 text-foreground sm:max-w-md"
       >

@@ -57,7 +57,6 @@ type BaseUiStringKey =
   | "notifyFailed"
   | "notifyInstallFirst"
   | "notifyGotIt"
-  | "notifyPopupLabel"
   | "notifyInboxTitle"
   | "notifyInboxUnread"
   | "notifyInboxNew"
@@ -625,16 +624,6 @@ export const BASE_UI_STRINGS: Record<BaseUiStringKey, LangTable> = {
     it: "Capito!",
     pt: "Entendi!",
     nl: "Begrepen!",
-  },
-  notifyPopupLabel: {
-    en: "Announcement",
-    es: "Aviso",
-    ca: "Avís",
-    fr: "Annonce",
-    de: "Ankündigung",
-    it: "Annuncio",
-    pt: "Aviso",
-    nl: "Aankondiging",
   },
 
   // The announcements inbox the bell opens (AnnouncementInbox.tsx), its push row, the

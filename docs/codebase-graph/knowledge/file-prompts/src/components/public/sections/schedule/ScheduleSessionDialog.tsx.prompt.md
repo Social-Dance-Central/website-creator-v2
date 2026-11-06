@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleSessionDialog.tsx",
   "purpose": "The Schedule section's session popup: artists' whole photos (or team emblem) over the category/team backdrop, eyebrow, title, artists, time, place, level badge, rich-text description and the add/remove my-schedule button; portalled into the page's themed root. Renders nothing without a session. Export-safe.",
   "confidence": "verified",
-  "reviewed_hash": "380269dd9bad",
+  "reviewed_hash": "afc626568ff0",
   "symbols": {
     "SessionDialog": {
       "purpose": "Session popup for one session; portals into the themed root so it inherits theme variables.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleSessionDialog.tsx" language="tsx" blast_radius="medium" current_hash="380269dd9bad" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleSessionDialog.tsx" language="tsx" blast_radius="medium" current_hash="afc626568ff0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,6 +53,7 @@
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/lib/public/ui-strings.ts::tf (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
+- -> src/components/public/app-layers.ts (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/sections/schedule/schedule-style.ts (imports, medium)
 - -> src/components/public/sections/schedule/ScheduleSessionCard.tsx (imports, medium)
@@ -93,7 +94,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/sections/schedule/__tests__/schedule-dialogs.z-layer.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

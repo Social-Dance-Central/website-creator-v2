@@ -33,7 +33,50 @@ function ensureIframeHook(): void {
       el.parentNode?.removeChild(el);
     }
   });
+  // SEC-PUB-2: while `sandboxActive` (set synchronously around one sanitize call by
+  // `withIframeSandbox`), every surviving author iframe gets the sandbox below and
+  // loses its `allow=` permission list. Attributes set here are not re-validated.
+  DOMPurify.addHook("afterSanitizeAttributes", (node) => {
+    if (!sandboxActive || node.nodeName.toLowerCase() !== "iframe") return;
+    node.setAttribute("sandbox", AUTHOR_IFRAME_SANDBOX);
+    node.removeAttribute("allow");
+  });
   iframeHookRegistered = true;
+}
+
+/**
+ * The sandbox author `<iframe>`s get where author scripts are inert (the editor origin:
+ * live preview, `/p/:slug`, `/:slug`, `/blog`). Embeds keep working (YouTube, Vimeo, maps,
+ * ticket widgets: scripts, their own origin's storage, forms, popups that open as normal
+ * tabs, fullscreen video), but the frame can never navigate the editor tab
+ * (no `allow-top-navigation*`), and the author's `allow=` list is dropped so a frame
+ * cannot ask for camera, microphone, location… under the editor's name. Exported sites
+ * (their own origin) keep the iframes exactly as authored.
+ */
+const AUTHOR_IFRAME_SANDBOX =
+  "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation";
+
+let sandboxActive = false;
+
+/** Run one synchronous sanitize call with (or without) the author-iframe sandbox. */
+function withIframeSandbox(sandbox: boolean, run: () => string): string {
+  const previous = sandboxActive;
+  sandboxActive = sandbox;
+  try {
+    return run();
+  } finally {
+    sandboxActive = previous;
+  }
+}
+
+/** Options for the iframe-keeping sanitizers. */
+interface IframeSanitizeOptions {
+  /**
+   * Sandbox every author iframe with {@link AUTHOR_IFRAME_SANDBOX} and drop its `allow=`.
+   * SafeHtml sets it whenever the author-scripts policy is inert (everywhere but the
+   * exported site).
+   */
+  sandboxIframes?: boolean;
 }
 
 export function sanitizeStrict(dirty: string): string {
@@ -44,16 +87,16 @@ export function sanitizeStrict(dirty: string): string {
   });
 }
 
-export function sanitizePermissive(dirty: string): string {
+export function sanitizePermissive(dirty: string, options: IframeSanitizeOptions = {}): string {
   ensureIframeHook();
-  return DOMPurify.sanitize(dirty, {
+  return withIframeSandbox(options.sandboxIframes === true, () => DOMPurify.sanitize(dirty, {
     USE_PROFILES: { html: true },
     ADD_TAGS: ["iframe"],
     ADD_ATTR: ["allow", "allowfullscreen", "frameborder", "loading", "referrerpolicy", "title"],
     // iframe is intentionally NOT forbidden here — it is allowed but host-restricted
     // by the uponSanitizeElement hook above. object/embed remain blocked entirely.
     FORBID_TAGS: ["form", "input", "textarea", "select", "button", "object", "embed"],
-  });
+  }));
 }
 
 /**
@@ -65,11 +108,11 @@ export function sanitizePermissive(dirty: string): string {
  * event handlers are still stripped; iframes from any host are allowed (only
  * empty/relative-src iframes are dropped, via the shared hook). Do NOT use this
  * for ordinary rich-text fields — a `<style>` there
- * would leak global CSS.
+ * would leak global CSS. `options.sandboxIframes`: see {@link IframeSanitizeOptions}.
  */
-export function sanitizeEmbed(dirty: string): string {
+export function sanitizeEmbed(dirty: string, options: IframeSanitizeOptions = {}): string {
   ensureIframeHook();
-  return DOMPurify.sanitize(dirty, {
+  return withIframeSandbox(options.sandboxIframes === true, () => DOMPurify.sanitize(dirty, {
     USE_PROFILES: { html: true },
     ADD_TAGS: ["iframe", "style"],
     // `target` lets owner-authored links open in a new tab (e.g. store buttons in
@@ -81,5 +124,5 @@ export function sanitizeEmbed(dirty: string): string {
     // Without FORCE_BODY a leading <style> is parsed into <head> and dropped by
     // the default body-only parse, so the snippet would lose its stylesheet.
     FORCE_BODY: true,
-  });
+  }));
 }

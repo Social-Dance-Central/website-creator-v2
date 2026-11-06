@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- src/components/public/AuthorScriptsContext.tsx
 - src/components/shared/SafeHtml.tsx
 <!-- AUTO:END covers -->
 </covers>
