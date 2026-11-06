@@ -58,6 +58,10 @@ vi.mock("../panels/DesignPanel", () => ({
   DesignPanel: () => <div data-testid="design-panel" />,
 }));
 
+vi.mock("../panels/notifications/NotificationsPanel", () => ({
+  NotificationsPanel: () => <div data-testid="notifications-panel" />,
+}));
+
 vi.mock("../panels/SEOPanel", () => ({
   SEOPanel: () => <div data-testid="seo-panel" />,
 }));
@@ -125,6 +129,14 @@ describe("EditorSidebar", () => {
       renderSidebar(makePage({ app_mode: true }));
       const names = screen.getAllByRole("tab").map((tab) => tab.textContent);
       expect(names.indexOf("Notifications")).toBe(names.indexOf("Schedule") + 1);
+    });
+
+    it("shows a loading pulse, not \"No page loaded\", while the Notifications panel loads", async () => {
+      useUIStore.setState({ activeTab: "notifications" });
+      renderSidebar(makePage({ app_mode: true }));
+      expect(screen.getByRole("status", { name: "Loading…" })).toBeInTheDocument();
+      expect(screen.queryByText("No page loaded")).not.toBeInTheDocument();
+      expect(await screen.findByTestId("notifications-panel")).toBeInTheDocument();
     });
 
     it("falls back to Personalise when app mode is off but Notifications was persisted", () => {
