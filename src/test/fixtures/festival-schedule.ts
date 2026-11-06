@@ -2,8 +2,7 @@
  * @file festival-schedule.ts
  * @description A rich, Bachata Beyond-like Schedule section `content` (raw, as stored)
  * for the schedule golden/characterization tests: the app grid (`ScheduleSection`
- * through `SectionRenderer`) and the admin's poster (`schedule-poster`) are both
- * snapshotted from it, so a refactor of the shared schedule model can prove it
+ * through `SectionRenderer`) is snapshotted from it, so a refactor of the shared schedule model can prove it
  * changed nothing visible. Covers: a ≤30-min stagger, overlapping staggered rows
  * chained into a block (per-room continuity), a synchronized slot that overlaps the
  * block before it, a midnight-crossing night (00:30 sorts after 22:00), a session
@@ -47,7 +46,6 @@ export const FESTIVAL_SCHEDULE_CONTENT: Record<string, unknown> = {
     { id: "a-lisa", name: "Lisa", aliases: "Lisa M", photo: "https://cdn.test/lisa.png" },
   ],
   all_rooms_label: "Main Hall",
-  export_logo: "https://cdn.test/export-logo.png",
   sessions: [
     // Friday: Bachata Beyond — rooms staggered by 30 min, slots 15 min apart, then a clean break.
     { id: "boost", dayId: "fri", title: "Boost your Bachata", artists: "Aaron", start: "18:00", end: "19:00", roomId: "r2", categoryId: "ws", levelId: "open", track: "Partnerwork" },

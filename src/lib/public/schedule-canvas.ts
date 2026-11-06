@@ -1,8 +1,7 @@
 /**
  * @file schedule-canvas.ts
- * @description The Canvas 2D primitives shared by every schedule image: the
- * visitor's story (`schedule-share-image.ts`) and the admin's per-day Instagram
- * posters (`lib/editor/schedule-poster.ts`). A layout turns content into absolute
+ * @description The Canvas 2D primitives of the visitor's My schedule story image
+ * (`schedule-share-image.ts`). A layout turns content into absolute
  * draw ops with an injected text measurer (testable without a canvas); this module
  * owns what is common after that — the op types, text wrapping, reading the page
  * theme from its themed root, loading CORS-safe images, loading the web fonts a
@@ -377,7 +376,7 @@ export async function loadLayoutFonts(doc: Document, ops: readonly CanvasOp[], t
 }
 
 /**
- * Paint an already laid-out poster/story to a PNG on a fresh canvas in `doc`. The
+ * Paint an already laid-out story to a PNG on a fresh canvas in `doc`. The
  * fonts the layout names must be loaded BEFORE the layout was measured (see
  * {@link renderLayoutToPng}, {@link loadLayoutFonts}); this only paints.
  */

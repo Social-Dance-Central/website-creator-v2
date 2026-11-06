@@ -372,7 +372,7 @@ describe("SectionRenderer — festival sections", () => {
 });
 
 describe("SectionRenderer — schedule share image", () => {
-  it("draws the schedule's export logo (not the page logo) on a visitor's share image", async () => {
+  it("draws the main page logo on a visitor's share image, even when the schedule has a stale export_logo", async () => {
     const user = userEvent.setup();
     localStorage.setItem("schedule-tutorial-seen", "1");
     localStorage.setItem(scheduleBookmarksKey("sched"), JSON.stringify(["styling"]));
@@ -395,7 +395,7 @@ describe("SectionRenderer — schedule share image", () => {
     expect(renderStoryImage).toHaveBeenLastCalledWith(
       expect.anything(),
       expect.anything(),
-      expect.objectContaining({ logo: "https://cdn.test/export-logo.png" }),
+      expect.objectContaining({ logo: "https://cdn.test/page-logo.png" }),
     );
     localStorage.clear();
   });

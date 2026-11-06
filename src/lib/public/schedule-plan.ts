@@ -1,10 +1,9 @@
 /**
  * @file schedule-plan.ts
- * @description The presentation plan of one schedule day, shared by the app's room
- * grid (`ScheduleSection`) and the admin's Instagram poster (`schedule-poster`): the
- * day's blocks → rows → cells with every layout decision both draw, in MINUTES —
- * the app turns them into CSS (2px/min), the poster into canvas pixels (3px/min at
- * full scale). Neither renderer re-derives a rule:
+ * @description The presentation plan of one schedule day for the app's room grid
+ * (`ScheduleSection`): the day's blocks → rows → cells with every layout decision
+ * the grid draws, in MINUTES — the grid turns them into CSS (2px/min) and never
+ * re-derives a rule:
  *  - rows (same start, or a start ≤30 min into a still-running row) chained into
  *    blocks, each block on its shared room columns (`schedule.ts` grouping rules);
  *  - per cell: its start offset and its end gap (capped at 60 min), its slot in
@@ -13,17 +12,13 @@
  *  - per row: how far it rises into the row above, whether it is chained (the
  *    renderers then add their fixed start-label gap above every card) and whether
  *    it is misaligned (its cards print their own time);
- *  - per block: the time on top (or the poster's per-start timeline), and the
+ *  - per block: the time on top, and the
  *    track header texts where a track block starts (and again where the
  *    labels or the columns change from the block before).
  *
- * The renderers follow one rule for the two things they used to differ on: the
- * track headers are read from ANY row of a track block (a renderer that does not
- * want them, e.g. a poster layout with `trackHeaders.enabled: false`, just ignores
- * `tracks`), and a category without a colour is drawn in the site's PRIMARY colour
- * (`primaryColour`: the app passes `var(--primary)`, the poster the resolved
- * colour). The poster's "rows" grid (one row per start, cells fixed to their
- * room's column, never misaligned) is `grid: "rows"`.
+ * The track headers are read from ANY row of a track block, and a category without
+ * a colour is drawn in the site's PRIMARY colour (`primaryColour`: the app passes
+ * `var(--primary)`).
  *
  * Pure (no DOM); imports only `./schedule` → export-safe (`src/lib/public`).
  */
@@ -51,15 +46,6 @@ import {
 } from "./schedule";
 
 export interface ScheduleDayPlanOptions {
-  /**
-   * "blocks" (default): staggered rows chained into continuous blocks. "rows": one
-   * row per start time, each a block of its own laid out on room columns
-   * `1..max(minColumns, right-most room)` (or the full width for an all-rooms
-   * session), with no offsets or end gaps.
-   */
-  grid?: "blocks" | "rows";
-  /** "rows" grid: at least this many room columns (default 1). */
-  minColumns?: number;
   /** The visitor's Level/Category filter (the app's filter row). */
   filters?: ScheduleFilters;
   /** A category's colour; default its own `color`. Undefined → `primaryColour`. */
@@ -74,9 +60,9 @@ export interface PlannedCell {
   column: number;
   /** Index of its slot in the block's `columns`. */
   slot: number;
-  /** Minutes the card starts below its row's start (0 in the "rows" grid). */
+  /** Minutes the card starts below its row's start. */
   offsetMinutes: number;
-  /** Minutes the card stops above its row's latest end, capped at 60 (0 in the "rows" grid). */
+  /** Minutes the card stops above its row's latest end, capped at 60. */
   endGapMinutes: number;
   /** The card's own start, shown just above it: set on every card that does not start with its block. */
   startLabel?: string;
@@ -124,9 +110,8 @@ export interface ScheduleDayPlan {
 }
 
 /**
- * The one place rule of both renderers (app card, poster meta line): a session's own
- * `location` is always worth printing; its room only where the day has several room
- * columns, and never for an all-rooms session (its card spans every column already).
+ * The one place rule of the app card: a session's own `location` is always
+ * worth printing; its room only where the day has several room columns, and never for an all-rooms session (its card spans every column already).
  */
 export function showPlace(session: Pick<PublicScheduleSession, "roomId" | "location">, dayColumns: number): boolean {
   return Boolean(session.location) || (session.roomId !== ALL_ROOMS && dayColumns > 1);
@@ -156,26 +141,15 @@ function sameList<T>(a: readonly T[], b: readonly T[]): boolean {
 /** Lay out one day (see the file header). Pure. */
 export function planScheduleDay(schedule: PublicSchedule, dayId: string, options: ScheduleDayPlanOptions): ScheduleDayPlan {
   const { rooms } = schedule;
-  const rowsGrid = options.grid === "rows";
   const sessions = filterSessions(sessionsForDay(schedule.sessions, dayId), options.filters ?? {});
-  const grouped = rowsGrid
-    ? groupRows(sessions, rooms).map((row) => [row])
-    : groupBlocks(groupRows(sessions, rooms, { staggerMinutes: ROW_STAGGER_MAX_MINUTES }));
+  const grouped = groupBlocks(groupRows(sessions, rooms, { staggerMinutes: ROW_STAGGER_MAX_MINUTES }));
   const categoryById = new Map(schedule.categories.map((c) => [c.id, c]));
   const dayColumns = columnCount(sessions, rooms);
   /** The previous block's track header bar (undefined after a block without tracks). */
   let shown: { columns: number[]; tracks: (string | undefined)[] } | undefined;
   const blocks = grouped.map((block, b): PlannedBlock => {
     const first = block[0];
-    let columns: number[];
-    if (rowsGrid) {
-      const items = first?.items ?? [];
-      columns = items.some((item) => item.roomId === ALL_ROOMS)
-        ? [0]
-        : Array.from({ length: Math.max(options.minColumns ?? 1, columnCount(items, rooms)) }, (_, i) => i + 1);
-    } else {
-      columns = blockColumns(block, rooms);
-    }
+    const columns = blockColumns(block, rooms);
     const rows = block.map((row, r): PlannedRow => {
       const prev = block[r - 1];
       const cells = rowItemsByRoom(row, rooms).map((session): PlannedCell => {
@@ -185,8 +159,8 @@ export function planScheduleDay(schedule: PublicSchedule, dayId: string, options
           session,
           column,
           slot: Math.max(0, columns.indexOf(column)),
-          offsetMinutes: rowsGrid ? 0 : rowOffsetMinutes(row, session),
-          endGapMinutes: rowsGrid ? 0 : shownEndGapMinutes(row, session),
+          offsetMinutes: rowOffsetMinutes(row, session),
+          endGapMinutes: shownEndGapMinutes(row, session),
           startLabel: session.start && session.start !== first?.start ? session.start : undefined,
           colour: categoryColour(category, options),
           showPlace: showPlace(session, dayColumns),

@@ -67,6 +67,8 @@ export default function HeroBlockSection({
     hero_blur: undefined,
     hero_overlay_opacity: undefined,
     show_media_card: false,
+    // The home-page-only hero logo stays on the home page hero: an in-page hero band shows the main logo.
+    hero_logo: undefined,
     // Disabled: the divider would fade to the page background, not the section's.
     // Use the section's own divider controls (SectionWrapper) instead.
     hero_shadow_enabled: false,

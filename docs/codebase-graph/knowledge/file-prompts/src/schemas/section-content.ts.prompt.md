@@ -6,7 +6,7 @@
   "path": "src/schemas/section-content.ts",
   "purpose": "Define per-section-type Zod content schemas and export the sectionContentSchemaMap registry keyed by all SectionTypeValue values.",
   "confidence": "verified",
-  "reviewed_hash": "6ba2bcf2fc5a",
+  "reviewed_hash": "bf9c877fb9a9",
   "symbols": {
     "aboutContentSchema": {
       "purpose": "Zod schema for 'about' section: optional text, title, alignment.",
@@ -111,12 +111,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/section-content.ts" language="ts" blast_radius="medium" current_hash="6ba2bcf2fc5a" review_status="verified">
+<file_context path="src/schemas/section-content.ts" language="ts" blast_radius="medium" current_hash="bf9c877fb9a9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-scheduleContentSchema: `export_logo` (optional URL, editor-only like `export_background`) — the Instagram export images' logo, falling back to the page logo.
-scheduleContentSchema: `export_layout` (optional record, editor-only) — the festival's Instagram export layout JSON, see src/lib/editor/poster-layout.ts.
+scheduleContentSchema: the admin Instagram export's `export_background` / `export_layout` / `export_logo` keys were dropped from the schema on 2026-11-06 (the main page logo shows everywhere) (the schema is `.loose()`, so stored values pass through untouched).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

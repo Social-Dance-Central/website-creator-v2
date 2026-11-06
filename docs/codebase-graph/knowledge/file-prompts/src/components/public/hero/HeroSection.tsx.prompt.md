@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroSection.tsx",
   "purpose": "Orchestrates the full hero section by resolving colors, CTAs, and visibility flags, then dispatching to the correct layout component based on page.hero_layout.",
   "confidence": "verified",
-  "reviewed_hash": "c1cc0134c167",
+  "reviewed_hash": "48554b32d4d9",
   "symbols": {
     "getHeightClass": {
       "purpose": "Maps hero_height string to a Tailwind min-h class; falls back to min-h-screen.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" blast_radius="medium" current_hash="c1cc0134c167" review_status="verified">
+<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" blast_radius="medium" current_hash="48554b32d4d9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -63,6 +63,7 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 - -> src/lib/public/cta-link.ts::ctaResolutionSections (calls, medium)
 - -> src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
 - -> src/lib/public/hero-visibility.ts::heroHasContentBelowLogo (calls, medium)
+- -> src/lib/public/hero-visibility.ts::heroLogoOf (calls, medium)
 - -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
 - -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
 - -> src/lib/public/image-cdn.ts::imgVariantRecoveryRef (calls, medium)
@@ -83,8 +84,7 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 - -> src/hooks/public/use-public-styles.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
-- -> src/lib/public/hero-visibility.ts (imports, medium)
-- …and 3 more — query the graph parts for the full list
+- …and 4 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -114,6 +114,7 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 - `show_hero_buttons` page flag gates all CTAs at once: when false the `heroButtons` array is empty. The hero supports up to 4 CTAs (main, secondary, cta3, cta4), assembled into the `heroButtons` array and passed to HeroCTAButtons / HeroTextContent; each anchor is resolved by a `useCtaAnchorProps` hook that always runs (labels are gated by the flag, not the hooks).
 - `heroLayout` defaults to "centered" when `page.hero_layout` is absent. Unknown layout values fall through to `return null` (default switch case).
 - Pre-built nodes (backgroundNode, heroLogoNode, mediaNode, infoNode/infoNodeCentered, ctaNode/ctaNodeCentered, textContentNodeLeft/Right, shadowNode, scrollNode) are constructed before the switch so each layout receives the same resolved data without duplicating logic.
+- `heroLogoNode` draws `heroLogoOf(page)` (home-page-only `hero_logo`, else the main `logo`); everything else on the site (navbar, app header, share image, SEO) uses the main `logo`.
 - `heroLogoNode` only keeps its `mb-8` when something renders below the logo (`heroHasContentBelowLogo`), so a logo-only hero ends at the logo — the app overlay home relies on this to sit the scoreboard right under it.
 - `minimalBackgroundNode` is a plain gradient div (not HeroBackground) — the minimal layout intentionally skips the media/image background system and uses only colors.
 - `topPaddingClassName` (default "pt-16") is threaded to every layout as `topPadClass`; only the app-mode overlay home overrides it (PublicLanding passes "pt-6" so the home fits one phone screen).

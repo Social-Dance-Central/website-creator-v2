@@ -16,7 +16,7 @@
  */
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, CalendarPlus, Clock, DoorOpen, Eye, GraduationCap, Images, Palette, Settings2, Shield, UserRound } from "lucide-react";
+import { CalendarDays, CalendarPlus, Clock, DoorOpen, Eye, GraduationCap, Palette, Settings2, Shield, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/editor/shared/PanelSection";
 import { PanelList } from "@/components/editor/shared/PanelList";
@@ -31,7 +31,6 @@ import { useUIStore } from "@/store/ui-store";
 import type { EditorStoreApi } from "@/store";
 import type { Page, Section } from "@/types";
 import { SessionDetail } from "./SessionDetail";
-import { InstagramExport } from "./InstagramExport";
 import { SessionsGroupBody } from "./ScheduleSessionsGroup";
 import { CategoriesGroupBody, DaysGroupBody, LevelsGroupBody, RoomsGroupBody } from "./ScheduleStructureGroups";
 import { TeamsGroupBody } from "./ScheduleTeamsGroup";
@@ -115,11 +114,6 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
     storeApi.getState().updateSectionContent(section.id, patch);
   };
 
-  const exportBackground = typeof raw.export_background === "string" ? raw.export_background : "";
-  const exportLogo = typeof raw.export_logo === "string" ? raw.export_logo : "";
-  const exportLayout = typeof raw.export_layout === "object" && raw.export_layout !== null && !Array.isArray(raw.export_layout)
-    ? (raw.export_layout as Record<string, unknown>)
-    : undefined;
   const editingSession = content.sessions.find((s) => s.id === editingSessionId);
   if (editingSession) {
     return (
@@ -242,27 +236,6 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
             .join(" · ") || t("Plain")}
         >
           <DisplayGroupBody schedule={schedule} raw={raw} mySchedule={app.mySchedule} update={update} />
-        </PanelGroup>
-
-        <PanelGroup id="instagram-export"
-          title={t("Instagram export")}
-          icon={Images}
-          summary={exportBackground ? t("Custom background") : t("Theme background")}
-        >
-          <InstagramExport
-            pageId={page.id}
-            pageSlug={page.slug ?? ""}
-            schedule={schedule}
-            background={exportBackground}
-            onBackgroundChange={(url) => { update({ export_background: url }); }}
-            exportLogo={exportLogo}
-            onLogoChange={(url) => { update({ export_logo: url }); }}
-            exportLayout={exportLayout}
-            onLayoutChange={(layout) => { update({ export_layout: layout }); }}
-            appName={app.name}
-            logo={exportLogo || page.logo}
-            language={page.default_language}
-          />
         </PanelGroup>
       </PanelList>
     </div>

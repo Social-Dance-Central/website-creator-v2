@@ -46,7 +46,6 @@
 - <- src/components/editor/panels/FootbarEditor.tsx::FootbarEditor (calls, medium)
 - <- src/components/editor/panels/NavbarEditor.tsx::NavbarEditor (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx::Compose (calls, medium)
-- <- src/components/editor/panels/schedule/InstagramExport.tsx::InstagramExport (calls, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
 - <- src/components/editor/panels/schedule/ScheduleSessionsGroup.tsx::SessionsGroupBody (calls, medium)
 - <- src/components/editor/panels/settings/app-settings-groups.tsx::buildAppSettingsGroups (calls, medium)
@@ -68,7 +67,6 @@
 - <- src/components/editor/panels/FootbarEditor.tsx (imports, medium)
 - <- src/components/editor/panels/NavbarEditor.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
-- <- src/components/editor/panels/schedule/InstagramExport.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/ScheduleSessionsGroup.tsx (imports, medium)
 - <- src/components/editor/panels/settings/app-settings-groups.tsx (imports, medium)
@@ -82,7 +80,9 @@
 - <- src/components/editor/section-editors/ScriptEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/SessionListEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/ShortcodeEditor.tsx (imports, medium)
-- …and 4 more — query the graph parts for the full list
+- <- src/components/editor/section-editors/TicketTailorEditor.tsx (imports, medium)
+- <- src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
+- …and 2 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

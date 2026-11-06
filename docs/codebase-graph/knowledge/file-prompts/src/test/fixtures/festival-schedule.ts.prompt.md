@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/test/fixtures/festival-schedule.ts",
-  "purpose": "Rich Bachata Beyond-like raw Schedule section content shared by the schedule golden tests (app grid DOM + poster ops) and schedule-plan tests.",
+  "purpose": "Rich Bachata Beyond-like raw Schedule section content shared by the schedule golden test (app grid DOM) and schedule-plan tests.",
   "confidence": "heuristic",
-  "reviewed_hash": "78e4b0cb992c",
+  "reviewed_hash": "da6fb35e4780",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/test/fixtures/festival-schedule.ts" language="ts" blast_radius="low" current_hash="78e4b0cb992c" review_status="verified">
+<file_context path="src/test/fixtures/festival-schedule.ts" language="ts" blast_radius="low" current_hash="da6fb35e4780" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,7 +48,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Test-only data. Changing it changes both golden snapshots (SectionRenderer.schedule-golden, schedule-poster.golden) — regenerate them deliberately and review the diff.
+Test-only data. Changing it changes the golden snapshot (SectionRenderer.schedule-golden) — regenerate it deliberately and review the diff.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -60,9 +60,6 @@ Test-only data. Changing it changes both golden snapshots (SectionRenderer.sched
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/sections/__tests__/SectionRenderer.schedule-golden.test.tsx
-- src/lib/editor/__tests__/schedule-poster.golden.test.ts
-- src/lib/editor/__tests__/schedule-poster.measure-count.test.ts
-- src/lib/editor/__tests__/schedule-poster.render.test.ts
 - src/lib/public/__tests__/reminder-plan.parity.test.ts
 - src/lib/public/__tests__/schedule-plan.test.ts
 <!-- AUTO:END test-files -->

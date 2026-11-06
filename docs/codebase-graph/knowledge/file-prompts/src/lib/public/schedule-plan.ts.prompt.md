@@ -4,20 +4,20 @@
 ```json
 {
   "path": "src/lib/public/schedule-plan.ts",
-  "purpose": "Pure, minutes-based presentation plan of one schedule day (blocks → rows → cells with offsets, capped end gaps, rises, chained/misaligned flags, start labels, track headers, colours) consumed by BOTH the app grid (ScheduleSection) and the admin poster (schedule-poster).",
+  "purpose": "Pure, minutes-based presentation plan of one schedule day (blocks → rows → cells with offsets, capped end gaps, rises, chained/misaligned flags, start labels, track headers, colours) consumed by the app grid (ScheduleSection).",
   "confidence": "heuristic",
-  "reviewed_hash": "f41dd0748eb8",
+  "reviewed_hash": "aa26bd6641a2",
   "symbols": {
     "categoryColour": {
       "purpose": "A category's colour (resolver or its own colour), else the renderer's fallback colour; shared by the plan and the app's legend/dialog.",
       "confidence": "verified"
     },
     "planScheduleDay": {
-      "purpose": "Lay out one day: filter + group rows (stagger ≤30 min) into blocks (or one row per start in the poster's \"rows\" grid) and compute every per-block/row/cell flag both renderers draw.",
+      "purpose": "Lay out one day: filter + group rows (stagger ≤30 min) into blocks and compute every per-block/row/cell flag the grid draws.",
       "confidence": "verified"
     },
     "trackHeaders": {
-      "purpose": "Track header text per block column, read from any row of the block (app and poster alike).",
+      "purpose": "Track header text per block column, read from any row of the block.",
       "confidence": "verified"
     }
   },
@@ -27,21 +27,21 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-plan.ts" language="ts" blast_radius="high" current_hash="f41dd0748eb8" review_status="verified">
+<file_context path="src/lib/public/schedule-plan.ts" language="ts" blast_radius="medium" current_hash="aa26bd6641a2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Audit Wave 1 PR 1.3 (ARCH-SCHED-4/6): the ~30 lines of presentation rules the app grid and the poster used to duplicate (misaligned/own-time predicate, end-gap cap, start-label gap, track headers, fallback colour) live here once. Units are MINUTES; the app converts at 2px/min into CSS paddings/margins, the poster at 3px/min × scale into canvas pixels.
+Audit Wave 1 PR 1.3 (ARCH-SCHED-4/6): the presentation rules (misaligned/own-time predicate, end-gap cap, start-label gap, track headers, fallback colour) live here once. Units are MINUTES; the app converts at 2px/min into CSS paddings/margins. The admin Instagram poster that also consumed the plan (and its `grid: "rows"` mode) was removed on 2026-11-06.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] showPlace (exported) — The one place rule of both renderers (app card, poster meta line): a session's own `location` is always worth printing; its room only where the day has several room columns, and never for an all-rooms session (its car… [docstring]
+- [fn] showPlace (exported) — The one place rule of the app card: a session's own `location` is always worth printing; its room only where the day has several room columns, and never for an all-rooms session (its card spans every column already). [docstring]
 - [fn] categoryColour (exported) — A category's colour (resolver or its own colour), else the renderer's fallback colour; shared by the plan and the app's legend/dialog. [verified]
-- [fn] trackHeaders — Track header text per block column, read from any row of the block (app and poster alike). [verified]
+- [fn] trackHeaders — Track header text per block column, read from any row of the block. [verified]
 - [fn] sameList — Same length and the same value at every index. [docstring]
-- [fn] planScheduleDay (exported) — Lay out one day: filter + group rows (stagger ≤30 min) into blocks (or one row per start in the poster's "rows" grid) and compute every per-block/row/cell flag both renderers draw. [verified]
+- [fn] planScheduleDay (exported) — Lay out one day: filter + group rows (stagger ≤30 min) into blocks and compute every per-block/row/cell flag the grid draws. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -69,12 +69,9 @@ Audit Wave 1 PR 1.3 (ARCH-SCHED-4/6): the ~30 lines of presentation rules the ap
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/sections/schedule/schedule-style.ts::categoryColor (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection (calls, medium)
-- <- src/lib/editor/schedule-poster/model.ts::dayItems (calls, medium)
 - <- src/components/public/sections/schedule/schedule-style.ts (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleDayGrid.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleSection.tsx (imports, medium)
-- <- src/lib/editor/schedule-poster/layout.ts (imports, medium)
-- <- src/lib/editor/schedule-poster/model.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -86,18 +83,17 @@ Audit Wave 1 PR 1.3 (ARCH-SCHED-4/6): the ~30 lines of presentation rules the ap
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Cells are in ROOM order (`rowItemsByRoom`) — the poster paints in that order; `slot` = index into the block's `columns` (max(0, indexOf)).
+- Cells are in ROOM order (`rowItemsByRoom`); `slot` = index into the block's `columns` (max(0, indexOf)).
 - `key`s use the AUTHORED order (first row item) so the app's React keys are unchanged; `time` = `blockTime` over authored-order rows.
-- One rule for both renderers (2026-11-01, owner): track headers are read from ANY row of a track block (a renderer that does not want them ignores `tracks`; a poster layout may set `trackHeaders.enabled: false`), and a category without a colour is the site's PRIMARY (`primaryColour`: app `var(--primary)`, poster the resolved `theme.primary`).
-- `tracks` is set where a track block starts AND wherever the header bar would read differently from the previous block's (other labels, or the same labels over other columns — `sameList` on both); a block without tracks resets it. Before the 2026-11-02 re-audit only the no-tracks→tracks edge drew headers, so [Bachata, Kizomba] → [Competition, Zouk, Salsa] showed stale headers in app and poster.
-- `grid: "rows"` (poster layout): no stagger, each row its own block, columns 1..max(minColumns, right-most room) or [0] for all-rooms, offsets/end gaps forced to 0 → never misaligned.
+- (2026-11-01, owner): track headers are read from ANY row of a track block, and a category without a colour is the site's PRIMARY (`primaryColour`: app `var(--primary)`).
+- `tracks` is set where a track block starts AND wherever the header bar would read differently from the previous block's (other labels, or the same labels over other columns — `sameList` on both); a block without tracks resets it. Before the 2026-11-02 re-audit only the no-tracks→tracks edge drew headers, so [Bachata, Kizomba] → [Competition, Zouk, Salsa] showed stale headers.
 - `misaligned` = block has >1 row OR any cell offset/end gap > 0; `chained` = row index > 0 (renderers add their fixed start-label/row gap above every card of it).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Both renderers are golden-tested from the same fixture (SectionRenderer.schedule-golden DOM snapshot, schedule-poster.golden op snapshot): any change here shows up in both — update the snapshots only for an intended visual change.
+- Golden-tested via the app grid (SectionRenderer.schedule-golden DOM snapshot): update the snapshot only for an intended visual change.
 - Export-safe module (src/lib/public, auto-collected into exported sites): import only `./schedule`.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
@@ -107,7 +103,7 @@ Audit Wave 1 PR 1.3 (ARCH-SCHED-4/6): the ~30 lines of presentation rules the ap
 - src/lib/public/__tests__/schedule-plan.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-schedule-plan.test.ts covers the ARCH-SCHED-21 domain cases (end ≤ start, same time label in different rooms, 5 rooms, end past the 06:00 rollover), the option divergences and the rows grid; the two golden tests prove app/poster equivalence.
+schedule-plan.test.ts covers the ARCH-SCHED-21 domain cases (end ≤ start, same time label in different rooms, 5 rooms, end past the 06:00 rollover), the option divergences; the SectionRenderer golden test pins the rendered grid.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

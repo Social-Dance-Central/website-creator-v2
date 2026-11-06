@@ -1,7 +1,7 @@
 /**
  * @file ScheduleDayGrid.tsx
  * @description The Schedule section's day grid: the planned blocks of the selected
- * day (from `planScheduleDay`, shared with the poster) as sections of rows of
+ * day (from `planScheduleDay`) as sections of rows of
  * session cards — optional track headers, one time on top of each block, staggered
  * offsets / end gaps / chained-row rise as transparent paddings, per-card start
  * labels — plus the day's empty state. Export-safe.

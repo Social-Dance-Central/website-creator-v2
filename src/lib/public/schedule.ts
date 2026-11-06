@@ -121,8 +121,6 @@ export interface PublicSchedule {
   /** Competition logo under the app-home scoreboard (Teams & scores). */
   competitionLogo?: string;
   competitionLogoAlt?: string;
-  /** Logo for the visitor's share image (and the admin's Instagram export) instead of the page logo. */
-  exportLogo?: string;
   /** The festival's IANA time zone (`app_timezone`): "today" is its date there; unset → the visitor's date. */
   timeZone?: string;
 }
@@ -141,10 +139,6 @@ export interface ScheduleContentInput {
   enable_bookmarks?: boolean;
   competition_logo?: string;
   competition_logo_alt?: string;
-  /** Editor-only: background photo of the admin's per-day Instagram export (not rendered publicly). */
-  export_background?: string;
-  /** Logo drawn on the share image and the Instagram export instead of the page logo. */
-  export_logo?: string;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -271,7 +265,6 @@ export function toSchedule(content: ScheduleContentInput, language?: string): Pu
     enableBookmarks: content.enable_bookmarks !== false,
     competitionLogo: nonEmpty(content.competition_logo),
     competitionLogoAlt: nonEmpty(content.competition_logo_alt),
-    exportLogo: nonEmpty(content.export_logo),
   };
 }
 
@@ -541,7 +534,7 @@ export function blockColumns(block: readonly ScheduleRow[], rooms: readonly Publ
  * that, in every room, the two cards sit exactly their break apart: the rows'
  * time overlap, limited so no room's next card touches its previous card. The
  * renderers add a fixed gap above every card of a chained row (the app grid: its
- * start-label height; the poster: its row gap), so back-to-back cards (no break)
+ * start-label height), so back-to-back cards (no break)
  * still sit that gap apart and the label never needs extra room here.
  */
 export function rowRiseMinutes(prev: ScheduleRow, next: ScheduleRow, rooms: readonly PublicScheduleRoom[]): number {
