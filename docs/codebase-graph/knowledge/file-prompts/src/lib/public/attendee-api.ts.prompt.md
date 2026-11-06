@@ -6,7 +6,7 @@
   "path": "src/lib/public/attendee-api.ts",
   "purpose": "Published app's attendee client for the festival app backend: one session per browser and project (anonymous by default, or an attendee account handed over via replaceSession), identity-change listeners, push-subscription calls, bookmark sync, session-less reads of published announcements (inbox list and one by id) with their type, and the page-wide sharedAttendeeApi.",
   "confidence": "verified",
-  "reviewed_hash": "ce9887c324ea",
+  "reviewed_hash": "0ea2b8927099",
   "symbols": {
     "applicationServerKey": {
       "purpose": "base64url VAPID public key → ArrayBuffer-backed bytes for PushManager.subscribe.",
@@ -43,12 +43,13 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="high" current_hash="ce9887c324ea" review_status="verified">
+<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="high" current_hash="0ea2b8927099" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 listPublishedAnnouncements (the inbox, newest 50) and fetchPublishedAnnouncement (the popup's ?nid) read with the anon key and NO session: RLS serves anon only announcements whose publish_at has come (project clock), so the inbox works without push permission. Both select kind and fall back once (remembered per page load) to the schema-9 columns on 42703. Rows without id/title/valid publish_at are dropped; links other than https or a same-site path (no //, /\, control chars) become null.
 Accounts plugin (2026-11-05): `replaceSession` swaps the identity every call uses; `onSessionChange(next, previous)` fires on a user-id change (sign-in, sign-out, new anonymous user); `request` is an authed call for the account client; `isAnonymousSession` reads the JWT is_anonymous claim; `sharedAttendeeApi(backend)` is the ONE client per project on the page (AppNotifications + AppAccount).
+Wave 7 (2026-11-06, SEC-APP-3/-4, ARCH-SCHED-1/-3): cross-tab coherence — `adoptStored()` re-reads the stored session before every use and inside every renewal and adopts a value another tab wrote (compared against `lastRaw`, what this client last wrote/read, so a failed write is never "another tab"); a `storage` listener (deps.storageEvents, default window) adopts at once; sign-in + refresh run in `singleFlight(underLock(...))` with navigator.locks (deps.locks; waits ≤ SESSION_LOCK_WAIT_MS then runs unlocked). `epoch` bumps on every identity change; `pin()` returns bookmark calls bound to the current identity that throw SessionChangedError (never sign in anonymously) once it changed — `anonymous` there is false only for a token whose is_anonymous claim is false. `registerPushSubscription` resolves with the user id it registered AS and refuses keys over PUSH_P256DH_MAX/PUSH_AUTH_MAX (schema-12 CHECK).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -56,6 +57,8 @@ Accounts plugin (2026-11-05): `replaceSession` swaps the identity every call use
 <!-- AUTO:BEGIN owns -->
 - [fn] attendeeSessionKey (exported) — localStorage key, one per festival project host. [verified]
 - [class] AttendeeApiError (exported) — Error with the HTTP status of the failing call (0 = no connection). [verified]
+- [class] SessionChangedError (exported) — A call made for a pinned identity (`pin()`) after the device moved on to another one; nothing was sent. [docstring]
+- [fn] bookmarkCalls — The bookmark calls (schema 7), made through `request`: the current attendee, or a pinned one. [docstring]
 - [fn] isAllowedPushEndpoint (exported) — True only for an https endpoint of a browser push service (FCM, Mozilla autopush, Apple, Windows WNS), ≤1024 chars. [verified]
 - [fn] safeAnnouncementUrl — A link the app may open: an https URL or a path of the app (never `//host`, `/\host` or control characters). [docstring]
 - [fn] toPublishedAnnouncement — One announcement row as the app shows it, or null when it is not one. [docstring]
@@ -63,8 +66,10 @@ Accounts plugin (2026-11-05): `replaceSession` swaps the identity every call use
 - [fn] listPublishedAnnouncements (exported) — The inbox: the newest {@link INBOX_LIMIT} PUBLISHED announcements, newest first (`publish_at` desc, then id). [docstring]
 - [fn] fetchPublishedAnnouncement (exported) — One published announcement by uuid with the anon key and no session (RLS serves anon only publish_at <= now()); null for a malformed id, unknown/scheduled id or any failure. [verified]
 - [fn] isAnonymousSession (exported) — Whether a session is an anonymous attendee (the `is_anonymous` claim GoTrue signs into the access token); false for an attendee account, and for a token that cannot be read. [docstring]
+- [fn] anonymousClaim — The access token's `is_anonymous` claim; undefined when there is no session or the token cannot be read. [docstring]
 - [fn] sessionFrom — Parse a GoTrue session payload into AttendeeSession (null when incomplete). [verified]
 - [fn] createAttendeeApi (exported) — Attendee client: ensureSession (anonymous sign-up/refresh) + register/remove push subscription. [verified]
+- [fn] defaultLocks — `navigator.locks` where the browser has it (Safari ≥ 15.4, every current Chromium and Firefox). [docstring]
 - [fn] sharedAttendeeApi (exported) — The ONE attendee client of this page for `backend`: the notifications, the account screen and the bookmark sync must share it, because each keeps the session in memory and a sign-in must reach all. [docstring]
 - [fn] applicationServerKey (exported) — base64url VAPID public key → ArrayBuffer-backed bytes for PushManager.subscribe. [verified]
 <!-- AUTO:END owns -->
@@ -86,6 +91,7 @@ Accounts plugin (2026-11-05): `replaceSession` swaps the identity every call use
 - -> src/lib/public/timeout-signal.ts (calls, medium)
 - -> src/lib/public/timeout-signal.ts::timeoutSignal (calls, medium)
 - -> src/lib/storage.ts::browserStorage (calls, medium)
+- -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> server/shared/announcement-kinds.ts (imports, medium)
 - -> server/shared/session-reminders.ts (imports, medium)
 - -> server/shared/uuid.ts (imports, medium)
@@ -105,6 +111,7 @@ Accounts plugin (2026-11-05): `replaceSession` swaps the identity every call use
 - <- src/hooks/public/use-push-notifications.ts::usePushNotifications (calls, medium)
 - <- src/lib/public/attendee-account.ts::attendeeAccountKey (calls, medium)
 - <- src/lib/public/attendee-account.ts::createAccountApi (calls, medium)
+- <- src/lib/public/attendee-account.ts::pendingSignInKey (calls, medium)
 - <- src/lib/public/attendee-account.ts::sharedAccountApi (calls, medium)
 - <- src/components/public/account/AppAccount.tsx (imports, medium)
 - <- src/components/public/notifications/AnnouncementInbox.tsx (imports, medium)
@@ -153,7 +160,9 @@ Accounts plugin (2026-11-05): `replaceSession` swaps the identity every call use
 - src/lib/public/__tests__/announcement-inbox.test.ts
 - src/lib/public/__tests__/attendee-account.test.ts
 - src/lib/public/__tests__/attendee-api.auth.test.ts
+- src/lib/public/__tests__/attendee-api.cross-tab.test.ts
 - src/lib/public/__tests__/attendee-api.test.ts
+- src/lib/public/__tests__/bookmark-sync.identity.test.ts
 - src/lib/public/__tests__/push-endpoint.parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

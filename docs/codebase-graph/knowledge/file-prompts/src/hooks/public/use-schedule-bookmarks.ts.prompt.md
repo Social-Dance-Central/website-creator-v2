@@ -6,10 +6,10 @@
   "path": "src/hooks/public/use-schedule-bookmarks.ts",
   "purpose": "\"My schedule\" bookmarks for the public Schedule section: a per-section set of session ids persisted in the visitor's localStorage.",
   "confidence": "heuristic",
-  "reviewed_hash": "f13a066a7706",
+  "reviewed_hash": "d4495582ed86",
   "symbols": {
-    "readBookmarks": {
-      "purpose": "Read and validate the stored id list; any storage/parse failure yields an empty set.",
+    "readStoredBookmarks": {
+      "purpose": "Read and validate the stored id list; null when storage is unusable (the in-memory set stands), an empty set on a parse failure.",
       "confidence": "verified"
     },
     "scheduleBookmarksKey": {
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "useScheduleBookmarks": {
-      "purpose": "Bookmark set + toggle for a schedule section; loads after mount, writes through to localStorage.",
+      "purpose": "Bookmark set + toggle for a schedule section; loads after mount, re-reads on BOOKMARKS_REPLACED_EVENT and other tabs' storage events, toggles read-modify-write against localStorage.",
       "confidence": "verified"
     }
   },
@@ -27,26 +27,27 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-schedule-bookmarks.ts" language="ts" blast_radius="medium" current_hash="f13a066a7706" review_status="verified">
+<file_context path="src/hooks/public/use-schedule-bookmarks.ts" language="ts" blast_radius="medium" current_hash="d4495582ed86" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Visitor-side only; nothing is sent to a server. Export-safe (src/hooks/public).
+Cross-tab (ARCH-SCHED-2, 2026-11-06): a toggle reads storage first and flips only that id (outside the state updater, which StrictMode may run twice), so a stale in-memory set never overwrites another tab's toggle, a merge result or a sign-out clear (which an account merge would treat as removals on every device). A `storage` event for its key (or a clear, key null) re-reads.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] scheduleBookmarksKey (exported) — localStorage key for one schedule section's bookmarks. [verified]
-- [fn] readBookmarks — Read and validate the stored id list; any storage/parse failure yields an empty set. [verified]
-- [fn] useScheduleBookmarks (exported) — Bookmark set + toggle for a schedule section; loads after mount, writes through to localStorage. [verified]
+- [fn] readStoredBookmarks — Read and validate the stored id list; null when storage is unusable (the in-memory set stands), an empty set on a parse failure. [verified]
+- [fn] useScheduleBookmarks (exported) — Bookmark set + toggle for a schedule section; loads after mount, re-reads on BOOKMARKS_REPLACED_EVENT and other tabs' storage events, toggles read-modify-write against localStorage. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/public/bookmark-sync.ts::notifyBookmarksChanged (calls, medium)
-- -> src/lib/storage.ts::readStorageString (calls, medium)
+- -> src/lib/storage.ts::readStorageResult (calls, medium)
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
 - -> src/lib/public/bookmark-sync.ts (imports, medium)
 - -> src/lib/storage.ts (imports, medium)
@@ -90,6 +91,7 @@ Visitor-side only; nothing is sent to a server. Export-safe (src/hooks/public).
 - src/components/public/sections/schedule/__tests__/ScheduleSection.i18n.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.test.tsx
 - src/hooks/public/__tests__/use-bookmark-sync.test.tsx
+- src/hooks/public/__tests__/use-schedule-bookmarks.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Covered through src/components/public/sections/__tests__/ScheduleSection.test.tsx (popup bookmark + my-schedule filter) and ssg-hydration.test.tsx.

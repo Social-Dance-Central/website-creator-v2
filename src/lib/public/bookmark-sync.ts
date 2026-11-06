@@ -81,6 +81,9 @@ export interface BookmarkSyncApi {
  * Make the project's bookmarks equal `local`. Removes first, so a full project
  * (the per-attendee cap) has room for the additions. Throws on any failed call;
  * the caller retries on the next change, the next app start or when back online.
+ * Run it on calls pinned to the anonymous attendee (`AttendeeApi.pin()`): an account
+ * signing in mid-mirror then makes the next call throw instead of deleting the
+ * account's other-device bookmarks (SEC-APP-5 / ARCH-SCHED-3).
  */
 export async function reconcileBookmarks(api: BookmarkSyncApi, local: readonly string[]): Promise<{ added: number; removed: number }> {
   const want = new Set(local.filter((k) => BOOKMARK_KEY_RE.test(k)).slice(0, BOOKMARK_SYNC_MAX));
@@ -197,20 +200,32 @@ export interface AccountBookmarkSyncApi extends BookmarkSyncApi {
 /**
  * One account sync (see the file header): read the project's rows, merge them with this device's
  * bookmarks against the baseline, write both sides, remember the result as the new baseline. Skipped
- * (null) when the session is no longer `userId`'s (signed out meanwhile). Throws on a failed call;
- * the caller retries on the next change, start, return to the app or reconnect.
+ * (null) as soon as the session is no longer `userId`'s (signed out or switched meanwhile): the
+ * identity is checked again after EVERY await, so a sign-out mid-merge never writes the account's
+ * bookmarks back into the storage it just cleared, nor re-creates its baseline (ARCH-SCHED-1). Run it
+ * on calls pinned to the account (`AttendeeApi.pin()`), which throw instead of acting for the next
+ * identity. Throws on a failed call; the caller retries on the next change, start, return to the app
+ * or reconnect.
  */
 export async function mergeBookmarks(
   api: AccountBookmarkSyncApi,
   storage: SyncStorage | null,
   userId: string,
 ): Promise<{ added: number; removed: number; changedLocal: boolean } | null> {
+  const stillSignedIn = () => api.session?.userId === userId;
+  if (!stillSignedIn()) return null;
   const remote = await api.listBookmarks();
-  if (api.session?.userId !== userId) return null;
+  if (!stillSignedIn()) return null;
   const local = collectLocalBookmarkKeys(storage);
   const plan = planBookmarkMerge(local, remote, loadBookmarkBaseline(storage, userId));
-  if (plan.remove.length > 0) await api.removeBookmarks(plan.remove);
-  if (plan.add.length > 0) await api.addBookmarks(plan.add);
+  if (plan.remove.length > 0) {
+    await api.removeBookmarks(plan.remove);
+    if (!stillSignedIn()) return null;
+  }
+  if (plan.add.length > 0) {
+    await api.addBookmarks(plan.add);
+    if (!stillSignedIn()) return null;
+  }
   const merged = new Set(plan.result);
   const localSet = new Set(local);
   const changedLocal = applyLocalBookmarkChanges(

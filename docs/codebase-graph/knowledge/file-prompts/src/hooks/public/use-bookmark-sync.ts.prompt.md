@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-bookmark-sync.ts",
   "purpose": "Keeps the festival project's bookmarks in step with the device while needed: anonymous mirror while reminders are live, attendee-account merge while signed in (also on return to the foreground); clears only an anonymous device's copy on disable.",
   "confidence": "docstring",
-  "reviewed_hash": "51d0a6c43221",
+  "reviewed_hash": "155cfd55174b",
   "symbols": {
     "useBookmarkSync": {
       "purpose": "Runs reconcileBookmarks when `active` turns on and after bookmark-change/storage/online events; clears the remote copy on an active→inactive switch.",
@@ -19,12 +19,13 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-bookmark-sync.ts" language="ts" blast_radius="medium" current_hash="51d0a6c43221" review_status="verified">
+<file_context path="src/hooks/public/use-bookmark-sync.ts" language="ts" blast_radius="medium" current_hash="155cfd55174b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Mounted by AppNotifications with the SAME attendee client as usePushNotifications (one anonymous session, one refresh path). `active` = resolveAppConfig().reminders && push.registered.
 `account` (user id of a signed-in attendee account) switches to mergeBookmarks; AppNotifications passes active = (reminders && registered) || signed in; AppAccount runs it itself when Notifications is off.
+Each run pins the identity (`api.pin()`): the mirror runs only for a non-account session (after ensureSession), the merge only when the pinned user is `account`; an identity change mid-run makes the next call throw (caught, retried later). The inactive-clear also goes through a pinned anonymous session.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -36,7 +37,6 @@ Mounted by AppNotifications with the SAME attendee client as usePushNotification
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/public/bookmark-sync.ts (calls, medium)
 - -> src/lib/public/bookmark-sync.ts::collectLocalBookmarkKeys (calls, medium)
 - -> src/lib/public/bookmark-sync.ts::mergeBookmarks (calls, medium)
 - -> src/lib/public/bookmark-sync.ts::reconcileBookmarks (calls, medium)

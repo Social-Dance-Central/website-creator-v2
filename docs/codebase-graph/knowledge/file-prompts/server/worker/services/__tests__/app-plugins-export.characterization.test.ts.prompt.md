@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/app-backend.ts
 - server/worker/services/webapp-generator.ts
 - server/worker/templates/scaffold.ts
 <!-- AUTO:END covers -->

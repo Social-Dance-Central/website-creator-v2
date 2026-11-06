@@ -3,15 +3,49 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useBookmarkSync } from "../use-bookmark-sync";
 import { useScheduleBookmarks } from "../use-schedule-bookmarks";
 
-function fakeApi(remote: string[] = []) {
+interface Identity { userId: string; anonymous: boolean }
+
+/**
+ * The attendee client as the sync sees it: one project's rows, and calls pinned to the identity of the
+ * moment (`pin()`), which throw once `identity` changes, like AttendeeApi.pin().
+ */
+function fakeApi(remote: string[] = [], start: Identity | null = { userId: "anon-1", anonymous: true }) {
   const rows = new Set(remote);
-  return {
-    rows,
+  const calls = {
     listBookmarks: vi.fn(async () => [...rows]),
     addBookmarks: vi.fn(async (keys: readonly string[]) => { for (const k of keys) rows.add(k); }),
     removeBookmarks: vi.fn(async (keys: readonly string[]) => { for (const k of keys) rows.delete(k); }),
     clearBookmarks: vi.fn(async () => { rows.clear(); }),
   };
+  const api = {
+    rows,
+    ...calls,
+    identity: start,
+    ensureSession: vi.fn(async () => {
+      api.identity ??= { userId: "anon-new", anonymous: true };
+      return api.identity;
+    }),
+    pin() {
+      const pinned = api.identity;
+      if (!pinned) return null;
+      const guard = <A extends unknown[], R>(fn: (...args: A) => Promise<R>) => async (...args: A): Promise<R> => {
+        if (api.identity !== pinned) throw new Error("the attendee changed");
+        return fn(...args);
+      };
+      return {
+        userId: pinned.userId,
+        anonymous: pinned.anonymous,
+        get session() {
+          return api.identity === pinned ? { userId: pinned.userId } : null;
+        },
+        listBookmarks: guard(calls.listBookmarks),
+        addBookmarks: guard(calls.addBookmarks),
+        removeBookmarks: guard(calls.removeBookmarks),
+        clearBookmarks: guard(calls.clearBookmarks),
+      };
+    },
+  };
+  return api;
 }
 
 /**
@@ -146,9 +180,47 @@ describe("useBookmarkSync", () => {
     await flush(20);
   });
 
+  describe("pinned to the identity it started with (ARCH-SCHED-3 / SEC-APP-5)", () => {
+    it("never mirrors into an account (the account prop trails a sign-in by a render)", async () => {
+      const api = fakeApi(["sec/other-device"], { userId: "acc-1", anonymous: false });
+      renderHook(() => { useBookmarkSync({ api, active: true, account: null, debounceMs: 5 }); });
+      await flush();
+      expect(api.listBookmarks).not.toHaveBeenCalled();
+      expect(api.removeBookmarks).not.toHaveBeenCalled();
+      expect([...api.rows]).toEqual(["sec/other-device"]);
+    });
+
+    it("a sign-in mid-mirror stops it before it deletes anything", async () => {
+      const api = fakeApi(["sec/other-device"]);
+      api.listBookmarks.mockImplementationOnce(async () => {
+        api.identity = { userId: "acc-1", anonymous: false };
+        return ["sec/other-device"];
+      });
+      renderHook(() => { useBookmarkSync({ api, active: true, account: null, debounceMs: 5 }); });
+      await flush();
+      expect(api.listBookmarks).toHaveBeenCalledTimes(1);
+      expect(api.removeBookmarks).not.toHaveBeenCalled();
+      expect([...api.rows]).toEqual(["sec/other-device"]);
+    });
+
+    it("signs in anonymously first when there is no session yet, and only clears an anonymous copy", async () => {
+      localStorage.setItem("schedule-bookmarks:sec", JSON.stringify(["s1"]));
+      const api = fakeApi([], null);
+      const { rerender } = renderHook(({ active }) => { useBookmarkSync({ api, active, debounceMs: 5 }); }, { initialProps: { active: true } });
+      await flush();
+      expect(api.ensureSession).toHaveBeenCalled();
+      expect([...api.rows]).toEqual(["sec/s1"]);
+      // An account signed in meanwhile: switching off never clears the account's copy.
+      api.identity = { userId: "acc-1", anonymous: false };
+      rerender({ active: false });
+      await flush();
+      expect(api.clearBookmarks).not.toHaveBeenCalled();
+    });
+  });
+
   describe("attendee account (Accounts plugin)", () => {
     function accountApi(remote: string[] = [], userId = "acc-1") {
-      return { ...fakeApi(remote), session: { userId } };
+      return fakeApi(remote, { userId, anonymous: false });
     }
 
     it("merges instead of mirroring: another device's bookmark reaches this one and the schedule re-reads it", async () => {

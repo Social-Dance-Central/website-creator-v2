@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-push-notifications.ts",
   "purpose": "Attendee push state machine of the Notifications plugin: browser permission filtered through the opt-out flag, first-visit banner flag, enable/disable with the site's VAPID key, the iPhone-Safari 'install first' case, and re-registration under a new identity when an attendee account signs in or out.",
   "confidence": "verified",
-  "reviewed_hash": "d4d44be10216",
+  "reviewed_hash": "a4be97ae7fcd",
   "symbols": {
     "appPushState": {
       "purpose": "Browser permission filtered through the opt-out flag.",
@@ -51,11 +51,12 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-push-notifications.ts" language="ts" blast_radius="high" current_hash="d4d44be10216" review_status="verified">
+<file_context path="src/hooks/public/use-push-notifications.ts" language="ts" blast_radius="high" current_hash="a4be97ae7fcd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Attendee push state machine of the Notifications plugin (port of the BCR app's useNotifications): browser permission filtered through the attendee's opt-out flag, first-visit banner flag, enable (permission → PushManager.subscribe with the site's VAPID key → register under the anonymous session) and disable, plus the iPhone-Safari 'install first' case.
+`registeredAs` is the user id registerPushSubscription resolved with (the identity the request went out as), not the session read afterwards, so a sign-in landing mid-attempt (`r.again`) re-registers under the account (SEC-APP-3, 2026-11-06).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

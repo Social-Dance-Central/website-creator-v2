@@ -186,13 +186,17 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
     return apiRef.current;
   }, []);
 
-  /** Subscribe (replacing an old-key subscription) and store it for this session. Throws on failure. */
-  const subscribeAndRegister = useCallback(async (): Promise<void> => {
+  /**
+   * Subscribe (replacing an old-key subscription) and store it for this session. Resolves with the
+   * user id it was registered AS, which may differ from the session when the attempt started or
+   * ends (an account signed in meanwhile, SEC-APP-3). Throws on failure.
+   */
+  const subscribeAndRegister = useCallback(async (): Promise<string> => {
     const sw = await navigator.serviceWorker.ready;
     const subscription = await subscriptionForKey(sw, publicKeyRef.current, api);
     const json = subscription.toJSON();
     if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) throw new Error("subscription incomplete");
-    await api().registerPushSubscription({ endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth }, pushPublicKey: publicKeyRef.current }, navigator.userAgent);
+    return api().registerPushSubscription({ endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth }, pushPublicKey: publicKeyRef.current }, navigator.userAgent);
   }, [api]);
 
   /**
@@ -215,7 +219,9 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
     r.inFlight = true;
     setRegistration("pending");
     try {
-      await withDeadline(subscribeAndRegister(), REGISTER_ATTEMPT_TIMEOUT_MS);
+      const as = await withDeadline(subscribeAndRegister(), REGISTER_ATTEMPT_TIMEOUT_MS);
+      // Who it was really registered as: comparing the session read NOW would miss a sign-in mid-attempt.
+      registeredAs.current = as;
       if (!isAlive()) return;
       // Switched off while the attempt ran: the opt-out wins.
       if (appPushState() !== "granted") {
@@ -223,7 +229,6 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
         return;
       }
       r.index = 0;
-      registeredAs.current = api().session?.userId ?? null;
       setRegistration("registered");
     } catch {
       if (!isAlive()) return;
@@ -355,7 +360,7 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
       }
       stopRetries();
       setRegistration("pending");
-      await subscribeAndRegister();
+      registeredAs.current = await subscribeAndRegister();
       setState("granted");
       setRegistration("registered");
       setOutcome("enabled");
