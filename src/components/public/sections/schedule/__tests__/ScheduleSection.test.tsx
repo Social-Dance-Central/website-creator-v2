@@ -8,6 +8,7 @@ import { axe } from "vitest-axe";
 import "vitest-axe/extend-expect";
 import ScheduleSection from "../ScheduleSection";
 import { scheduleBookmarksKey } from "@/hooks/public/use-schedule-bookmarks";
+import { attendeeAccountKey } from "@/lib/public/attendee-account-store";
 import { ALL_ROOMS, toSchedule } from "@/lib/public/schedule";
 import { renderStoryImage } from "@/lib/public/schedule-share-image";
 import type * as ShareImage from "@/lib/public/schedule-share-image";
@@ -389,6 +390,34 @@ describe("ScheduleSection", () => {
     expect(within(dialog).queryByRole("button", { name: "Share" })).not.toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: "Download" })).toBeInTheDocument();
     expect(localStorage.getItem("schedule-share-name")).toBe("Ana");
+  });
+
+  it("prefills \"Your name\" with the signed-in attendee's account name (Accounts plugin)", async () => {
+    localStorage.setItem(scheduleBookmarksKey("s1"), JSON.stringify(["sat-b"]));
+    localStorage.setItem("schedule-share-name", "Elewho???");
+    const backend = { url: "https://fest.supabase.co", anonKey: "anon" };
+    localStorage.setItem(attendeeAccountKey(backend), JSON.stringify({ userId: "u1", email: "ana@example.com", displayName: "  Ana María " }));
+    const user = userEvent.setup();
+    const { unmount } = render(<ScheduleSection schedule={schedule} sectionId="s1" accountBackend={backend} />);
+    await user.click(screen.getByRole("button", { name: "Share my schedule" }));
+    expect(within(await screen.findByRole("dialog")).getByRole("textbox", { name: "Your name" })).toHaveValue("Ana María");
+    unmount();
+
+    // Accounts off (no backend passed): the name typed last time, as before.
+    render(<ScheduleSection schedule={schedule} sectionId="s1" />);
+    await user.click(screen.getByRole("button", { name: "Share my schedule" }));
+    expect(within(await screen.findByRole("dialog")).getByRole("textbox", { name: "Your name" })).toHaveValue("Elewho???");
+  });
+
+  it("keeps the last typed name when the signed-in account has no name yet", async () => {
+    localStorage.setItem(scheduleBookmarksKey("s1"), JSON.stringify(["sat-b"]));
+    localStorage.setItem("schedule-share-name", "Ana");
+    const backend = { url: "https://fest.supabase.co", anonKey: "anon" };
+    localStorage.setItem(attendeeAccountKey(backend), JSON.stringify({ userId: "u1", email: "ana@example.com", displayName: "" }));
+    const user = userEvent.setup();
+    render(<ScheduleSection schedule={schedule} sectionId="s1" accountBackend={backend} />);
+    await user.click(screen.getByRole("button", { name: "Share my schedule" }));
+    expect(within(await screen.findByRole("dialog")).getByRole("textbox", { name: "Your name" })).toHaveValue("Ana");
   });
 
   it("explains a canvas failure in the page's language, not with the English message", async () => {

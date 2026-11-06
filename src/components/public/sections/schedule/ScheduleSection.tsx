@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { useScheduleBookmarks } from "@/hooks/public/use-schedule-bookmarks";
 import { ScheduleHeaderButtons } from "./ScheduleHeaderButtons";
 import { useScheduleMode } from "./use-schedule-mode";
+import type { AppBackendPublic } from "@/lib/public/app-backend-public";
 import ShareScheduleDialog from "./ShareScheduleDialog";
 import ScheduleTutorial from "./ScheduleTutorial";
 import { ScheduleFilterBar } from "./ScheduleFilterBar";
@@ -60,12 +61,14 @@ interface ScheduleSectionProps {
   shareImages?: StoryImageSources;
   /** Show the first-visit "Plan your schedule!" popup (public pages only — never the editor preview). */
   tutorial?: boolean;
+  /** The festival backend when the Accounts plugin is on: the share dialog prefills a signed-in attendee's name. */
+  accountBackend?: AppBackendPublic | null;
 }
 
 /** The inline "My schedule" pill (body font, like the day tabs). */
 const PILL = "flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors";
 
-export default function ScheduleSection({ schedule, sectionId, shareEyebrow = "", shareImages, tutorial = false }: ScheduleSectionProps) {
+export default function ScheduleSection({ schedule, sectionId, shareEyebrow = "", shareImages, tutorial = false, accountBackend = null }: ScheduleSectionProps) {
   const lang = usePublicLanguageCode();
   const { days, categories, levels, enableBookmarks, timeZone } = schedule;
   // undefined = no tab chosen yet → the first day. That is what the publish-time
@@ -267,6 +270,7 @@ export default function ScheduleSection({ schedule, sectionId, shareEyebrow = ""
           }}
           eyebrow={shareEyebrow}
           images={shareImages}
+          accountBackend={accountBackend}
         />
       )}
     </div>

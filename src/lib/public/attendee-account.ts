@@ -84,13 +84,10 @@ import { LOGIN_LINK_HANDOFF } from "./login-link-handoff";
 import { remindersShownKey } from "./in-app-reminders";
 import { browserStorage, readStorageString, removeStorageItem, writeStorageString } from "../storage";
 
-/** The signed-in attendee account. */
-export interface AttendeeAccount {
-  userId: string;
-  email: string;
-  /** "" until the attendee chose one (a new account is asked right after signing in). */
-  displayName: string;
-}
+import { attendeeAccountKey, loadAccount, type AttendeeAccount } from "./attendee-account-store";
+
+// The stored account's shape and key live in attendee-account-store.ts (readable without this client).
+export { attendeeAccountKey, type AttendeeAccount };
 
 /** Longest display name (characters). */
 export const DISPLAY_NAME_MAX = 60;
@@ -135,11 +132,6 @@ export class AccountApiError extends Error {
   }
 }
 
-/** Where this festival project's account is remembered on the device. */
-export function attendeeAccountKey(backend: AppBackendPublic): string {
-  return projectKey("sdc-attendee-account", backend);
-}
-
 /** Where this app remembers the sign-in it asked a code for (`requestCode`). */
 export function pendingSignInKey(backend: AppBackendPublic): string {
   return projectKey("sdc-attendee-sign-in", backend);
@@ -177,17 +169,6 @@ export function takeLoginLinkToken(win: Pick<Window, "location" | "history">): s
 }
 
 type AccountStorage = Pick<Storage, "length" | "key" | "getItem" | "setItem" | "removeItem">;
-
-function loadAccount(key: string, storage: AccountStorage | null): AttendeeAccount | null {
-  try {
-    const raw = readStorageString(key, storage);
-    const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
-    if (!parsed || typeof parsed.userId !== "string" || typeof parsed.email !== "string") return null;
-    return { userId: parsed.userId, email: parsed.email, displayName: typeof parsed.displayName === "string" ? parsed.displayName : "" };
-  } catch {
-    return null;
-  }
-}
 
 function errorFrom(status: number, body: unknown, fallback: AccountErrorReason): AccountApiError {
   const b = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
