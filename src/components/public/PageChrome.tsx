@@ -26,7 +26,7 @@
  * className, SEO hooks, and data lifecycle).
  */
 
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import type { EffectiveColors, Page, Section, StyleSettings } from "@/types";
 import { toCSS } from "@/lib/colors";
 import { buildThemeVars } from "@/lib/public/theme-vars";
@@ -36,20 +36,20 @@ import { isHeroEffectivelyVisible } from "@/lib/public/hero-visibility";
 import { FooterSection } from "./FooterSection";
 import { AppFooter } from "./AppFooter";
 import { AppHeader } from "./navigation/AppHeader";
-import { AppInstallBanner } from "./AppInstallBanner";
-import { AppNotifications } from "./notifications/AppNotifications";
-import { NotificationBell, PREVIEW_PUSH } from "./notifications/NotificationBell";
-import { AppAccount } from "./account/AppAccount";
-import { AccountButton } from "./account/AccountButton";
 import { HeaderActionsSlotProvider } from "./navigation/header-actions-slot";
 import { AppFooterSlotProvider } from "./app-footer-slot";
 import { resolveAppConfig } from "@/lib/public/app-config";
+import { lazyWithReload } from "@/lib/lazy-with-reload";
 import { CookieConsent } from "./CookieConsent";
 import { CookieBanner } from "./CookieBanner";
 import { PreviewNavProvider, type PreviewNavigate } from "./PreviewNavContext";
 import { PublicLanguageProvider } from "./PublicLanguageContext";
 import { SiteBaseUrlProvider } from "./SiteBaseUrlContext";
 import type { LanguageSwitcherSlots } from "./navigation/language-switcher-slots";
+
+/** App-mode-only chrome (install banner, Notifications + Accounts plugins, the preview's still
+ *  bell / account button): its own chunk, requested only by app-mode pages (AppPluginChrome). */
+const AppPluginChrome = lazyWithReload(() => import("./AppPluginChrome").then((m) => ({ default: m.AppPluginChrome })));
 
 export interface PageChromeProps {
   page: Page;
@@ -183,21 +183,14 @@ export function PageChrome({
 
       {langSlots.floatingNode}
 
-      {/* Install banner (App mode setting): phones only, decided after mount; never in the editor preview. */}
-      {!isPreview && app.enabled && app.installBanner && <AppInstallBanner appName={app.shortName} />}
-
-      {/* Notifications plugin: first-visit prompt, home bell and announcement popup; never in the editor preview,
-          which only draws the bell, still, where the attendee will see it. */}
-      {!isPreview && isApp && app.notifications && app.backend && (
-        <AppNotifications backend={app.backend} publicKey={app.pushPublicKey} appName={app.name} home={appScreen === "home"} reminders={app.reminders} page={page} accounts={app.accounts} />
+      {/* App-mode-only chrome (install banner, Notifications + Accounts plugins, the preview's still bell and
+          account button) lives in one lazy chunk that plain websites never request. The export prerender awaits
+          the boundary, so the prerendered HTML is unchanged; on the client the HTML stays until the chunk loads. */}
+      {app.enabled && (
+        <Suspense fallback={null}>
+          <AppPluginChrome page={page} app={app} isPreview={isPreview} isApp={isApp} appScreen={appScreen} useCompactFooter={useCompactFooter} />
+        </Suspense>
       )}
-      {isPreview && isApp && app.notifications && appScreen === "home" && <NotificationBell push={PREVIEW_PUSH} />}
-
-      {/* Accounts plugin: optional attendee sign-in (button on the home, sheet, sign-in links); the preview draws the button, still. */}
-      {!isPreview && isApp && app.accounts && app.backend && (
-        <AppAccount backend={app.backend} home={appScreen === "home"} syncBookmarks={!app.notifications} besideBell={app.notifications && !useCompactFooter} />
-      )}
-      {isPreview && isApp && app.accounts && appScreen === "home" && <AccountButton account={null} besideBell={app.notifications && !useCompactFooter} />}
 
       {!hideFooter && useCompactFooter && appScreen === "home" && <AppFooter page={page} />}
       {!hideFooter && !useCompactFooter && (
