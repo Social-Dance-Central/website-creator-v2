@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ShareScheduleDialog.tsx",
   "purpose": "My schedule plugin dialog: visitor name and (when the schedule has teams, i.e. Teams & scores on) team picker, both remembered in localStorage; create the story image, then share via the Web Share API (Instagram → Story) or download; resized CDN backdrop, error detail shown, Download hidden in an installed iOS app (where it would trap the visitor).",
   "confidence": "verified",
-  "reviewed_hash": "74c7fa58ebf1",
+  "reviewed_hash": "b5262b92adfb",
   "symbols": {
     "describeError": {
       "purpose": "Short error detail (DOMException name + message) for the error line.",
@@ -21,7 +21,7 @@
       "confidence": "verified"
     },
     "ShareScheduleDialog": {
-      "purpose": "Themed, scrollable dialog: name field, team radio chips (only with teams), Create image → preview, Share (when navigator.canShare files) and Download.",
+      "purpose": "Themed, scrollable dialog: name field, team radio chips (only with teams; ShareTeamPicker = a roving-tabindex radiogroup with arrow/Home/End keys, like the day tabs), Create image → preview, Share (when navigator.canShare files) and Download.",
       "confidence": "verified"
     },
     "store": {
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ShareScheduleDialog.tsx" language="tsx" blast_radius="medium" current_hash="74c7fa58ebf1" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ShareScheduleDialog.tsx" language="tsx" blast_radius="medium" current_hash="b5262b92adfb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,11 +46,12 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] ShareTeamPicker — The "Your team" choice: a WAI-ARIA radio group with a roving tabindex (only the checked option is in the tab order; the arrow keys, Home and End move focus and the choice together, wrapping), like the day tabs. [docstring]
 - [fn] readStored — Read a remembered localStorage value (empty on failure). [verified]
 - [fn] store — Remember a value in localStorage, ignoring storage failures. [verified]
 - [fn] isStandaloneIos — True in an installed (home-screen) iOS app, where <a download> opens the file over the app with no way back. [verified]
 - [fn] describeError — Short error detail (DOMException name + message) for the error line. [verified]
-- [fn] ShareScheduleDialog (exported) — Themed, scrollable dialog: name field, team radio chips (only with teams), Create image → preview, Share (when navigator.canShare files) and Download. [verified]
+- [fn] ShareScheduleDialog (exported) — Themed, scrollable dialog: name field, team radio chips (only with teams; ShareTeamPicker = a roving-tabindex radiogroup with arrow/Home/End keys, like the day tabs), Create image → preview, Share (when navigator.canShare files) and Download. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

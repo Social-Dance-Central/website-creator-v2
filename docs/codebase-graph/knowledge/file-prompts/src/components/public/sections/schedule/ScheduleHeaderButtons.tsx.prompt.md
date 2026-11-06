@@ -6,10 +6,10 @@
   "path": "src/components/public/sections/schedule/ScheduleHeaderButtons.tsx",
   "purpose": "The My schedule controls ScheduleSection portals into the app header's actions slot: eye (show my schedule only, count badge) and bookmark (edit mode) 40px buttons, aria-pressed; mode state is owned by the section.",
   "confidence": "heuristic",
-  "reviewed_hash": "3b3d8a575c70",
+  "reviewed_hash": "12b6e6753eb9",
   "symbols": {
     "ScheduleHeaderButtons": {
-      "purpose": "Eye (`Show my schedule only (n bookmarked)` / `Show full schedule`) + bookmark (`Edit bookmarks` / `Exit bookmark editing`) buttons; props-driven.",
+      "purpose": "Eye (`Show my schedule only (n bookmarked)`) + bookmark (`Edit bookmarks`) buttons with ONE fixed label each; aria-pressed alone carries the on state (announced once, ARCH-SCHED-9); props-driven.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleHeaderButtons.tsx" language="tsx" blast_radius="medium" current_hash="3b3d8a575c70" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleHeaderButtons.tsx" language="tsx" blast_radius="medium" current_hash="12b6e6753eb9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ScheduleHeaderButtons (exported) — Eye (`Show my schedule only (n bookmarked)` / `Show full schedule`) + bookmark (`Edit bookmarks` / `Exit bookmark editing`) buttons; props-driven. [verified]
+- [fn] ScheduleHeaderButtons (exported) — Eye (`Show my schedule only (n bookmarked)`) + bookmark (`Edit bookmarks`) buttons with ONE fixed label each; aria-pressed alone carries the on state (announced once, ARCH-SCHED-9); props-driven. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

@@ -80,7 +80,6 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
 - <- src/components/public/BackgroundMedia.tsx::BackgroundImageLayer (calls, medium)
 - <- src/components/public/CdnPicture.tsx::CdnPicture (calls, medium)
 - <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
@@ -89,7 +88,6 @@
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
 - <- src/lib/public/schedule-images.ts::scheduleImage (calls, medium)
 - <- src/lib/public/schedule-images.ts::scheduleImageSrc (calls, medium)
-- <- src/components/public/AppScoreboard.tsx (imports, medium)
 - <- src/components/public/BackgroundMedia.tsx (imports, medium)
 - <- src/components/public/CdnPicture.tsx (imports, medium)
 - <- src/components/public/hero/HeroSection.tsx (imports, medium)

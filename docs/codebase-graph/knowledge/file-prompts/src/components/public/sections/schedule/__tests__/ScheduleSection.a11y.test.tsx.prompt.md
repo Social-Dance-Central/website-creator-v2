@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/public/sections/schedule/ScheduleSection.tsx
+- src/hooks/public/use-schedule-bookmarks.ts
 - src/lib/public/schedule.ts
 <!-- AUTO:END covers -->
 </covers>

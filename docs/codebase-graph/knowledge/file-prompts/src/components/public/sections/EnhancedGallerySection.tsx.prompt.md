@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/EnhancedGallerySection.tsx",
   "purpose": "Render a feature-rich image gallery supporting strip, masonry, grid, and justified layouts with lightbox, hover effects, captions, glow/border styling, and touch swipe.",
   "confidence": "verified",
-  "reviewed_hash": "3ceb67776aba",
+  "reviewed_hash": "85df8ac9a893",
   "symbols": {
     "EnhancedGallerySection": {
       "purpose": "Public section renderer; consumes images, layout, columns, gap, hoverEffect, overlayText, borderEnabled, borderColor, glowEnabled, glowColor, roundness, showCaptions, imageFit, cardColumns.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/EnhancedGallerySection.tsx" language="tsx" blast_radius="medium" current_hash="3ceb67776aba" review_status="verified">
+<file_context path="src/components/public/sections/EnhancedGallerySection.tsx" language="tsx" blast_radius="medium" current_hash="85df8ac9a893" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,18 +43,22 @@
 - -> server/shared/plain-text.ts::decodeEntities (calls, medium)
 - -> src/components/public/CdnPicture.tsx::CdnPicture (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx::usePreviewDocument (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/hooks/public/use-progressive-list.ts::useProgressiveList (calls, medium)
 - -> src/lib/colors.ts::withAlpha (calls, medium)
 - -> src/lib/public/gallery.ts::distributeMasonryColumns (calls, medium)
 - -> src/lib/public/gallery.ts::normalizeGalleryImages (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/components/public/CdnPicture.tsx (imports, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/hooks/public/use-progressive-list.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/decode-entities.ts (imports, medium)
 - -> src/lib/public/gallery.ts (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -69,6 +73,7 @@
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/components/public/PreviewDocumentContext.tsx (medium)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -98,6 +103,7 @@ Lines 116-140: lightbox key handler and scroll-lock attach to `previewDoc.defaul
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/site-chrome-i18n.test.tsx
 - src/components/public/sections/__tests__/EnhancedGallerySection.branches.test.tsx
 - src/components/public/sections/__tests__/EnhancedGallerySection.extra.test.tsx
 - src/components/public/sections/__tests__/EnhancedGallerySection.portrait.test.tsx

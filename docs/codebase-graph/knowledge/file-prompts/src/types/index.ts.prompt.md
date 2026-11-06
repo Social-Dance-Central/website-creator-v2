@@ -180,6 +180,7 @@
 - src/components/public/__tests__/app-chrome-labels.test.tsx
 - src/components/public/__tests__/cta-hero-parity.test.tsx
 - src/components/public/__tests__/cta-parity.test.tsx
+- src/components/public/__tests__/site-chrome-i18n.test.tsx
 - src/components/public/__tests__/social-icons.test.tsx
 - src/components/public/__tests__/ssg-hydration.test.tsx
 - src/components/public/blog/__tests__/BlogPostCard.test.tsx
