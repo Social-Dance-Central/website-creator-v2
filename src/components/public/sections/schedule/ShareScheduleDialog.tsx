@@ -24,6 +24,8 @@ import { Input } from "@/components/ui/input";
 import type { PublicSchedule, PublicScheduleSession } from "@/lib/public/schedule";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { t, tf } from "@/lib/public/ui-strings";
+import { signedInDisplayName } from "@/lib/public/attendee-account-store";
+import type { AppBackendPublic } from "@/lib/public/app-backend-public";
 import { CanvasError, readCanvasTheme, resolveCssColor } from "@/lib/public/schedule-canvas";
 import {
   myScheduleDays,
@@ -144,6 +146,8 @@ interface ShareScheduleDialogProps {
   eyebrow: string;
   /** Page logo and hero photo for the image (left out if the media host blocks CORS). */
   images?: StoryImageSources;
+  /** The festival backend when the Accounts plugin is on: a signed-in attendee's name prefills "Your name". */
+  accountBackend?: AppBackendPublic | null;
 }
 
 export default function ShareScheduleDialog({
@@ -155,6 +159,7 @@ export default function ShareScheduleDialog({
   sessionColor,
   eyebrow,
   images,
+  accountBackend,
 }: ShareScheduleDialogProps) {
   const lang = usePublicLanguageCode();
   const [name, setName] = useState("");
@@ -165,9 +170,10 @@ export default function ShareScheduleDialog({
 
   useEffect(() => {
     if (!open) return;
-    setName(readStored(NAME_KEY));
+    // Signed in (Accounts plugin) with a name: that name, else the one typed last time.
+    setName(signedInDisplayName(accountBackend) || readStored(NAME_KEY));
     setTeamId(readStored(TEAM_KEY));
-  }, [open]);
+  }, [open, accountBackend]);
 
   // A new name or selection invalidates the image; revoke the old preview URL.
   useEffect(() => () => { if (image) URL.revokeObjectURL(image.url); }, [image]);

@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ShareScheduleDialog.tsx",
   "purpose": "My schedule plugin dialog: visitor name and (when the schedule has teams, i.e. Teams & scores on) team picker, both remembered in localStorage; create the story image, then share via the Web Share API (Instagram → Story) or download; resized CDN backdrop, error detail shown, Download hidden in an installed iOS app (where it would trap the visitor).",
   "confidence": "verified",
-  "reviewed_hash": "571af9b19748",
+  "reviewed_hash": "166831e675c5",
   "symbols": {
     "describeError": {
       "purpose": "Short error detail (DOMException name + message) for the error line.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ShareScheduleDialog.tsx" language="tsx" blast_radius="medium" current_hash="571af9b19748" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ShareScheduleDialog.tsx" language="tsx" blast_radius="medium" current_hash="166831e675c5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -64,6 +64,7 @@
 - -> src/components/ui/dialog.tsx::DialogDescription (calls, medium)
 - -> src/components/ui/dialog.tsx::DialogTitle (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
+- -> src/lib/public/attendee-account-store.ts::signedInDisplayName (calls, medium)
 - -> src/lib/public/festival-style.ts::teamColor (calls, medium)
 - -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
 - -> src/lib/public/schedule-canvas.ts::readCanvasTheme (calls, medium)
@@ -82,6 +83,8 @@
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/dialog.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
+- -> src/lib/public/app-backend-public.ts (imports, medium)
+- -> src/lib/public/attendee-account-store.ts (imports, medium)
 - -> src/lib/public/festival-style.ts (imports, medium)
 - -> src/lib/public/image-cdn.ts (imports, medium)
 - -> src/lib/public/schedule-canvas.ts (imports, medium)

@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleSection.tsx",
   "purpose": "Public festival-app Schedule section and owner of all its UI: always-visible Share button on top, ARIA day tabs (ScheduleDayTabs) controlling a tabpanel around the day's content, Level/Category filter row, room grid of session cards (category/team colours, level badge, artist photos, bookmarked ring), session popup, my-schedule/edit modes (eye + bookmark buttons portalled into the app header's actions slot, else an inline pill), share dialog, first-visit tutorial, sticky legend. All chrome strings come from ui-strings in the page language.",
   "confidence": "verified",
-  "reviewed_hash": "0a7e15293e00",
+  "reviewed_hash": "efe042ebb9dd",
   "symbols": {
     "ScheduleSection": {
       "purpose": "Render the schedule for a normalized PublicSchedule, scoped to a section id for bookmarks: owns the state (selected day, filters, open popup, share, tutorial) and composes the sibling pieces.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="0a7e15293e00" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="efe042ebb9dd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -84,7 +84,7 @@ Inline My schedule pill (ARCH-SCHED-7b): the visible count badge is aria-hidden 
 - -> src/components/public/sections/schedule/ScheduleTutorial.tsx (imports, medium)
 - -> src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
 - -> src/components/public/sections/schedule/use-schedule-header-slot.ts (imports, medium)
-- …and 12 more — query the graph parts for the full list
+- …and 13 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

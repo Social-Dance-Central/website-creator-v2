@@ -6,7 +6,7 @@
   "path": "src/lib/public/attendee-account.ts",
   "purpose": "Attendee accounts on the festival backend (Accounts plugin): email code/link sign-in that is also sign-up (organizer addresses refused, check_failed when the check cannot be made), display name in user metadata, device count, local sign-out that clears device bookmarks; a stored account is re-checked with is_app_organizer on load and after each token refresh (organizer = signed out + notice, blip = retry with backoff); a confirmed link switch verifies before signing the old account out; hands the session to the shared attendee client.",
   "confidence": "verified",
-  "reviewed_hash": "1f496635b640",
+  "reviewed_hash": "1f803b042506",
   "symbols": {
     "AccountApiError": {
       "purpose": "Account call failure with a stable reason id (bad_email, code_wrong, link_expired, link_other_account, organizer_email, organizer_signed_out, check_failed, rate_limited, network, bad_name, failed) and HTTP status.",
@@ -14,10 +14,6 @@
     },
     "errorFrom": {
       "purpose": "Map a GoTrue answer to an AccountApiError: rate limits, a refused code/link (4xx), else the caller's fallback or 'failed'.",
-      "confidence": "verified"
-    },
-    "loadAccount": {
-      "purpose": "The remembered account record for this project from localStorage, or null when absent/corrupt.",
       "confidence": "verified"
     }
   },
@@ -27,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-account.ts" language="ts" blast_radius="high" current_hash="1f496635b640" review_status="verified">
+<file_context path="src/lib/public/attendee-account.ts" language="ts" blast_radius="high" current_hash="1f803b042506" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,12 +35,10 @@ Wave 8 (2026-11-06, SEC-APP-1): after every successful verify (code or link) and
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [class] AccountApiError (exported) — Account call failure with a stable reason id (bad_email, code_wrong, link_expired, link_other_account, organizer_email, organizer_signed_out, check_failed, rate_limited, network, bad_name, failed) and HTTP status. [verified]
-- [fn] attendeeAccountKey (exported) — Where this festival project's account is remembered on the device. [docstring]
 - [fn] pendingSignInKey (exported) — Where this app remembers the sign-in it asked a code for (`requestCode`). [docstring]
 - [fn] normalizeDisplayName (exported) — A display name as stored: control characters dropped, spaces collapsed, at most DISPLAY_NAME_MAX. [docstring]
 - [fn] readLoginLinkToken (exported) — The token hash of a sign-in link this page was opened with (`#sdc-login=…`), or null. [docstring]
 - [fn] takeLoginLinkToken (exported) — The sign-in link token this page was opened with, ONCE (the next call returns null). [docstring]
-- [fn] loadAccount — The remembered account record for this project from localStorage, or null when absent/corrupt. [verified]
 - [fn] errorFrom — Map a GoTrue answer to an AccountApiError: rate limits, a refused code/link (4xx), else the caller's fallback or 'failed'. [verified]
 - [fn] browserPushSubscription — This browser's push subscription, as the attendee client registers it (null when there is none). [docstring]
 - [fn] createAccountApi (exported) — Account client for one app backend, on top of the page's attendee client. [docstring]
@@ -61,6 +55,8 @@ Wave 8 (2026-11-06, SEC-APP-1): after every successful verify (code or link) and
 - -> src/lib/public/app-backend-client.ts::parseTokenAnswer (calls, medium)
 - -> src/lib/public/app-backend-client.ts::projectKey (calls, medium)
 - -> src/lib/public/app-backend-client.ts::refreshTokenRequest (calls, medium)
+- -> src/lib/public/attendee-account-store.ts::attendeeAccountKey (calls, medium)
+- -> src/lib/public/attendee-account-store.ts::loadAccount (calls, medium)
 - -> src/lib/public/attendee-api.ts (calls, medium)
 - -> src/lib/public/attendee-api.ts::isAnonymousSession (calls, medium)
 - -> src/lib/public/attendee-api.ts::sharedAttendeeApi (calls, medium)
@@ -72,6 +68,7 @@ Wave 8 (2026-11-06, SEC-APP-1): after every successful verify (code or link) and
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
 - -> server/shared/base64url.ts (imports, medium)
 - -> src/lib/public/app-backend-client.ts (imports, medium)
+- -> src/lib/public/attendee-account-store.ts (imports, medium)
 - -> src/lib/public/attendee-api.ts (imports, medium)
 - -> src/lib/public/bookmark-sync.ts (imports, medium)
 - -> src/lib/public/in-app-reminders.ts (imports, medium)
