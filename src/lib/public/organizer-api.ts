@@ -223,9 +223,19 @@ function isMissingKindColumn(error: unknown): boolean {
   return error instanceof OrganizerApiError && (error.code === "42703" || error.code === "PGRST204");
 }
 
+/**
+ * `announcement_deliveries` is keyed by `announcement_id` (primary key = foreign key), so
+ * PostgREST embeds it as ONE object (or null), not a list. Read either shape into a list, so
+ * the history finds the delivery counts instead of showing "Sending…" for ever.
+ */
+const deliveriesOf = (value: unknown): Announcement["announcement_deliveries"] => {
+  if (Array.isArray(value)) return value as NonNullable<Announcement["announcement_deliveries"]>;
+  return value && typeof value === "object" ? [value as NonNullable<Announcement["announcement_deliveries"]>[number]] : null;
+};
+
 const withKind = (row: unknown): Announcement => {
   const a = row as Announcement;
-  return { ...a, kind: announcementKind((a as { kind?: unknown }).kind) };
+  return { ...a, kind: announcementKind((a as { kind?: unknown }).kind), announcement_deliveries: deliveriesOf(a.announcement_deliveries) };
 };
 
 /**

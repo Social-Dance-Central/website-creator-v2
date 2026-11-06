@@ -586,6 +586,20 @@ describe("announcements (Notifications tab)", () => {
     expect(JSON.parse(calls[2]?.init.body ?? "{}")).not.toHaveProperty("kind");
   });
 
+  it("reads the delivery counts PostgREST embeds as ONE object (primary key = foreign key), not a list", async () => {
+    signedIn();
+    const base = { title: "Doors open", body: null, url: null, publish_at: "2026-11-27T17:00:00Z", created_at: "2026-11-27T16:00:00Z", kind: "info" };
+    const delivered = { sent: 118, failed: 2, finished_at: "2026-11-27T17:00:20Z" };
+    const { fn } = fetchMock(() => json([
+      { ...base, id: "sent", sent_at: "2026-11-27T17:00:10Z", announcement_deliveries: delivered },
+      { ...base, id: "sending", sent_at: "2026-11-27T17:00:10Z", announcement_deliveries: null },
+      { ...base, id: "list", sent_at: "2026-11-27T17:00:10Z", announcement_deliveries: [delivered] },
+    ]));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    const list = await api.listAnnouncements();
+    expect(list.map((a) => a.announcement_deliveries)).toEqual([[delivered], null, [delivered]]);
+  });
+
   it("keeps working on a festival project still at schema 9: lists and saves untyped, refuses a typed one clearly", async () => {
     signedIn();
     const row = { id: "n1", title: "Doors open", body: null, url: null, publish_at: "2026-11-27T17:00:00Z", created_at: "2026-11-27T16:00:00Z", sent_at: null, announcement_deliveries: [] };
