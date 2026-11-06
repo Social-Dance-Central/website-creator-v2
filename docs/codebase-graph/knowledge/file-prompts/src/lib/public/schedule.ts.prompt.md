@@ -146,7 +146,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - <- src/hooks/editor/use-publish-scores.ts::teamPoints (calls, medium)
 - <- src/lib/public/schedule-plan.ts::planScheduleDay (calls, medium)
 - <- src/lib/public/schedule-plan.ts::trackHeaders (calls, medium)
-- <- src/lib/public/schedule-share-image.ts::layoutStory (calls, medium)
+- <- src/lib/public/schedule-share-image.ts::layoutContent (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::myScheduleDays (calls, medium)
 - <- src/components/editor/panels/schedule/ScheduleArtistsGroup.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/ScheduleDisplayGroup.tsx (imports, medium)

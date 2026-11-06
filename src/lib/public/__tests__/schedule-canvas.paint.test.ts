@@ -8,7 +8,6 @@ import {
   readCanvasTheme,
   renderLayoutToPng,
   resolveCssColor,
-  scaleOps,
   type CanvasOp,
   type LoadedImages,
 } from "../schedule-canvas";
@@ -145,20 +144,7 @@ describe("paintOp", () => {
   });
 });
 
-describe("scaleOps and fontSamples", () => {
-  it("returns the same ops at scale 1 and shrinks positions, radii and font sizes otherwise", () => {
-    const ops: CanvasOp[] = [
-      { kind: "text", x: 300, y: 100, text: "Hi", font: "700 20px X", fill: "#000" },
-      { kind: "rect", x: 100, y: 50, w: 200, h: 40, r: 10, fill: "#111" },
-      { kind: "glow", x: 200, y: 200, r: 100, color: "#fff", alpha: 1 },
-    ];
-    expect(scaleOps(ops, 1, 200)).toBe(ops);
-    const out = scaleOps(ops, 0.5, 200);
-    expect(out[0]).toMatchObject({ x: 250, y: 50, font: "700 10px X" });
-    expect(out[1]).toMatchObject({ x: 150, y: 25, w: 100, h: 20, r: 5 });
-    expect(out[2]).toMatchObject({ x: 200, y: 100, r: 50 });
-  });
-
+describe("fontSamples", () => {
   it("collects the distinct characters drawn with each font", () => {
     const samples = fontSamples([
       { kind: "text", x: 0, y: 0, text: "abca", font: "A", fill: "#0" },

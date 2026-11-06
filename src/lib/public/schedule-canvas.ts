@@ -96,37 +96,6 @@ export function wrapText(text: string, maxWidth: number, f: string, measure: Mea
   return lines;
 }
 
-/** `font` with its px size multiplied by `scale`. */
-function scaleFont(f: string, scale: number): string {
-  return f.replace(/([\d.]+)px/, (_, n: string) => `${String(Math.round(Number(n) * scale))}px`);
-}
-
-/**
- * Shrink laid-out ops uniformly about `centerX` (x) and y = 0: positions, sizes,
- * radii and font sizes. Word wrapping was decided at the natural size, so lines
- * still fit. A scale of 1 returns the ops untouched.
- */
-export function scaleOps(ops: CanvasOp[], scale: number, centerX: number): CanvasOp[] {
-  if (scale === 1) return ops;
-  const sx = (x: number) => centerX + (x - centerX) * scale;
-  const sy = (y: number) => y * scale;
-  return ops.map((op) => {
-    switch (op.kind) {
-      case "text":
-        return { ...op, x: sx(op.x), y: sy(op.y), font: scaleFont(op.font, scale) };
-      case "rect":
-        return { ...op, x: sx(op.x), y: sy(op.y), w: op.w * scale, h: op.h * scale, r: op.r * scale };
-      case "image":
-        return { ...op, x: sx(op.x), y: sy(op.y), w: op.w * scale, h: op.h * scale };
-      case "glow":
-        return { ...op, x: sx(op.x), y: sy(op.y), r: op.r * scale };
-      case "gradient":
-      case "scrim":
-        return { ...op, x: sx(op.x), y: sy(op.y), w: op.w * scale, h: op.h * scale };
-    }
-  });
-}
-
 /** Fit `size` inside a `maxW`×`maxH` box, keeping the aspect ratio. */
 export function contain(size: ImageSize, maxW: number, maxH: number): ImageSize {
   const scale = Math.min(maxW / size.width, maxH / size.height);

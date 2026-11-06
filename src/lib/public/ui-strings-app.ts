@@ -301,6 +301,11 @@ export const APP_UI_STRINGS = {
     pt: "Depois, adicione-a ao seu story do Instagram a partir das suas fotos ou downloads.",
     nl: "Voeg hem daarna toe aan je Instagram-story vanuit je foto's of downloads.",
   },
+  // The story image's footer credit, before the Social Dance Central logo.
+  storyPoweredBy: {
+    en: "Powered by", es: "Con la tecnología de", ca: "Amb la tecnologia de", fr: "Propulsé par",
+    de: "Powered by", it: "Realizzato con", pt: "Desenvolvido com", nl: "Mogelijk gemaakt door",
+  },
   // The story image's title: "MY SCHEDULE" / "<NAME>'S SCHEDULE". The "elided" form is
   // used when the name starts with a vowel or h (Catalan and French write "d'Ana").
   storyTitleMine: {
