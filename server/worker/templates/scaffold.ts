@@ -329,6 +329,28 @@ export function generateServerJs(
 // markup rather than creating it from scratch. The Router lives here (client) and
 // in entry-server.tsx (server) — App itself is router-agnostic so the same tree
 // hydrates cleanly against the StaticRouter-rendered HTML.
+/**
+ * The exported site's stale-chunk recovery, ONE snippet interpolated into both generated files
+ * that use it (main.tsx's `vite:preloadError` listener and App.tsx's error boundary), so the
+ * two share one sessionStorage guard key and one cooldown. Reload ONCE; the timestamp guard
+ * stops a reload loop when a chunk is genuinely unfetchable (offline) while a later, unrelated
+ * stale deploy can still recover. Browser-only: called from an event listener and from
+ * componentDidCatch, neither of which runs during the prerender.
+ * @internal exported for scaffold.test.ts (both generated files must carry it verbatim).
+ */
+export const STALE_CHUNK_RECOVERY = `const PRELOAD_RELOAD_KEY = "sdc:preload-reload-ts";
+function recoverFromStaleChunk(): boolean {
+  try {
+    const last = Number(sessionStorage.getItem(PRELOAD_RELOAD_KEY) || "0");
+    if (Date.now() - last < 10000) return false;
+    sessionStorage.setItem(PRELOAD_RELOAD_KEY, String(Date.now()));
+  } catch {
+    // sessionStorage can throw (private mode / disabled): reload unguarded once.
+  }
+  window.location.reload();
+  return true;
+}`;
+
 export const MAIN_TSX = `import React from "react";
 import { hydrateRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
@@ -341,18 +363,7 @@ import "./index.css";
 // chunk set instead of surfacing an error page. The timestamp guard prevents a
 // reload loop when the chunk is genuinely, persistently unfetchable (e.g. offline),
 // while still allowing recovery from a later, unrelated stale deploy.
-const PRELOAD_RELOAD_KEY = "sdc:preload-reload-ts";
-function recoverFromStaleChunk(): boolean {
-  try {
-    const last = Number(sessionStorage.getItem(PRELOAD_RELOAD_KEY) || "0");
-    if (Date.now() - last < 10000) return false;
-    sessionStorage.setItem(PRELOAD_RELOAD_KEY, String(Date.now()));
-  } catch {
-    // sessionStorage can throw (private mode / disabled) — reload unguarded once.
-  }
-  window.location.reload();
-  return true;
-}
+${STALE_CHUNK_RECOVERY}
 window.addEventListener("vite:preloadError", (event) => {
   event.preventDefault();
   recoverFromStaleChunk();
@@ -1413,21 +1424,8 @@ function isChunkLoadError(error: unknown): boolean {
   );
 }
 
-// Stale-chunk recovery (mirrors main.tsx): reload ONCE, guarded by a timestamp so a
-// genuinely-unfetchable chunk doesn't loop, while a later unrelated stale deploy can
-// still recover.
-const PRELOAD_RELOAD_KEY = "sdc:preload-reload-ts";
-function recoverFromStaleChunk(): boolean {
-  try {
-    const last = Number(sessionStorage.getItem(PRELOAD_RELOAD_KEY) || "0");
-    if (Date.now() - last < 10000) return false;
-    sessionStorage.setItem(PRELOAD_RELOAD_KEY, String(Date.now()));
-  } catch {
-    // sessionStorage unavailable (private mode) — fall through to an unguarded reload.
-  }
-  if (typeof window !== "undefined") window.location.reload();
-  return true;
-}
+// Stale-chunk recovery: the same snippet as main.tsx (STALE_CHUNK_RECOVERY in scaffold.ts).
+${STALE_CHUNK_RECOVERY}
 
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode },

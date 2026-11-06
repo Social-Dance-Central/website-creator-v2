@@ -6,7 +6,7 @@
   "path": "src/lib/public/attendee-api.ts",
   "purpose": "Published app's attendee client for the festival app backend: one session per browser and project (anonymous by default, or an attendee account handed over via replaceSession), identity-change listeners, push-subscription calls, bookmark sync, session-less reads of published announcements (inbox list and one by id) with their type, and the page-wide sharedAttendeeApi.",
   "confidence": "verified",
-  "reviewed_hash": "ec83804e5c24",
+  "reviewed_hash": "c4e319afa7b3",
   "symbols": {
     "applicationServerKey": {
       "purpose": "base64url VAPID public key → ArrayBuffer-backed bytes for PushManager.subscribe.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="high" current_hash="ec83804e5c24" review_status="verified">
+<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="high" current_hash="c4e319afa7b3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -80,6 +80,7 @@ Wave 8 (2026-11-06, ARCH-SCHED-1 / TEST-REGR-2): the renewal body is `renew(pinn
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/announcement-kinds.ts::announcementKind (calls, medium)
+- -> server/shared/base64url.ts::base64UrlToBytes (calls, medium)
 - -> server/shared/uuid.ts::isUuid (calls, medium)
 - -> src/lib/public/app-backend-client.ts::classifyRefreshAnswer (calls, medium)
 - -> src/lib/public/app-backend-client.ts::createBackendCall (calls, medium)
@@ -94,6 +95,7 @@ Wave 8 (2026-11-06, ARCH-SCHED-1 / TEST-REGR-2): the renewal body is `renew(pinn
 - -> src/lib/storage.ts::browserStorage (calls, medium)
 - -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> server/shared/announcement-kinds.ts (imports, medium)
+- -> server/shared/base64url.ts (imports, medium)
 - -> server/shared/session-reminders.ts (imports, medium)
 - -> server/shared/uuid.ts (imports, medium)
 - -> src/lib/public/app-backend-client.ts (imports, medium)

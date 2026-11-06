@@ -6,7 +6,7 @@
   "path": "server/web/middleware/rate-limit.ts",
   "purpose": "Limit editor requests using authenticated identities and trusted proxy client IPs, with headroom for 1,000-image uploads and a resettable store per limiter.",
   "confidence": "verified",
-  "reviewed_hash": "d198206927ed",
+  "reviewed_hash": "14aa2c9fde94",
   "symbols": {
     "clientIpKey": {
       "purpose": "Derive a non-spoofable anonymous key from verified Cloudflare IP, Railway client IP, or the direct socket peer.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/rate-limit.ts" language="ts" blast_radius="high" current_hash="d198206927ed" review_status="verified">
+<file_context path="server/web/middleware/rate-limit.ts" language="ts" blast_radius="high" current_hash="14aa2c9fde94" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -68,6 +68,7 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 - <- server/web/routes/forms.ts::POST /api/v1/submit-form (calls, high)
 - <- server/web/routes/github.ts::POST /api/v1/check-repo (calls, high)
 - <- server/web/routes/live-scores.ts::POST /api/v1/live-scores (calls, high)
+- <- server/web/routes/media.ts::POST /api/v1/cleanup-page-media (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/delete-media (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/generate-image-variants (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/migrate-media-to-r2 (calls, high)
@@ -97,6 +98,7 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 - `readinessLimiter` exists because `/readiness` performs live dependency round-trips; it is mounted per-route in `server/web/routes/diagnostics.ts` on top of the global quota, not instead of it.
 - `uploadLimiter.max` is sized for a 1,000-image selection plus variant batches and retries; lowering it breaks bulk gallery uploads.
 - `deleteMediaLimiter` (30 req/hour, `req.user.id` or client key) guards admin bulk media deletion (irreversible); `requireAuth` must run before it like the other user-keyed limiters.
+- `cleanupPageMediaLimiter` (30 req/hour, same key, its OWN store) guards admin `/cleanup-page-media`, which deletes a page's whole media prefix (SEC-PUB-9); separate counter so page cleanups and selective deletes never eat each other's budget.
 - Every limiter uses `standardHeaders: true, legacyHeaders: false` — clients receive `RateLimit-*` headers (RFC 6585 draft) not deprecated `X-RateLimit-*`.
 - `clientIpKey` = `limiterKey(clientIp(req))` (server/shared/limiter-key.ts): IPv6 is keyed by its /64 and IPv4-mapped as IPv4, because express-rate-limit 7 keys the returned string verbatim and one /64 could otherwise rotate addresses for a fresh budget (SEC-PUB-4). The collab flush/session limiter and the exported server.js use the same rule.
 - `clientIp` trusts `X-Real-IP` only when `env.RAILWAY_ENVIRONMENT_ID` (server/web/config/env.ts) is present and the header contains a valid IP; otherwise it keys on `req.socket.remoteAddress`. Do not replace this with a numeric Express `trust proxy` setting because Railway's CDN/internal hop count can vary.

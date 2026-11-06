@@ -21,6 +21,7 @@
  */
 
 import { announcementKind, type AnnouncementKind } from "@shared/announcement-kinds";
+import { base64UrlToBytes } from "@shared/base64url";
 import { BOOKMARK_KEY_RE, BOOKMARK_SYNC_MAX } from "@shared/session-reminders";
 import { isUuid } from "@shared/uuid";
 import {
@@ -309,9 +310,9 @@ export function isAnonymousSession(session: Pick<AttendeeSession, "accessToken">
 function anonymousClaim(session: Pick<AttendeeSession, "accessToken"> | null | undefined): unknown {
   if (!session) return undefined;
   try {
-    const part = session.accessToken.split(".")[1] ?? "";
-    const json = atob(part.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (part.length % 4)) % 4));
-    return (JSON.parse(json) as { is_anonymous?: unknown }).is_anonymous;
+    const bytes = base64UrlToBytes(session.accessToken.split(".")[1] ?? "");
+    if (!bytes) return undefined;
+    return (JSON.parse(new TextDecoder().decode(bytes)) as { is_anonymous?: unknown }).is_anonymous;
   } catch {
     return undefined;
   }
@@ -665,10 +666,7 @@ export function sharedAttendeeApi(backend: AppBackendPublic): AttendeeApi {
 
 /** The VAPID public key as `PushManager.subscribe` wants it (base64url → bytes). */
 export function applicationServerKey(publicKey: string): Uint8Array<ArrayBuffer> {
-  const base64 = publicKey.replace(/-/g, "+").replace(/_/g, "/");
-  const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
-  const binary = atob(padded);
-  const bytes = new Uint8Array(new ArrayBuffer(binary.length));
-  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  const bytes = base64UrlToBytes(publicKey);
+  if (!bytes) throw new TypeError("The push key is not base64url.");
   return bytes;
 }

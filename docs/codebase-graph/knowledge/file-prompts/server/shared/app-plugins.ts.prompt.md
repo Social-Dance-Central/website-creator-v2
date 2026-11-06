@@ -63,6 +63,7 @@ Plugins: teams, my_schedule, notifications (needsBackend+needsPushKey), wristban
 - <- server/collab/admin-only-fields.ts (imports, medium)
 - <- server/shared/page-adapter.ts (imports, medium)
 - <- server/shared/reminder-plan.ts (imports, medium)
+- <- server/worker/services/public-page-fields.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 - <- src/components/editor/AddSectionDialog.tsx (imports, medium)
 - <- src/components/editor/EditorLayout.tsx (imports, medium)

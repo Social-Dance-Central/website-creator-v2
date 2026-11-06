@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/color-tokens.ts" language="ts" blast_radius="medium" current_hash="338c23f66d61" review_status="verified">
+<file_context path="server/shared/color-tokens.ts" language="ts" blast_radius="high" current_hash="338c23f66d61" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,6 +38,7 @@ Intentionally dependency-free so it is importable from both the Vite (src/) buil
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/shared/page-adapter.ts (imports, medium)
+- <- server/worker/services/public-page-fields.ts (imports, medium)
 - <- src/hooks/public/use-effective-colors.ts (imports, medium)
 - <- src/schemas/page.ts (imports, medium)
 - <- src/types/style.ts (imports, medium)

@@ -143,6 +143,7 @@ Adapters must not discard unknown content during recovery or fabricate a saved r
 - server/shared/__tests__/app-plugins.test.ts
 - server/shared/__tests__/page-adapter.test.ts
 - server/worker/jobs/__tests__/generate-export.e2e.test.ts
+- server/worker/services/__tests__/public-page-fields.parity.test.ts
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
 - src/lib/__tests__/full-page-transfer.test.ts
 - src/lib/public/__tests__/app-plugins.test.ts

@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "ccb321787f5b",
+  "reviewed_hash": "ce1c71926a07",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -151,7 +151,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="ccb321787f5b" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="ce1c71926a07" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -294,6 +294,7 @@ Static/public template changes require republishing existing customer sites. Kee
 - server/worker/templates/__tests__/app-backend-health.test.ts
 - server/worker/templates/__tests__/app-push.test.ts
 - server/worker/templates/__tests__/business-type-parity.test.ts
+- server/worker/templates/__tests__/docker-base-image.parity.test.ts
 - server/worker/templates/__tests__/export-route-parity.test.ts
 - server/worker/templates/__tests__/express-server.runtime.test.ts
 - server/worker/templates/__tests__/generated-project.test.ts

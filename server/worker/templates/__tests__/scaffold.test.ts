@@ -33,6 +33,7 @@ import {
   EXPORT_RAILWAY_IAC,
   PACKAGE_JSON,
   MAIN_TSX,
+  STALE_CHUNK_RECOVERY,
   ENTRY_SERVER_TSX,
   PRERENDER_MJS,
   SITE_CONFIG,
@@ -294,6 +295,16 @@ describe("MAIN_TSX", () => {
     expect(MAIN_TSX).toContain("location.reload");
     // Guarded so a persistently-unfetchable chunk can't loop.
     expect(MAIN_TSX).toContain("PRELOAD_RELOAD_KEY");
+  });
+
+  // DEAD-HYG-13: main.tsx and App.tsx carry ONE snippet (one guard key, one cooldown), not two hand copies.
+  it("shares one stale-chunk recovery snippet with App.tsx's error boundary", () => {
+    expect(MAIN_TSX).toContain(STALE_CHUNK_RECOVERY);
+    expect(generateAppTsx({}, false)).toContain(STALE_CHUNK_RECOVERY);
+    expect(STALE_CHUNK_RECOVERY).toContain('const PRELOAD_RELOAD_KEY = "sdc:preload-reload-ts";');
+    for (const file of [MAIN_TSX, generateAppTsx({}, false)]) {
+      expect(file.match(/function recoverFromStaleChunk\(/g)).toHaveLength(1);
+    }
   });
 });
 

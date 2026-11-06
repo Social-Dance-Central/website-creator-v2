@@ -153,6 +153,22 @@ export const deleteMediaLimiter = rateLimit({
   message: { error: "Media deletion rate limit exceeded" },
 });
 
+/**
+ * Admin-only `/cleanup-page-media`: deletes EVERY object under a page's media prefix
+ * (irreversible, and one call can list and delete thousands of keys), so it gets its own
+ * per-route budget like `/delete-media` (SEC-PUB-9). Separate counter: cleaning up pages
+ * never eats the selective-delete budget, and the other way round.
+ */
+export const cleanupPageMediaLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user?.id ?? clientIpKey(req),
+  store: limiterStore(),
+  message: { error: "Media cleanup rate limit exceeded" },
+});
+
 export const repoProbeLimiter = rateLimit({
   windowMs: 60_000,
   max: 30,

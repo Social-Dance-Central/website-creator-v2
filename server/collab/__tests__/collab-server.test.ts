@@ -386,27 +386,60 @@ describe("collaboration rate limiting", () => {
     expect(limiter.consume("editor").allowed).toBe(true);
   });
 
-  // L2: at capacity with only LIVE (in-window) buckets, a new key must be
-  // DENIED rather than evicting a live bucket — evicting one would hand that
-  // key a fresh quota and soften the limiter under a >maxKeys-key flood.
-  it("denies a new key when full of live buckets instead of evicting one", () => {
+  // SEC-PUB-4: at capacity with only LIVE (in-window) buckets, a new key must be
+  // ADMITTED by evicting the oldest bucket (like the exported makeWindowLimiter).
+  // Refusing it let a flood of distinct /64 keys lock every new editor out of
+  // /session and /flush before auth.
+  it("admits a new key when full of live buckets by evicting the oldest one", () => {
     let now = 1_000;
     const limiter = createFixedWindowRateLimiter({
-      max: 5,
+      max: 1,
       windowMs: 10_000,
       maxKeys: 2,
       now: () => now,
     });
-    // Fill both bucket slots with live, in-window keys.
+    // Fill both bucket slots with live, in-window, exhausted keys.
     expect(limiter.consume("a").allowed).toBe(true);
+    now += 1;
     expect(limiter.consume("b").allowed).toBe(true);
-    // A third distinct key is rejected — memory bound holds, no live bucket reset.
-    expect(limiter.consume("c").allowed).toBe(false);
-    // The evicted-candidate "a" must NOT have been reset: its window still counts.
-    expect(limiter.consume("a").allowed).toBe(true);
-    // Once a live bucket expires, its slot is reclaimable by a new key.
-    now += 10_000;
+    expect(limiter.consume("a").allowed).toBe(false);
+    expect(limiter.consume("b").allowed).toBe(false);
+    // A third distinct key is admitted: the table never refuses a newcomer.
     expect(limiter.consume("c").allowed).toBe(true);
+    // The oldest bucket ("a") was evicted and starts over; "b" still counts.
+    expect(limiter.consume("b").allowed).toBe(false);
+    expect(limiter.consume("a").allowed).toBe(true);
+  });
+
+  it("stays bounded under a flood of distinct keys and still serves a new caller", () => {
+    const now = 1_000;
+    const limiter = createFixedWindowRateLimiter({
+      max: 1,
+      windowMs: 60_000,
+      maxKeys: 100,
+      now: () => now,
+    });
+    for (let i = 0; i < 5_000; i += 1) limiter.consume(`flood-${String(i)}`);
+    expect(limiter.consume("real-editor").allowed).toBe(true);
+    // The most recent flood keys are still tracked (and still exhausted).
+    expect(limiter.consume("flood-4999").allowed).toBe(false);
+  });
+
+  it("sweeps expired buckets before evicting a live one", () => {
+    let now = 1_000;
+    const limiter = createFixedWindowRateLimiter({
+      max: 1,
+      windowMs: 100,
+      maxKeys: 2,
+      now: () => now,
+    });
+    expect(limiter.consume("a").allowed).toBe(true);
+    now += 60;
+    expect(limiter.consume("b").allowed).toBe(true);
+    now += 50; // "a" expired, "b" still live
+    expect(limiter.consume("c").allowed).toBe(true);
+    // "b" kept its live, exhausted window: only the expired bucket made room.
+    expect(limiter.consume("b").allowed).toBe(false);
   });
 
   // H2: graceful-shutdown durability budget must strictly exceed the worst-case

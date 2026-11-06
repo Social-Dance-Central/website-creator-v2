@@ -348,6 +348,10 @@ them produces a setting that saves and reloads in the editor and does nothing on
    imports — to `EXPORT_MANIFEST.sharedRegistryFiles`, and allow it in the `@shared/*` allow-list
    in `eslint.config.js`. The export file-collector only walks fixed directories; an unlisted
    module is simply absent from the generated site and the build fails there, not here.
+   The exported `pageData` carries only allow-listed fields: add the key to `PUBLIC_PAGE_FIELDS`
+   (`server/worker/services/public-page-fields.ts`), or to `NON_PUBLIC_PAGE_FIELDS` with the reason
+   when the site never reads it (`public-page-fields.parity.test.ts` fails until it is classified).
+   Colour tokens and app-plugin switches are public through their registries.
 6. **Round-trip test** — extend `src/lib/supabase/__tests__/adapters.roundtrip.test.ts`.
 
 Keep the consuming code in `src/lib/public/` free of editor and server dependencies: the same module
@@ -435,6 +439,8 @@ A new mirror gets a row here and a test named `*.parity.test.ts` on the PR `Drif
 | Bottom / floating / hero CTA props | `buildBottomCtaProps` / `buildFloatingCtaProps` used by every public shell, and the hero's target resolution | `cta-parity.test.tsx`, `cta-hero-parity.test.tsx` (`src/components/public/__tests__/`; jsdom renders, so full suite only) |
 | The PR drift-guard list | `Drift guards` step in `.github/workflows/ci.yml` and every `*parity*` test file, plus every test that reads the exported `server.js` | `scripts/__tests__/ci-drift-list.test.ts` (a new parity test, or a non-mirror server.js test with a reason in its exemption list) |
 | Shared modules shipped in exports | `EXPORT_SHARED_MODULES` in `eslint.config.js` and `EXPORT_MANIFEST.sharedRegistryFiles` | `server/worker/config/__tests__/export-shared-allowlist.test.ts` |
+| Page fields baked into the exported client bundle (`src/data/pageData.ts`) | the allowlist `PUBLIC_PAGE_FIELDS` / `NON_PUBLIC_PAGE_FIELDS` (`server/worker/services/public-page-fields.ts`), the Page schema (`src/schemas/page.ts`) and every page field the exported code reads. A new Page field must be classified; a field the site reads must be public | `server/worker/services/__tests__/public-page-fields.parity.test.ts` |
+| Node base image | `FROM` in the root `Dockerfile` (bumped by Dependabot) and `EXPORT_DOCKERFILE` in `server/worker/templates/scaffold.ts` | `server/worker/templates/__tests__/docker-base-image.parity.test.ts` |
 
 **Bumping the festival app backend (`supabase-app/`) schema** is a fixed sequence. Skip a step and the
 published app reports `outdated`, or `setup.sql` silently differs from what the tests ran:
@@ -468,6 +474,15 @@ published app reports `outdated`, or `setup.sql` silently differs from what the 
   `@/...` imports in `server/worker/templates/scaffold.ts`.
 - Dependencies are pinned exactly. Do not import a package that is only present transitively; add it to
   `package.json` (that is how `esbuild` and `@hocuspocus/common` were fixed).
+- Two declared dependencies are never imported on purpose: they are **peer pins**. `y-protocols` is a
+  peer of `@hocuspocus/provider` and `@hocuspocus/server`, and `@tiptap/pm` (ProseMirror) is a peer of
+  `@tiptap/core` and the extensions. Declaring them pins the one copy both sides share (two copies of
+  Yjs protocol or ProseMirror state break collaboration and the editor at runtime). knip passes because
+  they are peers; do not remove them as unused, and bump them together with the packages that need them.
+- `.github/dependabot.yml` covers GitHub Actions and the Docker base image (the root `Dockerfile`).
+  The exported site's Dockerfile is a template string (`EXPORT_DOCKERFILE`, `scaffold.ts`) that
+  Dependabot cannot see; `docker-base-image.parity.test.ts` (PR drift guards) fails the bump PR until
+  both name the same image.
 - One-off scripts (data migrations, incident recoveries) move to `scripts/archive/<yyyy-mm>-<name>/` in
   the PR that applies them; see `scripts/archive/README.md`. Delete them 90 days after they were applied (the README table lists the date).
 - `npm run size` (the editor bundle) checks a startup (entry + static imports) budget, a total JS
@@ -491,7 +506,7 @@ published app reports `outdated`, or `setup.sql` silently differs from what the 
   HTML blocks go through `sanitizeEmbed` everywhere.
 - Module boundaries are lint-enforced: `src/` may import from `server/shared` only the
   browser-safe modules allow-listed in `eslint.config.js` (`EDITOR_SHARED_MODULES`: today
-  `announcement-kinds`, `app-backend`, `app-identity`, `app-plugins`, `color-tokens`, `css-color`, `html-escape`,
+  `announcement-kinds`, `app-backend`, `app-identity`, `app-plugins`, `base64url`, `color-tokens`, `css-color`, `html-escape`,
   `image-variants`, `localized`, `page-adapter`, `page-normalization`, `page-ydoc`, `plain-text`, `record`,
   `reminder-plan`, `save-full-page-payload`, `section-enums`, `session-reminders`, `sw-messages` and `uuid`); public/export-safe
   directories (`src/components/public`, `src/lib/public`, `src/hooks/public`,
