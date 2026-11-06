@@ -43,7 +43,7 @@ describe("planScheduleDay: the app grid", () => {
     expect(second?.cells.map((c) => c.startLabel)).toEqual(["19:45", "19:15"]);
   });
 
-  it("decides the place once for both renderers: own location always, the room only on a multi-column day, never for all-rooms (ARCH-SCHED-6)", () => {
+  it("decides the place once for both renderers: own location always, the room only on a multi-column day, never for all-rooms", () => {
     expect(showPlace({ roomId: "r1" }, 2)).toBe(true);
     expect(showPlace({ roomId: "r1" }, 1)).toBe(false);
     expect(showPlace({ roomId: ALL_ROOMS }, 3)).toBe(false);

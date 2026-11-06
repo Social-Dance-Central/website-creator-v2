@@ -1,5 +1,5 @@
 /**
- * Round-6 APP-CONSIST-12: a second push arriving while the popup shows one announcement
+ * A second push arriving while the popup shows one announcement
  * replaces it. The replaced announcement was on screen (reported shown, so never bannered),
  * so it is reported read too: the bell must not keep counting it.
  */

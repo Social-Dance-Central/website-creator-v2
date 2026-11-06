@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/editor/organizer-errors.ts",
-  "purpose": "Turn a festival-project (organizer API) error into one sentence in the editor's language: by the client's stable reason, then by error kind; client input checks without a reason keep their message. Shared by Publish scores and the Notifications panel (ARCH-SCHED-6).",
+  "purpose": "Turn a festival-project (organizer API) error into one sentence in the editor's language: by the client's stable reason, then by error kind; client input checks without a reason keep their message. Shared by Publish scores and the Notifications panel.",
   "confidence": "verified",
   "reviewed_hash": "4fc70b1dec17",
   "symbols": {},

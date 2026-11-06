@@ -87,7 +87,7 @@ describe("reminder fallback title (the app identity rule)", () => {
   });
 });
 
-describe("buildReminderPlan: the stock all-rooms label (ARCH-SCHED-2)", () => {
+describe("buildReminderPlan: the stock all-rooms label", () => {
   const unlabeled = (language: string, label?: string) =>
     page({ default_language: language, sections: [schedule(label === undefined ? { all_rooms_label: undefined } : { all_rooms_label: label })] });
   const partyBody = (p: Record<string, unknown>) => buildReminderPlan(p).sessions.find((s) => s.key.endsWith("/s-party"))?.body;

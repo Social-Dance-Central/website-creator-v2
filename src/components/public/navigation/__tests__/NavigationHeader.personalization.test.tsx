@@ -100,7 +100,7 @@ describe("NavigationHeader — personalisation props", () => {
     expect(container.querySelector("nav")?.style.getPropertyValue("--nav-hover")).toBe("#ff0066");
   });
 
-  // SEC-PUB-1: a stored hover colour must never reach CSS text, so it cannot close
+  // A stored hover colour must never reach CSS text, so it cannot close
   // the rule and add global CSS on the editor origin or the exported site.
   it("never puts the hover colour into the <style> text (CSS break-out payload)", () => {
     const payload = "red}body{background:url(https://attacker.example/p.png)}a{color:red";

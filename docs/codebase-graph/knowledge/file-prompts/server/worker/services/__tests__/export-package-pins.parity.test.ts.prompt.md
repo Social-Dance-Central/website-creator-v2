@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/worker/services/__tests__/export-package-pins.parity.test.ts",
-  "purpose": "Parity: every package the export package.json shares with the root package.json has the same pin, except the listed Express 4 differences (DEAD-HYG-7).",
+  "purpose": "Parity: every package the export package.json shares with the root package.json has the same pin, except the listed Express 4 differences.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

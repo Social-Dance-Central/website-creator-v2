@@ -3,8 +3,8 @@
  * cannot import each other: the editor's organizer client (`LIVE_SCORE_*` in organizer-api.ts), the
  * festival project's `publish_live_scores()` (schema 13) and the column CHECKs of schema 1
  * (supabase-app/migrations), and the editor server's media-CDN route (server/web/routes/live-scores.ts).
- * A one-sided change would make "Publish scores" succeed on one destination and fail on the other
- * (SEC-APP-10), so this reads the real files and pins them together.
+ * A one-sided change would make "Publish scores" succeed on one destination and fail on the other,
+ * so this reads the real files and pins them together.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

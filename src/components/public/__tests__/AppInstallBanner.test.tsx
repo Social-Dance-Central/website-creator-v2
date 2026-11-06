@@ -61,7 +61,7 @@ describe("AppInstallBanner", () => {
     const event = installEvent("accepted");
     act(() => { window.dispatchEvent(event); });
     // A non-modal card on the bottom edge: a named region like the notification prompt
-    // card, not a dialog without focus management (APP-CONSIST-15).
+    // card, not a dialog without focus management.
     expect(screen.getByRole("region", { name: "Install BB 2026" })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
@@ -121,7 +121,7 @@ describe("AppInstallBanner", () => {
     expect(screen.queryByRole("region")).not.toBeInTheDocument();
   });
 
-  // APP-CONSIST-2: a prompt event works once. After an accepted install the next
+  // A prompt event works once. After an accepted install the next
   // page (PageChrome remounts the banner on home <-> sub-page) must not re-offer it.
   it("after an accepted install, a remount does not re-offer the spent event", async () => {
     const user = userEvent.setup();

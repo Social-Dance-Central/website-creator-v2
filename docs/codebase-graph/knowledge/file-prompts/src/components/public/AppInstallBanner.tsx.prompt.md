@@ -82,7 +82,7 @@ Mounted by PageChrome when app mode is on and its Install banner setting (app_in
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Never on desktop, in the installed app, or in social in-app browsers (installPlatform → null).
-- APP-CONSIST-2: `install()` clears `window.__sdcInstallPrompt` before `prompt()` (an event works once) and wraps `prompt()`/`userChoice` in try/catch (hide on error). An accepted install or the browser `appinstalled` event writes `app-install-banner-installed`; after that `isSnoozed()` is always true in that browser. A remount BEFORE Install is tapped still re-offers the captured event.
+- `install()` clears `window.__sdcInstallPrompt` before `prompt()` (an event works once) and wraps `prompt()`/`userChoice` in try/catch (hide on error). An accepted install or the browser `appinstalled` event writes `app-install-banner-installed`; after that `isSnoozed()` is always true in that browser. A remount BEFORE Install is tapped still re-offers the captured event.
 - Android shows only when the browser offered an install event (so never once installed); iOS has no install API and shows the Share → Add to Home Screen steps.
 - Decided in an effect after mount: the prerendered HTML never contains the banner (hydration-safe).
 - Strings come from ui-strings (installApp*), `{name}`/`{share}` placeholders.

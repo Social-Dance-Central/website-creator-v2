@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "NotificationsPanel": {
-      "purpose": "Tab root: two plugin groups (admin-only switches, locked without a valid app backend) whose options are PanelDivisions; the Database login sits under Notifications while that switch is on, else (wristbands-only) at the top of the wristbands group, whose body stays enabled (round-6 APP-CONSIST-1).",
+      "purpose": "Tab root: two plugin groups (admin-only switches, locked without a valid app backend) whose options are PanelDivisions; the Database login sits under Notifications while that switch is on, else (wristbands-only) at the top of the wristbands group, whose body stays enabled.",
       "confidence": "verified"
     },
     "WristbandAddress": {
@@ -42,7 +42,7 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] download — Save text as a file through a temporary blob link. [verified]
-- [fn] NotificationsPanel (exported) — Tab root: two plugin groups (admin-only switches, locked without a valid app backend) whose options are PanelDivisions; the Database login sits under Notifications while that switch is on, else (wristbands-only) at the top of the wristbands group, whose body stays enabled (round-6 APP-CONSIST-1). [verified]
+- [fn] NotificationsPanel (exported) — Tab root: two plugin groups (admin-only switches, locked without a valid app backend) whose options are PanelDivisions; the Database login sits under Notifications while that switch is on, else (wristbands-only) at the top of the wristbands group, whose body stays enabled. [verified]
 - [fn] DatabaseLoginUses — What the database login is for, so organizers know when they need it. [docstring]
 - [fn] WristbandAddress — Edit and validate app_wristband_url (https origin), warning about temporary hosting addresses. [verified]
 - [fn] CodeLists — Generate batches into wristband_codes and offer CSV / print sheet / delete per batch, with attached counts. [verified]

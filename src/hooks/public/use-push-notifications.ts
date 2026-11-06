@@ -188,7 +188,7 @@ export function usePushNotifications({ publicKey, api: apiProp }: UsePushNotific
   /**
    * Subscribe (replacing an old-key subscription) and store it for this session. Resolves with the
    * user id it was registered AS, which may differ from the session when the attempt started or
-   * ends (an account signed in meanwhile, SEC-APP-3). Throws on failure.
+   * ends (an account signed in meanwhile). Throws on failure.
    */
   const subscribeAndRegister = useCallback(async (): Promise<string> => {
     const sw = await navigator.serviceWorker.ready;

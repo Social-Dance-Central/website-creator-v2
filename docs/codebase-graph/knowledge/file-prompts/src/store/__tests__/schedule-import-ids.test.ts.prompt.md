@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/store/__tests__/schedule-import-ids.test.ts",
-  "purpose": "Store-level guard for ARCH-SCHED-1/10: id-less schedule JSON imported (Sections → Import, full-page import) into a live editor doc gets the app's ids, so deleting a session or room, adding a session and deleting a day never move other ids or session→room links; also a live doc that already holds id-less items.",
+  "purpose": "Store-level guard: id-less schedule JSON imported (Sections → Import, full-page import) into a live editor doc gets the app's ids, so deleting a session or room, adding a session and deleting a day never move other ids or session→room links; also a live doc that already holds id-less items.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

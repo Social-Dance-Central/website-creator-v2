@@ -102,7 +102,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Pure functions — no side effects, no network calls, no localStorage.
 - Export format: `{ version: 1, sections: Section[] }` — pretty-printed JSON (2-space indent).
-- Import accepts two shapes: bare array, or `{ sections: [...] }` object (the v2-native export). Unknown shapes throw a descriptive Error. The legacy v1 importer (`isV1Export`/`convertV1Export`, formerly `src/lib/v1-import.ts`) was removed; `RawSection` is now defined and exported directly here.
+- Import accepts two shapes: bare array, or `{ sections: [...] }` object (the v2-native export). Unknown shapes throw a descriptive Error. The legacy v1 importer (`isV1Export`/`convertV1Export`) was removed; `RawSection` is now defined and exported directly here.
 - ID re-assignment: every imported section gets a fresh `crypto.randomUUID()`. Reference fields `hidden_parent_id` and `parent_section_id` are rewritten through the old→new id map. Ids are coerced to string via `idToString` before map lookup (older exports may still carry numeric ids).
 - References that don't resolve to a known section id are dropped (set to `undefined`), not kept as stale ids.
 - `sort_order` is re-indexed from 0 by emission order in `finalizeSections` — input `sort_order` values are ignored.
@@ -110,7 +110,7 @@
 - `remapReferencesWithIdMap` and `finalizeSectionsWithIdMap` expose the old→new id map (the sections-only `remapReferences` wrapper was test-only and was deleted) so callers (e.g. the full-page importer) can remap id references that live outside section objects (CTA targets, scroll-to-section buttons).
 - Empty input to `parseSectionsFromJson` throws "No sections found"; empty input to `finalizeSections` returns `[]` (callers decide if empty is an error).
 - De-dup: `sectionContentKey` is a stable fingerprint over a section's content EXCLUDING `id`, `sort_order`, and reference fields (`hidden_parent_id`, `parent_section_id`) — those are regenerated on every import so they must not defeat matching. `dedupeImportedSections` uses it to drop imported sections already present on the page and collapse duplicates within the batch; the Sections-tab importer ADDS sections, so this guard is what stops a re-import of the same page from ballooning the list. (The full-page importer replaces, so it doesn't need this.)
-- `finalizeSectionsWithIdMap` (both importers) runs `positionalSectionItemIds` on every validated section's content: schedule items leave with the app's ids, because the import writes into a LIVE collab doc that is never re-hydrated (ARCH-SCHED-1). Deterministic, so `dedupeImportedSections` still recognises a re-import of the same file.
+- `finalizeSectionsWithIdMap` (both importers) runs `positionalSectionItemIds` on every validated section's content: schedule items leave with the app's ids, because the import writes into a LIVE collab doc that is never re-hydrated. Deterministic, so `dedupeImportedSections` still recognises a re-import of the same file.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

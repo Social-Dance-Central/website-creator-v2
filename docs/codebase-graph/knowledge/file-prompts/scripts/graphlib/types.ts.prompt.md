@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/types.ts",
   "purpose": "Define all shared TypeScript types and constants for the knowledge-graph layer (schema codebase-knowledge-graph/v1).",
   "confidence": "verified",
-  "reviewed_hash": "68655c197a09",
+  "reviewed_hash": "71a57d4b7b46",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/types.ts" language="ts" blast_radius="high" current_hash="68655c197a09" review_status="verified">
+<file_context path="scripts/graphlib/types.ts" language="ts" blast_radius="high" current_hash="71a57d4b7b46" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -54,7 +54,7 @@ Zero-dependency pure-types module consumed by every graphlib sub-module (scan, p
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Node ID encoding is a hard contract: `file.ts` for files, `file.ts::Symbol` for declarations, `file.ts::METHOD /route` for endpoints, `file.ts::job:<queue>` for pg-boss jobs. All graphlib modules that produce or consume IDs must follow this scheme.
+- Node ID encoding is a hard contract: `<path>` for files, `<path>::Symbol` for declarations, `<path>::METHOD /route` for endpoints, `<path>::job:<queue>` for pg-boss jobs. All graphlib modules that produce or consume IDs must follow this scheme.
 - `SEMANTIC_SPAN_IDS` is a `const` tuple — its order and values determine which prompt-file spans survive a rebuild. Adding a span ID here requires corresponding builder support in knowledge-emit.ts; removing one silently discards existing agent content.
 - `Confidence` type must always include `"verified"` and `"inferred"` as the two agent-settable values; `"docstring"` and `"heuristic"` are scanner-assigned and must not be used by agents.
 - `ReviewTracking` (`hash` | `none`) decides whether a prompt serializes `reviewed_hash` at all; `ReviewStatus` includes `untracked` for `none` files. `PromptMeta.reviewed_hash` is over the *normalised* source; `ScanResult.legacyHashes` (raw bytes) is migration-only input for `--restamp-all`.

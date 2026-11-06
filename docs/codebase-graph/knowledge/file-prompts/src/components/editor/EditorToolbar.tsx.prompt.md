@@ -103,7 +103,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Publish/history actions are callbacks owned by the shell and its hooks. Keep the toolbar presentational. There is no Save button or backup indicator: the doc syncs continuously.
 - The role badge uses the selected page role, falling back to global admin or owner while unresolved.
-- Logout forgets the festival organizer sessions (forgetOrganizerSessions, SEC-APP-2), resets the auth store and redirects even if signOut throws; its confirmation remains separate from page switching.
+- Logout forgets the festival organizer sessions (forgetOrganizerSessions), resets the auth store and redirects even if signOut throws; its confirmation remains separate from page switching.
 - `collabStatus` is required (the store always has a `.collab` slice); `presence` stays optional and `saveHealth`/`connection`/`pendingChanges` default inside `syncStatusView`.
 - PresenceStack only renders when `presence && presence.length > 0` — solo editing renders no presence UI at all.
 <!-- SEMANTIC:END invariants -->

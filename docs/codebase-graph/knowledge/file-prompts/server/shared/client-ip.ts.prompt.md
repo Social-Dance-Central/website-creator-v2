@@ -72,7 +72,7 @@ Shared by server/web/middleware/rate-limit.ts (every express-rate-limit key), se
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- A source `"railway"` address behind Cloudflare is the shared EDGE address. Keying a pre-auth limiter on it collapses every editor behind that edge into one bucket (#512 incident, SEC-PUB-2); collab therefore gives such requests no pre-auth bucket.
+- A source `"railway"` address behind Cloudflare is the shared EDGE address. Keying a pre-auth limiter on it collapses every editor behind that edge into one bucket (#512 incident); collab therefore gives such requests no pre-auth bucket.
 - Node-only (node:crypto, node:net): never add to EXPORT_SHARED_MODULES.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>

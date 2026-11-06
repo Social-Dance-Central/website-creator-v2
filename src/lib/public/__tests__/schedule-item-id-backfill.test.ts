@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * ARCH-SCHED-8: the first collab hydration (`normalizePageForYDoc`, run by the collab
+ * The first collab hydration (`normalizePageForYDoc`, run by the collab
  * server when it activates a page's room) backfills ids on id-less list items. Schedule
  * lists must get the SAME positional id the published app and the reminder plan already
  * use (`session-3`, `day-0`, …), so a publish after that load keeps every visitor's
@@ -51,7 +51,7 @@ const sectionContent = (page: Rec, index = 0) =>
   ((page.sections as Rec[])[index] as { content: Rec }).content;
 const ids = (list: unknown) => (list as { id?: unknown }[]).map((item) => item.id);
 
-describe("schedule item id backfill on editor load (ARCH-SCHED-8)", () => {
+describe("schedule item id backfill on editor load", () => {
   it("stores exactly the ids the app already shows", () => {
     const before = toSchedule(ID_LESS as ScheduleContentInput, "en");
     const stored = sectionContent(normalizePageForYDoc(pageWith(ID_LESS)));
@@ -91,7 +91,7 @@ describe("schedule item id backfill on editor load (ARCH-SCHED-8)", () => {
     expect(highlightId).toMatch(/^[0-9a-f-]{36}$/);
   });
 
-  it("stores padded ids and session references trimmed, as the app reads them (ARCH-SCHED-4)", () => {
+  it("stores padded ids and session references trimmed, as the app reads them", () => {
     const padded = {
       days: [{ id: " fri ", label: "Friday", date: "2026-07-10" }],
       rooms: [{ id: " r1 ", name: "Hall A" }],
@@ -109,7 +109,7 @@ describe("schedule item id backfill on editor load (ARCH-SCHED-8)", () => {
     expect(toSchedule(stored as ScheduleContentInput, "en")).toEqual(app);
   });
 
-  it("never stores a duplicate id, so the Y.Doc keeps id-based list merging (ARCH-SCHED-4)", () => {
+  it("never stores a duplicate id, so the Y.Doc keeps id-based list merging", () => {
     const clash = {
       days: [{ label: "Friday", date: "2026-07-10" }],
       sessions: [

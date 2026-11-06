@@ -1,5 +1,5 @@
 /**
- * organizerErrorMessage (ARCH-SCHED-6): festival-project errors are shown in the editor's
+ * organizerErrorMessage: festival-project errors are shown in the editor's
  * language, by `reason` first and then by `kind`, never as the English message the
  * organizer API raised; Publish scores and the Notifications panel share it.
  */

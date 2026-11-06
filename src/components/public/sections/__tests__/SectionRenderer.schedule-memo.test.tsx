@@ -1,5 +1,5 @@
 /**
- * ARCH-SCHED-15: `SectionRenderer` builds a section's schedule once per content
+ * `SectionRenderer` builds a section's schedule once per content
  * identity + plugin switches, not on every render, so the grid's own memos hold.
  */
 import { describe, expect, it, vi } from "vitest";

@@ -86,7 +86,7 @@ describe("PageChrome — app plugins behind the lazy chunk", () => {
   });
 });
 
-describe("PageChrome — the head script's sign-in link handoff (SEC-APP-7)", () => {
+describe("PageChrome — the head script's sign-in link handoff", () => {
   const LINK = "#sdc-login=a1b2c3d4e5f6a7b8c9d0e1f2";
   const handoff = () => (window as unknown as Record<string, unknown>).__sdcLoginHash;
   beforeEach(() => {

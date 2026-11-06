@@ -2,7 +2,7 @@
  * @file section-types.ts
  * @description The section-type registry: the `SECTION_TYPE` value map,
  * `SectionTypeConfig` shape, `SECTION_TYPES` (icon/label/description/category
- * per type) and the `SECTION_TYPES_BY_CATEGORY` grouping that drives the
+ * per type) and the `sectionTypesByCategory` grouping that drives the
  * add/change-section content pickers. `sectionTypeIcon.ts` derives its icon
  * union from `SECTION_TYPES`, so a new type here should also get an icon.
  */
@@ -63,7 +63,7 @@ export interface SectionTypeConfig {
   category: (typeof SECTION_CATEGORY)[keyof typeof SECTION_CATEGORY];
   /**
    * When true, the type is hidden from the add/change-section pickers (which iterate
-   * SECTION_TYPES_BY_CATEGORY) but stays in SECTION_TYPES so existing sections of this
+   * sectionTypesByCategory) but stays in SECTION_TYPES so existing sections of this
    * type keep rendering, editing, and resolving their icon/label. Use for legacy types
    * we no longer want users to create.
    */
@@ -167,8 +167,3 @@ export function sectionTypeRenders(
   return !config.plugin || plugins.has(config.plugin);
 }
 
-/**
- * Picker groups for a regular (non-app-mode) site.
- * @internal the picker grouping for a regular site, used by tests as the fixture (the app calls sectionTypesByCategory).
- */
-export const SECTION_TYPES_BY_CATEGORY: Record<string, SectionTypeConfig[]> = sectionTypesByCategory(false);

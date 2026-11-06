@@ -37,7 +37,7 @@ export function createApp(): express.Express {
   // (Billetweb, TicketTailor, Trustindex, maps, etc.) into Script/Shortcode/HTML-Block
   // sections and can already execute arbitrary JS there, so a host allow-list only
   // broke legitimate widgets. Other helmet protections (HSTS, frameguard, …) stay on.
-  // Nothing may frame the editor, not even itself (SEC-PUB-1): an author iframe of the
+  // Nothing may frame the editor, not even itself: an author iframe of the
   // editor's own origin would be unsandboxed (`allow-scripts allow-same-origin`) and could
   // swap the viewer's session (`/#access_token=…`) or clickjack `/edit/…`. Every frame the
   // editor makes is `srcdoc` (the live preview, the inert author-script frame), which no

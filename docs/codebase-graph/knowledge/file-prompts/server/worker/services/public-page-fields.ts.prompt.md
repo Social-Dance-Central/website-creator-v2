@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/worker/services/public-page-fields.ts",
-  "purpose": "The ALLOWLIST of page fields the exported site's client bundle (src/data/pageData.ts) may carry, plus the explicit NON_PUBLIC list with reasons (SEC-PUB-6).",
+  "purpose": "The ALLOWLIST of page fields the exported site's client bundle (src/data/pageData.ts) may carry, plus the explicit NON_PUBLIC list with reasons.",
   "confidence": "verified",
   "reviewed_hash": "c853283654ab",
   "symbols": {

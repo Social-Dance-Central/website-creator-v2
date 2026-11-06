@@ -1,5 +1,5 @@
 /**
- * APP-CONSIST-16: the site chrome's accessible names (menu button, submenu toggles,
+ * The site chrome's accessible names (menu button, submenu toggles,
  * language switchers, cookie banner, gallery arrows and lightbox) come from ui-strings
  * in the page language, like the app chrome right next to them. English reads as before
  * (the components' own tests pin it); here Spanish.
@@ -94,7 +94,7 @@ describe("site chrome accessible names in the page language", () => {
     expect(screen.getByLabelText("Cerrar la imagen ampliada")).toBeInTheDocument();
     expect(screen.getByLabelText("Imagen anterior")).toBeInTheDocument();
     expect(screen.getByLabelText("Imagen siguiente")).toBeInTheDocument();
-    // The visible counter (APP-CONSIST-4): "1 de 2", not "1 of 2".
+    // The visible counter: "1 de 2", not "1 of 2".
     expect(screen.getByText("1 de 2")).toBeInTheDocument();
   });
 });
@@ -121,7 +121,7 @@ function HeroHarness({ page }: { page: Page }) {
   return <HeroSection page={page} effectiveColors={effectiveColors} styleSettings={STYLE} />;
 }
 
-describe("the rest of the site chrome in the page language (round-6 APP-CONSIST-4)", () => {
+describe("the rest of the site chrome in the page language", () => {
   it("names the close button of the site's dialogs (ui/dialog) in the page language", async () => {
     render(es(<ScheduleTutorial open onClose={vi.fn()} container={document.body} inHeader />));
     expect(await screen.findByRole("button", { name: "Cerrar" })).toBeInTheDocument();

@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/worker/services/__tests__/public-page-fields.parity.test.ts",
-  "purpose": "Keep the exported pageData allowlist honest: every loaded page field classified once, every field the generated site's code mentions is public, unknown and NON_PUBLIC fields never ship (SEC-PUB-6).",
+  "purpose": "Keep the exported pageData allowlist honest: every loaded page field classified once, every field the generated site's code mentions is public, unknown and NON_PUBLIC fields never ship.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

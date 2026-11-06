@@ -39,6 +39,15 @@ describe("supabase-app schema", () => {
     expect(readFileSync(join(dir, "setup.sql"), "utf8")).toBe(buildAppSetupSql(dir));
   });
 
+  it("lists every migration, in order, with its schema version in the README table", () => {
+    // The schema-bump recipe's last step (AGENTS.md) is easy to forget: the README is what an
+    // admin reads to know what an upgrade does.
+    const readme = readFileSync(join(dir, "README.md"), "utf8");
+    const rows = [...readme.matchAll(/^\| `migrations\/(\d{4}_[\w-]+\.sql)` \| Schema version (\d+):/gm)];
+    expect(rows.map((m) => m[1])).toEqual(migrations);
+    expect(rows.map((m) => Number(m[2]))).toEqual(migrations.map((f) => Number(f.slice(0, 4))));
+  });
+
   it("ends setup.sql with the first-organizer line the editor fills in", () => {
     expect(EDITOR_PLACEHOLDER).toBe(FIRST_ORGANIZER_PLACEHOLDER);
     expect(readFileSync(join(dir, "setup.sql"), "utf8").trimEnd().endsWith(FIRST_ORGANIZER_PLACEHOLDER)).toBe(true);
@@ -162,7 +171,7 @@ describe("supabase-app schema", () => {
     });
   });
 
-  describe("setup.sql is ONE transaction (SEC-APP-3)", () => {
+  describe("setup.sql is ONE transaction", () => {
     const setup = readFileSync(join(dir, "setup.sql"), "utf8");
     const control = setup.split("\n").filter((line) => /^(begin|commit|rollback|end|start transaction);$/i.test(line.trim()));
 
@@ -387,7 +396,7 @@ describe("supabase-app schema", () => {
     });
   });
 
-  describe("every schema bump has its upgrade test wired (TEST-REGR-7)", () => {
+  describe("every schema bump has its upgrade test wired", () => {
     // Each block in scripts/test-db-security.sh applies migrations 0001..K by hand-written
     // globs, then a fixture, today's setup.sql and the assertions. A new schema N must add
     // the upgrade-from-(N-1) block, or a live schema-(N-1) project's upgrade is never tested.

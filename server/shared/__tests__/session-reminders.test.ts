@@ -94,7 +94,7 @@ describe("festivalMinutes (the one schedule time reading)", () => {
     }
   });
 
-  it("gives every time it accepts a reminder instant, and only those (ARCH-SCHED-12)", () => {
+  it("gives every time it accepts a reminder instant, and only those", () => {
     for (let h = 0; h < 40; h += 1) {
       for (const m of [0, 30, 59, 60]) {
         const time = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
@@ -125,7 +125,7 @@ describe("sessionStartInstant (the schedule's 06:00 rollover)", () => {
     expect(iso(sessionStartInstant("2026-12-31", "01:00", "UTC"))).toBe("2027-01-01T01:00:00.000Z");
   });
 
-  it("reads past-midnight spellings (24:30) as that festival night's time (ARCH-SCHED-12)", () => {
+  it("reads past-midnight spellings (24:30) as that festival night's time", () => {
     expect(iso(sessionStartInstant("2026-07-10", "24:30", "Europe/Madrid"))).toBe(iso(sessionStartInstant("2026-07-10", "00:30", "Europe/Madrid")));
     expect(iso(sessionStartInstant("2026-07-10", "24:30", "Europe/Madrid"))).toBe("2026-07-10T22:30:00.000Z");
     expect(iso(sessionStartInstant("2026-07-10", "25:00", "UTC"))).toBe("2026-07-11T01:00:00.000Z");
@@ -176,7 +176,7 @@ describe("bookmark keys", () => {
     expect(unescapeSlashes(inServer)).toBe(inSql);
   });
 
-  it("caps synced bookmarks where the festival schema's row-cap trigger does (ARCH-SCHED-5)", () => {
+  it("caps synced bookmarks where the festival schema's row-cap trigger does", () => {
     // The newest supabase-app migration (re)defining app_enforce_row_caps() holds the live cap.
     const dir = join(process.cwd(), "supabase-app/migrations");
     const defining = readdirSync(dir)
@@ -194,7 +194,7 @@ describe("bookmark keys", () => {
   });
 });
 
-describe("festivalDate (the festival 'today', ARCH-SCHED-1)", () => {
+describe("festivalDate (the festival 'today')", () => {
   it("counts wall-clock times before the 06:00 rollover as the previous festival night", () => {
     // Madrid is UTC+1 in November.
     expect(festivalDate(Date.UTC(2026, 10, 27, 23, 30), "Europe/Madrid")).toBe("2026-11-27"); // Sat 00:30
@@ -223,7 +223,7 @@ describe("festivalDate (the festival 'today', ARCH-SCHED-1)", () => {
   });
 });
 
-describe("shared schedule reading rules (ARCH-SCHED-4)", () => {
+describe("shared schedule reading rules", () => {
   it("scheduleItemIds: the stored id trimmed, else positional by list index", () => {
     expect(scheduleItemIds([{}, {}, {}, { id: " abc " }], "session")).toEqual(["session-0", "session-1", "session-2", "abc"]);
     expect(scheduleItemIds([{}, {}, {}, { id: "  " }], "session")[3]).toBe("session-3");
@@ -233,7 +233,7 @@ describe("shared schedule reading rules (ARCH-SCHED-4)", () => {
     expect(scheduleItemIds([null, {}], "day")).toEqual(["", "day-1"]);
   });
 
-  it("scheduleItemIds never gives a positional id another item already uses (ARCH-SCHED-4)", () => {
+  it("scheduleItemIds never gives a positional id another item already uses", () => {
     expect(scheduleItemIds([{ id: "session-1" }, {}], "session")).toEqual(["session-1", "session-1-2"]);
     // A later stored id is taken too, and a suffix that is itself stored is skipped.
     expect(scheduleItemIds([{}, { id: "session-0" }, { id: "session-0-2" }], "session"))

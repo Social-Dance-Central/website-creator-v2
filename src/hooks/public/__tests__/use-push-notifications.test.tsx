@@ -244,7 +244,7 @@ describe("usePushNotifications", () => {
       return { api: api as unknown as AttendeeApi & typeof api, signIn, state };
     }
 
-    it("registers again when an account signs in WHILE a registration runs (it went out as the anonymous attendee) (SEC-APP-3)", async () => {
+    it("registers again when an account signs in WHILE a registration runs (it went out as the anonymous attendee)", async () => {
       const existing: FakeSubscription = { endpoint: "https://push.example/old", toJSON: () => ({ endpoint: "https://push.example/old", keys: { p256dh: "p", auth: "a" } }), unsubscribe: vi.fn(async () => true) };
       installBrowser("granted", existing);
       const { api, signIn, state } = switchingApi();

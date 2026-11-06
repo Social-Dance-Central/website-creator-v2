@@ -9,8 +9,8 @@
  * Ids: the tab reads every list with the ids the published app reads
  * (`positionalSectionItemIds`, the shared `scheduleItemIds` rule: the stored id
  * trimmed, else `session-3`…, never a duplicate) and session references trimmed. So
- * a schedule still holding id-less items (imported into a live doc before
- * ARCH-SCHED-1) shows its sessions, and the first edit of a list stores the ids the
+ * a schedule still holding id-less items (imported into a live doc before imports
+ * assigned the app's ids) shows its sessions, and the first edit of a list stores the ids the
  * app already uses instead of shifting them.
  */
 import { ALL_ROOMS } from "@/lib/public/schedule";
@@ -106,7 +106,7 @@ export function starterScheduleContent(newId: () => string = () => crypto.random
  * and `9:00` as `09:00` — the same time under the shared `festivalMinutes` reading
  * (before 06:00 = the same festival night), so writing it back changes nothing in the
  * app or the reminders. "" when unset or not a time (`TBA`); the stored value is only
- * replaced when the organiser edits the field (ARCH-SCHED-3).
+ * replaced when the organiser edits the field.
  */
 export function timeInputValue(time: string | undefined): string {
   const minutes = festivalMinutes(time);

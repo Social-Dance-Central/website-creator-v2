@@ -70,7 +70,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Fails closed (SEC-PUB-5): only a known server origin (`{source:"local"}` incl. the revert, or AUTHORITY_REPAIR_ORIGIN) or a `{source:"connection"}` origin whose context has `isAdmin === true` may change the fields. Any unrecognised origin shape (null, a reshaped Hocuspocus origin) is reverted, so a Hocuspocus upgrade cannot silently disable the guard. A new server-side writer to a live room must use a `{source:"local"}` origin.
+- Fails closed: only a known server origin (`{source:"local"}` incl. the revert, or AUTHORITY_REPAIR_ORIGIN) or a `{source:"connection"}` origin whose context has `isAdmin === true` may change the fields. Any unrecognised origin shape (null, a reshaped Hocuspocus origin) is reverted, so a Hocuspocus upgrade cannot silently disable the guard. A new server-side writer to a live room must use a `{source:"local"}` origin.
 - ADMIN_ONLY_PAGE_FIELDS must equal `app_mode` + `app_install_banner` + every plugin field (spread from `APP_PLUGIN_FIELDS`, server/shared/app-plugins.ts, so a new plugin is admin-only automatically) + the app-backend public settings (`app_backend_url`, `app_backend_anon_key`, `app_push_public_key`) + `app_published_url`; pinned by src/lib/public/__tests__/app-plugins.test.ts. `app_timezone` and `app_wristband_url` are deliberately NOT admin-only (owner decision 2026-10-31).
 - Reverts only the protected keys — the rest of the same client update is kept.
 <!-- SEMANTIC:END invariants -->

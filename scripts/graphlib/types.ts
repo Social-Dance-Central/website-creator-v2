@@ -99,12 +99,6 @@ export const SEMANTIC_SPAN_IDS = [
 
 export type SemanticSpanId = (typeof SEMANTIC_SPAN_IDS)[number];
 
-/** Parsed representation of a committed .prompt.md file. */
-export interface PromptDoc {
-  meta: PromptMeta;
-  spans: Record<SemanticSpanId, string>;
-}
-
 /** Everything the deterministic scan learns about the repo. */
 export interface ScanResult {
   /** Top-level function/class nodes for substantive (non-test) files. */

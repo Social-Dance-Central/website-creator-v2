@@ -1,5 +1,5 @@
 // @vitest-environment node
-/** DEAD-HYG-9: the one base64url codec (editor, published app, server). */
+/** The one base64url codec (editor, published app, server). */
 import { describe, expect, it } from "vitest";
 import { base64UrlToBytes, bytesToBase64Url } from "../base64url.js";
 

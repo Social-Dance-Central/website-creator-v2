@@ -196,7 +196,7 @@ export function finalizeSections(rawSections: RawSection[]): Section[] {
  * reads (`positionalSectionItemIds`: the stored id trimmed, else `session-3`…). Both
  * importers write straight into the LIVE collab doc, which is never re-hydrated, so
  * an id-less session left without one would keep a positional id that shifts on the
- * next delete or reorder and move visitors' bookmarks to other sessions (ARCH-SCHED-1).
+ * next delete or reorder and move visitors' bookmarks to other sessions.
  * Deterministic, so re-importing the same file still de-duplicates.
  */
 export function finalizeSectionsWithIdMap(

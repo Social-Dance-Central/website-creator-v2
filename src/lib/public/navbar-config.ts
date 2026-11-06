@@ -84,7 +84,7 @@ function nonEmpty(v: string | undefined): string | undefined {
  * hex / rgb() / hsl() / named colour (a bare HSL triplet is wrapped), or
  * `undefined` (fall back to the default) for a blank or unsafe value. The hover
  * colour reaches CSS text (NavigationHeader's scoped hover rule), so a value like
- * `red}body{background:url(…)}` must never get through (SEC-PUB-1); the other nav
+ * `red}body{background:url(…)}` must never get through; the other nav
  * colours go through it too, so every navbar colour is validated the same way.
  */
 function navColor(v: string | undefined): string | undefined {

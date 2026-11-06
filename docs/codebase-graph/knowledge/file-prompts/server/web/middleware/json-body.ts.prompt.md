@@ -80,7 +80,7 @@
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- A new POST route that forgets `jsonBody(...)` gets an `undefined` body and fails validation (400/`pageId` required); a parser mounted BEFORE the limiter or auth re-opens the pre-auth buffering hole (SEC-PUB-1). Raising a limit must be matched by the route's zod schema bounds.
+- A new POST route that forgets `jsonBody(...)` gets an `undefined` body and fails validation (400/`pageId` required); a parser mounted BEFORE the limiter or auth re-opens the pre-auth buffering hole. Raising a limit must be matched by the route's zod schema bounds.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

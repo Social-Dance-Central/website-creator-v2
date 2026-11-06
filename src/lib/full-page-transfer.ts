@@ -151,7 +151,7 @@ function remapTranslationSectionIds(
 
 /**
  * A locale's section override with the schedule ids the published app reads for that
- * locale (positional per locale list, like the sections themselves; ARCH-SCHED-1).
+ * locale (positional per locale list, like the sections themselves).
  */
 function withPositionalItemIds(override: unknown): unknown {
   if (override === null || typeof override !== "object" || Array.isArray(override)) return override;

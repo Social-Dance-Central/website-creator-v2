@@ -124,7 +124,7 @@ describe("EditorToolbar", () => {
       expect(screen.getByText("Offline — reconnecting")).toBeInTheDocument();
     });
 
-    it("keeps the label text inside the live region at every width (visually hidden below sm, not display:none) (APP-CONSIST-14)", () => {
+    it("keeps the label text inside the live region at every width (visually hidden below sm, not display:none)", () => {
       renderToolbar({ collabStatus: "synced", pendingChanges: 4 });
       const status = screen.getByRole("status");
       const label = screen.getByText("Saving…");
@@ -251,7 +251,7 @@ describe("EditorToolbar", () => {
       expect(screen.queryByText("Log out?")).not.toBeInTheDocument();
     });
 
-    it("forgets the festival organizer sessions on logout, and nothing else (SEC-APP-2)", async () => {
+    it("forgets the festival organizer sessions on logout, and nothing else", async () => {
       localStorage.clear();
       localStorage.setItem("sdc-organizer-session:one.supabase.co", JSON.stringify({ accessToken: "a", refreshToken: "r", expiresAt: 1, email: "o@x.test" }));
       localStorage.setItem("sdc-organizer-session:two.supabase.co", JSON.stringify({ accessToken: "b", refreshToken: "r", expiresAt: 1, email: "o@x.test" }));

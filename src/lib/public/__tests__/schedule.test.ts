@@ -94,7 +94,7 @@ describe("toSchedule", () => {
     expect(toSchedule({ show_filters: false }).showFilters).toBe(false);
   });
 
-  it("keeps a session's category only when it exists, like levels and teams (ARCH-SCHED-11)", () => {
+  it("keeps a session's category only when it exists, like levels and teams", () => {
     const schedule = toSchedule({
       ...base,
       sessions: [session({ id: "a", categoryId: "ws" }), session({ id: "b", categoryId: "deleted" }), session({ id: "c" })],
@@ -264,7 +264,7 @@ describe("grid", () => {
   });
 });
 
-describe("an end after the 06:00 rollover reads as the same night (ARCH-SCHED-8)", () => {
+describe("an end after the 06:00 rollover reads as the same night", () => {
   it("moves an end that sorts before its own start a day on", () => {
     expect(endMinutes({ start: "02:00", end: "07:00" })).toBe(7 * 60 + 24 * 60);
     expect(endMinutes({ start: "22:00", end: "23:00" })).toBe(23 * 60);
@@ -325,7 +325,7 @@ describe("labels", () => {
   });
 });
 
-describe("the stock all-rooms label (ARCH-SCHED-2)", () => {
+describe("the stock all-rooms label", () => {
   const sessions = [session({ id: "party", roomId: ALL_ROOMS }), session({ id: "gone", roomId: "nope" })];
 
   it("is written in the site language and stays English without one", () => {
@@ -358,7 +358,7 @@ describe("initialDayId", () => {
     expect(initialDayId([], new Date())).toBeUndefined();
   });
 
-  it("uses the festival's date in its time zone when the page sets one (ARCH-SCHED-12)", () => {
+  it("uses the festival's date in its time zone when the page sets one", () => {
     // Friday noon UTC is Friday 13:00 in Madrid.
     const fridayNoon = new Date(Date.UTC(2026, 10, 27, 12, 0));
     expect(initialDayId(days, fridayNoon, "Europe/Madrid")).toBe("fri");
@@ -370,7 +370,7 @@ describe("initialDayId", () => {
     expect(initialDayId(days, new Date(Date.UTC(2026, 10, 26, 22, 0)), "America/Bogota")).toBe("fri");
   });
 
-  describe("festival nights run until the 06:00 rollover (ARCH-SCHED-1)", () => {
+  describe("festival nights run until the 06:00 rollover", () => {
     const nights = [
       { id: "fri", label: "Friday", date: "2026-11-27" },
       { id: "sat", label: "Saturday", date: "2026-11-28" },
@@ -491,7 +491,7 @@ describe("teams", () => {
     expect(scheduleFromSections(undefined, ALL_ON).days).toEqual([]);
   });
 
-  it("reads the first SHOWN schedule section, falling back to the first when all are hidden (ARCH-SCHED-9)", () => {
+  it("reads the first SHOWN schedule section, falling back to the first when all are hidden", () => {
     const draft = { days: [{ id: "draft", label: "Draft" }] };
     const live = { days: [{ id: "live", label: "Live" }] };
     const days = (sections: { type: string; sort_order?: number; show?: boolean; content?: unknown }[]) =>
@@ -598,7 +598,7 @@ describe("artists", () => {
     expect(sessionArtists({ artists: "Jay, Tiago + Ola / Kim" }, schedule).map((a) => a.id)).toEqual(["jai", "tiago", "ola"]);
   });
 
-  it("splits on the conjunctions of every app language (ARCH-SCHED-7)", () => {
+  it("splits on the conjunctions of every app language", () => {
     for (const joiner of ["and", "y", "i", "e", "et", "und", "en", "AND", "Und"]) {
       expect(sessionArtists({ artists: `Ola ${joiner} Tiago` }, schedule).map((a) => a.id), joiner).toEqual(["ola", "tiago"]);
     }

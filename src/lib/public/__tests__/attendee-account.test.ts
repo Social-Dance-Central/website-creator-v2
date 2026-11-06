@@ -197,7 +197,7 @@ describe("attendee accounts", () => {
     expect(anon.account).toBeNull();
   });
 
-  describe("sign-in links (SEC-APP-1)", () => {
+  describe("sign-in links", () => {
     const TOKEN = "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6";
 
     it("remembers the sign-in this app asked for, for an hour", async () => {
@@ -251,9 +251,9 @@ describe("attendee accounts", () => {
       expect(account.account?.userId).toBe("acc-1");
     });
 
-    // SEC-APP-5: a confirmed switch verifies the link FIRST; only a sign-in that is adopted signs the
+    // A confirmed switch verifies the link FIRST; only a sign-in that is adopted signs the
     // current account out, so a refused link leaves the device signed in with its schedule.
-    describe("a confirmed switch to another account (SEC-APP-5)", () => {
+    describe("a confirmed switch to another account", () => {
       const OTHER = jwt({ sub: "acc-2", is_anonymous: false });
       const signedInHere = async (verify: () => Response, organizer?: () => Response) => {
         let first = true;
@@ -312,9 +312,9 @@ describe("attendee accounts", () => {
     });
   });
 
-  // SEC-APP-1 (round 6): an address can become an organizer's after it signed in here; the stored
+  // An address can become an organizer's after it signed in here; the stored
   // account is asked again on load and after each refresh, and an organizer is signed out.
-  describe("an account whose address becomes an organizer's later (SEC-APP-1, round 6)", () => {
+  describe("an account whose address becomes an organizer's later (round 6)", () => {
     afterEach(() => {
       vi.useRealTimers();
     });
@@ -425,7 +425,7 @@ describe("attendee accounts", () => {
     });
   });
 
-  describe("an organizer's address is never signed in on the app origin (SEC-APP-1, round 5)", () => {
+  describe("an organizer's address is never signed in on the app origin (round 5)", () => {
     const TOKEN = "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6";
     const ORGANIZER = jwt({ sub: "org-1", is_anonymous: false });
     const organizerVerify = () => json({ access_token: ORGANIZER, refresh_token: "or", expires_in: 3600, user: { id: "org-1", email: "org@fest.test" } });
@@ -467,7 +467,7 @@ describe("attendee accounts", () => {
     });
 
     it("fails closed when the check cannot answer: offline, an error answer, or not a boolean", async () => {
-      // The code (or link) was accepted, so it is spent: the reason asks for a new one (SEC-APP-2).
+      // The code (or link) was accepted, so it is spent: the reason asks for a new one.
       await expectRefused({ organizer: () => { throw new TypeError("Failed to fetch"); } }, (account) => account.verifyCode("org@fest.test", "123456"), "check_failed");
       await expectRefused({ organizer: () => json({ message: "boom" }, 500) }, (account) => account.verifyCode("org@fest.test", "123456"), "check_failed");
       await expectRefused({ organizer: () => json(null) }, (account) => account.verifyCode("org@fest.test", "123456"), "check_failed");
@@ -483,7 +483,7 @@ describe("attendee accounts", () => {
     });
   });
 
-  describe("sign-out moves the push subscription off the account at once (SEC-APP-6)", () => {
+  describe("sign-out moves the push subscription off the account at once", () => {
     const SUB = { endpoint: "https://fcm.googleapis.com/fcm/send/dev", keys: { p256dh: "p", auth: "a" }, pushPublicKey: "B" + "A".repeat(86) };
 
     it("re-registers it to the new anonymous attendee, and clears the reminders this phone showed", async () => {
@@ -525,7 +525,7 @@ describe("attendee accounts", () => {
       expect(calls.slice(before).map((c) => path(c))).toEqual(["/auth/v1/logout?scope=local"]);
     });
 
-    it("by default reads the service worker's subscription, its VAPID key as unpadded base64url (TEST-REGR-3)", async () => {
+    it("by default reads the service worker's subscription, its VAPID key as unpadded base64url", async () => {
       // A 65-byte P-256 key whose base64 has '+', '/' and padding: base64url must turn them into '-', '_' and drop the '='.
       const key = new Uint8Array(65).fill(0xfb);
       key[0] = 0x04;
@@ -560,7 +560,7 @@ describe("attendee accounts", () => {
       }
     });
 
-    it("renews an about-to-expire account token for the last calls, and falls back to it when renewal fails (TEST-REGR-3)", async () => {
+    it("renews an about-to-expire account token for the last calls, and falls back to it when renewal fails", async () => {
       const RENEWED = jwt({ sub: "acc-1", is_anonymous: false, n: 2 });
       const expiring = () => json({ access_token: ACCOUNT, refresh_token: "cr", expires_in: 30, user: { id: "acc-1", email: "dancer@fest.test" } });
       const noAnonymous = () => json({ error_code: "over_request_rate_limit" }, 429);
@@ -588,7 +588,7 @@ describe("attendee accounts", () => {
     });
   });
 
-  it("adopts the display name another tab saved for the same account, and ignores another user's (TEST-REGR-3)", async () => {
+  it("adopts the display name another tab saved for the same account, and ignores another user's", async () => {
     const events = new EventTarget();
     const { account } = setup(undefined, { storageEvents: events as unknown as Pick<Window, "addEventListener"> });
     await account.verifyCode("dancer@fest.test", "123456");
@@ -636,7 +636,7 @@ describe("helpers", () => {
     expect(readLoginLinkToken("#sdc-login=" + encodeURIComponent("<script>alert(1)</script>xxxxxxxx"))).toBeNull();
   });
 
-  it("takes the sign-in link token ONCE: from the head script's handoff, else from the fragment (SEC-APP-3)", () => {
+  it("takes the sign-in link token ONCE: from the head script's handoff, else from the fragment", () => {
     const fake = (hash: string, handed?: string) => {
       const replaceState = vi.fn();
       const win = { location: { hash, pathname: "/p", search: "?lang=es" }, history: { state: null, replaceState }, ...(handed === undefined ? {} : { __sdcLoginHash: handed }) };

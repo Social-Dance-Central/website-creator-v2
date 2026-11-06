@@ -44,7 +44,7 @@ function fireInstallEvent() {
   act(() => { window.dispatchEvent(event); });
 }
 
-describe("NotificationPrompt vs the install banner (APP-CONSIST-2)", () => {
+describe("NotificationPrompt vs the install banner", () => {
   beforeEach(() => {
     localStorage.clear();
     delete window.__sdcInstallPrompt;
@@ -104,7 +104,7 @@ function cookieBanner() {
   );
 }
 
-describe("the cookie banner goes first among the bottom cards (round-6 APP-CONSIST-8)", () => {
+describe("the cookie banner goes first among the bottom cards", () => {
   beforeEach(() => {
     localStorage.clear();
     delete window.__sdcInstallPrompt;

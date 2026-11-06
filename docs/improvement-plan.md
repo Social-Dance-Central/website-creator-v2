@@ -1,10 +1,12 @@
 # Improvement backlog (frozen 2026-09-10 snapshot)
 
-> **Status (2026-11-02):** this file is a frozen snapshot, kept because task IDs (A-/B-/C-/D-/KG-/T-)
+> **Status (2026-11-06):** this file is a frozen snapshot, kept because task IDs (A-/B-/C-/D-/KG-/T-)
 > are cited from code comments, graph prompts and audit reports. It is **not** re-reconciled: rows that
 > are not marked here may be done, superseded or still open. Current findings and their order live in the
-> dated audit reports under [`history/`](history/) (latest: `2026-11-02-reaudit.md`). New work should be
-> tracked there and in PRs, not by adding rows here.
+> dated audit reports under [`history/`](history/); the newest one is
+> [`2026-11-06-reaudit-round6.md`](history/2026-11-06-reaudit-round6.md), and any later report in that
+> folder supersedes it. New work is tracked in pull request descriptions and GitHub issues, not by adding
+> rows here.
 
 Reconciled against the merged source on 2026-09-10. This file tracks remaining work; completed
 implementation belongs in Git history. The [production audit](history/2026-09-production-readiness-audit.md)

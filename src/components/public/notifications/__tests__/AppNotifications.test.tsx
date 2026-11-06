@@ -626,7 +626,7 @@ describe("NotificationPopup", () => {
     expect(screen.getByRole("dialog")).toHaveTextContent("Later");
   });
 
-  describe("a tapped notification while the app is open (SEC-APP-4)", () => {
+  describe("a tapped notification while the app is open", () => {
     const tap = (data: Record<string, unknown>) => {
       act(() => { listeners.message?.forEach((fn) => { fn({ data: { type: "NOTIFICATION_CLICK", ...data } } as MessageEvent); }); });
     };
@@ -679,7 +679,7 @@ describe("NotificationPopup", () => {
   });
 });
 
-describe("a stored account session with the Accounts plugin OFF (SEC-APP-1)", () => {
+describe("a stored account session with the Accounts plugin OFF", () => {
   const payload = (claims: Record<string, unknown>) => btoa(JSON.stringify(claims)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const ACCOUNT = `h.${payload({ sub: "acc-1", is_anonymous: false })}.s`;
   const ANON = `h.${payload({ sub: "anon-1", is_anonymous: true })}.s`;

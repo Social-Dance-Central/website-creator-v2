@@ -99,7 +99,7 @@ INVARIANT — progressive windowing: `grid`/`masonry`/`justified` render `normal
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 116-140: lightbox key handler and scroll-lock attach to `previewDoc.defaultView ?? window` — must remain in sync with GallerySection.tsx which uses the same pattern. Lines 184-202: glow/border inline styles computed via useMemo — changing CSS variable names here breaks visual parity with theme tokens.
+Lines 116-140: lightbox key handler and scroll-lock attach to `previewDoc.defaultView ?? window`. Lines 184-202: glow/border inline styles computed via useMemo — changing CSS variable names here breaks visual parity with theme tokens.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

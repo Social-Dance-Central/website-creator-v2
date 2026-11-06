@@ -174,7 +174,7 @@ describe("SchedulePanel", () => {
     expect(screen.queryByRole("button", { name: /^Teams/ })).not.toBeInTheDocument();
   });
 
-  it("shows past-midnight and one-digit times in the time inputs, and changes nothing until edited (ARCH-SCHED-3)", async () => {
+  it("shows past-midnight and one-digit times in the time inputs, and changes nothing until edited", async () => {
     const user = userEvent.setup();
     const sections = seeded();
     const scheduleSection = sections[1] as Section & { content: { sessions: Record<string, unknown>[] } };
@@ -200,7 +200,7 @@ describe("SchedulePanel", () => {
     expect(scheduleContent(store).sessions.at(-1)?.start).toBe("09:45");
   });
 
-  it("finds sessions whose stored ids and references are padded (ARCH-SCHED-4)", async () => {
+  it("finds sessions whose stored ids and references are padded", async () => {
     const user = userEvent.setup();
     const sections = seeded();
     const scheduleSection = sections[1] as Section & { content: Record<string, unknown> };
@@ -220,7 +220,7 @@ describe("SchedulePanel", () => {
     ]);
   });
 
-  it("shows and publishes imported string points like the app reads them (ARCH-SCHED-5)", async () => {
+  it("shows and publishes imported string points like the app reads them", async () => {
     const user = userEvent.setup();
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({ updatedAt: "x" }) });
     vi.stubGlobal("fetch", fetchMock);
@@ -306,7 +306,7 @@ describe("SchedulePanel", () => {
       expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it("signed in, writes the points into the festival project and the media-CDN copy for older builds (SEC-PUB-3)", async () => {
+    it("signed in, writes the points into the festival project and the media-CDN copy for older builds", async () => {
       const user = userEvent.setup();
       localStorage.setItem("sdc-organizer-session:abcdefghijklmnopqrst.supabase.co", JSON.stringify({ accessToken: "org", refreshToken: "r", expiresAt: 9_999_999_999, email: "org@fest.test" }));
       const calls: { method: string; url: string; body?: string; auth?: string }[] = [];

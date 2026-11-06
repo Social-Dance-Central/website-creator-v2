@@ -27,7 +27,7 @@
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Replaced four hand copies (DEAD-HYG-9): vapid-keys and attendee-account encoders, the attendee-api JWT claim and applicationServerKey decoders; app-backend.ts imports it relatively.
+Replaced four hand copies: vapid-keys and attendee-account encoders, the attendee-api JWT claim and applicationServerKey decoders; app-backend.ts imports it relatively.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

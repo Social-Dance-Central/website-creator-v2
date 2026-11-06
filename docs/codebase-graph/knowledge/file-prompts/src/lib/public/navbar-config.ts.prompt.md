@@ -74,7 +74,7 @@ mount site (PageChrome, Blog, BlogPost) so navbar defaults can't drift between t
 - Every nav colour mapped here (hover, progress, CTA background/text) goes through
   `navColor` = `toCssColor(v, "")` (server/shared/css-color): blank or unsafe becomes
   `undefined` (default look), a bare HSL triplet is wrapped. The hover colour reaches CSS
-  text in NavigationHeader, so this is the SEC-PUB-1 boundary: never pass raw `color_nav_*`.
+  text in NavigationHeader, so this is the CSS-injection boundary: never pass raw `color_nav_*`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

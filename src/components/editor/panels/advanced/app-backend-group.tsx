@@ -457,7 +457,7 @@ function itemMessage(item: CheckItem): string | null {
   }
 }
 
-/** Short title of an auth-settings advisory (SEC-APP-4 / SEC-APP-6). */
+/** Short title of an auth-settings advisory. */
 function advisoryLabel(id: AuthAdvisoryId): string {
   switch (id) {
     case "signups_off": return t("New sign-ups are turned off");
@@ -468,7 +468,7 @@ function advisoryLabel(id: AuthAdvisoryId): string {
   }
 }
 
-/** SEC-APP-9: Supabase's default code is 6 digits, valid for an hour, with no per-address lockout. */
+/** Supabase's default code is 6 digits, valid for an hour, with no per-address lockout. */
 function otpStrengthAdvice(): string {
   return t("Supabase's default sign-in code has 6 digits and stays valid for an hour. Before the festival, in Authentication → Sign In / Providers → Email, set Email OTP Length to 8 and Email OTP Expiration to 600–900 seconds (10–15 minutes).");
 }

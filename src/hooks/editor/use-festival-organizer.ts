@@ -23,7 +23,7 @@ export function festivalOrganizerApi(backend: AppBackendPublic): OrganizerApi {
   const key = `${backend.url}\n${backend.anonKey}`;
   let api = clients.get(key);
   if (!api) {
-    // Persistent on purpose (opt-in, SEC-APP-5): no author script runs on the editor origin.
+    // Persistent on purpose (opt-in): no author script runs on the editor origin.
     api = createOrganizerApi({ url: backend.url, anonKey: backend.anonKey }, { sessionStore: persistentOrganizerSessionStore });
     clients.set(key, api);
   }

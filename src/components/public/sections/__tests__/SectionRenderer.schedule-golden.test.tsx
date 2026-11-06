@@ -4,7 +4,7 @@
  * `[data-schedule]` DOM — every `data-schedule-*` attribute, padding, start label,
  * track header, card colour and team styling — for each day of a rich festival
  * fixture, with Teams & scores and My schedule on and off, and with a level filter.
- * Written before the schedule-model refactor (audit ARCH-SCHED-3/4/6) so the
+ * Written before the schedule-model refactor (2026-11-01) so the
  * refactor can prove it changed nothing; update the snapshot only for an intended
  * visual change.
  */

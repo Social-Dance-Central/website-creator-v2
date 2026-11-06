@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/scan.ts",
   "purpose": "Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-state globals from TypeScript source files via the TypeChecker.",
   "confidence": "verified",
-  "reviewed_hash": "7b75c871e525",
+  "reviewed_hash": "33d2b8025cb9",
   "symbols": {
     "bundleFor": {
       "purpose": "Return the ProgramBundle whose tsconfig owns a given repo-relative path.",
@@ -103,7 +103,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/scan.ts" language="ts" blast_radius="medium" current_hash="7b75c871e525" review_status="verified">
+<file_context path="scripts/graphlib/scan.ts" language="ts" blast_radius="medium" current_hash="33d2b8025cb9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

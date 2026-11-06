@@ -1,5 +1,5 @@
 /**
- * Round-6 APP-CONSIST-8: the site's `ui/select` popups (schedule level / category filters,
+ * The site's `ui/select` popups (schedule level / category filters,
  * form selects) open on the public layer scale (`APP_Z.popup`, above the in-app banners and
  * the dialogs a select can open inside), not the vendored literal `z-50`. PageChrome provides
  * the layer to every select below it; `layerClassName` overrides it per call.

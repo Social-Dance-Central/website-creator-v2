@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * Parity of the export's reminder plan with the app's public schedule model (ARCH-SCHED-4):
+ * Parity of the export's reminder plan with the app's public schedule model:
  * the same content must give the same session keys (the bookmark keys the app stores),
  * the same start instants, the same place and the same stock all-rooms label, in every
  * language. The ids, the place rule and the label table live in `@shared/session-reminders`
@@ -83,7 +83,7 @@ describe.each(["en", "es", "ca", "fr", "de", "it", "pt", "pt-BR", "nl", "ja"])("
     });
   }
 
-  it("reminds every session the app shows at a time, past-midnight spellings included (ARCH-SCHED-12)", () => {
+  it("reminds every session the app shows at a time, past-midnight spellings included", () => {
     const sectionContent = content();
     const model = toSchedule(sectionContent as ScheduleContentInput, language);
     const dated = new Set(model.days.filter((d) => d.date).map((d) => d.id));

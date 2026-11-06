@@ -110,7 +110,7 @@ const MAX_VARIANT_SOURCE_BYTES = 25 * 1024 * 1024;
 /**
  * Largest image the variant job decodes: 100 MP (a 61 MP full-frame camera fits with room).
  * sharp's default (~268 MP) let a 25 MB decompression-bomb PNG cost GB-scale decodes,
- * multiplied by the parallel clone() encodes (SEC-PUB-7; the PWA icon builder has its own,
+ * multiplied by the parallel clone() encodes (the PWA icon builder has its own,
  * lower cap, PWA_ICON_MAX_INPUT_PIXELS). Passed to EVERY sharp() call on the upload, and an
  * image over it is skipped permanently from its header, before any pixel is decoded.
  */

@@ -25,7 +25,7 @@
  * `@shared/session-reminders` — the SAME functions the app's `toSchedule` / `sessionPlace`
  * call, and `reminder-plan.parity.test.ts` runs both over the festival fixture.
  *
- * Known limit (ARCH-SCHED-9, accepted): the plan reads the DEFAULT-language lists. The app
+ * Known limit (accepted): the plan reads the DEFAULT-language lists. The app
  * merges a locale's section override shallowly, so a locale that overrides `sessions`/`days`
  * with different ids or times would show keys/instants these push reminders do not use.
  * Schedules are edited in the default language only (the Schedule tab), so that takes an
@@ -171,7 +171,7 @@ export function buildReminderPlan(page: Rec, ctx: AppPluginContext): ReminderPla
       if (!isRecord(session)) return;
       const key = bookmarkKey(sectionId, sessions.ids[i] ?? "");
       const start = trimmed(session.start);
-      // References are read trimmed, like the ids they name (the app's rule, ARCH-SCHED-4).
+      // References are read trimmed, like the ids they name (the app's rule).
       const at = key ? sessionStartInstant(dayDates.get(trimmed(session.dayId)), start, timeZone) : null;
       if (!key || at === null) return;
       const place = sessionPlaceOf({ location: trimmed(session.location), roomId: trimmed(session.roomId) }, rooms, allRooms);

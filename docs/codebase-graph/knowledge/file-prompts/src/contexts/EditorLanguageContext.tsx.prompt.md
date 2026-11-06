@@ -131,7 +131,7 @@
 - src/contexts/__tests__/EditorLanguageContext.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-`npx vitest run src/contexts/__tests__/EditorLanguageContext.test.tsx src/components/editor/panels/__tests__/LanguageEditor.test.tsx src/components/editor/panels/__tests__/LanguageSelectorInline.test.tsx`
+`npx vitest run src/contexts/__tests__/EditorLanguageContext.test.tsx src/components/editor/panels/__tests__/LanguageEditor.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

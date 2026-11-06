@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/hooks/public/__tests__/use-schedule-bookmarks.test.tsx",
-  "purpose": "useScheduleBookmarks across tabs (ARCH-SCHED-2): a stale tab's toggle keeps another tab's saved bookmark (read-modify-write), storage events re-read (own key or a clear, other keys ignored), in-memory fallback when storage throws.",
+  "purpose": "useScheduleBookmarks across tabs: a stale tab's toggle keeps another tab's saved bookmark (read-modify-write), storage events re-read (own key or a clear, other keys ignored), in-memory fallback when storage throws.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

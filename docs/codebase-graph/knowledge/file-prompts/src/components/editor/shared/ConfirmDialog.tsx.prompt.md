@@ -64,7 +64,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `shown` follows `target` during render and is cleared only in `onOpenChangeComplete(false)`, so the closing dialog keeps the last wording (APP-CONSIST-10). Owners just clear their state in `onClose`.
+- `shown` follows `target` during render and is cleared only in `onOpenChangeComplete(false)`, so the closing dialog keeps the last wording. Owners just clear their state in `onClose`.
 - Chrome-only (editor); labels come from the caller (react-i18next).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/collab/__tests__/admin-only-fields-sql-parity.test.ts",
-  "purpose": "Text-level parity guard (no database): the key list in the latest migration defining protect_page_settings_admin_fields must equal ADMIN_ONLY_PAGE_FIELDS, so the collab guard and the page_settings trigger (SEC-PUB-1) cannot drift.",
+  "purpose": "Text-level parity guard (no database): the key list in the latest migration defining protect_page_settings_admin_fields must equal ADMIN_ONLY_PAGE_FIELDS, so the collab guard and the page_settings trigger cannot drift.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

@@ -1,5 +1,5 @@
 /**
- * @file use-editor-publish.collab.test.ts
+ * @file use-editor-publish.test.ts
  * @description C4b publish barrier. With
  * the Y.Doc-backed store, `handlePublish` must:
  *   1. BLOCK when the collab slice is not `synced` (never export a divergent copy);

@@ -52,7 +52,7 @@ const stored = (storage: ReturnType<typeof memoryStorage>) => {
   return raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
 };
 
-describe("attendee api: rejected access token (401) (SEC-APP-5)", () => {
+describe("attendee api: rejected access token (401)", () => {
   const session = (over: Record<string, unknown> = {}) =>
     JSON.stringify({ accessToken: "stale", refreshToken: "r", expiresAt: NOW_S + 3600, userId: "old-user", ...over });
   const REGISTER = "/rest/v1/rpc/register_push_subscription";
@@ -211,7 +211,7 @@ describe("attendee api: refresh on expiry", () => {
     expect(b.expiresAt).toBe(NOW_S + 100);
   });
 
-  it("tells renewal listeners about this tab's refresh of the same user only (SEC-APP-1 re-check)", async () => {
+  it("tells renewal listeners about this tab's refresh of the same user only (the organizer re-check)", async () => {
     const storage = memoryStorage({ [attendeeSessionKey(backend)]: expired });
     const { fn } = scriptedFetch((path) => {
       if (path.startsWith("/auth/v1/token")) return json(authBody("renewed", "u1"));
@@ -275,7 +275,7 @@ describe("attendee api: refresh on expiry", () => {
     ["503", () => new Response("<html>Service Unavailable</html>", { status: 503 }), 503],
     ["502", () => json({ message: "An invalid response was received from the upstream server" }, 502), 502],
     ["400 without an invalid-grant error", () => json({ error_code: "validation_failed", msg: "x" }, 400), 400],
-  ])("keeps the session (and its bookmarks) when the refresh fails transiently: %s (SEC-APP-6)", async (_name, answer, status) => {
+  ])("keeps the session (and its bookmarks) when the refresh fails transiently: %s", async (_name, answer, status) => {
     const storage = memoryStorage({ [attendeeSessionKey(backend)]: expired });
     const { fn, calls } = scriptedFetch(answer);
     const api = createAttendeeApi(backend, { fetch: fn, storage, now });

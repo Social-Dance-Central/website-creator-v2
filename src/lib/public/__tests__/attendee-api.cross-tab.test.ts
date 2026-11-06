@@ -12,8 +12,8 @@ import {
 import { BOOKMARK_BASELINE_PREFIX, clearDeviceBookmarks, mergeBookmarks } from "../bookmark-sync";
 
 /**
- * Cross-tab session coherence of the attendee client (SEC-APP-4) and the identity-pinned calls
- * the bookmark sync runs on (ARCH-SCHED-1/-3). Two "tabs" are two clients over ONE storage; a
+ * Cross-tab session coherence of the attendee client and the identity-pinned calls
+ * the bookmark sync runs on. Two "tabs" are two clients over ONE storage; a
  * write in one dispatches a `storage` event in the others (as browsers do), unless the test
  * turns delivery off to prove the re-read on use.
  */
@@ -122,7 +122,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("attendee api across tabs (SEC-APP-4)", () => {
+describe("attendee api across tabs", () => {
   it("a tab still holding the anonymous session adopts the account another tab signed in, and never overwrites it", async () => {
     // The installed app (tab A) was in the background with an about-to-expire anonymous session.
     const shared = sharedStorage({ [KEY]: JSON.stringify(session({ expiresAt: NOW_S + 30 })) });
@@ -219,7 +219,7 @@ describe("attendee api across tabs (SEC-APP-4)", () => {
   });
 });
 
-describe("pinned calls (ARCH-SCHED-1/-3)", () => {
+describe("pinned calls", () => {
   it("act for the identity they were pinned to, and throw instead of signing in anonymously once it is gone", async () => {
     const shared = sharedStorage({ [KEY]: JSON.stringify(ACCOUNT) });
     const { fn, paths, calls } = project();
@@ -261,7 +261,7 @@ describe("pinned calls (ARCH-SCHED-1/-3)", () => {
     await expect(pinned?.clearBookmarks()).rejects.toBeInstanceOf(SessionChangedError);
   });
 
-  it("a sign-out in another tab stops a running merge even before its storage event arrives (ARCH-SCHED-1)", async () => {
+  it("a sign-out in another tab stops a running merge even before its storage event arrives", async () => {
     const shared = sharedStorage({ [KEY]: JSON.stringify(ACCOUNT), "schedule-bookmarks:sec": JSON.stringify(["mine"]) });
     shared.state.deliver = false; // tab B's storage events are late: only the re-read can notice
     const tabA = shared.tab();
@@ -305,7 +305,7 @@ describe("pinned calls (ARCH-SCHED-1/-3)", () => {
     expect(pinned?.session).toBeNull();
   });
 
-  it("a 401 renews the pinned identity once and retries with the new token (TEST-REGR-2)", async () => {
+  it("a 401 renews the pinned identity once and retries with the new token", async () => {
     const shared = sharedStorage({ [KEY]: JSON.stringify(ACCOUNT) });
     let rejected = false;
     const { fn, paths, calls } = project((path) => {
@@ -323,7 +323,7 @@ describe("pinned calls (ARCH-SCHED-1/-3)", () => {
     expect(pinned?.session?.userId).toBe("acc-1");
   });
 
-  it("a 401 after another tab signed out throws SessionChangedError and never signs in anonymously (TEST-REGR-2)", async () => {
+  it("a 401 after another tab signed out throws SessionChangedError and never signs in anonymously", async () => {
     // Signed out while the call ran, and signed out while its renewal ran: neither may create an anonymous user.
     for (const when of ["call", "renewal"] as const) {
       const shared = sharedStorage({ [KEY]: JSON.stringify(ACCOUNT) });
@@ -349,7 +349,7 @@ describe("pinned calls (ARCH-SCHED-1/-3)", () => {
     }
   });
 
-  it("an unreadable stored value, or the same session re-written, keeps the tab's pinned session (TEST-REGR-2)", async () => {
+  it("an unreadable stored value, or the same session re-written, keeps the tab's pinned session", async () => {
     const shared = sharedStorage({ [KEY]: JSON.stringify(ACCOUNT) });
     shared.state.deliver = false;
     const { fn, calls } = project();
@@ -377,7 +377,7 @@ describe("pinned calls (ARCH-SCHED-1/-3)", () => {
 describe("registration", () => {
   const sub = { endpoint: "https://fcm.googleapis.com/fcm/send/x", keys: { p256dh: "p", auth: "a" } };
 
-  it("resolves with the user it registered as (SEC-APP-3)", async () => {
+  it("resolves with the user it registered as", async () => {
     const shared = sharedStorage({ [KEY]: JSON.stringify(ACCOUNT) });
     const fn = vi.fn(async () => new Response(null, { status: 204 })) as unknown as typeof fetch;
     const api = createAttendeeApi(backend, { fetch: fn, now, locks: null, ...shared.tab() });

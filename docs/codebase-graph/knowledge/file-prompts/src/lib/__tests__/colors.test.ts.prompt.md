@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/__tests__/colors.test.ts",
-  "purpose": "Test color utility functions: toCSS hex/HSL/empty handling, hslToHex/hexToHSLValues round-trip, isHexColor, normalizeToHSL fallback, sanitizeHex validation and normalisation, and toHSLValues passthrough.",
+  "purpose": "Test color utility functions: toCSS hex/HSL/empty handling, hslToHex/hexToHSLValues round-trip, isHexColor, sanitizeHex validation and normalisation.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

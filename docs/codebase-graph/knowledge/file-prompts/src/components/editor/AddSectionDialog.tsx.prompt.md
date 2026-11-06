@@ -9,7 +9,7 @@
   "reviewed_hash": "ad28564151a0",
   "symbols": {
     "AddSectionDialog": {
-      "purpose": "Dialog component listing all section types from SECTION_TYPES_BY_CATEGORY; calls onAdd(type) and closes on selection.",
+      "purpose": "Dialog component listing the section types sectionTypesByCategory(appMode, plugins) offers; calls onAdd(type) and closes on selection.",
       "confidence": "verified"
     }
   },
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AddSectionDialog (exported) — Dialog component listing all section types from SECTION_TYPES_BY_CATEGORY; calls onAdd(type) and closes on selection. [verified]
+- [fn] AddSectionDialog (exported) — Dialog component listing the section types sectionTypesByCategory(appMode, plugins) offers; calls onAdd(type) and closes on selection. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -73,14 +73,14 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Dialog auto-closes after a selection (onOpenChange(false) called in onClick); callers must not re-open it from within onAdd.
-- Section type list is derived entirely from SECTION_TYPES_BY_CATEGORY; adding a new section type only requires updating that constant — no changes needed here.
+- Section type list is derived entirely from sectionTypesByCategory (src/constants/section-types.ts); adding a new section type only requires updating that registry — no changes needed here.
 - Pass `appMode` (page.app_mode) from every caller (SectionsPanel, EditorLayout's preview gaps); without it festival-app types are hidden.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Line 45: `st.value as SectionType` is an unchecked cast; if SECTION_TYPES_BY_CATEGORY contains a value not present in the SectionType union, the cast silently passes invalid data to onAdd and downstream store.
+- Line 45: `st.value as SectionType` is an unchecked cast; if the registry contains a value not present in the SectionType union, the cast silently passes invalid data to onAdd and downstream store.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

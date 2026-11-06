@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/worker/services/__tests__/pwa-icon-decode.test.ts",
-  "purpose": "Pin the PWA icon builder's single decode of the owner image with limitInputPixels, refusal of an over-limit (decompression-bomb shaped) PNG, and no enlargement of small icons (SEC-PUB-7).",
+  "purpose": "Pin the PWA icon builder's single decode of the owner image with limitInputPixels, refusal of an over-limit (decompression-bomb shaped) PNG, and no enlargement of small icons.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

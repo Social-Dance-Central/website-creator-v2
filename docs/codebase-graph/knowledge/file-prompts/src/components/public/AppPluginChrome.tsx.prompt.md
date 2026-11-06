@@ -68,7 +68,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Only PageChrome imports this module, and only via `lazyWithReload(() => import("./AppPluginChrome"))` rendered when `app.enabled`. Any static import of it (or of AppNotifications / AppAccount / NotificationBell / AccountButton / AppInstallBanner) from code that plain sites load puts the festival-app chrome back into the editor and export startup bundles (`npm run size`, `npm run size:export` budgets).
 - The gating conditions are the former PageChrome ones, verbatim: install banner = published + `app.installBanner`; live plugins = published + isApp + plugin ready + backend; preview draws only the still bell / account button on the app home.
-- SEC-APP-7: a mount effect drops the head script's sign-in handoff (`window.__sdcLoginHash`, login-link-handoff.ts). It must stay in THIS component: its child AppAccount's mount effect (`takeLoginLinkToken`) runs first; PageChrome's own effects run before the lazy chunk mounts (PageChrome only drops it from the boundary's `onError`).
+- Sign-in link handoff: a mount effect drops the head script's sign-in handoff (`window.__sdcLoginHash`, login-link-handoff.ts). It must stay in THIS component: its child AppAccount's mount effect (`takeLoginLinkToken`) runs first; PageChrome's own effects run before the lazy chunk mounts (PageChrome only drops it from the boundary's `onError`).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

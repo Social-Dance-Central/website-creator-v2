@@ -47,7 +47,7 @@ describe("SessionListSection", () => {
     expect(screen.getByText("After the shows, Saturday night.")).toBeInTheDocument();
   });
 
-  it("keys team rows by entry, so a session listed twice in a row renders twice without a key clash (ARCH-SCHED-10)", () => {
+  it("keys team rows by entry, so a session listed twice in a row renders twice without a key clash", () => {
     const errors: unknown[] = [];
     const original = console.error;
     console.error = (...args: unknown[]) => { errors.push(args); };
@@ -63,7 +63,7 @@ describe("SessionListSection", () => {
     expect(errors.map(String).join("\n")).not.toMatch(/same key/);
   });
 
-  it("renders a heading entry as a real heading (ARCH-SCHED-13)", () => {
+  it("renders a heading entry as a real heading", () => {
     render(<SessionListSection schedule={schedule} items={entries} />);
     expect(screen.getByRole("heading", { name: "Team attitude & styling · 16:15–17:00" })).toBeInTheDocument();
   });

@@ -20,7 +20,7 @@ describe("buildNavbarProps navLayout", () => {
   });
 });
 
-// SEC-PUB-1: every navbar colour goes through the shared colour sanitiser
+// Every navbar colour goes through the shared colour sanitiser
 // (toCssColor). The hover colour reaches CSS text, so a value that could close
 // the rule must be dropped (undefined = the default look), never passed through.
 describe("buildNavbarProps colour sanitising", () => {

@@ -46,7 +46,7 @@ export function notifyBookmarksChanged(): void {
 /**
  * Every bookmark on this device as festival-project keys, sorted, capped at `limit` (default
  * BOOKMARK_SYNC_MAX, the per-attendee row cap). The account merge reads them ALL (`Infinity`): a key
- * cut off by the cap must not read as "removed on this device" (ARCH-SCHED-6).
+ * cut off by the cap must not read as "removed on this device".
  */
 export function collectLocalBookmarkKeys(storage: Pick<Storage, "length" | "key" | "getItem"> | null, limit = BOOKMARK_SYNC_MAX): string[] {
   const keys = new Set<string>();
@@ -87,7 +87,7 @@ export interface BookmarkSyncApi {
  * the caller retries on the next change, the next app start or when back online.
  * Run it on calls pinned to the anonymous attendee (`AttendeeApi.pin()`): an account
  * signing in mid-mirror then makes the next call throw instead of deleting the
- * account's other-device bookmarks (SEC-APP-5 / ARCH-SCHED-3).
+ * account's other-device bookmarks.
  */
 export async function reconcileBookmarks(api: BookmarkSyncApi, local: readonly string[]): Promise<{ added: number; removed: number }> {
   const want = new Set(local.filter((k) => BOOKMARK_KEY_RE.test(k)).slice(0, BOOKMARK_SYNC_MAX));
@@ -108,8 +108,8 @@ function validKeys(keys: readonly string[]): Set<string> {
  * The three-way merge of an account's bookmarks (see the file header): what to add to and remove
  * from the project, and the merged set the account now holds (`result`, the next baseline).
  * `baseline` null = this device never synced with the account: a union. Additions beyond the
- * per-attendee cap are not synced (`unsynced`): they stay on this device, never removed from it
- * (ARCH-SCHED-4), and are offered again by the next sync, when there may be room.
+ * per-attendee cap are not synced (`unsynced`): they stay on this device, never removed from it,
+ * and are offered again by the next sync, when there may be room.
  */
 export function planBookmarkMerge(
   local: readonly string[],
@@ -209,7 +209,7 @@ export interface AccountBookmarkSyncApi extends BookmarkSyncApi {
  * bookmarks against the baseline, write both sides, remember the result as the new baseline. Skipped
  * (null) as soon as the session is no longer `userId`'s (signed out or switched meanwhile): the
  * identity is checked again after EVERY await, so a sign-out mid-merge never writes the account's
- * bookmarks back into the storage it just cleared, nor re-creates its baseline (ARCH-SCHED-1). Run it
+ * bookmarks back into the storage it just cleared, nor re-creates its baseline. Run it
  * on calls pinned to the account (`AttendeeApi.pin()`), which throw instead of acting for the next
  * identity. Throws on a failed call; the caller retries on the next change, start, return to the app
  * or reconnect.
@@ -224,7 +224,7 @@ export async function mergeBookmarks(
   const remote = await api.listBookmarks();
   if (!stillSignedIn()) return null;
   // Every local key, uncapped: a removal is derived from what this device really lacks, never from a
-  // key past the cap (ARCH-SCHED-6); the plan caps only the additions (`unsynced` stays here).
+  // key past the cap; the plan caps only the additions (`unsynced` stays here).
   const local = collectLocalBookmarkKeys(storage, Infinity);
   const plan = planBookmarkMerge(local, remote, loadBookmarkBaseline(storage, userId));
   if (plan.remove.length > 0) {

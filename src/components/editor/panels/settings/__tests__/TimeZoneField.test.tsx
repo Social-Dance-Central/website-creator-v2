@@ -20,7 +20,7 @@ describe("TimeZoneField", () => {
     expect(onChange).toHaveBeenLastCalledWith("");
   });
 
-  it("accepts free text the export validates (UTC, any zone isValidTimeZone knows) and still rejects junk (APP-CONSIST-12)", () => {
+  it("accepts free text the export validates (UTC, any zone isValidTimeZone knows) and still rejects junk", () => {
     const onChange = vi.fn();
     const { container } = render(<TimeZoneField value={undefined} onChange={onChange} />);
     // "UTC" is not in Intl.supportedValuesOf but is a valid zone for the reminder scheduler.

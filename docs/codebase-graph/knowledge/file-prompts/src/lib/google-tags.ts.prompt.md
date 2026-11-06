@@ -107,7 +107,7 @@
   after load only sends a denied `consent update`; the tag is not loaded on the next page view.
 - Keep this file export-safe: only import from export-collected modules (currently
   `@/lib/cookie-consent`). It ships via `EXPORT_MANIFEST.rootLibFiles` in
-  `server/worker/services/file-collector.ts` — a new editor-only import (supabase/zustand/store)
+  `server/worker/services/file-collector.ts` — a new editor-only import (Supabase, zustand or the store)
   would break the exported bundle.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>

@@ -64,7 +64,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- The client it builds keeps the session in memory only (createMemoryOrganizerSessionStore): a reload signs the organizer out, and SignIn shows `signInMemoryNote` (SEC-PUB-2). On mount it deletes legacy `sdc-organizer-session:*` localStorage keys, but only when it builds its own client (an injected client = the editor-origin /dev/manage harness, whose persisted sessions must stay).
+- The client it builds keeps the session in memory only (createMemoryOrganizerSessionStore): a reload signs the organizer out, and SignIn shows `signInMemoryNote`. On mount it deletes legacy `sdc-organizer-session:*` localStorage keys, but only when it builds its own client (an injected client = the editor-origin /dev/manage harness, whose persisted sessions must stay).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

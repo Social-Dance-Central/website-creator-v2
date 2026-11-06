@@ -29,8 +29,8 @@
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Owns the `schedule-bookmarks:` storage prefix (use-schedule-bookmarks builds its key from it) and the `sdc:schedule-bookmarks-changed` window event the sync listens to.
 Also owns `sdc:schedule-bookmarks-replaced` (a sync or sign-out changed this device's bookmarks; use-schedule-bookmarks re-reads) and the `sdc-bookmarks-synced:<user id>` baseline prefix.
-mergeBookmarks re-checks `api.session?.userId === userId` before and after EVERY await (list, remove, add) and returns null before the local apply / baseline save when it changed (ARCH-SCHED-1); both syncs are meant to run on `AttendeeApi.pin()` calls, which throw instead of acting for the next identity.
-Wave 8 (2026-11-06, ARCH-SCHED-6): collectLocalBookmarkKeys(storage, limit = BOOKMARK_SYNC_MAX); mergeBookmarks reads ALL local keys (Infinity) so a key past the sorted cap never counts as "removed here" (it would be deleted on the account's other devices); planBookmarkMerge still caps only the additions. With pinned calls the merge may now end by a SessionChangedError thrown right after an answer instead of returning null (callers swallow both).
+mergeBookmarks re-checks `api.session?.userId === userId` before and after EVERY await (list, remove, add) and returns null before the local apply / baseline save when it changed; both syncs are meant to run on `AttendeeApi.pin()` calls, which throw instead of acting for the next identity.
+Wave 8 (2026-11-06): collectLocalBookmarkKeys(storage, limit = BOOKMARK_SYNC_MAX); mergeBookmarks reads ALL local keys (Infinity) so a key past the sorted cap never counts as "removed here" (it would be deleted on the account's other devices); planBookmarkMerge still caps only the additions. With pinned calls the merge may now end by a SessionChangedError thrown right after an answer instead of returning null (callers swallow both).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

@@ -1,5 +1,5 @@
 /**
- * TEST-REGR-6: the app-mode chrome (AppPluginChrome) is an optional lazy chunk. When its
+ * The app-mode chrome (AppPluginChrome) is an optional lazy chunk. When its
  * import rejects and lazyWithReload's one-shot reload has already been used (the guard is
  * inside its 10 s cooldown, so the error is rethrown), the page must still render without it
  * and the failure must be logged, instead of the error reaching the exported app's top-level
@@ -86,7 +86,7 @@ describe("PageChrome — app plugin chrome chunk fails to load", () => {
     expect(loggerError.mock.calls[0]?.[0]).toContain("optional app chrome");
   });
 
-  it("drops the head script's sign-in link handoff, which no account plugin will read now (SEC-APP-7)", async () => {
+  it("drops the head script's sign-in link handoff, which no account plugin will read now", async () => {
     (window as unknown as Record<string, unknown>).__sdcLoginHash = "#sdc-login=a1b2c3d4e5f6a7b8c9d0e1f2";
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
     render(

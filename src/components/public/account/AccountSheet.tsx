@@ -6,16 +6,16 @@
  * the display name. Signed in: the name and email, how many devices get
  * notifications, change name, and sign out (confirmed: it also removes this
  * phone's saved schedule). Opened by a sign-in link (`linkToken`), it ASKS first and
- * verifies only on a tap (SEC-APP-1): "Sign in as <email>?" when this app requested
+ * verifies only on a tap: "Sign in as <email>?" when this app requested
  * that code (the pending request, which `verifyLink` also holds the link to), a
  * warning when it did not (another phone, someone else's link, an organizer screen),
  * and — when an account is already signed in here — a switch: the link is verified
  * first and only a sign-in that is adopted signs the current account out (the
- * device's schedule is removed); a refused link leaves it signed in (SEC-APP-5). A
+ * device's schedule is removed); a refused link leaves it signed in. A
  * link for the account already signed in just shows it. A code or link that was
  * spent but could not be checked asks for a new code (`check_failed`, focus on
  * "Send a new code"); `initialError` opens it with the reason the device was signed
- * out (`organizer_signed_out`, SEC-APP-1). In iPhone Safari it then reminds that the home-screen app keeps
+ * out (`organizer_signed_out`). In iPhone Safari it then reminds that the home-screen app keeps
  * its own sign-in. It is an AppDialog (focus trapped and restored, page behind inert); Escape, the close button and a tap outside close it. Export-safe.
  */
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type SyntheticEvent } from "react";
@@ -93,7 +93,7 @@ export function AccountSheet({ api, account, linkToken = null, initialError = nu
   const usedLink = useRef<string | null>(null);
   const resendRef = useRef<HTMLButtonElement>(null);
 
-  // The code was accepted, so spent, but the sign-in could not be checked (SEC-APP-2): the way on is a new code.
+  // The code was accepted, so spent, but the sign-in could not be checked: the way on is a new code.
   useEffect(() => {
     if (error === "check_failed" && step.kind === "code") resendRef.current?.focus();
   }, [error, step.kind]);
@@ -111,7 +111,7 @@ export function AccountSheet({ api, account, linkToken = null, initialError = nu
     }
   };
 
-  // A sign-in link is verified only on the attendee's tap (SEC-APP-1), and only once.
+  // A sign-in link is verified only on the attendee's tap, and only once.
   const confirmLink = () => {
     const token = linkToken;
     if (!token || usedLink.current === token) return;
@@ -121,7 +121,7 @@ export function AccountSheet({ api, account, linkToken = null, initialError = nu
       try {
         // Already signed in to an account: a switch. The link is verified first, and only a sign-in that
         // is adopted signs the current account out (the device's schedule goes); a refused link leaves
-        // the device signed in, with its schedule (SEC-APP-5).
+        // the device signed in, with its schedule.
         const result = await api.verifyLink(token, api.account ? { expectedEmail, switchAccount: true } : { expectedEmail });
         setFromLink(true);
         signedIn(result);

@@ -23,7 +23,7 @@
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Wave 8 (2026-11-06, SEC-APP-3): the link token comes from takeLoginLinkToken(window): the exported head script already moved `#sdc-login=…` out of the address bar into window.__sdcLoginHash before PostHog/Meta/GA4 run; the hash path (with replaceState) remains for the dev harness and older builds. The sheet still verifies only on a tap.
+Wave 8 (2026-11-06): the link token comes from takeLoginLinkToken(window): the exported head script already moved `#sdc-login=…` out of the address bar into window.__sdcLoginHash before PostHog/Meta/GA4 run; the hash path (with replaceState) remains for the dev harness and older builds. The sheet still verifies only on a tap.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

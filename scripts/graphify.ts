@@ -22,16 +22,15 @@
  *
  * Freshness hashes are taken over the *normalised* source (comments/formatting
  * stripped); test files are untracked (no reviewed_hash, never stale). Because the
- * hash cannot see wording, every run also scans prompts, README/AGENTS and source
- * comments for the names of removed features (scripts/graphlib/removed-vocabulary.ts):
- * a warning on build, an error under --check.
+ * hash cannot see wording, every run also runs the wording guards
+ * (scripts/graphlib/wording-guards.ts): names of removed features, repo paths that do
+ * not exist, and audit IDs outside history — a warning on build, an error under --check.
  */
-import { runStructural } from "./graphlib/structural.ts";
+import { ROOT, runStructural } from "./graphlib/structural.ts";
 import { KNOWLEDGE_DIR_REL } from "./graphlib/prompts.ts";
 import { scanKnowledge } from "./graphlib/scan.ts";
 import { buildKnowledge } from "./graphlib/knowledge-emit.ts";
-import { ROOT } from "./graphlib/structural.ts";
-import { formatRemovedVocabularyHit, scanRemovedVocabulary } from "./graphlib/removed-vocabulary.ts";
+import { checkFails, wordingProblems } from "./graphlib/wording-guards.ts";
 
 function main() {
   const args = process.argv.slice(2);
@@ -77,14 +76,19 @@ function main() {
   if (check) {
     for (const file of differences) process.stderr.write(`STALE ARTIFACT: ${file}\n`);
   }
-  const removed = scanRemovedVocabulary(ROOT);
-  for (const hit of removed) {
-    process.stderr.write(`${check ? "REMOVED VOCABULARY" : "warn: removed vocabulary"}: ${formatRemovedVocabularyHit(hit)}\n`);
+  const wording = wordingProblems(ROOT);
+  for (const problem of wording) {
+    process.stderr.write(`${check ? problem.kind : `warn: ${problem.kind.toLowerCase()}`}: ${problem.message}\n`);
   }
 
   if (
-    outcome.errors.length > 0 ||
-    (check && (outcome.ratchetViolations.length > 0 || differences.length > 0 || removed.length > 0))
+    checkFails({
+      check,
+      errors: outcome.errors.length,
+      ratchetViolations: outcome.ratchetViolations.length,
+      staleArtifacts: differences.length,
+      wordingProblems: wording.length,
+    })
   ) {
     process.exitCode = 1;
   }

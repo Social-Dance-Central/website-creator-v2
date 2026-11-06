@@ -34,7 +34,7 @@ export interface AppPluginChromeProps {
 }
 
 export function AppPluginChrome({ page, app, isPreview, isApp, appScreen, useCompactFooter }: AppPluginChromeProps) {
-  // A sign-in link's fragment the head script handed over (SEC-APP-7): AppAccount, a child, takes it in
+  // A sign-in link's fragment the head script handed over: AppAccount, a child, takes it in
   // its own mount effect, which runs before this one. Whatever is left (Accounts off, the preview, a
   // screen without the account) is dropped, so the one-time secret does not stay on `window`.
   useEffect(() => {

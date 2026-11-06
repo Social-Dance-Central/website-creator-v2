@@ -107,7 +107,7 @@ Moved to server/shared (2026-11-05, app inbox PR) so the published app can rebui
 - Keys are `<section id>/<session id>` (bookmarkKey); sessions without a key, a start time or a dated day are skipped.
 - Text: title = session title (≤120 chars) or the app's name (resolveAppIdentity: app_name || plain-text title || "App"); body = localized "Starts at {time}" + " · place" (≤80 chars); languages mirror the Notifications ui-strings set with t()'s fallback.
 - Bounded to 2000 sessions, soonest first.
-- Known limit (ARCH-SCHED-9, accepted, documented in the header): the plan reads the default-language lists, so a locale override that replaces `sessions`/`days` with other ids or times is not what push reminders use.
+- Known limit (accepted, documented in the header): the plan reads the default-language lists, so a locale override that replaces `sessions`/`days` with other ids or times is not what push reminders use.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

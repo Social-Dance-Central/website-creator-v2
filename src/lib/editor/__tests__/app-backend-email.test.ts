@@ -33,13 +33,13 @@ describe("organizer sign-in email setup", () => {
     expect(signInCodeEmail("Fest").body).not.toContain(SIGN_IN_LINK);
   });
 
-  it("links to the admin-set Site URL, never the requester's redirect (SEC-APP-8)", () => {
+  it("links to the admin-set Site URL, never the requester's redirect", () => {
     const { body } = signInCodeEmail("Fest", { accounts: true });
     expect(SIGN_IN_LINK.startsWith("{{ .SiteURL }}#")).toBe(true);
     expect(body).not.toContain("RedirectTo");
   });
 
-  it("is written in the page's default language, with the code, link and escaped name untouched (SEC-APP-12)", () => {
+  it("is written in the page's default language, with the code, link and escaped name untouched", () => {
     const es = signInCodeEmail("Fest <2026>", { accounts: true, lang: "es" });
     expect(es.subject).toBe("Tu código de acceso a Fest <2026>");
     expect(es.body).toContain("<h2>Inicia sesión en Fest &lt;2026&gt;</h2>");

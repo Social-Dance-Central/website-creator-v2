@@ -5,7 +5,7 @@
  * server/worker/templates/server/core.mjs) must agree on everything the exported site
  * shares: Railway's `X-Real-IP` only when the Railway marker is set, else the socket peer.
  * The exported site never trusts Cloudflare's `CF-Connecting-IP` (it has no origin
- * secret), so the editor rule is run here without one. DEAD-HYG-6 / SEC-PUB-2.
+ * secret), so the editor rule is run here without one.
  */
 import { isIP } from "node:net";
 import { runInNewContext } from "node:vm";

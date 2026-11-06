@@ -219,7 +219,7 @@ describe("pwa-assets", () => {
       expect((shown[0]?.options.data as { url: string }).url).toBe("/schedule?day=fri#sat");
     });
 
-    it("opens an external https link in the browser, with or without an app window open (SEC-APP-4)", async () => {
+    it("opens an external https link in the browser, with or without an app window open", async () => {
       for (const url of ["https://tickets.test/buy?x=1#t", "https://app.test.evil.test/p"]) {
         const { push, shown } = loadPushWorker([]);
         let pending: Promise<unknown> | undefined;
@@ -414,7 +414,7 @@ describe("pwa-assets", () => {
     };
     const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-    it("never keeps an attendee's /<wristband id> profile, and never answers it from the cache (SEC-PUB-4)", async () => {
+    it("never keeps an attendee's /<wristband id> profile, and never answers it from the cache", async () => {
       const profile = pageResponse("profile");
       const online = loadWorker(() => Promise.resolve(profile), {});
       for (const path of ["/7K3M9QX2", "/7k3m-9qx2", "/7K3M9QX2/"]) {

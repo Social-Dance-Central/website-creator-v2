@@ -60,7 +60,7 @@ The footer of the editor shell (desktop only). Left: the passive collab sync str
 - The left strip is driven entirely by `syncStatusView({ status, saveHealth, connection, pendingChanges })` (src/lib/editor/sync-status.ts): its `tone` ("syncing" / "offline" / "error" / otherwise synced) picks the icon (spinner / cloud-off / alert / check) and the label; `syncStatus` is a required prop, the other three are optional. The strip never reports an unsaved or dirty count — the doc persists continuously and there is no Save control.
 - SHORTCUTS is a static constant with only `⌘Z Undo` and `⌘⇧Z Redo`; it documents bindings wired in use-keyboard-shortcuts (⌘S is swallowed there and deliberately NOT advertised) and must stay in sync with that hook.
 - The bar is intentionally hidden on small viewports (`hidden lg:flex`), so it must never be the only place sync problems surface (EditorLayout also shows banners and the toolbar indicator).
-- The strip is NOT a live region (`data-editor-sync-strip`, no role/aria-live): the EditorToolbar's sync indicator, shown at every width, is the editor's one polite `role="status"`, so a screen reader hears each sync change once (APP-CONSIST-17).
+- The strip is NOT a live region (`data-editor-sync-strip`, no role/aria-live): the EditorToolbar's sync indicator, shown at every width, is the editor's one polite `role="status"`, so a screen reader hears each sync change once.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

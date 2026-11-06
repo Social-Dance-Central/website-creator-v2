@@ -330,7 +330,7 @@ function sessionFrom(body: unknown, now: () => number): AttendeeSession | null {
  * festival project) and refreshes the token when it is about to expire.
  *
  * Every tab of the app (and the installed app beside a browser tab) shares ONE stored
- * session, and a refresh token is single-use, so the tabs must agree on it (SEC-APP-4):
+ * session, and a refresh token is single-use, so the tabs must agree on it:
  *  - before every use and inside every renewal the stored session is read again, and a
  *    session another tab stored (a sign-in, a sign-out, a renewal) is adopted instead of
  *    being overwritten;
@@ -439,7 +439,7 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
    * without a usable session, starts over with a new anonymous user; 429, 5xx and network errors keep
    * the session (and the bookmarks and subscription under its user id) and throw a retryable error.
    * `pinned` = a user id: a renewal for a pinned call (see `pin()`), which never signs in anonymously
-   * — once the device is no longer that user it ends with null (TEST-REGR-2).
+   * — once the device is no longer that user it ends with null.
    */
   const renew = async (pinned: string | null): Promise<AttendeeSession | null> => {
     const moved = () => pinned !== null && session?.userId !== pinned;
@@ -542,7 +542,7 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
 
     /**
      * Hear every token refresh THIS tab made for the same identity (the new session). The account
-     * client re-checks there that an account is still not an organizer (SEC-APP-1); another tab's
+     * client re-checks there that an account is still not an organizer; another tab's
      * refresh is heard by that tab.
      */
     onSessionRenewed(listener: (renewed: AttendeeSession) => void): () => void {
@@ -563,7 +563,7 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
      * next identity — once this device moved on (sign-out, sign-in, a refused refresh, another tab);
      * `session` reads null from then on. Every check re-reads the stored session first (before and
      * after each call, and in the `session` getter), so another tab's sign-out counts even before its
-     * `storage` event reached this tab (ARCH-SCHED-1, round 5). The bookmark sync runs on these (ARCH-SCHED-1/-3).
+     * `storage` event reached this tab (round 5). The bookmark sync runs on these.
      */
     pin() {
       adoptStored();
@@ -574,7 +574,7 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
       const alive = () => epoch === pinnedEpoch && session?.userId === userId;
       /**
        * The pinned session, re-read from storage first: another tab's sign-out counts at once, even
-       * before its `storage` event reached this tab (ARCH-SCHED-1). Throws once it moved on.
+       * before its `storage` event reached this tab. Throws once it moved on.
        */
       const still = (): AttendeeSession => {
         adoptStored();
@@ -582,7 +582,7 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
         if (!alive() || !current) throw new SessionChangedError();
         return current;
       };
-      // Renewed for this identity only: never an anonymous sign-in for a device that moved on (TEST-REGR-2).
+      // Renewed for this identity only: never an anonymous sign-in for a device that moved on.
       const renewed = async (): Promise<AttendeeSession> => {
         const next = await renewOnce(userId);
         const current = still();
@@ -607,7 +607,7 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
         anonymous: anonymousClaim(start) !== false,
         /** The pinned session while it is still this device's; null once it moved on. */
         get session(): AttendeeSession | null {
-          // Re-read first (ARCH-SCHED-1): a sign-out in another tab stops a running merge at its next check.
+          // Re-read first: a sign-out in another tab stops a running merge at its next check.
           adoptStored();
           return alive() ? session : null;
         },

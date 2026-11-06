@@ -82,8 +82,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- The card's accessible name carries everything it shows; outside edit mode a bookmarked card appends the localized `scheduleCardInMine` ("in my schedule") because the bookmark icon is decorative. In edit mode `aria-pressed` carries the state instead (ARCH-SCHED-9).
-- The accessible name includes the team's `fullName` (after the room): on a battle card the team is otherwise only colours and an emblem whose alt the aria-label hides (ARCH-SCHED-7a).
+- The card's accessible name carries everything it shows; outside edit mode a bookmarked card appends the localized `scheduleCardInMine` ("in my schedule") because the bookmark icon is decorative. In edit mode `aria-pressed` carries the state instead.
+- The accessible name includes the team's `fullName` (after the room): on a battle card the team is otherwise only colours and an emblem whose alt the aria-label hides.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

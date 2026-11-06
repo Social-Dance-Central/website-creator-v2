@@ -77,7 +77,7 @@ describe("page-route rules: editor ⇔ database trigger parity", () => {
   });
 });
 
-describe("page-route rules: editor ⇔ reminder plan parity (DEAD-HYG-2)", () => {
+describe("page-route rules: editor ⇔ reminder plan parity", () => {
   // server/shared/reminder-plan.ts cannot import src/, so it keeps its own copy of the
   // slug rule: a reminder deep-links to a page only when the slug passes it.
   it("the reminder plan's PAGE_SLUG_RE is PAGE_SLUG_PATTERN verbatim", () => {

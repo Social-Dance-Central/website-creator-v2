@@ -5,9 +5,12 @@
  * document the same policy: a fixed window per key, expired keys swept off the front, and
  * the OLDEST key evicted (never a new one refused) when `maxKeys` are tracked. This runs
  * both over the same sequence of keys and clock ticks and expects the same allow/deny
- * answers (DEAD-HYG-6).
+ * answers. The exported contact-form limit is also a hand copy of the editor server's
+ * `formLimiter` (express-rate-limit): its window and maximum must stay equal.
  */
+import { readFileSync } from "node:fs";
 import { isIP } from "node:net";
+import path from "node:path";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { createFixedWindowRateLimiter } from "../collab-server.js";
@@ -66,5 +69,27 @@ describe("fixed-window limiter (collab vs exported server.js)", () => {
     const { collab, exported } = run({ windowMs: 1_000, max: 1, maxKeys: 2 }, steps);
     expect(collab).toEqual(exported);
     expect(collab).toEqual([true, false, true, true, true, false, false, false, true, true, true, false]);
+  });
+
+  it("the exported contact-form limit has the editor formLimiter's window and maximum", () => {
+    const root = path.resolve(__dirname, "../../..");
+    const read = (rel: string) => readFileSync(path.join(root, rel), "utf8");
+    /** `windowMs` and `max` of the options object that follows `marker`, evaluated (plain arithmetic). */
+    const options = (source: string, marker: string) => {
+      const at = source.indexOf(marker);
+      expect(at, marker).toBeGreaterThan(-1);
+      const body = source.slice(at, source.indexOf("}", at));
+      const value = (key: string) => {
+        // eslint-disable-next-line security/detect-non-literal-regexp -- the key is one of two literals in this test
+        const m = new RegExp(`\\b${key}:\\s*([\\d\\s*+]+)`).exec(body);
+        expect(m, `${marker} sets ${key}`).not.toBeNull();
+        return (m?.[1] ?? "").split("*").reduce((product, factor) => product * Number(factor.trim()), 1);
+      };
+      return { windowMs: value("windowMs"), max: value("max") };
+    };
+    const editor = options(read("server/web/middleware/rate-limit.ts"), "export const formLimiter = rateLimit({");
+    const exported = options(read("server/worker/templates/server/forms.mjs"), "const formLimited = makeWindowLimiter({");
+    expect(exported).toEqual(editor);
+    expect(editor).toEqual({ windowMs: 15 * 60 * 1000, max: 5 });
   });
 });

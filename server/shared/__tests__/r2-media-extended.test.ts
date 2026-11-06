@@ -285,7 +285,7 @@ describe("purgeMediaCdnCache: credentials present", () => {
     ).resolves.toBeUndefined();
   });
 
-  it("aborts a hung Cloudflare call after the per-batch timeout and carries on (SEC-PUB-4)", async () => {
+  it("aborts a hung Cloudflare call after the per-batch timeout and carries on", async () => {
     // AbortSignal.timeout is not driven by vitest's fake timers, so hand out
     // controllable signals and record the requested budget.
     const controllers: AbortController[] = [];

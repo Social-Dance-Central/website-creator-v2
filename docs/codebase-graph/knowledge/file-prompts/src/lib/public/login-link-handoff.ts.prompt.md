@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/public/login-link-handoff.ts",
-  "purpose": "Own the window variable (`__sdcLoginHash`) the exported head script hands a sign-in link's fragment over in, and drop it when the Accounts chunk did not take it (SEC-APP-7).",
+  "purpose": "Own the window variable (`__sdcLoginHash`) the exported head script hands a sign-in link's fragment over in, and drop it when the Accounts chunk did not take it.",
   "confidence": "verified",
   "reviewed_hash": "980eb2ebfbd1",
   "symbols": {},

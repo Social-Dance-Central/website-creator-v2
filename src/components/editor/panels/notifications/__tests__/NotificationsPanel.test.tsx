@@ -211,7 +211,7 @@ describe("NotificationsPanel", () => {
     expect(screen.getByText("Code lists")).toBeInTheDocument();
   });
 
-  it("wristbands without Notifications: the login sits in the wristbands group, enabled (APP-CONSIST-1)", async () => {
+  it("wristbands without Notifications: the login sits in the wristbands group, enabled", async () => {
     const api = fakeApi(null);
     render(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true, app_notifications: false })} updatePage={vi.fn()} api={api} />);
     // Not inside the switched-off (disabled) Notifications body.

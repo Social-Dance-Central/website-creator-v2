@@ -628,8 +628,8 @@ export function NavigationHeader({
         color: toCSS(textColor),
         ...(navShowBorder ? { borderBottomColor: withAlpha(textColor, 13) } : {}),
         // The hover colour travels as a custom property on a style OBJECT, never as
-        // CSS text: a stored value cannot close the rule below and add global CSS
-        // (SEC-PUB-1). buildNavbarProps also runs it through toCssColor.
+        // CSS text: a stored value cannot close the rule below and add global CSS.
+        // buildNavbarProps also runs it through toCssColor.
         ...(navLinkHoverColor ? { "--nav-hover": navLinkHoverColor } : {}),
       } as React.CSSProperties}
     >

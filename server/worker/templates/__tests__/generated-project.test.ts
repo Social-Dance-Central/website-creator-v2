@@ -131,7 +131,7 @@ describe("generated project compilation", () => {
     }
   }, 120_000);
 
-  // TEST-REGR-3: the blog fixtures above never turn app mode on, so the app-only glue
+  // The blog fixtures above never turn app mode on, so the app-only glue
   // (src/pages/Manage.tsx, the app branches of App.tsx / entry-server / index.html,
   // the schedule + page_menu renderers) was never compiled in CI; a broken import there
   // would first fail in the Railway build of a customer app site.

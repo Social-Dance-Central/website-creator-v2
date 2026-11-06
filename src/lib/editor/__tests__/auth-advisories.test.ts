@@ -17,7 +17,7 @@ describe("parseAuthSettings", () => {
   });
 });
 
-describe("authAdvisories (SEC-APP-4 / SEC-APP-6 / SEC-APP-9 / SEC-APP-7)", () => {
+describe("authAdvisories", () => {
   it("reminds about the per-IP anonymous limit and email abuse when those providers are on", () => {
     expect(authAdvisories({ anonymous: true, email: true, signupDisabled: false })).toEqual(["anonymous_ip_limit", "email_abuse", "otp_strength", "secure_email_change"]);
   });

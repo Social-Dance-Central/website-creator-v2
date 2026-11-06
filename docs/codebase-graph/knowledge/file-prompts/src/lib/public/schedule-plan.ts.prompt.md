@@ -31,7 +31,7 @@
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Audit Wave 1 PR 1.3 (ARCH-SCHED-4/6): the presentation rules (misaligned/own-time predicate, end-gap cap, start-label gap, track headers, fallback colour) live here once. Units are MINUTES; the app converts at 2px/min into CSS paddings/margins. The admin Instagram poster that also consumed the plan (and its `grid: "rows"` mode) was removed in #674; the app's room grid is the only consumer. Its poster-only residue (`PlannedBlock.single`, `PlannedRow.start`, `ScheduleDayPlan.columnCount`, the `categoryColour` resolver option, `groupRows`' exact-start-only mode) was removed in Wave 8.5 (ARCH-SCHED-3).
+Audit Wave 1 PR 1.3: the presentation rules (misaligned/own-time predicate, end-gap cap, start-label gap, track headers, fallback colour) live here once. Units are MINUTES; the app converts at 2px/min into CSS paddings/margins. The admin Instagram poster that also consumed the plan (and its `grid: "rows"` mode) was removed in #674; the app's room grid is the only consumer. Its poster-only residue (`PlannedBlock.single`, `PlannedRow.start`, `ScheduleDayPlan.columnCount`, the `categoryColour` resolver option, `groupRows`' exact-start-only mode) was removed in Wave 8.5.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -102,7 +102,7 @@ Audit Wave 1 PR 1.3 (ARCH-SCHED-4/6): the presentation rules (misaligned/own-tim
 - src/lib/public/__tests__/schedule-plan.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-schedule-plan.test.ts covers the ARCH-SCHED-21 domain cases (end ≤ start, same time label in different rooms, 5 rooms, end past the 06:00 rollover), the option divergences; the SectionRenderer golden test pins the rendered grid.
+schedule-plan.test.ts covers the domain cases (end ≤ start, same time label in different rooms, 5 rooms, end past the 06:00 rollover), the option divergences; the SectionRenderer golden test pins the rendered grid.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

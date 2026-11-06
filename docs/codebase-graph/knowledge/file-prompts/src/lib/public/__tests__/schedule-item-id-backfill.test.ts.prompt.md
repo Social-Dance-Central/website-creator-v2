@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/public/__tests__/schedule-item-id-backfill.test.ts",
-  "purpose": "ARCH-SCHED-8: the editor-load id backfill gives id-less schedule items (days/rooms/categories/levels/sessions/teams/artists, session-list entries) the same positional ids the app and the reminder plan use; keys survive the Y.Doc round trip.",
+  "purpose": "The editor-load id backfill gives id-less schedule items (days/rooms/categories/levels/sessions/teams/artists, session-list entries) the same positional ids the app and the reminder plan use; keys survive the Y.Doc round trip.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

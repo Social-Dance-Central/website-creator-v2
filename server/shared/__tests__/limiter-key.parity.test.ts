@@ -2,7 +2,7 @@
 /**
  * The editor's per-IP bucket key (server/shared/limiter-key.ts) and the exported
  * server.js copy (`limiterKey` in server/worker/templates/server/core.mjs) must agree:
- * both are run here over the same addresses (SEC-PUB-4).
+ * both are run here over the same addresses.
  */
 import { isIP } from "node:net";
 import { runInNewContext } from "node:vm";

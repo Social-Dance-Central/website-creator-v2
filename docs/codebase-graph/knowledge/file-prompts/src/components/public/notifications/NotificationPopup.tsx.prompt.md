@@ -76,7 +76,7 @@ In-app announcement popup (Notifications plugin): opens for the published announ
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Message names must match the service worker built by pwa-assets.ts (PUSH_RECEIVED, NOTIFICATION_CLICK) and the query param `nid`; schema-10 workers add `id` and `kind` to PUSH_RECEIVED and `kind` to NOTIFICATION_CLICK — an older worker's messages without them read as an untyped announcement.
-- NOTIFICATION_CLICK (SEC-APP-4): navigates to `data.url` only when it is a same-origin path (appPath re-checks), via useSiteNavigate (react-router, in place) or `location.assign` without a router; skipped when already on that page. The popup opens only for an announcement uuid `id` (a reminder tap only navigates); a message with no `id` at all (older worker) still opens it.
+- NOTIFICATION_CLICK: navigates to `data.url` only when it is a same-origin path (appPath re-checks), via useSiteNavigate (react-router, in place) or `location.assign` without a router; skipped when already on that page. The popup opens only for an announcement uuid `id` (a reminder tap only navigates); a message with no `id` at all (older worker) still opens it.
 - Plain fixed overlay inside the themed root (no portal) so theme variables and the heading font apply; a tap outside or 'Got it!' closes.
 - Needs the page's app backend (`backend` prop): the `nid` announcement is read with the anon key (fetchPublishedAnnouncement); nothing renders when it is unknown, scheduled or unreachable.
 <!-- SEMANTIC:END invariants -->
@@ -85,7 +85,7 @@ In-app announcement popup (Notifications plugin): opens for the published announ
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Reading the URL params happens once on mount; the app's router never sees them (history.replaceState).
-- Never render title/body taken from the URL (SEC-APP-10): anyone can craft a link to the festival's domain. Legacy `ntitle`/`nbody` are only stripped.
+- Never render title/body taken from the URL: anyone can craft a link to the festival's domain. Legacy `ntitle`/`nbody` are only stripped.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

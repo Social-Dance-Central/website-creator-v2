@@ -147,7 +147,7 @@ export const deleteMediaLimiter = rateLimit({
 /**
  * Admin-only `/cleanup-page-media`: deletes EVERY object under a page's media prefix
  * (irreversible, and one call can list and delete thousands of keys), so it gets its own
- * per-route budget like `/delete-media` (SEC-PUB-9). Separate counter: cleaning up pages
+ * per-route budget like `/delete-media`. Separate counter: cleaning up pages
  * never eats the selective-delete budget, and the other way round.
  */
 export const cleanupPageMediaLimiter = rateLimit({

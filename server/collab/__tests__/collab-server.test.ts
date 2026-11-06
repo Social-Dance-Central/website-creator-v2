@@ -311,7 +311,7 @@ describe("makeBeforeHandleMessage — active-session authorization", () => {
   });
 });
 
-describe("makeBeforeHandleMessage — admin role on reauthorization (SEC-PUB-6)", () => {
+describe("makeBeforeHandleMessage — admin role on reauthorization", () => {
   const staleContext = (isAdmin: boolean): CollabContext => ({
     userId: USER_ID,
     isAdmin,
@@ -386,7 +386,7 @@ describe("collaboration rate limiting", () => {
     expect(limiter.consume("editor").allowed).toBe(true);
   });
 
-  // SEC-PUB-4: at capacity with only LIVE (in-window) buckets, a new key must be
+  // At capacity with only LIVE (in-window) buckets, a new key must be
   // ADMITTED by evicting the oldest bucket (like the exported makeWindowLimiter).
   // Refusing it let a flood of distinct /64 keys lock every new editor out of
   // /session and /flush before auth.
@@ -1642,7 +1642,7 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
     expect(authorizePage).toHaveBeenCalledOnce();
   });
 
-  // SEC-PUB-2: behind Cloudflare -> Railway, X-Real-IP is the shared Cloudflare EDGE
+  // Behind Cloudflare -> Railway, X-Real-IP is the shared Cloudflare EDGE
   // address. A pre-auth bucket on it let one client 429 every editor behind that edge
   // (the #512 incident on the websocket path). Those requests now get no pre-auth bucket
   // and are limited per authenticated user instead.
@@ -1669,7 +1669,7 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
     return { status: res.getStatus(), headers: res.headers };
   }
 
-  it("never keys a pre-auth bucket on the shared Cloudflare edge address; one client cannot 429 other editors (SEC-PUB-2)", async () => {
+  it("never keys a pre-auth bucket on the shared Cloudflare edge address; one client cannot 429 other editors", async () => {
     const authorizePage = vi.fn(userAuthorize);
     const onRequest = makeOnRequest({
       ...requestDeps(),
@@ -1705,7 +1705,7 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
     expect((await statusOf(onRequest, session("user-a"))).status).toBe(200);
   });
 
-  it("limits /api/flush per authenticated user behind the shared edge and never runs a throttled flush (SEC-PUB-2)", async () => {
+  it("limits /api/flush per authenticated user behind the shared edge and never runs a throttled flush", async () => {
     const persist = vi.fn<PersistDocumentFn>(async () => {});
     const onRequest = makeOnRequest({
       ...requestDeps(),
@@ -1731,7 +1731,7 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
     expect(persist).toHaveBeenCalledTimes(2);
   });
 
-  it("keys the pre-auth limit by the verified Cloudflare visitor address, IPv6 by its /64 (SEC-PUB-2)", async () => {
+  it("keys the pre-auth limit by the verified Cloudflare visitor address, IPv6 by its /64", async () => {
     const authorizePage = vi.fn(userAuthorize);
     const onRequest = makeOnRequest({
       ...requestDeps(),
@@ -1770,7 +1770,7 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
     expect((await statusOf(onRequest, fromVisitor("2001:db8:abcd:13::1"))).status).toBe(200);
   });
 
-  it("derives the pre-auth key from the editor host's one client-IP rule (SEC-PUB-2)", () => {
+  it("derives the pre-auth key from the editor host's one client-IP rule", () => {
     const req = (headers: Record<string, string>, remoteAddress = "10.0.0.1") =>
       ({ headers, socket: { remoteAddress } }) as unknown as IncomingMessage;
     const railway = { onRailway: true, cloudflareOriginSecret: ORIGIN_SECRET };
@@ -1974,7 +1974,7 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
   });
 });
 
-describe("admin-only page fields over a real Hocuspocus websocket (SEC-PUB-5/6)", () => {
+describe("admin-only page fields over a real Hocuspocus websocket", () => {
   /** A service-role mock whose `user_roles` answer can change mid-connection. */
   function mutableRoleClient(initiallyAdmin: boolean) {
     const role = { isAdmin: initiallyAdmin };

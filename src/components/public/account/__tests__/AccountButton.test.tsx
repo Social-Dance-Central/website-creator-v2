@@ -1,6 +1,6 @@
 /**
  * The account button tells assistive tech whether its sheet is open (`aria-expanded`), as the
- * notifications bell does (round-5 APP-CONSIST-20).
+ * notifications bell does.
  */
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";

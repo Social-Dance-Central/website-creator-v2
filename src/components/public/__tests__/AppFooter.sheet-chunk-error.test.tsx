@@ -1,5 +1,5 @@
 /**
- * APP-CONSIST-3: the compact footer's links sheet is a lazy chunk, first requested when the
+ * The compact footer's links sheet is a lazy chunk, first requested when the
  * Contact button is tapped (an installed app offline at the venue may not have it cached).
  * If it can't load (after lazyWithReload's one reload), the footer stays and the page is not
  * blanked: the error never reaches the exported app's top-level boundary.

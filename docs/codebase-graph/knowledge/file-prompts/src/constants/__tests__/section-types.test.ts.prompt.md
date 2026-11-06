@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/constants/__tests__/section-types.test.ts",
-  "purpose": "Guards the deprecated-but-renderable split: deprecated section types stay in SECTION_TYPES but are filtered out of the picker map SECTION_TYPES_BY_CATEGORY (asserts legacy gallery is hidden while enhanced_gallery stays offered).",
+  "purpose": "Guards the deprecated-but-renderable split: deprecated section types stay in SECTION_TYPES but are filtered out of the regular-site picker groups, sectionTypesByCategory(false) (asserts legacy gallery is hidden while enhanced_gallery stays offered).",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

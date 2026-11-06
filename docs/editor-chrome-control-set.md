@@ -24,7 +24,8 @@
 3. Every commit that touches source runs `npm run graph:build` and re-stamps the
    touched prompts (`npm run graph:build -- --stamp <path…>`). `npm run graph:check`
    is CI-blocking.
-4. Land as **three PRs** (§6). Add task IDs to `docs/improvement-plan.md`.
+4. Land as **three PRs** (§6). Track the work in the PR descriptions (or GitHub issues);
+   `docs/improvement-plan.md` is a frozen snapshot and takes no new rows.
 
 ---
 
@@ -74,9 +75,9 @@ their own day.
 7. **Destructive icons are `--chrome-ink-2` at rest**, `--chrome-danger` with a
    `--chrome-danger-bg` hit area on hover and focus.
 8. **Add is the last row of its list** — full width, 34px, accent text, inside
-   the list's border. And **there is no Save button**: the editor autosaves and
-   the status strip is the receipt. A per-block Save would mean some panels save
-   and some don't.
+   the list's border. And **there is no Save button**: edits sync live to the
+   collaboration server, and the toolbar sync indicator (mirrored in the bottom status
+   bar) is the receipt. A per-block Save would mean some panels save and some don't.
 
 Tokens (add to `chrome.css` if §9 of the panel brief hasn't landed):
 
@@ -154,7 +155,7 @@ pattern, no special case for links.
 - Add row: last child of the list, 34px, `＋ Add link`, 12.5px/600 accent.
 - Empty state: one 34px row reading `No links yet` in ink-3, then the add row.
 
-Delete is immediate and undoable from the status strip — **no confirmation
+Delete is immediate and undoable with ⌘Z (the undo/redo shortcuts are shown in the bottom status bar) — **no confirmation
 dialog for a single item.** Keyboard reorder is Alt+↑/↓ with a polite live
 announcement, same as `ObjectRow`.
 

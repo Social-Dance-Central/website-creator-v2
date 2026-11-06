@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * SEC-PUB-7: the PWA icon builder decodes the owner's image ONCE (into a bounded working
+ * The PWA icon builder decodes the owner's image ONCE (into a bounded working
  * copy every icon is cut from) and refuses an image above PWA_ICON_MAX_INPUT_PIXELS before
  * decoding it. sharp is wrapped (pass-through) to count how often the original bytes reach it.
  */
@@ -47,7 +47,7 @@ function pngClaiming(width: number, height: number): Buffer {
   ]);
 }
 
-describe("PWA icon decoding (SEC-PUB-7)", () => {
+describe("PWA icon decoding", () => {
   beforeEach(() => {
     sharpCalls.inputs.length = 0;
   });
@@ -74,7 +74,7 @@ describe("PWA icon decoding (SEC-PUB-7)", () => {
     }
   });
 
-  it("never upscales the square icons of a wide logo: the working copy keeps a 512+ px short side (SEC-PUB-6)", async () => {
+  it("never upscales the square icons of a wide logo: the working copy keeps a 512+ px short side", async () => {
     const wide = await sharp({ create: { width: 4000, height: 1000, channels: 4, background: "#ff6a29" } }).png().toBuffer();
     sharpCalls.inputs.length = 0;
     const result = await buildPwaFiles({

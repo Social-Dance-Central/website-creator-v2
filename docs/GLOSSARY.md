@@ -25,9 +25,11 @@ file for the authoritative detail.
 - **Effective colors** — the resolved per-page color values (including defaults and gradients)
   computed by `useEffectiveColors` (`src/hooks/public/use-effective-colors.ts`) from a page's raw
   `color_*` fields; consumed by public renderers and `buildThemeVars`.
-- **Export** — the one-shot pipeline that turns a page into a static, standalone Vite/React project
-  (`server/worker/services/webapp-generator.ts` + `templates/scaffold.ts`) and uploads it to R2.
-  Triggered by Publish; see `docs/publish-export-pipeline.md`.
+- **Export** — the one-shot worker job that turns a page into a standalone Vite/React project with its
+  own Express `server.js` (`server/worker/services/webapp-generator.ts` +
+  `server/worker/templates/scaffold.ts`) and, when the page has a target repository, pushes it to that
+  GitHub repository as one commit. The result is built and served as prerendered HTML. Triggered by
+  Publish; see `docs/publish-export-pipeline.md`.
 - **Export-safe** — see Public / export-safe.
 - **Festival app backend** — a festival's own Supabase project (not the editor's) holding attendee
   data: anonymous identities and, with the Accounts plugin, optional email-code accounts; push
@@ -60,7 +62,7 @@ file for the authoritative detail.
 - **ObjectRow** — the list-row primitive (`src/components/editor/shared/ObjectRow.tsx`) used for
   master/detail lists (pages, sections, blog posts) in the editor sidebar.
 - **Page** — a persisted `pages_v2` row and its `Section[]` tree (`Page` type in `src/types`); the
-  unit that gets edited, saved, published, and exported.
+  unit that gets edited (live, over collab), published, and exported.
 - **Page menu** — an app-mode-only section type (`page_menu`, `PageMenuSection.tsx`): one full-width button
   per sub-page of a page (the page it sits on, the top-level pages, or a chosen page), built from the same
   navigation tree as the navbar (`buildPageMenuItems`). Used to build nested app menus.
@@ -73,8 +75,10 @@ file for the authoritative detail.
   primitive; may never nest another `PanelGroup`.
 - **PanelList** — `src/components/editor/shared/PanelList.tsx`, the container that enforces
   "exactly one group open" for a set of `PanelGroup`s within a scope.
-- **pg-boss job** — a queued unit of async work (e.g. `generate-export`, `push-to-github`) processed
-  by the worker via the `pgboss.*` Postgres tables; see `docs/publish-export-pipeline.md`.
+- **pg-boss job** — a queued unit of async work (`generate-export`, `generate-image-variants`,
+  `transcode-video`) processed by the worker via the `pgboss.*` Postgres tables. `generate-export` pushes
+  to GitHub itself; the `push-to-github` queue is only drained of leftover jobs. Queue names live in
+  `server/shared/queue-policy.ts`; see `docs/publish-export-pipeline.md`.
 - **Plugin (app plugin)** — an admin-toggled feature of an app-mode site (`teams`, `my_schedule`,
   `notifications`, `wristbands`, `accounts`), declared once in `PLUGIN_DEFS` (`server/shared/app-plugins.ts`).
   Gates read `resolveAppPlugins`: `switch` (the stored flag), `enabled` (switch + app mode) and
@@ -86,15 +90,17 @@ file for the authoritative detail.
   (META/SEMANTIC) context; read before editing the matching source file.
 - **Public / export-safe** — code under `src/components/public`, `src/lib/public`,
   `src/hooks/public`, and `src/components/shared` that ships verbatim into every exported customer
-  site; lint-enforced to stay free of the store, editor code, Supabase, and zustand/zundo/immer/
+  site; lint-enforced (`PUBLIC_BOUNDARY_PATTERNS` in `eslint.config.js`) to stay free of the editor
+  store, editor code (`@/lib/editor`, `@/hooks/editor`, `@/components/editor`), Supabase, zustand and
   tanstack.
-- **Publish** — the editor action (`useEditorPublish`) that saves a page and then triggers an
-  Export; see `docs/publish-export-pipeline.md` for the full status lifecycle.
+- **Publish** — the editor action (`useEditorPublish`) that waits until the collab connection is fully
+  synced, asks the collab server to flush the page to the database (`POST /api/flush`), and then
+  requests an Export; see `docs/publish-export-pipeline.md` for the barrier and the status lifecycle.
 - **Published app address** — the https origin of the published festival app
   (`app_published_url`, Admin → App backend, admin-only). The Notifications tab sends the organizer's
   token only to this address, and Check setup calls its `/api/v1/app-backend/health`.
-- **R2** — Cloudflare R2, the object storage export artifacts and media are uploaded to
-  (`server/shared/r2-media.ts`).
+- **R2** — Cloudflare R2, the object storage that holds uploaded media and its image variants
+  (`server/shared/r2-media.ts`) and the live-scores JSON; exported sites link to the media there.
 - **Ratchet** — a committed, non-increasing budget (`ratchet.json`) for known knowledge-graph
   defects (empty purposes, import cycles) that `graph:check` enforces never regresses.
 - **Registry** — an exhaustive, typed lookup keyed by section type, e.g.
@@ -122,11 +128,11 @@ file for the authoritative detail.
 - **Stamp** — the `npm run graph:build -- --stamp <paths...>` step that records a prompt file's
   `reviewed_hash` (over the normalised source) after its source changes; required before
   `graph:check` passes. Test files are untracked and need no stamp.
-- **Surface A** — the editor SaaS itself: the React SPA, Express `/api/v1` web service, and pg-boss
-  worker, all deployed and controlled by this team. See "Read this first: the
+- **Surface A** — the editor SaaS itself: the React SPA, Express `/api/v1` web service, pg-boss
+  worker and collab service, all deployed and controlled by this team. See "Read this first: the
   two production surfaces" in `docs/history/2026-09-production-readiness-audit.md`.
 - **Surface B** — a generated customer site, produced by `server/worker/services/webapp-generator.ts`
-  + `templates/scaffold.ts` and deployed as its own Railway service per customer, with none of
+  + `server/worker/templates/scaffold.ts` and deployed as its own Railway service per customer, with none of
   Surface A's middleware protections. See "Read this first: the
   two production surfaces" in `docs/history/2026-09-production-readiness-audit.md`.
 - **v1 (legacy editor)** — the retired predecessor of this editor. **Fully gone, not a concern:**

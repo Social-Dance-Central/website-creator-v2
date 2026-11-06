@@ -249,7 +249,7 @@ describe("express-server runtime: headers on every response", () => {
     }
   });
 
-  it("never lets anything frame the organizer screen (/manage), other pages stay SAMEORIGIN (SEC-APP-6)", async () => {
+  it("never lets anything frame the organizer screen (/manage), other pages stay SAMEORIGIN", async () => {
     const site = await startSite();
     for (const url of ["/manage", "/manage/", "/MANAGE"]) {
       expect((await site.api.get(url)).headers["x-frame-options"], url).toBe("DENY");
@@ -429,7 +429,7 @@ describe("express-server runtime: /api/v1/submit-form", () => {
     expect((await failing.api.post("/api/v1/submit-form").send({ sectionId: "s1", formData: { name: "x" } })).status).toBe(500);
   });
 
-  it("reads at most 4 KiB of a Resend error body and cancels the rest (SEC-PUB-9)", async () => {
+  it("reads at most 4 KiB of a Resend error body and cancels the rest", async () => {
     let pulled = 0;
     const cancel = vi.fn();
     const failing = await startSite({
@@ -470,7 +470,7 @@ describe("express-server runtime: /api/v1/submit-form", () => {
   });
 });
 
-// ── request bodies (re-audit N3 / SEC-PUB-2) ─────────────────────────────────
+// ── request bodies ───────────────────────────────────────────────────────────
 // server.js has no global body parser: only POST /api/v1/submit-form reads a body,
 // through a small JSON parser mounted AFTER its per-IP limiter.
 
@@ -587,7 +587,7 @@ describe("express-server runtime: /api/live-scores", () => {
     expect((await site.api.get("/api/live-scores")).status).toBe(204);
   });
 
-  it("cancels the body of a CDN error or 404 instead of leaving it unread (SEC-PUB-9)", async () => {
+  it("cancels the body of a CDN error or 404 instead of leaving it unread", async () => {
     clockOffset = 0;
     const cancel = vi.fn();
     const streamed = (status: number) => () => new Response(new ReadableStream<Uint8Array>({
@@ -614,7 +614,7 @@ describe("express-server runtime: /api/live-scores", () => {
     expect((await site.api.get("/api/live-scores")).body).toEqual({ teams: [{ name: "A", points: 1 }] });
   });
 
-  it("never follows a CDN redirect and never buffers or serves a body past 256 kB: the last good copy stays (SEC-PUB-8)", async () => {
+  it("never follows a CDN redirect and never buffers or serves a body past 256 kB: the last good copy stays", async () => {
     clockOffset = 0;
     const site = await startSite({ liveScoresUrl: SCORES, handler: () => json({ v: 1, updatedAt: "2026-11-05T20:00:00Z", points: { red: 1 } }) });
     expect((await site.api.get("/api/live-scores")).body).toEqual({ v: 1, updatedAt: "2026-11-05T20:00:00Z", points: { red: 1 } });
@@ -688,7 +688,7 @@ describe("express-server runtime: /api/live-scores", () => {
       expect(site.calls).toHaveLength(6);
     });
 
-    it("never pairs a new publish time with the points of the publish before it: a publish landing mid-read keeps the last copy until a clean read (SEC-APP-2)", async () => {
+    it("never pairs a new publish time with the points of the publish before it: a publish landing mid-read keeps the last copy until a clean read", async () => {
       clockOffset = 0;
       // A fake project whose tables change like publish_live_scores() (one commit). The meta
       // answer is a snapshot taken a moment AFTER its request arrives (a slow request); with
@@ -723,7 +723,7 @@ describe("express-server runtime: /api/live-scores", () => {
       expect((await site.api.get("/api/live-scores")).body).toEqual({ v: 1, updatedAt: "2026-11-05T20:05:00.000Z", points: { red: 9 } });
     });
 
-    it("keeps the last copy when the publish commits between the first time read and the points, or the second time read is missing (TEST-REGR-1)", async () => {
+    it("keeps the last copy when the publish commits between the first time read and the points, or the second time read is missing", async () => {
       clockOffset = 0;
       const OLD = "2026-11-05T20:00:00+00:00";
       const NEW = "2026-11-05T20:05:00+00:00";
@@ -756,7 +756,7 @@ describe("express-server runtime: /api/live-scores", () => {
       expect((await site.api.get("/api/live-scores")).body).toEqual({ v: 1, updatedAt: "2026-11-05T20:05:00.000Z", points: { red: 9 } });
     });
 
-    it("never buffers a festival project answer past 256 kB: the last good copy stays (SEC-PUB-3)", async () => {
+    it("never buffers a festival project answer past 256 kB: the last good copy stays", async () => {
       clockOffset = 0;
       const site = await startSite({ appBackend: LIVE_BACKEND, handler: project([{ updated_at: "2026-11-05T20:00:00+00:00" }], [{ team_id: "red", points: 1 }]) });
       const first = await site.api.get("/api/live-scores");
@@ -776,7 +776,7 @@ describe("express-server runtime: /api/live-scores", () => {
       clockOffset = 6000;
       expect((await site.api.get("/api/live-scores")).body).toEqual(first.body);
       expect(pulled).toBeLessThan(10);
-      // The upstream stream is cancelled, not left open until GC (TEST-REGR-2).
+      // The upstream stream is cancelled, not left open until GC.
       expect(cancel).toHaveBeenCalledOnce();
     });
 
@@ -1141,7 +1141,7 @@ describe("express-server runtime: organizer push endpoints", () => {
   });
 });
 
-// ── client address (SEC-PUB-4) ────────────────────────────────────────────────
+// ── client address ────────────────────────────────────────────────
 // Every per-IP limit keys on clientIp(): Railway's X-Real-IP (set by its edge) on Railway,
 // the socket peer elsewhere; X-Forwarded-For is never consulted. IPv6 buckets by /64.
 

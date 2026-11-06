@@ -124,7 +124,7 @@ describe("editor server middleware ordering", () => {
     expect(proxied.headers["access-control-allow-origin"]).toBe(envMock.APP_ORIGIN);
   });
 
-  // SEC-PUB-1: nothing frames the editor, not even an author iframe of its own origin.
+  // Nothing frames the editor, not even an author iframe of its own origin.
   it("forbids framing every editor response, the SPA pages appended after the API included", async () => {
     const withSpa = createApp();
     // What index.ts appends after the factory: the static files and the SPA fallback.

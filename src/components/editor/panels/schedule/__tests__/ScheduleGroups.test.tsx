@@ -169,7 +169,7 @@ describe("TeamsGroupBody", () => {
     expect(patch.teams[2]).toMatchObject({ name: "", color: SCHEDULE_PALETTE[2] });
   });
 
-  it("bounds the points input like the live scoreboard (±1e9, ARCH-SCHED-7)", () => {
+  it("bounds the points input like the live scoreboard (±1e9)", () => {
     renderTeams();
     const points = screen.getByLabelText("Team 1 points");
     expect(points).toHaveAttribute("min", "-1000000000");

@@ -39,7 +39,7 @@ function fetchMock(handler: (call: Call) => Response | Promise<Response>) {
   return { fn: fn as unknown as typeof fetch, calls };
 }
 
-/** The EDITOR's client (it opts in to the persistent store); the module default is memory (SEC-APP-5). */
+/** The EDITOR's client (it opts in to the persistent store); the module default is memory. */
 const createOrganizerApi = (b: typeof backend, deps: Parameters<typeof createApi>[1] = {}) =>
   createApi(b, { sessionStore: persistentOrganizerSessionStore, ...deps });
 
@@ -99,7 +99,7 @@ describe("appBackendFromPage / session storage", () => {
   });
 });
 
-describe("session store (SEC-PUB-2)", () => {
+describe("session store", () => {
   const verifyAndRefresh = () => fetchMock(({ url }) => {
     if (url.endsWith("/auth/v1/otp")) return json({});
     if (url.endsWith("/auth/v1/verify")) return json({ access_token: "at", refresh_token: "rt", expires_in: 30, user: { email: "org@fest.test" } });
@@ -109,7 +109,7 @@ describe("session store (SEC-PUB-2)", () => {
     throw new Error("unexpected " + url);
   });
 
-  it("defaults to a MEMORY store: without an explicit store nothing reaches localStorage and a reload is signed out (SEC-APP-5)", async () => {
+  it("defaults to a MEMORY store: without an explicit store nothing reaches localStorage and a reload is signed out", async () => {
     sessionStorage.clear();
     const api = createApi(backend, { fetch: verifyAndRefresh().fn, now: () => NOW });
     await api.verifyCode("org@fest.test", "123456");
@@ -201,7 +201,7 @@ describe("sign-in with an emailed code", () => {
     expect(calls[0]?.init.headers.Authorization).toBe("Bearer tok");
   });
 
-  it("forgets every project's organizer session and nothing else (editor logout, SEC-APP-2)", () => {
+  it("forgets every project's organizer session and nothing else (editor logout)", () => {
     saveOrganizerSession({ accessToken: "a", refreshToken: "r", expiresAt: 1, email: "a@x.test" }, organizerSessionKey("https://one.supabase.co"));
     saveOrganizerSession({ accessToken: "b", refreshToken: "r", expiresAt: 1, email: "b@x.test" }, organizerSessionKey("https://two.supabase.co"));
     saveOrganizerSession({ accessToken: "c", refreshToken: "r", expiresAt: 1, email: "c@x.test" });
@@ -254,7 +254,7 @@ describe("attendees", () => {
     ["500", () => json({ msg: "boom" }, 500), { kind: "server", status: 500 }],
     ["400 without an invalid-grant error", () => json({ error_code: "validation_failed", msg: "x" }, 400), { kind: "server", status: 400 }],
     ["network error", () => { throw new TypeError("Failed to fetch"); }, { kind: "network" }],
-  ])("keeps the session when the refresh fails transiently: %s (SEC-APP-6)", async (_name, answer, expected) => {
+  ])("keeps the session when the refresh fails transiently: %s", async (_name, answer, expected) => {
     signedIn(Math.floor(NOW / 1000) - 10);
     const { fn, calls } = fetchMock(answer);
     const api = createOrganizerApi(backend, { fetch: fn, now: () => NOW });
@@ -296,7 +296,7 @@ describe("attendees", () => {
     expect(calls.filter((c) => c.url.includes("/rest/v1/")).every((c) => c.init.headers.Authorization === "Bearer fresh")).toBe(true);
   });
 
-  it("on a REST 401 ('JWT expired') refreshes once and retries without signing out (SEC-APP-5)", async () => {
+  it("on a REST 401 ('JWT expired') refreshes once and retries without signing out", async () => {
     signedIn();
     const { fn, calls } = fetchMock(({ url, init }) => {
       if (url.includes("grant_type=refresh_token")) return json({ access_token: "fresh", refresh_token: "ref2", expires_at: Math.floor(Date.now() / 1000) + 3600 });
@@ -357,7 +357,7 @@ describe("attendees", () => {
     expect(JSON.parse(calls[0]?.init.body ?? "")).toEqual({ name: "Ana", email: "ana@x.test", ticket_id: null, instagram: "ana" });
     expect(created.name).toBe("Ana");
 
-    // profile_public is the attendee's choice: an organizer write never carries it (SEC-APP-6).
+    // profile_public is the attendee's choice: an organizer write never carries it.
     await api.updateAttendee("a1", { notes: "VIP", profile_public: true } as unknown as Parameters<typeof api.updateAttendee>[1]);
     expect(calls[1]?.init.method).toBe("PATCH");
     expect(calls[1]?.url).toContain("/rest/v1/attendees?id=eq.a1&select=");
@@ -499,7 +499,7 @@ describe("announcements (Notifications tab)", () => {
     await expect(api.accessToken()).resolves.toBe("tok");
   });
 
-  it("reports a delete RLS filtered to zero rows as forbidden, never as done (SEC-APP-3)", async () => {
+  it("reports a delete RLS filtered to zero rows as forbidden, never as done", async () => {
     signedIn();
     // A non-organizer session: it can read published announcements, but its DELETE is
     // filtered by RLS to zero rows and PostgREST still answers success.
@@ -533,7 +533,7 @@ describe("announcements (Notifications tab)", () => {
     expect(JSON.parse(calls[0]?.init.body ?? "{}")).toEqual({ points: { red: 12, 'b"l\\ue': 7.5, [`x${"y".repeat(79)}`]: -1e9 } });
   });
 
-  it("refuses (never silently drops) an entry outside the bounds, before writing anything: dropping it would delete that team from the scoreboard (ARCH-SCHED-7)", async () => {
+  it("refuses (never silently drops) an entry outside the bounds, before writing anything: dropping it would delete that team from the scoreboard", async () => {
     signedIn();
     const { fn, calls } = fetchMock(() => json("2026-11-05T20:00:00Z"));
     const api = createOrganizerApi(backend, { fetch: fn });
@@ -543,7 +543,7 @@ describe("announcements (Notifications tab)", () => {
     expect(calls).toHaveLength(0);
   });
 
-  it("refuses more than 200 teams before writing anything, like the media-CDN route (SEC-APP-10)", async () => {
+  it("refuses more than 200 teams before writing anything, like the media-CDN route", async () => {
     signedIn();
     const { fn, calls } = fetchMock(() => json("2026-11-05T20:00:00Z"));
     const api = createOrganizerApi(backend, { fetch: fn });

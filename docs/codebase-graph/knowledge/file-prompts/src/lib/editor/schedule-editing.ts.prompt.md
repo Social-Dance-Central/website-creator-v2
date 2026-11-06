@@ -92,8 +92,8 @@ Levels: `levels` in ScheduleContent/readScheduleContent; STARTER_LEVELS (Open le
 - removeDayPatch removes the day's sessions too (orphans would never render).
 - newSession starts at the day's last session end, first room, first category.
 - Generic by design: the starter (Day 1, Room 1, Workshop/Social/Party) and SCHEDULE_PALETTE carry no event branding; organisers set names and colours in the editor. New categories take the first unused palette colour (nextPaletteColor).
-- `readScheduleContent` reads the lists through `positionalSectionItemIds` (the app's ids, references trimmed): a live doc still holding id-less imported items shows its sessions (days have ids, Add session works), and the first whole-list write stores the app's ids instead of shifting them (ARCH-SCHED-1/4).
-- `timeInputValue` turns a stored time into what `<input type="time">` can show (`24:30` → `00:30`, `9:00` → `09:00`, the same festivalMinutes time; "" for TBA/invalid); `newSession` writes a copied time that way. Nothing is rewritten until the organiser edits the field (ARCH-SCHED-3).
+- `readScheduleContent` reads the lists through `positionalSectionItemIds` (the app's ids, references trimmed): a live doc still holding id-less imported items shows its sessions (days have ids, Add session works), and the first whole-list write stores the app's ids instead of shifting them.
+- `timeInputValue` turns a stored time into what `<input type="time">` can show (`24:30` → `00:30`, `9:00` → `09:00`, the same festivalMinutes time; "" for TBA/invalid); `newSession` writes a copied time that way. Nothing is rewritten until the organiser edits the field.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

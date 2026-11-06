@@ -53,7 +53,7 @@ describe("guardAdminOnlyFields", () => {
     expect(doc.getMap("meta").has("app_my_schedule")).toBe(false);
   });
 
-  it("reverts a non-admin repointing the published app address, and lets an admin set it (SEC-APP-2)", () => {
+  it("reverts a non-admin repointing the published app address, and lets an admin set it", () => {
     const doc = serverDoc();
     clientEdit(doc, fromConnection(true), (meta) => { meta.set("app_published_url", "https://social.festival.test"); });
     expect(doc.getMap("meta").get("app_published_url")).toBe("https://social.festival.test");
@@ -83,7 +83,7 @@ describe("guardAdminOnlyFields", () => {
     expect(doc.getMap("meta").get("app_mode")).toBe(false);
   });
 
-  it("fails closed for any origin it does not recognise as the server (SEC-PUB-5)", () => {
+  it("fails closed for any origin it does not recognise as the server", () => {
     // Shapes a Hocuspocus upgrade could plausibly produce, or a stray server write
     // without an origin: none is a known server origin, so the change is reverted.
     const unknownOrigins: unknown[] = [

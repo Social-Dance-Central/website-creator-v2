@@ -1,7 +1,7 @@
 /**
  * The blog post fields the PUBLISHED site's client bundle may carry (src/data/blogData.ts).
  *
- * An ALLOWLIST, like the page one (public-page-fields.ts, SEC-PUB-3): the export job reads
+ * An ALLOWLIST, like the page one (public-page-fields.ts): the export job reads
  * whole `blog_posts` rows, so without it every column added later (an internal note, an
  * author email) would ship in every customer site's JavaScript by default. Every
  * `blog_posts` column must be classified exactly once, here or in

@@ -6,7 +6,7 @@
   "path": "src/constants/section-types.ts",
   "purpose": "Define the canonical section-type registry (enum, config list, category map) that drives renderer↔editor dispatch and the Add Section dialog.",
   "confidence": "verified",
-  "reviewed_hash": "7da438fc4a1f",
+  "reviewed_hash": "4cd2956c8fb6",
   "symbols": {
     "SECTION_CATEGORY": {
       "purpose": "Const-enum of the six section categories (content/media/venue/commerce/embed/layout).",
@@ -18,10 +18,6 @@
     },
     "SECTION_TYPES": {
       "purpose": "Ordered list of all SectionTypeConfig entries used by the Add Section dialog and editor registry.",
-      "confidence": "verified"
-    },
-    "SECTION_TYPES_BY_CATEGORY": {
-      "purpose": "Non-deprecated SECTION_TYPES grouped by category string; drives the add/change-section pickers (deprecated entries are filtered out here so they can no longer be created).",
       "confidence": "verified"
     },
     "SectionTypeConfig": {
@@ -43,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/section-types.ts" language="ts" blast_radius="high" current_hash="7da438fc4a1f" review_status="verified">
+<file_context path="src/constants/section-types.ts" language="ts" blast_radius="high" current_hash="4cd2956c8fb6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -98,10 +94,10 @@
 - `SectionTypeValue` is a derived union; it must not be declared manually — it auto-widens when `SECTION_TYPE` grows.
 - `SECTION_TYPES` is declared `as const satisfies readonly SectionTypeConfig[]` (NOT `: SectionTypeConfig[]`) so the `icon`/`value` strings keep literal types. `src/components/editor/panels/sectionTypeIcon.ts` derives `SectionIconName` from them to make its ICON_MAP compile-time exhaustive; re-adding a plain annotation silently disables that guard.
 - Because the `as const` element type drops fields no entry sets, read the OPTIONAL `deprecated` flag through the widened `SECTION_TYPE_CONFIGS` alias (same array, typed `readonly SectionTypeConfig[]`).
-- `SECTION_TYPES_BY_CATEGORY` is computed at module load time; its keys are the string values of `SECTION_CATEGORY`, not the enum keys.
+- `sectionTypesByCategory(appMode, plugins)` groups on each call (nothing is computed at import); its keys are the string values of `SECTION_CATEGORY`, not the enum keys.
 - The `"hero"` type is categorized as `"layout"` and must not produce a second `<h1>` (uses synthetic Page + `titleAs` prop in its renderer).
 - A type marked `deprecated: true` stays in `SECTION_TYPES` so existing sections keep rendering and editing, but is filtered out of `SECTION_TYPES_BY_CATEGORY` so it cannot be newly created.
-- `appModeOnly` types (schedule, teams, session_list, page_menu) are offered by the pickers only on app-mode pages: pickers must call `sectionTypesByCategory(appMode)`; `SECTION_TYPES_BY_CATEGORY` is the regular-site set. Existing sections of those types stay editable if app mode is turned off but RENDER NOTHING (owner decision 2026-10-31, APP-CONSIST-6): `sectionTypeRenders(type, appMode, plugins)` is the single rule (app-only needs app mode; a `plugin` type needs its plugin), read by SectionRenderer (returns null) and, via `withRenderableTypes` (app-config.ts), by PublicLanding / SectionPagePreview (body + nav source, so no empty wrapper, stray title or nav link).
+- `appModeOnly` types (schedule, teams, session_list, page_menu) are offered by the pickers only on app-mode pages: pickers must call `sectionTypesByCategory(appMode)`; `SECTION_TYPES_BY_CATEGORY` is the regular-site set. Existing sections of those types stay editable if app mode is turned off but RENDER NOTHING (owner decision 2026-10-31): `sectionTypeRenders(type, appMode, plugins)` is the single rule (app-only needs app mode; a `plugin` type needs its plugin), read by SectionRenderer (returns null) and, via `withRenderableTypes` (app-config.ts), by PublicLanding / SectionPagePreview (body + nav source, so no empty wrapper, stray title or nav link).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -3,12 +3,12 @@
  *
  * Guards the "deprecated but renderable" split: a deprecated type stays in
  * SECTION_TYPES (so existing sections keep rendering + resolving icon/label) but is
- * filtered out of SECTION_TYPES_BY_CATEGORY (so the pickers no longer offer it).
+ * filtered out of the regular-site picker groups (so the pickers no longer offer it).
  */
 import { describe, it, expect } from "vitest";
-import { SECTION_TYPES, SECTION_TYPE_CONFIGS, SECTION_TYPES_BY_CATEGORY, sectionTypesByCategory } from "../section-types";
+import { SECTION_TYPES, SECTION_TYPE_CONFIGS, sectionTypesByCategory } from "../section-types";
 
-const pickerValues = Object.values(SECTION_TYPES_BY_CATEGORY)
+const pickerValues = Object.values(sectionTypesByCategory(false))
   .flat()
   .map((s) => s.value);
 
@@ -24,7 +24,7 @@ describe("section-types deprecation", () => {
     expect(pickerValues).toContain("enhanced_gallery");
   });
 
-  it("excludes every deprecated type from SECTION_TYPES_BY_CATEGORY", () => {
+  it("excludes every deprecated type from the regular-site picker groups", () => {
     const deprecated = SECTION_TYPE_CONFIGS.filter((s) => s.deprecated).map((s) => s.value);
     for (const value of deprecated) {
       expect(pickerValues).not.toContain(value);

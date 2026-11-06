@@ -18,7 +18,7 @@
  * client (sharedAttendeeApi, also the account screen's), so the session is refreshed in
  * one place and a sign-in reaches the push registration at once. A stored account
  * session is checked against `is_app_organizer` even when Accounts is off (the account
- * client's re-check, SEC-APP-1): an organizer's is signed out of the device. Needs
+ * client's re-check): an organizer's is signed out of the device. Needs
  * the page's app backend (project URL + anon key) and its push public key; PageChrome
  * only mounts it when the plugin is `ready` (resolveAppConfig → notifications).
  * Export-safe.
@@ -63,7 +63,7 @@ export function AppNotifications({ backend, publicKey, appName, home, reminders 
   const [api] = useState(() => sharedAttendeeApi(backend));
   // The account client exists even with Accounts OFF: a device signed in while the plugin was on keeps
   // that account's session, which push and the bookmark sync go on using, so it must still get the
-  // organizer re-check on load and after every refresh (SEC-APP-1). Only with Accounts on does the account
+  // organizer re-check on load and after every refresh. Only with Accounts on does the account
   // itself count here (its bookmarks always sync).
   const [accountApi] = useState(() => sharedAccountApi(backend));
   const account = useAttendeeAccount(accounts ? accountApi : null);

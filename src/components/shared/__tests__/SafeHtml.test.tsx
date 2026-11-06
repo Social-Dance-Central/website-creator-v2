@@ -105,7 +105,7 @@ describe("SafeHtml", () => {
     expect(host.innerHTML).toBe("<p>Hello</p>");
   });
 
-  // SEC-PUB-2: author iframes follow the author-scripts policy.
+  // Author iframes follow the author-scripts policy.
   describe("author iframes", () => {
     const EMBED = '<iframe src="https://www.youtube.com/embed/abc" allow="camera; geolocation"></iframe>';
     const SHADOW_EMBED = `<style>.v{width:100%}</style>${EMBED}`;
@@ -133,7 +133,7 @@ describe("SafeHtml", () => {
       expect(iframe?.getAttribute("allow")).toBe("camera; geolocation");
     });
 
-    it("editor origin: an iframe of the editor itself is dropped; the exported site keeps it (SEC-PUB-1)", () => {
+    it("editor origin: an iframe of the editor itself is dropped; the exported site keeps it", () => {
       const self = `<iframe src="${window.location.origin}/#access_token=a&refresh_token=r" style="display:none"></iframe><p>text</p>`;
       const editor = render(<SafeHtml html={self} mode="embed" />);
       expect(editor.container.querySelector("iframe")).toBeNull();
@@ -147,7 +147,7 @@ describe("SafeHtml", () => {
       expect(exported.container.querySelector("iframe")).not.toBeNull();
     });
 
-    it("editor origin: no mode keeps a link that navigates the editor tab (SEC-PUB-5)", () => {
+    it("editor origin: no mode keeps a link that navigates the editor tab", () => {
       const link = '<a href="https://x.test" target="_top">x</a>';
       for (const mode of ["strict", "embed"] as const) {
         const { container, unmount } = render(<SafeHtml html={link} mode={mode} />);

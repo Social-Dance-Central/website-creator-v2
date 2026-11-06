@@ -36,7 +36,7 @@ function ensureIframeHook(): void {
       el.parentNode?.removeChild(el);
     }
   });
-  // SEC-PUB-2: while `sandboxActive` (set synchronously around one sanitize call by
+  // While `sandboxActive` (set synchronously around one sanitize call by
   // `withIframeSandbox`), every surviving author iframe gets the sandbox below and keeps
   // only the harmless features of its `allow=` list, and a link (or area) that would
   // navigate the editor tab (`target="_top"` / `"_parent"`, which from inside the preview

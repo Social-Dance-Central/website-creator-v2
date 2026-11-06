@@ -5,9 +5,9 @@
  * supabase-app/README.md, and the app's reader (`readLoginLinkToken`). A rename on one side would make the
  * emailed links open the app and do nothing. This pins them together: the rendered template link, with
  * Supabase's placeholders filled in, must hand the token to the reader. The link starts at the admin-set
- * `{{ .SiteURL }}`, never the requester's `{{ .RedirectTo }}` (SEC-APP-8). The exported app's head script
+ * `{{ .SiteURL }}`, never the requester's `{{ .RedirectTo }}`. The exported app's head script
  * (scaffold.ts) takes the fragment out of the address bar before any analytics runs and hands it over in
- * `window[LOGIN_LINK_HANDOFF]` (SEC-APP-3): its parameter and variable are pinned here too.
+ * `window[LOGIN_LINK_HANDOFF]`: its parameter and variable are pinned here too.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -44,7 +44,7 @@ describe("attendee sign-in link parity", () => {
   });
 });
 
-describe("the exported head hands the link over before any analytics runs (SEC-APP-3)", () => {
+describe("the exported head hands the link over before any analytics runs", () => {
   const TOKEN = "pkce_3f9a1c7e5d2b4a68c0e1f2a3b4c5d6e7";
   const ANALYTICS = {
     title: "Fest",

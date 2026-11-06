@@ -19,7 +19,7 @@
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Used by NotificationsPanel and usePublishScores: signing in in one tab signs in the other. The cache lives for the editor session (resetFestivalOrganizerClients in tests).
-Wave 8 (SEC-APP-5): passes persistentOrganizerSessionStore explicitly (createOrganizerApi now defaults to memory); persistence is safe here because no author script runs on the editor origin.
+Wave 8: passes persistentOrganizerSessionStore explicitly (createOrganizerApi now defaults to memory); persistence is safe here because no author script runs on the editor origin.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

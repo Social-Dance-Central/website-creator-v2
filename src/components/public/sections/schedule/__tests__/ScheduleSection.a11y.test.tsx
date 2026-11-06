@@ -41,14 +41,14 @@ afterEach(() => {
 });
 
 describe("day tabs", () => {
-  it("keep the visible date number in their accessible name (WCAG 2.5.3, ARCH-SCHED-12)", () => {
+  it("keep the visible date number in their accessible name (WCAG 2.5.3)", () => {
     render(<ScheduleSection schedule={schedule} sectionId="s1" />);
     expect(screen.getAllByRole("tab").map((t) => t.getAttribute("aria-label"))).toEqual(["Friday 27", "Saturday 28", "Sunday 29"]);
     // The tab's visible text is "28" + "SAT": both are covered by the name.
     expect(screen.getByRole("tab", { name: "Saturday 28" })).toHaveTextContent("28SAT");
   });
 
-  it("session cards are buttons holding no headings, paragraphs or divs (phrasing content only, ARCH-SCHED-13)", () => {
+  it("session cards are buttons holding no headings, paragraphs or divs (phrasing content only)", () => {
     render(<ScheduleSection schedule={schedule} sectionId="s1" />);
     const card = screen.getByRole("button", { name: /Hear it/ });
     expect(card.querySelector("h1,h2,h3,h4,h5,h6,p,div")).toBeNull();
@@ -180,7 +180,7 @@ describe("session cards", () => {
     expect(screen.getByRole("button", { name: "Spins, with Lisa, 10:00-11:00, Room 2, Intermediate, Workshop" })).toBeInTheDocument();
   });
 
-  it("name a team session's team, which the card otherwise shows only as colours and an emblem (ARCH-SCHED-7a)", () => {
+  it("name a team session's team, which the card otherwise shows only as colours and an emblem", () => {
     const withTeam = toSchedule({
       days: [{ id: "sat", label: "Saturday", date: "2026-11-28" }],
       rooms: [{ id: "r1", name: "Room 1" }],
@@ -191,7 +191,7 @@ describe("session cards", () => {
     expect(screen.getByRole("button", { name: "Battle, 18:00, Red Team" })).toBeInTheDocument();
   });
 
-  it("say when a session is in my schedule (the bookmark icon is decorative, ARCH-SCHED-9a)", () => {
+  it("say when a session is in my schedule (the bookmark icon is decorative)", () => {
     localStorage.setItem(scheduleBookmarksKey("s1"), JSON.stringify(["sat-a"]));
     render(<ScheduleSection schedule={schedule} sectionId="s1" />);
     const hear = screen.getByRole("button", { name: "Hear it, with Jaden, 10:00-11:00, Room 1, Open level, Workshop, in my schedule" });

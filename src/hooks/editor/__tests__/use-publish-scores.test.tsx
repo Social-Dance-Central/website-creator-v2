@@ -39,7 +39,7 @@ describe("teamPoints", () => {
     ])).toEqual({ a: 5, b: 0, c: 0, d: 0 });
   });
 
-  it("reads ids and points like the app does: trimmed ids, numeric strings as numbers (ARCH-SCHED-4/5)", () => {
+  it("reads ids and points like the app does: trimmed ids, numeric strings as numbers", () => {
     expect(teamPoints([
       { id: " reds ", points: "12" },
       { id: "blues", points: " -3 " },
@@ -136,7 +136,7 @@ describe("usePublishScores with a valid festival app backend", () => {
     } as unknown as OrganizerApi & { publishLiveScores: ReturnType<typeof vi.fn> };
   }
 
-  it("writes the points into the festival project with the organizer session AND the media-CDN copy, so an app built before the backend keeps updating (SEC-PUB-3)", async () => {
+  it("writes the points into the festival project with the organizer session AND the media-CDN copy, so an app built before the backend keeps updating", async () => {
     fetchMock.mockResolvedValue({ ok: true });
     const api = organizer(true);
     const { result } = renderHook(() => usePublishScores(BACKEND_PAGE, api));
@@ -184,7 +184,7 @@ describe("usePublishScores with a valid festival app backend", () => {
     expect(result.current.state).toEqual({ status: "failed", error: "Sign in to the festival project first." });
   });
 
-  it("refuses more than 200 teams before writing either destination (SEC-APP-10)", async () => {
+  it("refuses more than 200 teams before writing either destination", async () => {
     const tooMany = Array.from({ length: 201 }, (_, i) => ({ id: `team-${String(i)}`, points: i }));
     for (const api of [organizer(true), undefined]) {
       vi.clearAllMocks();
@@ -196,7 +196,7 @@ describe("usePublishScores with a valid festival app backend", () => {
     }
   });
 
-  it("reports what the festival project refused (a non-organizer, RLS), and then never writes the CDN copy (SEC-APP-6)", async () => {
+  it("reports what the festival project refused (a non-organizer, RLS), and then never writes the CDN copy", async () => {
     fetchMock.mockResolvedValue({ ok: true });
     const api = organizer(true);
     api.publishLiveScores.mockRejectedValueOnce(new Error("This email is not an organizer of this app."));
@@ -208,7 +208,7 @@ describe("usePublishScores with a valid festival app backend", () => {
     expect(toast.error).toHaveBeenCalledWith("Could not publish scores: This email is not an organizer of this app.");
   });
 
-  it("writes the project first and the CDN copy only after the project accepted (SEC-APP-6)", async () => {
+  it("writes the project first and the CDN copy only after the project accepted", async () => {
     const order: string[] = [];
     let accept: (v: { updatedAt: string }) => void = () => undefined;
     const api = organizer(true);
@@ -227,7 +227,7 @@ describe("usePublishScores with a valid festival app backend", () => {
     expect(toast.success).toHaveBeenCalledWith("Scores published to the festival project and the media CDN");
   });
 
-  it("says a festival-project error in the editor's language, not its English text (ARCH-SCHED-6)", async () => {
+  it("says a festival-project error in the editor's language, not its English text", async () => {
     const api = organizer(true);
     api.publishLiveScores.mockRejectedValueOnce(new OrganizerApiError("forbidden", 403, "This email is not an organizer of this app.", "42501"));
     await activateEditorLocale("es");
@@ -241,7 +241,7 @@ describe("usePublishScores with a valid festival app backend", () => {
     }
   });
 
-  it("refuses a team outside the live-score bounds before writing either destination, naming the team (ARCH-SCHED-7)", async () => {
+  it("refuses a team outside the live-score bounds before writing either destination, naming the team", async () => {
     for (const api of [organizer(true), undefined]) {
       vi.clearAllMocks();
       const { result } = renderHook(() => (api ? usePublishScores(BACKEND_PAGE, api) : usePublishScores(CDN_PAGE)));

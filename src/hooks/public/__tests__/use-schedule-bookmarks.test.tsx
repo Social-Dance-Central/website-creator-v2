@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { scheduleBookmarksKey, useScheduleBookmarks } from "../use-schedule-bookmarks";
 
 /**
- * Two tabs of the app share localStorage (ARCH-SCHED-2). jsdom fires no `storage` event for the
+ * Two tabs of the app share localStorage. jsdom fires no `storage` event for the
  * writing window, so the tests dispatch the one another tab would cause, or leave it out to prove
  * the read-modify-write toggle.
  */
@@ -18,7 +18,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-describe("useScheduleBookmarks across tabs (ARCH-SCHED-2)", () => {
+describe("useScheduleBookmarks across tabs", () => {
   it("a toggle in a tab holding a stale set keeps what another tab saved meanwhile", () => {
     const tabA = renderHook(() => useScheduleBookmarks("sec"));
     const tabB = renderHook(() => useScheduleBookmarks("sec"));

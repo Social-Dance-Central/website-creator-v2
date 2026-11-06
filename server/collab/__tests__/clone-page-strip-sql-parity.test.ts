@@ -2,7 +2,7 @@
 /**
  * @file clone-page-strip-sql-parity.test.ts
  * @description `clone_page()` copies `page_settings.settings` but strips the festival app backend's
- * keys: a clone is a new page and must be connected to its own backend (SEC-PUB-14; and
+ * keys: a clone is a new page and must be connected to its own backend (and
  * `app_published_url` is the only origin the organizer token is sent to). The strip list is a
  * hand-written array in SQL, so this reads the migrations as text (no database needed), takes the
  * LATEST definition of `clone_page(uuid)` and requires its list to equal the admin-only keys that

@@ -65,7 +65,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Entries whose session no longer exists are skipped (never crash on deleted sessions).
-- Consecutive team entries render as one list; each team row is keyed by its ENTRY id (the same session may be listed twice in a row, ARCH-SCHED-10).
+- Consecutive team entries render as one list; each team row is keyed by its ENTRY id (the same session may be listed twice in a row).
 - A box's second line is `detail` when set, else artists · time · place.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

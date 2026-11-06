@@ -87,7 +87,7 @@ Keep DOMPurify strict/permissive/embed modes. Iframes may use arbitrary HTTP(S) 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Trusted Script/Shortcode execution remains an intentional editing-permission-controlled exception, not isolation. Styles and link `target` are only allowed in embed mode (owner-authored HTML/Script/Shortcode blocks); permissive still strips `target`, strict allows it for rich-text links.
-SEC-PUB-2: `sanitizePermissive` / `sanitizeEmbed` take `{ sandboxIframes }`. When set (SafeHtml sets it whenever the author-scripts policy is inert, i.e. everywhere but the exported site), an `afterSanitizeAttributes` hook gives every surviving iframe `sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation"` (never `allow-top-navigation*`) and removes `allow=`. The flag is a module variable set synchronously around one sanitize call (try/finally), so it never leaks into the next call.
+`sanitizePermissive` / `sanitizeEmbed` take `{ sandboxIframes }`. When set (SafeHtml sets it whenever the author-scripts policy is inert, i.e. everywhere but the exported site), an `afterSanitizeAttributes` hook gives every surviving iframe `sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation"` (never `allow-top-navigation*`) and removes `allow=`. The flag is a module variable set synchronously around one sanitize call (try/finally), so it never leaks into the next call.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
