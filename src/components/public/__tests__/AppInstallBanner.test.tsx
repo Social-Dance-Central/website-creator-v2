@@ -56,15 +56,18 @@ describe("AppInstallBanner", () => {
   it("Android: shows Install once the browser offers it and opens its dialog", async () => {
     const user = userEvent.setup();
     render(<AppInstallBanner appName="BB 2026" />);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
 
     const event = installEvent("accepted");
     act(() => { window.dispatchEvent(event); });
-    expect(screen.getByRole("dialog", { name: "Install BB 2026" })).toBeInTheDocument();
+    // A non-modal card on the bottom edge: a named region like the notification prompt
+    // card, not a dialog without focus management (APP-CONSIST-15).
+    expect(screen.getByRole("region", { name: "Install BB 2026" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Install" }));
     expect(event.prompt).toHaveBeenCalled();
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
   });
 
   it("Android: uses an install event captured before React loaded", () => {
@@ -77,7 +80,7 @@ describe("AppInstallBanner", () => {
     vi.useFakeTimers();
     ua = IPHONE;
     render(<AppInstallBanner appName="BB 2026" />);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(2500); });
     expect(screen.getByText(/Add to Home Screen/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Install" })).not.toBeInTheDocument();
@@ -94,7 +97,7 @@ describe("AppInstallBanner", () => {
     act(() => { vi.advanceTimersByTime(2500); });
     expect(screen.getByLabelText("Compartir")).toBeInTheDocument();
     expect(screen.queryByLabelText("Share")).not.toBeInTheDocument();
-    expect(screen.getByRole("dialog")).toHaveAttribute("aria-label", "Instala Fiesta $& $1");
+    expect(screen.getByRole("region")).toHaveAttribute("aria-label", "Instala Fiesta $& $1");
   });
 
   it("'Not now' hides it and keeps it hidden on the next visit", async () => {
@@ -102,20 +105,20 @@ describe("AppInstallBanner", () => {
     const view = render(<AppInstallBanner appName="BB 2026" />);
     act(() => { window.dispatchEvent(installEvent("dismissed")); });
     await user.click(screen.getByRole("button", { name: "Not now" }));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
     expect(localStorage.getItem(INSTALL_BANNER_DISMISSED_KEY)).not.toBeNull();
 
     view.unmount();
     render(<AppInstallBanner appName="BB 2026" />);
     act(() => { window.dispatchEvent(installEvent("dismissed")); });
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
   });
 
   it("stays hidden on desktop even when Chrome offers an install", () => {
     ua = DESKTOP;
     render(<AppInstallBanner appName="BB 2026" />);
     act(() => { window.dispatchEvent(installEvent("dismissed")); });
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
   });
 
   // APP-CONSIST-2: a prompt event works once. After an accepted install the next
@@ -134,7 +137,7 @@ describe("AppInstallBanner", () => {
     render(<AppInstallBanner appName="BB 2026" />);
     // Even a fresh event (another tab, a later visit) gets no banner once installed.
     act(() => { window.dispatchEvent(installEvent("dismissed")); });
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Install" })).not.toBeInTheDocument();
   });
 
@@ -157,7 +160,7 @@ describe("AppInstallBanner", () => {
     render(<AppInstallBanner appName="BB 2026" />);
     await user.click(screen.getByRole("button", { name: "Install" }));
     await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
     expect(window.__sdcInstallPrompt).toBeUndefined();
     window.removeEventListener("unhandledrejection", unhandled);
     expect(unhandled).not.toHaveBeenCalled();
@@ -166,13 +169,13 @@ describe("AppInstallBanner", () => {
   it("the browser's appinstalled event is remembered too", () => {
     const view = render(<AppInstallBanner appName="BB 2026" />);
     act(() => { window.dispatchEvent(installEvent("dismissed")); });
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("region")).toBeInTheDocument();
     act(() => { window.dispatchEvent(new Event("appinstalled")); });
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
     expect(localStorage.getItem(INSTALL_BANNER_INSTALLED_KEY)).not.toBeNull();
     view.unmount();
     window.__sdcInstallPrompt = installEvent("dismissed");
     render(<AppInstallBanner appName="BB 2026" />);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
   });
 });
