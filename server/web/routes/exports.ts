@@ -134,11 +134,11 @@ router.post(
       }
 
       // Best-effort: give the logos their near-lossless pair on publish (the only
-      // path the renderer ever requests them for): the page logo and the Teams
-      // competition logo under the app scoreboard. Non-fatal — a missing/slow nl
+      // path the renderer ever requests them for): the page logo, the home page
+      // hero logo and the Teams competition logo under the app scoreboard. Non-fatal — a missing/slow nl
       // variant degrades to the Cloudflare-transform fallback (handleImgVariantError).
-      const heroContent = page.hero_content as { logo?: unknown } | null;
-      const logoUrls = [heroContent?.logo, ...(await competitionLogoUrls(supabase, pageId))];
+      const heroContent = page.hero_content as { logo?: unknown; hero_logo?: unknown } | null;
+      const logoUrls = [heroContent?.logo, heroContent?.hero_logo, ...(await competitionLogoUrls(supabase, pageId))];
       const logoKeys = new Set<string>();
       for (const url of logoUrls) {
         const key = typeof url === "string" ? mediaKeyFromPublicUrl(url)?.split(/[?#]/)[0] ?? null : null;

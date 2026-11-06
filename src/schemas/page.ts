@@ -60,6 +60,8 @@ export const pageSchema = z.object({
 
   // Branding
   logo: z.string().optional(),
+  /** Optional logo for the home page hero only; unset → `logo`. Everything else always shows `logo`. */
+  hero_logo: z.string().optional(),
   favicon: z.string().optional(),
   banner: z.string().optional(),
   hero_image: z.string().optional(),

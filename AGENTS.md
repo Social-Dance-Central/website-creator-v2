@@ -102,10 +102,9 @@ data. This is the one place the harness parameters are listed. They are parsed i
     previews the chrome dark toggle.
   - `?app=1` turns the sample into a festival app (menu pages, a Workshops page with a Schedule,
     teams, an email footer), e.g. `?app=1&tab=schedule&slug=workshops`. With it: `&friday=N` adds N
-    extra Friday sessions (stress test), `&export_bg=<url>` pre-sets the Instagram export background,
-    `&lang=es` sets the site language (the built-in app chrome is translated), `&dark=1` applies a
-    dark festival theme, and any `&app_<field>=<value>` sets an `app_*` page field (`true`/`false`
-    become booleans, e.g. `&app_menu_depth=top`).
+    extra Friday sessions (stress test), `&lang=es` sets the site language (the built-in app chrome
+    is translated), `&dark=1` applies a dark festival theme, and any `&app_<field>=<value>` sets an
+    `app_*` page field (`true`/`false` become booleans, e.g. `&app_menu_depth=top`).
   - `?notifications=1` (with `?app=1`) switches the Notifications plugin on against a fake festival
     backend, so the Notifications tab and the wristband code lists work end to end. `?accounts=1`
     does the same for the Accounts plugin (alone or together with `&notifications=1`): the editor

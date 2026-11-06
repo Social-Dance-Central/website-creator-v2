@@ -3,6 +3,7 @@
  * @description Page-level hero content, split into the four flat body components
  * consumed by the Personalise tab's <PanelList> (EditorSidebar):
  *   • HeroMainFields   — title, tagline, location, dates, alt + display chip set
+ *       (+ the optional home-page-only hero logo while the Logo chip is on)
  *   • HeroLayoutFields — layout style + hero height
  *   • HeroMediaFields  — background type, image/video upload, blur, overlay,
  *       bottom shadow (Hero effects merged in — control-set decision)
@@ -29,6 +30,8 @@ import { ToggleChip } from "@/components/editor/shared/ToggleChip";
 import { ChromeSlider } from "@/components/editor/shared/ChromeSlider";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { ChromeUpload } from "@/components/editor/shared/ChromeUpload";
+import { ImageUpload } from "@/components/editor/shared/ImageUpload";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { FocalPointPicker } from "@/components/editor/shared/FocalPointPicker";
 import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopover";
 import { VideoUpload } from "@/components/editor/shared/VideoUpload";
@@ -236,6 +239,20 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
 
       <PanelEyebrow>{t("Display")}</PanelEyebrow>
       <DisplayChips page={page} up={up} />
+
+      {(page.show_hero_logo ?? false) && (
+        <>
+          <ImageUpload
+            label={t("Home page logo")}
+            value={page.hero_logo ?? ""}
+            onChange={(url) => { up({ hero_logo: url }); }}
+            pageId={page.id}
+          />
+          <PanelNote className="-mt-1">
+            {t("Optional: shown only here, in the home page hero. Leave it empty to use your main logo, which is shown everywhere else.")}
+          </PanelNote>
+        </>
+      )}
 
       {(page.show_hero_scroll_indicator ?? true) && (
         <FieldRow label={t("Scroll arrow icon")} htmlFor="hero_scroll_icon">

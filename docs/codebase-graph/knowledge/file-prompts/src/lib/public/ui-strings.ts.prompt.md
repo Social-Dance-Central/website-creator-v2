@@ -88,11 +88,11 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
 - <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
 - <- src/components/public/social-icons.tsx::socialPlatformLabel (calls, medium)
-- <- src/lib/editor/schedule-poster/model.ts::posterTitle (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::storyTitle (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::usesEnglishPossessive (calls, medium)
 - <- src/lib/public/schedule.ts::toSchedule (calls, medium)
-- …and 35 more — query the graph parts for the full list
+- <- src/components/public/account/AccountButton.tsx (imports, medium)
+- …and 33 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/dev/fixtures/app-harness.ts",
-  "purpose": "`?app=1` fixture for the dev harnesses: turns the sample page into a festival app and applies the lang/dark/friday/export_bg/notifications/reminder_in knobs.",
+  "purpose": "`?app=1` fixture for the dev harnesses: turns the sample page into a festival app and applies the lang/dark/friday/notifications/reminder_in knobs.",
   "confidence": "heuristic",
-  "reviewed_hash": "1a26fd273035",
+  "reviewed_hash": "2cb077989638",
   "symbols": {
     "applyAppHarness": {
       "purpose": "Returns the sample page turned into a festival app per the URL params.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/dev/fixtures/app-harness.ts" language="ts" blast_radius="medium" current_hash="1a26fd273035" review_status="verified">
+<file_context path="src/dev/fixtures/app-harness.ts" language="ts" blast_radius="medium" current_hash="2cb077989638" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

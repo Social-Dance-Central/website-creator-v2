@@ -9,7 +9,7 @@
  * back unchanged. The returned `ref` / `onError` recover from a variant that is missing
  * (job pending, backfill not run) exactly like the older sections.
  *
- * Canvas painters (share image, poster) do NOT use this: they draw the original through
+ * The canvas painter (the share image) does NOT use this: it draws the original through
  * `corsImageUrl` so the pixels stay exportable (see schedule-canvas.ts).
  *
  * Pure apart from the `image-cdn` URL math; export-safe (`src/lib/public`).

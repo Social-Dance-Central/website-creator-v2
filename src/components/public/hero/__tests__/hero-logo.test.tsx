@@ -56,6 +56,23 @@ describe("hero logo — responsive variant delivery", () => {
     expect(img!.getAttribute("decoding")).toBe("async");
   });
 
+  it("shows the home-page-only hero logo instead of the main logo when one is set", () => {
+    const page = {
+      id: "p1", owner_id: "o1", title: "T", hero_layout: "centered", show_hero_logo: true,
+      logo: LOGO, hero_logo: "https://media.socialdancecentral.com/pages/x/HOME_LOGO.png",
+    } as Page;
+    const { container } = render(<Harness page={page} />);
+    const srcs = [...container.querySelectorAll("img")].map((i) => i.getAttribute("src") ?? "");
+    expect(srcs.some((s) => /HOME_LOGO\.png__w\d+\.v2\.nl\.webp$/.test(s))).toBe(true);
+    expect(srcs.some((s) => s.includes("LOGO_OFFICIAL"))).toBe(false);
+  });
+
+  it("falls back to the main logo when the home page logo is blank", () => {
+    const page = { id: "p1", owner_id: "o1", title: "T", hero_layout: "centered", show_hero_logo: true, logo: LOGO, hero_logo: " " } as Page;
+    const { container } = render(<Harness page={page} />);
+    expect(container.querySelector("img[src*='LOGO_OFFICIAL']")).not.toBeNull();
+  });
+
   it("does not render a hero logo when show_hero_logo is false", () => {
     const page = { id: "p1", owner_id: "o1", title: "T", hero_layout: "centered", logo: LOGO } as Page;
     const { container } = render(<Harness page={page} />);
