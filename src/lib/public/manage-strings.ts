@@ -11,6 +11,7 @@
  * The friendly error texts (`err*`) are chosen by ./manage-errors.ts.
  * Export-safe.
  */
+import { fillPlaceholders, pickLocalized } from "@shared/localized";
 
 type LangTable = { en: string } & Record<string, string>;
 
@@ -259,9 +260,6 @@ export const MANAGE_STRING_KEYS = Object.keys(MANAGE_STRINGS) as ManageStringKey
  * tries its base subtag ("es") too. `{name}` placeholders take `vars[name]`.
  */
 export function tm(key: ManageStringKey, lang: string | undefined, vars?: Record<string, string | number>): string {
-  const table: LangTable = MANAGE_STRINGS[key];
-  const base = lang?.split("-")[0];
-  const text = (lang && table[lang]) || (base && table[base]) || table.en;
-  if (!vars) return text;
-  return text.replace(/\{(\w+)\}/g, (whole, name: string) => (name in vars ? String(vars[name]) : whole));
+  const text = pickLocalized(MANAGE_STRINGS[key], lang);
+  return vars ? fillPlaceholders(text, vars) : text;
 }

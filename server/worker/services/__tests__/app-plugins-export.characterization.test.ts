@@ -173,7 +173,7 @@ function fingerprint(files: Files): string {
 
 type Combo = { key: string; page: Record<string, unknown> };
 
-/** {app mode} × {teams on/off} × {my schedule default/off} × {notifications on/default} × {wristbands on/off} × {backend} × {push key} × {time zone}. */
+/** {app mode} × {teams on/off} × {my schedule default/off} × {notifications on/default} × {wristbands on/off} × {accounts on/default} × {backend} × {push key} × {time zone}. */
 function pluginMatrix(): Combo[] {
   const combos: Combo[] = [];
   for (const app of [true, false])
@@ -181,6 +181,7 @@ function pluginMatrix(): Combo[] {
       for (const mySchedule of [undefined, false])
         for (const notifications of [true, undefined])
           for (const wristbands of [true, false])
+           for (const accounts of [true, undefined])
             for (const backend of [true, false])
               for (const push of [true, false])
                 for (const tz of [true, false]) {
@@ -194,11 +195,12 @@ function pluginMatrix(): Combo[] {
                   };
                   if (mySchedule !== undefined) page.app_my_schedule = mySchedule;
                   if (notifications !== undefined) page.app_notifications = notifications;
+                  if (accounts !== undefined) page.app_accounts = accounts;
                   if (tz) page.app_timezone = "Europe/Madrid";
                   const key = [
                     `app=${b(app)}`, `teams=${b(teams)}`, `my=${mySchedule === undefined ? "u" : b(mySchedule)}`,
                     `notif=${notifications === undefined ? "u" : b(notifications)}`, `wrist=${b(wristbands)}`,
-                    `be=${b(backend)}`, `push=${b(push)}`, `tz=${b(tz)}`,
+                    `acc=${accounts === undefined ? "u" : b(accounts)}`, `be=${b(backend)}`, `push=${b(push)}`, `tz=${b(tz)}`,
                   ].join(" ");
                   combos.push({ key, page });
                 }
@@ -206,7 +208,7 @@ function pluginMatrix(): Combo[] {
   combos.push({
     key: "app=1 stringly-typed switches",
     page: {
-      app_mode: true, app_teams: "true", app_my_schedule: "false", app_notifications: "true", app_wristbands: 1,
+      app_mode: true, app_teams: "true", app_my_schedule: "false", app_notifications: "true", app_wristbands: 1, app_accounts: "true",
       app_backend_url: BACKEND_URL, app_backend_anon_key: "sb_publishable_abc", app_push_public_key: VAPID,
       app_timezone: "Europe/Madrid",
     },
@@ -256,6 +258,23 @@ describe("app-mode export characterization (plugin gates + app identity)", () =>
     for (const { key, page } of pluginMatrix()) result[key] = fingerprint(await generate(basePage(page), root));
     expect(result).toMatchSnapshot();
   }, 300_000);
+
+  it("the Accounts plugin is client-only: switching it changes only the app_accounts flag baked into pageData", async () => {
+    // (The matrix above records `acc=1` and `acc=u` rows; this states the invariant directly.)
+    const withoutPageData = (text: string) => text.split("\n").filter((l) => !l.trim().startsWith("pageData:")).join("\n");
+    for (const app of [true, false])
+      for (const notifications of [true, undefined]) {
+        const page = {
+          app_mode: app, app_notifications: notifications, app_backend_url: BACKEND_URL,
+          app_backend_anon_key: "sb_publishable_abc", app_push_public_key: VAPID, app_timezone: "Europe/Madrid",
+        };
+        const without = await generate(basePage(page), root);
+        const withAccounts = await generate(basePage({ ...page, app_accounts: true }), root);
+        expect(withoutPageData(fingerprint(withAccounts))).toBe(withoutPageData(fingerprint(without)));
+        expect(fingerprint(withAccounts)).toContain("app_accounts=true");
+        expect(fingerprint(without)).not.toContain("app_accounts");
+      }
+  }, 60_000);
 
   it("pins the manifest, iOS title and theme colour over the identity matrix", async () => {
     const result: Record<string, unknown> = {};

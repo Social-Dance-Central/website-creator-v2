@@ -37,6 +37,7 @@ import {
   sessionPlaceOf,
   sessionStartInstant,
 } from "./session-reminders.js";
+import { pickLocalized, type LocalizedTable } from "./localized.js";
 import { resolveAppPlugins, type AppPluginContext } from "./app-plugins.js";
 import { resolveAppIdentity } from "./app-identity.js";
 
@@ -66,7 +67,7 @@ const PLACE_MAX = 80;
 const PAGE_SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** "Starts at {time}" (+ " · {place}") in the languages of the Notifications strings (src/lib/public/ui-strings.ts). */
-const STARTS_AT: Record<string, string> = {
+const STARTS_AT: LocalizedTable = {
   en: "Starts at {time}",
   es: "Empieza a las {time}",
   ca: "Comença a les {time}",
@@ -79,8 +80,7 @@ const STARTS_AT: Record<string, string> = {
 
 /** The reminder line for `lang`: exact, then base subtag ("pt-BR" → "pt"), then English — like ui-strings' `t()`. */
 export function startsAtTemplate(lang: string | undefined): string {
-  if (!lang) return STARTS_AT.en ?? "";
-  return STARTS_AT[lang] ?? STARTS_AT[lang.split("-")[0] ?? ""] ?? STARTS_AT.en ?? "";
+  return pickLocalized(STARTS_AT, lang);
 }
 
 type Rec = Record<string, unknown>;

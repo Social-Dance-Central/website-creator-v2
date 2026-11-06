@@ -6,7 +6,7 @@
   "path": "server/shared/announcement-kinds.ts",
   "purpose": "Defines the announcement types (info default, schedule, urgent; schema 10), their 8-language labels and the push title prefixes sw.js bakes.",
   "confidence": "verified",
-  "reviewed_hash": "9fb8505fe78f",
+  "reviewed_hash": "7074ae56aafb",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/announcement-kinds.ts" language="ts" blast_radius="high" current_hash="9fb8505fe78f" review_status="verified">
+<file_context path="server/shared/announcement-kinds.ts" language="ts" blast_radius="high" current_hash="7074ae56aafb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,7 +32,8 @@ One list for every half: the editor composer type picker and history, the app's 
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/localized.ts::pickLocalized (calls, medium)
+- -> server/shared/localized.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -46,7 +47,7 @@ One list for every half: the editor composer type picker and history, the app's 
 - <- src/lib/public/organizer-api.ts::withKind (calls, medium)
 - <- server/worker/services/pwa-assets.ts (imports, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
-- <- src/components/public/notifications/app-surface.tsx (imports, medium)
+- <- src/components/public/app-surface.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
 - <- src/lib/public/attendee-api.ts (imports, medium)
 - <- src/lib/public/organizer-api.ts (imports, medium)
@@ -77,6 +78,7 @@ One list for every half: the editor composer type picker and history, the app's 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/shared/__tests__/localized.test.ts
 - src/lib/public/__tests__/announcement-kinds.parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

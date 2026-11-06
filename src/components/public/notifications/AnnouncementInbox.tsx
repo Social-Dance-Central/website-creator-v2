@@ -26,7 +26,7 @@ import { isUnread, relativeTime } from "@/lib/public/announcement-inbox";
 import type { PublishedAnnouncement } from "@/lib/public/attendee-api";
 import type { AnnouncementInbox as InboxState } from "@/hooks/public/use-announcement-inbox";
 import type { PushNotifications, PushOutcome } from "@/hooks/public/use-push-notifications";
-import { APP_HAIRLINE, APP_SURFACE_STYLE, AnnouncementKindIcon, KIND_LABEL_KEY, URGENT_COLOR } from "./app-surface";
+import { APP_HAIRLINE, APP_SURFACE_STYLE, AnnouncementKindIcon, KIND_LABEL_KEY, URGENT_COLOR } from "@/components/public/app-surface";
 
 const OUTCOME_KEY: Record<PushOutcome, "notifyEnabled" | "notifyDisabled" | "notifyBlocked" | "notifyFailed" | "notifyInstallFirst"> = {
   enabled: "notifyEnabled",

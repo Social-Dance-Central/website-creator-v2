@@ -28,7 +28,7 @@ import { useAppFooterSlot } from "@/components/public/app-footer-slot";
 import type { AnnouncementInbox as InboxState } from "@/hooks/public/use-announcement-inbox";
 import type { PushNotifications, PushOutcome } from "@/hooks/public/use-push-notifications";
 import { AnnouncementInbox } from "./AnnouncementInbox";
-import { APP_SURFACE_STYLE } from "./app-surface";
+import { APP_SURFACE_STYLE } from "@/components/public/app-surface";
 
 const OUTCOME_KEY: Record<PushOutcome, "notifyEnabled" | "notifyDisabled" | "notifyBlocked" | "notifyFailed" | "notifyInstallFirst"> = {
   enabled: "notifyEnabled",

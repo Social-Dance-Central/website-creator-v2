@@ -34,6 +34,8 @@ describe("BlogPostContent — end-of-article CTA", () => {
     );
     const link = getByRole("link", { name: "Quiero saber más" });
     expect(link.getAttribute("href")).toBe("/clinica-ando-online/");
+    // jsdom cannot navigate: stop the link's default action (it would log "Not implemented: navigation").
+    link.addEventListener("click", (event) => { event.preventDefault(); });
     fireEvent.click(link);
     expect(track).toHaveBeenCalledWith({
       name: "cta_click",

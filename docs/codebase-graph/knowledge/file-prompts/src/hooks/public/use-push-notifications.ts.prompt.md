@@ -131,6 +131,7 @@ Attendee push state machine of the Notifications plugin (port of the BCR app's u
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/PageChrome.plugin-wiring.test.tsx
 - src/components/public/notifications/__tests__/AppNotifications.test.tsx
 - src/components/public/notifications/__tests__/NotificationPrompt.test.tsx
 - src/hooks/public/__tests__/use-push-notifications.test.tsx

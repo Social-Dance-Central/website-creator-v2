@@ -40,6 +40,7 @@
 - <- server/shared/app-identity.ts::color (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateIndexHtml (calls, medium)
 - <- server/worker/templates/scaffold.ts::profilePageConfig (calls, medium)
+- <- src/lib/colors.ts::toCSS (calls, medium)
 - <- server/shared/app-identity.ts (imports, medium)
 - <- server/worker/templates/scaffold.ts (imports, medium)
 - <- src/lib/colors.ts (imports, medium)
@@ -66,7 +67,8 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- server/shared/__tests__/css-color.test.ts
+- src/lib/__tests__/colors.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

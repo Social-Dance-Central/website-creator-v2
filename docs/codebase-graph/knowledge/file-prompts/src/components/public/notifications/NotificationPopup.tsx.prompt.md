@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/NotificationPopup.tsx",
   "purpose": "In-app announcement popup (Notifications plugin): opens for the published announcement whose `?nid=<uuid>` the service worker used to launch the app (loaded from the festival project, then the URL is cleaned), or from the worker's PUSH_RECEIVED / NOTIFICATION_CLICK messages while the app is open.",
   "confidence": "verified",
-  "reviewed_hash": "576e7891ed2b",
+  "reviewed_hash": "1e9908c25d9d",
   "symbols": {
     "NotificationPopup": {
       "purpose": "Modal with the announcement's type icon/name, title and body; fed by the `?nid` published announcement and the worker's messages; reports what it shows via onShown.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/NotificationPopup.tsx" language="tsx" blast_radius="medium" current_hash="576e7891ed2b" review_status="verified">
+<file_context path="src/components/public/notifications/NotificationPopup.tsx" language="tsx" blast_radius="medium" current_hash="1e9908c25d9d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,14 +39,16 @@ In-app announcement popup (Notifications plugin): opens for the published announ
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/announcement-kinds.ts::announcementKind (calls, medium)
 - -> server/shared/uuid.ts::isUuid (calls, medium)
-- -> src/components/public/notifications/app-surface.tsx::AnnouncementKindIcon (calls, medium)
+- -> src/components/public/app-surface.tsx::AnnouncementKindIcon (calls, medium)
+- -> src/components/public/AppDialog.tsx::AppDialog (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/public/SiteNavigateContext.tsx::useSiteNavigate (calls, medium)
 - -> src/lib/public/attendee-api.ts::fetchPublishedAnnouncement (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> server/shared/announcement-kinds.ts (imports, medium)
 - -> server/shared/uuid.ts (imports, medium)
-- -> src/components/public/notifications/app-surface.tsx (imports, medium)
+- -> src/components/public/app-surface.tsx (imports, medium)
+- -> src/components/public/AppDialog.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/SiteNavigateContext.tsx (imports, medium)
 - -> src/lib/public/app-backend-public.ts (imports, medium)
@@ -88,6 +90,7 @@ In-app announcement popup (Notifications plugin): opens for the published announ
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/AppDialog.test.tsx
 - src/components/public/notifications/__tests__/AppNotifications.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

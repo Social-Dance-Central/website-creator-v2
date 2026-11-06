@@ -6,7 +6,7 @@
   "path": "server/shared/reminder-plan.ts",
   "purpose": "Builds the one bookmark-reminder plan (server.js bakes it, the app rebuilds it for its in-app fallback): session start instants in app_timezone, text, page path.",
   "confidence": "docstring",
-  "reviewed_hash": "c3fbe1749917",
+  "reviewed_hash": "935cc393116a",
   "symbols": {
     "buildReminderPlan": {
       "purpose": "Every remindable session (key, start instant, title, body, path), soonest first, given the generator's plugin context; empty when reminders are off.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/reminder-plan.ts" language="ts" blast_radius="high" current_hash="c3fbe1749917" review_status="verified">
+<file_context path="server/shared/reminder-plan.ts" language="ts" blast_radius="high" current_hash="935cc393116a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -69,6 +69,7 @@ Moved to server/shared (2026-11-05, app inbox PR) so the published app can rebui
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
 - -> server/shared/app-plugins.ts::resolveAppPlugins (calls, medium)
+- -> server/shared/localized.ts::pickLocalized (calls, medium)
 - -> server/shared/session-reminders.ts::bookmarkKey (calls, medium)
 - -> server/shared/session-reminders.ts::defaultAllRoomsLabel (calls, medium)
 - -> server/shared/session-reminders.ts::remindersReady (calls, medium)
@@ -76,6 +77,7 @@ Moved to server/shared (2026-11-05, app inbox PR) so the published app can rebui
 - -> server/shared/session-reminders.ts::sessionStartInstant (calls, medium)
 - -> server/shared/app-identity.ts (imports, medium)
 - -> server/shared/app-plugins.ts (imports, medium)
+- -> server/shared/localized.ts (imports, medium)
 - -> server/shared/session-reminders.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -118,6 +120,7 @@ Moved to server/shared (2026-11-05, app inbox PR) so the published app can rebui
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/shared/__tests__/localized.test.ts
 - server/shared/__tests__/reminder-plan.test.ts
 - server/worker/templates/__tests__/express-server.runtime.test.ts
 - server/worker/templates/__tests__/server-template.test.ts

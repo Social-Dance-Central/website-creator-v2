@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
 # Pre-push gate — the cheap half of CI, run locally before anything leaves the
-# machine. Deliberately does NOT run the test suite (3-6 min); use
-# `npm run test:changed` for that.
+# machine. Deliberately does NOT run the test suite (about 1 min on a laptop for the
+# full run, longer under load); use `npm run test:changed` for that.
 #
 #   1. npm run graph:check   — codebase-graph freshness (CI's `checks` job)
 #   2. npm run typecheck     — tsc -b, check-only (never writes server-dist/)

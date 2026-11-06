@@ -6,7 +6,7 @@
   "path": "src/components/public/account/AccountSheet.tsx",
   "purpose": "Accounts plugin modal in the app's own look: email → emailed code (or link) → display name for new accounts; signed-in view with device count, change name and confirmed sign-out that clears this phone's schedule.",
   "confidence": "verified",
-  "reviewed_hash": "f0a257fa0e23",
+  "reviewed_hash": "1f7dead2380f",
   "symbols": {
     "AccountSheet": {
       "purpose": "Step machine (email/code/name/account/sign_out/verifying) over an AccountApi; verifies a sign-in link token once and maps AccountApiError reasons to translated messages.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/AccountSheet.tsx" language="tsx" blast_radius="medium" current_hash="f0a257fa0e23" review_status="verified">
+<file_context path="src/components/public/account/AccountSheet.tsx" language="tsx" blast_radius="medium" current_hash="1f7dead2380f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,11 +40,13 @@ Link step (SEC-APP-1): never verifies on open; `pendingLink = api.pendingSignIn(
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/AppDialog.tsx::AppDialog (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/hooks/public/use-push-notifications.ts::isIosNonStandalone (calls, medium)
 - -> src/lib/public/attendee-account.ts (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/lib/public/ui-strings.ts::tf (calls, medium)
+- -> src/components/public/AppDialog.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/hooks/public/use-push-notifications.ts (imports, medium)
 - -> src/lib/public/attendee-account.ts (imports, medium)
@@ -78,6 +80,7 @@ Link step (SEC-APP-1): never verifies on open; `pendingLink = api.pendingSignIn(
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/AppDialog.test.tsx
 - src/components/public/account/__tests__/AccountSheet.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

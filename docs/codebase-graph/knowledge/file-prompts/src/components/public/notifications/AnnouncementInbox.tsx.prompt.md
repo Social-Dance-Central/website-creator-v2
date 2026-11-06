@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/AnnouncementInbox.tsx",
   "purpose": "Renders the announcements inbox popover: push on/off row with outcome messages, then published announcements with type, relative time, message and link.",
   "confidence": "verified",
-  "reviewed_hash": "9618c90e1318",
+  "reviewed_hash": "3221163b61a7",
   "symbols": {
     "AnnouncementInbox": {
       "purpose": "Controlled Base UI Popover anchored to the bell (top from the footer, bottom from the floating bell, flips with collision) or a virtual top-centre anchor without a bell; portalled into the themed root.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/AnnouncementInbox.tsx" language="tsx" blast_radius="medium" current_hash="9618c90e1318" review_status="verified">
+<file_context path="src/components/public/notifications/AnnouncementInbox.tsx" language="tsx" blast_radius="medium" current_hash="3221163b61a7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,14 +42,14 @@ Opened by the bell (home) or by tapping the new-announcement banner (any screen)
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/public/notifications/app-surface.tsx::AnnouncementKindIcon (calls, medium)
+- -> src/components/public/app-surface.tsx::AnnouncementKindIcon (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/public/SiteNavigateContext.tsx::useSiteNavigate (calls, medium)
 - -> src/hooks/public/use-push-notifications.ts (calls, medium)
 - -> src/lib/public/announcement-inbox.ts::isUnread (calls, medium)
 - -> src/lib/public/announcement-inbox.ts::relativeTime (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
-- -> src/components/public/notifications/app-surface.tsx (imports, medium)
+- -> src/components/public/app-surface.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/SiteNavigateContext.tsx (imports, medium)
 - -> src/hooks/public/use-announcement-inbox.ts (imports, medium)

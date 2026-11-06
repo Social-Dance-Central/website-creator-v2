@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/NotificationBell.tsx",
   "purpose": "The app-home bell (Notifications plugin): opens the announcements inbox, badges unread announcements, shows push on/off by icon, and toasts outcomes while the inbox is closed.",
   "confidence": "verified",
-  "reviewed_hash": "15737eebfc80",
+  "reviewed_hash": "11c671a80467",
   "symbols": {
     "noop": {
       "purpose": "Resolved-promise no-op used for PREVIEW_PUSH's enable/disable.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/NotificationBell.tsx" language="tsx" blast_radius="medium" current_hash="15737eebfc80" review_status="verified">
+<file_context path="src/components/public/notifications/NotificationBell.tsx" language="tsx" blast_radius="medium" current_hash="11c671a80467" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -57,9 +57,9 @@ Since the app inbox PR the bell no longer toggles push: push on/off lives in the
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/lib/public/ui-strings.ts::tf (calls, medium)
 - -> src/components/public/app-footer-slot.tsx (imports, medium)
+- -> src/components/public/app-surface.tsx (imports, medium)
 - -> src/components/public/AppFooter.tsx (imports, medium)
 - -> src/components/public/notifications/AnnouncementInbox.tsx (imports, medium)
-- -> src/components/public/notifications/app-surface.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/hooks/public/use-announcement-inbox.ts (imports, medium)
 - -> src/hooks/public/use-push-notifications.ts (imports, medium)

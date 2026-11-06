@@ -6,7 +6,7 @@
   "path": "src/lib/editor/app-backend-email.ts",
   "purpose": "Provide the Resend SMTP settings and the sign-in email (subject + HTML) an admin pastes into a festival's Supabase templates: the {{ .Token }} code for organizers, plus the attendee sign-in link ({{ .RedirectTo }}#sdc-login={{ .TokenHash }}) when the Accounts plugin is on.",
   "confidence": "verified",
-  "reviewed_hash": "295ca74c4a57",
+  "reviewed_hash": "53d273d7f218",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/app-backend-email.ts" language="ts" blast_radius="medium" current_hash="295ca74c4a57" review_status="verified">
+<file_context path="src/lib/editor/app-backend-email.ts" language="ts" blast_radius="medium" current_hash="53d273d7f218" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,6 +32,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/html-escape.ts::escapeHtml (calls, medium)
 - -> server/shared/html-escape.ts (imports, medium)
+- -> src/lib/public/attendee-account.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -62,6 +63,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/lib/editor/__tests__/app-backend-email.test.ts
+- src/lib/public/__tests__/sign-in-link.parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

@@ -51,11 +51,24 @@ function fakeApi(): AttendeeApi & { registerPushSubscription: ReturnType<typeof 
   } as unknown as AttendeeApi & { registerPushSubscription: ReturnType<typeof vi.fn>; removePushSubscription: ReturnType<typeof vi.fn> };
 }
 
+// Browser globals the tests override (installBrowser, user agents, visibility). Each test starts from the
+// environment's own and gives it back, so no test depends on what an earlier one left behind.
+const OVERRIDDEN: [object, string][] = [
+  [window, "Notification"], [window, "PushManager"], [window, "matchMedia"],
+  [navigator, "serviceWorker"], [navigator, "userAgent"], [document, "visibilityState"],
+];
+let originals: [object, string, PropertyDescriptor | undefined][] = [];
 beforeEach(() => {
   localStorage.clear();
+  originals = OVERRIDDEN.map(([target, key]) => [target, key, Object.getOwnPropertyDescriptor(target, key)]);
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
+  for (const [target, key, descriptor] of originals) {
+    if (descriptor) Object.defineProperty(target, key, descriptor);
+    else Reflect.deleteProperty(target, key);
+  }
 });
 
 describe("usePushNotifications", () => {
@@ -248,8 +261,10 @@ describe("usePushNotifications", () => {
       await expect(api.registerPushSubscription.mock.results[1]?.value).resolves.toBe("acc-1");
       expect(result.current.registered).toBe(true);
       // Registered as the account now: a token refresh of the same account registers nothing more.
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       act(() => { signIn({ userId: "acc-1", accessToken: ACCOUNT_TOKEN + "x" }); });
-      await new Promise((r) => setTimeout(r, 20));
+      // Everything the refresh could trigger has run (microtasks and any timer up to 5 s): still two.
+      await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
       expect(api.registerPushSubscription).toHaveBeenCalledTimes(2);
     });
 
@@ -263,13 +278,14 @@ describe("usePushNotifications", () => {
       act(() => { signIn({ userId: "acc-1", accessToken: ACCOUNT_TOKEN }); });
       await waitFor(() => { expect(api.registerPushSubscription).toHaveBeenCalledTimes(2); });
       // The same identity again (a token refresh) does not register twice.
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       act(() => { signIn({ userId: "acc-1", accessToken: ACCOUNT_TOKEN + "x" }); });
-      await new Promise((r) => setTimeout(r, 20));
+      // Everything the refresh could trigger has run (microtasks and any timer up to 5 s): still two.
+      await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
       expect(api.registerPushSubscription).toHaveBeenCalledTimes(2);
     });
 
     it("offers notifications again on a device where they are off, once an account signs in", async () => {
-      // (An earlier test leaves an iPhone user agent, where the banner never shows.)
       Object.defineProperty(navigator, "userAgent", { configurable: true, value: "Mozilla/5.0 (X11; Linux x86_64) Chrome/130.0" });
       installBrowser("default");
       localStorage.setItem(NOTIFICATION_BANNER_DONE_KEY, "true");

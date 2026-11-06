@@ -19,7 +19,7 @@ import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext
 import { useSiteNavigate } from "@/components/public/SiteNavigateContext";
 import { t } from "@/lib/public/ui-strings";
 import type { PublishedAnnouncement } from "@/lib/public/attendee-api";
-import { APP_SURFACE_STYLE, AnnouncementKindIcon, KIND_LABEL_KEY, URGENT_COLOR } from "./app-surface";
+import { APP_SURFACE_STYLE, AnnouncementKindIcon, KIND_LABEL_KEY, URGENT_COLOR } from "@/components/public/app-surface";
 
 const ROW = "flex w-full items-stretch overflow-hidden rounded-2xl text-left";
 const TAP = "flex min-w-0 flex-1 items-start gap-3 py-3 pl-4 pr-1 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]";

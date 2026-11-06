@@ -1,11 +1,11 @@
 /**
  * @file fake-festival-backend.ts
  * @description In-memory stand-in for a festival project's Auth + REST and the
- * published app's push routes, for the dev editor harness (`?notifications=1`).
+ * published app's push routes, for the dev editor harness (`?notifications=1` / `?accounts=1`).
  * `installFakeFestivalBackend()` wraps window.fetch for the two fake origins only
  * and returns a restore function that puts the original fetch back; the harness
  * calls it from an effect so the patch never outlives the preview. Any code is
- * accepted at sign-in; announcements (one of each type, schema 10) and published live scores persist
+ * accepted at sign-in (as one stable fake user, so the Accounts plugin's sheet can be walked through); announcements (one of each type, schema 10) and published live scores persist
  * while installed, and a read without a session (the published app's inbox) gets only the
  * published ones, as row-level security would serve them. Dev-only; never imported by
  * product code.
@@ -13,6 +13,8 @@
 
 export const FAKE_BACKEND_URL = "https://abcdefghijklmnopqrst.supabase.co";
 export const FAKE_APP_ORIGIN = "https://app.festival.test";
+/** The stable id every fake sign-in answers with (the Accounts plugin needs a user id). */
+export const FAKE_USER_ID = "00000000-0000-4000-8000-000000000001";
 /** Shaped like a VAPID public key (65-byte point, base64url): enough for the editor's checks. */
 export const FAKE_PUSH_PUBLIC_KEY = "B" + "A".repeat(86);
 
@@ -44,7 +46,7 @@ export function installFakeFestivalBackend(): () => void {
     const method = init?.method ?? "GET";
     const body = typeof init?.body === "string" ? (JSON.parse(init.body) as Record<string, unknown>) : {};
     if (url.includes("/auth/v1/otp")) return json({});
-    if (url.includes("/auth/v1/verify")) return json({ access_token: "dev", refresh_token: "dev", expires_in: 3600, user: { email: body.email } });
+    if (url.includes("/auth/v1/verify")) return json({ access_token: "dev", refresh_token: "dev", expires_in: 3600, user: { id: FAKE_USER_ID, email: body.email, user_metadata: {} } });
     if (url.includes("/auth/v1/logout")) return json({});
     if (url.includes("/rest/v1/rpc/organizer_push_stats")) return json([{ subscribers, stale }]);
     // Teams & scores → "Publish scores" with a backend (organizer-api publishLiveScores).

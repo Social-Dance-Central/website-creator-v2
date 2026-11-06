@@ -54,8 +54,8 @@ dry-run by default.
 
 ```bash
 set -a && . ./.env.prod && set +a   # PROD SUPABASE URL + service-role key (+ R2_* for media)
-tsx scripts/wordpress-import/improve-prod.ts <pageId>           # dry-run
-tsx scripts/wordpress-import/improve-prod.ts <pageId> --apply   # write
+tsx scripts/archive/2026-09-wordpress-import-recovery/improve-prod.ts <pageId>           # dry-run
+tsx scripts/archive/2026-09-wordpress-import-recovery/improve-prod.ts <pageId> --apply   # write
 ```
 
 If `R2_*` isn't in the env it does **branding only** — then migrate images via the

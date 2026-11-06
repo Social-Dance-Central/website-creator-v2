@@ -87,6 +87,7 @@ Wave 7 (2026-11-06): requestCode stores the pending marker `sdc-attendee-sign-in
 - <- src/components/public/account/AppAccount.tsx (imports, medium)
 - <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
 - <- src/hooks/public/use-attendee-account.ts (imports, medium)
+- <- src/lib/editor/app-backend-email.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -108,9 +109,13 @@ Wave 7 (2026-11-06): requestCode stores the pending marker `sdc-attendee-sign-in
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/AppDialog.test.tsx
+- src/components/public/__tests__/PageChrome.plugin-wiring.test.tsx
 - src/components/public/account/__tests__/AccountSheet.test.tsx
+- src/dev/__tests__/accounts-harness.test.ts
 - src/lib/public/__tests__/attendee-account.test.ts
 - src/lib/public/__tests__/bookmark-sync.identity.test.ts
+- src/lib/public/__tests__/sign-in-link.parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

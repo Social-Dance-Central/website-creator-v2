@@ -6,7 +6,7 @@
   "path": "src/lib/public/attendee-api.ts",
   "purpose": "Published app's attendee client for the festival app backend: one session per browser and project (anonymous by default, or an attendee account handed over via replaceSession), identity-change listeners, push-subscription calls, bookmark sync, session-less reads of published announcements (inbox list and one by id) with their type, and the page-wide sharedAttendeeApi.",
   "confidence": "verified",
-  "reviewed_hash": "0ea2b8927099",
+  "reviewed_hash": "df39a02f43e4",
   "symbols": {
     "applicationServerKey": {
       "purpose": "base64url VAPID public key → ArrayBuffer-backed bytes for PushManager.subscribe.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="high" current_hash="0ea2b8927099" review_status="verified">
+<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="high" current_hash="df39a02f43e4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -60,6 +60,7 @@ Wave 7 (2026-11-06, SEC-APP-3/-4, ARCH-SCHED-1/-3): cross-tab coherence — `ado
 - [class] SessionChangedError (exported) — A call made for a pinned identity (`pin()`) after the device moved on to another one; nothing was sent. [docstring]
 - [fn] bookmarkCalls — The bookmark calls (schema 7), made through `request`: the current attendee, or a pinned one. [docstring]
 - [fn] isAllowedPushEndpoint (exported) — True only for an https endpoint of a browser push service (FCM, Mozilla autopush, Apple, Windows WNS), ≤1024 chars. [verified]
+- [fn] resetProjectsWithoutKind (exported) — Test seam: forget which projects answered 42703 (as a fresh page load does). [docstring]
 - [fn] safeAnnouncementUrl — A link the app may open: an https URL or a path of the app (never `//host`, `/\host` or control characters). [docstring]
 - [fn] toPublishedAnnouncement — One announcement row as the app shows it, or null when it is not one. [docstring]
 - [fn] readAnnouncements — GET published announcements with the public anon key and NO session: row-level security serves anon only announcements whose publish time has come (schema 1's `announcements_published_read`, judged by the project's cl… [docstring]
@@ -84,7 +85,6 @@ Wave 7 (2026-11-06, SEC-APP-3/-4, ARCH-SCHED-1/-3): cross-tab coherence — `ado
 - -> src/lib/public/app-backend-client.ts::isTokenFresh (calls, medium)
 - -> src/lib/public/app-backend-client.ts::loadStoredSession (calls, medium)
 - -> src/lib/public/app-backend-client.ts::parseTokenAnswer (calls, medium)
-- -> src/lib/public/app-backend-client.ts::readBody (calls, medium)
 - -> src/lib/public/app-backend-client.ts::refreshTokenRequest (calls, medium)
 - -> src/lib/public/app-backend-client.ts::saveStoredSession (calls, medium)
 - -> src/lib/public/app-backend-client.ts::singleFlight (calls, medium)

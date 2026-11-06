@@ -1,6 +1,6 @@
 /**
  * @file app-surface.tsx
- * @description The look the Notifications plugin's floating UI shares — the bell's
+ * @description The look the festival app's floating UI shares (the Notifications plugin and the Accounts sheet) — the bell's
  * outcome bubble, the announcements inbox and the in-app banners — taken from the app's
  * own chrome (the glass menu pills and the compact footer's buttons): the page
  * background (solid, for contrast), the heading colour, a hairline border and the glass

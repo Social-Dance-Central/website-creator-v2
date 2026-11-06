@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/InAppBanners.tsx",
   "purpose": "Renders the Notifications plugin's top banners: in-app session reminders (tap opens the schedule page) and the one new-announcement banner (tap opens the inbox).",
   "confidence": "verified",
-  "reviewed_hash": "7ff332b8a790",
+  "reviewed_hash": "ea1a3f83c74d",
   "symbols": {
     "InAppBanners": {
       "purpose": "Fixed top stack in the app surface look: reminder rows (Starting soon · title · Starts at … · place) and the newest-unread announcement row, each with its own Close button.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/InAppBanners.tsx" language="tsx" blast_radius="medium" current_hash="7ff332b8a790" review_status="verified">
+<file_context path="src/components/public/notifications/InAppBanners.tsx" language="tsx" blast_radius="medium" current_hash="ea1a3f83c74d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,12 +35,12 @@ Pure view: AppNotifications feeds it useInAppReminders().visible and useAnnounce
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/public/notifications/app-surface.tsx::AnnouncementKindIcon (calls, medium)
+- -> src/components/public/app-surface.tsx::AnnouncementKindIcon (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/public/SiteNavigateContext.tsx::useSiteNavigate (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> server/shared/reminder-plan.ts (imports, medium)
-- -> src/components/public/notifications/app-surface.tsx (imports, medium)
+- -> src/components/public/app-surface.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/SiteNavigateContext.tsx (imports, medium)
 - -> src/lib/public/attendee-api.ts (imports, medium)

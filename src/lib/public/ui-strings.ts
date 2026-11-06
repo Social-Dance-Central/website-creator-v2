@@ -14,6 +14,7 @@
  */
 
 import { ANNOUNCEMENT_KIND_LABELS } from "@shared/announcement-kinds";
+import { fillPlaceholders, pickLocalized } from "@shared/localized";
 import { APP_UI_STRINGS, type AppUiStringKey } from "./ui-strings-app";
 import { ACCOUNT_UI_STRINGS, type AccountUiStringKey } from "./ui-strings-account";
 
@@ -84,7 +85,8 @@ export type UiStringKey = BaseUiStringKey | AppUiStringKey | AccountUiStringKey;
 /** English is always present and acts as the fallback for every key. */
 type LangTable = { en: string } & Record<string, string>;
 
-const BASE_UI_STRINGS: Record<BaseUiStringKey, LangTable> = {
+/** The base table (exported for the completeness test of its `notify*` keys). */
+export const BASE_UI_STRINGS: Record<BaseUiStringKey, LangTable> = {
   mostPopular: {
     en: "Most Popular",
     ar: "الأكثر شيوعاً",
@@ -821,14 +823,7 @@ const UI_STRINGS: Record<UiStringKey, LangTable> = { ...BASE_UI_STRINGS, ...APP_
  * locale like "pt-BR" — the base subtag ("pt") is tried too.
  */
 export function t(key: UiStringKey, lang: string | undefined): string {
-  const table = UI_STRINGS[key];
-  if (!lang) return table.en;
-  const exact = table[lang];
-  if (exact) return exact;
-  const base = lang.split("-")[0];
-  const baseMatch = base ? table[base] : undefined;
-  if (baseMatch) return baseMatch;
-  return table.en;
+  return pickLocalized(UI_STRINGS[key], lang);
 }
 
 /**
@@ -836,5 +831,5 @@ export function t(key: UiStringKey, lang: string | undefined): string {
  * `vars` entry (a placeholder without one is left as written).
  */
 export function tf(key: UiStringKey, lang: string | undefined, vars: Record<string, string | number>): string {
-  return t(key, lang).replace(/\{(\w+)\}/g, (whole, name: string) => (name in vars ? String(vars[name]) : whole));
+  return fillPlaceholders(t(key, lang), vars);
 }

@@ -1,3 +1,4 @@
+import { toCssColor } from "@shared/css-color";
 import { toCSS, hslToHex, hexToHSLValues, isHexColor, normalizeToHSL, toHSLValues, sanitizeHex, withAlpha } from "@/lib/colors";
 
 describe("toCSS", () => {
@@ -144,5 +145,22 @@ describe("toHSLValues", () => {
 
   it("returns undefined for undefined input", () => {
     expect(toHSLValues(undefined)).toBeUndefined();
+  });
+});
+
+describe("toCSS is the shared sanitiser (server/shared/css-color.ts), not a copy", () => {
+  // The export's <style> and the app identity use toCssColor; toCSS must be exactly that with "transparent".
+  const CASES = [
+    "#3B82F6", "#fff", "#11223344", "  #112233  ", "rgb(1, 2, 3)", "rgba(1 2 3 / 50%)", "HSL(210deg 50% 40%)",
+    "rebeccapurple", "25 33% 95%",
+    "#fff;}body{background:url(evil)}", "red;}", "url(https://evil.test/x.png)", "rgb(1,2,3);color:red", "rgb(url(x))",
+    "hsl(1 2% 3%) )", "expression(alert(1))", "#12", "#12345", "red blue", "var(--x)", "calc(1px)", "rgb(1,2,a)", "", "   ",
+  ];
+  it.each(CASES)("agrees with toCssColor(value, 'transparent') on %j", (input) => {
+    expect(toCSS(input)).toBe(toCssColor(input, "transparent"));
+  });
+
+  it("is transparent for non-strings", () => {
+    for (const value of [undefined, null, 12, {}, []]) expect(toCSS(value)).toBe("transparent");
   });
 });

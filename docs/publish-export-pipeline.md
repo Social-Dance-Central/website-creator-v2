@@ -70,7 +70,7 @@ Defined in code in `.railway/railway.ts` (Railway Infrastructure-as-Code; the ol
 | **collab** | `npm run start:collab` | `/health/ready` | Hocuspocus real-time collaboration (single replica) |
 
 - Verify after a deploy that the worker service's `/api/v1/health` reports `"service":"worker"`. If it reports `"service":"web"`, the service's `start` command is wrong and no jobs are being processed (jobs sit at `queued` forever).
-- `railpack.json` (repo root) pins Node 24 for the Railpack builder; Nixpacks was removed. `railway config plan` previews and `railway config apply` applies `.railway/railway.ts` (see `.railway/README.md`).
+- All three services build from the root `Dockerfile` (Node 24, `npm ci`); there is no Railpack or Nixpacks config. `railway config plan` previews and `railway config apply` applies `.railway/railway.ts` (see `.railway/README.md`).
 - A single-container alternative exists (`npm run start:all` → `server/start-all.mjs`, which keeps web up even if the worker dies) but the deployed layout is two services.
 - The worker has **no business HTTP surface**, so it runs a tiny readiness server (`server/worker/index.ts`) on `/api/v1/health`; `.railway/railway.ts` points the worker's healthcheck there. It returns `200` **only once pg-boss is connected and every job handler is registered**; until then — and in "stub mode" when required env is incomplete — it returns `503` with the missing keys in the body. This is deliberate: a worker that can't drain the queue fails its healthcheck (deploy marked unhealthy, recycled ~every 5 min) instead of sitting green while the export queue silently stalls.
 
@@ -90,10 +90,10 @@ Railway does **not** share env vars across services — set them on each.
 
 ## Gotchas (the expensive ones)
 
-### Railway's build context is missing `package-lock.json` → all deps are pinned exactly
-Railway's railpack build runs `npm install` (not `npm ci`) and the **lockfile does not reach the build context** (logs show only `copy package.json` / `"No package manager inferred"`). So a caret range resolves to the **newest** published version at build time, which can differ from — and is never audited against — the exact tree CI validates with `npm ci` against the committed lockfile. `package.json` version specs are the only lever that reaches Railway. This bit us when `"vite": "^8.0.4"` floated to a newer 8.x on Railway whose Rolldown alias resolution differed from the locally-pinned build.
+### All deps are pinned exactly (the Docker build installs with `npm ci`)
+The web, worker and collab services (and every exported site) build from a `Dockerfile` that copies `package.json` **and** `package-lock.json` and runs `npm ci`, so the deployed tree is the committed lockfile, the same tree CI validates and audits. History: an earlier Railpack build ran a lockfile-less `npm install` (the lockfile did not reach its build context), and a caret range floated to the newest published version at build time. This bit us when `"vite": "^8.0.4"` floated to a newer 8.x on Railway whose Rolldown alias resolution differed from the locally-pinned build. The Dockerfile build removed that failure mode; the exact-pin policy stays because it keeps `package.json` and the lockfile unambiguous.
 
-**Standing policy: every dependency in the root `package.json` is pinned to an exact version (no `^`/`~`).** This makes the lockfile-less production `npm install` resolve top-level deps to exactly what CI validated. `.npmrc` sets `save-exact=true` so `npm install <pkg>` cannot silently reintroduce a caret. When adding or bumping a dep, keep the version exact and commit the regenerated `package-lock.json` in the same change (CI's `npm ci` will fail if `package.json` and the lockfile disagree). Note this pins **direct** deps only — transitive deps can still float on Railway since the lockfile is absent; keep the lockfile committed and current so CI at least audits a realistic tree, and if a Railway build fails only *after* a dep floated, suspect this before suspecting the code (verify by building the exact committed tree in a clean `node:24` container). This does **not** apply to the **exported** sites — their dependencies come from the committed `server/worker/export-package/package.json` + `package-lock.json`, and `EXPORT_DOCKERFILE` runs `npm ci` against that lockfile, so the export build is reproducible even though the main app's Railway build is not. Keep the export's `vite` (and other build-critical) pins exact — and the lockfile regenerated in the same change — in `server/worker/export-package/`.
+**Standing policy: every dependency in the root `package.json` is pinned to an exact version (no `^`/`~`).** `.npmrc` sets `save-exact=true` so `npm install <pkg>` cannot silently reintroduce a caret. When adding or bumping a dep, keep the version exact and commit the regenerated `package-lock.json` in the same change (`npm ci`, in CI and in the Docker build, fails if `package.json` and the lockfile disagree). Transitive deps follow the lockfile, so they do not float. The **exported** sites work the same way: their dependencies come from the committed `server/worker/export-package/package.json` + `package-lock.json`, and `EXPORT_DOCKERFILE` runs `npm ci` against that lockfile. Keep the export's `vite` (and other build-critical) pins exact — and the lockfile regenerated in the same change — in `server/worker/export-package/`.
 
 ### `DATABASE_URL` must be the Supabase **session pooler**, and identical on both services
 - Use `postgresql://postgres.<ref>:<password>@aws-<n>-<region>.pooler.supabase.com:5432/postgres` (**session** mode, port 5432 on the pooler host).
@@ -164,7 +164,10 @@ At export, `generateServerJs` bakes that backend's **public** settings into `APP
 - the project URL
 - the anon key
 - the VAPID public key
+- `notifications` (the Notifications plugin is on) and `liveScores` (Teams & scores is on: `server.js` then reads the scoreboard from the festival project instead of the media CDN, see "Live scores" in `docs/GLOSSARY.md`)
 - the expected schema version and the list of tables
+
+The Accounts plugin has **no export artefact**: it is client-only (the published app talks to the festival project directly), so the only trace of `app_accounts` is the flag in the baked page data (`characterization` test: `app-plugins-export.characterization.test.ts`).
 
 Only values that pass `resolveAppBackendConfig` (`server/shared/app-backend.ts`) are baked: an `https://<ref>.supabase.co` URL and a publishable key. If they don't pass, `APP_BACKEND` is `{}`.
 
@@ -173,7 +176,11 @@ The secrets live only in the site's own Railway variables:
 - `VAPID_PRIVATE_KEY` (secret)
 - `VAPID_SUBJECT` (optional, not secret)
 
-All three are `preserve()`d in the exported `.railway/railway.ts`. `server.js` reads them with bracket notation, because Railpack treats dot-notation reads as build secrets.
+All three are `preserve()`d in the exported `.railway/railway.ts`. `server.js` reads them with bracket notation (a leftover of the Railpack era, when dot-notation reads were treated as build secrets).
+
+Push specifics the export bakes into `sw.js` (`server/worker/services/pwa-assets.ts`), only when the Notifications plugin is `ready`:
+- **Announcement-type title prefixes** (`pushKindPrefixes`, `server/shared/announcement-kinds.ts`) in the site's default language: a `schedule` or `urgent` push shows as "Urgent: Room 2 is closed"; an `info` push, or one without a known type, keeps its title.
+- **`pushsubscriptionchange`**: when the browser replaces or drops the subscription, the worker re-subscribes with the site's validated VAPID key and posts `PUSH_SUBSCRIPTION_CHANGED` to every open window, whose push hook registers the new subscription at once (with no window open the app registers it on its next start).
 
 The health route is what the editor's **Check setup** calls from the browser. It:
 - returns ok/fail codes only, never secrets or upstream bodies;
@@ -192,7 +199,7 @@ This is an **export-only** failure — the editor builds fine because it has the
 
 How the export now handles it (`file-collector.ts` + `webapp-generator.ts`):
 - **`applyImportTransforms` rewrites `@shared/` → `@/shared/`** so the import resolves through the `@` alias the export already ships (no scaffold change).
-- **`collectSharedRegistryFiles`** copies an allowlist of **frontend-safe, dependency-free** `server/shared/*` modules — `EXPORT_MANIFEST.sharedRegistryFiles`, currently `color-tokens.ts` and `image-variants.ts` — to `src/shared/*`. **Never** add server-only modules (`env`, `r2-media`, `page-adapter`, `github-auth`, server-coupled `types`) to that allowlist — they'd drag server deps into the static bundle.
+- **`collectSharedRegistryFiles`** copies an allowlist of **frontend-safe, dependency-free** `server/shared/*` modules — `EXPORT_MANIFEST.sharedRegistryFiles` (today `color-tokens`, `image-variants`, `session-reminders`, `app-plugins`, `app-identity`, `css-color`, `plain-text`, `app-backend`, `html-escape`, `uuid`, `announcement-kinds`, `reminder-plan` and `localized`; the list is the source of truth, kept equal to the lint allow-list by `export-shared-allowlist.test.ts`) — to `src/shared/*`. **Never** add server-only modules (`env`, `r2-media`, `page-adapter`, `github-auth`, server-coupled `types`) to that allowlist — they'd drag server deps into the static bundle.
 - A module is only addable if it's pure/browser-safe. `color-tokens.ts` is intentionally **dependency-free** (it must not import `SDC_DEFAULTS` from `src/`), which is exactly why it can live in `server/shared/` and be shipped to both the editor and the export.
 
 > **Rule of thumb:** anything the **public** renderers (`PublicLanding`, `SectionPagePreview`, collected hooks/components) import from `@shared/*` must be added to `EXPORT_MANIFEST.sharedRegistryFiles`. If it isn't export-safe, it doesn't belong in the public render path.

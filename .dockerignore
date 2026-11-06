@@ -1,6 +1,6 @@
-# Files excluded from the Railway/Railpack build context (Docker .dockerignore syntax).
-# Railpack copies every package.json/lock it finds in the context into its install
-# layer — keeping these out avoids pulling in unrelated manifests and bloating builds.
+# Files excluded from the Docker build context of the web, worker and collab services
+# (Docker .dockerignore syntax). Keeping these out avoids pulling in unrelated manifests
+# and bloating the build.
 
 # Installed fresh / regenerated during the build — never ship the local copies.
 node_modules/

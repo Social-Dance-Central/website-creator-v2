@@ -107,7 +107,9 @@ data. This is the one place the harness parameters are listed. They are parsed i
     dark festival theme, and any `&app_<field>=<value>` sets an `app_*` page field (`true`/`false`
     become booleans, e.g. `&app_menu_depth=top`).
   - `?notifications=1` (with `?app=1`) switches the Notifications plugin on against a fake festival
-    backend, so the Notifications tab and the wristband code lists work end to end.
+    backend, so the Notifications tab and the wristband code lists work end to end. `?accounts=1`
+    does the same for the Accounts plugin (alone or together with `&notifications=1`): the editor
+    preview draws the account button, still.
   - `?pagemenu=1` adds an "Info" page with "Venue" and "FAQ" sub-pages; `?pagemenu=app` also turns
     app mode on and adds Page menu sections (use `&slug=info` to look at the sub-pages).
   - `?page_url=<url>` replaces the sample with a page export (`{ page }` JSON as downloaded from the
@@ -121,9 +123,12 @@ data. This is the one place the harness parameters are listed. They are parsed i
   preview, so the Notifications plugin really runs) on the `?app=1` sample (implied). With
   `&notifications=1` it talks to the fake festival backend: the bell with its unread badge, the
   announcements inbox (one announcement of each type) with its push row, and the new-announcement
-  banner. `&reminder_in=N` (also on `/dev/editor?app=1&notifications=1`) makes Friday today in the
-  browser's time zone with a session starting in N minutes; `/dev/app` bookmarks it, so the in-app
-  reminder shows. `&fresh=1` forgets this browser's inbox markers and shown reminders first.
+  banner. `&accounts=1` (with or without `&notifications=1`) turns the Accounts plugin on against the
+  same fake backend: the account button on the home and its sheet (any emailed code signs in as one
+  stable fake user). `&reminder_in=N` (also on `/dev/editor?app=1&notifications=1`) makes Friday
+  today in the browser's time zone with a session starting in N minutes; `/dev/app` bookmarks it, so
+  the in-app reminder shows. `&fresh=1` forgets this browser's inbox markers, shown reminders and
+  attendee sign-in first.
 - `/dev/manage` (`DevManagePreview.tsx`) mounts the published app's management screen (`ManageApp`)
   against a fake festival project. Any emailed code signs in, and you type the wristband code in the
   "Or type the wristband code" box instead of using a camera.
@@ -395,6 +400,7 @@ one-sided edit fails the tests instead of failing in production. Change both hal
 | Schedule reading rules: positional item ids, where a session happens, the stock all-rooms label | One implementation in `server/shared/session-reminders.ts` (`scheduleItemId`, `sessionPlaceOf`, `DEFAULT_ALL_ROOMS_LABELS`) used by the app model (`src/lib/public/schedule.ts`, `ui-strings-app.ts`) and the reminder plan (`server/shared/reminder-plan.ts`, baked by the export and rebuilt by the app's in-app reminder fallback). Reminder keys must equal the bookmark keys the app stores | `src/lib/public/__tests__/reminder-plan.parity.test.ts` (both sides over the festival fixture, every language) |
 | Web Push endpoint allowlist (`PUSH_ENDPOINT_RE`) | `src/lib/public/attendee-api.ts`, `server/worker/templates/server/push.mjs` and the latest `supabase-app/migrations/` CHECK on `push_subscriptions.endpoint` | `src/lib/public/__tests__/push-endpoint.parity.test.ts` (also `scripts/__tests__/app-setup-sql.test.ts`) |
 | Announcement types (`info` default, `schedule`, `urgent`) | `ANNOUNCEMENT_KINDS` / labels in `server/shared/announcement-kinds.ts` (composer, inbox, popup, the sw.js title prefix), the `announcements_kind_check` CHECK in `supabase-app/migrations/0010_announcement_kinds.sql`, and the ui-strings `notifyKind*` (which are the shared label tables) | `src/lib/public/__tests__/announcement-kinds.parity.test.ts` |
+| Attendee sign-in link in the Supabase email template | `SIGN_IN_LINK` (`src/lib/editor/app-backend-email.ts`, built from `LOGIN_LINK_PARAM`), the template text typed by hand into every festival project and quoted in `supabase-app/README.md`, and `readLoginLinkToken` / `TOKEN_HASH_RE` in `src/lib/public/attendee-account.ts` | `src/lib/public/__tests__/sign-in-link.parity.test.ts` (not yet in the `ci.yml` drift list) |
 | Blog listing order (`published_at` DESC NULLS LAST, then `created_at` DESC) | `src/lib/public/blog-posts.ts` and `server/shared/blog-order.ts` | `src/lib/public/__tests__/blog-order.parity.test.ts` |
 | `normalizeSiteBaseUrl` | `src/lib/public/normalize-site-base-url.ts` and the private copy in `server/worker/templates/scaffold.ts` (which also re-serializes through `URL`) | `src/lib/public/__tests__/normalize-site-base-url.parity.test.ts` |
 | Current app schema version | highest `insert into app_schema_version` in `supabase-app/migrations/` and `EXPECTED_APP_SCHEMA_VERSION` in `server/shared/app-backend.ts` (tests import the constant, never a literal) | `scripts/__tests__/app-setup-sql.test.ts` |

@@ -12,10 +12,11 @@
  * and — when an account is already signed in here — sign out first (the device's
  * schedule is removed) and only then switch. A link for the account already signed
  * in just shows it. In iPhone Safari it then reminds that the home-screen app keeps
- * its own sign-in. Escape, the close button and a tap outside close it. Export-safe.
+ * its own sign-in. It is an AppDialog (focus trapped and restored, page behind inert); Escape, the close button and a tap outside close it. Export-safe.
  */
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type SyntheticEvent } from "react";
 import { X } from "lucide-react";
+import { AppDialog } from "@/components/public/AppDialog";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { isIosNonStandalone } from "@/hooks/public/use-push-notifications";
 import { AccountApiError, DISPLAY_NAME_MAX, type AccountApi, type AccountErrorReason, type AttendeeAccount } from "@/lib/public/attendee-account";
@@ -40,13 +41,6 @@ const ERROR_KEY: Record<AccountErrorReason, UiStringKey> = {
   failed: "accountErrFailed",
 };
 
-// The app's look (cf. the notification bell's bubble), solid for contrast.
-const SHEET_STYLE: CSSProperties = {
-  backgroundColor: "var(--background)",
-  color: "var(--heading-color)",
-  border: "1px solid color-mix(in srgb, var(--heading-color) 25%, transparent)",
-  boxShadow: "0 6px 20px rgba(0,0,0,0.35)",
-};
 const FIELD_STYLE: CSSProperties = {
   backgroundColor: "transparent",
   color: "inherit",
@@ -137,16 +131,6 @@ export function AccountSheet({ api, account, linkToken = null, onClose }: Accoun
       cancelled = true;
     };
   }, [api, step.kind]);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [onClose]);
 
   const run = async (task: () => Promise<void>) => {
     if (busy) return;
@@ -346,27 +330,14 @@ export function AccountSheet({ api, account, linkToken = null, onClose }: Accoun
   }
 
   return (
-    <div
-      data-account-sheet
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 px-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:items-center"
-      onClick={onClose}
-    >
-      <div
-        className="relative max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-2xl p-6"
-        style={SHEET_STYLE}
-        onClick={(e) => { e.stopPropagation(); }}
-      >
-        <button type="button" onClick={onClose} aria-label={t("accountClose", lang)} className="absolute right-3 top-3 p-1 opacity-80 hover:opacity-100">
-          <X className="h-5 w-5" aria-hidden />
-        </button>
-        <h2 id={titleId} className="mb-4 pr-8 text-xl font-bold" style={{ fontFamily: "var(--font-heading)" }}>{t(title, lang)}</h2>
-        {error && <p role="alert" className="mb-4 text-base font-semibold">{t(ERROR_KEY[error], lang)}</p>}
-        {notice && <p role="status" className="mb-4 text-base">{t(notice, lang)}</p>}
-        {body}
-      </div>
-    </div>
+    <AppDialog onClose={onClose} labelledBy={titleId} placement="sheet" data={{ "data-account-sheet": "" }} className="max-h-[90dvh] overflow-y-auto rounded-2xl p-6">
+      <button type="button" onClick={onClose} aria-label={t("accountClose", lang)} className="absolute right-3 top-3 p-1 opacity-80 hover:opacity-100">
+        <X className="h-5 w-5" aria-hidden />
+      </button>
+      <h2 id={titleId} className="mb-4 pr-8 text-xl font-bold" style={{ fontFamily: "var(--font-heading)" }}>{t(title, lang)}</h2>
+      {error && <p role="alert" className="mb-4 text-base font-semibold">{t(ERROR_KEY[error], lang)}</p>}
+      {notice && <p role="status" className="mb-4 text-base">{t(notice, lang)}</p>}
+      {body}
+    </AppDialog>
   );
 }

@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/css-color.ts
 - src/lib/colors.ts
 <!-- AUTO:END covers -->
 </covers>

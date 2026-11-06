@@ -115,6 +115,7 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/dev/__tests__/accounts-harness.test.ts
 - src/lib/public/__tests__/app-config.characterization.test.ts
 - src/lib/public/__tests__/app-config.test.ts
 - src/lib/public/__tests__/app-identity-parity.test.ts

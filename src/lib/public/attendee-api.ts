@@ -2,7 +2,7 @@
  * @file attendee-api.ts
  * @description The published app's attendee client for the festival app backend
  * (the festival's own Supabase project, see supabase-app/): an ANONYMOUS
- * Supabase session per browser — no account, no email — kept in localStorage,
+ * Supabase session per browser — no account needed — kept in localStorage,
  * and the calls the Notifications plugin needs: registering this browser's
  * push subscription (`register_push_subscription`, which re-claims the endpoint
  * after a reinstall and, since schema 9, records the push key it was made with) and
@@ -24,14 +24,12 @@ import { announcementKind, type AnnouncementKind } from "@shared/announcement-ki
 import { BOOKMARK_KEY_RE, BOOKMARK_SYNC_MAX } from "@shared/session-reminders";
 import { isUuid } from "@shared/uuid";
 import {
-  BACKEND_TIMEOUT_MS,
   classifyRefreshAnswer,
   createBackendCall,
   defaultFetch,
   isTokenFresh,
   loadStoredSession,
   parseTokenAnswer,
-  readBody,
   refreshTokenRequest,
   saveStoredSession,
   singleFlight,
@@ -216,6 +214,11 @@ const ANNOUNCEMENT_COLUMNS = "id,title,body,url,publish_at,kind";
 const ANNOUNCEMENT_COLUMNS_SCHEMA_9 = "id,title,body,url,publish_at";
 const projectsWithoutKind = new Set<string>();
 
+/** Test seam: forget which projects answered 42703 (as a fresh page load does). */
+export function resetProjectsWithoutKind(): void {
+  projectsWithoutKind.clear();
+}
+
 /** Characters a link may never contain (the schema-6 CHECK refuses them too). */
 // eslint-disable-next-line no-control-regex -- control characters are exactly what is refused
 const CONTROL_CHARS_RE = /[\u0000-\u001f\u007f]/;
@@ -250,18 +253,9 @@ function toPublishedAnnouncement(raw: unknown): PublishedAnnouncement | null {
  * `kind` on a schema-9 project (see ANNOUNCEMENT_COLUMNS). Throws on any failure.
  */
 async function readAnnouncements(backend: AppBackendPublic, query: string, doFetch: typeof fetch): Promise<unknown[]> {
-  const get = async (columns: string) => {
-    const timeout = timeoutSignal(BACKEND_TIMEOUT_MS);
-    try {
-      const res = await doFetch(`${backend.url}/rest/v1/announcements?select=${columns}&${query}`, {
-        headers: { apikey: backend.anonKey, Accept: "application/json" },
-        signal: timeout.signal,
-      });
-      return { status: res.status, body: await readBody(res) };
-    } finally {
-      timeout.clear();
-    }
-  };
+  // The shared transport: 15 s covering the body read, the anon key, no session.
+  const call = createBackendCall(backend, { fetch: doFetch }, () => new AttendeeApiError(0, "No connection."));
+  const get = (columns: string) => call(`/rest/v1/announcements?select=${columns}&${query}`);
   const legacy = projectsWithoutKind.has(backend.url);
   let answer = await get(legacy ? ANNOUNCEMENT_COLUMNS_SCHEMA_9 : ANNOUNCEMENT_COLUMNS);
   if (!legacy && answer.status === 400 && (answer.body as { code?: unknown } | null)?.code === "42703") {

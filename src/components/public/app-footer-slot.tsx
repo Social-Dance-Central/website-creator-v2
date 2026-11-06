@@ -2,7 +2,7 @@
  * @file app-footer-slot.tsx
  * @description An "actions" slot at the start of the compact app footer's row
  * of round social buttons (AppFooter). Plugins portal their own round button into it
- * (the Notifications plugin's bell), so the footer never needs to know who.
+ * (the Notifications plugin's bell, the Accounts plugin's account button), so the footer never needs to know who.
  *
  * - `AppFooterSlotProvider` (PageChrome) says whether this screen shows the
  *   compact footer at all (`available`: app home with the compact footer, whether

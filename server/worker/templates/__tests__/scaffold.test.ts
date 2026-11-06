@@ -164,15 +164,14 @@ describe("generatePackageJson", () => {
     const pkg = JSON.parse(generatePackageJson()) as {
       devDependencies: Record<string, string>;
     };
-    // Exact (no caret) — exported repos install lockfile-less on Railway.
+    // Exact (no caret): package.json and the lockfile stay unambiguous.
     expect(pkg.devDependencies["jsdom"]).toBe("26.1.0");
   });
 
   it("pins EVERY dependency and devDependency to an exact version (no ^/~ ranges)", () => {
-    // Exported repos install lockfile-less on Railway (`npm install`, no lockfile in
-    // the build context — see docs/publish-export-pipeline.md), so any range would
-    // float to the newest published version at each build. Every generated version
-    // string must be exact. This guards both the verbatim copies from the root
+    // Exported repos build with `npm ci` against their committed lockfile (EXPORT_DOCKERFILE,
+    // docs/publish-export-pipeline.md), so a range could only drift from package.json. Every
+    // generated version string must be exact. This guards both the verbatim copies from the root
     // package.json and the hardcoded overrides (express, @types/express, jsdom).
     const pkg = JSON.parse(generatePackageJson()) as {
       dependencies: Record<string, string>;
@@ -1720,6 +1719,12 @@ describe("generateIndexHtml — app mode (installable app)", () => {
     expect(html).toContain('fetch("/version.json", { cache: "no-store" })');
     expect(html.indexOf("__SDC_APP__")).toBeLessThan(html.indexOf("<!--ROUTE_HEAD:START-->"));
     expect(generateIndexHtml({ title: "T" }, {}, build)).not.toContain("__SDC_APP__");
+  });
+
+  it("serializes the baked build info like every other inline-script JSON (a '<' cannot close the tag)", () => {
+    const html = generateIndexHtml({ title: "T", app_mode: true }, {}, { buildId: "a</script><b>", builtAt: 1, liveScores: false });
+    expect(html).toContain('window.__SDC_APP__ = {"build":"a\\u003c/script>\\u003cb>","builtAt":1,"liveScores":false};');
+    expect(html).not.toContain("a</script>");
   });
 
   describe("update check", () => {
