@@ -50,6 +50,7 @@ Moved here verbatim from `.size-limit.cjs` on 2026-11-01. Entries are `+default 
 - Startup -15 KB, total +11 KB (2026-11-06, re-audit Wave 7 PR 7.3b, TEST-REGR-1 / DEAD-HYG-15): the app-mode-only chrome of `PageChrome` (install banner, Notifications + Accounts plugins, the editor preview's still bell and account button) moved behind one `lazyWithReload` boundary (`AppPluginChrome`), requested only when `app.enabled`. Clean local builds of origin/main e62265e5 -> this PR: editor startup 774.97 -> 752.14 KB (-22.8), total 953.51 -> 959.68 KB (+6.2). Startup cap 784 -> 769 KB (measured + ~15 KB), total cap 956 -> 967 KB (measured + ~5 KB for CI's +1.5-1.8 KB). The total rises because the moved code is now its own chunk (per-chunk gzip loses cross-module compression, plus a few more shared-code splits); nobody downloads it unless the page is an app. Exported caps in the table below were re-set in the same PR.
 - Startup -4.8 KB, total -5.4 KB (2026-11-06, remove the inert non-collab save machinery): the toolbar Save button + `BackupIndicator`, the status-bar save strip, `use-auto-backup` / `use-backup-recovery` / `BackupRecoveryDialog` / `lib/backup`, the error-boundary localStorage snapshot, `history.ts`, the fetch + `setPage` path of `use-page-crud`, the save-lifecycle store state and the `PageSelector` unsaved-changes dialog. Clean local builds of origin/main b4d20082 -> this PR: editor startup 759.48 -> 754.69 KB, total 961.41 -> 956.06 KB. Total cap 967 -> 962 KB (measured + ~6 KB for CI's +1.5-1.8 KB); the startup cap stays 769 KB (measured + ~14 KB).
 - No cap change, +0.7 KB startup / +0.8 KB total (2026-11-06, wave 9.6 leftovers): five more site-chrome strings × 8 languages in ui-strings (gallery alt fallback, form "Accepted" hint, three video placeholders), the organizer input-check reasons + es/en strings, the sign-in handoff drop and the account re-check with Accounts off. Clean local builds, origin/main 9718111f -> this PR: startup 760.33 -> 761.04 KB, total 959.41 -> 960.24 KB (caps 769 / 962). Exported sites (same PR, caps unchanged): plain 248.76 -> 249.32 / 373.37 -> 373.93 KB, app-mode 265.95 -> 266.55 / 436.26 -> 436.84 KB (startup / total; caps 251 / 375, 268 / 438). Total headroom left: editor ~1.8 KB, app-mode export ~1.2 KB before CI's +0.5-1.8 KB.
+- Total +5 KB (2026-11-06, headroom reset after #702 / #703 / #705): the share image's full-width layout + "Powered by" credit, the wave 9.6 strings and the share dialog's account-name prefill left the total 1.06 KB under its cap on a clean local build, less than CI's usual +1.5-1.8 KB. Clean local build of origin/main f59f81b4: startup 761.65 KB (cap 769, unchanged), total 960.94 KB. Total cap 962 -> 967 KB (measured + ~6 KB).
 
 ## Exported site budget (`npm run size:export`)
 
@@ -79,3 +80,10 @@ Raised on 2026-11-06 for the compact footer's folded contact & social links butt
 | --- | --- | --- |
 | plain (blog) | 249 -> 251 | 370 -> 375 |
 | app-mode | 266 -> 268 | 432 -> 438 |
+
+Raised on 2026-11-06 because both sites sat within CI's usual +0.5-1.8 KB of their caps after the share image rework (#702), the wave 9.6 leftovers (#703) and the share dialog's account-name prefill (#705). The largest app-mode chunk outside the entry is `jsQR` (46.24 KB gzipped), the organizer scanner's fallback decoder for phones without `BarcodeDetector`: it is a lazy chunk that attendees never request, but it counts in the total. Clean local builds of origin/main f59f81b4: plain 249.24 / 374.29 KB, app-mode 266.54 / 437.02 KB (startup / total). Caps re-set to measured + ~5 KB rounded up:
+
+| Site | Startup cap | Total cap |
+| --- | --- | --- |
+| plain (blog) | 251 -> 255 | 375 -> 380 |
+| app-mode | 268 -> 272 | 438 -> 443 |
