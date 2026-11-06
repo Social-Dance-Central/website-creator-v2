@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import { applicationServerKey, attendeeSessionKey, createAttendeeApi, fetchPublishedAnnouncement, isAllowedPushEndpoint, listPublishedAnnouncements } from "../attendee-api";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { applicationServerKey, attendeeSessionKey, createAttendeeApi, fetchPublishedAnnouncement, isAllowedPushEndpoint, listPublishedAnnouncements, resetProjectsWithoutKind } from "../attendee-api";
 
 const backend = { url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "sb_publishable_anon" };
 const href = (input: string | URL | Request): string => (typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url);
@@ -141,6 +141,11 @@ describe("fetchPublishedAnnouncement", () => {
 });
 
 describe("listPublishedAnnouncements (the inbox)", () => {
+  // The "this project has no `kind` column" memo is module state: every test starts without it.
+  beforeEach(() => {
+    resetProjectsWithoutKind();
+  });
+
   const rows = [
     { id: "a2", title: "Room 3 closed", body: "Leak", url: "https://tickets.example/x", publish_at: "2026-11-05T10:05:00Z", kind: "urgent" },
     { id: "a1", title: "Doors open", body: null, url: "/schedule?day=fri", publish_at: "2026-11-05T09:00:00Z", kind: "info" },
@@ -190,6 +195,28 @@ describe("listPublishedAnnouncements (the inbox)", () => {
       "/rest/v1/announcements?select=id,title,body,url,publish_at&order=publish_at.desc,id.desc&limit=50",
       "/rest/v1/announcements?select=id,title,body,url,publish_at&order=publish_at.desc,id.desc&limit=50",
     ]);
+  });
+
+  it("forgets a project's missing column when reset, as a fresh page load does (the project may have been upgraded)", async () => {
+    const urls: string[] = [];
+    let upgraded = false;
+    const fetchFn = vi.fn(async (input: string | URL | Request) => {
+      const url = href(input);
+      urls.push(url.includes(",kind") ? "typed" : "untyped");
+      return url.includes(",kind") && !upgraded ? json({ code: "42703" }, 400) : json([]);
+    }) as unknown as typeof fetch;
+    await listPublishedAnnouncements(backend, { fetch: fetchFn });
+    await listPublishedAnnouncements(backend, { fetch: fetchFn });
+    expect(urls).toEqual(["typed", "untyped", "untyped"]);
+    upgraded = true;
+    resetProjectsWithoutKind();
+    await listPublishedAnnouncements(backend, { fetch: fetchFn });
+    expect(urls.at(-1)).toBe("typed");
+  });
+
+  it("answers an unreachable project with the client's own error (status 0), like every other call", async () => {
+    await expect(listPublishedAnnouncements(backend, { fetch: vi.fn(async () => { throw new TypeError("offline"); }) as unknown as typeof fetch }))
+      .rejects.toMatchObject({ name: "AttendeeApiError", status: 0 });
   });
 
   it("throws on any other failure (the inbox backs off), never on a 400 that is not the missing column", async () => {

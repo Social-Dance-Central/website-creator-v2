@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings.ts",
   "purpose": "Provide t() / tf() for translating baked-in UI-chrome strings keyed by UiStringKey and ISO 639-1 language code (English fallback); tf() fills {placeholders}. Base keys live here (pricing, cookies, blog, install, notifications); the festival-app keys live in ui-strings-app.ts and are merged in.",
   "confidence": "verified",
-  "reviewed_hash": "ebdb7f9fc952",
+  "reviewed_hash": "b4711449ff36",
   "symbols": {
     "t": {
       "purpose": "Translate a UiStringKey to the given lang with fallback to English.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings.ts" language="ts" blast_radius="high" current_hash="ebdb7f9fc952" review_status="verified">
+<file_context path="src/lib/public/ui-strings.ts" language="ts" blast_radius="high" current_hash="b4711449ff36" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,7 +40,10 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/localized.ts::fillPlaceholders (calls, medium)
+- -> server/shared/localized.ts::pickLocalized (calls, medium)
 - -> server/shared/announcement-kinds.ts (imports, medium)
+- -> server/shared/localized.ts (imports, medium)
 - -> src/lib/public/ui-strings-account.ts (imports, medium)
 - -> src/lib/public/ui-strings-app.ts (imports, medium)
 <!-- AUTO:END depends_on -->

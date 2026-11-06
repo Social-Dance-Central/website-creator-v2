@@ -28,6 +28,7 @@
  * Dependency-free and browser-safe: on the `@shared/*` allow-list and collected
  * into exported sites (`EXPORT_MANIFEST.sharedRegistryFiles`).
  */
+import { pickLocalized, type LocalizedTable } from "./localized.js";
 
 /** Reminders go out this many minutes before a bookmarked session starts. */
 export const REMINDER_LEAD_MINUTES = 10;
@@ -49,7 +50,7 @@ export function scheduleItemId(item: { readonly id?: unknown }, prefix: string, 
 }
 
 /** The stock "all rooms" label, per language (the Notifications / festival-app languages; others fall back to English). */
-export const DEFAULT_ALL_ROOMS_LABELS: Readonly<Record<string, string>> = {
+export const DEFAULT_ALL_ROOMS_LABELS: LocalizedTable = {
   en: "Main Room",
   es: "Sala principal",
   ca: "Sala principal",
@@ -62,9 +63,7 @@ export const DEFAULT_ALL_ROOMS_LABELS: Readonly<Record<string, string>> = {
 
 /** The stock all-rooms label for `lang`: exact, then base subtag ("pt-BR" → "pt"), then English — like ui-strings' `t()`. */
 export function defaultAllRoomsLabel(lang: string | undefined): string {
-  const labels = DEFAULT_ALL_ROOMS_LABELS;
-  if (!lang) return labels.en ?? "";
-  return labels[lang] ?? labels[lang.split("-")[0] ?? ""] ?? labels.en ?? "";
+  return pickLocalized(DEFAULT_ALL_ROOMS_LABELS, lang);
 }
 
 /**

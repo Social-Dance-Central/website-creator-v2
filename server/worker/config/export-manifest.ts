@@ -80,11 +80,12 @@ export const EXPORT_MANIFEST = {
   // validator the published app's client checks with (organizer-api.ts, app-config.ts).
   // announcement-kinds: the announcement types the inbox shows; reminder-plan: the
   // reminder plan the app rebuilds for its in-app reminder fallback (imports
-  // session-reminders, app-plugins and app-identity relatively).
+  // session-reminders, app-plugins and app-identity relatively); localized: the one
+  // language-table lookup + placeholder fill (ui-strings, manage-strings, the kinds, the reminder line).
   sharedRegistryFiles: [
     "color-tokens.ts", "image-variants.ts", "session-reminders.ts",
     "app-plugins.ts", "app-identity.ts", "css-color.ts", "plain-text.ts", "app-backend.ts", "html-escape.ts", "uuid.ts",
-    "announcement-kinds.ts", "reminder-plan.ts",
+    "announcement-kinds.ts", "reminder-plan.ts", "localized.ts",
   ] as readonly string[],
   /**
    * Empty today: the two swapped hooks (useFormSubmit, use-mobile) and the whole

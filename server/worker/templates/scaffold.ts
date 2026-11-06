@@ -32,7 +32,7 @@ export interface AppBackendServerConfig {
   tables: readonly string[];
 }
 
-/** The look of the server-rendered wristband profile page (`/<wristband id>`), see server/wristband-profile.mjs. */
+/** The look of the server-rendered wristband profile page (`/<wristband id>`), see server/worker/templates/server/wristband-profile.mjs. */
 export interface ProfilePageConfig {
   siteName: string;
   lang: string;
@@ -1274,7 +1274,7 @@ export function generateIndexHtml(
         window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
       }${installBannerOn ? `
       window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__sdcInstallPrompt = e; });` : ""}${appBuild ? `
-      window.__SDC_APP__ = ${JSON.stringify({ build: appBuild.buildId, builtAt: appBuild.builtAt, liveScores: appBuild.liveScores })};
+      window.__SDC_APP__ = ${serializeJsonLd({ build: appBuild.buildId, builtAt: appBuild.builtAt, liveScores: appBuild.liveScores })};
       ${APP_UPDATE_CHECK_JS}` : ""}
     </script>`
     : "";

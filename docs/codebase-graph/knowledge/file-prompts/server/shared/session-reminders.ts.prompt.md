@@ -6,7 +6,7 @@
   "path": "server/shared/session-reminders.ts",
   "purpose": "Shares bookmark-reminder rules: 10-minute lead, 06:00 rollover, bookmark keys and Intl-only IANA time-zone math (DST gap → forward, overlap → earlier).",
   "confidence": "docstring",
-  "reviewed_hash": "0fc1c49fbc8c",
+  "reviewed_hash": "6f9c57f4818d",
   "symbols": {
     "formatterFor": {
       "purpose": "Cached en-US Intl.DateTimeFormat (h23, Y-M-D h:m:s) for one time zone; throws RangeError for an unknown zone.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/session-reminders.ts" language="ts" blast_radius="high" current_hash="0fc1c49fbc8c" review_status="verified">
+<file_context path="server/shared/session-reminders.ts" language="ts" blast_radius="high" current_hash="6f9c57f4818d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,7 +62,8 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/localized.ts::pickLocalized (calls, medium)
+- -> server/shared/localized.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -113,6 +114,7 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/shared/__tests__/localized.test.ts
 - server/shared/__tests__/session-reminders.test.ts
 - src/lib/public/__tests__/in-app-reminders.test.ts
 - src/lib/public/__tests__/reminder-plan.parity.test.ts

@@ -48,13 +48,12 @@ beforeEach(() => {
   bareDir = join(scratch, "remote.git");
   bareUrl = `file://${bareDir}`;
   mkdirSync(bareDir, { recursive: true });
-  git(["init", "--bare", bareDir], scratch);
+  git(["init", "--bare", "-b", "main", bareDir], scratch);
 
   // Seed an initial commit on `main` so the branch exists to clone.
   const seed = join(scratch, "seed");
   mkdirSync(seed, { recursive: true });
-  git(["init", seed], scratch);
-  git(["checkout", "-b", "main"], seed);
+  git(["init", "-b", "main", seed], scratch);
   writeFileSync(join(seed, "README.md"), "seed\n");
   git(["add", "-A"], seed);
   git(["commit", "-m", "seed"], seed);

@@ -4,7 +4,7 @@
  * the Social Dance Central logo badge (honours `show_footer_branding`) on
  * the left and round buttons on the right: first the actions slot
  * (app-footer-slot), where plugins add a button with the same round look (the
- * Notifications plugin's bell), then the social links.
+ * Notifications plugin's bell, and the Accounts plugin's account button), then the social links.
  * Rendered on the app home screen instead of the full FooterSection; app
  * sub-pages show no footer.
  * Reads the theme CSS variables set by PageChrome. Export-safe.

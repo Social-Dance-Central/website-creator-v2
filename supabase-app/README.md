@@ -3,7 +3,7 @@
 Each festival app (a site in **app mode**) can have its own **app backend**: a separate
 Supabase project that belongs to that festival. It stores attendee data:
 
-- anonymous attendee identities (Supabase anonymous sign-ins; no account, no email)
+- anonymous attendee identities (Supabase anonymous sign-ins; an attendee needs no account and gives no email)
 - optional **attendee accounts** (Accounts plugin, schemas 11–12): an attendee signs in with their email (a code or a link) so their notifications and bookmarks follow them to every device
 - push subscriptions (standard VAPID Web Push)
 - synced bookmarks ("my schedule"), and the reminders already sent for them

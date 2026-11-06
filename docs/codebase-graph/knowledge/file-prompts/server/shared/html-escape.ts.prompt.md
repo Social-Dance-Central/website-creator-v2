@@ -24,7 +24,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] escapeHtml (exported) — Escape `& < > " '` so a value can sit in HTML text or in a quoted attribute. [docstring]
-- [fn] serializeJsonLd (exported) — Serialize a value as JSON that can sit inside an inline `<script>` (JSON-LD, the dynamic-url base): every `<` becomes `<`, so no `</script>` or `<!--` in the data can close or confuse the tag, while `JSON.parse` still… [docstring]
+- [fn] serializeJsonLd (exported) — Serialize a value as JSON that can sit inside an inline `<script>` (JSON-LD, the dynamic-url base, the app's build info): every `<` becomes the six characters `\u003c`, so no `</script>` or `<!--` in the data can clos… [docstring]
 <!-- AUTO:END owns -->
 </owns>
 

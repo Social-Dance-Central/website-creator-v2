@@ -6,7 +6,7 @@
   "path": "src/lib/colors.ts",
   "purpose": "Convert colors between hex and the `H S% L%` HSL-triple token format used by theme CSS vars and color pickers.",
   "confidence": "verified",
-  "reviewed_hash": "9d4056939d0e",
+  "reviewed_hash": "3f0eecb554e9",
   "symbols": {
     "hexToHSLValues": {
       "purpose": "Convert #rrggbb to the space-separated `H S% L%` triple used by theme CSS vars.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/colors.ts" language="ts" blast_radius="high" current_hash="9d4056939d0e" review_status="verified">
+<file_context path="src/lib/colors.ts" language="ts" blast_radius="high" current_hash="3f0eecb554e9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,7 +52,6 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isSafeCssFunction — True when `v` is a safe `rgb()/rgba()/hsl()/hsla()` call: starts with one of those keywords, contains exactly one `(` and one `)` (rules out nested calls like `url(...)`), ends with `)`, and the interior is digits/sep… [docstring]
 - [fn] toCSS (exported) — Render a stored color (hex string or HSL triple) as a usable CSS color value, defaulting to transparent. [verified]
 - [fn] hslToHex (exported) — Convert an `H S% L%` triple to a lowercase #rrggbb hex string. [verified]
 - [fn] hexToHSLValues (exported) — Convert #rrggbb to the space-separated `H S% L%` triple used by theme CSS vars. [verified]
@@ -66,6 +65,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/css-color.ts::toCssColor (calls, medium)
 - -> server/shared/css-color.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

@@ -164,6 +164,7 @@
 - src/components/public/__tests__/BottomCTA.test.tsx
 - src/components/public/__tests__/CardGridRow.test.tsx
 - src/components/public/__tests__/FooterSection.test.tsx
+- src/components/public/__tests__/PageChrome.app-plugins.test.tsx
 - src/components/public/__tests__/PublicLanding.app-mode.test.tsx
 - src/components/public/__tests__/PublicLanding.coverage.test.tsx
 - src/components/public/__tests__/PublicLanding.extra.test.tsx

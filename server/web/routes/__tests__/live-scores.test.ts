@@ -36,9 +36,9 @@ import request from "supertest";
 import { liveScoresRoutes } from "../live-scores.js";
 import { resetSupabaseClients } from "../../services/supabase.js";
 
+/** No app-level parser: the route mounts its own `jsonBody(LIVE_SCORES_BODY_LIMIT)`, as createApp() does. */
 function makeApp() {
   const app = express();
-  app.use(express.json({ limit: "10mb" }));
   app.use("/api/v1", liveScoresRoutes);
   return app;
 }
@@ -119,19 +119,27 @@ describe("POST /live-scores", () => {
       expect(putSpy).not.toHaveBeenCalled();
     });
 
-    it("rejects a ~8 MB map of invalid values quickly with a small error body", async () => {
+    it("answers 413 to a ~8 MB body at the route's own 128 KB ceiling, before anything is parsed or validated", async () => {
       canEdit(true);
       const points: Record<string, string> = {};
       for (let i = 0; i < 600_000; i++) points[`k${String(i)}`] = "x";
-      const started = Date.now();
       const res = await post(points);
-      const elapsed = Date.now() - started;
-      expect(res.status).toBe(400);
-      // Before the fix: ~600k issues and a ~30 MB error response.
-      expect(res.text.length).toBeLessThan(1000);
-      expect(elapsed).toBeLessThan(5000);
+      expect(res.status).toBe(413);
+      expect(res.text.length).toBeLessThan(2000);
       expect(putSpy).not.toHaveBeenCalled();
     }, 30_000);
+
+    it("keeps the error small for the biggest body the ceiling lets through, full of invalid values", async () => {
+      canEdit(true);
+      // ~120 KB of `"kN":"x"` entries: under 128 KB, so it is parsed, and every value is invalid.
+      const points: Record<string, string> = {};
+      for (let i = 0; i < 9_000; i++) points[`k${String(i)}`] = "x";
+      const res = await post(points);
+      expect(res.status).toBe(400);
+      // Before the fix: one issue per entry and a multi-MB error response.
+      expect(res.text.length).toBeLessThan(1000);
+      expect(putSpy).not.toHaveBeenCalled();
+    });
 
     it("keeps the error bounded for an in-range map of invalid entries", async () => {
       canEdit(true);

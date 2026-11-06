@@ -6,7 +6,7 @@
  * `urgent`. One list for every half:
  *
  * - the festival project's CHECK (`supabase-app/migrations/0010_announcement_kinds.sql`,
- *   kept equal by `src/lib/public/__tests__/announcement-kinds.sql-parity.test.ts`);
+ *   kept equal by `src/lib/public/__tests__/announcement-kinds.parity.test.ts`);
  * - the editor's composer type picker and history (Notifications tab);
  * - the published app's inbox, popup and unread banner (the labels below are the
  *   public ui-strings `notifyKind*`, so the app reads like the push);
@@ -22,6 +22,7 @@
  * ever breaks on it. Dependency-free and browser-safe: on the `@shared/*` allow-list
  * and collected into exported sites (`EXPORT_MANIFEST.sharedRegistryFiles`).
  */
+import { pickLocalized } from "./localized.js";
 
 /** Every announcement type, in the order the composer offers them. */
 export const ANNOUNCEMENT_KINDS = ["info", "schedule", "urgent"] as const;
@@ -58,9 +59,7 @@ export const ANNOUNCEMENT_KIND_LABELS: Readonly<Record<AnnouncementKind, { reado
 
 /** The type's name for `lang`: exact, then base subtag ("pt-BR" → "pt"), then English — like ui-strings' `t()`. */
 export function announcementKindLabel(kind: AnnouncementKind, lang: string | undefined): string {
-  const table = ANNOUNCEMENT_KIND_LABELS[kind];
-  if (!lang) return table.en;
-  return table[lang] ?? table[lang.split("-")[0] ?? ""] ?? table.en;
+  return pickLocalized(ANNOUNCEMENT_KIND_LABELS[kind], lang);
 }
 
 /**

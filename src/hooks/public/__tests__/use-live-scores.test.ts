@@ -76,12 +76,19 @@ describe("useLiveTeams", () => {
   });
 
   it("ignores scores older than the build, so a later full publish wins", async () => {
-    setRuntime({ build: "b", builtAt: BUILT_AT, liveScores: true });
-    fetchMock.mockResolvedValue({ status: 200, json: () => Promise.resolve(scores("2026-10-28T09:00:00Z", { red: 30 })) });
-    const { result } = renderHook(() => useLiveTeams(TEAMS));
-    await waitFor(() => { expect(fetchMock).toHaveBeenCalled(); });
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(result.current).toBe(TEAMS);
+    vi.useFakeTimers();
+    try {
+      setRuntime({ build: "b", builtAt: BUILT_AT, liveScores: true });
+      fetchMock.mockResolvedValue({ status: 200, json: () => Promise.resolve(scores("2026-10-28T09:00:00Z", { red: 30 })) });
+      const { result } = renderHook(() => useLiveTeams(TEAMS));
+      // Everything the poll could do has run (the answer is read and judged), then nothing changed.
+      await act(async () => { await vi.advanceTimersByTimeAsync(1_000); });
+      expect(fetchMock).toHaveBeenCalled();
+      expect(result.current).toBe(TEAMS);
+      expect(localStorage.getItem(LIVE_SCORES_STORAGE_KEY)).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("shows the last stored scores when the network is unavailable", async () => {

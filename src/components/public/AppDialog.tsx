@@ -21,15 +21,18 @@ const DIALOG_Z = "z-[60]";
 /** The dialogs mounted now, oldest first: only the last is open (two modals never stack). */
 let stack: string[] = [];
 const listeners = new Set<() => void>();
+/** Tell every mounted AppDialog that the stack changed. */
 const emit = () => {
   for (const l of listeners) l();
 };
+/** useSyncExternalStore subscription to the dialog stack. */
 const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => {
     listeners.delete(l);
   };
 };
+/** useSyncExternalStore snapshot of the dialog stack (a new array on every change). */
 const snapshot = () => stack;
 
 export interface AppDialogProps {
@@ -50,6 +53,7 @@ export interface AppDialogProps {
   children: ReactNode;
 }
 
+/** The festival app's modal dialog (see the file header); mount it only while it should be shown. */
 export function AppDialog({ onClose, label, labelledBy, placement = "centre", className = "", style, data, children }: AppDialogProps) {
   const id = useId();
   const sentinel = useRef<HTMLSpanElement>(null);

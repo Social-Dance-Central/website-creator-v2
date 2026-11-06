@@ -30,9 +30,11 @@ file for the authoritative detail.
   Triggered by Publish; see `docs/publish-export-pipeline.md`.
 - **Export-safe** — see Public / export-safe.
 - **Festival app backend** — a festival's own Supabase project (not the editor's) holding attendee
-  data: anonymous identities, push subscriptions, bookmarks, announcements, attendees and wristband
-  codes, organizers. Its schema lives in `supabase-app/` and an SDC admin runs it by hand; the editor
-  stores only the public half of the connection on the page. See `supabase-app/README.md`.
+  data: anonymous identities and, with the Accounts plugin, optional email-code accounts; push
+  subscriptions, bookmarks, announcements (typed `info` / `schedule` / `urgent`) and their delivery
+  logs, live team scores, attendees and wristband codes, organizers. Its schema lives in
+  `supabase-app/` and an SDC admin runs it by hand; the editor stores only the public half of the
+  connection on the page. See `supabase-app/README.md`.
 - **File-collector** — `server/worker/services/file-collector.ts`, the convention-based collector
   that recursively copies public components/hooks/lib code into an export, guided by
   `server/worker/config/export-manifest.ts` for exceptions.
@@ -44,10 +46,15 @@ file for the authoritative detail.
   `.claude/skills/codebase-knowledge-graph/SKILL.md`.
 - **Layout matrix** — `src/lib/section-layout-matrix.ts`, the single source of truth for which
   `SectionLayout` values are valid for each `SectionType`; drives the editor's layout dropdown.
-- **Live scores** — Teams & scores "Publish scores" (`POST /api/v1/live-scores`, `server/web/routes/live-scores.ts`)
-  writes the team points to `pages/{pageId}/live/scores.json` on R2; the exported `server.js` serves it at
-  `/api/live-scores` and an installed app prefers it over the points baked into its bundle when it is newer
-  than the build, so scores update without a republish.
+- **Live scores** — Teams & scores "Publish scores" updates the team points without a republish, by one of
+  two paths fixed by the app's build. With a valid festival app backend (`APP_BACKEND.liveScores`, baked
+  at export) the editor writes `live_scores` + `live_scores_meta` straight to the festival project with
+  the organizer's session, and the exported `server.js` reads them with the public anon key. Otherwise
+  (no backend, or an app published before it was connected) `POST /api/v1/live-scores`
+  (`server/web/routes/live-scores.ts`) writes `pages/{pageId}/live/scores.json` on R2 and `server.js`
+  reads that copy from the media CDN; with a backend, "Publish scores" writes the CDN copy too while the
+  editor has media storage. Either way `server.js` serves `/api/live-scores`, and an installed app
+  prefers it over the points baked into its bundle when it is newer than the build.
 - **Magic link** — the editor's only auth method (Supabase email OTP link, no passwords); see
   `docs/LOCAL_DEVELOPMENT.md` for the local Mailpit-based sign-in flow.
 - **ObjectRow** — the list-row primitive (`src/components/editor/shared/ObjectRow.tsx`) used for
@@ -69,7 +76,7 @@ file for the authoritative detail.
 - **pg-boss job** — a queued unit of async work (e.g. `generate-export`, `push-to-github`) processed
   by the worker via the `pgboss.*` Postgres tables; see `docs/publish-export-pipeline.md`.
 - **Plugin (app plugin)** — an admin-toggled feature of an app-mode site (`teams`, `my_schedule`,
-  `notifications`, `wristbands`), declared once in `PLUGIN_DEFS` (`server/shared/app-plugins.ts`).
+  `notifications`, `wristbands`, `accounts`), declared once in `PLUGIN_DEFS` (`server/shared/app-plugins.ts`).
   Gates read `resolveAppPlugins`: `switch` (the stored flag), `enabled` (switch + app mode) and
   `ready` (enabled + backend/push key present). See AGENTS.md "Add an app plugin".
 - **Poster / Instagram export** — Schedule tab → Instagram export: renders the schedule as one PNG per day

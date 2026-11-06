@@ -97,6 +97,16 @@ describe("editor body parsing is per route, after limiter and auth", () => {
     expect(res.status).toBe(204);
   });
 
+  it("caps live scores at 128 KB and the media key lists at 256 KB (the per-route ceilings)", async () => {
+    const scores = (bytes: number) => ({ pageId: "x", points: { red: 1 }, pad: "a".repeat(bytes) });
+    expect((await request(app).post("/api/v1/live-scores").set(BYPASS).set(BEARER).set(JSON_TYPE).send(scores(100 * 1024))).status).toBe(204);
+    expect((await request(app).post("/api/v1/live-scores").set(BYPASS).set(BEARER).set(JSON_TYPE).send(scores(129 * 1024))).status).toBe(413);
+    expect((await request(app).post("/api/v1/delete-media").set(BYPASS).set(BEARER).set(JSON_TYPE).send(big(200 * 1024))).status).toBe(204);
+    expect((await request(app).post("/api/v1/delete-media").set(BYPASS).set(BEARER).set(JSON_TYPE).send(big(257 * 1024))).status).toBe(413);
+    // The ordinary 64 KB ceiling does not apply to either.
+    expect((await request(app).post("/api/v1/exports").set(BYPASS).set(BEARER).set(JSON_TYPE).send(big(100 * 1024))).status).toBe(413);
+  });
+
   it("caps the public form submission at the exported server's ceiling", async () => {
     const res = await request(app).post("/api/v1/submit-form").set(BYPASS).set(JSON_TYPE).send(big(70 * 1024));
     expect(res.status).toBe(413);
