@@ -287,7 +287,8 @@ export const scheduleContentSchema = z.object({
   show_legend: z.boolean().optional(),
   /** Level + category filter dropdowns above the grid (default on; each shows only when it has options). */
   show_filters: z.boolean().optional(),
-  /** "My schedule" bookmarks, stored on the visitor's device (default on). */
+  /** "My schedule" bookmarks (default on): stored on the visitor's device, and synced to the
+   *  festival project's `bookmarks` table when Notifications reminders or Accounts are on. */
   enable_bookmarks: z.boolean().optional(),
   /** Legacy team glow switch, ignored: team halos and the pulsing emblem always show. */
   team_glow: z.boolean().optional(),

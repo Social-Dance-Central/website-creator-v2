@@ -14,7 +14,7 @@ matrix, the coverage merge, and lint are spent post-merge, not on every PR push.
 still gated by the lightweight `checks` job, plus the independent `audit` and `database-security`
 jobs. In order, `checks` runs: typecheck, `graph:check`, the `supabase-app/setup.sql` freshness check
 (`scripts/build-app-setup-sql.mjs --check`), the **drift guards** (a fixed list of pure source-reading
-parity tests in one `vitest run`, about 1 s: export allow-list vs `EXPORT_MANIFEST`, SQL parity of
+parity tests in one `vitest run`, about 3 s: export allow-list vs `EXPORT_MANIFEST`, SQL parity of
 section types, admin-only fields, wristband ids and routes, route tables, escapers, app identity and
 plugins, plus the export import-resolution guard), `npm run i18n:check` (editor catalogs extracted and
 complete), then the build + size-limit of the editor bundle and of the exported customer site (`npm run size:export`, about 10 s). The `lint` job (lint + knip + knip:prod) is
@@ -39,7 +39,7 @@ Rules for agents:
 - If a task genuinely appears to require PR-time testing, surface it to the owner for sign-off
   rather than silently reverting this policy.
 - Third-party actions in `ci.yml` are pinned by commit SHA with the version in a trailing comment
-  (`uses: actions/checkout@<sha> # v4.4.0`); `.github/dependabot.yml` (actions only) opens the bump
+  (`uses: actions/checkout@<sha> # v7.0.1`); `.github/dependabot.yml` (actions only) opens the bump
   PRs. Pin a new action the same way, never by a movable tag.
 
 ## Running the app locally
@@ -250,9 +250,10 @@ rg -l 'save_full_page' supabase/migrations | sort | tail -1
 
 **Collaboration (Y.docs) is the sole write path; the server-side collab projection writes the
 normalized rows via the service-role `save_full_page_service` with explicit deletion tombstones.**
-The legacy authenticated writer (`save_full_page_v2`) has been removed — the editor client no
-longer writes directly (its `savePage` is a no-op). The Y.Doc-backed store is the only editor store
-(`VITE_YJS_EDITOR` and the Immer store are gone), so a local editor saves only while `npm run dev:collab:local` runs. Edit authorization now lives entirely at the
+The legacy authenticated writer (`save_full_page_v2`) has been removed — the editor client never
+writes page rows; it edits the page's Y.Doc through the collaboration provider. The Y.Doc-backed
+store (`src/store/editor-store.yjs.ts`) is the only editor store, so a local editor saves only while
+`npm run dev:collab:local` runs. Edit authorization now lives entirely at the
 collab connection boundary (`onAuthenticate` → `user_can_edit_page`). Missing sections/translations
 are preserved and cross-page section IDs abort the transaction; the Y.Doc is authoritative
 (last-projection-wins, no expected-revision lock). The legacy `save_full_page` returns a
@@ -378,10 +379,17 @@ published app (server.js, sw.js, the reminder plan, the client) gates on `ready`
    reads `ready`); the export in `server/worker/services/webapp-generator.ts` through its single
    `resolveAppPlugins` call. A section type the plugin owns declares `plugin: "<id>"` in
    `src/constants/section-types.ts`.
-5. **Admin-only SQL trigger** — the `protect_page_settings_admin_fields` key list cannot be derived:
+5. **Published-app UI** — chrome the plugin draws around the page (buttons, banners, sheets) goes
+   in `src/components/public/AppPluginChrome.tsx`, the one lazy boundary `PageChrome` loads only in
+   app mode, so plain websites and the editor's startup bundle never download it. Read the
+   settings with `useAppConfig(page)` (`AppConfigContext.tsx`: built once per page by `PageChrome`)
+   instead of calling `resolveAppConfig` per render. Stack floating UI on the `APP_Z` layers in
+   `src/components/public/app-layers.ts` (never a literal `z-*`), and build a modal on
+   `AppDialog.tsx` (focus trap, inert page, two app dialogs never stack).
+6. **Admin-only SQL trigger** — the `protect_page_settings_admin_fields` key list cannot be derived:
    add a migration re-declaring the trigger function with the new `app_<id>` key, or
    `server/collab/__tests__/admin-only-fields-sql-parity.test.ts` fails.
-6. **Tests** — extend the characterization matrices
+7. **Tests** — extend the characterization matrices
    (`server/worker/services/__tests__/app-plugins-export.characterization.test.ts`,
    `src/lib/public/__tests__/app-config.characterization.test.ts`) with the new plugin and
    re-record them once (`-u`), reviewing that only the new plugin's combinations changed.
@@ -391,12 +399,14 @@ published app (server.js, sw.js, the reminder plan, the client) gates on `ready`
 Some facts must be written twice because the two copies cannot import each other (SQL and TypeScript,
 or the editor and the exported `server.js`). Each has a parity test that reads the real files, so a
 one-sided edit fails the tests instead of failing in production. Change both halves in the same PR.
+A new mirror gets a row here and a test named `*.parity.test.ts` on the PR `Drift guards` list
+(`scripts/__tests__/ci-drift-list.test.ts` fails otherwise).
 
 | Contract | Copies | Parity test |
 |---|---|---|
 | Section type / layout / background enums | zod (`src/schemas/section.ts`) and `server/shared/section-enums.ts` and the SQL enums in `supabase/migrations/` | `section-enum-shared-parity.test.ts`, `section-type-sql-parity.test.ts` (`src/schemas/__tests__/`) |
 | App plugin admin-only fields | plugin registry (`server/shared/app-plugins.ts`) and the `protect_page_settings_admin_fields` SQL trigger key list | `server/collab/__tests__/admin-only-fields-sql-parity.test.ts` |
-| Wristband id alphabet and check character | `src/lib/public/wristband-id.ts`, the SQL `CHECK` constraints in `supabase-app/`, and `server/worker/templates/server/wristband-profile.mjs` | `src/lib/public/__tests__/wristband-id.sql-parity.test.ts` |
+| Wristband id alphabet and check character | `src/lib/public/wristband-id.ts`, the SQL `CHECK` constraints in `supabase-app/`, and `server/worker/templates/server/wristband-profile.mjs` | `src/lib/public/__tests__/wristband-id.sql-parity.test.ts` (also evaluates the server.js `normalizeWristbandId`) |
 | `setup.sql` | `supabase-app/migrations/*.sql` and the generated `supabase-app/setup.sql` | CI `node scripts/build-app-setup-sql.mjs --check`, `scripts/__tests__/app-setup-sql.test.ts` |
 | Exported `server.js` | typed template modules in `server/worker/templates/server/*.mjs`, joined by `assembleServerTemplate()` | `server-js-snapshot.test.ts`, `express-server.runtime.test.ts` |
 | Schedule reading rules: positional item ids, where a session happens, the stock all-rooms label | One implementation in `server/shared/session-reminders.ts` (`scheduleItemId`, `sessionPlaceOf`, `DEFAULT_ALL_ROOMS_LABELS`) used by the app model (`src/lib/public/schedule.ts`, `ui-strings-app.ts`) and the reminder plan (`server/shared/reminder-plan.ts`, baked by the export and rebuilt by the app's in-app reminder fallback). Reminder keys must equal the bookmark keys the app stores | `src/lib/public/__tests__/reminder-plan.parity.test.ts` (both sides over the festival fixture, every language) |
@@ -410,7 +420,20 @@ one-sided edit fails the tests instead of failing in production. Change both hal
 | Service worker <-> page messages (`PUSH_RECEIVED`, `NOTIFICATION_CLICK`, `PUSH_SUBSCRIPTION_CHANGED`) and the worker's `keyBytes()` | `server/shared/sw-messages.ts` (the worker template in `server/worker/services/pwa-assets.ts` interpolates it; `NotificationPopup` and `use-push-notifications` compare with it); `keyBytes()` in the template mirrors `applicationServerKey()` / `isVapidPublicKey()` | `src/lib/public/__tests__/sw-messages.parity.test.ts` (evaluates the generated worker) |
 | Install-banner rule and icon | `installBannerOn` in `server/worker/templates/scaffold.ts` and `resolveAppConfig().installBanner`; the banner's default `iconUrl` and `PWA_ICON_PATHS.icon192` | `src/lib/public/__tests__/install-banner.parity.test.ts` |
 | `clone_page` strip list (admin-only app backend keys) | `settings - ARRAY[...]` in the latest `clone_page` migration and `ADMIN_ONLY_PAGE_FIELDS` (`server/collab/admin-only-fields.ts`) | `server/collab/__tests__/clone-page-strip-sql-parity.test.ts` |
-| The PR drift-guard list | `Drift guards` step in `.github/workflows/ci.yml` and every `*parity*` test file | `scripts/__tests__/ci-drift-list.test.ts` (a new parity test must be added to the step) |
+| Page slug rule (`PAGE_SLUG_PATTERN`, reserved slugs, depth cap) | `src/lib/slug.ts`, the `validate_page_navigation()` trigger in the newest defining `supabase/migrations/` file, and `PAGE_SLUG_RE` in `server/shared/reminder-plan.ts` (decides whether a reminder deep-links to a page) | `src/lib/__tests__/page-route-sql-parity.test.ts` |
+| Bookmark key and per-attendee cap (`BOOKMARK_KEY_RE`, `BOOKMARK_SYNC_MAX` = 1000) | `server/shared/session-reminders.ts`, the `bookmarks_session_key` CHECK (`supabase-app/migrations/0007_session_reminders.sql`), `REMINDER_KEY_RE` in `server/worker/templates/server/reminders.mjs`, and the `app_enforce_row_caps()` trigger (`when 'bookmarks' then 1000`) | `server/shared/__tests__/session-reminders.test.ts` |
+| Reminder user id (`UUID_RE`) | `server/shared/uuid.ts` and `REMINDER_USER_ID_RE` in `server/worker/templates/server/reminders.mjs` | `server/shared/__tests__/uuid.test.ts` |
+| HTML escaper | `server/shared/html-escape.ts` and the inline `escapeHtml` in `server/worker/templates/server/forms.mjs` | `server/shared/__tests__/html-escape.test.ts` |
+| Required-field rule (`isMissingValue`) | `server/web/routes/forms.ts` and the copy in `server/worker/templates/server/forms.mjs` | `server/web/routes/__tests__/forms-missing-value.parity.test.ts` |
+| Per-IP rate-limit bucket (`limiterKey`, IPv6 /64) | `server/shared/limiter-key.ts` and the copy in `server/worker/templates/server/core.mjs` | `server/shared/__tests__/limiter-key.parity.test.ts` |
+| Doc → `save_full_page_service` payload | `buildSaveFullPagePayload` / `appPageToDbWrites` in `server/shared/save-full-page-payload.ts` and the editor's typed wrapper in `src/lib/supabase/adapters.ts` | `src/lib/supabase/__tests__/save-full-page-payload.parity.test.ts` |
+| Upload file types | `ALLOWED_FILE_TYPES` (`src/lib/media-upload.ts`) and `ALLOWED_CONTENT_TYPES` (`server/web/routes/media.ts`) | `src/lib/__tests__/upload-allowlist-parity.test.ts` |
+| Exported route table | `src/App.tsx` public routes and `generateAppTsx` in `server/worker/templates/scaffold.ts` | `server/worker/templates/__tests__/export-route-parity.test.ts` |
+| `/manage` prerender gate | the exported `entry-server.tsx` condition and `resolveAppPlugins(...).wristbands.ready` in the generator | `server/worker/services/__tests__/manage-route-parity.test.ts` |
+| JSON-LD fields and business types | `buildSchemaOrgSchemas` / `BUSINESS_TYPE_TO_SCHEMA` / `EVENT_BUSINESS_TYPES` (`src/lib/public/schema-org.ts`) and `generateJsonLdSchemas` in `server/worker/templates/scaffold.ts` | `json-ld-field-parity.test.ts`, `business-type-parity.test.ts` (`server/worker/templates/__tests__/`) |
+| App identity (name, short name, colours) | `resolveAppIdentity` (`server/shared/app-identity.ts`) read by the app config, the manifest, the exported `index.html` head, the wristband profile page and the reminder fallback title | `src/lib/public/__tests__/app-identity-parity.test.ts` |
+| Bottom / floating / hero CTA props | `buildBottomCtaProps` / `buildFloatingCtaProps` used by every public shell, and the hero's target resolution | `cta-parity.test.tsx`, `cta-hero-parity.test.tsx` (`src/components/public/__tests__/`; jsdom renders, so full suite only) |
+| The PR drift-guard list | `Drift guards` step in `.github/workflows/ci.yml` and every `*parity*` test file, plus every test that reads the exported `server.js` | `scripts/__tests__/ci-drift-list.test.ts` (a new parity test, or a non-mirror server.js test with a reason in its exemption list) |
 | Shared modules shipped in exports | `EXPORT_SHARED_MODULES` in `eslint.config.js` and `EXPORT_MANIFEST.sharedRegistryFiles` | `server/worker/config/__tests__/export-shared-allowlist.test.ts` |
 
 **Bumping the festival app backend (`supabase-app/`) schema** is a fixed sequence. Skip a step and the
@@ -440,8 +463,8 @@ published app reports `outdated`, or `setup.sql` silently differs from what the 
   (`knip --production`, config `knip.prod.json`: the real runtime entries plus every `@/...` module the
   export scaffold imports) ignores tests and lists code only tests use. It runs on pushes in the `lint`
   job too: delete what only a test uses (with the test), or, for a real test seam (`clear*Cache`,
-  `reset*`, a fixture list a test iterates), tag its JSDoc `@internal <why>` (`knip.prod.json` sets
-  `tags: ["-@internal"]`). Keep the scaffold-entry list in `knip.prod.json` in step with the
+  `reset*`, a fixture list a test iterates), tag its JSDoc `@internal <why>` (`knip --production`
+  skips `@internal` exports by itself; no `tags` option is needed). Keep the scaffold-entry list in `knip.prod.json` in step with the
   `@/...` imports in `server/worker/templates/scaffold.ts`.
 - Dependencies are pinned exactly. Do not import a package that is only present transitively; add it to
   `package.json` (that is how `esbuild` and `@hocuspocus/common` were fixed).
@@ -467,13 +490,13 @@ published app reports `outdated`, or `setup.sql` silently differs from what the 
   `RUN_AUTHOR_SCRIPTS`. Any new component that runs or injects author HTML/JS must do the same;
   HTML blocks go through `sanitizeEmbed` everywhere.
 - Module boundaries are lint-enforced: `src/` may import from `server/shared` only the
-  browser-safe modules allow-listed in `eslint.config.js` (`SHARED_IMPORT_PATTERNS`: today
+  browser-safe modules allow-listed in `eslint.config.js` (`EDITOR_SHARED_MODULES`: today
   `announcement-kinds`, `app-backend`, `app-identity`, `app-plugins`, `color-tokens`, `css-color`, `html-escape`,
-  `image-variants`, `page-adapter`, `page-normalization`, `page-ydoc`, `plain-text`, `reminder-plan`,
-  `save-full-page-payload`, `section-enums`, `session-reminders` and `uuid`); public/export-safe
+  `image-variants`, `localized`, `page-adapter`, `page-normalization`, `page-ydoc`, `plain-text`, `record`,
+  `reminder-plan`, `save-full-page-payload`, `section-enums`, `session-reminders`, `sw-messages` and `uuid`); public/export-safe
   directories (`src/components/public`, `src/lib/public`, `src/hooks/public`,
-  `src/components/shared`) may not import the store, editor code, Supabase, zustand/zundo/immer, or
-  tanstack.
+  `src/components/shared`) may not import the store, editor code, Supabase, zustand, or tanstack
+  (the full list is `PUBLIC_BOUNDARY_PATTERNS` in `eslint.config.js`).
 - `npm run test:changed` runs only the tests affected versus `origin/main`. A mistyped path now
   fails instead of silently passing (`passWithNoTests` is off for this script).
 

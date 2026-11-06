@@ -6,14 +6,10 @@
   "path": "src/lib/public/url-utils.ts",
   "purpose": "Normalize URLs to safe, protocol-complete strings and classify them as external, internal, or anchor for CTA link rendering.",
   "confidence": "verified",
-  "reviewed_hash": "165ea5ff588b",
+  "reviewed_hash": "6683fcd09377",
   "symbols": {
     "internalPathSlug": {
       "purpose": "Extract slug (without leading slash) from internal paths; return null for external/anchor/mailto/tel.",
-      "confidence": "verified"
-    },
-    "isExternalUrl": {
-      "purpose": "Return true if normalizeUrl resolves to http:// or https://.",
       "confidence": "verified"
     },
     "normalizeUrl": {
@@ -27,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/url-utils.ts" language="ts" blast_radius="high" current_hash="165ea5ff588b" review_status="verified">
+<file_context path="src/lib/public/url-utils.ts" language="ts" blast_radius="high" current_hash="6683fcd09377" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,7 +35,6 @@ Used by cta-link.ts (resolveCtaLink, buildCtaAnchorProps), PublicLanding, and At
 <!-- AUTO:BEGIN owns -->
 - [fn] normalizeUrl (exported) — Add https:// if no protocol present; block javascript:/data:/vbscript: schemes by returning '#'. [verified]
 - [fn] isValidCanonicalUrl (exported) — Whether `url` is a valid absolute canonical URL: parseable and http/https. [docstring]
-- [fn] isExternalUrl (exported) — Return true if normalizeUrl resolves to http:// or https://. [verified]
 - [fn] internalPathSlug (exported) — Extract slug (without leading slash) from internal paths; return null for external/anchor/mailto/tel. [verified]
 - [fn] sameSiteRelativeTarget (exported) — If `target` is an absolute URL whose origin equals `siteBaseUrl`'s origin, return its path + hash as a same-site relative destination (`{ path, hash }`, e.g. [docstring]
 <!-- AUTO:END owns -->
@@ -81,7 +76,6 @@ Used by cta-link.ts (resolveCtaLink, buildCtaAnchorProps), PublicLanding, and At
 - Blocked schemes (javascript:, data:, vbscript:) are caught case-insensitively and collapsed to "#" — this is the XSS guard for all link rendering.
 - A bare slug with no dot is treated as an internal path ("/<slug>"), not external.
 - internalPathSlug strips query and hash after the slug via split(/[?#]/)[0].
-- isExternalUrl delegates fully to normalizeUrl; do not call it on already-normalised URLs expecting a different result.
 - sameSiteRelativeTarget(target, siteBaseUrl) returns {path, hash} only for an ABSOLUTE http(s) target whose origin equals siteBaseUrl's origin (compared via new URL().origin, so scheme+host+port must all match); returns null otherwise. It is pure (no window access) so CTA link resolution stays deterministic across SSR/prerender and hydration. path always includes the query string and is at least "/".
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

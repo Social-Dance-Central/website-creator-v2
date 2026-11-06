@@ -4,8 +4,9 @@
  * cluster is the passive collab sync strip (the doc persists continuously, so there
  * is no dirty/unsaved count to report): "Autosaved" / "Saving…" / "Offline —
  * reconnecting" / "Not saved — retrying", from the shared `syncStatusView`. The
- * right cluster is the genuine keyboard shortcuts. Chrome-only tokens; the strip is
- * a single polite `aria-live` region.
+ * right cluster is the genuine keyboard shortcuts (undo/redo; ⌘S does nothing, it
+ * only swallows the browser's save dialog, so it is not advertised). Chrome-only
+ * tokens; the strip is a single polite `aria-live` region.
  */
 
 import { Keyboard, AlertTriangle, Check, CloudOff, Loader2 } from "lucide-react";
@@ -30,7 +31,6 @@ interface EditorStatusBarProps {
 }
 
 const SHORTCUTS = [
-  { keys: "⌘S", label: "Save" },
   { keys: "⌘Z", label: "Undo" },
   { keys: "⌘⇧Z", label: "Redo" },
 ];

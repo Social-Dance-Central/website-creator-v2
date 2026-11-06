@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/hooks/editor/__tests__/use-keyboard-shortcuts.test.ts",
-  "purpose": "Test useKeyboardShortcuts window keydown bindings: Ctrl/Cmd+S calls onSave, Ctrl/Cmd+Z calls undo, Ctrl+Shift+Z/Ctrl+Y calls redo, Escape exits fullscreen preview, and listener is removed on unmount.",
+  "purpose": "Test useKeyboardShortcuts window keydown bindings: Ctrl/Cmd+S is swallowed (no save), Ctrl/Cmd+Z calls undo (withheld inside input/textarea), Ctrl+Shift+Z/Ctrl+Y calls redo, Escape exits fullscreen preview, and listener is removed on unmount.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

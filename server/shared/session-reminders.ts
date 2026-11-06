@@ -82,7 +82,7 @@ export function sessionPlaceOf(
   return room ? room.name.trim() : allRoomsLabel;
 }
 
-/** Most bookmarks one attendee mirrors to the festival project (the schema-1 row cap trigger enforces the same). */
+/** Most bookmarks one attendee mirrors to the festival project (the schema-1 row cap trigger enforces the same; session-reminders.test.ts keeps them equal). */
 export const BOOKMARK_SYNC_MAX = 1000;
 
 /**

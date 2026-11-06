@@ -50,11 +50,17 @@ describe("EditorStatusBar", () => {
   });
 
   describe("keyboard shortcuts", () => {
-    it("renders the shortcut labels + badges", () => {
+    it("renders the undo/redo labels + badges", () => {
       render(<EditorStatusBar syncStatus="synced" />);
-      expect(screen.getByText("Save")).toBeInTheDocument();
+      expect(screen.getByText("Undo")).toBeInTheDocument();
       expect(screen.getByText("Redo")).toBeInTheDocument();
-      expect(document.querySelectorAll("kbd").length).toBeGreaterThanOrEqual(3);
+      expect([...document.querySelectorAll("kbd")].map((k) => k.textContent)).toEqual(["⌘Z", "⌘⇧Z"]);
+    });
+
+    it("does not advertise ⌘S: explicit save is retired and the key does nothing", () => {
+      render(<EditorStatusBar syncStatus="synced" />);
+      expect(screen.queryByText("Save")).not.toBeInTheDocument();
+      expect(screen.queryByText("⌘S")).not.toBeInTheDocument();
     });
   });
 });

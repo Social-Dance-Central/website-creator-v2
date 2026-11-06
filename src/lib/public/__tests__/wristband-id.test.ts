@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import {
   WRISTBAND_ALPHABET,
   WRISTBAND_ID_PATTERN,
@@ -104,28 +102,5 @@ describe("profile link", () => {
     // QR alphanumeric mode character set.
     expect(text).toMatch(/^[0-9A-Z $%*+\-./:]+$/);
     expect(parseWristbandScan(text)?.id).toBe(ID);
-  });
-});
-
-describe("the exported server.js mirror", () => {
-  it("agrees with this module on generated ids, aliases, case and bad check characters", () => {
-    // The profile route in the exported server carries its own copy of the id rules
-    // (it cannot import this module). Evaluate that block and compare.
-    const template = readFileSync(join(process.cwd(), "server/worker/templates/server/wristband-profile.mjs"), "utf8");
-    const start = template.indexOf("// ---WRISTBAND_PROFILE_START---");
-    const end = template.indexOf("// ---WRISTBAND_PROFILE_END---");
-    expect(start).toBeGreaterThan(0);
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- our own template source
-    const serverNormalize = new Function(`${template.slice(start, end)}\nreturn normalizeWristbandId;`)() as (raw: string) => string;
-    for (let i = 0; i < 200; i += 1) {
-      const id = generateWristbandId();
-      const typed = id.toLowerCase().replace(/1/g, "l").replace(/0/g, "o");
-      expect(serverNormalize(id)).toBe(id);
-      expect(serverNormalize(typed)).toBe(normalizeWristbandId(typed));
-      const wrong = id.slice(0, 7) + (id.charAt(7) === "0" ? "1" : "0");
-      expect(serverNormalize(wrong)).toBe("");
-      expect(normalizeWristbandId(wrong)).toBeNull();
-    }
-    expect(serverNormalize("partners")).toBe("");
   });
 });

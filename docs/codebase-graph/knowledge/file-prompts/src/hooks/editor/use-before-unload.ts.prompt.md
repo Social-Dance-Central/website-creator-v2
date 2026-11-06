@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/hooks/editor/use-before-unload.ts",
-  "purpose": "Warn before browser close whenever editor work is not clean.",
+  "purpose": "Warn before browser close (beforeunload) only while collab edits are unsynced or the server persist is failing.",
   "confidence": "verified",
   "reviewed_hash": "ead26f64302e",
   "symbols": {
@@ -56,15 +56,14 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Guard dirty, saving and error states; cleanup listeners on unmount.
-- Dirty, saving, and error states all retain the beforeunload handler. Only clean removes it. The handler uses preventDefault; subscription cleanup removes the listener on unmount.
-- The guard is driven by `hasUnsyncedCollabChanges` (collab sub-store's `pendingChanges`/`saveHealth`), the same precise signal as `NavigationGuard` in `src/components/editor/SaveRecovery.tsx`; there is no `saveStatus` any more.
+The beforeunload listener is attached only while `hasUnsyncedCollabChanges(collab state)` is true (pending local edits or `saveHealth === "error"`) and removed as soon as everything is synced. The handler calls `preventDefault()` and sets the legacy `returnValue`; the subscription and the listener are both cleaned up on unmount.
+- The guard is driven by `hasUnsyncedCollabChanges` (collab sub-store's `pendingChanges`/`saveHealth`), the same precise signal as `NavigationGuard` in `src/components/editor/SaveRecovery.tsx`. There is no Save, so a synced document never prompts.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Do not treat an in-flight or failed save as safely persisted.
+Do not treat pending or failing server persistence as safe: while `pendingChanges > 0` or `saveHealth` is "error" the prompt must stay.
 - Browser beforeunload protects document exit, not SPA navigation (that is `NavigationGuard`). addEventListener deduplicates the stable handler reference.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
@@ -75,7 +74,7 @@ Do not treat an in-flight or failed save as safely persisted.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Behaviour requires a browser-like environment with window.addEventListener and BeforeUnloadEvent; tests use jsdom and a real `createEditorStore()` whose `.collab` slice is driven with `setState`.
-Run: `npx vitest run src/hooks/editor/__tests__/use-before-unload.test.ts`. Tests cover initial clean/dirty states, subscription transitions, cleanup, event cancellation, and saving/error protection until markSaved.
+Run: `npx vitest run src/hooks/editor/__tests__/use-before-unload.test.ts`. Tests cover the initial clean and pending states, subscription transitions (pending changes appear, flush back to zero), `saveHealth: "error"` protection, cleanup/unsubscribe on unmount, and `preventDefault` being called only while edits are unsynced.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

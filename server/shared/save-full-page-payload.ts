@@ -8,9 +8,9 @@
  *   Since the legacy authenticated writer (`save_full_page_v2`) was removed, the
  *   server collab projection (`server/collab/projection.ts`, tsc build) is the
  *   sole writer — it calls `save_full_page_service` with this payload. The editor
- *   client still SHARES the serializer (`src/lib/supabase/adapters.ts`, via the
- *   `@shared` alias) so its local serialization stays byte-identical to the
- *   projection's; a digest-parity test asserts the two agree for a fixture page.
+ *   client never writes pages; its typed wrapper (`src/lib/supabase/adapters.ts`, via
+ *   the `@shared` alias) is a cast over this serializer, and a digest-parity test
+ *   asserts the two agree for a fixture page.
  *
  * NOTE: intentionally loosely typed (`Record<string, unknown>` for the Page /
  * Section inputs) so it compiles under the server's `server/`-rooted tsc build
@@ -404,9 +404,8 @@ export interface SaveFullPagePayload {
  *  4. Deletion diff: baseline rows (sections / page-translations / section-translations)
  *     absent from the new payload AND not held out.
  *
- * The `serialize` param defaults to the shared serializer; the client injects its own
- * so its existing tests (which mock that export) stay green and its behavior stays
- * byte-identical.
+ * The `serialize` param defaults to the shared serializer; the parity test injects the
+ * editor's typed `appPageToDbWrites` wrapper to prove the two are byte-identical.
  */
 export function buildSaveFullPagePayload(
   page: PageLike,
@@ -448,8 +447,7 @@ export function buildSaveFullPagePayload(
   const liveSectionCount = pageSections.filter((s) => !isQuarantinedSection(s)).length;
   const serializedSectionCount = serializedSections.length;
 
-  // Deletion diff against the baseline's serialization (same order as the client's
-  // original savePage: page first, then baseline).
+  // Deletion diff against the baseline's serialization (page first, then baseline).
   const previous = serialize(baseline);
   const deletions = {
     sections: previous.sections

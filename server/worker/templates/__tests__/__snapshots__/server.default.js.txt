@@ -36,7 +36,7 @@ function clientIp(req) {
 // The bucket key of an address: IPv4 as is, IPv6 as its /64 (the smallest network a
 // subscriber or a VPS is handed, so one visitor cannot mint a fresh bucket per address),
 // IPv4-mapped IPv6 as the IPv4 address it carries. A copy of the editor's
-// server/shared/limiter-key.ts (this program cannot import it); limiter-key.test.ts
+// server/shared/limiter-key.ts (this program cannot import it); limiter-key.parity.test.ts
 // runs both over the same addresses, so change them together.
 function limiterKey(ip) {
   const address = String(ip || "unknown").split("%")[0].toLowerCase();
@@ -199,7 +199,7 @@ function escapeHtml(value) {
 
 // The ONE "required field is empty" rule: null/undefined, "", false or an empty array (so a
 // required multi-select cannot be satisfied by `[]`). Mirrors isMissingValue in
-// server/web/routes/forms.ts; server/web/routes/__tests__/forms.test.ts keeps the two identical.
+// server/web/routes/forms.ts; forms-missing-value.parity.test.ts keeps the two identical.
 function isMissingValue(value) {
   return value == null || value === "" || value === false || (Array.isArray(value) && value.length === 0);
 }

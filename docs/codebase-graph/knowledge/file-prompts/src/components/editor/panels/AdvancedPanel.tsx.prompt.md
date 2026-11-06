@@ -95,7 +95,7 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- In collaboration mode, repository keystrokes stage outside the Y.Doc, blur/Retry flush through the authenticated compare-and-swap RPC, and Revert explicitly discards the draft. A failed save keeps the typed value visible.
+- Repository keystrokes stage outside the Y.Doc, blur/Retry flush through the authenticated compare-and-swap RPC, and Revert explicitly discards the draft. A failed save keeps the typed value visible.
 - Every protected-repository load/save/reload/revert result is scoped to the current user+page and request generation. Navigation or newer typing invalidates older callbacks before they can mutate local UI state.
 - If browser storage cannot durably stage a keystroke, immediately attempt the authenticated write and keep a visible error until persistence succeeds.
 Debounce repo names and cache probes by user/name. Bound requests and distinguish provider errors from confirmed missing repositories. Existing ownership and import controls remain unchanged.
@@ -106,7 +106,7 @@ Debounce repo names and cache probes by user/name. Bound requests and distinguis
 - v1 import (convertV1FullPage) calls updatePage with result.updates which replaces sections wholesale; this is intentional but destructive — the slug is explicitly preserved by the converter, not by this component.
 - Ownership transfer calls transferPageOwnership then updatePage({ owner_id }) locally on success to keep local state consistent without a full page reload.
 - GitHub repo check is debounced 500ms and cancelled on component unmount or repoName change to avoid stale responses. It always receives `page.id` so the server can enforce page-scoped repository authorization.
-- In collaboration mode the GitHub field loads separately from normalized storage into local component state and never enters the shared Y.Doc. Every change is synchronously staged in the protected-setting queue under the current auth user plus page, blur drains it through the authenticated admin RPC, and a failed blur reloads the authoritative value without overwriting newer typing. Missing auth never stages or synchronously throws from the input handler. Legacy mode only mirrors the field into the editor snapshot; its normal revision-checked full-page save persists the field, avoiding a side-write that would advance the database revision behind the editor baseline.
+- The GitHub field loads separately from normalized storage into local component state and never enters the shared Y.Doc. Every change is synchronously staged in the protected-setting queue under the current auth user plus page, blur drains it through the authenticated admin RPC, and a failed blur reloads the authoritative value without overwriting newer typing. Missing auth never stages or synchronously throws from the input handler.
 - App mode on → Plugins and App backend groups (app-backend-group.tsx) follow the App mode group; both are hidden otherwise.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/editor/__tests__/EditorLayout.test.tsx",
-  "purpose": "Verify EditorLayout renders toolbar/sidebar/preview, handles fullscreen toggling, and manages backup recovery dialog flow.",
+  "purpose": "Verify EditorLayout renders toolbar/sidebar/preview, handles fullscreen toggling and the gap-insert dialog, mirrors the collab slice into the toolbar/status bar, offers the stale-draft banner, hides the discard escape hatch while persistence is healthy, and applies the dark chrome class.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -28,6 +28,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+The layout is rendered with stubbed children; the "collab wiring" cases drive the real store's `.collab` slice. There is no Save or backup flow to test (removed in #673).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

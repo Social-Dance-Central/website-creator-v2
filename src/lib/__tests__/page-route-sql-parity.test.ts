@@ -12,6 +12,8 @@
  * depth cap appear verbatim in its body. Rules and rationale:
  * docs/page-routing-rules.md.
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { MAX_PAGE_DEPTH, NEW_ONLY_RESERVED_SLUGS, PAGE_SLUG_PATTERN, RESERVED_SLUGS } from "@/lib/slug";
@@ -72,5 +74,16 @@ describe("page-route rules: editor ⇔ database trigger parity", () => {
     expect(sql).toMatch(/slug\s*<>\s*''/);
     // …and the uniqueness check must leave empty/missing slugs out entirely.
     expect(sql).toContain("NULLIF(trim(design->>'page_slug'),'') IS NOT NULL");
+  });
+});
+
+describe("page-route rules: editor ⇔ reminder plan parity (DEAD-HYG-2)", () => {
+  // server/shared/reminder-plan.ts cannot import src/, so it keeps its own copy of the
+  // slug rule: a reminder deep-links to a page only when the slug passes it.
+  it("the reminder plan's PAGE_SLUG_RE is PAGE_SLUG_PATTERN verbatim", () => {
+    const source = readFileSync(join(process.cwd(), "server/shared/reminder-plan.ts"), "utf8");
+    const copy = /const PAGE_SLUG_RE = \/(.+)\/;/.exec(source)?.[1];
+    expect(copy, "reminder-plan.ts declares PAGE_SLUG_RE").toBeTruthy();
+    expect(copy).toBe(PAGE_SLUG_PATTERN.source);
   });
 });

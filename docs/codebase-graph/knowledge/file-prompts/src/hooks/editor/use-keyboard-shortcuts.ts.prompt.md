@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/hooks/editor/use-keyboard-shortcuts.ts",
-  "purpose": "Registers global keydown shortcuts (Ctrl/Cmd+S save, Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z/Y redo, Escape exit fullscreen) for the editor.",
+  "purpose": "Registers global keydown shortcuts for the editor: Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z/Y redo, Escape exits fullscreen preview, and Ctrl/Cmd+S is swallowed (it only suppresses the browser's Save dialog; there is no explicit save).",
   "confidence": "verified",
   "reviewed_hash": "695d41d456d2",
   "symbols": {
@@ -13,7 +13,7 @@
       "confidence": "verified"
     },
     "useKeyboardShortcuts": {
-      "purpose": "registers editor global keydown shortcuts; dispatches to store.temporal undo/redo, onSave callback, and UIStore fullscreen toggle",
+      "purpose": "registers editor global keydown shortcuts; dispatches to store.temporal undo/redo and the UIStore fullscreen toggle, and swallows Ctrl/Cmd+S",
       "confidence": "verified"
     }
   },
@@ -33,7 +33,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] isEditableTarget — true when the event target is a contenteditable / INPUT / TEXTAREA; gates the global undo/redo shortcut so it does not hijack in-field editing (Tiptap/native undo owns those keys) [verified]
-- [fn] useKeyboardShortcuts (exported) — registers editor global keydown shortcuts; dispatches to store.temporal undo/redo, onSave callback, and UIStore fullscreen toggle [verified]
+- [fn] useKeyboardShortcuts (exported) — registers editor global keydown shortcuts; dispatches to store.temporal undo/redo and the UIStore fullscreen toggle, and swallows Ctrl/Cmd+S [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -61,13 +61,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Binding list (verified against source lines 19-44): Escape exits fullscreen preview (no mod); Ctrl/Cmd+Z undo; Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y redo; Ctrl/Cmd+S save. These four bindings must stay in sync with EditorStatusBar SHORTCUTS display — if either changes, both must be updated together.
+Bindings: Escape exits fullscreen preview (no modifier); Ctrl/Cmd+Z undo; Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y redo (both withheld while focus is in a contenteditable/INPUT/TEXTAREA so the field's own undo wins); Ctrl/Cmd+S only calls preventDefault (the explicit save was removed in #673, so nothing is saved or advertised). The undo/redo bindings must stay in sync with EditorStatusBar's SHORTCUTS legend (Undo, Redo).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 19-25: Escape handler calls useUIStore.getState() inside the event callback (not a React hook call) — correct pattern, but any refactor that wraps this in a hook call will violate rules-of-hooks.
+The Escape handler calls useUIStore.getState() inside the event callback (not a React hook call) — correct pattern, but any refactor that wraps this in a hook call will violate rules-of-hooks.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -77,7 +77,7 @@ Lines 19-25: Escape handler calls useUIStore.getState() inside the event callbac
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run: `npx vitest run src/hooks/editor/__tests__/use-keyboard-shortcuts.test.ts`
-Tests use renderHook + synthetic KeyboardEvent dispatch on window. Covers: Ctrl+S, Meta+S, plain S (no-op), Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y, Escape with/without fullscreen, unmount cleanup.
+Tests use renderHook + synthetic KeyboardEvent dispatch on window. Covers: Ctrl+S and Meta+S are swallowed (also when the target is an input), plain S is left alone, Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y, undo withheld inside input/textarea, Escape with/without fullscreen, unmount cleanup.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

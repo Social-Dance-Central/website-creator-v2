@@ -78,7 +78,7 @@ export function storyTitle(name: string, lang = "en"): string {
   const clean = name.trim().replace(/\s+/g, " ").toLocaleUpperCase(lang);
   if (!clean) return t("storyTitleMine", lang).toLocaleUpperCase(lang);
   if (usesEnglishPossessive(lang)) {
-    const schedule = t("posterTitle", "en").toUpperCase();
+    const schedule = t("shareImageTitle", "en").toUpperCase();
     return clean.endsWith("S") ? `${clean}' ${schedule}` : `${clean}'S ${schedule}`;
   }
   // Catalan and French elide "de" before a vowel or h ("d'Ana").
@@ -264,7 +264,7 @@ export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayou
 }
 
 export interface StoryImageSources {
-  /** The schedule's export logo, else the page logo. */
+  /** The page's main logo. */
   logo?: string;
   /** A photo to put behind everything (team background or hero image), under a theme tint. */
   background?: string;

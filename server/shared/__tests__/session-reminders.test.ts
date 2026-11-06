@@ -1,9 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   BOOKMARK_KEY_RE,
+  BOOKMARK_SYNC_MAX,
   DAY_ROLLOVER_MINUTES,
   REMINDER_LEAD_MINUTES,
   ALL_ROOMS,
@@ -136,6 +137,19 @@ describe("bookmark keys", () => {
     expect(inSql).toBeTruthy();
     expect(unescapeSlashes(BOOKMARK_KEY_RE.source)).toBe(inSql);
     expect(unescapeSlashes(inServer)).toBe(inSql);
+  });
+
+  it("caps synced bookmarks where the festival schema's row-cap trigger does (ARCH-SCHED-5)", () => {
+    // The newest supabase-app migration (re)defining app_enforce_row_caps() holds the live cap.
+    const dir = join(process.cwd(), "supabase-app/migrations");
+    const defining = readdirSync(dir)
+      .filter((f) => f.endsWith(".sql"))
+      .sort()
+      .map((f) => readFileSync(join(dir, f), "utf8"))
+      .filter((sql) => /create or replace function public\.app_enforce_row_caps\(\)/i.test(sql));
+    const cap = /when 'bookmarks' then (\d+)/.exec(defining.at(-1) ?? "")?.[1];
+    expect(cap, "a migration defines the bookmarks row cap").toBeTruthy();
+    expect(BOOKMARK_SYNC_MAX).toBe(Number(cap));
   });
 
   it("reminds 10 minutes ahead", () => {

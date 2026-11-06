@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/schemas/__tests__/section-type-sql-parity.test.ts",
-  "purpose": "Assert every zod enum value save_full_page casts to SQL exists in the matching PostgreSQL enum declared under supabase/migrations.",
+  "purpose": "Assert every zod enum value the save RPC (`save_full_page_service`) casts to SQL exists in the matching PostgreSQL enum declared under supabase/migrations.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],
@@ -28,7 +28,7 @@ No database required: the migrations are loaded as raw text via Vite's `import.m
 
 Direction matters: the assertion is zod ⊆ SQL only. The SQL enums are deliberately allowed to hold extra values (e.g. the retired `gallery` section type, kept because rows still reference it), so do NOT make this a two-way equality check.
 
-Covers three casts performed by `save_full_page`: `sectionTypeSchema` ↔ `section_type_v2`, `sectionLayoutSchema` ↔ `section_layout_v2`, `pageSchema.shape.hero_layout` ↔ `hero_layout_type`. Adding a fourth cast in SQL means adding a case here.
+Covers three casts performed by `save_full_page_service`: `sectionTypeSchema` ↔ `section_type_v2`, `sectionLayoutSchema` ↔ `section_layout_v2`, `pageSchema.shape.hero_layout` ↔ `hero_layout_type`. Adding a fourth cast in SQL means adding a case here.
 
 A "parses enum DDL out of the migrations" sanity test guards the parser itself — without it a regex that stopped matching would leave every parity assertion passing over empty sets.
 

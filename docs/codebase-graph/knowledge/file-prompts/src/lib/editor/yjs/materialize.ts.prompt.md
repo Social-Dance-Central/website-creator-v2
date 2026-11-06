@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/editor/yjs/materialize.ts",
-  "purpose": "Incremental Y.Doc -> Page materializer for the Y.Doc-backed editor store (C1b). Load-bearing for C1b's identity contract: reproduces Immer's structural-sharing behavior over a CRDT by caching each materialized Section keyed by its own Y.Map (a WeakMap), so an observeDeep batch invalidates only the sections that actually changed and untouched sections re-emit the same object reference — which markSaved and the save-race guards depend on.",
+  "purpose": "Incremental Y.Doc -> Page materializer for the Y.Doc-backed editor store (C1b). Load-bearing for the identity contract: it caches each materialized Section keyed by its own Y.Map (a WeakMap), so an observeDeep batch invalidates only the sections that actually changed and untouched sections re-emit the same object reference — which React memoization and the store selectors (same reference means unchanged) depend on.",
   "confidence": "verified",
   "reviewed_hash": "67320ae7559a",
   "symbols": {
@@ -59,7 +59,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Granularity line is the SECTION boundary: each section is cached by its Y.Map instance. Events from nested content maps/arrays walk their parent chain to invalidate the owning section before materialization.
 - Materialization sorts with the raw Y.Map `sort_order` register, using physical array position only to break ties, then exposes dense integer `sort_order` values. A cached section is replaced only when its visible dense order changes; otherwise unchanged section maps reuse their cached Section object.
-- A naive full re-materialize per keystroke would be data-correct but would rewrite every section's identity on every edit — breaking the zundo-equivalent change detection (`markSaved`'s `state.page === snapshot` check) and the save-race guards in `use-page-crud.ts`/`use-editor-publish.ts`. The incremental cache exists specifically to avoid that.
+- A naive full re-materialize per keystroke would be data-correct but would rewrite every section's identity on every edit, so every memoized section editor and preview would re-render on each keystroke. The incremental cache exists specifically to avoid that. (Publish no longer relies on Page identity: `use-editor-publish.ts` revalidates page id and the collab sync predicates instead.)
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

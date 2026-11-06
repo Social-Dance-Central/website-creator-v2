@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/editor/useDiscardEscapeHatch.ts",
-  "purpose": "React hook that reveals the discard-unsaved-changes escape hatch only after the collab saveHealth has stayed \"error\" continuously for DISCARD_ESCAPE_HATCH_DELAY_MS (60s), resetting when health recovers.",
+  "purpose": "React hook that reveals the discard-unsynced-changes escape hatch only after the collab saveHealth has stayed \"error\" continuously for DISCARD_ESCAPE_HATCH_DELAY_MS (60s), resetting when health recovers.",
   "confidence": "verified",
   "reviewed_hash": "25bacf69b484",
   "symbols": {
@@ -13,7 +13,7 @@
       "confidence": "verified"
     },
     "useDiscardEscapeHatch": {
-      "purpose": "Returns a boolean that flips true once saveHealth has been \"error\" for the full 60s grace window; a single setTimeout (tracked in a ref to avoid per-render churn) is started on the error transition and cancelled — hiding the hatch again — the moment health is not \"error\" (recovered or undefined on the Immer path), so a later failure restarts the window from zero.",
+      "purpose": "Returns a boolean that flips true once saveHealth has been \"error\" for the full 60s grace window; a single setTimeout (tracked in a ref to avoid per-render churn) is started on the error transition and cancelled — hiding the hatch again — the moment health is not \"error\" (recovered, or `undefined` because the collab slice has not reported yet), so a later failure restarts the window from zero.",
       "confidence": "verified"
     }
   },
@@ -32,7 +32,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useDiscardEscapeHatch (exported) — Returns a boolean that flips true once saveHealth has been "error" for the full 60s grace window; a single setTimeout (tracked in a ref to avoid per-render churn) is started on the error transition and cancelled — hiding the hatch again — the moment health is not "error" (recovered or undefined on the Immer path), so a later failure restarts the window from zero. [verified]
+- [fn] useDiscardEscapeHatch (exported) — Returns a boolean that flips true once saveHealth has been "error" for the full 60s grace window; a single setTimeout (tracked in a ref to avoid per-render churn) is started on the error transition and cancelled — hiding the hatch again — the moment health is not "error" (recovered, or `undefined` because the collab slice has not reported yet), so a later failure restarts the window from zero. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

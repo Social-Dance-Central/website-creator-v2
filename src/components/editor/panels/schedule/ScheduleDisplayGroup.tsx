@@ -46,7 +46,7 @@ export function DisplayGroupBody({ schedule, raw, mySchedule, update }: DisplayG
       {mySchedule && (
         <ChromeSwitchRow
           label={t("My schedule bookmarks")}
-          help={t("Visitors bookmark sessions (saved on their device only) and can share them as an Instagram story.")}
+          help={t("Visitors bookmark sessions and can share them as an Instagram story. Bookmarks are saved on the visitor's device, and also in the festival's project when the Notifications reminders or the Accounts plugin are on.")}
           checked={schedule.enableBookmarks}
           onChange={(on) => { update({ enable_bookmarks: on }); }}
         />

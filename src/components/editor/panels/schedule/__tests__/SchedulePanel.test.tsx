@@ -154,6 +154,14 @@ describe("SchedulePanel", () => {
     expect(scheduleSections(store.getState().page)[0]?.content).toMatchObject({ enable_bookmarks: false });
   });
 
+  it("does not tell organizers that bookmarks stay on the device only (reminders and Accounts sync them)", async () => {
+    const user = userEvent.setup();
+    renderPanel(makeStore(seeded()));
+    await user.click(screen.getByRole("button", { name: /Display/ }));
+    expect(screen.queryByText(/device only/)).not.toBeInTheDocument();
+    expect(screen.getByText(/also in the festival's project when the Notifications reminders or the Accounts plugin are on/)).toBeInTheDocument();
+  });
+
   it("hides the bookmarks option while the My schedule plugin is off", async () => {
     const user = userEvent.setup();
     renderPanel(makeStore(seeded(), { app_my_schedule: false }));

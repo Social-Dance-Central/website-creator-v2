@@ -338,7 +338,7 @@ describe("the stock all-rooms label (ARCH-SCHED-2)", () => {
     expect(toSchedule({ ...base, sessions }, "ja").allRoomsLabel).toBe("Main Room");
   });
 
-  it("reaches every place the label is printed (cards, popup, lists, share image, poster)", () => {
+  it("reaches every place the label is printed (cards, popup, lists, share image)", () => {
     const es = scheduleFromContent({ ...base, sessions }, { ...ALL_ON, language: "es" });
     expect(es.allRoomsLabel).toBe("Sala principal");
     expect(es.sessions.map((s) => sessionPlace(s, es))).toEqual(["Sala principal", "Sala principal"]);

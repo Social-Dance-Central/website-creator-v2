@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { WRISTBAND_ALPHABET, WRISTBAND_ID_PATTERN } from "../wristband-id.ts";
+import { WRISTBAND_ALPHABET, WRISTBAND_ID_PATTERN, generateWristbandId, normalizeWristbandId } from "../wristband-id.ts";
 
 /**
  * The wristband id alphabet is encoded in four places: the TS pattern, the SQL
@@ -54,5 +54,28 @@ describe("wristband id pattern parity (TS, SQL, server template)", () => {
     expect(patterns.length).toBeGreaterThanOrEqual(1);
     for (const p of patterns) expect(p).toBe(expected);
     expect(src).toContain(`const WRISTBAND_ALPHABET = "${WRISTBAND_ALPHABET}";`);
+  });
+});
+
+describe("the exported server.js mirror", () => {
+  it("agrees with this module on generated ids, aliases, case and bad check characters", () => {
+    // The profile route in the exported server carries its own copy of the id rules
+    // (it cannot import this module). Evaluate that block and compare.
+    const template = read("server/worker/templates/server/wristband-profile.mjs");
+    const start = template.indexOf("// ---WRISTBAND_PROFILE_START---");
+    const end = template.indexOf("// ---WRISTBAND_PROFILE_END---");
+    expect(start).toBeGreaterThan(0);
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- our own template source
+    const serverNormalize = new Function(`${template.slice(start, end)}\nreturn normalizeWristbandId;`)() as (raw: string) => string;
+    for (let i = 0; i < 200; i += 1) {
+      const id = generateWristbandId();
+      const typed = id.toLowerCase().replace(/1/g, "l").replace(/0/g, "o");
+      expect(serverNormalize(id)).toBe(id);
+      expect(serverNormalize(typed)).toBe(normalizeWristbandId(typed));
+      const wrong = id.slice(0, 7) + (id.charAt(7) === "0" ? "1" : "0");
+      expect(serverNormalize(wrong)).toBe("");
+      expect(normalizeWristbandId(wrong)).toBeNull();
+    }
+    expect(serverNormalize("partners")).toBe("");
   });
 });

@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { useAuthStore } from "@/store";
 import { createEditorStore } from "@/store";
@@ -23,6 +24,7 @@ import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import type { EditorStoreApi } from "@/store";
 
 export default function Edit() {
+  const { t } = useTranslation("editor");
   const navigate = useNavigate();
   const { pageId } = useParams<{ pageId: string }>();
   const { setUser, setLoading, setInitialized, isAdmin } = useAuthStore();
@@ -68,8 +70,8 @@ export default function Edit() {
 
   const refreshPages = useCallback(async () => {
     try { setPages(await fetchEditorPages(true)); }
-    catch { toast.error("Could not load the page list. Please try again."); }
-  }, []);
+    catch { toast.error(t("Could not load the page list. Please try again.")); }
+  }, [t]);
 
   useEffect(() => {
     const supabase = getSupabaseClient();
@@ -151,15 +153,15 @@ export default function Edit() {
       await refreshPages();
       void navigate(`/edit/${newId}`);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to create page";
-      toast.error("Couldn't create page", { description: message });
+      const message = err instanceof Error ? err.message : t("Failed to create page");
+      toast.error(t("Couldn't create page"), { description: message });
     }
-  }, [navigate, refreshPages]);
+  }, [navigate, refreshPages, t]);
 
   // Full-screen loader only for the INITIAL load. Once a page has loaded, a
   // switch keeps the editor mounted (see `isSwitchingPage` below).
   if (!isAuthChecked || (isPageLoading && !hasEverLoaded)) {
-    return <LoadingScreen message="Loading editor..." />;
+    return <LoadingScreen message={t("Loading editor...")} />;
   }
 
   if (pageError) {
@@ -172,19 +174,19 @@ export default function Edit() {
               const url = URL.createObjectURL(new Blob([JSON.stringify(recoveryData, null, 2)], { type: "application/json" }));
               const link = document.createElement("a"); link.href = url; link.download = `page-${pageId ?? "recovery"}.json`; link.click();
               setTimeout(() => { URL.revokeObjectURL(url); }, 1000);
-            }}>Download original data</button>}
+            }}>{t("Download original data")}</button>}
             <button
               className="text-sm text-muted-foreground underline"
               onClick={() => { if (pageId) { void loadPageById(pageId); } else { void loadPage(); } }}
             >
-              Try again
+              {t("Try again")}
             </button>
             {isAdmin && (
               <button
                 className="text-sm text-primary underline"
                 onClick={() => { void handleCreatePage(); }}
               >
-                Create page
+                {t("Create page")}
               </button>
             )}
           </div>

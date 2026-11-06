@@ -10,9 +10,8 @@
  *
  * Presentation-only: every mutation is delegated to the consumer via `onReorder`
  * / `onAdd` / the per-item `onDelete`, which the callers route through the store's
- * zundo-tracked `updatePage`. Delete is therefore IMMEDIATE and UNDOABLE — there
- * is deliberately NO confirmation dialog (Undo / the change-count status strip
- * cover it).
+ * `updatePage` (one undoable Y.Doc transaction). Delete is therefore IMMEDIATE and
+ * UNDOABLE — there is deliberately NO confirmation dialog (Undo covers it).
  *
  * Reorder (when `reorderable`, the default) works two ways on the grip, both
  * routed through `onReorder(from, to)`:

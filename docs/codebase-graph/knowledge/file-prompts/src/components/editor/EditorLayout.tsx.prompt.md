@@ -27,6 +27,7 @@
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+The editor shell around the Y.Doc-backed store: toolbar, sidebar/preview split (mobile sheet), status bar, and the recovery banners. It has no Save control — the document syncs continuously through the collab provider — so its status UI is passive (sync strip, offline/stale-draft/discard banners) and tab close is guarded by `useBeforeUnload` only while edits are unsynced.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -108,8 +109,8 @@
 <!-- SEMANTIC:BEGIN invariants -->
 Document and temporal state are read through zustand's `useStore(storeApi, selector)` (useSyncExternalStore), NOT a hand-rolled `useState` + `subscribe` mirror: React owns the subscription, so there is no mount-vs-subscribe gap and no extra render pass per field. Selectors are module-level consts — an inline arrow allocates a new function each render and, for a derived value, a new snapshot each check.
 useEditorPublish owns publishing (collab sync barrier, flush, export) and exposes Check again; the shell only wires it. There is no explicit Save and no local backup: the doc persists continuously through the collab provider/server, and ⌘S is swallowed by `useKeyboardShortcuts`.
-- In collaboration mode, an obsolete-generation draft is shown in an editor-wide banner (including mobile) with explicit Download draft and Dismiss actions as soon as it is detected, including when durable quarantine storage fails; the footer cannot be its only recovery surface.
-- `collabStatus`/`saveHealth`/`connection`/`pendingChanges`/`staleDraft`/`presence` mirror `storeApi.collab` via plain `useState` + `collabStore.subscribe` pairs (NOT `useStore`). Every real store carries the `.collab` slice (`createEditorStore` always attaches it), so there is no null/flag-off branch and the subscription never toggles across renders.
+- An obsolete-generation draft is shown in an editor-wide banner (including mobile) with explicit Download draft and Dismiss actions as soon as it is detected, including when durable quarantine storage fails; the footer cannot be its only recovery surface.
+- `collabStatus`/`saveHealth`/`connection`/`pendingChanges`/`staleDraft`/`presence` mirror `storeApi.collab` via plain `useState` + `collabStore.subscribe` pairs (NOT `useStore`). Every real store carries the `.collab` slice (`createEditorStore` always attaches it), so the subscription never toggles across renders.
 - `isSwitchingPage` (a page switch is in flight after the first load) overlays ONLY the main content area (`relative` wrapper around the sidebar+preview) with a `role="status"` loading layer; the toolbar/page-selector render above it and stay interactive so the user can keep navigating. The whole layout already tolerates a transient null `page` (every access is `page?.`-guarded, `key={page?.id ?? "new"}`), which is required because a collab switch transiently empties the materialized page while the overlay is shown.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

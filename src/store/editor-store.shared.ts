@@ -121,9 +121,8 @@ export type EditorStoreApi = StoreApi<EditorStore> & {
  * - `synced`     — the server has hydrated the doc and the first sync completed.
  * - `error`      — auth/authorization was rejected, or connecting threw.
  *
- * `synced` is surfaced deliberately so C4's publish barrier can later block a
- * publish until the doc has round-tripped through the server. C3c only exposes
- * it; it does NOT build that barrier.
+ * `synced` is what the C4 publish barrier waits for (`isCollabPublishReady`,
+ * read by `use-editor-publish`) before it flushes the doc and exports.
  */
 export type CollabStatus = "idle" | "connecting" | "synced" | "error";
 

@@ -4,7 +4,7 @@
 ```json
 {
   "path": "scripts/__tests__/app-setup-sql.test.ts",
-  "purpose": "Static guards on supabase-app: setup.sql freshness, tables = APP_BACKEND_TABLES, RLS + revokes, no client writes on service tables, organizer-only writes.",
+  "purpose": "Static guards on supabase-app: setup.sql freshness, tables = APP_BACKEND_TABLES, RLS + revokes, no client writes on service tables, organizer-only writes, and every schema bump N wires its upgrade-from-(N-1) fixture + assertions into the DB security script over exactly migrations 0001..N-1.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

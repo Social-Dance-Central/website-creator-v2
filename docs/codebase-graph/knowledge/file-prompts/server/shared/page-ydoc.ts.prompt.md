@@ -79,7 +79,7 @@
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather than importing Page/Section from @/types) so it compiles under the server's server/-rooted tsc build, which has no @/ alias — the same reason page-adapter.ts is typeless. The editor re-applies the typed Page/Section contract via thin wrappers in src/lib/editor/yjs/page-ydoc.ts. `yjs` is isomorphic, so this module runs unchanged in the browser and in Node; it never encodes/decodes, subscribes, or wraps the doc in immer. Pre-hydration normalization lives in and is re-exported from the dependency-free `page-normalization.ts` module.
+Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather than importing Page/Section from @/types) so it compiles under the server's server/-rooted tsc build, which has no @/ alias — the same reason page-adapter.ts is typeless. The editor re-applies the typed Page/Section contract via thin wrappers in src/lib/editor/yjs/page-ydoc.ts. `yjs` is isomorphic, so this module runs unchanged in the browser and in Node; it never encodes/decodes or subscribes to the doc. Pre-hydration normalization lives in and is re-exported from the dependency-free `page-normalization.ts` module.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -151,13 +151,13 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 - `github_repo_name` is protected state and is excluded/removed from shared metadata; authenticated normalized-storage paths own it.
 - Determinism: undefined keys are omitted, null is preserved, nested arrays retain order, and `yDocToPage` reconstructs the plain Page shape without Zod coercion. All bulk writes occur in one transaction.
 - Quarantined sections (__quarantined + __rawSection) are NOT special-cased: iterating every own-enumerable key verbatim carries their extra keys through losslessly, keeping the save-layer hold-out symmetric.
-- The re-exported `normalizePageForYDoc` is dependency-free and must run before first server hydration so flag-on and flag-off loading agree on legacy anchors, item IDs, and quarantine behavior.
+- The re-exported `normalizePageForYDoc` is dependency-free and must run before first server hydration so the client's load (editor-store.yjs.ts via the typed wrapper) and the server's first hydration agree on legacy anchors, item IDs, and quarantine behavior.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- The digest-parity invariant is the real contract: `appPageToDbWrites(yDocToPage(pageToYDoc(p)))` must deep-equal `appPageToDbWrites(p)`. Breaking determinism here silently churns `save_full_page`'s md5 no-op guard (spurious version bumps) for every page that round-trips through the collab path.
+- The digest-parity invariant is the real contract: `appPageToDbWrites(yDocToPage(pageToYDoc(p)))` must deep-equal `appPageToDbWrites(p)`. Breaking determinism here silently churns `save_full_page_service`'s md5 no-op guard (spurious version bumps) for every page that round-trips through the collab path.
 - Do NOT import `@/`-aliased client code here — this file must compile under the server's `server/`-rooted tsc build with no path alias. Keep it Record<string, unknown>-typed; the typed Page/Section contract belongs only in the client-side re-export (src/lib/editor/yjs/page-ydoc.ts).
 - Do not replace existing section maps or stable-id array-item maps during reorder or whole-page reconciliation. Their CRDT identities are required for concurrent edits and the client materializer cache.
 - Section maps may carry fractional `sort_order` ranks between structural edits. `yDocToPage` must densify those ranks before projection so database-facing snapshots retain integral order values, while preserving already-integral legacy ranks for digest parity.

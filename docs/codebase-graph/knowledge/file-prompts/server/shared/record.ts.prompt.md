@@ -79,7 +79,7 @@ Arrays are NOT records here. section-fields.ts / section-items.ts keep a looser 
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Tightening or loosening it changes every reader that guards on it (page normalization, Y.Doc materialization, reminder plan, schedule, poster layout).
+Tightening or loosening it changes every reader that guards on it (page normalization, Y.Doc materialization, the reminder plan, and the public schedule helpers).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

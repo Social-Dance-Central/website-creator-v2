@@ -6,7 +6,7 @@
   "path": "scripts/graphify.ts",
   "purpose": "Orchestrate the deterministic scan and the sharded knowledge-graph emission (parts, prompts, staleness gate) under docs/codebase-graph/knowledge/.",
   "confidence": "verified",
-  "reviewed_hash": "383b6eddb481",
+  "reviewed_hash": "68055c9ff01e",
   "symbols": {
     "main": {
       "purpose": "Parse build/check/stamp/restamp-all flags, scan sources, run knowledge emission, and fail on validation errors, ratchet violations or stale artifacts.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphify.ts" language="ts" blast_radius="low" current_hash="383b6eddb481" review_status="verified">
+<file_context path="scripts/graphify.ts" language="ts" blast_radius="low" current_hash="68055c9ff01e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,10 +35,13 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> scripts/graphlib/knowledge-emit.ts::buildKnowledge (calls, medium)
+- -> scripts/graphlib/removed-vocabulary.ts::formatRemovedVocabularyHit (calls, medium)
+- -> scripts/graphlib/removed-vocabulary.ts::scanRemovedVocabulary (calls, medium)
 - -> scripts/graphlib/scan.ts::scanKnowledge (calls, medium)
 - -> scripts/graphlib/structural.ts::runStructural (calls, medium)
 - -> scripts/graphlib/knowledge-emit.ts (imports, medium)
 - -> scripts/graphlib/prompts.ts (imports, medium)
+- -> scripts/graphlib/removed-vocabulary.ts (imports, medium)
 - -> scripts/graphlib/scan.ts (imports, medium)
 - -> scripts/graphlib/structural.ts (imports, medium)
 <!-- AUTO:END depends_on -->

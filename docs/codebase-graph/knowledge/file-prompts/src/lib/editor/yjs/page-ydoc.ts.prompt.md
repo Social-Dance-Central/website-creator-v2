@@ -43,7 +43,7 @@
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Thin Page/Section-typed adapters over the isomorphic shared materializer. It also re-exports the single browser/server Y.Doc schema-version constant. Load-time normalization remains separate so the default store does not pull Yjs into flag-off bundles.
+Thin Page/Section-typed adapters over the isomorphic shared materializer. It also re-exports the single browser/server Y.Doc schema-version constant. Load-time normalization is deliberately separate (the sibling page-normalization.ts wraps the dependency-free shared module), so it can be used without importing this Y.Doc layer.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

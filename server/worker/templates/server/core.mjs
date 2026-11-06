@@ -85,7 +85,7 @@ export function clientIp(req) {
 // The bucket key of an address: IPv4 as is, IPv6 as its /64 (the smallest network a
 // subscriber or a VPS is handed, so one visitor cannot mint a fresh bucket per address),
 // IPv4-mapped IPv6 as the IPv4 address it carries. A copy of the editor's
-// server/shared/limiter-key.ts (this program cannot import it); limiter-key.test.ts
+// server/shared/limiter-key.ts (this program cannot import it); limiter-key.parity.test.ts
 // runs both over the same addresses, so change them together.
 /** @param {string} ip @returns {string} */
 function limiterKey(ip) {

@@ -9,8 +9,10 @@
  * back unchanged. The returned `ref` / `onError` recover from a variant that is missing
  * (job pending, backfill not run) exactly like the older sections.
  *
- * The canvas painter (the share image) does NOT use this: it draws the original through
- * `corsImageUrl` so the pixels stay exportable (see schedule-canvas.ts).
+ * The canvas painter (the share image) does NOT use these slot helpers: it draws through
+ * `corsImageUrl` so the pixels stay exportable (see schedule-canvas.ts). Its backdrop is
+ * still a resized CDN variant (`ShareScheduleDialog` passes `cdnImage(backdrop, { width:
+ * 1920 })`, with the original as fallback).
  *
  * Pure apart from the `image-cdn` URL math; export-safe (`src/lib/public`).
  */

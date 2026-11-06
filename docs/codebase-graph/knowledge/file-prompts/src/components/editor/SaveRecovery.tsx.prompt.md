@@ -4,16 +4,16 @@
 ```json
 {
   "path": "src/components/editor/SaveRecovery.tsx",
-  "purpose": "Show a hard save-error banner or a passive, non-blocking advisory for quarantined sections, plus draft download and unsaved in-app navigation protection.",
+  "purpose": "Show a passive, non-blocking advisory (with Download draft / Reload actions) when sections were quarantined on load, and block in-app navigation away from unsynced collab edits behind a confirm prompt.",
   "confidence": "verified",
-  "reviewed_hash": "4f6183786109",
+  "reviewed_hash": "cb35b9dbff1c",
   "symbols": {
     "downloadDraft": {
       "purpose": "Download the current page and blog posts as a JSON file for support/recovery.",
       "confidence": "verified"
     },
     "NavigationGuard": {
-      "purpose": "Block unsaved in-app navigation pending user confirmation: dirty tracks hasUnsyncedCollabChanges over the collab sub-store's live state (initialized eagerly, then kept in sync via collabStore.subscribe).",
+      "purpose": "Block in-app navigation pending user confirmation while collab edits are unsynced: dirty tracks hasUnsyncedCollabChanges over the collab sub-store's live state (initialized eagerly, then kept in sync via collabStore.subscribe).",
       "confidence": "verified"
     }
   },
@@ -23,17 +23,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/SaveRecovery.tsx" language="tsx" blast_radius="medium" current_hash="4f6183786109" review_status="verified">
+<file_context path="src/components/editor/SaveRecovery.tsx" language="tsx" blast_radius="medium" current_hash="cb35b9dbff1c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Two jobs mounted once by EditorLayout: (1) a router-level navigation guard (only when a data router is present) and (2) the degraded-load advisory. Despite the name it saves nothing — there is no Save in the editor (removed in #673); the doc persists through the collab provider.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] downloadDraft — Download the current page and blog posts as a JSON file for support/recovery. [verified]
-- [fn] NavigationGuard — Block unsaved in-app navigation pending user confirmation: dirty tracks hasUnsyncedCollabChanges over the collab sub-store's live state (initialized eagerly, then kept in sync via collabStore.subscribe). [verified]
+- [fn] NavigationGuard — Block in-app navigation pending user confirmation while collab edits are unsynced: dirty tracks hasUnsyncedCollabChanges over the collab sub-store's live state (initialized eagerly, then kept in sync via collabStore.subscribe). [verified]
 - [fn] SaveRecovery (exported) — Guard navigation away from unsynced collab edits, and keep a degraded load visible with the untouched draft downloadable. [docstring]
 <!-- AUTO:END owns -->
 </owns>
@@ -64,14 +65,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-A hard `saveError` renders the alert banner with Download/Reload actions. Absent a save error, a non-zero `loadDiagnostics.quarantinedSectionIds.length` (from the store, set by `setPage`) renders the SAME banner shape but as a passive advisory (D4): it never blocks saving/publishing, and the quarantined sections stay editable — they render read-only and are preserved as-is on save. Use the data-router blocker only when available; guard dirty/error/saving states.
-- `NavigationGuard`'s dirty signal MUST be driven by `hasUnsyncedCollabChanges` (the collab sub-store's `pendingChanges`/`saveHealth`): it is true only while local edits are unacknowledged or the server persist is failing, so the confirm() prompt never fires during ordinary synced editing. The component also owns the degraded-load advisory (quarantined sections); the old `saveError` message is gone with the explicit-save path.
+- A non-zero `loadDiagnostics.quarantinedSectionIds.length` (from the store, set when the page loads) renders a passive alert advisory with Download draft and Reload saved page actions. It never blocks publishing, and the quarantined sections stay editable (shown read-only and preserved as-is).
+- `NavigationGuard`'s dirty signal MUST be driven by `hasUnsyncedCollabChanges` (the collab sub-store's `pendingChanges`/`saveHealth`): it is true only while local edits are unacknowledged or the server persist is failing, so the `window.confirm` prompt never fires during ordinary synced editing. Navigation to the same pathname+search is never blocked.
+- The data-router blocker is used only when `UNSAFE_DataRouterContext` is available.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Reload discards the local draft only after the user chooses it. A router guard must not silently resolve a save conflict.
+Reload discards the local draft only after the user chooses it. A router guard must never silently proceed while unsynced edits exist; the confirm() copy is the only user-facing warning for in-app navigation (tab close is `useBeforeUnload`).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -80,6 +82,7 @@ Reload discards the local draft only after the user chooses it. A router guard m
 - src/components/editor/__tests__/SaveRecovery.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`__tests__/SaveRecovery.test.tsx` covers the guard (clean, pending changes, saveHealth error, same-route) and the advisory (clean load, quarantined sections, singular noun).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

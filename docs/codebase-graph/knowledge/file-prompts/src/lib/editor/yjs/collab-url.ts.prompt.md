@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/editor/yjs/collab-url.ts",
-  "purpose": "Resolve collaboration WebSocket and same-host HTTP endpoints without importing Hocuspocus/Yjs into the flag-off bundle.",
+  "purpose": "Resolve collaboration WebSocket and same-host HTTP endpoints as one dependency-free source shared by collab-provider.ts (WebSocket) and use-editor-publish.ts (HTTP flush), so the publish hook needs no static import of the provider/Hocuspocus module.",
   "confidence": "verified",
   "reviewed_hash": "6d7f7fb203bc",
   "symbols": {},
@@ -60,7 +60,7 @@ An explicit URL wins; otherwise only an exact build-time `VITE_COLLAB_URL` value
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Do not import Hocuspocus, Yjs, or editor-store modules here: `use-editor-publish` is present in flag-off builds and this module exists specifically to avoid pulling that runtime through a static import.
+Do not import Hocuspocus, Yjs, or editor-store modules here: `use-editor-publish.ts` imports `resolveCollabHttpUrl` from this module precisely so it does not have to import `collab-provider.ts` (and through it Hocuspocus/Yjs) just to find the flush endpoint. The URL must stay identical for both consumers, otherwise the flush would hit a different host than the WebSocket.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

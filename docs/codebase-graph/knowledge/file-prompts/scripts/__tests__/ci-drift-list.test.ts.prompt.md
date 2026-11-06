@@ -4,7 +4,7 @@
 ```json
 {
   "path": "scripts/__tests__/ci-drift-list.test.ts",
-  "purpose": "Guard: every *parity* test file is in the PR Drift guards step of ci.yml (or exempted with a reason), and every listed file exists.",
+  "purpose": "Guard: every *parity* test file, and every test that reads or evaluates the exported server.js (templates/server/*.mjs or the assembled program), is in the PR Drift guards step of ci.yml (or exempted with a reason), and every listed file exists.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

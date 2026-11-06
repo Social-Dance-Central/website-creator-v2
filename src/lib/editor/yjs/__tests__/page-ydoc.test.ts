@@ -606,7 +606,7 @@ describe("pre-hydration normalization", () => {
     expect(yDocToPage(doc).github_repo_name).toBeUndefined();
   });
 
-  it("quarantines enum-invalid sections just like the flag-off schema path", () => {
+  it("quarantines enum-invalid sections like the zod load path (parseSection + quarantineSection)", () => {
     const raw = {
       id: "invalid-layout",
       type: "about",

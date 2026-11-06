@@ -5,7 +5,8 @@
  * byte-identical `renderWrappedSection` callback that lived in both PublicLanding and
  * SectionPagePreview. The per-render style getters (radius/shadow/animation) and the
  * colors/styleSettings/handlers are passed in as props so the body is unchanged.
- * Export-safe (public tree, site tokens only). SectionPage keeps its own variant.
+ * Export-safe (public tree, site tokens only). The hosted `/:slug` route reaches it
+ * through SectionPagePreview.
  */
 
 import type { Section, Page, EffectiveColors, StyleSettings } from "@/types";

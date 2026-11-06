@@ -32,7 +32,7 @@ const block = new Function(`${escapeSource}\n${readCapped}\n${template.slice(sta
 const URL_ = "https://abcdefghijklmnopqrst.supabase.co";
 const config = { url: URL_, anonKey: "sb_publishable_anon" };
 const page = { siteName: "Bachata Beyond", lang: "es", background: "hsl(25 33% 95%)", text: "hsl(0 0% 20%)", accent: "hsl(222 90% 53%)" };
-// A valid id (check character included); src/lib/public/__tests__/wristband-id.test.ts
+// A valid id (check character included); src/lib/public/__tests__/wristband-id.sql-parity.test.ts
 // proves this block and the app's module agree on every generated id.
 const ID = "7K3M9QX2";
 

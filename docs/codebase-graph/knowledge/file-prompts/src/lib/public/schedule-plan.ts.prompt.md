@@ -31,7 +31,7 @@
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Audit Wave 1 PR 1.3 (ARCH-SCHED-4/6): the presentation rules (misaligned/own-time predicate, end-gap cap, start-label gap, track headers, fallback colour) live here once. Units are MINUTES; the app converts at 2px/min into CSS paddings/margins. The admin Instagram poster that also consumed the plan (and its `grid: "rows"` mode) was removed on 2026-11-06.
+Audit Wave 1 PR 1.3 (ARCH-SCHED-4/6): the presentation rules (misaligned/own-time predicate, end-gap cap, start-label gap, track headers, fallback colour) live here once. Units are MINUTES; the app converts at 2px/min into CSS paddings/margins. The admin Instagram poster that also consumed the plan (and its `grid: "rows"` mode) was removed in #674; the app's room grid is the only consumer.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

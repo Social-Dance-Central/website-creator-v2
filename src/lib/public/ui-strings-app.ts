@@ -313,8 +313,9 @@ export const APP_UI_STRINGS = {
     en: "{name}'s schedule", es: "Horario de {name}", ca: "Horari d'{name}", fr: "Programme d'{name}",
     de: "Programm von {name}", it: "Programma di {name}", pt: "Programação de {name}", nl: "Programma van {name}",
   },
-  // The poster's default header line ("SCHEDULE").
-  posterTitle: {
+  // The word "Schedule" in the share image's title ("ANA'S SCHEDULE"); storyTitle()
+  // reads it for English possessives.
+  shareImageTitle: {
     en: "Schedule", es: "Horario", ca: "Horari", fr: "Programme", de: "Programm", it: "Programma", pt: "Programação", nl: "Programma",
   },
 

@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/editor/__tests__/EditorToolbar.test.tsx",
-  "purpose": "Verify EditorToolbar save status, button states, callbacks, logout dialog, fullscreen toggle, and role badge driven via real UI/auth stores.",
+  "purpose": "Verify EditorToolbar's passive sync indicator (no Save button), presence stack, undo/redo/publish button states and callbacks, history badge, logout dialog, fullscreen toggle, role badge and dark-mode toggle, driven via real UI/auth stores.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -24,7 +24,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-The PageSelector stub exposes its hasUnsavedChanges prop; assert dirty/saving/error protection and clean navigation.
+PageSelector and PresenceStack are stubbed. The sync-indicator cases assert the labels (Autosaved / Saving… / Offline — reconnecting) and that there is no Save button or backup indicator; the logout case asserts only festival organizer sessions are forgotten.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
