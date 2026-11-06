@@ -132,8 +132,10 @@ app.use(function (req, res, next) {
   res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   // Stop browsers MIME-sniffing a response away from its declared Content-Type.
   res.setHeader("X-Content-Type-Options", "nosniff");
-  // Clickjacking guard: only same-origin pages may frame this site.
-  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  // Clickjacking guard: only same-origin pages may frame this site, and nothing frames the
+  // organizer screen (/manage): an author script on a page of this site could otherwise load
+  // it in a frame and watch an organizer sign in.
+  res.setHeader("X-Frame-Options", /^\/manage\/?$/i.test(req.path) ? "DENY" : "SAMEORIGIN");
   // Don't leak full URLs (path + query) as the Referer to other origins.
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   next();
