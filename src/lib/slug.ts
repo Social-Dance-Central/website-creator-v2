@@ -34,12 +34,6 @@ export function isReservedSlug(slug: string): boolean {
   return (RESERVED_SLUGS as readonly string[]).includes(normalized);
 }
 
-/** True when `slug` matches the format AND is not reserved. Empty is NOT valid here;
- *  callers decide whether "no slug" is acceptable (it is for a draft page). */
-export function isValidPageSlug(slug: string): boolean {
-  return PAGE_SLUG_PATTERN.test(slug) && !isReservedSlug(slug) && !isNewOnlyReservedSlug(slug);
-}
-
 /** True for a slug a page may keep but not newly claim (see {@link NEW_ONLY_RESERVED_SLUGS}). */
 export function isNewOnlyReservedSlug(slug: string): boolean {
   if (!slug) return false;

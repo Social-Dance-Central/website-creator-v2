@@ -14,9 +14,10 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { APP_SURFACE_STYLE } from "@/components/public/app-surface";
+import { APP_Z } from "@/components/public/app-layers";
 
-/** Above the floating app buttons (40), the inbox (55) and the banners (58). */
-const DIALOG_Z = "z-[60]";
+/** Above the floating app buttons, the inbox and the banners (app-layers.ts). */
+const DIALOG_Z = APP_Z.dialog;
 
 /** The dialogs mounted now, oldest first: only the last is open (two modals never stack). */
 let stack: string[] = [];

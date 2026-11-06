@@ -15,6 +15,7 @@ import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext
 import { t, tf } from "@/lib/public/ui-strings";
 import { APP_FOOTER_ICON_CLASS, APP_FOOTER_ICON_STYLE } from "@/components/public/AppFooter";
 import { useAppFooterSlot } from "@/components/public/app-footer-slot";
+import { APP_Z } from "@/components/public/app-layers";
 import type { AttendeeAccount } from "@/lib/public/attendee-account";
 
 interface AccountButtonProps {
@@ -41,7 +42,7 @@ export function AccountButton({ account, onOpen, besideBell = false }: AccountBu
   const button = (
     <div
       data-account-button
-      className={inFooter ? undefined : `fixed top-[max(12px,env(safe-area-inset-top))] z-40 ${besideBell ? "right-[3.75rem]" : "right-3"}`}
+      className={inFooter ? undefined : `fixed top-[max(12px,env(safe-area-inset-top))] ${APP_Z.floating} ${besideBell ? "right-[3.75rem]" : "right-3"}`}
     >
       <button
         type="button"

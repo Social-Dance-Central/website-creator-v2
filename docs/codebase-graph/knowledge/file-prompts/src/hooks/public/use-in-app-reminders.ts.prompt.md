@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-in-app-reminders.ts",
   "purpose": "Runs the in-app reminder fallback while the app is open: builds the shared reminder plan in the visitor's language and shows each bookmarked session once in its window.",
   "confidence": "verified",
-  "reviewed_hash": "ab3af8923dbc",
+  "reviewed_hash": "dcf457c8ef0e",
   "symbols": {
     "useInAppReminders": {
       "purpose": "By `mode` (off / hold / on): checks on mount, at the next window opening or held release (≤ 5 min timer), on foreground and bookmark changes; records shown keys; drops a reminder once its session starts.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-in-app-reminders.ts" language="ts" blast_radius="medium" current_hash="ab3af8923dbc" review_status="verified">
+<file_context path="src/hooks/public/use-in-app-reminders.ts" language="ts" blast_radius="medium" current_hash="dcf457c8ef0e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,6 +37,7 @@ Plan = buildReminderPlan({...page, default_language: lang}, ctx) from @shared/re
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/reminder-plan.ts::buildReminderPlan (calls, medium)
 - -> src/lib/public/bookmark-sync.ts::collectLocalBookmarkKeys (calls, medium)
+- -> src/lib/public/foreground-events.ts::listenForeground (calls, medium)
 - -> src/lib/public/in-app-reminders.ts::dueReminders (calls, medium)
 - -> src/lib/public/in-app-reminders.ts::nextHeldRelease (calls, medium)
 - -> src/lib/public/in-app-reminders.ts::nextReminderCheck (calls, medium)
@@ -48,6 +49,7 @@ Plan = buildReminderPlan({...page, default_language: lang}, ctx) from @shared/re
 - -> server/shared/reminder-plan.ts (imports, medium)
 - -> src/lib/public/app-backend-public.ts (imports, medium)
 - -> src/lib/public/bookmark-sync.ts (imports, medium)
+- -> src/lib/public/foreground-events.ts (imports, medium)
 - -> src/lib/public/in-app-reminders.ts (imports, medium)
 - -> src/lib/storage.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)

@@ -126,31 +126,6 @@ export function cdnImage(
 }
 
 /**
- * Builds a `srcSet` string of resized variants at the given widths. Prefers
- * precomputed variants (widths snapped to the nearest ladder rung, deduped);
- * falls back to Cloudflare runtime transforms. Returns "" (no srcSet) for
- * non-media URLs or when both paths are disabled, so callers can pass
- * `cdnImageSrcSet(...) || undefined`.
- */
-export function cdnImageSrcSet(
-  url: string,
-  widths: number[],
-  { quality = 75 }: { quality?: number } = {},
-): string {
-  if (!url || !isMediaCdnUrl(url)) return "";
-  if (isPrecomputedEnabled() && isRasterUrl(url)) {
-    const ladderWidths = Array.from(
-      new Set(widths.map(nearestVariantWidth)),
-    ).sort((a, b) => a - b);
-    return variantSrcSet(url, ladderWidths);
-  }
-  if (!isCfEnabled()) return "";
-  return widths
-    .map((w) => `${cfTransformUrl(url, w, quality)} ${String(w)}w`)
-    .join(", ");
-}
-
-/**
  * Everything a `<picture>` needs to serve a media-CDN image as AVIF-first with a
  * WebP fallback: precomputed variant `srcSet`s per format plus the `<img>` src.
  * `avif`/`webp` are omitted when there is nothing to offer (non-media / non-raster

@@ -32,8 +32,7 @@ describe("isReservedSlug", () => {
     // `manage` is blocked only as a NEW claim (see NEW_ONLY_RESERVED_SLUGS).
     expect(isReservedSlug("manage")).toBe(false);
     expect(isNewOnlyReservedSlug("manage")).toBe(true);
-    expect(isValidPageSlug("manage")).toBe(false);
-    expect(isValidPageSlug("manage-team")).toBe(true);
+    expect(PAGE_SLUG_PATTERN.test("manage-team")).toBe(true);
   });
 
   it("is case-insensitive", () => {
@@ -62,28 +61,27 @@ import {
   isNewOnlyReservedSlug,
   getPageSlugError,
   getPageSlugHint,
-  isValidPageSlug,
   normalizePageSlug,
   normalizePageSlugWhileTyping,
 } from "@/lib/slug";
 
-describe("PAGE_SLUG_PATTERN / isValidPageSlug", () => {
+describe("PAGE_SLUG_PATTERN", () => {
   it.each(["a", "a-b", "a1-b2", "about-us", "2026", "blog"])("accepts %s", (slug) => {
     expect(PAGE_SLUG_PATTERN.test(slug)).toBe(true);
-    expect(isValidPageSlug(slug)).toBe(true);
+    expect(isReservedSlug(slug)).toBe(false);
   });
 
   it.each(["", "-a", "a-", "a--b", "a_b", "A", "Ab", "a b", "próximos", "a/b", " a"])(
     "rejects %j",
     (slug) => {
-      expect(isValidPageSlug(slug)).toBe(false);
+      expect(PAGE_SLUG_PATTERN.test(slug)).toBe(false);
     },
   );
 
   it("rejects every reserved slug even though it matches the format", () => {
     for (const slug of RESERVED_SLUGS) {
       expect(PAGE_SLUG_PATTERN.test(slug)).toBe(true);
-      expect(isValidPageSlug(slug)).toBe(false);
+      expect(isReservedSlug(slug)).toBe(true);
     }
   });
 

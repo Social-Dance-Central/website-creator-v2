@@ -6,7 +6,7 @@
   "path": "src/components/public/AppDialog.tsx",
   "purpose": "The one modal dialog of the festival app overlays (announcement popup, Accounts sheet) on Base UI Dialog: focus trap and restore, Escape, outside tap, inert page behind, themed portal, app surface look, never two stacked.",
   "confidence": "heuristic",
-  "reviewed_hash": "460e97a58785",
+  "reviewed_hash": "6ffad1a46fb3",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppDialog.tsx" language="tsx" blast_radius="medium" current_hash="460e97a58785" review_status="verified">
+<file_context path="src/components/public/AppDialog.tsx" language="tsx" blast_radius="medium" current_hash="6ffad1a46fb3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,6 +33,7 @@ Both NotificationPopup and AccountSheet render their content inside it and mount
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/app-layers.ts (imports, medium)
 - -> src/components/public/app-surface.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

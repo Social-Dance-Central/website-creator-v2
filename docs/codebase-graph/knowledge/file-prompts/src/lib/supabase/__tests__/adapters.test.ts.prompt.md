@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/page-adapter.ts
 - src/lib/supabase/adapters.ts
 - src/schemas/page.ts
 - src/types/index.ts

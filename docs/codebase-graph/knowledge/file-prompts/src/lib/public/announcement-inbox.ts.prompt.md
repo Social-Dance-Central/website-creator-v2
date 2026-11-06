@@ -6,7 +6,7 @@
   "path": "src/lib/public/announcement-inbox.ts",
   "purpose": "Defines the inbox rules: per-project read and banner markers (server publish times), unread count and badge text, banner candidate, relative times.",
   "confidence": "verified",
-  "reviewed_hash": "f1ff8a5b527f",
+  "reviewed_hash": "a7698907e143",
   "symbols": {
     "inboxBannerKey": {
       "purpose": "localStorage key of the banner marker: sdc-inbox-banner:<project host>.",
@@ -14,10 +14,6 @@
     },
     "inboxReadKey": {
       "purpose": "localStorage key of the read marker: sdc-inbox-read:<project host>.",
-      "confidence": "verified"
-    },
-    "projectHost": {
-      "purpose": "Host of the festival project URL (raw value when not a URL), the per-project key suffix.",
       "confidence": "verified"
     },
     "publishedAt": {
@@ -35,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/announcement-inbox.ts" language="ts" blast_radius="medium" current_hash="f1ff8a5b527f" review_status="verified">
+<file_context path="src/lib/public/announcement-inbox.ts" language="ts" blast_radius="medium" current_hash="a7698907e143" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,7 +41,6 @@ Markers are the publish_at values the festival project serves (never the phone c
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] projectHost — Host of the festival project URL (raw value when not a URL), the per-project key suffix. [verified]
 - [fn] inboxReadKey (exported) — localStorage key of the read marker: sdc-inbox-read:<project host>. [verified]
 - [fn] inboxBannerKey (exported) — localStorage key of the banner marker: sdc-inbox-banner:<project host>. [verified]
 - [fn] readMarker (exported) — A stored marker as epoch ms, or null when unset or unreadable. [docstring]
@@ -62,6 +57,7 @@ Markers are the publish_at values the festival project serves (never the phone c
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/app-backend-client.ts::projectKey (calls, medium)
 - -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
 - -> src/lib/public/app-backend-client.ts (imports, medium)

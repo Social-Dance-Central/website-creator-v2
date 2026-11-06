@@ -6,7 +6,7 @@
   "path": "src/lib/editor/poster-layout.ts",
   "purpose": "Zod schema, defaults and lenient parser for the Instagram export's per-festival poster layout JSON (`export_layout`): background, header, category bands, track headers, grid mode (blocks/rows), time column, cell style, Google Fonts, footer.",
   "confidence": "verified",
-  "reviewed_hash": "f3d343211880",
+  "reviewed_hash": "f0d7d7cef806",
   "symbols": {
     "parsePosterLayout": {
       "purpose": "Validate a JSON value leniently: wrong leaf keys are dropped (reported by path) and re-parsed, a broken group falls back whole, a non-object yields the default with one error.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/poster-layout.ts" language="ts" blast_radius="medium" current_hash="f3d343211880" review_status="verified">
+<file_context path="src/lib/editor/poster-layout.ts" language="ts" blast_radius="medium" current_hash="f0d7d7cef806" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,7 +39,6 @@ Every key optional (zod `prefault({})` per group) so a file holds only overrides
 <!-- AUTO:BEGIN owns -->
 - [fn] reasonOf — zod issue code → the reason the editor translates. [docstring]
 - [fn] compareDescending — Orders issue paths so a repair never shifts an index it still has to visit: higher array indices first, a nested key before the entry that holds it. [docstring]
-- [fn] isRecord — True for a plain (non-array) object. [docstring]
 - [fn] parsePosterLayout (exported) — Validate a JSON value leniently: wrong leaf keys are dropped (reported by path) and re-parsed, a broken group falls back whole, a non-object yields the default with one error. [verified]
 - [fn] posterLayoutOf (exported) — The layout stored on a schedule section, or the default when absent/unreadable. [verified]
 - [fn] posterLayoutJson (exported) — A layout as pretty JSON (the template download). [verified]
@@ -48,7 +47,8 @@ Every key optional (zod `prefault({})` per group) so a file holds only overrides
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/record.ts::isRecord (calls, medium)
+- -> server/shared/record.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

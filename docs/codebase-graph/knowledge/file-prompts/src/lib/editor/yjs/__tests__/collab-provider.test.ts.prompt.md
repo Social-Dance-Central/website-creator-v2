@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/lib/editor/yjs/collab-provider.ts
+- src/lib/editor/yjs/collab-url.ts
 - src/lib/editor/yjs/presence.ts
 <!-- AUTO:END covers -->
 </covers>

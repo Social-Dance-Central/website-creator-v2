@@ -28,7 +28,7 @@
  *   more than a day ago are dropped. Export-safe.
  */
 import type { ReminderEntry, ReminderPlan } from "@shared/reminder-plan";
-import type { AppBackendPublic } from "./app-backend-client";
+import { projectKey, type AppBackendPublic } from "./app-backend-client";
 import { readStorageString, writeStorageString } from "../storage";
 
 /** Longest wait between two checks (a moved clock or a sleeping phone is caught by the next one). */
@@ -78,13 +78,7 @@ export function nextHeldRelease(due: readonly ReminderEntry[], plan: ReminderPla
 }
 
 export function remindersShownKey(backend: AppBackendPublic): string {
-  let host = backend.url;
-  try {
-    host = new URL(backend.url).host;
-  } catch {
-    /* keep the raw value */
-  }
-  return `sdc-reminders-shown:${host}`;
+  return projectKey("sdc-reminders-shown", backend);
 }
 
 /** The reminders this device already showed (bookmark key → session start), without the old ones. */

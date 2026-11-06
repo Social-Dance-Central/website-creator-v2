@@ -14,7 +14,10 @@ const NEGATIVE_CACHE_TTL_MS = 10_000;
 const NEGATIVE_CACHE_MAX_SIZE = 1000;
 const invalidTokens = new Map<string, number>();
 
-/** Clear short-lived verification state after an explicit local invalidation. */
+/**
+ * Clear short-lived verification state after an explicit local invalidation.
+ * @internal test seam (tests reset the auth cache).
+ */
 export function clearAuthenticationCache(): void { verifiedTokens.clear(); invalidTokens.clear(); resetSupabaseClients(); }
 
 export async function requireAuth(req: Request, res: Response, next: NextFunction): Promise<void> {

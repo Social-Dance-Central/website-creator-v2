@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/lib/editor/primitive-array-identity.ts
+- src/lib/editor/yjs/page-normalization.ts
 - src/lib/editor/yjs/page-ydoc.ts
 - src/lib/supabase/adapters.ts
 - src/schemas/section.ts

@@ -30,6 +30,7 @@ import {
   isTokenFresh,
   loadStoredSession,
   parseTokenAnswer,
+  projectKey,
   refreshTokenRequest,
   saveStoredSession,
   singleFlight,
@@ -54,13 +55,7 @@ export interface AttendeeSession {
 
 /** One session per festival project, so a browser visiting two apps keeps both. */
 export function attendeeSessionKey(backend: AppBackendPublic): string {
-  let host = backend.url;
-  try {
-    host = new URL(backend.url).host;
-  } catch {
-    /* keep the raw value */
-  }
-  return `sdc-attendee-session:${host}`;
+  return projectKey("sdc-attendee-session", backend);
 }
 
 export class AttendeeApiError extends Error {
@@ -214,7 +209,10 @@ const ANNOUNCEMENT_COLUMNS = "id,title,body,url,publish_at,kind";
 const ANNOUNCEMENT_COLUMNS_SCHEMA_9 = "id,title,body,url,publish_at";
 const projectsWithoutKind = new Set<string>();
 
-/** Test seam: forget which projects answered 42703 (as a fresh page load does). */
+/**
+ * Test seam: forget which projects answered 42703 (as a fresh page load does).
+ * @internal test seam (tests reset the schema-9 memory).
+ */
 export function resetProjectsWithoutKind(): void {
   projectsWithoutKind.clear();
 }
@@ -396,7 +394,7 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
   });
 
   const call = createBackendCall(backend, deps, () => new AttendeeApiError(0, "No connection."));
-  const lockName = key.replace("sdc-attendee-session:", "sdc-attendee-auth:");
+  const lockName = projectKey("sdc-attendee-auth", backend);
 
   /** `task` under the cross-tab lock; without one (or after waiting too long for it) it simply runs. */
   const underLock = async <T>(task: () => Promise<T>): Promise<T> => {

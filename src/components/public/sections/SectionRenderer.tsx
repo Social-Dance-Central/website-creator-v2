@@ -46,9 +46,8 @@ import {
 } from "@/lib/public/section-items";
 import { scheduleFromContent, scheduleFromSections, toSessionListItems } from "@/lib/public/schedule";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
-import { resolveAppConfig } from "@/lib/public/app-config";
+import { useAppConfig } from "@/components/public/AppConfigContext";
 import { SECTION_TYPE, sectionTypeRenders } from "@/constants/section-types";
-import { enabledPlugins } from "@shared/app-plugins";
 import { pageMenuParentId } from "@/components/public/navigation/build-nav-items";
 import {
   AboutSection,
@@ -104,6 +103,9 @@ function UnknownSectionFallback({ type }: { type: string }) {
   );
 }
 
+/** The page of a section rendered without one (stable, so the app config memoizes). */
+const NO_PAGE: Record<string, never> = {};
+
 function SectionFallback() {
   return <div className="py-8 animate-pulse bg-muted/20 rounded-lg" aria-hidden="true" />;
 }
@@ -138,7 +140,7 @@ export function SectionRenderer({
   const isHalfWidth = cardColumns != null;
   // App-mode plugins (Admin → App mode → Plugins). Teams & scores off: team data
   // renders nowhere. My schedule off: no bookmarks and no share image.
-  const app = resolveAppConfig(page ?? {});
+  const { app, plugins } = useAppConfig(page ?? NO_PAGE);
   const teamsOn = app.teams;
   const mySchedule = app.mySchedule;
   // Festival data, built once per content identity + plugin switches (never per render,
@@ -162,7 +164,7 @@ export function SectionRenderer({
   // App-only types (schedule, teams, session list, page menu) render nothing while
   // app mode — or the owning plugin — is off. The page renderers also drop them
   // from the body (no empty wrapper); this guard covers every other caller.
-  const typeRenders = sectionTypeRenders(section.type, app.enabled, enabledPlugins(page ?? {}));
+  const typeRenders = sectionTypeRenders(section.type, app.enabled, plugins);
 
   function renderContent() {
     // Switching on the local (not `section.type`) is what lets each case narrow the

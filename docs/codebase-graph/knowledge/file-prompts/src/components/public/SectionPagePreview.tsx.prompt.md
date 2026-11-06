@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "722d65502779",
+  "reviewed_hash": "f19cb29d3486",
   "symbols": {
     "SectionPagePreview": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="722d65502779" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="f19cb29d3486" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/AppConfigContext.tsx::useBuiltAppConfig (calls, medium)
 - -> src/components/public/AppPageTitle.tsx::AppPageTitle (calls, medium)
 - -> src/components/public/blog/BlogIndexContent.tsx::BlogIndexContent (calls, medium)
 - -> src/components/public/blog/BlogPostsContext.tsx::useBlogPosts (calls, medium)
@@ -54,7 +55,6 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - -> src/hooks/public/use-schema-org.ts::useSchemaOrg (calls, medium)
 - -> src/hooks/public/use-style-settings.ts::useStyleSettings (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
-- -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - -> src/lib/public/app-config.ts::showsPageTitle (calls, medium)
 - -> src/lib/public/app-config.ts::withRenderableTypes (calls, medium)
 - -> src/lib/public/blog-posts.ts::formatBlogDate (calls, medium)
@@ -70,12 +70,12 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
 - -> src/lib/public/subpage-head.ts::resolveSubPageCanonical (calls, medium)
 - -> src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
+- -> src/components/public/AppConfigContext.tsx (imports, medium)
 - -> src/components/public/AppPageTitle.tsx (imports, medium)
 - -> src/components/public/blog/BlogIndexContent.tsx (imports, medium)
 - -> src/components/public/blog/BlogPostsContext.tsx (imports, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
-- -> src/components/public/build-section-blocks.tsx (imports, medium)
-- …and 23 more — query the graph parts for the full list
+- …and 24 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -93,6 +93,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
+- shares_data_with -> src/components/public/AppConfigContext.tsx (medium)
 - shares_data_with -> src/components/public/blog/BlogPostsContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>

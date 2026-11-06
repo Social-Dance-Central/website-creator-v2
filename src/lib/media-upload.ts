@@ -372,11 +372,3 @@ export async function uploadFile(
 
   return uploadToR2(file, path);
 }
-
-export function isAllowedFileType(type: string): boolean {
-  return ALLOWED_FILE_TYPES.has(type);
-}
-
-export function isAllowedImageType(type: string): boolean {
-  return ALLOWED_IMAGE_TYPES.has(type);
-}

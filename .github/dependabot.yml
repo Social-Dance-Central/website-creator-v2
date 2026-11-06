@@ -1,0 +1,14 @@
+# Keeps the SHA-pinned GitHub Actions in .github/workflows/ci.yml current. Actions only:
+# npm dependencies are pinned exactly on purpose (AGENTS.md, "Dependencies are pinned exactly")
+# and are bumped by hand with the lockfile and the size budgets in view.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "ci"
+    labels:
+      - dependencies

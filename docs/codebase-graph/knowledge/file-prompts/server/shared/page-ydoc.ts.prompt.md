@@ -6,14 +6,10 @@
   "path": "server/shared/page-ydoc.ts",
   "purpose": "Single source of truth for the Y.Doc schema version and Page<->Y.Doc materialization, including duplicate-safe nested CRDT reconciliation and stable identities/order.",
   "confidence": "verified",
-  "reviewed_hash": "188c0891d30c",
+  "reviewed_hash": "86b22808a396",
   "symbols": {
     "applyPageToYDoc": {
       "purpose": "Reconcile a Page into an existing doc in one transaction while retaining stable section and nested CRDT identities.",
-      "confidence": "verified"
-    },
-    "isRecord": {
-      "purpose": "Narrow non-null, non-array objects for recursive JSON-to-Yjs conversion and normalization.",
       "confidence": "verified"
     },
     "jsonValueToYValue": {
@@ -79,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-ydoc.ts" language="ts" blast_radius="high" current_hash="188c0891d30c" review_status="verified">
+<file_context path="server/shared/page-ydoc.ts" language="ts" blast_radius="high" current_hash="86b22808a396" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -89,7 +85,6 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isRecord — Narrow non-null, non-array objects for recursive JSON-to-Yjs conversion and normalization. [verified]
 - [fn] valuesEqual — Compare JSON-compatible leaf values so reconciliation avoids needless CRDT writes. [verified]
 - [fn] isPrimitiveWrapper — Recognize the internal identity-bearing representation of one scalar list item. [docstring]
 - [fn] primitiveToYMap — Wrap one scalar list item with a stable CRDT identity and logical order. [docstring]
@@ -113,7 +108,9 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/record.ts::isRecord (calls, medium)
 - -> server/shared/page-normalization.ts (imports, medium)
+- -> server/shared/record.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

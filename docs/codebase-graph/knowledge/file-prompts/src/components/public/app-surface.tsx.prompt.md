@@ -42,10 +42,12 @@ Used by NotificationBell's outcome bubble, AnnouncementInbox, InAppBanners and N
 - <- src/components/public/notifications/InAppBanners.tsx::InAppBanners (calls, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - <- src/components/public/AppDialog.tsx (imports, medium)
+- <- src/components/public/AppInstallBanner.tsx (imports, medium)
 - <- src/components/public/notifications/AnnouncementInbox.tsx (imports, medium)
 - <- src/components/public/notifications/InAppBanners.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationBell.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
+- <- src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

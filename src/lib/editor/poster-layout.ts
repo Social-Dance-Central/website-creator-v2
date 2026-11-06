@@ -24,6 +24,7 @@
  *  - footer: whether the festival and Social Dance Central logos are drawn.
  */
 import { z } from "zod";
+import { isRecord } from "@shared/record";
 
 const color = z.string().trim().min(1).max(64);
 const font = z.string().trim().min(1).max(64);
@@ -171,10 +172,6 @@ function compareDescending(a: string[], b: string[]): number {
 }
 
 /** True for a plain (non-array) object. */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 /**
  * A layout from a parsed JSON value. Lenient: each top-level group is validated on
  * its own, a bad group (or bad key inside it, reported by path) falls back to its

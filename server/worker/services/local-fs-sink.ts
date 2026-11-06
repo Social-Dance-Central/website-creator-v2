@@ -21,11 +21,6 @@ export function getLocalSinkDir(): string | null {
   return dir ? resolve(dir) : null;
 }
 
-/** True when the local-filesystem sink is enabled (mocks R2 + GitHub). */
-export function isLocalSinkEnabled(): boolean {
-  return getLocalSinkDir() !== null;
-}
-
 /**
  * Join `relPath` under `destDir`, refusing to escape it. Generated file paths are
  * internally controlled, but a traversal guard keeps a malformed path from writing

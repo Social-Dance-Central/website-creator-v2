@@ -45,7 +45,6 @@ Re-applies the client `Page` contract around the loosely typed shared module. It
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
-- <- src/lib/editor/yjs/page-ydoc.ts (imports, medium)
 - <- src/store/editor-store.yjs.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -70,7 +69,7 @@ Re-applies the client `Page` contract around the loosely typed shared module. It
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/lib/editor/yjs/__tests__/page-ydoc.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

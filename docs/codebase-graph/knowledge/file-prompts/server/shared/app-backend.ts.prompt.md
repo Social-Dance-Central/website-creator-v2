@@ -133,6 +133,7 @@ The editor stores only the PUBLIC half of a festival's Supabase connection on th
 - server/worker/templates/__tests__/express-server.runtime.test.ts
 - server/worker/templates/__tests__/server-js-snapshot.test.ts
 - src/lib/editor/__tests__/vapid-keys.test.ts
+- src/lib/public/__tests__/sw-messages.parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

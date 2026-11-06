@@ -185,9 +185,6 @@ export function linkItemFromButtonConfig(cfg: Partial<ButtonConfig>): Record<str
   return out;
 }
 
-/** Ordered hero CTA slot key prefixes (main + up to 3 extra). */
-export const HERO_CTA_SLOT_PREFIXES = ["main_cta", "secondary_cta", "cta3", "cta4"] as const;
-
 /** Read a single hero CTA slot's flat fields (given its key prefix) into a config. */
 export function heroButtonConfigFromPage(
   page: Record<string, unknown>,
@@ -199,11 +196,6 @@ export function heroButtonConfigFromPage(
     target: str(page[`${prefix}_target`]),
     style: normalizeButtonStyle(page[`${prefix}_style`]),
   };
-}
-
-/** Read all four hero CTA slots (main/secondary/cta3/cta4) into ButtonConfig[]. */
-export function heroButtonsFromPage(page: Record<string, unknown>): ButtonConfig[] {
-  return HERO_CTA_SLOT_PREFIXES.map((prefix) => heroButtonConfigFromPage(page, prefix));
 }
 
 /**

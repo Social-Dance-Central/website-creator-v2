@@ -16,27 +16,19 @@
  * clock, so a phone set to the wrong time cannot hide or repeat announcements. A
  * marker that is not a valid ISO time reads as unset. Export-safe.
  */
-import type { AppBackendPublic } from "./app-backend-client";
+import { projectKey, type AppBackendPublic } from "./app-backend-client";
 import type { PublishedAnnouncement } from "./attendee-api";
 import { readStorageString, writeStorageString } from "../storage";
 
 /** Unread counts above this show as "9+". */
 export const UNREAD_BADGE_MAX = 9;
 
-function projectHost(backend: AppBackendPublic): string {
-  try {
-    return new URL(backend.url).host;
-  } catch {
-    return backend.url;
-  }
-}
-
 export function inboxReadKey(backend: AppBackendPublic): string {
-  return `sdc-inbox-read:${projectHost(backend)}`;
+  return projectKey("sdc-inbox-read", backend);
 }
 
 export function inboxBannerKey(backend: AppBackendPublic): string {
-  return `sdc-inbox-banner:${projectHost(backend)}`;
+  return projectKey("sdc-inbox-banner", backend);
 }
 
 /** A stored marker as epoch ms, or null when unset or unreadable. */

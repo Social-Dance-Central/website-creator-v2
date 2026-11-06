@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-bookmark-sync.ts",
   "purpose": "Keeps the festival project's bookmarks in step with the device while needed: anonymous mirror while reminders are live, attendee-account merge while signed in (also on return to the foreground); clears only an anonymous device's copy on disable.",
   "confidence": "docstring",
-  "reviewed_hash": "155cfd55174b",
+  "reviewed_hash": "d99c311f9353",
   "symbols": {
     "useBookmarkSync": {
       "purpose": "Runs reconcileBookmarks when `active` turns on and after bookmark-change/storage/online events; clears the remote copy on an active→inactive switch.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-bookmark-sync.ts" language="ts" blast_radius="medium" current_hash="155cfd55174b" review_status="verified">
+<file_context path="src/hooks/public/use-bookmark-sync.ts" language="ts" blast_radius="medium" current_hash="d99c311f9353" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,8 +40,10 @@ Each run pins the identity (`api.pin()`): the mirror runs only for a non-account
 - -> src/lib/public/bookmark-sync.ts::collectLocalBookmarkKeys (calls, medium)
 - -> src/lib/public/bookmark-sync.ts::mergeBookmarks (calls, medium)
 - -> src/lib/public/bookmark-sync.ts::reconcileBookmarks (calls, medium)
+- -> src/lib/public/foreground-events.ts::listenForeground (calls, medium)
 - -> src/lib/storage.ts::browserStorage (calls, medium)
 - -> src/lib/public/bookmark-sync.ts (imports, medium)
+- -> src/lib/public/foreground-events.ts (imports, medium)
 - -> src/lib/storage.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

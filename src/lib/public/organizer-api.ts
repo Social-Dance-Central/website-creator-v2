@@ -17,8 +17,11 @@
  */
 
 import {
+  EMAIL_RE,
+  LOGOUT_PATH,
   classifyRefreshAnswer,
   createBackendCall,
+  gotrueMessage,
   isTokenFresh,
   singleFlight,
   loadStoredSession,
@@ -64,9 +67,6 @@ export function organizerSessionKey(backendUrl: string): string {
 export function forgetOrganizerSessions(storage?: EnumerableStorage | null): string[] {
   return removeStorageItemsWithPrefix(ORGANIZER_SESSION_KEY, storage);
 }
-
-/** GoTrue sign-out of this session only (see `signOut`). */
-export const ORGANIZER_LOGOUT_PATH = "/auth/v1/logout?scope=local";
 
 export function loadOrganizerSession(key: string = ORGANIZER_SESSION_KEY): OrganizerSession | null {
   return loadStoredSession(key, "email");
@@ -235,7 +235,7 @@ type CallInit = BackendCallInit;
 
 function errorFrom(status: number, body: unknown, fallback: string): OrganizerApiError {
   const b = (typeof body === "object" && body !== null ? body : {}) as Json;
-  const message = [b.msg, b.message, b.error_description, b.error, b.details].find((v) => typeof v === "string" && v) as string | undefined;
+  const message = gotrueMessage(b, ["error", "details"]);
   const code = typeof b.code === "string" ? b.code : "";
   if (status === 401) return new OrganizerApiError("auth", status, message ?? "Your session has ended. Sign in again.", code);
   if (status === 403 || code === "42501") return new OrganizerApiError("forbidden", status, "This email is not an organizer of this app.", code);
@@ -341,7 +341,7 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     /** Step 1: the project emails a one-time code to `email`. */
     async requestCode(email: string): Promise<void> {
       const address = email.trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) throw new OrganizerApiError("invalid", 400, "Enter a valid email address.", "", "bad_email");
+      if (!EMAIL_RE.test(address)) throw new OrganizerApiError("invalid", 400, "Enter a valid email address.", "", "bad_email");
       const { status, body } = await call("/auth/v1/otp", { method: "POST", body: JSON.stringify({ email: address, create_user: true }) });
       if (status < 200 || status >= 300) throw errorFrom(status, body, "The code could not be sent.");
     },
@@ -369,7 +369,7 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
       const current = session;
       setSession(null);
       if (current) {
-        await call(ORGANIZER_LOGOUT_PATH, { method: "POST", headers: { Authorization: "Bearer " + current.accessToken } }).catch(() => undefined);
+        await call(LOGOUT_PATH, { method: "POST", headers: { Authorization: "Bearer " + current.accessToken } }).catch(() => undefined);
       }
     },
 

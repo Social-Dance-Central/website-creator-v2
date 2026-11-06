@@ -301,6 +301,7 @@ Static/public template changes require republishing existing customer sites. Kee
 - server/worker/templates/__tests__/server-template.test.ts
 - server/worker/templates/__tests__/wristband-profile.test.ts
 - src/lib/public/__tests__/app-identity-parity.test.ts
+- src/lib/public/__tests__/install-banner.parity.test.ts
 - src/lib/public/__tests__/normalize-site-base-url.parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

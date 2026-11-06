@@ -246,6 +246,7 @@ const installationOwners = new Map<string, { owner: string; expiresAt: number }>
 const ownerRequests = new Map<string, Promise<string>>();
 const INSTALLATION_OWNER_TTL_MS = 5 * 60_000;
 
+/** @internal test seam (tests reset the token cache). */
 export function clearGitHubTokenCache(): void {
   installationTokens.clear();
   tokenRequests.clear();

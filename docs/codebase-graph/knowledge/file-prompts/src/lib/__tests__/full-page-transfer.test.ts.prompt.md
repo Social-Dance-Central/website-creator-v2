@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/page-adapter.ts
 - src/lib/full-page-transfer.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->

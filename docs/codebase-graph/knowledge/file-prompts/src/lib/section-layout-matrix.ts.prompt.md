@@ -6,7 +6,7 @@
   "path": "src/lib/section-layout-matrix.ts",
   "purpose": "Define and enforce allowed layout combinations per section type, providing helpers for card-grid column counts, span logic, and layout validation.",
   "confidence": "verified",
-  "reviewed_hash": "f52de25e7499",
+  "reviewed_hash": "20470887e56f",
   "symbols": {
     "ALL_LAYOUTS": {
       "purpose": "Ordered array of all possible SectionLayout values.",
@@ -51,10 +51,6 @@
     "isSpacerSection": {
       "purpose": "True for the 'empty' section type, the borderless spacer used for grid alignment.",
       "confidence": "verified"
-    },
-    "supportsCardSpan": {
-      "purpose": "True if the layout is a card-grid type where cards are allowed to span 2 slots (3-up or 4-up).",
-      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -63,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/section-layout-matrix.ts" language="ts" blast_radius="high" current_hash="f52de25e7499" review_status="verified">
+<file_context path="src/lib/section-layout-matrix.ts" language="ts" blast_radius="high" current_hash="20470887e56f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -75,7 +71,6 @@
 - [fn] getCardGridColumns (exported) — Returns the cards-per-row count for a card-grid layout, or undefined if not a card-grid layout. [verified]
 - [fn] isCardGridLayout (exported) — True if the layout is one of the side-by-side card variants (card-half/card-third/card-quarter). [verified]
 - [fn] getCardSpan (exported) — Resolve how many grid slots a card occupies, clamped to the row column count; span-2 only valid for 3/4-up rows. [verified]
-- [fn] supportsCardSpan (exported) — True if the layout is a card-grid type where cards are allowed to span 2 slots (3-up or 4-up). [verified]
 - [fn] isSpacerSection (exported) — True for the 'empty' section type, the borderless spacer used for grid alignment. [verified]
 - [fn] isEmbedSection (exported) — True for sections that render a live third-party embed (iframe/script). [docstring]
 - [fn] getLineSectionIds (exported) — Returns the ids of every card that shares one card-grid *row* (line) with the given section, in visual order. [docstring]

@@ -9,8 +9,9 @@
  * of their session (`email` / `userId`) and what they do when a refresh is refused (organizer: sign
  * out; attendee: sign in anonymously again). The transport decides WHEN a refresh counts as refused
  * (`classifyRefreshAnswer`: only a 400/401 invalid-grant answer; 429, 5xx and network errors keep the
- * session) and gives both facades `singleFlight`, so concurrent calls share one refresh. Export-safe: no
- * editor imports, no SDK.
+ * session) and gives both facades `singleFlight`, so concurrent calls share one refresh. Also the small
+ * GoTrue facts the facades used to spell each: the sign-out path, the e-mail check, the error-message
+ * picker and the per-project storage key. Export-safe: no editor imports, no SDK.
  */
 
 import type { AppBackendPublic } from "./app-backend-public";
@@ -25,6 +26,40 @@ export const BACKEND_TIMEOUT_MS = 15000;
 export const TOKEN_REFRESH_SKEW_SECONDS = 60;
 /** Lifetime assumed when GoTrue sends neither `expires_at` nor `expires_in` (seconds). */
 const DEFAULT_TOKEN_LIFETIME_SECONDS = 3600;
+
+/** GoTrue sign-out of ONE session (this device's); the account's other devices stay signed in. */
+export const LOGOUT_PATH = "/auth/v1/logout?scope=local";
+
+/** The e-mail shape every sign-in form checks before asking GoTrue (the project's own check is the real one). */
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * The first human-readable message of a GoTrue / PostgREST error body: `msg`, `message`, `error_description`,
+ * then any `extraKeys` (PostgREST: `error`, `details`); non-empty strings only. Undefined when there is none.
+ */
+export function gotrueMessage(body: unknown, extraKeys: readonly string[] = []): string | undefined {
+  if (typeof body !== "object" || body === null) return undefined;
+  const b = body as Record<string, unknown>;
+  for (const key of ["msg", "message", "error_description", ...extraKeys]) {
+    const value = b[key];
+    if (typeof value === "string" && value) return value;
+  }
+  return undefined;
+}
+
+/**
+ * A localStorage key scoped to one festival project: `<prefix>:<project host>`, so a browser visiting two
+ * apps keeps both apart. A backend URL that does not parse keeps its raw value (it still separates projects).
+ */
+export function projectKey(prefix: string, backend: Pick<AppBackendPublic, "url">): string {
+  let host = backend.url;
+  try {
+    host = new URL(backend.url).host;
+  } catch {
+    /* keep the raw value */
+  }
+  return `${prefix}:${host}`;
+}
 
 /** The seam both clients expose to tests. */
 export interface BackendDeps {
@@ -123,8 +158,8 @@ export function classifyRefreshAnswer(status: number, body: unknown): RefreshVer
   if (b.error === "invalid_grant") return "revoked";
   if (typeof b.error_code === "string" && REVOKED_REFRESH_CODES.has(b.error_code)) return "revoked";
   // GoTrue builds that send only a message ("Invalid Refresh Token: Refresh Token Not Found").
-  const message = [b.msg, b.message, b.error_description].find((v) => typeof v === "string");
-  return typeof message === "string" && /invalid refresh token|refresh token not found/i.test(message) ? "revoked" : "unavailable";
+  const message = gotrueMessage(b);
+  return message !== undefined && /invalid refresh token|refresh token not found/i.test(message) ? "revoked" : "unavailable";
 }
 
 /**

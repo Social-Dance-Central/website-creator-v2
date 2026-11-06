@@ -6,7 +6,7 @@
     "directory": ".",
     "severity": "moderate",
     "expires": "2027-01-31T00:00:00Z",
-    "reason": "No patched glob release inside the dependents' ranges (fix is glob 14.0.2; @sentry/bundler-plugins pins ^13, i18next-parser's rimraf pins 7/10). The advisory is an AbortSignal-timeout bypass in glob's own traversal. @sentry/bundler-plugins is installed in the production image as a transitive of the production dependency @sentry/node (11.x), but nothing at runtime executes it: it is the Sentry build-plugin code (source-map upload), run at build time by @sentry/vite-plugin, and glob otherwise only runs when maintainers run i18n:extract, on fixed patterns, never on request data. Re-check for bumped dependents before expiry.",
+    "reason": "No patched glob release inside the dependents' ranges (fix is glob 14.0.2; i18next-parser's rimraf pins 7/10). The advisory is an AbortSignal-timeout bypass in glob's own traversal. Since @sentry/node, @sentry/react and @sentry/vite-plugin 11.11.0 (2026-11) the production dependency tree resolves glob 14.0.4 (patched; `npm audit --omit=dev` is clean for glob and minimatch); the vulnerable glob is reachable only through the i18next-parser devDependency, which maintainers run as i18n:extract on fixed patterns, never on request data. Re-check for a bumped i18next-parser before expiry.",
     "owner": "Repository maintainers"
   },
   {
@@ -16,7 +16,7 @@
     "directory": ".",
     "severity": "moderate",
     "expires": "2027-01-31T00:00:00Z",
-    "reason": "No patched minimatch release inside the dependents' ranges (fix is minimatch 11.0.1; eslint/eslintrc pin ^3, typescript-eslint, ts-morph (shadcn) and glob pin ^9/^10). The advisory is a DoS through attacker-supplied patterns; every pattern here is authored in the repository and evaluated by dev tooling (eslint, shadcn, i18next-parser). It is also present in the production image through @sentry/node -> @sentry/bundler-plugins (a build-time plugin that nothing executes at runtime), never on user input. Re-check for bumped dependents before expiry.",
+    "reason": "No patched minimatch release inside the dependents' ranges (fix is minimatch 11.0.1; eslint/eslintrc pin ^3, typescript-eslint, ts-morph (shadcn) and glob pin ^9/^10). The advisory is a DoS through attacker-supplied patterns; every pattern here is authored in the repository and evaluated by dev tooling (eslint, shadcn, i18next-parser). The production tree no longer contains it (minimatch 11.0.5 via @sentry/node 11.11.0); it remains in the dev tooling only, never on user input. Re-check for bumped dependents before expiry.",
     "owner": "Repository maintainers"
   },
   {

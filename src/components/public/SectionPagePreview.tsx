@@ -30,7 +30,8 @@ import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { buildBottomCtaProps, buildFloatingCtaProps } from "@/lib/public/cta-props";
 import { findSubPageSection, parentPageSlug, subPageChildSections } from "@/lib/public/section-navigation";
 import { pageHasVisibleH1 } from "@/lib/public/page-h1";
-import { resolveAppConfig, showsPageTitle, withRenderableTypes } from "@/lib/public/app-config";
+import { showsPageTitle, withRenderableTypes } from "@/lib/public/app-config";
+import { useBuiltAppConfig } from "./AppConfigContext";
 import { AppPageTitle } from "./AppPageTitle";
 import type { Page, Section } from "@/types";
 
@@ -76,6 +77,8 @@ export function SectionPagePreview({
     () => (rawPage ? getTranslatedPage() : null),
     [rawPage, getTranslatedPage],
   );
+  // The page's app config, resolved once and shared with PageChrome and every section (AppConfigContext).
+  const builtConfig = useBuiltAppConfig(page);
 
   const colors = useEffectiveColors(page ?? {});
 
@@ -181,7 +184,7 @@ export function SectionPagePreview({
     fontBody: styleSettings.fontBody,
     // App mode: the app's theme colour (@shared/app-identity), as the exported head and
     // the manifest set it — not the page background, which would undo it on sub-pages.
-    themeColor: page?.app_mode === true ? resolveAppConfig(page).themeColor : toCSS(colors.background),
+    themeColor: builtConfig && page?.app_mode === true ? builtConfig.app.themeColor : toCSS(colors.background),
   });
   // Structured data, exactly as the home shell emits it (single
   // [data-schema-org] tag, skipped in the editor preview). The hosted `/:slug`
@@ -205,7 +208,7 @@ export function SectionPagePreview({
     [colors, styleSettings, isPreview, onBlogNavigate],
   );
 
-  if (!page) return null;
+  if (!page || !builtConfig) return null;
 
   if (!mainSection) {
     return (
@@ -229,7 +232,7 @@ export function SectionPagePreview({
   const hideFooter = nodeContent?.hide_footer === true;
   // App mode: a page node shows its label as a visible title (+ optional subtitle)
   // unless turned off per page; it then IS the page's canonical <h1>.
-  const app = resolveAppConfig(page);
+  const app = builtConfig.app;
   // A sub-page can override the site-wide floating button with its own label / link /
   // style (and its own visibility). When opted in, `floatingOverride` holds the
   // page-node content so buildFloatingCtaProps sources these fields first; the gate

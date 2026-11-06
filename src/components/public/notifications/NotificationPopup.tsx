@@ -20,6 +20,7 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { isUuid } from "@shared/uuid";
+import { SW_NOTIFICATION_CLICK, SW_PUSH_RECEIVED } from "@shared/sw-messages";
 import { announcementKind, type AnnouncementKind } from "@shared/announcement-kinds";
 import { AppDialog } from "@/components/public/AppDialog";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
@@ -102,13 +103,13 @@ export function NotificationPopup({ appName, backend, onShown }: NotificationPop
     const onMessage = (event: MessageEvent) => {
       const data = event.data as { type?: string; id?: unknown; kind?: unknown; title?: string; body?: string; url?: unknown } | null;
       if (!data) return;
-      if (data.type === "PUSH_RECEIVED") {
+      if (data.type === SW_PUSH_RECEIVED) {
         // (A worker from before schema 10 posts no id or kind: an untyped announcement then.)
         setAnnouncement({ title: data.title || appName, body: data.body ?? "", kind: announcementKind(data.kind) });
         onShownRef.current?.(announcementId(data.id));
         return;
       }
-      if (data.type !== "NOTIFICATION_CLICK") return;
+      if (data.type !== SW_NOTIFICATION_CLICK) return;
       // The tapped notification's page of the app (an announcement's link, a reminder's schedule page).
       const path = appPath(data.url);
       if (path && path !== window.location.pathname + window.location.search + window.location.hash) {

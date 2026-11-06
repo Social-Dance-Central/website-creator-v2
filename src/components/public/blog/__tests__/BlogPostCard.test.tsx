@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
-import { BlogPostCard, BlogPostListCard } from "@/components/public/blog/BlogPostCard";
+import { BlogPostCard } from "@/components/public/blog/BlogPostCard";
 import { MemoryRouter } from "react-router";
 import type { BlogPost } from "@/types";
 
@@ -194,61 +194,5 @@ describe("BlogPostCard — custom onClick", () => {
     expect(wrapper).toBeTruthy();
     fireEvent.click(wrapper!);
     expect(onClick).toHaveBeenCalledTimes(1);
-  });
-});
-
-// ── BlogPostListCard tests ─────────────────────────────────────────────────
-
-describe("BlogPostListCard — published site", () => {
-  it("renders a Link to /blog/<slug>", () => {
-    const post = makePost({ slug: "list-post" });
-    const { container } = render(
-      <MemoryRouter>
-        <BlogPostListCard post={post} formatDate={formatDate} />
-      </MemoryRouter>,
-    );
-    const link = container.querySelector("a");
-    expect(link?.getAttribute("href")).toBe("/blog/list-post");
-  });
-
-  it("renders a plain div when slug is empty", () => {
-    const post = makePost({ slug: "" });
-    const { container } = render(
-      <MemoryRouter>
-        <BlogPostListCard post={post} formatDate={formatDate} />
-      </MemoryRouter>,
-    );
-    expect(container.querySelector("a")).toBeNull();
-  });
-
-  it("renders the featured image thumbnail when provided", () => {
-    const post = makePost({ featured_image: "https://cdn.example.com/thumb.jpg" });
-    const { container } = render(
-      <MemoryRouter>
-        <BlogPostListCard post={post} formatDate={formatDate} />
-      </MemoryRouter>,
-    );
-    expect(container.querySelector("img")?.getAttribute("src")).toBe(
-      "https://cdn.example.com/thumb.jpg",
-    );
-  });
-});
-
-describe("BlogPostListCard — preview mode", () => {
-  it("calls onBlogNavigate on click in preview mode", () => {
-    const onBlogNavigate = vi.fn();
-    const post = makePost({ slug: "list-post" });
-    const { getByRole } = render(
-      <MemoryRouter>
-        <BlogPostListCard
-          post={post}
-          formatDate={formatDate}
-          isPreview
-          onBlogNavigate={onBlogNavigate}
-        />
-      </MemoryRouter>,
-    );
-    fireEvent.click(getByRole("button"));
-    expect(onBlogNavigate).toHaveBeenCalledWith("list-post");
   });
 });

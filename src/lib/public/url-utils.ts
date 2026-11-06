@@ -70,6 +70,7 @@ export function isValidCanonicalUrl(url?: string): boolean {
 
 /**
  * Check if a URL is external (starts with http:// or https://).
+ * @internal used by scripts/wordpress-import (outside the production graph) and tests.
  */
 export function isExternalUrl(url: string): boolean {
   const normalized = normalizeUrl(url);

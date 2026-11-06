@@ -70,23 +70,22 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
 - <- src/components/editor/panels/sections/content-group.tsx::buildContentGroup (calls, medium)
 - <- src/components/editor/panels/settings/app-settings-groups.tsx::buildAppSettingsGroups (calls, medium)
-- <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
+- <- src/components/public/AppConfigContext.tsx::useAppConfig (calls, medium)
+- <- src/components/public/AppConfigContext.tsx::useBuiltAppConfig (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
-- <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
 - <- src/components/editor/panels/pages/page-title-group.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
 - <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
 - <- src/components/editor/panels/settings/app-settings-groups.tsx (imports, medium)
 - <- src/components/editor/section-editors/PageMenuEditor.tsx (imports, medium)
+- <- src/components/public/AppConfigContext.tsx (imports, medium)
 - <- src/components/public/AppMenu.tsx (imports, medium)
 - <- src/components/public/AppPluginChrome.tsx (imports, medium)
-- <- src/components/public/PageChrome.tsx (imports, medium)
 - <- src/components/public/PageMenu.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/components/public/sections/PageMenuSection.tsx (imports, medium)
-- <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -115,11 +114,13 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/AppConfigContext.test.tsx
 - src/dev/__tests__/accounts-harness.test.ts
 - src/lib/public/__tests__/app-config.characterization.test.ts
 - src/lib/public/__tests__/app-config.test.ts
 - src/lib/public/__tests__/app-identity-parity.test.ts
 - src/lib/public/__tests__/app-plugins.test.ts
+- src/lib/public/__tests__/install-banner.parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 src/lib/public/__tests__/app-config.test.ts

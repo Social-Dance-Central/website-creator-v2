@@ -6,12 +6,8 @@
   "path": "src/lib/public/schedule.ts",
   "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content (levels, teams with points, artist photos, display flags) and derive day order, grid rows, columns, labels, the initial day and the level/category filtering.",
   "confidence": "verified",
-  "reviewed_hash": "a71605f509dd",
+  "reviewed_hash": "1f7a9834330d",
   "symbols": {
-    "isRecord": {
-      "purpose": "True for a plain (non-array) object.",
-      "confidence": "verified"
-    },
     "nonEmpty": {
       "purpose": "Trimmed string, or undefined when missing/blank.",
       "confidence": "verified"
@@ -55,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="a71605f509dd" review_status="verified">
+<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="1f7a9834330d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -69,7 +65,6 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isRecord — True for a plain (non-array) object. [verified]
 - [fn] str — Return the value when it is a string, else undefined. [verified]
 - [fn] list — A stored list, or [] for anything that is not an array (raw exported page JSON). [docstring]
 - [fn] points — A finite number from a number or numeric string, else 0. [docstring]
@@ -113,9 +108,11 @@ Blocks (`groupBlocks`): a staggered row (not `rowIsSynchronized`) that starts be
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/record.ts::isRecord (calls, medium)
 - -> server/shared/session-reminders.ts::festivalDate (calls, medium)
 - -> server/shared/session-reminders.ts::sessionPlaceOf (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> server/shared/record.ts (imports, medium)
 - -> server/shared/session-reminders.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->

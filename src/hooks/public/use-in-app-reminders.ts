@@ -13,6 +13,7 @@
  * and nothing leaves the device. Export-safe.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { listenForeground } from "@/lib/public/foreground-events";
 import { buildReminderPlan, type ReminderEntry } from "@shared/reminder-plan";
 import { BOOKMARKS_CHANGED_EVENT, SCHEDULE_BOOKMARKS_PREFIX, collectLocalBookmarkKeys } from "@/lib/public/bookmark-sync";
 import {
@@ -86,20 +87,17 @@ export function useInAppReminders({ page, lang, backend, mode, now = Date.now }:
       // Nothing bookmarked ahead: a bookmark change or the next foreground checks again.
       if (wait !== null) timer = setTimeout(check, Math.min(wait, REMINDER_CHECK_MAX_MS));
     };
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") check();
-    };
     const onStorage = (event: StorageEvent) => {
       if (event.key === null || event.key.startsWith(SCHEDULE_BOOKMARKS_PREFIX)) check();
     };
     check();
-    document.addEventListener("visibilitychange", onVisibility);
+    const stopForeground = listenForeground({ onVisible: check });
     window.addEventListener(BOOKMARKS_CHANGED_EVENT, check);
     window.addEventListener("storage", onStorage);
     return () => {
       cancelled = true;
       clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onVisibility);
+      stopForeground();
       window.removeEventListener(BOOKMARKS_CHANGED_EVENT, check);
       window.removeEventListener("storage", onStorage);
     };

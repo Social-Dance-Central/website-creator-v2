@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-live-scores.ts",
   "purpose": "Overlay live team points (Publish scores) on the baked scoreboard teams in an installed app: polls /api/live-scores, newest-after-build wins, offline cache.",
   "confidence": "verified",
-  "reviewed_hash": "dc6ebbeb908e",
+  "reviewed_hash": "9c7640f98586",
   "symbols": {
     "appRuntime": {
       "purpose": "Read the window.__SDC_APP__ object index.html bakes for installed apps (null in the editor and on websites).",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-live-scores.ts" language="ts" blast_radius="medium" current_hash="dc6ebbeb908e" review_status="verified">
+<file_context path="src/hooks/public/use-live-scores.ts" language="ts" blast_radius="medium" current_hash="9c7640f98586" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,10 +47,12 @@ Producer: server/web/routes/live-scores.ts → R2 → server.js /api/live-scores
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/foreground-events.ts::listenForeground (calls, medium)
 - -> src/lib/public/timeout-signal.ts (calls, medium)
 - -> src/lib/public/timeout-signal.ts::timeoutSignal (calls, medium)
 - -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
+- -> src/lib/public/foreground-events.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/public/timeout-signal.ts (imports, medium)
 - -> src/lib/storage.ts (imports, medium)

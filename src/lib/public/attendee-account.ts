@@ -42,7 +42,6 @@
  * Plain fetch with the PUBLIC anon key; no SDK. Export-safe.
  */
 import {
-  attendeeSessionKey,
   isAnonymousSession,
   sharedAttendeeApi,
   type AttendeeApi,
@@ -50,9 +49,13 @@ import {
   type PushSubscriptionInput,
 } from "./attendee-api";
 import {
+  EMAIL_RE,
+  LOGOUT_PATH,
   createBackendCall,
+  gotrueMessage,
   isTokenFresh,
   parseTokenAnswer,
+  projectKey,
   refreshTokenRequest,
   type AppBackendPublic,
   type BackendDeps,
@@ -78,10 +81,6 @@ export const LOGIN_LINK_PARAM = "sdc-login";
 /** How long a code request of this app counts as "this device asked" (GoTrue's default code lifetime). */
 export const PENDING_SIGN_IN_MAX_AGE_MS = 60 * 60 * 1000;
 
-/** GoTrue sign-out of this device's session only (the account's other devices stay signed in). */
-const LOGOUT_PATH = "/auth/v1/logout?scope=local";
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TOKEN_HASH_RE = /^[A-Za-z0-9_-]{16,200}$/;
 
 /** Why an account call failed, as a stable id the UI translates. */
@@ -108,12 +107,12 @@ export class AccountApiError extends Error {
 
 /** Where this festival project's account is remembered on the device. */
 export function attendeeAccountKey(backend: AppBackendPublic): string {
-  return attendeeSessionKey(backend).replace("sdc-attendee-session:", "sdc-attendee-account:");
+  return projectKey("sdc-attendee-account", backend);
 }
 
 /** Where this app remembers the sign-in it asked a code for (`requestCode`). */
 export function pendingSignInKey(backend: AppBackendPublic): string {
-  return attendeeSessionKey(backend).replace("sdc-attendee-session:", "sdc-attendee-sign-in:");
+  return projectKey("sdc-attendee-sign-in", backend);
 }
 
 /** A display name as stored: control characters dropped, spaces collapsed, at most DISPLAY_NAME_MAX. */
@@ -151,8 +150,7 @@ function errorFrom(status: number, body: unknown, fallback: AccountErrorReason):
   // A code or link is refused (wrong, expired, already used) with a 4xx; any other answer to it is a failure.
   const verifying = fallback === "code_wrong" || fallback === "link_expired";
   const reason = verifying && !(status >= 400 && status < 500) ? "failed" : fallback;
-  const message = [b.msg, b.message, b.error_description].find((v): v is string => typeof v === "string");
-  return new AccountApiError(reason, status, message ?? "Something went wrong. Try again.");
+  return new AccountApiError(reason, status, gotrueMessage(b) ?? "Something went wrong. Try again.");
 }
 
 /** base64url without padding (a VAPID key as push_subscriptions.push_public_key stores it). */

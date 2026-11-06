@@ -5,7 +5,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   getLocalSinkDir,
-  isLocalSinkEnabled,
   writeGeneratedFilesToLocalDir,
   writeExportFilesToLocalDir,
 } from "../local-fs-sink.js";
@@ -27,7 +26,6 @@ describe("local-fs-sink", () => {
     it("is disabled when the env var is unset or blank", () => {
       delete process.env.EXPORT_LOCAL_DIR;
       expect(getLocalSinkDir()).toBeNull();
-      expect(isLocalSinkEnabled()).toBe(false);
       process.env.EXPORT_LOCAL_DIR = "   ";
       expect(getLocalSinkDir()).toBeNull();
     });
@@ -36,7 +34,6 @@ describe("local-fs-sink", () => {
       process.env.EXPORT_LOCAL_DIR = "./local-exports";
       expect(getLocalSinkDir()).toMatch(/local-exports$/);
       expect(getLocalSinkDir()?.startsWith("/")).toBe(true);
-      expect(isLocalSinkEnabled()).toBe(true);
     });
   });
 

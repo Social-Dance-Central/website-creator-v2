@@ -1,9 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   BACKEND_TIMEOUT_MS,
+  EMAIL_RE,
+  LOGOUT_PATH,
   TOKEN_REFRESH_SKEW_SECONDS,
   classifyRefreshAnswer,
   createBackendCall,
+  gotrueMessage,
+  projectKey,
   singleFlight,
   isTokenFresh,
   loadStoredSession,
@@ -196,5 +200,29 @@ describe("createBackendCall", () => {
 
     const refused = createBackendCall(backend, { fetch: (async () => new Response("denied", { status: 403 })) as unknown as typeof fetch }, () => new Offline("down"));
     await expect(refused("/x")).resolves.toMatchObject({ status: 403, body: "denied" });
+  });
+});
+
+describe("GoTrue facts the facades share", () => {
+  it("projectKey scopes a key to the project host and keeps an unparsable address raw", () => {
+    expect(projectKey("sdc-attendee-session", backend)).toBe("sdc-attendee-session:abcdefghijklmnopqrst.supabase.co");
+    expect(projectKey("sdc-inbox-read", { url: "https://abc.supabase.co/rest/v1?x=1" })).toBe("sdc-inbox-read:abc.supabase.co");
+    expect(projectKey("sdc-inbox-read", { url: "not a url" })).toBe("sdc-inbox-read:not a url");
+  });
+
+  it("gotrueMessage picks the first non-empty message and only the extra keys it is told to", () => {
+    expect(gotrueMessage({ msg: "a", message: "b" })).toBe("a");
+    expect(gotrueMessage({ msg: "", message: "b" })).toBe("b");
+    expect(gotrueMessage({ error_description: "c" })).toBe("c");
+    expect(gotrueMessage({ error: "d", details: "e" })).toBeUndefined();
+    expect(gotrueMessage({ error: "d", details: "e" }, ["error", "details"])).toBe("d");
+    expect(gotrueMessage({ msg: 5 })).toBeUndefined();
+    for (const bad of [null, undefined, "text", 3]) expect(gotrueMessage(bad)).toBeUndefined();
+  });
+
+  it("EMAIL_RE and LOGOUT_PATH are the one shape and the one sign-out path", () => {
+    expect(EMAIL_RE.test("a@b.co")).toBe(true);
+    for (const bad of ["a@b", "a b@c.d", "@b.co", "a@@b.co", ""]) expect(EMAIL_RE.test(bad)).toBe(false);
+    expect(LOGOUT_PATH).toBe("/auth/v1/logout?scope=local");
   });
 });

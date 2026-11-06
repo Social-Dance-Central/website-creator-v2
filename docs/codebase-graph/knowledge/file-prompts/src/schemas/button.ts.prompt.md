@@ -6,7 +6,7 @@
   "path": "src/schemas/button.ts",
   "purpose": "Canonical, pure (no React) button-config vocabulary shared by the hero CTAs and the standalone Button section: zod schemas (buttonStyle/actionType/buttonConfig), normalizers narrowing any stored value to the canonical vocabulary, and flat-field adapters for the Button section and hero slot prefixes. Collected into exports (imported at runtime by ButtonSection).",
   "confidence": "heuristic",
-  "reviewed_hash": "aab04292b939",
+  "reviewed_hash": "bc5eddcb22e4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/button.ts" language="ts" blast_radius="high" current_hash="aab04292b939" review_status="verified">
+<file_context path="src/schemas/button.ts" language="ts" blast_radius="high" current_hash="bc5eddcb22e4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,7 +34,6 @@
 - [fn] buttonConfigFromLinkItem (exported) — Read a Links-section link item into a canonical ButtonConfig. [docstring]
 - [fn] linkItemFromButtonConfig (exported) — Inverse of {@link buttonConfigFromLinkItem}: write a (partial) config back to a link item's flat keys. [docstring]
 - [fn] heroButtonConfigFromPage (exported) — Read a single hero CTA slot's flat fields (given its key prefix) into a config. [docstring]
-- [fn] heroButtonsFromPage (exported) — Read all four hero CTA slots (main/secondary/cta3/cta4) into ButtonConfig[]. [docstring]
 - [fn] heroButtonToPageFields (exported) — Write a (partial) config back to a hero slot's flat fields given its key prefix. [docstring]
 <!-- AUTO:END owns -->
 </owns>

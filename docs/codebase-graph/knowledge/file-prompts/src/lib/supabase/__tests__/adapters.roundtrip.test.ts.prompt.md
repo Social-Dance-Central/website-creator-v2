@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - server/shared/page-adapter.ts
+- server/shared/save-full-page-payload.ts
 - src/lib/supabase/adapters.ts
 - src/schemas/common.ts
 - src/schemas/page.ts

@@ -29,6 +29,7 @@ import { resolveImageRefBytes, type ImageRefContext } from "./favicon-asset.js";
 import { DEFAULT_APP_BACKGROUND_COLOR, resolveAppIdentity } from "../../shared/app-identity.js";
 import { UUID_RE } from "../../shared/uuid.js";
 import { pushKindPrefixes } from "../../shared/announcement-kinds.js";
+import { SW_NOTIFICATION_CLICK, SW_PUSH_RECEIVED, SW_PUSH_SUBSCRIPTION_CHANGED } from "../../shared/sw-messages.js";
 
 export const PWA_ICON_PATHS = {
   icon192: "/app-icons/icon-192.png",
@@ -287,7 +288,7 @@ self.addEventListener("push", (event) => {
   event.waitUntil(Promise.all([
     self.registration.showNotification(shownTitle(message), options),
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
-      windows.forEach((w) => { w.postMessage({ type: "PUSH_RECEIVED", id: message.id, kind: message.kind, title: message.title, body: message.body, url: message.url }); });
+      windows.forEach((w) => { w.postMessage({ type: ${JSON.stringify(SW_PUSH_RECEIVED)}, id: message.id, kind: message.kind, title: message.title, body: message.body, url: message.url }); });
     }),
   ]));
 });
@@ -308,7 +309,7 @@ self.addEventListener("notificationclick", (event) => {
       const open = windows.find((w) => "focus" in w);
       if (open) {
         // The open app moves to the page in place and, for an announcement, shows it (NotificationPopup).
-        open.postMessage({ type: "NOTIFICATION_CLICK", id: id, kind: message.kind || "", title: message.title || "", body: message.body || "", url: target });
+        open.postMessage({ type: ${JSON.stringify(SW_NOTIFICATION_CLICK)}, id: id, kind: message.kind || "", title: message.title || "", body: message.body || "", url: target });
         return open.focus();
       }
       const href = new URL(target, self.location.origin);
@@ -319,7 +320,9 @@ self.addEventListener("notificationclick", (event) => {
   );
 });
 
-// base64url → bytes (the baked VAPID public key).
+// base64url → bytes (the baked VAPID public key). A hand mirror of applicationServerKey() +
+// isVapidPublicKey() (attendee-api.ts / @shared/app-backend: a 65-byte P-256 point) because the
+// worker cannot import them; sw-messages.parity.test.ts runs both over the same keys.
 function keyBytes(text) {
   try {
     const base64 = text.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (text.length % 4)) % 4);
@@ -351,7 +354,7 @@ self.addEventListener("pushsubscriptionchange", (event) => {
       /* permission revoked or the push service refused: the next app start sees it */
     }
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    windows.forEach((w) => { w.postMessage({ type: "PUSH_SUBSCRIPTION_CHANGED" }); });
+    windows.forEach((w) => { w.postMessage({ type: ${JSON.stringify(SW_PUSH_SUBSCRIPTION_CHANGED)} }); });
   })());
 });
 `;

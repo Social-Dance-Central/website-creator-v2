@@ -6,17 +6,9 @@
   "path": "src/lib/errors.ts",
   "purpose": "Define AppError (typed operational error with code + statusCode) and utility helpers for error-type narrowing and safe message extraction.",
   "confidence": "verified",
-  "reviewed_hash": "bf946b1b6a40",
+  "reviewed_hash": "c3f83d9f5f3b",
   "symbols": {
-    "AppError": {
-      "purpose": "class",
-      "confidence": "verified"
-    },
     "getErrorMessage": {
-      "purpose": "fn",
-      "confidence": "verified"
-    },
-    "isAppError": {
       "purpose": "fn",
       "confidence": "verified"
     }
@@ -27,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/errors.ts" language="ts" blast_radius="medium" current_hash="bf946b1b6a40" review_status="verified">
+<file_context path="src/lib/errors.ts" language="ts" blast_radius="medium" current_hash="c3f83d9f5f3b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,8 +28,6 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [class] AppError (exported) — class [verified]
-- [fn] isAppError (exported) — fn [verified]
 - [fn] getErrorMessage (exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>

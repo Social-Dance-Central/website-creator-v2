@@ -6,7 +6,7 @@
   "path": "src/lib/public/attendee-account.ts",
   "purpose": "Attendee accounts on the festival backend (Accounts plugin): email code/link sign-in that is also sign-up, display name in user metadata, device count, local sign-out that clears device bookmarks; hands the session to the shared attendee client.",
   "confidence": "verified",
-  "reviewed_hash": "8a1051bf3817",
+  "reviewed_hash": "80c3e53de079",
   "symbols": {
     "AccountApiError": {
       "purpose": "Account call failure with a stable reason id (bad_email, code_wrong, link_expired, rate_limited, network, bad_name, failed) and HTTP status.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-account.ts" language="ts" blast_radius="high" current_hash="8a1051bf3817" review_status="verified">
+<file_context path="src/lib/public/attendee-account.ts" language="ts" blast_radius="high" current_hash="80c3e53de079" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -54,11 +54,12 @@ Wave 7 (2026-11-06): requestCode stores the pending marker `sdc-attendee-sign-in
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/public/app-backend-client.ts::createBackendCall (calls, medium)
+- -> src/lib/public/app-backend-client.ts::gotrueMessage (calls, medium)
 - -> src/lib/public/app-backend-client.ts::isTokenFresh (calls, medium)
 - -> src/lib/public/app-backend-client.ts::parseTokenAnswer (calls, medium)
+- -> src/lib/public/app-backend-client.ts::projectKey (calls, medium)
 - -> src/lib/public/app-backend-client.ts::refreshTokenRequest (calls, medium)
 - -> src/lib/public/attendee-api.ts (calls, medium)
-- -> src/lib/public/attendee-api.ts::attendeeSessionKey (calls, medium)
 - -> src/lib/public/attendee-api.ts::isAnonymousSession (calls, medium)
 - -> src/lib/public/attendee-api.ts::sharedAttendeeApi (calls, medium)
 - -> src/lib/public/bookmark-sync.ts::clearDeviceBookmarks (calls, medium)

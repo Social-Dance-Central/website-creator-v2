@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/NotificationPopup.tsx",
   "purpose": "In-app announcement popup (Notifications plugin): opens for the published announcement whose `?nid=<uuid>` the service worker used to launch the app (loaded from the festival project, then the URL is cleaned), or from the worker's PUSH_RECEIVED / NOTIFICATION_CLICK messages while the app is open.",
   "confidence": "verified",
-  "reviewed_hash": "1e9908c25d9d",
+  "reviewed_hash": "29e3e0d32e2c",
   "symbols": {
     "NotificationPopup": {
       "purpose": "Modal with the announcement's type icon/name, title and body; fed by the `?nid` published announcement and the worker's messages; reports what it shows via onShown.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/NotificationPopup.tsx" language="tsx" blast_radius="medium" current_hash="1e9908c25d9d" review_status="verified">
+<file_context path="src/components/public/notifications/NotificationPopup.tsx" language="tsx" blast_radius="medium" current_hash="29e3e0d32e2c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,6 +46,7 @@ In-app announcement popup (Notifications plugin): opens for the published announ
 - -> src/lib/public/attendee-api.ts::fetchPublishedAnnouncement (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> server/shared/announcement-kinds.ts (imports, medium)
+- -> server/shared/sw-messages.ts (imports, medium)
 - -> server/shared/uuid.ts (imports, medium)
 - -> src/components/public/app-surface.tsx (imports, medium)
 - -> src/components/public/AppDialog.tsx (imports, medium)

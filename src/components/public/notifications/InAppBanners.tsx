@@ -20,6 +20,7 @@ import { useSiteNavigate } from "@/components/public/SiteNavigateContext";
 import { t } from "@/lib/public/ui-strings";
 import type { PublishedAnnouncement } from "@/lib/public/attendee-api";
 import { APP_SURFACE_STYLE, AnnouncementKindIcon, KIND_LABEL_KEY, URGENT_COLOR } from "@/components/public/app-surface";
+import { APP_Z } from "@/components/public/app-layers";
 
 const ROW = "flex w-full items-stretch overflow-hidden rounded-2xl text-left";
 const TAP = "flex min-w-0 flex-1 items-start gap-3 py-3 pl-4 pr-1 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]";
@@ -45,7 +46,7 @@ export function InAppBanners({ reminders, onDismissReminder, announcement, onOpe
     else window.location.assign(entry.url);
   };
   return (
-    <div data-in-app-banners className="pointer-events-none fixed inset-x-0 top-0 z-[58] flex flex-col items-center gap-2 px-3 pt-[max(12px,env(safe-area-inset-top))]">
+    <div data-in-app-banners className={`pointer-events-none fixed inset-x-0 top-0 ${APP_Z.banner} flex flex-col items-center gap-2 px-3 pt-[max(12px,env(safe-area-inset-top))]`}>
       {reminders.map((entry) => (
         <div key={entry.key} data-in-app-reminder role="status" className={`${ROW} pointer-events-auto max-w-md`} style={APP_SURFACE_STYLE}>
           <button type="button" className={TAP} onClick={() => { openReminder(entry); }}>

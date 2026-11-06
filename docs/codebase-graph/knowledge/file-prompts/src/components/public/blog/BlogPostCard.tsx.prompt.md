@@ -6,13 +6,9 @@
   "path": "src/components/public/blog/BlogPostCard.tsx",
   "purpose": "Render blog post preview cards (grid and list variants) with context-aware navigation: Link in published, div+callback or anchor in preview.",
   "confidence": "verified",
-  "reviewed_hash": "ae3c569440b9",
+  "reviewed_hash": "9578feab63f2",
   "symbols": {
     "BlogPostCard": {
-      "purpose": "verified",
-      "confidence": "verified"
-    },
-    "BlogPostListCard": {
       "purpose": "verified",
       "confidence": "verified"
     },
@@ -27,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/blog/BlogPostCard.tsx" language="tsx" blast_radius="medium" current_hash="ae3c569440b9" review_status="verified">
+<file_context path="src/components/public/blog/BlogPostCard.tsx" language="tsx" blast_radius="medium" current_hash="9578feab63f2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,7 +34,6 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] hasValidSlug — verified [verified]
 - [fn] BlogPostCard (exported) — verified [verified]
-- [fn] BlogPostListCard (exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 

@@ -44,8 +44,8 @@ const sharedImportPatterns = (modules, extra = "") => [
 // Editor/client code (all of src/): the vetted pure modules.
 const EDITOR_SHARED_MODULES = [
   "announcement-kinds", "app-backend", "app-identity", "app-plugins", "color-tokens", "css-color", "html-escape",
-  "image-variants", "localized", "page-adapter", "page-normalization", "page-ydoc", "plain-text", "reminder-plan",
-  "save-full-page-payload", "section-enums", "session-reminders", "uuid",
+  "image-variants", "localized", "page-adapter", "page-normalization", "page-ydoc", "plain-text", "record", "reminder-plan",
+  "save-full-page-payload", "section-enums", "session-reminders", "sw-messages", "uuid",
 ];
 // Public/exported zone: EXACTLY the shared modules the export ships
 // (EXPORT_MANIFEST.sharedRegistryFiles, server/worker/config/export-manifest.ts). A
@@ -54,7 +54,7 @@ const EDITOR_SHARED_MODULES = [
 // server/worker/config/__tests__/export-shared-allowlist.test.ts — change both together.
 const EXPORT_SHARED_MODULES = [
   "announcement-kinds", "app-backend", "app-identity", "app-plugins", "color-tokens", "css-color", "html-escape",
-  "image-variants", "localized", "plain-text", "reminder-plan", "session-reminders", "uuid",
+  "image-variants", "localized", "plain-text", "record", "reminder-plan", "session-reminders", "sw-messages", "uuid",
 ];
 const SHARED_IMPORT_PATTERNS = sharedImportPatterns(EDITOR_SHARED_MODULES);
 const PUBLIC_SHARED_IMPORT_PATTERNS = sharedImportPatterns(

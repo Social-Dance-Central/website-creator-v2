@@ -6,7 +6,7 @@
   "path": "src/lib/public/attendee-api.ts",
   "purpose": "Published app's attendee client for the festival app backend: one session per browser and project (anonymous by default, or an attendee account handed over via replaceSession), identity-change listeners, push-subscription calls, bookmark sync, session-less reads of published announcements (inbox list and one by id) with their type, and the page-wide sharedAttendeeApi.",
   "confidence": "verified",
-  "reviewed_hash": "df39a02f43e4",
+  "reviewed_hash": "99a3a1310059",
   "symbols": {
     "applicationServerKey": {
       "purpose": "base64url VAPID public key → ArrayBuffer-backed bytes for PushManager.subscribe.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="high" current_hash="df39a02f43e4" review_status="verified">
+<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="high" current_hash="99a3a1310059" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -85,6 +85,7 @@ Wave 7 (2026-11-06, SEC-APP-3/-4, ARCH-SCHED-1/-3): cross-tab coherence — `ado
 - -> src/lib/public/app-backend-client.ts::isTokenFresh (calls, medium)
 - -> src/lib/public/app-backend-client.ts::loadStoredSession (calls, medium)
 - -> src/lib/public/app-backend-client.ts::parseTokenAnswer (calls, medium)
+- -> src/lib/public/app-backend-client.ts::projectKey (calls, medium)
 - -> src/lib/public/app-backend-client.ts::refreshTokenRequest (calls, medium)
 - -> src/lib/public/app-backend-client.ts::saveStoredSession (calls, medium)
 - -> src/lib/public/app-backend-client.ts::singleFlight (calls, medium)
@@ -109,9 +110,7 @@ Wave 7 (2026-11-06, SEC-APP-3/-4, ARCH-SCHED-1/-3): cross-tab coherence — `ado
 - <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - <- src/hooks/public/use-push-notifications.ts::subscriptionForKey (calls, medium)
 - <- src/hooks/public/use-push-notifications.ts::usePushNotifications (calls, medium)
-- <- src/lib/public/attendee-account.ts::attendeeAccountKey (calls, medium)
 - <- src/lib/public/attendee-account.ts::createAccountApi (calls, medium)
-- <- src/lib/public/attendee-account.ts::pendingSignInKey (calls, medium)
 - <- src/lib/public/attendee-account.ts::sharedAccountApi (calls, medium)
 - <- src/components/public/account/AppAccount.tsx (imports, medium)
 - <- src/components/public/notifications/AnnouncementInbox.tsx (imports, medium)
@@ -164,6 +163,7 @@ Wave 7 (2026-11-06, SEC-APP-3/-4, ARCH-SCHED-1/-3): cross-tab coherence — `ado
 - src/lib/public/__tests__/attendee-api.test.ts
 - src/lib/public/__tests__/bookmark-sync.identity.test.ts
 - src/lib/public/__tests__/push-endpoint.parity.test.ts
+- src/lib/public/__tests__/sw-messages.parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

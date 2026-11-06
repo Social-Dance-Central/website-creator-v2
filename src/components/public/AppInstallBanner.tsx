@@ -14,6 +14,8 @@
 import { useEffect, useState } from "react";
 import { Share, X } from "lucide-react";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { APP_Z } from "@/components/public/app-layers";
+import { APP_SURFACE_STYLE } from "@/components/public/app-surface";
 import { t, tf } from "@/lib/public/ui-strings";
 import { readStorageString, writeStorageString } from "@/lib/storage";
 import { setInstallBannerShowing } from "@/lib/public/install-banner-state";
@@ -132,10 +134,10 @@ export function AppInstallBanner({ appName, iconUrl = "/app-icons/icon-192.png" 
       data-app-install-banner={platform}
       role="dialog"
       aria-label={tf("installAppTitle", lang, { name: appName })}
-      className="fixed inset-x-0 bottom-0 z-50 px-3"
+      className={`fixed inset-x-0 bottom-0 ${APP_Z.edge} px-3`}
       style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
     >
-      <div className="mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-border bg-card p-3 text-card-foreground shadow-lg">
+      <div className="mx-auto flex max-w-md items-center gap-3 rounded-2xl p-3" style={APP_SURFACE_STYLE}>
         {iconOk && (
           <img
             src={iconUrl}
@@ -145,8 +147,8 @@ export function AppInstallBanner({ appName, iconUrl = "/app-icons/icon-192.png" 
           />
         )}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold">{tf("installAppTitle", lang, { name: appName })}</p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-base font-bold leading-snug">{tf("installAppTitle", lang, { name: appName })}</p>
+          <p className="text-base leading-snug opacity-80">
             {platform === "ios" ? (
               <>
                 {beforeShare}
@@ -162,7 +164,7 @@ export function AppInstallBanner({ appName, iconUrl = "/app-icons/icon-192.png" 
           <button
             type="button"
             onClick={() => { void install(); }}
-            className="shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+            className="shrink-0 rounded-full bg-primary px-4 py-2 text-base font-semibold text-primary-foreground"
           >
             {t("installAppButton", lang)}
           </button>
@@ -171,7 +173,7 @@ export function AppInstallBanner({ appName, iconUrl = "/app-icons/icon-192.png" 
           type="button"
           onClick={dismiss}
           aria-label={t("installAppDismiss", lang)}
-          className="shrink-0 rounded-full p-1.5 text-muted-foreground hover:text-foreground"
+          className="shrink-0 rounded-full p-1.5 opacity-80 hover:opacity-100"
         >
           <X className="h-4 w-4" />
         </button>

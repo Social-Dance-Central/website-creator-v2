@@ -30,9 +30,11 @@ import {
 import type { Page, Section } from "@/types";
 
 export { COLLAB_YDOC_SCHEMA_VERSION } from "@shared/page-ydoc";
-export { normalizePageForYDoc } from "./page-normalization";
 
-/** Build a fresh `Y.Doc` from a `Page`. */
+/**
+ * Build a fresh `Y.Doc` from a `Page`.
+ * @internal typed test-side wrapper of the shared materializer (the app builds docs through applyPageToYDoc).
+ */
 export function pageToYDoc(page: Page): Y.Doc {
   return sharedPageToYDoc(page as Record<string, unknown>);
 }
