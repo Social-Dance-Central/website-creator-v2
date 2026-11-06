@@ -75,6 +75,8 @@ const dispatchCalls = () => (fetch as unknown as ReturnType<typeof vi.fn>).mock.
 
 beforeEach(() => {
   window.localStorage.clear();
+  // The composer lives inside the Notifications group: start with that group open.
+  window.localStorage.setItem("editor:panel:notifications:open", "notifications");
   useAuthStore.setState({ isAdmin: true, user: { id: "u1", email: "admin@fest.test" } } as never);
   vi.stubGlobal("fetch", vi.fn(async (input: string | URL | Request) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
@@ -89,31 +91,31 @@ afterEach(() => {
 });
 
 describe("Announcements in the Notifications tab", () => {
-  it("asks for push keys, then for the festival sign-in, before showing the composer", async () => {
+  it("asks for push keys, then for the database login, before showing the composer", async () => {
     const user = userEvent.setup();
     const { api } = fakeApi(null);
     const { unmount } = renderPanel(page({ app_push_public_key: "" }), api);
-    // Groups start collapsed: open the Notifications group to read its status line.
-    await user.click(screen.getByRole("button", { name: /^Notifications/ }));
     expect(screen.getByText(/Generate push keys in Admin/)).toBeInTheDocument();
-    expect(screen.queryByText("Festival sign-in")).not.toBeInTheDocument();
+    expect(screen.queryByText("Database login")).not.toBeInTheDocument();
     unmount();
 
     renderPanel(page(), api);
-    // PanelList remembers the open group for the scope: open it only if it is closed.
-    if (!screen.queryByText(/Sign in to the festival project below/)) await user.click(screen.getByRole("button", { name: /^Notifications/ }));
-    expect(screen.getByText(/Sign in to the festival project below/)).toBeInTheDocument();
-    expect(screen.getByText("Festival sign-in")).toBeInTheDocument();
+    expect(screen.getByText(/Log in under Database login below/)).toBeInTheDocument();
+    expect(screen.getByText("Not logged in")).toBeInTheDocument();
     expect(screen.queryByText("New announcement")).not.toBeInTheDocument();
-    await user.click(screen.getByText("Festival sign-in"));
-    expect(screen.getByText(/Code lists and announcements live in the festival's own project/)).toBeInTheDocument();
+    await user.click(screen.getByText("Database login"));
+    // It says which features need the login.
+    expect(screen.getByText(/send announcements and see subscribers and history/)).toBeInTheDocument();
+    expect(screen.getByText(/generate, download and print wristband code lists/)).toBeInTheDocument();
+    expect(screen.getByText(/publish live scores/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Organizer email")).toBeInTheDocument();
   });
 
   it("shows subscribers and history, sends now through the published app, and cleans stale subscriptions", async () => {
     const user = userEvent.setup();
     const { api, mocks } = fakeApi(signed);
     renderPanel(page(), api);
-    // Groups start collapsed: the subscriber count shows in the group summary.
+    // Sections start collapsed: the subscriber count shows in the section summary.
     expect(await screen.findByText("120 phones")).toBeInTheDocument();
 
     await user.click(screen.getByText("History"));
@@ -184,7 +186,29 @@ describe("Announcements in the Notifications tab", () => {
     await user.click(screen.getByText("History"));
     const history = screen.getByRole("list");
     await user.click(within(history).getByRole("button", { name: "Delete “Afterparty”" }));
+    // Not sent yet: deleting it just cancels it.
+    expect(screen.getByText("It won't be sent.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Delete" }));
     await waitFor(() => { expect(mocks.deleteAnnouncement).toHaveBeenCalledWith("n3"); });
+  });
+
+  it("deletes a SENT announcement too, after warning it leaves every phone's inbox", async () => {
+    const user = userEvent.setup();
+    const { api, mocks } = fakeApi(signed);
+    renderPanel(page(), api);
+    await user.click(await screen.findByText("History"));
+    const history = await screen.findByRole("list");
+    await user.click(within(history).getByRole("button", { name: "Delete “Doors open”" }));
+    expect(screen.getByText(/disappears from the announcements inbox on every phone/)).toBeInTheDocument();
+    // Cancel keeps it.
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(mocks.deleteAnnouncement).not.toHaveBeenCalled();
+    expect(within(history).getByText("Doors open")).toBeInTheDocument();
+
+    await user.click(within(history).getByRole("button", { name: "Delete “Doors open”" }));
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    await waitFor(() => { expect(mocks.deleteAnnouncement).toHaveBeenCalledWith("n1"); });
+    await waitFor(() => { expect(screen.queryByText("Doors open")).not.toBeInTheDocument(); });
   });
 
   it("says 'Sent to N phones.' when nothing failed", async () => {

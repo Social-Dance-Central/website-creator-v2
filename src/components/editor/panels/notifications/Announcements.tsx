@@ -1,12 +1,15 @@
 /**
  * @file Announcements.tsx
  * @description The announcement composer of the Notifications tab (port of the
- * original festival app's admin notifications page), rendered as PanelGroups
- * inside NotificationsPanel once the Notifications plugin is on and the
- * organizer is signed in to the festival project: subscriber count with a
+ * original festival app's admin notifications page), rendered as sections of the
+ * Notifications group in NotificationsPanel once the plugin is on and the
+ * organizer is logged in to the festival project: subscriber count with a
  * stale clean-up, a compose form (type — info, schedule change or urgent, schema 10 —
  * title, message, optional link; send now or schedule) and the history with delivery
- * counts and each announcement's type. Announcements are rows in the
+ * counts and each announcement's type. Any announcement in the history can be deleted
+ * (after a confirmation): the row leaves the festival project, so every phone's inbox
+ * drops it on its next read (use-announcement-inbox.ts); push notifications already
+ * shown on a phone can't be taken back. Announcements are rows in the
  * festival project; "send now" also asks the published app's server to push them
  * straight away, otherwise its minute timer does. That request carries the
  * organizer's festival-project access token, so it only goes to the page's
@@ -30,6 +33,16 @@ import { ANNOUNCEMENT_KINDS, DEFAULT_ANNOUNCEMENT_KIND, type AnnouncementKind } 
 import { useAuthStore } from "@/store/auth-store";
 import { i18nextEditor } from "@/i18n/i18n";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { removeStorageItemsWithPrefix } from "@/lib/storage";
 import { pad2 } from "@/lib/utils";
 
@@ -315,6 +328,7 @@ export function History({ api, state }: { api: OrganizerApi; state: Announcement
   const { t, i18n } = useTranslation("editor");
   const kindLabels = useKindLabels();
   const { history, setHistory } = state;
+  const [confirmDelete, setConfirmDelete] = useState<Announcement | null>(null);
   const remove = async (announcement: Announcement) => {
     try {
       await api.deleteAnnouncement(announcement.id);
@@ -334,11 +348,12 @@ export function History({ api, state }: { api: OrganizerApi; state: Announcement
   };
   if (!history) return <PanelNote>{t("Loading…")}</PanelNote>;
   if (history.length === 0) return <PanelNote>{t("No announcements sent yet.")}</PanelNote>;
+  // Not sent yet: deleting it cancels it. Sent: it leaves every phone's inbox.
+  const pending = (a: Announcement) => !a.sent_at && new Date(a.publish_at).getTime() > Date.now();
   return (
-    <ul className="space-y-2">
-      {history.map((a) => {
-        const scheduled = !a.sent_at && new Date(a.publish_at).getTime() > Date.now();
-        return (
+    <>
+      <ul className="space-y-2">
+        {history.map((a) => (
           <li key={a.id} className="rounded-chrome border border-chrome-line bg-chrome-surface-2 p-2.5">
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
@@ -349,15 +364,31 @@ export function History({ api, state }: { api: OrganizerApi; state: Announcement
                 {a.body && <PanelNote tone="strong" className="line-clamp-3 whitespace-pre-line">{a.body}</PanelNote>}
                 <PanelNote className="mt-1">{status(a)}</PanelNote>
               </div>
-              {scheduled && (
-                <Button type="button" size="sm" variant="ghost" aria-label={t("Delete “{{title}}”", { title: a.title })} onClick={() => { void remove(a); }}>
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
-              )}
+              <Button type="button" size="sm" variant="ghost" aria-label={t("Delete “{{title}}”", { title: a.title })} onClick={() => { setConfirmDelete(a); }}>
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
             </div>
           </li>
-        );
-      })}
-    </ul>
+        ))}
+      </ul>
+      <AlertDialog open={confirmDelete !== null} onOpenChange={(open) => { if (!open) setConfirmDelete(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("Delete “{{title}}”?", { title: confirmDelete?.title ?? "" })}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmDelete && pending(confirmDelete)
+                ? t("It won't be sent.")
+                : t("It disappears from the announcements inbox on every phone within a couple of minutes. Push notifications already shown on a phone can't be taken back.")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { if (confirmDelete) void remove(confirmDelete); setConfirmDelete(null); }}>
+              {t("Delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }

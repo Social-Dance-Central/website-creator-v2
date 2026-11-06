@@ -2,16 +2,16 @@
  * @file NotificationsPanel.tsx
  * @description The app-mode "Notifications" tab (next to Schedule): the
  * Notifications plugin and the QR code wristbands plugin, and — with wristbands
- * on — everything needed to send wristbands to the printer: sign in to the
- * festival's own Supabase project (emailed code, organizers only), the address
- * printed in every QR code (`app_wristband_url`), and the code lists: generate a
- * batch (stored in the project's `wristband_codes`, unique across batches),
- * download it as CSV, open a print sheet of QR codes (save as PDF), or delete it
- * before printing.
- *
- * With the Notifications plugin on (and push keys generated), the same sign-in
- * unlocks the announcement composer (Announcements.tsx): subscribers, a new
- * announcement sent now or scheduled, and the history with delivery counts.
+ * Two groups, each holding its own options as PanelDivisions:
+ * - Notifications: the "Database login" to the festival's own Supabase project
+ *   (emailed code, organizers only; it says which features need it) and, with push
+ *   keys generated, the announcement composer (Announcements.tsx): subscribers, a
+ *   new announcement sent now or scheduled, and the history with delivery counts.
+ * - QR code wristbands: the address printed in every QR code (`app_wristband_url`)
+ *   and the code lists: generate a batch (stored in the project's `wristband_codes`,
+ *   unique across batches), download it as CSV, open a print sheet of QR codes
+ *   (save as PDF), or delete it before printing. They use the same login (wristbands are
+ *   always used together with notifications).
  *
  * The plugin switches write the same admin-only fields as Admin → Plugins (the
  * collab server reverts them for non-admins), so they are read-only here for
@@ -22,7 +22,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDraftField } from "@/hooks/editor/use-draft-field";
 import { useTranslation } from "react-i18next";
-import { Bell, Clock, Download, KeyRound, Link2, Printer, QrCode, Send, Trash2, Users } from "lucide-react";
+import { Bell, Download, Printer, QrCode, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { PanelList } from "@/components/editor/shared/PanelList";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
+import { PanelDivision } from "@/components/editor/shared/PanelDivision";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { useAuthStore } from "@/store/auth-store";
 import { appPlugin, resolveAppPlugins, type AppPluginId } from "@shared/app-plugins";
@@ -112,6 +113,10 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
       ? t("Only Social Dance Central admins can switch this.")
       : null;
 
+  // One login to the festival's database serves announcements, code lists and live scores.
+  // It lives under Notifications: wristbands are always used together with notifications.
+  const showLogin = (wristbandsOn || (notificationsOn && hasPushKey)) && api !== null;
+
   return (
     <PanelList scope="notifications">
       <PanelGroup
@@ -132,7 +137,32 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
           <PanelNote className="mt-1.5">{t("Generate push keys in Admin → App backend, then publish, to send announcements.")}</PanelNote>
         )}
         {notificationsOn && hasPushKey && !session && (
-          <PanelNote className="mt-1.5">{t("Sign in to the festival project below to write announcements.")}</PanelNote>
+          <PanelNote className="mt-1.5">{t("Log in under Database login below to send announcements.")}</PanelNote>
+        )}
+        {(showLogin || announcementsReady) && (
+          <div className="mt-2">
+            {showLogin && (
+              <PanelDivision title={t("Database login")} summary={session ? t("Logged in") : t("Not logged in")}>
+                <DatabaseLoginUses />
+                <FestivalSignIn api={api} intro={t("Log in with an organizer email: we email you a one-time code.")} />
+              </PanelDivision>
+            )}
+            {announcementsReady && (
+              <PanelDivision title={t("Subscribers")} summary={subscribersSummary(announcements.stats, t)}>
+                <Subscribers api={api} state={announcements} target={sendTarget} />
+              </PanelDivision>
+            )}
+            {announcementsReady && (
+              <PanelDivision title={t("New announcement")} summary={when === "now" ? t("Send now") : t("Scheduled")}>
+                <Compose api={api} state={announcements} target={sendTarget} when={when} onWhenChange={setWhen} />
+              </PanelDivision>
+            )}
+            {announcementsReady && (
+              <PanelDivision title={t("History")} summary={announcements.history ? t("{{count}} announcements", { count: announcements.history.length }) : "—"}>
+                <History api={api} state={announcements} />
+              </PanelDivision>
+            )}
+          </div>
         )}
       </PanelGroup>
 
@@ -147,40 +177,36 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
           {t("Organizers scan wristbands at /manage in the app; the same QR code opens the attendee's public profile.")}
         </PanelNote>
         {lockNote && <PanelNote className="mt-1.5">{lockNote}</PanelNote>}
+        {wristbandsOn && api && (
+          <div className="mt-2">
+            <PanelDivision
+              title={t("Wristband address")}
+              summary={page.app_wristband_url ? page.app_wristband_url.replace(/^https:\/\//, "") : t("Not set")}
+            >
+              <WristbandAddress page={page} updatePage={updatePage} />
+            </PanelDivision>
+            <PanelDivision title={t("Code lists")} summary={t("For the printer")}>
+              <CodeLists api={api} page={page} />
+            </PanelDivision>
+          </div>
+        )}
       </PanelGroup>
-
-      {/* Direct children: PanelList only registers groups it can see. */}
-      {(wristbandsOn || (notificationsOn && hasPushKey)) && api && (
-        <PanelGroup id="festival-sign-in" title={t("Festival sign-in")} icon={KeyRound} summary={api.session ? t("Signed in") : t("Signed out")}>
-          <FestivalSignIn api={api} />
-        </PanelGroup>
-      )}
-      {announcementsReady && (
-        <PanelGroup id="subscribers" title={t("Subscribers")} icon={Users} summary={subscribersSummary(announcements.stats, t)}>
-          <Subscribers api={api} state={announcements} target={sendTarget} />
-        </PanelGroup>
-      )}
-      {announcementsReady && (
-        <PanelGroup id="new-announcement" title={t("New announcement")} icon={Send} summary={when === "now" ? t("Send now") : t("Scheduled")}>
-          <Compose api={api} state={announcements} target={sendTarget} when={when} onWhenChange={setWhen} />
-        </PanelGroup>
-      )}
-      {announcementsReady && (
-        <PanelGroup id="history" title={t("History")} icon={Clock} summary={announcements.history ? t("{{count}} announcements", { count: announcements.history.length }) : "—"}>
-          <History api={api} state={announcements} />
-        </PanelGroup>
-      )}
-      {wristbandsOn && api && (
-        <PanelGroup id="wristband-address" title={t("Wristband address")} icon={Link2} summary={page.app_wristband_url ? page.app_wristband_url.replace(/^https:\/\//, "") : t("Not set")}>
-          <WristbandAddress page={page} updatePage={updatePage} />
-        </PanelGroup>
-      )}
-      {wristbandsOn && api && (
-        <PanelGroup id="code-lists" title={t("Code lists")} icon={Printer} summary={t("For the printer")}>
-          <CodeLists api={api} page={page} />
-        </PanelGroup>
-      )}
     </PanelList>
+  );
+}
+
+/** What the database login is for, so organizers know when they need it. */
+function DatabaseLoginUses() {
+  const { t } = useTranslation("editor");
+  return (
+    <div>
+      <PanelNote>{t("Your festival's own database stores announcements, subscribers and wristband codes. Logging in is needed to:")}</PanelNote>
+      <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-chrome-ink-2">
+        <li>{t("send announcements and see subscribers and history (Notifications)")}</li>
+        <li>{t("generate, download and print wristband code lists (QR code wristbands)")}</li>
+        <li>{t("publish live scores (Schedule → Teams)")}</li>
+      </ul>
+    </div>
   );
 }
 
@@ -294,7 +320,7 @@ function CodeLists({ api, page }: { api: OrganizerApi; page: Page }) {
   }, [codes, attachedIds]);
 
   if (!session) {
-    return <PanelNote>{t("Sign in to the festival project above to generate and download code lists.")}</PanelNote>;
+    return <PanelNote>{t("Log in first (Notifications → Database login) to generate and download code lists.")}</PanelNote>;
   }
 
   const suggestedName = t("Batch {{n}}", { n: batches.length + 1 });

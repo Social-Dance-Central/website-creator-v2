@@ -51,7 +51,14 @@ function fakeApi(session: OrganizerSession | null, codes: WristbandCode[] = [], 
   return api as unknown as OrganizerApi & typeof api;
 }
 
+/** Open the QR code wristbands group (its options are sections inside it). */
+async function openWristbands() {
+  const header = screen.getByRole("button", { name: /^QR code wristbands/ });
+  if (header.getAttribute("aria-expanded") !== "true") await userEvent.click(header);
+}
+
 beforeEach(() => {
+  window.localStorage.clear();
   useAuthStore.setState({ isAdmin: true, user: { id: "u1", email: "Admin@Fest.test" } } as never);
 });
 
@@ -94,12 +101,15 @@ describe("NotificationsPanel", () => {
     expect(screen.getByText(/Only Social Dance Central admins can switch this/)).toBeInTheDocument();
   });
 
-  it("signs in to the festival project with an emailed code before showing code lists", async () => {
+  it("logs in to the festival database with an emailed code before showing code lists", async () => {
     const api = fakeApi(null);
-    render(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true })} updatePage={vi.fn()} api={api} />);
+    render(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true, app_notifications: true })} updatePage={vi.fn()} api={api} />);
+    await openWristbands();
     await userEvent.click(screen.getByText("Code lists"));
-    expect(screen.getByText(/Sign in to the festival project above/)).toBeInTheDocument();
-    await userEvent.click(screen.getByText("Festival sign-in"));
+    expect(screen.getByText(/Log in first \(Notifications → Database login\)/)).toBeInTheDocument();
+    // The login lives under Notifications (wristbands are always used with notifications).
+    await userEvent.click(screen.getByRole("button", { name: /^Notifications/ }));
+    await userEvent.click(screen.getByText("Database login"));
     expect(screen.getByLabelText("Organizer email")).toHaveValue("Admin@Fest.test");
     await userEvent.click(screen.getByRole("button", { name: "Send code" }));
     expect(api.requestCode).toHaveBeenCalledWith("Admin@Fest.test");
@@ -108,6 +118,8 @@ describe("NotificationsPanel", () => {
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(api.verifyCode).toHaveBeenCalledWith("Admin@Fest.test", "123456");
     expect(await screen.findByText("Signed in as Admin@Fest.test")).toBeInTheDocument();
+    expect(screen.getByText("Logged in")).toBeInTheDocument();
+    await openWristbands();
     await userEvent.click(screen.getByText("Code lists"));
     expect(await screen.findByText("No code lists yet.")).toBeInTheDocument();
   });
@@ -115,6 +127,7 @@ describe("NotificationsPanel", () => {
   it("validates and saves the address printed in the QR code, warning about temporary hosts", async () => {
     const updatePage = vi.fn();
     render(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true })} updatePage={updatePage} api={fakeApi(signed)} />);
+    await openWristbands();
     await userEvent.click(screen.getByText("Wristband address"));
     const field = screen.getByLabelText("Address in the QR code");
     await userEvent.type(field, "http://social.fest.test");
@@ -131,6 +144,7 @@ describe("NotificationsPanel", () => {
     Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
     render(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true, app_wristband_url: "https://social.fest.test" })} updatePage={vi.fn()} api={api} />);
+    await openWristbands();
     await userEvent.click(screen.getByText("Code lists"));
     expect(screen.getByTestId("codes-point-to")).toHaveTextContent("New codes point to https://social.fest.test/<code>.");
     const first = await screen.findByTestId("code-batch");
@@ -153,6 +167,7 @@ describe("NotificationsPanel", () => {
   it("saves the address while typing, without Enter or leaving the field (Firefox/Safari on macOS)", async () => {
     const updatePage = vi.fn();
     const { rerender } = render(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true })} updatePage={updatePage} api={fakeApi(signed)} />);
+    await openWristbands();
     await userEvent.click(screen.getByText("Wristband address"));
     const field = screen.getByLabelText("Address in the QR code");
     await userEvent.type(field, "social.fest.test");
@@ -169,6 +184,7 @@ describe("NotificationsPanel", () => {
 
   it("takes an address changed elsewhere (another editor, undo)", async () => {
     const { rerender } = render(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true, app_wristband_url: "https://a.fest.test" })} updatePage={vi.fn()} api={fakeApi(signed)} />);
+    await openWristbands();
     await userEvent.click(screen.getByText("Wristband address"));
     expect(screen.getByLabelText("Address in the QR code")).toHaveValue("https://a.fest.test");
     rerender(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true, app_wristband_url: "https://b.fest.test" })} updatePage={vi.fn()} api={fakeApi(signed)} />);
@@ -177,15 +193,28 @@ describe("NotificationsPanel", () => {
 
   it("blocks generation without an address and with an out-of-range count", async () => {
     render(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true })} updatePage={vi.fn()} api={fakeApi(signed)} />);
+    await openWristbands();
     await userEvent.click(screen.getByText("Code lists"));
     await screen.findByText("No code lists yet.");
     expect(screen.getByRole("button", { name: "Generate codes" })).toBeDisabled();
     expect(screen.getByText(/Set the address in the QR code above/)).toBeInTheDocument();
   });
 
+  it("puts the database login under Notifications, with the wristband options in their own group", async () => {
+    render(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true, app_notifications: true, app_push_public_key: "B" + "A".repeat(86) })} updatePage={vi.fn()} api={fakeApi(null)} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Notifications/ }));
+    expect(screen.getByText("Database login")).toBeInTheDocument();
+    expect(screen.queryByText("Code lists")).not.toBeInTheDocument();
+    await openWristbands();
+    expect(screen.queryByText("Database login")).not.toBeInTheDocument();
+    expect(screen.getByText("Wristband address")).toBeInTheDocument();
+    expect(screen.getByText("Code lists")).toBeInTheDocument();
+  });
+
   it("deletes an unprinted batch after confirmation", async () => {
     const api = fakeApi(signed, [code("ZZZZZZZF", "Spare")]);
     render(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true, app_wristband_url: "https://social.fest.test" })} updatePage={vi.fn()} api={api} />);
+    await openWristbands();
     await userEvent.click(screen.getByText("Code lists"));
     await userEvent.click(within(await screen.findByTestId("code-batch")).getByRole("button", { name: "Delete Spare" }));
     await userEvent.click(await screen.findByRole("button", { name: "Delete" }));

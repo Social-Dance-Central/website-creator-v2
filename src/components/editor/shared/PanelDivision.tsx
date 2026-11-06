@@ -26,10 +26,13 @@
 import { useId, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 export interface PanelDivisionProps {
   /** Group title. Sentence case, 12.5px/700 — matches PanelGroup titles. */
   title: string;
+  /** Optional current value, right-aligned + truncated (e.g. "Logged in", "5 phones"). */
+  summary?: string;
   /** Uncontrolled initial open state (default false). Ignored when `open` is set. */
   defaultOpen?: boolean;
   /** Controlled open state. When provided, `onToggle` must drive it. */
@@ -42,6 +45,7 @@ export interface PanelDivisionProps {
 /** A single flat, hairline-divided, multi-open group. Stack several as siblings. */
 export function PanelDivision({
   title,
+  summary,
   defaultOpen = false,
   open: openProp,
   onToggle,
@@ -71,6 +75,11 @@ export function PanelDivision({
         <span className="flex-1 truncate text-[12.5px] font-bold text-chrome-ink">
           {title}
         </span>
+        {summary && (
+          <PanelNote as="span" className="max-w-[45%] truncate">
+            {summary}
+          </PanelNote>
+        )}
         {open ? (
           <ChevronDown aria-hidden className="size-3.5 shrink-0 text-chrome-ink-3" />
         ) : (
