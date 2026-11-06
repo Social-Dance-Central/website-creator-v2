@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/notifications/FestivalSignIn.tsx",
   "purpose": "Email → one-time code sign-in to a page's festival project for organizers, shared by the Notifications tab and the Schedule tab's Teams group.",
   "confidence": "verified",
-  "reviewed_hash": "d948361495f1",
+  "reviewed_hash": "88f2d460ac71",
   "symbols": {
     "FestivalSignIn": {
       "purpose": "Two steps (email, then the emailed code) on the shared organizer client; signed in, shows the address and Sign out. `intro` overrides the explanatory note.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/FestivalSignIn.tsx" language="tsx" blast_radius="medium" current_hash="d948361495f1" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/FestivalSignIn.tsx" language="tsx" blast_radius="medium" current_hash="88f2d460ac71" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,6 +40,7 @@ Moved out of NotificationsPanel (live-scores PR) so ScheduleTeamsGroup can offer
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/hooks/editor/use-festival-organizer.ts::useOrganizerSessionOf (calls, medium)
+- -> src/lib/editor/organizer-errors.ts::organizerErrorMessage (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
@@ -47,6 +48,7 @@ Moved out of NotificationsPanel (live-scores PR) so ScheduleTeamsGroup can offer
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/hooks/editor/use-festival-organizer.ts (imports, medium)
+- -> src/lib/editor/organizer-errors.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 - -> src/store/auth-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -80,7 +82,7 @@ Moved out of NotificationsPanel (live-scores PR) so ScheduleTeamsGroup can offer
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/editor/panels/notifications/__tests__/FestivalSignIn.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

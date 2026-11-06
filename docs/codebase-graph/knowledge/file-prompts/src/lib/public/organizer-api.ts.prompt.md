@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend used by /manage and the editor's Notifications tab: organizer email-code sign-in, stored session, attendees, wristband codes, typed announcements and live scores (one publish_live_scores call, schema-12 fallback, ≤ 200 teams) over PostgREST.",
   "confidence": "verified",
-  "reviewed_hash": "c676bf5a93ca",
+  "reviewed_hash": "66f300a3ae3f",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="c676bf5a93ca" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="66f300a3ae3f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -164,6 +164,7 @@ Wave 8 (2026-11-06, SEC-APP-5): the session store DEFAULTS to a new memory-only 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/panels/notifications/__tests__/Announcements.test.tsx
+- src/components/editor/panels/notifications/__tests__/FestivalSignIn.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.refetch.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
 - src/components/public/manage/__tests__/ManageApp.test.tsx

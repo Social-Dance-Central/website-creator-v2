@@ -31,7 +31,7 @@ export default function VideoSection({
 }: VideoSectionProps) {
   const lang = usePublicLanguageCode();
   if (!videoUrl) {
-    return <p className="text-muted-foreground">No video added yet</p>;
+    return <p className="text-muted-foreground">{t("chromeVideoMissing", lang)}</p>;
   }
 
   function renderVideo() {
@@ -39,7 +39,7 @@ export default function VideoSection({
       return (
         <video controls className="w-full rounded-lg" style={{ maxHeight: "70vh" }}>
           <source src={videoUrl} type="video/mp4" />
-          Your browser does not support the video tag.
+          {t("chromeVideoUnsupported", lang)}
         </video>
       );
     }
@@ -52,7 +52,7 @@ export default function VideoSection({
     }
 
     if (!embedUrl) {
-      return <p className="text-muted-foreground">Invalid video URL</p>;
+      return <p className="text-muted-foreground">{t("chromeVideoInvalid", lang)}</p>;
     }
 
     return (

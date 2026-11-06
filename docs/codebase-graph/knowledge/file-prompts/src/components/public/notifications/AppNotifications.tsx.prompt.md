@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/AppNotifications.tsx",
   "purpose": "Attendee-facing Notifications plugin on app screens: first-visit prompt, bell + announcements inbox, new-announcement banner, popup, bookmark sync (reminders, or a signed-in attendee account) and the in-app reminder fallback, on the page's shared attendee client.",
   "confidence": "verified",
-  "reviewed_hash": "1789ae421a97",
+  "reviewed_hash": "bf8e52fbe73e",
   "symbols": {
     "AppNotifications": {
       "purpose": "Owns usePushNotifications and renders the home bell, the first-visit prompt and the popup.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/AppNotifications.tsx" language="tsx" blast_radius="medium" current_hash="1789ae421a97" review_status="verified">
+<file_context path="src/components/public/notifications/AppNotifications.tsx" language="tsx" blast_radius="medium" current_hash="bf8e52fbe73e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -89,6 +89,7 @@ Mounted by PageChrome when resolveAppConfig(page).notifications (plugin ready) a
 - In-app reminders: mode = inAppReminderMode(reminders, push.registration) after mount (pushKnown): this visit's registration registered → none (push handles it), pending → held, failed / off → shown.
 - The banner is hidden while the inbox is open; the popup reports shown announcements (markShown) so they are never bannered, and closing the popup marks its announcement read (markRead) so the bell does not count it.
 - Uses sharedAttendeeApi so an Accounts-plugin sign-in (AppAccount) reaches the push registration and the bookmark sync immediately; with `accounts` it reads the signed-in account to keep the bookmarks syncing even without reminders.
+- The shared account client (sharedAccountApi) is created even with `accounts` false (wave 9.6): a device signed in while Accounts was on keeps that account session, so the client's organizer re-check (on load, after each refresh) still runs; only `accounts` makes the account count for the bookmark sync (`useAttendeeAccount(accounts ? accountApi : null)`).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -20,6 +20,7 @@
 - server/worker/templates/scaffold.ts
 - src/lib/editor/app-backend-email.ts
 - src/lib/public/attendee-account.ts
+- src/lib/public/login-link-handoff.ts
 <!-- AUTO:END covers -->
 </covers>
 

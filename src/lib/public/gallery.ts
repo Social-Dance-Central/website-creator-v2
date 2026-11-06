@@ -9,12 +9,17 @@
  */
 
 import type { GalleryImage } from "@/types";
+import { tf } from "./ui-strings";
 
-/** Coerce a loose images array (strings or partial objects) into `GalleryImage[]`. */
-export function normalizeGalleryImages(images: unknown[]): GalleryImage[] {
+/**
+ * Coerce a loose images array (strings or partial objects) into `GalleryImage[]`. An image
+ * without alt text gets "Gallery image N" in the page language `lang` (ui-strings).
+ */
+export function normalizeGalleryImages(images: unknown[], lang?: string): GalleryImage[] {
+  const fallbackAlt = (index: number) => tf("chromeGalleryImage", lang, { n: index + 1 });
   return images.map((img, index) => {
     if (typeof img === "string") {
-      return { url: img, altText: `Gallery image ${String(index + 1)}` };
+      return { url: img, altText: fallbackAlt(index) };
     }
     // Not `img as Record<...>`: a stored `null` entry would make the reads below throw
     // and take the whole page down. A non-object entry degrades to an empty image, which
@@ -23,10 +28,7 @@ export function normalizeGalleryImages(images: unknown[]): GalleryImage[] {
       typeof img === "object" && img !== null ? (img as Record<string, unknown>) : {};
     return {
       url: typeof obj.url === "string" ? obj.url : "",
-      altText:
-        typeof obj.altText === "string"
-          ? obj.altText
-          : `Gallery image ${String(index + 1)}`,
+      altText: typeof obj.altText === "string" ? obj.altText : fallbackAlt(index),
       caption: typeof obj.caption === "string" ? obj.caption : undefined,
       description: typeof obj.description === "string" ? obj.description : undefined,
       videoUrl: typeof obj.videoUrl === "string" && obj.videoUrl ? obj.videoUrl : undefined,
