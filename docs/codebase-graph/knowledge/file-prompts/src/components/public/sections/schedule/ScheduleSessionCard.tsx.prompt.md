@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleSessionCard.tsx",
   "purpose": "One session card of the Schedule section (a button that opens the popup, or toggles the bookmark in header edit mode): heading, artists, time, level badge + category tag, bookmark ring/icon and the always-reserved image area with half-body artist photos else the team emblem. Also exports LevelBadge (shared with the popup). Export-safe.",
   "confidence": "verified",
-  "reviewed_hash": "1f6244166994",
+  "reviewed_hash": "e1a994171b9b",
   "symbols": {
     "HalfBodyPhoto": {
       "purpose": "One artist photo cropped to the upper half of the body (drawn at 200% x the artist's scale, top-aligned, clipped).",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleSessionCard.tsx" language="tsx" blast_radius="medium" current_hash="1f6244166994" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleSessionCard.tsx" language="tsx" blast_radius="medium" current_hash="e1a994171b9b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -83,6 +83,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - The card's accessible name carries everything it shows; outside edit mode a bookmarked card appends the localized `scheduleCardInMine` ("in my schedule") because the bookmark icon is decorative. In edit mode `aria-pressed` carries the state instead (ARCH-SCHED-9).
+- The accessible name includes the team's `fullName` (after the room): on a battle card the team is otherwise only colours and an emblem whose alt the aria-label hides (ARCH-SCHED-7a).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

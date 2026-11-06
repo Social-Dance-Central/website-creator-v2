@@ -180,6 +180,17 @@ describe("session cards", () => {
     expect(screen.getByRole("button", { name: "Spins, with Lisa, 10:00-11:00, Room 2, Intermediate, Workshop" })).toBeInTheDocument();
   });
 
+  it("name a team session's team, which the card otherwise shows only as colours and an emblem (ARCH-SCHED-7a)", () => {
+    const withTeam = toSchedule({
+      days: [{ id: "sat", label: "Saturday", date: "2026-11-28" }],
+      rooms: [{ id: "r1", name: "Room 1" }],
+      teams: [{ id: "red", name: "Red", fullName: "Red Team", color: "#B91C1C", emblem: "https://cdn.test/red.webp" }],
+      sessions: [{ id: "battle", dayId: "sat", title: "Battle", start: "18:00", roomId: "r1", teamId: "red" }],
+    });
+    render(<ScheduleSection schedule={withTeam} sectionId="s1" />);
+    expect(screen.getByRole("button", { name: "Battle, 18:00, Red Team" })).toBeInTheDocument();
+  });
+
   it("say when a session is in my schedule (the bookmark icon is decorative, ARCH-SCHED-9a)", () => {
     localStorage.setItem(scheduleBookmarksKey("s1"), JSON.stringify(["sat-a"]));
     render(<ScheduleSection schedule={schedule} sectionId="s1" />);

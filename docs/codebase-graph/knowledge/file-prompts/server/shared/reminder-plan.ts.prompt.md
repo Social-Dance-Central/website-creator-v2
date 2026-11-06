@@ -6,7 +6,7 @@
   "path": "server/shared/reminder-plan.ts",
   "purpose": "Builds the one bookmark-reminder plan (server.js bakes it, the app rebuilds it for its in-app fallback): session start instants in app_timezone, text, page path.",
   "confidence": "docstring",
-  "reviewed_hash": "1a2fa7cc5b27",
+  "reviewed_hash": "41b47f3b01ca",
   "symbols": {
     "buildReminderPlan": {
       "purpose": "Every remindable session (key, start instant, title, body, path), soonest first, given the generator's plugin context; empty when reminders are off.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/reminder-plan.ts" language="ts" blast_radius="high" current_hash="1a2fa7cc5b27" review_status="verified">
+<file_context path="server/shared/reminder-plan.ts" language="ts" blast_radius="high" current_hash="41b47f3b01ca" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,6 +53,7 @@ Moved to server/shared (2026-11-05, app inbox PR) so the published app can rebui
 - [fn] str — String or "" for untyped values. [verified]
 - [fn] trimmed — Trimmed string or "". [verified]
 - [fn] cut — Cuts a string to N code points with a trailing ellipsis. [verified]
+- [fn] listIds — toSchedule's ids of one stored list: the stored id (trimmed), else positional (`session-3`) — the shared rule. [docstring]
 - [fn] routeSlug — The page slug a route-owning, shown section serves (mirror of PAGE_SLUG_PATTERN), else null. [verified]
 - [fn] sectionPath — The path a section renders on: its own page, its parent page, or the main page; null = nowhere. [docstring]
 - [fn] remindersEnabled (exported) — Whether the page publishes reminders: remindersReady over resolveAppPlugins(page, ctx) — Notifications + My schedule ready (backend + push key) and a valid time zone. [verified]
@@ -69,6 +70,7 @@ Moved to server/shared (2026-11-05, app inbox PR) so the published app can rebui
 - -> server/shared/session-reminders.ts::bookmarkKey (calls, medium)
 - -> server/shared/session-reminders.ts::defaultAllRoomsLabel (calls, medium)
 - -> server/shared/session-reminders.ts::remindersReady (calls, medium)
+- -> server/shared/session-reminders.ts::scheduleItemIds (calls, medium)
 - -> server/shared/session-reminders.ts::sessionPlaceOf (calls, medium)
 - -> server/shared/session-reminders.ts::sessionStartInstant (calls, medium)
 - -> server/shared/app-identity.ts (imports, medium)
@@ -101,10 +103,11 @@ Moved to server/shared (2026-11-05, app inbox PR) so the published app can rebui
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Off (empty plan) unless `remindersReady` (@shared/session-reminders): Notifications and My schedule `ready` — a valid backend AND push key — and a valid app_timezone. Same gate as resolveAppConfig().reminders (owner decision 2026-11-01, Q3).
-- Mirrors toSchedule's positional ids (`session-<i>`, `day-<i>`, `room-<i>`) and sessionPlace (location → room name → all-rooms label, default "Main Room").
+- Mirrors toSchedule's ids through the same list rule (`scheduleItemIds`: trimmed, positional `session-<i>`, never duplicated), reads `dayId`/`roomId` trimmed like the app, and sessionPlace (location → room name → all-rooms label, default "Main Room").
 - Keys are `<section id>/<session id>` (bookmarkKey); sessions without a key, a start time or a dated day are skipped.
 - Text: title = session title (≤120 chars) or the app's name (resolveAppIdentity: app_name || plain-text title || "App"); body = localized "Starts at {time}" + " · place" (≤80 chars); languages mirror the Notifications ui-strings set with t()'s fallback.
 - Bounded to 2000 sessions, soonest first.
+- Known limit (ARCH-SCHED-9, accepted, documented in the header): the plan reads the default-language lists, so a locale override that replaces `sessions`/`days` with other ids or times is not what push reminders use.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

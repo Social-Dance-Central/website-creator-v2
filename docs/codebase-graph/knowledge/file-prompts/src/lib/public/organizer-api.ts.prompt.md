@@ -134,9 +134,10 @@ Wave 8 (2026-11-06, SEC-APP-5): the session store DEFAULTS to a new memory-only 
 - <- src/hooks/editor/use-festival-organizer.ts (imports, medium)
 - <- src/hooks/editor/use-publish-scores.ts (imports, medium)
 - <- src/hooks/public/use-organizer-session.ts (imports, medium)
+- <- src/lib/editor/organizer-errors.ts (imports, medium)
 - <- src/lib/public/manage-errors.ts (imports, medium)
 - <- src/pages/DevManagePreview.tsx (imports, medium)
-- <- src/components/public/manage/AttendeeForm.tsx::AttendeeForm (instantiates, medium)
+- …and 1 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -168,6 +169,7 @@ Wave 8 (2026-11-06, SEC-APP-5): the session store DEFAULTS to a new memory-only 
 - src/components/public/manage/__tests__/ManageApp.test.tsx
 - src/hooks/editor/__tests__/use-publish-scores.test.tsx
 - src/hooks/public/__tests__/use-organizer-session.test.tsx
+- src/lib/editor/__tests__/organizer-errors.test.ts
 - src/lib/public/__tests__/live-scores-bounds.parity.test.ts
 - src/lib/public/__tests__/manage-errors.test.ts
 - src/lib/public/__tests__/organizer-api.test.ts

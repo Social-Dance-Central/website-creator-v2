@@ -34,6 +34,8 @@ import { i18nextEditor } from "@/i18n/i18n";
 import { getAuthHeader } from "@/hooks/editor/use-export";
 import { useFestivalOrganizer } from "@/hooks/editor/use-festival-organizer";
 import { isLiveScoreEntry, LIVE_SCORE_POINTS_MAX, LIVE_SCORE_TEAM_ID_MAX, LIVE_SCORE_TEAMS_MAX, type OrganizerApi, type OrganizerSession } from "@/lib/public/organizer-api";
+import { teamPointsValue } from "@/lib/public/schedule";
+import { organizerErrorMessage } from "@/lib/editor/organizer-errors";
 import type { Page } from "@/types";
 
 export type PublishScoresState =
@@ -42,11 +44,24 @@ export type PublishScoresState =
   | { status: "sent"; at: Date }
   | { status: "failed"; error: string };
 
-/** Team id → points for every team with an id (unset points count as 0). */
-export function teamPoints(teams: readonly { id?: string; points?: number }[]): Record<string, number> {
+/** A team as the Schedule tab hands it over: `points` as stored (imports may store `"12"`). */
+interface ScoreTeam {
+  id?: string;
+  name?: string;
+  points?: unknown;
+}
+
+/**
+ * Team id → points for every team with an id, read exactly like the app reads them:
+ * the id trimmed and the points through the app's one reader (`teamPointsValue`:
+ * `"12"` → 12, unset → 0), so the live scores match what the published build shows
+ * (ARCH-SCHED-4, ARCH-SCHED-5).
+ */
+export function teamPoints(teams: readonly ScoreTeam[]): Record<string, number> {
   const points: Record<string, number> = {};
   for (const team of teams) {
-    if (team.id) points[team.id] = typeof team.points === "number" && Number.isFinite(team.points) ? team.points : 0;
+    const id = team.id?.trim();
+    if (id) points[id] = teamPointsValue(team.points);
   }
   return points;
 }
@@ -57,13 +72,13 @@ export function teamPoints(teams: readonly { id?: string; points?: number }[]): 
  * scoreboard (`publish_live_scores()`, organizer-api, the media-CDN route), so it is said
  * here before either is written.
  */
-function outOfBoundsTeam(teams: readonly { id?: string; name?: string; points?: number }[]): string | null {
+function outOfBoundsTeam(teams: readonly ScoreTeam[]): string | null {
   for (const [index, team] of teams.entries()) {
-    if (!team.id) continue;
-    const points = typeof team.points === "number" && Number.isFinite(team.points) ? team.points : 0;
-    if (isLiveScoreEntry(team.id, points)) continue;
+    const id = team.id?.trim();
+    if (!id) continue;
+    if (isLiveScoreEntry(id, teamPointsValue(team.points))) continue;
     const name = team.name?.trim() || i18nextEditor.t("Team {{n}}", { n: index + 1 });
-    return team.id.length > LIVE_SCORE_TEAM_ID_MAX
+    return id.length > LIVE_SCORE_TEAM_ID_MAX
       ? i18nextEditor.t("{{team}} cannot be published: its id is longer than {{max}} characters.", { team: name, max: LIVE_SCORE_TEAM_ID_MAX })
       : i18nextEditor.t("{{team}} cannot be published: points must be between -{{max}} and {{max}}.", { team: name, max: LIVE_SCORE_POINTS_MAX.toLocaleString(i18nextEditor.language) });
   }
@@ -105,7 +120,7 @@ async function postCdnCopy(
 
 export interface PublishScores {
   state: PublishScoresState;
-  publish: (teams: readonly { id?: string; name?: string; points?: number }[]) => Promise<void>;
+  publish: (teams: readonly ScoreTeam[]) => Promise<void>;
   /** "backend": the festival project (organizer session) plus the media-CDN copy; "cdn": the editor's server → media CDN only. */
   destination: "backend" | "cdn";
   /** The festival project's organizer client (backend destination only). */
@@ -123,7 +138,7 @@ export function usePublishScores(page: ScoresPage, apiOverride?: OrganizerApi | 
   const pageId = page.id;
 
   const publish = useCallback(
-    async (teams: readonly { id?: string; name?: string; points?: number }[]) => {
+    async (teams: readonly ScoreTeam[]) => {
       setState({ status: "sending" });
       try {
         const points = teamPoints(teams);
@@ -158,7 +173,8 @@ export function usePublishScores(page: ScoresPage, apiOverride?: OrganizerApi | 
         setState({ status: "sent", at: new Date() });
         toast.success(i18nextEditor.t("Scores published to the app through the media CDN"));
       } catch (err) {
-        const error = errorMessage(err);
+        // A festival-project error in the editor's language, not its English text (ARCH-SCHED-6).
+        const error = organizerErrorMessage(err, errorMessage(err));
         setState({ status: "failed", error });
         toast.error(i18nextEditor.t("Could not publish scores: {{error}}", { error }));
       }

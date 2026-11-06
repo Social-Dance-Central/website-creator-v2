@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/removed-vocabulary.ts",
   "purpose": "Denylist of identifiers that belong to removed features, and the scanner graph:check runs over graph prompts, README/AGENTS and non-test source so stale prose about removed code fails CI.",
   "confidence": "heuristic",
-  "reviewed_hash": "af8b39b8b1cb",
+  "reviewed_hash": "ebf1cc127fe1",
   "symbols": {
     "findRemovedVocabulary": {
       "purpose": "Per-line hits of the denylist in one file's text; a line naming the removing PR ('removed in #NNN') is history and passes.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/removed-vocabulary.ts" language="ts" blast_radius="medium" current_hash="af8b39b8b1cb" review_status="verified">
+<file_context path="scripts/graphlib/removed-vocabulary.ts" language="ts" blast_radius="medium" current_hash="ebf1cc127fe1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -78,6 +78,7 @@ Exists because the graph's freshness hash covers code, not wording: removal PRs 
 - `REMOVED_VOCABULARY` is the ONE list; extend it in the PR that removes a feature (exact identifiers, not common words, with the PR number in `removedIn`). Set `inSource: false` when the word is still legitimate in src/server (a German ui string, a schema key kept on purpose).
 - The only escape hatch is a line containing `removed in #NNN`; a bare "removed" is not enough.
 - Not scanned: docs/history/**, docs/size-budget-history.md (logs), scripts/** (this file and its test name the terms), and test sources for the inSource scan.
+- Entries for groupRows' options bag, removed in #691: `staggerMinutes` and `GroupRowsOptions` (the stagger is built in via ROW_STAGGER_MAX_MINUTES), inSource (ARCH-SCHED-8).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

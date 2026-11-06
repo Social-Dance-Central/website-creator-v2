@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/hooks/editor/use-publish-scores.ts
+- src/i18n/i18n.ts
 - src/lib/public/organizer-api.ts
 <!-- AUTO:END covers -->
 </covers>

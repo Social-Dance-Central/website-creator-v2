@@ -10,7 +10,7 @@
  * - the export (`server/shared/reminder-plan.ts`), which turns every
  *   session's local day + start time into an instant baked into server.js;
  * - the schedule reading rules both sides must agree on so a reminder's key matches the
- *   bookmark the app stored: the positional item id ({@link scheduleItemId}), where a
+ *   bookmark the app stored: the positional item ids ({@link scheduleItemIds}), where a
  *   session happens ({@link sessionPlaceOf}) and the stock all-rooms label
  *   ({@link defaultAllRoomsLabel}) — the app's `toSchedule` and the export's reminder plan
  *   call the same functions (ARCH-SCHED-4);
@@ -29,6 +29,7 @@
  * into exported sites (`EXPORT_MANIFEST.sharedRegistryFiles`).
  */
 import { pickLocalized, type LocalizedTable } from "./localized.js";
+import { isRecord } from "./record.js";
 
 /** Reminders go out this many minutes before a bookmarked session starts. */
 export const REMINDER_LEAD_MINUTES = 10;
@@ -40,14 +41,34 @@ export const DAY_ROLLOVER_MINUTES = 6 * 60;
 export const ALL_ROOMS = "all";
 
 /**
- * A schedule item's id: the stored one, else positional (`session-3`, the index in the
- * stored list) for legacy items without one. The app's bookmarks and the reminder
- * keys are built from it, so there is exactly one implementation.
+ * Every id of one stored schedule list (`days`, `sessions`, …), index-aligned with `items`:
+ * the item's stored id, trimmed, else positional (`session-3`, its index in the stored
+ * list) for legacy items without one. A positional id another item of the list already
+ * uses (a stored `session-1` next to an id-less item at index 1) takes the first free
+ * `-2`, `-3`, … suffix (`session-1-2`), so the rule never gives two items one id
+ * (ARCH-SCHED-4); stored ids are kept as written. A non-record entry gets "". The app's
+ * bookmarks (`toSchedule`), the reminder keys, the collab backfill and the editor's
+ * Schedule tab all read ids through this, so there is exactly one implementation.
  */
-export function scheduleItemId(item: { readonly id?: unknown }, prefix: string, index: number): string {
-  const stored = typeof item.id === "string" ? item.id.trim() : "";
-  return stored || `${prefix}-${String(index)}`;
+export function scheduleItemIds(items: readonly unknown[], prefix: string): string[] {
+  const stored = items.map((item) =>
+    isRecord(item) && typeof item.id === "string" ? item.id.trim() : "",
+  );
+  const taken = new Set(stored.filter(Boolean));
+  return items.map((item, index) => {
+    const own = stored[index];
+    if (own) return own;
+    if (!isRecord(item)) return "";
+    const positional = `${prefix}-${String(index)}`;
+    let id = positional;
+    for (let n = 2; taken.has(id); n += 1) id = `${positional}-${String(n)}`;
+    taken.add(id);
+    return id;
+  });
 }
+
+/** A session's reference fields: each holds the id of another schedule item (or "all" for `roomId`). */
+export const SESSION_REFERENCE_KEYS = ["dayId", "roomId", "categoryId", "levelId", "teamId"] as const;
 
 /** The stock "all rooms" label, per language (the Notifications / festival-app languages; others fall back to English). */
 export const DEFAULT_ALL_ROOMS_LABELS: LocalizedTable = {

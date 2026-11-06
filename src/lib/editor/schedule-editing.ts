@@ -5,8 +5,19 @@
  * produce the content patches for structural edits (adding a session with
  * sensible defaults, deleting a day together with its sessions). Every function
  * returns a new value — callers write it through `updateSectionContent`.
+ *
+ * Ids: the tab reads every list with the ids the published app reads
+ * (`positionalSectionItemIds`, the shared `scheduleItemIds` rule: the stored id
+ * trimmed, else `session-3`…, never a duplicate) and session references trimmed. So
+ * a schedule still holding id-less items (imported into a live doc before
+ * ARCH-SCHED-1) shows its sessions, and the first edit of a list stores the ids the
+ * app already uses instead of shifting them.
  */
 import { ALL_ROOMS } from "@/lib/public/schedule";
+import { positionalSectionItemIds } from "@shared/page-normalization";
+import { festivalMinutes } from "@shared/session-reminders";
+import { isRecord } from "@shared/record";
+import { pad2 } from "@/lib/utils";
 import type {
   Page,
   ScheduleCategory,
@@ -30,7 +41,7 @@ export interface ScheduleContent {
 }
 
 function records<T>(value: unknown): T[] {
-  return Array.isArray(value) ? (value.filter((v) => typeof v === "object" && v !== null) as T[]) : [];
+  return Array.isArray(value) ? (value.filter(isRecord) as T[]) : [];
 }
 
 /** The page's schedule sections, in page order. */
@@ -40,8 +51,9 @@ export function scheduleSections(page: Page | null | undefined): Section[] {
     .sort((a, b) => a.sort_order - b.sort_order);
 }
 
-/** Read the editable lists out of a schedule section's content bag. */
-export function readScheduleContent(content: Record<string, unknown>): ScheduleContent {
+/** Read the editable lists out of a schedule section's content bag, with the app's ids (see the file header). */
+export function readScheduleContent(raw: Record<string, unknown>): ScheduleContent {
+  const content = positionalSectionItemIds(raw);
   return {
     days: records<ScheduleDay>(content.days),
     rooms: records<ScheduleRoom>(content.rooms),
@@ -89,8 +101,24 @@ export function starterScheduleContent(newId: () => string = () => crypto.random
 }
 
 /**
+ * A stored schedule time as `<input type="time">` can show it (`HH:MM`, 00–23): the
+ * browser blanks anything else, so `24:30` (past-midnight spelling) shows as `00:30`
+ * and `9:00` as `09:00` — the same time under the shared `festivalMinutes` reading
+ * (before 06:00 = the same festival night), so writing it back changes nothing in the
+ * app or the reminders. "" when unset or not a time (`TBA`); the stored value is only
+ * replaced when the organiser edits the field (ARCH-SCHED-3).
+ */
+export function timeInputValue(time: string | undefined): string {
+  const minutes = festivalMinutes(time);
+  if (minutes === undefined) return "";
+  const clock = minutes % (24 * 60);
+  return `${pad2(Math.floor(clock / 60))}:${pad2(clock % 60)}`;
+}
+
+/**
  * A new session for `dayId`: starts when the day's last session ends, in the
- * first room, with the first category — the common "next slot" case.
+ * first room, with the first category — the common "next slot" case. A copied time
+ * is written as the time input shows it ({@link timeInputValue}).
  */
 export function newSession(
   content: ScheduleContent,
@@ -103,7 +131,7 @@ export function newSession(
     dayId,
     title: "",
     artists: "",
-    start: last?.end ?? last?.start ?? "",
+    start: timeInputValue(last?.end ?? last?.start) || (last?.end ?? last?.start ?? ""),
     end: "",
     roomId: content.rooms[0]?.id ?? ALL_ROOMS,
     categoryId: content.categories[0]?.id ?? "",

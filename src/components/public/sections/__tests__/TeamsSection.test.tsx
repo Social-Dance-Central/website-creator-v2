@@ -34,7 +34,11 @@ describe("TeamsSection", () => {
     const card = document.querySelector('[data-team="pir"]') as HTMLElement;
     expect(card).toHaveStyle({ borderColor: "#1FAF7B" });
     expect(within(card).getByRole("heading", { name: "The Piroufae Collective" })).toHaveClass("sr-only");
-    expect(within(card).getByAltText("The Piroufae Collective")).toHaveAttribute("src", "https://cdn.test/pir-logo.webp");
+    // The logo is decorative under the sr-only heading, so the name is read once (ARCH-SCHED-7c).
+    const logo = card.querySelector<HTMLImageElement>('img[src="https://cdn.test/pir-logo.webp"]');
+    expect(logo).toHaveAttribute("alt", "");
+    expect(within(card).queryByAltText("The Piroufae Collective")).toBeNull();
+    expect(within(card).getAllByText("The Piroufae Collective")).toHaveLength(1);
     expect(within(card).getByText("Rooted in rhythm.")).toBeInTheDocument();
     const rows = within(card).getAllByRole("listitem").map((li) => li.textContent);
     expect(rows).toEqual([
