@@ -8,10 +8,6 @@
   "confidence": "verified",
   "reviewed_hash": "416aa1b2b5ab",
   "symbols": {
-    "isRecord": {
-      "purpose": "True for a plain (non-array) object.",
-      "confidence": "verified"
-    },
     "nonEmpty": {
       "purpose": "Trimmed string, or undefined when missing/blank.",
       "confidence": "verified"

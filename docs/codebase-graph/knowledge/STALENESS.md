@@ -24,7 +24,7 @@
 
 ## Orphaned META.symbols entries (symbol no longer in scan)
 
-- src/lib/public/schedule.ts :: isRecord
+(none)
 
 ## edge_overrides that matched no edge
 
