@@ -6,10 +6,10 @@
   "path": "src/lib/sanitize.ts",
   "purpose": "Sanitize strict rich text and trusted-embed markup with explicit iframe URL scheme restrictions.",
   "confidence": "verified",
-  "reviewed_hash": "1013b4ecbd64",
+  "reviewed_hash": "d82e91cff801",
   "symbols": {
     "ensureIframeHook": {
-      "purpose": "Register the global one-time DOMPurify uponSanitizeElement hook that removes any iframe with an empty/relative src (iframes from any real host are allowed).",
+      "purpose": "Register the global one-time DOMPurify hooks: drop iframes with an empty/relative src (any real host allowed) and, while sandboxActive (editor origin), drop iframes of the page's own host, sandbox the rest (allow-modals/downloads included, allow= reduced to autoplay/encrypted-media/fullscreen/picture-in-picture) and rewrite target=_top/_parent to _blank.",
       "confidence": "verified"
     },
     "isAllowedIframeSrc": {
@@ -25,7 +25,7 @@
       "confidence": "verified"
     },
     "sanitizeStrict": {
-      "purpose": "Sanitize rich-text HTML to a fixed tag/attr whitelist with ALLOWED_URI_REGEXP limiting hrefs to http(s)/mailto — the XSS gate for markdown links.",
+      "purpose": "Sanitize rich-text HTML to a fixed tag/attr whitelist with ALLOWED_URI_REGEXP limiting hrefs to http(s)/mailto — the XSS gate for markdown links; with sandboxIframes (editor origin) _top/_parent link targets become _blank.",
       "confidence": "verified"
     }
   },
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/sanitize.ts" language="ts" blast_radius="high" current_hash="1013b4ecbd64" review_status="verified">
+<file_context path="src/lib/sanitize.ts" language="ts" blast_radius="high" current_hash="d82e91cff801" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,9 +45,11 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] isAllowedIframeSrc — Accept an iframe src if it resolves to any real absolute host; reject only relative/empty/unparseable URLs. [verified]
-- [fn] ensureIframeHook — Register the global one-time DOMPurify uponSanitizeElement hook that removes any iframe with an empty/relative src (iframes from any real host are allowed). [verified]
+- [fn] ensureIframeHook — Register the global one-time DOMPurify hooks: drop iframes with an empty/relative src (any real host allowed) and, while sandboxActive (editor origin), drop iframes of the page's own host, sandbox the rest (allow-modals/downloads included, allow= reduced to autoplay/encrypted-media/fullscreen/picture-in-picture) and rewrite target=_top/_parent to _blank. [verified]
+- [fn] sandboxedAllow — The author's `allow=` list reduced to {@link SANDBOXED_IFRAME_FEATURES} (feature names only, no origin lists). [docstring]
+- [fn] isCurrentOriginFrame — Whether an iframe `src` points at the page's own host (the editor, when sandboxing). [docstring]
 - [fn] withIframeSandbox — Run one synchronous sanitize call with (or without) the author-iframe sandbox. [docstring]
-- [fn] sanitizeStrict (exported) — Sanitize rich-text HTML to a fixed tag/attr whitelist with ALLOWED_URI_REGEXP limiting hrefs to http(s)/mailto — the XSS gate for markdown links. [verified]
+- [fn] sanitizeStrict (exported) — Sanitize rich-text HTML to a fixed tag/attr whitelist with ALLOWED_URI_REGEXP limiting hrefs to http(s)/mailto — the XSS gate for markdown links; with sandboxIframes (editor origin) _top/_parent link targets become _blank. [verified]
 - [fn] sanitizePermissive (exported) — Sanitize with DOMPurify's html profile plus iframes from any host (empty/relative src dropped); forms/object/embed forbidden. [verified]
 - [fn] sanitizeEmbed (exported) — Sanitize like permissive but additionally keep <style> blocks (FORCE_BODY) and link target (new-tab links) for self-contained widget embeds; scripts/handlers still stripped; no rel is forced. [verified]
 <!-- AUTO:END owns -->

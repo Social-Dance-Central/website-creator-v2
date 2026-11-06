@@ -51,6 +51,7 @@ vi.mock("@/lib/public/attendee-account", async (importOriginal) => {
     onChange: () => () => undefined,
     pendingSignIn: () => null,
     countDevices: async () => 1,
+    takeOrganizerNotice: () => false,
   };
   return { ...original, sharedAccountApi: () => api };
 });

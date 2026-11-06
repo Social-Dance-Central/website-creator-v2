@@ -123,4 +123,26 @@ describe("editor server middleware ordering", () => {
     expect(proxied.status).toBe(204);
     expect(proxied.headers["access-control-allow-origin"]).toBe(envMock.APP_ORIGIN);
   });
+
+  // SEC-PUB-1: nothing frames the editor, not even an author iframe of its own origin.
+  it("forbids framing every editor response, the SPA pages appended after the API included", async () => {
+    const withSpa = createApp();
+    // What index.ts appends after the factory: the static files and the SPA fallback.
+    withSpa.get("/{*splat}", (_req, res) => { res.type("html").send("<!doctype html><title>editor</title>"); });
+    const server = createServer(withSpa);
+    await new Promise<void>((resolve) => { server.listen(0, resolve); });
+    try {
+      for (const path of ["/edit/00000000-0000-4000-8000-000000000000", "/", "/api/v1/health"]) {
+        const res = await request(server)
+          .get(path)
+          .set("x-sdc-origin-verify", envMock.CLOUDFLARE_ORIGIN_SECRET)
+          .set("cf-connecting-ip", "198.51.100.50");
+        expect(res.status).toBe(200);
+        expect(res.headers["x-frame-options"]).toBe("DENY");
+        expect(res.headers["content-security-policy"]).toBe("frame-ancestors 'none'");
+      }
+    } finally {
+      await new Promise<void>((resolve) => { server.close(() => { resolve(); }); });
+    }
+  });
 });

@@ -94,6 +94,37 @@ describe("AccountSheet", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Esta dirección es de un organizador: usa otro correo para la app.");
   });
 
+  it("a spent code whose sign-in could not be checked asks for a new code, focused (SEC-APP-2)", async () => {
+    const user = userEvent.setup();
+    const api = fakeApi();
+    api.verifyCode.mockRejectedValueOnce(new AccountApiError("check_failed", 0, "x"));
+    render(<Harness api={api} />);
+    await user.type(screen.getByLabelText("Email"), "dancer@fest.test");
+    await user.click(screen.getByRole("button", { name: "Email me a code" }));
+    await user.type(await screen.findByLabelText("Code"), "111111");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("We couldn't finish signing you in, and that code or link can't be used again. Send yourself a new code.");
+    await waitFor(() => { expect(screen.getByRole("button", { name: "Send a new code" })).toHaveFocus(); });
+  });
+
+  it("says check_failed in every app language", async () => {
+    const user = userEvent.setup();
+    const api = fakeApi();
+    api.verifyCode.mockRejectedValueOnce(new AccountApiError("check_failed", 0, "x"));
+    render(<PublicLanguageProvider value="de"><Harness api={api} /></PublicLanguageProvider>);
+    await user.type(screen.getByLabelText("E-Mail"), "dancer@fest.test");
+    await user.click(screen.getByRole("button", { name: /Code/ }));
+    await user.type(await screen.findByLabelText("Code"), "111111");
+    await user.click(screen.getByRole("button", { name: "Anmelden" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Schick dir einen neuen Code.");
+  });
+
+  it("opens with the reason the device was signed out (an organizer's address, SEC-APP-1)", () => {
+    render(<PublicLanguageProvider value="es"><AccountSheet api={fakeApi()} account={null} initialError="organizer_signed_out" onClose={vi.fn()} /></PublicLanguageProvider>);
+    expect(screen.getByRole("alert")).toHaveTextContent("Este correo ahora es de un organizador");
+    expect(screen.getByLabelText("Correo electrónico")).toBeInTheDocument();
+  });
+
   it("signs out only after confirming that this phone's schedule is removed", async () => {
     const user = userEvent.setup();
     const api = fakeApi({ ...DANCER, displayName: "Ana" });
@@ -136,18 +167,28 @@ describe("AccountSheet", () => {
       expect(api.verifyLink).not.toHaveBeenCalled();
     });
 
-    it("never switches accounts silently: signs the current one out first, on the tap", async () => {
+    it("never switches accounts silently: on the tap it asks the client for a switch, which verifies the link first (SEC-APP-5)", async () => {
       const user = userEvent.setup();
       const api = fakeApi({ ...DANCER, email: "other@fest.test", userId: "acc-0", displayName: "Bo" });
       api.pendingSignIn.mockReturnValue({ email: "dancer@fest.test", at: Date.now() });
-      const order: string[] = [];
-      api.signOut.mockImplementation(async () => { order.push("signOut"); });
-      api.verifyLink.mockImplementation(async () => { order.push("verifyLink"); return { ...DANCER, displayName: "Ana" }; });
       render(<Harness api={api} linkToken={TOKEN} />);
       expect(screen.getByText(/You are signed in as other@fest.test/)).toBeInTheDocument();
-      expect(api.signOut).not.toHaveBeenCalled();
       await user.click(screen.getByRole("button", { name: "Sign out and continue" }));
-      await waitFor(() => { expect(order).toEqual(["signOut", "verifyLink"]); });
+      expect(await screen.findByRole("dialog", { name: "Your account" })).toBeInTheDocument();
+      expect(api.verifyLink).toHaveBeenCalledWith(TOKEN, { expectedEmail: "dancer@fest.test", switchAccount: true });
+      // The sheet never signs out before the link is known to work: the client does, after verifying.
+      expect(api.signOut).not.toHaveBeenCalled();
+    });
+
+    it("a refused switch leaves the account signed in here and says why (SEC-APP-5)", async () => {
+      const user = userEvent.setup();
+      const api = fakeApi({ ...DANCER, email: "other@fest.test", userId: "acc-0", displayName: "Bo" });
+      api.verifyLink.mockRejectedValueOnce(new AccountApiError("link_expired", 403, "x"));
+      render(<Harness api={api} linkToken={TOKEN} />);
+      await user.click(screen.getByRole("button", { name: "Sign out and continue" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent("This sign-in link has expired");
+      expect(screen.getByRole("dialog", { name: "Your account" })).toHaveTextContent("other@fest.test");
+      expect(api.signOut).not.toHaveBeenCalled();
     });
 
     it("just shows the account when the link is for the account already signed in", () => {
@@ -241,5 +282,32 @@ describe("AppAccount", () => {
     expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
     rerender(<AppAccount backend={backend} home={false} syncBookmarks={false} />);
     expect(screen.queryByRole("button", { name: "Sign in" })).not.toBeInTheDocument();
+  });
+
+  it("signs a stored account out on load once its address is an organizer's, and opens the sheet to say so (SEC-APP-1)", async () => {
+    // Its own project: the page-wide shared clients are per project.
+    const orgBackend = { url: "https://organizerbecomesxyz.supabase.co", anonKey: "k" };
+    const payload = (claims: Record<string, unknown>) => btoa(JSON.stringify(claims)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const ACCOUNT = `h.${payload({ sub: "acc-1", is_anonymous: false })}.s`;
+    const ANON = `h.${payload({ sub: "anon-1", is_anonymous: true })}.s`;
+    localStorage.setItem("sdc-attendee-session:organizerbecomesxyz.supabase.co", JSON.stringify({ accessToken: ACCOUNT, refreshToken: "r", expiresAt: Math.floor(Date.now() / 1000) + 3600, userId: "acc-1" }));
+    localStorage.setItem("sdc-attendee-account:organizerbecomesxyz.supabase.co", JSON.stringify({ userId: "acc-1", email: "staff@fest.test", displayName: "Ana" }));
+    const fetchFn = vi.fn<(input: string, init?: RequestInit) => Promise<Response>>(async (input) => {
+      if (input.endsWith("/rest/v1/rpc/is_app_organizer")) return new Response("true", { status: 200, headers: { "content-type": "application/json" } });
+      if (input.endsWith("/auth/v1/signup")) return new Response(JSON.stringify({ access_token: ANON, refresh_token: "ar", expires_in: 3600, user: { id: "anon-1" } }), { status: 200 });
+      return new Response(null, { status: 204 });
+    });
+    vi.stubGlobal("fetch", fetchFn);
+    try {
+      expect(localStorage.getItem("sdc-attendee-session:organizerbecomesxyz.supabase.co")).toContain(ACCOUNT);
+      render(<AppAccount backend={orgBackend} home syncBookmarks={false} />);
+      expect(await screen.findByRole("alert")).toHaveTextContent("This email is now an organizer address, so it was signed out of the app on this phone.");
+      expect(screen.getByRole("dialog", { name: "Sign in" })).toBeInTheDocument();
+      await waitFor(() => { expect(fetchFn.mock.calls.some(([url]) => url.includes("/auth/v1/logout"))).toBe(true); });
+      expect(localStorage.getItem("sdc-attendee-session:organizerbecomesxyz.supabase.co") ?? "").not.toContain(ACCOUNT);
+    } finally {
+      vi.unstubAllGlobals();
+      localStorage.clear();
+    }
   });
 });
