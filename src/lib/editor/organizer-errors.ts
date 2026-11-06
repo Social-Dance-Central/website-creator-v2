@@ -6,12 +6,14 @@
  * `error.message` inside a translated toast gave Spanish editors mixed-language text
  * (ARCH-SCHED-6). This picks an editor string from, in order: the client's stable
  * `reason`, then the error `kind` (network, sign-in, not an organizer, conflict, busy,
- * server). A client-side input check without a reason keeps its own message. Used by
- * "Publish scores" (`use-publish-scores.ts`) and the Notifications panel
- * (`Announcements.tsx` `describeError`). Editor-only.
+ * server). Every client-side input check in organizer-api.ts carries a reason (pinned by
+ * organizer-errors.test.ts); an "invalid" error with neither a reason nor a backend code
+ * keeps its own message. Used by "Publish scores" (`use-publish-scores.ts`), the
+ * Notifications panel (`Announcements.tsx` `describeError`) and the organizer sign-in
+ * (`FestivalSignIn.tsx`). Editor-only.
  */
 import { i18nextEditor } from "@/i18n/i18n";
-import { LIVE_SCORE_POINTS_MAX, LIVE_SCORE_TEAMS_MAX, OrganizerApiError } from "@/lib/public/organizer-api";
+import { LIVE_SCORE_POINTS_MAX, LIVE_SCORE_TEAMS_MAX, MAX_CODES_PER_BATCH, OrganizerApiError } from "@/lib/public/organizer-api";
 
 /** The editor-language text of a client-raised `reason`, or undefined for one the editor has no text for. */
 function byReason(error: OrganizerApiError): string | undefined {
@@ -30,6 +32,14 @@ function byReason(error: OrganizerApiError): string | undefined {
       return i18nextEditor.t("Enter the code from the email.");
     case "code_wrong":
       return i18nextEditor.t("That code is wrong or has expired. Request a new one.");
+    case "title_required":
+      return i18nextEditor.t("Enter a title.");
+    case "batch_name":
+      return i18nextEditor.t("Give the batch a name (up to 80 characters).");
+    case "code_count":
+      return i18nextEditor.t("Choose between 1 and {{max}} codes.", { max: error.params.max ?? String(MAX_CODES_PER_BATCH) });
+    case "base_url":
+      return i18nextEditor.t("Use only the address, without a path: https://app.festival.com");
     default:
       return undefined;
   }

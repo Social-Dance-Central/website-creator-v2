@@ -14,7 +14,8 @@ import { join } from "node:path";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { SIGN_IN_LINK } from "@/lib/editor/app-backend-email";
-import { LOGIN_LINK_HANDOFF, LOGIN_LINK_PARAM, readLoginLinkToken, takeLoginLinkToken } from "../attendee-account";
+import { LOGIN_LINK_PARAM, readLoginLinkToken, takeLoginLinkToken } from "../attendee-account";
+import { LOGIN_LINK_HANDOFF } from "../login-link-handoff";
 import { generateIndexHtml } from "../../../../server/worker/templates/scaffold";
 
 /** What Supabase does with the template: fills `{{ .SiteURL }}` and `{{ .TokenHash }}`. */

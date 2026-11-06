@@ -16,6 +16,7 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { useAuthStore } from "@/store/auth-store";
 import { useOrganizerSessionOf } from "@/hooks/editor/use-festival-organizer";
+import { organizerErrorMessage } from "@/lib/editor/organizer-errors";
 import type { OrganizerApi } from "@/lib/public/organizer-api";
 
 export function FestivalSignIn({ api, intro }: { api: OrganizerApi; intro?: string }) {
@@ -47,7 +48,8 @@ export function FestivalSignIn({ api, intro }: { api: OrganizerApi; intro?: stri
       await action();
       after?.();
     } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : t("Something went wrong."));
+      // In the editor's language (bad email, wrong code, not an organizer, offline…), never the API's English.
+      setError(organizerErrorMessage(err, t("Something went wrong.")));
     } finally {
       setBusy(false);
     }

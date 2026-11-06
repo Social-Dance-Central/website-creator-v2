@@ -39,6 +39,7 @@ import { HeaderActionsSlotProvider } from "./navigation/header-actions-slot";
 import { AppFooterSlotProvider } from "./app-footer-slot";
 import { lazyWithReload } from "@/lib/lazy-with-reload";
 import { OptionalChromeBoundary } from "./OptionalChromeBoundary";
+import { dropLoginLinkHandoff } from "@/lib/public/login-link-handoff";
 import { CookieConsent } from "./CookieConsent";
 import { SelectLayerProvider } from "@/components/ui/select-layer";
 import { APP_Z } from "./app-layers";
@@ -194,7 +195,7 @@ export function PageChrome({
           account button) lives in one lazy chunk that plain websites never request. The export prerender awaits
           the boundary, so the prerendered HTML is unchanged; on the client the HTML stays until the chunk loads. */}
       {app.enabled && (
-        <OptionalChromeBoundary name="app chrome">
+        <OptionalChromeBoundary name="app chrome" onError={dropLoginLinkHandoff}>
           <Suspense fallback={null}>
             <AppPluginChrome page={page} app={app} isPreview={isPreview} isApp={isApp} appScreen={appScreen} useCompactFooter={useCompactFooter} />
           </Suspense>

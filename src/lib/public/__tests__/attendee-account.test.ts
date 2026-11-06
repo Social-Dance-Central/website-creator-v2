@@ -4,7 +4,6 @@ import {
   AccountApiError,
   attendeeAccountKey,
   createAccountApi,
-  LOGIN_LINK_HANDOFF,
   ORGANIZER_RECHECK_RETRY_MS,
   normalizeDisplayName,
   PENDING_SIGN_IN_MAX_AGE_MS,
@@ -14,6 +13,7 @@ import {
   takeLoginLinkToken,
 } from "../attendee-account";
 import { BOOKMARKS_REPLACED_EVENT } from "../bookmark-sync";
+import { LOGIN_LINK_HANDOFF } from "../login-link-handoff";
 import { remindersShownKey } from "../in-app-reminders";
 
 const backend = { url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "sb_publishable_anon" };

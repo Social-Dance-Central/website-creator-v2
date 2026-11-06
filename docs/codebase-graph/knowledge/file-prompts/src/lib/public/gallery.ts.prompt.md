@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/gallery.ts",
-  "purpose": "Normalize gallery image strings and partial objects for public rendering, including generated alt-text defaults, and split images into balanced masonry columns.",
+  "purpose": "Normalize gallery image strings and partial objects for public rendering, including the generated alt-text default in the page language (ui-strings chromeGalleryImage), and split images into balanced masonry columns.",
   "confidence": "inferred",
-  "reviewed_hash": "469d8f677c9d",
+  "reviewed_hash": "1c82c112ef74",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/gallery.ts" language="ts" blast_radius="medium" current_hash="469d8f677c9d" review_status="verified">
+<file_context path="src/lib/public/gallery.ts" language="ts" blast_radius="medium" current_hash="1c82c112ef74" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -30,6 +30,8 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/ui-strings.ts::tf (calls, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

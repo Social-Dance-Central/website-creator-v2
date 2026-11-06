@@ -109,7 +109,7 @@ export default function EnhancedGallerySection({
   // <iframe> document (keys and scroll lock bound there too) so it stays within the preview pane.
   const previewDoc = usePreviewDocument();
 
-  const normalizedImages = useMemo(() => normalizeGalleryImages(images), [images]);
+  const normalizedImages = useMemo(() => normalizeGalleryImages(images, lang), [images, lang]);
 
   // Window the vertical layouts (grid/masonry/justified) so huge galleries
   // don't mount every <img> at once; more reveal as the sentinel scrolls in.
@@ -281,7 +281,7 @@ export default function EnhancedGallerySection({
           displayWidth={600}
           widths={[300, 600, 900]}
           sizes="(min-width:1024px) 33vw, 50vw"
-          alt={image.altText ?? `Gallery ${String(index + 1)}`}
+          alt={image.altText ?? tf("chromeGalleryImage", lang, { n: index + 1 })}
           title={image.altText}
           loading="lazy"
           decoding="async"
@@ -359,7 +359,7 @@ export default function EnhancedGallerySection({
           displayWidth={600}
           widths={[300, 600, 900]}
           sizes="(min-width:1024px) 33vw, 50vw"
-          alt={image.altText ?? `Gallery ${String(index + 1)}`}
+          alt={image.altText ?? tf("chromeGalleryImage", lang, { n: index + 1 })}
           title={image.altText}
           loading="lazy"
           decoding="async"
@@ -413,7 +413,7 @@ export default function EnhancedGallerySection({
                 displayWidth={360}
                 widths={[360, 720]}
                 sizes="360px"
-                alt={image.altText ?? `Gallery ${String(index + 1)}`}
+                alt={image.altText ?? tf("chromeGalleryImage", lang, { n: index + 1 })}
                 title={image.altText}
                 loading="lazy"
                 decoding="async"
@@ -572,7 +572,7 @@ export default function EnhancedGallerySection({
       <figure className="flex flex-col items-center max-w-full max-h-[90dvh]">
         <img
           src={currentImage.url}
-          alt={currentImage.altText ?? `Gallery ${String(lightboxIndex + 1)}`}
+          alt={currentImage.altText ?? tf("chromeGalleryImage", lang, { n: lightboxIndex + 1 })}
           title={currentImage.altText}
           className={`max-w-full ${currentImage.description ? "max-h-[50dvh]" : "max-h-[80dvh]"} object-contain rounded-lg`}
           onClick={(e) => { e.stopPropagation(); }}
