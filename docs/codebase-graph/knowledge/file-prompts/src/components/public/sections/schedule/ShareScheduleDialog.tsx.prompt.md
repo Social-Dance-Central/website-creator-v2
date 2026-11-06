@@ -112,7 +112,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Strings are hardcoded English like the rest of the public schedule (UI-chrome strings auto-translate on export).
 - Share button only when `navigator.canShare({ files })` is true; Download always. Changing name or bookmarks invalidates the image; object URLs are revoked.
-- Every team-picker radio has a name: `name` trimmed, else `fullName`, else the localized `scheduleTeamN` ("Team 2") (ARCH-SCHED-7d).
+- Every team-picker radio has a name: `name` trimmed, else `fullName`, else the localized `scheduleTeamN` ("Team 2").
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

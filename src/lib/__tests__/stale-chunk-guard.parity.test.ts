@@ -3,7 +3,7 @@
  * Two stale-chunk reload guards ship in a published site: the editor's `reloadForFreshChunks`
  * (src/lib/lazy-with-reload.ts, used by lazy sections) and the exported `vite:preloadError`
  * handler (`STALE_CHUNK_RECOVERY` in server/worker/templates/scaffold.ts, inlined in main.tsx /
- * App.tsx). They must agree (DEAD-HYG-4): the same sessionStorage key and 10 s cooldown, and
+ * App.tsx). They must agree: the same sessionStorage key and 10 s cooldown, and
  * FAIL CLOSED (no reload) when storage cannot be read, because the page script runs again after
  * every reload and an unguarded reload loops for as long as the chunk stays unfetchable.
  */

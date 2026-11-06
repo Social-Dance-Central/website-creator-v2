@@ -113,7 +113,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - `openingHoursRowSchema` (`{ id?, days: string[], opens, closes }`, passthrough) is one business opening-hours row for the JSON-LD `OpeningHoursSpecification`; intentionally loose strings (validated + skipped at emit time in schema-org.ts), used only by `pageSchema.business_opening_hours`.
-All sub-schemas here are the source of truth for the corresponding types inferred in src/types/index.ts (the src/schemas/index.ts barrel was deleted as dead code — import the concrete module).
+All sub-schemas here are the source of truth for the corresponding types inferred in src/types/index.ts (the old schemas barrel was deleted as dead code — import the concrete module).
 
 EVERY item object schema in this file is `.passthrough()` and must stay that way. These objects live inside section `content` jsonb and are read DEFENSIVELY downstream (renderers coerce via `str()`, editors patch key-by-key), so an unknown key is harmless — but STRIPPING one is real data loss: `fetchPage` (src/lib/supabase/queries.ts) feeds the PARSED page into the editor store, so anything zod drops is gone from the next save, while the export worker (which never parses) keeps it. That asymmetry is exactly how per-button `animate` / `ctaAnimate` silently reset on reload before they were declared here.
 

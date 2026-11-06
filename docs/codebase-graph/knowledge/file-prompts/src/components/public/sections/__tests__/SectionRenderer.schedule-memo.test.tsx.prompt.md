@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/public/sections/__tests__/SectionRenderer.schedule-memo.test.tsx",
-  "purpose": "Proves SectionRenderer builds the schedule once per content identity + plugin switches (ARCH-SCHED-15), via a pass-through spy on scheduleFromContent/scheduleFromSections.",
+  "purpose": "Proves SectionRenderer builds the schedule once per content identity + plugin switches, via a pass-through spy on scheduleFromContent/scheduleFromSections.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

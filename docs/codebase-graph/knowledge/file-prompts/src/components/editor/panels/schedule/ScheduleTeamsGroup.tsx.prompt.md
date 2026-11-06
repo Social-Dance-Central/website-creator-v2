@@ -82,7 +82,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- The Points field shows `teamPointsValue(points)` (imported `"12"` shows 12, like the app); unset stays blank (ARCH-SCHED-5).
+- The Points field shows `teamPointsValue(points)` (imported `"12"` shows 12, like the app); unset stays blank.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

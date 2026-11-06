@@ -4,7 +4,7 @@ import { scheduleImage, scheduleImageSrc } from "../schedule-images";
 
 const CDN = "https://media.socialdancecentral.com";
 
-describe("scheduleImageSrc (ARCH-SCHED-5)", () => {
+describe("scheduleImageSrc", () => {
   it("serves media-CDN uploads as resized WebP variants, sized per slot", () => {
     expect(scheduleImageSrc(`${CDN}/p/artist.png`, "artistCard")).toBe(variantUrlForUrl(`${CDN}/p/artist.png`, 400));
     expect(scheduleImageSrc(`${CDN}/p/artist.png`, "artistPopup")).toBe(variantUrlForUrl(`${CDN}/p/artist.png`, 600));
@@ -22,7 +22,7 @@ describe("scheduleImageSrc (ARCH-SCHED-5)", () => {
   it("uses the crisp near-lossless variants for emblems and team logos", () => {
     expect(scheduleImageSrc(`${CDN}/p/emblem.png`, "emblem")).toBe(variantUrlForUrl(`${CDN}/p/emblem.png`, 400, "nearLossless"));
     expect(scheduleImageSrc(`${CDN}/p/logo.png`, "teamLogo")).toBe(variantUrlForUrl(`${CDN}/p/logo.png`, 800, "nearLossless"));
-    // The competition logo under the scoreboard goes through the same slot table (ARCH-SCHED-10).
+    // The competition logo under the scoreboard goes through the same slot table.
     expect(scheduleImageSrc(`${CDN}/p/cup.png`, "competitionLogo")).toBe(variantUrlForUrl(`${CDN}/p/cup.png`, 800, "nearLossless"));
   });
 

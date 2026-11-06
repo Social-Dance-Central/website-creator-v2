@@ -29,7 +29,7 @@
       "confidence": "verified"
     },
     "positionalSectionItemIds": {
-      "purpose": "Deterministically give one section's schedule lists the ids the published app reads (scheduleItemIds) and trim session references; used by the collab backfill and both editor importers (ARCH-SCHED-1/4).",
+      "purpose": "Deterministically give one section's schedule lists the ids the published app reads (scheduleItemIds) and trim session references; used by the collab backfill and both editor importers.",
       "confidence": "verified"
     },
     "quarantineSection": {
@@ -70,7 +70,7 @@ Provides the one load-time migration path shared by the editor store's page load
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] trimSessionReferences — Trim a session's padded dayId/roomId/categoryId/levelId/teamId references (same object when nothing is padded). [verified]
-- [fn] positionalSectionItemIds (exported) — Deterministically give one section's schedule lists the ids the published app reads (scheduleItemIds) and trim session references; used by the collab backfill and both editor importers (ARCH-SCHED-1/4). [verified]
+- [fn] positionalSectionItemIds (exported) — Deterministically give one section's schedule lists the ids the published app reads (scheduleItemIds) and trim session references; used by the collab backfill and both editor importers. [verified]
 - [fn] stableItemIds — Idempotently backfill ids on supported nested content-item arrays: schedule lists via positionalSectionItemIds (the app's ids: trimmed, positional, never duplicated), every other list a random UUID. [verified]
 - [fn] stablePageItemIds — Idempotently add UUIDs to supported page-level item arrays such as social and footer links. [verified]
 - [fn] stableTranslationItemIds — Idempotently backfill item ids (same rule as stableItemIds, positional for schedule lists) inside locale section overrides. [verified]
@@ -124,8 +124,8 @@ Provides the one load-time migration path shared by the editor store's page load
 - Legacy page-anchor migration runs before content item-ID backfill and remaps both parent and hidden-parent references to the generated metadata node IDs.
 - Supported base-section and translated-section content arrays plus page-level `social_links`/`footer_links` receive IDs only when an item is a record and lacks a string ID; existing IDs and non-record entries are preserved. Coverage includes downloads, enhanced gallery images, custom details, form fields, and translated item lists.
 - ITEM_ARRAY_KEYS includes the Schedule section's `days`, `rooms`, `categories`, `levels`, `sessions`, `teams`, `artists` and the Session list's `entries`, so every item gets a stable id for CRDT-safe merges.
-- Those lists are in `POSITIONAL_ID_PREFIXES` (`days`→`day`, … `entries`→`item`): an item without a non-blank string id gets its `scheduleItemIds(list, prefix)` id — the SAME positional id (`session-3`) the published app and the export's reminder plan already use for it, never a random UUID. Visitors' bookmarks, reminder keys and session→day/room references therefore survive the first editor load + publish of id-less (imported) content (ARCH-SCHED-8). A stored non-blank id is stored TRIMMED (the id the app already reads); a positional id another item of the list already uses gets a `-2`, `-3`… suffix, so the backfill never creates a duplicate (which would also make `normalizeRecordArray` refuse id-based CRDT merging for the list). Sessions' padded `dayId`/`roomId`/`categoryId`/`levelId`/`teamId` are trimmed too (ARCH-SCHED-4).
-- `positionalSectionItemIds(content)` (exported) is that schedule-only, deterministic half: every path that writes section content into a page's Y.Doc applies it — the first hydration (here), Sections → Import (`finalizeSectionsWithIdMap`, section-transfer.ts) and the full-page import's translations (full-page-transfer.ts), because imports write straight into a LIVE doc that is never re-hydrated (ARCH-SCHED-1). The editor's Schedule tab reads lists through it too (`readScheduleContent`). Deterministic (no random ids), so re-importing the same id-less file still de-duplicates.
+- Those lists are in `POSITIONAL_ID_PREFIXES` (`days`→`day`, … `entries`→`item`): an item without a non-blank string id gets its `scheduleItemIds(list, prefix)` id — the SAME positional id (`session-3`) the published app and the export's reminder plan already use for it, never a random UUID. Visitors' bookmarks, reminder keys and session→day/room references therefore survive the first editor load + publish of id-less (imported) content. A stored non-blank id is stored TRIMMED (the id the app already reads); a positional id another item of the list already uses gets a `-2`, `-3`… suffix, so the backfill never creates a duplicate (which would also make `normalizeRecordArray` refuse id-based CRDT merging for the list). Sessions' padded `dayId`/`roomId`/`categoryId`/`levelId`/`teamId` are trimmed too.
+- `positionalSectionItemIds(content)` (exported) is that schedule-only, deterministic half: every path that writes section content into a page's Y.Doc applies it — the first hydration (here), Sections → Import (`finalizeSectionsWithIdMap`, section-transfer.ts) and the full-page import's translations (full-page-transfer.ts), because imports write straight into a LIVE doc that is never re-hydrated. The editor's Schedule tab reads lists through it too (`readScheduleContent`). Deterministic (no random ids), so re-importing the same id-less file still de-duplicates.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

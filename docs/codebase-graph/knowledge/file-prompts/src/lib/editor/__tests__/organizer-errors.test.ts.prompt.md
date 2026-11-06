@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/editor/__tests__/organizer-errors.test.ts",
-  "purpose": "Pins organizerErrorMessage: festival-project errors in the editor language by reason then kind, client input checks kept, other errors passed through, and Announcements' describeError delegating to it (ARCH-SCHED-6).",
+  "purpose": "Pins organizerErrorMessage: festival-project errors in the editor language by reason then kind, client input checks kept, other errors passed through, and Announcements' describeError delegating to it.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

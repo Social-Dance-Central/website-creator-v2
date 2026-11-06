@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/public/__tests__/reminder-plan.parity.test.ts",
-  "purpose": "Parity test: the export reminder plan and the public schedule model give the same session keys, start instants, places and stock all-rooms label over the festival fixture plus malformed items, in every language (ARCH-SCHED-4).",
+  "purpose": "Parity test: the export reminder plan and the public schedule model give the same session keys, start instants, places and stock all-rooms label over the festival fixture plus malformed items, in every language.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

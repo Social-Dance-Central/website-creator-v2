@@ -16,7 +16,6 @@
  * Test files use a light template (META purpose + covers + testing-notes only) and are
  * untracked: no `reviewed_hash`, no freshness attributes — see `trackingFor`.
  */
-import path from "node:path";
 import { isTestPath } from "./structural.ts";
 import { SEMANTIC_SPAN_IDS } from "./types.ts";
 import type {
@@ -523,14 +522,4 @@ export function computeBlastRadius(inboundNonTest: { criticality: Criticality; s
   const sources = new Set(inboundNonTest.map((e) => e.source.split("::")[0] ?? e.source));
   if (inboundNonTest.some((e) => e.criticality === "high") || sources.size >= 5) return "high";
   return "medium";
-}
-
-/** Prompt files live under file-prompts/ mirroring the source tree. */
-export function sourcePathOfPrompt(promptRelPath: string): string | null {
-  if (!promptRelPath.startsWith(`${PROMPTS_DIR_REL}/`) || !promptRelPath.endsWith(".prompt.md")) return null;
-  return promptRelPath.slice(PROMPTS_DIR_REL.length + 1, -".prompt.md".length);
-}
-
-export function promptDirFor(relPath: string): string {
-  return path.dirname(promptPathFor(relPath));
 }

@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * SEC-PUB-3: the exported client bundle's `src/data/blogData.ts` is built from an ALLOWLIST
+ * The exported client bundle's `src/data/blogData.ts` is built from an ALLOWLIST
  * (PUBLIC_BLOG_FIELDS), like pageData (public-page-fields.parity.test.ts). These tests keep it
  * honest:
  *

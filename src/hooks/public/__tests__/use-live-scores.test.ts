@@ -99,7 +99,7 @@ describe("useLiveTeams", () => {
     await waitFor(() => { expect(result.current.map((t) => t.points)).toEqual([1, 40]); });
   });
 
-  it("aborts a hung poll after the timeout so the next poll can run (ARCH-SCHED-20)", async () => {
+  it("aborts a hung poll after the timeout so the next poll can run", async () => {
     vi.useFakeTimers();
     try {
       setRuntime({ build: "b", builtAt: BUILT_AT, liveScores: true });
@@ -129,7 +129,7 @@ describe("useLiveTeams", () => {
     }
   });
 
-  it("aborts the in-flight request on unmount (ARCH-SCHED-20)", () => {
+  it("aborts the in-flight request on unmount", () => {
     setRuntime({ build: "b", builtAt: BUILT_AT, liveScores: true });
     fetchMock.mockReturnValue(new Promise(() => undefined));
     const { unmount } = renderHook(() => useLiveTeams(TEAMS));

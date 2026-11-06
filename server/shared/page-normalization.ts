@@ -36,7 +36,7 @@ const ITEM_ARRAY_KEYS = new Set([
  * id (`scheduleItemIds`: `session-3`, `day-0`, …): visitors' bookmarks and the export's
  * reminder keys are built from those ids, and sessions point at days/rooms/… by them. An
  * id-less item in one of these lists gets that same positional id, never a random one,
- * so the first editor load and publish keep every id already in use (ARCH-SCHED-8).
+ * so the first editor load and publish keep every id already in use.
  */
 const POSITIONAL_ID_PREFIXES: Readonly<Record<string, string>> = {
   days: "day",
@@ -90,14 +90,14 @@ function trimSessionReferences(item: Record<string, unknown>): Record<string, un
  * (`scheduleItemIds`): an id-less item gets its positional id (`session-3`), a padded
  * stored id is stored trimmed (the app already reads it trimmed), and a positional id
  * another item uses gets a suffix, so no two items share one. A session's padded
- * `dayId`/`roomId`/… references are trimmed the same way (ARCH-SCHED-4). Deterministic
+ * `dayId`/`roomId`/… references are trimmed the same way. Deterministic
  * (never a random id), so applying it twice, or to two copies of the same import, gives
  * the same content. Returns `content` itself when nothing changes.
  *
  * Every path that writes section content into a page's Y.Doc applies it: the first
  * collab hydration (via {@link normalizePageForYDoc}) and the editor's Sections → Import
  * and full-page import (`src/lib/section-transfer.ts`, `src/lib/full-page-transfer.ts`),
- * which write straight into a LIVE doc that is never re-hydrated (ARCH-SCHED-1).
+ * which write straight into a LIVE doc that is never re-hydrated.
  */
 export function positionalSectionItemIds(content: Record<string, unknown>): Record<string, unknown> {
   let next = content;

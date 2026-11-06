@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/public/__tests__/site-chrome-i18n.test.tsx",
-  "purpose": "APP-CONSIST-16: site-chrome accessible names (navbar menu, submenu toggle, language switchers, cookie banner, gallery arrows/lightbox) render in the page language from ui-strings (Spanish pinned).",
+  "purpose": "Site-chrome accessible names (navbar menu, submenu toggle, language switchers, cookie banner, gallery arrows/lightbox) render in the page language from ui-strings (Spanish pinned).",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

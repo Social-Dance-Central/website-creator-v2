@@ -71,7 +71,7 @@
 - Complements PanelErrorBoundary (which scopes sidebar panels). This one covers everything OUTSIDE the panels: mounted `variant="screen"` around `<EditorLayout>` in Edit.tsx, and `variant="region" label="preview"` around each LivePreview in EditorLayout.tsx.
 - The `variant="screen"` fallback re-establishes its OWN `data-editor` (+ `.dark`) scope because it can render outside EditorLayout's data-editor div; without it chrome tokens would not resolve.
 - Recovery contract: the store (and its Y.Doc) lives above the boundary, so Retry re-mounts the children with unsynced edits intact. The boundary takes no store prop and renders its children directly; there is no startup-backup session or render-function children.
-- Reload is a plain `window.location.reload()`: the next load re-hydrates from the collab server and replays any IndexedDB offline draft. No localStorage snapshot is taken (the old backup/recovery dialog was removed with the explicit-save machinery).
+- Reload is a plain `window.location.reload()`: the next load re-hydrates from the collab server and replays any IndexedDB offline draft. No localStorage snapshot is taken; the collab doc is the only copy.
 - All caught errors are routed through reportError (the single telemetry seam) — never log directly here.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

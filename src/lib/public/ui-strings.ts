@@ -828,7 +828,7 @@ export const BASE_UI_STRINGS: Record<BaseUiStringKey, LangTable> = {
   notifyKindSchedule: ANNOUNCEMENT_KIND_LABELS.schedule,
   notifyKindUrgent: ANNOUNCEMENT_KIND_LABELS.urgent,
   // Site-chrome accessible names (menu, language switcher, cookie banner, gallery): the
-  // same eight languages as the app chrome next to them (APP-CONSIST-16).
+  // same eight languages as the app chrome next to them.
   chromeOpenMenu: {
     en: "Open menu",
     es: "Abrir menú",

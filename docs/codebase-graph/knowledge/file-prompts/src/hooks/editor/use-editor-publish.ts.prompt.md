@@ -102,7 +102,7 @@ There is no save step: publishing waits for the collab barrier, flushes the serv
 - src/hooks/editor/__tests__/use-editor-publish.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run: `npx vitest run src/hooks/editor/__tests__/use-editor-publish.test.ts src/hooks/editor/__tests__/use-editor-publish.collab.test.ts src/components/editor/__tests__/EditorLayout.test.tsx`. Collaboration coverage includes an indefinitely pending protected-setting write and verifies the deadline releases publishing state without flushing/exporting. A separate case asserts two `AbortSignal.timeout` calls (15 000 then 60 000), that the repository deadline does not abort the in-flight flush, and that each failure kind (timeout, network, no token, non-JSON rejection body) yields its descriptive toast.
+Run: `npx vitest run src/hooks/editor/__tests__/use-editor-publish.test.ts src/components/editor/__tests__/EditorLayout.test.tsx`. Collaboration coverage includes an indefinitely pending protected-setting write and verifies the deadline releases publishing state without flushing/exporting. A separate case asserts two `AbortSignal.timeout` calls (15 000 then 60 000), that the repository deadline does not abort the in-flight flush, and that each failure kind (timeout, network, no token, non-JSON rejection body) yields its descriptive toast.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

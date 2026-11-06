@@ -98,7 +98,7 @@ describe("POST /live-scores", () => {
     expect(putSpy).not.toHaveBeenCalled();
   });
 
-  describe("bounded validation (SEC-PUB-2)", () => {
+  describe("bounded validation", () => {
     const post = (points: unknown) =>
       request(makeApp()).post("/api/v1/live-scores").set("Authorization", BEARER).send({ pageId: PAGE, points });
 

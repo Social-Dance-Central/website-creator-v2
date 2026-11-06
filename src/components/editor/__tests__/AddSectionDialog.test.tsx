@@ -1,7 +1,7 @@
 /**
  * AddSectionDialog tests.
  *
- * Opens the dialog, clicks a type from SECTION_TYPES_BY_CATEGORY,
+ * Opens the dialog, clicks a type from the regular-site picker groups,
  * asserts the onAdd callback receives the right payload.
  */
 import { afterEach, describe, it, expect, vi } from "vitest";
@@ -9,7 +9,9 @@ import { activateEditorLocale } from "@/i18n/i18n";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AddSectionDialog } from "../AddSectionDialog";
-import { SECTION_TYPES, SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
+import { SECTION_TYPES, sectionTypesByCategory } from "@/constants/section-types";
+
+const REGULAR_SITE_GROUPS = sectionTypesByCategory(false);
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -40,7 +42,7 @@ describe("AddSectionDialog", () => {
 
     it("renders all category headings", () => {
       renderDialog();
-      const categories = Object.keys(SECTION_TYPES_BY_CATEGORY);
+      const categories = Object.keys(REGULAR_SITE_GROUPS);
       for (const cat of categories) {
         expect(screen.getByText(cat)).toBeInTheDocument();
       }
@@ -48,7 +50,7 @@ describe("AddSectionDialog", () => {
 
     it("renders section type buttons for every type in the first category", () => {
       renderDialog();
-      const firstCategory = Object.values(SECTION_TYPES_BY_CATEGORY)[0]!;
+      const firstCategory = Object.values(REGULAR_SITE_GROUPS)[0]!;
       for (const st of firstCategory) {
         expect(screen.getByText(st.label)).toBeInTheDocument();
       }
@@ -112,8 +114,8 @@ describe("AddSectionDialog", () => {
   describe("section descriptions", () => {
     it("renders a description for the About type", () => {
       renderDialog();
-      // SECTION_TYPES_BY_CATEGORY "content" → about → description: "Rich text content"
-      const allTypes = Object.values(SECTION_TYPES_BY_CATEGORY).flat();
+      // the regular-site picker groups "content" → about → description: "Rich text content"
+      const allTypes = Object.values(REGULAR_SITE_GROUPS).flat();
       const about = allTypes.find((t) => t.value === "about");
       expect(about).toBeDefined();
       expect(screen.getByText(about!.description)).toBeInTheDocument();

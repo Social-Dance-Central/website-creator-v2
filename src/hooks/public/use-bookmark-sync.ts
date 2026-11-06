@@ -13,9 +13,8 @@
  * calls PINNED to the identity it started with (`AttendeeApi.pin()`): a sign-in,
  * sign-out or another tab's switch mid-sync makes its next call throw, so a mirror
  * never deletes an account's rows, a merge never adds to a fresh anonymous user,
- * and nothing is written back into storage a sign-out cleared (ARCH-SCHED-1/-3,
- * SEC-APP-5). The mirror only runs for an anonymous session (the `account` prop
- * may trail a sign-in by one render). A failed sync is never retried in a loop: the
+ * and nothing is written back into storage a sign-out cleared. The mirror only runs
+ * for an anonymous session (the `account` prop may trail a sign-in by one render). A failed sync is never retried in a loop: the
  * next change, start or reconnect repeats it. It runs in the background and never
  * blocks the schedule. Switching notifications off removes an anonymous device's
  * synced copy (reminders no longer need it), never an account's (its other devices

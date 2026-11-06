@@ -72,13 +72,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- A published app reads the source its BUILD baked (webapp-generator.ts), not the page's current settings. So with a valid app backend (resolveAppBackendConfig, Notifications NOT required) the points go to the festival project and THEN, only once it accepted them, to the media-CDN copy (editor session, never the organizer token), keeping apps built before the backend (or before #663) live (SEC-PUB-3). Sequential on purpose (SEC-APP-6): a failed project write fails the publish and writes no CDN copy, so no app shows points the editor reports as unpublished; a failed CDN copy afterwards only warns (partial success); a 503 (no media storage) is silent. Without a backend → only the CDN copy (503 is then an error).
+- A published app reads the source its BUILD baked (webapp-generator.ts), not the page's current settings. So with a valid app backend (resolveAppBackendConfig, Notifications NOT required) the points go to the festival project and THEN, only once it accepted them, to the media-CDN copy (editor session, never the organizer token), keeping apps built before the backend (or before #663) live. Sequential on purpose: a failed project write fails the publish and writes no CDN copy, so no app shows points the editor reports as unpublished; a failed CDN copy afterwards only warns (partial success); a 503 (no media storage) is silent. Without a backend → only the CDN copy (503 is then an error).
 - Not covered: an app built WITH a backend that was later removed reads the project the editor no longer writes; republish.
 - Backend destination without an organizer session: needsSignIn (the Teams group shows FestivalSignIn); publish() fails instead of falling back.
 - Sends the editor's live (possibly unsaved) points; it does not Save the page.
-- Bounds (ARCH-SCHED-7): more than LIVE_SCORE_TEAMS_MAX teams, or any team outside isLiveScoreEntry (organizer-api: id 1–80 chars, points finite and within ±1e9), fails the publish before either destination is written, with a translated message naming the team (its name, or "Team N"). Never drop such a team silently: publish_live_scores() deletes every team it is not given.
-- `teamPoints` / `outOfBoundsTeam` read like the app: trimmed team ids and `teamPointsValue` (numeric strings count), so live scores match the build (ARCH-SCHED-4/5).
-- A failed publish's toast/state text goes through `organizerErrorMessage` (src/lib/editor/organizer-errors.ts): festival-project errors are said in the editor's language, not the organizer API's English message (ARCH-SCHED-6).
+- Bounds: more than LIVE_SCORE_TEAMS_MAX teams, or any team outside isLiveScoreEntry (organizer-api: id 1–80 chars, points finite and within ±1e9), fails the publish before either destination is written, with a translated message naming the team (its name, or "Team N"). Never drop such a team silently: publish_live_scores() deletes every team it is not given.
+- `teamPoints` / `outOfBoundsTeam` read like the app: trimmed team ids and `teamPointsValue` (numeric strings count), so live scores match the build.
+- A failed publish's toast/state text goes through `organizerErrorMessage` (src/lib/editor/organizer-errors.ts): festival-project errors are said in the editor's language, not the organizer API's English message.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -180,7 +180,7 @@ describe("useBookmarkSync", () => {
     await flush(20);
   });
 
-  describe("pinned to the identity it started with (ARCH-SCHED-3 / SEC-APP-5)", () => {
+  describe("pinned to the identity it started with", () => {
     it("never mirrors into an account (the account prop trails a sign-in by a render)", async () => {
       const api = fakeApi(["sec/other-device"], { userId: "acc-1", anonymous: false });
       renderHook(() => { useBookmarkSync({ api, active: true, account: null, debounceMs: 5 }); });

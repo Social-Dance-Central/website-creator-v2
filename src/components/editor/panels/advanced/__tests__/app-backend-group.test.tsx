@@ -72,7 +72,7 @@ describe("App backend group", () => {
     expect(writeText).toHaveBeenLastCalledWith("https://app.fest.test/**");
   });
 
-  it("writes the email in the page's default language (SEC-APP-12)", async () => {
+  it("writes the email in the page's default language", async () => {
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     renderGroup({ app_name: "Bachata Beyond", app_accounts: true, default_language: "es" });

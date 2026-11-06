@@ -411,7 +411,7 @@ describe("app backend public settings, published app address + festival time zon
     expect(pageSchema.parse(roundTripped)).toMatchObject(values);
   });
 
-  it("drops an over-long app address instead of failing the page load (APP-CONSIST-1)", () => {
+  it("drops an over-long app address instead of failing the page load", () => {
     const tooLong = `https://${"a".repeat(200)}.com`;
     for (const field of ["app_published_url", "app_wristband_url", "app_backend_url"]) {
       const result = pageSchema.safeParse({ ...roundTripped, [field]: tooLong });

@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/shared/__tests__/client-ip.parity.test.ts",
-  "purpose": "Parity: the editor host's client-address rule (server/shared/client-ip.ts, no origin secret) and the exported server.js clientIp agree on every request shape; CF-Connecting-IP is trusted only with the origin secret (SEC-PUB-2, DEAD-HYG-6).",
+  "purpose": "Parity: the editor host's client-address rule (server/shared/client-ip.ts, no origin secret) and the exported server.js clientIp agree on every request shape; CF-Connecting-IP is trusted only with the origin secret.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

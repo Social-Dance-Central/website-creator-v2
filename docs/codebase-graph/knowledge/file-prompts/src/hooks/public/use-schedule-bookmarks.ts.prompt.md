@@ -32,7 +32,7 @@
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Visitor-side only; nothing is sent to a server. Export-safe (src/hooks/public).
-Cross-tab (ARCH-SCHED-2, 2026-11-06): a toggle reads storage first and flips only that id (outside the state updater, which StrictMode may run twice), so a stale in-memory set never overwrites another tab's toggle, a merge result or a sign-out clear (which an account merge would treat as removals on every device). A `storage` event for its key (or a clear, key null) re-reads.
+Cross-tab (2026-11-06): a toggle reads storage first and flips only that id (outside the state updater, which StrictMode may run twice), so a stale in-memory set never overwrites another tab's toggle, a merge result or a sign-out clear (which an account merge would treat as removals on every device). A `storage` event for its key (or a clear, key null) re-reads.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -95,7 +95,7 @@ Cross-tab (ARCH-SCHED-2, 2026-11-06): a toggle reads storage first and flips onl
 - src/hooks/public/__tests__/use-schedule-bookmarks.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Covered through src/components/public/sections/__tests__/ScheduleSection.test.tsx (popup bookmark + my-schedule filter) and ssg-hydration.test.tsx.
+Covered through src/components/public/sections/schedule/__tests__/ScheduleSection.test.tsx (popup bookmark + my-schedule filter) and ssg-hydration.test.tsx.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

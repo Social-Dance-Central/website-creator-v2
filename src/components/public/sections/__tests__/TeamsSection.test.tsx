@@ -34,7 +34,7 @@ describe("TeamsSection", () => {
     const card = document.querySelector('[data-team="pir"]') as HTMLElement;
     expect(card).toHaveStyle({ borderColor: "#1FAF7B" });
     expect(within(card).getByRole("heading", { name: "The Piroufae Collective" })).toHaveClass("sr-only");
-    // The logo is decorative under the sr-only heading, so the name is read once (ARCH-SCHED-7c).
+    // The logo is decorative under the sr-only heading, so the name is read once.
     const logo = card.querySelector<HTMLImageElement>('img[src="https://cdn.test/pir-logo.webp"]');
     expect(logo).toHaveAttribute("alt", "");
     expect(within(card).queryByAltText("The Piroufae Collective")).toBeNull();
@@ -61,7 +61,7 @@ describe("TeamsSection", () => {
     expect(glowing.querySelector("img.h-40")).toHaveClass("animate-neon-pulse");
   });
 
-  it("shows the team art from the media CDN's resized variants, not the original uploads (ARCH-SCHED-5)", () => {
+  it("shows the team art from the media CDN's resized variants, not the original uploads", () => {
     const cdn = "https://media.socialdancecentral.com/teams";
     const onCdn = toSchedule({
       teams: [{ id: "pir", name: "Piroufae", emblem: `${cdn}/emblem.png`, logo: `${cdn}/logo.png`, background: `${cdn}/bg.jpg` }],

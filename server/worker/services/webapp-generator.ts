@@ -349,7 +349,7 @@ export const pageData: Page = ${JSON.stringify(sanitized, null, 2)} as Page;
 }
 
 function generateBlogDataFile(blogData: Array<Record<string, unknown>>): InMemoryFile {
-  // Allowlisted like pageData (SEC-PUB-3): the job reads whole rows (`select *`).
+  // Allowlisted like pageData: the job reads whole rows (`select *`).
   const sanitized = blogData.map((post) => sanitizeForExport(withPublicBlogFields(post)));
   const content = `// Auto-generated - do not edit
 import type { BlogPost } from "@/types";

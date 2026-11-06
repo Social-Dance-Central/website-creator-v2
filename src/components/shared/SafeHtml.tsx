@@ -62,7 +62,7 @@ function EmbedShadow({
 export function SafeHtml({ html, mode = "strict", className, style, as: Tag = "div" }: SafeHtmlProps) {
   // Where author scripts are inert (the editor origin: live preview, /p/:slug, /:slug,
   // /blog), author iframes are sandboxed too: no top-level navigation of the editor tab
-  // and no `allow=` permission prompts under the editor's name (SEC-PUB-2), no iframe of
+  // and no `allow=` permission prompts under the editor's name, no iframe of
   // the editor itself, and no `target="_top"`/`"_parent"` link (every mode, strict
   // included). The exported site (RUN_AUTHOR_SCRIPTS) keeps them as authored.
   const sandboxIframes = !useAuthorScriptsPolicy().run;

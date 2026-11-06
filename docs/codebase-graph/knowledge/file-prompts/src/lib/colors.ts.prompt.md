@@ -6,7 +6,7 @@
   "path": "src/lib/colors.ts",
   "purpose": "Convert colors between hex and the `H S% L%` HSL-triple token format used by theme CSS vars and color pickers.",
   "confidence": "verified",
-  "reviewed_hash": "3f0eecb554e9",
+  "reviewed_hash": "f6a0cdc82436",
   "symbols": {
     "hexToHSLValues": {
       "purpose": "Convert #rrggbb to the space-separated `H S% L%` triple used by theme CSS vars.",
@@ -20,20 +20,12 @@
       "purpose": "Test whether a string is a 3- or 6-digit hex color (leading # optional).",
       "confidence": "verified"
     },
-    "normalizeToHSL": {
-      "purpose": "Coerce hex values to the HSL triple, pass HSL triples through, and fall back when empty.",
-      "confidence": "verified"
-    },
     "sanitizeHex": {
       "purpose": "Normalize any color-ish string to a lowercase 6-digit #rrggbb (expanding #rgb), or null when it cannot be one.",
       "confidence": "verified"
     },
     "toCSS": {
       "purpose": "Render a stored color (hex string or HSL triple) as a usable CSS color value, defaulting to transparent.",
-      "confidence": "verified"
-    },
-    "toHSLValues": {
-      "purpose": "Convert hex to the HSL triple, pass non-hex strings through, or undefined when empty.",
       "confidence": "verified"
     }
   },
@@ -43,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/colors.ts" language="ts" blast_radius="high" current_hash="3f0eecb554e9" review_status="verified">
+<file_context path="src/lib/colors.ts" language="ts" blast_radius="high" current_hash="f6a0cdc82436" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -57,8 +49,6 @@
 - [fn] hexToHSLValues (exported) — Convert #rrggbb to the space-separated `H S% L%` triple used by theme CSS vars. [verified]
 - [fn] isHexColor (exported) — Test whether a string is a 3- or 6-digit hex color (leading # optional). [verified]
 - [fn] sanitizeHex (exported) — Normalize any color-ish string to a lowercase 6-digit #rrggbb (expanding #rgb), or null when it cannot be one. [verified]
-- [fn] normalizeToHSL (exported) — Coerce hex values to the HSL triple, pass HSL triples through, and fall back when empty. [verified]
-- [fn] toHSLValues (exported) — Convert hex to the HSL triple, pass non-hex strings through, or undefined when empty. [verified]
 - [fn] withAlpha (exported) — Blend `color` toward transparent, expressed as a `color-mix()` call. [docstring]
 <!-- AUTO:END owns -->
 </owns>

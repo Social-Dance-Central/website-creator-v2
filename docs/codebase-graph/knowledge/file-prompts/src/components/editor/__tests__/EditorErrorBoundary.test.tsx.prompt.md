@@ -24,7 +24,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-- Run with EditorRecovery.test.tsx: these unit tests cover presentation and telemetry; the integration tests exercise store and backup preservation.
+- These unit tests cover presentation and telemetry (fallback, reload, error reporting); there is no store or snapshot to preserve on a crash.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

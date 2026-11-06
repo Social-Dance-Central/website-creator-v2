@@ -9,7 +9,7 @@
   "reviewed_hash": "12b6e6753eb9",
   "symbols": {
     "ScheduleHeaderButtons": {
-      "purpose": "Eye (`Show my schedule only (n bookmarked)`) + bookmark (`Edit bookmarks`) buttons with ONE fixed label each; aria-pressed alone carries the on state (announced once, ARCH-SCHED-9); props-driven.",
+      "purpose": "Eye (`Show my schedule only (n bookmarked)`) + bookmark (`Edit bookmarks`) buttons with ONE fixed label each; aria-pressed alone carries the on state (announced once); props-driven.",
       "confidence": "verified"
     }
   },
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ScheduleHeaderButtons (exported) — Eye (`Show my schedule only (n bookmarked)`) + bookmark (`Edit bookmarks`) buttons with ONE fixed label each; aria-pressed alone carries the on state (announced once, ARCH-SCHED-9); props-driven. [verified]
+- [fn] ScheduleHeaderButtons (exported) — Eye (`Show my schedule only (n bookmarked)`) + bookmark (`Edit bookmarks`) buttons with ONE fixed label each; aria-pressed alone carries the on state (announced once); props-driven. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

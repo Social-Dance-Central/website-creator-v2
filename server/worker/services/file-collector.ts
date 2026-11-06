@@ -237,7 +237,7 @@ export function collectLibFiles(projectRoot: string): InMemoryFile[] {
  * Collect export-safe root-level lib files (in src/lib/, NOT src/lib/public/).
  *
  * Each entry in `EXPORT_MANIFEST.rootLibFiles` has been verified to avoid
- * editor-only deps (supabase, zustand, immer, tanstack, @/store, …).
+ * editor-only deps (supabase, zustand, tanstack, @/store, …).
  * zod/dompurify are export deps; clsx/tailwind-merge are runtime deps already
  * present in the export.
  */

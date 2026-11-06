@@ -159,7 +159,7 @@ describe("mergeBookmarks", () => {
     expect(api.addBookmarks).not.toHaveBeenCalled();
   });
 
-  it("at the 1000-row cap, additions that don't fit stay on the device (only not synced) and sync once there is room (ARCH-SCHED-4)", async () => {
+  it("at the 1000-row cap, additions that don't fit stay on the device (only not synced) and sync once there is room", async () => {
     // The account already holds 999 bookmarks (other devices); this phone signs in with 3 of its own.
     const theirs = Array.from({ length: 999 }, (_, i) => `other/r${String(i).padStart(3, "0")}`);
     const storage = fullStorage({ "schedule-bookmarks:sec": JSON.stringify(["x", "y", "z"]) });
@@ -182,7 +182,7 @@ describe("mergeBookmarks", () => {
     expect(JSON.parse(storage.getItem("schedule-bookmarks:sec")!)).toEqual(["x", "y", "z"]);
   });
 
-  it("above the cap, a key past the sorted cut is never removed from the account's other devices (ARCH-SCHED-6)", async () => {
+  it("above the cap, a key past the sorted cut is never removed from the account's other devices", async () => {
     // 1000 keys sort before "sec/zz": a capped read of this device would not see it.
     const many = Array.from({ length: 1000 }, (_, i) => `a${String(i).padStart(4, "0")}`);
     const storage = fullStorage({

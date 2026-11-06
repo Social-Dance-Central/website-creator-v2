@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/worker/templates/__tests__/docker-base-image.parity.test.ts",
-  "purpose": "Pin the exported site's Dockerfile (server/worker/export-package/Dockerfile, read as EXPORT_DOCKERFILE) to the root Dockerfile's Node base image, and check Dependabot's docker entry lists both directories (SEC-PUB-4).",
+  "purpose": "Pin the exported site's Dockerfile (server/worker/export-package/Dockerfile, read as EXPORT_DOCKERFILE) to the root Dockerfile's Node base image, and check Dependabot's docker entry lists both directories.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

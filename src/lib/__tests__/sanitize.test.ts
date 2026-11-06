@@ -113,7 +113,7 @@ describe("sanitizeEmbed", () => {
   });
 });
 
-// SEC-PUB-2: on the editor origin (author scripts inert) author iframes are sandboxed
+// On the editor origin (author scripts inert) author iframes are sandboxed
 // without top-level navigation and lose their `allow=` permissions; the exported site
 // (no option) keeps them exactly as authored.
 describe("author iframe sandbox (sandboxIframes)", () => {
@@ -136,7 +136,7 @@ describe("author iframe sandbox (sandboxIframes)", () => {
       const tokens = (el.getAttribute("sandbox") ?? "").split(/\s+/);
       expect(tokens).toEqual(expect.arrayContaining([
         "allow-scripts", "allow-same-origin", "allow-forms", "allow-popups", "allow-presentation",
-        // SEC-PUB-11: widget alert/confirm/print and downloads work in the editor preview too.
+        // Widget alert/confirm/print and downloads work in the editor preview too.
         "allow-modals", "allow-downloads",
       ]));
       expect(tokens.some((tok) => tok.startsWith("allow-top-navigation"))).toBe(false);
@@ -146,7 +146,7 @@ describe("author iframe sandbox (sandboxIframes)", () => {
       expect(el.getAttribute("referrerpolicy")).toBe("strict-origin-when-cross-origin");
     });
 
-    it(`${name}: allow= keeps only the non-prompting player features, without origin lists (SEC-PUB-11)`, () => {
+    it(`${name}: allow= keeps only the non-prompting player features, without origin lists`, () => {
       const html =
         '<iframe src="https://open.spotify.com/embed/x" allow="Autoplay *; clipboard-write; encrypted-media https://a.test; fullscreen; picture-in-picture; payment; camera; geolocation"></iframe>';
       const el = iframeOf(sanitize(html, { sandboxIframes: true }));
@@ -155,7 +155,7 @@ describe("author iframe sandbox (sandboxIframes)", () => {
       expect(none.hasAttribute("allow")).toBe(false);
     });
 
-    // SEC-PUB-1: with `allow-scripts allow-same-origin` an iframe of the editor's own origin is not
+    // With `allow-scripts allow-same-origin` an iframe of the editor's own origin is not
     // sandboxed at all, so it is dropped (the lane report's hidden `#access_token` and `/edit` frames).
     describe(`${name}: an iframe of the page's own origin`, () => {
       afterEach(() => {
@@ -222,7 +222,7 @@ describe("author iframe sandbox (sandboxIframes)", () => {
   }
 });
 
-// SEC-PUB-5: on the editor origin a link may never navigate the editor tab (from inside the
+// On the editor origin a link may never navigate the editor tab (from inside the
 // preview iframe `_parent`/`_top` IS the editor); it opens a new tab. Exported sites keep it.
 describe("editor-origin link targets (sandboxIframes)", () => {
   const SANITIZERS = [

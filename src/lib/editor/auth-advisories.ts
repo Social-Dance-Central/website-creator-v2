@@ -1,7 +1,7 @@
 /**
  * @file auth-advisories.ts
  * @description Advisories for the festival project's Supabase Auth settings, shown under
- * Admin → App backend → Check setup (SEC-APP-4 / SEC-APP-6). The editor reads the project's PUBLIC
+ * Admin → App backend → Check setup. The editor reads the project's PUBLIC
  * `GET /auth/v1/settings` (anon key only, what every client already does) and turns it into a short
  * list of things the owner should do before the festival. These are not setup failures, so they are
  * kept apart from the published app's own health checklist (server-side).
@@ -39,10 +39,10 @@ export function authAdvisories(settings: AuthSettings): AuthAdvisoryId[] {
   if (settings.signupDisabled && settings.anonymous) out.push("signups_off");
   if (settings.anonymous) out.push("anonymous_ip_limit");
   if (settings.email) out.push("email_abuse");
-  // The code's length and lifetime are not exposed either: Supabase's default is 6 digits for an hour (SEC-APP-9).
+  // The code's length and lifetime are not exposed either: Supabase's default is 6 digits for an hour.
   if (settings.email) out.push("otp_strength");
   // Not exposed either. Off, a password session for an address can move its user to another address
-  // with only the NEW address confirming: an attendee account's uid, bookmarks and devices (SEC-APP-7).
+  // with only the NEW address confirming: an attendee account's uid, bookmarks and devices.
   if (settings.email) out.push("secure_email_change");
   return out;
 }

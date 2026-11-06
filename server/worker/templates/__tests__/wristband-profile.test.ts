@@ -95,7 +95,7 @@ describe("lookupPublicProfile", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("stops reading an answer past 64 KiB instead of buffering it whole, and reports an error (SEC-PUB-3)", async () => {
+  it("stops reading an answer past 64 KiB instead of buffering it whole, and reports an error", async () => {
     let pulled = 0;
     const endless = async () => new Response(new ReadableStream<Uint8Array>({
       pull(controller) {

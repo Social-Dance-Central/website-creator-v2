@@ -27,7 +27,7 @@
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Every festival image in the public tree (schedule cards and popup, Teams, scoreboard, session list) goes through here, so a day grid with dozens of cards no longer downloads multi-MB originals (ARCH-SCHED-5).
+Every festival image in the public tree (schedule cards and popup, Teams, scoreboard, session list) goes through here, so a day grid with dozens of cards no longer downloads multi-MB originals.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

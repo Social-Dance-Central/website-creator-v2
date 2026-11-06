@@ -4,8 +4,10 @@
  * `@shared/*` modules a public file may import (eslint.config.js) must be EXACTLY the
  * ones the export ships (EXPORT_MANIFEST.sharedRegistryFiles). A public file that
  * imports a module the export does not ship passes lint and only breaks the export
- * build; a shipped module missing from the allow-list is dead weight.
+ * build; a shipped module missing from the allow-list is dead weight. AGENTS.md spells the
+ * editor's list out in prose, so that copy is pinned to the eslint config here too.
  */
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { ESLint } from "eslint";
@@ -47,5 +49,14 @@ describe("eslint @shared/* allow-lists vs the export manifest", () => {
   it("the editor (src/) allow-list is a superset of what the export ships", async () => {
     const editorModules = await allowedSharedModules("src/lib/editor/format.ts");
     expect(editorModules).toEqual(expect.arrayContaining(shippedModules));
+  });
+
+  it("AGENTS.md names exactly the editor's allow-list (EDITOR_SHARED_MODULES)", async () => {
+    const agents = readFileSync(path.join(ROOT, "AGENTS.md"), "utf8");
+    const start = agents.indexOf("(`EDITOR_SHARED_MODULES`: today");
+    expect(start, "AGENTS.md lists EDITOR_SHARED_MODULES").toBeGreaterThan(-1);
+    const prose = agents.slice(start, agents.indexOf(");", start));
+    const named = [...prose.matchAll(/`([\w-]+)`/g)].map((m) => m[1]).filter((name) => name !== "EDITOR_SHARED_MODULES");
+    expect(named.sort()).toEqual(await allowedSharedModules("src/lib/editor/format.ts"));
   });
 });

@@ -206,7 +206,7 @@ export function detectGlobals(sf: ts.SourceFile, relPath: string): DetectedGloba
     const pkg = stmt.moduleSpecifier.text;
     const bindings = stmt.importClause?.namedBindings;
     if (!bindings || !ts.isNamedImports(bindings)) continue;
-    const isZustand = pkg === "zustand" || pkg.startsWith("zustand/") || pkg === "zundo";
+    const isZustand = pkg === "zustand" || pkg.startsWith("zustand/");
     const isReact = pkg === "react";
     if (!isZustand && !isReact) continue;
     for (const el of bindings.elements) {

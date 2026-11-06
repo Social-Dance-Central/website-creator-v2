@@ -4,24 +4,44 @@
 ```json
 {
   "path": "scripts/graphlib/removed-vocabulary.ts",
-  "purpose": "Denylist of identifiers that belong to removed features, and the scanner graph:check runs over graph prompts, README/AGENTS and non-test source so stale prose about removed code fails CI.",
-  "confidence": "heuristic",
-  "reviewed_hash": "ebf1cc127fe1",
+  "purpose": "Denylist of identifiers and prose phrases of removed features, and the scanner graph:check runs (through wording-guards.ts) over current prose and non-test source so stale wording about removed code fails CI.",
+  "confidence": "verified",
+  "reviewed_hash": "47ede9bedb28",
   "symbols": {
     "findRemovedVocabulary": {
-      "purpose": "Per-line hits of the denylist in one file's text; a line naming the removing PR ('removed in #NNN') is history and passes.",
+      "purpose": "Per-line hits of the denylist in one file's text (one per term and line); a match whose own sentence says 'removed in #NNN' with the term's own PR passes, and so does a file the term allows.",
       "confidence": "verified"
     },
     "formatRemovedVocabularyHit": {
       "purpose": "One-line report: file:line, the removed term, the removing PR and how to fix it.",
       "confidence": "verified"
     },
+    "isAllowed": {
+      "purpose": "True when the term lists this file (or a directory prefix of it) in its per-file `allow` map.",
+      "confidence": "verified"
+    },
+    "isHistoryOf": {
+      "purpose": "True when a sentence carries 'removed in #N' (or a list of PRs) that includes the term's own PR.",
+      "confidence": "verified"
+    },
     "isTestSource": {
       "purpose": "True for __tests__/ paths and *.test.* files, which the source scan skips.",
       "confidence": "verified"
     },
+    "proseFiles": {
+      "purpose": "Current-architecture prose: docs/** minus docs/history and the size-budget log, README/AGENTS, the two backend READMEs and .claude/skills (minus vendored reference/).",
+      "confidence": "verified"
+    },
     "scanRemovedVocabulary": {
-      "purpose": "Scan prompts + README.md + AGENTS.md with every entry, and non-test src/ + server/ .ts/.tsx/.mjs with the inSource entries; [] means clean.",
+      "purpose": "Scan current prose (proseFiles) with every entry and non-test src/, server/, scripts/ source (sourceFiles) with the inSource entries; [] means clean.",
+      "confidence": "verified"
+    },
+    "sentenceAt": {
+      "purpose": "The sentence of one line around a match, bounded by . ! ? followed by whitespace, or the line ends.",
+      "confidence": "verified"
+    },
+    "sourceFiles": {
+      "purpose": "Non-test .ts/.tsx/.mjs under src/, server/, scripts/ (scripts/archive and this list excluded).",
       "confidence": "verified"
     },
     "walk": {
@@ -35,20 +55,25 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/removed-vocabulary.ts" language="ts" blast_radius="medium" current_hash="ebf1cc127fe1" review_status="verified">
+<file_context path="scripts/graphlib/removed-vocabulary.ts" language="ts" blast_radius="medium" current_hash="47ede9bedb28" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Exists because the graph's freshness hash covers code, not wording: removal PRs re-stamped prompts and left comments describing deleted machinery. `scripts/graphify.ts` calls `scanRemovedVocabulary(ROOT)` on every run (warning on build, error under `--check`, so PR CI and the pre-push hook fail on a hit).
+Exists because the graph's freshness hash covers code, not wording: removal PRs re-stamped prompts and left comments and docs describing deleted machinery. `wordingProblems` (wording-guards.ts) runs it on every graphify run (warning on build, error under `--check`, so PR CI and the pre-push hook fail on a hit). Its `proseFiles`/`sourceFiles`/`walk` are shared with path-references.ts and audit-ids.ts.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] findRemovedVocabulary (exported) — Per-line hits of the denylist in one file's text; a line naming the removing PR ('removed in #NNN') is history and passes. [verified]
-- [fn] walk — Recursive file lister under one repo directory (skips node_modules), filtered by a predicate, sorted. [verified]
-- [fn] isTestSource — True for __tests__/ paths and *.test.* files, which the source scan skips. [verified]
-- [fn] scanRemovedVocabulary (exported) — Scan prompts + README.md + AGENTS.md with every entry, and non-test src/ + server/ .ts/.tsx/.mjs with the inSource entries; [] means clean. [verified]
+- [fn] sentenceAt (exported) — The sentence of one line around a match, bounded by . ! ? followed by whitespace, or the line ends. [verified]
+- [fn] isHistoryOf (exported) — True when a sentence carries 'removed in #N' (or a list of PRs) that includes the term's own PR. [verified]
+- [fn] isAllowed (exported) — True when the term lists this file (or a directory prefix of it) in its per-file `allow` map. [verified]
+- [fn] findRemovedVocabulary (exported) — Per-line hits of the denylist in one file's text (one per term and line); a match whose own sentence says 'removed in #NNN' with the term's own PR passes, and so does a file the term allows. [verified]
+- [fn] walk (exported) — Recursive file lister under one repo directory (skips node_modules), filtered by a predicate, sorted. [verified]
+- [fn] isTestSource (exported) — True for __tests__/ paths and *.test.* files, which the source scan skips. [verified]
+- [fn] proseFiles (exported) — Current-architecture prose: docs/** minus docs/history and the size-budget log, README/AGENTS, the two backend READMEs and .claude/skills (minus vendored reference/). [verified]
+- [fn] sourceFiles (exported) — Non-test .ts/.tsx/.mjs under src/, server/, scripts/ (scripts/archive and this list excluded). [verified]
+- [fn] scanRemovedVocabulary (exported) — Scan current prose (proseFiles) with every entry and non-test src/, server/, scripts/ source (sourceFiles) with the inSource entries; [] means clean. [verified]
 - [fn] formatRemovedVocabularyHit (exported) — One-line report: file:line, the removed term, the removing PR and how to fix it. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -62,8 +87,14 @@ Exists because the graph's freshness hash covers code, not wording: removal PRs 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- scripts/graphify.ts::main (calls, medium)
-- <- scripts/graphify.ts (imports, medium)
+- <- scripts/graphlib/audit-ids.ts::scanAuditIds (calls, medium)
+- <- scripts/graphlib/audit-ids.ts::testSourceFiles (calls, medium)
+- <- scripts/graphlib/path-references.ts::listRepoFiles (calls, medium)
+- <- scripts/graphlib/path-references.ts::scanPathReferences (calls, medium)
+- <- scripts/graphlib/wording-guards.ts::wordingProblems (calls, medium)
+- <- scripts/graphlib/audit-ids.ts (imports, medium)
+- <- scripts/graphlib/path-references.ts (imports, medium)
+- <- scripts/graphlib/wording-guards.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -75,16 +106,17 @@ Exists because the graph's freshness hash covers code, not wording: removal PRs 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `REMOVED_VOCABULARY` is the ONE list; extend it in the PR that removes a feature (exact identifiers, not common words, with the PR number in `removedIn`). Set `inSource: false` when the word is still legitimate in src/server (a German ui string, a schema key kept on purpose).
-- The only escape hatch is a line containing `removed in #NNN`; a bare "removed" is not enough.
-- Not scanned: docs/history/**, docs/size-budget-history.md (logs), scripts/** (this file and its test name the terms), and test sources for the inSource scan.
-- Entries for groupRows' options bag, removed in #691: `staggerMinutes` and `GroupRowsOptions` (the stagger is built in via ROW_STAGGER_MAX_MINUTES), inSource (ARCH-SCHED-8).
+- `REMOVED_VOCABULARY` is the ONE list; extend it in the PR that removes a feature: exact identifiers and the prose phrases people used for it, with the PR number in `removedIn`.
+- A word still legitimate in a few files is allowed per FILE in `allow` (path or `dir/` prefix -> reason): the German UI word in ui-strings.ts, the ignored team-glow schema key in section-content.ts. Never drop a term from the source scan for one file.
+- The history escape hatch is SENTENCE-level and PR-bound: the match's own sentence must say `removed in #N` with N = the term's `removedIn`; another PR number or a neighbouring sentence does not count; a bare "removed" is not enough.
+- Not scanned: docs/history/**, docs/size-budget-history.md (logs), scripts/archive/**, this file (it names every term), and test sources for the inSource scan.
+- Entries for groupRows' options bag, removed in #691: `staggerMinutes` and `GroupRowsOptions` (the stagger is built in via ROW_STAGGER_MAX_MINUTES), inSource.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- A pattern that matches a common word floods every run with false hits (hence word boundaries everywhere, and docs-only entries for words still legitimate in source).
+- A pattern that matches a common word floods every run with false hits (hence word boundaries everywhere and per-file allowances for words still legitimate somewhere).
 - Pure Node fs reads of ~2k files: keep it allocation-light, it runs inside every graph:build/graph:check.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
@@ -94,7 +126,7 @@ Exists because the graph's freshness hash covers code, not wording: removal PRs 
 - scripts/graphlib/__tests__/removed-vocabulary.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-`scripts/graphlib/__tests__/removed-vocabulary.test.ts`: matcher, history marker, whole-word matching, fixture-repo scan scoping, and a whole-repository scan that must be empty.
+`scripts/graphlib/__tests__/removed-vocabulary.test.ts`: matcher, sentence- and PR-bound history marker, prose phrases, per-file allowances, whole-word matching, fixture-repo scan scoping (docs/**, READMEs, skills, scripts/, archive skipped), and a whole-repository scan that must be empty; `wording-guards.test.ts` runs all three guards over the repo.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

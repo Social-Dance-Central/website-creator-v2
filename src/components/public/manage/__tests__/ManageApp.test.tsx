@@ -88,7 +88,7 @@ describe("ManageApp", () => {
     const user = userEvent.setup();
     render(<ManageApp page={page} api={api} />);
     await user.type(await screen.findByLabelText("Email"), "Org@Fest.test");
-    // The session lasts the page (SEC-PUB-2): the sign-in says so up front.
+    // The session lasts the page: the sign-in says so up front.
     expect(screen.getByTestId("sign-in-memory-note")).toHaveTextContent("after a reload or when you come back, sign in again with a new code");
     await user.click(screen.getByRole("button", { name: "Send code" }));
     expect(api.requestCode).toHaveBeenCalledWith("Org@Fest.test");
@@ -230,7 +230,7 @@ describe("ManageApp", () => {
     expect(screen.queryByText("Ana Dancer")).not.toBeInTheDocument();
     expect(screen.getByText("Bea Follower")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Bea Follower/ }));
-    // Organizers cannot make a profile public: read-only status, no checkbox (SEC-APP-6).
+    // Organizers cannot make a profile public: read-only status, no checkbox.
     expect(screen.getByTestId("att-profile-status")).toHaveTextContent("Profile: Private — the attendee can make it public once attendee sign-in is available.");
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
     await user.type(screen.getByLabelText("Wristband code"), "bad code");

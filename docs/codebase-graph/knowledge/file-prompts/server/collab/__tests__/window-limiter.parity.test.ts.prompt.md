@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/collab/__tests__/window-limiter.parity.test.ts",
-  "purpose": "Parity: the collab createFixedWindowRateLimiter and the exported server.js makeWindowLimiter give the same allow/deny answers over the same keys and clock (DEAD-HYG-6).",
+  "purpose": "Parity: the collab createFixedWindowRateLimiter and the exported server.js makeWindowLimiter give the same allow/deny answers over the same keys and clock.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

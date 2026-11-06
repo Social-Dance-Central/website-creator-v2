@@ -52,7 +52,7 @@ Local Supabase does not send real email — it captures it in **Mailpit/Inbucket
 ## The collaboration URL
 
 `VITE_COLLAB_URL=ws://localhost:1234` is a **build ARG** in `docker-compose.yml`, so it is baked
-into the client bundle (`src/lib/editor/collab-url` falls back to the same value when it is unset).
+into the client bundle (`src/lib/editor/yjs/collab-url.ts` falls back to the same value when it is unset).
 The Y.Doc-backed collaborative store is the only editor store; there is no flag to turn it off.
 
 ## The networking gotcha (why two URLs)

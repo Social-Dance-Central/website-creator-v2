@@ -154,8 +154,7 @@ function list(value: unknown): unknown[] {
 /**
  * A team's points as the app shows them: a finite number from a number or a numeric
  * string (`"12"` → 12, imports store strings), else 0. The one points reader: the
- * editor's Points field and "Publish scores" read stored points through it too
- * (ARCH-SCHED-5).
+ * editor's Points field and "Publish scores" read stored points through it too.
  */
 export function teamPointsValue(value: unknown): number {
   const n = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
@@ -238,7 +237,7 @@ export function toSchedule(content: ScheduleContentInput, language?: string): Pu
   const categoryIds = new Set(categories.map((c) => c.id));
   const levelIds = new Set(levels.map((l) => l.id));
   const teamIds = new Set(teams.map((f) => f.id));
-  // References are read trimmed, like the ids they name (ARCH-SCHED-4).
+  // References are read trimmed, like the ids they name.
   const sessions = withIds(content.sessions, "session").map(({ item, id }) => {
     const roomId = ref(item.roomId);
     const categoryId = ref(item.categoryId);

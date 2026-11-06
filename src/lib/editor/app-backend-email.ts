@@ -17,7 +17,7 @@
  * say so). Never `{{ .RedirectTo }}`: the requester picks that one (bounded only by
  * the Redirect URL allow-list), so any extra allow-list entry an attacker controls
  * would let them request a code for a victim and receive the token hash when the
- * victim clicks (SEC-APP-8). The link's fragment `#sdc-login={{ .TokenHash }}` is
+ * victim clicks. The link's fragment `#sdc-login={{ .TokenHash }}` is
  * read by the app's own script, which asks before it signs in, so a mail scanner
  * that opens the link does not use it up. Organizers keep using the code.
  *

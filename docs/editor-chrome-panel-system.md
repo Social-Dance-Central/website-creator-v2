@@ -30,7 +30,8 @@
    re-stamp the touched prompts (`npm run graph:build -- --stamp <path…>`).
    `npm run graph:check` runs in CI and fails on stale artifacts.
 4. Land this as **six PRs** in the order of §8. Each is independently shippable.
-   Add task IDs to `docs/improvement-plan.md` and reference them in PR titles.
+   Track the work in the PR descriptions (or GitHub issues); `docs/improvement-plan.md` is a
+   frozen snapshot and takes no new rows.
 
 Local run: `npm run setup:local` then `npm run dev:local` (Docker + Supabase CLI
 required); health at `http://localhost:8080/api/v1/health`.
@@ -227,8 +228,8 @@ brand-coloured chrome from colliding with customer content.
 | --- | --- | --- |
 | act | `--chrome-accent` | Primary buttons, links, the focus ring. Nothing else. |
 | mark | `--chrome-mark` / `-mark-v` | Position only — the four placements in B. Never a fill. |
-| confirm | `--chrome-confirm` | Saved, repo found, publish success — **always with a ✓ or a dot** |
-| warn | `--chrome-warn` | Unsaved, missing logo, SEO gaps, drafts |
+| confirm | `--chrome-confirm` | Synced, repo found, publish success — **always with a ✓ or a dot** |
+| warn | `--chrome-warn` | A sync problem ("Offline — reconnecting", "Not saved — retrying"), missing logo, SEO gaps, drafts |
 | danger | `--chrome-danger` | Destructive actions — **always with the alert triangle** |
 
 There is deliberately **no `select` colour**. Selection is the marker (B + C).
@@ -869,7 +870,7 @@ checkable in review. This supersedes the a11y line in PR 6.
 | 6 | **Tabs** | `role="tablist"` with roving tabindex: ← → between tabs, Home/End to the ends, one tab stop, each panel `aria-labelledby` its tab. | 2.1.1 · 4.1.2 |
 | 7 | **Toolbar** | One tab stop, arrow keys inside (§9.4). | 2.1.1 |
 | 8 | **Reorder without a mouse** | Alt+↑/↓ on a sortable row, with a polite live announcement ("Teachers, position 3 of 4"); every row also exposes "Move to…" in its kebab. | 2.1.1 · 2.5.7 |
-| 9 | **Save status is announced** | The status strip is `aria-live="polite"`; failures escalate to `assertive`, move focus to the offending field, and state the reason in text. | 4.1.3 |
+| 9 | **Sync status is announced** | The toolbar sync indicator is the one polite `role="status"` live region (the bottom status bar repeats the state but is deliberately not a live region, so a screen reader hears each change once); a problem state ("Offline — reconnecting", "Not saved — retrying") states the reason in text. | 4.1.3 |
 | 10 | **Labels** | Every control has a persistent visible `<label>` tied by id. Placeholders describe format only. Helper text is wired with `aria-describedby`. | 3.3.2 · 1.3.1 |
 | 11 | **Destructive needs confirmation** | Delete opens a modal with trapped focus, Escape to leave, focus returned to the trigger, and the site/page name typed to confirm. | 3.3.4 · 2.4.3 |
 | 12 | **Reflow** | At 200% zoom and at a 320px-equivalent sidebar the label/control stack never truncates: one column, the date pair wraps, no fixed pixel widths except the number stepper. | 1.4.4 · 1.4.10 |

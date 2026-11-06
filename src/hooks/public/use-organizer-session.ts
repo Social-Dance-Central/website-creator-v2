@@ -6,7 +6,7 @@
  * and clears it on a 401) and exposes sign-out. Reports `mounted` so the
  * prerendered shell stays neutral until hydration.
  *
- * The session is kept IN MEMORY only (SEC-PUB-2): `/manage` runs on the published
+ * The session is kept IN MEMORY only: `/manage` runs on the published
  * app's origin, where Script and Shortcode blocks that any page editor adds also run,
  * so tokens in localStorage / sessionStorage would be theirs to read. A reload
  * therefore signs the organizer out (they sign in again with a code; the sign-in

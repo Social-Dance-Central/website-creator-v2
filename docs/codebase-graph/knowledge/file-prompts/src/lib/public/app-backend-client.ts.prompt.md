@@ -86,7 +86,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Export-safe (imports only ../storage). The facades keep their own error class (createBackendCall takes the network-error factory), their identity field (email / userId) and their refresh-refused policy (organizer signs out, attendee signs in anonymously again). WHEN a refresh is refused is decided here (classifyRefreshAnswer, SEC-APP-6): only 400/401 with invalid_grant / a revoked-token error_code; 429, 5xx, gateway pages and network errors keep the stored session. Both facades run their refresh through singleFlight (one in-flight refresh per client; refresh tokens are single-use). Storage errors are swallowed via src/lib/storage.ts. Pinned by organizer-api.test.ts, attendee-api(.auth).test.ts and app-backend-client.test.ts.
+Export-safe (imports only ../storage). The facades keep their own error class (createBackendCall takes the network-error factory), their identity field (email / userId) and their refresh-refused policy (organizer signs out, attendee signs in anonymously again). WHEN a refresh is refused is decided here (classifyRefreshAnswer): only 400/401 with invalid_grant / a revoked-token error_code; 429, 5xx, gateway pages and network errors keep the stored session. Both facades run their refresh through singleFlight (one in-flight refresh per client; refresh tokens are single-use). Storage errors are swallowed via src/lib/storage.ts. Pinned by organizer-api.test.ts, attendee-api(.auth).test.ts and app-backend-client.test.ts.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

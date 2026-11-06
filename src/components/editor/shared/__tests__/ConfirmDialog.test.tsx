@@ -41,7 +41,7 @@ describe("ConfirmDialog", () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
-  it("keeps the last target's wording while it closes, never an empty title (APP-CONSIST-10)", async () => {
+  it("keeps the last target's wording while it closes, never an empty title", async () => {
     // A close animation that is still running (jsdom has none), so the closing dialog stays mounted.
     const running = { finished: new Promise(() => undefined), pending: true, playState: "running" };
     const getAnimations = vi.fn(() => [running] as unknown as Animation[]);

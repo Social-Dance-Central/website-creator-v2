@@ -297,7 +297,7 @@ describe("MAIN_TSX", () => {
     expect(MAIN_TSX).toContain("PRELOAD_RELOAD_KEY");
   });
 
-  // DEAD-HYG-13: main.tsx and App.tsx carry ONE snippet (one guard key, one cooldown), not two hand copies.
+  // Main.tsx and App.tsx carry ONE snippet (one guard key, one cooldown), not two hand copies.
   it("shares one stale-chunk recovery snippet with App.tsx's error boundary", () => {
     expect(MAIN_TSX).toContain(STALE_CHUNK_RECOVERY);
     expect(generateAppTsx({}, false)).toContain(STALE_CHUNK_RECOVERY);
@@ -1317,7 +1317,7 @@ describe("generateAppTsx", () => {
     expect(tsx).not.toContain("state.error?.message");
   });
 
-  it("words the error fallback in the site's language (ui-strings, <html lang>), not hard-coded English (APP-CONSIST-4)", () => {
+  it("words the error fallback in the site's language (ui-strings, <html lang>), not hard-coded English", () => {
     const tsx = generateAppTsx({}, false);
     expect(tsx).toContain('import { t as uiString } from "@/lib/public/ui-strings";');
     expect(tsx).toContain("document.documentElement.lang");

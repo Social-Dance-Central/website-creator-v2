@@ -85,6 +85,14 @@ npm run graph:build -- --stamp <changed-source-paths...>
 npm run graph:check
 ```
 
+`graph:check` also runs the wording guards (`scripts/graphlib/wording-guards.ts`) over current prose
+(`docs/**` minus `docs/history/**` and the size-budget log, README/AGENTS, the backend READMEs, the
+skills) and over `src/`, `server/` and `scripts/`: names and phrases of removed features
+(`removed-vocabulary.ts`; a sentence saying `removed in #N` with that term's own PR may name it, and
+a legitimate reuse is allowed per file with a reason), repo paths, source file names and `@file`
+headers that do not exist (`path-references.ts`), and audit finding IDs outside history
+(`audit-ids.ts`: write the reason; IDs belong in the commit and PR text).
+
 Never edit generated AUTO spans. The maintenance contract is in
 `.claude/skills/codebase-knowledge-graph/SKILL.md` (`.agents/skills` is a symlink alias to
 `.claude/skills`).
@@ -413,6 +421,7 @@ A new mirror gets a row here and a test named `*.parity.test.ts` on the PR `Drif
 | Contract | Copies | Parity test |
 |---|---|---|
 | Section type / layout / background enums | zod (`src/schemas/section.ts`) and `server/shared/section-enums.ts` and the SQL enums in `supabase/migrations/` | `section-enum-shared-parity.test.ts`, `section-type-sql-parity.test.ts` (`src/schemas/__tests__/`) |
+| App plugin switches | `APP_PLUGINS` (`server/shared/app-plugins.ts`), `SETTINGS_JSONB_FIELDS` (`server/shared/page-adapter.ts`, where the switch is stored), the Page schema (`src/schemas/page.ts`) and `ADMIN_ONLY_PAGE_FIELDS` (`server/collab/admin-only-fields.ts`) | `src/lib/public/__tests__/app-plugins.test.ts` |
 | App plugin admin-only fields | plugin registry (`server/shared/app-plugins.ts`) and the `protect_page_settings_admin_fields` SQL trigger key list | `server/collab/__tests__/admin-only-fields-sql-parity.test.ts` |
 | Wristband id alphabet and check character | `src/lib/public/wristband-id.ts`, the SQL `CHECK` constraints in `supabase-app/`, and `server/worker/templates/server/wristband-profile.mjs` | `src/lib/public/__tests__/wristband-id.sql-parity.test.ts` (also evaluates the server.js `normalizeWristbandId`) |
 | `setup.sql` | `supabase-app/migrations/*.sql` and the generated `supabase-app/setup.sql` | CI `node scripts/build-app-setup-sql.mjs --check`, `scripts/__tests__/app-setup-sql.test.ts` |
@@ -435,7 +444,7 @@ A new mirror gets a row here and a test named `*.parity.test.ts` on the PR `Drif
 | Required-field rule (`isMissingValue`) | `server/web/routes/forms.ts` and the copy in `server/worker/templates/server/forms.mjs` | `server/web/routes/__tests__/forms-missing-value.parity.test.ts` |
 | Per-IP rate-limit bucket (`limiterKey`, IPv6 /64) | `server/shared/limiter-key.ts` and the copy in `server/worker/templates/server/core.mjs` | `server/shared/__tests__/limiter-key.parity.test.ts` |
 | Client address behind every per-IP limit (`CF-Connecting-IP` only with the origin secret, else Railway's `X-Real-IP` only when the Railway marker is set, else the socket peer) | `server/shared/client-ip.ts` (web `rate-limit.ts` / `cloudflare-origin.ts` and the collab server's pre-auth key) and `clientIp` in `server/worker/templates/server/core.mjs` (the Railway/peer half: published sites have no origin secret). On collab, a Railway `X-Real-IP` is the shared Cloudflare edge and gets no pre-auth bucket; `/api/session` and `/api/flush` are also limited per authenticated user | `server/shared/__tests__/client-ip.parity.test.ts` |
-| Fixed-window limiter policy (window per key, sweep expired, evict the oldest when full) | `createFixedWindowRateLimiter` in `server/collab/collab-server.ts` and `makeWindowLimiter` in `server/worker/templates/server/core.mjs` | `server/collab/__tests__/window-limiter.parity.test.ts` |
+| Fixed-window limiter policy (window per key, sweep expired, evict the oldest when full) | `createFixedWindowRateLimiter` in `server/collab/collab-server.ts` and `makeWindowLimiter` in `server/worker/templates/server/core.mjs`; the contact-form limit (5 per 15 min): `formLimiter` in `server/web/middleware/rate-limit.ts` and `formLimited` in `server/worker/templates/server/forms.mjs` | `server/collab/__tests__/window-limiter.parity.test.ts` |
 | Stale-chunk reload guard (one sessionStorage key, 10 s cooldown, no reload when storage is unreadable) | `reloadForFreshChunks` in `src/lib/lazy-with-reload.ts` and `STALE_CHUNK_RECOVERY` in `server/worker/templates/scaffold.ts` (exported `main.tsx` / `App.tsx`) | `src/lib/__tests__/stale-chunk-guard.parity.test.ts` |
 | Doc → `save_full_page_service` payload | `buildSaveFullPagePayload` / `appPageToDbWrites` in `server/shared/save-full-page-payload.ts` and the editor's typed wrapper in `src/lib/supabase/adapters.ts` | `src/lib/supabase/__tests__/save-full-page-payload.parity.test.ts` |
 | Upload file types | `ALLOWED_FILE_TYPES` (`src/lib/media-upload.ts`) and `ALLOWED_CONTENT_TYPES` (`server/web/routes/media.ts`) | `src/lib/__tests__/upload-allowlist-parity.test.ts` |
@@ -444,7 +453,7 @@ A new mirror gets a row here and a test named `*.parity.test.ts` on the PR `Drif
 | JSON-LD fields and business types | `buildSchemaOrgSchemas` / `BUSINESS_TYPE_TO_SCHEMA` / `EVENT_BUSINESS_TYPES` (`src/lib/public/schema-org.ts`) and `generateJsonLdSchemas` in `server/worker/templates/scaffold.ts` | `json-ld-field-parity.test.ts`, `business-type-parity.test.ts` (`server/worker/templates/__tests__/`) |
 | App identity (name, short name, colours) | `resolveAppIdentity` (`server/shared/app-identity.ts`) read by the app config, the manifest, the exported `index.html` head, the wristband profile page and the reminder fallback title | `src/lib/public/__tests__/app-identity-parity.test.ts` |
 | Bottom / floating / hero CTA props | `buildBottomCtaProps` / `buildFloatingCtaProps` used by every public shell, and the hero's target resolution | `cta-parity.test.tsx`, `cta-hero-parity.test.tsx` (`src/components/public/__tests__/`; jsdom renders, so full suite only) |
-| The PR drift-guard list | `Drift guards` step in `.github/workflows/ci.yml` and every `*parity*` test file, plus every test that reads the exported `server.js` | `scripts/__tests__/ci-drift-list.test.ts` (a new parity test, or a non-mirror server.js test with a reason in its exemption list) |
+| The PR drift-guard list | `Drift guards` step in `.github/workflows/ci.yml` and every `*parity*` test file, every test that reads the exported `server.js`, and this table (every test a row names is listed, every listed test has a row) | `scripts/__tests__/ci-drift-list.test.ts` (a new parity test, or a non-mirror server.js test with a reason in its exemption list) |
 | Shared modules shipped in exports | `EXPORT_SHARED_MODULES` in `eslint.config.js` and `EXPORT_MANIFEST.sharedRegistryFiles` | `server/worker/config/__tests__/export-shared-allowlist.test.ts` |
 | Page fields baked into the exported client bundle (`src/data/pageData.ts`) | the allowlist `PUBLIC_PAGE_FIELDS` / `NON_PUBLIC_PAGE_FIELDS` (`server/worker/services/public-page-fields.ts`), the Page schema (`src/schemas/page.ts`) and every page field the exported code reads. A new Page field must be classified; a field the site reads must be public | `server/worker/services/__tests__/public-page-fields.parity.test.ts` |
 | Blog post fields baked into the exported client bundle (`src/data/blogData.ts`) | the allowlist `PUBLIC_BLOG_FIELDS` / `NON_PUBLIC_BLOG_FIELDS` (`server/worker/services/public-blog-fields.ts`), `blogPostSchema` (`src/schemas/blog.ts`) and every `blog_posts` column in `supabase/migrations/`. A new column must be classified; a private one must not be read by exported code | `server/worker/services/__tests__/public-blog-fields.parity.test.ts` |
@@ -461,7 +470,8 @@ published app reports `outdated`, or `setup.sql` silently differs from what the 
    new table).
 4. Extend `supabase-app/tests/rls.sql` for the new rights, and add an `upgrade-from-<N-1>` fixture and
    test when the migration changes existing rows or behaviour; run `npm run test:db:security`.
-5. Update the table in `supabase-app/README.md`.
+5. Update the table in `supabase-app/README.md` (`scripts/__tests__/app-setup-sql.test.ts` fails when a
+   migration has no row).
 
 ## Dead code, dependencies and budgets
 
@@ -472,8 +482,10 @@ published app reports `outdated`, or `setup.sql` silently differs from what the 
   Exemptions in `knip.json`: the generated `server/worker/templates/server/**` modules (copied verbatim
   into exports), the vendored `src/components/ui/**` and the frozen `scripts/archive/**` are exempt from
   unused-file checks; every file under `scripts/**` is an entry, so an unused script is never flagged
-  (remove dead scripts by hand); `src/pages/Dev*.tsx` are entries. Unused exported types are reported
-  everywhere.
+  (remove dead scripts by hand); `src/pages/Dev*.tsx` are entries. Unused exports, types included,
+  are reported everywhere except in those entry files: knip treats an entry's exports as used, so a
+  dead export in `scripts/**` (e.g. `scripts/graphlib/`) is only found with
+  `npx knip --include-entry-exports` — delete what it reports there by hand.
 - Test files count as consumers in `npm run knip`, so test-only exports pass it. `npm run knip:prod`
   (`knip --production`, config `knip.prod.json`: the real runtime entries plus every `@/...` module the
   export scaffold imports) ignores tests and lists code only tests use. It runs on pushes in the `lint`

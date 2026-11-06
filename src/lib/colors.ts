@@ -86,18 +86,6 @@ export function sanitizeHex(input: string | undefined | null): string | null {
   return `#${h.toLowerCase()}`;
 }
 
-export function normalizeToHSL(value: string | undefined, fallback: string): string {
-  if (!value) return fallback;
-  if (isHexColor(value)) return hexToHSLValues(value);
-  return value;
-}
-
-export function toHSLValues(color: string | undefined): string | undefined {
-  if (!color) return undefined;
-  if (!color.startsWith("#")) return color;
-  return hexToHSLValues(color);
-}
-
 /**
  * Blend `color` toward transparent, expressed as a `color-mix()` call. Replaces
  * the old hex-alpha-suffix idiom (`${toCSS(color)}f0`), which only produces

@@ -138,7 +138,7 @@ router.post(
       // path the renderer ever requests them for): the page logo, the home page
       // hero logo and the Teams competition logo under the app scoreboard. Non-fatal — a missing/slow nl
       // variant degrades to the Cloudflare-transform fallback (handleImgVariantError).
-      // Only this page's own media, like /generate-image-variants (SEC-PUB-8). The worker
+      // Only this page's own media, like /generate-image-variants. The worker
       // refuses any other key anyway (authorizeMediaJob), so a cloned page whose logo still
       // points at the source page's media enqueues nothing for it, as before; that logo
       // keeps the source page's nl variant or the fallback.

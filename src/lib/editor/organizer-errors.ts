@@ -3,8 +3,8 @@
  * @description A festival-project (organizer API) error as one sentence in the EDITOR's
  * language. `OrganizerApiError` messages are English (they are written for the exported
  * `/manage` screens, which translate by `reason`/`kind` themselves), so putting
- * `error.message` inside a translated toast gave Spanish editors mixed-language text
- * (ARCH-SCHED-6). This picks an editor string from, in order: the client's stable
+ * `error.message` inside a translated toast gave Spanish editors mixed-language text.
+ * This picks an editor string from, in order: the client's stable
  * `reason`, then the error `kind` (network, sign-in, not an organizer, conflict, busy,
  * server). A client-side input check without a reason keeps its own message. Used by
  * "Publish scores" (`use-publish-scores.ts`) and the Notifications panel

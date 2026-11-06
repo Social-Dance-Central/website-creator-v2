@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/hooks/editor/use-keyboard-shortcuts.ts",
-  "purpose": "Registers global keydown shortcuts for the editor: Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z/Y redo, Escape exits fullscreen preview, and Ctrl/Cmd+S is swallowed (it only suppresses the browser's Save dialog; there is no explicit save).",
+  "purpose": "Registers global keydown shortcuts for the editor: Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z/Y redo, Escape exits fullscreen preview, and Ctrl/Cmd+S is swallowed (it only suppresses the browser's Save dialog; the doc syncs continuously).",
   "confidence": "verified",
   "reviewed_hash": "695d41d456d2",
   "symbols": {

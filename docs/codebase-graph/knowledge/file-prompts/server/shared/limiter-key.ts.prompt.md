@@ -58,7 +58,7 @@
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Widening the IPv6 prefix (e.g. /48) merges more visitors into one bucket; keying the full IPv6 address again lets one /64 rotate addresses for a fresh budget per request (SEC-PUB-4).
+- Widening the IPv6 prefix (e.g. /48) merges more visitors into one bucket; keying the full IPv6 address again lets one /64 rotate addresses for a fresh budget per request.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

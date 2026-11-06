@@ -104,7 +104,7 @@ Authorization is rechecked separately per page and at worker execution. Brief au
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 `npx vitest run server/web/middleware/__tests__/auth.test.ts`
-Tests mock `../../config/env.js` with a mutable `envMock` object and `@supabase/supabase-js` with `createClientMock`. The `makeSupabaseClient` / `makeQueryBuilder` helpers live in `server/test/supabase-mock.js`. All 401/403/500 branches plus the happy path are covered.
+Tests mock `../../config/env.js` with a mutable `envMock` object and `@supabase/supabase-js` with `createClientMock`. The `makeSupabaseClient` / `makeQueryBuilder` helpers live in `server/test/supabase-mock.ts`. All 401/403/500 branches plus the happy path are covered.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

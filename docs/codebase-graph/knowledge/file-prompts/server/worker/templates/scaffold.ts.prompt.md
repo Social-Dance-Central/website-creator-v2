@@ -160,7 +160,7 @@
 - This remains a decomposition target: many large template strings must stay in sync with their live source counterparts in `src/`. Structural changes to App, Blog, BlogPost, SectionPage, NotFound, or server behavior may require a corresponding template change here.
 - Dependency filtering (`EDITOR_ONLY_DEPENDENCIES`) is inlined from oldeditor; keeping it in sync with actual package.json additions is a manual responsibility. Worker-only native binaries (`sharp`, `ffmpeg-static`, `ffprobe-static`) must stay denied so customer exports do not download or retain them.
 - The prerender implementation is native `server/worker/templates/prerender.mjs`, loaded via import.meta.url and emitted unchanged as generated `prerender.mjs`. The root build copies this non-TypeScript asset beside compiled scaffold.js; the graph scanner excludes .mjs, so this prompt documents that boundary.
-- App mode (SEC-APP-3, Wave 8): appHead starts with LOGIN_LINK_STRIP_JS, a CSP-free inline script that moves a `#sdc-login=` fragment into window.__sdcLoginHash and replaceState()s it out of the URL before the PostHog/Meta/Google head snippets run; parameter + variable pinned by src/lib/public/__tests__/sign-in-link.parity.test.ts (vm sandbox run).
+- App mode (Wave 8): appHead starts with LOGIN_LINK_STRIP_JS, a CSP-free inline script that moves a `#sdc-login=` fragment into window.__sdcLoginHash and replaceState()s it out of the URL before the PostHog/Meta/Google head snippets run; parameter + variable pinned by src/lib/public/__tests__/sign-in-link.parity.test.ts (vm sandbox run).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

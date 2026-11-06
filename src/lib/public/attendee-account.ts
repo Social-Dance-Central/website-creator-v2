@@ -12,10 +12,10 @@
  * home screen keeps its storage apart from Safari, so a link from Mail signs Safari
  * in, not the installed app; the code works anywhere. The link lands on
  * `<Site URL>/#sdc-login=<token hash>` (the project's admin-set Site URL, i.e. the
- * published app; SEC-APP-8), which the exported page's head script takes out of the
- * address bar before any analytics runs (SEC-APP-3, `takeLoginLinkToken`,
+ * published app), which the exported page's head script takes out of the
+ * address bar before any analytics runs (`takeLoginLinkToken`,
  * `readLoginLinkToken`), and is NEVER verified on page
- * load (SEC-APP-1): a link someone else sent would otherwise sign this phone into their account (login
+ * load: a link someone else sent would otherwise sign this phone into their account (login
  * CSRF), and a mail scanner that runs the page would spend the one-time token (and
  * the code with it). The account sheet asks first, and `verifyLink` only runs on
  * that tap. `requestCode` leaves a pending-request marker (`{email, at}`, valid
@@ -25,7 +25,7 @@
  * a link that signs in another address than the one asked for. A device signed in
  * to one account never switches silently: the sheet asks, the link is verified first,
  * and only a sign-in that is adopted signs the old account out (clearing the device);
- * a refused link leaves it signed in (SEC-APP-5).
+ * a refused link leaves it signed in.
  *
  * A sign-in hands the account's session to the page's ONE attendee client
  * (`replaceSession`), so every existing call — push registration, bookmark sync —
@@ -36,15 +36,15 @@
  * reminders it already showed (shared phones, owner decision), and moves the
  * device's push subscription off the account AT ONCE: it is registered to the new
  * anonymous attendee, or — when that is not possible (no anonymous sign-in on the
- * venue wifi) — deleted with the account's token, never left on the account
- * (SEC-APP-6). The device keeps its browser subscription, so it keeps receiving
+ * venue wifi) — deleted with the account's token, never left on the account.
+ * The device keeps its browser subscription, so it keeps receiving
  * announcements once registered again. The account is remembered per festival
  * project (`sdc-attendee-account:<host>`) and only counts while the attendee
  * client's session is still that user: a refresh GoTrue refuses (account deleted,
  * signed out everywhere) turns it back into an anonymous device; another tab's
  * sign-in or sign-out is followed through the attendee client's cross-tab session.
  *
- * An ORGANIZER's address is never signed in here (SEC-APP-1): an emailed-code session
+ * An ORGANIZER's address is never signed in here: an emailed-code session
  * of a listed organizer is a full organizer session (`is_app_organizer()`), and this
  * client keeps its session in localStorage on the app origin, where any editor's
  * Script or Shortcode block could read it — `/manage` keeps organizer tokens in
@@ -99,7 +99,7 @@ export const LOGIN_LINK_PARAM = "sdc-login";
 
 /**
  * The window variable the exported app's head script hands a sign-in link's fragment over in, after
- * taking it out of the address bar before any analytics runs (SEC-APP-3, scaffold.ts
+ * taking it out of the address bar before any analytics runs (scaffold.ts
  * `LOGIN_LINK_STRIP_JS`). Read once, by `takeLoginLinkToken`.
  */
 export const LOGIN_LINK_HANDOFF = "__sdcLoginHash";
@@ -109,7 +109,7 @@ export const PENDING_SIGN_IN_MAX_AGE_MS = 60 * 60 * 1000;
 
 const TOKEN_HASH_RE = /^[A-Za-z0-9_-]{16,200}$/;
 
-/** The first wait before a stored account's organizer check that could not be made is asked again (SEC-APP-1). */
+/** The first wait before a stored account's organizer check that could not be made is asked again. */
 export const ORGANIZER_RECHECK_RETRY_MS = 60_000;
 /** The longest wait between those retries (the wait doubles from {@link ORGANIZER_RECHECK_RETRY_MS}). */
 export const ORGANIZER_RECHECK_RETRY_MAX_MS = 30 * 60_000;
@@ -121,9 +121,9 @@ export type AccountErrorReason =
   | "link_expired"
   | "link_other_account"
   | "organizer_email"
-  /** The account signed in here became an organizer's address: this device was signed out (SEC-APP-1). */
+  /** The account signed in here became an organizer's address: this device was signed out. */
   | "organizer_signed_out"
-  /** The code or link was accepted (and so used up) but the organizer check could not be made (SEC-APP-2). */
+  /** The code or link was accepted (and so used up) but the organizer check could not be made. */
   | "check_failed"
   | "rate_limited"
   | "network"
@@ -167,8 +167,8 @@ export function readLoginLinkToken(hash: string): string | null {
 /**
  * The sign-in link token this page was opened with, ONCE (the next call returns null). The exported
  * head script already moved the fragment out of the address bar into `window[LOGIN_LINK_HANDOFF]`;
- * without it (the dev harness, a page built before SEC-APP-3) the fragment is read here and removed
- * from the address bar and history at once. The token is a one-time secret: never verified here.
+ * without it (the dev harness, a page built before the head script took the link) the fragment
+ * is read here and removed from the address bar and history at once. The token is a one-time secret: never verified here.
  */
 export function takeLoginLinkToken(win: Pick<Window, "location" | "history">): string | null {
   const slot = win as unknown as Record<string, unknown>;
@@ -222,7 +222,7 @@ async function browserPushSubscription(): Promise<PushSubscriptionInput | null> 
 interface Deps extends BackendDeps {
   /**
    * Sent as `redirect_to` with the code request (default: this app's home). The template's link no longer
-   * uses it (it is built from the project's Site URL, SEC-APP-8); kept so a project still on the old
+   * uses it (it is built from the project's Site URL); kept so a project still on the old
    * `{{ .RedirectTo }}` template keeps linking to this app until the admin re-pastes it.
    */
   redirectTo?: string;
@@ -338,7 +338,7 @@ export function createAccountApi(backend: AppBackendPublic, attendee: AttendeeAp
     call(LOGOUT_PATH, { method: "POST", headers: { Authorization: "Bearer " + accessToken } }).then(() => undefined, () => undefined);
 
   /**
-   * Whether `accessToken` is an ORGANIZER session of the project (SEC-APP-1): true, false, or the
+   * Whether `accessToken` is an ORGANIZER session of the project: true, false, or the
    * reason the project could not tell (no connection, an error answer) — the caller fails closed.
    */
   const organizerSession = async (accessToken: string): Promise<boolean | "network" | "failed"> => {
@@ -372,16 +372,16 @@ export function createAccountApi(backend: AppBackendPublic, attendee: AttendeeAp
       await revoke(signIn.session.accessToken);
       throw new AccountApiError("link_other_account", 200, "This link signs in another email address.");
     }
-    // Never keep an organizer session in page storage (SEC-APP-1). Not adopted: the device keeps its
+    // Never keep an organizer session in page storage. Not adopted: the device keeps its
     // previous identity. When the check itself fails the sign-in is refused too (fail closed), and the
-    // code or link is spent by now, so the attendee is told to ask for a new one (SEC-APP-2).
+    // code or link is spent by now, so the attendee is told to ask for a new one.
     const organizer = await organizerSession(signIn.session.accessToken);
     if (organizer !== false) {
       await revoke(signIn.session.accessToken);
       if (organizer === true) throw new AccountApiError("organizer_email", 200, "This address is an organizer address: use another email for the app.");
       throw new AccountApiError("check_failed", 0, "The sign-in could not be finished. Send yourself a new code.");
     }
-    // A switch (SEC-APP-5): only now, with a sign-in that will be adopted, is the current account signed
+    // A switch: only now, with a sign-in that will be adopted, is the current account signed
     // out (its bookmarks and shown reminders go, as with every sign-out). A refused link left it alone.
     const before = current();
     if (before && before.userId === signIn.next.userId) {
@@ -408,7 +408,7 @@ export function createAccountApi(backend: AppBackendPublic, attendee: AttendeeAp
   };
 
   /**
-   * Move this device's push subscription off the signed-out account (SEC-APP-6): register it to the
+   * Move this device's push subscription off the signed-out account: register it to the
    * new anonymous attendee, or delete it with the account's token. Returns the token for the logout.
    */
   const releasePush = async (accountSession: AttendeeSession): Promise<string> => {
@@ -444,7 +444,7 @@ export function createAccountApi(backend: AppBackendPublic, attendee: AttendeeAp
     await revoke(token);
   };
 
-  // SEC-APP-1: an address may become an organizer's AFTER it signed in here (an admin adds it to
+  // An address may become an organizer's AFTER it signed in here (an admin adds it to
   // `app_organizers`). Its session then is an organizer session in page storage, so the stored account
   // is asked again on every page load and after every token refresh this tab makes. An organizer
   // answer signs the device out as `signOut` does (it goes on as a new anonymous attendee) and leaves
@@ -535,7 +535,7 @@ export function createAccountApi(backend: AppBackendPublic, attendee: AttendeeAp
       const query = redirectTo ? "?redirect_to=" + encodeURIComponent(redirectTo) : "";
       const { status, body } = await call("/auth/v1/otp" + query, { method: "POST", body: JSON.stringify({ email: address, create_user: true }) });
       if (status < 200 || status >= 300) throw errorFrom(status, body, "failed");
-      // This device asked: the link may be accepted for this address (SEC-APP-1).
+      // This device asked: the link may be accepted for this address.
       writeStorageString(pendingKey, JSON.stringify({ email: address, at: now() } satisfies PendingSignIn), storage);
     },
 
@@ -552,7 +552,7 @@ export function createAccountApi(backend: AppBackendPublic, attendee: AttendeeAp
      * (never on page load). With `expectedEmail` (the pending request's address) a link that signs in
      * another address is refused and its session ended. Refused while an account is signed in, unless
      * `switchAccount` (the attendee confirmed the switch): then the link is verified FIRST, and only a
-     * sign-in that is adopted signs the current account out (SEC-APP-5); an expired, other-address,
+     * sign-in that is adopted signs the current account out; an expired, other-address,
      * organizer or unchecked link leaves the device signed in, with its bookmarks.
      */
     async verifyLink(tokenHash: string, options: { expectedEmail?: string | null; switchAccount?: boolean } = {}): Promise<AttendeeAccount> {
@@ -600,8 +600,8 @@ export function createAccountApi(backend: AppBackendPublic, attendee: AttendeeAp
     },
 
     /**
-     * Whether this device was signed out because its account's address became an organizer's
-     * (SEC-APP-1), once: the next call answers false. The sheet shows `organizer_signed_out`.
+     * Whether this device was signed out because its account's address became an organizer's,
+     * once: the next call answers false. The sheet shows `organizer_signed_out`.
      */
     takeOrganizerNotice(): boolean {
       const shown = organizerNotice;

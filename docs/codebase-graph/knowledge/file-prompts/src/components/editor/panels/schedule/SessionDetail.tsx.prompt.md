@@ -77,7 +77,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - No save step: each field change patches the session in the section content.
 - Room select offers ALL_ROOMS plus rooms; an unknown room shows as all rooms.
-- Start/End inputs show `timeInputValue(stored)` (`24:30` → `00:30`, `9:00` → `09:00`) instead of the blank a time input renders for those spellings; the stored value changes only when edited (ARCH-SCHED-3).
+- Start/End inputs show `timeInputValue(stored)` (`24:30` → `00:30`, `9:00` → `09:00`) instead of the blank a time input renders for those spellings; the stored value changes only when edited.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

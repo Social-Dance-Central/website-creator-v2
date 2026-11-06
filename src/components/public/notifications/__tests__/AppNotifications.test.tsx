@@ -626,7 +626,7 @@ describe("NotificationPopup", () => {
     expect(screen.getByRole("dialog")).toHaveTextContent("Later");
   });
 
-  describe("a tapped notification while the app is open (SEC-APP-4)", () => {
+  describe("a tapped notification while the app is open", () => {
     const tap = (data: Record<string, unknown>) => {
       act(() => { listeners.message?.forEach((fn) => { fn({ data: { type: "NOTIFICATION_CLICK", ...data } } as MessageEvent); }); });
     };

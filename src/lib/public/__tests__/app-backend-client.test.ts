@@ -33,7 +33,7 @@ function memoryStorage(initial: Record<string, string> = {}): StorageLike & { da
   };
 }
 
-describe("classifyRefreshAnswer (SEC-APP-6)", () => {
+describe("classifyRefreshAnswer", () => {
   it("treats only a 400/401 invalid-grant style answer as a revoked session", () => {
     expect(classifyRefreshAnswer(200, { access_token: "a" })).toBe("ok");
     expect(classifyRefreshAnswer(400, { error: "invalid_grant", error_description: "Invalid Refresh Token: Already Used" })).toBe("revoked");

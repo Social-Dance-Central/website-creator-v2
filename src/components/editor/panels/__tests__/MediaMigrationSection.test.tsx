@@ -195,7 +195,7 @@ describe("MediaMigrationSection", () => {
     });
   });
 
-  describe("fetch deadlines (TEST-REGR-7)", () => {
+  describe("fetch deadlines", () => {
     const timeoutError = () => new DOMException("The operation was aborted due to timeout", "TimeoutError");
     const externalPage = () =>
       makePage({

@@ -4,7 +4,7 @@
  * (server/worker/export-package/Dockerfile, read by scaffold.ts as `EXPORT_DOCKERFILE`) build on
  * the same Node base image. Dependabot's `docker` entry (.github/dependabot.yml) lists both
  * directories in one group, so one bump PR edits both; this test is the backstop for a hand
- * edit of only one of them (DEAD-HYG-19, SEC-PUB-4). Pure file reader.
+ * edit of only one of them. Pure file reader.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -26,7 +26,7 @@ describe("Docker base image parity", () => {
     expect(editor[0]).toMatch(/^node:\d+\.\d+\.\d+-/);
   });
 
-  it("ships the export Dockerfile from a real file that Dependabot bumps with the editor's (SEC-PUB-4)", () => {
+  it("ships the export Dockerfile from a real file that Dependabot bumps with the editor's", () => {
     const file = readFileSync(join(process.cwd(), "server/worker/export-package/Dockerfile"), "utf8");
     expect(EXPORT_DOCKERFILE).toBe(file);
     const dependabot = readFileSync(join(process.cwd(), ".github/dependabot.yml"), "utf8");

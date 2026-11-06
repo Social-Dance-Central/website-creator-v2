@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/__tests__/stale-chunk-guard.parity.test.ts",
-  "purpose": "Parity: the editor's reloadForFreshChunks and the exported STALE_CHUNK_RECOVERY share one sessionStorage key and 10 s cooldown and never reload when storage is unreadable (DEAD-HYG-4).",
+  "purpose": "Parity: the editor's reloadForFreshChunks and the exported STALE_CHUNK_RECOVERY share one sessionStorage key and 10 s cooldown and never reload when storage is unreadable.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

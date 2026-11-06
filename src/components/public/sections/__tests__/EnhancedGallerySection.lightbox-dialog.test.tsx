@@ -1,5 +1,5 @@
 /**
- * APP-CONSIST-5: the gallery lightbox is a modal dialog on the shared primitives like every
+ * The gallery lightbox is a modal dialog on the shared primitives like every
  * other public overlay: Base UI Dialog (role dialog, focus moved in and trapped, the page
  * behind inert), on the `APP_Z.dialog` layer (not a literal z-[9999]), portalled into the
  * page's themed root so the site theme applies, and focus returns to where it was on close.

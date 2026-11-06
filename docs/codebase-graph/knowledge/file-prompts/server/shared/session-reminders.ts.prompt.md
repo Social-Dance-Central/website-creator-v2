@@ -117,10 +117,10 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 <!-- SEMANTIC:BEGIN invariants -->
 - `zonedTimeToInstant` resolves DST like Temporal "compatible": a wall time in the spring-forward gap uses the pre-transition offset (02:30 → 03:30); a wall time in the fall-back overlap takes the EARLIER instant. Candidates are the offsets 12 h either side of the wall time.
 - `BOOKMARK_KEY_RE` must stay byte-identical to the 0007 CHECK and to `REMINDER_KEY_RE` in templates/server/reminders.mjs (session-reminders.test.ts parity test).
-- `festivalMinutes` is THE schedule time reading: `sortMinutes` in src/lib/public/schedule.ts returns it and `sessionStartInstant` converts it (≥ 1440 → next calendar day, clock = minutes mod 1440), so the grid order and the reminder instants agree, `24:30`-style times included (ARCH-SCHED-12). `zonedTimeToInstant` itself stays strict (hour 0-23; the Countdown section uses it).
+- `festivalMinutes` is THE schedule time reading: `sortMinutes` in src/lib/public/schedule.ts returns it and `sessionStartInstant` converts it (≥ 1440 → next calendar day, clock = minutes mod 1440), so the grid order and the reminder instants agree, `24:30`-style times included. `zonedTimeToInstant` itself stays strict (hour 0-23; the Countdown section uses it).
 - `remindersReady` takes the plugin states structurally (no import of app-plugins) so the client and the export share one gate.
 - No imports, no Node globals: the file is copied into every exported site.
-- Ids are read per LIST (`scheduleItemIds(items, prefix)`), never per item: a positional id another item of the same list already uses (a stored `session-1` before an id-less item at index 1) takes the first free `-2`, `-3`… suffix, so no two items ever share an id; stored ids are only trimmed. The app (`toSchedule`, `toSessionListItems`), the reminder plan, `positionalSectionItemIds` (collab backfill + editor imports) and the editor's `readScheduleContent` all call it (ARCH-SCHED-4).
+- Ids are read per LIST (`scheduleItemIds(items, prefix)`), never per item: a positional id another item of the same list already uses (a stored `session-1` before an id-less item at index 1) takes the first free `-2`, `-3`… suffix, so no two items ever share an id; stored ids are only trimmed. The app (`toSchedule`, `toSessionListItems`), the reminder plan, `positionalSectionItemIds` (collab backfill + editor imports) and the editor's `readScheduleContent` all call it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

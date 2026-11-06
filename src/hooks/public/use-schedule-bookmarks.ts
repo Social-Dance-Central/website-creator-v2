@@ -11,7 +11,7 @@
  * and when ANOTHER tab changes it (`storage` event). A toggle reads storage first and
  * changes only that one id (read-modify-write), so a stale in-memory set never
  * overwrites another tab's toggle, a merge result or a sign-out clear — which an
- * account's merge would otherwise take as removals on every device (ARCH-SCHED-2).
+ * account's merge would otherwise take as removals on every device.
  * Export-safe.
  */
 import { useCallback, useEffect, useRef, useState } from "react";

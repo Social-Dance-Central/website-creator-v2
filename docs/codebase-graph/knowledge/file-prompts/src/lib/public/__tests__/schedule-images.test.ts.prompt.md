@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/public/__tests__/schedule-images.test.ts",
-  "purpose": "Tests the per-slot CDN variant URL selection and recovery handlers of schedule-images.ts, and that non-CDN URLs stay untouched (ARCH-SCHED-5).",
+  "purpose": "Tests the per-slot CDN variant URL selection and recovery handlers of schedule-images.ts, and that non-CDN URLs stay untouched.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

@@ -47,7 +47,7 @@ describe("server/collab/config/env.ts", () => {
     expect(env.COLLAB_PORT).toBe(1234);
   });
 
-  it("reads an optional Cloudflare origin secret of 32+ characters (SEC-PUB-2)", async () => {
+  it("reads an optional Cloudflare origin secret of 32+ characters", async () => {
     setValidEnvironment();
     vi.stubEnv("CLOUDFLARE_ORIGIN_SECRET", "");
     expect((await import("../env.js")).env.CLOUDFLARE_ORIGIN_SECRET).toBeUndefined();

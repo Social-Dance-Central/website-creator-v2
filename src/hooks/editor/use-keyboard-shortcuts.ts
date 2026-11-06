@@ -48,7 +48,7 @@ export function useKeyboardShortcuts(store: EditorStoreApi): void {
       }
 
       if (e.key === "s") {
-        // Explicit save is retired (the doc syncs continuously): swallow the
+        // Nothing to save (the doc syncs continuously): swallow the
         // browser's "Save page as…" dialog and do nothing else.
         e.preventDefault();
         return;

@@ -1,5 +1,5 @@
 /**
- * The compact app footer's own chrome contracts (round-6 APP-CONSIST-2/6/7):
+ * The compact app footer's own chrome contracts:
  * - a footer that first renders nothing (no branding, no socials) and appears once a plugin
  *   button registers in its slot still publishes `--app-footer-offset`;
  * - the folded Contact button says whether its sheet is open (`aria-expanded`), like the bell;
@@ -47,7 +47,7 @@ const offset = () => document.documentElement.style.getPropertyValue(APP_FOOTER_
 
 afterEach(() => { document.documentElement.style.removeProperty(APP_FOOTER_OFFSET_VAR); });
 
-describe("AppFooter offset when the footer appears after mount (APP-CONSIST-2)", () => {
+describe("AppFooter offset when the footer appears after mount", () => {
   it("publishes --app-footer-offset once a plugin button makes an otherwise empty footer render", async () => {
     const page = { id: "p", app_mode: true, show_footer_branding: false, social_links: [] } as unknown as Page;
     const { container } = render(
@@ -74,7 +74,7 @@ describe("AppFooter offset when the footer appears after mount (APP-CONSIST-2)",
   });
 });
 
-describe("AppFooter folded links button (APP-CONSIST-6)", () => {
+describe("AppFooter folded links button", () => {
   it("says whether its sheet is open", async () => {
     const page = { id: "p", app_mode: true, social_links: LINKS, ...BACKEND, app_notifications: true, app_accounts: true } as unknown as Page;
     render(<AppFooter page={page} />);
@@ -86,7 +86,7 @@ describe("AppFooter folded links button (APP-CONSIST-6)", () => {
   });
 });
 
-describe("footer slot plugins (APP-CONSIST-7)", () => {
+describe("footer slot plugins", () => {
   const combos = [
     { app_notifications: false, app_accounts: false },
     { app_notifications: true, app_accounts: false },

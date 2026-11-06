@@ -80,7 +80,7 @@ No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No dedicated test file. Covered implicitly by callers' integration tests.
-- To add unit tests: `src/hooks/public/__tests__/use-style-settings.test.ts` — run with `npx vitest run src/hooks/public/__tests__/use-style-settings.test.ts`.
+- No dedicated unit test yet; add one under `src/hooks/public/__tests__/` and run it with `npx vitest run <that file>`.
 - Key cases to cover: each field default when page prop is absent/null/undefined, cascade for floatingCtaAnimationType/bottomCtaAnimationType.
 <!-- SEMANTIC:END testing-notes -->
 </testing>

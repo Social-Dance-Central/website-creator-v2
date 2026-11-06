@@ -82,7 +82,7 @@ describe("AccountSheet", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("New code sent.");
   });
 
-  it("says, in the app's language, that an organizer's address cannot sign in here (SEC-APP-1)", async () => {
+  it("says, in the app's language, that an organizer's address cannot sign in here", async () => {
     const user = userEvent.setup();
     const api = fakeApi();
     api.verifyCode.mockRejectedValueOnce(new AccountApiError("organizer_email", 200, "x"));
@@ -94,7 +94,7 @@ describe("AccountSheet", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Esta dirección es de un organizador: usa otro correo para la app.");
   });
 
-  it("a spent code whose sign-in could not be checked asks for a new code, focused (SEC-APP-2)", async () => {
+  it("a spent code whose sign-in could not be checked asks for a new code, focused", async () => {
     const user = userEvent.setup();
     const api = fakeApi();
     api.verifyCode.mockRejectedValueOnce(new AccountApiError("check_failed", 0, "x"));
@@ -119,7 +119,7 @@ describe("AccountSheet", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Schick dir einen neuen Code.");
   });
 
-  it("opens with the reason the device was signed out (an organizer's address, SEC-APP-1)", () => {
+  it("opens with the reason the device was signed out (an organizer's address)", () => {
     render(<PublicLanguageProvider value="es"><AccountSheet api={fakeApi()} account={null} initialError="organizer_signed_out" onClose={vi.fn()} /></PublicLanguageProvider>);
     expect(screen.getByRole("alert")).toHaveTextContent("Este correo ahora es de un organizador");
     expect(screen.getByLabelText("Correo electrónico")).toBeInTheDocument();
@@ -137,7 +137,7 @@ describe("AccountSheet", () => {
     expect(await screen.findByRole("dialog", { name: "Sign in" })).toBeInTheDocument();
   });
 
-  describe("a sign-in link (SEC-APP-1)", () => {
+  describe("a sign-in link", () => {
     const TOKEN = "a1b2c3d4e5f6a7b8c9d0";
 
     it("never verifies on open: it asks, and verifies once on the tap", async () => {
@@ -167,7 +167,7 @@ describe("AccountSheet", () => {
       expect(api.verifyLink).not.toHaveBeenCalled();
     });
 
-    it("never switches accounts silently: on the tap it asks the client for a switch, which verifies the link first (SEC-APP-5)", async () => {
+    it("never switches accounts silently: on the tap it asks the client for a switch, which verifies the link first", async () => {
       const user = userEvent.setup();
       const api = fakeApi({ ...DANCER, email: "other@fest.test", userId: "acc-0", displayName: "Bo" });
       api.pendingSignIn.mockReturnValue({ email: "dancer@fest.test", at: Date.now() });
@@ -180,7 +180,7 @@ describe("AccountSheet", () => {
       expect(api.signOut).not.toHaveBeenCalled();
     });
 
-    it("a refused switch leaves the account signed in here and says why (SEC-APP-5)", async () => {
+    it("a refused switch leaves the account signed in here and says why", async () => {
       const user = userEvent.setup();
       const api = fakeApi({ ...DANCER, email: "other@fest.test", userId: "acc-0", displayName: "Bo" });
       api.verifyLink.mockRejectedValueOnce(new AccountApiError("link_expired", 403, "x"));
@@ -258,7 +258,7 @@ describe("AppAccount", () => {
     vi.unstubAllGlobals();
   });
 
-  it("opens on the link the exported head script already took out of the address bar, and verifies it only on a tap (SEC-APP-3)", async () => {
+  it("opens on the link the exported head script already took out of the address bar, and verifies it only on a tap", async () => {
     const user = userEvent.setup();
     const fetchFn = vi.fn<(input: string, init?: RequestInit) => Promise<Response>>(async () => new Response(JSON.stringify({ error_code: "otp_expired" }), { status: 403 }));
     vi.stubGlobal("fetch", fetchFn);
@@ -284,7 +284,7 @@ describe("AppAccount", () => {
     expect(screen.queryByRole("button", { name: "Sign in" })).not.toBeInTheDocument();
   });
 
-  it("signs a stored account out on load once its address is an organizer's, and opens the sheet to say so (SEC-APP-1)", async () => {
+  it("signs a stored account out on load once its address is an organizer's, and opens the sheet to say so", async () => {
     // Its own project: the page-wide shared clients are per project.
     const orgBackend = { url: "https://organizerbecomesxyz.supabase.co", anonKey: "k" };
     const payload = (claims: Record<string, unknown>) => btoa(JSON.stringify(claims)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");

@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/editor/__tests__/EditorStatusBar.test.tsx",
-  "purpose": "Verify EditorStatusBar renders all save-status text variants, dot colors, and keyboard shortcut labels.",
+  "purpose": "Verify EditorStatusBar renders every collab sync-strip text variant, that it is not a second live region, never shows a dirty count, and the keyboard shortcut labels.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

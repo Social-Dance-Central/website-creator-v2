@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/worker/services/__tests__/public-blog-fields.parity.test.ts",
-  "purpose": "Parity: every blog schema field and blog_posts column is classified in PUBLIC_BLOG_FIELDS / NON_PUBLIC_BLOG_FIELDS, exported code never reads a private one, and blogData.ts ships exactly the public fields (SEC-PUB-3).",
+  "purpose": "Parity: every blog schema field and blog_posts column is classified in PUBLIC_BLOG_FIELDS / NON_PUBLIC_BLOG_FIELDS, exported code never reads a private one, and blogData.ts ships exactly the public fields.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

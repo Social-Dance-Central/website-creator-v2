@@ -1,6 +1,6 @@
 /**
  * @file schedule-import-ids.test.ts
- * @description ARCH-SCHED-1 / ARCH-SCHED-10: schedule content imported into a LIVE editor
+ * @description Schedule content imported into a LIVE editor
  * doc (Sections → Import, full-page import) is never re-hydrated, so it must enter the
  * doc with the ids the published app reads. Otherwise a later delete or reorder shifts
  * every positional id after it and visitors' bookmarks, reminder keys and session →
@@ -90,7 +90,7 @@ function importSections(store: Store, json: string): void {
   });
 }
 
-describe("schedule ids on import into a live doc (ARCH-SCHED-1)", () => {
+describe("schedule ids on import into a live doc", () => {
   it("Sections → Import stores the app's ids, so deleting a session moves no other id", () => {
     const store = createYjsEditorStore();
     store.getState().setPage(livePage());

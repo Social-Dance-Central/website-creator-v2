@@ -37,7 +37,7 @@ describe("SessionListEditor", () => {
     });
   });
 
-  it("lists sessions in the app's display order (by start time), not as authored (ARCH-SCHED-10)", async () => {
+  it("lists sessions in the app's display order (by start time), not as authored", async () => {
     const user = userEvent.setup();
     const unsorted = toSchedule({
       days: [{ id: "sat", label: "Saturday" }],

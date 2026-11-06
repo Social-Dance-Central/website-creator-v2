@@ -122,7 +122,7 @@ Successful uploads must not be repeated during failed-file retry. A 200-item API
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Run: `npx vitest run src/lib/__tests__/media-upload.test.ts`
-- Also covers indirect usage: `npx vitest run src/components/editor/section-editors/__tests__/GalleryEditor.test.tsx`
+- Also covers indirect usage: `npx vitest run src/components/editor/section-editors/__tests__/EnhancedGalleryEditor.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

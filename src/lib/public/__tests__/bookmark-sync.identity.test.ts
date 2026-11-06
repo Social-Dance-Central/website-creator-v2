@@ -4,7 +4,7 @@ import { attendeeSessionKey, createAttendeeApi, SessionChangedError } from "../a
 import { BOOKMARK_BASELINE_PREFIX, mergeBookmarks, reconcileBookmarks } from "../bookmark-sync";
 
 /**
- * The bookmark sync pinned to the identity it started with (ARCH-SCHED-1, ARCH-SCHED-3 / SEC-APP-5),
+ * The bookmark sync pinned to the identity it started with,
  * driven through the REAL attendee and account clients over a scripted festival project that keeps
  * each user's rows apart (by the bearer token), as row-level security does.
  */
@@ -63,7 +63,7 @@ function project(rows: Record<string, string[]>) {
   return { fn, tables, hooks, rowsOf: (user: string) => [...(tables.get(user) ?? [])].sort() };
 }
 
-describe("account merge pinned to its user (ARCH-SCHED-1)", () => {
+describe("account merge pinned to its user", () => {
   it("a sign-out mid-merge adds nothing to the new anonymous user, keeps the cleared phone clear and loses nothing on the next sign-in", async () => {
     // The audit's scripted interleaving: device [mine, fresh], baseline [gone, mine], account [gone, mine, theirs].
     const storage = deviceStorage({
@@ -84,7 +84,7 @@ describe("account merge pinned to its user (ARCH-SCHED-1)", () => {
     const pinned = attendee.pin();
     expect(pinned?.userId).toBe("acc-1");
     if (!pinned) return;
-    // The pinned DELETE re-checks the identity once answered and stops the merge (ARCH-SCHED-1, round 5).
+    // The pinned DELETE re-checks the identity once answered and stops the merge (round 5).
     await expect(mergeBookmarks(pinned, storage, "acc-1")).rejects.toBeInstanceOf(SessionChangedError);
     await during.task;
 
@@ -126,7 +126,7 @@ describe("account merge pinned to its user (ARCH-SCHED-1)", () => {
   });
 });
 
-describe("anonymous mirror pinned to its user (ARCH-SCHED-3 / SEC-APP-5)", () => {
+describe("anonymous mirror pinned to its user", () => {
   it("an account signing in mid-mirror never has its other devices' bookmarks deleted", async () => {
     const storage = deviceStorage({
       [attendeeSessionKey(backend)]: JSON.stringify({ accessToken: ANON, refreshToken: "ar", expiresAt: NOW / 1000 + 3600, userId: "anon-1" }),
@@ -138,7 +138,7 @@ describe("anonymous mirror pinned to its user (ARCH-SCHED-3 / SEC-APP-5)", () =>
     const during: { task?: Promise<unknown> } = {};
     project_.hooks.beforeAnswer = (method, path) => {
       if (method !== "GET" || !path.startsWith("/rest/v1/bookmarks") || during.task) return;
-      // The sign-in (verify, then the organizer check, SEC-APP-1) completes before this GET answers.
+      // The sign-in (verify, then the organizer check) completes before this GET answers.
       during.task = account.verifyCode("dancer@fest.test", "123456");
       return during.task;
     };

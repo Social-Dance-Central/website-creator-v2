@@ -380,7 +380,7 @@ async function iconBackground(color: string): Promise<string> {
 /**
  * Largest owner image the icon builder decodes (40 MP, e.g. 8000 × 5000). sharp's default
  * (~268 MP) lets a few-MB decompression-bomb PNG cost GB-scale decodes in a worker that
- * already runs close to its memory limit (SEC-PUB-7). A larger image is refused before
+ * already runs close to its memory limit. A larger image is refused before
  * any pixel is decoded, and the export ships without home-screen icons (with a warning).
  */
 export const PWA_ICON_MAX_INPUT_PIXELS = 40_000_000;
@@ -393,7 +393,7 @@ const PWA_ICON_MASTER_MAX_LONG_SIDE = 4096;
 /**
  * The working copy's size for a `width` × `height` image: the SHORT side brought down to
  * {@link PWA_ICON_MASTER_SIZE} (never enlarged), so the square icons, which are cut from the
- * centre (`cover`), are never upscaled from a wide logo (SEC-PUB-6: with `fit: "inside"` a
+ * centre (`cover`), are never upscaled from a wide logo (with `fit: "inside"` a
  * 4000 × 1000 logo became 1024 × 256 and its 512 px icon a 2× upscale). The long side is
  * capped at {@link PWA_ICON_MASTER_MAX_LONG_SIDE} so an extreme banner stays a small copy.
  * @internal exported for pwa-icon-decode.test.ts.

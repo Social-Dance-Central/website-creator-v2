@@ -27,7 +27,7 @@
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Link step (SEC-APP-1): never verifies on open; `pendingLink = api.pendingSignIn()` decides the text (confirm "as <email>", or the not-requested warning), the tap runs signOut first when an account is signed in, then verifyLink(token, { expectedEmail }). A link for the account already signed in opens the account step without spending it.
+Link step: never verifies on open; `pendingLink = api.pendingSignIn()` decides the text (confirm "as <email>", or the not-requested warning), the tap runs signOut first when an account is signed in, then verifyLink(token, { expectedEmail }). A link for the account already signed in opens the account step without spending it.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

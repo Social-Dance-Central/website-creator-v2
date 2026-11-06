@@ -4,13 +4,13 @@
  * app screen (never in the editor preview): the account button on the app home
  * and the account sheet. A page opened by a sign-in link (`#sdc-login=<token>`,
  * see attendee-account.ts) opens the sheet at once, which asks before it verifies
- * anything (SEC-APP-1); the exported head script has already taken the token out of the
- * address bar, before any analytics ran (SEC-APP-3, `takeLoginLinkToken`). It shares the page's ONE attendee client
+ * anything; the exported head script has already taken the token out of the
+ * address bar, before any analytics ran (`takeLoginLinkToken`). It shares the page's ONE attendee client
  * with the Notifications plugin (sharedAttendeeApi / sharedAccountApi), so a
  * sign-in reaches the push registration at once. When the Notifications plugin is
  * not on (`syncBookmarks`), it runs the account's bookmark sync itself (otherwise
  * AppNotifications does: one sync per page). When the client signed the device out
- * because the account's address became an organizer's (SEC-APP-1), it opens the
+ * because the account's address became an organizer's, it opens the
  * sheet with that notice. Export-safe.
  */
 import { useCallback, useEffect, useState } from "react";
@@ -41,7 +41,7 @@ export function AppAccount({ backend, home, syncBookmarks, besideBell = false }:
   const [notice, setNotice] = useState<AccountErrorReason | null>(null);
   useBookmarkSync({ api: attendee, active: syncBookmarks && account !== null, account: account?.userId ?? null });
 
-  // The account's address became an organizer's, so the client signed this device out (SEC-APP-1):
+  // The account's address became an organizer's, so the client signed this device out:
   // open the sheet and say why (now, or when it happened before this mounted).
   useEffect(() => {
     const check = () => {

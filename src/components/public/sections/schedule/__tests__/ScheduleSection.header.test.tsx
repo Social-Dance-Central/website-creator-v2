@@ -62,7 +62,7 @@ describe("ScheduleSection with the app header controls", () => {
     expect(screen.getByRole("main")).toContainElement(share);
     await user.click(filter);
     expect(filter).toHaveAttribute("aria-pressed", "true");
-    // One fixed label: the state is announced once, by aria-pressed (ARCH-SCHED-9b).
+    // One fixed label: the state is announced once, by aria-pressed.
     expect(filter).toHaveAccessibleName("Show my schedule only (1 bookmarked)");
     expect(screen.getByText("My Saturday")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Hear it/ })).not.toBeInTheDocument();

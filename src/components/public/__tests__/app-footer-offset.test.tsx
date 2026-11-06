@@ -104,7 +104,7 @@ describe("useAppFooterOffset", () => {
     expect(offset()).toBe("0px");
   });
 
-  it("re-measures on scroll, once per frame, and leaves an unchanged value alone (TEST-REGR-7)", () => {
+  it("re-measures on scroll, once per frame, and leaves an unchanged value alone", () => {
     vi.stubGlobal("innerHeight", 844);
     const frames = manualFrames();
     let rect: Rect = { top: 1200, bottom: 1284 };
@@ -143,7 +143,7 @@ describe("useAppFooterOffset", () => {
     expect(offset()).toBe("40px");
   });
 
-  it("observes the footer AND the page body, so content loading above the footer re-measures it (APP-CONSIST-13)", () => {
+  it("observes the footer AND the page body, so content loading above the footer re-measures it", () => {
     vi.stubGlobal("innerHeight", 844);
     const frames = manualFrames();
     const resize = fakeResizeObserver();

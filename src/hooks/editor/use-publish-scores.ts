@@ -54,8 +54,7 @@ interface ScoreTeam {
 /**
  * Team id → points for every team with an id, read exactly like the app reads them:
  * the id trimmed and the points through the app's one reader (`teamPointsValue`:
- * `"12"` → 12, unset → 0), so the live scores match what the published build shows
- * (ARCH-SCHED-4, ARCH-SCHED-5).
+ * `"12"` → 12, unset → 0), so the live scores match what the published build shows.
  */
 export function teamPoints(teams: readonly ScoreTeam[]): Record<string, number> {
   const points: Record<string, number> = {};
@@ -173,7 +172,7 @@ export function usePublishScores(page: ScoresPage, apiOverride?: OrganizerApi | 
         setState({ status: "sent", at: new Date() });
         toast.success(i18nextEditor.t("Scores published to the app through the media CDN"));
       } catch (err) {
-        // A festival-project error in the editor's language, not its English text (ARCH-SCHED-6).
+        // A festival-project error in the editor's language, not its English text.
         const error = organizerErrorMessage(err, errorMessage(err));
         setState({ status: "failed", error });
         toast.error(i18nextEditor.t("Could not publish scores: {{error}}", { error }));

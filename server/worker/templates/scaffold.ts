@@ -329,7 +329,7 @@ export function generateServerJs(
 // the site for lazy sections): one key, so a reload by either suppresses the other for 10 s,
 // and FAIL CLOSED when sessionStorage throws (private mode / disabled): the script runs again
 // after every reload, so an unguarded reload would loop for as long as the chunk stays
-// unfetchable. stale-chunk-guard.parity.test.ts runs both (DEAD-HYG-4).
+// unfetchable. stale-chunk-guard.parity.test.ts runs both.
 export const STALE_CHUNK_RECOVERY = `const PRELOAD_RELOAD_KEY = "sdc_chunk_reload_at";
 function recoverFromStaleChunk(): boolean {
   try {
@@ -1168,7 +1168,7 @@ export interface AppBuildInfo {
 
 /**
  * Takes a sign-in link's one-time token (`#sdc-login=<token hash>`, attendee Accounts) out of the
- * address bar BEFORE anything else in the head runs (SEC-APP-3): the PostHog snippet records
+ * address bar BEFORE anything else in the head runs: the PostHog snippet records
  * `$current_url` at init, and a consented Meta / GA4 page view can fire before the app's account
  * chunk loads. The fragment is handed to the app in a window variable instead (`__sdcLoginHash`,
  * read once by `takeLoginLinkToken` in src/lib/public/attendee-account.ts); the account sheet still

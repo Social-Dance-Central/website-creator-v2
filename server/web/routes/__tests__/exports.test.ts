@@ -263,7 +263,7 @@ describe("POST /exports: logo near-lossless enqueue", () => {
       .send({ pageId: VALID_UUID });
 
     expect(res.status).toBe(202);
-    // SEC-PUB-9: only the one JSON key is read, never the whole schedule `content`.
+    // Only the one JSON key is read, never the whole schedule `content`.
     const sectionsIdx = client.from.mock.calls.findIndex(([table]) => table === "sections");
     const sectionsBuilder = client.from.mock.results[sectionsIdx]?.value as { select: { mock: { calls: unknown[][] } } };
     expect(sectionsBuilder.select.mock.calls).toEqual([["competition_logo:content->competition_logo"]]);
@@ -273,7 +273,7 @@ describe("POST /exports: logo near-lossless enqueue", () => {
     expect(nlKeys).toEqual([logoKey, compKey]);
   });
 
-  it("enqueues only this page's own media, like /generate-image-variants (SEC-PUB-8)", async () => {
+  it("enqueues only this page's own media, like /generate-image-variants", async () => {
     const ownKey = `pages/${VALID_UUID}/logo.png`;
     const foreignKey = "pages/99999999-9999-4999-8999-999999999999/logo.png";
     createClientMock.mockReturnValue(

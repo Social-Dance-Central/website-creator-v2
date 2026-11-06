@@ -57,7 +57,7 @@ describe("schedule editing", () => {
     });
   });
 
-  it("reads every list with the ids the app reads: trimmed, positional, never duplicated (ARCH-SCHED-1/4)", () => {
+  it("reads every list with the ids the app reads: trimmed, positional, never duplicated", () => {
     const read = readScheduleContent({
       days: [{ label: "Fri" }, { id: " sat ", label: "Sat" }],
       rooms: [{ id: "room-1", name: "B" }, { name: "A" }],
@@ -74,7 +74,7 @@ describe("schedule editing", () => {
     expect(readScheduleContent(clean).days[0]).toBe(clean.days[0]);
   });
 
-  it("shows stored times the way a time input can (ARCH-SCHED-3)", () => {
+  it("shows stored times the way a time input can", () => {
     expect(timeInputValue("24:30")).toBe("00:30");
     expect(timeInputValue("29:59")).toBe("05:59");
     expect(timeInputValue("24:00")).toBe("00:00");

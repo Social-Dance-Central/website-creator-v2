@@ -61,8 +61,8 @@ interface EditorToolbarProps {
   onSelectPage: (id: string) => void;
   onCreatePage: () => void;
   /**
-   * Collab sync lifecycle (C4c): drives the passive sync-status indicator (the doc
-   * syncs continuously; there is no explicit Save button).
+   * Collab sync lifecycle: drives the passive sync indicator (the doc syncs
+   * continuously; there is no Save button).
    */
   collabStatus: CollabStatus;
   /**

@@ -21,7 +21,7 @@
  * It runs for two exports: the blog site and an APP-MODE site (wristbands,
  * notifications, My schedule, a schedule and a page_menu section), because the
  * app-only glue (`src/pages/Manage.tsx`, the app branches of App.tsx / entry-server)
- * is generated from template strings that only exist in the second one (TEST-REGR-3).
+ * is generated from template strings that only exist in the second one.
  */
 import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -250,7 +250,7 @@ describe.each(EXPORT_CASES)("export import resolution guard: $name", ({ input, e
     }
   });
 
-  // DEAD-HYG-3: the collector copies all of src/components/ui, but the editor-only
+  // The collector copies all of src/components/ui, but the editor-only
   // primitives (resizable, sheet, tabs, ...) are unreachable from public code. The
   // generator derives the shipped set from the import graph, so nothing here is a
   // maintained list: a ui file survives iff another exported file imports it.

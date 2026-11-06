@@ -84,7 +84,7 @@ describe("rate-limit middleware", () => {
       expect(res.headers).toHaveProperty("ratelimit-remaining");
     });
 
-    it("keys IPv6 clients by their /64: rotating the low 64 bits gets no fresh budget (SEC-PUB-4)", async () => {
+    it("keys IPv6 clients by their /64: rotating the low 64 bits gets no fresh budget", async () => {
       envMock.RAILWAY_ENVIRONMENT_ID = "environment-id";
       envMock.GLOBAL_RATE_LIMIT_MAX = 3;
       try {
@@ -117,7 +117,7 @@ describe("rate-limit middleware", () => {
     });
   });
 
-  describe("cleanupPageMediaLimiter (SEC-PUB-9)", () => {
+  describe("cleanupPageMediaLimiter", () => {
     it("allows 30 page cleanups per user then 429s the 31st, on its own counter", async () => {
       const { cleanupPageMediaLimiter, deleteMediaLimiter } = await freshModule();
       const app = makeApp(cleanupPageMediaLimiter, { id: "admin-1" });
@@ -229,7 +229,7 @@ describe("rate-limit middleware", () => {
       expect(res.status).toBe(429);
     });
 
-    it("keys IPv6 submitters by their /64 and IPv4-mapped addresses as IPv4 (SEC-PUB-4)", async () => {
+    it("keys IPv6 submitters by their /64 and IPv4-mapped addresses as IPv4", async () => {
       envMock.RAILWAY_ENVIRONMENT_ID = "environment-id";
       const { formLimiter } = await freshModule();
       const app = makeApp(formLimiter);

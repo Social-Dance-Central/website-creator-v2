@@ -20,7 +20,7 @@ sharded graph.
 | `docs/codebase-graph/knowledge/HANDOFF.md` | Query cookbook + mandatory refactor protocol — read first |
 | `docs/codebase-graph/knowledge/INSIGHTS.md` | Architecture review + per-module wikipedia (agent-authored) |
 | `docs/codebase-graph/knowledge/graph.index.json` | Part manifest + stats; maps path scopes → part files |
-| `docs/codebase-graph/knowledge/graph.part-NN.json` | `codebase-knowledge-graph/v1` nodes+edges, one JSON object per line — `grep '"id": "<repo-path>'` |
+| `docs/codebase-graph/knowledge/graph.part-<NN>.json` | `codebase-knowledge-graph/v1` nodes+edges, one JSON object per line — `grep '"id": "<repo-path>'` |
 | `docs/codebase-graph/knowledge/file-prompts/<path>.prompt.md` | Per-file context prompt: load before editing that file. Source files get the full template (hash-tracked); test files get the light template (untracked) |
 | `docs/codebase-graph/knowledge/STALENESS.md` + `ratchet.json` | Review-state report + committed allowance (CI gate) |
 
@@ -93,7 +93,7 @@ Rules:
 ```bash
 npm run graph:build                              # regenerate everything (deterministic, ~5s)
 npm run graph:build -- --stamp <path…>           # mark file(s) re-verified (sets reviewed_hash)
-npx tsx scripts/graphify.ts --stamp a.ts b.ts    # same, several paths (npm can swallow extra args)
+npx tsx scripts/graphify.ts --stamp <path> <path>   # same, several paths (npm can swallow extra args)
 npm run graph:build -- --restamp-all             # one-shot: migrate verified hashes after a hash-function change
 npm run graph:check                              # CI gate: validation + ratchet + freshness diff
 ```

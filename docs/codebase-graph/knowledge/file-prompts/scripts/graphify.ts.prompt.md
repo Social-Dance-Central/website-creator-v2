@@ -6,7 +6,7 @@
   "path": "scripts/graphify.ts",
   "purpose": "Orchestrate the deterministic scan and the sharded knowledge-graph emission (parts, prompts, staleness gate) under docs/codebase-graph/knowledge/.",
   "confidence": "verified",
-  "reviewed_hash": "68055c9ff01e",
+  "reviewed_hash": "758821b75b8f",
   "symbols": {
     "main": {
       "purpose": "Parse build/check/stamp/restamp-all flags, scan sources, run knowledge emission, and fail on validation errors, ratchet violations or stale artifacts.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphify.ts" language="ts" blast_radius="low" current_hash="68055c9ff01e" review_status="verified">
+<file_context path="scripts/graphify.ts" language="ts" blast_radius="low" current_hash="758821b75b8f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,15 +35,15 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> scripts/graphlib/knowledge-emit.ts::buildKnowledge (calls, medium)
-- -> scripts/graphlib/removed-vocabulary.ts::formatRemovedVocabularyHit (calls, medium)
-- -> scripts/graphlib/removed-vocabulary.ts::scanRemovedVocabulary (calls, medium)
 - -> scripts/graphlib/scan.ts::scanKnowledge (calls, medium)
 - -> scripts/graphlib/structural.ts::runStructural (calls, medium)
+- -> scripts/graphlib/wording-guards.ts::checkFails (calls, medium)
+- -> scripts/graphlib/wording-guards.ts::wordingProblems (calls, medium)
 - -> scripts/graphlib/knowledge-emit.ts (imports, medium)
 - -> scripts/graphlib/prompts.ts (imports, medium)
-- -> scripts/graphlib/removed-vocabulary.ts (imports, medium)
 - -> scripts/graphlib/scan.ts (imports, medium)
 - -> scripts/graphlib/structural.ts (imports, medium)
+- -> scripts/graphlib/wording-guards.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -63,7 +63,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Generated graph artifacts are deterministic and committed. --check compares current bytes with the generated plan without writing, deleting, or stamping. It works before committing changes.
-- --check fails on validation errors, ratchet violations or artifact drift; warnings alone do not fail. Ordinary builds also fail on validation errors.
+- The exit code comes from `checkFails` (wording-guards.ts): validation errors always fail; under --check so do ratchet violations, artifact drift and every wording problem (removed vocabulary, missing paths, audit IDs). Warnings alone do not fail.
 - --stamp regenerates structure and updates only the specified source review hashes. --restamp-all is the one-shot hash-function migration: it carries `verified` onto the new normalised hash only for files whose committed `reviewed_hash` equals the legacy raw-bytes hash, leaving stale/unreviewed files as they are. Combining --check with --stamp or --restamp-all is an error.
 - The summary line reports verified / stale / unreviewed / untracked (test files) separately; untracked files are never part of the gate.
 <!-- SEMANTIC:END invariants -->
@@ -81,7 +81,7 @@
 No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No unit tests. Validate by running `npm run graph:build` (should complete without errors) and `npm run graph:check` (should exit 0 when graph is fresh). After any change to graphify.ts itself, run both commands and commit the resulting docs/codebase-graph/ diff.
+The exit decision and the guards are unit-tested in `scripts/graphlib/__tests__/wording-guards.test.ts` (which also asserts this CLI takes its exit code from checkFails). Validate the CLI itself by running `npm run graph:build` (should complete without errors) and `npm run graph:check` (should exit 0 when graph is fresh), and commit the resulting docs/codebase-graph/ diff.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

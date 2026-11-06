@@ -30,7 +30,7 @@ beforeEach(() => {
   renderLayoutToPng.mockResolvedValue(new Blob(["png"]));
 });
 
-describe("story backdrop falls back to the original (ARCH-SCHED-5)", () => {
+describe("story backdrop falls back to the original", () => {
   const VARIANT = "https://cdn.test/hero-1920.webp";
   const ORIGINAL = "https://cdn.test/hero.png";
   const sources = { background: VARIANT, backgroundFallback: ORIGINAL };

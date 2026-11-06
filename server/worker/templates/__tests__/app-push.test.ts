@@ -242,7 +242,7 @@ describe("dispatchDueAnnouncements", () => {
   });
 });
 
-describe("push hardening (SEC-APP-1 / SEC-APP-4 / DEAD-HYG-6)", () => {
+describe("push hardening", () => {
   const errorFor = (statusCode?: number) => Object.assign(new Error("push failed"), statusCode === undefined ? {} : { statusCode });
 
   it("allows only the browsers' push services", () => {
@@ -309,7 +309,7 @@ describe("push hardening (SEC-APP-1 / SEC-APP-4 / DEAD-HYG-6)", () => {
     return project;
   }
 
-  it("a pass where the push services refuse our VAPID credentials (401/403) stops, counts no phone and logs one config error (SEC-APP-5)", async () => {
+  it("a pass where the push services refuse our VAPID credentials (401/403) stops, counts no phone and logs one config error", async () => {
     const project = authFaultProject(40, 403);
     const lines: string[] = [];
     const runner = mod.createDispatchRunner(config, env, {
@@ -514,7 +514,7 @@ describe("push hardening (SEC-APP-1 / SEC-APP-4 / DEAD-HYG-6)", () => {
     }
   });
 
-  it("never loses an announcement when the subscriptions cannot be loaded: it stays due and goes out next pass (SEC-APP-7)", async () => {
+  it("never loses an announcement when the subscriptions cannot be loaded: it stays due and goes out next pass", async () => {
     const project = fakeProject();
     const realFetch = project.deps.fetch;
     let down = true;
@@ -538,7 +538,7 @@ describe("push hardening (SEC-APP-1 / SEC-APP-4 / DEAD-HYG-6)", () => {
     expect(next.results).toEqual([{ id: "a1", title: "Doors open", total: 3, sent: 1, failed: 2, removed: 1 }]);
   });
 
-  it("a subscriptions page cut at the 1 MiB read cap is an error, never 'nobody to send to': the announcement stays due (SEC-PUB-1)", async () => {
+  it("a subscriptions page cut at the 1 MiB read cap is an error, never 'nobody to send to': the announcement stays due", async () => {
     const project = fakeProject();
     const realFetch = project.deps.fetch;
     let oversized = true;
@@ -597,7 +597,7 @@ describe("push hardening (SEC-APP-1 / SEC-APP-4 / DEAD-HYG-6)", () => {
     expect(sentTo.size).toBe(600);
   });
 
-  it("stops reading a festival project answer past its 1 MiB cap instead of buffering it whole (SEC-PUB-3)", async () => {
+  it("stops reading a festival project answer past its 1 MiB cap instead of buffering it whole", async () => {
     const project = fakeProject();
     const realFetch = project.deps.fetch;
     let pulled = 0;
@@ -619,7 +619,7 @@ describe("push hardening (SEC-APP-1 / SEC-APP-4 / DEAD-HYG-6)", () => {
     expect(pulled).toBeLessThan(25);
   });
 
-  it("loads the subscriptions once per pass, and again only after a fan-out removed rows (SEC-PUB-11)", async () => {
+  it("loads the subscriptions once per pass, and again only after a fan-out removed rows", async () => {
     const project = fakeProject();
     project.announcements.push(
       { id: "a3", title: "Second", body: null, url: null, publish_at: "2026-11-27T17:10:00Z", sent_at: null },
@@ -645,7 +645,7 @@ describe("push hardening (SEC-APP-1 / SEC-APP-4 / DEAD-HYG-6)", () => {
     expect(lines).toEqual(["[push] announcement dispatch failed: delivery_log_http_500"]);
   });
 
-  it("an announcement deleted while it was being sent is not a dispatch failure (SEC-APP-4)", async () => {
+  it("an announcement deleted while it was being sent is not a dispatch failure", async () => {
     const project = fakeProject();
     const realFetch = project.deps.fetch;
     let status = 409;

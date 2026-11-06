@@ -1,5 +1,5 @@
 /**
- * TEST-REGR-6: the app-mode chrome (AppPluginChrome) is an optional lazy chunk. When its
+ * The app-mode chrome (AppPluginChrome) is an optional lazy chunk. When its
  * import rejects and lazyWithReload's one-shot reload has already been used (the guard is
  * inside its 10 s cooldown, so the error is rethrown), the page must still render without it
  * and the failure must be logged, instead of the error reaching the exported app's top-level

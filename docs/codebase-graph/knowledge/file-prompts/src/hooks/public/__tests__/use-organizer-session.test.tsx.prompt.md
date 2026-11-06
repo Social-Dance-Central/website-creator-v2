@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/hooks/public/__tests__/use-organizer-session.test.tsx",
-  "purpose": "useOrganizerSession on /manage keeps organizer tokens in memory only, deletes legacy sdc-organizer-session:* keys and signs out on reload (SEC-PUB-2).",
+  "purpose": "useOrganizerSession on /manage keeps organizer tokens in memory only, deletes legacy sdc-organizer-session:* keys and signs out on reload.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

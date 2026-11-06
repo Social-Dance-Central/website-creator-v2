@@ -154,7 +154,7 @@ describe("pageSchema — business geo + opening hours", () => {
   });
 });
 
-describe("app identity field bounds (APP-CONSIST-11)", () => {
+describe("app identity field bounds", () => {
   const long = (n: number) => "x".repeat(n);
 
   it("keeps values within the bounds untouched", () => {
@@ -201,7 +201,7 @@ describe("app identity field bounds (APP-CONSIST-11)", () => {
   });
 });
 
-describe("app address / key field bounds (APP-CONSIST-1)", () => {
+describe("app address / key field bounds", () => {
   const fields = {
     app_wristband_url: `https://${"a".repeat(200)}.com`,
     app_backend_url: `https://${"a".repeat(200)}.com`,

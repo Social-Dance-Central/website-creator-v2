@@ -1,5 +1,5 @@
 import { toCssColor } from "@shared/css-color";
-import { toCSS, hslToHex, hexToHSLValues, isHexColor, normalizeToHSL, toHSLValues, sanitizeHex, withAlpha } from "@/lib/colors";
+import { toCSS, hslToHex, hexToHSLValues, isHexColor, sanitizeHex, withAlpha } from "@/lib/colors";
 
 describe("toCSS", () => {
   it("returns hex colors unchanged", () => {
@@ -72,20 +72,6 @@ describe("isHexColor", () => {
   });
 });
 
-describe("normalizeToHSL", () => {
-  it("converts hex to HSL", () => {
-    const result = normalizeToHSL("#ff0000", "0 0% 0%");
-    expect(result).toBe("0 100% 50%");
-  });
-
-  it("returns value as-is when already HSL", () => {
-    expect(normalizeToHSL("222 47% 50%", "0 0% 0%")).toBe("222 47% 50%");
-  });
-
-  it("returns fallback when undefined", () => {
-    expect(normalizeToHSL(undefined, "0 0% 0%")).toBe("0 0% 0%");
-  });
-});
 
 describe("sanitizeHex", () => {
   it("lowercases a valid 6-digit hex", () => {
@@ -134,19 +120,6 @@ describe("withAlpha", () => {
   });
 });
 
-describe("toHSLValues", () => {
-  it("converts hex to HSL values", () => {
-    expect(toHSLValues("#ff0000")).toBe("0 100% 50%");
-  });
-
-  it("returns HSL string unchanged", () => {
-    expect(toHSLValues("222 47% 50%")).toBe("222 47% 50%");
-  });
-
-  it("returns undefined for undefined input", () => {
-    expect(toHSLValues(undefined)).toBeUndefined();
-  });
-});
 
 describe("toCSS is the shared sanitiser (server/shared/css-color.ts), not a copy", () => {
   // The export's <style> and the app identity use toCssColor; toCSS must be exactly that with "transparent".

@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * SEC-PUB-6: the exported client bundle's `src/data/pageData.ts` is built from an
+ * The exported client bundle's `src/data/pageData.ts` is built from an
  * ALLOWLIST (PUBLIC_PAGE_FIELDS). These tests keep that list honest in both directions:
  *
  * - every page field the worker loads is classified exactly once (public or NON_PUBLIC), so a
@@ -27,6 +27,9 @@ import type { InMemoryFile } from "../../../shared/types.js";
 vi.mock("../../config/env.js", () => ({
   env: { R2_ENDPOINT: "", R2_ACCESS_KEY: "", R2_SECRET_KEY: "" } as Record<string, string | undefined>,
 }));
+
+/** Fields the export generator adds to pageData itself (not Page schema keys). */
+const GENERATOR_ADDED_FIELDS = ["child_pages"];
 
 /** Every key the export job's page reader produces (the same set as the Page schema). */
 const SCHEMA_FIELDS = Object.keys(
@@ -92,7 +95,7 @@ describe("PUBLIC_PAGE_FIELDS classification", () => {
   });
 
   it("names only real fields (page fields or the generator's child_pages)", () => {
-    const known = new Set([...SCHEMA_FIELDS, "child_pages"]);
+    const known = new Set([...SCHEMA_FIELDS, ...GENERATOR_ADDED_FIELDS]);
     expect([...PUBLIC_PAGE_FIELDS].filter((k) => !known.has(k))).toEqual([]);
     expect([...NON_PUBLIC].filter((k) => !known.has(k))).toEqual([]);
   });
@@ -123,11 +126,13 @@ describe("PUBLIC_PAGE_FIELDS covers every Page field the exported site reads", (
     }
   });
 
-  it("keeps every page field that shipped code mentions", () => {
-    const readButDropped = SCHEMA_FIELDS.filter(
+  it("keeps every page field that shipped code mentions, including the ones the generator adds", () => {
+    // `child_pages` is not a Page schema key: the generator adds it, and the site reads it.
+    const readButDropped = [...SCHEMA_FIELDS, ...GENERATOR_ADDED_FIELDS].filter(
       (k) => !PUBLIC_PAGE_FIELDS.has(k) && !COMMON_WORDS.has(k) && words.has(k),
     );
     expect(readButDropped).toEqual([]);
+    for (const field of GENERATOR_ADDED_FIELDS) expect(words.has(field), `shipped code reads ${field}`).toBe(true);
   });
 
   it("never reads the private bookkeeping fields from the page", () => {

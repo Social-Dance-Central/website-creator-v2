@@ -194,7 +194,7 @@ export interface CollabRateLimiters {
  * the new key. Flooding the table with fake keys (a routed /48 gives 65,536 /64 keys) can
  * only make old counters start over; it cannot lock new editors out of `/session` and
  * `/flush`, which this limiter guards per visitor before auth and per user after it
- * (SEC-PUB-2, see makeOnRequest).
+ * (see makeOnRequest).
  */
 export function createFixedWindowRateLimiter(options: {
   max: number;
@@ -652,7 +652,7 @@ export function makeOnAuthenticate(deps: {
  * Railway's edge received the connection from, and this service sits behind Cloudflare,
  * so that is the shared Cloudflare EDGE address: keying on it collapsed every editor
  * behind one edge into one bucket (#512, reverted in #514), and one unauthenticated
- * client could then 429 publishing and page switching for all of them (SEC-PUB-2). Such
+ * client could then 429 publishing and page switching for all of them. Such
  * a request gets NO pre-auth bucket (`null`); it is still limited per authenticated user
  * after the token is validated (see makeOnRequest). A verified Cloudflare address or a
  * direct peer (local/self-hosted runs) is per visitor and is keyed through `limiterKey`
@@ -767,7 +767,7 @@ export function makeBeforeHandleMessage(deps: {
         "authority revalidation",
       );
       if (activeEpoch !== context.authorityEpoch) throw new UnauthorizedError();
-      // Re-resolve the admin role too (SEC-PUB-6): a demoted admin must lose the
+      // Re-resolve the admin role too: a demoted admin must lose the
       // admin-only page fields on a live connection, not keep them until reconnect.
       applyAdminRole(
         context,
@@ -1221,7 +1221,7 @@ export function makeFlushHandler(deps: {
         "flush authorization",
       );
       // Per-user budget, counted only once the caller is a validated editor, so it can
-      // never be exhausted on someone else's behalf (SEC-PUB-2).
+      // never be exhausted on someone else's behalf.
       const decision = limitUser?.(userId);
       if (decision && !decision.allowed) {
         return {
@@ -1455,7 +1455,7 @@ export function makeOnRequest(deps: {
       return Promise.reject();
     };
 
-    // Two budgets of the same size (SEC-PUB-2). Before auth, a per-VISITOR address
+    // Two budgets of the same size. Before auth, a per-VISITOR address
     // bounds unauthenticated work; a request whose only address is the shared
     // Cloudflare edge gets no pre-auth bucket, so one client can never lock every
     // editor behind that edge out of /session and /flush (#512). After the token is

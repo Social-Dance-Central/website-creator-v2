@@ -143,6 +143,7 @@ Extracted from the original scripts/graphify.ts and shared with the knowledge ph
 - scripts/graphlib/__tests__/knowledge-compile.test.ts
 - scripts/graphlib/__tests__/removed-vocabulary.test.ts
 - scripts/graphlib/__tests__/scan.test.ts
+- scripts/graphlib/__tests__/wording-guards.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 `npx vitest run scripts/graphlib/__tests__/scan.test.ts`

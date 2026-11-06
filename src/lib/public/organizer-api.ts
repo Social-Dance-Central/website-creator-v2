@@ -8,10 +8,10 @@
  * with; row-level security in the project (`is_app_organizer()`) is the gate, so
  * nothing here is privileged. No Supabase SDK: the app bundle stays small and the
  * calls are explicit. Where the session lives is injected (`sessionStore`), and the
- * DEFAULT is memory only (`createMemoryOrganizerSessionStore`, SEC-APP-5): this module
+ * DEFAULT is memory only (`createMemoryOrganizerSessionStore`): this module
  * ships to the published app, where any editor's Script or Shortcode block runs on the
  * app origin, so page-readable storage there would hand it the organizer's refresh
- * token (SEC-PUB-2) — a caller that forgets the store must fail safe. The editor opts
+ * token — a caller that forgets the store must fail safe. The editor opts
  * in to localStorage explicitly (`persistentOrganizerSessionStore`; author scripts
  * never run on the editor origin, and logout clears it). Export-safe: no editor imports.
  */
@@ -252,7 +252,7 @@ interface Deps extends BackendDeps {
   /** Test seam for code generation. */
   newCode?: () => string;
   /**
-   * Where the session lives. Default: a new memory-only store (SEC-APP-5), so a published-app caller can
+   * Where the session lives. Default: a new memory-only store, so a published-app caller can
    * never persist organizer tokens by omission; the editor passes `persistentOrganizerSessionStore`.
    */
   sessionStore?: OrganizerSessionStore;
@@ -521,7 +521,7 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
 
     /**
      * Delete one announcement. RLS filters a delete the session may not make to ZERO rows
-     * with a 204, so the deleted rows are returned and counted (SEC-APP-3): a published
+     * with a 204, so the deleted rows are returned and counted: a published
      * announcement that is still visible after a zero-row delete means this session is not
      * an organizer ("forbidden"); one that is gone was already deleted elsewhere (success).
      */

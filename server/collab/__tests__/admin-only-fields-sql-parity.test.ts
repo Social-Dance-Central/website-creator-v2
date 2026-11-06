@@ -3,7 +3,7 @@
  * @file admin-only-fields-sql-parity.test.ts
  * @description The admin-only page settings are enforced at two layers: the collab
  * Y.Doc observer (ADMIN_ONLY_PAGE_FIELDS, admin-only-fields.ts) and the
- * `protect_page_settings_admin_fields` trigger on `page_settings` (SEC-PUB-1). This
+ * `protect_page_settings_admin_fields` trigger on `page_settings`. This
  * reads the migrations as text (no database needed), takes the LATEST definition
  * of that trigger function and requires its key list to equal
  * ADMIN_ONLY_PAGE_FIELDS — a key added on one side only fails here.

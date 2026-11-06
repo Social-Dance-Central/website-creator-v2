@@ -56,11 +56,11 @@
 <!-- SEMANTIC:BEGIN invariants -->
 Convention-based public directories are collected recursively and do not belong here. Every exceptional root file, browser-safe server/shared file, excluded variant, or replacement path must be represented exactly once in EXPORT_MANIFEST.
 - HARD INVARIANT: every path in this module names a real file in this repository. `manifestPathProblems()` (asserted by the file-collector test) fails CI on the first stale entry, and the collector throws on a missing configured source path. The lists used to fail open — components deleted long ago were still listed as swap sources, so the "swap" silently did nothing for months.
-- `uiSwaps`, `excludedUiComponents` and `hookSwaps` are EMPTY today (the static variants and the whole src/hooks/export-swaps/ directory were deleted). The mechanisms are kept, typed and tested so the next real swap has a home.
+- `uiSwaps`, `excludedUiComponents` and `hookSwaps` are EMPTY today (the static variants and the export-swaps hooks directory were deleted). The mechanisms are kept, typed and tested so the next real swap has a home.
 - `blockedFiles` are paths that must never reach an export even if some collector produces them; unlike every other list they are NOT required to exist.
 - sharedRegistryFiles includes session-reminders.ts (pure Intl time-zone math + bookmark keys, imported by src/lib/public/schedule.ts, bookmark-sync.ts, attendee-api.ts, app-config.ts).
 - sharedRegistryFiles includes app-backend.ts: the published client validates its backend / push key with it (organizer-api.ts, app-config.ts).
-- sharedRegistryFiles includes base64url.ts: the one base64url codec; app-backend.ts imports it relatively, attendee-api / attendee-account use it for push keys and the JWT claim (DEAD-HYG-9). Must stay equal to EXPORT_SHARED_MODULES in eslint.config.js.
+- sharedRegistryFiles includes base64url.ts: the one base64url codec; app-backend.ts imports it relatively, attendee-api / attendee-account use it for push keys and the JWT claim. Must stay equal to EXPORT_SHARED_MODULES in eslint.config.js.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

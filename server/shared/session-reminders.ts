@@ -13,7 +13,7 @@
  *   bookmark the app stored: the positional item ids ({@link scheduleItemIds}), where a
  *   session happens ({@link sessionPlaceOf}) and the stock all-rooms label
  *   ({@link defaultAllRoomsLabel}) — the app's `toSchedule` and the export's reminder plan
- *   call the same functions (ARCH-SCHED-4);
+ *   call the same functions;
  * - the festival project's schema (`supabase-app/migrations/0007_session_reminders.sql`,
  *   whose `bookmarks_session_key` CHECK mirrors {@link BOOKMARK_KEY_RE}).
  *
@@ -45,8 +45,8 @@ export const ALL_ROOMS = "all";
  * the item's stored id, trimmed, else positional (`session-3`, its index in the stored
  * list) for legacy items without one. A positional id another item of the list already
  * uses (a stored `session-1` next to an id-less item at index 1) takes the first free
- * `-2`, `-3`, … suffix (`session-1-2`), so the rule never gives two items one id
- * (ARCH-SCHED-4); stored ids are kept as written. A non-record entry gets "". The app's
+ * `-2`, `-3`, … suffix (`session-1-2`), so the rule never gives two items one id;
+ * stored ids are kept as written. A non-record entry gets "". The app's
  * bookmarks (`toSchedule`), the reminder keys, the collab backfill and the editor's
  * Schedule tab all read ids through this, so there is exactly one implementation.
  */
@@ -262,7 +262,7 @@ const FESTIVAL_NIGHT_END_MINUTES = DAY_MINUTES + DAY_ROLLOVER_MINUTES;
  * anything else (`TBA`, `10:75`, `30:00`). The app's schedule order (`sortMinutes` in
  * `src/lib/public/schedule.ts`) and the reminder instants ({@link sessionStartInstant})
  * both read times through this, so a session the app shows at a time always gets its
- * reminder (ARCH-SCHED-12).
+ * reminder.
  */
 export function festivalMinutes(time: string | undefined): number | undefined {
   const t = HH_MM.exec(time?.trim() ?? "");

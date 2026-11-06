@@ -1,5 +1,5 @@
 /**
- * useOrganizerSession on the published app's /manage (SEC-PUB-2): the organizer's
+ * useOrganizerSession on the published app's /manage: the organizer's
  * festival tokens never reach page-readable storage, a reload signs out, and sessions
  * an older build stored in localStorage are deleted on load.
  */

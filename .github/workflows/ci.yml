@@ -38,7 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # No token left in .git/config for `npm ci` lifecycle scripts to read (SEC-PUB-8).
+          # No token left in .git/config for `npm ci` lifecycle scripts to read.
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -57,7 +57,7 @@ jobs:
       - name: Dead code and unused dependencies (knip)
         run: npm run knip
       # Production-graph variant: code only tests use. Real test hooks (`clear*Cache`, `reset*`)
-      # carry `@internal` in their JSDoc (knip.prod.json: tags -@internal); anything else fails.
+      # carry `@internal` in their JSDoc (knip --production skips those by itself); anything else fails.
       - name: Code only tests use (knip, production graph)
         run: npm run knip:prod
 
@@ -72,7 +72,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # No token left in .git/config for `npm ci` lifecycle scripts to read (SEC-PUB-8).
+          # No token left in .git/config for `npm ci` lifecycle scripts to read.
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -164,7 +164,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # No token left in .git/config for `npm ci` lifecycle scripts to read (SEC-PUB-8).
+          # No token left in .git/config for `npm ci` lifecycle scripts to read.
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -179,7 +179,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # No token left in .git/config for `npm ci` lifecycle scripts to read (SEC-PUB-8).
+          # No token left in .git/config for `npm ci` lifecycle scripts to read.
           persist-credentials: false
       # A duplicate 14-digit version prefix across two migration files is a real
       # past incident: some migration runners key applied history off the prefix
@@ -214,7 +214,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # No token left in .git/config for `npm ci` lifecycle scripts to read (SEC-PUB-8).
+          # No token left in .git/config for `npm ci` lifecycle scripts to read.
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -255,7 +255,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # No token left in .git/config for `npm ci` lifecycle scripts to read (SEC-PUB-8).
+          # No token left in .git/config for `npm ci` lifecycle scripts to read.
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:

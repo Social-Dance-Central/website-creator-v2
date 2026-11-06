@@ -1,7 +1,7 @@
 /**
  * @file app-mode-export-fixture.ts
  * @description One APP-MODE page for the export tests that must compile the
- * generated project's app-only glue (TEST-REGR-3): `src/pages/Manage.tsx` (only
+ * generated project's app-only glue: `src/pages/Manage.tsx` (only
  * written when the QR code wristbands plugin is ready), the app-mode branches of
  * App.tsx / entry-server / index.html / sw.js, and the schedule + page_menu
  * renderers. Used by export-import-resolution.test.ts (every `@/` import resolves)

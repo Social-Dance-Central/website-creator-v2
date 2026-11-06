@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/worker/services/public-blog-fields.ts",
-  "purpose": "Allowlist of blog post fields the published site's client bundle (src/data/blogData.ts) may carry, with the classified private ones; withPublicBlogFields shrinks one post to it (SEC-PUB-3).",
+  "purpose": "Allowlist of blog post fields the published site's client bundle (src/data/blogData.ts) may carry, with the classified private ones; withPublicBlogFields shrinks one post to it.",
   "confidence": "heuristic",
   "reviewed_hash": "571b4573685b",
   "symbols": {},

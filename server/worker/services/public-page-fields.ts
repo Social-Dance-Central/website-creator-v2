@@ -1,7 +1,7 @@
 /**
  * The page fields the PUBLISHED site's client bundle may carry (src/data/pageData.ts).
  *
- * An ALLOWLIST, not a denylist (SEC-PUB-6): a field added to the Page schema later is NOT
+ * An ALLOWLIST, not a denylist: a field added to the Page schema later is NOT
  * baked into every customer site until someone decides it is public and adds it here.
  * Every Page schema field must be classified exactly once, in {@link PUBLIC_PAGE_FIELDS}
  * or in {@link NON_PUBLIC_PAGE_FIELDS}; `public-page-fields.parity.test.ts` fails on an
@@ -16,7 +16,7 @@
  * Only `src/data/pageData.ts` is shaped here. The server-side generators (index.html,
  * manifest, robots, server.js config) still see the full page.
  *
- * The allowlist is TOP-LEVEL only (SEC-PUB-13): `translations[locale]` carries every key of
+ * The allowlist is TOP-LEVEL only: `translations[locale]` carries every key of
  * `page_translations.hero_content` (filtered only by `translationSchema` on write) and
  * `sections` ship whole (forms stripped by `stripFormSubmitOnlyFields`). Both hold only
  * rendered content today; if a private value ever lands in either, extend this allowlist

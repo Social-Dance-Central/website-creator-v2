@@ -209,7 +209,7 @@ describe("POST /cleanup-page-media", () => {
     expect(deleteMediaLimiter).not.toHaveBeenCalled();
   });
 
-  // SEC-PUB-9: the bulk delete has its own per-route budget, checked before the body is parsed.
+  // The bulk delete has its own per-route budget, checked before the body is parsed.
   it("429s without deleting when the cleanup limiter refuses", async () => {
     vi.mocked(isR2MediaConfigured).mockReturnValue(true);
     vi.mocked(cleanupPageMediaLimiter).mockImplementationOnce((_q: any, res: any) => {

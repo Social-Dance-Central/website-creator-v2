@@ -58,7 +58,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-DEFAULT_SECTION_LABELS must stay exhaustive over SectionTypeValue — adding a new SECTION_TYPE without a matching label entry here is a TypeScript error (Record<SectionTypeValue, string> enforces totality). editor-store.ts imports several of these defaults to seed initial state; renaming a constant here requires updating editor-store usages. DEFAULT_HERO_LAYOUT ('centered') must match a value in HERO_LAYOUT from hero-layouts.ts — these are kept in sync manually.
+DEFAULT_SECTION_LABELS must stay exhaustive over SectionTypeValue — adding a new SECTION_TYPE without a matching label entry here is a TypeScript error (Record<SectionTypeValue, string> enforces totality). editor-store.ts imports several of these defaults to seed initial state; renaming a constant here requires updating editor-store usages.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

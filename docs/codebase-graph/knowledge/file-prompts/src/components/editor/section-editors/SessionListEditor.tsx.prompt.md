@@ -83,7 +83,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Needs the `schedule` editor prop (computed by content-group only for session_list); without a schedule it explains that a Schedule section is required.
 - Content key is `entries` (not `items`, which other section types use with a different shape).
-- The session picker lists day by day in the app's display order (`sessionsForDay`: by start time, 06:00 rollover), not the authored order (ARCH-SCHED-10).
+- The session picker lists day by day in the app's display order (`sessionsForDay`: by start time, 06:00 rollover), not the authored order.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

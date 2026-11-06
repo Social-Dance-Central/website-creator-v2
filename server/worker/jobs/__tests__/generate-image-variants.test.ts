@@ -339,7 +339,7 @@ describe("handleGenerateImageVariants", () => {
     expect(putMediaObjectMock).not.toHaveBeenCalled();
   });
 
-  it("permanently skips an image above the pixel limit without decoding a pixel (SEC-PUB-7)", async () => {
+  it("permanently skips an image above the pixel limit without decoding a pixel", async () => {
     const bomb = pngClaiming(12_000, 10_000); // 120 MP: under sharp's default, over ours
     expect(12_000 * 10_000).toBeGreaterThan(VARIANT_MAX_INPUT_PIXELS);
     getMediaObjectMock.mockResolvedValue({ body: bomb, contentType: "image/png" });

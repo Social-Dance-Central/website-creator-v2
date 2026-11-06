@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/prompts.ts",
   "purpose": "Parse, normalize, render, and validate the .prompt.md grammar that governs the knowledge-layer prompt files.",
   "confidence": "verified",
-  "reviewed_hash": "4373b1155e5b",
+  "reviewed_hash": "f0a47378e167",
   "symbols": {
     "asRecord": {
       "purpose": "Cast unknown to a non-array object record, or null.",
@@ -32,10 +32,6 @@
       "purpose": "Parse a prompt file text into metaRaw, spans, chrome, and errors.",
       "confidence": "verified"
     },
-    "promptDirFor": {
-      "purpose": "Return the directory path that will contain the prompt file for a source path.",
-      "confidence": "verified"
-    },
     "promptPathFor": {
       "purpose": "Return the repo-relative path of the prompt file for a source file.",
       "confidence": "verified"
@@ -56,10 +52,6 @@
       "purpose": "Serialize a PromptMeta to deterministic JSON (fixed key order, sorted symbols).",
       "confidence": "verified"
     },
-    "sourcePathOfPrompt": {
-      "purpose": "Derive the source file repo-relative path from a prompt file path, or null.",
-      "confidence": "verified"
-    },
     "strayContentErrors": {
       "purpose": "Report errors for chrome lines that would be silently lost by a re-render.",
       "confidence": "verified"
@@ -75,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/prompts.ts" language="ts" blast_radius="medium" current_hash="4373b1155e5b" review_status="verified">
+<file_context path="scripts/graphlib/prompts.ts" language="ts" blast_radius="medium" current_hash="f0a47378e167" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -98,8 +90,6 @@ The grammar contract is the load-bearing foundation of the whole knowledge layer
 - [fn] isFileContextLine — Return true when a chrome line is the <file_context …> opening tag. [verified]
 - [fn] strayContentErrors (exported) — Report errors for chrome lines that would be silently lost by a re-render. [verified]
 - [fn] computeBlastRadius (exported) — Derive blast-radius label from inbound non-test edge set. [verified]
-- [fn] sourcePathOfPrompt (exported) — Derive the source file repo-relative path from a prompt file path, or null. [verified]
-- [fn] promptDirFor (exported) — Return the directory path that will contain the prompt file for a source path. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

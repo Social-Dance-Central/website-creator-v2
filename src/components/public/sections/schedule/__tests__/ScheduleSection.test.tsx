@@ -327,7 +327,7 @@ describe("ScheduleSection", () => {
     });
   });
 
-  it("names the My schedule pill's count like the header button: \"(3 bookmarked)\", not a bare number (ARCH-SCHED-7b)", async () => {
+  it("names the My schedule pill's count like the header button: \"(3 bookmarked)\", not a bare number", async () => {
     localStorage.setItem(scheduleBookmarksKey("s1"), JSON.stringify(["sat-a", "sat-b"]));
     render(<ScheduleSection schedule={schedule} sectionId="s1" />);
     const pill = await screen.findByRole("button", { name: "My schedule (2 bookmarked)" });
@@ -391,7 +391,7 @@ describe("ScheduleSection", () => {
     expect(localStorage.getItem("schedule-share-name")).toBe("Ana");
   });
 
-  it("explains a canvas failure in the page's language, not with the English message (ARCH-SCHED-14)", async () => {
+  it("explains a canvas failure in the page's language, not with the English message", async () => {
     localStorage.setItem(scheduleBookmarksKey("s1"), JSON.stringify(["sat-b"]));
     vi.mocked(renderStoryImage).mockRejectedValueOnce(new CanvasError("canvas"));
     const user = userEvent.setup();
@@ -458,7 +458,7 @@ describe("ScheduleSection", () => {
     expect(localStorage.getItem("schedule-share-team")).toBe("red");
   });
 
-  it("names every team in the picker: the short name, else the full one, else \"Team n\" (ARCH-SCHED-7d)", async () => {
+  it("names every team in the picker: the short name, else the full one, else \"Team n\"", async () => {
     const teamSchedule = toSchedule({
       days: [{ id: "sat", label: "Saturday" }],
       rooms: [{ id: "r1", name: "Room 1" }],
@@ -474,7 +474,7 @@ describe("ScheduleSection", () => {
     expect(within(picker).getByRole("radio", { name: "Team 2" })).toBeInTheDocument();
   });
 
-  it("team picker is a roving radio group: one tab stop, arrow keys move the choice (ARCH-SCHED-9c)", async () => {
+  it("team picker is a roving radio group: one tab stop, arrow keys move the choice", async () => {
     const teamSchedule = toSchedule({
       days: [{ id: "sat", label: "Saturday" }],
       rooms: [{ id: "r1", name: "Room 1" }],

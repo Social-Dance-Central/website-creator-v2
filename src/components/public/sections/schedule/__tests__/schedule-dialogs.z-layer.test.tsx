@@ -1,5 +1,5 @@
 /**
- * APP-CONSIST-1: the public modal dialogs built on `ui/dialog` (the schedule's
+ * The public modal dialogs built on `ui/dialog` (the schedule's
  * Session, Share and Tutorial dialogs, and the cookie preferences) sit on the app
  * z-scale's `dialog` layer, above the in-app banners and the announcements inbox,
  * instead of `ui/dialog`'s default `z-50` (under `APP_Z.inbox` 55 and
@@ -99,7 +99,7 @@ const DIALOGS: Record<string, (container: HTMLElement) => ReactNode> = {
   tutorial: (container) => <ScheduleTutorial open onClose={() => undefined} container={container} inHeader={false} />,
 };
 
-describe("schedule dialogs on the app z-scale (APP-CONSIST-1)", () => {
+describe("schedule dialogs on the app z-scale", () => {
   it("the dialog layer is above the banners and the inbox", () => {
     const n = (cls: string) => Number(/\d+/.exec(cls)?.[0]);
     expect(n(APP_Z.dialog)).toBeGreaterThan(n(APP_Z.banner));

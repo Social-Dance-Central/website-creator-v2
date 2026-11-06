@@ -135,7 +135,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
   const page = useStore(storeApi, selectPage);
 
   // Drive the passive sync indicator from the store's `.collab` slice (the doc syncs
-  // continuously; there is no explicit Save). The collab store is stable per mount.
+  // continuously; nothing to save by hand). The collab store is stable per mount.
   const collabStore = storeApi.collab;
   const [collabStatus, setCollabStatus] = useState<CollabStatus>(() => collabStore.getState().status);
   // Server-side durability health (C4e): "error" when the collab server's last
@@ -270,7 +270,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
   useBeforeUnload(storeApi);
 
   // Keyboard shortcuts: Ctrl+Z undo, Ctrl+Shift+Z redo, Escape exit fullscreen, and
-  // Ctrl+S swallowed (explicit save is retired — the doc syncs continuously).
+  // Ctrl+S swallowed (the doc syncs continuously, so there is nothing to save).
   useKeyboardShortcuts(storeApi);
 
   const sidebarProps = {

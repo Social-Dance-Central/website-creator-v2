@@ -165,7 +165,7 @@ describe("app backend health (published server.js)", () => {
     expect(down.byId.anon_key?.code).toBe("network");
   });
 
-  it("stops reading an answer past 256 KB instead of buffering it whole (SEC-PUB-3)", async () => {
+  it("stops reading an answer past 256 KB instead of buffering it whole", async () => {
     let pulled = 0;
     const endless = () => new Response(new ReadableStream<Uint8Array>({
       pull(controller) {

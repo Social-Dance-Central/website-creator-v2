@@ -3,7 +3,7 @@
  * The exported site's package.json (server/worker/export-package/package.json) mirrors the
  * editor's exact pins by hand, and only the editor's root package.json is ever bumped. A
  * package both declare must carry the SAME pin, unless it is listed below with the reason it
- * differs (DEAD-HYG-7). `overrides` are per dependency tree and not compared; `web-push` is
+ * differs. `overrides` are per dependency tree and not compared; `web-push` is
  * export-only. Pure file reader.
  */
 import { readFileSync } from "node:fs";

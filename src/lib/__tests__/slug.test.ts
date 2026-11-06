@@ -134,7 +134,7 @@ describe("getPageSlugError / getPageSlugHint", () => {
     expect(getPageSlugHint("about")).toBeNull();
   });
 
-  it("blocks choosing `manage` anew but lets a page that already has it keep it, with a warning (SEC-PUB-12)", () => {
+  it("blocks choosing `manage` anew but lets a page that already has it keep it, with a warning", () => {
     expect(getPageSlugError("manage")).toBe('"/manage" is reserved for system use');
     expect(getPageSlugError("manage", [], "about")).toBe('"/manage" is reserved for system use');
     expect(getPageSlugError("manage", [], "manage")).toBeNull();

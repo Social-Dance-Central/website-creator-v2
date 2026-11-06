@@ -76,7 +76,7 @@
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Do not go back to a ref object with a `[ref]` dep: a footer whose first render is null (no branding, no socials, slot not yet wanted) never re-ran the effect, so the offset was never published (round-6 APP-CONSIST-2). The body is observed too, so content loading above the footer re-measures it (APP-CONSIST-13).
+- Do not go back to a ref object with a `[ref]` dep: a footer whose first render is null (no branding, no socials, slot not yet wanted) never re-ran the effect, so the offset was never published. The body is observed too, so content loading above the footer re-measures it.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
