@@ -13,7 +13,7 @@ updates:
       prefix: "ci"
     labels:
       - dependencies
-  # The Node base image of the editor's Dockerfile (tag-pinned, e.g. node:24.21.0-bookworm-slim).
+  # The Node base image of the editor's Dockerfile (tag-pinned, e.g. node:24.22.1-bookworm-slim).
   # The exported site's Dockerfile is a template string (EXPORT_DOCKERFILE in
   # server/worker/templates/scaffold.ts) Dependabot cannot see: docker-base-image.parity.test.ts
   # (PR drift guards) fails the bump PR until the template names the same image.
