@@ -1442,8 +1442,10 @@ class ErrorBoundary extends React.Component<
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error("[ErrorBoundary] Caught error:", error);
     console.error("[ErrorBoundary] Component stack:", errorInfo.componentStack);
-    // Recoverable stale-chunk failure → reload to pick up the fresh chunk set.
-    if (isChunkLoadError(error)) recoverFromStaleChunk();
+    // Recoverable stale-chunk failure → reload to pick up the fresh chunk set. When the guard
+    // refuses (a reload in the last 10 s, or sessionStorage unreadable) no reload is coming:
+    // show the error screen with its Refresh button instead of leaving the page blank.
+    if (isChunkLoadError(error) && !recoverFromStaleChunk()) this.setState({ isChunkError: false });
   }
 
   render() {

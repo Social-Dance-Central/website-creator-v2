@@ -6,7 +6,7 @@
   "path": "src/lib/editor/organizer-errors.ts",
   "purpose": "Turn a festival-project (organizer API) error into one sentence in the editor's language: by the client's stable reason, then by error kind; client input checks without a reason keep their message. Shared by Publish scores and the Notifications panel.",
   "confidence": "verified",
-  "reviewed_hash": "23ce2dcccd8e",
+  "reviewed_hash": "4fc70b1dec17",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/organizer-errors.ts" language="ts" blast_radius="medium" current_hash="23ce2dcccd8e" review_status="verified">
+<file_context path="src/lib/editor/organizer-errors.ts" language="ts" blast_radius="medium" current_hash="4fc70b1dec17" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,8 +40,10 @@ OrganizerApiError messages are English (written for the exported /manage screens
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/notifications/Announcements.tsx::describeError (calls, medium)
+- <- src/components/editor/panels/notifications/FestivalSignIn.tsx::FestivalSignIn (calls, medium)
 - <- src/hooks/editor/use-publish-scores.ts::usePublishScores (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
+- <- src/components/editor/panels/notifications/FestivalSignIn.tsx (imports, medium)
 - <- src/hooks/editor/use-publish-scores.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -54,7 +56,7 @@ OrganizerApiError messages are English (written for the exported /manage screens
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Never returns an OrganizerApiError's backend text: a backend `invalid` (has a Postgres/PostgREST code) becomes a generic translated refusal; only a client-side input check (code "", no reason) keeps its own message.
+- Never returns an OrganizerApiError's backend text: a backend `invalid` (has a Postgres/PostgREST code) becomes a generic translated refusal; only an `invalid` error with neither a code nor a reason keeps its own message. Every client-side input check in organizer-api.ts carries a reason (title_required, batch_name, code_count, base_url, bad_email, …); organizer-errors.test.ts scans the source for a reasonless one. Also used by FestivalSignIn.
 - Non-OrganizerApiError errors pass through with their own message (e.g. the editor server's live-scores error), else the caller's translated fallback.
 - Every string is a literal `i18nextEditor.t(...)` call so `npm run i18n:check` extracts it; the Spanish catalog must have each one.
 <!-- SEMANTIC:END invariants -->

@@ -99,6 +99,11 @@ type BaseUiStringKey =
   | "chromeVideo"
   | "chromeLogo"
   | "chromeHeroImage"
+  | "chromeGalleryImage"
+  | "chromeFormAccepted"
+  | "chromeVideoMissing"
+  | "chromeVideoInvalid"
+  | "chromeVideoUnsupported"
   | "chromeErrorTitle"
   | "chromeErrorBody"
   | "chromeErrorRefresh";
@@ -1057,6 +1062,60 @@ export const BASE_UI_STRINGS: Record<BaseUiStringKey, LangTable> = {
     it: "Immagine principale",
     pt: "Imagem principal",
     nl: "Hoofdafbeelding",
+  },
+  // A gallery image's alt text when the author set none ("Gallery image 3").
+  chromeGalleryImage: {
+    en: "Gallery image {n}",
+    es: "Imagen {n} de la galería",
+    ca: "Imatge {n} de la galeria",
+    fr: "Image {n} de la galerie",
+    de: "Galeriebild {n}",
+    it: "Immagine {n} della galleria",
+    pt: "Imagem {n} da galeria",
+    nl: "Galerijafbeelding {n}",
+  },
+  // Under a form's file field: the file types it takes.
+  chromeFormAccepted: {
+    en: "Accepted: {types}",
+    es: "Formatos admitidos: {types}",
+    ca: "Formats admesos: {types}",
+    fr: "Formats acceptés : {types}",
+    de: "Erlaubte Formate: {types}",
+    it: "Formati accettati: {types}",
+    pt: "Formatos aceitos: {types}",
+    nl: "Toegestaan: {types}",
+  },
+  // A video section without a video, or with a link it cannot play.
+  chromeVideoMissing: {
+    en: "No video added yet",
+    es: "Aún no hay ningún vídeo",
+    ca: "Encara no hi ha cap vídeo",
+    fr: "Aucune vidéo pour l'instant",
+    de: "Noch kein Video hinzugefügt",
+    it: "Nessun video ancora",
+    pt: "Ainda não há vídeo",
+    nl: "Nog geen video toegevoegd",
+  },
+  chromeVideoInvalid: {
+    en: "Invalid video URL",
+    es: "Enlace de vídeo no válido",
+    ca: "Enllaç de vídeo no vàlid",
+    fr: "Lien vidéo non valide",
+    de: "Ungültiger Video-Link",
+    it: "Link del video non valido",
+    pt: "Link de vídeo inválido",
+    nl: "Ongeldige videolink",
+  },
+  // Inside an uploaded video's <video> tag, for browsers that cannot play it.
+  chromeVideoUnsupported: {
+    en: "Your browser does not support the video tag.",
+    es: "Tu navegador no puede reproducir este vídeo.",
+    ca: "El teu navegador no pot reproduir aquest vídeo.",
+    fr: "Votre navigateur ne peut pas lire cette vidéo.",
+    de: "Dein Browser kann dieses Video nicht abspielen.",
+    it: "Il tuo browser non può riprodurre questo video.",
+    pt: "Seu navegador não consegue reproduzir este vídeo.",
+    nl: "Je browser kan deze video niet afspelen.",
   },
   // The exported site's last-resort error screen (scaffold.ts ErrorBoundary).
   chromeErrorTitle: {

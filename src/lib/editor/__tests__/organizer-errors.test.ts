@@ -3,9 +3,11 @@
  * language, by `reason` first and then by `kind`, never as the English message the
  * organizer API raised; Publish scores and the Notifications panel share it.
  */
-import { afterEach, describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { activateEditorLocale } from "@/i18n/i18n";
-import { OrganizerApiError } from "@/lib/public/organizer-api";
+import { createOrganizerApi, MAX_CODES_PER_BATCH, OrganizerApiError } from "@/lib/public/organizer-api";
 import { organizerErrorMessage } from "../organizer-errors";
 import { describeError } from "@/components/editor/panels/notifications/Announcements";
 
@@ -29,6 +31,24 @@ describe("organizerErrorMessage", () => {
       .toBe("Demasiados equipos: se pueden publicar como máximo 200.");
     expect(organizerErrorMessage(err("invalid", 400, "This festival backend is out of date…", "PGRST204", "kind_unsupported")))
       .toMatch(/^El backend de este festival/);
+  });
+
+  it("translates the client-side input checks by reason (wave 9.6)", async () => {
+    await activateEditorLocale("es");
+    const api = createOrganizerApi({ url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "k" }, { fetch: vi.fn() });
+    const message = (promise: Promise<unknown>) => promise.then(() => "resolved", organizerErrorMessage);
+    expect(await message(api.createAnnouncement({ title: "  " }))).toBe("Escribe un título.");
+    expect(await message(api.createCodes(" ", "https://social.fest.test", 10))).toBe("Ponle un nombre al lote (hasta 80 caracteres).");
+    expect(await message(api.createCodes("Staff", "https://social.fest.test", 0))).toBe(`Elige entre 1 y ${String(MAX_CODES_PER_BATCH)} códigos.`);
+    expect(await message(api.createCodes("Staff", "https://social.fest.test/app", 10))).toBe("Usa solo la dirección, sin ruta: https://app.festival.com");
+  });
+
+  it("every client-side input check of organizer-api.ts carries a reason id", () => {
+    const source = readFileSync(join(process.cwd(), "src/lib/public/organizer-api.ts"), "utf8");
+    // `new OrganizerApiError("invalid", 400, <message>)` with nothing after the message: no reason.
+    const reasonless = source.match(/new OrganizerApiError\("invalid", 400, (?:"[^"]*"|`[^`]*`)\)/g) ?? [];
+    expect(reasonless).toEqual([]);
+    expect(source.match(/new OrganizerApiError\("invalid", 400, /g)?.length).toBeGreaterThan(5);
   });
 
   it("keeps a client-side input check's own message, and refuses a backend 'invalid' generically", () => {

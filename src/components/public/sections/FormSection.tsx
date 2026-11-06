@@ -14,7 +14,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
-import { t as uiString } from "@/lib/public/ui-strings";
+import { t as uiString, tf as uiStringf } from "@/lib/public/ui-strings";
 import { track } from "@/lib/public/analytics";
 import { timeoutSignal } from "@/lib/public/timeout-signal";
 import { DEFAULT_SPAM_PROTECTION } from "@/lib/public/section-items";
@@ -368,7 +368,7 @@ export default function FormSection({
               )}
             </div>
             {field.acceptedFileTypes && (
-              <p className="text-xs text-muted-foreground">Accepted: {field.acceptedFileTypes}</p>
+              <p className="text-xs text-muted-foreground">{uiStringf("chromeFormAccepted", lang, { types: field.acceptedFileTypes })}</p>
             )}
           </div>
         );

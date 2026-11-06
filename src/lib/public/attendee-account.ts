@@ -80,6 +80,7 @@ import {
   type BackendDeps,
 } from "./app-backend-client";
 import { clearDeviceBookmarks } from "./bookmark-sync";
+import { LOGIN_LINK_HANDOFF } from "./login-link-handoff";
 import { remindersShownKey } from "./in-app-reminders";
 import { browserStorage, readStorageString, removeStorageItem, writeStorageString } from "../storage";
 
@@ -96,13 +97,6 @@ export const DISPLAY_NAME_MAX = 60;
 
 /** The fragment a sign-in link lands on: `#sdc-login=<token hash>`. */
 export const LOGIN_LINK_PARAM = "sdc-login";
-
-/**
- * The window variable the exported app's head script hands a sign-in link's fragment over in, after
- * taking it out of the address bar before any analytics runs (scaffold.ts
- * `LOGIN_LINK_STRIP_JS`). Read once, by `takeLoginLinkToken`.
- */
-export const LOGIN_LINK_HANDOFF = "__sdcLoginHash";
 
 /** How long a code request of this app counts as "this device asked" (GoTrue's default code lifetime). */
 export const PENDING_SIGN_IN_MAX_AGE_MS = 60 * 60 * 1000;

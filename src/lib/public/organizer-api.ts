@@ -429,7 +429,7 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
      */
     async createAnnouncement(input: AnnouncementInput): Promise<Announcement> {
       const title = input.title.trim();
-      if (!title) throw new OrganizerApiError("invalid", 400, "Enter a title.");
+      if (!title) throw new OrganizerApiError("invalid", 400, "Enter a title.", "", "title_required");
       const kind = announcementKind(input.kind);
       const body: Record<string, unknown> = { title, body: input.body?.trim() || null, url: input.url?.trim() || null };
       if (input.publish_at) body.publish_at = input.publish_at;
@@ -645,11 +645,11 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
      */
     async createCodes(batch: string, baseUrl: string, count: number): Promise<WristbandCode[]> {
       const label = batch.trim();
-      if (!label || label.length > 80) throw new OrganizerApiError("invalid", 400, "Give the batch a name (up to 80 characters).");
+      if (!label || label.length > 80) throw new OrganizerApiError("invalid", 400, "Give the batch a name (up to 80 characters).", "", "batch_name");
       if (!Number.isInteger(count) || count < 1 || count > MAX_CODES_PER_BATCH) {
-        throw new OrganizerApiError("invalid", 400, `Choose between 1 and ${String(MAX_CODES_PER_BATCH)} codes.`);
+        throw new OrganizerApiError("invalid", 400, `Choose between 1 and ${String(MAX_CODES_PER_BATCH)} codes.`, "", "code_count", { max: String(MAX_CODES_PER_BATCH) });
       }
-      if (!isHttpsOrigin(baseUrl)) throw new OrganizerApiError("invalid", 400, "The address must be an https address without a path.");
+      if (!isHttpsOrigin(baseUrl)) throw new OrganizerApiError("invalid", 400, "The address must be an https address without a path.", "", "base_url");
       const created: WristbandCode[] = [];
       const tried = new Set<string>();
       for (let round = 0; created.length < count; round += 1) {

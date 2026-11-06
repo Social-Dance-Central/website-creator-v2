@@ -3,7 +3,7 @@
  * resolves, the editor preview draws the still bell and account button, the published page
  * mounts the plugins, and the install banner is not part of the preview.
  */
-import { describe, it, expect, vi, beforeAll } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import type { Page } from "@/types";
@@ -13,7 +13,17 @@ vi.mock("@/components/public/hero/HeroSection", () => ({ HeroSection: () => null
 vi.mock("@/hooks/public/use-schema-org", () => ({ useSchemaOrg: vi.fn() }));
 vi.mock("@/hooks/public/use-hash-scroll", () => ({ useHashScroll: vi.fn() }));
 vi.mock("@/components/public/notifications/AppNotifications", () => ({ AppNotifications: () => <div data-testid="app-notifications" /> }));
-vi.mock("@/components/public/account/AppAccount", () => ({ AppAccount: () => <div data-testid="app-account" /> }));
+const handoffSeen = vi.hoisted(() => [] as unknown[]);
+vi.mock("@/components/public/account/AppAccount", async () => {
+  const { useEffect } = await import("react");
+  return {
+    AppAccount: () => {
+      // What the real AppAccount does on mount: read the head script's sign-in handoff (takeLoginLinkToken).
+      useEffect(() => { handoffSeen.push((window as unknown as Record<string, unknown>).__sdcLoginHash); }, []);
+      return <div data-testid="app-account" />;
+    },
+  };
+});
 
 import { PublicLanding } from "@/components/public/PublicLanding";
 
@@ -73,5 +83,37 @@ describe("PageChrome — app plugins behind the lazy chunk", () => {
     renderLanding(makePage({ app_accounts: false }), false);
     expect(await screen.findByTestId("app-notifications")).toBeTruthy();
     expect(screen.queryByTestId("app-account")).toBeNull();
+  });
+});
+
+describe("PageChrome — the head script's sign-in link handoff", () => {
+  const LINK = "#sdc-login=a1b2c3d4e5f6a7b8c9d0e1f2";
+  const handoff = () => (window as unknown as Record<string, unknown>).__sdcLoginHash;
+  beforeEach(() => {
+    handoffSeen.length = 0;
+    (window as unknown as Record<string, unknown>).__sdcLoginHash = LINK;
+  });
+  afterEach(() => {
+    Reflect.deleteProperty(window, "__sdcLoginHash");
+  });
+
+  it("lets the account plugin read it first, then drops it from window", async () => {
+    renderLanding(makePage(), false);
+    expect(await screen.findByTestId("app-account")).toBeTruthy();
+    expect(handoffSeen).toEqual([LINK]);
+    expect("__sdcLoginHash" in window).toBe(false);
+  });
+
+  it("drops it once the app chrome mounted without the Accounts plugin", async () => {
+    renderLanding(makePage({ app_accounts: false }), false);
+    expect(await screen.findByTestId("app-notifications")).toBeTruthy();
+    expect(handoff()).toBeUndefined();
+    expect(handoffSeen).toEqual([]);
+  });
+
+  it("drops it in the editor preview (no account plugin runs there)", async () => {
+    renderLanding(makePage(), true);
+    await vi.waitFor(() => { expect(document.querySelector("[data-account-button]")).not.toBeNull(); });
+    expect(handoff()).toBeUndefined();
   });
 });

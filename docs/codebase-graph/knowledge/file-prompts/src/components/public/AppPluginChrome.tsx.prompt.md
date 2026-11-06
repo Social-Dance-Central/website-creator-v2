@@ -6,7 +6,7 @@
   "path": "src/components/public/AppPluginChrome.tsx",
   "purpose": "The single lazy chunk behind PageChrome holding every app-mode-only piece of public chrome (install banner, Notifications and Accounts plugins, the editor preview's still bell and account button), so plain sites and the editor/export startup bundles never load it.",
   "confidence": "heuristic",
-  "reviewed_hash": "efabcbbe8880",
+  "reviewed_hash": "424b20cfca30",
   "symbols": {
     "AppPluginChrome": {
       "purpose": "Renders the install banner, the live Notifications / Accounts plugins (published) or the still bell / account button (editor preview), each under PageChrome's former gating conditions.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppPluginChrome.tsx" language="tsx" blast_radius="medium" current_hash="efabcbbe8880" review_status="verified">
+<file_context path="src/components/public/AppPluginChrome.tsx" language="tsx" blast_radius="medium" current_hash="424b20cfca30" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,12 +39,14 @@
 - -> src/components/public/AppInstallBanner.tsx::AppInstallBanner (calls, medium)
 - -> src/components/public/notifications/AppNotifications.tsx::AppNotifications (calls, medium)
 - -> src/components/public/notifications/NotificationBell.tsx::NotificationBell (calls, medium)
+- -> src/lib/public/login-link-handoff.ts::dropLoginLinkHandoff (calls, medium)
 - -> src/components/public/account/AccountButton.tsx (imports, medium)
 - -> src/components/public/account/AppAccount.tsx (imports, medium)
 - -> src/components/public/AppInstallBanner.tsx (imports, medium)
 - -> src/components/public/notifications/AppNotifications.tsx (imports, medium)
 - -> src/components/public/notifications/NotificationBell.tsx (imports, medium)
 - -> src/lib/public/app-config.ts (imports, medium)
+- -> src/lib/public/login-link-handoff.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -66,6 +68,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Only PageChrome imports this module, and only via `lazyWithReload(() => import("./AppPluginChrome"))` rendered when `app.enabled`. Any static import of it (or of AppNotifications / AppAccount / NotificationBell / AccountButton / AppInstallBanner) from code that plain sites load puts the festival-app chrome back into the editor and export startup bundles (`npm run size`, `npm run size:export` budgets).
 - The gating conditions are the former PageChrome ones, verbatim: install banner = published + `app.installBanner`; live plugins = published + isApp + plugin ready + backend; preview draws only the still bell / account button on the app home.
+- Sign-in link handoff: a mount effect drops the head script's sign-in handoff (`window.__sdcLoginHash`, login-link-handoff.ts). It must stay in THIS component: its child AppAccount's mount effect (`takeLoginLinkToken`) runs first; PageChrome's own effects run before the lazy chunk mounts (PageChrome only drops it from the boundary's `onError`).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

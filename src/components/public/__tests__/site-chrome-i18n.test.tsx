@@ -4,7 +4,7 @@
  * in the page language, like the app chrome right next to them. English reads as before
  * (the components' own tests pin it); here Spanish.
  */
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
@@ -176,4 +176,38 @@ describe("the rest of the site chrome in the page language", () => {
     const { container } = render(es(<VideoSection videoUrl="https://www.youtube.com/watch?v=dQw4w9WgXcQ" />));
     expect(container.querySelector("iframe")).toHaveAttribute("title", "Vídeo");
   });
+});
+
+describe("section placeholders and hints in the page language (wave 9.6)", () => {
+  it("gallery: an image without alt text is named \"Imagen N de la galería\", in the grid and the lightbox", () => {
+    const images = ["https://example.com/1.jpg", { url: "https://example.com/2.jpg" }, { url: "https://example.com/3.jpg", altText: "Pista" }];
+    const { container } = render(es(<EnhancedGallerySection images={images} layout="grid" />));
+    expect(screen.getByRole("img", { name: "Imagen 1 de la galería" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Imagen 2 de la galería" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Pista" })).toBeInTheDocument();
+    expect(container.innerHTML).not.toMatch(/Gallery image/);
+    fireEvent.click(container.querySelector(".cursor-pointer") ?? container);
+    const lightbox = screen.getByRole("dialog", { name: "Imagen 1 de la galería" });
+    expect(within(lightbox).getByRole("img", { name: "Imagen 1 de la galería" })).toBeInTheDocument();
+  });
+
+  it("form file field: the accepted types hint", () => {
+    render(es(<FormSection fields={[{ id: "cv", label: "CV", type: "file", acceptedFileTypes: ".pdf,.jpg" }]} />));
+    expect(screen.getByText("Formatos admitidos: .pdf,.jpg")).toBeInTheDocument();
+    expect(screen.queryByText(/Accepted:/)).not.toBeInTheDocument();
+  });
+
+  it("video: no video yet, an unplayable link and the <video> fallback text", () => {
+    const empty = render(es(<VideoSection videoUrl="" />));
+    expect(empty.getByText("Aún no hay ningún vídeo")).toBeInTheDocument();
+    empty.unmount();
+
+    const invalid = render(es(<VideoSection videoUrl="https://example.com/not-a-video" />));
+    expect(invalid.getByText("Enlace de vídeo no válido")).toBeInTheDocument();
+    invalid.unmount();
+
+    const { container } = render(es(<VideoSection videoType="upload" videoUrl="https://example.com/v.mp4" />));
+    expect(container.querySelector("video")).toHaveTextContent("Tu navegador no puede reproducir este vídeo.");
+  });
+  // All eight languages and their {placeholders}: ui-strings.test.ts's chrome* guard.
 });

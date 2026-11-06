@@ -85,4 +85,17 @@ describe("PageChrome — app plugin chrome chunk fails to load", () => {
     expect(container.querySelector("main")).not.toBeNull();
     expect(loggerError.mock.calls[0]?.[0]).toContain("optional app chrome");
   });
+
+  it("drops the head script's sign-in link handoff, which no account plugin will read now", async () => {
+    (window as unknown as Record<string, unknown>).__sdcLoginHash = "#sdc-login=a1b2c3d4e5f6a7b8c9d0e1f2";
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    render(
+      <MemoryRouter>
+        <PublicLanding page={makePage({ app_mode: true })} />
+      </MemoryRouter>,
+    );
+    await vi.waitFor(() => { expect(loggerError).toHaveBeenCalled(); });
+    consoleError.mockRestore();
+    expect("__sdcLoginHash" in window).toBe(false);
+  });
 });

@@ -11,8 +11,10 @@
  * prerendered HTML is the same as before; on the client React keeps that HTML until the
  * chunk resolves, then hydrates it. Export-safe.
  */
+import { useEffect } from "react";
 import type { Page } from "@/types";
 import type { AppConfig } from "@/lib/public/app-config";
+import { dropLoginLinkHandoff } from "@/lib/public/login-link-handoff";
 import { AppInstallBanner } from "./AppInstallBanner";
 import { AppNotifications } from "./notifications/AppNotifications";
 import { NotificationBell, PREVIEW_PUSH } from "./notifications/NotificationBell";
@@ -32,6 +34,12 @@ export interface AppPluginChromeProps {
 }
 
 export function AppPluginChrome({ page, app, isPreview, isApp, appScreen, useCompactFooter }: AppPluginChromeProps) {
+  // A sign-in link's fragment the head script handed over: AppAccount, a child, takes it in
+  // its own mount effect, which runs before this one. Whatever is left (Accounts off, the preview, a
+  // screen without the account) is dropped, so the one-time secret does not stay on `window`.
+  useEffect(() => {
+    dropLoginLinkHandoff();
+  }, []);
   return (
     <>
       {/* Install banner (App mode setting): phones only, decided after mount; never in the editor preview. */}

@@ -21,6 +21,7 @@
 - src/lib/public/attendee-api.ts
 - src/lib/public/bookmark-sync.ts
 - src/lib/public/in-app-reminders.ts
+- src/lib/public/login-link-handoff.ts
 <!-- AUTO:END covers -->
 </covers>
 

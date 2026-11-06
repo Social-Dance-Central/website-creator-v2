@@ -678,3 +678,47 @@ describe("NotificationPopup", () => {
     });
   });
 });
+
+describe("a stored account session with the Accounts plugin OFF", () => {
+  const payload = (claims: Record<string, unknown>) => btoa(JSON.stringify(claims)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const ACCOUNT = `h.${payload({ sub: "acc-1", is_anonymous: false })}.s`;
+  const ANON = `h.${payload({ sub: "anon-1", is_anonymous: true })}.s`;
+
+  /** Its own project per case: the page-wide shared attendee and account clients are per project. */
+  function signedInDevice(host: string, organizer: boolean) {
+    const project = { url: `https://${host}.supabase.co`, anonKey: "k" };
+    localStorage.setItem(`sdc-attendee-session:${host}.supabase.co`, JSON.stringify({ accessToken: ACCOUNT, refreshToken: "r", expiresAt: Math.floor(Date.now() / 1000) + 3600, userId: "acc-1" }));
+    localStorage.setItem(`sdc-attendee-account:${host}.supabase.co`, JSON.stringify({ userId: "acc-1", email: "staff@fest.test", displayName: "Ana" }));
+    const fetchFn = vi.fn(async (input: string) => {
+      if (input.endsWith("/rest/v1/rpc/is_app_organizer")) return new Response(String(organizer), { status: 200, headers: { "content-type": "application/json" } });
+      if (input.endsWith("/auth/v1/signup")) return new Response(JSON.stringify({ access_token: ANON, refresh_token: "ar", expires_in: 3600, user: { id: "anon-1" } }), { status: 200 });
+      if (input.includes("/rest/v1/announcements")) return new Response("[]", { status: 200 });
+      return new Response(null, { status: 204 });
+    });
+    vi.stubGlobal("fetch", fetchFn);
+    pushState.current = push({ shouldPrompt: false });
+    render(
+      <PublicLanguageProvider value="en">
+        <AppNotifications backend={project} publicKey={"B" + "A".repeat(86)} appName="BB26" home accounts={false} />
+      </PublicLanguageProvider>,
+    );
+    return { fetchFn, sessionKey: `sdc-attendee-session:${host}.supabase.co` };
+  }
+  const called = (fetchFn: ReturnType<typeof vi.fn>, test: (url: string) => boolean) =>
+    fetchFn.mock.calls.some(([url]) => test(String(url)));
+
+  it("still asks is_app_organizer and signs an organizer's session out of the device", async () => {
+    const { fetchFn, sessionKey } = signedInDevice("accountsoffbecomesorg", true);
+    await waitFor(() => { expect(called(fetchFn, (url) => url.includes("/auth/v1/logout"))).toBe(true); });
+    expect(called(fetchFn, (url) => url.endsWith("/rest/v1/rpc/is_app_organizer"))).toBe(true);
+    expect(localStorage.getItem(sessionKey) ?? "").not.toContain(ACCOUNT);
+  });
+
+  it("keeps an attendee's session when the address is not an organizer's", async () => {
+    const { fetchFn, sessionKey } = signedInDevice("accountsoffstaysattendee", false);
+    await waitFor(() => { expect(called(fetchFn, (url) => url.endsWith("/rest/v1/rpc/is_app_organizer"))).toBe(true); });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(called(fetchFn, (url) => url.includes("/auth/v1/logout"))).toBe(false);
+    expect(localStorage.getItem(sessionKey)).toContain(ACCOUNT);
+  });
+});
