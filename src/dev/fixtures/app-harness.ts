@@ -2,7 +2,7 @@
  * @file app-harness.ts
  * @description `?app=1` fixture for the dev editor harness: turns the sample page
  * into a festival app (menu pages, a scored Schedule, social links) and applies the
- * `&lang=`, `&dark=`, `&friday=`, `&export_bg=` and `?notifications=1` knobs. Pure:
+ * `&lang=`, `&dark=`, `&friday=`, `&export_bg=` and `?notifications=1` / `?accounts=1` knobs. Pure:
  * it only builds the page; the fake festival backend that `?notifications=1` needs
  * is installed separately by the harness (see fake-festival-backend.ts). Dev-only
  * fixture; never imported by product code.
@@ -115,6 +115,9 @@ export function applyAppHarness(page: Page): Page {
   // (installed by the harness, see fake-festival-backend.ts) so the Notifications
   // tab can be driven end to end.
   const notifications = search.get("notifications") != null;
+  // `?accounts=1`: the Accounts plugin (sign-in sheet, account button) against the same fake backend; it
+  // works with or without `&notifications=1`. Any emailed code signs in as a stable fake user.
+  const accounts = search.get("accounts") != null;
   // `&reminder_in=N` (with `?notifications=1`): Friday becomes today in the browser's time
   // zone (the festival zone) and a "Soon" session starts N minutes from now, so the
   // session reminder (push, or the in-app fallback) can be looked at. The /dev/app
@@ -145,9 +148,10 @@ export function applyAppHarness(page: Page): Page {
     ...reminderFields,
     app_mode: true,
     app_teams: true,
-    ...(notifications
+    ...(accounts ? { app_accounts: true } : {}),
+    ...(notifications ? { app_notifications: true } : {}),
+    ...(notifications || accounts
       ? {
-        app_notifications: true,
         app_backend_url: FAKE_BACKEND_URL,
         app_backend_anon_key: "sb_publishable_dev-harness",
         app_push_public_key: FAKE_PUSH_PUBLIC_KEY,

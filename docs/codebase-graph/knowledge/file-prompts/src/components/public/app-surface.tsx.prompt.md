@@ -3,7 +3,7 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/components/public/notifications/app-surface.tsx",
+  "path": "src/components/public/app-surface.tsx",
   "purpose": "Holds the shared look of the Notifications floating UI (page background, heading colour, hairline, glass shadow) and the announcement type icons.",
   "confidence": "verified",
   "reviewed_hash": "a8a0e576230d",
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/app-surface.tsx" language="tsx" blast_radius="medium" current_hash="a8a0e576230d" review_status="verified">
+<file_context path="src/components/public/app-surface.tsx" language="tsx" blast_radius="medium" current_hash="a8a0e576230d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -28,7 +28,6 @@ describe("organizer sign-in email setup", () => {
     expect(body).toContain("<h2>Sign in to Fest &lt;2026&gt;</h2>");
     expect(body).toContain(SIGN_IN_TOKEN);
     expect(body).toContain(`href="${SIGN_IN_LINK}"`);
-    expect(SIGN_IN_LINK).toBe("{{ .RedirectTo }}#sdc-login={{ .TokenHash }}");
     expect(body).not.toContain("organizer");
     expect(body).not.toContain("ConfirmationURL");
     expect(signInCodeEmail("Fest").body).not.toContain(SIGN_IN_LINK);

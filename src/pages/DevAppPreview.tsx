@@ -5,9 +5,10 @@
  * plugin really runs: bell, unread badge, announcements inbox with its push row, the
  * "new announcement" banner and the in-app reminder fallback) on the `?app=1` sample
  * against the fake festival backend, which is installed before the first render and
- * restored on unmount. `?app=1` is implied; add `&notifications=1` for the plugin and
+ * restored on unmount. `?app=1` is implied; add `&notifications=1` for the plugin, `&accounts=1` for the Accounts plugin (account button and
+ * sign-in sheet; any emailed code signs in) and
  * `&reminder_in=N` to bookmark a session starting in N minutes. `&fresh=1` forgets this
- * browser's inbox markers and shown reminders first, so the badge and banner show again.
+ * browser's inbox markers, shown reminders and attendee sign-in first, so the badge and banner show again.
  * Gated behind `import.meta.env.DEV` in App.tsx; never reachable in production.
  */
 import { useLayoutEffect, useState } from "react";
@@ -26,12 +27,13 @@ export default function DevAppPreview() {
       window.history.replaceState(null, "", url.pathname + url.search);
     }
     if (url.searchParams.has("fresh")) {
-      for (const prefix of ["sdc-inbox-", "sdc-reminders-shown:", "notification-banner-done"]) removeStorageItemsWithPrefix(prefix);
+      for (const prefix of ["sdc-inbox-", "sdc-reminders-shown:", "notification-banner-done", "sdc-attendee-"]) removeStorageItemsWithPrefix(prefix);
     }
     if (url.searchParams.has("reminder_in")) writeStorageString("schedule-bookmarks:app-schedule", JSON.stringify(["soon"]));
     return applyAppHarness(SAMPLE_PAGE);
   });
-  const fake = new URLSearchParams(window.location.search).has("notifications");
+  const query = new URLSearchParams(window.location.search);
+  const fake = query.has("notifications") || query.has("accounts");
   const [ready, setReady] = useState(!fake);
   useLayoutEffect(() => {
     if (!fake) return;

@@ -13,19 +13,21 @@
  * announcement (the old `?ntitle=…&nbody=…` parameters are ignored and removed).
  * The announcement's type (schema 10) shows as its icon and, for a schedule change or an
  * urgent one, its name above the title; a push from a worker that sends no type is an
- * untyped (info) announcement. Every announcement it shows is reported (`onShown`) so the
+ * untyped (info) announcement. It is an AppDialog (focus moves in and is trapped, Escape and a tap outside
+ * close it, focus returns, the page behind is inert). Every announcement it shows is reported (`onShown`) so the
  * inbox reloads and never banners it again. Export-safe; rendered inside the themed root.
  */
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { isUuid } from "@shared/uuid";
 import { announcementKind, type AnnouncementKind } from "@shared/announcement-kinds";
+import { AppDialog } from "@/components/public/AppDialog";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { useSiteNavigate } from "@/components/public/SiteNavigateContext";
 import { fetchPublishedAnnouncement } from "@/lib/public/attendee-api";
 import type { AppBackendPublic } from "@/lib/public/app-backend-public";
 import { t } from "@/lib/public/ui-strings";
-import { AnnouncementKindIcon, KIND_LABEL_KEY, URGENT_COLOR } from "./app-surface";
+import { AnnouncementKindIcon, KIND_LABEL_KEY, URGENT_COLOR } from "@/components/public/app-surface";
 
 interface Announcement {
   title: string;
@@ -132,37 +134,25 @@ export function NotificationPopup({ appName, backend, onShown }: NotificationPop
     setAnnouncement(null);
   };
   return (
-    <div
-      data-notification-popup
-      role="dialog"
-      aria-modal="true"
-      aria-label={t("notifyPopupLabel", lang)}
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 px-4"
-      onClick={close}
-    >
-      <div
-        className="relative w-full max-w-sm rounded-2xl border border-primary/30 bg-card p-6 text-card-foreground shadow-2xl"
-        onClick={(e) => { e.stopPropagation(); }}
-      >
-        <button type="button" onClick={close} aria-label={t("installAppDismiss", lang)} className="absolute right-3 top-3 text-muted-foreground hover:text-foreground">
-          <X className="h-5 w-5" aria-hidden />
+    <AppDialog onClose={close} label={t("notifyPopupLabel", lang)} data={{ "data-notification-popup": "" }} className="rounded-2xl p-6">
+      <button type="button" onClick={close} aria-label={t("installAppDismiss", lang)} className="absolute right-3 top-3 p-1 opacity-80 hover:opacity-100">
+        <X className="h-5 w-5" aria-hidden />
+      </button>
+      <div className="flex flex-col items-center text-center">
+        <span className="mb-4 rounded-full bg-primary/10 p-3 text-primary" aria-hidden>
+          <AnnouncementKindIcon kind={announcement.kind} className="h-8 w-8" />
+        </span>
+        {announcement.kind !== "info" && (
+          <p data-popup-kind className="mb-1 text-base font-semibold" style={announcement.kind === "urgent" ? { color: URGENT_COLOR } : undefined}>
+            {t(KIND_LABEL_KEY[announcement.kind], lang)}
+          </p>
+        )}
+        <h2 className="mb-3 text-xl font-bold text-primary" style={{ fontFamily: "var(--font-heading)" }}>{announcement.title}</h2>
+        {announcement.body && <p className="mb-5 whitespace-pre-line text-base leading-relaxed">{announcement.body}</p>}
+        <button type="button" data-autofocus onClick={close} className="rounded-full bg-primary px-10 py-3 text-base font-semibold text-primary-foreground">
+          {t("notifyGotIt", lang)}
         </button>
-        <div className="flex flex-col items-center text-center">
-          <span className="mb-4 rounded-full bg-primary/10 p-3 text-primary" aria-hidden>
-            <AnnouncementKindIcon kind={announcement.kind} className="h-8 w-8" />
-          </span>
-          {announcement.kind !== "info" && (
-            <p data-popup-kind className="mb-1 text-base font-semibold" style={announcement.kind === "urgent" ? { color: URGENT_COLOR } : undefined}>
-              {t(KIND_LABEL_KEY[announcement.kind], lang)}
-            </p>
-          )}
-          <h2 className="mb-3 text-xl font-bold text-primary" style={{ fontFamily: "var(--font-heading)" }}>{announcement.title}</h2>
-          {announcement.body && <p className="mb-5 whitespace-pre-line text-base leading-relaxed">{announcement.body}</p>}
-          <button type="button" onClick={close} className="rounded-full bg-primary px-10 py-3 text-base font-semibold text-primary-foreground">
-            {t("notifyGotIt", lang)}
-          </button>
-        </div>
       </div>
-    </div>
+    </AppDialog>
   );
 }

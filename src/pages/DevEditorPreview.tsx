@@ -27,10 +27,10 @@ export default function DevEditorPreview() {
   const storeApiRef = useRef<EditorStoreApi | null>(null);
   const search = typeof window === "undefined" ? null : new URLSearchParams(window.location.search);
   const pageUrl = search?.get("page_url") ?? null;
-  // `?app=1&notifications=1` points the Notifications plugin at the fake festival
+  // `?app=1&notifications=1` (or `&accounts=1`) points the festival-app plugins at the fake festival
   // backend. Installed in a layout effect so it is in place before any child effect
   // fetches, and restored on unmount so the patch never outlives the preview.
-  const fakeBackend = search != null && search.get("app") != null && search.get("notifications") != null;
+  const fakeBackend = search != null && search.get("app") != null && (search.get("notifications") != null || search.get("accounts") != null);
   useLayoutEffect(() => {
     if (!fakeBackend) return;
     return installFakeFestivalBackend();

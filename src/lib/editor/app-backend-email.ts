@@ -14,11 +14,12 @@
  * the email is addressed to everyone and carries the code AND a sign-in link
  * (`SIGN_IN_LINK`): `{{ .RedirectTo }}` is the app's home (attendee-account.ts asks
  * for it; Supabase falls back to the project's Site URL), and the link's fragment
- * `#sdc-login={{ .TokenHash }}` is verified by the app's own script, so a mail
+ * `#sdc-login={{ .TokenHash }}` is read by the app's own script, so a mail
  * scanner that opens the link does not use it up. Organizers keep using the code.
  * Pure.
  */
 import { escapeHtml } from "@shared/html-escape";
+import { LOGIN_LINK_PARAM } from "@/lib/public/attendee-account";
 
 /** Resend's SMTP relay (password = a Resend API key, entered in Supabase only). */
 export const SIGN_IN_EMAIL_SMTP = {
@@ -32,8 +33,12 @@ export const SIGN_IN_EMAIL_SMTP = {
 /** The Supabase template variable that becomes the one-time code. */
 export const SIGN_IN_TOKEN = "{{ .Token }}";
 
-/** The Supabase template link that signs an attendee in to the app (see the file header). */
-export const SIGN_IN_LINK = "{{ .RedirectTo }}#sdc-login={{ .TokenHash }}";
+/**
+ * The Supabase template link that signs an attendee in to the app (see the file header). Built from the
+ * same `LOGIN_LINK_PARAM` the app reads the fragment with; the template is pasted into every festival
+ * project by hand (and quoted in supabase-app/README.md), so `sign-in-link.parity.test.ts` pins all three.
+ */
+export const SIGN_IN_LINK = `{{ .RedirectTo }}#${LOGIN_LINK_PARAM}={{ .TokenHash }}`;
 
 /** "<App> · Social Dance Central", or just the platform name without an app name. */
 export function signInSenderName(appName: string | null | undefined): string {

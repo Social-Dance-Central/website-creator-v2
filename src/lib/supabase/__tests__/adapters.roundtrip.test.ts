@@ -377,6 +377,7 @@ describe("app backend public settings, published app address + festival time zon
   const values = {
     app_notifications: true,
     app_wristbands: true,
+    app_accounts: true,
     app_wristband_url: "https://social.bachatabeyond.com",
     app_backend_url: "https://abcdefghijklmnopqrst.supabase.co",
     app_backend_anon_key: "sb_publishable_abc123",

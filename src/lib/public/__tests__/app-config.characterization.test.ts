@@ -25,6 +25,7 @@ function pluginRows(): Record<string, string> {
       for (const mySchedule of [false, undefined])
         for (const notifications of [true, undefined])
           for (const wristbands of [true, undefined])
+           for (const accounts of [true, undefined])
             for (const backend of ["ok", "lax", "none"] as const)
               for (const push of [true, false])
                 for (const tz of [true, false]) {
@@ -33,6 +34,7 @@ function pluginRows(): Record<string, string> {
                   if (mySchedule !== undefined) page.app_my_schedule = mySchedule;
                   if (notifications !== undefined) page.app_notifications = notifications;
                   if (wristbands !== undefined) page.app_wristbands = wristbands;
+                  if (accounts !== undefined) page.app_accounts = accounts;
                   // "lax": not a valid Supabase project URL (the client rejected it only from 2026-11-01, Q4).
                   if (backend !== "none") {
                     page.app_backend_url = backend === "ok" ? BACKEND_URL : "https://example.com/";
@@ -41,16 +43,16 @@ function pluginRows(): Record<string, string> {
                   page.app_push_public_key = push ? PUSH_KEY : "nope";
                   if (tz) page.app_timezone = "Europe/Madrid";
                   const c = resolveAppConfig(page as Partial<Page>);
-                  const key = `app=${b(app)} teams=${String(teams)} my=${String(mySchedule)} notif=${String(notifications)} wrist=${String(wristbands)} be=${backend} push=${b(push)} tz=${b(tz)}`;
+                  const key = `app=${b(app)} teams=${String(teams)} my=${String(mySchedule)} notif=${String(notifications)} wrist=${String(wristbands)} acc=${String(accounts)} be=${backend} push=${b(push)} tz=${b(tz)}`;
                   rows[key] = [
                     `enabled=${b(c.enabled)}`, `teams=${b(c.teams)}`, `my=${b(c.mySchedule)}`, `notif=${b(c.notifications)}`,
-                    `rem=${b(c.reminders)}`, `banner=${b(c.installBanner)}`, `backend=${c.backend ? "y" : "n"}`,
+                    `acc=${b(c.accounts)}`, `rem=${b(c.reminders)}`, `banner=${b(c.installBanner)}`, `backend=${c.backend ? "y" : "n"}`,
                     `push=${c.pushPublicKey ? "y" : "n"}`, `plugins=${[...enabledPlugins(page as Partial<Page>)].join("+") || "-"}`,
                   ].join(" ");
                 }
   // Stringly-typed switches resolve to each plugin's default.
-  const odd = { app_mode: true, app_teams: "true", app_my_schedule: "false", app_notifications: 1, app_wristbands: "yes" } as unknown as Partial<Page>;
-  rows["app=1 stringly-typed switches"] = `teams=${b(resolveAppConfig(odd).teams)} my=${b(resolveAppConfig(odd).mySchedule)} plugins=${[...enabledPlugins(odd)].join("+")}`;
+  const odd = { app_mode: true, app_teams: "true", app_my_schedule: "false", app_notifications: 1, app_wristbands: "yes", app_accounts: "true" } as unknown as Partial<Page>;
+  rows["app=1 stringly-typed switches"] = `teams=${b(resolveAppConfig(odd).teams)} my=${b(resolveAppConfig(odd).mySchedule)} acc=${b(resolveAppConfig(odd).accounts)} plugins=${[...enabledPlugins(odd)].join("+")}`;
   return rows;
 }
 
