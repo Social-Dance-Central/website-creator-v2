@@ -12,7 +12,7 @@
 > a no-op. Their purposes are still gated by the empty-purpose ratchet.
 
 **661** verified · **0** stale (allowed 0) · **0** unreviewed (allowed 0) · 661 tracked files (+ 522 untracked test files = 1183 total)
-**Semantic debt:** 2 empty purposes (allowed 0) · 0 import cycles (allowed 0)
+**Semantic debt:** 0 empty purposes (allowed 0) · 0 import cycles (allowed 0)
 
 ## Stale
 

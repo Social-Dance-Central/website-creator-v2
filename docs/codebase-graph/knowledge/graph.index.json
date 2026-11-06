@@ -43,7 +43,7 @@
       "scopes": [
         "src/"
       ],
-      "node_count": 959,
+      "node_count": 960,
       "edge_count": 979
     },
     {
@@ -69,7 +69,7 @@
       "api_endpoint": 19,
       "class": 15,
       "file": 1183,
-      "function": 1903
+      "function": 1904
     },
     "edges_by_relationship": {
       "calls": 3264,
@@ -82,7 +82,7 @@
       "verified": 661
     },
     "semantic_debt": {
-      "empty_purposes": 2,
+      "empty_purposes": 0,
       "import_cycles": 0,
       "orphaned_symbols": 0,
       "unmatched_edge_overrides": 0
