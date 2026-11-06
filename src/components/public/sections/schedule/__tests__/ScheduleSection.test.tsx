@@ -278,6 +278,23 @@ describe("ScheduleSection", () => {
     expect(within(dialog).getByRole("button", { name: /Remove from my schedule/ })).toBeInTheDocument();
   });
 
+  it("draws the bookmarked button as an outline in the dialog's text colour, never a fill with button ink", async () => {
+    // The theme's --secondary can be as pale as the card while its ink (--secondary-foreground =
+    // button text) is white: the old secondary fill made "Remove from my schedule" unreadable.
+    const user = userEvent.setup();
+    render(<ScheduleSection schedule={schedule} sectionId="s1" />);
+    await user.click(screen.getByRole("button", { name: /Hear it/ }));
+    const dialog = await screen.findByRole("dialog");
+    const add = within(dialog).getByRole("button", { name: /Add to my schedule/ });
+    expect(add).toHaveClass("text-base");
+    await user.click(add);
+    const remove = within(dialog).getByRole("button", { name: /Remove from my schedule/ });
+    expect(remove).toHaveAttribute("data-bookmarked", "true");
+    expect(remove).toHaveClass("text-foreground", "border-current", "bg-transparent", "text-base");
+    expect(remove.className).not.toMatch(/\bbg-(chrome-secondary|chrome-accent|primary|secondary)\b/);
+    expect(remove.className).not.toMatch(/\btext-(chrome-secondary-ink|primary-foreground|secondary-foreground|white)\b/);
+  });
+
   it("opens the popup inside the page's themed root so it inherits the theme", async () => {
     const user = userEvent.setup();
     render(

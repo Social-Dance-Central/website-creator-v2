@@ -21,8 +21,8 @@
  */
 import {
   ALL_ROOMS,
-  DAY_ROLLOVER_MINUTES,
   festivalDate,
+  festivalMinutes,
   scheduleItemId,
   sessionPlaceOf,
 } from "@shared/session-reminders";
@@ -293,12 +293,13 @@ export function scheduleFromContent(
   return { ...schedule, enableBookmarks: mySchedule && schedule.enableBookmarks, timeZone: nonEmpty(timeZone) };
 }
 
-/** Minutes since midnight for `HH:MM`, with pre-06:00 times pushed past midnight. */
+/**
+ * Minutes since midnight for `HH:MM`, with pre-06:00 times pushed past midnight (`24:30`
+ * reads like `00:30`): the shared `festivalMinutes` rule, the same reading the reminder
+ * plan's instants use, so every session shown at a time is also remindable.
+ */
 export function sortMinutes(time: string | undefined): number | undefined {
-  const match = /^(\d{1,2}):(\d{2})$/.exec(time?.trim() ?? "");
-  if (!match) return undefined;
-  const minutes = Number(match[1]) * 60 + Number(match[2]);
-  return minutes < DAY_ROLLOVER_MINUTES ? minutes + 24 * 60 : minutes;
+  return festivalMinutes(time);
 }
 
 /** The longest session an end that reads earlier than its start can still describe (an overnight party). */
