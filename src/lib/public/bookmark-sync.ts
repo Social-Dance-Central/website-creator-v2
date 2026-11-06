@@ -43,8 +43,12 @@ export function notifyBookmarksChanged(): void {
   }
 }
 
-/** Every bookmark on this device as festival-project keys, sorted, capped at BOOKMARK_SYNC_MAX. */
-export function collectLocalBookmarkKeys(storage: Pick<Storage, "length" | "key" | "getItem"> | null): string[] {
+/**
+ * Every bookmark on this device as festival-project keys, sorted, capped at `limit` (default
+ * BOOKMARK_SYNC_MAX, the per-attendee row cap). The account merge reads them ALL (`Infinity`): a key
+ * cut off by the cap must not read as "removed on this device" (ARCH-SCHED-6).
+ */
+export function collectLocalBookmarkKeys(storage: Pick<Storage, "length" | "key" | "getItem"> | null, limit = BOOKMARK_SYNC_MAX): string[] {
   const keys = new Set<string>();
   if (!storage) return [];
   try {
@@ -67,7 +71,7 @@ export function collectLocalBookmarkKeys(storage: Pick<Storage, "length" | "key"
   } catch {
     return [];
   }
-  return [...keys].sort().slice(0, BOOKMARK_SYNC_MAX);
+  return [...keys].sort().slice(0, limit);
 }
 
 /** The attendee-API calls a sync needs (see createAttendeeApi). */
@@ -219,7 +223,9 @@ export async function mergeBookmarks(
   if (!stillSignedIn()) return null;
   const remote = await api.listBookmarks();
   if (!stillSignedIn()) return null;
-  const local = collectLocalBookmarkKeys(storage);
+  // Every local key, uncapped: a removal is derived from what this device really lacks, never from a
+  // key past the cap (ARCH-SCHED-6); the plan caps only the additions (`unsynced` stays here).
+  const local = collectLocalBookmarkKeys(storage, Infinity);
   const plan = planBookmarkMerge(local, remote, loadBookmarkBaseline(storage, userId));
   if (plan.remove.length > 0) {
     await api.removeBookmarks(plan.remove);

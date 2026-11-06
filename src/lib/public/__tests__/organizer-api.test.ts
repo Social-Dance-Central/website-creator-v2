@@ -7,7 +7,8 @@ import {
   organizerSessionKey,
   appBackendFromPage,
   createMemoryOrganizerSessionStore,
-  createOrganizerApi,
+  createOrganizerApi as createApi,
+  persistentOrganizerSessionStore,
   forgetOrganizerSessions,
   loadOrganizerSession,
   saveOrganizerSession,
@@ -37,6 +38,10 @@ function fetchMock(handler: (call: Call) => Response | Promise<Response>) {
   });
   return { fn: fn as unknown as typeof fetch, calls };
 }
+
+/** The EDITOR's client (it opts in to the persistent store); the module default is memory (SEC-APP-5). */
+const createOrganizerApi = (b: typeof backend, deps: Parameters<typeof createApi>[1] = {}) =>
+  createApi(b, { sessionStore: persistentOrganizerSessionStore, ...deps });
 
 const KEY = organizerSessionKey(URL_);
 function signedIn(expiresAt = Math.floor(Date.now() / 1000) + 3600) {
@@ -104,7 +109,21 @@ describe("session store (SEC-PUB-2)", () => {
     throw new Error("unexpected " + url);
   });
 
-  it("the default (editor) store keeps the session in localStorage across clients", async () => {
+  it("defaults to a MEMORY store: without an explicit store nothing reaches localStorage and a reload is signed out (SEC-APP-5)", async () => {
+    sessionStorage.clear();
+    const api = createApi(backend, { fetch: verifyAndRefresh().fn, now: () => NOW });
+    await api.verifyCode("org@fest.test", "123456");
+    expect(api.session?.email).toBe("org@fest.test");
+    await api.listAttendees();
+    expect(localStorage.length).toBe(0);
+    expect(sessionStorage.length).toBe(0);
+    // A reload (a new client) starts signed out, and a stored editor session is not read either.
+    expect(createApi(backend, { fetch: verifyAndRefresh().fn }).session).toBeNull();
+    signedIn();
+    expect(createApi(backend, { fetch: verifyAndRefresh().fn }).session).toBeNull();
+  });
+
+  it("the editor's persistent store keeps the session in localStorage across clients", async () => {
     const api = createOrganizerApi(backend, { fetch: verifyAndRefresh().fn, now: () => NOW });
     await api.verifyCode("org@fest.test", "123456");
     expect(localStorage.getItem(KEY)).toContain("\"refreshToken\":\"rt\"");

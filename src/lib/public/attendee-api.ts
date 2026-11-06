@@ -33,7 +33,6 @@ import {
   projectKey,
   refreshTokenRequest,
   saveStoredSession,
-  singleFlight,
   type AppBackendPublic,
   type BackendCallInit,
   type BackendDeps,
@@ -431,17 +430,20 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
   };
 
   /**
-   * Sign in, or renew the stored session, once for every concurrent caller (singleFlight) and once
-   * across tabs (the lock): parallel calls must neither create two anonymous users nor spend one
-   * refresh token twice. Inside the lock the stored session is read again first: when another tab
-   * has just signed in or renewed, its fresh session is used as it is. Only a refresh GoTrue
-   * refuses as revoked (classifyRefreshAnswer), or a 200 without a usable session, starts over with
-   * a new anonymous user; 429, 5xx and network errors keep the session (and the bookmarks and
-   * subscription under its user id) and throw a retryable error.
+   * Sign in, or renew the stored session (the body of `obtainSession`). Inside the lock the stored
+   * session is read again first: when another tab has just signed in or renewed, its fresh session
+   * is used as it is. Only a refresh GoTrue refuses as revoked (classifyRefreshAnswer), or a 200
+   * without a usable session, starts over with a new anonymous user; 429, 5xx and network errors keep
+   * the session (and the bookmarks and subscription under its user id) and throw a retryable error.
+   * `pinned` = a user id: a renewal for a pinned call (see `pin()`), which never signs in anonymously
+   * — once the device is no longer that user it ends with null (TEST-REGR-2).
    */
-  const obtainSession = singleFlight(() => underLock(async (): Promise<AttendeeSession> => {
-    if (adoptStored() && session && isTokenFresh(session.expiresAt, now)) return session;
-    if (!session) return signInAnonymously();
+  const renew = async (pinned: string | null): Promise<AttendeeSession | null> => {
+    const moved = () => pinned !== null && session?.userId !== pinned;
+    const startOver = (): Promise<AttendeeSession | null> => (pinned === null ? signInAnonymously() : Promise.resolve(null));
+    if (adoptStored() && session && isTokenFresh(session.expiresAt, now)) return moved() ? null : session;
+    if (moved()) return null;
+    if (!session) return startOver();
     const startedWith = session.refreshToken;
     const refresh = refreshTokenRequest(startedWith);
     const { status, body } = await call(refresh.path, refresh.init);
@@ -451,7 +453,7 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
     // A sign-in or sign-out while the refresh ran (replaceSession, another tab) wins over its answer.
     adoptStored();
     const latest = currentSession();
-    if (latest?.refreshToken !== startedWith) return latest ?? signInAnonymously();
+    if (latest?.refreshToken !== startedWith) return latest ? (moved() ? null : latest) : startOver();
     if (next) {
       setSession(next);
       return next;
@@ -459,8 +461,31 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
     // The refresh token is gone (storage restored from a backup, project reset, an account signed
     // out everywhere): start over as a new anonymous attendee.
     setSession(null);
-    return signInAnonymously();
-  }));
+    return startOver();
+  };
+
+  // The renewal in flight in this tab, shared by every caller (one refresh per tab even without Web Locks).
+  let flight: Promise<AttendeeSession | null> | null = null;
+  const renewOnce = (pinned: string | null): Promise<AttendeeSession | null> => {
+    flight ??= underLock(() => renew(pinned)).finally(() => {
+      flight = null;
+    });
+    return flight;
+  };
+
+  /**
+   * Sign in, or renew the stored session, once for every concurrent caller (one flight) and once
+   * across tabs (the lock): parallel calls must neither create two anonymous users nor spend one
+   * refresh token twice (see `renew`).
+   */
+  const obtainSession = async (): Promise<AttendeeSession> => {
+    // A pinned flight that found the identity gone ends without a session: then this caller runs its own.
+    const shared = await renewOnce(null);
+    if (shared) return shared;
+    const own = await renewOnce(null);
+    if (!own) throw new AttendeeApiError(0, "The session could not be renewed. Try again.");
+    return own;
+  };
 
   const ensureSession = async (): Promise<AttendeeSession> => {
     adoptStored();
@@ -518,7 +543,9 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
      * Calls bound to the identity signed in NOW (null when there is none yet). They renew its token
      * when needed, but throw `SessionChangedError` — never sign in anonymously, never act for the
      * next identity — once this device moved on (sign-out, sign-in, a refused refresh, another tab);
-     * `session` reads null from then on. The bookmark sync runs on these (ARCH-SCHED-1/-3).
+     * `session` reads null from then on. Every check re-reads the stored session first (before and
+     * after each call, and in the `session` getter), so another tab's sign-out counts even before its
+     * `storage` event reached this tab (ARCH-SCHED-1, round 5). The bookmark sync runs on these (ARCH-SCHED-1/-3).
      */
     pin() {
       adoptStored();
@@ -527,18 +554,34 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
       const pinnedEpoch = epoch;
       const userId = start.userId;
       const alive = () => epoch === pinnedEpoch && session?.userId === userId;
-      const request: AuthedCall = async (path, init = {}) => {
+      /**
+       * The pinned session, re-read from storage first: another tab's sign-out counts at once, even
+       * before its `storage` event reached this tab (ARCH-SCHED-1). Throws once it moved on.
+       */
+      const still = (): AttendeeSession => {
         adoptStored();
-        if (!alive() || !session) throw new SessionChangedError();
-        let current: AttendeeSession = session;
-        if (!isTokenFresh(current.expiresAt, now)) current = await obtainSession();
-        if (!alive()) throw new SessionChangedError();
+        const current = currentSession();
+        if (!alive() || !current) throw new SessionChangedError();
+        return current;
+      };
+      // Renewed for this identity only: never an anonymous sign-in for a device that moved on (TEST-REGR-2).
+      const renewed = async (): Promise<AttendeeSession> => {
+        const next = await renewOnce(userId);
+        const current = still();
+        if (next?.userId !== userId) throw new SessionChangedError();
+        return current;
+      };
+      const request: AuthedCall = async (path, init = {}) => {
+        let current = still();
+        if (!isTokenFresh(current.expiresAt, now)) current = await renewed();
         const first = await call(path, bearer(init, current));
+        // Checked again after the answer: the caller must not act on it for an identity that is gone.
+        const latest = still();
         if (first.status !== 401) return first;
-        const latest = currentSession();
-        const fresh = latest && latest.accessToken !== current.accessToken ? latest : await obtainSession();
-        if (!alive()) throw new SessionChangedError();
-        return call(path, bearer(init, fresh));
+        const fresh = latest.accessToken !== current.accessToken ? latest : await renewed();
+        const second = await call(path, bearer(init, fresh));
+        still();
+        return second;
       };
       return {
         userId,
@@ -546,6 +589,8 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
         anonymous: anonymousClaim(start) !== false,
         /** The pinned session while it is still this device's; null once it moved on. */
         get session(): AttendeeSession | null {
+          // Re-read first (ARCH-SCHED-1): a sign-out in another tab stops a running merge at its next check.
+          adoptStored();
           return alive() ? session : null;
         },
         ...bookmarkCalls(request),

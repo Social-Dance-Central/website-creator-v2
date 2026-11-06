@@ -4,11 +4,13 @@ import {
   AccountApiError,
   attendeeAccountKey,
   createAccountApi,
+  LOGIN_LINK_HANDOFF,
   normalizeDisplayName,
   PENDING_SIGN_IN_MAX_AGE_MS,
   pendingSignInKey,
   readLoginLinkToken,
   sharedAccountApi,
+  takeLoginLinkToken,
 } from "../attendee-account";
 import { BOOKMARKS_REPLACED_EVENT } from "../bookmark-sync";
 import { remindersShownKey } from "../in-app-reminders";
@@ -36,7 +38,7 @@ function memoryStorage() {
 interface Call { url: string; init?: RequestInit }
 
 /** A festival project: anonymous sign-up, code/link verify, user update, logout, subscription count. */
-function project(overrides: Partial<Record<"otp" | "verify" | "user" | "signup" | "register", () => Response>> = {}) {
+function project(overrides: Partial<Record<"otp" | "verify" | "user" | "signup" | "register" | "organizer" | "token", () => Response>> = {}) {
   const calls: Call[] = [];
   const fetchFn = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
     const url = href(input);
@@ -48,7 +50,9 @@ function project(overrides: Partial<Record<"otp" | "verify" | "user" | "signup" 
       return overrides.verify?.() ?? json({ access_token: ACCOUNT, refresh_token: "cr", expires_in: 3600, user: { id: "acc-1", email: "dancer@fest.test", user_metadata: {} } });
     }
     if (url.endsWith("/auth/v1/user")) return overrides.user?.() ?? json({ id: "acc-1" });
+    if (url.endsWith("/rest/v1/rpc/is_app_organizer")) return overrides.organizer?.() ?? json(false);
     if (url.includes("/auth/v1/logout")) return new Response(null, { status: 204 });
+    if (url.includes("/auth/v1/token") && overrides.token) return overrides.token();
     if (url.includes("/rest/v1/push_subscriptions")) return json([{ id: "x" }], 206, { "content-range": "0-0/3" });
     return json({ message: "nope" }, 404);
   }) as unknown as typeof fetch;
@@ -247,6 +251,62 @@ describe("attendee accounts", () => {
     });
   });
 
+  describe("an organizer's address is never signed in on the app origin (SEC-APP-1, round 5)", () => {
+    const TOKEN = "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6";
+    const ORGANIZER = jwt({ sub: "org-1", is_anonymous: false });
+    const organizerVerify = () => json({ access_token: ORGANIZER, refresh_token: "or", expires_in: 3600, user: { id: "org-1", email: "org@fest.test" } });
+    const auth = (c: Call | undefined) => (c?.init?.headers as Record<string, string> | undefined)?.Authorization;
+
+    /** The device's anonymous identity before the attempt, and what must still hold after it. */
+    async function expectRefused(over: Parameters<typeof project>[0], attempt: (account: ReturnType<typeof setup>["account"]) => Promise<unknown>, reason: string) {
+      const { calls, account, attendee, storage, path } = setup({ verify: organizerVerify, ...over });
+      await attendee.ensureSession();
+      const changes = vi.fn();
+      account.onChange(changes);
+      await expect(attempt(account)).rejects.toMatchObject({ reason });
+      // Asked with the NEW session's token, then that session ended (logout, this session only).
+      const check = calls.find((c) => path(c) === "/rest/v1/rpc/is_app_organizer");
+      expect(check?.init?.method).toBe("POST");
+      expect(auth(check)).toBe("Bearer " + ORGANIZER);
+      const logout = calls.find((c) => path(c).startsWith("/auth/v1/logout"));
+      expect(path(logout!)).toBe("/auth/v1/logout?scope=local");
+      expect(auth(logout)).toBe("Bearer " + ORGANIZER);
+      // Never adopted: the device keeps its anonymous identity and stores no organizer token anywhere.
+      expect(account.account).toBeNull();
+      expect(attendee.session?.userId).toBe("anon-1");
+      expect(storage.getItem(attendeeSessionKey(backend))).not.toContain(ORGANIZER);
+      expect(storage.getItem(attendeeSessionKey(backend))).not.toContain('"or"');
+      expect(localStorage.getItem(attendeeAccountKey(backend))).toBeNull();
+      expect(Object.keys(localStorage).map((k) => localStorage.getItem(k)).join("\n")).not.toContain(ORGANIZER);
+      expect(changes).not.toHaveBeenCalled();
+    }
+
+    it("refuses an organizer's code sign-in with a clear reason, and ends the session", async () => {
+      await expectRefused({ organizer: () => json(true) }, (account) => account.verifyCode("org@fest.test", "123456"), "organizer_email");
+    });
+
+    it("refuses an organizer's sign-in link too (the organizer's own code email carries it)", async () => {
+      await expectRefused({ organizer: () => json(true) }, async (account) => {
+        await account.requestCode("org@fest.test");
+        return account.verifyLink(TOKEN, { expectedEmail: "org@fest.test" });
+      }, "organizer_email");
+    });
+
+    it("fails closed when the check cannot answer: offline, an error answer, or not a boolean", async () => {
+      await expectRefused({ organizer: () => { throw new TypeError("Failed to fetch"); } }, (account) => account.verifyCode("org@fest.test", "123456"), "network");
+      await expectRefused({ organizer: () => json({ message: "boom" }, 500) }, (account) => account.verifyCode("org@fest.test", "123456"), "failed");
+      await expectRefused({ organizer: () => json(null) }, (account) => account.verifyCode("org@fest.test", "123456"), "failed");
+    });
+
+    it("an attendee's address (the check answers false) signs in as before", async () => {
+      const { calls, account, path } = setup();
+      await account.verifyCode("dancer@fest.test", "123456");
+      expect(account.account?.userId).toBe("acc-1");
+      expect(auth(calls.find((c) => path(c) === "/rest/v1/rpc/is_app_organizer"))).toBe("Bearer " + ACCOUNT);
+      expect(calls.some((c) => path(c).startsWith("/auth/v1/logout"))).toBe(false);
+    });
+  });
+
   describe("sign-out moves the push subscription off the account at once (SEC-APP-6)", () => {
     const SUB = { endpoint: "https://fcm.googleapis.com/fcm/send/dev", keys: { p256dh: "p", auth: "a" }, pushPublicKey: "B" + "A".repeat(86) };
 
@@ -288,6 +348,91 @@ describe("attendee accounts", () => {
       await account.signOut();
       expect(calls.slice(before).map((c) => path(c))).toEqual(["/auth/v1/logout?scope=local"]);
     });
+
+    it("by default reads the service worker's subscription, its VAPID key as unpadded base64url (TEST-REGR-3)", async () => {
+      // A 65-byte P-256 key whose base64 has '+', '/' and padding: base64url must turn them into '-', '_' and drop the '='.
+      const key = new Uint8Array(65).fill(0xfb);
+      key[0] = 0x04;
+      const expected = Buffer.from(key).toString("base64url");
+      expect(expected).toMatch(/^[A-Za-z0-9_-]{87}$/);
+      expect(Buffer.from(key).toString("base64")).toMatch(/[+/=]/);
+      const worker = (subscription: unknown) => ({ getRegistration: async () => ({ pushManager: { getSubscription: async () => subscription } }) });
+      const browserSub = {
+        toJSON: () => ({ endpoint: SUB.endpoint, keys: { p256dh: "p", auth: "a" } }),
+        options: { applicationServerKey: key.buffer },
+      };
+      const descriptor = Object.getOwnPropertyDescriptor(navigator, "serviceWorker");
+      try {
+        Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: worker(browserSub) });
+        const { calls, account, path } = setup();
+        await account.verifyCode("dancer@fest.test", "123456");
+        await account.signOut();
+        const register = calls.find((c) => path(c) === "/rest/v1/rpc/register_push_subscription");
+        expect(JSON.parse(register?.init?.body as string)).toMatchObject({ p_endpoint: SUB.endpoint, p_p256dh: "p", p_auth: "a", p_push_public_key: expected });
+
+        // No subscription, or one without its keys: nothing to move.
+        for (const sub of [null, { toJSON: () => ({ endpoint: SUB.endpoint, keys: {} }), options: {} }]) {
+          Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: worker(sub) });
+          const other = setup();
+          await other.account.verifyCode("dancer@fest.test", "123456");
+          await other.account.signOut();
+          expect(other.calls.some((c) => other.path(c) === "/rest/v1/rpc/register_push_subscription")).toBe(false);
+        }
+      } finally {
+        if (descriptor) Object.defineProperty(navigator, "serviceWorker", descriptor);
+        else Reflect.deleteProperty(navigator, "serviceWorker");
+      }
+    });
+
+    it("renews an about-to-expire account token for the last calls, and falls back to it when renewal fails (TEST-REGR-3)", async () => {
+      const RENEWED = jwt({ sub: "acc-1", is_anonymous: false, n: 2 });
+      const expiring = () => json({ access_token: ACCOUNT, refresh_token: "cr", expires_in: 30, user: { id: "acc-1", email: "dancer@fest.test" } });
+      const noAnonymous = () => json({ error_code: "over_request_rate_limit" }, 429);
+      const renewed = setup(
+        { verify: expiring, signup: noAnonymous, token: () => json({ access_token: RENEWED, refresh_token: "cr2", expires_in: 3600, user: { id: "acc-1" } }) },
+        { pushSubscription: async () => SUB },
+      );
+      await renewed.account.verifyCode("dancer@fest.test", "123456");
+      const before = renewed.calls.length;
+      await renewed.account.signOut();
+      const lastCalls = renewed.calls.slice(before).map((c) => `${c.init?.method ?? "GET"} ${renewed.path(c).split("?")[0] ?? ""} ${(c.init?.headers as Record<string, string> | undefined)?.Authorization ?? "-"}`);
+      expect(lastCalls).toEqual([
+        "POST /auth/v1/signup -",
+        "POST /auth/v1/token -",
+        `DELETE /rest/v1/push_subscriptions Bearer ${RENEWED}`,
+        `POST /auth/v1/logout Bearer ${RENEWED}`,
+      ]);
+      expect(JSON.parse(renewed.calls[before + 1]?.init?.body as string)).toEqual({ refresh_token: "cr" });
+
+      const refused = setup({ verify: expiring, signup: noAnonymous, token: () => json({ error: "invalid_grant" }, 400) }, { pushSubscription: async () => SUB });
+      await refused.account.verifyCode("dancer@fest.test", "123456");
+      await refused.account.signOut();
+      const logout = refused.calls.find((c) => refused.path(c).startsWith("/auth/v1/logout"));
+      expect((logout?.init?.headers as Record<string, string>).Authorization).toBe("Bearer " + ACCOUNT);
+    });
+  });
+
+  it("adopts the display name another tab saved for the same account, and ignores another user's (TEST-REGR-3)", async () => {
+    const events = new EventTarget();
+    const { account } = setup(undefined, { storageEvents: events as unknown as Pick<Window, "addEventListener"> });
+    await account.verifyCode("dancer@fest.test", "123456");
+    const changes = vi.fn();
+    account.onChange(changes);
+    const key = attendeeAccountKey(backend);
+    const fire = (eventKey: string) => events.dispatchEvent(new StorageEvent("storage", { key: eventKey }));
+
+    localStorage.setItem(key, JSON.stringify({ userId: "acc-1", email: "dancer@fest.test", displayName: "Ana" }));
+    fire("unrelated");
+    expect(account.account?.displayName).toBe("");
+    fire(key);
+    expect(account.account?.displayName).toBe("Ana");
+    expect(changes).toHaveBeenCalledTimes(1);
+
+    // Another account's value (that tab signed someone else in): not this session's, not adopted here.
+    localStorage.setItem(key, JSON.stringify({ userId: "acc-2", email: "other@fest.test", displayName: "Eve" }));
+    fire(key);
+    expect(account.account).toMatchObject({ userId: "acc-1", displayName: "Ana" });
+    expect(changes).toHaveBeenCalledTimes(1);
   });
 
   it("follows another tab's sign-in (the stored account of the session the attendee client adopted)", () => {
@@ -313,6 +458,28 @@ describe("helpers", () => {
     expect(readLoginLinkToken("")).toBeNull();
     expect(readLoginLinkToken("#sdc-login=short")).toBeNull();
     expect(readLoginLinkToken("#sdc-login=" + encodeURIComponent("<script>alert(1)</script>xxxxxxxx"))).toBeNull();
+  });
+
+  it("takes the sign-in link token ONCE: from the head script's handoff, else from the fragment (SEC-APP-3)", () => {
+    const fake = (hash: string, handed?: string) => {
+      const replaceState = vi.fn();
+      const win = { location: { hash, pathname: "/p", search: "?lang=es" }, history: { state: null, replaceState }, ...(handed === undefined ? {} : { __sdcLoginHash: handed }) };
+      return { win: win as unknown as Pick<Window, "location" | "history">, replaceState, slot: win as Record<string, unknown> };
+    };
+    const handed = fake("", "#sdc-login=a1b2c3d4e5f6a7b8c9d0e1f2");
+    expect(takeLoginLinkToken(handed.win)).toBe("a1b2c3d4e5f6a7b8c9d0e1f2");
+    expect(handed.slot[LOGIN_LINK_HANDOFF]).toBeUndefined();
+    expect(takeLoginLinkToken(handed.win)).toBeNull();
+    expect(handed.replaceState).not.toHaveBeenCalled();
+    // A handed-over value is validated like the fragment.
+    expect(takeLoginLinkToken(fake("", "#sdc-login=short").win)).toBeNull();
+    // No head script (dev harness, an older build): read and removed from the address bar here.
+    const direct = fake("#sdc-login=a1b2c3d4e5f6a7b8c9d0e1f2");
+    expect(takeLoginLinkToken(direct.win)).toBe("a1b2c3d4e5f6a7b8c9d0e1f2");
+    expect(direct.replaceState).toHaveBeenCalledWith(null, "", "/p?lang=es");
+    const none = fake("#section-2");
+    expect(takeLoginLinkToken(none.win)).toBeNull();
+    expect(none.replaceState).not.toHaveBeenCalled();
   });
 
   it("normalizes display names", () => {

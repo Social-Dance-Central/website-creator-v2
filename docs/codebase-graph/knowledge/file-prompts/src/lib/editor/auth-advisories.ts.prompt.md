@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/auth-advisories.ts",
-  "purpose": "Turns the festival Supabase project's public /auth/v1/settings into advisories (venue anonymous-sign-in limit, sign-in email abuse, sign-in code length/expiry, sign-ups off) shown under Check setup.",
+  "purpose": "Turns the festival Supabase project's public /auth/v1/settings into advisories (venue anonymous-sign-in limit, sign-in email abuse, sign-in code length/expiry, Secure email change, sign-ups off) shown under Check setup.",
   "confidence": "heuristic",
-  "reviewed_hash": "9492f48a369d",
+  "reviewed_hash": "44a84f41e5ba",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,10 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/auth-advisories.ts" language="ts" blast_radius="medium" current_hash="9492f48a369d" review_status="verified">
+<file_context path="src/lib/editor/auth-advisories.ts" language="ts" blast_radius="medium" current_hash="44a84f41e5ba" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Wave 8 (2026-11-06, SEC-APP-7): "secure_email_change" is listed whenever the Email provider is on (not exposed by /auth/v1/settings): with Secure email change off, a password session for an address can move its user (an attendee account) to another address with only the new address confirming.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

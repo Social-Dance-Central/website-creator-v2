@@ -1159,6 +1159,24 @@ export interface AppBuildInfo {
 }
 
 /**
+ * Takes a sign-in link's one-time token (`#sdc-login=<token hash>`, attendee Accounts) out of the
+ * address bar BEFORE anything else in the head runs (SEC-APP-3): the PostHog snippet records
+ * `$current_url` at init, and a consented Meta / GA4 page view can fire before the app's account
+ * chunk loads. The fragment is handed to the app in a window variable instead (`__sdcLoginHash`,
+ * read once by `takeLoginLinkToken` in src/lib/public/attendee-account.ts); the account sheet still
+ * asks before it verifies anything. Inline and CSP-free like the rest of the head; the parameter and
+ * the variable are pinned by src/lib/public/__tests__/sign-in-link.parity.test.ts.
+ */
+const LOGIN_LINK_STRIP_JS = `(function () {
+        try {
+          var hash = location.hash;
+          if (hash.indexOf("sdc-login=") < 0) return;
+          window.__sdcLoginHash = hash;
+          history.replaceState(history.state, "", location.pathname + location.search);
+        } catch (e) {}
+      })();`;
+
+/**
  * Keeps an installed app current. Phones resume a backgrounded app without reloading
  * it, so a new publish would otherwise stay invisible until the OS kills the app.
  * Whenever the app returns to the foreground it asks the browser to re-check sw.js and
@@ -1262,6 +1280,8 @@ export function generateIndexHtml(
   const installBannerOn = isApp && pageData.app_install_banner !== false;
   const appHead = isApp
     ? `
+    <!-- App mode: a sign-in link's token leaves the address bar before any analytics runs -->
+    <script>${LOGIN_LINK_STRIP_JS}</script>
     <!-- App mode: installable on phones -->
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
