@@ -363,6 +363,19 @@ export const APP_UI_STRINGS = {
   appShareIcon: {
     en: "Share", es: "Compartir", ca: "Comparteix", fr: "Partager", de: "Teilen", it: "Condividi", pt: "Partilhar", nl: "Delen",
   },
+  // The compact footer's folded links button: its accessible name, and the visible label of the "Contact" style.
+  appFooterLinks: {
+    en: "Contact and social links", es: "Contacto y redes sociales", ca: "Contacte i xarxes socials", fr: "Contact et réseaux sociaux",
+    de: "Kontakt und soziale Netzwerke", it: "Contatti e social", pt: "Contacto e redes sociais", nl: "Contact en sociale media",
+  },
+  appFooterContact: {
+    en: "Contact", es: "Contacto", ca: "Contacte", fr: "Contact", de: "Kontakt", it: "Contatti", pt: "Contacto", nl: "Contact",
+  },
+  // A WhatsApp link that is a group invite (chat.whatsapp.com) rather than a chat with one number.
+  socialWhatsAppGroup: {
+    en: "WhatsApp group", es: "Grupo de WhatsApp", ca: "Grup de WhatsApp", fr: "Groupe WhatsApp",
+    de: "WhatsApp-Gruppe", it: "Gruppo WhatsApp", pt: "Grupo do WhatsApp", nl: "WhatsApp-groep",
+  },
   // The only social platform whose name is a word rather than a brand (the others are brand names).
   socialEmail: {
     en: "Email", es: "Correo electrónico", ca: "Correu electrònic", fr: "E-mail", de: "E-Mail", it: "Email", pt: "E-mail", nl: "E-mail",

@@ -23,12 +23,23 @@ const SOCIAL_BRAND_LABELS: Record<string, string> = {
 
 /**
  * The human accessible name of a social link ("Instagram", not the stored id
- * "instagram"); "email" is a word, so it is translated. An unknown platform id is
- * returned as stored.
+ * "instagram"); "email" is a word, so it is translated, and so is "WhatsApp group"
+ * when the link (`url`) is a group invite. An unknown platform id is returned as stored.
  */
-export function socialPlatformLabel(platform: string, lang: string | undefined): string {
+export function socialPlatformLabel(platform: string, lang: string | undefined, url?: string): string {
   if (platform === "email") return t("socialEmail", lang);
+  if (platform === "whatsapp" && url && isWhatsAppGroupLink(url)) return t("socialWhatsAppGroup", lang);
   return SOCIAL_BRAND_LABELS[platform] ?? platform;
+}
+
+/** A WhatsApp group invite (chat.whatsapp.com/…), as opposed to a chat with one number (wa.me/…). */
+export function isWhatsAppGroupLink(url: string): boolean {
+  const trimmed = url.trim();
+  try {
+    return new URL(trimmed.includes("://") ? trimmed : `https://${trimmed}`).hostname.toLowerCase() === "chat.whatsapp.com";
+  } catch {
+    return false;
+  }
 }
 
 /**

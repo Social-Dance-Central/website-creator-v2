@@ -25,6 +25,8 @@ export type AppHomeLayout = "stacked" | "overlay";
 export type AppMenuStyle = "theme" | "glass" | "outline";
 export type AppHeaderStyle = "app" | "site";
 export type AppFooterStyle = "compact" | "full";
+/** How the compact footer's folded contact & social links button looks: the links' own icons, stacked, or a "Contact" label. */
+export type AppFooterLinks = "icons" | "contact";
 export type AppMenuDepth = "all" | "top";
 
 export interface AppConfig {
@@ -40,6 +42,8 @@ export interface AppConfig {
   headerStyle: AppHeaderStyle;
   /** compact = "Powered by" + round social icons on home, none on sub-pages · full = the normal footer. */
   footerStyle: AppFooterStyle;
+  /** The compact footer's folded links button: icons = the first links' icons stacked · contact = a "Contact" label. */
+  footerLinks: AppFooterLinks;
   /** Neon glow on visible page titles (any site). */
   titleGlow: boolean;
   /** Teams & scores plugin: team-styled sessions, the Teams section and the home scoreboard. */
@@ -93,6 +97,7 @@ export function resolveAppConfig(page: Partial<Page>): AppConfig {
     menuDepth: pick(page.app_menu_depth, ["all", "top"], "all"),
     headerStyle: pick(page.app_header_style, ["app", "site"], "app"),
     footerStyle: pick(page.app_footer_style, ["compact", "full"], "compact"),
+    footerLinks: pick(page.app_footer_links, ["icons", "contact"], "icons"),
     titleGlow: page.app_title_glow === true,
     teams: plugins.teams.ready,
     mySchedule: plugins.my_schedule.ready,

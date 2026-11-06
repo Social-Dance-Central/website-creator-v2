@@ -147,6 +147,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/__tests__/AppDialog.test.tsx
+- src/components/public/__tests__/AppFooter.links.test.tsx
 - src/components/public/__tests__/AppInstallBanner.test.tsx
 - src/components/public/__tests__/app-chrome-i18n.test.tsx
 - src/components/public/__tests__/app-chrome-labels.test.tsx

@@ -6,10 +6,14 @@
   "path": "src/components/public/social-icons.tsx",
   "purpose": "Social platform icons and link attributes (mailto for the email platform) shared by the full footer (FooterSection) and the compact app-mode footer (AppFooter).",
   "confidence": "verified",
-  "reviewed_hash": "3fe927672ad8",
+  "reviewed_hash": "f83c5bfd3f98",
   "symbols": {
     "getSocialIcon": {
       "purpose": "verified",
+      "confidence": "verified"
+    },
+    "isWhatsAppGroupLink": {
+      "purpose": "True for a WhatsApp group invite (URL host chat.whatsapp.com), false for a wa.me chat or an unparsable URL.",
       "confidence": "verified"
     },
     "socialLinkAnchor": {
@@ -17,7 +21,7 @@
       "confidence": "verified"
     },
     "socialPlatformLabel": {
-      "purpose": "Human accessible name of a social link (brand name, or the translated 'Email'), instead of the stored platform id.",
+      "purpose": "Human accessible name of a social link (brand name, the translated 'Email', or the translated 'WhatsApp group' for a group-invite URL), instead of the stored platform id.",
       "confidence": "verified"
     }
   },
@@ -27,16 +31,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/social-icons.tsx" language="tsx" blast_radius="medium" current_hash="3fe927672ad8" review_status="verified">
+<file_context path="src/components/public/social-icons.tsx" language="tsx" blast_radius="high" current_hash="f83c5bfd3f98" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+`socialPlatformLabel(platform, lang, url?)`: a WhatsApp link to a group invite (`isWhatsAppGroupLink`: host chat.whatsapp.com, URL-parsed, not a regex) is named "WhatsApp group" (translated); wa.me chats stay "WhatsApp".
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] socialPlatformLabel (exported) — Human accessible name of a social link (brand name, or the translated 'Email'), instead of the stored platform id. [verified]
+- [fn] socialPlatformLabel (exported) — Human accessible name of a social link (brand name, the translated 'Email', or the translated 'WhatsApp group' for a group-invite URL), instead of the stored platform id. [verified]
+- [fn] isWhatsAppGroupLink (exported) — True for a WhatsApp group invite (URL host chat.whatsapp.com), false for a wa.me chat or an unparsable URL. [verified]
 - [fn] socialLinkAnchor (exported) — href/target/rel for a social link: mailto: (same tab) for email, else https URL in a new tab. [verified]
 - [fn] getSocialIcon (exported) — verified [verified]
 <!-- AUTO:END owns -->
@@ -54,10 +60,13 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/AppFooter.tsx::AppFooter (calls, medium)
+- <- src/components/public/AppFooter.tsx::FoldedLinksButton (calls, medium)
+- <- src/components/public/AppFooterLinksSheet.tsx::AppFooterLinksSheet (calls, medium)
 - <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleTutorial.tsx::ScheduleTutorial (calls, medium)
 - <- src/components/public/AppFooter.tsx (imports, medium)
+- <- src/components/public/AppFooterLinksSheet.tsx (imports, medium)
 - <- src/components/public/FooterSection.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleSection.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleTutorial.tsx (imports, medium)
@@ -85,6 +94,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/AppFooter.links.test.tsx
 - src/components/public/__tests__/app-chrome-labels.test.tsx
 - src/components/public/__tests__/social-icons.test.tsx
 <!-- AUTO:END test-files -->

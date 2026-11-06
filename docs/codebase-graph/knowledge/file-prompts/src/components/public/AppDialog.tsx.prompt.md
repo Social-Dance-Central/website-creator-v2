@@ -42,8 +42,10 @@ Both NotificationPopup and AccountSheet render their content inside it and mount
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/account/AccountSheet.tsx::AccountSheet (calls, medium)
+- <- src/components/public/AppFooterLinksSheet.tsx::AppFooterLinksSheet (calls, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - <- src/components/public/account/AccountSheet.tsx (imports, medium)
+- <- src/components/public/AppFooterLinksSheet.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
