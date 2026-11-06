@@ -80,6 +80,7 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 - <- src/components/editor/panels/settings/app-settings-groups.tsx (imports, medium)
 - <- src/components/editor/section-editors/PageMenuEditor.tsx (imports, medium)
 - <- src/components/public/AppMenu.tsx (imports, medium)
+- <- src/components/public/AppPluginChrome.tsx (imports, medium)
 - <- src/components/public/PageChrome.tsx (imports, medium)
 - <- src/components/public/PageMenu.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)

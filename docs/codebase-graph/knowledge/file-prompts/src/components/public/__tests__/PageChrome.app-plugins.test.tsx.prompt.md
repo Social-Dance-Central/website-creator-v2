@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/public/__tests__/PageChrome.app-plugins.test.tsx",
-  "purpose": "PageChrome wiring of the Notifications and Accounts plugins through PublicLanding: which chrome mounts per combination, preview vs published, and exactly one bookmark sync.",
+  "purpose": "Proves the Notifications / Accounts plugins and the editor preview's still bell and account button still mount once the lazy AppPluginChrome chunk resolves.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],
@@ -18,9 +18,6 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/public/PublicLanding.tsx
-- src/hooks/public/use-bookmark-sync.ts
-- src/hooks/public/use-push-notifications.ts
-- src/lib/public/attendee-account.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>

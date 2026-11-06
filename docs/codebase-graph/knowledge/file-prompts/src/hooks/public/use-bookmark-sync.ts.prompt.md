@@ -78,7 +78,7 @@ Each run pins the identity (`api.pin()`): the mirror runs only for a non-account
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/components/public/__tests__/PageChrome.app-plugins.test.tsx
+- src/components/public/__tests__/PageChrome.plugin-wiring.test.tsx
 - src/components/public/notifications/__tests__/AppNotifications.test.tsx
 - src/hooks/public/__tests__/use-bookmark-sync.test.tsx
 <!-- AUTO:END test-files -->

@@ -71,10 +71,10 @@ Since the app inbox PR the bell no longer toggles push: push on/off lives in the
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/AppPluginChrome.tsx::AppPluginChrome (calls, medium)
 - <- src/components/public/notifications/AppNotifications.tsx::AppNotifications (calls, medium)
-- <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
+- <- src/components/public/AppPluginChrome.tsx (imports, medium)
 - <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
-- <- src/components/public/PageChrome.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

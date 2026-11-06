@@ -79,7 +79,7 @@
 - <- src/components/editor/panels/pages/sections-on-page-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/SortablePageRow.tsx (imports, medium)
 - <- src/components/editor/panels/pages/use-page-actions.ts (imports, medium)
-- …and 147 more — query the graph parts for the full list
+- …and 148 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -164,7 +164,9 @@
 - src/components/public/__tests__/BottomCTA.test.tsx
 - src/components/public/__tests__/CardGridRow.test.tsx
 - src/components/public/__tests__/FooterSection.test.tsx
+- src/components/public/__tests__/PageChrome.app-chunk.test.tsx
 - src/components/public/__tests__/PageChrome.app-plugins.test.tsx
+- src/components/public/__tests__/PageChrome.plugin-wiring.test.tsx
 - src/components/public/__tests__/PublicLanding.app-mode.test.tsx
 - src/components/public/__tests__/PublicLanding.coverage.test.tsx
 - src/components/public/__tests__/PublicLanding.extra.test.tsx
@@ -178,6 +180,7 @@
 - src/components/public/__tests__/cta-hero-parity.test.tsx
 - src/components/public/__tests__/cta-parity.test.tsx
 - src/components/public/__tests__/social-icons.test.tsx
+- src/components/public/__tests__/ssg-hydration.test.tsx
 - src/components/public/blog/__tests__/BlogPostCard.test.tsx
 - src/components/public/blog/__tests__/BlogPostCta.test.tsx
 - src/components/public/hero/__tests__/hero-cta-page-link.test.tsx

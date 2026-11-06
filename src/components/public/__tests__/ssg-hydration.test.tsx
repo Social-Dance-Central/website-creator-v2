@@ -28,6 +28,7 @@ import { hydrateRoot } from "react-dom/client";
 import { act } from "react";
 import { StaticRouter, MemoryRouter } from "react-router";
 import type { ReactElement } from "react";
+import type { Page } from "@/types";
 import { PublicLanding } from "@/components/public/PublicLanding";
 import { SectionPagePreview } from "@/components/public/SectionPagePreview";
 import { APP_PAGE_SLUG, buildAppSubPage, buildKitchenSinkPage } from "@/test/fixtures/all-sections-page";
@@ -202,6 +203,40 @@ describe("SSG hydration: the prerendered page hydrates without a mismatch", () =
       </StaticRouter>,
       <MemoryRouter initialEntries={[`/${APP_PAGE_SLUG}`]}>
         <SectionPagePreview page={page} slug={APP_PAGE_SLUG} />
+      </MemoryRouter>,
+      10,
+    );
+  });
+
+  // The app-only chrome (install banner, bell, account button) is its own lazy chunk. The
+  // prerender awaits it, so its markup is in the HTML; on the client React keeps that HTML
+  // until the chunk resolves and then adopts it, with no mismatch.
+  it("hydrates an app-mode home with the lazy bell and account button prerendered", async () => {
+    const page = {
+      ...buildAppSubPage(),
+      // No page nodes: the home menu's CtaButton dev-warns once about a native button, unrelated to hydration.
+      sections: [],
+      app_notifications: true,
+      app_accounts: true,
+      app_footer_style: "full",
+      app_backend_url: "https://abcdefghijklmnopqrst.supabase.co",
+      app_backend_anon_key: "sb_publishable_abc",
+      app_push_public_key: "B" + "A".repeat(86),
+    } as Page;
+    const html = await prerenderToHtml(
+      <StaticRouter location="/">
+        <PublicLanding page={page} />
+      </StaticRouter>,
+    );
+    expect(html).toContain("data-notification-bell");
+    expect(html).toContain("data-account-button");
+    await unwindPrerenderContexts();
+    await expectCleanHydration(
+      <StaticRouter location="/">
+        <PublicLanding page={page} />
+      </StaticRouter>,
+      <MemoryRouter initialEntries={["/"]}>
+        <PublicLanding page={page} />
       </MemoryRouter>,
       10,
     );

@@ -110,7 +110,7 @@ Wave 7 (2026-11-06): requestCode stores the pending marker `sdc-attendee-sign-in
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/__tests__/AppDialog.test.tsx
-- src/components/public/__tests__/PageChrome.app-plugins.test.tsx
+- src/components/public/__tests__/PageChrome.plugin-wiring.test.tsx
 - src/components/public/account/__tests__/AccountSheet.test.tsx
 - src/dev/__tests__/accounts-harness.test.ts
 - src/lib/public/__tests__/attendee-account.test.ts
