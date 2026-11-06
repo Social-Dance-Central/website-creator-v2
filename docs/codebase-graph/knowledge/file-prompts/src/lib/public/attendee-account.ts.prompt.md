@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/lib/public/attendee-account.ts",
-  "purpose": "Attendee accounts on the festival backend (Accounts plugin): email code/link sign-in that is also sign-up, display name in user metadata, device count, local sign-out that clears device bookmarks; hands the session to the shared attendee client.",
+  "purpose": "Attendee accounts on the festival backend (Accounts plugin): email code/link sign-in that is also sign-up (organizer addresses refused, check_failed when the check cannot be made), display name in user metadata, device count, local sign-out that clears device bookmarks; a stored account is re-checked with is_app_organizer on load and after each token refresh (organizer = signed out + notice, blip = retry with backoff); a confirmed link switch verifies before signing the old account out; hands the session to the shared attendee client.",
   "confidence": "verified",
-  "reviewed_hash": "a5a9f4f28912",
+  "reviewed_hash": "901c07ed18d1",
   "symbols": {
     "AccountApiError": {
-      "purpose": "Account call failure with a stable reason id (bad_email, code_wrong, link_expired, link_other_account, organizer_email, rate_limited, network, bad_name, failed) and HTTP status.",
+      "purpose": "Account call failure with a stable reason id (bad_email, code_wrong, link_expired, link_other_account, organizer_email, organizer_signed_out, check_failed, rate_limited, network, bad_name, failed) and HTTP status.",
       "confidence": "verified"
     },
     "errorFrom": {
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-account.ts" language="ts" blast_radius="high" current_hash="a5a9f4f28912" review_status="verified">
+<file_context path="src/lib/public/attendee-account.ts" language="ts" blast_radius="high" current_hash="901c07ed18d1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,7 +38,7 @@ Wave 8 (2026-11-06, SEC-APP-1): after every successful verify (code or link) and
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [class] AccountApiError (exported) — Account call failure with a stable reason id (bad_email, code_wrong, link_expired, link_other_account, organizer_email, rate_limited, network, bad_name, failed) and HTTP status. [verified]
+- [class] AccountApiError (exported) — Account call failure with a stable reason id (bad_email, code_wrong, link_expired, link_other_account, organizer_email, organizer_signed_out, check_failed, rate_limited, network, bad_name, failed) and HTTP status. [verified]
 - [fn] attendeeAccountKey (exported) — Where this festival project's account is remembered on the device. [docstring]
 - [fn] pendingSignInKey (exported) — Where this app remembers the sign-in it asked a code for (`requestCode`). [docstring]
 - [fn] normalizeDisplayName (exported) — A display name as stored: control characters dropped, spaces collapsed, at most DISPLAY_NAME_MAX. [docstring]

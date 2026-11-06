@@ -62,8 +62,9 @@ function EmbedShadow({
 export function SafeHtml({ html, mode = "strict", className, style, as: Tag = "div" }: SafeHtmlProps) {
   // Where author scripts are inert (the editor origin: live preview, /p/:slug, /:slug,
   // /blog), author iframes are sandboxed too: no top-level navigation of the editor tab
-  // and no `allow=` permission prompts under the editor's name (SEC-PUB-2). The exported
-  // site (RUN_AUTHOR_SCRIPTS) keeps them as authored.
+  // and no `allow=` permission prompts under the editor's name (SEC-PUB-2), no iframe of
+  // the editor itself, and no `target="_top"`/`"_parent"` link (every mode, strict
+  // included). The exported site (RUN_AUTHOR_SCRIPTS) keeps them as authored.
   const sandboxIframes = !useAuthorScriptsPolicy().run;
   if (mode === "embed") {
     const clean = sanitizeEmbed(html, { sandboxIframes });
@@ -80,6 +81,6 @@ export function SafeHtml({ html, mode = "strict", className, style, as: Tag = "d
     }
     return <Tag className={className} style={style} dangerouslySetInnerHTML={{ __html: clean }} />;
   }
-  const clean = mode === "strict" ? sanitizeStrict(html) : sanitizePermissive(html, { sandboxIframes });
+  const clean = mode === "strict" ? sanitizeStrict(html, { sandboxIframes }) : sanitizePermissive(html, { sandboxIframes });
   return <Tag className={className} style={style} dangerouslySetInnerHTML={{ __html: clean }} />;
 }

@@ -5,6 +5,7 @@ import {
   attendeeAccountKey,
   createAccountApi,
   LOGIN_LINK_HANDOFF,
+  ORGANIZER_RECHECK_RETRY_MS,
   normalizeDisplayName,
   PENDING_SIGN_IN_MAX_AGE_MS,
   pendingSignInKey,
@@ -249,6 +250,179 @@ describe("attendee accounts", () => {
       expect(calls.slice(before).filter((c) => path(c) === "/auth/v1/verify")).toHaveLength(0);
       expect(account.account?.userId).toBe("acc-1");
     });
+
+    // SEC-APP-5: a confirmed switch verifies the link FIRST; only a sign-in that is adopted signs the
+    // current account out, so a refused link leaves the device signed in with its schedule.
+    describe("a confirmed switch to another account (SEC-APP-5)", () => {
+      const OTHER = jwt({ sub: "acc-2", is_anonymous: false });
+      const signedInHere = async (verify: () => Response, organizer?: () => Response) => {
+        let first = true;
+        const ctx = setup({
+          verify: () => (first
+            ? json({ access_token: ACCOUNT, refresh_token: "cr", expires_in: 3600, user: { id: "acc-1", email: "dancer@fest.test", user_metadata: {} } })
+            : verify()),
+          ...(organizer ? { organizer: () => (first ? json(false) : organizer()) } : {}),
+        });
+        await ctx.account.verifyCode("dancer@fest.test", "123456");
+        first = false;
+        localStorage.setItem("schedule-bookmarks:sec", JSON.stringify(["s1"]));
+        return ctx;
+      };
+      const logouts = (ctx: ReturnType<typeof setup>, from: number) =>
+        ctx.calls.slice(from).filter((c) => ctx.path(c).startsWith("/auth/v1/logout")).map((c) => (c.init?.headers as Record<string, string>).Authorization);
+
+      it("verifies first, then signs the current account out and adopts the new one", async () => {
+        const ctx = await signedInHere(() => json({ access_token: OTHER, refresh_token: "r2", expires_in: 3600, user: { id: "acc-2", email: "other@fest.test" } }));
+        const before = ctx.calls.length;
+        const result = await ctx.account.verifyLink(TOKEN, { expectedEmail: null, switchAccount: true });
+        expect(result.userId).toBe("acc-2");
+        expect(ctx.account.account?.email).toBe("other@fest.test");
+        expect(ctx.attendee.session?.accessToken).toBe(OTHER);
+        expect(localStorage.getItem("schedule-bookmarks:sec")).toBeNull();
+        const order = ctx.calls.slice(before).map((c) => ctx.path(c).split("?")[0]);
+        expect(order.indexOf("/auth/v1/verify")).toBeLessThan(order.indexOf("/auth/v1/logout"));
+        expect(logouts(ctx, before)).toEqual(["Bearer " + ACCOUNT]);
+      });
+
+      it.each([
+        ["an expired link", { verify: () => json({ error_code: "otp_expired" }, 403) }, "link_expired"],
+        ["an organizer's link", { verify: () => json({ access_token: OTHER, refresh_token: "r2", expires_in: 3600, user: { id: "acc-2", email: "org@fest.test" } }), organizer: () => json(true) }, "organizer_email"],
+        ["a link the check could not clear", { verify: () => json({ access_token: OTHER, refresh_token: "r2", expires_in: 3600, user: { id: "acc-2", email: "x@fest.test" } }), organizer: () => json(null) }, "check_failed"],
+      ] as const)("%s leaves the device signed in, with its bookmarks", async (_name, over, reason) => {
+        const ctx = await signedInHere(over.verify, "organizer" in over ? over.organizer : undefined);
+        const before = ctx.calls.length;
+        await expect(ctx.account.verifyLink(TOKEN, { switchAccount: true })).rejects.toMatchObject({ reason });
+        expect(ctx.account.account?.userId).toBe("acc-1");
+        expect(ctx.attendee.session?.accessToken).toBe(ACCOUNT);
+        expect(localStorage.getItem("schedule-bookmarks:sec")).toBe(JSON.stringify(["s1"]));
+        // Only the refused session (if any) ended, never the signed-in account's.
+        expect(logouts(ctx, before)).not.toContain("Bearer " + ACCOUNT);
+      });
+
+      it("a link for the same account just takes its new session, keeping the device's bookmarks", async () => {
+        const RENEWED = jwt({ sub: "acc-1", is_anonymous: false, n: 2 });
+        const ctx = await signedInHere(() => json({ access_token: RENEWED, refresh_token: "cr2", expires_in: 3600, user: { id: "acc-1", email: "dancer@fest.test" } }));
+        const before = ctx.calls.length;
+        await ctx.account.verifyLink(TOKEN, { switchAccount: true });
+        expect(ctx.account.account?.userId).toBe("acc-1");
+        expect(ctx.attendee.session?.accessToken).toBe(RENEWED);
+        expect(localStorage.getItem("schedule-bookmarks:sec")).toBe(JSON.stringify(["s1"]));
+        expect(logouts(ctx, before)).toEqual(["Bearer " + ACCOUNT]);
+      });
+    });
+  });
+
+  // SEC-APP-1 (round 6): an address can become an organizer's after it signed in here; the stored
+  // account is asked again on load and after each refresh, and an organizer is signed out.
+  describe("an account whose address becomes an organizer's later (SEC-APP-1, round 6)", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    /** An account signed in while not an organizer; `organizer` then drives the project's answer. */
+    async function signedIn(tokenAnswer?: () => Response, expiresIn = 3600) {
+      const state: { organizer: () => Response } = { organizer: () => json(false) };
+      const ctx = setup({
+        organizer: () => state.organizer(),
+        verify: () => json({ access_token: ACCOUNT, refresh_token: "cr", expires_in: expiresIn, user: { id: "acc-1", email: "dancer@fest.test", user_metadata: {} } }),
+        ...(tokenAnswer ? { token: tokenAnswer } : {}),
+      });
+      await ctx.account.verifyCode("dancer@fest.test", "123456");
+      localStorage.setItem("schedule-bookmarks:sec", JSON.stringify(["s1"]));
+      /** The next page load: new clients over the same storage. */
+      const reload = () => {
+        const attendee = createAttendeeApi(backend, { fetch: ctx.fetchFn, storage: ctx.storage, now: () => 1_000_000 });
+        const account = createAccountApi(backend, attendee, { fetch: ctx.fetchFn, now: () => 1_000_000 });
+        return { attendee, account };
+      };
+      const checks = () => ctx.calls.filter((c) => ctx.path(c) === "/rest/v1/rpc/is_app_organizer").length;
+      return { ...ctx, state, reload, checks };
+    }
+
+    it("signs the device out on the next page load once the address is an organizer's", async () => {
+      const ctx = await signedIn();
+      ctx.state.organizer = () => json(true);
+      const before = ctx.calls.length;
+      const { attendee, account } = ctx.reload();
+      const changes = vi.fn();
+      account.onChange(changes);
+      expect(account.account?.userId).toBe("acc-1");
+      await vi.waitFor(() => { expect(account.account).toBeNull(); });
+      await vi.waitFor(() => { expect(ctx.calls.slice(before).some((c) => ctx.path(c).startsWith("/auth/v1/logout"))).toBe(true); });
+      const check = ctx.calls.slice(before).find((c) => ctx.path(c) === "/rest/v1/rpc/is_app_organizer");
+      expect((check?.init?.headers as Record<string, string>).Authorization).toBe("Bearer " + ACCOUNT);
+      const logout = ctx.calls.slice(before).find((c) => ctx.path(c).startsWith("/auth/v1/logout"));
+      expect(ctx.path(logout!)).toBe("/auth/v1/logout?scope=local");
+      expect((logout?.init?.headers as Record<string, string>).Authorization).toBe("Bearer " + ACCOUNT);
+      // Signed out as `signOut` does: no organizer token left in storage, the schedule removed, and
+      // the device goes on as a new anonymous attendee.
+      expect(ctx.storage.getItem(attendeeSessionKey(backend)) ?? "").not.toContain(ACCOUNT);
+      expect(localStorage.getItem(attendeeAccountKey(backend))).toBeNull();
+      expect(localStorage.getItem("schedule-bookmarks:sec")).toBeNull();
+      expect(changes).toHaveBeenCalled();
+      await attendee.ensureSession();
+      expect(isAnonymousSession(attendee.session)).toBe(true);
+      // The sheet's notice, once.
+      expect(account.takeOrganizerNotice()).toBe(true);
+      expect(account.takeOrganizerNotice()).toBe(false);
+    });
+
+    it("keeps an attendee's account signed in on load (the check answers false), and never asks for an anonymous device", async () => {
+      const ctx = await signedIn();
+      const { account } = ctx.reload();
+      const before = ctx.checks();
+      await vi.waitFor(() => { expect(ctx.checks()).toBe(before + 1); });
+      await new Promise((r) => setTimeout(r, 10));
+      expect(account.account?.userId).toBe("acc-1");
+      expect(account.takeOrganizerNotice()).toBe(false);
+
+      const anon = setup();
+      await anon.attendee.ensureSession();
+      createAccountApi(backend, anon.attendee, { fetch: anon.fetchFn, now: () => 1_000_000 });
+      await new Promise((r) => setTimeout(r, 10));
+      expect(anon.calls.some((c) => anon.path(c) === "/rest/v1/rpc/is_app_organizer")).toBe(false);
+    });
+
+    it("asks again after every token refresh this tab makes, and signs an organizer out", async () => {
+      const RENEWED = jwt({ sub: "acc-1", is_anonymous: false, n: 2 });
+      // Signed in with a token about to expire: the next call refreshes it first.
+      const ctx = await signedIn(() => json({ access_token: RENEWED, refresh_token: "cr2", expires_in: 3600, user: { id: "acc-1" } }), 30);
+      ctx.state.organizer = () => json(true);
+      const before = ctx.calls.length;
+      await ctx.attendee.ensureSession();
+      await vi.waitFor(() => { expect(ctx.account.account).toBeNull(); });
+      const after = ctx.calls.slice(before).map((c) => ctx.path(c).split("?")[0]);
+      expect(after.indexOf("/auth/v1/token")).toBeLessThan(after.indexOf("/rest/v1/rpc/is_app_organizer"));
+      const check = ctx.calls.slice(before).find((c) => ctx.path(c) === "/rest/v1/rpc/is_app_organizer");
+      expect((check?.init?.headers as Record<string, string>).Authorization).toBe("Bearer " + RENEWED);
+      expect(ctx.account.takeOrganizerNotice()).toBe(true);
+    });
+
+    it("keeps the session when the check cannot be made (offline, an error), and asks again later", async () => {
+      const ctx = await signedIn();
+      vi.useFakeTimers();
+      let answers = 0;
+      ctx.state.organizer = () => {
+        answers += 1;
+        if (answers === 1) throw new TypeError("Failed to fetch");
+        if (answers === 2) return json({ message: "boom" }, 500);
+        return json(true);
+      };
+      const { account } = ctx.reload();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(answers).toBe(1);
+      expect(account.account?.userId).toBe("acc-1");
+      await vi.advanceTimersByTimeAsync(ORGANIZER_RECHECK_RETRY_MS);
+      expect(answers).toBe(2);
+      expect(account.account?.userId).toBe("acc-1");
+      // The wait doubles after each failure.
+      await vi.advanceTimersByTimeAsync(ORGANIZER_RECHECK_RETRY_MS);
+      expect(answers).toBe(2);
+      await vi.advanceTimersByTimeAsync(ORGANIZER_RECHECK_RETRY_MS);
+      expect(answers).toBe(3);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(account.account).toBeNull();
+    });
   });
 
   describe("an organizer's address is never signed in on the app origin (SEC-APP-1, round 5)", () => {
@@ -293,9 +467,11 @@ describe("attendee accounts", () => {
     });
 
     it("fails closed when the check cannot answer: offline, an error answer, or not a boolean", async () => {
-      await expectRefused({ organizer: () => { throw new TypeError("Failed to fetch"); } }, (account) => account.verifyCode("org@fest.test", "123456"), "network");
-      await expectRefused({ organizer: () => json({ message: "boom" }, 500) }, (account) => account.verifyCode("org@fest.test", "123456"), "failed");
-      await expectRefused({ organizer: () => json(null) }, (account) => account.verifyCode("org@fest.test", "123456"), "failed");
+      // The code (or link) was accepted, so it is spent: the reason asks for a new one (SEC-APP-2).
+      await expectRefused({ organizer: () => { throw new TypeError("Failed to fetch"); } }, (account) => account.verifyCode("org@fest.test", "123456"), "check_failed");
+      await expectRefused({ organizer: () => json({ message: "boom" }, 500) }, (account) => account.verifyCode("org@fest.test", "123456"), "check_failed");
+      await expectRefused({ organizer: () => json(null) }, (account) => account.verifyCode("org@fest.test", "123456"), "check_failed");
+      await expectRefused({ organizer: () => json(null) }, (account) => account.verifyLink(TOKEN), "check_failed");
     });
 
     it("an attendee's address (the check answers false) signs in as before", async () => {

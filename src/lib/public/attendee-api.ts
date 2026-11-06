@@ -354,6 +354,8 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
   // Bumped on every change of identity: a pinned call made for an older one throws.
   let epoch = 0;
   const listeners = new Set<(next: AttendeeSession | null, previous: AttendeeSession | null) => void>();
+  // Hear this tab's token refreshes of the same identity (`onSessionRenewed`).
+  const renewalListeners = new Set<(renewed: AttendeeSession) => void>();
   // Read through a function: TypeScript narrows `session` across an await, but replaceSession may change it.
   const currentSession = (): AttendeeSession | null => session;
   const apply = (next: AttendeeSession | null, persist: boolean) => {
@@ -457,6 +459,9 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
     if (latest?.refreshToken !== startedWith) return latest ? (moved() ? null : latest) : startOver();
     if (next) {
       setSession(next);
+      if (next.userId === latest.userId) {
+        for (const listener of renewalListeners) listener(next);
+      }
       return next;
     }
     // The refresh token is gone (storage restored from a backup, project reset, an account signed
@@ -532,6 +537,18 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
       listeners.add(listener);
       return () => {
         listeners.delete(listener);
+      };
+    },
+
+    /**
+     * Hear every token refresh THIS tab made for the same identity (the new session). The account
+     * client re-checks there that an account is still not an organizer (SEC-APP-1); another tab's
+     * refresh is heard by that tab.
+     */
+    onSessionRenewed(listener: (renewed: AttendeeSession) => void): () => void {
+      renewalListeners.add(listener);
+      return () => {
+        renewalListeners.delete(listener);
       };
     },
 
