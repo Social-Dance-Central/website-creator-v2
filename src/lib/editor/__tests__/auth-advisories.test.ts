@@ -17,18 +17,18 @@ describe("parseAuthSettings", () => {
   });
 });
 
-describe("authAdvisories (SEC-APP-4 / SEC-APP-6 / SEC-APP-9)", () => {
+describe("authAdvisories (SEC-APP-4 / SEC-APP-6 / SEC-APP-9 / SEC-APP-7)", () => {
   it("reminds about the per-IP anonymous limit and email abuse when those providers are on", () => {
-    expect(authAdvisories({ anonymous: true, email: true, signupDisabled: false })).toEqual(["anonymous_ip_limit", "email_abuse", "otp_strength"]);
+    expect(authAdvisories({ anonymous: true, email: true, signupDisabled: false })).toEqual(["anonymous_ip_limit", "email_abuse", "otp_strength", "secure_email_change"]);
   });
 
   it("warns first that turning sign-ups off also refuses anonymous sign-ins", () => {
-    expect(authAdvisories({ anonymous: true, email: true, signupDisabled: true })).toEqual(["signups_off", "anonymous_ip_limit", "email_abuse", "otp_strength"]);
+    expect(authAdvisories({ anonymous: true, email: true, signupDisabled: true })).toEqual(["signups_off", "anonymous_ip_limit", "email_abuse", "otp_strength", "secure_email_change"]);
   });
 
   it("says nothing about providers that are off", () => {
     expect(authAdvisories({ anonymous: false, email: false, signupDisabled: false })).toEqual([]);
-    expect(authAdvisories({ anonymous: false, email: true, signupDisabled: true })).toEqual(["email_abuse", "otp_strength"]);
+    expect(authAdvisories({ anonymous: false, email: true, signupDisabled: true })).toEqual(["email_abuse", "otp_strength", "secure_email_change"]);
   });
 });
 

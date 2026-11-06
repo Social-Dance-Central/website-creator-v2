@@ -48,6 +48,8 @@ export function installFakeFestivalBackend(): () => void {
     if (url.includes("/auth/v1/otp")) return json({});
     if (url.includes("/auth/v1/verify")) return json({ access_token: "dev", refresh_token: "dev", expires_in: 3600, user: { id: FAKE_USER_ID, email: body.email, user_metadata: {} } });
     if (url.includes("/auth/v1/logout")) return json({});
+    // The attendee account sign-in checks the new session is not an organizer one (SEC-APP-1).
+    if (url.includes("/rest/v1/rpc/is_app_organizer")) return json(false);
     if (url.includes("/rest/v1/rpc/organizer_push_stats")) return json([{ subscribers, stale }]);
     // Teams & scores → "Publish scores" with a backend (organizer-api publishLiveScores): schema 13's one call.
     if (url.includes("/rest/v1/rpc/publish_live_scores")) {

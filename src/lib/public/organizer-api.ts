@@ -7,13 +7,13 @@
  * project's Auth and REST APIs with the PUBLIC anon key the page was published
  * with; row-level security in the project (`is_app_organizer()`) is the gate, so
  * nothing here is privileged. No Supabase SDK: the app bundle stays small and the
- * calls are explicit. Where the session lives is injected (`sessionStore`): the
- * editor keeps it in localStorage (`persistentOrganizerSessionStore`, the default;
- * author scripts never run on the editor origin, and logout clears it), while the
- * published app's `/manage` keeps it in memory only
- * (`createMemoryOrganizerSessionStore`): any editor's Script or Shortcode block runs
- * on the app origin, so page-readable storage there would hand it the organizer's
- * refresh token (SEC-PUB-2). Export-safe: no editor imports.
+ * calls are explicit. Where the session lives is injected (`sessionStore`), and the
+ * DEFAULT is memory only (`createMemoryOrganizerSessionStore`, SEC-APP-5): this module
+ * ships to the published app, where any editor's Script or Shortcode block runs on the
+ * app origin, so page-readable storage there would hand it the organizer's refresh
+ * token (SEC-PUB-2) — a caller that forgets the store must fail safe. The editor opts
+ * in to localStorage explicitly (`persistentOrganizerSessionStore`; author scripts
+ * never run on the editor origin, and logout clears it). Export-safe: no editor imports.
  */
 
 import {
@@ -241,7 +241,10 @@ const PAGE_SIZE = 1000;
 interface Deps extends BackendDeps {
   /** Test seam for code generation. */
   newCode?: () => string;
-  /** Where the session lives (default: `persistentOrganizerSessionStore`, the editor's). */
+  /**
+   * Where the session lives. Default: a new memory-only store (SEC-APP-5), so a published-app caller can
+   * never persist organizer tokens by omission; the editor passes `persistentOrganizerSessionStore`.
+   */
   sessionStore?: OrganizerSessionStore;
 }
 
@@ -269,7 +272,7 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
   const newCode = deps.newCode ?? (() => generateWristbandId());
   const now = deps.now ?? (() => Date.now());
   const sessionKey = organizerSessionKey(backend.url);
-  const sessionStore = deps.sessionStore ?? persistentOrganizerSessionStore;
+  const sessionStore = deps.sessionStore ?? createMemoryOrganizerSessionStore();
   let session: OrganizerSession | null = sessionStore.load(sessionKey);
   const listeners = new Set<(session: OrganizerSession | null) => void>();
 
@@ -388,10 +391,6 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
       }
     },
 
-    /**
-     * Every attendee, by name. Also the organizer check: a signed-in address that is
-     * not listed in app_organizers sees an empty list, which the UI reports as such.
-     */
     /** A fresh access token for the app's own server (announcement dispatch, prune). */
     async accessToken(): Promise<string> {
       return (await ensureFresh()).accessToken;
@@ -521,6 +520,10 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
       return { subscribers: count(row?.subscribers), stale: count(row?.stale) };
     },
 
+    /**
+     * Every attendee, by name. Also the organizer check: a signed-in address that is
+     * not listed in app_organizers sees an empty list, which the UI reports as such.
+     */
     async listAttendees(): Promise<Attendee[]> {
       const all: Attendee[] = [];
       for (let from = 0; ; from += PAGE_SIZE) {

@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "ed171d172d36",
+  "reviewed_hash": "ccb321787f5b",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -151,7 +151,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="ed171d172d36" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="ccb321787f5b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -160,6 +160,7 @@
 - This remains a decomposition target: many large template strings must stay in sync with their live source counterparts in `src/`. Structural changes to App, Blog, BlogPost, SectionPage, NotFound, or server behavior may require a corresponding template change here.
 - Dependency filtering (`EDITOR_ONLY_DEPENDENCIES`) is inlined from oldeditor; keeping it in sync with actual package.json additions is a manual responsibility. Worker-only native binaries (`sharp`, `ffmpeg-static`, `ffprobe-static`) must stay denied so customer exports do not download or retain them.
 - The prerender implementation is native `server/worker/templates/prerender.mjs`, loaded via import.meta.url and emitted unchanged as generated `prerender.mjs`. The root build copies this non-TypeScript asset beside compiled scaffold.js; the graph scanner excludes .mjs, so this prompt documents that boundary.
+- App mode (SEC-APP-3, Wave 8): appHead starts with LOGIN_LINK_STRIP_JS, a CSP-free inline script that moves a `#sdc-login=` fragment into window.__sdcLoginHash and replaceState()s it out of the URL before the PostHog/Meta/Google head snippets run; parameter + variable pinned by src/lib/public/__tests__/sign-in-link.parity.test.ts (vm sandbox run).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -303,6 +304,7 @@ Static/public template changes require republishing existing customer sites. Kee
 - src/lib/public/__tests__/app-identity-parity.test.ts
 - src/lib/public/__tests__/install-banner.parity.test.ts
 - src/lib/public/__tests__/normalize-site-base-url.parity.test.ts
+- src/lib/public/__tests__/sign-in-link.parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Test file: `server/worker/templates/__tests__/scaffold.test.ts`

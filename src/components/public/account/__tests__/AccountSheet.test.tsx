@@ -82,6 +82,18 @@ describe("AccountSheet", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("New code sent.");
   });
 
+  it("says, in the app's language, that an organizer's address cannot sign in here (SEC-APP-1)", async () => {
+    const user = userEvent.setup();
+    const api = fakeApi();
+    api.verifyCode.mockRejectedValueOnce(new AccountApiError("organizer_email", 200, "x"));
+    render(<PublicLanguageProvider value="es"><Harness api={api} /></PublicLanguageProvider>);
+    await user.type(screen.getByLabelText("Correo electrónico"), "org@fest.test");
+    await user.click(screen.getByRole("button", { name: /código/ }));
+    await user.type(await screen.findByLabelText("Código"), "111111");
+    await user.click(screen.getByRole("button", { name: "Entrar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Esta dirección es de un organizador: usa otro correo para la app.");
+  });
+
   it("signs out only after confirming that this phone's schedule is removed", async () => {
     const user = userEvent.setup();
     const api = fakeApi({ ...DANCER, displayName: "Ana" });
@@ -197,6 +209,25 @@ describe("AppAccount", () => {
     await waitFor(() => { expect(screen.getByRole("dialog")).toBeInTheDocument(); });
     expect(window.location.hash).toBe("");
     // A mail scanner that runs the page spends nothing.
+    await new Promise((r) => setTimeout(r, 20));
+    expect(fetchFn).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByText(/This sign-in link has expired/)).toBeInTheDocument();
+    expect(JSON.parse(fetchFn.mock.calls[0]?.[1]?.body as string)).toEqual({ type: "email", token_hash: "a1b2c3d4e5f6a7b8c9d0e1f2" });
+    vi.unstubAllGlobals();
+  });
+
+  it("opens on the link the exported head script already took out of the address bar, and verifies it only on a tap (SEC-APP-3)", async () => {
+    const user = userEvent.setup();
+    const fetchFn = vi.fn<(input: string, init?: RequestInit) => Promise<Response>>(async () => new Response(JSON.stringify({ error_code: "otp_expired" }), { status: 403 }));
+    vi.stubGlobal("fetch", fetchFn);
+    // What scaffold.ts's head script leaves: a clean address bar and the fragment in the handoff variable.
+    window.history.replaceState(null, "", "/schedule");
+    (window as unknown as Record<string, unknown>).__sdcLoginHash = "#sdc-login=a1b2c3d4e5f6a7b8c9d0e1f2";
+    render(<AppAccount backend={backend} home={false} syncBookmarks={false} />);
+    await waitFor(() => { expect(screen.getByRole("dialog")).toBeInTheDocument(); });
+    expect((window as unknown as Record<string, unknown>).__sdcLoginHash).toBeUndefined();
+    expect(window.location.pathname).toBe("/schedule");
     await new Promise((r) => setTimeout(r, 20));
     expect(fetchFn).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Sign in" }));

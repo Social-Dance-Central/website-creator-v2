@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend used by /manage and the editor's Notifications tab: organizer email-code sign-in, stored session, attendees, wristband codes, typed announcements and live scores (one publish_live_scores call, schema-12 fallback, ≤ 200 teams) over PostgREST.",
   "confidence": "verified",
-  "reviewed_hash": "6e6888c629d1",
+  "reviewed_hash": "756bf8be48e7",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -39,11 +39,12 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="6e6888c629d1" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="756bf8be48e7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival project (is_app_organizer) is the only authorization; a non-organizer simply sees an empty list. 401 clears the session; a refresh signs out only when GoTrue refuses it as revoked (classifyRefreshAnswer: 429/5xx/network keep the session, SEC-APP-6) and runs single-flight; signOut posts /auth/v1/logout?scope=local (THIS device only, SEC-APP-3); forgetOrganizerSessions removes every sdc-organizer-session* key (the editor logout, SEC-APP-2). Attach conflicts (23505) are re-described with the current wearer's name. AttendeeInput/cleanInput never carry `profile_public`: profiles are private by default and schema 6 revokes the organizers' column grant (a write including it would fail with 42501). appBackendFromPage validates with @shared/app-backend (owner decision Q4): a malformed backend is no backend, in the editor preview and the published app alike; `import.meta.env.DEV` gates the local gateway (tsconfig.node includes src/vite-env.d.ts for it).
+Wave 8 (2026-11-06, SEC-APP-5): the session store DEFAULTS to a new memory-only store (createMemoryOrganizerSessionStore) so a published-app caller that forgets `sessionStore` never persists organizer tokens; the editor (use-festival-organizer) and the dev /dev/manage harness pass persistentOrganizerSessionStore explicitly. SEC-APP-8: the "every attendee by name / organizer check" JSDoc sits on listAttendees.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -143,7 +144,7 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Announcements (schema 10): listAnnouncements selects kind and, on 42703 (a schema-9 project), retries without it; createAnnouncement sends kind only when it is not info, retries untyped on a missing column, and refuses a typed one there with reason "kind_unsupported" (the composer explains: run the latest setup SQL).
-- publishLiveScores (Teams & scores with a backend): refuses before any request > 200 teams (too_many_teams) and any entry outside isLiveScoreEntry (ids 1–80 chars, finite |points| ≤ 1e9: score_out_of_bounds, params {team, max}); never drops an entry silently, since the publish deletes every team it is not given (ARCH-SCHED-7). Schema 13: one publish_live_scores() call. Schema-12 fallback: upsert live_scores (merge-duplicates on team_id), DELETE the teams not in the set, then DELETE + INSERT live_scores_meta {id: 1} so the column default stamps the time with the project's clock; RLS lets only organizers write. server.js reads meta → points → meta and serves only matching times (live-scores.mjs).
+- publishLiveScores (Teams & scores with a backend): upsert live_scores (merge-duplicates on team_id; ids 1–80 chars, |points| ≤ 1e9, ≤ 200 teams), DELETE the teams not in the set, then DELETE + INSERT live_scores_meta {id: 1} so the column default stamps the time with the project's clock; RLS lets only organizers write.
 - Session storage is injected (`deps.sessionStore`): default `persistentOrganizerSessionStore` (localStorage, the EDITOR: author scripts are inert there, logout runs forgetOrganizerSessions); the published `/manage` passes `createMemoryOrganizerSessionStore()` (SEC-PUB-2).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

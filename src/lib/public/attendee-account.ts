@@ -12,7 +12,9 @@
  * home screen keeps its storage apart from Safari, so a link from Mail signs Safari
  * in, not the installed app; the code works anywhere. The link lands on
  * `<Site URL>/#sdc-login=<token hash>` (the project's admin-set Site URL, i.e. the
- * published app; SEC-APP-8) (`readLoginLinkToken`) and is NEVER verified on page
+ * published app; SEC-APP-8), which the exported page's head script takes out of the
+ * address bar before any analytics runs (SEC-APP-3, `takeLoginLinkToken`,
+ * `readLoginLinkToken`), and is NEVER verified on page
  * load (SEC-APP-1): a link someone else sent would otherwise sign this phone into their account (login
  * CSRF), and a mail scanner that runs the page would spend the one-time token (and
  * the code with it). The account sheet asks first, and `verifyLink` only runs on
@@ -40,6 +42,15 @@
  * client's session is still that user: a refresh GoTrue refuses (account deleted,
  * signed out everywhere) turns it back into an anonymous device; another tab's
  * sign-in or sign-out is followed through the attendee client's cross-tab session.
+ *
+ * An ORGANIZER's address is never signed in here (SEC-APP-1): an emailed-code session
+ * of a listed organizer is a full organizer session (`is_app_organizer()`), and this
+ * client keeps its session in localStorage on the app origin, where any editor's
+ * Script or Shortcode block could read it — `/manage` keeps organizer tokens in
+ * memory for that reason. So every verify asks the project `rpc/is_app_organizer`
+ * with the NEW token before adopting it; an organizer session (or an answer that
+ * cannot tell, e.g. offline: fail closed) is ended (GoTrue logout, scope local) and
+ * refused with `organizer_email`, and the device stays on its previous identity.
  * Plain fetch with the PUBLIC anon key; no SDK. Export-safe.
  */
 import {
@@ -79,6 +90,13 @@ export const DISPLAY_NAME_MAX = 60;
 /** The fragment a sign-in link lands on: `#sdc-login=<token hash>`. */
 export const LOGIN_LINK_PARAM = "sdc-login";
 
+/**
+ * The window variable the exported app's head script hands a sign-in link's fragment over in, after
+ * taking it out of the address bar before any analytics runs (SEC-APP-3, scaffold.ts
+ * `LOGIN_LINK_STRIP_JS`). Read once, by `takeLoginLinkToken`.
+ */
+export const LOGIN_LINK_HANDOFF = "__sdcLoginHash";
+
 /** How long a code request of this app counts as "this device asked" (GoTrue's default code lifetime). */
 export const PENDING_SIGN_IN_MAX_AGE_MS = 60 * 60 * 1000;
 
@@ -90,6 +108,7 @@ export type AccountErrorReason =
   | "code_wrong"
   | "link_expired"
   | "link_other_account"
+  | "organizer_email"
   | "rate_limited"
   | "network"
   | "bad_name"
@@ -127,6 +146,24 @@ export function readLoginLinkToken(hash: string): string | null {
   const params = new URLSearchParams(hash.replace(/^#/, ""));
   const token = params.get(LOGIN_LINK_PARAM);
   return token && TOKEN_HASH_RE.test(token) ? token : null;
+}
+
+/**
+ * The sign-in link token this page was opened with, ONCE (the next call returns null). The exported
+ * head script already moved the fragment out of the address bar into `window[LOGIN_LINK_HANDOFF]`;
+ * without it (the dev harness, a page built before SEC-APP-3) the fragment is read here and removed
+ * from the address bar and history at once. The token is a one-time secret: never verified here.
+ */
+export function takeLoginLinkToken(win: Pick<Window, "location" | "history">): string | null {
+  const slot = win as unknown as Record<string, unknown>;
+  const handed = slot[LOGIN_LINK_HANDOFF];
+  if (typeof handed === "string") {
+    slot[LOGIN_LINK_HANDOFF] = undefined;
+    return readLoginLinkToken(handed);
+  }
+  const token = readLoginLinkToken(win.location.hash);
+  if (token) win.history.replaceState(win.history.state, "", win.location.pathname + win.location.search);
+  return token;
 }
 
 type AccountStorage = Pick<Storage, "length" | "key" | "getItem" | "setItem" | "removeItem">;
@@ -291,6 +328,23 @@ export function createAccountApi(backend: AppBackendPublic, attendee: AttendeeAp
   const revoke = (accessToken: string) =>
     call(LOGOUT_PATH, { method: "POST", headers: { Authorization: "Bearer " + accessToken } }).then(() => undefined, () => undefined);
 
+  /**
+   * Whether `accessToken` is an ORGANIZER session of the project (SEC-APP-1): true, false, or the
+   * reason the project could not tell (no connection, an error answer) — the caller fails closed.
+   */
+  const organizerSession = async (accessToken: string): Promise<boolean | "network" | "failed"> => {
+    try {
+      const { status, body } = await call("/rest/v1/rpc/is_app_organizer", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + accessToken },
+        body: "{}",
+      });
+      return status === 200 && typeof body === "boolean" ? body : "failed";
+    } catch {
+      return "network";
+    }
+  };
+
   const verify = async (payload: Record<string, string>, fallbackEmail: string, reason: "code_wrong" | "link_expired", expectedEmail: string | null) => {
     // Never a silent switch from one account to another: the sheet signs out first (SEC-APP-1).
     const signedIn = current();
@@ -302,6 +356,14 @@ export function createAccountApi(backend: AppBackendPublic, attendee: AttendeeAp
       // A link for another address than the one this app asked for: someone else's link. Not adopted, and ended.
       await revoke(signIn.session.accessToken);
       throw new AccountApiError("link_other_account", 200, "This link signs in another email address.");
+    }
+    // Never keep an organizer session in page storage (SEC-APP-1). Not adopted: the device keeps its
+    // previous (anonymous) identity. When the check itself fails the sign-in is refused too (fail closed).
+    const organizer = await organizerSession(signIn.session.accessToken);
+    if (organizer !== false) {
+      await revoke(signIn.session.accessToken);
+      if (organizer === true) throw new AccountApiError("organizer_email", 200, "This address is an organizer address: use another email for the app.");
+      throw new AccountApiError(organizer, 0, "The sign-in could not be checked. Try again.");
     }
     return adopt(signIn);
   };

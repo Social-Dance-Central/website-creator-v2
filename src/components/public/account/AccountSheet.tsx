@@ -35,6 +35,7 @@ const ERROR_KEY: Record<AccountErrorReason, UiStringKey> = {
   code_wrong: "accountErrCode",
   link_expired: "accountErrLink",
   link_other_account: "accountErrLinkOther",
+  organizer_email: "accountErrOrganizer",
   rate_limited: "accountErrRate",
   network: "accountErrNetwork",
   bad_name: "accountErrName",

@@ -42,6 +42,7 @@ describe("collectLocalBookmarkKeys", () => {
   it("is bounded by the per-attendee cap and safe without storage", () => {
     const many = Array.from({ length: 1500 }, (_, i) => `s${String(i).padStart(4, "0")}`);
     expect(collectLocalBookmarkKeys(storageOf({ "schedule-bookmarks:sec": JSON.stringify(many) }))).toHaveLength(1000);
+    expect(collectLocalBookmarkKeys(storageOf({ "schedule-bookmarks:sec": JSON.stringify(many) }), Infinity)).toHaveLength(1500);
     expect(collectLocalBookmarkKeys(null)).toEqual([]);
     const throwing = { get length(): number { throw new Error("denied"); }, key: () => null, getItem: () => null };
     expect(collectLocalBookmarkKeys(throwing)).toEqual([]);
@@ -179,6 +180,23 @@ describe("mergeBookmarks", () => {
     await mergeBookmarks(api, storage, "acc-1");
     expect(api.rows.has("sec/y") && api.rows.has("sec/z")).toBe(true);
     expect(JSON.parse(storage.getItem("schedule-bookmarks:sec")!)).toEqual(["x", "y", "z"]);
+  });
+
+  it("above the cap, a key past the sorted cut is never removed from the account's other devices (ARCH-SCHED-6)", async () => {
+    // 1000 keys sort before "sec/zz": a capped read of this device would not see it.
+    const many = Array.from({ length: 1000 }, (_, i) => `a${String(i).padStart(4, "0")}`);
+    const storage = fullStorage({
+      "schedule-bookmarks:sec": JSON.stringify([...many, "zz"]),
+      "sdc-bookmarks-synced:acc-1": JSON.stringify(["sec/zz"]),
+    });
+    const api = accountApi(["sec/zz"]);
+    await mergeBookmarks(api, storage, "acc-1");
+    expect(api.removeBookmarks).not.toHaveBeenCalled();
+    expect(api.rows.has("sec/zz")).toBe(true);
+    // The device keeps everything; only the 999 that fit are added (the rest stays unsynced, on the device).
+    expect(JSON.parse(storage.getItem("schedule-bookmarks:sec")!)).toHaveLength(1001);
+    expect(api.rows.size).toBe(1000);
+    expect(loadBookmarkBaseline(storage, "acc-1")).toContain("sec/zz");
   });
 
   it("does nothing once the session belongs to someone else (signed out meanwhile)", async () => {

@@ -213,6 +213,16 @@ export const ACCOUNT_UI_STRINGS = {
     pt: "Esta ligação é de outro endereço de e-mail diferente do que introduziu aqui. A sessão não foi iniciada.",
     nl: "Deze link hoort bij een ander e-mailadres dan het adres dat je hier hebt ingevuld. Je bent niet ingelogd.",
   },
+  accountErrOrganizer: {
+    en: "This address is an organizer address: use another email for the app. You were not signed in.",
+    es: "Esta dirección es de un organizador: usa otro correo para la app. No se ha iniciado la sesión.",
+    ca: "Aquesta adreça és d'un organitzador: fes servir un altre correu per a l'app. No s'ha iniciat la sessió.",
+    fr: "Cette adresse est celle d'un organisateur : utilisez une autre adresse e-mail pour l'app. Vous n'avez pas été connecté.",
+    de: "Diese Adresse gehört einem Veranstalter: Nutze für die App eine andere E-Mail-Adresse. Du wurdest nicht angemeldet.",
+    it: "Questo indirizzo è di un organizzatore: usa un'altra email per l'app. Non hai effettuato l'accesso.",
+    pt: "Este endereço é de um organizador: use outro e-mail para a app. A sessão não foi iniciada.",
+    nl: "Dit is een organisatoradres: gebruik een ander e-mailadres voor de app. Je bent niet ingelogd.",
+  },
   accountErrBadEmail: {
     en: "Enter a valid email address.", es: "Escribe un correo electrónico válido.", ca: "Escriu un correu electrònic vàlid.",
     fr: "Saisissez une adresse e-mail valide.", de: "Gib eine gültige E-Mail-Adresse ein.", it: "Inserisci un indirizzo email valido.",

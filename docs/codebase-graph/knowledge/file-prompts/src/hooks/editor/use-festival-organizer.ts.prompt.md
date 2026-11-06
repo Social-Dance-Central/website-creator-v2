@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-festival-organizer.ts",
   "purpose": "Gives editor panels a page's festival backend (one validator), ONE shared organizer client per backend for the session, and its live organizer session.",
   "confidence": "verified",
-  "reviewed_hash": "9a36c186e50d",
+  "reviewed_hash": "9ab6791c3ed0",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,12 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-festival-organizer.ts" language="ts" blast_radius="medium" current_hash="9a36c186e50d" review_status="verified">
+<file_context path="src/hooks/editor/use-festival-organizer.ts" language="ts" blast_radius="medium" current_hash="9ab6791c3ed0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Used by NotificationsPanel and usePublishScores: signing in in one tab signs in the other. The cache lives for the editor session (resetFestivalOrganizerClients in tests).
+Wave 8 (SEC-APP-5): passes persistentOrganizerSessionStore explicitly (createOrganizerApi now defaults to memory); persistence is safe here because no author script runs on the editor origin.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

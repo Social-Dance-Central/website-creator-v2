@@ -6,7 +6,7 @@
   "path": "src/lib/public/attendee-api.ts",
   "purpose": "Published app's attendee client for the festival app backend: one session per browser and project (anonymous by default, or an attendee account handed over via replaceSession), identity-change listeners, push-subscription calls, bookmark sync, session-less reads of published announcements (inbox list and one by id) with their type, and the page-wide sharedAttendeeApi.",
   "confidence": "verified",
-  "reviewed_hash": "99a3a1310059",
+  "reviewed_hash": "ec83804e5c24",
   "symbols": {
     "applicationServerKey": {
       "purpose": "base64url VAPID public key → ArrayBuffer-backed bytes for PushManager.subscribe.",
@@ -43,13 +43,14 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="high" current_hash="99a3a1310059" review_status="verified">
+<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="high" current_hash="ec83804e5c24" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 listPublishedAnnouncements (the inbox, newest 50) and fetchPublishedAnnouncement (the popup's ?nid) read with the anon key and NO session: RLS serves anon only announcements whose publish_at has come (project clock), so the inbox works without push permission. Both select kind and fall back once (remembered per page load) to the schema-9 columns on 42703. Rows without id/title/valid publish_at are dropped; links other than https or a same-site path (no //, /\, control chars) become null.
 Accounts plugin (2026-11-05): `replaceSession` swaps the identity every call uses; `onSessionChange(next, previous)` fires on a user-id change (sign-in, sign-out, new anonymous user); `request` is an authed call for the account client; `isAnonymousSession` reads the JWT is_anonymous claim; `sharedAttendeeApi(backend)` is the ONE client per project on the page (AppNotifications + AppAccount).
 Wave 7 (2026-11-06, SEC-APP-3/-4, ARCH-SCHED-1/-3): cross-tab coherence — `adoptStored()` re-reads the stored session before every use and inside every renewal and adopts a value another tab wrote (compared against `lastRaw`, what this client last wrote/read, so a failed write is never "another tab"); a `storage` listener (deps.storageEvents, default window) adopts at once; sign-in + refresh run in `singleFlight(underLock(...))` with navigator.locks (deps.locks; waits ≤ SESSION_LOCK_WAIT_MS then runs unlocked). `epoch` bumps on every identity change; `pin()` returns bookmark calls bound to the current identity that throw SessionChangedError (never sign in anonymously) once it changed — `anonymous` there is false only for a token whose is_anonymous claim is false. `registerPushSubscription` resolves with the user id it registered AS and refuses keys over PUSH_P256DH_MAX/PUSH_AUTH_MAX (schema-12 CHECK).
+Wave 8 (2026-11-06, ARCH-SCHED-1 / TEST-REGR-2): the renewal body is `renew(pinned)`; one per-tab flight (`renewOnce`) under the lock replaces singleFlight. `obtainSession` = renewOnce(null) (retries once if it shared a pinned flight that ended null). Pinned calls re-read storage (`still()` = adoptStored + alive) before the call, AFTER each answer (throw SessionChangedError even on 2xx once the identity moved) and in the `session` getter, so another tab's sign-out stops a merge before its storage event arrives; a pinned renewal (renewOnce(userId)) never signs in anonymously (returns null once the device is no longer that user).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -88,7 +89,6 @@ Wave 7 (2026-11-06, SEC-APP-3/-4, ARCH-SCHED-1/-3): cross-tab coherence — `ado
 - -> src/lib/public/app-backend-client.ts::projectKey (calls, medium)
 - -> src/lib/public/app-backend-client.ts::refreshTokenRequest (calls, medium)
 - -> src/lib/public/app-backend-client.ts::saveStoredSession (calls, medium)
-- -> src/lib/public/app-backend-client.ts::singleFlight (calls, medium)
 - -> src/lib/public/timeout-signal.ts (calls, medium)
 - -> src/lib/public/timeout-signal.ts::timeoutSignal (calls, medium)
 - -> src/lib/storage.ts::browserStorage (calls, medium)

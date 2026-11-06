@@ -6,7 +6,7 @@
   "path": "src/lib/public/bookmark-sync.ts",
   "purpose": "Device ↔ festival-project bookmark sync: anonymous mirror (reconcileBookmarks: remote = device) and attendee-account three-way merge against a per-account baseline (mergeBookmarks), plus device storage helpers (apply changes, clear on sign-out) and the changed/replaced window events; export-safe.",
   "confidence": "docstring",
-  "reviewed_hash": "518ec731acb9",
+  "reviewed_hash": "b314fdafb7b5",
   "symbols": {
     "announceReplaced": {
       "purpose": "Dispatch BOOKMARKS_REPLACED_EVENT so mounted schedules re-read their bookmarks.",
@@ -23,20 +23,21 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/bookmark-sync.ts" language="ts" blast_radius="medium" current_hash="518ec731acb9" review_status="verified">
+<file_context path="src/lib/public/bookmark-sync.ts" language="ts" blast_radius="medium" current_hash="b314fdafb7b5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Owns the `schedule-bookmarks:` storage prefix (use-schedule-bookmarks builds its key from it) and the `sdc:schedule-bookmarks-changed` window event the sync listens to.
 Also owns `sdc:schedule-bookmarks-replaced` (a sync or sign-out changed this device's bookmarks; use-schedule-bookmarks re-reads) and the `sdc-bookmarks-synced:<user id>` baseline prefix.
 mergeBookmarks re-checks `api.session?.userId === userId` before and after EVERY await (list, remove, add) and returns null before the local apply / baseline save when it changed (ARCH-SCHED-1); both syncs are meant to run on `AttendeeApi.pin()` calls, which throw instead of acting for the next identity.
+Wave 8 (2026-11-06, ARCH-SCHED-6): collectLocalBookmarkKeys(storage, limit = BOOKMARK_SYNC_MAX); mergeBookmarks reads ALL local keys (Infinity) so a key past the sorted cap never counts as "removed here" (it would be deleted on the account's other devices); planBookmarkMerge still caps only the additions. With pinned calls the merge may now end by a SessionChangedError thrown right after an answer instead of returning null (callers swallow both).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] notifyBookmarksChanged (exported) — Tell a running bookmark sync that the local bookmarks changed. [docstring]
-- [fn] collectLocalBookmarkKeys (exported) — Every bookmark on this device as festival-project keys, sorted, capped at BOOKMARK_SYNC_MAX. [docstring]
+- [fn] collectLocalBookmarkKeys (exported) — Every bookmark on this device as festival-project keys, sorted, capped at `limit` (default BOOKMARK_SYNC_MAX, the per-attendee row cap). [docstring]
 - [fn] reconcileBookmarks (exported) — Make the project's bookmarks equal `local`. [docstring]
 - [fn] validKeys — The keys of `keys` a sync may send, de-duplicated. [docstring]
 - [fn] planBookmarkMerge (exported) — The three-way merge of an account's bookmarks (see the file header): what to add to and remove from the project, and the merged set the account now holds (`result`, the next baseline). [docstring]
@@ -94,6 +95,7 @@ mergeBookmarks re-checks `api.session?.userId === userId` before and after EVERY
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/lib/public/__tests__/attendee-account.test.ts
+- src/lib/public/__tests__/attendee-api.cross-tab.test.ts
 - src/lib/public/__tests__/bookmark-sync.identity.test.ts
 - src/lib/public/__tests__/bookmark-sync.test.ts
 <!-- AUTO:END test-files -->

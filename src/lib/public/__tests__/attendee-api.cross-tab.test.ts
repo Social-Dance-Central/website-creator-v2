@@ -9,6 +9,7 @@ import {
   type AttendeeSession,
   type SessionLocks,
 } from "../attendee-api";
+import { BOOKMARK_BASELINE_PREFIX, clearDeviceBookmarks, mergeBookmarks } from "../bookmark-sync";
 
 /**
  * Cross-tab session coherence of the attendee client (SEC-APP-4) and the identity-pinned calls
@@ -52,6 +53,10 @@ function sharedStorage(initial: Record<string, string> = {}) {
     const events = new EventTarget();
     tabs.push(events);
     const storage = {
+      get length() {
+        return map.size;
+      },
+      key: (i: number) => [...map.keys()][i] ?? null,
       getItem: (k: string) => map.get(k) ?? null,
       setItem: (k: string, v: string) => {
         if (state.failWrites) throw new Error("quota");
@@ -84,7 +89,7 @@ function sharedLocks(): SessionLocks {
 interface Recorded { path: string; body?: string; auth?: string }
 
 /** GoTrue + PostgREST: a refresh token works ONCE (reuse = revoked), sign-ups create anon users. */
-function project() {
+function project(override?: (path: string, init: RequestInit | undefined) => Response | undefined) {
   const calls: Recorded[] = [];
   const spent = new Set<string>();
   let renewals = 0;
@@ -93,6 +98,8 @@ function project() {
     const path = href(input).replace(backend.url, "");
     const headers = (init?.headers ?? {}) as Record<string, string>;
     calls.push({ path, body: init?.body as string | undefined, auth: headers.Authorization });
+    const overridden = override?.(path, init);
+    if (overridden) return overridden;
     if (path.startsWith("/auth/v1/token")) {
       const token = (JSON.parse(init?.body as string) as { refresh_token: string }).refresh_token;
       if (spent.has(token)) return json({ error: "invalid_grant", error_code: "refresh_token_already_used" }, 400);
@@ -252,6 +259,113 @@ describe("pinned calls (ARCH-SCHED-1/-3)", () => {
     expect(paths()).toEqual(["/auth/v1/token", "/rest/v1/bookmarks"]);
     b.replaceSession(null);
     await expect(pinned?.clearBookmarks()).rejects.toBeInstanceOf(SessionChangedError);
+  });
+
+  it("a sign-out in another tab stops a running merge even before its storage event arrives (ARCH-SCHED-1)", async () => {
+    const shared = sharedStorage({ [KEY]: JSON.stringify(ACCOUNT), "schedule-bookmarks:sec": JSON.stringify(["mine"]) });
+    shared.state.deliver = false; // tab B's storage events are late: only the re-read can notice
+    const tabA = shared.tab();
+    const tabB = shared.tab();
+    const hook: { signOutInA?: () => void } = {};
+    const { fn, paths } = project((path, init) => {
+      if (!path.startsWith("/rest/v1/bookmarks") || (init?.method ?? "GET") !== "GET") return undefined;
+      // Tab A signs out (as attendee-account's signOut: device cleared, then the session) while B's read is in flight.
+      hook.signOutInA?.();
+      return json([{ session_id: "sec/theirs" }, { session_id: "sec/mine" }]);
+    });
+    const a = createAttendeeApi(backend, { fetch: fn, now, locks: null, ...tabA });
+    const b = createAttendeeApi(backend, { fetch: fn, now, locks: null, ...tabB });
+    hook.signOutInA = () => {
+      hook.signOutInA = undefined;
+      clearDeviceBookmarks(tabA.storage);
+      a.replaceSession(null);
+    };
+    const pinned = b.pin();
+    if (!pinned) throw new Error("no session");
+
+    await expect(mergeBookmarks(pinned, tabB.storage, "acc-1")).rejects.toBeInstanceOf(SessionChangedError);
+
+    // The cleared phone stays clear: no other device's bookmark written back, no baseline re-created.
+    expect(shared.map.has("schedule-bookmarks:sec")).toBe(false);
+    expect(shared.map.has(BOOKMARK_BASELINE_PREFIX + "acc-1")).toBe(false);
+    expect(paths()).toEqual(["/rest/v1/bookmarks"]);
+    // The pinned session reads null at once, the event still undelivered.
+    expect(pinned.session).toBeNull();
+  });
+
+  it("the pinned session getter follows another tab's sign-out without its storage event", () => {
+    const shared = sharedStorage({ [KEY]: JSON.stringify(ACCOUNT) });
+    shared.state.deliver = false;
+    const { fn } = project();
+    const a = createAttendeeApi(backend, { fetch: fn, now, locks: null, ...shared.tab() });
+    const b = createAttendeeApi(backend, { fetch: fn, now, locks: null, ...shared.tab() });
+    const pinned = b.pin();
+    expect(pinned?.session?.userId).toBe("acc-1");
+    a.replaceSession(null);
+    expect(pinned?.session).toBeNull();
+  });
+
+  it("a 401 renews the pinned identity once and retries with the new token (TEST-REGR-2)", async () => {
+    const shared = sharedStorage({ [KEY]: JSON.stringify(ACCOUNT) });
+    let rejected = false;
+    const { fn, paths, calls } = project((path) => {
+      if (!path.startsWith("/rest/v1/bookmarks") || rejected) return undefined;
+      rejected = true;
+      return json({ message: "JWT expired" }, 401);
+    });
+    const api = createAttendeeApi(backend, { fetch: fn, now, locks: null, ...shared.tab() });
+    const pinned = api.pin();
+    await expect(pinned?.listBookmarks()).resolves.toEqual([]);
+    expect(paths()).toEqual(["/rest/v1/bookmarks", "/auth/v1/token", "/rest/v1/bookmarks"]);
+    expect(calls[0]?.auth).toBe("Bearer " + ACCOUNT.accessToken);
+    expect(calls[2]?.auth).not.toBe(calls[0]?.auth);
+    expect(api.session).toMatchObject({ userId: "acc-1", refreshToken: "acc-r+1" });
+    expect(pinned?.session?.userId).toBe("acc-1");
+  });
+
+  it("a 401 after another tab signed out throws SessionChangedError and never signs in anonymously (TEST-REGR-2)", async () => {
+    // Signed out while the call ran, and signed out while its renewal ran: neither may create an anonymous user.
+    for (const when of ["call", "renewal"] as const) {
+      const shared = sharedStorage({ [KEY]: JSON.stringify(ACCOUNT) });
+      shared.state.deliver = false;
+      const tabA = shared.tab();
+      const hook: { signOut?: () => void } = {};
+      const { fn, paths } = project((path) => {
+        if (when === "call" && path.startsWith("/rest/v1/bookmarks")) hook.signOut?.();
+        if (when === "renewal" && path.startsWith("/auth/v1/token")) hook.signOut?.();
+        return path.startsWith("/rest/v1/bookmarks") ? json({ message: "JWT expired" }, 401) : undefined;
+      });
+      const a = createAttendeeApi(backend, { fetch: fn, now, locks: null, ...tabA });
+      const b = createAttendeeApi(backend, { fetch: fn, now, locks: null, ...shared.tab() });
+      hook.signOut = () => {
+        hook.signOut = undefined;
+        a.replaceSession(null);
+      };
+      const pinned = b.pin();
+      await expect(pinned?.addBookmarks(["sec/s1"])).rejects.toBeInstanceOf(SessionChangedError);
+      expect(paths()).not.toContain("/auth/v1/signup");
+      expect(paths()).toEqual(when === "call" ? ["/rest/v1/bookmarks"] : ["/rest/v1/bookmarks", "/auth/v1/token"]);
+      expect(shared.map.has(KEY)).toBe(false);
+    }
+  });
+
+  it("an unreadable stored value, or the same session re-written, keeps the tab's pinned session (TEST-REGR-2)", async () => {
+    const shared = sharedStorage({ [KEY]: JSON.stringify(ACCOUNT) });
+    shared.state.deliver = false;
+    const { fn, calls } = project();
+    const api = createAttendeeApi(backend, { fetch: fn, now, locks: null, ...shared.tab() });
+    const identities = vi.fn();
+    api.onSessionChange(identities);
+    const pinned = api.pin();
+    shared.map.set(KEY, "{corrupt");
+    expect(pinned?.session?.userId).toBe("acc-1");
+    await pinned?.listBookmarks();
+    expect(calls.at(-1)?.auth).toBe("Bearer " + ACCOUNT.accessToken);
+    // Same tokens and user, another serialization (another tab re-saved it): not a change of identity.
+    shared.map.set(KEY, JSON.stringify({ userId: ACCOUNT.userId, refreshToken: ACCOUNT.refreshToken, accessToken: ACCOUNT.accessToken, expiresAt: ACCOUNT.expiresAt }));
+    await pinned?.listBookmarks();
+    expect(pinned?.session?.userId).toBe("acc-1");
+    expect(identities).not.toHaveBeenCalled();
   });
 
   it("is null before there is any session", () => {
