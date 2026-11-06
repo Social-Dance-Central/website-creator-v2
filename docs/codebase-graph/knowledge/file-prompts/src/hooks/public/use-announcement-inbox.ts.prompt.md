@@ -6,10 +6,10 @@
   "path": "src/hooks/public/use-announcement-inbox.ts",
   "purpose": "Holds the app inbox state: published announcements, unread count, open/close, the once-only new-announcement banner, polling with backoff and foreground refresh.",
   "confidence": "verified",
-  "reviewed_hash": "437a4c3caf8e",
+  "reviewed_hash": "183ea8786e0f",
   "symbols": {
     "useAnnouncementInbox": {
-      "purpose": "Reads on mount/foreground/open/push and every 2 min while visible (failures back off 2×, up to 16 min, one read at a time); opening marks everything read; banner only on mount/foreground reads.",
+      "purpose": "Reads on mount/foreground/open/push and every 2 min while visible (failures back off 2×, up to 16 min, one read at a time); opening marks everything read, closing the popup marks its announcement read (markRead); banner only on mount/foreground reads.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-announcement-inbox.ts" language="ts" blast_radius="medium" current_hash="437a4c3caf8e" review_status="verified">
+<file_context path="src/hooks/public/use-announcement-inbox.ts" language="ts" blast_radius="medium" current_hash="183ea8786e0f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -30,18 +30,21 @@ Rules live in src/lib/public/announcement-inbox.ts; the read is listPublishedAnn
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] resetInboxCache (exported) — Test seam: forget the lists read so far. [docstring]
-- [fn] useAnnouncementInbox (exported) — Reads on mount/foreground/open/push and every 2 min while visible (failures back off 2×, up to 16 min, one read at a time); opening marks everything read; banner only on mount/foreground reads. [verified]
+- [fn] useAnnouncementInbox (exported) — Reads on mount/foreground/open/push and every 2 min while visible (failures back off 2×, up to 16 min, one read at a time); opening marks everything read, closing the popup marks its announcement read (markRead); banner only on mount/foreground reads. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/announcement-inbox.ts::addSeenId (calls, medium)
 - -> src/lib/public/announcement-inbox.ts::advanceMarker (calls, medium)
 - -> src/lib/public/announcement-inbox.ts::bannerCandidate (calls, medium)
 - -> src/lib/public/announcement-inbox.ts::inboxBannerKey (calls, medium)
 - -> src/lib/public/announcement-inbox.ts::inboxReadKey (calls, medium)
+- -> src/lib/public/announcement-inbox.ts::inboxSeenKey (calls, medium)
 - -> src/lib/public/announcement-inbox.ts::newestPublishAt (calls, medium)
 - -> src/lib/public/announcement-inbox.ts::readMarker (calls, medium)
+- -> src/lib/public/announcement-inbox.ts::readSeenIds (calls, medium)
 - -> src/lib/public/announcement-inbox.ts::unreadCount (calls, medium)
 - -> src/lib/public/foreground-events.ts::listenForeground (calls, medium)
 - -> src/lib/public/announcement-inbox.ts (imports, medium)
@@ -72,6 +75,7 @@ Rules live in src/lib/public/announcement-inbox.ts; the read is listPublishedAnn
 <!-- SEMANTIC:BEGIN invariants -->
 - Never polls in the background (visibilityState hidden clears the timer); foreground reads are throttled to one per 15 s.
 - The banner marker advances when a banner shows and when the popup reports an announcement (markShown), so each announcement is bannered at most once; read announcements never banner.
+- markRead stores the popup's announcement id (sdc-inbox-seen, last 50): it leaves the badge and the inbox's New marks while older unread ones stay unread (the read marker is a single publish time, so it cannot express that).
 - Hydration-safe: all state starts empty and loads in effects.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

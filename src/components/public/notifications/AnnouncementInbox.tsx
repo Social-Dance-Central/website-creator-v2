@@ -184,7 +184,7 @@ export function AnnouncementInbox({ inbox, push, bell, inFooter }: AnnouncementI
   useEffect(() => {
     if (inbox.open) setOpenedAt(Date.now());
   }, [inbox.open]);
-  const { items, failed, readBefore, setOpen } = inbox;
+  const { items, failed, readBefore, seen, setOpen } = inbox;
   return (
     <>
       <span ref={sentinel} hidden />
@@ -229,7 +229,7 @@ export function AnnouncementInbox({ inbox, push, bell, inFooter }: AnnouncementI
                 {items !== null && items.length > 0 && (
                   <ul aria-label={t("notifyInboxTitle", lang)} className="-mt-px">
                     {items.map((a) => (
-                      <AnnouncementRow key={a.id} a={a} isNew={isUnread(a, readBefore)} now={openedAt || Date.now()} onNavigate={() => { setOpen(false); }} />
+                      <AnnouncementRow key={a.id} a={a} isNew={isUnread(a, readBefore, seen)} now={openedAt || Date.now()} onNavigate={() => { setOpen(false); }} />
                     ))}
                   </ul>
                 )}

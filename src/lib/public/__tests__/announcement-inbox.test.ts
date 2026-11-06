@@ -1,12 +1,16 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  SEEN_IDS_MAX,
+  addSeenId,
   advanceMarker,
   bannerCandidate,
   inboxBannerKey,
   inboxReadKey,
+  inboxSeenKey,
   isUnread,
   newestPublishAt,
   readMarker,
+  readSeenIds,
   relativeTime,
   unreadBadgeText,
   unreadCount,
@@ -35,6 +39,26 @@ describe("announcement inbox rules", () => {
     expect(isUnread(list[0] as PublishedAnnouncement, at("2026-11-05T10:29:59Z"))).toBe(true);
     expect(newestPublishAt(list)).toBe("2026-11-05T10:30:00Z");
     expect(newestPublishAt([])).toBeNull();
+  });
+
+  it("counts an announcement read in the popup as read, while older unread ones stay unread", () => {
+    const key = inboxSeenKey({ url: "https://abc.supabase.co", anonKey: "k" });
+    expect(key).toBe("sdc-inbox-seen:abc.supabase.co");
+    expect(readSeenIds(key).size).toBe(0);
+    const seen = addSeenId(key, "a3");
+    expect(readSeenIds(key)).toEqual(new Set(["a3"]));
+    expect(unreadCount(list, null, seen)).toBe(2);
+    expect(isUnread(list[0] as PublishedAnnouncement, null, seen)).toBe(false);
+    // Never bannered either: the newest one not read in the popup is.
+    expect(bannerCandidate(list, null, null, seen)?.id).toBe("a2");
+    // Unreadable storage reads as none; only the newest ids are kept.
+    localStorage.setItem(key, "{");
+    expect(readSeenIds(key).size).toBe(0);
+    for (let i = 0; i <= SEEN_IDS_MAX; i += 1) addSeenId(key, `id${String(i)}`);
+    const kept = readSeenIds(key);
+    expect(kept.size).toBe(SEEN_IDS_MAX);
+    expect(kept.has("id0")).toBe(false);
+    expect(kept.has(`id${String(SEEN_IDS_MAX)}`)).toBe(true);
   });
 
   it("caps the badge at 9+ and shows nothing for none", () => {

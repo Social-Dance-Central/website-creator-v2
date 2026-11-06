@@ -15,7 +15,8 @@
  * urgent one, its name above the title; a push from a worker that sends no type is an
  * untyped (info) announcement. It is an AppDialog (focus moves in and is trapped, Escape and a tap outside
  * close it, focus returns, the page behind is inert). Every announcement it shows is reported (`onShown`) so the
- * inbox reloads and never banners it again. Export-safe; rendered inside the themed root.
+ * inbox reloads and never banners it again; closing it ("Got it", the X, Escape, a tap outside) reports it read
+ * (`onRead`), so the bell's badge does not count an announcement the attendee just acknowledged. Export-safe; rendered inside the themed root.
  */
 import { useEffect, useId, useRef, useState } from "react";
 import { X } from "lucide-react";
@@ -31,6 +32,8 @@ import { t } from "@/lib/public/ui-strings";
 import { AnnouncementKindIcon, KIND_LABEL_KEY, URGENT_COLOR } from "@/components/public/app-surface";
 
 interface Announcement {
+  /** Unknown for a push from a worker that posts no id. */
+  id: string | undefined;
   title: string;
   body: string;
   kind: AnnouncementKind;
@@ -60,9 +63,11 @@ export interface NotificationPopupProps {
   backend: AppBackendPublic;
   /** An announcement was shown (its id when known): the inbox never banners it again and reloads. */
   onShown?: (id: string | undefined) => void;
+  /** The attendee closed the popup of this announcement: it is read. */
+  onRead?: (id: string) => void;
 }
 
-export function NotificationPopup({ appName, backend, onShown }: NotificationPopupProps) {
+export function NotificationPopup({ appName, backend, onShown, onRead }: NotificationPopupProps) {
   const lang = usePublicLanguageCode();
   const titleId = useId();
   const [announcement, setAnnouncement] = useState<Announcement | null>(null);
@@ -88,7 +93,7 @@ export function NotificationPopup({ appName, backend, onShown }: NotificationPop
       if (id) {
         void fetchPublishedAnnouncement(backend, id).then((found) => {
           if (cancelled || !found) return;
-          setAnnouncement({ title: found.title || appName, body: found.body ?? "", kind: found.kind });
+          setAnnouncement({ id: found.id, title: found.title || appName, body: found.body ?? "", kind: found.kind });
           onShownRef.current?.(found.id);
         });
       }
@@ -106,7 +111,7 @@ export function NotificationPopup({ appName, backend, onShown }: NotificationPop
       if (!data) return;
       if (data.type === SW_PUSH_RECEIVED) {
         // (A worker from before schema 10 posts no id or kind: an untyped announcement then.)
-        setAnnouncement({ title: data.title || appName, body: data.body ?? "", kind: announcementKind(data.kind) });
+        setAnnouncement({ id: announcementId(data.id), title: data.title || appName, body: data.body ?? "", kind: announcementKind(data.kind) });
         onShownRef.current?.(announcementId(data.id));
         return;
       }
@@ -120,7 +125,7 @@ export function NotificationPopup({ appName, backend, onShown }: NotificationPop
       // An announcement also shows as the popup; a reminder only opens its page. (A worker from
       // before the id was posted sends none: keep showing the popup then.)
       if (data.id === undefined || announcementId(data.id)) {
-        setAnnouncement({ title: data.title || appName, body: data.body ?? "", kind: announcementKind(data.kind) });
+        setAnnouncement({ id: announcementId(data.id), title: data.title || appName, body: data.body ?? "", kind: announcementKind(data.kind) });
         onShownRef.current?.(announcementId(data.id));
       }
     };
@@ -133,6 +138,7 @@ export function NotificationPopup({ appName, backend, onShown }: NotificationPop
 
   if (!announcement) return null;
   const close = () => {
+    if (announcement.id) onRead?.(announcement.id);
     setAnnouncement(null);
   };
   return (

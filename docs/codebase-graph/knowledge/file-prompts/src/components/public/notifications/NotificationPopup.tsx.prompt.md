@@ -6,10 +6,10 @@
   "path": "src/components/public/notifications/NotificationPopup.tsx",
   "purpose": "In-app announcement popup (Notifications plugin): opens for the published announcement whose `?nid=<uuid>` the service worker used to launch the app (loaded from the festival project, then the URL is cleaned), or from the worker's PUSH_RECEIVED / NOTIFICATION_CLICK messages while the app is open.",
   "confidence": "verified",
-  "reviewed_hash": "88716d8f8513",
+  "reviewed_hash": "85769c80895b",
   "symbols": {
     "NotificationPopup": {
-      "purpose": "Modal with the announcement's type icon/name, title and body; fed by the `?nid` published announcement and the worker's messages; reports what it shows via onShown.",
+      "purpose": "Modal with the announcement's type icon/name, title and body; fed by the `?nid` published announcement and the worker's messages; reports what it shows via onShown and, when closed, the announcement read via onRead.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/NotificationPopup.tsx" language="tsx" blast_radius="medium" current_hash="88716d8f8513" review_status="verified">
+<file_context path="src/components/public/notifications/NotificationPopup.tsx" language="tsx" blast_radius="medium" current_hash="85769c80895b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -31,7 +31,7 @@ In-app announcement popup (Notifications plugin): opens for the published announ
 <!-- AUTO:BEGIN owns -->
 - [fn] announcementId — An announcement id posted by the service worker, or undefined (a reminder, or an older worker). [docstring]
 - [fn] appPath — A notification link as a path of this app (path + query + hash), or null when it is not one: the service worker already resolves links to app paths, and this re-checks what arrives by message. [docstring]
-- [fn] NotificationPopup (exported) — Modal with the announcement's type icon/name, title and body; fed by the `?nid` published announcement and the worker's messages; reports what it shows via onShown. [verified]
+- [fn] NotificationPopup (exported) — Modal with the announcement's type icon/name, title and body; fed by the `?nid` published announcement and the worker's messages; reports what it shows via onShown and, when closed, the announcement read via onRead. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
