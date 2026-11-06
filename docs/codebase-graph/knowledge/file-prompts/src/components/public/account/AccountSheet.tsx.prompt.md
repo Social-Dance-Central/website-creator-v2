@@ -6,7 +6,7 @@
   "path": "src/components/public/account/AccountSheet.tsx",
   "purpose": "Accounts plugin modal in the app's own look: email → emailed code (or link) → display name for new accounts; signed-in view with device count, change name and confirmed sign-out that clears this phone's schedule.",
   "confidence": "verified",
-  "reviewed_hash": "1f7dead2380f",
+  "reviewed_hash": "b4bc6f98fcbb",
   "symbols": {
     "AccountSheet": {
       "purpose": "Step machine (email/code/name/account/sign_out/verifying) over an AccountApi; verifies a sign-in link token once and maps AccountApiError reasons to translated messages.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/AccountSheet.tsx" language="tsx" blast_radius="medium" current_hash="1f7dead2380f" review_status="verified">
+<file_context path="src/components/public/account/AccountSheet.tsx" language="tsx" blast_radius="medium" current_hash="b4bc6f98fcbb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

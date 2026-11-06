@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/lib/public/attendee-api.ts
+- src/lib/public/bookmark-sync.ts
 <!-- AUTO:END covers -->
 </covers>
 

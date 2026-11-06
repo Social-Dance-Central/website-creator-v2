@@ -9,11 +9,11 @@
  */
 import { useMemo } from "react";
 import { ManageApp } from "@/components/public/manage/ManageApp";
-import { createOrganizerApi } from "@/lib/public/organizer-api";
+import { createOrganizerApi, persistentOrganizerSessionStore } from "@/lib/public/organizer-api";
 import { FAKE_MANAGE_URL, fakeManageBackend } from "@/dev/fake-manage-backend";
 
 export default function DevManagePreview() {
-  const api = useMemo(() => createOrganizerApi({ url: FAKE_MANAGE_URL, anonKey: "sb_publishable_dev" }, { fetch: fakeManageBackend() }), []);
+  const api = useMemo(() => createOrganizerApi({ url: FAKE_MANAGE_URL, anonKey: "sb_publishable_dev" }, { fetch: fakeManageBackend(), sessionStore: persistentOrganizerSessionStore }), []);
   const page = useMemo(
     () => ({ title: "Dev Fest", app_mode: true, app_name: "Dev Fest", color_primary: "150 60% 35%", color_background: "150 20% 97%", app_backend_url: FAKE_MANAGE_URL, app_backend_anon_key: "sb_publishable_dev" }),
     [],

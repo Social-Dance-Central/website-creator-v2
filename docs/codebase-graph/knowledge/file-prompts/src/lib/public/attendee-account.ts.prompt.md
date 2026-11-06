@@ -6,10 +6,10 @@
   "path": "src/lib/public/attendee-account.ts",
   "purpose": "Attendee accounts on the festival backend (Accounts plugin): email code/link sign-in that is also sign-up, display name in user metadata, device count, local sign-out that clears device bookmarks; hands the session to the shared attendee client.",
   "confidence": "verified",
-  "reviewed_hash": "80c3e53de079",
+  "reviewed_hash": "73e3071c385c",
   "symbols": {
     "AccountApiError": {
-      "purpose": "Account call failure with a stable reason id (bad_email, code_wrong, link_expired, rate_limited, network, bad_name, failed) and HTTP status.",
+      "purpose": "Account call failure with a stable reason id (bad_email, code_wrong, link_expired, link_other_account, organizer_email, rate_limited, network, bad_name, failed) and HTTP status.",
       "confidence": "verified"
     },
     "errorFrom": {
@@ -27,21 +27,23 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-account.ts" language="ts" blast_radius="high" current_hash="80c3e53de079" review_status="verified">
+<file_context path="src/lib/public/attendee-account.ts" language="ts" blast_radius="high" current_hash="73e3071c385c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Wave 7 (2026-11-06): requestCode stores the pending marker `sdc-attendee-sign-in:<host>` = {email, at} (valid PENDING_SIGN_IN_MAX_AGE_MS, cleared on adopt); verify refuses (409, before spending) while an account is signed in, and with expectedEmail refuses + revokes a session for another address (`link_other_account`). signOut clears bookmarks + `sdc-reminders-shown:<host>` and replaces the session synchronously first, then `releasePush`: register the device's subscription (deps.pushSubscription, default the SW's) as the new anonymous attendee, else DELETE it with the account token (renewed once if about to expire), then logout. onSessionChange also ADOPTS the stored account when the new session (another tab's) is that user; a storage event on the account key reloads the name.
+Wave 8 (2026-11-06, SEC-APP-1): after every successful verify (code or link) and the expectedEmail check, `rpc/is_app_organizer` is POSTed with the NEW token; true → the session is revoked (logout scope=local) and AccountApiError("organizer_email"); a failed check (thrown → "network", non-200 / non-boolean → "failed") also revokes and refuses (fail closed). Nothing is adopted in those cases: the device keeps its previous (anonymous) identity. SEC-APP-3: `takeLoginLinkToken(win)` returns the link token ONCE from `window[LOGIN_LINK_HANDOFF]` ("__sdcLoginHash", set by scaffold.ts LOGIN_LINK_STRIP_JS before analytics), else from location.hash (then replaceState strips it).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [class] AccountApiError (exported) — Account call failure with a stable reason id (bad_email, code_wrong, link_expired, rate_limited, network, bad_name, failed) and HTTP status. [verified]
+- [class] AccountApiError (exported) — Account call failure with a stable reason id (bad_email, code_wrong, link_expired, link_other_account, organizer_email, rate_limited, network, bad_name, failed) and HTTP status. [verified]
 - [fn] attendeeAccountKey (exported) — Where this festival project's account is remembered on the device. [docstring]
 - [fn] pendingSignInKey (exported) — Where this app remembers the sign-in it asked a code for (`requestCode`). [docstring]
 - [fn] normalizeDisplayName (exported) — A display name as stored: control characters dropped, spaces collapsed, at most DISPLAY_NAME_MAX. [docstring]
 - [fn] readLoginLinkToken (exported) — The token hash of a sign-in link this page was opened with (`#sdc-login=…`), or null. [docstring]
+- [fn] takeLoginLinkToken (exported) — The sign-in link token this page was opened with, ONCE (the next call returns null). [docstring]
 - [fn] loadAccount — The remembered account record for this project from localStorage, or null when absent/corrupt. [verified]
 - [fn] errorFrom — Map a GoTrue answer to an AccountApiError: rate limits, a refused code/link (4xx), else the caller's fallback or 'failed'. [verified]
 - [fn] base64Url — base64url without padding (a VAPID key as push_subscriptions.push_public_key stores it). [docstring]

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { friendlyManageError, violatedConstraint } from "../manage-errors";
 import { tm } from "../manage-strings";
-import { OrganizerApiError, createOrganizerApi, organizerSessionKey, saveOrganizerSession } from "../organizer-api";
+import { OrganizerApiError, createOrganizerApi, organizerSessionKey, persistentOrganizerSessionStore, saveOrganizerSession } from "../organizer-api";
 
 const URL_ = "https://abcdefghijklmnopqrst.supabase.co";
 const backend = { url: URL_, anonKey: "sb_publishable_anon" };
@@ -14,7 +14,7 @@ beforeEach(() => {
 
 /** What the real client throws when the project answers like this (PostgREST bodies as Supabase sends them). */
 async function thrown(respond: () => Response): Promise<unknown> {
-  const api = createOrganizerApi(backend, { fetch: vi.fn(() => Promise.resolve(respond())) as unknown as typeof fetch });
+  const api = createOrganizerApi(backend, { fetch: vi.fn(() => Promise.resolve(respond())) as unknown as typeof fetch, sessionStore: persistentOrganizerSessionStore });
   return api.createAttendee({ name: "Ana" }).then(
     () => {
       throw new Error("expected the call to fail");

@@ -6,7 +6,7 @@
   "path": "src/components/public/account/AppAccount.tsx",
   "purpose": "Mount point of the attendee Accounts plugin (PageChrome, app screens, never the editor preview): account button on home, the sheet, sign-in link landing (#sdc-login token stripped from the URL), and the account's bookmark sync when Notifications is off.",
   "confidence": "verified",
-  "reviewed_hash": "3ed26de0a46a",
+  "reviewed_hash": "e64ece7ca08f",
   "symbols": {
     "AppAccount": {
       "purpose": "Owns the shared attendee/account clients, opens the sheet for a sign-in link, runs useBookmarkSync for a signed-in account when syncBookmarks is set.",
@@ -19,10 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/AppAccount.tsx" language="tsx" blast_radius="medium" current_hash="3ed26de0a46a" review_status="verified">
+<file_context path="src/components/public/account/AppAccount.tsx" language="tsx" blast_radius="medium" current_hash="e64ece7ca08f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Wave 8 (2026-11-06, SEC-APP-3): the link token comes from takeLoginLinkToken(window): the exported head script already moved `#sdc-login=…` out of the address bar into window.__sdcLoginHash before PostHog/Meta/GA4 run; the hash path (with replaceState) remains for the dev harness and older builds. The sheet still verifies only on a tap.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -38,8 +39,8 @@
 - -> src/components/public/account/AccountSheet.tsx::AccountSheet (calls, medium)
 - -> src/hooks/public/use-attendee-account.ts::useAttendeeAccount (calls, medium)
 - -> src/hooks/public/use-bookmark-sync.ts::useBookmarkSync (calls, medium)
-- -> src/lib/public/attendee-account.ts::readLoginLinkToken (calls, medium)
 - -> src/lib/public/attendee-account.ts::sharedAccountApi (calls, medium)
+- -> src/lib/public/attendee-account.ts::takeLoginLinkToken (calls, medium)
 - -> src/lib/public/attendee-api.ts::sharedAttendeeApi (calls, medium)
 - -> src/components/public/account/AccountButton.tsx (imports, medium)
 - -> src/components/public/account/AccountSheet.tsx (imports, medium)

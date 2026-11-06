@@ -11,7 +11,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { resolveAppBackendConfig } from "@shared/app-backend";
-import { createOrganizerApi, type OrganizerApi, type OrganizerSession } from "@/lib/public/organizer-api";
+import { createOrganizerApi, persistentOrganizerSessionStore, type OrganizerApi, type OrganizerSession } from "@/lib/public/organizer-api";
 import type { AppBackendPublic } from "@/lib/public/app-backend-public";
 import type { Page } from "@/types";
 
@@ -23,7 +23,8 @@ export function festivalOrganizerApi(backend: AppBackendPublic): OrganizerApi {
   const key = `${backend.url}\n${backend.anonKey}`;
   let api = clients.get(key);
   if (!api) {
-    api = createOrganizerApi({ url: backend.url, anonKey: backend.anonKey });
+    // Persistent on purpose (opt-in, SEC-APP-5): no author script runs on the editor origin.
+    api = createOrganizerApi({ url: backend.url, anonKey: backend.anonKey }, { sessionStore: persistentOrganizerSessionStore });
     clients.set(key, api);
   }
   return api;

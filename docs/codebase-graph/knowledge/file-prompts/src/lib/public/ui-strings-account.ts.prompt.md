@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings-account.ts",
   "purpose": "Built-in en/es/ca/fr/de/it/pt/nl strings of the Accounts plugin screens, merged into ui-strings t()/tf().",
   "confidence": "verified",
-  "reviewed_hash": "2b1c20f8bd3e",
+  "reviewed_hash": "c8ad479bc5d7",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings-account.ts" language="ts" blast_radius="medium" current_hash="2b1c20f8bd3e" review_status="verified">
+<file_context path="src/lib/public/ui-strings-account.ts" language="ts" blast_radius="medium" current_hash="c8ad479bc5d7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
