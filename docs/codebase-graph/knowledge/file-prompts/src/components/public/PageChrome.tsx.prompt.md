@@ -6,7 +6,7 @@
   "path": "src/components/public/PageChrome.tsx",
   "purpose": "Compose public-page providers, theme variables, navigation, one main landmark, footer, language controls and tracker-gated consent UI.",
   "confidence": "verified",
-  "reviewed_hash": "bdd30563483e",
+  "reviewed_hash": "8198ce4dd103",
   "symbols": {
     "PageChrome": {
       "purpose": "Render the shared public-page shell around host-owned content and CTA slots, preserving supplied navigation and language context.",
@@ -19,12 +19,13 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="bdd30563483e" review_status="verified">
+<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="8198ce4dd103" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - previewNavValue is used verbatim. The host controls preview navigation safety, CTA placement and hideNav/hideFooter; consent UI is excluded during preview.
 - Wraps the themed root in the generic HeaderActionsSlotProvider (`available` = app header is rendered); sections portal into it. Page chrome has no schedule-specific code.
+- Mounts AppAccount (Accounts plugin) next to AppNotifications on app screens when resolveAppConfig().accounts; the preview draws a still AccountButton.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -36,6 +37,8 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/account/AccountButton.tsx::AccountButton (calls, medium)
+- -> src/components/public/account/AppAccount.tsx::AppAccount (calls, medium)
 - -> src/components/public/app-footer-slot.tsx::AppFooterSlotProvider (calls, medium)
 - -> src/components/public/AppFooter.tsx::AppFooter (calls, medium)
 - -> src/components/public/AppInstallBanner.tsx::AppInstallBanner (calls, medium)
@@ -55,6 +58,8 @@
 - -> src/lib/public/hero-visibility.ts::isHeroEffectivelyVisible (calls, medium)
 - -> src/lib/public/navbar-config.ts::buildNavbarProps (calls, medium)
 - -> src/lib/public/theme-vars.ts::buildThemeVars (calls, medium)
+- -> src/components/public/account/AccountButton.tsx (imports, medium)
+- -> src/components/public/account/AppAccount.tsx (imports, medium)
 - -> src/components/public/app-footer-slot.tsx (imports, medium)
 - -> src/components/public/AppFooter.tsx (imports, medium)
 - -> src/components/public/AppInstallBanner.tsx (imports, medium)
@@ -72,10 +77,7 @@
 - -> src/components/public/SiteBaseUrlContext.tsx (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/app-config.ts (imports, medium)
-- -> src/lib/public/hero-visibility.ts (imports, medium)
-- -> src/lib/public/navbar-config.ts (imports, medium)
-- -> src/lib/public/theme-vars.ts (imports, medium)
-- -> src/types/index.ts (imports, medium)
+- …and 4 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

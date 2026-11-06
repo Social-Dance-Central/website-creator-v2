@@ -4,6 +4,7 @@ Each festival app (a site in **app mode**) can have its own **app backend**: a s
 Supabase project that belongs to that festival. It stores attendee data:
 
 - anonymous attendee identities (Supabase anonymous sign-ins; no account, no email)
+- optional **attendee accounts** (Accounts plugin, schema 11): an attendee signs in with their email (a code or a link) so their notifications and bookmarks follow them to every device
 - push subscriptions (standard VAPID Web Push)
 - synced bookmarks ("my schedule"), and the reminders already sent for them
 - announcements (the in-app inbox) and their delivery logs
@@ -35,6 +36,7 @@ page: the project URL, the anon key and the push public key. It never stores a s
 | `migrations/0008_organizer_code_sign_in.sql` | Schema version 8: **organizers must sign in with an emailed code.** `is_app_organizer()` also requires the current session's `amr` claim to contain `otp`, so a password sign-in for an organizer's address (pre-registered by someone else, or signed up while *Confirm email* was off) is never an organizer. |
 | `migrations/0009_push_delivery.sql` | Schema version 9: **push delivery correctness.** Each push subscription records the push key it was made with (`push_public_key`; existing rows: unknown until the app reopens), so after *Regenerate push keys* the app server deletes the old-key subscriptions instead of stopping every pass. `claim_session_reminders()` claims at most `p_limit` rows per call (default 500, at most 1000, PostgREST's response cap), and `release_session_reminders()` gives back reminders that reached no one. Both service role only. |
 | `migrations/0010_announcement_kinds.sql` | Schema version 10: **announcement types** for the in-app inbox. `announcements.kind` is `info` (default; every existing row), `schedule` or `urgent`; organizers write it (column grants re-stated), everyone reads published announcements as before. Apps published before schema 10 keep reading their old columns; newer apps fall back to them on a schema-9 project. |
+| `migrations/0011_attendee_accounts.sql` | Schema version 11: **attendee accounts** (Accounts plugin). Nothing new is stored per account (push subscriptions and bookmarks are already keyed by user). `register_push_subscription()` never refuses a new device: at the 10-device cap it drops the user's least recently seen subscriptions first. |
 | `setup.sql` | **Generated.** Every migration concatenated into **one transaction** (each file's own `begin;`/`commit;` is stripped and the bundle is wrapped once, so a run that fails partway changes nothing), ending with a first-organizer line. Rebuild it with `node scripts/build-app-setup-sql.mjs`. CI runs the script with `--check` and the vitest drift test fails if it is stale. |
 | `tests/` | Real-PostgreSQL authorization tests. `npm run test:db:security` runs them in their own database: `rls.sql` after a fresh setup (applied twice), `rerun.sql` after a third run on real data, `partial-rerun.sql` after a run that fails partway (it must change nothing), `upgrade-from-5*.sql` … `upgrade-from-9*.sql` for a project at that schema, each upgraded to the current setup. |
 
@@ -97,6 +99,22 @@ line filled in with the signed-in admin's email.
 
    The check never returns secrets. Below the checklist it also lists **advice** read from the project's public auth settings (`GET /auth/v1/settings`): the two reminders in the next section, and a warning if *Allow new users to sign up* is off. Advice never fails the check.
 
+## Attendee accounts (Accounts plugin)
+
+With the **Accounts** plugin on (Admin → App mode → Plugins), attendees may sign in from the account button on the app home. Signing in is optional: without it an attendee stays an anonymous identity, as before.
+
+- **Signing up is signing in.** The attendee enters their email; the project emails a code and a link (the first email of a new address creates the account, using the *Confirm signup* template). A new account is then asked for a display name (stored in the user's metadata).
+- **Code and link.** On an iPhone the app on the home screen keeps its own storage, separate from Safari, so a link opened from Mail signs Safari in, not the installed app; the code works everywhere. The link is `{{ .RedirectTo }}#sdc-login={{ .TokenHash }}` and is verified by the app's own script, so a mail scanner that only opens it does not use it up.
+- **Every device of an account gets everything.** A device that signs in registers its push subscription again under the account (the endpoint moves from the device's anonymous identity) and merges its bookmarks into the account's. Announcements and bookmark reminders then reach every device of the account. A new device is never refused: past 10 devices, the least recently seen ones are dropped.
+- **Sign-out** affects this device only (`scope=local`): its saved schedule is removed (shared phones), and it becomes a new anonymous attendee, so it keeps receiving announcements.
+
+Setup (Admin → App backend → *Organizer sign-in emails*, step 3, has copy buttons):
+
+1. **Templates:** copy the email body again after switching Accounts on. Paste it into **both** *Confirm signup* and *Magic Link*: it adds the sign-in link next to the code. Organizers keep using the code.
+2. **Authentication → URL Configuration:** set **Site URL** to the published app's address, and add `<that address>/**` under **Redirect URLs**.
+3. **Rate limits:** every attendee who signs in gets one email. Raise *Rate limit for sending emails* before the festival; once the hourly limit is reached, nobody gets a code until the hour is over.
+4. Do **not** enable the *Before User Created* hook below: it refuses every address that is not an organizer, so attendees could not create accounts.
+
 ## Before the festival: Supabase limits and email abuse
 
 Two limits live in Supabase's dashboard, not in the schema. Neither can be set from `setup.sql` and neither is exposed by `/auth/v1/settings`, so *Check setup* can only remind you.
@@ -115,7 +133,7 @@ The organizer sign-in asks for a code with the project's public key, and `/auth/
 Mitigations, strongest first:
 
 1. **Rate limits.** Authentication → Rate Limits: lower *Rate limit for sending emails* and *Rate limit for sign-ups and sign-ins* to what you need, so abuse can use the quota only briefly. Supabase also allows one OTP per address every 60 seconds.
-2. **Optional: refuse sign-ups for addresses that are not organizers** with a *Before User Created* hook. This is deliberately **not** part of `setup.sql`: a hook is switched on in the dashboard, so it cannot be applied by the SQL alone, and it changes how organizers are added (an organizer's address must be in `app_organizers` **before** their first sign-in, which is already the rule above). Run this once in the SQL editor, then enable it under Authentication → Hooks → *Before User Created* → *Postgres function* → `public.hook_before_user_created`:
+2. **Optional: refuse sign-ups for addresses that are not organizers** with a *Before User Created* hook. **Not with the Accounts plugin**, which needs attendees to sign up with their own email. This is deliberately **not** part of `setup.sql`: a hook is switched on in the dashboard, so it cannot be applied by the SQL alone, and it changes how organizers are added (an organizer's address must be in `app_organizers` **before** their first sign-in, which is already the rule above). Run this once in the SQL editor, then enable it under Authentication → Hooks → *Before User Created* → *Postgres function* → `public.hook_before_user_created`:
 
    ```sql
    create or replace function public.hook_before_user_created(event jsonb)

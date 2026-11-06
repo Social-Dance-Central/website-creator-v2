@@ -15,6 +15,7 @@
 
 import { ANNOUNCEMENT_KIND_LABELS } from "@shared/announcement-kinds";
 import { APP_UI_STRINGS, type AppUiStringKey } from "./ui-strings-app";
+import { ACCOUNT_UI_STRINGS, type AccountUiStringKey } from "./ui-strings-account";
 
 type BaseUiStringKey =
   | "mostPopular"
@@ -77,8 +78,8 @@ type BaseUiStringKey =
   | "notifyKindSchedule"
   | "notifyKindUrgent";
 
-/** Every built-in UI string key (the festival-app ones live in ./ui-strings-app.ts). */
-export type UiStringKey = BaseUiStringKey | AppUiStringKey;
+/** Every built-in UI string key (the festival-app ones live in ./ui-strings-app.ts, the Accounts plugin's in ./ui-strings-account.ts). */
+export type UiStringKey = BaseUiStringKey | AppUiStringKey | AccountUiStringKey;
 
 /** English is always present and acts as the fallback for every key. */
 type LangTable = { en: string } & Record<string, string>;
@@ -812,7 +813,7 @@ const BASE_UI_STRINGS: Record<BaseUiStringKey, LangTable> = {
   notifyKindUrgent: ANNOUNCEMENT_KIND_LABELS.urgent,
 };
 
-const UI_STRINGS: Record<UiStringKey, LangTable> = { ...BASE_UI_STRINGS, ...APP_UI_STRINGS };
+const UI_STRINGS: Record<UiStringKey, LangTable> = { ...BASE_UI_STRINGS, ...APP_UI_STRINGS, ...ACCOUNT_UI_STRINGS };
 
 /**
  * Translate a built-in UI string to `lang`, falling back to English when the

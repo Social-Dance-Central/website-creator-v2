@@ -45,6 +45,7 @@ function fakeApi(): AttendeeApi & { registerPushSubscription: ReturnType<typeof 
   return {
     session: null,
     ensureSession: vi.fn(),
+    onSessionChange: vi.fn(() => () => undefined),
     registerPushSubscription: vi.fn(async () => undefined),
     removePushSubscription: vi.fn(async () => undefined),
   } as unknown as AttendeeApi & { registerPushSubscription: ReturnType<typeof vi.fn>; removePushSubscription: ReturnType<typeof vi.fn> };
@@ -198,6 +199,61 @@ describe("usePushNotifications", () => {
     expect(result.current.outcome).toBe("install_first");
     expect(isIosNonStandalone({ userAgent: "iPhone", standalone: true }, false)).toBe(false);
     expect(isIosNonStandalone({ userAgent: "Macintosh", maxTouchPoints: 5 }, false)).toBe(true);
+  });
+
+  describe("identity changes (attendee accounts)", () => {
+    const ACCOUNT_TOKEN = "h." + btoa(JSON.stringify({ is_anonymous: false })).replace(/=+$/, "") + ".s";
+    const ANON_TOKEN = "h." + btoa(JSON.stringify({ is_anonymous: true })).replace(/=+$/, "") + ".s";
+    type Listener = (next: { userId: string; accessToken: string } | null, previous: unknown) => void;
+    function switchingApi() {
+      const listeners: Listener[] = [];
+      const state = { session: { userId: "anon-1", accessToken: ANON_TOKEN } as { userId: string; accessToken: string } | null };
+      const api = {
+        get session() { return state.session; },
+        ensureSession: vi.fn(),
+        onSessionChange: vi.fn((listener: Listener) => { listeners.push(listener); return () => undefined; }),
+        registerPushSubscription: vi.fn(async () => undefined),
+        removePushSubscription: vi.fn(async () => undefined),
+      };
+      const signIn = (next: { userId: string; accessToken: string } | null) => {
+        const previous = state.session;
+        state.session = next;
+        for (const listener of listeners) listener(next, previous);
+      };
+      return { api: api as unknown as AttendeeApi & typeof api, signIn };
+    }
+
+    it("registers the subscription again under the account that signed in", async () => {
+      const existing: FakeSubscription = { endpoint: "https://push.example/old", toJSON: () => ({ endpoint: "https://push.example/old", keys: { p256dh: "p", auth: "a" } }), unsubscribe: vi.fn(async () => true) };
+      installBrowser("granted", existing);
+      const { api, signIn } = switchingApi();
+      const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+      await waitFor(() => { expect(result.current.registered).toBe(true); });
+      expect(api.registerPushSubscription).toHaveBeenCalledTimes(1);
+      act(() => { signIn({ userId: "acc-1", accessToken: ACCOUNT_TOKEN }); });
+      await waitFor(() => { expect(api.registerPushSubscription).toHaveBeenCalledTimes(2); });
+      // The same identity again (a token refresh) does not register twice.
+      act(() => { signIn({ userId: "acc-1", accessToken: ACCOUNT_TOKEN + "x" }); });
+      await new Promise((r) => setTimeout(r, 20));
+      expect(api.registerPushSubscription).toHaveBeenCalledTimes(2);
+    });
+
+    it("offers notifications again on a device where they are off, once an account signs in", async () => {
+      // (An earlier test leaves an iPhone user agent, where the banner never shows.)
+      Object.defineProperty(navigator, "userAgent", { configurable: true, value: "Mozilla/5.0 (X11; Linux x86_64) Chrome/130.0" });
+      installBrowser("default");
+      localStorage.setItem(NOTIFICATION_BANNER_DONE_KEY, "true");
+      const { api, signIn } = switchingApi();
+      const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+      await waitFor(() => { expect(result.current.state).toBe("default"); });
+      expect(result.current.shouldPrompt).toBe(false);
+      // Back to an anonymous attendee: no prompt.
+      act(() => { signIn({ userId: "anon-2", accessToken: ANON_TOKEN }); });
+      expect(result.current.shouldPrompt).toBe(false);
+      act(() => { signIn({ userId: "acc-1", accessToken: ACCOUNT_TOKEN }); });
+      expect(result.current.shouldPrompt).toBe(true);
+      expect(api.registerPushSubscription).not.toHaveBeenCalled();
+    });
   });
 });
 

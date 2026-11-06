@@ -41,6 +41,8 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/account/AccountButton.tsx::AccountButton (calls, medium)
+- <- src/components/public/account/AccountSheet.tsx::AccountSheet (calls, medium)
 - <- src/components/public/AppFooter.tsx::AppFooter (calls, medium)
 - <- src/components/public/AppInstallBanner.tsx::AppInstallBanner (calls, medium)
 - <- src/components/public/AppMenu.tsx::AppMenu (calls, medium)
@@ -79,9 +81,7 @@
 - <- src/components/public/sections/schedule/ScheduleTutorial.tsx::ScheduleTutorial (calls, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
 - <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
-- <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
-- <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
-- …and 35 more — query the graph parts for the full list
+- …and 39 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -95,6 +95,8 @@
 - shares_data_with <- src/components/public/CookieBanner.tsx (medium)
 - shares_data_with <- src/components/public/CookieConsent.tsx (medium)
 - shares_data_with <- src/components/public/PageChrome.tsx (medium)
+- shares_data_with <- src/components/public/account/AccountButton.tsx (medium)
+- shares_data_with <- src/components/public/account/AccountSheet.tsx (medium)
 - shares_data_with <- src/components/public/hero/HeroInfoLine.tsx (medium)
 - shares_data_with <- src/components/public/manage/ManageApp.tsx (medium)
 - shares_data_with <- src/components/public/manage/manage-ui.ts (medium)
@@ -147,6 +149,7 @@
 - src/components/public/__tests__/AppInstallBanner.test.tsx
 - src/components/public/__tests__/app-chrome-i18n.test.tsx
 - src/components/public/__tests__/app-chrome-labels.test.tsx
+- src/components/public/account/__tests__/AccountSheet.test.tsx
 - src/components/public/hero/__tests__/hero-info-line.test.tsx
 - src/components/public/notifications/__tests__/AppNotifications.test.tsx
 - src/components/public/notifications/__tests__/NotificationPrompt.test.tsx

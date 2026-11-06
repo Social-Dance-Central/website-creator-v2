@@ -32,7 +32,7 @@ module.exports = [
     name: "Startup JS (entry + static imports)",
     path: startupChunks(),
     gzip: true,
-    limit: collaborationBuild ? "769 KB" : "732 KB",
+    limit: collaborationBuild ? "784 KB" : "747 KB",
   },
   {
     // Every chunk, gzipped and summed. Also grows when the bundler splits shared code
@@ -40,7 +40,7 @@ module.exports = [
     name: "Total JS (all chunks)",
     path: "dist/assets/*.js",
     gzip: true,
-    limit: collaborationBuild ? "942 KB" : "905 KB",
+    limit: collaborationBuild ? "956 KB" : "920 KB",
   },
   {
     name: "Total CSS",

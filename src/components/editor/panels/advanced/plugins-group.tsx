@@ -50,6 +50,12 @@ const PLUGIN_COPY: Record<AppPluginId, () => { label: string; help: string }> = 
       "Organizers sign in at /manage on the published app, scan the QR code on each wristband and attach it to an attendee. The same QR code opens the attendee's public profile page. Needs the festival's app backend (App backend group below).",
     ),
   }),
+  accounts: () => ({
+    label: i18nextEditor.t("Accounts"),
+    help: i18nextEditor.t(
+      "Attendees can sign in with their email (a code or a link) to keep their schedule and notifications on every phone they use. Signing in is optional. Needs the festival's app backend (App backend group below).",
+    ),
+  }),
 };
 
 /** A plugin's editor label and help text (see PLUGIN_COPY). */

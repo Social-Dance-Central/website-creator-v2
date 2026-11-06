@@ -39,6 +39,8 @@ import { AppHeader } from "./navigation/AppHeader";
 import { AppInstallBanner } from "./AppInstallBanner";
 import { AppNotifications } from "./notifications/AppNotifications";
 import { NotificationBell, PREVIEW_PUSH } from "./notifications/NotificationBell";
+import { AppAccount } from "./account/AppAccount";
+import { AccountButton } from "./account/AccountButton";
 import { HeaderActionsSlotProvider } from "./navigation/header-actions-slot";
 import { AppFooterSlotProvider } from "./app-footer-slot";
 import { resolveAppConfig } from "@/lib/public/app-config";
@@ -187,9 +189,15 @@ export function PageChrome({
       {/* Notifications plugin: first-visit prompt, home bell and announcement popup; never in the editor preview,
           which only draws the bell, still, where the attendee will see it. */}
       {!isPreview && isApp && app.notifications && app.backend && (
-        <AppNotifications backend={app.backend} publicKey={app.pushPublicKey} appName={app.name} home={appScreen === "home"} reminders={app.reminders} page={page} />
+        <AppNotifications backend={app.backend} publicKey={app.pushPublicKey} appName={app.name} home={appScreen === "home"} reminders={app.reminders} page={page} accounts={app.accounts} />
       )}
       {isPreview && isApp && app.notifications && appScreen === "home" && <NotificationBell push={PREVIEW_PUSH} />}
+
+      {/* Accounts plugin: optional attendee sign-in (button on the home, sheet, sign-in links); the preview draws the button, still. */}
+      {!isPreview && isApp && app.accounts && app.backend && (
+        <AppAccount backend={app.backend} home={appScreen === "home"} syncBookmarks={!app.notifications} besideBell={app.notifications && !useCompactFooter} />
+      )}
+      {isPreview && isApp && app.accounts && appScreen === "home" && <AccountButton account={null} besideBell={app.notifications && !useCompactFooter} />}
 
       {!hideFooter && useCompactFooter && appScreen === "home" && <AppFooter page={page} />}
       {!hideFooter && !useCompactFooter && (

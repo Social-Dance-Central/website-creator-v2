@@ -313,8 +313,9 @@ describe("AdvancedPanel", () => {
       // Base UI's Switch marks the state with data-disabled, not the native attribute.
       expect(screen.getByRole("switch", { name: "QR code wristbands" })).toHaveAttribute("data-disabled");
       expect(screen.getByRole("switch", { name: "Notifications" })).toHaveAttribute("data-disabled");
+      expect(screen.getByRole("switch", { name: "Accounts" })).toHaveAttribute("data-disabled");
       expect(screen.getByRole("switch", { name: "Teams & scores" })).not.toHaveAttribute("data-disabled");
-      expect(screen.getAllByText(/Set up the app backend first/)).toHaveLength(2);
+      expect(screen.getAllByText(/Set up the app backend first/)).toHaveLength(3);
       await user.click(screen.getByRole("switch", { name: "QR code wristbands" }));
       expect(updatePage).not.toHaveBeenCalled();
     });

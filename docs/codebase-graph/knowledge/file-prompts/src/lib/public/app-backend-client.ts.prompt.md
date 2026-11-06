@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/app-backend-client.ts" language="ts" blast_radius="medium" current_hash="b8f241d470e7" review_status="verified">
+<file_context path="src/lib/public/app-backend-client.ts" language="ts" blast_radius="high" current_hash="b8f241d470e7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,6 +52,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/lib/public/attendee-account.ts::createAccountApi (calls, medium)
 - <- src/lib/public/attendee-api.ts::createAttendeeApi (calls, medium)
 - <- src/lib/public/attendee-api.ts::readAnnouncements (calls, medium)
 - <- src/lib/public/attendee-api.ts::sessionFrom (calls, medium)
@@ -59,6 +60,7 @@
 - <- src/lib/public/organizer-api.ts::loadOrganizerSession (calls, medium)
 - <- src/lib/public/organizer-api.ts::saveOrganizerSession (calls, medium)
 - <- src/lib/public/announcement-inbox.ts (imports, medium)
+- <- src/lib/public/attendee-account.ts (imports, medium)
 - <- src/lib/public/attendee-api.ts (imports, medium)
 - <- src/lib/public/in-app-reminders.ts (imports, medium)
 - <- src/lib/public/organizer-api.ts (imports, medium)

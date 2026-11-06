@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/app-backend-email.ts",
-  "purpose": "Provide the Resend SMTP settings and the {{ .Token }} sign-in code email (subject + HTML) an admin pastes into a festival's Supabase project for organizer sign-in.",
+  "purpose": "Provide the Resend SMTP settings and the sign-in email (subject + HTML) an admin pastes into a festival's Supabase templates: the {{ .Token }} code for organizers, plus the attendee sign-in link ({{ .RedirectTo }}#sdc-login={{ .TokenHash }}) when the Accounts plugin is on.",
   "confidence": "verified",
-  "reviewed_hash": "ca15018bdf63",
+  "reviewed_hash": "295ca74c4a57",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/app-backend-email.ts" language="ts" blast_radius="medium" current_hash="ca15018bdf63" review_status="verified">
+<file_context path="src/lib/editor/app-backend-email.ts" language="ts" blast_radius="medium" current_hash="295ca74c4a57" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

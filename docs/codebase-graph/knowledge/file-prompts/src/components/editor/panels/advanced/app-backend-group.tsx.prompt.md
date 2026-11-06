@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/app-backend-group.tsx",
   "purpose": "Admin → App backend PanelGroup: festival Supabase setup steps, Copy setup SQL, public URL/anon key, browser VAPID keys, Check setup via the published app.",
   "confidence": "verified",
-  "reviewed_hash": "e33ec4171e2a",
+  "reviewed_hash": "15405e8d244e",
   "symbols": {
     "advisoryMessage": {
       "purpose": "Translated guidance for one auth-settings advisory (anonymous per-IP limit, sign-in email abuse, sign-ups off).",
@@ -75,11 +75,12 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="e33ec4171e2a" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="15405e8d244e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Owner decisions: secrets never touch the editor (service key and VAPID private key go straight into the published app's Railway variables), and the published app never calls the editor. So push keys are generated in the browser and Check setup asks the PUBLISHED app — there is no editor-server endpoint for any of this.
+With the Accounts plugin switched on, the sign-in email section adds step 3 (Site URL / Redirect URL copy values from the published app address, email rate limit) and copies the template with the attendee link; the auth advisories stop recommending the Before User Created hook (it would refuse attendees).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -112,6 +113,7 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 - -> server/shared/app-backend.ts::parseAppBackendUrl (calls, medium)
 - -> server/shared/app-backend.ts::parsePublishedAppUrl (calls, medium)
 - -> server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
+- -> server/shared/app-plugins.ts::pluginSwitch (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelCallout.tsx::PanelCallout (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
@@ -139,14 +141,13 @@ Owner decisions: secrets never touch the editor (service key and VAPID private k
 - -> src/store/auth-store.ts (calls, medium)
 - -> server/shared/app-backend.ts (imports, medium)
 - -> server/shared/app-identity.ts (imports, medium)
+- -> server/shared/app-plugins.ts (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelCallout.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/alert-dialog.tsx (imports, medium)
-- -> src/components/ui/button.tsx (imports, medium)
-- -> src/components/ui/input.tsx (imports, medium)
-- …and 10 more — query the graph parts for the full list
+- …and 12 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

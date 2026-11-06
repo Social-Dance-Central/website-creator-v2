@@ -1,0 +1,343 @@
+/**
+ * @file AccountSheet.tsx
+ * @description The Accounts plugin's sheet (a modal dialog in the app's own look:
+ * page background, heading colour, hairline border, 16px text). Signed out: email
+ * → "check your email" (the code, or the link on this device) → for a new account,
+ * the display name. Signed in: the name and email, how many devices get
+ * notifications, change name, and sign out (confirmed: it also removes this
+ * phone's saved schedule). Opened by a sign-in link (`linkToken`), it verifies the
+ * link first; in iPhone Safari it then reminds that the home-screen app keeps its
+ * own sign-in. Escape, the close button and a tap outside close it. Export-safe.
+ */
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type SyntheticEvent } from "react";
+import { X } from "lucide-react";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { isIosNonStandalone } from "@/hooks/public/use-push-notifications";
+import { AccountApiError, DISPLAY_NAME_MAX, type AccountApi, type AccountErrorReason, type AttendeeAccount } from "@/lib/public/attendee-account";
+import { t, tf, type UiStringKey } from "@/lib/public/ui-strings";
+
+type Step =
+  | { kind: "email" }
+  | { kind: "code"; email: string }
+  | { kind: "name"; editing: boolean }
+  | { kind: "account" }
+  | { kind: "sign_out" }
+  | { kind: "verifying" };
+
+const ERROR_KEY: Record<AccountErrorReason, UiStringKey> = {
+  bad_email: "accountErrBadEmail",
+  code_wrong: "accountErrCode",
+  link_expired: "accountErrLink",
+  rate_limited: "accountErrRate",
+  network: "accountErrNetwork",
+  bad_name: "accountErrName",
+  failed: "accountErrFailed",
+};
+
+// The app's look (cf. the notification bell's bubble), solid for contrast.
+const SHEET_STYLE: CSSProperties = {
+  backgroundColor: "var(--background)",
+  color: "var(--heading-color)",
+  border: "1px solid color-mix(in srgb, var(--heading-color) 25%, transparent)",
+  boxShadow: "0 6px 20px rgba(0,0,0,0.35)",
+};
+const FIELD_STYLE: CSSProperties = {
+  backgroundColor: "transparent",
+  color: "inherit",
+  border: "1px solid color-mix(in srgb, var(--heading-color) 35%, transparent)",
+};
+const FIELD_CLASS = "w-full rounded-xl px-4 py-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]";
+const PRIMARY_CLASS = "w-full rounded-full bg-primary px-6 py-3 text-base font-semibold text-primary-foreground disabled:opacity-60";
+const SECONDARY_CLASS = "w-full rounded-full px-6 py-3 text-base font-semibold disabled:opacity-60";
+const LINK_CLASS = "text-base font-medium underline underline-offset-4 disabled:opacity-60";
+
+function reasonOf(error: unknown): AccountErrorReason {
+  return error instanceof AccountApiError ? error.reason : "failed";
+}
+
+interface AccountSheetProps {
+  api: AccountApi;
+  account: AttendeeAccount | null;
+  /** The token of the sign-in link the page was opened with, verified once. */
+  linkToken?: string | null;
+  onClose: () => void;
+}
+
+export function AccountSheet({ api, account, linkToken = null, onClose }: AccountSheetProps) {
+  const lang = usePublicLanguageCode();
+  const titleId = useId();
+  const [step, setStep] = useState<Step>(() => (linkToken ? { kind: "verifying" } : account ? { kind: "account" } : { kind: "email" }));
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<AccountErrorReason | null>(null);
+  const [notice, setNotice] = useState<UiStringKey | null>(null);
+  const [devices, setDevices] = useState<number | null>(null);
+  const [fromLink, setFromLink] = useState(false);
+  const verifiedLink = useRef<string | null>(null);
+
+  const go = (next: Step) => {
+    setError(null);
+    setNotice(null);
+    setStep(next);
+  };
+  const signedIn = (result: AttendeeAccount) => {
+    if (result.displayName) go({ kind: "account" });
+    else {
+      setName("");
+      go({ kind: "name", editing: false });
+    }
+  };
+
+  // A sign-in link: verify it once (React may run the effect twice in development).
+  useEffect(() => {
+    if (!linkToken || verifiedLink.current === linkToken) return;
+    verifiedLink.current = linkToken;
+    void api.verifyLink(linkToken).then(
+      (result) => {
+        setFromLink(true);
+        signedIn(result);
+      },
+      (err: unknown) => {
+        setStep({ kind: "email" });
+        setError(reasonOf(err));
+      },
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per link token
+  }, [api, linkToken]);
+
+  // Signed out elsewhere (another tab, a refused refresh) while the sheet shows the account.
+  // (Read live from the client: the prop may trail a sign-in by one render.)
+  useEffect(() => {
+    if (!api.account && (step.kind === "account" || step.kind === "sign_out" || (step.kind === "name" && step.editing))) go({ kind: "email" });
+  }, [api, account, step]);
+
+  useEffect(() => {
+    if (step.kind !== "account") return;
+    let cancelled = false;
+    void api.countDevices().then((count) => {
+      if (!cancelled) setDevices(count);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [api, step.kind]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  const run = async (task: () => Promise<void>) => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await task();
+    } catch (err) {
+      setError(reasonOf(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const sendCode = (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void run(async () => {
+      await api.requestCode(email);
+      setCode("");
+      go({ kind: "code", email: email.trim().toLowerCase() });
+    });
+  };
+  const resend = (address: string) => {
+    void run(async () => {
+      await api.requestCode(address);
+      setNotice("accountResent");
+    });
+  };
+  const verifyCode = (event: SyntheticEvent<HTMLFormElement>, address: string) => {
+    event.preventDefault();
+    void run(async () => {
+      signedIn(await api.verifyCode(address, code));
+    });
+  };
+  const saveName = (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void run(async () => {
+      await api.setDisplayName(name);
+      go({ kind: "account" });
+    });
+  };
+  const signOut = () => {
+    void run(async () => {
+      await api.signOut();
+      setEmail("");
+      go({ kind: "email" });
+    });
+  };
+
+  const iosBrowser = typeof navigator !== "undefined" && typeof window !== "undefined" && typeof window.matchMedia === "function"
+    && isIosNonStandalone(navigator as Navigator & { standalone?: boolean }, window.matchMedia("(display-mode: standalone)").matches);
+
+  let title: UiStringKey = "accountSignInTitle";
+  let body: ReactNode = null;
+  switch (step.kind) {
+    case "verifying":
+      body = <p className="text-base" aria-live="polite">{t("accountVerifying", lang)}</p>;
+      break;
+    case "email":
+      body = (
+        <form onSubmit={sendCode} className="space-y-4" noValidate>
+          <p className="text-base leading-relaxed">{t("accountSignInBody", lang)}</p>
+          <label className="block space-y-2">
+            <span className="block text-base font-semibold">{t("accountEmailLabel", lang)}</span>
+            <input
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              autoFocus
+              value={email}
+              onChange={(e) => { setEmail(e.target.value); }}
+              className={FIELD_CLASS}
+              style={FIELD_STYLE}
+            />
+          </label>
+          <button type="submit" className={PRIMARY_CLASS} disabled={busy || !email.trim()}>
+            {busy ? t("accountSending", lang) : t("accountSendCode", lang)}
+          </button>
+          <p className="text-base opacity-80">{t("accountNewHere", lang)}</p>
+        </form>
+      );
+      break;
+    case "code": {
+      const address = step.email;
+      title = "accountCodeTitle";
+      body = (
+        <form onSubmit={(e) => { verifyCode(e, address); }} className="space-y-4" noValidate>
+          <p className="text-base leading-relaxed">{tf("accountCodeBody", lang, { email: address })}</p>
+          <label className="block space-y-2">
+            <span className="block text-base font-semibold">{t("accountCodeLabel", lang)}</span>
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]*"
+              maxLength={12}
+              required
+              autoFocus
+              value={code}
+              onChange={(e) => { setCode(e.target.value); }}
+              className={`${FIELD_CLASS} tracking-[0.3em]`}
+              style={FIELD_STYLE}
+            />
+          </label>
+          <button type="submit" className={PRIMARY_CLASS} disabled={busy || !code.trim()}>
+            {busy ? t("accountVerifying", lang) : t("accountVerify", lang)}
+          </button>
+          <div className="flex flex-wrap justify-between gap-3">
+            <button type="button" className={LINK_CLASS} disabled={busy} onClick={() => { resend(address); }}>{t("accountResend", lang)}</button>
+            <button type="button" className={LINK_CLASS} disabled={busy} onClick={() => { go({ kind: "email" }); }}>{t("accountOtherEmail", lang)}</button>
+          </div>
+        </form>
+      );
+      break;
+    }
+    case "name":
+      title = "accountNameTitle";
+      body = (
+        <form onSubmit={saveName} className="space-y-4" noValidate>
+          {!step.editing && <p className="text-base leading-relaxed">{t("accountNameBody", lang)}</p>}
+          <label className="block space-y-2">
+            <span className="block text-base font-semibold">{t("accountNameLabel", lang)}</span>
+            <input
+              type="text"
+              autoComplete="name"
+              maxLength={DISPLAY_NAME_MAX}
+              required
+              autoFocus
+              value={name}
+              onChange={(e) => { setName(e.target.value); }}
+              className={FIELD_CLASS}
+              style={FIELD_STYLE}
+            />
+          </label>
+          <button type="submit" className={PRIMARY_CLASS} disabled={busy || !name.trim()}>
+            {busy ? t("accountSaving", lang) : t("accountSave", lang)}
+          </button>
+          {step.editing && (
+            <button type="button" className={SECONDARY_CLASS} style={FIELD_STYLE} disabled={busy} onClick={() => { go({ kind: "account" }); }}>
+              {t("accountCancel", lang)}
+            </button>
+          )}
+        </form>
+      );
+      break;
+    case "account":
+      title = "accountTitle";
+      body = account && (
+        <div className="space-y-4">
+          <div>
+            {account.displayName && <p className="text-lg font-semibold">{account.displayName}</p>}
+            <p className="break-all text-base opacity-80">{account.email}</p>
+          </div>
+          <p className="text-base leading-relaxed">{t("accountFollowsYou", lang)}</p>
+          {devices !== null && <p className="text-base" data-account-devices>{tf("accountDevices", lang, { count: devices })}</p>}
+          {fromLink && iosBrowser && <p className="text-base leading-relaxed" data-account-installed-hint>{t("accountInstalledHint", lang)}</p>}
+          <button type="button" className={SECONDARY_CLASS} style={FIELD_STYLE} onClick={() => { setName(account.displayName); go({ kind: "name", editing: true }); }}>
+            {t("accountChangeName", lang)}
+          </button>
+          <button type="button" className={SECONDARY_CLASS} style={FIELD_STYLE} onClick={() => { go({ kind: "sign_out" }); }}>
+            {t("accountSignOut", lang)}
+          </button>
+        </div>
+      );
+      break;
+    case "sign_out":
+      title = "accountSignOutTitle";
+      body = (
+        <div className="space-y-4">
+          <p className="text-base leading-relaxed">{t("accountSignOutBody", lang)}</p>
+          <button type="button" className={PRIMARY_CLASS} disabled={busy} onClick={signOut}>{t("accountSignOut", lang)}</button>
+          <button type="button" className={SECONDARY_CLASS} style={FIELD_STYLE} disabled={busy} onClick={() => { go({ kind: "account" }); }}>
+            {t("accountCancel", lang)}
+          </button>
+        </div>
+      );
+      break;
+  }
+
+  return (
+    <div
+      data-account-sheet
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 px-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:items-center"
+      onClick={onClose}
+    >
+      <div
+        className="relative max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-2xl p-6"
+        style={SHEET_STYLE}
+        onClick={(e) => { e.stopPropagation(); }}
+      >
+        <button type="button" onClick={onClose} aria-label={t("accountClose", lang)} className="absolute right-3 top-3 p-1 opacity-80 hover:opacity-100">
+          <X className="h-5 w-5" aria-hidden />
+        </button>
+        <h2 id={titleId} className="mb-4 pr-8 text-xl font-bold" style={{ fontFamily: "var(--font-heading)" }}>{t(title, lang)}</h2>
+        {error && <p role="alert" className="mb-4 text-base font-semibold">{t(ERROR_KEY[error], lang)}</p>}
+        {notice && <p role="status" className="mb-4 text-base">{t(notice, lang)}</p>}
+        {body}
+      </div>
+    </div>
+  );
+}

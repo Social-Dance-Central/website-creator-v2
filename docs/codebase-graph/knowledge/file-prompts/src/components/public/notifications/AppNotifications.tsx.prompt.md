@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/public/notifications/AppNotifications.tsx",
-  "purpose": "Attendee-facing Notifications plugin on app screens: first-visit prompt, bell + announcements inbox, new-announcement banner, popup, bookmark sync and the in-app reminder fallback.",
+  "purpose": "Attendee-facing Notifications plugin on app screens: first-visit prompt, bell + announcements inbox, new-announcement banner, popup, bookmark sync (reminders, or a signed-in attendee account) and the in-app reminder fallback, on the page's shared attendee client.",
   "confidence": "verified",
-  "reviewed_hash": "c174484d238b",
+  "reviewed_hash": "57ee575db644",
   "symbols": {
     "AppNotifications": {
-      "purpose": "Owns usePushNotifications, useAnnouncementInbox and useInAppReminders; renders the bell (home) or a bell-less inbox, InAppBanners, the prompt and the popup.",
+      "purpose": "Owns usePushNotifications and renders the home bell, the first-visit prompt and the popup.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/AppNotifications.tsx" language="tsx" blast_radius="medium" current_hash="c174484d238b" review_status="verified">
+<file_context path="src/components/public/notifications/AppNotifications.tsx" language="tsx" blast_radius="medium" current_hash="57ee575db644" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,7 +29,7 @@ Mounted by PageChrome when resolveAppConfig(page).notifications (plugin ready) a
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AppNotifications (exported) — Owns usePushNotifications, useAnnouncementInbox and useInAppReminders; renders the bell (home) or a bell-less inbox, InAppBanners, the prompt and the popup. [verified]
+- [fn] AppNotifications (exported) — Owns usePushNotifications and renders the home bell, the first-visit prompt and the popup. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -43,10 +43,12 @@ Mounted by PageChrome when resolveAppConfig(page).notifications (plugin ready) a
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/hooks/public/use-announcement-inbox.ts (calls, medium)
 - -> src/hooks/public/use-announcement-inbox.ts::useAnnouncementInbox (calls, medium)
+- -> src/hooks/public/use-attendee-account.ts::useAttendeeAccount (calls, medium)
 - -> src/hooks/public/use-bookmark-sync.ts::useBookmarkSync (calls, medium)
 - -> src/hooks/public/use-in-app-reminders.ts::useInAppReminders (calls, medium)
 - -> src/hooks/public/use-push-notifications.ts::usePushNotifications (calls, medium)
-- -> src/lib/public/attendee-api.ts::createAttendeeApi (calls, medium)
+- -> src/lib/public/attendee-account.ts::sharedAccountApi (calls, medium)
+- -> src/lib/public/attendee-api.ts::sharedAttendeeApi (calls, medium)
 - -> src/lib/public/in-app-reminders.ts::inAppReminderMode (calls, medium)
 - -> src/components/public/notifications/AnnouncementInbox.tsx (imports, medium)
 - -> src/components/public/notifications/InAppBanners.tsx (imports, medium)
@@ -55,10 +57,12 @@ Mounted by PageChrome when resolveAppConfig(page).notifications (plugin ready) a
 - -> src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/hooks/public/use-announcement-inbox.ts (imports, medium)
+- -> src/hooks/public/use-attendee-account.ts (imports, medium)
 - -> src/hooks/public/use-bookmark-sync.ts (imports, medium)
 - -> src/hooks/public/use-in-app-reminders.ts (imports, medium)
 - -> src/hooks/public/use-push-notifications.ts (imports, medium)
 - -> src/lib/public/app-backend-public.ts (imports, medium)
+- -> src/lib/public/attendee-account.ts (imports, medium)
 - -> src/lib/public/attendee-api.ts (imports, medium)
 - -> src/lib/public/in-app-reminders.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -84,6 +88,7 @@ Mounted by PageChrome when resolveAppConfig(page).notifications (plugin ready) a
 - One attendee client (createAttendeeApi) is shared by usePushNotifications and useBookmarkSync; bookmark sync runs only with `reminders` && push.registered.
 - In-app reminders: mode = inAppReminderMode(reminders, push.registration) after mount (pushKnown): this visit's registration registered → none (push handles it), pending → held, failed / off → shown.
 - The banner is hidden while the inbox is open; the popup reports shown announcements (markShown) so they are never bannered.
+- Uses sharedAttendeeApi so an Accounts-plugin sign-in (AppAccount) reaches the push registration and the bookmark sync immediately; with `accounts` it reads the signed-in account to keep the bookmarks syncing even without reminders.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

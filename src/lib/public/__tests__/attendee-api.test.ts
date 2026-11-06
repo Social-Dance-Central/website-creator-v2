@@ -245,3 +245,69 @@ describe("bookmark sync calls (schema 7)", () => {
     await expect(api.listBookmarks()).rejects.toThrow("Could not load bookmarks.");
   });
 });
+
+describe("attendee api identity switching (attendee accounts)", () => {
+  function memory() {
+    const map = new Map<string, string>();
+    return { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => { map.set(k, v); }, removeItem: (k: string) => { map.delete(k); }, map };
+  }
+  const account = { accessToken: "acc-token", refreshToken: "acc-r", expiresAt: 9_999_999_999, userId: "acc-1" };
+
+  it("replaceSession swaps the identity every call uses and tells the listeners once per change", async () => {
+    const tokens: string[] = [];
+    const fetchFn = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      const url = href(input);
+      if (url.endsWith("/auth/v1/signup")) return json({ access_token: "anon", refresh_token: "r", expires_in: 3600, user: { id: "anon-1" } });
+      tokens.push((init?.headers as Record<string, string>).Authorization ?? "");
+      return json([]);
+    }) as unknown as typeof fetch;
+    const storage = memory();
+    const api = createAttendeeApi(backend, { fetch: fetchFn, storage, now: () => 1_000_000 });
+    const listener = vi.fn();
+    api.onSessionChange(listener);
+    await api.listBookmarks();
+    api.replaceSession(account);
+    api.replaceSession({ ...account, accessToken: "acc-token-2" });
+    await api.listBookmarks();
+    expect(tokens).toEqual(["Bearer anon", "Bearer acc-token-2"]);
+    expect(listener.mock.calls.map(([next, previous]) => [(next as { userId: string } | null)?.userId, (previous as { userId: string } | null)?.userId])).toEqual([
+      ["anon-1", undefined],
+      ["acc-1", "anon-1"],
+    ]);
+    expect(storage.map.get(attendeeSessionKey(backend))).toContain('"userId":"acc-1"');
+    api.replaceSession(null);
+    expect(api.session).toBeNull();
+    expect(storage.map.has(attendeeSessionKey(backend))).toBe(false);
+  });
+
+  it("an anonymous sign-in still running when an account signs in never overwrites the account", async () => {
+    let answer: (r: Response) => void = () => undefined;
+    const fetchFn = vi.fn((input: string | URL | Request) => {
+      if (href(input).endsWith("/auth/v1/signup")) return new Promise<Response>((resolve) => { answer = resolve; });
+      return Promise.resolve(json([]));
+    }) as unknown as typeof fetch;
+    const api = createAttendeeApi(backend, { fetch: fetchFn, storage: memory(), now: () => 1_000_000 });
+    const pending = api.ensureSession();
+    await vi.waitFor(() => { expect(fetchFn).toHaveBeenCalled(); });
+    api.replaceSession(account);
+    answer(json({ access_token: "anon", refresh_token: "r", expires_in: 3600, user: { id: "anon-1" } }));
+    await expect(pending).resolves.toMatchObject({ userId: "acc-1" });
+    expect(api.session?.userId).toBe("acc-1");
+  });
+
+  it("a refresh that finishes after a sign-in keeps the new session", async () => {
+    let answer: (r: Response) => void = () => undefined;
+    const fetchFn = vi.fn((input: string | URL | Request) => {
+      if (href(input).includes("grant_type=refresh_token")) return new Promise<Response>((resolve) => { answer = resolve; });
+      return Promise.resolve(json([]));
+    }) as unknown as typeof fetch;
+    const storage = memory();
+    storage.setItem(attendeeSessionKey(backend), JSON.stringify({ accessToken: "old", refreshToken: "r", expiresAt: 10, userId: "anon-1" }));
+    const api = createAttendeeApi(backend, { fetch: fetchFn, storage, now: () => 1_000_000 });
+    const pending = api.ensureSession();
+    await vi.waitFor(() => { expect(fetchFn).toHaveBeenCalled(); });
+    api.replaceSession(account);
+    answer(json({ access_token: "new", refresh_token: "r2", expires_in: 3600, user: { id: "anon-1" } }));
+    await expect(pending).resolves.toMatchObject({ userId: "acc-1" });
+  });
+});

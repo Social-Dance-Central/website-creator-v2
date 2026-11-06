@@ -61,6 +61,7 @@ Used by PageChrome (stacked home) and PublicLanding (inside the overlay home). A
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
+- <- src/components/public/account/AccountButton.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationBell.tsx (imports, medium)
 - <- src/components/public/PageChrome.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)

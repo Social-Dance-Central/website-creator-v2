@@ -1,14 +1,22 @@
 /**
  * @file bookmark-sync.ts
- * @description Mirrors the attendee's "my schedule" bookmarks into the festival
- * project (`public.bookmarks`, schema 7) so the app server can push a reminder
- * before each bookmarked session. The device stays the source of truth: bookmarks
- * live in localStorage, one key per schedule section (`schedule-bookmarks:<section
- * id>` → session ids, see use-schedule-bookmarks), and a sync only ever makes the
- * project's rows equal to that set — add what is missing, remove what is gone —
- * so it is idempotent and any failed sync is simply repeated later. A bookmark is
- * stored under `<section id>/<session id>` (`bookmarkKey`), at most
- * `BOOKMARK_SYNC_MAX` per attendee (the schema's row cap). Export-safe.
+ * @description Syncs the attendee's "my schedule" bookmarks with the festival
+ * project (`public.bookmarks`, schema 7), so the app server can push a reminder
+ * before each bookmarked session. Bookmarks live in localStorage, one key per
+ * schedule section (`schedule-bookmarks:<section id>` → session ids, see
+ * use-schedule-bookmarks); in the project each is a `<section id>/<session id>` row
+ * (`bookmarkKey`), at most `BOOKMARK_SYNC_MAX` per attendee (the schema's row cap).
+ * Two modes:
+ *  - anonymous attendee (`reconcileBookmarks`): the device is the source of truth and
+ *    a sync makes the project's rows equal to it (add what is missing, remove what is
+ *    gone);
+ *  - attendee ACCOUNT (Accounts plugin, `mergeBookmarks`): several devices share the
+ *    rows, so a sync is a three-way merge against what this device last synced (its
+ *    baseline, `sdc-bookmarks-synced:<user id>`): bookmarks added here are added there,
+ *    bookmarks removed here are removed there, and what other devices changed comes
+ *    back into this device's storage (`BOOKMARKS_REPLACED_EVENT` tells the schedule).
+ *    With no baseline yet (the device just signed in) it is a union: nothing is lost.
+ * Both are idempotent, so any failed sync is simply repeated later. Export-safe.
  */
 import { BOOKMARK_KEY_RE, BOOKMARK_SYNC_MAX, bookmarkKey } from "@shared/session-reminders";
 
@@ -17,6 +25,14 @@ export const SCHEDULE_BOOKMARKS_PREFIX = "schedule-bookmarks:";
 
 /** Window event fired after this tab changed a bookmark (the sync listens for it). */
 export const BOOKMARKS_CHANGED_EVENT = "sdc:schedule-bookmarks-changed";
+
+/** Window event fired after a sync (or a sign-out) changed this device's bookmarks (the schedule re-reads them). */
+export const BOOKMARKS_REPLACED_EVENT = "sdc:schedule-bookmarks-replaced";
+
+/** localStorage key prefix of an account's last synced bookmarks on this device (`mergeBookmarks`). */
+export const BOOKMARK_BASELINE_PREFIX = "sdc-bookmarks-synced:";
+
+type SyncStorage = Pick<Storage, "length" | "key" | "getItem" | "setItem" | "removeItem">;
 
 /** Tell a running bookmark sync that the local bookmarks changed. */
 export function notifyBookmarksChanged(): void {
@@ -74,4 +90,153 @@ export async function reconcileBookmarks(api: BookmarkSyncApi, local: readonly s
   if (remove.length > 0) await api.removeBookmarks(remove);
   if (add.length > 0) await api.addBookmarks(add);
   return { added: add.length, removed: remove.length };
+}
+
+/** The keys of `keys` a sync may send, de-duplicated. */
+function validKeys(keys: readonly string[]): Set<string> {
+  return new Set(keys.filter((k) => BOOKMARK_KEY_RE.test(k)));
+}
+
+/**
+ * The three-way merge of an account's bookmarks (see the file header): what to add to and remove
+ * from the project, and the merged set this device should then hold. `baseline` null = this device
+ * never synced with the account: a union. Additions beyond the per-attendee cap are dropped.
+ */
+export function planBookmarkMerge(
+  local: readonly string[],
+  remote: readonly string[],
+  baseline: readonly string[] | null,
+): { add: string[]; remove: string[]; result: string[] } {
+  const mine = validKeys(local);
+  const theirs = validKeys(remote);
+  const base = baseline ? validKeys(baseline) : null;
+  const remove = base ? [...base].filter((k) => !mine.has(k) && theirs.has(k)) : [];
+  const kept = [...theirs].filter((k) => !remove.includes(k));
+  const room = Math.max(0, BOOKMARK_SYNC_MAX - kept.length);
+  // Kept here and in the baseline but gone there = removed on another device: not re-added.
+  const add = [...mine].filter((k) => !theirs.has(k) && !base?.has(k)).sort().slice(0, room);
+  return { add, remove: remove.sort(), result: [...kept, ...add].sort() };
+}
+
+/** The account's bookmarks as this device last synced them, or null when it never did. */
+export function loadBookmarkBaseline(storage: Pick<Storage, "getItem"> | null, userId: string): string[] | null {
+  try {
+    const raw = storage?.getItem(BOOKMARK_BASELINE_PREFIX + userId);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    return Array.isArray(parsed) ? parsed.filter((k): k is string => typeof k === "string") : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveBookmarkBaseline(storage: Pick<Storage, "setItem"> | null, userId: string, keys: readonly string[]): void {
+  try {
+    storage?.setItem(BOOKMARK_BASELINE_PREFIX + userId, JSON.stringify(keys));
+  } catch {
+    /* storage full or blocked: the next sync is a union again, which loses nothing */
+  }
+}
+
+function announceReplaced(): void {
+  try {
+    window.dispatchEvent(new Event(BOOKMARKS_REPLACED_EVENT));
+  } catch {
+    /* no window (prerender) */
+  }
+}
+
+/**
+ * Apply bookmark keys to this device's storage: add `add`, remove `remove` (as
+ * `<section>/<session>` keys), leaving every other stored id alone. Announces the change.
+ */
+export function applyLocalBookmarkChanges(storage: SyncStorage | null, add: readonly string[], remove: readonly string[]): boolean {
+  if (!storage || (add.length === 0 && remove.length === 0)) return false;
+  const bySection = new Map<string, { add: Set<string>; remove: Set<string> }>();
+  const entry = (key: string, kind: "add" | "remove") => {
+    const slash = key.indexOf("/");
+    if (slash <= 0) return;
+    const section = key.slice(0, slash);
+    let changes = bySection.get(section);
+    if (!changes) {
+      changes = { add: new Set(), remove: new Set() };
+      bySection.set(section, changes);
+    }
+    changes[kind].add(key.slice(slash + 1));
+  };
+  for (const key of add) entry(key, "add");
+  for (const key of remove) entry(key, "remove");
+  let changed = false;
+  try {
+    for (const [section, changes] of bySection) {
+      const name = SCHEDULE_BOOKMARKS_PREFIX + section;
+      let ids: unknown;
+      try {
+        ids = JSON.parse(storage.getItem(name) ?? "[]");
+      } catch {
+        ids = [];
+      }
+      const current = Array.isArray(ids) ? ids.filter((id): id is string => typeof id === "string") : [];
+      const next = current.filter((id) => !changes.remove.has(id));
+      for (const id of changes.add) if (!next.includes(id)) next.push(id);
+      if (next.length === current.length && next.every((id, i) => id === current[i])) continue;
+      storage.setItem(name, JSON.stringify(next));
+      changed = true;
+    }
+  } catch {
+    /* storage blocked: the device keeps what it had; the next sync tries again */
+  }
+  if (changed) announceReplaced();
+  return changed;
+}
+
+/** The attendee-API calls an account sync needs: the bookmark calls and who is signed in. */
+export interface AccountBookmarkSyncApi extends BookmarkSyncApi {
+  readonly session: { userId: string } | null;
+}
+
+/**
+ * One account sync (see the file header): read the project's rows, merge them with this device's
+ * bookmarks against the baseline, write both sides, remember the result as the new baseline. Skipped
+ * (null) when the session is no longer `userId`'s (signed out meanwhile). Throws on a failed call;
+ * the caller retries on the next change, start, return to the app or reconnect.
+ */
+export async function mergeBookmarks(
+  api: AccountBookmarkSyncApi,
+  storage: SyncStorage | null,
+  userId: string,
+): Promise<{ added: number; removed: number; changedLocal: boolean } | null> {
+  const remote = await api.listBookmarks();
+  if (api.session?.userId !== userId) return null;
+  const local = collectLocalBookmarkKeys(storage);
+  const plan = planBookmarkMerge(local, remote, loadBookmarkBaseline(storage, userId));
+  if (plan.remove.length > 0) await api.removeBookmarks(plan.remove);
+  if (plan.add.length > 0) await api.addBookmarks(plan.add);
+  const merged = new Set(plan.result);
+  const localSet = new Set(local);
+  const changedLocal = applyLocalBookmarkChanges(
+    storage,
+    plan.result.filter((k) => !localSet.has(k)),
+    local.filter((k) => !merged.has(k) && BOOKMARK_KEY_RE.test(k)),
+  );
+  saveBookmarkBaseline(storage, userId, plan.result);
+  return { added: plan.add.length, removed: plan.remove.length, changedLocal };
+}
+
+/**
+ * Forget every bookmark on this device, and every account baseline (an attendee account signed out:
+ * the next person on a shared phone must not inherit the schedule). Announces the change.
+ */
+export function clearDeviceBookmarks(storage: SyncStorage | null): void {
+  if (!storage) return;
+  const names: string[] = [];
+  try {
+    for (let i = 0; i < storage.length; i += 1) {
+      const name = storage.key(i);
+      if (name?.startsWith(SCHEDULE_BOOKMARKS_PREFIX) || name?.startsWith(BOOKMARK_BASELINE_PREFIX)) names.push(name);
+    }
+    for (const name of names) storage.removeItem(name);
+  } catch {
+    /* storage blocked: nothing was stored either */
+  }
+  announceReplaced();
 }

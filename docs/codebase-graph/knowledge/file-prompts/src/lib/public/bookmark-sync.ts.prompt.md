@@ -4,21 +4,31 @@
 ```json
 {
   "path": "src/lib/public/bookmark-sync.ts",
-  "purpose": "Reads device bookmarks as <section>/<session> keys and reconciles the festival project's bookmarks to them (remove first, then add); export-safe.",
+  "purpose": "Device ↔ festival-project bookmark sync: anonymous mirror (reconcileBookmarks: remote = device) and attendee-account three-way merge against a per-account baseline (mergeBookmarks), plus device storage helpers (apply changes, clear on sign-out) and the changed/replaced window events; export-safe.",
   "confidence": "docstring",
-  "reviewed_hash": "c7d4c9e02bd5",
-  "symbols": {},
+  "reviewed_hash": "7d6a1aeae2ed",
+  "symbols": {
+    "announceReplaced": {
+      "purpose": "Dispatch BOOKMARKS_REPLACED_EVENT so mounted schedules re-read their bookmarks.",
+      "confidence": "verified"
+    },
+    "saveBookmarkBaseline": {
+      "purpose": "Remember an account's merged bookmark set on this device (storage errors swallowed: the next sync is a union).",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/bookmark-sync.ts" language="ts" blast_radius="medium" current_hash="c7d4c9e02bd5" review_status="verified">
+<file_context path="src/lib/public/bookmark-sync.ts" language="ts" blast_radius="medium" current_hash="7d6a1aeae2ed" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Owns the `schedule-bookmarks:` storage prefix (use-schedule-bookmarks builds its key from it) and the `sdc:schedule-bookmarks-changed` window event the sync listens to.
+Also owns `sdc:schedule-bookmarks-replaced` (a sync or sign-out changed this device's bookmarks; use-schedule-bookmarks re-reads) and the `sdc-bookmarks-synced:<user id>` baseline prefix.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -27,6 +37,14 @@ Owns the `schedule-bookmarks:` storage prefix (use-schedule-bookmarks builds its
 - [fn] notifyBookmarksChanged (exported) — Tell a running bookmark sync that the local bookmarks changed. [docstring]
 - [fn] collectLocalBookmarkKeys (exported) — Every bookmark on this device as festival-project keys, sorted, capped at BOOKMARK_SYNC_MAX. [docstring]
 - [fn] reconcileBookmarks (exported) — Make the project's bookmarks equal `local`. [docstring]
+- [fn] validKeys — The keys of `keys` a sync may send, de-duplicated. [docstring]
+- [fn] planBookmarkMerge (exported) — The three-way merge of an account's bookmarks (see the file header): what to add to and remove from the project, and the merged set this device should then hold. [docstring]
+- [fn] loadBookmarkBaseline (exported) — The account's bookmarks as this device last synced them, or null when it never did. [docstring]
+- [fn] saveBookmarkBaseline — Remember an account's merged bookmark set on this device (storage errors swallowed: the next sync is a union). [verified]
+- [fn] announceReplaced — Dispatch BOOKMARKS_REPLACED_EVENT so mounted schedules re-read their bookmarks. [verified]
+- [fn] applyLocalBookmarkChanges (exported) — Apply bookmark keys to this device's storage: add `add`, remove `remove` (as `<section>/<session>` keys), leaving every other stored id alone. [docstring]
+- [fn] mergeBookmarks (exported) — One account sync (see the file header): read the project's rows, merge them with this device's bookmarks against the baseline, write both sides, remember the result as the new baseline. [docstring]
+- [fn] clearDeviceBookmarks (exported) — Forget every bookmark on this device, and every account baseline (an attendee account signed out: the next person on a shared phone must not inherit the schedule). [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -43,9 +61,11 @@ Owns the `schedule-bookmarks:` storage prefix (use-schedule-bookmarks builds its
 - <- src/hooks/public/use-bookmark-sync.ts::useBookmarkSync (calls, medium)
 - <- src/hooks/public/use-in-app-reminders.ts::useInAppReminders (calls, medium)
 - <- src/hooks/public/use-schedule-bookmarks.ts::useScheduleBookmarks (calls, medium)
+- <- src/lib/public/attendee-account.ts::createAccountApi (calls, medium)
 - <- src/hooks/public/use-bookmark-sync.ts (imports, medium)
 - <- src/hooks/public/use-in-app-reminders.ts (imports, medium)
 - <- src/hooks/public/use-schedule-bookmarks.ts (imports, medium)
+- <- src/lib/public/attendee-account.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -60,6 +80,8 @@ Owns the `schedule-bookmarks:` storage prefix (use-schedule-bookmarks builds its
 - The device is the source of truth; reconcile is idempotent, so a failed sync is simply repeated.
 - At most BOOKMARK_SYNC_MAX (1000, the schema-1 row cap) keys; malformed keys are never sent and remote rows with an unaddressable key are left alone.
 - Removes before adding so a full project has room for additions.
+- Account merge: no baseline = union (a device that just signed in loses nothing); with a baseline, local additions are added, local removals removed, and other devices' changes written into this device's storage. Skipped when the session moved to another user mid-sync.
+- Local writes touch only ids that can form a key; unsyncable ids stay on the device.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -70,6 +92,7 @@ Owns the `schedule-bookmarks:` storage prefix (use-schedule-bookmarks builds its
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/lib/public/__tests__/attendee-account.test.ts
 - src/lib/public/__tests__/bookmark-sync.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

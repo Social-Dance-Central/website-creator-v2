@@ -51,9 +51,11 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/account/AccountButton.tsx::AccountButton (calls, medium)
 - <- src/components/public/AppFooter.tsx::AppFooter (calls, medium)
 - <- src/components/public/notifications/NotificationBell.tsx::NotificationBell (calls, medium)
 - <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
+- <- src/components/public/account/AccountButton.tsx (imports, medium)
 - <- src/components/public/AppFooter.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationBell.tsx (imports, medium)
 - <- src/components/public/PageChrome.tsx (imports, medium)
@@ -66,6 +68,7 @@
 - global: context:SlotElementSetter
 - shares_data_with <- src/components/public/AppFooter.tsx (medium)
 - shares_data_with <- src/components/public/PageChrome.tsx (medium)
+- shares_data_with <- src/components/public/account/AccountButton.tsx (medium)
 - shares_data_with <- src/components/public/notifications/NotificationBell.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>

@@ -1,0 +1,217 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { attendeeSessionKey, createAttendeeApi, isAnonymousSession, sharedAttendeeApi } from "../attendee-api";
+import {
+  AccountApiError,
+  attendeeAccountKey,
+  createAccountApi,
+  normalizeDisplayName,
+  readLoginLinkToken,
+  sharedAccountApi,
+} from "../attendee-account";
+import { BOOKMARKS_REPLACED_EVENT } from "../bookmark-sync";
+
+const backend = { url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "sb_publishable_anon" };
+const href = (input: string | URL | Request): string => (typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url);
+
+/** A GoTrue-shaped access token: only the payload matters here. */
+function jwt(payload: Record<string, unknown>): string {
+  const part = btoa(JSON.stringify(payload)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return `h.${part}.s`;
+}
+const ANON = jwt({ sub: "anon-1", is_anonymous: true });
+const ACCOUNT = jwt({ sub: "acc-1", is_anonymous: false });
+
+function json(body: unknown, status = 200, headers: Record<string, string> = {}) {
+  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
+}
+
+function memoryStorage() {
+  const map = new Map<string, string>();
+  return { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => { map.set(k, v); }, removeItem: (k: string) => { map.delete(k); }, map };
+}
+
+interface Call { url: string; init?: RequestInit }
+
+/** A festival project: anonymous sign-up, code/link verify, user update, logout, subscription count. */
+function project(overrides: Partial<Record<"otp" | "verify" | "user", () => Response>> = {}) {
+  const calls: Call[] = [];
+  const fetchFn = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+    const url = href(input);
+    calls.push({ url, init });
+    if (url.endsWith("/auth/v1/signup")) return json({ access_token: ANON, refresh_token: "ar", expires_in: 3600, user: { id: "anon-1" } });
+    if (url.includes("/auth/v1/otp")) return overrides.otp?.() ?? json({});
+    if (url.endsWith("/auth/v1/verify")) {
+      return overrides.verify?.() ?? json({ access_token: ACCOUNT, refresh_token: "cr", expires_in: 3600, user: { id: "acc-1", email: "dancer@fest.test", user_metadata: {} } });
+    }
+    if (url.endsWith("/auth/v1/user")) return overrides.user?.() ?? json({ id: "acc-1" });
+    if (url.includes("/auth/v1/logout")) return new Response(null, { status: 204 });
+    if (url.includes("/rest/v1/push_subscriptions")) return json([{ id: "x" }], 206, { "content-range": "0-0/3" });
+    return json({ message: "nope" }, 404);
+  }) as unknown as typeof fetch;
+  return { calls, fetchFn };
+}
+
+function setup(overrides?: Parameters<typeof project>[0]) {
+  const { calls, fetchFn } = project(overrides);
+  const storage = memoryStorage();
+  const attendee = createAttendeeApi(backend, { fetch: fetchFn, storage, now: () => 1_000_000 });
+  const account = createAccountApi(backend, attendee, { fetch: fetchFn, now: () => 1_000_000, redirectTo: "https://app.fest.test/" });
+  const path = (c: Call) => c.url.replace(backend.url, "");
+  return { calls, fetchFn, storage, attendee, account, path };
+}
+
+beforeEach(() => {
+  localStorage.clear();
+});
+afterEach(() => {
+  localStorage.clear();
+});
+
+describe("attendee accounts", () => {
+  it("emails a code and a link back to the app (the first sign-in creates the account)", async () => {
+    const { calls, account, path } = setup();
+    await account.requestCode("  Dancer@Fest.TEST ");
+    expect(path(calls[0]!)).toBe("/auth/v1/otp?redirect_to=" + encodeURIComponent("https://app.fest.test/"));
+    expect(JSON.parse(calls[0]!.init?.body as string)).toEqual({ email: "dancer@fest.test", create_user: true });
+  });
+
+  it("refuses a malformed email before calling, and reports the email rate limit", async () => {
+    const { fetchFn, account } = setup({ otp: () => json({ error_code: "over_email_send_rate_limit" }, 429) });
+    await expect(account.requestCode("not-an-email")).rejects.toMatchObject({ reason: "bad_email" });
+    expect(fetchFn).not.toHaveBeenCalled();
+    await expect(account.requestCode("dancer@fest.test")).rejects.toMatchObject({ reason: "rate_limited" });
+  });
+
+  it("signs in with the code: the attendee client now acts as the account and listeners hear it", async () => {
+    const { calls, attendee, account, path } = setup();
+    const changes = vi.fn();
+    account.onChange(changes);
+    const identities = vi.fn();
+    attendee.onSessionChange(identities);
+    const result = await account.verifyCode("dancer@fest.test", "123 456");
+    expect(path(calls[0]!)).toBe("/auth/v1/verify");
+    expect(JSON.parse(calls[0]!.init?.body as string)).toEqual({ type: "email", email: "dancer@fest.test", token: "123456" });
+    expect(result).toEqual({ userId: "acc-1", email: "dancer@fest.test", displayName: "" });
+    expect(account.account).toEqual(result);
+    expect(attendee.session).toMatchObject({ userId: "acc-1", accessToken: ACCOUNT });
+    expect(identities).toHaveBeenCalledWith(expect.objectContaining({ userId: "acc-1" }), null);
+    expect(changes).toHaveBeenCalled();
+    expect(localStorage.getItem(attendeeAccountKey(backend))).toContain('"userId":"acc-1"');
+  });
+
+  it("refuses a wrong code and a malformed one", async () => {
+    const { fetchFn, account } = setup({ verify: () => json({ error_code: "otp_expired", msg: "Token has expired or is invalid" }, 403) });
+    await expect(account.verifyCode("dancer@fest.test", "12")).rejects.toMatchObject({ reason: "code_wrong" });
+    expect(fetchFn).not.toHaveBeenCalled();
+    await expect(account.verifyCode("dancer@fest.test", "123456")).rejects.toBeInstanceOf(AccountApiError);
+    await expect(account.verifyCode("dancer@fest.test", "123456")).rejects.toMatchObject({ reason: "code_wrong" });
+    expect(account.account).toBeNull();
+  });
+
+  it("signs in with the link's token hash, and an expired link says so", async () => {
+    const ok = setup();
+    await ok.account.verifyLink("a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6");
+    expect(JSON.parse(ok.calls[0]!.init?.body as string)).toEqual({ type: "email", token_hash: "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6" });
+    expect(ok.account.account?.userId).toBe("acc-1");
+    const expired = setup({ verify: () => json({ error_code: "otp_expired" }, 403) });
+    await expect(expired.account.verifyLink("a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6")).rejects.toMatchObject({ reason: "link_expired" });
+    await expect(expired.account.verifyLink("bad")).rejects.toMatchObject({ reason: "link_expired" });
+  });
+
+  it("keeps an existing display name and saves a new one in the user's metadata", async () => {
+    const named = setup({ verify: () => json({ access_token: ACCOUNT, refresh_token: "cr", expires_in: 3600, user: { id: "acc-1", email: "d@f.test", user_metadata: { display_name: "  Ana   Lopez " } } }) });
+    expect((await named.account.verifyCode("d@f.test", "123456")).displayName).toBe("Ana Lopez");
+
+    const { calls, account, path } = setup();
+    await expect(account.setDisplayName("Ana")).rejects.toMatchObject({ status: 401 });
+    await account.verifyCode("dancer@fest.test", "123456");
+    await expect(account.setDisplayName("   ")).rejects.toMatchObject({ reason: "bad_name" });
+    const saved = await account.setDisplayName(" Ana\u0007 ");
+    expect(saved.displayName).toBe("Ana");
+    const put = calls.find((c) => path(c) === "/auth/v1/user");
+    expect(put?.init?.method).toBe("PUT");
+    expect((put?.init?.headers as Record<string, string>).Authorization).toBe("Bearer " + ACCOUNT);
+    expect(JSON.parse(put?.init?.body as string)).toEqual({ data: { display_name: "Ana" } });
+    expect(account.account?.displayName).toBe("Ana");
+  });
+
+  it("counts the account's devices from the subscription count (null when signed out)", async () => {
+    const { calls, account } = setup();
+    await expect(account.countDevices()).resolves.toBeNull();
+    await account.verifyCode("dancer@fest.test", "123456");
+    await expect(account.countDevices()).resolves.toBe(3);
+    const count = calls.at(-1);
+    expect((count?.init?.headers as Record<string, string>).Prefer).toBe("count=exact");
+  });
+
+  it("signs this device out only: forgets the session and the device's bookmarks, keeps the device an anonymous attendee", async () => {
+    const { calls, attendee, account, path } = setup();
+    await account.verifyCode("dancer@fest.test", "123456");
+    localStorage.setItem("schedule-bookmarks:sec", JSON.stringify(["s1"]));
+    localStorage.setItem("sdc-bookmarks-synced:acc-1", JSON.stringify(["sec/s1"]));
+    localStorage.setItem("unrelated", "kept");
+    const replaced = vi.fn();
+    window.addEventListener(BOOKMARKS_REPLACED_EVENT, replaced);
+    await account.signOut();
+    window.removeEventListener(BOOKMARKS_REPLACED_EVENT, replaced);
+    expect(account.account).toBeNull();
+    expect(attendee.session).toBeNull();
+    expect(localStorage.getItem("schedule-bookmarks:sec")).toBeNull();
+    expect(localStorage.getItem("sdc-bookmarks-synced:acc-1")).toBeNull();
+    expect(localStorage.getItem("unrelated")).toBe("kept");
+    expect(localStorage.getItem(attendeeAccountKey(backend))).toBeNull();
+    expect(replaced).toHaveBeenCalled();
+    const logout = calls.find((c) => path(c).startsWith("/auth/v1/logout"));
+    expect(path(logout!)).toBe("/auth/v1/logout?scope=local");
+    expect((logout?.init?.headers as Record<string, string>).Authorization).toBe("Bearer " + ACCOUNT);
+    // The next call is a new anonymous attendee.
+    await attendee.ensureSession();
+    expect(attendee.session?.userId).toBe("anon-1");
+  });
+
+  it("forgets the account when the attendee client moves to another identity (refresh refused)", async () => {
+    const { attendee, account } = setup();
+    await account.verifyCode("dancer@fest.test", "123456");
+    attendee.replaceSession({ accessToken: ANON, refreshToken: "x", expiresAt: 9_999_999_999, userId: "anon-2" });
+    expect(account.account).toBeNull();
+    expect(localStorage.getItem(attendeeAccountKey(backend))).toBeNull();
+  });
+
+  it("restores the account on the next page load while its session is stored", async () => {
+    const first = setup();
+    await first.account.verifyCode("dancer@fest.test", "123456");
+    const again = createAccountApi(backend, createAttendeeApi(backend, { fetch: first.fetchFn, storage: first.storage }), { fetch: first.fetchFn });
+    expect(again.account?.email).toBe("dancer@fest.test");
+    // An anonymous session under the same id is never an account.
+    first.storage.setItem(attendeeSessionKey(backend), JSON.stringify({ accessToken: ANON, refreshToken: "r", expiresAt: 1, userId: "acc-1" }));
+    const anon = createAccountApi(backend, createAttendeeApi(backend, { fetch: first.fetchFn, storage: first.storage }), { fetch: first.fetchFn });
+    expect(anon.account).toBeNull();
+  });
+
+  it("shares one client per project on the page", () => {
+    expect(sharedAccountApi(backend)).toBe(sharedAccountApi(backend));
+    expect(sharedAttendeeApi(backend)).toBe(sharedAttendeeApi({ ...backend }));
+  });
+});
+
+describe("helpers", () => {
+  it("reads the sign-in link's token from the fragment", () => {
+    expect(readLoginLinkToken("#sdc-login=a1b2c3d4e5f6a7b8c9d0e1f2")).toBe("a1b2c3d4e5f6a7b8c9d0e1f2");
+    expect(readLoginLinkToken("#other=1&sdc-login=pkce_a1b2c3d4e5f6a7b8c9d0")).toBe("pkce_a1b2c3d4e5f6a7b8c9d0");
+    expect(readLoginLinkToken("")).toBeNull();
+    expect(readLoginLinkToken("#sdc-login=short")).toBeNull();
+    expect(readLoginLinkToken("#sdc-login=" + encodeURIComponent("<script>alert(1)</script>xxxxxxxx"))).toBeNull();
+  });
+
+  it("normalizes display names", () => {
+    expect(normalizeDisplayName("  Ana \n  María ")).toBe("Ana María");
+    expect(normalizeDisplayName("x".repeat(80))).toHaveLength(60);
+  });
+
+  it("tells an anonymous session from an account by the token's is_anonymous claim", () => {
+    expect(isAnonymousSession({ accessToken: ANON })).toBe(true);
+    expect(isAnonymousSession({ accessToken: ACCOUNT })).toBe(false);
+    expect(isAnonymousSession({ accessToken: "not-a-jwt" })).toBe(false);
+    expect(isAnonymousSession(null)).toBe(false);
+  });
+});

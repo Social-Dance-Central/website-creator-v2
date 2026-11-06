@@ -52,6 +52,8 @@ export interface AppConfig {
   notifications: boolean;
   /** QR code wristbands plugin, live only with a valid published app backend (/manage + profile pages). */
   wristbands: boolean;
+  /** Accounts plugin, live only with a valid published app backend: optional attendee sign-in (email code or link). */
+  accounts: boolean;
   /**
    * Session reminders (`remindersReady`, @shared/session-reminders): Notifications +
    * My schedule ready + a valid festival time zone (`app_timezone`). The app then
@@ -97,6 +99,7 @@ export function resolveAppConfig(page: Partial<Page>): AppConfig {
     installBanner: page.app_mode === true && page.app_install_banner !== false,
     notifications: plugins.notifications.ready,
     wristbands: plugins.wristbands.ready,
+    accounts: plugins.accounts.ready,
     reminders: remindersReady(plugins, page.app_timezone),
     backend,
     pushPublicKey,

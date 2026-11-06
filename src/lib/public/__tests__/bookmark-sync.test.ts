@@ -1,5 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
-import { collectLocalBookmarkKeys, reconcileBookmarks, type BookmarkSyncApi } from "../bookmark-sync";
+import {
+  BOOKMARKS_REPLACED_EVENT,
+  applyLocalBookmarkChanges,
+  clearDeviceBookmarks,
+  collectLocalBookmarkKeys,
+  loadBookmarkBaseline,
+  mergeBookmarks,
+  planBookmarkMerge,
+  reconcileBookmarks,
+  type BookmarkSyncApi,
+} from "../bookmark-sync";
 
 function storageOf(entries: Record<string, string>): Pick<Storage, "length" | "key" | "getItem"> {
   const keys = Object.keys(entries);
@@ -69,5 +79,119 @@ describe("reconcileBookmarks", () => {
     const { api } = fakeApi([]);
     api.listBookmarks.mockRejectedValueOnce(new Error("offline"));
     await expect(reconcileBookmarks(api, ["sec/s1"])).rejects.toThrow("offline");
+  });
+});
+
+/** A full Storage over a Map (what an account sync reads and writes). */
+function fullStorage(entries: Record<string, string> = {}): Storage & { map: Map<string, string> } {
+  const map = new Map(Object.entries(entries));
+  return {
+    map,
+    get length() { return map.size; },
+    key: (i: number) => [...map.keys()][i] ?? null,
+    getItem: (k: string) => map.get(k) ?? null,
+    setItem: (k: string, v: string) => { map.set(k, v); },
+    removeItem: (k: string) => { map.delete(k); },
+    clear: () => { map.clear(); },
+  };
+}
+
+describe("planBookmarkMerge (attendee accounts)", () => {
+  it("is a union the first time a device syncs with the account: nothing is lost", () => {
+    expect(planBookmarkMerge(["sec/a", "sec/b"], ["sec/b", "sec/c"], null)).toEqual({ add: ["sec/a"], remove: [], result: ["sec/a", "sec/b", "sec/c"] });
+  });
+
+  it("sends this device's additions and removals, and takes the other devices' changes", () => {
+    // Last sync: a, b. Since then this device added d and removed b; another device added c and removed a.
+    const plan = planBookmarkMerge(["sec/a", "sec/d"], ["sec/b", "sec/c"], ["sec/a", "sec/b"]);
+    expect(plan).toEqual({ add: ["sec/d"], remove: ["sec/b"], result: ["sec/c", "sec/d"] });
+  });
+
+  it("ignores malformed keys and stays under the per-attendee cap", () => {
+    const remote = Array.from({ length: 999 }, (_, i) => `sec/r${String(i)}`);
+    const plan = planBookmarkMerge(["sec/x", "sec/y", "bad key"], remote, null);
+    expect(plan.add).toEqual(["sec/x"]);
+    expect(plan.result).toHaveLength(1000);
+  });
+});
+
+describe("mergeBookmarks", () => {
+  function accountApi(remote: string[], userId = "acc-1") {
+    const rows = new Set(remote);
+    return {
+      rows,
+      session: { userId } as { userId: string } | null,
+      listBookmarks: vi.fn(async () => [...rows]),
+      addBookmarks: vi.fn(async (keys: readonly string[]) => { for (const k of keys) rows.add(k); }),
+      removeBookmarks: vi.fn(async (keys: readonly string[]) => { for (const k of keys) rows.delete(k); }),
+    };
+  }
+
+  it("merges both ways, writes the other devices' bookmarks into this device and remembers the baseline", async () => {
+    const storage = fullStorage({ "schedule-bookmarks:sec": JSON.stringify(["mine", "bad id"]) });
+    const api = accountApi(["sec/theirs", "other/s1"]);
+    const replaced = vi.fn();
+    window.addEventListener(BOOKMARKS_REPLACED_EVENT, replaced);
+    const result = await mergeBookmarks(api, storage, "acc-1");
+    window.removeEventListener(BOOKMARKS_REPLACED_EVENT, replaced);
+    expect(result).toEqual({ added: 1, removed: 0, changedLocal: true });
+    expect([...api.rows].sort()).toEqual(["other/s1", "sec/mine", "sec/theirs"]);
+    // The id that cannot be synced stays on the device untouched.
+    expect(JSON.parse(storage.getItem("schedule-bookmarks:sec")!)).toEqual(["mine", "bad id", "theirs"]);
+    expect(JSON.parse(storage.getItem("schedule-bookmarks:other")!)).toEqual(["s1"]);
+    expect(loadBookmarkBaseline(storage, "acc-1")).toEqual(["other/s1", "sec/mine", "sec/theirs"]);
+    expect(replaced).toHaveBeenCalledTimes(1);
+  });
+
+  it("a removal on another device removes the bookmark here; a removal here removes it there", async () => {
+    const storage = fullStorage({
+      "schedule-bookmarks:sec": JSON.stringify(["a", "b"]),
+      "sdc-bookmarks-synced:acc-1": JSON.stringify(["sec/a", "sec/b", "sec/c"]),
+    });
+    // Another device removed a; this device removed c (local has a, b).
+    const api = accountApi(["sec/b", "sec/c"]);
+    await mergeBookmarks(api, storage, "acc-1");
+    expect([...api.rows]).toEqual(["sec/b"]);
+    expect(JSON.parse(storage.getItem("schedule-bookmarks:sec")!)).toEqual(["b"]);
+    expect(api.removeBookmarks).toHaveBeenCalledWith(["sec/c"]);
+    expect(api.addBookmarks).not.toHaveBeenCalled();
+  });
+
+  it("does nothing once the session belongs to someone else (signed out meanwhile)", async () => {
+    const storage = fullStorage({ "schedule-bookmarks:sec": JSON.stringify(["a"]) });
+    const api = accountApi(["sec/z"], "anon-9");
+    await expect(mergeBookmarks(api, storage, "acc-1")).resolves.toBeNull();
+    expect(api.addBookmarks).not.toHaveBeenCalled();
+    expect(storage.getItem("schedule-bookmarks:sec")).toBe(JSON.stringify(["a"]));
+  });
+
+  it("propagates a failure so the caller can retry, leaving the baseline as it was", async () => {
+    const storage = fullStorage({ "schedule-bookmarks:sec": JSON.stringify(["a"]) });
+    const api = accountApi([]);
+    api.addBookmarks.mockRejectedValueOnce(new Error("offline"));
+    await expect(mergeBookmarks(api, storage, "acc-1")).rejects.toThrow("offline");
+    expect(loadBookmarkBaseline(storage, "acc-1")).toBeNull();
+  });
+});
+
+describe("device bookmark storage", () => {
+  it("applies changes per section and reports nothing changed when in step", () => {
+    const storage = fullStorage({ "schedule-bookmarks:sec": JSON.stringify(["a"]) });
+    expect(applyLocalBookmarkChanges(storage, ["sec/a"], [])).toBe(false);
+    expect(applyLocalBookmarkChanges(storage, ["sec/b", "new/x"], ["sec/a"])).toBe(true);
+    expect(JSON.parse(storage.getItem("schedule-bookmarks:sec")!)).toEqual(["b"]);
+    expect(JSON.parse(storage.getItem("schedule-bookmarks:new")!)).toEqual(["x"]);
+    expect(applyLocalBookmarkChanges(null, ["sec/b"], [])).toBe(false);
+  });
+
+  it("clears every bookmark and account baseline of the device, nothing else", () => {
+    const storage = fullStorage({
+      "schedule-bookmarks:a": "[]",
+      "schedule-bookmarks:b": JSON.stringify(["x"]),
+      "sdc-bookmarks-synced:acc-1": "[]",
+      "sdc-attendee-session:host": "{}",
+    });
+    clearDeviceBookmarks(storage);
+    expect([...storage.map.keys()]).toEqual(["sdc-attendee-session:host"]);
   });
 });

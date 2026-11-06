@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SIGN_IN_EMAIL_SMTP, SIGN_IN_TOKEN, signInCodeEmail, signInSenderName } from "../app-backend-email";
+import { SIGN_IN_EMAIL_SMTP, SIGN_IN_LINK, SIGN_IN_TOKEN, signInCodeEmail, signInSenderName } from "../app-backend-email";
 
 describe("organizer sign-in email setup", () => {
   it("points Supabase at Social Dance Central's Resend sender", () => {
@@ -21,4 +21,17 @@ describe("organizer sign-in email setup", () => {
     expect(signInCodeEmail("").subject).toBe("Your sign-in code");
     expect(signInCodeEmail(null).body).toContain("<h2>Organizer sign-in</h2>");
   });
+
+  it("with the Accounts plugin, addresses everyone and adds the attendee sign-in link next to the code", () => {
+    const { subject, body } = signInCodeEmail("Fest <2026>", { accounts: true });
+    expect(subject).toBe("Your Fest <2026> sign-in code");
+    expect(body).toContain("<h2>Sign in to Fest &lt;2026&gt;</h2>");
+    expect(body).toContain(SIGN_IN_TOKEN);
+    expect(body).toContain(`href="${SIGN_IN_LINK}"`);
+    expect(SIGN_IN_LINK).toBe("{{ .RedirectTo }}#sdc-login={{ .TokenHash }}");
+    expect(body).not.toContain("organizer");
+    expect(body).not.toContain("ConfirmationURL");
+    expect(signInCodeEmail("Fest").body).not.toContain(SIGN_IN_LINK);
+  });
 });
+

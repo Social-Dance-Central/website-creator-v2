@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/attendee-api.ts",
-  "purpose": "Published app's attendee client for the festival app backend: anonymous session, push-subscription calls, bookmark sync, and session-less reads of published announcements (inbox list and one by id) with their type.",
+  "purpose": "Published app's attendee client for the festival app backend: one session per browser and project (anonymous by default, or an attendee account handed over via replaceSession), identity-change listeners, push-subscription calls, bookmark sync, session-less reads of published announcements (inbox list and one by id) with their type, and the page-wide sharedAttendeeApi.",
   "confidence": "verified",
-  "reviewed_hash": "9d08b3fc35c3",
+  "reviewed_hash": "ce9887c324ea",
   "symbols": {
     "applicationServerKey": {
       "purpose": "base64url VAPID public key → ArrayBuffer-backed bytes for PushManager.subscribe.",
@@ -43,11 +43,12 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="high" current_hash="9d08b3fc35c3" review_status="verified">
+<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="high" current_hash="ce9887c324ea" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 listPublishedAnnouncements (the inbox, newest 50) and fetchPublishedAnnouncement (the popup's ?nid) read with the anon key and NO session: RLS serves anon only announcements whose publish_at has come (project clock), so the inbox works without push permission. Both select kind and fall back once (remembered per page load) to the schema-9 columns on 42703. Rows without id/title/valid publish_at are dropped; links other than https or a same-site path (no //, /\, control chars) become null.
+Accounts plugin (2026-11-05): `replaceSession` swaps the identity every call uses; `onSessionChange(next, previous)` fires on a user-id change (sign-in, sign-out, new anonymous user); `request` is an authed call for the account client; `isAnonymousSession` reads the JWT is_anonymous claim; `sharedAttendeeApi(backend)` is the ONE client per project on the page (AppNotifications + AppAccount).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -61,8 +62,10 @@ listPublishedAnnouncements (the inbox, newest 50) and fetchPublishedAnnouncement
 - [fn] readAnnouncements — GET published announcements with the public anon key and NO session: row-level security serves anon only announcements whose publish time has come (schema 1's `announcements_published_read`, judged by the project's cl… [docstring]
 - [fn] listPublishedAnnouncements (exported) — The inbox: the newest {@link INBOX_LIMIT} PUBLISHED announcements, newest first (`publish_at` desc, then id). [docstring]
 - [fn] fetchPublishedAnnouncement (exported) — One published announcement by uuid with the anon key and no session (RLS serves anon only publish_at <= now()); null for a malformed id, unknown/scheduled id or any failure. [verified]
+- [fn] isAnonymousSession (exported) — Whether a session is an anonymous attendee (the `is_anonymous` claim GoTrue signs into the access token); false for an attendee account, and for a token that cannot be read. [docstring]
 - [fn] sessionFrom — Parse a GoTrue session payload into AttendeeSession (null when incomplete). [verified]
 - [fn] createAttendeeApi (exported) — Attendee client: ensureSession (anonymous sign-up/refresh) + register/remove push subscription. [verified]
+- [fn] sharedAttendeeApi (exported) — The ONE attendee client of this page for `backend`: the notifications, the account screen and the bookmark sync must share it, because each keeps the session in memory and a sign-in must reach all. [docstring]
 - [fn] applicationServerKey (exported) — base64url VAPID public key → ArrayBuffer-backed bytes for PushManager.subscribe. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -95,10 +98,15 @@ listPublishedAnnouncements (the inbox, newest 50) and fetchPublishedAnnouncement
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/account/AppAccount.tsx::AppAccount (calls, medium)
 - <- src/components/public/notifications/AppNotifications.tsx::AppNotifications (calls, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - <- src/hooks/public/use-push-notifications.ts::subscriptionForKey (calls, medium)
 - <- src/hooks/public/use-push-notifications.ts::usePushNotifications (calls, medium)
+- <- src/lib/public/attendee-account.ts::attendeeAccountKey (calls, medium)
+- <- src/lib/public/attendee-account.ts::createAccountApi (calls, medium)
+- <- src/lib/public/attendee-account.ts::sharedAccountApi (calls, medium)
+- <- src/components/public/account/AppAccount.tsx (imports, medium)
 - <- src/components/public/notifications/AnnouncementInbox.tsx (imports, medium)
 - <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
 - <- src/components/public/notifications/InAppBanners.tsx (imports, medium)
@@ -106,6 +114,7 @@ listPublishedAnnouncements (the inbox, newest 50) and fetchPublishedAnnouncement
 - <- src/hooks/public/use-announcement-inbox.ts (imports, medium)
 - <- src/hooks/public/use-push-notifications.ts (imports, medium)
 - <- src/lib/public/announcement-inbox.ts (imports, medium)
+- <- src/lib/public/attendee-account.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -122,6 +131,8 @@ listPublishedAnnouncements (the inbox, newest 50) and fetchPublishedAnnouncement
 - Session storage key is `sdc-attendee-session:<project host>` so one browser can hold several festival apps.
 - `applicationServerKey` returns an ArrayBuffer-backed Uint8Array — PushManager.subscribe rejects SharedArrayBuffer-typed views in TS and some browsers.
 - Bookmark sync (schema 7): listBookmarks / addBookmarks (POST, `resolution=ignore-duplicates`, 200 rows per call) / removeBookmarks (quoted `in.(...)` filter, 40 keys per call) / clearBookmarks; only keys matching BOOKMARK_KEY_RE are ever sent; any non-2xx throws so the sync retries later.
+- An anonymous sign-up or a refresh answer that lands after replaceSession never overwrites the newer session (both re-read the live session through `currentSession()`).
+- Listeners only hear real identity changes (userId differs), not token refreshes.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -140,6 +151,7 @@ listPublishedAnnouncements (the inbox, newest 50) and fetchPublishedAnnouncement
 - scripts/__tests__/app-setup-sql.test.ts
 - src/hooks/public/__tests__/use-push-notifications.test.tsx
 - src/lib/public/__tests__/announcement-inbox.test.ts
+- src/lib/public/__tests__/attendee-account.test.ts
 - src/lib/public/__tests__/attendee-api.auth.test.ts
 - src/lib/public/__tests__/attendee-api.test.ts
 - src/lib/public/__tests__/push-endpoint.parity.test.ts
