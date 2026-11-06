@@ -53,6 +53,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/shared/r2-media.ts::migrateUrlsToR2 (calls, medium)
+- <- server/web/routes/exports.ts (calls, medium)
 - <- server/web/routes/live-scores.ts (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
 - <- server/worker/services/media-job-access.ts::authorizeMediaJob (calls, medium)
@@ -60,6 +61,7 @@
 - <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - <- server/shared/r2-media.ts (imports, medium)
 - <- server/web/middleware/authorize.ts (imports, medium)
+- <- server/web/routes/exports.ts (imports, medium)
 - <- server/web/routes/live-scores.ts (imports, medium)
 - <- server/web/routes/media.ts (imports, medium)
 - <- server/worker/services/media-job-access.ts (imports, medium)

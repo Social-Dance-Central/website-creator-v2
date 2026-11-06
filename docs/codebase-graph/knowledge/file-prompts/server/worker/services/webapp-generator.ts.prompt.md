@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "52870b6713c8",
+  "reviewed_hash": "3472234d6ca4",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="52870b6713c8" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="3472234d6ca4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -105,6 +105,7 @@
 - -> server/worker/services/file-collector.ts::collectUIComponentFiles (calls, medium)
 - -> server/worker/services/file-collector.ts::pruneUnreachableUiComponents (calls, medium)
 - -> server/worker/services/media-embedder.ts::embedMedia (calls, medium)
+- -> server/worker/services/public-blog-fields.ts::withPublicBlogFields (calls, medium)
 - -> server/worker/services/pwa-assets.ts::buildPwaFiles (calls, medium)
 - -> server/worker/templates/scaffold.ts::canonicalHostFromUrl (calls, medium)
 - -> server/worker/templates/scaffold.ts::generateAppTsx (calls, medium)
@@ -123,8 +124,7 @@
 - -> server/shared/types.ts (imports, medium)
 - -> server/worker/config/env.ts (imports, medium)
 - -> server/worker/config/export-manifest.ts (imports, medium)
-- -> server/worker/services/favicon-asset.ts (imports, medium)
-- …and 5 more — query the graph parts for the full list
+- …and 7 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -170,6 +170,7 @@ Manifest path validation is covered by the collector tests; the generator no lon
 - server/worker/services/__tests__/app-plugins-export.characterization.test.ts
 - server/worker/services/__tests__/export-import-resolution.test.ts
 - server/worker/services/__tests__/manage-route-parity.test.ts
+- server/worker/services/__tests__/public-blog-fields.parity.test.ts
 - server/worker/services/__tests__/public-page-fields.parity.test.ts
 - server/worker/services/__tests__/sentry-export-safety.test.ts
 - server/worker/services/__tests__/webapp-generator.test.ts

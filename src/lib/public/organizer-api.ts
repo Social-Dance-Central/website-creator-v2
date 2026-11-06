@@ -519,8 +519,23 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
       return { updatedAt: row.updated_at };
     },
 
+    /**
+     * Delete one announcement. RLS filters a delete the session may not make to ZERO rows
+     * with a 204, so the deleted rows are returned and counted (SEC-APP-3): a published
+     * announcement that is still visible after a zero-row delete means this session is not
+     * an organizer ("forbidden"); one that is gone was already deleted elsewhere (success).
+     */
     async deleteAnnouncement(id: string): Promise<void> {
-      await rest(`/announcements?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+      const filter = `id=eq.${encodeURIComponent(id)}`;
+      const { data } = await rest(`/announcements?${filter}&select=id`, {
+        method: "DELETE",
+        headers: { Prefer: "return=representation" },
+      });
+      if (Array.isArray(data) && data.length > 0) return;
+      const { data: still } = await rest(`/announcements?${filter}&select=id`);
+      if (Array.isArray(still) && still.length > 0) {
+        throw new OrganizerApiError("forbidden", 403, "This email is not an organizer of this app.", "", "not_organizer");
+      }
     },
 
     async pushStats(): Promise<PushStats> {

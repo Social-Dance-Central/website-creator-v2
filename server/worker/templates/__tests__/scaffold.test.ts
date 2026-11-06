@@ -301,7 +301,7 @@ describe("MAIN_TSX", () => {
   it("shares one stale-chunk recovery snippet with App.tsx's error boundary", () => {
     expect(MAIN_TSX).toContain(STALE_CHUNK_RECOVERY);
     expect(generateAppTsx({}, false)).toContain(STALE_CHUNK_RECOVERY);
-    expect(STALE_CHUNK_RECOVERY).toContain('const PRELOAD_RELOAD_KEY = "sdc:preload-reload-ts";');
+    expect(STALE_CHUNK_RECOVERY).toContain('const PRELOAD_RELOAD_KEY = "sdc_chunk_reload_at";');
     for (const file of [MAIN_TSX, generateAppTsx({}, false)]) {
       expect(file.match(/function recoverFromStaleChunk\(/g)).toHaveLength(1);
     }

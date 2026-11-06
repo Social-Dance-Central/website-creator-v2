@@ -71,6 +71,7 @@
 - server/worker/services/__tests__/export-import-resolution.test.ts
 - server/worker/services/__tests__/favicon-asset.test.ts
 - server/worker/services/__tests__/media-embedder.test.ts
+- server/worker/services/__tests__/public-blog-fields.parity.test.ts
 - server/worker/services/__tests__/public-page-fields.parity.test.ts
 - server/worker/services/__tests__/sentry-export-safety.test.ts
 <!-- AUTO:END test-files -->

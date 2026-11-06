@@ -544,7 +544,7 @@ describe("push hardening (SEC-APP-1 / SEC-APP-4 / DEAD-HYG-6)", () => {
     let oversized = true;
     project.deps.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
       if (oversized && href(input).includes("/rest/v1/push_subscriptions") && (init?.method ?? "GET") === "GET") {
-        // A page of long (but allowed) endpoints over 1 MiB: pushCall keeps the first 1 MiB, which no longer parses.
+        // A page of long (but allowed) endpoints over 1 MiB: pushCall stops reading at its 1 MiB cap and answers json: null.
         const row = { id: "x", endpoint: `https://fcm.googleapis.com/fcm/send/${"e".repeat(1000)}`, p256dh: "p".repeat(200), auth: "a".repeat(60), failed_count: 0, push_public_key: config.pushPublicKey };
         return new Response(JSON.stringify(Array.from({ length: 1000 }, (_, i) => ({ ...row, id: `x${String(i)}` }))), { status: 200, headers: { "content-type": "application/json" } });
       }
@@ -643,6 +643,36 @@ describe("push hardening (SEC-APP-1 / SEC-APP-4 / DEAD-HYG-6)", () => {
     const result = await mod.createDispatchRunner(config, env, { ...project.deps, log: (line) => lines.push(line) })();
     expect(result).toMatchObject({ ok: true, errors: ["delivery_log_http_500"] });
     expect(lines).toEqual(["[push] announcement dispatch failed: delivery_log_http_500"]);
+  });
+
+  it("an announcement deleted while it was being sent is not a dispatch failure (SEC-APP-4)", async () => {
+    const project = fakeProject();
+    const realFetch = project.deps.fetch;
+    let status = 409;
+    let code = "23503";
+    project.deps.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      if (href(input).includes("/announcement_deliveries")) {
+        return json({ code, message: 'insert or update on table "announcement_deliveries" violates foreign key constraint' }, status);
+      }
+      return realFetch(input, init);
+    }) as typeof fetch;
+    const lines: string[] = [];
+    const result = await mod.createDispatchRunner(config, env, { ...project.deps, log: (line) => lines.push(line) })();
+    expect(result).toMatchObject({ ok: true, results: [{ id: "a1" }] });
+    expect(result).not.toHaveProperty("errors");
+    expect(lines).toEqual([]);
+
+    // Any other conflict is still reported.
+    const other = fakeProject();
+    const otherFetch = other.deps.fetch;
+    other.deps.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      if (href(input).includes("/announcement_deliveries")) return json({ code, message: "conflict" }, status);
+      return otherFetch(input, init);
+    }) as typeof fetch;
+    code = "23505";
+    status = 409;
+    const reported = await mod.dispatchDueAnnouncements(config, env, other.deps);
+    expect(reported).toMatchObject({ ok: true, errors: ["delivery_log_http_409"] });
   });
 
   it("a clean pass logs nothing", async () => {

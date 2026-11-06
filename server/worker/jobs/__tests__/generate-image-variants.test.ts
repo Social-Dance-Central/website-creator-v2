@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import sharp from "sharp";
+import { crc32, deflateSync } from "node:zlib";
 
 // r2-media: mock at the path relative to THIS test file
 // (../../../shared/r2-media.js → server/shared/r2-media.js)
@@ -48,7 +49,31 @@ vi.mock("../../../shared/r2-media.js", () => ({
   MediaObjectTooLargeError: MediaObjectTooLargeErrorMock,
 }));
 
-import { handleGenerateImageVariants } from "../generate-image-variants.js";
+import { VARIANT_MAX_INPUT_PIXELS, handleGenerateImageVariants } from "../generate-image-variants.js";
+
+function pngChunk(type: string, data: Buffer): Buffer {
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length);
+  const body = Buffer.concat([Buffer.from(type, "ascii"), data]);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(body));
+  return Buffer.concat([length, body, crc]);
+}
+
+/** A tiny PNG whose header claims width x height (a decompression bomb's shape): one row of data. */
+function pngClaiming(width: number, height: number): Buffer {
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 6; // RGBA
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    pngChunk("IHDR", ihdr),
+    pngChunk("IDAT", deflateSync(Buffer.alloc(1 + width * 4))),
+    pngChunk("IEND", Buffer.alloc(0)),
+  ]);
+}
 
 /** A real raster image of the given size (sharp reads its metadata for real). */
 async function makeImage(width: number, height: number): Promise<Buffer> {
@@ -312,6 +337,19 @@ describe("handleGenerateImageVariants", () => {
       handleGenerateImageVariants("uploads/corrupt.jpg"),
     ).resolves.toBeUndefined();
     expect(putMediaObjectMock).not.toHaveBeenCalled();
+  });
+
+  it("permanently skips an image above the pixel limit without decoding a pixel (SEC-PUB-7)", async () => {
+    const bomb = pngClaiming(12_000, 10_000); // 120 MP: under sharp's default, over ours
+    expect(12_000 * 10_000).toBeGreaterThan(VARIANT_MAX_INPUT_PIXELS);
+    getMediaObjectMock.mockResolvedValue({ body: bomb, contentType: "image/png" });
+    const toBuffer = vi.spyOn(sharp.prototype, "toBuffer");
+
+    await expect(handleGenerateImageVariants("pages/abc/bomb.png")).resolves.toBeUndefined();
+    expect(toBuffer).not.toHaveBeenCalled();
+    expect(putMediaObjectMock).not.toHaveBeenCalled();
+
+    toBuffer.mockRestore();
   });
 
   it("propagates R2 errors so transient failures still retry", async () => {

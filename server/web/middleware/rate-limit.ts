@@ -1,29 +1,20 @@
-import { isIP } from "node:net";
 import type { Request } from "express";
 import rateLimit, { MemoryStore } from "express-rate-limit";
-import { trustedCloudflareClientIp } from "./cloudflare-origin.js";
+import { expressClientIpRequest } from "./cloudflare-origin.js";
+import { resolveClientIp } from "../../shared/client-ip.js";
 import { limiterKey } from "../../shared/limiter-key.js";
 import { env } from "../config/env.js";
 
 /**
- * Railway overwrites X-Real-IP at its edge, but its X-Forwarded-For chain may
- * contain a variable number of CDN/internal hops. Only trust the former when a
- * Railway-provided environment marker confirms that the process runs there.
+ * The client address: Cloudflare's `CF-Connecting-IP` behind the origin secret, else
+ * Railway's edge-overwritten `X-Real-IP` when the Railway marker is set, else the direct
+ * peer. The rule lives in server/shared/client-ip.ts (shared with the collab server).
  */
 function clientIp(req: Request): string {
-  // In the production Cloudflare -> Railway topology, Railway sees a Cloudflare
-  // edge as its remote client. Prefer Cloudflare's single-value visitor header,
-  // but only after the origin-secret middleware has made it non-spoofable.
-  const cloudflareClientIp = trustedCloudflareClientIp(req);
-  if (cloudflareClientIp) return cloudflareClientIp;
-
-  if (env.RAILWAY_ENVIRONMENT_ID) {
-    const railwayClientIp = req.get("x-real-ip")?.trim();
-    if (railwayClientIp && isIP(railwayClientIp)) return railwayClientIp;
-  }
-
-  // Fail closed on the direct peer instead of trusting client-supplied headers.
-  return req.socket.remoteAddress ?? "unknown";
+  return resolveClientIp(expressClientIpRequest(req), {
+    cloudflareOriginSecret: env.CLOUDFLARE_ORIGIN_SECRET,
+    onRailway: Boolean(env.RAILWAY_ENVIRONMENT_ID),
+  }).ip;
 }
 
 /**

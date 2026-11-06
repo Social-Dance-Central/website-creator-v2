@@ -6,7 +6,7 @@
   "path": "server/worker/services/pwa-assets.ts",
   "purpose": "Emit the app-mode PWA export files: manifest.webmanifest, an offline service worker (sw.js), version.json and sharp-resized home-screen icons.",
   "confidence": "verified",
-  "reviewed_hash": "47a3936af271",
+  "reviewed_hash": "6bd18f5ce8f8",
   "symbols": {
     "buildIcons": {
       "purpose": "Decode the owner image ONCE (sharp limitInputPixels = PWA_ICON_MAX_INPUT_PIXELS) into a 1024px-bounded lossless PNG working copy, then cut the 192/512/maskable PNGs under app-icons/ plus the flattened 180px iOS icon at the root (apple-touch-icon.png + -precomposed) from it; the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="47a3936af271" review_status="verified">
+<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="6bd18f5ce8f8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,6 +50,7 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 - [fn] buildServiceWorker (exported) — Versioned offline worker: network-first navigations with a 4s cached fallback (immediate offline), cache-first same-origin static assets; home-screen icons (app-icons/, apple-touch-icon*) bypass it. [verified]
 - [fn] buildPushHandlers — Push handlers (Notifications plugin): a push message from the app's own server (server.js, Web Push with the site's VAPID keys) becomes an OS notification, and every open window is told about it so the app can show it… [docstring]
 - [fn] iconBackground — The icons' fill: the app identity's colour when sharp can parse it (hex, rgb()/hsl() including the converted legacy triplet, named colours) AND it is fully opaque (a value with alpha, e.g. [docstring]
+- [fn] iconMasterSize (exported) — The working copy's size for a `width` × `height` image: the SHORT side brought down to {@link PWA_ICON_MASTER_SIZE} (never enlarged), so the square icons, which are cut from the centre (`cover`), are never upscaled fr… [docstring]
 - [fn] buildIcons — Decode the owner image ONCE (sharp limitInputPixels = PWA_ICON_MAX_INPUT_PIXELS) into a 1024px-bounded lossless PNG working copy, then cut the 192/512/maskable PNGs under app-icons/ plus the flattened 180px iOS icon at the root (apple-touch-icon.png + -precomposed) from it; the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos. [verified]
 - [fn] buildPwaFiles (exported) — Return manifest + sw + icons for app-mode pages (no-op for websites); sw.js gets push handlers only with notificationsReady; icon failure is a non-fatal warning. [verified]
 <!-- AUTO:END owns -->

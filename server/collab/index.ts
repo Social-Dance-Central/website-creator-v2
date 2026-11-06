@@ -73,6 +73,7 @@ async function main(): Promise<void> {
     maxPayloadBytes: env.COLLAB_MAX_WEBSOCKET_PAYLOAD_BYTES,
     wsCompression: env.COLLAB_WS_COMPRESSION,
     allowedOrigins: env.COLLAB_ALLOWED_ORIGINS,
+    cloudflareOriginSecret: env.CLOUDFLARE_ORIGIN_SECRET,
   });
 
   await server.listen();
@@ -85,6 +86,7 @@ async function main(): Promise<void> {
       maxPayloadBytes: env.COLLAB_MAX_WEBSOCKET_PAYLOAD_BYTES,
       wsCompression: env.COLLAB_WS_COMPRESSION,
       allowedOrigins: [...env.COLLAB_ALLOWED_ORIGINS],
+      cloudflareClientIp: Boolean(env.CLOUDFLARE_ORIGIN_SECRET),
     },
     "collab service listening (websocket + HTTP liveness on the same port)",
   );

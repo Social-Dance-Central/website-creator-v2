@@ -14,9 +14,9 @@ const PORT = process.env.PORT || 3000;
 
 // ---WINDOW_LIMITER_START---
 // The client address behind every per-IP limit (forms, "Check setup", organizer push,
-// wristband profiles). The editor server reads X-Real-IP the same way
-// (server/web/middleware/rate-limit.ts clientIp, which first prefers Cloudflare's
-// CF-Connecting-IP behind its origin secret, a header this site never trusts): on
+// wristband profiles). A copy of the editor host's rule in server/shared/client-ip.ts
+// (which first prefers Cloudflare's CF-Connecting-IP behind its origin secret, a header
+// this site never trusts); client-ip.parity.test.ts runs both over the same requests. On
 // Railway the edge OVERWRITES X-Real-IP with the address it received the
 // connection from, whereas X-Forwarded-For is a chain whose length varies with the CDN and
 // internal hops in front, so "trust proxy 1" put a proxy address in req.ip as soon as one
@@ -58,7 +58,8 @@ function limiterKey(ip) {
 // swept and starts a new one at the back), so expired ones are swept off the front on every
 // call and, when maxKeys live entries are tracked, the OLDEST one is evicted to make room.
 // Flooding the table with fake addresses can only make old counters start over, it cannot
-// lock out new visitors.
+// lock out new visitors. Same policy as the collab server's createFixedWindowRateLimiter;
+// window-limiter.parity.test.ts runs both over the same sequence.
 function makeWindowLimiter(options) {
   const hits = new Map();
   return function limited(ip) {
@@ -317,8 +318,9 @@ app.post("/api/v1/submit-form", formRateLimit, parseFormBody, async (req, res) =
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      console.error("Resend API error:", errorText);
+      // Capped like every upstream body (readCapped, core.mjs): only the first 4 KiB are logged.
+      const errorText = await readCapped(response, 4096);
+      console.error("Resend API error:", errorText === null ? "(error body over 4 KiB)" : errorText);
       return res.status(500).json({ error: "Failed to send email notification" });
     }
 
@@ -414,8 +416,11 @@ async function readBackendScores() {
 function readCdnScoresCopy(now) {
   return fetch(LIVE_SCORES_URL + "?b=" + Math.floor(now / LIVE_SCORES_BUCKET_MS), { signal: AbortSignal.timeout(LIVE_SCORES_FETCH_TIMEOUT_MS), redirect: "error" })
     .then(function (r) {
-      if (r.status === 404) return "";
-      if (!r.ok) return liveScores.body;
+      if (r.status === 404 || !r.ok) {
+        // The body is not needed: release the connection instead of leaving it to GC.
+        r.body?.cancel().catch(function () {});
+        return r.status === 404 ? "" : liveScores.body;
+      }
       return readCapped(r, LIVE_SCORES_MAX_BYTES).then(function (body) { return body === null ? liveScores.body : body; });
     });
 }
@@ -1023,7 +1028,11 @@ async function dispatchDueAnnouncements(config, env, deps) {
       headers: pushHeaders(serviceKey, { Prefer: "resolution=merge-duplicates,return=minimal" }),
       body: JSON.stringify({ announcement_id: announcement.id, sent: summary.sent, failed: summary.failed, finished_at: new Date().toISOString() }),
     });
-    if (log.status < 200 || log.status >= 300) errors.push(pushErrorCode("delivery_log", log));
+    // 409 with a foreign-key violation (23503): an organizer deleted the announcement while it
+    // was being sent (any announcement can be deleted). Nothing left to log it against, and
+    // not a dispatch failure.
+    const deletedMeanwhile = log.status === 409 && log.json !== null && typeof log.json === "object" && log.json.code === "23503";
+    if ((log.status < 200 || log.status >= 300) && !deletedMeanwhile) errors.push(pushErrorCode("delivery_log", log));
     results.push({ id: announcement.id, title: announcement.title, total: summary.total, sent: summary.sent, failed: summary.failed, removed: summary.removed });
     if (authCode) errors.push(authCode);
     // The push services refused our credentials: leave the rest unclaimed for the next pass.
@@ -1040,8 +1049,9 @@ function pushErrorCode(step, r) {
 // Bookmark reminders. claim_session_reminders reads at most this many sessions per call.
 const REMINDER_SESSIONS_PER_PASS = 200;
 // Reminders claimed per call (schema 9, p_limit): well under PostgREST's 1000-row response
-// cap (Supabase max_rows) and pushCall's 1 MB body cut. A claimed row that never came back
-// in the response would be recorded as sent and never pushed.
+// cap (Supabase max_rows) and pushCall's 1 MiB read cap (an answer over it is not parsed at
+// all). A claimed row that never came back in the response would be recorded as sent and
+// never pushed.
 const REMINDER_CLAIM_CHUNK = 500;
 // Claim calls per pass (10 000 reminders); what is left waits for the next minute.
 const REMINDER_MAX_CHUNKS = 20;

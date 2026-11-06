@@ -452,7 +452,11 @@ async function dispatchDueAnnouncements(config, env, deps) {
       headers: pushHeaders(serviceKey, { Prefer: "resolution=merge-duplicates,return=minimal" }),
       body: JSON.stringify({ announcement_id: announcement.id, sent: summary.sent, failed: summary.failed, finished_at: new Date().toISOString() }),
     });
-    if (log.status < 200 || log.status >= 300) errors.push(pushErrorCode("delivery_log", log));
+    // 409 with a foreign-key violation (23503): an organizer deleted the announcement while it
+    // was being sent (any announcement can be deleted). Nothing left to log it against, and
+    // not a dispatch failure.
+    const deletedMeanwhile = log.status === 409 && log.json !== null && typeof log.json === "object" && log.json.code === "23503";
+    if ((log.status < 200 || log.status >= 300) && !deletedMeanwhile) errors.push(pushErrorCode("delivery_log", log));
     results.push({ id: announcement.id, title: announcement.title, total: summary.total, sent: summary.sent, failed: summary.failed, removed: summary.removed });
     if (authCode) errors.push(authCode);
     // The push services refused our credentials: leave the rest unclaimed for the next pass.

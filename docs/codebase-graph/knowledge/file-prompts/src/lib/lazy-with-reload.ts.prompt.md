@@ -124,6 +124,7 @@ the page once to pick up the fresh bundle.
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/lib/__tests__/lazy-with-reload.test.ts
+- src/lib/__tests__/stale-chunk-guard.parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 `lazy-with-reload.test.ts` mocks `window.location.reload` + `sessionStorage`: success returns the

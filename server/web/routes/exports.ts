@@ -18,6 +18,7 @@ import { getLogger } from "../../shared/logger.js";
 import { githubRepositoryNameSchema } from "../../shared/github-repository.js";
 import { mediaKeyFromPublicUrl } from "../../shared/r2-media.js";
 import { isRasterKey } from "../../shared/image-variants.js";
+import { isPageMediaKey } from "../../shared/media-keys.js";
 // Type-only: the worker owns the export_jobs lifecycle, so the initial status
 // must come from its union rather than a bare string that can drift out of it.
 import type { JobStatus } from "../../worker/services/job-status.js";
@@ -137,12 +138,16 @@ router.post(
       // path the renderer ever requests them for): the page logo, the home page
       // hero logo and the Teams competition logo under the app scoreboard. Non-fatal — a missing/slow nl
       // variant degrades to the Cloudflare-transform fallback (handleImgVariantError).
+      // Only this page's own media, like /generate-image-variants (SEC-PUB-8). The worker
+      // refuses any other key anyway (authorizeMediaJob), so a cloned page whose logo still
+      // points at the source page's media enqueues nothing for it, as before; that logo
+      // keeps the source page's nl variant or the fallback.
       const heroContent = page.hero_content as { logo?: unknown; hero_logo?: unknown } | null;
       const logoUrls = [heroContent?.logo, heroContent?.hero_logo, ...(await competitionLogoUrls(supabase, pageId))];
       const logoKeys = new Set<string>();
       for (const url of logoUrls) {
         const key = typeof url === "string" ? mediaKeyFromPublicUrl(url)?.split(/[?#]/)[0] ?? null : null;
-        if (key && isRasterKey(key)) logoKeys.add(key);
+        if (key && isRasterKey(key) && isPageMediaKey(key, pageId)) logoKeys.add(key);
       }
       for (const logoKey of logoKeys) {
         try { await enqueue(QUEUES.generateImageVariants, { key: logoKey, pageId, userId, nearLossless: true }); }
