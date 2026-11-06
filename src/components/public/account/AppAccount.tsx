@@ -4,7 +4,8 @@
  * app screen (never in the editor preview): the account button on the app home
  * and the account sheet. A page opened by a sign-in link (`#sdc-login=<token>`,
  * see attendee-account.ts) opens the sheet at once, which asks before it verifies
- * anything (SEC-APP-1), and the token is removed from the address bar first. It shares the page's ONE attendee client
+ * anything (SEC-APP-1); the exported head script has already taken the token out of the
+ * address bar, before any analytics ran (SEC-APP-3, `takeLoginLinkToken`). It shares the page's ONE attendee client
  * with the Notifications plugin (sharedAttendeeApi / sharedAccountApi), so a
  * sign-in reaches the push registration at once. When the Notifications plugin is
  * not on (`syncBookmarks`), it runs the account's bookmark sync itself (otherwise
@@ -12,7 +13,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { sharedAttendeeApi } from "@/lib/public/attendee-api";
-import { readLoginLinkToken, sharedAccountApi } from "@/lib/public/attendee-account";
+import { sharedAccountApi, takeLoginLinkToken } from "@/lib/public/attendee-account";
 import type { AppBackendPublic } from "@/lib/public/app-backend-public";
 import { useAttendeeAccount } from "@/hooks/public/use-attendee-account";
 import { useBookmarkSync } from "@/hooks/public/use-bookmark-sync";
@@ -38,10 +39,9 @@ export function AppAccount({ backend, home, syncBookmarks, besideBell = false }:
   useBookmarkSync({ api: attendee, active: syncBookmarks && account !== null, account: account?.userId ?? null });
 
   useEffect(() => {
-    const token = readLoginLinkToken(window.location.hash);
+    // Handed over by the head script (or, without it, taken out of the address bar here): one-time secret.
+    const token = takeLoginLinkToken(window);
     if (!token) return;
-    // Out of the address bar (and history) before anything else: the token is a one-time secret.
-    window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     setLinkToken(token);
     setOpen(true);
   }, []);

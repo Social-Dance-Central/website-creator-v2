@@ -7,10 +7,11 @@
  * kept apart from the published app's own health checklist (server-side).
  *
  * What the settings endpoint exposes: `external.anonymous_users`, `external.email`, `disable_signup`.
- * The per-IP anonymous sign-in rate limit, the email rate limits and the email code's length and
- * expiry are NOT exposed, so those advisories are reminders shown whenever the matching provider is on.
+ * The per-IP anonymous sign-in rate limit, the email rate limits, the email code's length and
+ * expiry and "Secure email change" are NOT exposed, so those advisories are reminders shown whenever
+ * the matching provider is on.
  */
-export type AuthAdvisoryId = "signups_off" | "anonymous_ip_limit" | "email_abuse" | "otp_strength";
+export type AuthAdvisoryId = "signups_off" | "anonymous_ip_limit" | "email_abuse" | "otp_strength" | "secure_email_change";
 
 export interface AuthSettings {
   anonymous: boolean;
@@ -40,6 +41,9 @@ export function authAdvisories(settings: AuthSettings): AuthAdvisoryId[] {
   if (settings.email) out.push("email_abuse");
   // The code's length and lifetime are not exposed either: Supabase's default is 6 digits for an hour (SEC-APP-9).
   if (settings.email) out.push("otp_strength");
+  // Not exposed either. Off, a password session for an address can move its user to another address
+  // with only the NEW address confirming: an attendee account's uid, bookmarks and devices (SEC-APP-7).
+  if (settings.email) out.push("secure_email_change");
   return out;
 }
 

@@ -85,8 +85,10 @@
 - <- src/lib/cookie-consent.ts::saveCookiePreferences (calls, medium)
 - <- src/lib/lazy-with-reload.ts::reloadedWithinCooldown (calls, medium)
 - <- src/lib/lazy-with-reload.ts::reloadForFreshChunks (calls, medium)
+- <- src/lib/public/announcement-inbox.ts::addSeenId (calls, medium)
 - <- src/lib/public/announcement-inbox.ts::advanceMarker (calls, medium)
 - <- src/lib/public/announcement-inbox.ts::readMarker (calls, medium)
+- <- src/lib/public/announcement-inbox.ts::readSeenIds (calls, medium)
 - <- src/lib/public/app-backend-client.ts::loadStoredSession (calls, medium)
 - <- src/lib/public/app-backend-client.ts::saveStoredSession (calls, medium)
 - <- src/lib/public/attendee-account.ts::createAccountApi (calls, medium)
@@ -95,9 +97,7 @@
 - <- src/lib/public/in-app-reminders.ts::readShownReminders (calls, medium)
 - <- src/lib/public/in-app-reminders.ts::recordShownReminders (calls, medium)
 - <- src/lib/public/organizer-api.ts::forgetOrganizerSessions (calls, medium)
-- <- src/lib/supabase/queries.ts::clearGithubRepositoryDraft (calls, medium)
-- <- src/lib/supabase/queries.ts::loadGithubRepositoryDraft (calls, medium)
-- …and 28 more — query the graph parts for the full list
+- …and 30 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

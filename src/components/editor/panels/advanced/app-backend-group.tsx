@@ -464,6 +464,7 @@ function advisoryLabel(id: AuthAdvisoryId): string {
     case "anonymous_ip_limit": return t("Venue wifi limit");
     case "email_abuse": return t("Sign-in email abuse");
     case "otp_strength": return t("Sign-in code length and expiry");
+    case "secure_email_change": return t("Secure email change");
   }
 }
 
@@ -481,6 +482,7 @@ function advisoryMessage(id: AuthAdvisoryId, accounts: boolean): string {
     case "anonymous_ip_limit": return t("Supabase allows about 30 anonymous sign-ins per hour from the same network by default. At a venue where everyone shares one wifi, notifications stop turning on after that. Raise Authentication → Rate Limits → Rate limit for anonymous users before the festival.");
     case "email_abuse": return t("Anyone with the project's public key can ask it to email a sign-in code to any address, using up the email quota and sending mail under the festival's sender name. Lower Authentication → Rate Limits → Rate limit for sending emails, and consider the Before User Created hook in supabase-app/README.md.");
     case "otp_strength": return otpStrengthAdvice();
+    case "secure_email_change": return t("Keep Secure email change on (Authentication → Sign In / Providers → Email). With it off, an email change needs only the new address to confirm, so someone who signed up an address with a password before its owner could move that user to an address they control; with the Accounts plugin, that takes over the attendee's account, with its bookmarks and devices.");
   }
 }
 

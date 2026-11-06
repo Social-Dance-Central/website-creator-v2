@@ -60,6 +60,13 @@ describe("auth advisories under Check setup", () => {
     expect(screen.getByTestId("otp-strength-advice")).toHaveTextContent("Authentication → Sign In / Providers → Email");
   });
 
+  it("reminds to keep Secure email change on (SEC-APP-7)", async () => {
+    await openAndCheck(routedFetch({ external: { anonymous_users: true, email: true }, disable_signup: false }));
+    const advice = within(await screen.findByTestId("auth-advisories"));
+    expect(advice.getByText("Secure email change")).toBeInTheDocument();
+    expect(advice.getByText(/Keep Secure email change on \(Authentication → Sign In \/ Providers → Email\)/)).toBeInTheDocument();
+  });
+
   it("warns when turning sign-ups off would also refuse anonymous sign-ins", async () => {
     await openAndCheck(routedFetch({ external: { anonymous_users: true, email: true }, disable_signup: true }));
     const advice = within(await screen.findByTestId("auth-advisories"));

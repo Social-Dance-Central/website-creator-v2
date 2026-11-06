@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/worker/templates/scaffold.ts
 - src/lib/editor/app-backend-email.ts
 - src/lib/public/attendee-account.ts
 <!-- AUTO:END covers -->

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/announcement-inbox.ts",
-  "purpose": "Defines the inbox rules: per-project read and banner markers (server publish times), unread count and badge text, banner candidate, relative times.",
+  "purpose": "Defines the inbox rules: per-project read and banner markers (server publish times), the ids read in the popup, unread count and badge text, banner candidate, relative times.",
   "confidence": "verified",
-  "reviewed_hash": "a7698907e143",
+  "reviewed_hash": "77a59f151281",
   "symbols": {
     "inboxBannerKey": {
       "purpose": "localStorage key of the banner marker: sdc-inbox-banner:<project host>.",
@@ -16,12 +16,16 @@
       "purpose": "localStorage key of the read marker: sdc-inbox-read:<project host>.",
       "confidence": "verified"
     },
+    "inboxSeenKey": {
+      "purpose": "localStorage key of the ids read in the popup: sdc-inbox-seen:<project host>.",
+      "confidence": "verified"
+    },
     "publishedAt": {
       "purpose": "An announcement's publish time as epoch ms.",
       "confidence": "verified"
     },
     "unreadCount": {
-      "purpose": "How many announcements were published after the read marker (all of them when it is unset).",
+      "purpose": "How many announcements were published after the read marker (all of them when it is unset), minus those read in the popup.",
       "confidence": "verified"
     }
   },
@@ -31,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/announcement-inbox.ts" language="ts" blast_radius="medium" current_hash="a7698907e143" review_status="verified">
+<file_context path="src/lib/public/announcement-inbox.ts" language="ts" blast_radius="medium" current_hash="77a59f151281" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,12 +47,15 @@ Markers are the publish_at values the festival project serves (never the phone c
 <!-- AUTO:BEGIN owns -->
 - [fn] inboxReadKey (exported) — localStorage key of the read marker: sdc-inbox-read:<project host>. [verified]
 - [fn] inboxBannerKey (exported) — localStorage key of the banner marker: sdc-inbox-banner:<project host>. [verified]
+- [fn] inboxSeenKey (exported) — localStorage key of the ids read in the popup: sdc-inbox-seen:<project host>. [verified]
+- [fn] readSeenIds (exported) — The announcement ids read in the popup (empty when unset or unreadable). [docstring]
+- [fn] addSeenId (exported) — Remember `id` as read in the popup (the newest {@link SEEN_IDS_MAX} are kept); the set after. [docstring]
 - [fn] readMarker (exported) — A stored marker as epoch ms, or null when unset or unreadable. [docstring]
 - [fn] advanceMarker (exported) — Move a marker forward to `iso` (never back: an older list must not resurrect read announcements). [docstring]
 - [fn] publishedAt — An announcement's publish time as epoch ms. [verified]
 - [fn] newestPublishAt (exported) — The newest publish time in `list` (ISO as served), or null for an empty list. [docstring]
-- [fn] isUnread (exported) — Whether `a` was published after the read marker (every announcement, before the inbox was first opened). [docstring]
-- [fn] unreadCount (exported) — How many announcements were published after the read marker (all of them when it is unset). [verified]
+- [fn] isUnread (exported) — Whether `a` was published after the read marker (every announcement, before the inbox was first opened) and was not read in the popup. [docstring]
+- [fn] unreadCount (exported) — How many announcements were published after the read marker (all of them when it is unset), minus those read in the popup. [verified]
 - [fn] unreadBadgeText (exported) — The badge text: the count, "9+" above {@link UNREAD_BADGE_MAX}, "" for none. [docstring]
 - [fn] relativeTime (exported) — "5 minutes ago" / "yesterday" in `lang` (Intl.RelativeTimeFormat, so every language the browser knows, no strings of ours). [docstring]
 - [fn] bannerCandidate (exported) — The announcement the banner shows: the newest one that is unread AND newer than everything a banner or popup already showed; null when there is none. [docstring]

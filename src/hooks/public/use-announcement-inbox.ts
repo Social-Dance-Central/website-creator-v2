@@ -3,7 +3,7 @@
  * @description The app's announcement inbox state (Notifications plugin): the
  * published announcements (read with the public anon key and no session, so it works
  * without push permission, iPhone Safari included), the unread count for the bell's
- * badge, the open/closed inbox, and the ONE "new announcement" banner shown on app open
+ * badge (an announcement closed in the popup counts as read), the open/closed inbox, and the ONE "new announcement" banner shown on app open
  * or return to the foreground (rules in src/lib/public/announcement-inbox.ts).
  *
  * Fetching: on mount, when the app comes back to the foreground (visibilitychange →
@@ -20,12 +20,15 @@ import { listenForeground } from "@/lib/public/foreground-events";
 import { listPublishedAnnouncements, type PublishedAnnouncement } from "@/lib/public/attendee-api";
 import type { AppBackendPublic } from "@/lib/public/app-backend-public";
 import {
+  addSeenId,
   advanceMarker,
   bannerCandidate,
   inboxBannerKey,
   inboxReadKey,
+  inboxSeenKey,
   newestPublishAt,
   readMarker,
+  readSeenIds,
   unreadCount,
 } from "@/lib/public/announcement-inbox";
 
@@ -65,6 +68,8 @@ export interface AnnouncementInbox {
   unread: number;
   /** The read marker as it was when the inbox opened: newer items show as new. */
   readBefore: number | null;
+  /** The announcement ids read in the popup: never unread, never new. */
+  seen: ReadonlySet<string>;
   /** The "new announcement" banner's announcement, or null. */
   banner: PublishedAnnouncement | null;
   open: boolean;
@@ -73,7 +78,11 @@ export interface AnnouncementInbox {
   dismissBanner: () => void;
   /** The popup (a push, its tap or `?nid=`) showed this announcement: never banner it again. */
   markShown: (id: string | undefined) => void;
+  /** The attendee closed the popup of this announcement ("Got it"): it is read. */
+  markRead: (id: string) => void;
 }
+
+const NONE_SEEN: ReadonlySet<string> = new Set();
 
 export function useAnnouncementInbox({ backend, list = listPublishedAnnouncements, pollMs = INBOX_POLL_MS }: UseAnnouncementInboxOptions): AnnouncementInbox {
   const [items, setItems] = useState<PublishedAnnouncement[] | null>(null);
@@ -82,21 +91,23 @@ export function useAnnouncementInbox({ backend, list = listPublishedAnnouncement
   const [readBefore, setReadBefore] = useState<number | null>(null);
   const [banner, setBanner] = useState<PublishedAnnouncement | null>(null);
   const [open, setOpenState] = useState(false);
+  const [seen, setSeen] = useState<ReadonlySet<string>>(NONE_SEEN);
 
   const openRef = useRef(false);
   const itemsRef = useRef<PublishedAnnouncement[] | null>(null);
   const shownIds = useRef(new Set<string>());
   const readKey = inboxReadKey(backend);
   const bannerKey = inboxBannerKey(backend);
+  const seenKey = inboxSeenKey(backend);
   // The latest values for the stable callbacks below (backend and list are constants of the page).
-  const latest = useRef({ backend, list, readKey, bannerKey });
+  const latest = useRef({ backend, list, readKey, bannerKey, seenKey });
   useEffect(() => {
-    latest.current = { backend, list, readKey, bannerKey };
+    latest.current = { backend, list, readKey, bannerKey, seenKey };
   });
 
   /** Apply a list: the badge, the read marker while the inbox is open, and (on open/foreground) the banner. */
   const apply = useCallback((next: PublishedAnnouncement[], reason: ReadReason) => {
-    const { readKey: rk, bannerKey: bk } = latest.current;
+    const { readKey: rk, bannerKey: bk, seenKey: sk } = latest.current;
     itemsRef.current = next;
     setItems(next);
     // Announcements a popup already showed never get a banner.
@@ -111,9 +122,11 @@ export function useAnnouncementInbox({ backend, list = listPublishedAnnouncement
       return;
     }
     const readNow = readMarker(rk);
+    const seenNow = readSeenIds(sk);
     setRead(readNow);
+    setSeen(seenNow);
     if (reason !== "open" && reason !== "foreground") return;
-    const candidate = bannerCandidate(next, readNow, readMarker(bk));
+    const candidate = bannerCandidate(next, readNow, readMarker(bk), seenNow);
     if (candidate) {
       advanceMarker(bk, candidate.publishAt);
       setBanner(candidate);
@@ -215,15 +228,22 @@ export function useAnnouncementInbox({ backend, list = listPublishedAnnouncement
     void load("push");
   }, [load]);
 
+  const markRead = useCallback((id: string) => {
+    setSeen(addSeenId(latest.current.seenKey, id));
+    setBanner((current) => (current && current.id === id ? null : current));
+  }, []);
+
   return {
     items,
     failed,
-    unread: items ? unreadCount(items, read) : 0,
+    unread: items ? unreadCount(items, read, seen) : 0,
     readBefore,
+    seen,
     banner,
     open,
     setOpen,
     dismissBanner,
     markShown,
+    markRead,
   };
 }

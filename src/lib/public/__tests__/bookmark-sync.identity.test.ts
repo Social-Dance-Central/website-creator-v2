@@ -35,16 +35,18 @@ function deviceStorage(initial: Record<string, string>) {
 
 function project(rows: Record<string, string[]>) {
   const tables = new Map(Object.entries(rows).map(([user, keys]) => [user, new Set(keys)]));
-  const hooks: { beforeAnswer?: (method: string, path: string) => void } = {};
+  // May return a promise: the answer then waits for it (a sign-in that completes while a call is in flight).
+  const hooks: { beforeAnswer?: (method: string, path: string) => Promise<unknown> | undefined } = {};
   const fn = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
     const path = url.replace(backend.url, "");
     const method = init?.method ?? "GET";
     const token = ((init?.headers ?? {}) as Record<string, string>).Authorization?.replace("Bearer ", "") ?? "";
-    hooks.beforeAnswer?.(method, path);
+    await hooks.beforeAnswer?.(method, path);
     if (path === "/auth/v1/signup") return Response.json({ access_token: ANON, refresh_token: "ar", expires_in: 3600, user: { id: "anon-1" } });
     if (path === "/auth/v1/verify") return Response.json({ access_token: ACCOUNT, refresh_token: "cr", expires_in: 3600, user: { id: "acc-1", email: "dancer@fest.test" } });
     if (path.startsWith("/auth/v1/logout")) return new Response(null, { status: 204 });
+    if (path === "/rest/v1/rpc/is_app_organizer") return Response.json(false);
     const user = USER_OF[token];
     if (!user || !path.startsWith("/rest/v1/bookmarks")) return Response.json({ message: "nope" }, { status: 401 });
     const mine = tables.get(user) ?? new Set<string>();
@@ -82,10 +84,10 @@ describe("account merge pinned to its user (ARCH-SCHED-1)", () => {
     const pinned = attendee.pin();
     expect(pinned?.userId).toBe("acc-1");
     if (!pinned) return;
-    const result = await mergeBookmarks(pinned, storage, "acc-1");
+    // The pinned DELETE re-checks the identity once answered and stops the merge (ARCH-SCHED-1, round 5).
+    await expect(mergeBookmarks(pinned, storage, "acc-1")).rejects.toBeInstanceOf(SessionChangedError);
     await during.task;
 
-    expect(result).toBeNull();
     // The cleared phone stays clear: no other device's bookmark written back, no baseline re-created.
     expect(storage.getItem("schedule-bookmarks:sec")).toBeNull();
     expect(storage.getItem(BOOKMARK_BASELINE_PREFIX + "acc-1")).toBeNull();
@@ -117,7 +119,7 @@ describe("account merge pinned to its user (ARCH-SCHED-1)", () => {
     };
     const pinned = attendee.pin();
     if (!pinned) throw new Error("no session");
-    await expect(mergeBookmarks(pinned, storage, "acc-1")).resolves.toBeNull();
+    await expect(mergeBookmarks(pinned, storage, "acc-1")).rejects.toBeInstanceOf(SessionChangedError);
     await during.task;
     expect(storage.getItem("schedule-bookmarks:sec")).toBeNull();
     expect(storage.getItem(BOOKMARK_BASELINE_PREFIX + "acc-1")).toBeNull();
@@ -135,7 +137,10 @@ describe("anonymous mirror pinned to its user (ARCH-SCHED-3 / SEC-APP-5)", () =>
     const account = createAccountApi(backend, attendee, { ...deps, pushSubscription: async () => null });
     const during: { task?: Promise<unknown> } = {};
     project_.hooks.beforeAnswer = (method, path) => {
-      if (method === "GET" && path.startsWith("/rest/v1/bookmarks") && !during.task) during.task = account.verifyCode("dancer@fest.test", "123456");
+      if (method !== "GET" || !path.startsWith("/rest/v1/bookmarks") || during.task) return;
+      // The sign-in (verify, then the organizer check, SEC-APP-1) completes before this GET answers.
+      during.task = account.verifyCode("dancer@fest.test", "123456");
+      return during.task;
     };
     const pinned = attendee.pin();
     if (!pinned) throw new Error("no session");
