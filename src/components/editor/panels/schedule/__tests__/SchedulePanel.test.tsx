@@ -240,7 +240,7 @@ describe("SchedulePanel", () => {
       const calls: { method: string; url: string; body?: string; auth?: string }[] = [];
       vi.stubGlobal("fetch", vi.fn(async (input: string, init?: RequestInit) => {
         calls.push({ method: init?.method ?? "GET", url: input.replace(BACKEND.app_backend_url, ""), body: init?.body as string | undefined, auth: (init?.headers as Record<string, string> | undefined)?.Authorization });
-        if (input.includes("/live_scores_meta?select=")) return new Response(JSON.stringify([{ updated_at: "2026-11-05T20:00:00.123456+00:00" }]), { status: 201, headers: { "content-type": "application/json" } });
+        if (input.includes("/rest/v1/rpc/publish_live_scores")) return new Response(JSON.stringify("2026-11-05T20:00:00.123456+00:00"), { status: 200, headers: { "content-type": "application/json" } });
         return new Response(null, { status: 204 });
       }));
       const store = makeStore(seeded(), BACKEND);
@@ -253,20 +253,16 @@ describe("SchedulePanel", () => {
       expect(await screen.findByText(/Scores sent at/)).toBeInTheDocument();
       const teamId = scheduleContent(store).teams[0]?.id ?? "";
       const project = calls.filter((c) => c.url.startsWith("/rest/v1/"));
-      expect(project.map((c) => `${c.method} ${c.url.split("?")[0] ?? ""}`)).toEqual([
-        "POST /rest/v1/live_scores",
-        "DELETE /rest/v1/live_scores",
-        "DELETE /rest/v1/live_scores_meta",
-        "POST /rest/v1/live_scores_meta",
-      ]);
-      expect(JSON.parse(project[0]?.body ?? "[]")).toEqual([{ team_id: teamId, points: 42 }]);
+      // Schema 13: one call, one transaction (organizer-api.test.ts covers the schema-12 fallback).
+      expect(project.map((c) => `${c.method} ${c.url.split("?")[0] ?? ""}`)).toEqual(["POST /rest/v1/rpc/publish_live_scores"]);
+      expect(JSON.parse(project[0]?.body ?? "{}")).toEqual({ points: { [teamId]: 42 } });
       expect(project.every((c) => c.auth === "Bearer org")).toBe(true);
       // The CDN copy goes through the editor's server with the EDITOR session, never the organizer token.
       const cdn = calls.filter((c) => c.url === "/api/v1/live-scores");
       expect(cdn).toHaveLength(1);
       expect(cdn[0]?.auth).toBe("Bearer t");
       expect(JSON.parse(cdn[0]?.body ?? "{}")).toEqual({ pageId: "p1", points: { [teamId]: 42 } });
-      expect(calls).toHaveLength(5);
+      expect(calls).toHaveLength(2);
     });
   });
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/auth-advisories.ts",
-  "purpose": "Turns the festival Supabase project's public /auth/v1/settings into advisories (venue anonymous-sign-in limit, sign-in email abuse, sign-ups off) shown under Check setup.",
+  "purpose": "Turns the festival Supabase project's public /auth/v1/settings into advisories (venue anonymous-sign-in limit, sign-in email abuse, sign-in code length/expiry, sign-ups off) shown under Check setup.",
   "confidence": "heuristic",
-  "reviewed_hash": "a5a4bf56a4c1",
+  "reviewed_hash": "9492f48a369d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/auth-advisories.ts" language="ts" blast_radius="medium" current_hash="a5a4bf56a4c1" review_status="verified">
+<file_context path="src/lib/editor/auth-advisories.ts" language="ts" blast_radius="medium" current_hash="9492f48a369d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

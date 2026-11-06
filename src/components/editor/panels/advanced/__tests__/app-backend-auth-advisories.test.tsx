@@ -52,6 +52,14 @@ describe("auth advisories under Check setup", () => {
     expect(advice.queryByText("New sign-ups are turned off")).not.toBeInTheDocument();
   });
 
+  it("recommends an 8-digit code that expires in 10–15 minutes (SEC-APP-9), also in the sign-in email steps", async () => {
+    await openAndCheck(routedFetch({ external: { anonymous_users: true, email: true }, disable_signup: false }));
+    const advice = within(await screen.findByTestId("auth-advisories"));
+    expect(advice.getByText("Sign-in code length and expiry")).toBeInTheDocument();
+    expect(advice.getByText(/set Email OTP Length to 8 and Email OTP Expiration to 600–900 seconds/)).toBeInTheDocument();
+    expect(screen.getByTestId("otp-strength-advice")).toHaveTextContent("Authentication → Sign In / Providers → Email");
+  });
+
   it("warns when turning sign-ups off would also refuse anonymous sign-ins", async () => {
     await openAndCheck(routedFetch({ external: { anonymous_users: true, email: true }, disable_signup: true }));
     const advice = within(await screen.findByTestId("auth-advisories"));

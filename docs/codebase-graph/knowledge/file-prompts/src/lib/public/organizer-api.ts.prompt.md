@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/organizer-api.ts",
-  "purpose": "Client for the festival app backend used by /manage and the editor's Notifications tab: organizer email-code sign-in, stored session, attendees, wristband codes and typed announcements over PostgREST.",
+  "purpose": "Client for the festival app backend used by /manage and the editor's Notifications tab: organizer email-code sign-in, stored session, attendees, wristband codes, typed announcements and live scores (one publish_live_scores call, schema-12 fallback, ≤ 200 teams) over PostgREST.",
   "confidence": "verified",
-  "reviewed_hash": "19559656f85d",
+  "reviewed_hash": "f392edc2b5b8",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="19559656f85d" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="f392edc2b5b8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,6 +55,7 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - [fn] saveOrganizerSession (exported) — Persist or clear the organizer session in localStorage (best effort). [verified]
 - [fn] createMemoryOrganizerSessionStore (exported) — Memory only: the tokens live as long as the page, so a reload signs the organizer out (they sign in again with a code). [docstring]
 - [class] OrganizerApiError (exported) — Error with a UI-facing kind (network/auth/forbidden/conflict/invalid/server), HTTP status and Postgres code. [verified]
+- [fn] isMissingFunction — PostgREST's answer for an RPC the project does not have yet (a schema-12 project has no publish_live_scores). [docstring]
 - [fn] isMissingKindColumn — A missing `kind` column (schema 9): 42703 on select, PGRST204 on insert. [docstring]
 - [fn] withKind — An announcement row with `kind` normalized (announcementKind: missing/unknown → info). [verified]
 - [fn] errorFrom — Translate an Auth/PostgREST error response into an OrganizerApiError by status and code. [verified]
@@ -158,6 +159,7 @@ No Supabase SDK on purpose (bundle size, explicit calls). RLS in the festival pr
 - src/components/public/manage/__tests__/ManageApp.test.tsx
 - src/hooks/editor/__tests__/use-publish-scores.test.tsx
 - src/hooks/public/__tests__/use-organizer-session.test.tsx
+- src/lib/public/__tests__/live-scores-bounds.parity.test.ts
 - src/lib/public/__tests__/manage-errors.test.ts
 - src/lib/public/__tests__/organizer-api.test.ts
 <!-- AUTO:END test-files -->

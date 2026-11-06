@@ -258,6 +258,35 @@ describe("supabase-app schema", () => {
     });
   });
 
+  describe("schema 11 (attendee accounts)", () => {
+    const v11 = readFileSync(join(dir, "migrations", "0011_attendee_accounts.sql"), "utf8").toLowerCase();
+    const register = /create or replace function public\.register_push_subscription\([\s\S]*?\$\$;/.exec(v11)?.[0] ?? "";
+
+    it("keeps register_push_subscription a pinned SECURITY DEFINER function, closed to anon", () => {
+      expect(register).toContain("security definer");
+      expect(register).toContain("set search_path = public, pg_temp");
+      expect(register).toContain("if auth.uid() is null then");
+      expect(v11).toContain("revoke all on function public.register_push_subscription(text, text, text, text, text) from public, anon, authenticated;");
+      expect(v11).toContain("grant execute on function public.register_push_subscription(text, text, text, text, text) to authenticated;");
+    });
+
+    it("makes room for a new device by evicting the caller's least recently seen ones, at the row cap of schema 1", () => {
+      const cap = /cap constant int := (\d+);/.exec(register)?.[1];
+      const triggerCap = /when 'push_subscriptions' then (\d+)/.exec(sql)?.[1];
+      expect(cap).toBeDefined();
+      expect(cap).toBe(triggerCap);
+      // Only for a device new to this user, only the caller's own rows, keeping cap - 1.
+      expect(register).toContain("if not exists (select 1 from public.push_subscriptions where endpoint = p_endpoint and user_id = auth.uid()) then");
+      expect(register).toMatch(/delete from public\.push_subscriptions\s+where id in \(\s+select id from public\.push_subscriptions\s+where user_id = auth\.uid\(\)\s+order by last_seen_at desc, created_at desc\s+offset cap - 1\s+\);/);
+    });
+
+    it("is kept by schema 12, the last definition, with the eviction and the trusted-session check", () => {
+      const last = [...sql.matchAll(/create or replace function public\.register_push_subscription\([\s\S]*?\$\$;/g)].at(-1)?.[0] ?? "";
+      expect(last).toContain("offset cap - 1");
+      expect(last).toContain("if not public.is_trusted_attendee_session() then");
+    });
+  });
+
   describe("schema 12 (attendee rows refuse password sessions)", () => {
     const v12 = readFileSync(join(dir, "migrations", "0012_attendee_code_sessions.sql"), "utf8").toLowerCase();
 
@@ -290,6 +319,47 @@ describe("supabase-app schema", () => {
       expect(v12).toContain("grant select, insert, update, delete on public.push_subscriptions to authenticated;");
       expect(v12).toContain("grant select, insert, delete on public.bookmarks to authenticated;");
       expect(v12).toContain("grant select, insert, update, delete on public.push_subscriptions, public.bookmarks to service_role;");
+    });
+  });
+
+  describe("schema 13 (one-transaction score publish)", () => {
+    const v13 = readFileSync(join(dir, "migrations", "0013_publish_live_scores.sql"), "utf8").toLowerCase();
+    const fn = /create or replace function public\.publish_live_scores\(points jsonb\)[\s\S]*?\$\$;/.exec(v13)?.[0] ?? "";
+
+    it("is a pinned SECURITY INVOKER function (the organizer policies authorize the writes) that checks the organizer first", () => {
+      expect(fn).toContain("returns timestamptz");
+      expect(fn).toContain("security invoker");
+      expect(fn).not.toContain("security definer");
+      expect(fn).toContain("set search_path = public, pg_temp");
+      const organizer = fn.indexOf("if not public.is_app_organizer() then");
+      expect(organizer).toBeGreaterThan(-1);
+      expect(organizer).toBeLessThan(fn.indexOf("insert into public.live_scores "));
+    });
+
+    it("checks shape and bounds before its first write", () => {
+      const firstWrite = fn.indexOf("insert into public.live_scores ");
+      for (const check of ["jsonb_typeof(scores) <> 'object'", "from jsonb_object_keys(scores)) > max_teams", "not between 1 and max_team_id", "> max_points"]) {
+        expect(fn.indexOf(check), check).toBeGreaterThan(-1);
+        expect(fn.indexOf(check), check).toBeLessThan(firstWrite);
+      }
+    });
+
+    it("upserts, drops the teams that left, then stamps the meta row with the project's clock, and returns it", () => {
+      const upsert = fn.indexOf("on conflict (team_id) do update set points = excluded.points");
+      const drop = fn.indexOf("delete from public.live_scores s where not (scores ? s.team_id);");
+      const meta = fn.indexOf("insert into public.live_scores_meta as m (id, updated_at) values (1, now())");
+      expect(upsert).toBeGreaterThan(-1);
+      expect(drop).toBeGreaterThan(upsert);
+      expect(meta).toBeGreaterThan(drop);
+      expect(fn).toContain("returning m.updated_at into published;");
+      // One function call = one transaction: no transaction control inside.
+      expect(fn).not.toMatch(/\b(commit|rollback)\b/);
+    });
+
+    it("is for signed-in callers only", () => {
+      expect(v13).toContain("revoke all on function public.publish_live_scores(jsonb) from public, anon, authenticated;");
+      expect(v13).toContain("grant execute on function public.publish_live_scores(jsonb) to authenticated;");
+      expect(grantsTo("live_scores", "anon")).toEqual(["select"]);
     });
   });
 

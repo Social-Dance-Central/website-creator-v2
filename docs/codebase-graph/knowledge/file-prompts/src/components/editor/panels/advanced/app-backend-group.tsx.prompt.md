@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/app-backend-group.tsx",
   "purpose": "Admin → App backend PanelGroup: festival Supabase setup steps, Copy setup SQL, public URL/anon key, browser VAPID keys, Check setup via the published app.",
   "confidence": "verified",
-  "reviewed_hash": "15405e8d244e",
+  "reviewed_hash": "f88f5e51981f",
   "symbols": {
     "advisoryMessage": {
       "purpose": "Translated guidance for one auth-settings advisory (anonymous per-IP limit, sign-in email abuse, sign-ups off).",
@@ -75,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="15405e8d244e" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="f88f5e51981f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -98,6 +98,7 @@ With the Accounts plugin switched on, the sign-in email section adds step 3 (Sit
 - [fn] itemLabel — Translated label per checklist item id. [verified]
 - [fn] itemMessage — Translated guidance per item outcome (id:code), falling back to the app's English message. [verified]
 - [fn] advisoryLabel — Short title of an auth-settings advisory (SEC-APP-4 / SEC-APP-6). [docstring]
+- [fn] otpStrengthAdvice — SEC-APP-9: Supabase's default code is 6 digits, valid for an hour, with no per-address lockout. [docstring]
 - [fn] advisoryMessage — Translated guidance for one auth-settings advisory (anonymous per-IP limit, sign-in email abuse, sign-ups off). [verified]
 - [fn] CopyValue — One copyable setting row: label above, mono value and a copy button. [verified]
 - [fn] SignInEmailSetup — Organizer sign-in emails section: Resend SMTP values to paste into Supabase and copy buttons for the Confirm signup / Magic Link code template. [verified]

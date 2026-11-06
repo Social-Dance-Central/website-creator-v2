@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  LIVE_SCORE_TEAMS_MAX,
   ORGANIZER_SESSION_KEY,
   OrganizerApiError,
   organizerSessionKey,
@@ -475,29 +476,72 @@ describe("announcements (Notifications tab)", () => {
     await expect(api.accessToken()).resolves.toBe("tok");
   });
 
-  it("publishes live scores: upserts the points, drops the teams that left, then lets the project stamp the time", async () => {
+  /** PostgREST's answer for an RPC a schema-12 project does not have. */
+  const noFunction = () => json({ code: "PGRST202", message: "Could not find the function public.publish_live_scores(points) in the schema cache" }, 404);
+  const teams = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`team-${String(i)}`, i]));
+
+  it("publishes live scores in ONE call to publish_live_scores (schema 13), with only valid entries", async () => {
     signedIn();
-    const { fn, calls } = fetchMock(({ url }) => (url.includes("/live_scores_meta?select=") ? json([{ updated_at: "2026-11-05T20:00:00.5+00:00" }], 201) : new Response(null, { status: 204 })));
+    const { fn, calls } = fetchMock(() => json("2026-11-05T20:00:00.5+00:00"));
     const api = createOrganizerApi(backend, { fetch: fn });
     await expect(api.publishLiveScores({ red: 12, 'b"l\\ue': 7.5, "": 3, [`x${"y".repeat(80)}`]: 1, nan: Number.NaN, huge: 2e9 })).resolves.toEqual({ updatedAt: "2026-11-05T20:00:00.5+00:00" });
-    expect(calls.map((c) => c.init.method)).toEqual(["POST", "DELETE", "DELETE", "POST"]);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.url).toBe(`${URL_}/rest/v1/rpc/publish_live_scores`);
+    expect(calls[0]?.init.method).toBe("POST");
+    expect(calls[0]?.init.headers.Authorization).toBe("Bearer tok");
+    // Only valid ids / bounded numbers (the CHECKs); the time is never sent (the project's clock stamps it).
+    expect(JSON.parse(calls[0]?.init.body ?? "{}")).toEqual({ points: { red: 12, 'b"l\\ue': 7.5 } });
+  });
+
+  it("refuses more than 200 teams before writing anything, like the media-CDN route (SEC-APP-10)", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(() => json("2026-11-05T20:00:00Z"));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    await expect(api.publishLiveScores(teams(LIVE_SCORE_TEAMS_MAX + 1))).rejects.toMatchObject({ kind: "invalid", reason: "too_many_teams", message: "Too many teams" });
+    expect(calls).toHaveLength(0);
+    // Exactly the maximum is fine; invalid entries do not count towards it.
+    await expect(api.publishLiveScores({ ...teams(LIVE_SCORE_TEAMS_MAX), "": 1, nan: Number.NaN })).resolves.toEqual({ updatedAt: "2026-11-05T20:00:00Z" });
+    expect(Object.keys((JSON.parse(calls[0]?.init.body ?? "{}") as { points: object }).points)).toHaveLength(LIVE_SCORE_TEAMS_MAX);
+  });
+
+  it("passes a refused or unconfirmed call through, without the older requests", async () => {
+    signedIn();
+    const refused = fetchMock(() => json({ code: "42501", message: "This email is not an organizer of this app." }, 403));
+    await expect(createOrganizerApi(backend, { fetch: refused.fn }).publishLiveScores({ red: 1 })).rejects.toMatchObject({ kind: "forbidden" });
+    expect(refused.calls).toHaveLength(1);
+    const unconfirmed = fetchMock(() => json(null));
+    await expect(createOrganizerApi(backend, { fetch: unconfirmed.fn }).publishLiveScores({ red: 1 })).rejects.toMatchObject({ kind: "server" });
+    expect(unconfirmed.calls).toHaveLength(1);
+  });
+
+  it("on a schema-12 project (no function), falls back to: upsert the points, drop the teams that left, let the project stamp the time", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(({ url }) => (url.includes("/rpc/") ? noFunction() : url.includes("/live_scores_meta?select=") ? json([{ updated_at: "2026-11-05T20:00:00.5+00:00" }], 201) : new Response(null, { status: 204 })));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    await expect(api.publishLiveScores({ red: 12, 'b"l\\ue': 7.5, "": 3, [`x${"y".repeat(80)}`]: 1, nan: Number.NaN, huge: 2e9 })).resolves.toEqual({ updatedAt: "2026-11-05T20:00:00.5+00:00" });
+    expect(calls[0]?.url).toBe(`${URL_}/rest/v1/rpc/publish_live_scores`);
+    const older = calls.slice(1);
+    expect(older.map((c) => c.init.method)).toEqual(["POST", "DELETE", "DELETE", "POST"]);
     // Only valid ids / bounded numbers (the CHECKs), merged on the team_id primary key.
-    expect(JSON.parse(calls[0]?.init.body ?? "[]")).toEqual([{ team_id: "red", points: 12 }, { team_id: 'b"l\\ue', points: 7.5 }]);
-    expect(calls[0]?.init.headers.Prefer).toBe("resolution=merge-duplicates,return=minimal");
-    expect(decodeURIComponent(calls[1]?.url ?? "")).toBe(`${URL_}/rest/v1/live_scores?team_id=not.in.("red","b\\"l\\\\ue")`);
-    expect(calls[2]?.url).toBe(`${URL_}/rest/v1/live_scores_meta?id=eq.1`);
+    expect(JSON.parse(older[0]?.init.body ?? "[]")).toEqual([{ team_id: "red", points: 12 }, { team_id: 'b"l\\ue', points: 7.5 }]);
+    expect(older[0]?.init.headers.Prefer).toBe("resolution=merge-duplicates,return=minimal");
+    expect(decodeURIComponent(older[1]?.url ?? "")).toBe(`${URL_}/rest/v1/live_scores?team_id=not.in.("red","b\\"l\\\\ue")`);
+    expect(older[2]?.url).toBe(`${URL_}/rest/v1/live_scores_meta?id=eq.1`);
     // The time is not sent: the column default (the project's clock) stamps it.
-    expect(JSON.parse(calls[3]?.init.body ?? "{}")).toEqual({ id: 1 });
+    expect(JSON.parse(older[3]?.init.body ?? "{}")).toEqual({ id: 1 });
     expect(calls.every((c) => c.init.headers.Authorization === "Bearer tok")).toBe(true);
   });
 
-  it("an empty scoreboard clears every team; an unconfirmed publish fails", async () => {
+  it("the fallback also refuses more than 200 teams first, clears every team for an empty scoreboard, and fails an unconfirmed publish", async () => {
     signedIn();
-    const { fn, calls } = fetchMock(() => new Response(null, { status: 204 }));
+    const { fn, calls } = fetchMock(({ url }) => (url.includes("/rpc/") ? new Response("{}", { status: 404 }) : new Response(null, { status: 204 })));
     const api = createOrganizerApi(backend, { fetch: fn });
+    await expect(api.publishLiveScores(teams(LIVE_SCORE_TEAMS_MAX + 1))).rejects.toMatchObject({ reason: "too_many_teams" });
+    expect(calls).toHaveLength(0);
     await expect(api.publishLiveScores({})).rejects.toMatchObject({ kind: "server" });
-    expect(calls[0]?.url).toBe(`${URL_}/rest/v1/live_scores?team_id=not.is.null`);
-    expect(calls[0]?.init.method).toBe("DELETE");
+    expect(JSON.parse(calls[0]?.init.body ?? "{}")).toEqual({ points: {} });
+    expect(calls[1]?.url).toBe(`${URL_}/rest/v1/live_scores?team_id=not.is.null`);
+    expect(calls[1]?.init.method).toBe("DELETE");
   });
 
   it("sends the type only when it is not info (schema 10)", async () => {

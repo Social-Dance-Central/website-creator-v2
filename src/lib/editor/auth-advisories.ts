@@ -7,10 +7,10 @@
  * kept apart from the published app's own health checklist (server-side).
  *
  * What the settings endpoint exposes: `external.anonymous_users`, `external.email`, `disable_signup`.
- * The per-IP anonymous sign-in rate limit and the email rate limits are NOT exposed, so those
- * advisories are reminders shown whenever the matching provider is on.
+ * The per-IP anonymous sign-in rate limit, the email rate limits and the email code's length and
+ * expiry are NOT exposed, so those advisories are reminders shown whenever the matching provider is on.
  */
-export type AuthAdvisoryId = "signups_off" | "anonymous_ip_limit" | "email_abuse";
+export type AuthAdvisoryId = "signups_off" | "anonymous_ip_limit" | "email_abuse" | "otp_strength";
 
 export interface AuthSettings {
   anonymous: boolean;
@@ -38,6 +38,8 @@ export function authAdvisories(settings: AuthSettings): AuthAdvisoryId[] {
   if (settings.signupDisabled && settings.anonymous) out.push("signups_off");
   if (settings.anonymous) out.push("anonymous_ip_limit");
   if (settings.email) out.push("email_abuse");
+  // The code's length and lifetime are not exposed either: Supabase's default is 6 digits for an hour (SEC-APP-9).
+  if (settings.email) out.push("otp_strength");
   return out;
 }
 

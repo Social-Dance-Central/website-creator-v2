@@ -6,7 +6,7 @@
   "path": "src/lib/public/bookmark-sync.ts",
   "purpose": "Device ↔ festival-project bookmark sync: anonymous mirror (reconcileBookmarks: remote = device) and attendee-account three-way merge against a per-account baseline (mergeBookmarks), plus device storage helpers (apply changes, clear on sign-out) and the changed/replaced window events; export-safe.",
   "confidence": "docstring",
-  "reviewed_hash": "949aa6bcf3f8",
+  "reviewed_hash": "518ec731acb9",
   "symbols": {
     "announceReplaced": {
       "purpose": "Dispatch BOOKMARKS_REPLACED_EVENT so mounted schedules re-read their bookmarks.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/bookmark-sync.ts" language="ts" blast_radius="medium" current_hash="949aa6bcf3f8" review_status="verified">
+<file_context path="src/lib/public/bookmark-sync.ts" language="ts" blast_radius="medium" current_hash="518ec731acb9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,7 +39,7 @@ mergeBookmarks re-checks `api.session?.userId === userId` before and after EVERY
 - [fn] collectLocalBookmarkKeys (exported) — Every bookmark on this device as festival-project keys, sorted, capped at BOOKMARK_SYNC_MAX. [docstring]
 - [fn] reconcileBookmarks (exported) — Make the project's bookmarks equal `local`. [docstring]
 - [fn] validKeys — The keys of `keys` a sync may send, de-duplicated. [docstring]
-- [fn] planBookmarkMerge (exported) — The three-way merge of an account's bookmarks (see the file header): what to add to and remove from the project, and the merged set this device should then hold. [docstring]
+- [fn] planBookmarkMerge (exported) — The three-way merge of an account's bookmarks (see the file header): what to add to and remove from the project, and the merged set the account now holds (`result`, the next baseline). [docstring]
 - [fn] loadBookmarkBaseline (exported) — The account's bookmarks as this device last synced them, or null when it never did. [docstring]
 - [fn] saveBookmarkBaseline — Remember an account's merged bookmark set on this device (storage errors swallowed: the next sync is a union). [verified]
 - [fn] announceReplaced — Dispatch BOOKMARKS_REPLACED_EVENT so mounted schedules re-read their bookmarks. [verified]

@@ -198,10 +198,19 @@ const ANNOUNCEMENT_COLUMNS = "id,title,body,url,publish_at,kind,created_at,sent_
 /** A schema-9 project has no `kind` column: PostgREST refuses a select naming it (Postgres 42703). */
 const ANNOUNCEMENT_COLUMNS_SCHEMA_9 = "id,title,body,url,publish_at,created_at,sent_at,announcement_deliveries(sent,failed,finished_at)";
 
-/** live_scores bounds (schema 1 CHECKs: team_id 1–80 chars, points ±1e9) and the scoreboard size server.js reads. */
-const LIVE_SCORE_TEAM_ID_MAX = 80;
-const LIVE_SCORE_POINTS_MAX = 1_000_000_000;
-const LIVE_SCORE_TEAMS_MAX = 200;
+/**
+ * live_scores bounds (schema 1 CHECKs: team_id 1–80 chars, points ±1e9) and the most teams one publish may
+ * hold: the same numbers as `publish_live_scores()` (schema 13) and the media-CDN route
+ * (server/web/routes/live-scores.ts), pinned by live-scores-bounds.parity.test.ts.
+ */
+export const LIVE_SCORE_TEAM_ID_MAX = 80;
+export const LIVE_SCORE_POINTS_MAX = 1_000_000_000;
+export const LIVE_SCORE_TEAMS_MAX = 200;
+
+/** PostgREST's answer for an RPC the project does not have yet (a schema-12 project has no publish_live_scores). */
+function isMissingFunction(error: unknown): boolean {
+  return error instanceof OrganizerApiError && (error.code === "PGRST202" || error.status === 404);
+}
 
 /** A missing `kind` column (schema 9): 42703 on select, PGRST204 on insert. */
 function isMissingKindColumn(error: unknown): boolean {
@@ -433,17 +442,35 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     /**
      * Teams & scores → "Publish scores" into the festival project (organizers only, RLS):
      * the scoreboard becomes exactly `points` (team id → points; ids and values bounded
-     * like the CHECKs: 1–80 chars, ±1e9), then the publish time is rewritten so the
-     * PROJECT's clock stamps it (live_scores_meta is deleted and re-inserted: its
-     * `updated_at` takes the column default, never the editor's clock). Points are
-     * written before the time, so an app never sees a new time over old points; the
-     * published app's server.js reads both (`/api/live-scores`). Returns the new time.
+     * like the CHECKs: 1–80 chars, ±1e9; entries outside them are left out) and the
+     * PROJECT's clock stamps the publish time, never the editor's. More than
+     * LIVE_SCORE_TEAMS_MAX teams are refused before anything is written ("Too many
+     * teams", like the media-CDN route). Schema 13: ONE call, `publish_live_scores()`,
+     * one transaction. A project still at schema 12 (no such function: PGRST202 / 404)
+     * gets the older separate requests: upsert the points, delete the teams that left,
+     * delete and re-insert live_scores_meta (its `updated_at` takes the column default);
+     * points are written before the time, so an app never sees a new time over old
+     * points. The published app's server.js reads both (`/api/live-scores`). Returns the
+     * new time.
      */
     async publishLiveScores(points: Readonly<Record<string, number>>): Promise<{ updatedAt: string }> {
       const rowsToWrite = Object.entries(points)
         .filter(([id, n]) => id.length >= 1 && id.length <= LIVE_SCORE_TEAM_ID_MAX && Number.isFinite(n) && Math.abs(n) <= LIVE_SCORE_POINTS_MAX)
-        .slice(0, LIVE_SCORE_TEAMS_MAX)
         .map(([team_id, n]) => ({ team_id, points: n }));
+      if (rowsToWrite.length > LIVE_SCORE_TEAMS_MAX) {
+        throw new OrganizerApiError("invalid", 400, "Too many teams", "", "too_many_teams", { max: String(LIVE_SCORE_TEAMS_MAX) });
+      }
+      try {
+        const { data } = await rest("/rpc/publish_live_scores", {
+          method: "POST",
+          body: JSON.stringify({ points: Object.fromEntries(rowsToWrite.map((r) => [r.team_id, r.points])) }),
+        });
+        if (typeof data !== "string" || !data) throw new OrganizerApiError("server", 200, "The festival project did not confirm the scores.");
+        return { updatedAt: data };
+      } catch (err) {
+        if (!isMissingFunction(err)) throw err;
+      }
+      // Schema 12: the separate requests.
       if (rowsToWrite.length > 0) {
         await rest("/live_scores", {
           method: "POST",

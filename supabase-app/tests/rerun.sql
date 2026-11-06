@@ -43,4 +43,12 @@ SELECT test_support.assert_true(
   AND pg_get_functiondef('public.register_push_subscription(text,text,text,text,text)'::regprocedure) LIKE '%is_trusted_attendee_session%'
   AND (SELECT count(*) = 1 FROM pg_constraint WHERE conname = 'push_subscriptions_key_lengths'),
   'schema 12 session checks and key bounds survive re-running the setup');
+-- Schema 13: the publish function exists once, still an invoker closed to anon, and the scores rls.sql published are kept.
+SELECT test_support.assert_true(
+  (SELECT count(*) = 1 FROM pg_proc WHERE proname = 'publish_live_scores' AND pronamespace = 'public'::regnamespace)
+  AND (SELECT NOT prosecdef FROM pg_proc WHERE oid = 'public.publish_live_scores(jsonb)'::regprocedure)
+  AND NOT has_function_privilege('anon', 'public.publish_live_scores(jsonb)', 'EXECUTE')
+  AND has_function_privilege('authenticated', 'public.publish_live_scores(jsonb)', 'EXECUTE')
+  AND (SELECT count(*) = 2 FROM public.live_scores),
+  'schema 13 publish function, its grants and the published scores survive re-running the setup');
 SELECT 'app schema re-run tests passed';
