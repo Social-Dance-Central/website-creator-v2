@@ -90,7 +90,7 @@ describe("MediaMigrationSection", () => {
           "https://abc.supabase.co/storage/v1/object/public/bucket/img.jpg",
       } as Partial<Page>);
       renderSection(page);
-      expect(screen.getByText("1 external media file(s) found")).toBeInTheDocument();
+      expect(screen.getByText("1 external media file found")).toBeInTheDocument();
     });
 
     it("renders the Migrate to R2 button", () => {
@@ -400,7 +400,7 @@ describe("MediaMigrationSection", () => {
         hero_image: "https://images.unsplash.com/photo-abc.jpg",
       } as Partial<Page>);
       renderSection(page);
-      expect(screen.getByText("1 external media file(s) found")).toBeInTheDocument();
+      expect(screen.getByText("1 external media file found")).toBeInTheDocument();
     });
   });
 });
