@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/settings/app-settings-groups.tsx",
   "purpose": "Build the Settings tab's app-mode PanelGroups: App layout (home layout, menu style, header, footer, title glow) and App install (name, short name, icon, theme colour).",
   "confidence": "verified",
-  "reviewed_hash": "74e7d11eb7b9",
+  "reviewed_hash": "1ec6e5304994",
   "symbols": {
     "buildAppSettingsGroups": {
       "purpose": "Return the two app-mode PanelGroups; values shown via resolveAppConfig defaults.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/settings/app-settings-groups.tsx" language="tsx" blast_radius="medium" current_hash="74e7d11eb7b9" review_status="verified">
+<file_context path="src/components/editor/panels/settings/app-settings-groups.tsx" language="tsx" blast_radius="medium" current_hash="1ec6e5304994" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

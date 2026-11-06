@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/AppFooter.tsx",
-  "purpose": "Render the compact app-mode footer: SDC logo badge with no Powered-by text (honours show_footer_branding) plus round social-link buttons and the app-footer-slot actions target (notifications bell).",
+  "purpose": "Render the compact app-mode footer: SDC logo badge with no Powered-by text (honours show_footer_branding) plus round social-link buttons and the app-footer-slot actions target (notifications bell, account button); past four round buttons the links fold into one button that opens AppFooterLinksSheet.",
   "confidence": "verified",
-  "reviewed_hash": "94251822a0a8",
+  "reviewed_hash": "24382823d083",
   "symbols": {
     "APP_FOOTER_ICON_CLASS": {
       "purpose": "Round 40px footer icon button classes, shared by social links and slot fillers.",
@@ -19,6 +19,10 @@
     "AppFooter": {
       "purpose": "Compact footer for the app home screen; returns null when there is neither badge, socials nor a slot filler.",
       "confidence": "verified"
+    },
+    "foldsFooterLinks": {
+      "purpose": "Whether the links fold into one button: plugin buttons + one per link would pass MAX_ROUND_BUTTONS (4); a single link never folds.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -27,16 +31,19 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppFooter.tsx" language="tsx" blast_radius="medium" current_hash="94251822a0a8" review_status="verified">
+<file_context path="src/components/public/AppFooter.tsx" language="tsx" blast_radius="medium" current_hash="24382823d083" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Used by PageChrome (stacked home) and PublicLanding (inside the overlay home). App sub-pages render no footer when the compact style is on.
+Fold rule (2026-11-06, owner): when plugin buttons (bell + account, counted from resolveAppConfig so the prerendered row is already folded) plus one button per link would pass MAX_ROUND_BUTTONS = 4 (360 px phones), the links fold into ONE button (`foldsFooterLinks`; a single link never folds) that lazily opens AppFooterLinksSheet. Its look is the page setting `app_footer_links`: "icons" (default, first two links' icons stacked + "+N") or "contact" (a translated "Contact" label). Accessible name "Contact and social links" starts with the visible label (WCAG 2.5.3).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] foldsFooterLinks (exported) — Whether the links fold into one button: plugin buttons + one per link would pass MAX_ROUND_BUTTONS (4); a single link never folds. [verified]
+- [fn] FoldedLinksButton — The one button the links fold into: the links' icons stacked, or a "Contact" label. [docstring]
 - [fn] AppFooter (exported) — Compact footer for the app home screen; returns null when there is neither badge, socials nor a slot filler. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -49,9 +56,16 @@ Used by PageChrome (stacked home) and PublicLanding (inside the overlay home). A
 - -> src/components/public/social-icons.tsx::getSocialIcon (calls, medium)
 - -> src/components/public/social-icons.tsx::socialLinkAnchor (calls, medium)
 - -> src/components/public/social-icons.tsx::socialPlatformLabel (calls, medium)
+- -> src/lib/lazy-with-reload.ts::lazyWithReload (calls, medium)
+- -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/components/public/app-footer-slot.tsx (imports, medium)
+- -> src/components/public/AppFooterLinksSheet.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/social-icons.tsx (imports, medium)
+- -> src/lib/lazy-with-reload.ts (imports, medium)
+- -> src/lib/public/app-config.ts (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -90,11 +104,12 @@ Used by PageChrome (stacked home) and PublicLanding (inside the overlay home). A
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/AppFooter.links.test.tsx
 - src/components/public/__tests__/app-chrome-labels.test.tsx
 - src/components/public/notifications/__tests__/AppNotifications.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-PublicLanding.app-mode.test.tsx (overlay + footer cases).
+PublicLanding.app-mode.test.tsx (overlay + footer cases); AppFooter.links.test.tsx (fold rule, both looks, the sheet, WhatsApp group naming).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

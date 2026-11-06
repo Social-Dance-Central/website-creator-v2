@@ -6,7 +6,7 @@
   "path": "src/lib/public/app-config.ts",
   "purpose": "Resolve a page's app_* settings into one normalized AppConfig with defaults (app-mode look/install, the Teams & scores and My schedule plugin gates via app-plugins.ts, plus the site-wide title glow), shared by public renderers and editor panels.",
   "confidence": "verified",
-  "reviewed_hash": "72cb50db411c",
+  "reviewed_hash": "a83322769bb9",
   "symbols": {
     "pick": {
       "purpose": "Return value when it is one of the allowed enum strings, else the fallback.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="72cb50db411c" review_status="verified">
+<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="a83322769bb9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -72,6 +72,7 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 - <- src/components/editor/panels/settings/app-settings-groups.tsx::buildAppSettingsGroups (calls, medium)
 - <- src/components/public/AppConfigContext.tsx::useAppConfig (calls, medium)
 - <- src/components/public/AppConfigContext.tsx::useBuiltAppConfig (calls, medium)
+- <- src/components/public/AppFooter.tsx::AppFooter (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/components/editor/panels/pages/page-title-group.tsx (imports, medium)
@@ -80,6 +81,7 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 - <- src/components/editor/panels/settings/app-settings-groups.tsx (imports, medium)
 - <- src/components/editor/section-editors/PageMenuEditor.tsx (imports, medium)
 - <- src/components/public/AppConfigContext.tsx (imports, medium)
+- <- src/components/public/AppFooter.tsx (imports, medium)
 - <- src/components/public/AppMenu.tsx (imports, medium)
 - <- src/components/public/AppPluginChrome.tsx (imports, medium)
 - <- src/components/public/PageMenu.tsx (imports, medium)
@@ -103,6 +105,7 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 - `reminders` = remindersReady(plugins, app_timezone) (@shared/session-reminders) — the same function the export's reminder-plan.ts uses.
 - themeColor / splashColor are resolved safe CSS colours (never undefined): the editor's App install colour pickers use them as defaults.
 - `accounts` = the Accounts plugin's `ready` level (app mode + switch + valid published backend).
+- `footerLinks` (`app_footer_links`, default "icons") = the look of the compact footer's folded contact & social links button (AppFooter).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
