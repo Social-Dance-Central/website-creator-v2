@@ -6,7 +6,7 @@
   "path": "server/web/middleware/rate-limit.ts",
   "purpose": "Limit editor requests using authenticated identities and trusted proxy client IPs, with headroom for 1,000-image uploads and a resettable store per limiter.",
   "confidence": "verified",
-  "reviewed_hash": "07c47b4b2f58",
+  "reviewed_hash": "d198206927ed",
   "symbols": {
     "clientIpKey": {
       "purpose": "Derive a non-spoofable anonymous key from verified Cloudflare IP, Railway client IP, or the direct socket peer.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/rate-limit.ts" language="ts" blast_radius="high" current_hash="07c47b4b2f58" review_status="verified">
+<file_context path="server/web/middleware/rate-limit.ts" language="ts" blast_radius="high" current_hash="d198206927ed" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,6 +43,7 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] clientIp — Railway overwrites X-Real-IP at its edge, but its X-Forwarded-For chain may contain a variable number of CDN/internal hops. [docstring]
 - [fn] clientIpKey — Derive a non-spoofable anonymous key from verified Cloudflare IP, Railway client IP, or the direct socket peer. [verified]
 - [fn] limiterStore — Construct a MemoryStore and register it so resetRateLimiters() can clear every limiter's hit counts. [verified]
 - [fn] resetRateLimiters (exported) — Test-only: clear every limiter's in-memory hit counts so module-scoped stores cannot leak a quota between tests. [verified]
@@ -51,7 +52,9 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/limiter-key.ts::limiterKey (calls, medium)
 - -> server/web/middleware/cloudflare-origin.ts::trustedCloudflareClientIp (calls, medium)
+- -> server/shared/limiter-key.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/middleware/cloudflare-origin.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -95,9 +98,10 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 - `uploadLimiter.max` is sized for a 1,000-image selection plus variant batches and retries; lowering it breaks bulk gallery uploads.
 - `deleteMediaLimiter` (30 req/hour, `req.user.id` or client key) guards admin bulk media deletion (irreversible); `requireAuth` must run before it like the other user-keyed limiters.
 - Every limiter uses `standardHeaders: true, legacyHeaders: false` — clients receive `RateLimit-*` headers (RFC 6585 draft) not deprecated `X-RateLimit-*`.
-- `clientIpKey` trusts `X-Real-IP` only when `env.RAILWAY_ENVIRONMENT_ID` (server/web/config/env.ts) is present and the header contains a valid IP; otherwise it keys on `req.socket.remoteAddress`. Do not replace this with a numeric Express `trust proxy` setting because Railway's CDN/internal hop count can vary.
+- `clientIpKey` = `limiterKey(clientIp(req))` (server/shared/limiter-key.ts): IPv6 is keyed by its /64 and IPv4-mapped as IPv4, because express-rate-limit 7 keys the returned string verbatim and one /64 could otherwise rotate addresses for a fresh budget (SEC-PUB-4). The collab flush/session limiter and the exported server.js use the same rule.
+- `clientIp` trusts `X-Real-IP` only when `env.RAILWAY_ENVIRONMENT_ID` (server/web/config/env.ts) is present and the header contains a valid IP; otherwise it keys on `req.socket.remoteAddress`. Do not replace this with a numeric Express `trust proxy` setting because Railway's CDN/internal hop count can vary.
 - `RAILWAY_ENVIRONMENT_ID` is read through `env` (not `process.env` directly) — tests must mutate the mocked `env` object (see rate-limit.test.ts's `envMock`), not `process.env`, or the stub has no effect.
-- `clientIpKey` prefers `CF-Connecting-IP` only when `trustedCloudflareClientIp` has verified the shared origin secret; this is required because Railway otherwise sees a Cloudflare edge as its client.
+- `clientIp` prefers `CF-Connecting-IP` only when `trustedCloudflareClientIp` has verified the shared origin secret; this is required because Railway otherwise sees a Cloudflare edge as its client.
 - `exportLimiter`, `uploadLimiter`, `deleteMediaLimiter` and `repoProbeLimiter` prefer `req.user.id` — `requireAuth` must run before these limiters in the middleware chain so authenticated quotas remain per-account.
 - `globalLimiter`, `readinessLimiter` and `formLimiter` always use `clientIpKey`; public liveness/readiness polling and public form submission have no authenticated identity.
 - Error response shapes are plain objects `{ error: "..." }` — do not change the key name; clients parse this shape.

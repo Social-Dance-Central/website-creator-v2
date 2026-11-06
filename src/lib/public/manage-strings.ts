@@ -29,6 +29,11 @@ const MANAGE_STRINGS = {
   // Sign-in
   signInTitle: { en: "Organizer sign-in", es: "Acceso de organizadores", ca: "Accés d'organitzadors" },
   signInIntro: { en: "We will email you a one-time code.", es: "Te enviaremos un código de un solo uso por correo.", ca: "Et enviarem un codi d'un sol ús per correu." },
+  signInMemoryNote: {
+    en: "For security, you stay signed in only while this page is open: after a reload or when you come back, sign in again with a new code.",
+    es: "Por seguridad, la sesión solo dura mientras esta página está abierta: si la recargas o vuelves más tarde, inicia sesión de nuevo con otro código.",
+    ca: "Per seguretat, la sessió només dura mentre aquesta pàgina és oberta: si la recarregues o hi tornes més tard, torna a iniciar la sessió amb un codi nou.",
+  },
   email: { en: "Email", es: "Correo electrónico", ca: "Correu electrònic" },
   codeSentTo: { en: "Enter the code we sent to {email}.", es: "Introduce el código que enviamos a {email}.", ca: "Introdueix el codi que hem enviat a {email}." },
   linkInsteadOfCode: {

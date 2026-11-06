@@ -6,7 +6,7 @@
   "path": "server/collab/collab-server.ts",
   "purpose": "Construct the Hocuspocus server with version fencing, fail-closed auth (authenticated-only per-user/page connect throttling — no pre-auth IP-keyed connect limiter, reverted H2), bounded HTTP/socket traffic, durability recovery, readiness, and publish flush.",
   "confidence": "verified",
-  "reviewed_hash": "d04319e89e01",
+  "reviewed_hash": "2a42344daa60",
   "symbols": {
     "authenticatedPresence": {
       "purpose": "Derive a trusted awareness identity from a server-validated Supabase user, including a safe display name and deterministic palette color.",
@@ -103,7 +103,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="d04319e89e01" review_status="verified">
+<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="2a42344daa60" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -165,12 +165,14 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - -> server/collab/telemetry.ts::captureCollabOnce (calls, medium)
 - -> server/shared/deadline.ts::abortable (calls, medium)
 - -> server/shared/deadline.ts::withDeadline (calls, medium)
+- -> server/shared/limiter-key.ts::limiterKey (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/collab/admin-only-fields.ts (imports, medium)
 - -> server/collab/document-persistence.ts (imports, medium)
 - -> server/collab/projection.ts (imports, medium)
 - -> server/collab/telemetry.ts (imports, medium)
 - -> server/shared/deadline.ts (imports, medium)
+- -> server/shared/limiter-key.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

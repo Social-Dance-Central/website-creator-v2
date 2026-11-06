@@ -269,7 +269,9 @@ export const EXPRESS_SERVER_TEMPLATE = assembleServerTemplate();
  * hole (an attacker could otherwise send mail from the customer's verified domain to any
  * address). An empty list means the site has no form recipient configured (no mail sent).
  * `liveScoresUrl` is the public media URL of the app's live scoreboard JSON, which
- * server.js proxies as `/api/live-scores`; "" (websites, Teams & scores off) disables it.
+ * server.js proxies as `/api/live-scores`; "" when Teams & scores is off (websites), when
+ * R2 is not configured, or when the build has a valid app backend (then
+ * `appBackend.liveScores` makes server.js read the festival project instead).
  * `appBackend` is the festival app backend's PUBLIC config (project URL, anon key, VAPID
  * public key, expected schema version + tables) for `/api/v1/app-backend/health`; `{}`
  * (websites, no valid backend) reports "not configured". Never pass a secret here.
@@ -1148,7 +1150,11 @@ export interface AppBuildInfo {
   buildId: string;
   /** Epoch ms of the export; live scores older than this lose to the baked points. */
   builtAt: number;
-  /** server.js proxies /api/live-scores (Teams & scores on, R2 configured). */
+  /**
+   * server.js answers /api/live-scores: Teams & scores ready AND either a valid festival
+   * app backend (it reads the project's live_scores tables) or R2 (it proxies the
+   * media-CDN copy).
+   */
   liveScores: boolean;
 }
 

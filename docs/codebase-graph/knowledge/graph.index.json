@@ -35,15 +35,15 @@
         "src/contexts/",
         "src/hooks/"
       ],
-      "node_count": 166,
-      "edge_count": 371
+      "node_count": 169,
+      "edge_count": 375
     },
     {
       "file": "graph.part-05.json",
       "scopes": [
         "src/"
       ],
-      "node_count": 1026,
+      "node_count": 1027,
       "edge_count": 1085
     },
     {
@@ -51,8 +51,8 @@
       "scopes": [
         "server/"
       ],
-      "node_count": 612,
-      "edge_count": 765
+      "node_count": 616,
+      "edge_count": 771
     },
     {
       "file": "graph.part-07.json",
@@ -64,22 +64,22 @@
     }
   ],
   "stats": {
-    "files": 1183,
+    "files": 1186,
     "nodes_by_type": {
       "api_endpoint": 19,
       "class": 14,
-      "file": 1183,
-      "function": 1948
+      "file": 1186,
+      "function": 1953
     },
     "edges_by_relationship": {
-      "calls": 3347,
-      "imports": 3824,
+      "calls": 3351,
+      "imports": 3830,
       "instantiates": 3,
       "shares_data_with": 166
     },
     "review_status": {
-      "untracked": 514,
-      "verified": 669
+      "untracked": 516,
+      "verified": 670
     },
     "semantic_debt": {
       "empty_purposes": 0,

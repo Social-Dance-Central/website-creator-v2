@@ -44,6 +44,7 @@ import { AUTHORITY_REPAIR_ORIGIN, guardAdminOnlyFields } from "./admin-only-fiel
 import { projectYDocToNormalized, type ProjectionResult } from "./projection.js";
 import { captureCollabOnce } from "./telemetry.js";
 import { abortable, withDeadline, type AbortableQuery } from "../shared/deadline.js";
+import { limiterKey } from "../shared/limiter-key.js";
 import { getLogger } from "../shared/logger.js";
 
 /** Context attached to an authenticated connection (returned by onAuthenticate). */
@@ -646,9 +647,11 @@ export function makeOnAuthenticate(deps: {
  * marker confirms that runtime; local/direct deployments use the socket peer and
  * cannot spoof their way into a fresh quota. Falls back to a single shared
  * "unknown" bucket when no IP can be derived, so even undeliverable-IP traffic
- * stays collectively bounded. Used by the HTTP flush/session paths
- * (`makeOnRequest`); the websocket connect path is throttled per authenticated
- * user, not per IP (see makeRateLimitedAuthorize).
+ * stays collectively bounded. The address is keyed through `limiterKey` (IPv6 by
+ * its /64, IPv4-mapped as IPv4), the same rule as every editor limiter, so one
+ * IPv6 network cannot rotate addresses for fresh quotas. Used by the HTTP
+ * flush/session paths (`makeOnRequest`); the websocket connect path is throttled
+ * per authenticated user, not per IP (see makeRateLimitedAuthorize).
  */
 export function deriveClientKey(
   request: Pick<IncomingMessage, "headers" | "socket"> | undefined,
@@ -656,8 +659,8 @@ export function deriveClientKey(
 ): string {
   const railwayIpHeader = request?.headers["x-real-ip"];
   const railwayIp = typeof railwayIpHeader === "string" ? railwayIpHeader.trim() : "";
-  if (trustRailwayProxy && isIP(railwayIp)) return railwayIp;
-  return request?.socket.remoteAddress ?? "unknown";
+  if (trustRailwayProxy && isIP(railwayIp)) return limiterKey(railwayIp);
+  return limiterKey(request?.socket.remoteAddress ?? "unknown");
 }
 
 /**

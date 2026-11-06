@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-organizer-session.ts",
   "purpose": "Organizer session of /manage: builds the organizer API client for the page (or takes an injected one), mirrors its session into state and exposes sign-out.",
   "confidence": "heuristic",
-  "reviewed_hash": "1e68915b5171",
+  "reviewed_hash": "0819c92fdfdb",
   "symbols": {
     "OrganizerSessionState": {
       "purpose": "Shape returned by the hook.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-organizer-session.ts" language="ts" blast_radius="medium" current_hash="1e68915b5171" review_status="verified">
+<file_context path="src/hooks/public/use-organizer-session.ts" language="ts" blast_radius="medium" current_hash="0819c92fdfdb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,7 +40,9 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/public/app-backend-public.ts::appBackendFromPage (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
+- -> src/lib/public/organizer-api.ts::createMemoryOrganizerSessionStore (calls, medium)
 - -> src/lib/public/organizer-api.ts::createOrganizerApi (calls, medium)
+- -> src/lib/public/organizer-api.ts::forgetOrganizerSessions (calls, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -62,6 +64,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The client it builds keeps the session in memory only (createMemoryOrganizerSessionStore): a reload signs the organizer out, and SignIn shows `signInMemoryNote` (SEC-PUB-2). On mount it deletes legacy `sdc-organizer-session:*` localStorage keys, but only when it builds its own client (an injected client = the editor-origin /dev/manage harness, whose persisted sessions must stay).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -72,7 +75,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/hooks/public/__tests__/use-organizer-session.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

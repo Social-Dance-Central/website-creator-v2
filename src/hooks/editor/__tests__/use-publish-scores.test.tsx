@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 
 const { toast, getAuthHeader } = vi.hoisted(() => ({
-  toast: { success: vi.fn(), error: vi.fn() },
+  toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
   getAuthHeader: vi.fn(),
 }));
 vi.mock("sonner", () => ({ toast }));
@@ -55,7 +55,14 @@ describe("usePublishScores", () => {
     expect(JSON.parse(init.body as string)).toEqual({ pageId: "page-1", points: { a: 3 } });
     expect(init.signal).toBeInstanceOf(AbortSignal);
     expect(result.current.state.status).toBe("sent");
-    expect(toast.success).toHaveBeenCalledWith("Scores published to the app");
+    expect(toast.success).toHaveBeenCalledWith("Scores published to the app through the media CDN");
+  });
+
+  it("without a backend, a server without media storage (503) is an error: there is nowhere else to publish", async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 503, json: () => Promise.resolve({ error: "Media storage unavailable" }) });
+    const { result } = renderHook(() => usePublishScores(CDN_PAGE));
+    await act(async () => { await result.current.publish([]); });
+    expect(result.current.state).toEqual({ status: "failed", error: "Media storage unavailable" });
   });
 
   it("surfaces the server's error message", async () => {
@@ -119,17 +126,42 @@ describe("usePublishScores with a valid festival app backend", () => {
     } as unknown as OrganizerApi & { publishLiveScores: ReturnType<typeof vi.fn> };
   }
 
-  it("writes the points into the festival project with the organizer session; the editor server is never called", async () => {
+  it("writes the points into the festival project with the organizer session AND the media-CDN copy, so an app built before the backend keeps updating (SEC-PUB-3)", async () => {
+    fetchMock.mockResolvedValue({ ok: true });
     const api = organizer(true);
     const { result } = renderHook(() => usePublishScores(BACKEND_PAGE, api));
     expect(result.current.destination).toBe("backend");
     expect(result.current.needsSignIn).toBe(false);
     await act(async () => { await result.current.publish([{ id: "a", points: 3 }, { id: "b" }]); });
     expect(api.publishLiveScores).toHaveBeenCalledWith({ a: 3, b: 0 });
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(getAuthHeader).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/v1/live-scores");
+    // The editor's own session, never the organizer's festival token.
+    expect(init.headers).toEqual({ "Content-Type": "application/json", Authorization: "Bearer tok" });
+    expect(JSON.parse(init.body as string)).toEqual({ pageId: "page-1", points: { a: 3, b: 0 } });
     expect(result.current.state.status).toBe("sent");
-    expect(toast.success).toHaveBeenCalledWith("Scores published to the app");
+    expect(toast.success).toHaveBeenCalledWith("Scores published to the festival project and the media CDN");
+  });
+
+  it("an editor server without media storage (503) is not an error: the festival project alone was the destination", async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 503, json: () => Promise.resolve({ error: "Media storage unavailable" }) });
+    const api = organizer(true);
+    const { result } = renderHook(() => usePublishScores(BACKEND_PAGE, api));
+    await act(async () => { await result.current.publish([{ id: "a", points: 3 }]); });
+    expect(result.current.state.status).toBe("sent");
+    expect(toast.success).toHaveBeenCalledWith("Scores published to the festival project");
+    expect(toast.warning).not.toHaveBeenCalled();
+  });
+
+  it("a failed CDN copy still publishes to the project, with a warning about apps published before the backend", async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 502, json: () => Promise.resolve({ error: "Could not publish scores" }) });
+    const api = organizer(true);
+    const { result } = renderHook(() => usePublishScores(BACKEND_PAGE, api));
+    await act(async () => { await result.current.publish([{ id: "a", points: 3 }]); });
+    expect(result.current.state.status).toBe("sent");
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(toast.warning).toHaveBeenCalledWith("Scores published to the festival project, but the media CDN copy failed (Could not publish scores). An app published before the festival project was connected will not show them until it is republished.");
   });
 
   it("asks for the organizer sign-in first, and never falls back to the editor server", async () => {
@@ -143,6 +175,7 @@ describe("usePublishScores with a valid festival app backend", () => {
   });
 
   it("reports what the festival project refused (a non-organizer, RLS)", async () => {
+    fetchMock.mockResolvedValue({ ok: true });
     const api = organizer(true);
     api.publishLiveScores.mockRejectedValueOnce(new Error("This email is not an organizer of this app."));
     const { result } = renderHook(() => usePublishScores(BACKEND_PAGE, api));

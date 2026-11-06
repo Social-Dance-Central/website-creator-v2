@@ -19,6 +19,10 @@ export const FORM_BODY_LIMIT = "64kb";
 export const URL_LIST_BODY_LIMIT = "512kb";
 /** The SVG schema allows 2 MiB of markup; JSON escaping needs a little headroom. */
 export const SVG_BODY_LIMIT = "2.5mb";
+/** Teams & scores "Publish scores": up to 200 team ids (80 chars) with their points. */
+export const LIVE_SCORES_BODY_LIMIT = "128kb";
+/** Admin bulk media deletion: a page id and its list of media keys. */
+export const DELETE_KEYS_BODY_LIMIT = "256kb";
 
 /** Per-route JSON parser. Oversized bodies are rejected with 413 by body-parser. */
 export function jsonBody(limit: string = JSON_BODY_LIMIT): RequestHandler {

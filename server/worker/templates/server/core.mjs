@@ -62,8 +62,10 @@ const PORT = process.env.PORT || 3000;
 
 // ---WINDOW_LIMITER_START---
 // The client address behind every per-IP limit (forms, "Check setup", organizer push,
-// wristband profiles). Same rule as the editor server (server/web/middleware/rate-limit.ts,
-// clientIpKey): on Railway the edge OVERWRITES X-Real-IP with the address it received the
+// wristband profiles). The editor server reads X-Real-IP the same way
+// (server/web/middleware/rate-limit.ts clientIp, which first prefers Cloudflare's
+// CF-Connecting-IP behind its origin secret, a header this site never trusts): on
+// Railway the edge OVERWRITES X-Real-IP with the address it received the
 // connection from, whereas X-Forwarded-For is a chain whose length varies with the CDN and
 // internal hops in front, so "trust proxy 1" put a proxy address in req.ip as soon as one
 // extra hop appeared and every visitor then shared one bucket. Only the X-Real-IP header
@@ -82,7 +84,9 @@ export function clientIp(req) {
 
 // The bucket key of an address: IPv4 as is, IPv6 as its /64 (the smallest network a
 // subscriber or a VPS is handed, so one visitor cannot mint a fresh bucket per address),
-// IPv4-mapped IPv6 as the IPv4 address it carries.
+// IPv4-mapped IPv6 as the IPv4 address it carries. A copy of the editor's
+// server/shared/limiter-key.ts (this program cannot import it); limiter-key.test.ts
+// runs both over the same addresses, so change them together.
 /** @param {string} ip @returns {string} */
 function limiterKey(ip) {
   const address = String(ip || "unknown").split("%")[0].toLowerCase();

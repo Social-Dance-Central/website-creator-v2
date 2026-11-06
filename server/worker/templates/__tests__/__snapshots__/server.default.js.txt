@@ -14,8 +14,10 @@ const PORT = process.env.PORT || 3000;
 
 // ---WINDOW_LIMITER_START---
 // The client address behind every per-IP limit (forms, "Check setup", organizer push,
-// wristband profiles). Same rule as the editor server (server/web/middleware/rate-limit.ts,
-// clientIpKey): on Railway the edge OVERWRITES X-Real-IP with the address it received the
+// wristband profiles). The editor server reads X-Real-IP the same way
+// (server/web/middleware/rate-limit.ts clientIp, which first prefers Cloudflare's
+// CF-Connecting-IP behind its origin secret, a header this site never trusts): on
+// Railway the edge OVERWRITES X-Real-IP with the address it received the
 // connection from, whereas X-Forwarded-For is a chain whose length varies with the CDN and
 // internal hops in front, so "trust proxy 1" put a proxy address in req.ip as soon as one
 // extra hop appeared and every visitor then shared one bucket. Only the X-Real-IP header
@@ -33,7 +35,9 @@ function clientIp(req) {
 
 // The bucket key of an address: IPv4 as is, IPv6 as its /64 (the smallest network a
 // subscriber or a VPS is handed, so one visitor cannot mint a fresh bucket per address),
-// IPv4-mapped IPv6 as the IPv4 address it carries.
+// IPv4-mapped IPv6 as the IPv4 address it carries. A copy of the editor's
+// server/shared/limiter-key.ts (this program cannot import it); limiter-key.test.ts
+// runs both over the same addresses, so change them together.
 function limiterKey(ip) {
   const address = String(ip || "unknown").split("%")[0].toLowerCase();
   const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(address);
@@ -314,6 +318,9 @@ const LIVE_SCORES_URL = "";
 const LIVE_SCORES_BUCKET_MS = 10000;
 const LIVE_SCORES_FETCH_TIMEOUT_MS = 4000;
 const LIVE_SCORES_MAX_TEAMS = 1000;
+// The CDN copy is written by the editor's "Publish scores" (its route accepts 128 kB of
+// JSON); a bigger body is not ours, so it is never buffered past this and never served.
+const LIVE_SCORES_CDN_MAX_BYTES = 256 * 1024;
 let liveScores = { at: 0, body: "", pending: null };
 /** Where this app's scores live: the festival project, the media CDN, or nowhere. */
 function liveScoresSource() {
@@ -349,13 +356,40 @@ function readBackendScores() {
     return JSON.stringify({ v: 1, updatedAt: new Date(at).toISOString(), points: points });
   });
 }
+/**
+ * The CDN body read as a stream and dropped (null) once it passes
+ * LIVE_SCORES_CDN_MAX_BYTES, so a wrong or hostile object never fills memory.
+ */
+async function readCdnScores(r) {
+  if (!r.body) return "";
+  const reader = r.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const step = await reader.read();
+    if (step.done) break;
+    size += step.value.byteLength;
+    if (size > LIVE_SCORES_CDN_MAX_BYTES) {
+      reader.cancel().catch(function () {});
+      return null;
+    }
+    chunks.push(step.value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+/** The scoreboard JSON from the media CDN (no redirects followed), or the last good copy. */
+function readCdnScoresCopy(now) {
+  return fetch(LIVE_SCORES_URL + "?b=" + Math.floor(now / LIVE_SCORES_BUCKET_MS), { signal: AbortSignal.timeout(LIVE_SCORES_FETCH_TIMEOUT_MS), redirect: "error" })
+    .then(function (r) {
+      if (r.status === 404) return "";
+      if (!r.ok) return liveScores.body;
+      return readCdnScores(r).then(function (body) { return body === null ? liveScores.body : body; });
+    });
+}
 function refreshLiveScores() {
   if (!liveScores.pending) {
     const now = Date.now();
-    const next = liveScoresSource() === "backend"
-      ? readBackendScores()
-      : fetch(LIVE_SCORES_URL + "?b=" + Math.floor(now / LIVE_SCORES_BUCKET_MS), { signal: AbortSignal.timeout(LIVE_SCORES_FETCH_TIMEOUT_MS) })
-        .then(function (r) { return r.status === 404 ? "" : r.ok ? r.text() : liveScores.body; });
+    const next = liveScoresSource() === "backend" ? readBackendScores() : readCdnScoresCopy(now);
     liveScores.pending = next
       .catch(function () { return liveScores.body; })
       .then(function (body) { liveScores = { at: Date.now(), body: body, pending: null }; });
@@ -584,7 +618,9 @@ app.get("/api/v1/app-backend/health", async function (req, res) {
 // scaffold tests run the exact shipped code with a mocked fetch and web-push.
 const PUSH_TTL_SECONDS = 6 * 60 * 60;
 const PUSH_CONCURRENCY = 16;
-const PUSH_PAGE_SIZE = 1000;
+// Subscriptions are read 250 rows a page: a row can serialise to about 1.5 kB (a 1024-char
+// endpoint, keys, the push key), so a full page stays far below pushCall's 1 MiB body cut.
+const PUSH_PAGE_SIZE = 250;
 const PUSH_BATCH = 10;
 // web-push's socket timeout per send; the send itself is also abandoned a little later
 // (a push service that trickles bytes keeps the socket "active").
@@ -729,7 +765,12 @@ async function verifyOrganizer(config, token, deps) {
   return r.json === true ? { ok: true } : { ok: false, status: 403 };
 }
 
-/** Every push subscription row (paged, PostgREST caps a page at 1000). */
+/**
+ * Every push subscription row, PUSH_PAGE_SIZE rows a page. A page that is not a JSON
+ * array (a body cut at 1 MiB no longer parses) is an ERROR, never "the last page": read
+ * as an empty page it would mean "nobody to send to", and the announcement would be
+ * marked sent with no phone reached.
+ */
 async function loadSubscriptions(config, serviceKey, deps) {
   const rows = [];
   for (let from = 0; ; from += PUSH_PAGE_SIZE) {
@@ -737,7 +778,8 @@ async function loadSubscriptions(config, serviceKey, deps) {
       headers: pushHeaders(serviceKey, { Range: from + "-" + (from + PUSH_PAGE_SIZE - 1), "Range-Unit": "items" }),
     });
     if (r.status !== 200 && r.status !== 206) throw new Error("subscriptions_" + (r.status === 0 ? r.error : "http_" + r.status));
-    const page = Array.isArray(r.json) ? r.json : [];
+    if (!Array.isArray(r.json)) throw new Error("subscriptions_bad_page");
+    const page = r.json;
     rows.push(...page);
     if (page.length < PUSH_PAGE_SIZE) return rows;
   }
@@ -892,14 +934,18 @@ async function dispatchDueAnnouncements(config, env, deps) {
   if (due.status !== 200 || !Array.isArray(due.json)) return { ok: false, error: pushErrorCode("announcements", due), results: [] };
   const results = [];
   const errors = [];
+  let subscriptions = null;
   for (const announcement of due.json) {
-    let subscriptions;
-    try {
-      subscriptions = await loadSubscriptions(config, serviceKey, deps);
-    } catch (error) {
-      // Not claimed: the next pass tries again (the next announcement would fail the same way).
-      errors.push(error && typeof error.message === "string" && /^subscriptions_[a-z0-9_]+$/.test(error.message) ? error.message : "subscriptions_failed");
-      break;
+    // Loaded once per pass, before the first claim; read again only after a fan-out
+    // removed rows (dead endpoints), so the next announcement never targets them.
+    if (subscriptions === null) {
+      try {
+        subscriptions = await loadSubscriptions(config, serviceKey, deps);
+      } catch (error) {
+        // Not claimed: the next pass tries again (the next announcement would fail the same way).
+        errors.push(error && typeof error.message === "string" && /^subscriptions_[a-z0-9_]+$/.test(error.message) ? error.message : "subscriptions_failed");
+        break;
+      }
     }
     const claim = await pushCall(deps, config.url + "/rest/v1/announcements?id=eq." + encodeURIComponent(announcement.id) + "&sent_at=is.null", {
       method: "PATCH",
@@ -916,6 +962,7 @@ async function dispatchDueAnnouncements(config, env, deps) {
       errors.push("send_failed");
       summary = { total: 0, sent: 0, failed: 0, removed: 0 };
     }
+    if (summary.removed > 0) subscriptions = null;
     const authCode = pushAuthErrorCode(summary);
     if (summary.stopped && summary.sent === 0) {
       // Our credentials were refused and no one got it: give the claim back for a pass that works.

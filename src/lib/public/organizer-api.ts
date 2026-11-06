@@ -7,8 +7,13 @@
  * project's Auth and REST APIs with the PUBLIC anon key the page was published
  * with; row-level security in the project (`is_app_organizer()`) is the gate, so
  * nothing here is privileged. No Supabase SDK: the app bundle stays small and the
- * calls are explicit. The session lives in localStorage so staff stay signed in
- * on their phone through the festival. Export-safe: no editor imports.
+ * calls are explicit. Where the session lives is injected (`sessionStore`): the
+ * editor keeps it in localStorage (`persistentOrganizerSessionStore`, the default;
+ * author scripts never run on the editor origin, and logout clears it), while the
+ * published app's `/manage` keeps it in memory only
+ * (`createMemoryOrganizerSessionStore`): any editor's Script or Shortcode block runs
+ * on the app origin, so page-readable storage there would hand it the organizer's
+ * refresh token (SEC-PUB-2). Export-safe: no editor imports.
  */
 
 import {
@@ -70,6 +75,34 @@ export function loadOrganizerSession(key: string = ORGANIZER_SESSION_KEY): Organ
 /** Storage errors are swallowed (private mode): the session then lasts the page. */
 export function saveOrganizerSession(session: OrganizerSession | null, key: string = ORGANIZER_SESSION_KEY): void {
   saveStoredSession(key, session);
+}
+
+/** Where an organizer client keeps its session, per festival project key (`organizerSessionKey`). */
+export interface OrganizerSessionStore {
+  load: (key: string) => OrganizerSession | null;
+  save: (key: string, session: OrganizerSession | null) => void;
+}
+
+/** localStorage, so staff stay signed in across reloads. The EDITOR's store (its origin runs no author scripts). */
+export const persistentOrganizerSessionStore: OrganizerSessionStore = {
+  load: (key) => loadOrganizerSession(key),
+  save: (key, session) => { saveOrganizerSession(session, key); },
+};
+
+/**
+ * Memory only: the tokens live as long as the page, so a reload signs the organizer out (they sign
+ * in again with a code). The published app's `/manage` uses it: script that other editors add to
+ * the site runs on the same origin and could read anything in localStorage / sessionStorage.
+ */
+export function createMemoryOrganizerSessionStore(): OrganizerSessionStore {
+  const sessions = new Map<string, OrganizerSession>();
+  return {
+    load: (key) => sessions.get(key) ?? null,
+    save: (key, session) => {
+      if (session) sessions.set(key, session);
+      else sessions.delete(key);
+    },
+  };
 }
 
 export type OrganizerErrorKind = "network" | "auth" | "forbidden" | "conflict" | "invalid" | "server";
@@ -193,6 +226,8 @@ const PAGE_SIZE = 1000;
 interface Deps extends BackendDeps {
   /** Test seam for code generation. */
   newCode?: () => string;
+  /** Where the session lives (default: `persistentOrganizerSessionStore`, the editor's). */
+  sessionStore?: OrganizerSessionStore;
 }
 
 type Json = Record<string, unknown>;
@@ -219,12 +254,13 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
   const newCode = deps.newCode ?? (() => generateWristbandId());
   const now = deps.now ?? (() => Date.now());
   const sessionKey = organizerSessionKey(backend.url);
-  let session: OrganizerSession | null = loadOrganizerSession(sessionKey);
+  const sessionStore = deps.sessionStore ?? persistentOrganizerSessionStore;
+  let session: OrganizerSession | null = sessionStore.load(sessionKey);
   const listeners = new Set<(session: OrganizerSession | null) => void>();
 
   const setSession = (next: OrganizerSession | null) => {
     session = next;
-    saveOrganizerSession(next, sessionKey);
+    sessionStore.save(sessionKey, next);
     for (const listener of listeners) listener(next);
   };
 
