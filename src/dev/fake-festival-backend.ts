@@ -26,10 +26,10 @@ export const FAKE_PUSH_PUBLIC_KEY = "B" + "A".repeat(86);
 export function installFakeFestivalBackend(): () => void {
   const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
   const announcements: Array<Record<string, unknown>> = [
-    { id: "n4", kind: "urgent", title: "Room 3 is closed this afternoon", body: "Water leak. Workshops from Room 3 move to Room 1; the schedule is updated.", url: null, publish_at: ago(4 * 60_000), created_at: ago(4 * 60_000), sent_at: ago(4 * 60_000), announcement_deliveries: [{ sent: 118, failed: 0, finished_at: ago(3 * 60_000) }] },
-    { id: "n3", kind: "schedule", title: "Musicality lab starts at 20:00", body: "Daniel & Desirée start 10 minutes later.", url: "/workshops", publish_at: ago(35 * 60_000), created_at: ago(35 * 60_000), sent_at: ago(35 * 60_000), announcement_deliveries: [{ sent: 117, failed: 1, finished_at: ago(34 * 60_000) }] },
-    { id: "n1", kind: "info", title: "Doors open at 18:00", body: "Registration is on the first floor.", url: null, publish_at: ago(3600_000), created_at: ago(3600_000), sent_at: ago(3500_000), announcement_deliveries: [{ sent: 118, failed: 2, finished_at: ago(3490_000) }] },
-    { id: "n2", kind: "info", title: "Secret afterparty", body: "Room 2, after the show.", url: "/schedule", publish_at: new Date(Date.now() + 86400_000).toISOString(), created_at: new Date().toISOString(), sent_at: null, announcement_deliveries: [] },
+    { id: "n4", kind: "urgent", title: "Room 3 is closed this afternoon", body: "Water leak. Workshops from Room 3 move to Room 1; the schedule is updated.", url: null, publish_at: ago(4 * 60_000), created_at: ago(4 * 60_000), sent_at: ago(4 * 60_000), announcement_deliveries: { sent: 118, failed: 0, finished_at: ago(3 * 60_000) } },
+    { id: "n3", kind: "schedule", title: "Musicality lab starts at 20:00", body: "Daniel & Desirée start 10 minutes later.", url: "/workshops", publish_at: ago(35 * 60_000), created_at: ago(35 * 60_000), sent_at: ago(35 * 60_000), announcement_deliveries: { sent: 117, failed: 1, finished_at: ago(34 * 60_000) } },
+    { id: "n1", kind: "info", title: "Doors open at 18:00", body: "Registration is on the first floor.", url: null, publish_at: ago(3600_000), created_at: ago(3600_000), sent_at: ago(3500_000), announcement_deliveries: { sent: 118, failed: 2, finished_at: ago(3490_000) } },
+    { id: "n2", kind: "info", title: "Secret afterparty", body: "Room 2, after the show.", url: "/schedule", publish_at: new Date(Date.now() + 86400_000).toISOString(), created_at: new Date().toISOString(), sent_at: null, announcement_deliveries: null },
   ];
   let subscribers = 120;
   const liveScores = new Map<string, number>();
@@ -73,7 +73,7 @@ export function installFakeFestivalBackend(): () => void {
     if (url.includes("/rest/v1/announcements")) {
       const idMatch = /id=eq\.([^&]+)/.exec(url);
       if (method === "POST") {
-        const row = { id: `n${String(announcements.length + 1)}`, kind: body.kind ?? "info", title: body.title, body: body.body ?? null, url: body.url ?? null, publish_at: body.publish_at ?? new Date().toISOString(), created_at: new Date().toISOString(), sent_at: null, announcement_deliveries: [] };
+        const row = { id: `n${String(announcements.length + 1)}`, kind: body.kind ?? "info", title: body.title, body: body.body ?? null, url: body.url ?? null, publish_at: body.publish_at ?? new Date().toISOString(), created_at: new Date().toISOString(), sent_at: null, announcement_deliveries: null };
         announcements.unshift(row);
         return json([row]);
       }
@@ -89,7 +89,7 @@ export function installFakeFestivalBackend(): () => void {
     }
     if (url.endsWith("/api/v1/announcements/dispatch")) {
       const due = announcements.filter((a) => !a.sent_at && new Date(String(a.publish_at)).getTime() <= Date.now());
-      const results = due.map((a) => { a.sent_at = new Date().toISOString(); a.announcement_deliveries = [{ sent: subscribers - stale, failed: stale, finished_at: a.sent_at }]; return { id: a.id, sent: subscribers - stale, failed: stale }; });
+      const results = due.map((a) => { a.sent_at = new Date().toISOString(); a.announcement_deliveries = { sent: subscribers - stale, failed: stale, finished_at: a.sent_at }; return { id: a.id, sent: subscribers - stale, failed: stale }; });
       return json({ ok: true, results });
     }
     if (url.endsWith("/api/v1/push/prune")) {
