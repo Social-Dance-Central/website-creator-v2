@@ -379,10 +379,10 @@ describe("ScheduleSection", () => {
     expect(alert).not.toHaveTextContent("Canvas is not available");
   });
 
-  it("draws the schedule's export logo on the story image instead of the page logo", async () => {
+  it("draws the page logo on the story image (a stale schedule export_logo is ignored)", async () => {
     const user = userEvent.setup();
     localStorage.setItem(scheduleBookmarksKey("s1"), JSON.stringify(["sat-a"]));
-    const withLogo = toSchedule({ days: [{ id: "sat", label: "Saturday" }], sessions: [{ id: "sat-a", dayId: "sat", title: "Hear it", artists: "", start: "10:00", roomId: ALL_ROOMS }], export_logo: "https://cdn.test/plain.png" });
+    const withLogo = toSchedule({ days: [{ id: "sat", label: "Saturday" }], sessions: [{ id: "sat-a", dayId: "sat", title: "Hear it", artists: "", start: "10:00", roomId: ALL_ROOMS }], export_logo: "https://cdn.test/plain.png" } as Parameters<typeof toSchedule>[0]);
     URL.createObjectURL = vi.fn(() => "blob:story");
     URL.revokeObjectURL = vi.fn();
     render(
@@ -395,7 +395,7 @@ describe("ScheduleSection", () => {
     await user.type(within(dialog).getByRole("textbox", { name: "Your name" }), "Ana");
     await user.click(within(dialog).getByRole("button", { name: "Create image" }));
     await waitFor(() => { expect(renderStoryImage).toHaveBeenCalled(); });
-    expect(renderStoryImage).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.objectContaining({ logo: "https://cdn.test/plain.png" }));
+    expect(renderStoryImage).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.objectContaining({ logo: "https://cdn.test/page.png" }));
   });
 
   it("lets me pick my team for the image: its background, emblem and colour", async () => {

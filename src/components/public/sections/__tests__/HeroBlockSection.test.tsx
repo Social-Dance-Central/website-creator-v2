@@ -100,6 +100,24 @@ describe("HeroBlockSection — SEO heading level", () => {
     expect(queryByLabelText("Scroll to next section")).toBeNull();
   });
 
+  it("shows the main logo, never the home-page-only hero logo", async () => {
+    let result!: ReturnType<typeof render>;
+    await act(async () => {
+      result = render(
+        <SectionRenderer
+          section={heroSection({ title: "With logo", hero_layout: "centered", show_hero_logo: true })}
+          effectiveColors={EFFECTIVE_COLORS}
+          styleSettings={STYLE_SETTINGS}
+          page={{ ...PAGE, logo: "https://cdn.test/main-logo.png", hero_logo: "https://cdn.test/home-logo.png" } as Page}
+        />,
+      );
+    });
+    await waitFor(() => { expect(result.container.querySelector("h2")).not.toBeNull(); }, { timeout: 5000 });
+    const srcs = [...result.container.querySelectorAll("img")].map((i) => i.getAttribute("src") ?? "");
+    expect(srcs.some((s) => s.includes("main-logo"))).toBe(true);
+    expect(srcs.some((s) => s.includes("home-logo"))).toBe(false);
+  });
+
   it("does not leak the homepage title (independent content)", async () => {
     const { container } = await renderHero({ title: "Independent", hero_layout: "centered" });
     expect(container.textContent).not.toContain("Homepage Title");

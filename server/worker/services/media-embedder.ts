@@ -42,7 +42,7 @@ const MAX_DOWNLOAD_BYTES = 10 * 1024 * 1024;
 const DOWNLOAD_TIMEOUT_MS = 30_000;
 
 const PAGE_IMAGE_FIELDS = [
-  "logo", "favicon", "seo_image", "hero_image", "banner", "bottom_cta_bg_image",
+  "logo", "hero_logo", "favicon", "seo_image", "hero_image", "banner", "bottom_cta_bg_image",
 ] as const;
 
 const SECTION_CONTENT_IMAGE_FIELDS = [

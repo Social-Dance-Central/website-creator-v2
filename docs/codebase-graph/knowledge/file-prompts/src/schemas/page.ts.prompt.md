@@ -6,7 +6,7 @@
   "path": "src/schemas/page.ts",
   "purpose": "Validate editor pages including persisted revision, plus a lenient load-time variant that tolerates degraded sections and translations without blocking the page.",
   "confidence": "verified",
-  "reviewed_hash": "415c64fd4e97",
+  "reviewed_hash": "7d16e3324e27",
   "symbols": {
     "APP_IDENTITY_MAX": {
       "purpose": "Length bounds of the app identity fields (name, short name, icon URL, colours), shared with the editor inputs.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/page.ts" language="ts" blast_radius="high" current_hash="415c64fd4e97" review_status="verified">
+<file_context path="src/schemas/page.ts" language="ts" blast_radius="high" current_hash="7d16e3324e27" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -69,6 +69,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `hero_logo` (optional, 2026-11-06): the home page hero's own logo; unset/blank → `logo`. Only the page hero reads it (via `heroLogoOf`); every other surface uses `logo`.
 - Business JSON-LD geo/hours: `business_latitude` / `business_longitude` are `string | number` (editor stores raw text; schema-org.ts emits `geo` only when both parse to finite in-range numbers) and `business_opening_hours` is an array of `openingHoursRowSchema` rows (`{ id?, days: string[], opens, closes }`, passthrough). All three are registered in `SETTINGS_JSONB_FIELDS`; deliberately loose because exported sites render stored JSON raw and the builder validates/skips bad rows.
 Keep revision (`version`) optional for legacy input, but save operations (`savePage`) require a persisted baseline revision. `pageSchema` itself carries NO load-diagnostics fields (the old `loadWarning`/`recoveryData` fields were removed — D4): a degraded load is non-blocking, never refuses saving/publishing, and is surfaced only as transient UI state (`loadDiagnostics` in `editor-store.ts`), never persisted onto the Page.
 pageSchema is the single source of truth for the Page type in src/types/index.ts. Color fields (color_*) are generated programmatically from COLOR_TOKENS in server/shared/color-tokens.ts — never hardcode them; add new color tokens there and they flow here automatically. The colorFields cast preserves precise `color_*` key names on the inferred type rather than collapsing to an index signature. cookie_consent_enabled defaults to shown when absent (only explicit false hides the banner). hero_layout enum values must stay in sync with HeroSection layout renderers. `lenientPageSchema` is a load-time-recovery variant of pageSchema used ONLY by `fetchPage`'s lenient pass: `sections` accept `quarantinedSectionSchema.or(sectionSchema).or(unknownSectionSchema)` (quarantine listed FIRST so a `__quarantined`-flagged section keeps its flag+raw payload rather than being re-matched by a looser later member), and `translations` are loosened to `z.record(z.unknown())` (D3) so one malformed translation override can never null the whole page — it round-trips verbatim on the next save. Keep it in sync with pageSchema (extend, don't fork).

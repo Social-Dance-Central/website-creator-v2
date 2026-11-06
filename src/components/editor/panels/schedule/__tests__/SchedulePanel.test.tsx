@@ -3,7 +3,7 @@
  * and structural edits, against a real editor store.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "vitest-axe";
 import "vitest-axe/extend-expect";
@@ -24,9 +24,6 @@ vi.mock("@/components/editor/shared/ColorPickerPopover", () => ({
 vi.mock("@/hooks/editor/use-export", () => ({
   getAuthHeader: () => Promise.resolve("Bearer t"),
 }));
-// The poster renderer is canvas-heavy and loaded on click: mock it, assert on how the panel calls it.
-const renderDayPosters = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/editor/schedule-poster", () => ({ renderDayPosters }));
 
 beforeEach(() => {
   useUIStore.getState().setPreviewSlug(null);
@@ -319,170 +316,6 @@ describe("SchedulePanel", () => {
     await user.click(screen.getByRole("combobox", { name: /Team/ }));
     await user.click(await screen.findByRole("option", { name: "Piroufae" }));
     expect(scheduleContent(store).sessions.find((s) => s.id === "a")?.teamId).toBe(team?.id);
-  });
-
-  describe("Instagram export", () => {
-    const poster = (dayId: string, label: string) => ({
-      dayId, label, slug: label.toLowerCase(), blob: new Blob(["png"], { type: "image/png" }), width: 1080, height: 1920,
-    });
-
-    beforeEach(() => {
-      renderDayPosters.mockReset();
-      renderDayPosters.mockResolvedValue([poster("fri", "FRIDAY"), poster("sat", "SATURDAY")]);
-      URL.createObjectURL = vi.fn(() => "blob:poster");
-      URL.revokeObjectURL = vi.fn();
-      const root = document.createElement("div");
-      root.setAttribute("data-theme-root", "");
-      root.id = "preview-root";
-      document.body.appendChild(root);
-    });
-    afterEach(() => {
-      document.getElementById("preview-root")?.remove();
-    });
-
-    it("creates one image per selected day in the chosen format and offers downloads", async () => {
-      const user = userEvent.setup();
-      const store = makeStore(seeded(), { slug: "bcr" });
-      renderPanel(store);
-      await user.click(screen.getByRole("button", { name: /Instagram export/ }));
-      // The 4:5 post is the default format.
-      expect(screen.getByRole("radio", { name: "Post 1080×1350" })).toBeChecked();
-
-      await user.click(screen.getByRole("radio", { name: "Story 1080×1920" }));
-      await user.click(screen.getByRole("button", { name: "Saturday" })); // deselect Saturday
-      await user.click(screen.getByRole("button", { name: "Create images" }));
-
-      expect(renderDayPosters).toHaveBeenCalledTimes(1);
-      expect(renderDayPosters).toHaveBeenCalledWith(expect.objectContaining({
-        dayIds: ["fri"],
-        format: "story",
-        eyebrow: "Festival",
-        root: document.getElementById("preview-root"),
-        sources: { logo: undefined, background: undefined },
-      }));
-      expect(await screen.findByRole("button", { name: "Download FRIDAY" })).toBeInTheDocument();
-      expect(screen.getByRole("img", { name: "FRIDAY image" })).toHaveAttribute("src", "blob:poster");
-      // Two images came back: a bulk download is offered too.
-      expect(screen.getByRole("button", { name: "Download all" })).toBeInTheDocument();
-
-      // Changing a setting discards images made with the old one.
-      await user.click(screen.getByRole("radio", { name: "Post 1080×1350" }));
-      expect(screen.queryByRole("button", { name: "Download FRIDAY" })).not.toBeInTheDocument();
-    });
-
-    it("discards the images when the schedule, the language or the logo change (ARCH-SCHED-9)", async () => {
-      const user = userEvent.setup();
-      const store = makeStore(seeded());
-      renderPanel(store);
-      await user.click(screen.getByRole("button", { name: /Instagram export/ }));
-      const edit = (change: (page: Page) => Page) => {
-        act(() => { store.getState().setPage(change(store.getState().page!)); });
-      };
-      const create = async () => {
-        await user.click(screen.getByRole("button", { name: "Create images" }));
-        expect(await screen.findByRole("button", { name: "Download FRIDAY" })).toBeInTheDocument();
-      };
-      const gone = () => expect(screen.queryByRole("button", { name: "Download FRIDAY" })).not.toBeInTheDocument();
-
-      await create();
-      edit((page) => ({
-        ...page,
-        sections: page.sections?.map((s) => (s.id === "sched" ? { ...s, content: { ...s.content, all_rooms_label: "Main hall" } } : s)),
-      }));
-      gone();
-
-      await create();
-      edit((page) => ({ ...page, default_language: "es" }));
-      gone();
-
-      await create();
-      edit((page) => ({
-        ...page,
-        sections: page.sections?.map((s) => (s.id === "sched" ? { ...s, content: { ...s.content, export_logo: "https://cdn.test/logo.png" } } : s)),
-      }));
-      gone();
-    });
-
-    it("exports every day by default and uses the saved background", async () => {
-      const user = userEvent.setup();
-      const sections = seeded();
-      (sections[1] as Section).content = { ...(sections[1] as Section).content, export_background: "https://cdn.test/bg.jpg" };
-      const store = makeStore(sections);
-      renderPanel(store);
-      expect(screen.getByRole("button", { name: /Instagram export/ })).toHaveTextContent("Custom background");
-      await user.click(screen.getByRole("button", { name: /Instagram export/ }));
-      await user.click(screen.getByRole("button", { name: "Create images" }));
-      expect(renderDayPosters).toHaveBeenCalledWith(expect.objectContaining({
-        dayIds: ["fri", "sat"],
-        format: "post",
-        sources: { logo: undefined, background: "https://cdn.test/bg.jpg" },
-      }));
-    });
-
-    it("draws the export logo when one is uploaded, else the page logo", async () => {
-      const user = userEvent.setup();
-      const sections = seeded();
-      (sections[1] as Section).content = { ...(sections[1] as Section).content, export_logo: "https://cdn.test/logo-plain.png" };
-      renderPanel(makeStore(sections, { logo: "https://cdn.test/page-logo.png" }));
-      await user.click(screen.getByRole("button", { name: /Instagram export/ }));
-      expect(screen.getByText("Drawn at the bottom left of the images. Without one, your page logo is used.")).toBeInTheDocument();
-      await user.click(screen.getByRole("button", { name: "Create images" }));
-      expect(renderDayPosters).toHaveBeenCalledWith(expect.objectContaining({
-        sources: { logo: "https://cdn.test/logo-plain.png", background: undefined },
-      }));
-    });
-
-    it("uploads a layout JSON (validated, bad keys reported), passes it to the renderer, and can remove it", async () => {
-      const user = userEvent.setup();
-      const store = makeStore(seeded());
-      renderPanel(store);
-      await user.click(screen.getByRole("button", { name: /Instagram export/ }));
-      expect(screen.getByText("Stock layout")).toBeInTheDocument();
-      const file = new File([JSON.stringify({ grid: { mode: "rows" }, timeColumn: { separator: " - " }, header: { glow: "yes" } })], "layout.json", { type: "application/json" });
-      await user.upload(screen.getByLabelText("Layout JSON file"), file);
-      expect(await screen.findByText("Custom layout")).toBeInTheDocument();
-      expect(screen.getByRole("status")).toHaveTextContent("header.glow");
-      await user.click(screen.getByRole("button", { name: "Create images" }));
-      expect(renderDayPosters).toHaveBeenCalledWith(expect.objectContaining({
-        layout: expect.objectContaining({ grid: expect.objectContaining({ mode: "rows" }), timeColumn: expect.objectContaining({ separator: " - " }) }),
-      }));
-      // Saved on the section, normalised.
-      const section = store.getState().page?.sections?.find((x) => x.type === "schedule");
-      expect((section?.content as { export_layout?: { grid?: { mode?: string } } }).export_layout?.grid?.mode).toBe("rows");
-      await user.click(screen.getByRole("button", { name: "Remove the custom layout" }));
-      expect(screen.getByText("Stock layout")).toBeInTheDocument();
-    });
-
-    it("rejects a file that is not JSON", async () => {
-      const user = userEvent.setup();
-      renderPanel(makeStore(seeded()));
-      await user.click(screen.getByRole("button", { name: /Instagram export/ }));
-      await user.upload(screen.getByLabelText("Layout JSON file"), new File(["{nope"], "layout.json", { type: "application/json" }));
-      expect(await screen.findByRole("alert")).toHaveTextContent("not valid JSON");
-    });
-
-    it("asks to open the preview when none is mounted, and can't create without a day", async () => {
-      const user = userEvent.setup();
-      document.getElementById("preview-root")?.remove();
-      renderPanel(makeStore(seeded()));
-      await user.click(screen.getByRole("button", { name: /Instagram export/ }));
-      await user.click(screen.getByRole("button", { name: "Create images" }));
-      expect(await screen.findByRole("alert")).toHaveTextContent("Open the page preview first");
-      expect(renderDayPosters).not.toHaveBeenCalled();
-
-      await user.click(screen.getByRole("button", { name: "Friday" }));
-      await user.click(screen.getByRole("button", { name: "Saturday" }));
-      expect(screen.getByRole("button", { name: "Create images" })).toBeDisabled();
-    });
-
-    it("reports a failed render", async () => {
-      const user = userEvent.setup();
-      renderDayPosters.mockRejectedValue(new Error("canvas"));
-      renderPanel(makeStore(seeded()));
-      await user.click(screen.getByRole("button", { name: /Instagram export/ }));
-      await user.click(screen.getByRole("button", { name: "Create images" }));
-      expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't create the images");
-    });
   });
 
   it("has no axe violations", async () => {

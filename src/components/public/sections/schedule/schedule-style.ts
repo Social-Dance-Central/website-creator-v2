@@ -11,8 +11,7 @@ import { categoryColour, type ScheduleDayPlanOptions } from "@/lib/public/schedu
 export const HEADING_FONT = { fontFamily: "var(--font-heading)" } as const;
 export const READABLE_SHADOW = "0 1px 3px rgb(0 0 0 / 0.55)";
 /**
- * The grid's plan options: track headers read from any row of a track block, and
- * uncoloured sessions on the theme's primary (the poster differs on both — see
+ * The grid's plan options: uncoloured sessions on the theme's primary (see
  * `schedule-plan.ts`).
  */
 export const GRID_PLAN: Pick<ScheduleDayPlanOptions, "primaryColour"> = { primaryColour: "var(--primary)" };

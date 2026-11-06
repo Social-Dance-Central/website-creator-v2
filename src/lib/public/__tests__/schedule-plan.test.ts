@@ -4,7 +4,7 @@ import { categoryColour, planScheduleDay, showPlace, type ScheduleDayPlan, type 
 import { FESTIVAL_SCHEDULE_CONTENT } from "@/test/fixtures/festival-schedule";
 
 const APP: ScheduleDayPlanOptions = { primaryColour: "var(--primary)" };
-const POSTER: ScheduleDayPlanOptions = { primaryColour: "#0a84ff", categoryColour: () => undefined };
+const RESOLVED: ScheduleDayPlanOptions = { primaryColour: "#0a84ff", categoryColour: () => undefined };
 
 const festival = toSchedule(FESTIVAL_SCHEDULE_CONTENT);
 
@@ -22,7 +22,7 @@ function day(sessions: RawSession[], rooms = 2) {
 /** Rows as session ids in room order, grouped by block. */
 const shape = (plan: ScheduleDayPlan) => plan.blocks.map((b) => b.rows.map((r) => r.cells.map((c) => c.session.id)));
 
-describe("planScheduleDay: the grid shared by the app and the poster", () => {
+describe("planScheduleDay: the app grid", () => {
   it("chains Bachata Beyond's staggered rooms into one block: rises, offsets, start labels, own times", () => {
     const plan = planScheduleDay(festival, "fri", APP);
     expect(shape(plan)[0]).toEqual([["dance", "boost"], ["touch", "move"]]);
@@ -62,7 +62,7 @@ describe("planScheduleDay: the grid shared by the app and the poster", () => {
       { id: "a", start: "10:00", end: "11:00", roomId: "r1" },
       { id: "b", start: "10:00", end: "11:00", roomId: "r2" },
       { id: "lunch", start: "12:00", roomId: ALL_ROOMS },
-    ]), "d", POSTER);
+    ]), "d", RESOLVED);
     expect(multi.blocks.flatMap((b) => b.rows.flatMap((r) => r.cells.map((c) => [c.session.id, c.showPlace])))).toEqual([["a", true], ["b", true], ["lunch", false]]);
   });
 
@@ -123,8 +123,6 @@ describe("planScheduleDay: the grid shared by the app and the poster", () => {
 
   it("reads each column's track header from any row of the block, only where a track block starts", () => {
     expect(planScheduleDay(festival, "sun", APP).blocks[0]?.tracks).toEqual(["Advanced", "Sensual"]);
-    // The same plan for every renderer: the poster no longer reads the first row only.
-    expect(planScheduleDay(festival, "sun", POSTER).blocks[0]?.tracks).toEqual(["Advanced", "Sensual"]);
     // Only where a track block starts: the next track block right after it gets none.
     const fri = planScheduleDay(festival, "fri", APP);
     expect(fri.blocks[0]?.tracks).toEqual(["Musicality", "Partnerwork"]);
@@ -161,8 +159,8 @@ describe("planScheduleDay: the grid shared by the app and the poster", () => {
       { id: "c", start: "12:00" },
     ]), "d", APP);
     expect(plan.blocks.map((b) => b.rows[0]?.cells[0]?.colour)).toEqual(["#4B36A0", "var(--primary)", "var(--primary)"]);
-    const poster = planScheduleDay(day([{ id: "a", start: "10:00", categoryId: "ws" }]), "d", POSTER);
-    expect(poster.blocks[0]?.rows[0]?.cells[0]?.colour).toBe("#0a84ff");
+    const resolved = planScheduleDay(day([{ id: "a", start: "10:00", categoryId: "ws" }]), "d", RESOLVED);
+    expect(resolved.blocks[0]?.rows[0]?.cells[0]?.colour).toBe("#0a84ff");
     expect(categoryColour(undefined, APP)).toBe("var(--primary)");
   });
 
@@ -170,17 +168,6 @@ describe("planScheduleDay: the grid shared by the app and the poster", () => {
     const plan = planScheduleDay(festival, "fri", { ...APP, filters: { levelId: "open" } });
     expect(plan.sessions.map((s) => s.id)).toEqual(["boost", "touch"]);
     expect(plan.columnCount).toBe(2);
-  });
-
-  it("'rows' grid: one row per start on fixed room columns, never misaligned", () => {
-    const plan = planScheduleDay(festival, "fri", { ...POSTER, grid: "rows", minColumns: 3 });
-    expect(shape(plan).slice(0, 4)).toEqual([[["boost"]], [["dance"]], [["move"]], [["touch"]]]);
-    expect(plan.blocks[0]?.columns).toEqual([1, 2, 3]);
-    expect(plan.blocks[0]?.rows[0]?.cells[0]?.slot).toBe(1);
-    const show = plan.blocks.find((b) => b.rows[0]?.cells[0]?.session.roomId === ALL_ROOMS);
-    expect(show?.columns).toEqual([0]);
-    expect(plan.blocks.every((b) => b.single && b.rows.every((r) => !r.misaligned && r.riseMinutes === 0))).toBe(true);
-    expect(plan.blocks.flatMap((b) => b.rows[0]?.cells ?? []).every((c) => c.offsetMinutes === 0 && c.endGapMinutes === 0)).toBe(true);
   });
 
   it("plans an unknown day as empty", () => {

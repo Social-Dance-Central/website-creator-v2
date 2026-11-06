@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/HeroBlockSection.tsx",
   "purpose": "Render a mid-page hero band by building a synthetic Page from section content and delegating to HeroSection, preventing a second h1 and suppressing page-level media bleed.",
   "confidence": "verified",
-  "reviewed_hash": "ab84fc2908f6",
+  "reviewed_hash": "3b1988220396",
   "symbols": {
     "HeroBlockSection": {
       "purpose": "Public section renderer for the 'hero' section type; consumes title, tagline, location_text, start_date, end_date, hero_layout, hero_height, hero_title_color, hero_tagline_color, hero_info_color, show_hero_* flags, CTA fields; inherits colors/fonts/logo from page; renders HeroSection with titleAs (default h2), showScrollIndicator=false, showBackground=false.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/HeroBlockSection.tsx" language="tsx" blast_radius="medium" current_hash="ab84fc2908f6" review_status="verified">
+<file_context path="src/components/public/sections/HeroBlockSection.tsx" language="tsx" blast_radius="medium" current_hash="3b1988220396" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -60,6 +60,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The synthetic page clears `hero_logo`: an in-page hero band shows the main `logo`; the home-page-only logo stays on the page hero (2026-11-06).
 `content` is a `SectionContentBag<"hero">` read through `readStr`/`readBool` (src/lib/public/section-fields.ts), so every key below is checked against `heroContentSchema` at compile time and against the stored value's type at runtime. Consumes content fields: `title`, `tagline`, `location_text`, `start_date`, `end_date`, `hero_layout`, `hero_height` (default "large"), `hero_title_color`, `hero_tagline_color`, `hero_info_color`, `show_hero_logo`, `show_hero_title`, `show_hero_tagline`, `show_hero_location`, `show_hero_dates`, `show_hero_buttons`, `main_cta_label`, `main_cta_type`, `main_cta_target`, `secondary_cta_label`, `secondary_cta_type`, `secondary_cta_target`, `cta3_label`, `cta3_type`, `cta3_target`, `cta4_label`, `cta4_type`, `cta4_target` (the hero supports up to 4 CTA buttons). Hero background fields (`hero_background_type`, `hero_image`, `hero_video`, etc.) and `show_media_card` are explicitly cleared to undefined/false to prevent page-level hero media bleed. `hero_shadow_enabled` forced false — divider fades to page background token, not section background. Color tokens (heading/primary/etc.) come from real `page` via `useEffectiveColors`. New hero content fields MUST be added to both `heroContentSchema` AND the HeroBlockSection spread. This is the "hero" section type. Paired editor: `HeroSectionEditor` (per `SECTION_EDITORS` in src/components/editor/section-editors/SectionEditorRegistry.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

@@ -56,8 +56,6 @@ describe("toSchedule", () => {
     const schedule = toSchedule({ ...base, sessions: [session({ id: "a", start: "10:00", end: "11:00" })] });
     expect(schedule.allRoomsLabel).toBe("Main Room");
     expect(schedule.showLegend).toBe(true);
-    expect(schedule.exportLogo).toBeUndefined();
-    expect(toSchedule({ ...base, export_logo: " https://cdn.test/plain.png " }).exportLogo).toBe("https://cdn.test/plain.png");
     expect(schedule.enableBookmarks).toBe(true);
     expect(schedule.categories[1]).toEqual({ id: "ev", label: "Event", color: undefined, hideInLegend: true });
     expect(schedule.sessions[0]).toMatchObject({ id: "a", artists: "", start: "10:00", end: "11:00", roomId: "r1" });
@@ -626,14 +624,12 @@ describe("scheduleFromContent (the one schedule normalizer)", () => {
     teams: [{ id: "pir", name: "Piroufae" }],
     sessions: [{ id: "s", dayId: "sat", title: "Styling", start: "16:15", roomId: "r1", teamId: "pir" }],
     enable_bookmarks: true,
-    export_logo: "https://cdn.test/export-logo.png",
     competition_logo: "https://cdn.test/cup.png",
   };
 
   it("reads the whole content bag, so every field reaches the renderers", () => {
     const schedule = scheduleFromContent(content, ALL_ON);
     expect(schedule).toEqual({ ...toSchedule(content), timeZone: undefined });
-    expect(schedule.exportLogo).toBe("https://cdn.test/export-logo.png");
     expect(schedule.competitionLogo).toBe("https://cdn.test/cup.png");
   });
 

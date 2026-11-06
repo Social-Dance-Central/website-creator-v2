@@ -128,7 +128,7 @@ export default function ShareScheduleDialog({
       }, container.ownerDocument, {
         ...images,
         background: cdnImage(backdrop, { width: BACKDROP_WIDTH }) || undefined,
-        // A variant that is not there yet (job pending, backfill not run) falls back to the original, like the poster.
+        // A variant that is not there yet (job pending, backfill not run) falls back to the original.
         backgroundFallback: backdrop || undefined,
         emblem: team?.emblem,
       });
