@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/SessionListEditor.tsx",
   "purpose": "Sections-tab body for a Session list section: ordered entries (session box, team row, heading) picking sessions from the page's schedule.",
   "confidence": "heuristic",
-  "reviewed_hash": "4861128ce43d",
+  "reviewed_hash": "35a53cf92a09",
   "symbols": {
     "readEntries": {
       "purpose": "Read the stored entries list (object items only).",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/SessionListEditor.tsx" language="tsx" blast_radius="medium" current_hash="4861128ce43d" review_status="verified">
+<file_context path="src/components/editor/section-editors/SessionListEditor.tsx" language="tsx" blast_radius="medium" current_hash="35a53cf92a09" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,6 +52,7 @@
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/lib/public/schedule.ts::sessionDayLabel (calls, medium)
+- -> src/lib/public/schedule.ts::sessionsForDay (calls, medium)
 - -> src/lib/public/schedule.ts::sessionTime (calls, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
@@ -82,6 +83,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Needs the `schedule` editor prop (computed by content-group only for session_list); without a schedule it explains that a Schedule section is required.
 - Content key is `entries` (not `items`, which other section types use with a different shape).
+- The session picker lists day by day in the app's display order (`sessionsForDay`: by start time, 06:00 rollover), not the authored order (ARCH-SCHED-10).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

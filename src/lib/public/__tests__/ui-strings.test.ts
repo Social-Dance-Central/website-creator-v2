@@ -53,6 +53,8 @@ describe("ui-strings — tf() and the festival-app strings", () => {
     "APP_UI_STRINGS": APP_UI_STRINGS,
     "ACCOUNT_UI_STRINGS": ACCOUNT_UI_STRINGS,
     "BASE_UI_STRINGS (notify*)": Object.fromEntries(Object.entries(BASE_UI_STRINGS).filter(([key]) => key.startsWith("notify"))),
+    // The site chrome's accessible names (menu, language switcher, cookie banner, gallery).
+    "BASE_UI_STRINGS (chrome*)": Object.fromEntries(Object.entries(BASE_UI_STRINGS).filter(([key]) => key.startsWith("chrome"))),
   };
 
   it.each(Object.keys(APP_FAMILY))("%s covers en, es, ca, fr, de, it, pt and nl for every key, with the same placeholders in every language", (name) => {
@@ -71,6 +73,10 @@ describe("ui-strings — tf() and the festival-app strings", () => {
 
   it("the base notify* guard sees the inbox keys (it is not an empty filter)", () => {
     expect(Object.keys(APP_FAMILY["BASE_UI_STRINGS (notify*)"] ?? {}).length).toBeGreaterThan(15);
+  });
+
+  it("the chrome* guard sees the site-chrome labels (it is not an empty filter)", () => {
+    expect(Object.keys(APP_FAMILY["BASE_UI_STRINGS (chrome*)"] ?? {}).length).toBeGreaterThan(10);
   });
 
   it("never reads the object prototype through a hostile language code", () => {

@@ -62,7 +62,7 @@ describe("NotificationPrompt vs the install banner (APP-CONSIST-2)", () => {
 
   it("shows when the banner is on but the browser never fires beforeinstallprompt", () => {
     renderChrome(true);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /^Install/ })).not.toBeInTheDocument();
     expect(screen.getByText("Stay updated!")).toBeInTheDocument();
   });
 
@@ -71,10 +71,10 @@ describe("NotificationPrompt vs the install banner (APP-CONSIST-2)", () => {
     renderChrome(true);
     expect(screen.getByText("Stay updated!")).toBeInTheDocument();
     fireInstallEvent();
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: /^Install/ })).toBeInTheDocument();
     expect(screen.queryByText("Stay updated!")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Not now" }));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /^Install/ })).not.toBeInTheDocument();
     expect(screen.getByText("Stay updated!")).toBeInTheDocument();
   });
 

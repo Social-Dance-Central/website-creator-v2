@@ -93,10 +93,10 @@ describe("ScheduleHeaderButtons", () => {
     expect(screen.getByRole("button", { name: edit })).toBeInTheDocument();
   });
 
-  it("names the pressed states in Spanish", () => {
+  it("keeps one Spanish label in the pressed state (aria-pressed carries it)", () => {
     const { rerender } = render(inLang("es", <ScheduleHeaderButtons mode="mine" count={0} onToggleMine={() => undefined} onToggleEdit={() => undefined} />));
-    expect(screen.getByRole("button", { name: "Mostrar el horario completo" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Mostrar solo mi horario" })).toHaveAttribute("aria-pressed", "true");
     rerender(inLang("es", <ScheduleHeaderButtons mode="edit" count={0} onToggleMine={() => undefined} onToggleEdit={() => undefined} />));
-    expect(screen.getByRole("button", { name: "Salir de la edición de marcadores" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Editar marcadores" })).toHaveAttribute("aria-pressed", "true");
   });
 });

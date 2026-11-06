@@ -3304,6 +3304,7 @@
   {"source": "src/components/editor/section-editors/SessionListEditor.tsx::SessionListEditor", "target": "src/components/ui/select.tsx::SelectItem", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/section-editors/SessionListEditor.tsx::SessionListEditor", "target": "src/components/ui/select.tsx::SelectTrigger", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/section-editors/SessionListEditor.tsx::SessionListEditor", "target": "src/components/ui/select.tsx::SelectValue", "relationship": "calls", "criticality": "medium"},
+  {"source": "src/components/editor/section-editors/SessionListEditor.tsx::SessionListEditor", "target": "src/lib/public/schedule.ts::sessionsForDay", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/section-editors/SessionListEditor.tsx::sessionOptionLabel", "target": "src/lib/public/schedule.ts::sessionDayLabel", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/section-editors/SessionListEditor.tsx::sessionOptionLabel", "target": "src/lib/public/schedule.ts::sessionTime", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/section-editors/ShortcodeEditor.tsx", "target": "src/components/editor/shared/ChromeSegmented.tsx", "relationship": "imports", "criticality": "medium"},

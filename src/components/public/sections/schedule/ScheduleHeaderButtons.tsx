@@ -5,7 +5,9 @@
  * filters the schedule to my bookmarked sessions (with a count badge) and a
  * bookmark button that turns on edit mode (tapping a session card toggles its
  * bookmark). Two 40px round icon buttons, aria-pressed; the section owns the
- * (mutually exclusive) mode state and passes it in. Export-safe.
+ * (mutually exclusive) mode state and passes it in. Each keeps ONE label whatever
+ * its state, so a screen reader hears the state once (from aria-pressed), not a
+ * swapped label on top of it. Export-safe.
  */
 import { Bookmark, Eye } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -34,7 +36,7 @@ export function ScheduleHeaderButtons({ mode, count, onToggleMine, onToggleEdit 
         type="button"
         onClick={onToggleMine}
         aria-pressed={mine}
-        aria-label={`${t(mine ? "scheduleShowFull" : "scheduleShowMine", lang)}${count > 0 ? ` ${tf("scheduleBookmarkedCount", lang, { count })}` : ""}`}
+        aria-label={`${t("scheduleShowMine", lang)}${count > 0 ? ` ${tf("scheduleBookmarkedCount", lang, { count })}` : ""}`}
         data-schedule-header-filter
         className={BUTTON}
         style={mine ? ON : undefined}
@@ -54,7 +56,7 @@ export function ScheduleHeaderButtons({ mode, count, onToggleMine, onToggleEdit 
         type="button"
         onClick={onToggleEdit}
         aria-pressed={edit}
-        aria-label={t(edit ? "scheduleExitEdit" : "scheduleEditBookmarks", lang)}
+        aria-label={t("scheduleEditBookmarks", lang)}
         data-schedule-header-edit
         className={BUTTON}
         style={edit ? ON : undefined}

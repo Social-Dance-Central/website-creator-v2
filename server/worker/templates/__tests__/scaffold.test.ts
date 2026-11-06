@@ -1723,6 +1723,23 @@ describe("generateIndexHtml — app mode (installable app)", () => {
     expect(generateIndexHtml({ title: "T" })).not.toContain(capture);
   });
 
+  it("drops the captured install event once the app is installed (a used prompt is never re-offered)", () => {
+    const html = generateIndexHtml({ title: "T", app_mode: true });
+    const script = /<script>\s*(if \("serviceWorker"[\s\S]*?)<\/script>/.exec(html)?.[1] ?? "";
+    expect(script).toContain('window.addEventListener("appinstalled"');
+    const listeners: Record<string, (e: unknown) => void> = {};
+    const win: Record<string, unknown> = {
+      addEventListener: (type: string, fn: (e: unknown) => void) => { listeners[type] = fn; },
+    };
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- runs the generated inline head script
+    new Function("window", "navigator", "fetch", script)(win, {}, () => Promise.resolve());
+    const prompt = { preventDefault: () => undefined };
+    listeners.beforeinstallprompt?.(prompt);
+    expect(win.__sdcInstallPrompt).toBe(prompt);
+    listeners.appinstalled?.({});
+    expect(win.__sdcInstallPrompt).toBeUndefined();
+  });
+
   it("bakes the build info for the update check and live scores, apps only", () => {
     const build = { buildId: "abc", builtAt: 123, liveScores: true };
     const html = generateIndexHtml({ title: "T", app_mode: true }, {}, build);

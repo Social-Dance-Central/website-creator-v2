@@ -58,10 +58,6 @@ export const APP_UI_STRINGS = {
   scheduleAllRooms: DEFAULT_ALL_ROOMS_LABELS as { en: string } & Record<string, string>,
 
   // --- Schedule: header buttons, cards, popup ---
-  scheduleShowFull: {
-    en: "Show full schedule", es: "Mostrar el horario completo", ca: "Mostra l'horari complet", fr: "Afficher le programme complet",
-    de: "Gesamtes Programm anzeigen", it: "Mostra il programma completo", pt: "Mostrar a programação completa", nl: "Volledig programma tonen",
-  },
   scheduleShowMine: {
     en: "Show my schedule only", es: "Mostrar solo mi horario", ca: "Mostra només el meu horari", fr: "Afficher uniquement mon programme",
     de: "Nur mein Programm anzeigen", it: "Mostra solo il mio programma", pt: "Mostrar apenas a minha programação", nl: "Alleen mijn programma tonen",
@@ -74,10 +70,6 @@ export const APP_UI_STRINGS = {
     en: "Edit bookmarks", es: "Editar marcadores", ca: "Edita els marcadors", fr: "Modifier les favoris",
     de: "Lesezeichen bearbeiten", it: "Modifica i segnalibri", pt: "Editar marcadores", nl: "Bladwijzers bewerken",
   },
-  scheduleExitEdit: {
-    en: "Exit bookmark editing", es: "Salir de la edición de marcadores", ca: "Surt de l'edició de marcadors", fr: "Quitter la modification des favoris",
-    de: "Lesezeichen-Bearbeitung beenden", it: "Esci dalla modifica dei segnalibri", pt: "Sair da edição de marcadores", nl: "Bladwijzers bewerken afsluiten",
-  },
   scheduleCardWith: {
     en: "with {artists}", es: "con {artists}", ca: "amb {artists}", fr: "avec {artists}",
     de: "mit {artists}", it: "con {artists}", pt: "com {artists}", nl: "met {artists}",
@@ -85,6 +77,12 @@ export const APP_UI_STRINGS = {
   scheduleCardBookmark: {
     en: "Bookmark {label}", es: "Marcar {label}", ca: "Marca {label}", fr: "Ajouter aux favoris : {label}",
     de: "Merken: {label}", it: "Salva {label}", pt: "Marcar {label}", nl: "Opslaan: {label}",
+  },
+  // Appended to a grid card's accessible name when the session is bookmarked (outside edit mode,
+  // where aria-pressed carries the state instead).
+  scheduleCardInMine: {
+    en: "in my schedule", es: "en mi horario", ca: "al meu horari", fr: "dans mon programme",
+    de: "in meinem Programm", it: "nel mio programma", pt: "na minha programação", nl: "in mijn programma",
   },
   scheduleEmblem: {
     en: "{team} emblem", es: "Emblema de {team}", ca: "Emblema de {team}", fr: "Emblème de {team}",

@@ -4,6 +4,7 @@
  */
 import { isRecord } from "./record.js";
 import { SECTION_LAYOUT_VALUES } from "./section-enums.js";
+import { scheduleItemId } from "./session-reminders.js";
 
 export type NormalizedPageLike = Record<string, unknown>;
 type NormalizedSectionLike = Record<string, unknown>;
@@ -30,6 +31,23 @@ const ITEM_ARRAY_KEYS = new Set([
   // Session list section entries
   "entries",
 ]);
+/**
+ * Lists whose items the published app already identifies by POSITION when they have no
+ * id (`scheduleItemId`: `session-3`, `day-0`, …): visitors' bookmarks and the export's
+ * reminder keys are built from those ids, and sessions point at days/rooms/… by them. An
+ * id-less item in one of these lists gets that same positional id, never a random one,
+ * so the first editor load and publish keep every id already in use (ARCH-SCHED-8).
+ */
+const POSITIONAL_ID_PREFIXES: Readonly<Record<string, string>> = {
+  days: "day",
+  rooms: "room",
+  categories: "category",
+  levels: "level",
+  sessions: "session",
+  teams: "team",
+  artists: "artist",
+  entries: "item",
+};
 const PAGE_ITEM_ARRAY_KEYS = new Set(["social_links", "footer_links", "business_opening_hours"]);
 const SECTION_LAYOUTS = new Set<string>(SECTION_LAYOUT_VALUES);
 const OPTIONAL_ENUMS: ReadonlyArray<readonly [string, ReadonlySet<unknown>]> = [
@@ -61,11 +79,16 @@ function stableItemIds(content: Record<string, unknown>): Record<string, unknown
     const value = content[key];
     if (!Array.isArray(value)) continue;
     const sourceItems = value as unknown[];
-    const items = sourceItems.map((item: unknown): unknown =>
-      isRecord(item) && typeof item.id !== "string"
-        ? { ...item, id: crypto.randomUUID() }
-        : item,
-    );
+    const prefix = POSITIONAL_ID_PREFIXES[key];
+    const items = sourceItems.map((item: unknown, index): unknown => {
+      if (!isRecord(item)) return item;
+      if (prefix !== undefined) {
+        // A stored non-blank id is kept as written (the app trims it when reading).
+        const hasId = typeof item.id === "string" && item.id.trim() !== "";
+        return hasId ? item : { ...item, id: scheduleItemId(item, prefix, index) };
+      }
+      return typeof item.id !== "string" ? { ...item, id: crypto.randomUUID() } : item;
+    });
     if (items.some((item, index) => item !== sourceItems[index])) {
       if (next === content) next = { ...content };
       next[key] = items;

@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { bookmarkKey, sessionStartInstant } from "@shared/session-reminders";
 import { FESTIVAL_SCHEDULE_CONTENT } from "@/test/fixtures/festival-schedule";
 import { buildReminderPlan, startsAtTemplate } from "@shared/reminder-plan";
-import { sessionPlace, toSchedule, type ScheduleContentInput } from "../schedule";
+import { sessionPlace, sortMinutes, toSchedule, type ScheduleContentInput } from "../schedule";
 import { t } from "../ui-strings";
 
 const SECTION = "9b2f8f0e-1c1d-4d39-9d0a-6b0d7c1e2f3a";
@@ -36,6 +36,8 @@ function content(over: Record<string, unknown> = {}): Record<string, unknown> {
       { id: "unknown-room", dayId: "sat", title: "Unknown room", start: "16:16", roomId: "room-99" },
       { id: "loc-ws", dayId: "sat", title: "Located", start: "17:17", roomId: "r2", location: "  Rooftop  " },
       { id: "late", dayId: "sat", title: "After midnight", start: "01:30", roomId: "all" },
+      { id: "past-midnight", dayId: "sat", title: "Written past midnight", start: "24:30", roomId: "all" },
+      { id: "no-clock", dayId: "sat", title: "Not a clock time", start: "30:00", roomId: "all" },
     ],
     ...over,
   };
@@ -80,6 +82,22 @@ describe.each(["en", "es", "ca", "fr", "de", "it", "pt", "pt-BR", "nl", "ja"])("
       expect(plan.sessions.map(({ key, at, body }) => ({ key, at, body })).sort(byKey)).toEqual([...expected].sort(byKey));
     });
   }
+
+  it("reminds every session the app shows at a time, past-midnight spellings included (ARCH-SCHED-12)", () => {
+    const sectionContent = content();
+    const model = toSchedule(sectionContent as ScheduleContentInput, language);
+    const dated = new Set(model.days.filter((d) => d.date).map((d) => d.id));
+    const timed = model.sessions
+      .filter((s) => dated.has(s.dayId) && sortMinutes(s.start) !== undefined)
+      .map((s) => `${SECTION}/${s.id}`)
+      .sort();
+    const plan = buildReminderPlan(pageOf(sectionContent, language), CTX);
+    expect(plan.sessions.map((s) => s.key).sort()).toEqual(timed);
+    const at = (id: string) => plan.sessions.find((s) => s.key === `${SECTION}/${id}`)?.at;
+    expect(at("past-midnight")).toBeDefined();
+    expect(at("past-midnight")).toBe(sessionStartInstant(model.days.find((d) => d.id === "sat")?.date, "00:30", TIME_ZONE));
+    expect(at("no-clock")).toBeUndefined();
+  });
 
   it("writes the stock all-rooms label like the app's ui-strings", () => {
     const sectionContent = content();

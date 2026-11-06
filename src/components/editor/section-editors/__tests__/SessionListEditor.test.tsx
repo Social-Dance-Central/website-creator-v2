@@ -37,6 +37,27 @@ describe("SessionListEditor", () => {
     });
   });
 
+  it("lists sessions in the app's display order (by start time), not as authored (ARCH-SCHED-10)", async () => {
+    const user = userEvent.setup();
+    const unsorted = toSchedule({
+      days: [{ id: "sat", label: "Saturday" }],
+      rooms: [{ id: "r1", name: "Room 1" }],
+      sessions: [
+        { id: "late", dayId: "sat", title: "Late", start: "18:00", roomId: "r1" },
+        { id: "early", dayId: "sat", title: "Early", start: "10:00", roomId: "r1" },
+        { id: "night", dayId: "sat", title: "Night", start: "01:00", roomId: "r1" },
+      ],
+    });
+    render(
+      <SessionListEditor sectionId="x" content={{ entries: [{ id: "e1", kind: "session", sessionId: "" }] }} onContentChange={vi.fn()} schedule={unsorted} />,
+    );
+    await user.click(screen.getByRole("combobox", { name: "Entry 1 session" }));
+    const options = await screen.findAllByRole("option");
+    expect(options.map((o) => o.textContent).filter((text) => text?.includes("·"))).toEqual([
+      "Sat 10:00 · Early", "Sat 18:00 · Late", "Sat 01:00 · Night",
+    ]);
+  });
+
   it("switches an entry to a heading and edits its text", async () => {
     const user = userEvent.setup();
     const onContentChange = vi.fn();

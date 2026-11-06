@@ -14,6 +14,7 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { InlineTitleInput } from "@/components/editor/shared/InlineTitleInput";
 import {
   sessionDayLabel,
+  sessionsForDay,
   sessionTime,
   type PublicSchedule,
   type PublicScheduleSession,
@@ -47,7 +48,8 @@ const KIND_ICONS = { session: <ListChecks />, team: <Shield />, heading: <Headin
 export default function SessionListEditor({ content, onContentChange, schedule }: SessionListEditorProps) {
   const { t } = useTranslation("editor");
   const entries = readEntries(content);
-  const sessions = schedule ? schedule.days.flatMap((d) => schedule.sessions.filter((s) => s.dayId === d.id)) : [];
+  // Day by day in the app's display order (start time, untimed sessions kept after the one before).
+  const sessions = schedule ? schedule.days.flatMap((d) => sessionsForDay(schedule.sessions, d.id)) : [];
 
   const save = (next: SessionListItem[]) => { onContentChange({ entries: next }); };
   const patch = (index: number, update: Partial<SessionListItem>) => {

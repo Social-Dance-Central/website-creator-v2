@@ -6,7 +6,7 @@
   "path": "server/shared/page-normalization.ts",
   "purpose": "Dependency-free, isomorphic Page normalization shared by the Y.Doc-backed editor store (via the typed client wrapper src/lib/editor/yjs/page-normalization.ts) and the server's initial collaboration hydration.",
   "confidence": "verified",
-  "reviewed_hash": "b480f5f541a1",
+  "reviewed_hash": "3dc2835f16c4",
   "symbols": {
     "isLegacyAnchor": {
       "purpose": "Identify pre-page-node sections whose navigation fields represent a standalone page anchor.",
@@ -33,7 +33,7 @@
       "confidence": "verified"
     },
     "stableItemIds": {
-      "purpose": "Idempotently add UUIDs to supported nested content-item arrays without changing already-normalized references.",
+      "purpose": "Idempotently backfill ids on supported nested content-item arrays without changing already-normalized references: schedule lists (POSITIONAL_ID_PREFIXES) get the app's positional id via scheduleItemId, every other list a random UUID.",
       "confidence": "verified"
     },
     "stablePageItemIds": {
@@ -41,7 +41,7 @@
       "confidence": "verified"
     },
     "stableTranslationItemIds": {
-      "purpose": "Idempotently add UUIDs to supported item arrays nested inside locale section overrides.",
+      "purpose": "Idempotently backfill item ids (same rule as stableItemIds, positional for schedule lists) inside locale section overrides.",
       "confidence": "verified"
     }
   },
@@ -51,19 +51,19 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-normalization.ts" language="ts" blast_radius="medium" current_hash="b480f5f541a1" review_status="verified">
+<file_context path="server/shared/page-normalization.ts" language="ts" blast_radius="medium" current_hash="3dc2835f16c4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Provides the one load-time migration path shared by the editor store's page load (editor-store.yjs.ts) and the server's first hydration (document-persistence.ts, page-ydoc.ts), so both seed byte-identical Y.Docs. It has no Yjs, editor, Zod, or Node-only dependencies; its only shared dependency is the browser-safe section enum value list, so the client bundle can share exact normalization behavior without pulling in server-only code.
+Provides the one load-time migration path shared by the editor store's page load (editor-store.yjs.ts) and the server's first hydration (document-persistence.ts, page-ydoc.ts), so both seed byte-identical Y.Docs. It has no Yjs, editor, Zod, or Node-only dependencies; its only shared dependencies are the browser-safe section enum value list and `scheduleItemId` (session-reminders), so the client bundle can share exact normalization behavior without pulling in server-only code.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] stableItemIds — Idempotently add UUIDs to supported nested content-item arrays without changing already-normalized references. [verified]
+- [fn] stableItemIds — Idempotently backfill ids on supported nested content-item arrays without changing already-normalized references: schedule lists (POSITIONAL_ID_PREFIXES) get the app's positional id via scheduleItemId, every other list a random UUID. [verified]
 - [fn] stablePageItemIds — Idempotently add UUIDs to supported page-level item arrays such as social and footer links. [verified]
-- [fn] stableTranslationItemIds — Idempotently add UUIDs to supported item arrays nested inside locale section overrides. [verified]
+- [fn] stableTranslationItemIds — Idempotently backfill item ids (same rule as stableItemIds, positional for schedule lists) inside locale section overrides. [verified]
 - [fn] quarantineSection — Wrap an unusable raw section with safe render fields while retaining the original payload losslessly. [verified]
 - [fn] isUsableSection — Check the minimum stable identity and object shape required before a section enters the editor store or a hydrated Y.Doc. [verified]
 - [fn] isLegacyAnchor — Identify pre-page-node sections whose navigation fields represent a standalone page anchor. [verified]
@@ -76,8 +76,10 @@ Provides the one load-time migration path shared by the editor store's page load
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/record.ts::isRecord (calls, medium)
+- -> server/shared/session-reminders.ts::scheduleItemId (calls, medium)
 - -> server/shared/record.ts (imports, medium)
 - -> server/shared/section-enums.ts (imports, medium)
+- -> server/shared/session-reminders.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -105,8 +107,8 @@ Provides the one load-time migration path shared by the editor store's page load
 - Malformed or base-enum-invalid sections are never discarded; quarantine retains the exact raw payload under `__rawSection` while supplying the same safe layout and minimum fields so the placeholder still renders (`__quarantined: true`).
 - Legacy page-anchor migration runs before content item-ID backfill and remaps both parent and hidden-parent references to the generated metadata node IDs.
 - Supported base-section and translated-section content arrays plus page-level `social_links`/`footer_links` receive IDs only when an item is a record and lacks a string ID; existing IDs and non-record entries are preserved. Coverage includes downloads, enhanced gallery images, custom details, form fields, and translated item lists.
-- ITEM_ARRAY_KEYS includes the Schedule section's `days`, `rooms`, `categories` and `sessions`, so every schedule item gets a stable id for CRDT-safe merges and bookmark ids.
-- Also `teams` (schedule) and `entries` (session list) get stable item ids.
+- ITEM_ARRAY_KEYS includes the Schedule section's `days`, `rooms`, `categories`, `levels`, `sessions`, `teams`, `artists` and the Session list's `entries`, so every item gets a stable id for CRDT-safe merges.
+- Those lists are in `POSITIONAL_ID_PREFIXES` (`days`→`day`, … `entries`→`item`): an item without a non-blank string id gets `scheduleItemId(item, prefix, index)` — the SAME positional id (`session-3`) the published app and the export's reminder plan already use for it, never a random UUID. Visitors' bookmarks, reminder keys and session→day/room references therefore survive the first editor load + publish of id-less (imported) content (ARCH-SCHED-8). A stored non-blank id is kept exactly as written.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -119,10 +121,10 @@ Provides the one load-time migration path shared by the editor store's page load
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/lib/public/__tests__/schedule-item-id-backfill.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Covered through `src/lib/editor/yjs/__tests__/page-ydoc.test.ts`, the editor-store suites, and `server/collab/__tests__/document-persistence.test.ts`.
+Covered through `src/lib/editor/yjs/__tests__/page-ydoc.test.ts`, the editor-store suites, and `server/collab/__tests__/document-persistence.test.ts`. `src/lib/public/__tests__/schedule-item-id-backfill.test.ts` pins the positional schedule ids against `toSchedule` and the reminder-plan keys (through a Y.Doc round trip).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

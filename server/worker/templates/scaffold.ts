@@ -1304,7 +1304,8 @@ export function generateIndexHtml(
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
       }${installBannerOn ? `
-      window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__sdcInstallPrompt = e; });` : ""}${appBuild ? `
+      window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__sdcInstallPrompt = e; });
+      window.addEventListener("appinstalled", function () { window.__sdcInstallPrompt = undefined; });` : ""}${appBuild ? `
       window.__SDC_APP__ = ${serializeJsonLd({ build: appBuild.buildId, builtAt: appBuild.builtAt, liveScores: appBuild.liveScores })};
       ${APP_UPDATE_CHECK_JS}` : ""}
     </script>`

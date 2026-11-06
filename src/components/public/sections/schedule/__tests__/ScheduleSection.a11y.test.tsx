@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import "vitest-axe/extend-expect";
 import ScheduleSection from "../ScheduleSection";
+import { scheduleBookmarksKey } from "@/hooks/public/use-schedule-bookmarks";
 import { ALL_ROOMS, toSchedule } from "@/lib/public/schedule";
 
 const schedule = toSchedule({
@@ -176,6 +177,14 @@ describe("session cards", () => {
   it("name the room, the level and the category as well as the title, artists and time", () => {
     render(<ScheduleSection schedule={schedule} sectionId="s1" />);
     expect(screen.getByRole("button", { name: "Hear it, with Jaden, 10:00-11:00, Room 1, Open level, Workshop" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Spins, with Lisa, 10:00-11:00, Room 2, Intermediate, Workshop" })).toBeInTheDocument();
+  });
+
+  it("say when a session is in my schedule (the bookmark icon is decorative, ARCH-SCHED-9a)", () => {
+    localStorage.setItem(scheduleBookmarksKey("s1"), JSON.stringify(["sat-a"]));
+    render(<ScheduleSection schedule={schedule} sectionId="s1" />);
+    const hear = screen.getByRole("button", { name: "Hear it, with Jaden, 10:00-11:00, Room 1, Open level, Workshop, in my schedule" });
+    expect(hear).not.toHaveAttribute("aria-pressed");
     expect(screen.getByRole("button", { name: "Spins, with Lisa, 10:00-11:00, Room 2, Intermediate, Workshop" })).toBeInTheDocument();
   });
 });

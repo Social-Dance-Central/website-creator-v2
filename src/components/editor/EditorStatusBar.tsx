@@ -6,7 +6,9 @@
  * reconnecting" / "Not saved — retrying", from the shared `syncStatusView`. The
  * right cluster is the genuine keyboard shortcuts (undo/redo; ⌘S does nothing, it
  * only swallows the browser's save dialog, so it is not advertised). Chrome-only
- * tokens; the strip is a single polite `aria-live` region.
+ * tokens. The strip is NOT a live region: the toolbar's sync indicator (shown at
+ * every width) is the one polite `role="status"`, so a screen reader hears each
+ * change once, not once per copy.
  */
 
 import { Keyboard, AlertTriangle, Check, CloudOff, Loader2 } from "lucide-react";
@@ -47,8 +49,7 @@ export function EditorStatusBar({
   return (
     <footer className="hidden lg:flex h-9 shrink-0 items-center justify-between border-t border-t-chrome-line bg-chrome-surface px-4 text-[11px] text-chrome-ink-3">
       <div
-        role="status"
-        aria-live="polite"
+        data-editor-sync-strip
         className="flex h-[26px] items-center gap-2 text-[12.5px] text-chrome-ink-2"
       >
         {sync.tone === "syncing" ? (

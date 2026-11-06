@@ -26,7 +26,8 @@ export type ScheduleImageSlot =
   | "emblem"
   | "teamLogo"
   | "teamBackgroundSmall"
-  | "teamBackground";
+  | "teamBackground"
+  | "competitionLogo";
 
 const SLOTS = {
   /** Half-body photo in a grid card (a ~100-300 px tall slot). */
@@ -41,6 +42,8 @@ const SLOTS = {
   teamBackgroundSmall: { width: 400 },
   /** Team art behind a full-width team card or the popup header. */
   teamBackground: { width: 900 },
+  /** The competition's logo under the scoreboard (max 20 rem wide). */
+  competitionLogo: { width: 800, profile: "nearLossless" },
 } as const satisfies Record<ScheduleImageSlot, { width: number; profile?: "nearLossless" }>;
 
 /** The URL to show for `url` in `slot`. */

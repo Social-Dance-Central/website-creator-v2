@@ -3,6 +3,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { toCSS, withAlpha } from "@/lib/colors";
 import { getLanguageByCode } from "@/lib/public/languages";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
+import { t } from "@/lib/public/ui-strings";
 
 export type LanguageSwitcherStyle = "dropdown" | "flags-only" | "full-names" | "compact";
 
@@ -88,7 +89,7 @@ export function LanguageSwitcher({
         onClick={handleCompactClick}
         className="flex items-center gap-1 px-2 py-1 rounded-md hover:bg-white/10 transition-colors"
         style={{ color: toCSS(textColor) }}
-        aria-label="Change language"
+        aria-label={t("chromeChangeLanguage", currentLanguage)}
         title={`Current: ${currentLang?.nativeName ?? currentLanguage}. Click to change.`}
       >
         <LanguageFlag language={currentLang} className="text-base" />
@@ -105,7 +106,7 @@ export function LanguageSwitcher({
           onClick={() => { setIsOpen(!isOpen); }}
           className="flex items-center gap-2 px-3 py-1.5 rounded-md hover:bg-white/10 transition-colors"
           style={{ color: toCSS(textColor) }}
-          aria-label="Select language"
+          aria-label={t("chromeSelectLanguage", currentLanguage)}
           aria-expanded={isOpen}
           aria-haspopup="listbox"
         >
@@ -122,7 +123,7 @@ export function LanguageSwitcher({
               borderColor: withAlpha(textColor, 13),
             }}
             role="listbox"
-            aria-label="Language options"
+            aria-label={t("chromeLanguageOptions", currentLanguage)}
           >
             {enabledLanguages.map((langCode) => {
               const lang = getLanguageByCode(langCode);
@@ -155,7 +156,7 @@ export function LanguageSwitcher({
         onClick={() => { setIsOpen(!isOpen); }}
         className="flex items-center gap-1.5 px-2 py-1.5 rounded-md hover:bg-white/10 transition-colors"
         style={{ color: toCSS(textColor) }}
-        aria-label="Select language"
+        aria-label={t("chromeSelectLanguage", currentLanguage)}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
       >
@@ -174,7 +175,7 @@ export function LanguageSwitcher({
             borderColor: withAlpha(textColor, 13),
           }}
           role="listbox"
-          aria-label="Language options"
+          aria-label={t("chromeLanguageOptions", currentLanguage)}
         >
           {enabledLanguages.map((langCode) => {
             const lang = getLanguageByCode(langCode);

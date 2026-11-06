@@ -165,7 +165,7 @@ export function AppInstallBanner({ appName, iconUrl = "/app-icons/icon-192.png" 
   return (
     <div
       data-app-install-banner={platform}
-      role="dialog"
+      role="region"
       aria-label={tf("installAppTitle", lang, { name: appName })}
       className={`fixed inset-x-0 bottom-0 ${APP_Z.edge} px-3`}
       style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}

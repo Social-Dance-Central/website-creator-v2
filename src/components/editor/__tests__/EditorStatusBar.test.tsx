@@ -38,9 +38,11 @@ describe("EditorStatusBar", () => {
       expect(screen.getByText("Offline — reconnecting")).toBeInTheDocument();
     });
 
-    it("is a polite live region", () => {
-      render(<EditorStatusBar syncStatus="synced" />);
-      expect(screen.getByRole("status")).toHaveAttribute("aria-live", "polite");
+    it("is not a second live region (the toolbar's indicator announces sync changes once)", () => {
+      const { container } = render(<EditorStatusBar syncStatus="synced" pendingChanges={1} />);
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+      expect(container.querySelector("[aria-live]")).toBeNull();
+      expect(container.querySelector("[data-editor-sync-strip]")).toHaveTextContent("Saving…");
     });
 
     it("never shows a dirty/unsaved count", () => {

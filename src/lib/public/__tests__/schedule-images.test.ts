@@ -22,6 +22,8 @@ describe("scheduleImageSrc (ARCH-SCHED-5)", () => {
   it("uses the crisp near-lossless variants for emblems and team logos", () => {
     expect(scheduleImageSrc(`${CDN}/p/emblem.png`, "emblem")).toBe(variantUrlForUrl(`${CDN}/p/emblem.png`, 400, "nearLossless"));
     expect(scheduleImageSrc(`${CDN}/p/logo.png`, "teamLogo")).toBe(variantUrlForUrl(`${CDN}/p/logo.png`, 800, "nearLossless"));
+    // The competition logo under the scoreboard goes through the same slot table (ARCH-SCHED-10).
+    expect(scheduleImageSrc(`${CDN}/p/cup.png`, "competitionLogo")).toBe(variantUrlForUrl(`${CDN}/p/cup.png`, 800, "nearLossless"));
   });
 
   it("leaves every other URL as uploaded (external hosts, relative export paths, blob previews)", () => {

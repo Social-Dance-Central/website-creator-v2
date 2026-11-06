@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule-images.ts",
   "purpose": "Display URLs for festival imagery (artist photos, team emblems, logos, backgrounds): the media CDN resized variant per slot, with the variant-recovery handlers, instead of the original upload.",
   "confidence": "heuristic",
-  "reviewed_hash": "73594244c6e1",
+  "reviewed_hash": "e2b8a9a1f6a4",
   "symbols": {
     "scheduleImage": {
       "purpose": "src plus onError/ref variant-recovery handlers to spread onto an img, falling back to the original upload when a variant is missing.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-images.ts" language="ts" blast_radius="high" current_hash="73594244c6e1" review_status="verified">
+<file_context path="src/lib/public/schedule-images.ts" language="ts" blast_radius="high" current_hash="e2b8a9a1f6a4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,6 +50,7 @@ Every festival image in the public tree (schedule cards and popup, Teams, scoreb
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
 - <- src/components/public/AppScoreboard.tsx::TeamCard (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleSessionCard.tsx::HalfBodyPhoto (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleSessionCard.tsx::SessionCard (calls, medium)

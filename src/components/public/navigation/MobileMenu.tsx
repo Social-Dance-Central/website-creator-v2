@@ -5,6 +5,8 @@ import { toCSS, withAlpha } from "@/lib/colors";
 import { sectionHref } from "@/lib/public/section-navigation";
 import type { Section } from "@/types";
 import type { NavItem } from "./navigation-types";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { tf } from "@/lib/public/ui-strings";
 
 interface MobileMenuProps {
   navItems: NavItem[];
@@ -30,6 +32,7 @@ export function MobileMenu({
   linkStyle,
 }: MobileMenuProps) {
   const [openItems, setOpenItems] = useState<Set<string>>(new Set());
+  const lang = usePublicLanguageCode();
 
   const toggleItem = (id: string) => {
     setOpenItems((prev) => {
@@ -111,7 +114,7 @@ export function MobileMenu({
                 e.stopPropagation();
                 toggleItem(item.id);
               }}
-              aria-label={`Toggle ${item.label} submenu`}
+              aria-label={tf("chromeToggleSubmenu", lang, { label: item.label })}
               aria-expanded={isOpen}
               className="py-3 pr-4 pl-2 hover:bg-white/10 transition-colors"
               style={{ color: toCSS(textColor) }}
