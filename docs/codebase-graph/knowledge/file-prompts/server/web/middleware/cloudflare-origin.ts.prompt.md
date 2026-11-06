@@ -4,28 +4,20 @@
 ```json
 {
   "path": "server/web/middleware/cloudflare-origin.ts",
-  "purpose": "Verify Cloudflare-to-Railway origin requests and expose their authenticated visitor IP for editor rate limiting.",
+  "purpose": "Verify Cloudflare-to-Railway origin requests (enforceCloudflareOrigin) and adapt Express requests to the shared client-address rule (server/shared/client-ip.ts) used for editor rate limiting.",
   "confidence": "verified",
-  "reviewed_hash": "24c43d64de77",
+  "reviewed_hash": "4fb64d32a5c4",
   "symbols": {
     "enforceCloudflareOrigin": {
       "purpose": "Reject requests that bypass Cloudflare once origin protection is enabled, except Railway health checks.",
       "confidence": "verified"
     },
+    "expressClientIpRequest": {
+      "purpose": "Adapt an Express request to the shared ClientIpRequest shape (header getter + socket peer) for server/shared/client-ip.ts.",
+      "confidence": "verified"
+    },
     "header": {
       "purpose": "Read and trim one Express request header, returning undefined when absent or empty.",
-      "confidence": "verified"
-    },
-    "secretsEqual": {
-      "purpose": "Compare equal-length origin-secret byte buffers with timingSafeEqual.",
-      "confidence": "verified"
-    },
-    "trustedCloudflareClientIp": {
-      "purpose": "Return CF-Connecting-IP only when the request carries the configured Cloudflare origin secret.",
-      "confidence": "verified"
-    },
-    "validIp": {
-      "purpose": "Validate an IPv4/IPv6 string and normalize IPv4-mapped IPv6 socket addresses.",
       "confidence": "verified"
     }
   },
@@ -35,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/cloudflare-origin.ts" language="ts" blast_radius="medium" current_hash="24c43d64de77" review_status="verified">
+<file_context path="server/web/middleware/cloudflare-origin.ts" language="ts" blast_radius="medium" current_hash="4fb64d32a5c4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,15 +37,15 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] header — Read and trim one Express request header, returning undefined when absent or empty. [verified]
-- [fn] validIp (exported) — Validate an IPv4/IPv6 string and normalize IPv4-mapped IPv6 socket addresses. [verified]
-- [fn] secretsEqual — Compare equal-length origin-secret byte buffers with timingSafeEqual. [verified]
-- [fn] trustedCloudflareClientIp (exported) — Return CF-Connecting-IP only when the request carries the configured Cloudflare origin secret. [verified]
+- [fn] expressClientIpRequest (exported) — Adapt an Express request to the shared ClientIpRequest shape (header getter + socket peer) for server/shared/client-ip.ts. [verified]
 - [fn] enforceCloudflareOrigin (exported) — Reject requests that bypass Cloudflare once origin protection is enabled, except Railway health checks. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/client-ip.ts::originSecretMatches (calls, medium)
+- -> server/shared/client-ip.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

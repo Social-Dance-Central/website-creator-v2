@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/client-ip.ts
 - server/web/middleware/cloudflare-origin.ts
 <!-- AUTO:END covers -->
 </covers>

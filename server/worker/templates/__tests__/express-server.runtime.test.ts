@@ -419,6 +419,29 @@ describe("express-server runtime: /api/v1/submit-form", () => {
     expect((await failing.api.post("/api/v1/submit-form").send({ sectionId: "s1", formData: { name: "x" } })).status).toBe(500);
   });
 
+  it("reads at most 4 KiB of a Resend error body and cancels the rest (SEC-PUB-9)", async () => {
+    let pulled = 0;
+    const cancel = vi.fn();
+    const failing = await startSite({
+      recipients: ["owner@example.com"],
+      formConfigs,
+      env: { RESEND_API_KEY: "re_test" },
+      handler: () => new Response(new ReadableStream<Uint8Array>({
+        pull(controller) {
+          pulled += 1;
+          if (pulled > 1000) { controller.close(); return; }
+          controller.enqueue(new Uint8Array(1024).fill(0x78));
+        },
+        cancel,
+      }), { status: 500 }),
+    });
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect((await failing.api.post("/api/v1/submit-form").send({ sectionId: "s1", formData: { name: "x" } })).status).toBe(500);
+    expect(pulled).toBeLessThan(10);
+    expect(cancel).toHaveBeenCalledOnce();
+    expect(logged).toHaveBeenCalledWith("Resend API error:", "(error body over 4 KiB)");
+  });
+
   it("rate-limits per client IP (5 per window), bucketing by Railway's X-Real-IP", async () => {
     const site = await startSite({ recipients: ["owner@example.com"], formConfigs, env: { RESEND_API_KEY: "re_test" }, handler: () => json({}) });
     const send = (ip: string) => site.api.post("/api/v1/submit-form").set("X-Real-IP", ip).send({ sectionId: "s1", formData: { name: "x" } });
@@ -554,6 +577,22 @@ describe("express-server runtime: /api/live-scores", () => {
     expect((await site.api.get("/api/live-scores")).status).toBe(204);
   });
 
+  it("cancels the body of a CDN error or 404 instead of leaving it unread (SEC-PUB-9)", async () => {
+    clockOffset = 0;
+    const cancel = vi.fn();
+    const streamed = (status: number) => () => new Response(new ReadableStream<Uint8Array>({
+      pull(controller) { controller.enqueue(new Uint8Array(1024)); },
+      cancel,
+    }), { status });
+    const site = await startSite({ liveScoresUrl: SCORES, handler: streamed(503) });
+    expect((await site.api.get("/api/live-scores")).status).toBe(204);
+    expect(cancel).toHaveBeenCalledOnce();
+    site.setHandler(streamed(404));
+    clockOffset = 6000;
+    expect((await site.api.get("/api/live-scores")).status).toBe(204);
+    expect(cancel).toHaveBeenCalledTimes(2);
+  });
+
   it("keeps serving the last good copy when the upstream errors or is unreachable", async () => {
     const site = await startSite({ liveScoresUrl: SCORES, handler: () => json({ teams: [{ name: "A", points: 1 }] }) });
     expect((await site.api.get("/api/live-scores")).status).toBe(200);
@@ -643,9 +682,10 @@ describe("express-server runtime: /api/live-scores", () => {
       clockOffset = 0;
       // A fake project whose tables change like publish_live_scores() (one commit). The meta
       // answer is a snapshot taken a moment AFTER its request arrives (a slow request); with
-      // `publishAfterPoints` the publish commits right after the points were read. Two parallel
-      // reads then give { new time, OLD points }, which phones keep forever (they refuse a later
-      // copy with the same time).
+      // `publishAfterPoints` the publish commits right after the points were read, so the reads
+      // (time, points, time again: sequential) see the old time, the old points and the NEW time.
+      // Pairing a time with points from another publish is what phones would keep forever (they
+      // refuse a later copy with the same time).
       let state = { at: "2026-11-05T20:00:00+00:00", rows: [{ team_id: "red", points: 1 }] };
       const next = { at: "2026-11-05T20:05:00+00:00", rows: [{ team_id: "red", points: 9 }] };
       let publishAfterPoints = false;
@@ -673,12 +713,46 @@ describe("express-server runtime: /api/live-scores", () => {
       expect((await site.api.get("/api/live-scores")).body).toEqual({ v: 1, updatedAt: "2026-11-05T20:05:00.000Z", points: { red: 9 } });
     });
 
+    it("keeps the last copy when the publish commits between the first time read and the points, or the second time read is missing (TEST-REGR-1)", async () => {
+      clockOffset = 0;
+      const OLD = "2026-11-05T20:00:00+00:00";
+      const NEW = "2026-11-05T20:05:00+00:00";
+      // Scripted answers, in read order: every meta read takes the next entry of `metas`.
+      let metas: unknown[][] = [[{ updated_at: OLD }], [{ updated_at: OLD }]];
+      let rows: unknown[] = [{ team_id: "red", points: 1 }];
+      const scripted: Handler = (call) => {
+        if (call.url.includes("/rest/v1/live_scores_meta?")) return json(metas.shift() ?? []);
+        return json(rows);
+      };
+      const site = await startSite({ appBackend: LIVE_BACKEND, handler: scripted });
+      const first = await site.api.get("/api/live-scores");
+      expect(first.body).toEqual({ v: 1, updatedAt: "2026-11-05T20:00:00.000Z", points: { red: 1 } });
+
+      // meta(old) -> [publish commits] -> points(new) -> meta(new): unguarded, this would serve
+      // the OLD time with the NEW points.
+      metas = [[{ updated_at: OLD }], [{ updated_at: NEW }]];
+      rows = [{ team_id: "red", points: 9 }];
+      clockOffset = 6000;
+      expect((await site.api.get("/api/live-scores")).body).toEqual(first.body);
+
+      // meta(old) -> points -> meta missing (publish_live_scores deletes and re-inserts).
+      metas = [[{ updated_at: OLD }], []];
+      clockOffset = 12000;
+      expect((await site.api.get("/api/live-scores")).body).toEqual(first.body);
+
+      // A clean read serves the new publish.
+      metas = [[{ updated_at: NEW }], [{ updated_at: NEW }]];
+      clockOffset = 18000;
+      expect((await site.api.get("/api/live-scores")).body).toEqual({ v: 1, updatedAt: "2026-11-05T20:05:00.000Z", points: { red: 9 } });
+    });
+
     it("never buffers a festival project answer past 256 kB: the last good copy stays (SEC-PUB-3)", async () => {
       clockOffset = 0;
       const site = await startSite({ appBackend: LIVE_BACKEND, handler: project([{ updated_at: "2026-11-05T20:00:00+00:00" }], [{ team_id: "red", points: 1 }]) });
       const first = await site.api.get("/api/live-scores");
       expect(first.body).toEqual({ v: 1, updatedAt: "2026-11-05T20:00:00.000Z", points: { red: 1 } });
       let pulled = 0;
+      const cancel = vi.fn();
       site.setHandler((call) => (call.url.includes("/rest/v1/live_scores?")
         ? new Response(new ReadableStream<Uint8Array>({
           pull(controller) {
@@ -686,11 +760,14 @@ describe("express-server runtime: /api/live-scores", () => {
             if (pulled > 1000) { controller.close(); return; }
             controller.enqueue(new Uint8Array(64 * 1024).fill(0x20));
           },
+          cancel,
         }), { status: 200, headers: { "content-type": "application/json" } })
         : json([{ updated_at: "2026-11-05T20:05:00+00:00" }])));
       clockOffset = 6000;
       expect((await site.api.get("/api/live-scores")).body).toEqual(first.body);
       expect(pulled).toBeLessThan(10);
+      // The upstream stream is cancelled, not left open until GC (TEST-REGR-2).
+      expect(cancel).toHaveBeenCalledOnce();
     });
 
     it("204 until the first publish; keeps the last good copy when the project fails or a publish is half-way", async () => {

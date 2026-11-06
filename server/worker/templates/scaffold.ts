@@ -60,23 +60,10 @@ export function generatePackageJson(): string {
 }
 export const PACKAGE_JSON = generatePackageJson();
 export const PACKAGE_LOCK_JSON = readFileSync(join(exportPackageDir, "package-lock.json"), "utf8");
-export const EXPORT_DOCKERFILE = `FROM node:24.22.1-bookworm-slim AS build
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci
-COPY . .
-RUN npm run build && npm prune --omit=dev
-FROM node:24.22.1-bookworm-slim
-ENV NODE_ENV=production
-WORKDIR /app
-COPY --from=build --chown=node:node /app/package.json ./
-COPY --from=build --chown=node:node /app/node_modules ./node_modules
-COPY --from=build --chown=node:node /app/dist ./dist
-COPY --from=build --chown=node:node /app/server.js ./server.js
-USER node
-EXPOSE 8080
-CMD ["node", "server.js"]
-`;
+// The exported site's Dockerfile is a REAL file next to its package.json, so Dependabot's
+// `docker` entry (.github/dependabot.yml) bumps its Node base image in the same PR as the
+// editor's root Dockerfile; docker-base-image.parity.test.ts keeps the two on one tag.
+export const EXPORT_DOCKERFILE = readFileSync(join(exportPackageDir, "Dockerfile"), "utf8");
 // Railway Infrastructure-as-Code for the exported site. Replaces the deprecated
 // Config-as-Code `railway.toml` (+ vestigial `railpack.json`), which Railway stops
 // reading at the 2026-12-01 cutoff. Written to `.railway/railway.ts` in the export.
@@ -338,14 +325,24 @@ export function generateServerJs(
  * componentDidCatch, neither of which runs during the prerender.
  * @internal exported for scaffold.test.ts (both generated files must carry it verbatim).
  */
-export const STALE_CHUNK_RECOVERY = `const PRELOAD_RELOAD_KEY = "sdc:preload-reload-ts";
+// The same guard as the editor's lazy-with-reload.ts (`reloadForFreshChunks`, also shipped in
+// the site for lazy sections): one key, so a reload by either suppresses the other for 10 s,
+// and FAIL CLOSED when sessionStorage throws (private mode / disabled): the script runs again
+// after every reload, so an unguarded reload would loop for as long as the chunk stays
+// unfetchable. stale-chunk-guard.parity.test.ts runs both (DEAD-HYG-4).
+export const STALE_CHUNK_RECOVERY = `const PRELOAD_RELOAD_KEY = "sdc_chunk_reload_at";
 function recoverFromStaleChunk(): boolean {
   try {
     const last = Number(sessionStorage.getItem(PRELOAD_RELOAD_KEY) || "0");
     if (Date.now() - last < 10000) return false;
+  } catch {
+    // Storage unreadable: never risk a reload loop.
+    return false;
+  }
+  try {
     sessionStorage.setItem(PRELOAD_RELOAD_KEY, String(Date.now()));
   } catch {
-    // sessionStorage can throw (private mode / disabled): reload unguarded once.
+    // Best effort, like the editor guard: the read above already succeeded.
   }
   window.location.reload();
   return true;

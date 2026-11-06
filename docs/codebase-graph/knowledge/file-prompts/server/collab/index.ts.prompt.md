@@ -6,7 +6,7 @@
   "path": "server/collab/index.ts",
   "purpose": "Entrypoint for the collab service: starts Hocuspocus, wires structured logging, and performs durability-bounded graceful shutdown with failure telemetry.",
   "confidence": "verified",
-  "reviewed_hash": "689a55ea427c",
+  "reviewed_hash": "5a296b7b6b85",
   "symbols": {
     "assertShutdownGrace": {
       "purpose": "Log/verify at boot that the platform SIGTERM stop-grace (COLLAB_SHUTDOWN_GRACE_MS) is >= the shutdown durability budget; warns if unset, errors loudly if too low, never throws.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/index.ts" language="ts" blast_radius="low" current_hash="689a55ea427c" review_status="verified">
+<file_context path="server/collab/index.ts" language="ts" blast_radius="low" current_hash="5a296b7b6b85" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

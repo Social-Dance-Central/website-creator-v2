@@ -1,9 +1,10 @@
 // @vitest-environment node
 /**
- * The editor's `Dockerfile` and the exported site's Dockerfile (`EXPORT_DOCKERFILE`, a template
- * string in scaffold.ts) build on the same Node base image. Dependabot's `docker` entry
- * (.github/dependabot.yml) can only see the real `Dockerfile`, so its bump PR fails here until
- * the export template is bumped in the same PR (DEAD-HYG-19). Pure file reader.
+ * The editor's `Dockerfile` and the exported site's Dockerfile
+ * (server/worker/export-package/Dockerfile, read by scaffold.ts as `EXPORT_DOCKERFILE`) build on
+ * the same Node base image. Dependabot's `docker` entry (.github/dependabot.yml) lists both
+ * directories in one group, so one bump PR edits both; this test is the backstop for a hand
+ * edit of only one of them (DEAD-HYG-19, SEC-PUB-4). Pure file reader.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -23,5 +24,14 @@ describe("Docker base image parity", () => {
     // One image everywhere: every stage of both files names the same tag.
     expect(new Set([...editor, ...exported]).size).toBe(1);
     expect(editor[0]).toMatch(/^node:\d+\.\d+\.\d+-/);
+  });
+
+  it("ships the export Dockerfile from a real file that Dependabot bumps with the editor's (SEC-PUB-4)", () => {
+    const file = readFileSync(join(process.cwd(), "server/worker/export-package/Dockerfile"), "utf8");
+    expect(EXPORT_DOCKERFILE).toBe(file);
+    const dependabot = readFileSync(join(process.cwd(), ".github/dependabot.yml"), "utf8");
+    const docker = dependabot.slice(dependabot.indexOf("package-ecosystem: docker"));
+    expect(docker).toMatch(/^\s+- \/$/m);
+    expect(docker).toMatch(/^\s+- \/server\/worker\/export-package$/m);
   });
 });

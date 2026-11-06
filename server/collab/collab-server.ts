@@ -23,7 +23,6 @@
  * unit-tested without a running websocket server or a real database.
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { isIP } from "node:net";
 
 import { Server, type Document, type Hocuspocus } from "@hocuspocus/server";
 import type { CloseEvent } from "@hocuspocus/common";
@@ -44,6 +43,7 @@ import { AUTHORITY_REPAIR_ORIGIN, guardAdminOnlyFields } from "./admin-only-fiel
 import { projectYDocToNormalized, type ProjectionResult } from "./projection.js";
 import { captureCollabOnce } from "./telemetry.js";
 import { abortable, withDeadline, type AbortableQuery } from "../shared/deadline.js";
+import { nodeClientIpRequest, resolveClientIp, type ClientIpPolicy } from "../shared/client-ip.js";
 import { limiterKey } from "../shared/limiter-key.js";
 import { getLogger } from "../shared/logger.js";
 
@@ -193,7 +193,8 @@ export interface CollabRateLimiters {
  * call and, when `maxKeys` live buckets are tracked, the OLDEST one is evicted to admit
  * the new key. Flooding the table with fake keys (a routed /48 gives 65,536 /64 keys) can
  * only make old counters start over; it cannot lock new editors out of `/session` and
- * `/flush`, which this limiter guards before auth (SEC-PUB-4).
+ * `/flush`, which this limiter guards per visitor before auth and per user after it
+ * (SEC-PUB-2, see makeOnRequest).
  */
 export function createFixedWindowRateLimiter(options: {
   max: number;
@@ -642,26 +643,29 @@ export function makeOnAuthenticate(deps: {
 }
 
 /**
- * Derive a rate-limit key from an inbound connection/request's client IP.
+ * The pre-auth rate-limit key of an HTTP `/api/session` or `/api/flush` request, or
+ * `null` when the request carries no per-visitor address.
  *
- * Railway overwrites X-Real-IP at its edge, so trust it ONLY when the platform
- * marker confirms that runtime; local/direct deployments use the socket peer and
- * cannot spoof their way into a fresh quota. Falls back to a single shared
- * "unknown" bucket when no IP can be derived, so even undeliverable-IP traffic
- * stays collectively bounded. The address is keyed through `limiterKey` (IPv6 by
- * its /64, IPv4-mapped as IPv4), the same rule as every editor limiter, so one
- * IPv6 network cannot rotate addresses for fresh quotas. Used by the HTTP
- * flush/session paths (`makeOnRequest`); the websocket connect path is throttled
- * per authenticated user, not per IP (see makeRateLimitedAuthorize).
+ * The address comes from the editor host's one client-IP rule
+ * (server/shared/client-ip.ts): Cloudflare's `CF-Connecting-IP` behind the origin secret,
+ * else Railway's `X-Real-IP`, else the socket peer. Railway's `X-Real-IP` is the address
+ * Railway's edge received the connection from, and this service sits behind Cloudflare,
+ * so that is the shared Cloudflare EDGE address: keying on it collapsed every editor
+ * behind one edge into one bucket (#512, reverted in #514), and one unauthenticated
+ * client could then 429 publishing and page switching for all of them (SEC-PUB-2). Such
+ * a request gets NO pre-auth bucket (`null`); it is still limited per authenticated user
+ * after the token is validated (see makeOnRequest). A verified Cloudflare address or a
+ * direct peer (local/self-hosted runs) is per visitor and is keyed through `limiterKey`
+ * (IPv6 by its /64, IPv4-mapped as IPv4), the same rule as every editor limiter.
  */
-export function deriveClientKey(
+export function derivePreAuthClientKey(
   request: Pick<IncomingMessage, "headers" | "socket"> | undefined,
-  trustRailwayProxy: boolean,
-): string {
-  const railwayIpHeader = request?.headers["x-real-ip"];
-  const railwayIp = typeof railwayIpHeader === "string" ? railwayIpHeader.trim() : "";
-  if (trustRailwayProxy && isIP(railwayIp)) return limiterKey(railwayIp);
-  return limiterKey(request?.socket.remoteAddress ?? "unknown");
+  policy: ClientIpPolicy,
+): string | null {
+  if (!request) return limiterKey("unknown");
+  const { ip, source } = resolveClientIp(nodeClientIpRequest(request), policy);
+  if (source === "railway") return null;
+  return limiterKey(ip);
 }
 
 /**
@@ -1162,7 +1166,7 @@ function broadcastSyncHealth(
  */
 export type FlushResult =
   | { ok: true; version: number }
-  | { ok: false; httpStatus: number; reason: string };
+  | { ok: false; httpStatus: number; reason: string; retryAfterSeconds?: number };
 
 /**
  * Build the C4b flush handler — the pure core of the `POST /api/flush` endpoint,
@@ -1188,6 +1192,8 @@ export function makeFlushHandler(deps: {
   project: FlushProjectFn;
   serialize?: SerializePageOperation;
   operationTimeoutMs?: number;
+  /** Count one flush against the authenticated user's budget (after the token is validated). */
+  limitUser?: (userId: string) => RateLimitDecision;
 }) {
   const {
     authorizePage,
@@ -1197,6 +1203,7 @@ export function makeFlushHandler(deps: {
     project,
     serialize = async (_pageId, operation) => operation(),
     operationTimeoutMs = DEFAULT_OPERATION_TIMEOUT_MS,
+    limitUser,
   } = deps;
   return async function flush(input: {
     pageId: string;
@@ -1208,7 +1215,22 @@ export function makeFlushHandler(deps: {
 
     // 1. AUTHN/AUTHZ — same gate as the socket. Any failure ⇒ generic 401.
     try {
-      await withServerTimeout(authorizePage({ token, pageId }), operationTimeoutMs, "flush authorization");
+      const { userId } = await withServerTimeout(
+        authorizePage({ token, pageId }),
+        operationTimeoutMs,
+        "flush authorization",
+      );
+      // Per-user budget, counted only once the caller is a validated editor, so it can
+      // never be exhausted on someone else's behalf (SEC-PUB-2).
+      const decision = limitUser?.(userId);
+      if (decision && !decision.allowed) {
+        return {
+          ok: false,
+          httpStatus: 429,
+          reason: "rate-limited",
+          retryAfterSeconds: decision.retryAfterSeconds,
+        };
+      }
       if (await withServerDeadline(
         (signal) => getActiveAuthorityEpoch(pageId, signal),
         operationTimeoutMs,
@@ -1336,6 +1358,11 @@ export function makeOnRequest(deps: {
   operationTimeoutMs?: number;
   rateLimiters?: Pick<CollabRateLimiters, "session" | "flush">;
   trustRailwayProxy?: boolean;
+  /**
+   * The Cloudflare origin secret. When set and a request carries it, Cloudflare's
+   * `CF-Connecting-IP` is the per-visitor pre-auth key (server/shared/client-ip.ts).
+   */
+  cloudflareOriginSecret?: string;
   /** CORS allow-list (editor origin(s)) for the flush endpoint. See COLLAB_ALLOWED_ORIGINS. */
   allowedOrigins: Set<string>;
 }) {
@@ -1351,6 +1378,7 @@ export function makeOnRequest(deps: {
     operationTimeoutMs = DEFAULT_OPERATION_TIMEOUT_MS,
     rateLimiters = createCollabRateLimiters(),
     trustRailwayProxy = Boolean(process.env.RAILWAY_ENVIRONMENT_ID),
+    cloudflareOriginSecret,
     allowedOrigins,
   } = deps;
   return async function onRequest(payload: {
@@ -1411,16 +1439,11 @@ export function makeOnRequest(deps: {
       return;
     }
 
-    // Railway overwrites X-Real-IP at its edge. Trust it only when the platform
-    // marker confirms that runtime; local/direct deployments use the socket
-    // peer and cannot spoof their way into a fresh quota.
-    const clientKey = deriveClientKey(request, trustRailwayProxy);
-    const rateLimit = (isSession ? rateLimiters.session : rateLimiters.flush)
-      .consume(clientKey);
-    if (!rateLimit.allowed) {
+    const limiter = isSession ? rateLimiters.session : rateLimiters.flush;
+    const rejectRateLimited = (retryAfterSeconds: number): Promise<void> => {
       const responseHeaders: Record<string, string> = {
         "Content-Type": "application/json",
-        "Retry-After": String(rateLimit.retryAfterSeconds),
+        "Retry-After": String(retryAfterSeconds),
       };
       if (allowOrigin) {
         responseHeaders["Access-Control-Allow-Origin"] = allowOrigin;
@@ -1430,13 +1453,29 @@ export function makeOnRequest(deps: {
       response.end(JSON.stringify({ ok: false, reason: "rate-limited" }));
       // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
       return Promise.reject();
+    };
+
+    // Two budgets of the same size (SEC-PUB-2). Before auth, a per-VISITOR address
+    // bounds unauthenticated work; a request whose only address is the shared
+    // Cloudflare edge gets no pre-auth bucket, so one client can never lock every
+    // editor behind that edge out of /session and /flush (#512). After the token is
+    // validated, each editor has their own budget whatever the address.
+    const preAuthKey = derivePreAuthClientKey(request, {
+      onRailway: trustRailwayProxy,
+      cloudflareOriginSecret,
+    });
+    if (preAuthKey !== null) {
+      const visitorLimit = limiter.consume(`ip:${preAuthKey}`);
+      if (!visitorLimit.allowed) return rejectRateLimited(visitorLimit.retryAfterSeconds);
     }
+    const limitUser = (userId: string): RateLimitDecision => limiter.consume(`user:${userId}`);
 
     const pageId = url.searchParams.get("pageId") ?? "";
     const token = extractBearerToken(request.headers.authorization);
     if (isSession) {
+      let userId: string;
       try {
-        await authorizePage({ token, pageId });
+        ({ userId } = await authorizePage({ token, pageId }));
       } catch {
         const responseHeaders: Record<string, string> = { "Content-Type": "application/json" };
         if (allowOrigin) {
@@ -1448,6 +1487,8 @@ export function makeOnRequest(deps: {
         // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
         return Promise.reject();
       }
+      const userLimit = limitUser(userId);
+      if (!userLimit.allowed) return rejectRateLimited(userLimit.retryAfterSeconds);
       let httpStatus = 200;
       let body: string;
       try {
@@ -1491,6 +1532,7 @@ export function makeOnRequest(deps: {
       project,
       serialize,
       operationTimeoutMs,
+      limitUser,
     });
     const result = await flush({ pageId, authorityEpoch, token });
 
@@ -1499,6 +1541,9 @@ export function makeOnRequest(deps: {
       ? JSON.stringify({ ok: true, version: result.version })
       : JSON.stringify({ ok: false, reason: result.reason });
     const responseHeaders: Record<string, string> = { "Content-Type": "application/json" };
+    if (!result.ok && result.retryAfterSeconds !== undefined) {
+      responseHeaders["Retry-After"] = String(result.retryAfterSeconds);
+    }
     if (allowOrigin) {
       responseHeaders["Access-Control-Allow-Origin"] = allowOrigin;
       responseHeaders["Vary"] = "Origin";
@@ -1555,6 +1600,8 @@ export interface CreateCollabServerOptions {
   allowedOrigins: Set<string>;
   /** Database-aware readiness probe used by deployment health checks. */
   readiness?: ReadinessFn;
+  /** Cloudflare origin secret (CLOUDFLARE_ORIGIN_SECRET); see makeOnRequest. */
+  cloudflareOriginSecret?: string;
 }
 
 /**
@@ -1755,6 +1802,7 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
       serialize,
       readiness,
       rateLimiters,
+      cloudflareOriginSecret: options.cloudflareOriginSecret,
       allowedOrigins: options.allowedOrigins,
       operationTimeoutMs,
     }),

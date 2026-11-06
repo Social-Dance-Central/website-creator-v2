@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/generate-image-variants.ts",
   "purpose": "pg-boss job handler: HEAD-checks then downloads an uploaded raster image from R2 (permanently skipping/rethrowing per a size + existence pre-flight, since the presigned PUT enforces no size cap) and writes a resized WebP + AVIF variant for EVERY lossy ladder rung (quality per webpQualityForWidth/avifQualityForWidth), each to a derivable key (rungs wider than the original reuse the full-size image — no upscaling; idempotent, skipping existing variants). Near-lossless `.nl.webp` copies at the small logo widths [400,800] are OPT-IN via the job's `nearLossless` flag (set only for logos, by the publish route) — NOT emitted for every image. Powers the precomputed srcset served by the public renderer.",
   "confidence": "verified",
-  "reviewed_hash": "25ad5731d4b9",
+  "reviewed_hash": "702bc1e77277",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" blast_radius="medium" current_hash="25ad5731d4b9" review_status="verified">
+<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" blast_radius="medium" current_hash="702bc1e77277" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

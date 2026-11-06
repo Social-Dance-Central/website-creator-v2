@@ -101,12 +101,17 @@ jobs:
           server/collab/__tests__/admin-only-fields-sql-parity.test.ts
           server/worker/services/__tests__/manage-route-parity.test.ts
           server/worker/services/__tests__/public-page-fields.parity.test.ts
+          server/worker/services/__tests__/public-blog-fields.parity.test.ts
+          server/worker/services/__tests__/export-package-pins.parity.test.ts
           server/worker/templates/__tests__/docker-base-image.parity.test.ts
           server/worker/templates/__tests__/export-route-parity.test.ts
           server/worker/templates/__tests__/json-ld-field-parity.test.ts
           server/worker/templates/__tests__/business-type-parity.test.ts
           server/shared/__tests__/html-escape.test.ts
           server/shared/__tests__/limiter-key.parity.test.ts
+          server/shared/__tests__/client-ip.parity.test.ts
+          server/collab/__tests__/window-limiter.parity.test.ts
+          src/lib/__tests__/stale-chunk-guard.parity.test.ts
           server/web/routes/__tests__/forms-missing-value.parity.test.ts
           src/schemas/__tests__/section-type-sql-parity.test.ts
           src/schemas/__tests__/section-enum-shared-parity.test.ts

@@ -36,7 +36,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/collab/collab-server.ts::deriveClientKey (calls, medium)
+- <- server/collab/collab-server.ts::derivePreAuthClientKey (calls, medium)
 - <- server/web/middleware/rate-limit.ts::clientIpKey (calls, medium)
 - <- server/collab/collab-server.ts (imports, medium)
 - <- server/web/middleware/rate-limit.ts (imports, medium)

@@ -385,16 +385,41 @@ async function iconBackground(color: string): Promise<string> {
  */
 export const PWA_ICON_MAX_INPUT_PIXELS = 40_000_000;
 
-/** Side of the working copy every icon is cut from: twice the largest icon (512). */
+/** SHORT side of the working copy every icon is cut from: twice the largest icon (512). */
 const PWA_ICON_MASTER_SIZE = 1024;
+/** Longest side of the working copy: keeps a wide wordmark (up to 8:1) at 512 px or more tall. */
+const PWA_ICON_MASTER_MAX_LONG_SIDE = 4096;
+
+/**
+ * The working copy's size for a `width` × `height` image: the SHORT side brought down to
+ * {@link PWA_ICON_MASTER_SIZE} (never enlarged), so the square icons, which are cut from the
+ * centre (`cover`), are never upscaled from a wide logo (SEC-PUB-6: with `fit: "inside"` a
+ * 4000 × 1000 logo became 1024 × 256 and its 512 px icon a 2× upscale). The long side is
+ * capped at {@link PWA_ICON_MASTER_MAX_LONG_SIDE} so an extreme banner stays a small copy.
+ * @internal exported for pwa-icon-decode.test.ts.
+ */
+export function iconMasterSize(width: number, height: number): { width: number; height: number } {
+  const scale = Math.min(
+    1,
+    PWA_ICON_MASTER_SIZE / Math.min(width, height),
+    PWA_ICON_MASTER_MAX_LONG_SIDE / Math.max(width, height),
+  );
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  };
+}
 
 async function buildIcons(bytes: Buffer, config: PwaConfig): Promise<InMemoryFile[]> {
   const background = await iconBackground(config.backgroundColor);
   // Decode the owner's image ONCE, into a bounded lossless working copy (aspect kept,
-  // never enlarged); every icon below is cut from that small copy instead of decoding
-  // the original again.
-  const master = await sharp(bytes, { limitInputPixels: PWA_ICON_MAX_INPUT_PIXELS })
-    .resize(PWA_ICON_MASTER_SIZE, PWA_ICON_MASTER_SIZE, { fit: "inside", withoutEnlargement: true })
+  // never enlarged, see iconMasterSize); every icon below is cut from that small copy
+  // instead of decoding the original again. metadata() reads the header only.
+  const original = sharp(bytes, { limitInputPixels: PWA_ICON_MAX_INPUT_PIXELS });
+  const { width, height } = await original.metadata();
+  if (!width || !height) throw new Error("Icon image has no dimensions");
+  const master = await original
+    .resize({ ...iconMasterSize(width, height), fit: "fill" })
     .png()
     .toBuffer();
   const square = (size: number) =>

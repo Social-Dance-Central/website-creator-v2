@@ -46,4 +46,19 @@ describe("server/collab/config/env.ts", () => {
 
     expect(env.COLLAB_PORT).toBe(1234);
   });
+
+  it("reads an optional Cloudflare origin secret of 32+ characters (SEC-PUB-2)", async () => {
+    setValidEnvironment();
+    vi.stubEnv("CLOUDFLARE_ORIGIN_SECRET", "");
+    expect((await import("../env.js")).env.CLOUDFLARE_ORIGIN_SECRET).toBeUndefined();
+
+    vi.resetModules();
+    vi.stubEnv("CLOUDFLARE_ORIGIN_SECRET", "test-cloudflare-origin-secret-123456789");
+    expect((await import("../env.js")).env.CLOUDFLARE_ORIGIN_SECRET)
+      .toBe("test-cloudflare-origin-secret-123456789");
+
+    vi.resetModules();
+    vi.stubEnv("CLOUDFLARE_ORIGIN_SECRET", "too-short");
+    await expect(import("../env.js")).rejects.toThrow(/CLOUDFLARE_ORIGIN_SECRET/);
+  });
 });

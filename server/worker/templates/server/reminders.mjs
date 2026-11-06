@@ -11,8 +11,9 @@ import { buildPushPayload, pushAuthErrorCode, pushCall, pushErrorCode, pushHeade
 // Bookmark reminders. claim_session_reminders reads at most this many sessions per call.
 const REMINDER_SESSIONS_PER_PASS = 200;
 // Reminders claimed per call (schema 9, p_limit): well under PostgREST's 1000-row response
-// cap (Supabase max_rows) and pushCall's 1 MB body cut. A claimed row that never came back
-// in the response would be recorded as sent and never pushed.
+// cap (Supabase max_rows) and pushCall's 1 MiB read cap (an answer over it is not parsed at
+// all). A claimed row that never came back in the response would be recorded as sent and
+// never pushed.
 const REMINDER_CLAIM_CHUNK = 500;
 // Claim calls per pass (10 000 reminders); what is left waits for the next minute.
 const REMINDER_MAX_CHUNKS = 20;

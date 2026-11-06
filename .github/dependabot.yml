@@ -13,12 +13,18 @@ updates:
       prefix: "ci"
     labels:
       - dependencies
-  # The Node base image of the editor's Dockerfile (tag-pinned, e.g. node:24.22.1-bookworm-slim).
-  # The exported site's Dockerfile is a template string (EXPORT_DOCKERFILE in
-  # server/worker/templates/scaffold.ts) Dependabot cannot see: docker-base-image.parity.test.ts
-  # (PR drift guards) fails the bump PR until the template names the same image.
+  # The Node base image (tag-pinned, e.g. node:24.22.1-bookworm-slim) of the editor's root
+  # Dockerfile AND of the exported site's Dockerfile (server/worker/export-package/Dockerfile,
+  # which scaffold.ts reads as EXPORT_DOCKERFILE). The group puts both bumps in ONE PR;
+  # docker-base-image.parity.test.ts (PR drift guards) stays as the backstop.
   - package-ecosystem: docker
-    directory: /
+    directories:
+      - /
+      - /server/worker/export-package
+    groups:
+      node-base-image:
+        patterns:
+          - node
     schedule:
       interval: weekly
     open-pull-requests-limit: 2

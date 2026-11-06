@@ -15,6 +15,12 @@
  *
  * Only `src/data/pageData.ts` is shaped here. The server-side generators (index.html,
  * manifest, robots, server.js config) still see the full page.
+ *
+ * The allowlist is TOP-LEVEL only (SEC-PUB-13): `translations[locale]` carries every key of
+ * `page_translations.hero_content` (filtered only by `translationSchema` on write) and
+ * `sections` ship whole (forms stripped by `stripFormSubmitOnlyFields`). Both hold only
+ * rendered content today; if a private value ever lands in either, extend this allowlist
+ * into them (e.g. `translations[locale]` by `TRANSLATABLE_PAGE_FIELD_KEYS`).
  */
 import { COLOR_TOKENS } from "../../shared/color-tokens.js";
 import { APP_PLUGIN_FIELDS } from "../../shared/app-plugins.js";

@@ -62,9 +62,9 @@ const PORT = process.env.PORT || 3000;
 
 // ---WINDOW_LIMITER_START---
 // The client address behind every per-IP limit (forms, "Check setup", organizer push,
-// wristband profiles). The editor server reads X-Real-IP the same way
-// (server/web/middleware/rate-limit.ts clientIp, which first prefers Cloudflare's
-// CF-Connecting-IP behind its origin secret, a header this site never trusts): on
+// wristband profiles). A copy of the editor host's rule in server/shared/client-ip.ts
+// (which first prefers Cloudflare's CF-Connecting-IP behind its origin secret, a header
+// this site never trusts); client-ip.parity.test.ts runs both over the same requests. On
 // Railway the edge OVERWRITES X-Real-IP with the address it received the
 // connection from, whereas X-Forwarded-For is a chain whose length varies with the CDN and
 // internal hops in front, so "trust proxy 1" put a proxy address in req.ip as soon as one
@@ -108,7 +108,8 @@ function limiterKey(ip) {
 // swept and starts a new one at the back), so expired ones are swept off the front on every
 // call and, when maxKeys live entries are tracked, the OLDEST one is evicted to make room.
 // Flooding the table with fake addresses can only make old counters start over, it cannot
-// lock out new visitors.
+// lock out new visitors. Same policy as the collab server's createFixedWindowRateLimiter;
+// window-limiter.parity.test.ts runs both over the same sequence.
 /** @param {WindowLimiterOptions} options */
 export function makeWindowLimiter(options) {
   /** @type {Map<string, RateWindow>} */
