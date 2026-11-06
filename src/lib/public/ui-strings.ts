@@ -76,7 +76,20 @@ type BaseUiStringKey =
   | "notifyReminderBanner"
   | "notifyKindInfo"
   | "notifyKindSchedule"
-  | "notifyKindUrgent";
+  | "notifyKindUrgent"
+  | "chromeOpenMenu"
+  | "chromeCloseMenu"
+  | "chromeToggleSubmenu"
+  | "chromeChangeLanguage"
+  | "chromeSelectLanguage"
+  | "chromeLanguageOptions"
+  | "chromeCloseLanguageSwitcher"
+  | "chromeCookieNotice"
+  | "chromeGalleryScrollLeft"
+  | "chromeGalleryScrollRight"
+  | "chromeGalleryClose"
+  | "chromeGalleryPrevious"
+  | "chromeGalleryNext";
 
 /** Every built-in UI string key (the festival-app ones live in ./ui-strings-app.ts, the Accounts plugin's in ./ui-strings-account.ts). */
 export type UiStringKey = BaseUiStringKey | AppUiStringKey | AccountUiStringKey;
@@ -802,6 +815,138 @@ export const BASE_UI_STRINGS: Record<BaseUiStringKey, LangTable> = {
   notifyKindInfo: ANNOUNCEMENT_KIND_LABELS.info,
   notifyKindSchedule: ANNOUNCEMENT_KIND_LABELS.schedule,
   notifyKindUrgent: ANNOUNCEMENT_KIND_LABELS.urgent,
+  // Site-chrome accessible names (menu, language switcher, cookie banner, gallery): the
+  // same eight languages as the app chrome next to them (APP-CONSIST-16).
+  chromeOpenMenu: {
+    en: "Open menu",
+    es: "Abrir menú",
+    ca: "Obre el menú",
+    fr: "Ouvrir le menu",
+    de: "Menü öffnen",
+    it: "Apri il menu",
+    pt: "Abrir menu",
+    nl: "Menu openen",
+  },
+  chromeCloseMenu: {
+    en: "Close menu",
+    es: "Cerrar menú",
+    ca: "Tanca el menú",
+    fr: "Fermer le menu",
+    de: "Menü schließen",
+    it: "Chiudi il menu",
+    pt: "Fechar menu",
+    nl: "Menu sluiten",
+  },
+  chromeToggleSubmenu: {
+    en: "Toggle {label} submenu",
+    es: "Mostrar u ocultar el submenú de {label}",
+    ca: "Mostra o amaga el submenú de {label}",
+    fr: "Afficher ou masquer le sous-menu {label}",
+    de: "Untermenü {label} ein- oder ausblenden",
+    it: "Mostra o nascondi il sottomenu {label}",
+    pt: "Mostrar ou ocultar o submenu {label}",
+    nl: "Submenu {label} tonen of verbergen",
+  },
+  chromeChangeLanguage: {
+    en: "Change language",
+    es: "Cambiar idioma",
+    ca: "Canvia l'idioma",
+    fr: "Changer de langue",
+    de: "Sprache ändern",
+    it: "Cambia lingua",
+    pt: "Mudar idioma",
+    nl: "Taal wijzigen",
+  },
+  chromeSelectLanguage: {
+    en: "Select language",
+    es: "Seleccionar idioma",
+    ca: "Selecciona l'idioma",
+    fr: "Choisir la langue",
+    de: "Sprache auswählen",
+    it: "Seleziona la lingua",
+    pt: "Selecionar idioma",
+    nl: "Taal kiezen",
+  },
+  chromeLanguageOptions: {
+    en: "Language options",
+    es: "Opciones de idioma",
+    ca: "Opcions d'idioma",
+    fr: "Options de langue",
+    de: "Sprachoptionen",
+    it: "Opzioni della lingua",
+    pt: "Opções de idioma",
+    nl: "Taalopties",
+  },
+  chromeCloseLanguageSwitcher: {
+    en: "Close language switcher",
+    es: "Cerrar el selector de idioma",
+    ca: "Tanca el selector d'idioma",
+    fr: "Fermer le sélecteur de langue",
+    de: "Sprachauswahl schließen",
+    it: "Chiudi il selettore della lingua",
+    pt: "Fechar o seletor de idioma",
+    nl: "Taalkeuze sluiten",
+  },
+  chromeCookieNotice: {
+    en: "Cookie notice",
+    es: "Aviso de cookies",
+    ca: "Avís de galetes",
+    fr: "Avis sur les cookies",
+    de: "Cookie-Hinweis",
+    it: "Informativa sui cookie",
+    pt: "Aviso de cookies",
+    nl: "Cookiemelding",
+  },
+  chromeGalleryScrollLeft: {
+    en: "Scroll left",
+    es: "Desplazar a la izquierda",
+    ca: "Desplaça a l'esquerra",
+    fr: "Défiler vers la gauche",
+    de: "Nach links scrollen",
+    it: "Scorri a sinistra",
+    pt: "Rolar para a esquerda",
+    nl: "Naar links scrollen",
+  },
+  chromeGalleryScrollRight: {
+    en: "Scroll right",
+    es: "Desplazar a la derecha",
+    ca: "Desplaça a la dreta",
+    fr: "Défiler vers la droite",
+    de: "Nach rechts scrollen",
+    it: "Scorri a destra",
+    pt: "Rolar para a direita",
+    nl: "Naar rechts scrollen",
+  },
+  chromeGalleryClose: {
+    en: "Close lightbox",
+    es: "Cerrar la imagen ampliada",
+    ca: "Tanca la imatge ampliada",
+    fr: "Fermer la visionneuse",
+    de: "Bildansicht schließen",
+    it: "Chiudi la visualizzazione",
+    pt: "Fechar a visualização",
+    nl: "Weergave sluiten",
+  },
+  chromeGalleryPrevious: {
+    en: "Previous image",
+    es: "Imagen anterior",
+    ca: "Imatge anterior",
+    fr: "Image précédente",
+    de: "Vorheriges Bild",
+    it: "Immagine precedente",
+    pt: "Imagem anterior",
+    nl: "Vorige afbeelding",
+  },
+  chromeGalleryNext: {
+    en: "Next image",
+    es: "Imagen siguiente",
+    ca: "Imatge següent",
+    fr: "Image suivante",
+    de: "Nächstes Bild",
+    it: "Immagine successiva",
+    pt: "Próxima imagem",
+    nl: "Volgende afbeelding",
+  },
 };
 
 const UI_STRINGS: Record<UiStringKey, LangTable> = { ...BASE_UI_STRINGS, ...APP_UI_STRINGS, ...ACCOUNT_UI_STRINGS };

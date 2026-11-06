@@ -9,6 +9,7 @@ import { Check, X } from "lucide-react";
 import { toCSS, withAlpha } from "@/lib/colors";
 import { getLanguageByCode } from "@/lib/public/languages";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
+import { t } from "@/lib/public/ui-strings";
 import type { LanguageSwitcherStyle } from "./navigation/LanguageSwitcher";
 import { APP_Z } from "@/components/public/app-layers";
 
@@ -86,7 +87,7 @@ export function FloatingLanguageSwitcher({
               onClick={() => { setIsOpen(false); }}
               className="p-0.5 rounded hover:bg-white/10 transition-colors"
               style={{ color: toCSS(textColor) }}
-              aria-label="Close language switcher"
+              aria-label={t("chromeCloseLanguageSwitcher", currentLanguage)}
             >
               <X className="h-3 w-3" />
             </button>
@@ -126,7 +127,7 @@ export function FloatingLanguageSwitcher({
           borderColor: withAlpha(textColor, 13),
           color: toCSS(textColor),
         }}
-        aria-label="Change language"
+        aria-label={t("chromeChangeLanguage", currentLanguage)}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
       >

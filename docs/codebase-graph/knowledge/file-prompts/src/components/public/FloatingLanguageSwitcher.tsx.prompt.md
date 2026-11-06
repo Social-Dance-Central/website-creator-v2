@@ -6,7 +6,7 @@
   "path": "src/components/public/FloatingLanguageSwitcher.tsx",
   "purpose": "Render a fixed bottom-left language switcher dropdown (flag + label) that lets visitors switch the page language when language_switcher_position is 'floating'.",
   "confidence": "verified",
-  "reviewed_hash": "0d579710e975",
+  "reviewed_hash": "7b413dfd0bad",
   "symbols": {
     "FloatingLanguageSwitcher": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/FloatingLanguageSwitcher.tsx" language="tsx" blast_radius="medium" current_hash="0d579710e975" review_status="verified">
+<file_context path="src/components/public/FloatingLanguageSwitcher.tsx" language="tsx" blast_radius="medium" current_hash="7b413dfd0bad" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,11 +38,13 @@
 - -> src/lib/colors.ts::withAlpha (calls, medium)
 - -> src/lib/public/LanguageFlag.tsx::LanguageFlag (calls, medium)
 - -> src/lib/public/languages.ts::getLanguageByCode (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/components/public/app-layers.ts (imports, medium)
 - -> src/components/public/navigation/LanguageSwitcher.tsx (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/LanguageFlag.tsx (imports, medium)
 - -> src/lib/public/languages.ts (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -79,6 +81,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/__tests__/FloatingLanguageSwitcher.test.tsx
+- src/components/public/__tests__/site-chrome-i18n.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Test file: `src/components/public/__tests__/FloatingLanguageSwitcher.test.tsx`

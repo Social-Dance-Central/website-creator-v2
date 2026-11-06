@@ -54,6 +54,8 @@
 - <- src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::ManageApp (calls, medium)
 - <- src/components/public/navigation/AppHeader.tsx::AppHeader (calls, medium)
+- <- src/components/public/navigation/MobileMenu.tsx::MobileMenu (calls, medium)
+- <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
 - <- src/components/public/notifications/AnnouncementInbox.tsx::AnnouncementInbox (calls, medium)
 - <- src/components/public/notifications/AnnouncementInbox.tsx::AnnouncementRow (calls, medium)
 - <- src/components/public/notifications/AnnouncementInbox.tsx::PushRow (calls, medium)
@@ -66,6 +68,7 @@
 - <- src/components/public/sections/BlogSection.tsx::BlogCard (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogListCard (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogSection (calls, medium)
+- <- src/components/public/sections/EnhancedGallerySection.tsx::EnhancedGallerySection (calls, medium)
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
 - <- src/components/public/sections/PageMenuSection.tsx::PageMenuSection (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
@@ -78,10 +81,7 @@
 - <- src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleSessionCard.tsx::SessionCard (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx::SessionDialog (calls, medium)
-- <- src/components/public/sections/schedule/ScheduleTutorial.tsx::ScheduleTutorial (calls, medium)
-- <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
-- <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
-- …and 39 more — query the graph parts for the full list
+- …and 45 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -101,6 +101,8 @@
 - shares_data_with <- src/components/public/manage/ManageApp.tsx (medium)
 - shares_data_with <- src/components/public/manage/manage-ui.ts (medium)
 - shares_data_with <- src/components/public/navigation/AppHeader.tsx (medium)
+- shares_data_with <- src/components/public/navigation/MobileMenu.tsx (medium)
+- shares_data_with <- src/components/public/navigation/NavigationHeader.tsx (medium)
 - shares_data_with <- src/components/public/notifications/AnnouncementInbox.tsx (medium)
 - shares_data_with <- src/components/public/notifications/AppNotifications.tsx (medium)
 - shares_data_with <- src/components/public/notifications/InAppBanners.tsx (medium)
@@ -108,6 +110,7 @@
 - shares_data_with <- src/components/public/notifications/NotificationPopup.tsx (medium)
 - shares_data_with <- src/components/public/notifications/NotificationPrompt.tsx (medium)
 - shares_data_with <- src/components/public/sections/BlogSection.tsx (medium)
+- shares_data_with <- src/components/public/sections/EnhancedGallerySection.tsx (medium)
 - shares_data_with <- src/components/public/sections/FormSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/PageMenuSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/PricingSection.tsx (medium)
@@ -151,6 +154,7 @@
 - src/components/public/__tests__/AppInstallBanner.test.tsx
 - src/components/public/__tests__/app-chrome-i18n.test.tsx
 - src/components/public/__tests__/app-chrome-labels.test.tsx
+- src/components/public/__tests__/site-chrome-i18n.test.tsx
 - src/components/public/account/__tests__/AccountButton.test.tsx
 - src/components/public/account/__tests__/AccountSheet.test.tsx
 - src/components/public/hero/__tests__/hero-info-line.test.tsx

@@ -278,6 +278,23 @@ describe("ScheduleSection", () => {
     expect(within(dialog).getByRole("button", { name: /Remove from my schedule/ })).toBeInTheDocument();
   });
 
+  it("draws the bookmarked button as an outline in the dialog's text colour, never a fill with button ink", async () => {
+    // The theme's --secondary can be as pale as the card while its ink (--secondary-foreground =
+    // button text) is white: the old secondary fill made "Remove from my schedule" unreadable.
+    const user = userEvent.setup();
+    render(<ScheduleSection schedule={schedule} sectionId="s1" />);
+    await user.click(screen.getByRole("button", { name: /Hear it/ }));
+    const dialog = await screen.findByRole("dialog");
+    const add = within(dialog).getByRole("button", { name: /Add to my schedule/ });
+    expect(add).toHaveClass("text-base");
+    await user.click(add);
+    const remove = within(dialog).getByRole("button", { name: /Remove from my schedule/ });
+    expect(remove).toHaveAttribute("data-bookmarked", "true");
+    expect(remove).toHaveClass("text-foreground", "border-current", "bg-transparent", "text-base");
+    expect(remove.className).not.toMatch(/\bbg-(chrome-secondary|chrome-accent|primary|secondary)\b/);
+    expect(remove.className).not.toMatch(/\btext-(chrome-secondary-ink|primary-foreground|secondary-foreground|white)\b/);
+  });
+
   it("opens the popup inside the page's themed root so it inherits the theme", async () => {
     const user = userEvent.setup();
     render(
@@ -430,6 +447,42 @@ describe("ScheduleSection", () => {
       expect.objectContaining({ background: "https://cdn.test/red-bg.webp", emblem: "https://cdn.test/red.webp" }),
     );
     expect(localStorage.getItem("schedule-share-team")).toBe("red");
+  });
+
+  it("team picker is a roving radio group: one tab stop, arrow keys move the choice (ARCH-SCHED-9c)", async () => {
+    const teamSchedule = toSchedule({
+      days: [{ id: "sat", label: "Saturday" }],
+      rooms: [{ id: "r1", name: "Room 1" }],
+      teams: [{ id: "red", name: "Red", color: "#B91C1C" }, { id: "blue", name: "Blue", color: "#1D4ED8" }],
+      sessions: [{ id: "s", dayId: "sat", title: "Practice", start: "16:15", roomId: "r1" }],
+    });
+    localStorage.setItem(scheduleBookmarksKey("s3"), JSON.stringify(["s"]));
+    localStorage.removeItem("schedule-share-team");
+    const user = userEvent.setup();
+    render(<div data-theme-root><ScheduleSection schedule={teamSchedule} sectionId="s3" /></div>);
+    await user.click(screen.getByRole("button", { name: "Share my schedule" }));
+    const dialog = await screen.findByRole("dialog");
+    const picker = within(dialog).getByRole("radiogroup", { name: "Your team" });
+    const radios = within(picker).getAllByRole("radio");
+    expect(radios.map((r) => r.getAttribute("tabindex"))).toEqual(["0", "-1", "-1"]);
+    // Let the dialog place its initial focus first (it lands on the name field).
+    await waitFor(() => { expect(within(dialog).getByRole("textbox")).toHaveFocus(); });
+    await user.click(within(picker).getByRole("radio", { name: "No team" }));
+    await user.keyboard("{ArrowRight}");
+    const red = within(picker).getByRole("radio", { name: "Red" });
+    expect(red).toHaveAttribute("aria-checked", "true");
+    expect(red).toHaveFocus();
+    expect(red).toHaveAttribute("tabindex", "0");
+    await user.keyboard("{ArrowDown}");
+    expect(within(picker).getByRole("radio", { name: "Blue" })).toHaveFocus();
+    await user.keyboard("{ArrowRight}"); // wraps to the first option
+    expect(within(picker).getByRole("radio", { name: "No team" })).toHaveAttribute("aria-checked", "true");
+    await user.keyboard("{End}");
+    expect(within(picker).getByRole("radio", { name: "Blue" })).toHaveAttribute("aria-checked", "true");
+    await user.keyboard("{ArrowUp}");
+    expect(within(picker).getByRole("radio", { name: "Red" })).toHaveFocus();
+    await user.keyboard("{Home}");
+    expect(within(picker).getByRole("radio", { name: "No team" })).toHaveFocus();
   });
 
   it("hides bookmarks and legend when turned off", () => {

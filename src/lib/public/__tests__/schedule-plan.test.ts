@@ -4,7 +4,6 @@ import { categoryColour, planScheduleDay, showPlace, type ScheduleDayPlan, type 
 import { FESTIVAL_SCHEDULE_CONTENT } from "@/test/fixtures/festival-schedule";
 
 const APP: ScheduleDayPlanOptions = { primaryColour: "var(--primary)" };
-const RESOLVED: ScheduleDayPlanOptions = { primaryColour: "#0a84ff", categoryColour: () => undefined };
 
 const festival = toSchedule(FESTIVAL_SCHEDULE_CONTENT);
 
@@ -29,7 +28,6 @@ describe("planScheduleDay: the app grid", () => {
     const [block] = plan.blocks;
     if (!block) throw new Error("block");
     expect(block.time).toBe("18:00-20:45");
-    expect(block.single).toBe(false);
     expect(block.columns).toEqual([1, 2]);
     const [first, second] = block.rows;
     expect(first?.riseMinutes).toBe(0);
@@ -62,7 +60,7 @@ describe("planScheduleDay: the app grid", () => {
       { id: "a", start: "10:00", end: "11:00", roomId: "r1" },
       { id: "b", start: "10:00", end: "11:00", roomId: "r2" },
       { id: "lunch", start: "12:00", roomId: ALL_ROOMS },
-    ]), "d", RESOLVED);
+    ]), "d", APP);
     expect(multi.blocks.flatMap((b) => b.rows.flatMap((r) => r.cells.map((c) => [c.session.id, c.showPlace])))).toEqual([["a", true], ["b", true], ["lunch", false]]);
   });
 
@@ -76,7 +74,6 @@ describe("planScheduleDay: the app grid", () => {
 
   it("lays five parallel rooms out on five columns", () => {
     const plan = planScheduleDay(festival, "sat", APP);
-    expect(plan.columnCount).toBe(5);
     expect(plan.blocks[0]?.columns).toEqual([1, 2, 3, 4, 5]);
     expect(plan.blocks[0]?.rows[0]?.cells.map((c) => c.slot)).toEqual([0, 1, 2, 3, 4]);
     // 10:20 is 20 min into the row: offset, and its own start label.
@@ -92,7 +89,6 @@ describe("planScheduleDay: the app grid", () => {
     expect(shape(plan)).toEqual([[["a", "b"]], [["c"]]]);
     const [first, second] = plan.blocks;
     expect(first?.rows[0]?.cells.map((c) => c.endGapMinutes)).toEqual([30, 0]);
-    expect(first?.single).toBe(true);
     expect(second?.rows[0]?.riseMinutes).toBe(0);
   });
 
@@ -105,7 +101,6 @@ describe("planScheduleDay: the app grid", () => {
     expect(shape(plan)).toEqual([[["x"]], [["meet1", "meet2"]]]);
     const block = plan.blocks[1];
     expect(block?.time).toBe("After class");
-    expect(block?.single).toBe(true);
     expect(block?.rows[0]?.cells.every((c) => c.startLabel === undefined && c.offsetMinutes === 0)).toBe(true);
   });
 
@@ -159,18 +154,16 @@ describe("planScheduleDay: the app grid", () => {
       { id: "c", start: "12:00" },
     ]), "d", APP);
     expect(plan.blocks.map((b) => b.rows[0]?.cells[0]?.colour)).toEqual(["#4B36A0", "var(--primary)", "var(--primary)"]);
-    const resolved = planScheduleDay(day([{ id: "a", start: "10:00", categoryId: "ws" }]), "d", RESOLVED);
-    expect(resolved.blocks[0]?.rows[0]?.cells[0]?.colour).toBe("#0a84ff");
     expect(categoryColour(undefined, APP)).toBe("var(--primary)");
   });
 
   it("applies the visitor's filters before grouping", () => {
     const plan = planScheduleDay(festival, "fri", { ...APP, filters: { levelId: "open" } });
     expect(plan.sessions.map((s) => s.id)).toEqual(["boost", "touch"]);
-    expect(plan.columnCount).toBe(2);
+    expect(plan.blocks.flatMap((b) => b.columns)).toEqual(expect.arrayContaining([2]));
   });
 
   it("plans an unknown day as empty", () => {
-    expect(planScheduleDay(festival, "nope", APP)).toEqual({ sessions: [], columnCount: 1, blocks: [] });
+    expect(planScheduleDay(festival, "nope", APP)).toEqual({ sessions: [], blocks: [] });
   });
 });

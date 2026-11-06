@@ -6,7 +6,7 @@
   "path": "src/components/public/CookieBanner.tsx",
   "purpose": "Collect published-site analytics and marketing consent, persist the decision and reconcile PostHog, Meta Pixel and Google tags.",
   "confidence": "verified",
-  "reviewed_hash": "84aeb7ffc08d",
+  "reviewed_hash": "a09535f9db0a",
   "symbols": {
     "CookieBanner": {
       "purpose": "Show a localized tracker-gated cookie notice, accept all or reject optional tracking, and support keyboard dismissal.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CookieBanner.tsx" language="tsx" blast_radius="medium" current_hash="84aeb7ffc08d" review_status="verified">
+<file_context path="src/components/public/CookieBanner.tsx" language="tsx" blast_radius="medium" current_hash="a09535f9db0a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -105,6 +105,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/__tests__/CookieBanner.test.tsx
+- src/components/public/__tests__/site-chrome-i18n.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

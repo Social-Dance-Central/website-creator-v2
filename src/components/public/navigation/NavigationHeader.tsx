@@ -14,6 +14,8 @@ import type { Section } from "@/types";
 import type { NavItem } from "./navigation-types";
 import { buildNavItems } from "./build-nav-items";
 import type { NavbarStyleProps } from "@/lib/public/navbar-config";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { t } from "@/lib/public/ui-strings";
 
 export type { NavItem } from "./navigation-types";
 
@@ -146,6 +148,7 @@ export function NavigationHeader({
   navDropdownParentLink = false,
 }: NavigationHeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const uiLang = usePublicLanguageCode();
   const [scrollProgress, setScrollProgress] = useState(0);
   const navRef = useRef<HTMLDivElement>(null);
 
@@ -652,7 +655,7 @@ export function NavigationHeader({
               onClick={() => { setMobileMenuOpen(!mobileMenuOpen); }}
               className="hover:bg-transparent"
               style={{ color: toCSS(textColor) }}
-              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-label={t(mobileMenuOpen ? "chromeCloseMenu" : "chromeOpenMenu", uiLang)}
               aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}

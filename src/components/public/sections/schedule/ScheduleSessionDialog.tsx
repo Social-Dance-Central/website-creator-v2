@@ -151,8 +151,15 @@ export function SessionDialog({
           {enableBookmarks && (
             <Button
               onClick={onToggleBookmark}
-              variant={bookmarked ? "secondary" : "default"}
-              className="h-auto w-full rounded-full py-4 font-bold uppercase tracking-wide"
+              // Bookmarked = an outline in the dialog's own text colour, never a fill: the
+              // theme's secondary colour can be as pale as the card while its button ink is
+              // white (unreadable), and app toggles never show "on" as a primary fill.
+              variant={bookmarked ? "ghost" : "default"}
+              data-bookmarked={bookmarked || undefined}
+              className={cn(
+                "h-auto w-full rounded-full py-4 text-base font-bold uppercase tracking-wide",
+                bookmarked && "border-2 border-current bg-transparent text-foreground hover:bg-foreground/10 hover:text-foreground",
+              )}
             >
               <Bookmark className={cn("mr-2 h-5 w-5", bookmarked && "fill-current")} aria-hidden />
               {t(bookmarked ? "scheduleRemove" : "scheduleAdd", lang)}

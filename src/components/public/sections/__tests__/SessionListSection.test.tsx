@@ -47,6 +47,22 @@ describe("SessionListSection", () => {
     expect(screen.getByText("After the shows, Saturday night.")).toBeInTheDocument();
   });
 
+  it("keys team rows by entry, so a session listed twice in a row renders twice without a key clash (ARCH-SCHED-10)", () => {
+    const errors: unknown[] = [];
+    const original = console.error;
+    console.error = (...args: unknown[]) => { errors.push(args); };
+    try {
+      render(<SessionListSection schedule={schedule} items={toSessionListItems([
+        { id: "a", kind: "team", sessionId: "pir-styling" },
+        { id: "b", kind: "team", sessionId: "pir-styling" },
+      ])} />);
+    } finally {
+      console.error = original;
+    }
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(errors.map(String).join("\n")).not.toMatch(/same key/);
+  });
+
   it("renders a heading entry as a real heading (ARCH-SCHED-13)", () => {
     render(<SessionListSection schedule={schedule} items={entries} />);
     expect(screen.getByRole("heading", { name: "Team attitude & styling · 16:15–17:00" })).toBeInTheDocument();

@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/SessionListSection.tsx",
   "purpose": "Public festival Session list section: ordered session boxes, team rows and heading lines resolved from the page's schedule (e.g. a Battles page).",
   "confidence": "heuristic",
-  "reviewed_hash": "acfa68df249b",
+  "reviewed_hash": "0ac0ac3b4c8b",
   "symbols": {
     "SessionListSection": {
       "purpose": "Resolve entries against the schedule and render boxes, headings and grouped team rows.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SessionListSection.tsx" language="tsx" blast_radius="medium" current_hash="acfa68df249b" review_status="verified">
+<file_context path="src/components/public/sections/SessionListSection.tsx" language="tsx" blast_radius="medium" current_hash="0ac0ac3b4c8b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -65,7 +65,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Entries whose session no longer exists are skipped (never crash on deleted sessions).
-- Consecutive team entries render as one list.
+- Consecutive team entries render as one list; each team row is keyed by its ENTRY id (the same session may be listed twice in a row, ARCH-SCHED-10).
 - A box's second line is `detail` when set, else artists · time · place.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

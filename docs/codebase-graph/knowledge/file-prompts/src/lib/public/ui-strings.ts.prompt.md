@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings.ts",
   "purpose": "Provide t() / tf() for translating baked-in UI-chrome strings keyed by UiStringKey and ISO 639-1 language code (English fallback); tf() fills {placeholders}. Base keys live here (pricing, cookies, blog, install, notifications); the festival-app keys live in ui-strings-app.ts and are merged in.",
   "confidence": "verified",
-  "reviewed_hash": "83dd7d2a2b4f",
+  "reviewed_hash": "b514832b5d16",
   "symbols": {
     "t": {
       "purpose": "Translate a UiStringKey to the given lang with fallback to English.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings.ts" language="ts" blast_radius="high" current_hash="83dd7d2a2b4f" review_status="verified">
+<file_context path="src/lib/public/ui-strings.ts" language="ts" blast_radius="high" current_hash="b514832b5d16" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,7 +62,11 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - <- src/components/public/AppScoreboard.tsx::TeamCard (calls, medium)
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
+- <- src/components/public/FloatingLanguageSwitcher.tsx::FloatingLanguageSwitcher (calls, medium)
 - <- src/components/public/navigation/AppHeader.tsx::AppHeader (calls, medium)
+- <- src/components/public/navigation/LanguageSwitcher.tsx::LanguageSwitcher (calls, medium)
+- <- src/components/public/navigation/MobileMenu.tsx::MobileMenu (calls, medium)
+- <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
 - <- src/components/public/notifications/AnnouncementInbox.tsx::AnnouncementInbox (calls, medium)
 - <- src/components/public/notifications/AnnouncementInbox.tsx::AnnouncementRow (calls, medium)
 - <- src/components/public/notifications/AnnouncementInbox.tsx::PushRow (calls, medium)
@@ -71,6 +75,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - <- src/components/public/notifications/NotificationPrompt.tsx::NotificationPrompt (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogSection (calls, medium)
+- <- src/components/public/sections/EnhancedGallerySection.tsx::EnhancedGallerySection (calls, medium)
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
 - <- src/components/public/sections/PageMenuSection.tsx::PageMenuSection (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::getPeriodLabel (calls, medium)
@@ -87,12 +92,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - <- src/components/public/sections/schedule/ScheduleTutorial.tsx::ScheduleTutorial (calls, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::describeError (calls, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::ShareScheduleDialog (calls, medium)
-- <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
-- <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
-- <- src/components/public/social-icons.tsx::socialPlatformLabel (calls, medium)
-- <- src/lib/public/schedule-share-image.ts::storyTitle (calls, medium)
-- <- src/lib/public/schedule-share-image.ts::usesEnglishPossessive (calls, medium)
-- …and 37 more — query the graph parts for the full list
+- …and 47 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

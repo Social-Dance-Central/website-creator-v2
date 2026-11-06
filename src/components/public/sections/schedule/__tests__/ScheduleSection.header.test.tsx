@@ -33,8 +33,8 @@ function Page({ enabled = true, bookmarks = true }: { enabled?: boolean; bookmar
   );
 }
 
-const FILTER = /^Show (my schedule only|full schedule)/;
-const EDIT = /^(Edit bookmarks|Exit bookmark editing)$/;
+const FILTER = /^Show my schedule only/;
+const EDIT = /^Edit bookmarks$/;
 
 beforeEach(() => {
   localStorage.clear();
@@ -62,7 +62,8 @@ describe("ScheduleSection with the app header controls", () => {
     expect(screen.getByRole("main")).toContainElement(share);
     await user.click(filter);
     expect(filter).toHaveAttribute("aria-pressed", "true");
-    expect(filter).toHaveAccessibleName("Show full schedule (1 bookmarked)");
+    // One fixed label: the state is announced once, by aria-pressed (ARCH-SCHED-9b).
+    expect(filter).toHaveAccessibleName("Show my schedule only (1 bookmarked)");
     expect(screen.getByText("My Saturday")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Hear it/ })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Spins/ })).toBeInTheDocument();
@@ -80,7 +81,7 @@ describe("ScheduleSection with the app header controls", () => {
     const filter = screen.getByRole("button", { name: FILTER });
 
     await user.click(edit);
-    expect(edit).toHaveAccessibleName("Exit bookmark editing");
+    expect(edit).toHaveAccessibleName("Edit bookmarks");
     expect(edit).toHaveAttribute("aria-pressed", "true");
     const hear = screen.getByRole("button", { name: /^Bookmark Hear it/ });
     const spins = screen.getByRole("button", { name: /^Bookmark Spins/ });

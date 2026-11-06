@@ -30,9 +30,7 @@ import {
   filterSessions,
   groupBlocks,
   groupRows,
-  ROW_STAGGER_MAX_MINUTES,
   roomColumn,
-  rowIsSynchronized,
   rowItemsByRoom,
   rowOffsetMinutes,
   rowRiseMinutes,
@@ -48,8 +46,6 @@ import {
 export interface ScheduleDayPlanOptions {
   /** The visitor's Level/Category filter (the app's filter row). */
   filters?: ScheduleFilters;
-  /** A category's colour; default its own `color`. Undefined → `primaryColour`. */
-  categoryColour?: (category: PublicScheduleCategory) => string | undefined;
   /** The site's primary colour (in the renderer's form): a session without a category, or whose category has no colour, gets it. */
   primaryColour: string;
 }
@@ -75,8 +71,6 @@ export interface PlannedCell {
 export interface PlannedRow {
   /** Stable identity (first session in authored order). */
   key: string;
-  /** Start of the row's first session (or its time label). */
-  start: string;
   /** Cells in room order. */
   cells: PlannedCell[];
   /** Minutes the row rises into the previous row of its block (0 for the first row). */
@@ -95,8 +89,6 @@ export interface PlannedBlock {
   columns: number[];
   /** The time on top: a lone synchronized row's time, else the block's span. */
   time: string;
-  /** A lone synchronized row (one time for the block, not a per-start timeline). */
-  single: boolean;
   /** Track header per column (undefined = no header there); set where a track block starts and wherever the labels or columns differ from the block before. */
   tracks?: (string | undefined)[];
 }
@@ -104,8 +96,6 @@ export interface PlannedBlock {
 export interface ScheduleDayPlan {
   /** The day's (filtered) sessions in display order. */
   sessions: PublicScheduleSession[];
-  /** Room columns the day needs (right-most room used, min 1). */
-  columnCount: number;
   blocks: PlannedBlock[];
 }
 
@@ -117,13 +107,12 @@ export function showPlace(session: Pick<PublicScheduleSession, "roomId" | "locat
   return Boolean(session.location) || (session.roomId !== ALL_ROOMS && dayColumns > 1);
 }
 
-/** A category's colour per the plan options (its own colour by default), else the site's primary colour. */
+/** A category's own colour, else the site's primary colour. */
 export function categoryColour(
   category: PublicScheduleCategory | undefined,
-  { categoryColour: resolve, primaryColour }: Pick<ScheduleDayPlanOptions, "categoryColour" | "primaryColour">,
+  { primaryColour }: Pick<ScheduleDayPlanOptions, "primaryColour">,
 ): string {
-  if (!category) return primaryColour;
-  return (resolve ? resolve(category) : category.color) ?? primaryColour;
+  return category?.color ?? primaryColour;
 }
 
 /** Each column's track, read from any row of the block. */
@@ -142,7 +131,7 @@ function sameList<T>(a: readonly T[], b: readonly T[]): boolean {
 export function planScheduleDay(schedule: PublicSchedule, dayId: string, options: ScheduleDayPlanOptions): ScheduleDayPlan {
   const { rooms } = schedule;
   const sessions = filterSessions(sessionsForDay(schedule.sessions, dayId), options.filters ?? {});
-  const grouped = groupBlocks(groupRows(sessions, rooms, { staggerMinutes: ROW_STAGGER_MAX_MINUTES }));
+  const grouped = groupBlocks(groupRows(sessions, rooms));
   const categoryById = new Map(schedule.categories.map((c) => [c.id, c]));
   const dayColumns = columnCount(sessions, rooms);
   /** The previous block's track header bar (undefined after a block without tracks). */
@@ -168,7 +157,6 @@ export function planScheduleDay(schedule: PublicSchedule, dayId: string, options
       });
       return {
         key: `${row.start}-${row.items[0]?.id ?? String(r)}`,
-        start: row.start,
         cells,
         riseMinutes: prev ? rowRiseMinutes(prev, row, rooms) : 0,
         chained: r > 0,
@@ -188,9 +176,8 @@ export function planScheduleDay(schedule: PublicSchedule, dayId: string, options
       rows,
       columns,
       time: blockTime(block),
-      single: block.length === 1 && first !== undefined && rowIsSynchronized(first),
       tracks,
     };
   });
-  return { sessions, columnCount: dayColumns, blocks };
+  return { sessions, blocks };
 }

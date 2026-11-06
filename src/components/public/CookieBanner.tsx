@@ -126,7 +126,7 @@ export function CookieBanner({
     <div
       ref={regionRef}
       role="region"
-      aria-label="Cookie notice"
+      aria-label={t("chromeCookieNotice", lang)}
       tabIndex={-1}
       className={`fixed bottom-0 left-0 right-0 ${APP_Z.edge} border-t p-4 shadow-lg outline-none`}
       style={{ backgroundColor: effectiveColorFooterBg, borderTopColor: effectiveColorBorder }}
