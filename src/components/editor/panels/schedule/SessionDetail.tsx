@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { ALL_ROOMS } from "@/lib/public/schedule";
-import { sessionRowMeta, type ScheduleContent } from "@/lib/editor/schedule-editing";
+import { sessionRowMeta, timeInputValue, type ScheduleContent } from "@/lib/editor/schedule-editing";
 import type { ScheduleSession } from "@/types";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 
@@ -86,10 +86,10 @@ export function SessionDetail({ session, content, allRoomsLabel, pageId, onBack,
         </FieldRow>
         <div className="grid grid-cols-2 gap-2">
           <FieldRow label={t("Starts")}>
-            <Input type="time" value={session.start ?? ""} onChange={(e) => { onChange({ start: e.target.value }); }} />
+            <Input type="time" value={timeInputValue(session.start)} onChange={(e) => { onChange({ start: e.target.value }); }} />
           </FieldRow>
           <FieldRow label={t("Ends")}>
-            <Input type="time" value={session.end ?? ""} onChange={(e) => { onChange({ end: e.target.value }); }} />
+            <Input type="time" value={timeInputValue(session.end)} onChange={(e) => { onChange({ end: e.target.value }); }} />
           </FieldRow>
         </div>
         <FieldRow

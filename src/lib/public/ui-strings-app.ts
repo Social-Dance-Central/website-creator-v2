@@ -242,6 +242,10 @@ export const APP_UI_STRINGS = {
   shareYourTeam: {
     en: "Your team", es: "Tu equipo", ca: "El teu equip", fr: "Votre équipe", de: "Dein Team", it: "La tua squadra", pt: "Sua equipe", nl: "Jouw team",
   },
+  // A team with no name (the share picker's radio still needs an accessible name).
+  scheduleTeamN: {
+    en: "Team {n}", es: "Equipo {n}", ca: "Equip {n}", fr: "Équipe {n}", de: "Team {n}", it: "Squadra {n}", pt: "Equipe {n}", nl: "Team {n}",
+  },
   shareNoTeam: {
     en: "No team", es: "Sin equipo", ca: "Sense equip", fr: "Aucune équipe", de: "Kein Team", it: "Nessuna squadra", pt: "Sem equipe", nl: "Geen team",
   },

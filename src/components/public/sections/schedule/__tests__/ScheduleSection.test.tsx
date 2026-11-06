@@ -323,8 +323,17 @@ describe("ScheduleSection", () => {
     localStorage.setItem(scheduleBookmarksKey("s1"), JSON.stringify(["sat-b", "deleted-1", "deleted-2"]));
     render(<ScheduleSection schedule={schedule} sectionId="s1" />);
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /^My schedule/ })).toHaveTextContent(/^My schedule1$/);
+      expect(screen.getByRole("button", { name: /^My schedule/ })).toHaveTextContent(/^My schedule1 \(1 bookmarked\)$/);
     });
+  });
+
+  it("names the My schedule pill's count like the header button: \"(3 bookmarked)\", not a bare number (ARCH-SCHED-7b)", async () => {
+    localStorage.setItem(scheduleBookmarksKey("s1"), JSON.stringify(["sat-a", "sat-b"]));
+    render(<ScheduleSection schedule={schedule} sectionId="s1" />);
+    const pill = await screen.findByRole("button", { name: "My schedule (2 bookmarked)" });
+    // The visible badge stays a bare number, hidden from the accessible name.
+    const badge = [...pill.querySelectorAll("span")].find((span) => span.textContent === "2");
+    expect(badge).toHaveAttribute("aria-hidden");
   });
 
   it("always offers sharing at the top, above the day tabs; with nothing bookmarked the dialog says so", async () => {
@@ -447,6 +456,22 @@ describe("ScheduleSection", () => {
       expect.objectContaining({ background: "https://cdn.test/red-bg.webp", emblem: "https://cdn.test/red.webp" }),
     );
     expect(localStorage.getItem("schedule-share-team")).toBe("red");
+  });
+
+  it("names every team in the picker: the short name, else the full one, else \"Team n\" (ARCH-SCHED-7d)", async () => {
+    const teamSchedule = toSchedule({
+      days: [{ id: "sat", label: "Saturday" }],
+      rooms: [{ id: "r1", name: "Room 1" }],
+      teams: [{ id: "red", name: "", fullName: "Red Team" }, { id: "blue", name: "  " }],
+      sessions: [{ id: "s", dayId: "sat", title: "Practice", start: "16:15", roomId: "r1" }],
+    });
+    localStorage.setItem(scheduleBookmarksKey("s4"), JSON.stringify(["s"]));
+    const user = userEvent.setup();
+    render(<div data-theme-root><ScheduleSection schedule={teamSchedule} sectionId="s4" /></div>);
+    await user.click(screen.getByRole("button", { name: "Share my schedule" }));
+    const picker = within(await screen.findByRole("dialog")).getByRole("radiogroup", { name: "Your team" });
+    expect(within(picker).getAllByRole("radio").map((r) => r.textContent?.trim())).toEqual(["No team", "Red Team", "Team 2"]);
+    expect(within(picker).getByRole("radio", { name: "Team 2" })).toBeInTheDocument();
   });
 
   it("team picker is a roving radio group: one tab stop, arrow keys move the choice (ARCH-SCHED-9c)", async () => {

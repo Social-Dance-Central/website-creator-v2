@@ -43,6 +43,7 @@ The one plain-object check (`isRecord`: object, not null, not an array) shared b
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/shared/page-normalization.ts::isUsableSection (calls, medium)
+- <- server/shared/page-normalization.ts::positionalSectionItemIds (calls, medium)
 - <- server/shared/page-normalization.ts::quarantineSection (calls, medium)
 - <- server/shared/page-normalization.ts::stableItemIds (calls, medium)
 - <- server/shared/page-normalization.ts::stablePageItemIds (calls, medium)
@@ -55,14 +56,16 @@ The one plain-object check (`isRecord`: object, not null, not an array) shared b
 - <- server/shared/page-ydoc.ts::syncStructuredArray (calls, medium)
 - <- server/shared/page-ydoc.ts::syncStructuredMap (calls, medium)
 - <- server/shared/reminder-plan.ts::buildReminderPlan (calls, medium)
+- <- server/shared/session-reminders.ts::scheduleItemIds (calls, medium)
 - <- src/lib/public/schedule.ts::scheduleFromContent (calls, medium)
-- <- src/lib/public/schedule.ts::toSchedule (calls, medium)
-- <- src/lib/public/schedule.ts::toSessionListItems (calls, medium)
+- <- src/lib/public/schedule.ts::withIds (calls, medium)
 - <- src/store/editor-store.yjs.ts::applyPatchToYMap (calls, medium)
 - <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
 - <- server/shared/page-normalization.ts (imports, medium)
 - <- server/shared/page-ydoc.ts (imports, medium)
 - <- server/shared/reminder-plan.ts (imports, medium)
+- <- server/shared/session-reminders.ts (imports, medium)
+- <- src/lib/editor/schedule-editing.ts (imports, medium)
 - <- src/lib/public/schedule.ts (imports, medium)
 - <- src/store/editor-store.yjs.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

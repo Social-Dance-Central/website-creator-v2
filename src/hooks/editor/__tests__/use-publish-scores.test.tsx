@@ -13,7 +13,8 @@ vi.mock("sonner", () => ({ toast }));
 vi.mock("@/hooks/editor/use-export", () => ({ getAuthHeader }));
 
 import { teamPoints, usePublishScores } from "../use-publish-scores";
-import type { OrganizerApi } from "@/lib/public/organizer-api";
+import { OrganizerApiError, type OrganizerApi } from "@/lib/public/organizer-api";
+import { activateEditorLocale } from "@/i18n/i18n";
 
 // No valid app backend: the media-CDN path through the editor server.
 const CDN_PAGE = { id: "page-1" };
@@ -36,6 +37,15 @@ describe("teamPoints", () => {
       { id: "d", points: Number.POSITIVE_INFINITY },
       { points: 9 },
     ])).toEqual({ a: 5, b: 0, c: 0, d: 0 });
+  });
+
+  it("reads ids and points like the app does: trimmed ids, numeric strings as numbers (ARCH-SCHED-4/5)", () => {
+    expect(teamPoints([
+      { id: " reds ", points: "12" },
+      { id: "blues", points: " -3 " },
+      { id: "greens", points: "lots" },
+      { id: "   ", points: 4 },
+    ])).toEqual({ reds: 12, blues: -3, greens: 0 });
   });
 });
 
@@ -215,6 +225,20 @@ describe("usePublishScores with a valid festival app backend", () => {
     await act(async () => { order.push("project:accepted"); accept({ updatedAt: "2026-11-05T20:00:00.000Z" }); await pending; });
     expect(order).toEqual(["project:start", "project:accepted", "cdn"]);
     expect(toast.success).toHaveBeenCalledWith("Scores published to the festival project and the media CDN");
+  });
+
+  it("says a festival-project error in the editor's language, not its English text (ARCH-SCHED-6)", async () => {
+    const api = organizer(true);
+    api.publishLiveScores.mockRejectedValueOnce(new OrganizerApiError("forbidden", 403, "This email is not an organizer of this app.", "42501"));
+    await activateEditorLocale("es");
+    try {
+      const { result } = renderHook(() => usePublishScores(BACKEND_PAGE, api));
+      await act(async () => { await result.current.publish([{ id: "a", points: 3 }]); });
+      expect(result.current.state).toEqual({ status: "failed", error: "Este correo no es organizador de esta app." });
+      expect(toast.error).toHaveBeenCalledWith("No se pudieron publicar las puntuaciones: Este correo no es organizador de esta app.");
+    } finally {
+      await activateEditorLocale("en");
+    }
   });
 
   it("refuses a team outside the live-score bounds before writing either destination, naming the team (ARCH-SCHED-7)", async () => {

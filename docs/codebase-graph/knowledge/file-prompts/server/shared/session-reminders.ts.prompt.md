@@ -6,7 +6,7 @@
   "path": "server/shared/session-reminders.ts",
   "purpose": "Shares bookmark-reminder rules: 10-minute lead, 06:00 rollover, bookmark keys and Intl-only IANA time-zone math (DST gap → forward, overlap → earlier).",
   "confidence": "docstring",
-  "reviewed_hash": "d78effdba5ae",
+  "reviewed_hash": "4ed6baf5ce5f",
   "symbols": {
     "formatterFor": {
       "purpose": "Cached en-US Intl.DateTimeFormat (h23, Y-M-D h:m:s) for one time zone; throws RangeError for an unknown zone.",
@@ -20,6 +20,14 @@
       "purpose": "The one reminders gate: Notifications and My schedule `ready` (app-plugins levels) and a valid time zone. Read by resolveAppConfig and reminder-plan.",
       "confidence": "verified"
     },
+    "scheduleItemIds": {
+      "purpose": "Every id of one stored schedule list: stored id trimmed, else positional (`session-3`), with a `-2`… suffix when that positional id is already used; the one id rule for the app, reminder plan, collab backfill and editor.",
+      "confidence": "verified"
+    },
+    "SESSION_REFERENCE_KEYS": {
+      "purpose": "A session's fields that reference another schedule item (dayId, roomId, categoryId, levelId, teamId).",
+      "confidence": "verified"
+    },
     "wallClock": {
       "purpose": "Wall-clock fields of an instant in a zone via formatToParts (normalises a stray hour 24 to 0).",
       "confidence": "verified"
@@ -31,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/session-reminders.ts" language="ts" blast_radius="high" current_hash="d78effdba5ae" review_status="verified">
+<file_context path="server/shared/session-reminders.ts" language="ts" blast_radius="high" current_hash="4ed6baf5ce5f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,7 +49,7 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] scheduleItemId (exported) — A schedule item's id: the stored one, else positional (`session-3`, the index in the stored list) for legacy items without one. [docstring]
+- [fn] scheduleItemIds (exported) — Every id of one stored schedule list: stored id trimmed, else positional (`session-3`), with a `-2`… suffix when that positional id is already used; the one id rule for the app, reminder plan, collab backfill and editor. [verified]
 - [fn] defaultAllRoomsLabel (exported) — The stock all-rooms label for `lang`: exact, then base subtag ("pt-BR" → "pt"), then English — like ui-strings' `t()`. [docstring]
 - [fn] sessionPlaceOf (exported) — Where a session happens: its location override, else its room's name, else `allRoomsLabel` (an all-rooms session, or a room that no longer exists). [docstring]
 - [fn] bookmarkKey (exported) — The festival-project key of one bookmarked session, or null when the ids cannot form one. [docstring]
@@ -64,27 +72,33 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/localized.ts::pickLocalized (calls, medium)
+- -> server/shared/record.ts::isRecord (calls, medium)
 - -> server/shared/localized.ts (imports, medium)
+- -> server/shared/record.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/shared/page-normalization.ts::stableItemIds (calls, medium)
+- <- server/shared/page-normalization.ts::positionalSectionItemIds (calls, medium)
 - <- server/shared/reminder-plan.ts::buildReminderPlan (calls, medium)
+- <- server/shared/reminder-plan.ts::listIds (calls, medium)
 - <- server/shared/reminder-plan.ts::remindersEnabled (calls, medium)
 - <- src/components/editor/panels/settings/TimeZoneField.tsx::TimeZoneField (calls, medium)
 - <- src/components/public/sections/CountdownSection.tsx::resolveTargetMoment (calls, medium)
+- <- src/lib/editor/schedule-editing.ts::timeInputValue (calls, medium)
 - <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - <- src/lib/public/bookmark-sync.ts::collectLocalBookmarkKeys (calls, medium)
 - <- src/lib/public/schedule.ts::initialDayId (calls, medium)
 - <- src/lib/public/schedule.ts::sessionPlace (calls, medium)
 - <- src/lib/public/schedule.ts::sortMinutes (calls, medium)
+- <- src/lib/public/schedule.ts::withIds (calls, medium)
 - <- server/shared/page-normalization.ts (imports, medium)
 - <- server/shared/reminder-plan.ts (imports, medium)
 - <- src/components/editor/panels/settings/TimeZoneField.tsx (imports, medium)
 - <- src/components/public/sections/CountdownSection.tsx (imports, medium)
+- <- src/lib/editor/schedule-editing.ts (imports, medium)
 - <- src/lib/public/app-config.ts (imports, medium)
 - <- src/lib/public/attendee-api.ts (imports, medium)
 - <- src/lib/public/bookmark-sync.ts (imports, medium)
@@ -106,6 +120,7 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 - `festivalMinutes` is THE schedule time reading: `sortMinutes` in src/lib/public/schedule.ts returns it and `sessionStartInstant` converts it (≥ 1440 → next calendar day, clock = minutes mod 1440), so the grid order and the reminder instants agree, `24:30`-style times included (ARCH-SCHED-12). `zonedTimeToInstant` itself stays strict (hour 0-23; the Countdown section uses it).
 - `remindersReady` takes the plugin states structurally (no import of app-plugins) so the client and the export share one gate.
 - No imports, no Node globals: the file is copied into every exported site.
+- Ids are read per LIST (`scheduleItemIds(items, prefix)`), never per item: a positional id another item of the same list already uses (a stored `session-1` before an id-less item at index 1) takes the first free `-2`, `-3`… suffix, so no two items ever share an id; stored ids are only trimmed. The app (`toSchedule`, `toSessionListItems`), the reminder plan, `positionalSectionItemIds` (collab backfill + editor imports) and the editor's `readScheduleContent` all call it (ARCH-SCHED-4).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

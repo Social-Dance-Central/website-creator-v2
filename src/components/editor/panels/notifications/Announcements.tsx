@@ -27,7 +27,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
-import { OrganizerApiError, type Announcement, type OrganizerApi, type PushStats } from "@/lib/public/organizer-api";
+import type { Announcement, OrganizerApi, PushStats } from "@/lib/public/organizer-api";
+import { organizerErrorMessage } from "@/lib/editor/organizer-errors";
 import { parsePublishedAppUrl } from "@shared/app-backend";
 import { ANNOUNCEMENT_KINDS, DEFAULT_ANNOUNCEMENT_KIND, type AnnouncementKind } from "@shared/announcement-kinds";
 import { useAuthStore } from "@/store/auth-store";
@@ -106,15 +107,13 @@ function SendTargetNotice({ target }: { target: SendTarget }) {
 }
 
 /**
- * The text to show for a failed organizer / app call: the error's own message, else the
- * (translated) fallback. The ONE error describer of the notifications panel; callers with
- * a more specific situation pass their own fallback.
+ * The text to show for a failed organizer / app call: a festival-project error in the
+ * editor's language (`organizerErrorMessage`, shared with "Publish scores"), any other
+ * error's own message, else the (translated) fallback. The ONE error describer of the
+ * notifications panel; callers with a more specific situation pass their own fallback.
  */
 export function describeError(error: unknown, fallback: string = i18nextEditor.t("Something went wrong.")): string {
-  if (error instanceof OrganizerApiError && error.reason === "kind_unsupported") {
-    return i18nextEditor.t("This festival backend is out of date: run the latest setup SQL (Admin → App backend) to send typed announcements.");
-  }
-  return error instanceof OrganizerApiError || error instanceof Error ? error.message || fallback : fallback;
+  return organizerErrorMessage(error, fallback);
 }
 
 /** The composer's and history's name of each announcement type (the app shows its own, translated, labels). */

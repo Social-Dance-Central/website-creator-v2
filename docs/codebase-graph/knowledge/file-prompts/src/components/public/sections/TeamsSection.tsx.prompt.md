@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/TeamsSection.tsx",
   "purpose": "Public festival Teams section: one card per team of the page's schedule (artwork, pulsing emblem, wordmark or name, tagline, optional session list).",
   "confidence": "heuristic",
-  "reviewed_hash": "6fa15e0f9f56",
+  "reviewed_hash": "39f4da31507a",
   "symbols": {
     "TeamsSection": {
       "purpose": "Render team cards from the page's schedule; showSessions lists each team's sessions (day, time, place).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/TeamsSection.tsx" language="tsx" blast_radius="medium" current_hash="6fa15e0f9f56" review_status="verified">
+<file_context path="src/components/public/sections/TeamsSection.tsx" language="tsx" blast_radius="medium" current_hash="39f4da31507a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -72,6 +72,7 @@ Generic: everything shown is entered in the editor. Reads teams/sessions via sch
 - With a logo the team name is an sr-only h2 (the logo alt carries it); without one the name is a visible heading in the team colour.
 - Sessions are listed in day then display order (sessionsForTeam).
 - Glow effects (card halo, `.animate-neon-pulse` emblem) always show; the "Team glow effects" switch was removed in #675 (a stored `team_glow` content key is ignored; the schema keeps it only so old pages still parse).
+- A team with a logo has an sr-only `<h2>` with its full name and the logo `alt=""`, so the name is announced once (ARCH-SCHED-7c).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

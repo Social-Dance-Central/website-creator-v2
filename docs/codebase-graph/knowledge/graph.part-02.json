@@ -2092,6 +2092,7 @@
   {"source": "src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection", "target": "src/lib/public/schedule-plan.ts::planScheduleDay", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection", "target": "src/lib/public/schedule.ts::initialDayId", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection", "target": "src/lib/public/ui-strings.ts::t", "relationship": "calls", "criticality": "medium"},
+  {"source": "src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection", "target": "src/lib/public/ui-strings.ts::tf", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection", "target": "src/lib/utils.ts::cn", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/sections/schedule/ScheduleSessionCard.tsx", "target": "src/components/public/PublicLanguageContext.tsx", "relationship": "imports", "criticality": "medium"},
   {"source": "src/components/public/sections/schedule/ScheduleSessionCard.tsx", "target": "src/components/public/PublicLanguageContext.tsx", "relationship": "shares_data_with", "criticality": "medium"},

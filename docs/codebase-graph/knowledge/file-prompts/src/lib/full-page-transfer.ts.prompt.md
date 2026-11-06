@@ -6,7 +6,7 @@
   "path": "src/lib/full-page-transfer.ts",
   "purpose": "Export and import the canonical full-page JSON envelope, regenerating identities and remapping section references on import.",
   "confidence": "verified",
-  "reviewed_hash": "5844fdcad903",
+  "reviewed_hash": "4e56a692a85e",
   "symbols": {
     "convertFullPage": {
       "purpose": "parse an export, copy known page fields (identity/system fields skipped), finalize sections with fresh ids, remap CTA/button targets, normalize blog posts (fresh ids, page_id left for caller); throws on invalid JSON or non-object shape",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/full-page-transfer.ts" language="ts" blast_radius="medium" current_hash="5844fdcad903" review_status="verified">
+<file_context path="src/lib/full-page-transfer.ts" language="ts" blast_radius="medium" current_hash="4e56a692a85e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,6 +44,7 @@ export format is supported — the legacy v1 full-page importer was removed.
 - [fn] copyKnownPageFields — Copy every v2-known page field from `raw` into an updates object, skipping identity/system fields ({@link SKIP_FIELDS}) and validating each field independently via `pageSchema.shape` so a single bad field is dropped (… [docstring]
 - [fn] remapSectionIdReferences — Section ids are regenerated on import, so id references that live OUTSIDE the section objects must be remapped or they'd dangle: page-level "scroll to section" CTA targets and section-level button scroll targets. [docstring]
 - [fn] remapTranslationSectionIds — Section translation overrides are keyed by section id (`translations[locale].sections[sectionId]`). [docstring]
+- [fn] withPositionalItemIds — A locale's section override with the schedule ids the published app reads for that locale (positional per locale list, like the sections themselves; ARCH-SCHED-1). [docstring]
 - [fn] unwrapFullPage — Unwrap a parsed payload into its page object + raw blog posts. [docstring]
 - [fn] normalizeBlogPosts — Validate exported blog posts and assign each a fresh `id` (keeping its slug). [docstring]
 - [fn] convertFullPage (exported) — parse an export, copy known page fields (identity/system fields skipped), finalize sections with fresh ids, remap CTA/button targets, normalize blog posts (fresh ids, page_id left for caller); throws on invalid JSON or non-object shape [verified]
@@ -53,8 +54,10 @@ export format is supported — the legacy v1 full-page importer was removed.
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/page-adapter.ts::serializeFullPageExport (calls, medium)
+- -> server/shared/page-normalization.ts::positionalSectionItemIds (calls, medium)
 - -> src/lib/section-transfer.ts::finalizeSectionsWithIdMap (calls, medium)
 - -> server/shared/page-adapter.ts (imports, medium)
+- -> server/shared/page-normalization.ts (imports, medium)
 - -> src/lib/section-transfer.ts (imports, medium)
 - -> src/schemas/blog.ts (imports, medium)
 - -> src/schemas/page.ts (imports, medium)
@@ -94,6 +97,7 @@ Blog posts are validated via `blogPostSchema` and get a fresh `id` but keep thei
 `slug`; **`page_id` is intentionally left unchanged** — the caller
 (`AdvancedPanel.applyImport`) must set it to the target page id and persist each
 via `saveBlogPost`, because blog posts do NOT ride `save_full_page`.
+- Kept translation overrides get the same positional schedule ids per locale list (`withPositionalItemIds`), like the sections themselves (ARCH-SCHED-1).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -112,6 +116,7 @@ target page is overwritten. Don't assume the page Save covers them.
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 - src/components/editor/panels/advanced/__tests__/use-full-page-transfer.test.tsx
 - src/lib/__tests__/full-page-transfer.test.ts
+- src/store/__tests__/schedule-import-ids.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run: `npx vitest run src/lib/__tests__/full-page-transfer.test.ts src/components/editor/panels/__tests__/AdvancedPanel.test.tsx`

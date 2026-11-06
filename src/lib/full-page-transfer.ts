@@ -21,6 +21,7 @@ import { blogPostSchema } from "@/schemas/blog";
 import type { BlogPost, Page, Section } from "@/types";
 import { finalizeSectionsWithIdMap, type RawSection } from "@/lib/section-transfer";
 import { serializeFullPageExport } from "@shared/page-adapter";
+import { positionalSectionItemIds } from "@shared/page-normalization";
 
 /**
  * Fields never copied from the imported file. Identity / system fields plus
@@ -126,7 +127,8 @@ function remapSectionIdReferences(
  * payload builder and `save_full_page_service` drop, so the translation would be
  * silently lost. Keys with no entry
  * in `idMap` reference a section that isn't in this import and are DROPPED (never
- * kept as a dangling override). Mutates `updates.translations` in place.
+ * kept as a dangling override). Kept overrides get the schedule ids the app reads
+ * ({@link withPositionalItemIds}). Mutates `updates.translations` in place.
  */
 function remapTranslationSectionIds(
   updates: Record<string, unknown>,
@@ -141,10 +143,22 @@ function remapTranslationSectionIds(
     const remapped: Record<string, unknown> = {};
     for (const [oldId, override] of Object.entries(sections as Record<string, unknown>)) {
       const newId = idMap.get(oldId);
-      if (newId !== undefined) remapped[newId] = override;
+      if (newId !== undefined) remapped[newId] = withPositionalItemIds(override);
     }
     (locale as Record<string, unknown>).sections = remapped;
   }
+}
+
+/**
+ * A locale's section override with the schedule ids the published app reads for that
+ * locale (positional per locale list, like the sections themselves; ARCH-SCHED-1).
+ */
+function withPositionalItemIds(override: unknown): unknown {
+  if (override === null || typeof override !== "object" || Array.isArray(override)) return override;
+  const content = (override as Record<string, unknown>).content;
+  if (content === null || typeof content !== "object" || Array.isArray(content)) return override;
+  const next = positionalSectionItemIds(content as Record<string, unknown>);
+  return next === content ? override : { ...(override as Record<string, unknown>), content: next };
 }
 
 /**
