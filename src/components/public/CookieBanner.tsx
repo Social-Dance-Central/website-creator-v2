@@ -14,6 +14,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Cookie } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { APP_Z } from "@/components/public/app-layers";
 import { t } from "@/lib/public/ui-strings";
 import { resolveFooterTextColors } from "@/lib/public/color-contrast";
 import {
@@ -127,7 +128,7 @@ export function CookieBanner({
       role="region"
       aria-label="Cookie notice"
       tabIndex={-1}
-      className="fixed bottom-0 left-0 right-0 z-50 border-t p-4 shadow-lg outline-none"
+      className={`fixed bottom-0 left-0 right-0 ${APP_Z.edge} border-t p-4 shadow-lg outline-none`}
       style={{ backgroundColor: effectiveColorFooterBg, borderTopColor: effectiveColorBorder }}
     >
       <div className="mx-auto flex max-w-4xl flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">

@@ -6,7 +6,7 @@
   "path": "src/components/public/account/AccountButton.tsx",
   "purpose": "Account button of the Accounts plugin on the app home: portalled into the compact footer's icon row after the bell (else floating top-right), icon-only signed-in state, opens the account sheet.",
   "confidence": "verified",
-  "reviewed_hash": "b732294375e3",
+  "reviewed_hash": "cb85d47b4195",
   "symbols": {
     "AccountButton": {
       "purpose": "Footer-slot (or floating) round button labelled Sign in / Your account (name); still in the editor preview when onOpen is omitted.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/AccountButton.tsx" language="tsx" blast_radius="medium" current_hash="b732294375e3" review_status="verified">
+<file_context path="src/components/public/account/AccountButton.tsx" language="tsx" blast_radius="medium" current_hash="cb85d47b4195" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,6 +39,7 @@
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/lib/public/ui-strings.ts::tf (calls, medium)
 - -> src/components/public/app-footer-slot.tsx (imports, medium)
+- -> src/components/public/app-layers.ts (imports, medium)
 - -> src/components/public/AppFooter.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/lib/public/attendee-account.ts (imports, medium)

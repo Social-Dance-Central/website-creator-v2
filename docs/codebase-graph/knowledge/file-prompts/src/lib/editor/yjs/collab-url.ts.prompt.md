@@ -66,7 +66,7 @@ Do not import Hocuspocus, Yjs, or editor-store modules here: `use-editor-publish
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/lib/editor/yjs/__tests__/collab-provider.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

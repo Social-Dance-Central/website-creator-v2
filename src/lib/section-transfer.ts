@@ -98,6 +98,7 @@ function idToString(v: unknown): string | undefined {
  * so anchor↔child linkage survives re-id-ing. Ids are string-coerced before
  * lookup (older exports may carry numeric ids); references that don't resolve to a known
  * section are dropped.
+ * @internal used by scripts/clone-pages-generic.mjs (outside the production graph) and tests.
  */
 export function remapReferences(rawSections: RawSection[]): RawSection[] {
   return remapReferencesWithIdMap(rawSections).sections;

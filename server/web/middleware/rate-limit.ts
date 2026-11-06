@@ -54,6 +54,7 @@ function limiterStore(): MemoryStore {
 /**
  * Clear every limiter's hit counts. Test-only: production limiters expire
  * naturally by window.
+ * @internal test seam (tests reset the limiter state).
  */
 export function resetRateLimiters(): void {
   // `resetAll` is typed as possibly-async on the Store interface; MemoryStore

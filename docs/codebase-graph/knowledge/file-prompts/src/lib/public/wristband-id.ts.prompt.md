@@ -6,14 +6,10 @@
   "path": "src/lib/public/wristband-id.ts",
   "purpose": "Define the wristband id contract (8-char Crockford base32 + check char), its canonicalisation, generation, and the QR link ↔ id parsing shared by app, server and editor.",
   "confidence": "verified",
-  "reviewed_hash": "a5ef6ff01a79",
+  "reviewed_hash": "876b484542c0",
   "symbols": {
     "defaultRandomBytes": {
       "purpose": "Web Crypto random bytes for generateWristbandId (browser and Node).",
-      "confidence": "verified"
-    },
-    "isWristbandId": {
-      "purpose": "True when the input canonicalises to a valid id (format + check character).",
       "confidence": "verified"
     }
   },
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/wristband-id.ts" language="ts" blast_radius="high" current_hash="a5ef6ff01a79" review_status="verified">
+<file_context path="src/lib/public/wristband-id.ts" language="ts" blast_radius="high" current_hash="876b484542c0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,7 +31,6 @@ Import-free and export-safe. The exported server.js carries a copy of normalizeW
 <!-- AUTO:BEGIN owns -->
 - [fn] wristbandCheckChar (exported) — The check character for the first 7 characters of an id (both canonical). [docstring]
 - [fn] normalizeWristbandId (exported) — Canonicalise human or scanner input: trims, drops spaces and hyphens, uppercases and applies Crockford's decoding aliases (I and L read as 1, O as 0). [docstring]
-- [fn] isWristbandId (exported) — True when the input canonicalises to a valid id (format + check character). [verified]
 - [fn] generateWristbandId (exported) — A fresh random id (7 random characters + check). [docstring]
 - [fn] defaultRandomBytes — Web Crypto random bytes for generateWristbandId (browser and Node). [verified]
 - [fn] parseWristbandScan (exported) — Extract the wristband id from whatever a QR code (or a typed box) produced: the profile link in any case (`https://social.example.com/7K3M9QX2`, `HTTPS://SOCIAL.EXAMPLE.COM/7K3M9QX2/`, optionally `/w/<id>`, with query… [docstring]

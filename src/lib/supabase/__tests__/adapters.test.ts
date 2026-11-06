@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { dbSectionToApp, appSectionToDb, rpcResponseToAppPage, appPageToDbWrites } from "../adapters";
-import type { DbSection, RpcFullPage } from "../adapters";
+import type { RpcFullPage } from "../adapters";
+import type { DbSection } from "@shared/page-adapter";
 import { pageSchema } from "@/schemas/page";
 import type { Section } from "@/types";
 

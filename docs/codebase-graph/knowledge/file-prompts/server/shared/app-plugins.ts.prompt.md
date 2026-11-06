@@ -56,7 +56,8 @@ Plugins: teams, my_schedule, notifications (needsBackend+needsPushKey), wristban
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
 - <- src/components/editor/panels/sections/DetailView.tsx::DetailView (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
-- <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
+- <- src/components/public/AppConfigContext.tsx::useAppConfig (calls, medium)
+- <- src/components/public/AppConfigContext.tsx::useBuiltAppConfig (calls, medium)
 - <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - <- src/lib/public/app-config.ts::withRenderableTypes (calls, medium)
 - <- server/collab/admin-only-fields.ts (imports, medium)
@@ -71,7 +72,7 @@ Plugins: teams, my_schedule, notifications (needsBackend+needsPushKey), wristban
 - <- src/components/editor/panels/sections/DetailView.tsx (imports, medium)
 - <- src/components/editor/panels/sections/type-layout-group.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
-- <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
+- <- src/components/public/AppConfigContext.tsx (imports, medium)
 - <- src/constants/section-types.ts (imports, medium)
 - <- src/lib/public/app-config.ts (imports, medium)
 - <- src/schemas/page.ts (imports, medium)
@@ -101,6 +102,7 @@ Plugins: teams, my_schedule, notifications (needsBackend+needsPushKey), wristban
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/collab/__tests__/clone-page-strip-sql-parity.test.ts
 - server/shared/__tests__/app-plugins.test.ts
 - server/shared/__tests__/reminder-plan.test.ts
 - src/components/editor/panels/advanced/__tests__/plugins-group.test.ts

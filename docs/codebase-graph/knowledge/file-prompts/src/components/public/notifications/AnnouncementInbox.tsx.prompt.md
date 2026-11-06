@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/AnnouncementInbox.tsx",
   "purpose": "Renders the announcements inbox popover: push on/off row with outcome messages, then published announcements with type, relative time, message and link.",
   "confidence": "verified",
-  "reviewed_hash": "3221163b61a7",
+  "reviewed_hash": "336f48adc997",
   "symbols": {
     "AnnouncementInbox": {
       "purpose": "Controlled Base UI Popover anchored to the bell (top from the footer, bottom from the floating bell, flips with collision) or a virtual top-centre anchor without a bell; portalled into the themed root.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/AnnouncementInbox.tsx" language="tsx" blast_radius="medium" current_hash="3221163b61a7" review_status="verified">
+<file_context path="src/components/public/notifications/AnnouncementInbox.tsx" language="tsx" blast_radius="medium" current_hash="336f48adc997" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,6 +49,7 @@ Opened by the bell (home) or by tapping the new-announcement banner (any screen)
 - -> src/lib/public/announcement-inbox.ts::isUnread (calls, medium)
 - -> src/lib/public/announcement-inbox.ts::relativeTime (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> src/components/public/app-layers.ts (imports, medium)
 - -> src/components/public/app-surface.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/SiteNavigateContext.tsx (imports, medium)

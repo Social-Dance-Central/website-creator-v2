@@ -6,7 +6,6 @@ import {
   isLayoutAllowed,
   ALL_LAYOUTS,
   getCardSpan,
-  supportsCardSpan,
   isSpacerSection,
   getDefaultLayout,
   CARD_GRID_COLUMNS,
@@ -110,25 +109,6 @@ describe("getCardSpan", () => {
   it("clamps span to cols when rawSpan exceeds cols", () => {
     // rawSpan=2, cols=1 → 1-col row, cols < 3, returns 1.
     expect(getCardSpan(2, 1)).toBe(1);
-  });
-});
-
-describe("supportsCardSpan", () => {
-  it("returns true for card-third (3 cols)", () => {
-    expect(supportsCardSpan("card-third")).toBe(true);
-  });
-
-  it("returns true for card-quarter (4 cols)", () => {
-    expect(supportsCardSpan("card-quarter")).toBe(true);
-  });
-
-  it("returns false for card-half (2 cols — span not useful)", () => {
-    expect(supportsCardSpan("card-half")).toBe(false);
-  });
-
-  it("returns false for non-grid layouts", () => {
-    expect(supportsCardSpan("card")).toBe(false);
-    expect(supportsCardSpan("full-width")).toBe(false);
   });
 });
 

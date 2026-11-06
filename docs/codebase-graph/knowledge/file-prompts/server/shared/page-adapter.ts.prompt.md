@@ -144,8 +144,10 @@ Adapters must not discard unknown content during recovery or fabricate a saved r
 - server/shared/__tests__/page-adapter.test.ts
 - server/worker/jobs/__tests__/generate-export.e2e.test.ts
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
+- src/lib/__tests__/full-page-transfer.test.ts
 - src/lib/public/__tests__/app-plugins.test.ts
 - src/lib/supabase/__tests__/adapters.roundtrip.test.ts
+- src/lib/supabase/__tests__/adapters.test.ts
 - src/lib/supabase/__tests__/page-field-registry.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

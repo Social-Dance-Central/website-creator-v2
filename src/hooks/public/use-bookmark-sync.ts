@@ -22,6 +22,7 @@
  * still use it); while inactive nothing leaves the device. Export-safe.
  */
 import { useEffect, useRef } from "react";
+import { listenForeground } from "@/lib/public/foreground-events";
 import {
   BOOKMARKS_CHANGED_EVENT,
   SCHEDULE_BOOKMARKS_PREFIX,
@@ -119,21 +120,19 @@ export function useBookmarkSync({ api, active, account = null, debounceMs = BOOK
     };
     // Back in the foreground: another device of the account may have changed the bookmarks.
     const onVisible = () => {
-      if (account !== null && document.visibilityState === "visible") schedule();
+      if (account !== null) schedule();
     };
 
     void run();
     window.addEventListener(BOOKMARKS_CHANGED_EVENT, schedule);
     window.addEventListener("storage", onStorage);
-    window.addEventListener("online", schedule);
-    document.addEventListener("visibilitychange", onVisible);
+    const stopForeground = listenForeground({ onVisible, onOnline: schedule });
     return () => {
       cancelled = true;
       clearTimeout(timer);
       window.removeEventListener(BOOKMARKS_CHANGED_EVENT, schedule);
       window.removeEventListener("storage", onStorage);
-      window.removeEventListener("online", schedule);
-      document.removeEventListener("visibilitychange", onVisible);
+      stopForeground();
     };
   }, [active, account, api, debounceMs]);
 }

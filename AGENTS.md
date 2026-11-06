@@ -17,7 +17,7 @@ jobs. In order, `checks` runs: typecheck, `graph:check`, the `supabase-app/setup
 parity tests in one `vitest run`, about 1 s: export allow-list vs `EXPORT_MANIFEST`, SQL parity of
 section types, admin-only fields, wristband ids and routes, route tables, escapers, app identity and
 plugins, plus the export import-resolution guard), `npm run i18n:check` (editor catalogs extracted and
-complete), then the build + size-limit of the editor bundle and of the exported customer site (`npm run size:export`, about 10 s). The `lint` job (lint + knip) is
+complete), then the build + size-limit of the editor bundle and of the exported customer site (`npm run size:export`, about 10 s). The `lint` job (lint + knip + knip:prod) is
 push-only. Only cheap, deterministic, DB-free guards belong in the PR job; add a parity test to the
 drift-guard list in `ci.yml` when you write one, and never the full suite.
 
@@ -38,6 +38,9 @@ Rules for agents:
   PR-time testing.
 - If a task genuinely appears to require PR-time testing, surface it to the owner for sign-off
   rather than silently reverting this policy.
+- Third-party actions in `ci.yml` are pinned by commit SHA with the version in a trailing comment
+  (`uses: actions/checkout@<sha> # v4.4.0`); `.github/dependabot.yml` (actions only) opens the bump
+  PRs. Pin a new action the same way, never by a movable tag.
 
 ## Running the app locally
 
@@ -399,10 +402,14 @@ one-sided edit fails the tests instead of failing in production. Change both hal
 | Schedule reading rules: positional item ids, where a session happens, the stock all-rooms label | One implementation in `server/shared/session-reminders.ts` (`scheduleItemId`, `sessionPlaceOf`, `DEFAULT_ALL_ROOMS_LABELS`) used by the app model (`src/lib/public/schedule.ts`, `ui-strings-app.ts`) and the reminder plan (`server/shared/reminder-plan.ts`, baked by the export and rebuilt by the app's in-app reminder fallback). Reminder keys must equal the bookmark keys the app stores | `src/lib/public/__tests__/reminder-plan.parity.test.ts` (both sides over the festival fixture, every language) |
 | Web Push endpoint allowlist (`PUSH_ENDPOINT_RE`) | `src/lib/public/attendee-api.ts`, `server/worker/templates/server/push.mjs` and the latest `supabase-app/migrations/` CHECK on `push_subscriptions.endpoint` | `src/lib/public/__tests__/push-endpoint.parity.test.ts` (also `scripts/__tests__/app-setup-sql.test.ts`) |
 | Announcement types (`info` default, `schedule`, `urgent`) | `ANNOUNCEMENT_KINDS` / labels in `server/shared/announcement-kinds.ts` (composer, inbox, popup, the sw.js title prefix), the `announcements_kind_check` CHECK in `supabase-app/migrations/0010_announcement_kinds.sql`, and the ui-strings `notifyKind*` (which are the shared label tables) | `src/lib/public/__tests__/announcement-kinds.parity.test.ts` |
-| Attendee sign-in link in the Supabase email template | `SIGN_IN_LINK` (`src/lib/editor/app-backend-email.ts`, built from `LOGIN_LINK_PARAM`), the template text typed by hand into every festival project and quoted in `supabase-app/README.md`, and `readLoginLinkToken` / `TOKEN_HASH_RE` in `src/lib/public/attendee-account.ts` | `src/lib/public/__tests__/sign-in-link.parity.test.ts` (not yet in the `ci.yml` drift list) |
+| Attendee sign-in link in the Supabase email template | `SIGN_IN_LINK` (`src/lib/editor/app-backend-email.ts`, built from `LOGIN_LINK_PARAM`), the template text typed by hand into every festival project and quoted in `supabase-app/README.md`, and `readLoginLinkToken` / `TOKEN_HASH_RE` in `src/lib/public/attendee-account.ts` | `src/lib/public/__tests__/sign-in-link.parity.test.ts` |
 | Blog listing order (`published_at` DESC NULLS LAST, then `created_at` DESC) | `src/lib/public/blog-posts.ts` and `server/shared/blog-order.ts` | `src/lib/public/__tests__/blog-order.parity.test.ts` |
 | `normalizeSiteBaseUrl` | `src/lib/public/normalize-site-base-url.ts` and the private copy in `server/worker/templates/scaffold.ts` (which also re-serializes through `URL`) | `src/lib/public/__tests__/normalize-site-base-url.parity.test.ts` |
 | Current app schema version | highest `insert into app_schema_version` in `supabase-app/migrations/` and `EXPECTED_APP_SCHEMA_VERSION` in `server/shared/app-backend.ts` (tests import the constant, never a literal) | `scripts/__tests__/app-setup-sql.test.ts` |
+| Service worker <-> page messages (`PUSH_RECEIVED`, `NOTIFICATION_CLICK`, `PUSH_SUBSCRIPTION_CHANGED`) and the worker's `keyBytes()` | `server/shared/sw-messages.ts` (the worker template in `server/worker/services/pwa-assets.ts` interpolates it; `NotificationPopup` and `use-push-notifications` compare with it); `keyBytes()` in the template mirrors `applicationServerKey()` / `isVapidPublicKey()` | `src/lib/public/__tests__/sw-messages.parity.test.ts` (evaluates the generated worker) |
+| Install-banner rule and icon | `installBannerOn` in `server/worker/templates/scaffold.ts` and `resolveAppConfig().installBanner`; the banner's default `iconUrl` and `PWA_ICON_PATHS.icon192` | `src/lib/public/__tests__/install-banner.parity.test.ts` |
+| `clone_page` strip list (admin-only app backend keys) | `settings - ARRAY[...]` in the latest `clone_page` migration and `ADMIN_ONLY_PAGE_FIELDS` (`server/collab/admin-only-fields.ts`) | `server/collab/__tests__/clone-page-strip-sql-parity.test.ts` |
+| The PR drift-guard list | `Drift guards` step in `.github/workflows/ci.yml` and every `*parity*` test file | `scripts/__tests__/ci-drift-list.test.ts` (a new parity test must be added to the step) |
 | Shared modules shipped in exports | `EXPORT_SHARED_MODULES` in `eslint.config.js` and `EXPORT_MANIFEST.sharedRegistryFiles` | `server/worker/config/__tests__/export-shared-allowlist.test.ts` |
 
 **Bumping the festival app backend (`supabase-app/`) schema** is a fixed sequence. Skip a step and the
@@ -430,9 +437,10 @@ published app reports `outdated`, or `setup.sql` silently differs from what the 
   everywhere.
 - Test files count as consumers in `npm run knip`, so test-only exports pass it. `npm run knip:prod`
   (`knip --production`, config `knip.prod.json`: the real runtime entries plus every `@/...` module the
-  export scaffold imports) ignores tests and lists code only tests use. It is advisory: the remaining
-  items are mostly test hooks (`clear*Cache`, `reset*`) and are not yet a CI step. Run it before a
-  clean-up and when deleting a feature; keep the scaffold-entry list in `knip.prod.json` in step with the
+  export scaffold imports) ignores tests and lists code only tests use. It runs on pushes in the `lint`
+  job too: delete what only a test uses (with the test), or, for a real test seam (`clear*Cache`,
+  `reset*`, a fixture list a test iterates), tag its JSDoc `@internal <why>` (`knip.prod.json` sets
+  `tags: ["-@internal"]`). Keep the scaffold-entry list in `knip.prod.json` in step with the
   `@/...` imports in `server/worker/templates/scaffold.ts`.
 - Dependencies are pinned exactly. Do not import a package that is only present transitively; add it to
   `package.json` (that is how `esbuild` and `@hocuspocus/common` were fixed).

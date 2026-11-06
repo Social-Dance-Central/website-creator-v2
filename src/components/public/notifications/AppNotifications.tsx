@@ -61,7 +61,7 @@ export function AppNotifications({ backend, publicKey, appName, home, reminders 
   const [api] = useState(() => sharedAttendeeApi(backend));
   const [accountApi] = useState(() => (accounts ? sharedAccountApi(backend) : null));
   const account = useAttendeeAccount(accountApi);
-  const push = usePushNotifications({ backend, publicKey, api });
+  const push = usePushNotifications({ publicKey, api });
   useBookmarkSync({ api, active: (reminders && push.registered) || account !== null, account: account?.userId ?? null });
   const inbox = useAnnouncementInbox({ backend });
   // The push state is read after mount (hydration-safe); the fallback waits for it, so a device

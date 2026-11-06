@@ -2,6 +2,7 @@
  * Isomorphic, dependency-free normalization applied before a Page enters either
  * editor store or the first persisted collaboration Y.Doc.
  */
+import { isRecord } from "./record.js";
 import { SECTION_LAYOUT_VALUES } from "./section-enums.js";
 
 export type NormalizedPageLike = Record<string, unknown>;
@@ -53,10 +54,6 @@ const OPTIONAL_STRING_KEYS = [
 ] as const;
 const OPTIONAL_BOOLEAN_KEYS = ["show_title", "show_subtitle", "card_hide_border"] as const;
 const OPTIONAL_NUMBER_KEYS = ["overlay_opacity", "card_overlay_opacity"] as const;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
 
 function stableItemIds(content: Record<string, unknown>): Record<string, unknown> {
   let next = content;

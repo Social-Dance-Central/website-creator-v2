@@ -6,7 +6,7 @@
   "path": "src/lib/public/app-backend-client.ts",
   "purpose": "Shared transport of the published app's two festival-backend clients (organizer-api, attendee-api): timed anon-key fetch, body reading, GoTrue token-answer parser, refresh-answer classification (revoked vs transient), single-flight helper, stored-session codec and the 60 s refresh-skew check.",
   "confidence": "heuristic",
-  "reviewed_hash": "b8f241d470e7",
+  "reviewed_hash": "cffae4423f55",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/app-backend-client.ts" language="ts" blast_radius="high" current_hash="b8f241d470e7" review_status="verified">
+<file_context path="src/lib/public/app-backend-client.ts" language="ts" blast_radius="high" current_hash="cffae4423f55" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -23,6 +23,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] gotrueMessage (exported) — The first human-readable message of a GoTrue / PostgREST error body: `msg`, `message`, `error_description`, then any `extraKeys` (PostgREST: `error`, `details`); non-empty strings only. [docstring]
+- [fn] projectKey (exported) — A localStorage key scoped to one festival project: `<prefix>:<project host>`, so a browser visiting two apps keeps both apart. [docstring]
 - [fn] defaultFetch (exported) — The default `fetch`, resolved lazily so a test's later stub is honoured. [docstring]
 - [fn] readBody (exported) — A response body: parsed JSON, the raw text when it is not JSON, null when empty. [docstring]
 - [fn] createBackendCall (exported) — One timed request to `backend.url + path` with the anon key (never throws on an HTTP status). [docstring]
@@ -52,11 +54,19 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/lib/public/announcement-inbox.ts::inboxBannerKey (calls, medium)
+- <- src/lib/public/announcement-inbox.ts::inboxReadKey (calls, medium)
+- <- src/lib/public/attendee-account.ts::attendeeAccountKey (calls, medium)
 - <- src/lib/public/attendee-account.ts::createAccountApi (calls, medium)
+- <- src/lib/public/attendee-account.ts::errorFrom (calls, medium)
+- <- src/lib/public/attendee-account.ts::pendingSignInKey (calls, medium)
+- <- src/lib/public/attendee-api.ts::attendeeSessionKey (calls, medium)
 - <- src/lib/public/attendee-api.ts::createAttendeeApi (calls, medium)
 - <- src/lib/public/attendee-api.ts::readAnnouncements (calls, medium)
 - <- src/lib/public/attendee-api.ts::sessionFrom (calls, medium)
+- <- src/lib/public/in-app-reminders.ts::remindersShownKey (calls, medium)
 - <- src/lib/public/organizer-api.ts::createOrganizerApi (calls, medium)
+- <- src/lib/public/organizer-api.ts::errorFrom (calls, medium)
 - <- src/lib/public/organizer-api.ts::loadOrganizerSession (calls, medium)
 - <- src/lib/public/organizer-api.ts::saveOrganizerSession (calls, medium)
 - <- src/lib/public/announcement-inbox.ts (imports, medium)

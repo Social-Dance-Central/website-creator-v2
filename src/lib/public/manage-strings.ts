@@ -251,7 +251,10 @@ const MANAGE_STRINGS = {
 
 export type ManageStringKey = keyof typeof MANAGE_STRINGS;
 
-/** Every key, for tests that check each language is complete. */
+/**
+ * Every key, for tests that check each language is complete.
+ * @internal the key list the translation test iterates.
+ */
 export const MANAGE_STRING_KEYS = Object.keys(MANAGE_STRINGS) as ManageStringKey[];
 
 /**

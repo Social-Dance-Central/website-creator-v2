@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-push-notifications.ts",
   "purpose": "Attendee push state machine of the Notifications plugin: browser permission filtered through the opt-out flag, first-visit banner flag, enable/disable with the site's VAPID key, the iPhone-Safari 'install first' case, and re-registration under a new identity when an attendee account signs in or out.",
   "confidence": "verified",
-  "reviewed_hash": "a4be97ae7fcd",
+  "reviewed_hash": "29f7a5ab71f0",
   "symbols": {
     "appPushState": {
       "purpose": "Browser permission filtered through the opt-out flag.",
@@ -36,10 +36,6 @@
       "purpose": "The hook: state, shouldPrompt, enable/disable/dismiss and the last outcome.",
       "confidence": "verified"
     },
-    "withDeadline": {
-      "purpose": "A promise or a rejection after N ms (one registration attempt never stays pending).",
-      "confidence": "verified"
-    },
     "writeFlag": {
       "purpose": "localStorage boolean write/remove that tolerates blocked storage.",
       "confidence": "verified"
@@ -51,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-push-notifications.ts" language="ts" blast_radius="high" current_hash="a4be97ae7fcd" review_status="verified">
+<file_context path="src/hooks/public/use-push-notifications.ts" language="ts" blast_radius="high" current_hash="29f7a5ab71f0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -69,7 +65,7 @@ Attendee push state machine of the Notifications plugin (port of the BCR app's u
 - [fn] appPushState (exported) — Browser permission filtered through the opt-out flag. [verified]
 - [fn] subscribedWithKey (exported) — Whether a PushSubscription was made with the given VAPID key bytes (options.applicationServerKey); unknown key → true. [verified]
 - [fn] subscriptionForKey — The browser's subscription for the CURRENT push key: an old-key one is removed from the backend, unsubscribed and replaced. [verified]
-- [fn] withDeadline — A promise or a rejection after N ms (one registration attempt never stays pending). [verified]
+- [fn] withRegistrationDeadline — `promise`, or a "registration timed out" rejection after `ms` (not the server's generic `withDeadline`). [docstring]
 - [fn] usePushNotifications (exported) — The hook: state, shouldPrompt, enable/disable/dismiss and the last outcome. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -78,13 +74,14 @@ Attendee push state machine of the Notifications plugin (port of the BCR app's u
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/public/attendee-api.ts (calls, medium)
 - -> src/lib/public/attendee-api.ts::applicationServerKey (calls, medium)
-- -> src/lib/public/attendee-api.ts::createAttendeeApi (calls, medium)
 - -> src/lib/public/attendee-api.ts::isAnonymousSession (calls, medium)
+- -> src/lib/public/foreground-events.ts::listenForeground (calls, medium)
 - -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> src/lib/storage.ts::removeStorageItem (calls, medium)
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
-- -> src/lib/public/app-backend-public.ts (imports, medium)
+- -> server/shared/sw-messages.ts (imports, medium)
 - -> src/lib/public/attendee-api.ts (imports, medium)
+- -> src/lib/public/foreground-events.ts (imports, medium)
 - -> src/lib/storage.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -135,6 +132,7 @@ Attendee push state machine of the Notifications plugin (port of the BCR app's u
 - src/components/public/notifications/__tests__/AppNotifications.test.tsx
 - src/components/public/notifications/__tests__/NotificationPrompt.test.tsx
 - src/hooks/public/__tests__/use-push-notifications.test.tsx
+- src/lib/public/__tests__/sw-messages.parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

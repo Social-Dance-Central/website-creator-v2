@@ -4,10 +4,13 @@
  * (Notifications plugin), as in the original festival app: Enable asks the
  * browser for permission and subscribes; Not now hides it for good. It waits
  * while the install banner is actually on screen (both sit at the bottom) and never shows
- * in Safari on iPhone, where push needs the installed app. Export-safe.
+ * in Safari on iPhone, where push needs the installed app. In the app's own surface look at 16px
+ * (app-surface.tsx), like the inbox, the banners and the popup. Export-safe.
  */
 import { Bell } from "lucide-react";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { APP_Z } from "@/components/public/app-layers";
+import { APP_SURFACE_STYLE } from "@/components/public/app-surface";
 import { useInstallBannerShowing } from "@/lib/public/install-banner-state";
 import { t } from "@/lib/public/ui-strings";
 import type { PushNotifications } from "@/hooks/public/use-push-notifications";
@@ -20,20 +23,20 @@ export function NotificationPrompt({ push }: { push: PushNotifications }) {
   const bannerShowing = useInstallBannerShowing();
   if (!push.shouldPrompt || bannerShowing) return null;
   return (
-    <div data-notification-prompt role="region" aria-label={t("notifyPromptTitle", lang)} className="fixed inset-x-0 bottom-0 z-50 px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-      <div className="mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-border bg-card p-3 text-card-foreground shadow-lg">
+    <div data-notification-prompt role="region" aria-label={t("notifyPromptTitle", lang)} className={`fixed inset-x-0 bottom-0 ${APP_Z.edge} px-3 pb-[max(12px,env(safe-area-inset-bottom))]`}>
+      <div className="mx-auto flex max-w-md items-center gap-3 rounded-2xl p-3" style={APP_SURFACE_STYLE}>
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary" aria-hidden>
           <Bell className="h-6 w-6" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold">{t("notifyPromptTitle", lang)}</p>
-          <p className="text-xs text-muted-foreground">{t("notifyPromptBody", lang)}</p>
+          <p className="text-base font-semibold">{t("notifyPromptTitle", lang)}</p>
+          <p className="text-base leading-snug opacity-80">{t("notifyPromptBody", lang)}</p>
         </div>
         <div className="flex shrink-0 flex-col gap-1.5 sm:flex-row">
           <button
             type="button"
             onClick={push.dismiss}
-            className="rounded-full px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-foreground/5"
+            className="rounded-full px-3 py-1.5 text-base font-semibold opacity-80 hover:bg-foreground/5 hover:opacity-100"
           >
             {t("installAppDismiss", lang)}
           </button>
@@ -41,7 +44,7 @@ export function NotificationPrompt({ push }: { push: PushNotifications }) {
             type="button"
             onClick={() => { void push.enable(); }}
             disabled={push.busy}
-            className="rounded-full bg-primary px-3.5 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-60"
+            className="rounded-full bg-primary px-3.5 py-1.5 text-base font-bold text-primary-foreground disabled:opacity-60"
           >
             {push.busy ? t("notifyEnabling", lang) : t("notifyEnable", lang)}
           </button>

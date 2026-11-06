@@ -5,7 +5,6 @@ import {
   WRISTBAND_ALPHABET,
   WRISTBAND_ID_PATTERN,
   generateWristbandId,
-  isWristbandId,
   normalizeWristbandId,
   parseWristbandScan,
   wristbandCheckChar,
@@ -51,10 +50,9 @@ describe("wristband id format", () => {
     expect(normalizeWristbandId(` ${id.toLowerCase()} `)).toBe(id);
     expect(normalizeWristbandId("la0b-2c3" + id.charAt(7))).toBe(id);
     expect(normalizeWristbandId("IAOB 2C3" + id.charAt(7))).toBe(id);
-    expect(isWristbandId(id)).toBe(true);
-    expect(isWristbandId("")).toBe(false);
-    expect(isWristbandId("7K3M9Q")).toBe(false);
-    expect(isWristbandId(ID + "A")).toBe(false);
+    expect(normalizeWristbandId("")).toBeNull();
+    expect(normalizeWristbandId("7K3M9Q")).toBeNull();
+    expect(normalizeWristbandId(ID + "A")).toBeNull();
   });
 
   it("wristbandCheckChar refuses the wrong length or alphabet", () => {

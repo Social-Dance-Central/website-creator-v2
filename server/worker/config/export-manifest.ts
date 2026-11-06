@@ -81,11 +81,13 @@ export const EXPORT_MANIFEST = {
   // announcement-kinds: the announcement types the inbox shows; reminder-plan: the
   // reminder plan the app rebuilds for its in-app reminder fallback (imports
   // session-reminders, app-plugins and app-identity relatively); localized: the one
-  // language-table lookup + placeholder fill (ui-strings, manage-strings, the kinds, the reminder line).
+  // language-table lookup + placeholder fill (ui-strings, manage-strings, the kinds, the reminder line);
+  // sw-messages: the message types sw.js posts to the page (the popup and the push hook match on them);
+  // record: the one plain-object check (reminder-plan imports it relatively).
   sharedRegistryFiles: [
     "color-tokens.ts", "image-variants.ts", "session-reminders.ts",
     "app-plugins.ts", "app-identity.ts", "css-color.ts", "plain-text.ts", "app-backend.ts", "html-escape.ts", "uuid.ts",
-    "announcement-kinds.ts", "reminder-plan.ts", "localized.ts",
+    "announcement-kinds.ts", "reminder-plan.ts", "localized.ts", "sw-messages.ts", "record.ts",
   ] as readonly string[],
   /**
    * Empty today: the two swapped hooks (useFormSubmit, use-mobile) and the whole
@@ -105,6 +107,7 @@ export const EXPORT_MANIFEST = {
  * Returns an empty array when the manifest is clean. Each entry is a
  * human-readable `<field>: <path>` string naming the stale configuration, so a
  * failing assertion points straight at the line to delete.
+ * @internal checked by the file-collector tests against the real tree, not called at runtime.
  */
 export function manifestPathProblems(projectRoot: string): string[] {
   const problems: string[] = [];

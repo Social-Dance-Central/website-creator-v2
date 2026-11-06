@@ -6,7 +6,7 @@
   "path": "src/lib/public/in-app-reminders.ts",
   "purpose": "Defines the in-app reminder fallback rules: gate on this visit's push registration (hold while pending), server.js's due window, once-per-device dedupe, timing.",
   "confidence": "verified",
-  "reviewed_hash": "9970a9017b80",
+  "reviewed_hash": "0cf1ae8d28eb",
   "symbols": {
     "inAppReminderMode": {
       "purpose": "off (no reminders, or this visit's registration confirmed), hold (registration pending), on (failed / off).",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/in-app-reminders.ts" language="ts" blast_radius="medium" current_hash="9970a9017b80" review_status="verified">
+<file_context path="src/lib/public/in-app-reminders.ts" language="ts" blast_radius="medium" current_hash="0cf1ae8d28eb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,6 +55,7 @@ Pure; used by use-in-app-reminders.ts. Due = `at > now && at - now <= lead` exac
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/app-backend-client.ts::projectKey (calls, medium)
 - -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
 - -> server/shared/reminder-plan.ts (imports, medium)

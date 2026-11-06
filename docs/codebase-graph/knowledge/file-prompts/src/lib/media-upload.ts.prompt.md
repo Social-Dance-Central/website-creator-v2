@@ -6,18 +6,10 @@
   "path": "src/lib/media-upload.ts",
   "purpose": "Upload page-scoped media with SVG sanitization and 200-item processing batches.",
   "confidence": "verified",
-  "reviewed_hash": "e3248a8844b5",
+  "reviewed_hash": "ef66811077ce",
   "symbols": {
     "enqueueTranscode": {
       "purpose": "Fire-and-forget POST to transcode a just-uploaded video to H.264+faststart for cross-browser playback.",
-      "confidence": "verified"
-    },
-    "isAllowedFileType": {
-      "purpose": "Return true if a MIME type is in the generic allowed-file set.",
-      "confidence": "verified"
-    },
-    "isAllowedImageType": {
-      "purpose": "Return true if a MIME type is in the allowed-image set.",
       "confidence": "verified"
     },
     "pageIdFromMediaUrl": {
@@ -51,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/media-upload.ts" language="ts" blast_radius="high" current_hash="e3248a8844b5" review_status="verified">
+<file_context path="src/lib/media-upload.ts" language="ts" blast_radius="high" current_hash="ef66811077ce" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -71,8 +63,6 @@
 - [fn] uploadImage (exported) — Validate MIME type and size, then upload an image to R2. [verified]
 - [fn] uploadVideo (exported) — Validate MIME type and size, upload a video to R2, and enqueue an H.264 transcode. [verified]
 - [fn] uploadFile (exported) — Validate MIME type and size, then upload a generic file (PDF, zip, audio, Office, etc.) to R2. [verified]
-- [fn] isAllowedFileType (exported) — Return true if a MIME type is in the generic allowed-file set. [verified]
-- [fn] isAllowedImageType (exported) — Return true if a MIME type is in the allowed-image set. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

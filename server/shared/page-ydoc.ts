@@ -42,6 +42,7 @@
  * losslessly.
  */
 import * as Y from "yjs";
+import { isRecord } from "./record.js";
 export { normalizePageForYDoc } from "./page-normalization.js";
 
 /** A `Page`, loosely typed for the `server/`-rooted build (see file note). */
@@ -68,10 +69,6 @@ const PROTECTED_PAGE_FIELDS = new Set(["github_repo_name"]);
 type PrimitiveArrayWithIdentities = unknown[] & {
   [PRIMITIVE_ARRAY_IDENTITIES]?: readonly (string | undefined)[];
 };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
 
 function valuesEqual(left: unknown, right: unknown): boolean {
   if (Object.is(left, right)) return true;

@@ -27,7 +27,8 @@ import { AppMenu } from "./AppMenu";
 import { AppFooter } from "./AppFooter";
 import { AppScoreboard } from "./AppScoreboard";
 import { HeroBackground } from "./hero/HeroBackground";
-import { resolveAppConfig, withRenderableTypes } from "@/lib/public/app-config";
+import { withRenderableTypes } from "@/lib/public/app-config";
+import { AppConfigProvider, useBuiltAppConfig } from "./AppConfigContext";
 import { scheduleFromSections } from "@/lib/public/schedule";
 import { toPlainText } from "@/lib/public/rich-text";
 import { SafeHtml } from "@/components/shared/SafeHtml";
@@ -216,7 +217,9 @@ export function PublicLanding({
 
   // Teams & scores: the scoreboard's teams come from the page's schedule, built once
   // per sections identity (not on every render).
-  const scoreFeatures = page ? resolveAppConfig(page) : undefined;
+  // The page's app config: resolved once here and shared with PageChrome and every section (AppConfigContext).
+  const appConfig = useBuiltAppConfig(page);
+  const scoreFeatures = appConfig?.app;
   const scoreTeams = scoreFeatures?.teams === true;
   const scoreMySchedule = scoreFeatures?.mySchedule === true;
   const scoreSchedule = useMemo(
@@ -224,7 +227,7 @@ export function PublicLanding({
     [scoreTeams, scoreMySchedule, sections, currentLanguage],
   );
 
-  if (!page) return null;
+  if (!page || !appConfig) return null;
 
   // CTA display props (label + inheritance + colors + animation + background) come
   // from the shared builders so the home page and every sub-page render the SAME
@@ -235,7 +238,7 @@ export function PublicLanding({
   // App mode: the home page is the app's main screen — the hero followed by a menu
   // of the site's pages. Sections, the bottom CTA and the navbar (the menu IS the
   // navigation here) are not rendered on home; sub-pages render as usual.
-  const app = resolveAppConfig(page);
+  const app = appConfig.app;
   const appMode = app.enabled;
   const heroVisible = isHeroEffectivelyVisible(page);
   // "overlay": one full-screen screen — the hero background fills it, hero text on
@@ -325,6 +328,7 @@ export function PublicLanding({
   );
 
   return (
+    <AppConfigProvider value={appConfig}>
     <PageChrome
       page={page}
       colors={colors}
@@ -382,5 +386,6 @@ export function PublicLanding({
         )
       }
     />
+    </AppConfigProvider>
   );
 }

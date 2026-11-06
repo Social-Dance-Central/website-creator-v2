@@ -6,14 +6,10 @@
   "path": "src/lib/editor/yjs/page-ydoc.ts",
   "purpose": "Typed editor-facing wrappers for the shared Page<->Y.Doc transform, including stable section-map creation and nested reconciliation used by the Yjs store.",
   "confidence": "verified",
-  "reviewed_hash": "75fad731b752",
+  "reviewed_hash": "adbc599ac96c",
   "symbols": {
     "applyPageToYDoc": {
       "purpose": "Typed wrapper over the shared applyPageToYDoc: apply a Page INTO an existing doc in one transaction (clear meta map + sections array, then repopulate). Used by editor-store.yjs.ts's setPage/replacePage/updatePage.",
-      "confidence": "verified"
-    },
-    "normalizePageForYDoc": {
-      "purpose": "Re-export the typed dependency-free normalization adapter for compatibility with existing YDoc callers and tests.",
       "confidence": "verified"
     },
     "pageToYDoc": {
@@ -43,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/yjs/page-ydoc.ts" language="ts" blast_radius="medium" current_hash="75fad731b752" review_status="verified">
+<file_context path="src/lib/editor/yjs/page-ydoc.ts" language="ts" blast_radius="medium" current_hash="adbc599ac96c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -71,7 +67,6 @@ Thin Page/Section-typed adapters over the isomorphic shared materializer. It als
 - -> server/shared/page-ydoc.ts::yDocToPage (calls, medium)
 - -> server/shared/page-ydoc.ts::yMapToSection (calls, medium)
 - -> server/shared/page-ydoc.ts (imports, medium)
-- -> src/lib/editor/yjs/page-normalization.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

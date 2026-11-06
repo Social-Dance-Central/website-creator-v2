@@ -13,7 +13,7 @@ import type { DbSectionForSave, PageDbWrites } from "@shared/save-full-page-payl
 
 // Re-export the DB-side interfaces so existing editor importers keep working.
 // The implementation + types are single-sourced in server/shared/page-adapter.ts.
-export type { DbSection, RpcFullPage } from "@shared/page-adapter";
+export type { RpcFullPage } from "@shared/page-adapter";
 
 // ---------------------------------------------------------------------------
 // Save-side DB types — single-sourced in @shared/save-full-page-payload (so the
@@ -21,12 +21,12 @@ export type { DbSection, RpcFullPage } from "@shared/page-adapter";
 // here so existing editor importers keep resolving them from this module.
 // ---------------------------------------------------------------------------
 
-export type { DbSectionForSave, PageDbWrites };
 
 // ---------------------------------------------------------------------------
 // Section DB → App (typed wrapper around the single-sourced shared adapter)
 // ---------------------------------------------------------------------------
 
+/** @internal typed test-side wrapper of the shared adapter (the app reads pages through rpcResponseToAppPage). */
 export function dbSectionToApp(db: DbSection): Section {
   return sharedDbSectionToApp(db) as unknown as Section;
 }
@@ -35,6 +35,7 @@ export function dbSectionToApp(db: DbSection): Section {
 // Section App → DB (typed wrapper around the single-sourced shared serializer)
 // ---------------------------------------------------------------------------
 
+/** @internal typed test-side wrapper of the shared serializer. */
 export function appSectionToDb(section: Section): DbSectionForSave {
   return sharedAppSectionToDb(section as unknown as Record<string, unknown>);
 }
@@ -55,6 +56,7 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Page {
 // uses, so the two can never fork; see that module's doc comment).
 // ---------------------------------------------------------------------------
 
+/** @internal typed test-side wrapper of the shared serializer (the save path serializes through the collab projection). */
 export function appPageToDbWrites(appPage: Page): PageDbWrites {
   return sharedAppPageToDbWrites(appPage as unknown as Record<string, unknown>);
 }

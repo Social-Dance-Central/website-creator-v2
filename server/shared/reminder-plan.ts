@@ -38,6 +38,7 @@ import {
   sessionStartInstant,
 } from "./session-reminders.js";
 import { pickLocalized, type LocalizedTable } from "./localized.js";
+import { isRecord } from "./record.js";
 import { resolveAppPlugins, type AppPluginContext } from "./app-plugins.js";
 import { resolveAppIdentity } from "./app-identity.js";
 
@@ -84,7 +85,6 @@ export function startsAtTemplate(lang: string | undefined): string {
 }
 
 type Rec = Record<string, unknown>;
-const isRecord = (value: unknown): value is Rec => typeof value === "object" && value !== null && !Array.isArray(value);
 const str = (value: unknown): string => (typeof value === "string" ? value : "");
 const trimmed = (value: unknown): string => str(value).trim();
 const cut = (value: string, max: number): string => {

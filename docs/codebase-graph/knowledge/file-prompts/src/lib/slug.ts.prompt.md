@@ -6,7 +6,7 @@
   "path": "src/lib/slug.ts",
   "purpose": "Single source of truth for page-route (slug) rules — format regex, reserved routes, depth cap, normalisation and the shared validation message — mirrored verbatim by the DB trigger validate_page_navigation and pinned by a parity test.",
   "confidence": "verified",
-  "reviewed_hash": "66a4fc35ecf9",
+  "reviewed_hash": "09f21fd53de1",
   "symbols": {
     "isReservedSlug": {
       "purpose": "fn",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/slug.ts" language="ts" blast_radius="high" current_hash="66a4fc35ecf9" review_status="verified">
+<file_context path="src/lib/slug.ts" language="ts" blast_radius="high" current_hash="09f21fd53de1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,7 +33,6 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] isReservedSlug (exported) — fn [verified]
-- [fn] isValidPageSlug (exported) — True when `slug` matches the format AND is not reserved. [docstring]
 - [fn] isNewOnlyReservedSlug (exported) — True for a slug a page may keep but not newly claim (see {@link NEW_ONLY_RESERVED_SLUGS}). [docstring]
 - [fn] normalizePageSlug (exported) — Best-effort conversion of free text into a valid slug: strips accents, lowercases, turns every run of non-alphanumerics into a single hyphen and trims hyphens. [docstring]
 - [fn] normalizePageSlugWhileTyping (exported) — `normalizePageSlug` for a slug that is still being typed: the same folding (accents stripped so "café" is "cafe", separators collapsed, no leading hyphen) but a single trailing hyphen is kept, so the user can type "my… [docstring]

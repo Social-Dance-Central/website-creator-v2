@@ -38,13 +38,13 @@ import { AppFooter } from "./AppFooter";
 import { AppHeader } from "./navigation/AppHeader";
 import { HeaderActionsSlotProvider } from "./navigation/header-actions-slot";
 import { AppFooterSlotProvider } from "./app-footer-slot";
-import { resolveAppConfig } from "@/lib/public/app-config";
 import { lazyWithReload } from "@/lib/lazy-with-reload";
 import { CookieConsent } from "./CookieConsent";
 import { CookieBanner } from "./CookieBanner";
 import { PreviewNavProvider, type PreviewNavigate } from "./PreviewNavContext";
 import { PublicLanguageProvider } from "./PublicLanguageContext";
 import { SiteBaseUrlProvider } from "./SiteBaseUrlContext";
+import { AppConfigProvider, useAppConfig } from "./AppConfigContext";
 import type { LanguageSwitcherSlots } from "./navigation/language-switcher-slots";
 
 /** App-mode-only chrome (install banner, Notifications + Accounts plugins, the preview's still
@@ -111,13 +111,16 @@ export function PageChrome({
   // App mode: sub-pages get the app header (back + centred logo) instead of the
   // navbar, and the compact footer replaces the full one (home only — app
   // sub-pages show no footer). Websites are unaffected.
-  const app = resolveAppConfig(page);
+  // The page's app config, resolved once and shared with every section below (AppConfigContext).
+  const appConfig = useAppConfig(page);
+  const app = appConfig.app;
   const isApp = app.enabled && appScreen !== undefined;
   const useAppHeader = isApp && appScreen === "subpage" && app.headerStyle === "app";
   const useCompactFooter = isApp && app.footerStyle === "compact";
   return (
     <PreviewNavProvider value={previewNavValue}>
     <SiteBaseUrlProvider value={page.canonical_url ?? null}>
+    <AppConfigProvider value={appConfig}>
     <PublicLanguageProvider value={currentLanguage}>
     {/* Generic header actions slot: sections/plugins may portal controls into the app header. */}
     <HeaderActionsSlotProvider available={!hideNav && useAppHeader}>
@@ -245,6 +248,7 @@ export function PageChrome({
     </AppFooterSlotProvider>
     </HeaderActionsSlotProvider>
     </PublicLanguageProvider>
+    </AppConfigProvider>
     </SiteBaseUrlProvider>
     </PreviewNavProvider>
   );

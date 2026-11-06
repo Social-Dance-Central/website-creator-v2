@@ -1,8 +1,8 @@
 import {
   exportFullPageToJson,
   convertFullPage,
-  FULL_PAGE_EXPORT_KIND,
 } from "@/lib/full-page-transfer";
+import { FULL_PAGE_EXPORT_KIND } from "@shared/page-adapter";
 import type { BlogPost, Page } from "@/types";
 
 /** A page with an anchor section, a scroll-button pointing at it, and CTAs. */

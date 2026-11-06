@@ -30,9 +30,10 @@
  * account signs in (rather too many notifications than too few). Export-safe.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { applicationServerKey, createAttendeeApi, isAnonymousSession, type AttendeeApi } from "@/lib/public/attendee-api";
+import { listenForeground } from "@/lib/public/foreground-events";
+import { SW_PUSH_SUBSCRIPTION_CHANGED } from "@shared/sw-messages";
+import { applicationServerKey, isAnonymousSession, type AttendeeApi } from "@/lib/public/attendee-api";
 import { readStorageString, removeStorageItem, writeStorageString } from "@/lib/storage";
-import type { AppBackendPublic } from "@/lib/public/app-backend-public";
 
 export const NOTIFICATION_BANNER_DONE_KEY = "notification-banner-done";
 export const NOTIFICATION_OPTED_OUT_KEY = "notification-opted-out";
@@ -42,7 +43,7 @@ export const REGISTER_RETRY_DELAYS_MS: readonly number[] = [30_000, 120_000, 600
 /** One registration attempt gives up after this (a service worker that never becomes ready, a hung request). */
 export const REGISTER_ATTEMPT_TIMEOUT_MS = 20_000;
 /** The message sw.js posts to open windows after the browser replaced the push subscription. */
-export const PUSH_SUBSCRIPTION_CHANGED = "PUSH_SUBSCRIPTION_CHANGED";
+export const PUSH_SUBSCRIPTION_CHANGED = SW_PUSH_SUBSCRIPTION_CHANGED;
 
 export type PushState = "unsupported" | "denied" | "granted" | "default";
 export type PushOutcome = "enabled" | "disabled" | "blocked" | "failed" | "install_first";
@@ -104,8 +105,8 @@ async function subscriptionForKey(registration: ServiceWorkerRegistration, publi
   return registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
 }
 
-/** `promise`, or a rejection after `ms`. */
-function withDeadline<T>(promise: Promise<T>, ms: number): Promise<T> {
+/** `promise`, or a "registration timed out" rejection after `ms` (not the server's generic `withDeadline`). */
+function withRegistrationDeadline<T>(promise: Promise<T>, ms: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const expired = new Promise<never>((_resolve, reject) => {
     timer = setTimeout(() => { reject(new Error("registration timed out")); }, ms);
@@ -114,11 +115,13 @@ function withDeadline<T>(promise: Promise<T>, ms: number): Promise<T> {
 }
 
 export interface UsePushNotificationsOptions {
-  backend: AppBackendPublic;
+  /**
+   * The page's ONE attendee client (`sharedAttendeeApi(backend)`): it keeps the session in memory and
+   * the Accounts sheet and the bookmark sync must share it, so the hook never makes its own.
+   */
+  api: AttendeeApi;
   /** The site's VAPID public key (Admin → App backend → Push keys). */
   publicKey: string;
-  /** Test seam. */
-  api?: AttendeeApi;
 }
 
 export interface PushNotifications {
@@ -139,7 +142,7 @@ export interface PushNotifications {
   clearOutcome: () => void;
 }
 
-export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePushNotificationsOptions): PushNotifications {
+export function usePushNotifications({ publicKey, api: apiProp }: UsePushNotificationsOptions): PushNotifications {
   // Decided after mount (hydration-safe): the prerendered HTML has no browser state.
   const [state, setState] = useState<PushState>("default");
   const [bannerDone, setBannerDone] = useState(true);
@@ -147,16 +150,15 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
   const [busy, setBusy] = useState(false);
   const [registration, setRegistrationState] = useState<RegistrationStatus>("off");
   const [outcome, setOutcome] = useState<PushOutcome | null>(null);
-  const apiRef = useRef<AttendeeApi | null>(apiProp ?? null);
+  const apiRef = useRef<AttendeeApi>(apiProp);
   const cooldown = useRef(false);
   // `busy` mirrored in a ref so guard() can read it without being re-created per render.
   const busyRef = useRef(false);
-  // backend/publicKey are build-time constants of the page: callbacks read the latest
+  // api/publicKey are build-time constants of the page: callbacks read the latest
   // value through refs, so they stay stable and the mount effect really runs once.
-  const backendRef = useRef(backend);
   const publicKeyRef = useRef(publicKey);
   useEffect(() => {
-    backendRef.current = backend;
+    apiRef.current = apiProp;
     publicKeyRef.current = publicKey;
   });
 
@@ -181,10 +183,7 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
     retry.current.index = 0;
   }, []);
 
-  const api = useCallback((): AttendeeApi => {
-    apiRef.current ??= createAttendeeApi(backendRef.current);
-    return apiRef.current;
-  }, []);
+  const api = useCallback((): AttendeeApi => apiRef.current, []);
 
   /**
    * Subscribe (replacing an old-key subscription) and store it for this session. Resolves with the
@@ -219,7 +218,7 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
     r.inFlight = true;
     setRegistration("pending");
     try {
-      const as = await withDeadline(subscribeAndRegister(), REGISTER_ATTEMPT_TIMEOUT_MS);
+      const as = await withRegistrationDeadline(subscribeAndRegister(), REGISTER_ATTEMPT_TIMEOUT_MS);
       // Who it was really registered as: comparing the session read NOW would miss a sign-in mid-attempt.
       registeredAs.current = as;
       if (!isAlive()) return;
@@ -290,9 +289,6 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
       r.index = 0;
       void attemptRegistration();
     };
-    const onVisible = () => {
-      if (document.visibilityState === "visible") trigger();
-    };
     // The browser replaced the subscription (sw.js pushsubscriptionchange): register the new one now.
     const onMessage = (event: MessageEvent) => {
       const data = event.data as { type?: unknown } | null;
@@ -300,8 +296,7 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
       r.index = 0;
       void attemptRegistration();
     };
-    window.addEventListener("online", trigger);
-    document.addEventListener("visibilitychange", onVisible);
+    const stopForeground = listenForeground({ onVisible: trigger, onOnline: trigger });
     // Optional on purpose: some browsers (and older embedded views) expose no container or no events.
     const sw = (navigator as { serviceWorker?: Partial<ServiceWorkerContainer> }).serviceWorker;
     sw?.addEventListener?.("message", onMessage);
@@ -330,8 +325,7 @@ export function usePushNotifications({ backend, publicKey, api: apiProp }: UsePu
       r.alive = false;
       clearTimeout(r.timer);
       r.timer = undefined;
-      window.removeEventListener("online", trigger);
-      document.removeEventListener("visibilitychange", onVisible);
+      stopForeground();
       sw?.removeEventListener?.("message", onMessage);
     };
   }, [api, attemptRegistration]);

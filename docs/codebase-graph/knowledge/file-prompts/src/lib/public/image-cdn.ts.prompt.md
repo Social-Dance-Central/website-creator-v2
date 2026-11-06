@@ -6,7 +6,7 @@
   "path": "src/lib/public/image-cdn.ts",
   "purpose": "Build responsive src/srcSet for media-CDN images. Default path serves PRECOMPUTED WebP variants (@shared/image-variants, generated at upload); Cloudflare /cdn-cgi/image is the fallback (precomputed disabled, or onError). Only media-CDN URLs are transformed.",
   "confidence": "verified",
-  "reviewed_hash": "592b83e7fa2e",
+  "reviewed_hash": "779b22f9fa73",
   "symbols": {
     "applyVariantFallback": {
       "purpose": "Shared fallback step: drop <picture> sources, then CF transform, then the raw original (stage in data-variant-fallback).",
@@ -18,10 +18,6 @@
     },
     "cdnImage": {
       "purpose": "Resized display URL: prefers the nearest precomputed variant (ladder-snapped); the `nearLossless` profile builds a `.nl.webp` logo variant snapped to NEAR_LOSSLESS_WIDTHS. Falls back to a Cloudflare transform when precomputed is disabled. Non-media/non-raster unchanged.",
-      "confidence": "verified"
-    },
-    "cdnImageSrcSet": {
-      "purpose": "srcSet of precomputed variants (widths snapped to the ladder + deduped), or Cloudflare transforms when precomputed is disabled; '' for non-media URLs or when both paths disabled.",
       "confidence": "verified"
     },
     "handleImgVariantError": {
@@ -47,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/image-cdn.ts" language="ts" blast_radius="high" current_hash="592b83e7fa2e" review_status="verified">
+<file_context path="src/lib/public/image-cdn.ts" language="ts" blast_radius="high" current_hash="779b22f9fa73" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -64,7 +60,6 @@
 - [fn] nearestNearLosslessWidth — Snap a requested width up to the nearest near-lossless rung (logos only). [docstring]
 - [fn] cfTransformUrl — Build a Cloudflare `/cdn-cgi/image` resized URL for a media-CDN image, or the original URL unchanged for any other host (or when the CF path is disabled). [docstring]
 - [fn] cdnImage (exported) — Resized display URL: prefers the nearest precomputed variant (ladder-snapped); the `nearLossless` profile builds a `.nl.webp` logo variant snapped to NEAR_LOSSLESS_WIDTHS. Falls back to a Cloudflare transform when precomputed is disabled. Non-media/non-raster unchanged. [verified]
-- [fn] cdnImageSrcSet (exported) — srcSet of precomputed variants (widths snapped to the ladder + deduped), or Cloudflare transforms when precomputed is disabled; '' for non-media URLs or when both paths disabled. [verified]
 - [fn] cdnPictureSources (exported) — Build {@link PictureSources} for a media-CDN raster image. [docstring]
 - [fn] cdnFallbackUrl (exported) — The Cloudflare /cdn-cgi/image URL for a width ALWAYS (ignoring the precomputed gate); used by handleImgVariantError to recover a missing variant. [verified]
 - [fn] handleImgVariantError (exported) — React onError factory: on first error swap img.src to cdnFallbackUrl(original) and clear srcset, guarded by data-fell-back so it fires once (SSR-safe). [verified]

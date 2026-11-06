@@ -16,6 +16,7 @@
  * Everything starts empty and loads after mount (hydration-safe). Export-safe.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { listenForeground } from "@/lib/public/foreground-events";
 import { listPublishedAnnouncements, type PublishedAnnouncement } from "@/lib/public/attendee-api";
 import type { AppBackendPublic } from "@/lib/public/app-backend-public";
 import {
@@ -36,7 +37,10 @@ export const INBOX_REUSE_MS = 30 * 1000;
 /** The last list read per festival project in this page load (shared by remounts). */
 const lastRead = new Map<string, { at: number; items: PublishedAnnouncement[] }>();
 
-/** Test seam: forget the lists read so far. */
+/**
+ * Test seam: forget the lists read so far.
+ * @internal test seam (tests reset the shared inbox cache).
+ */
 export function resetInboxCache(): void {
   lastRead.clear();
 }
@@ -162,22 +166,20 @@ export function useAnnouncementInbox({ backend, list = listPublishedAnnouncement
     } else {
       void load("open");
     }
-    const onVisibility = () => {
-      if (document.visibilityState !== "visible") {
-        clearTimeout(timer.current);
-        return;
-      }
-      if (Date.now() - lastAttempt.current < INBOX_FOREGROUND_MIN_MS) {
-        schedule();
-        return;
-      }
-      void load("foreground");
-    };
-    document.addEventListener("visibilitychange", onVisibility);
+    const stopForeground = listenForeground({
+      onHidden: () => { clearTimeout(timer.current); },
+      onVisible: () => {
+        if (Date.now() - lastAttempt.current < INBOX_FOREGROUND_MIN_MS) {
+          schedule();
+          return;
+        }
+        void load("foreground");
+      },
+    });
     return () => {
       mounted.current = false;
       clearTimeout(timer.current);
-      document.removeEventListener("visibilitychange", onVisibility);
+      stopForeground();
     };
   }, [apply, load, schedule]);
 

@@ -9,6 +9,7 @@ import { RichButtonLabel } from "@/components/shared/RichButtonLabel";
 import { useCtaAnchorProps } from "@/lib/public/cta-link";
 import { getGradientCss } from "@/hooks/public/use-public-styles";
 import type { Section } from "@/types";
+import { APP_Z } from "@/components/public/app-layers";
 
 interface FloatingCTAProps {
   label: string;
@@ -113,7 +114,7 @@ export function FloatingCTA({
   const anchor = useCtaAnchorProps(ctaType, ctaTarget, sections);
 
   return (
-    <div className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-40">
+    <div className={`fixed bottom-4 right-4 md:bottom-6 md:right-6 ${APP_Z.floating}`}>
       {anchor ? (
         <Button
           size="lg"

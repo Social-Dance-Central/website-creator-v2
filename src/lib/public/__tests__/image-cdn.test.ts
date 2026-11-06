@@ -1,7 +1,6 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import {
   cdnImage,
-  cdnImageSrcSet,
   cdnFallbackUrl,
   cdnPictureSources,
   handleImgVariantError,
@@ -122,36 +121,6 @@ describe("cdnImage (Cloudflare fallback path — precomputed disabled)", () => {
     precomputedOff();
     cfOff();
     expect(cdnImage(MEDIA, { width: 600 })).toBe(MEDIA);
-  });
-});
-
-describe("cdnImageSrcSet (precomputed variants — default path)", () => {
-  it("builds a variant srcSet, snapping widths to the ladder and deduping", () => {
-    // [300,600] → [400,600] (300 snaps to 400).
-    expect(cdnImageSrcSet(MEDIA, [300, 600])).toBe(
-      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w400.v2.webp 400w, " +
-        "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w600.v2.webp 600w",
-    );
-  });
-
-  it("returns '' for non-media URLs", () => {
-    expect(cdnImageSrcSet(SUPABASE, [300, 600])).toBe("");
-  });
-});
-
-describe("cdnImageSrcSet (Cloudflare fallback path — precomputed disabled)", () => {
-  it("builds a /cdn-cgi/image srcSet at the requested widths", () => {
-    precomputedOff();
-    expect(cdnImageSrcSet(MEDIA, [300, 600])).toBe(
-      `${CF_PREFIX}width=300,quality=75,format=auto,fit=scale-down/pages/abc/DSC05094.jpg 300w, ` +
-        `${CF_PREFIX}width=600,quality=75,format=auto,fit=scale-down/pages/abc/DSC05094.jpg 600w`,
-    );
-  });
-
-  it("returns '' when both paths are disabled", () => {
-    precomputedOff();
-    cfOff();
-    expect(cdnImageSrcSet(MEDIA, [300, 600])).toBe("");
   });
 });
 

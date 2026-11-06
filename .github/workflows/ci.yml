@@ -36,8 +36,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: npm
@@ -53,6 +53,10 @@ jobs:
       # Push-only like the rest of this job: no extra PR-time cost.
       - name: Dead code and unused dependencies (knip)
         run: npm run knip
+      # Production-graph variant: code only tests use. Real test hooks (`clear*Cache`, `reset*`)
+      # carry `@internal` in their JSDoc (knip.prod.json: tags -@internal); anything else fails.
+      - name: Code only tests use (knip, production graph)
+        run: npm run knip:prod
 
   # The PR gate: typecheck, graph and build+size run sequentially in a single
   # container to avoid paying the checkout + `npm ci` startup cost three times
@@ -63,8 +67,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: npm
@@ -108,6 +112,10 @@ jobs:
           src/lib/public/__tests__/normalize-site-base-url.parity.test.ts
           src/lib/supabase/__tests__/save-full-page-payload.parity.test.ts
           src/lib/public/__tests__/sign-in-link.parity.test.ts
+          src/lib/public/__tests__/sw-messages.parity.test.ts
+          src/lib/public/__tests__/install-banner.parity.test.ts
+          server/collab/__tests__/clone-page-strip-sql-parity.test.ts
+          scripts/__tests__/ci-drift-list.test.ts
           server/shared/__tests__/uuid.test.ts
           server/worker/templates/__tests__/server-js-snapshot.test.ts
           server/shared/__tests__/session-reminders.test.ts
@@ -138,8 +146,8 @@ jobs:
     timeout-minutes: 10
     continue-on-error: false
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: npm
@@ -150,7 +158,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       # A duplicate 14-digit version prefix across two migration files is a real
       # past incident: some migration runners key applied history off the prefix
       # alone, so the second file with the same prefix is silently skipped
@@ -182,8 +190,8 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: npm
@@ -204,7 +212,7 @@ jobs:
       # the blob even when the shard fails so it can be inspected.
       - name: Upload coverage blob
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: coverage-blob-${{ matrix.shard }}
           path: .vitest-reports/blob-${{ matrix.shard }}.json
@@ -220,14 +228,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - name: Download coverage blobs
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: .vitest-reports
           pattern: coverage-blob-*

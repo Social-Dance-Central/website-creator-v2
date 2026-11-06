@@ -6,7 +6,7 @@
   "path": "server/worker/services/local-fs-sink.ts",
   "purpose": "Write generated site and GitHub export files to a configured local directory while rejecting lexical path traversal.",
   "confidence": "verified",
-  "reviewed_hash": "1767c0eff352",
+  "reviewed_hash": "53af4603c365",
   "symbols": {
     "writeOne": {
       "purpose": "Resolve a file beneath the sink directory, create parent directories and write UTF-8 or decoded base64 bytes.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/local-fs-sink.ts" language="ts" blast_radius="high" current_hash="1767c0eff352" review_status="verified">
+<file_context path="server/worker/services/local-fs-sink.ts" language="ts" blast_radius="high" current_hash="53af4603c365" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -30,7 +30,6 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] getLocalSinkDir (exported) — Resolved absolute path of the local export sink, or null when disabled. [docstring]
-- [fn] isLocalSinkEnabled (exported) — True when the local-filesystem sink is enabled (mocks R2 + GitHub). [docstring]
 - [fn] safeJoin — Join `relPath` under `destDir`, refusing to escape it. [docstring]
 - [fn] writeOne — Resolve a file beneath the sink directory, create parent directories and write UTF-8 or decoded base64 bytes. [verified]
 - [fn] writeGeneratedFilesToLocalDir (exported) — Write a generated webapp (in-memory text files + disk-backed media) to `destDir`. [docstring]

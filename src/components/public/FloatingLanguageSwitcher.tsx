@@ -10,6 +10,7 @@ import { toCSS, withAlpha } from "@/lib/colors";
 import { getLanguageByCode } from "@/lib/public/languages";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
 import type { LanguageSwitcherStyle } from "./navigation/LanguageSwitcher";
+import { APP_Z } from "@/components/public/app-layers";
 
 interface FloatingLanguageSwitcherProps {
   currentLanguage: string;
@@ -63,7 +64,7 @@ export function FloatingLanguageSwitcher({
   return (
     <div
       ref={containerRef}
-      className="fixed bottom-4 left-4 z-50"
+      className={`fixed bottom-4 left-4 ${APP_Z.edge}`}
     >
       {/* Expanded panel */}
       {isOpen && (

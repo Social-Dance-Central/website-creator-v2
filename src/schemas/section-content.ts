@@ -397,6 +397,7 @@ export const metadataContentSchema = z.object({
   floating_cta_style: z.string().optional(),
 }).loose();
 
+/** @internal the per-type content schema registry; tests iterate it (every type is covered, strict clone, malformed-content render). */
 export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodType> = {
   about: aboutContentSchema,
   highlights: highlightsContentSchema,

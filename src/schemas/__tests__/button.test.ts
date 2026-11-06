@@ -10,7 +10,6 @@ import {
   pricingTierFromButtonConfig,
   buttonConfigFromLinkItem,
   linkItemFromButtonConfig,
-  heroButtonsFromPage,
   heroButtonConfigFromPage,
   heroButtonToPageFields,
 } from "../button";
@@ -219,37 +218,6 @@ describe("link item adapters", () => {
 });
 
 describe("hero slot adapters", () => {
-  it("reads the four hero slots (main/secondary/cta3/cta4)", () => {
-    const page = {
-      main_cta_label: "Main",
-      main_cta_type: "url",
-      main_cta_target: "https://a.example",
-      main_cta_style: "gradient",
-      secondary_cta_label: "Second",
-      secondary_cta_type: "scroll-to-section",
-      secondary_cta_target: "sec-2",
-      secondary_cta_style: "solid",
-      cta3_label: "Three",
-      cta4_label: "Four",
-    };
-    const buttons = heroButtonsFromPage(page);
-    expect(buttons).toHaveLength(4);
-    expect(buttons[0]).toEqual({
-      label: "Main",
-      type: "url",
-      target: "https://a.example",
-      style: "gradient",
-    });
-    expect(buttons[1]).toEqual({
-      label: "Second",
-      type: "scroll-to-section",
-      target: "sec-2",
-      style: "solid",
-    });
-    expect(buttons[2]?.label).toBe("Three");
-    expect(buttons[3]?.label).toBe("Four");
-  });
-
   it("heroButtonConfigFromPage reads a single slot by prefix", () => {
     expect(
       heroButtonConfigFromPage({ cta3_label: "X", cta3_type: "whatsapp" }, "cta3"),

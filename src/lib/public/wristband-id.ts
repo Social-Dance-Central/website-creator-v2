@@ -62,10 +62,6 @@ export function normalizeWristbandId(raw: string): string | null {
   return id;
 }
 
-export function isWristbandId(raw: string): boolean {
-  return normalizeWristbandId(raw) !== null;
-}
-
 /**
  * A fresh random id (7 random characters + check). 35 random bits: plenty for
  * one festival's wristbands, and unguessable enough that the public profile

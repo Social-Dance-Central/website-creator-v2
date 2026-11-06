@@ -167,5 +167,8 @@ export function sectionTypeRenders(
   return !config.plugin || plugins.has(config.plugin);
 }
 
-/** Picker groups for a regular (non-app-mode) site. */
+/**
+ * Picker groups for a regular (non-app-mode) site.
+ * @internal the picker grouping for a regular site, used by tests as the fixture (the app calls sectionTypesByCategory).
+ */
 export const SECTION_TYPES_BY_CATEGORY: Record<string, SectionTypeConfig[]> = sectionTypesByCategory(false);

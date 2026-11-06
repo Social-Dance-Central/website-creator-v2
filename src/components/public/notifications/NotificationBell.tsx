@@ -29,6 +29,7 @@ import type { AnnouncementInbox as InboxState } from "@/hooks/public/use-announc
 import type { PushNotifications, PushOutcome } from "@/hooks/public/use-push-notifications";
 import { AnnouncementInbox } from "./AnnouncementInbox";
 import { APP_SURFACE_STYLE } from "@/components/public/app-surface";
+import { APP_Z } from "@/components/public/app-layers";
 
 const OUTCOME_KEY: Record<PushOutcome, "notifyEnabled" | "notifyDisabled" | "notifyBlocked" | "notifyFailed" | "notifyInstallFirst"> = {
   enabled: "notifyEnabled",
@@ -55,7 +56,7 @@ function OutcomeToasts({ container }: { container: HTMLElement | null }) {
     <Toast.Portal container={container ?? undefined}>
       <Toast.Viewport>
         {toasts.map((toast) => (
-          <Toast.Positioner key={toast.id} toast={toast} className="z-50">
+          <Toast.Positioner key={toast.id} toast={toast} className={APP_Z.edge}>
             <Toast.Root toast={toast} data-notification-outcome className={BUBBLE_CLASS} style={APP_SURFACE_STYLE}>
               <Toast.Arrow className={ARROW_CLASS} />
               <Toast.Description />
@@ -133,7 +134,7 @@ export function NotificationBell({ push, inbox }: { push: PushNotifications; inb
   const bell = (
     <div
       data-notification-bell
-      className={inFooter ? "relative" : "fixed right-3 top-[max(12px,env(safe-area-inset-top))] z-40"}
+      className={inFooter ? "relative" : `fixed right-3 top-[max(12px,env(safe-area-inset-top))] ${APP_Z.floating}`}
     >
       <button
         ref={buttonRef}

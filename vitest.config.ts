@@ -31,7 +31,10 @@ export default defineConfig({
     },
     coverage: {
       provider: "v8",
-      include: ["src/**", "server/**"],
+      // Code only: `src/**` / `server/**` also matched JSON (server/worker/export-package/package*.json
+      // read as 0%). `scripts/**` is deliberately NOT measured (one-off and build tooling, tested by
+      // behaviour in scripts/__tests__); adding it would move the global floors below.
+      include: ["src/**/*.{ts,tsx,mjs,js}", "server/**/*.{ts,tsx,mjs,js}"],
       // Template assets that run OUTSIDE the vitest process, so v8 can never attribute
       // their hits and they would read as 0% while being well tested:
       //   • server/worker/templates/server/*.mjs are fragments concatenated (as text) into the

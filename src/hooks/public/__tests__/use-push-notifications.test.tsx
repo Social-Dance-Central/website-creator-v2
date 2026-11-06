@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NOTIFICATION_BANNER_DONE_KEY, NOTIFICATION_OPTED_OUT_KEY, PUSH_SUBSCRIPTION_CHANGED, REGISTER_ATTEMPT_TIMEOUT_MS, REGISTER_RETRY_DELAYS_MS, appPushState, isIosNonStandalone, usePushNotifications } from "../use-push-notifications";
 import { applicationServerKey, type AttendeeApi } from "@/lib/public/attendee-api";
 
-const backend = { url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "sb_publishable_anon" };
 const publicKey = "B" + "A".repeat(86);
 
 interface FakeSubscription {
@@ -75,7 +74,7 @@ describe("usePushNotifications", () => {
   it("prompts on the first visit and enables: permission → subscribe → register under the attendee session", async () => {
     const { pushManager, requestPermission } = installBrowser("default", null, "granted");
     const api = fakeApi();
-    const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    const { result } = renderHook(() => usePushNotifications({ publicKey, api }));
     await waitFor(() => { expect(result.current.shouldPrompt).toBe(true); });
     expect(result.current.registered).toBe(false);
 
@@ -94,7 +93,7 @@ describe("usePushNotifications", () => {
 
   it("'Not now' hides the banner for good without asking the browser", async () => {
     const { requestPermission } = installBrowser("default");
-    const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api: fakeApi() }));
+    const { result } = renderHook(() => usePushNotifications({ publicKey, api: fakeApi() }));
     await waitFor(() => { expect(result.current.shouldPrompt).toBe(true); });
     act(() => { result.current.dismiss(); });
     expect(result.current.shouldPrompt).toBe(false);
@@ -104,7 +103,7 @@ describe("usePushNotifications", () => {
 
   it("reports a blocked browser permission", async () => {
     installBrowser("denied");
-    const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api: fakeApi() }));
+    const { result } = renderHook(() => usePushNotifications({ publicKey, api: fakeApi() }));
     await waitFor(() => { expect(result.current.state).toBe("denied"); });
     expect(result.current.shouldPrompt).toBe(false);
     await act(async () => { await result.current.enable(); });
@@ -116,7 +115,7 @@ describe("usePushNotifications", () => {
     installBrowser("default", null, "granted");
     const api = fakeApi();
     api.registerPushSubscription.mockRejectedValueOnce(new Error("offline"));
-    const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    const { result } = renderHook(() => usePushNotifications({ publicKey, api }));
     await waitFor(() => { expect(result.current.shouldPrompt).toBe(true); });
     await act(async () => { await result.current.enable(); });
     expect(result.current.outcome).toBe("failed");
@@ -127,7 +126,7 @@ describe("usePushNotifications", () => {
     const existing: FakeSubscription = { endpoint: "https://push.example/old", toJSON: () => ({ endpoint: "https://push.example/old", keys: { p256dh: "p", auth: "a" } }), unsubscribe: vi.fn(async () => true) };
     installBrowser("granted", existing);
     const api = fakeApi();
-    const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    const { result } = renderHook(() => usePushNotifications({ publicKey, api }));
     await waitFor(() => { expect(result.current.state).toBe("granted"); });
     // Mount refreshes the registration of an existing subscription.
     await waitFor(() => { expect(api.registerPushSubscription).toHaveBeenCalled(); });
@@ -154,7 +153,7 @@ describe("usePushNotifications", () => {
     };
     const { pushManager } = installBrowser("granted", existing);
     const api = fakeApi();
-    renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    renderHook(() => usePushNotifications({ publicKey, api }));
     await waitFor(() => { expect(api.registerPushSubscription).toHaveBeenCalled(); });
     expect(api.removePushSubscription).toHaveBeenCalledWith("https://fcm.googleapis.com/fcm/send/old");
     expect(existing.unsubscribe).toHaveBeenCalled();
@@ -177,7 +176,7 @@ describe("usePushNotifications", () => {
     };
     const { pushManager } = installBrowser("granted", existing);
     const api = fakeApi();
-    renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    renderHook(() => usePushNotifications({ publicKey, api }));
     await waitFor(() => { expect(api.registerPushSubscription).toHaveBeenCalled(); });
     expect(pushManager.subscribe).not.toHaveBeenCalled();
     expect(existing.unsubscribe).not.toHaveBeenCalled();
@@ -194,7 +193,7 @@ describe("usePushNotifications", () => {
     };
     const { pushManager } = installBrowser("default", existing, "granted");
     const api = fakeApi();
-    const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    const { result } = renderHook(() => usePushNotifications({ publicKey, api }));
     await waitFor(() => { expect(result.current.shouldPrompt).toBe(true); });
     await act(async () => { await result.current.enable(); });
     expect(existing.unsubscribe).toHaveBeenCalled();
@@ -205,7 +204,7 @@ describe("usePushNotifications", () => {
   it("never prompts in Safari on iPhone and explains on enable (push needs the installed app)", async () => {
     installBrowser("default");
     Object.defineProperty(navigator, "userAgent", { configurable: true, value: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/604.1" });
-    const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api: fakeApi() }));
+    const { result } = renderHook(() => usePushNotifications({ publicKey, api: fakeApi() }));
     await waitFor(() => { expect(result.current.isIosNonStandalone).toBe(true); });
     expect(result.current.shouldPrompt).toBe(false);
     await act(async () => { await result.current.enable(); });
@@ -251,7 +250,7 @@ describe("usePushNotifications", () => {
       const { api, signIn, state } = switchingApi();
       let release: () => void = () => undefined;
       state.hold = new Promise<void>((resolve) => { release = resolve; });
-      const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+      const { result } = renderHook(() => usePushNotifications({ publicKey, api }));
       await waitFor(() => { expect(api.registerPushSubscription).toHaveBeenCalledTimes(1); });
       // The sign-in link verifies while the app-start registration is still in flight.
       act(() => { signIn({ userId: "acc-1", accessToken: ACCOUNT_TOKEN }); });
@@ -272,7 +271,7 @@ describe("usePushNotifications", () => {
       const existing: FakeSubscription = { endpoint: "https://push.example/old", toJSON: () => ({ endpoint: "https://push.example/old", keys: { p256dh: "p", auth: "a" } }), unsubscribe: vi.fn(async () => true) };
       installBrowser("granted", existing);
       const { api, signIn } = switchingApi();
-      const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+      const { result } = renderHook(() => usePushNotifications({ publicKey, api }));
       await waitFor(() => { expect(result.current.registered).toBe(true); });
       expect(api.registerPushSubscription).toHaveBeenCalledTimes(1);
       act(() => { signIn({ userId: "acc-1", accessToken: ACCOUNT_TOKEN }); });
@@ -290,7 +289,7 @@ describe("usePushNotifications", () => {
       installBrowser("default");
       localStorage.setItem(NOTIFICATION_BANNER_DONE_KEY, "true");
       const { api, signIn } = switchingApi();
-      const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+      const { result } = renderHook(() => usePushNotifications({ publicKey, api }));
       await waitFor(() => { expect(result.current.state).toBe("default"); });
       expect(result.current.shouldPrompt).toBe(false);
       // Back to an anonymous attendee: no prompt.
@@ -328,7 +327,7 @@ describe("usePushNotifications: this visit's registration (retries)", () => {
     installBrowser("granted", existing());
     const api = fakeApi();
     api.registerPushSubscription.mockRejectedValue(new Error("offline"));
-    const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    const { result } = renderHook(() => usePushNotifications({ publicKey, api }));
     await flush();
     expect(api.registerPushSubscription).toHaveBeenCalledTimes(1);
     expect(result.current.registration).toBe("failed");
@@ -351,7 +350,7 @@ describe("usePushNotifications: this visit's registration (retries)", () => {
     installBrowser("granted", existing());
     const api = fakeApi();
     api.registerPushSubscription.mockRejectedValueOnce(new Error("offline"));
-    const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    const { result } = renderHook(() => usePushNotifications({ publicKey, api }));
     expect(result.current.registration).toBe("pending");
     await flush();
     expect(result.current.registration).toBe("failed");
@@ -368,7 +367,7 @@ describe("usePushNotifications: this visit's registration (retries)", () => {
     installBrowser("granted", existing());
     const api = fakeApi();
     api.registerPushSubscription.mockRejectedValueOnce(new Error("offline")).mockRejectedValueOnce(new Error("offline"));
-    const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    const { result } = renderHook(() => usePushNotifications({ publicKey, api }));
     await flush();
     act(() => { window.dispatchEvent(new Event("online")); });
     await flush();
@@ -387,7 +386,7 @@ describe("usePushNotifications: this visit's registration (retries)", () => {
   it("re-registers when the service worker reports a replaced subscription", async () => {
     const { swListeners } = installBrowser("granted", existing());
     const api = fakeApi();
-    const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    const { result } = renderHook(() => usePushNotifications({ publicKey, api }));
     await flush();
     expect(result.current.registration).toBe("registered");
     act(() => { swListeners.forEach((fn) => { fn({ data: { type: PUSH_SUBSCRIPTION_CHANGED } } as MessageEvent); }); });
@@ -401,7 +400,7 @@ describe("usePushNotifications: this visit's registration (retries)", () => {
   it("gives up an attempt that never answers (no service worker) instead of staying pending", async () => {
     installBrowser("granted", existing());
     Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: { ready: new Promise(() => undefined) } });
-    const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api: fakeApi() }));
+    const { result } = renderHook(() => usePushNotifications({ publicKey, api: fakeApi() }));
     await flush();
     expect(result.current.registration).toBe("pending");
     await flush(REGISTER_ATTEMPT_TIMEOUT_MS);
@@ -411,7 +410,7 @@ describe("usePushNotifications: this visit's registration (retries)", () => {
   it("never retries while opted out or without permission, and stops on disable and on unmount", async () => {
     installBrowser("default");
     const api = fakeApi();
-    const off = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    const off = renderHook(() => usePushNotifications({ publicKey, api }));
     await flush();
     act(() => { window.dispatchEvent(new Event("online")); });
     await flush(60 * 60_000);
@@ -421,7 +420,7 @@ describe("usePushNotifications: this visit's registration (retries)", () => {
 
     installBrowser("granted", existing());
     api.registerPushSubscription.mockRejectedValue(new Error("offline"));
-    const { result, unmount } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    const { result, unmount } = renderHook(() => usePushNotifications({ publicKey, api }));
     await flush();
     expect(api.registerPushSubscription).toHaveBeenCalledTimes(1);
     await act(async () => { await result.current.disable(); });
@@ -433,7 +432,7 @@ describe("usePushNotifications: this visit's registration (retries)", () => {
     unmount();
 
     localStorage.clear();
-    const again = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    const again = renderHook(() => usePushNotifications({ publicKey, api }));
     await flush();
     expect(api.registerPushSubscription).toHaveBeenCalledTimes(2);
     again.unmount();
@@ -447,7 +446,7 @@ describe("usePushNotifications: this visit's registration (retries)", () => {
     notification.requestPermission = vi.fn(async () => { notification.permission = "granted"; return "granted" as const; });
     const api = fakeApi();
     api.registerPushSubscription.mockRejectedValueOnce(new Error("offline"));
-    const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+    const { result } = renderHook(() => usePushNotifications({ publicKey, api }));
     await flush();
     await act(async () => { await result.current.enable(); });
     expect(result.current.outcome).toBe("failed");

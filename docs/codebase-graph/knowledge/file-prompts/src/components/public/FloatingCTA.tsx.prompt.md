@@ -6,7 +6,7 @@
   "path": "src/components/public/FloatingCTA.tsx",
   "purpose": "Render a fixed bottom-right floating call-to-action button with configurable animation, button style (solid/outline/gradient), and anchor or click-handler CTA routing.",
   "confidence": "verified",
-  "reviewed_hash": "e96db4ba5b8a",
+  "reviewed_hash": "0f657def93da",
   "symbols": {
     "FloatingCTA": {
       "purpose": "verified",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/FloatingCTA.tsx" language="tsx" blast_radius="medium" current_hash="e96db4ba5b8a" review_status="verified">
+<file_context path="src/components/public/FloatingCTA.tsx" language="tsx" blast_radius="medium" current_hash="0f657def93da" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,6 +48,7 @@
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/hooks/public/use-public-styles.ts::getGradientCss (calls, medium)
 - -> src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
+- -> src/components/public/app-layers.ts (imports, medium)
 - -> src/components/shared/RichButtonLabel.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/hooks/public/use-public-styles.ts (imports, medium)

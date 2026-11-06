@@ -57,12 +57,6 @@ export function getCardSpan(rawSpan: number | undefined, cols: number): number {
   return rawSpan === 2 ? Math.min(2, cols) : 1;
 }
 
-/** True for card-grid layouts where a card is allowed to span 2 slots (3/4-up). */
-export function supportsCardSpan(layout: string): boolean {
-  const cols = getCardGridColumns(layout);
-  return cols !== undefined && cols >= 3;
-}
-
 // Narrow content works in any card-grid width; wide/complex content needs a full row.
 const NARROW_OK: readonly SectionLayout[] = [
   "card",

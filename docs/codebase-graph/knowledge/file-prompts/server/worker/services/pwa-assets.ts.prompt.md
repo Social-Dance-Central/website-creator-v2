@@ -6,7 +6,7 @@
   "path": "server/worker/services/pwa-assets.ts",
   "purpose": "Emit the app-mode PWA export files: manifest.webmanifest, an offline service worker (sw.js), version.json and sharp-resized home-screen icons.",
   "confidence": "verified",
-  "reviewed_hash": "d29c18ff8347",
+  "reviewed_hash": "5d20a01a31f6",
   "symbols": {
     "buildIcons": {
       "purpose": "Resize the icon bytes into the 192/512/maskable PNGs under app-icons/ plus the flattened 180px iOS icon at the root (apple-touch-icon.png + -precomposed); the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="d29c18ff8347" review_status="verified">
+<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="5d20a01a31f6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -64,6 +64,7 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 - -> server/shared/announcement-kinds.ts (imports, medium)
 - -> server/shared/app-identity.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
+- -> server/shared/sw-messages.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
 - -> server/shared/uuid.ts (imports, medium)
 - -> server/worker/services/favicon-asset.ts (imports, medium)
@@ -110,6 +111,8 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 <!-- AUTO:BEGIN test-files -->
 - server/worker/services/__tests__/pwa-assets.test.ts
 - src/lib/public/__tests__/app-identity-parity.test.ts
+- src/lib/public/__tests__/install-banner.parity.test.ts
+- src/lib/public/__tests__/sw-messages.parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 server/worker/services/__tests__/pwa-assets.test.ts; head tags in server/worker/templates/__tests__/scaffold.test.ts.

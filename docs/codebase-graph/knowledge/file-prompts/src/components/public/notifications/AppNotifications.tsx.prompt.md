@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/AppNotifications.tsx",
   "purpose": "Attendee-facing Notifications plugin on app screens: first-visit prompt, bell + announcements inbox, new-announcement banner, popup, bookmark sync (reminders, or a signed-in attendee account) and the in-app reminder fallback, on the page's shared attendee client.",
   "confidence": "verified",
-  "reviewed_hash": "57ee575db644",
+  "reviewed_hash": "08d5dafffe49",
   "symbols": {
     "AppNotifications": {
       "purpose": "Owns usePushNotifications and renders the home bell, the first-visit prompt and the popup.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/AppNotifications.tsx" language="tsx" blast_radius="medium" current_hash="57ee575db644" review_status="verified">
+<file_context path="src/components/public/notifications/AppNotifications.tsx" language="tsx" blast_radius="medium" current_hash="08d5dafffe49" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -26,6 +26,7 @@ import {
   scheduleItemId,
   sessionPlaceOf,
 } from "@shared/session-reminders";
+import { isRecord } from "@shared/record";
 import { t } from "./ui-strings";
 
 /** `roomId` value for a session that spans every room (parties, shows). */
@@ -139,10 +140,6 @@ export interface ScheduleContentInput {
   enable_bookmarks?: boolean;
   competition_logo?: string;
   competition_logo_alt?: string;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function str(value: unknown): string | undefined {

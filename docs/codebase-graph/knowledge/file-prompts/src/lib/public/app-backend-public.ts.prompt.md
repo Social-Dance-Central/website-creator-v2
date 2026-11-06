@@ -57,7 +57,6 @@ Small on purpose: only @shared/app-backend is imported. organizer-api.ts and app
 - <- src/hooks/editor/use-festival-organizer.ts (imports, medium)
 - <- src/hooks/public/use-announcement-inbox.ts (imports, medium)
 - <- src/hooks/public/use-in-app-reminders.ts (imports, medium)
-- <- src/hooks/public/use-push-notifications.ts (imports, medium)
 - <- src/lib/public/app-backend-client.ts (imports, medium)
 - <- src/lib/public/app-config.ts (imports, medium)
 - <- src/lib/public/organizer-api.ts (imports, medium)

@@ -27,6 +27,7 @@ import type { PublishedAnnouncement } from "@/lib/public/attendee-api";
 import type { AnnouncementInbox as InboxState } from "@/hooks/public/use-announcement-inbox";
 import type { PushNotifications, PushOutcome } from "@/hooks/public/use-push-notifications";
 import { APP_HAIRLINE, APP_SURFACE_STYLE, AnnouncementKindIcon, KIND_LABEL_KEY, URGENT_COLOR } from "@/components/public/app-surface";
+import { APP_Z } from "@/components/public/app-layers";
 
 const OUTCOME_KEY: Record<PushOutcome, "notifyEnabled" | "notifyDisabled" | "notifyBlocked" | "notifyFailed" | "notifyInstallFirst"> = {
   enabled: "notifyEnabled",
@@ -198,7 +199,7 @@ export function AnnouncementInbox({ inbox, push, bell, inFooter }: AnnouncementI
       >
         <Popover.Portal container={themeRoot ?? undefined}>
           <Popover.Positioner
-            className="z-[55]"
+            className={APP_Z.inbox}
             anchor={bell ?? TOP_CENTRE}
             positionMethod="fixed"
             side={bell ? (inFooter ? "top" : "bottom") : "bottom"}

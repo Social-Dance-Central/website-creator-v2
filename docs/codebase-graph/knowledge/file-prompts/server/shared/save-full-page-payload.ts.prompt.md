@@ -108,6 +108,7 @@ Intentionally loosely typed (Record<string, unknown> for Page/Section inputs) so
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/collab/__tests__/projection.test.ts
+- src/lib/supabase/__tests__/adapters.roundtrip.test.ts
 - src/lib/supabase/__tests__/save-full-page-payload.parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

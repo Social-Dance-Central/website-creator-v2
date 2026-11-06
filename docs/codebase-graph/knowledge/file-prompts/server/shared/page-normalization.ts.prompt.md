@@ -6,14 +6,10 @@
   "path": "server/shared/page-normalization.ts",
   "purpose": "Dependency-free, isomorphic Page normalization shared by both editor stores and initial collaboration hydration.",
   "confidence": "verified",
-  "reviewed_hash": "b41b09de2d00",
+  "reviewed_hash": "b480f5f541a1",
   "symbols": {
     "isLegacyAnchor": {
       "purpose": "Identify pre-page-node sections whose navigation fields represent a standalone page anchor.",
-      "confidence": "verified"
-    },
-    "isRecord": {
-      "purpose": "Narrow non-null, non-array values before reading section or content fields.",
       "confidence": "verified"
     },
     "isUsableSection": {
@@ -55,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-normalization.ts" language="ts" blast_radius="medium" current_hash="b41b09de2d00" review_status="verified">
+<file_context path="server/shared/page-normalization.ts" language="ts" blast_radius="medium" current_hash="b480f5f541a1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -65,7 +61,6 @@ Provides the one load-time migration path used in both feature-flag modes. It ha
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isRecord — Narrow non-null, non-array values before reading section or content fields. [verified]
 - [fn] stableItemIds — Idempotently add UUIDs to supported nested content-item arrays without changing already-normalized references. [verified]
 - [fn] stablePageItemIds — Idempotently add UUIDs to supported page-level item arrays such as social and footer links. [verified]
 - [fn] stableTranslationItemIds — Idempotently add UUIDs to supported item arrays nested inside locale section overrides. [verified]
@@ -80,6 +75,8 @@ Provides the one load-time migration path used in both feature-flag modes. It ha
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/record.ts::isRecord (calls, medium)
+- -> server/shared/record.ts (imports, medium)
 - -> server/shared/section-enums.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

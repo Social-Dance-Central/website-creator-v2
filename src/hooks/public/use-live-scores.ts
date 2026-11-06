@@ -11,6 +11,7 @@
  * prerendered HTML. Export-safe.
  */
 import { useEffect, useMemo, useState } from "react";
+import { listenForeground } from "@/lib/public/foreground-events";
 import type { PublicScheduleTeam } from "@/lib/public/schedule";
 import { readStorageString, writeStorageString } from "@/lib/storage";
 import { timeoutSignal, type TimeoutSignal } from "@/lib/public/timeout-signal";
@@ -111,17 +112,16 @@ export function useLiveTeams(teams: readonly PublicScheduleTeam[]): readonly Pub
           inFlight = false;
         });
     };
-    const onVisible = () => { if (document.visibilityState === "visible") poll(); };
 
     accept(readStored());
     poll();
     const timer = window.setInterval(poll, POLL_MS);
-    document.addEventListener("visibilitychange", onVisible);
+    const stopForeground = listenForeground({ onVisible: poll });
     return () => {
       stopped = true;
       controller?.abort();
       window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisible);
+      stopForeground();
     };
   }, []);
 

@@ -215,6 +215,7 @@ export function parseSection(
  *  parse at load (non-object content, missing base fields, etc.). */
 export const QUARANTINE_FLAG_KEY = "__quarantined" as const;
 /** Holds the raw section row verbatim so nothing is lost, and a later "Download
+ * @internal read by the Yjs materialization test.
  *  draft" can surface the original bytes. */
 export const QUARANTINE_RAW_KEY = "__rawSection" as const;
 

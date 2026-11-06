@@ -47,7 +47,7 @@ against source and removed from the tables below.
 
 | ID | Confirmed remaining work | Evidence and acceptance criteria |
 |---|---|---|
-| A-13 | Retire the temporary dependency exceptions. | `scripts/audit-security.mjs` already gates both manifests at moderate severity. The OpenTelemetry and Tiptap exceptions this row named are gone (2026-10). `docs/security-audit-exceptions.json` now holds three entries (glob and minimatch, via `@sentry/bundler-plugins` and the dev tooling) that expire 2027-01-31; re-check for bumped dependents before then and remove them. |
+| A-13 | Retire the temporary dependency exceptions. | `scripts/audit-security.mjs` already gates both manifests at moderate severity. The OpenTelemetry and Tiptap exceptions this row named are gone (2026-10). `docs/security-audit-exceptions.json` now holds three entries (glob and minimatch, reached only through the dev tooling since the Sentry 11.11.0 bump took them out of the production tree) that expire 2027-01-31; re-check for bumped dependents before then and remove them. |
 | A-24 / deep/C7 | Verify active-job overlap and stale-job recovery. | `server/shared/queue-policy.ts` has retries, dead letters, expiry and queued push deduplication; its `short` policy only prevents duplicate queued jobs. Prove a slow/expired push cannot race a replacement for the same export, add recovery for stale application job rows, and exercise concurrent and expired-job scenarios against pg-boss. `started_at`/`completed_at` already exist. |
 
 ### Deployment checks requiring operator evidence

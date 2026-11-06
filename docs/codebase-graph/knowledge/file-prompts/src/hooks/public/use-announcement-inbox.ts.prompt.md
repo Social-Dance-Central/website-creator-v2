@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-announcement-inbox.ts",
   "purpose": "Holds the app inbox state: published announcements, unread count, open/close, the once-only new-announcement banner, polling with backoff and foreground refresh.",
   "confidence": "verified",
-  "reviewed_hash": "ec0241fe98e6",
+  "reviewed_hash": "437a4c3caf8e",
   "symbols": {
     "useAnnouncementInbox": {
       "purpose": "Reads on mount/foreground/open/push and every 2 min while visible (failures back off 2×, up to 16 min, one read at a time); opening marks everything read; banner only on mount/foreground reads.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-announcement-inbox.ts" language="ts" blast_radius="medium" current_hash="ec0241fe98e6" review_status="verified">
+<file_context path="src/hooks/public/use-announcement-inbox.ts" language="ts" blast_radius="medium" current_hash="437a4c3caf8e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,9 +43,11 @@ Rules live in src/lib/public/announcement-inbox.ts; the read is listPublishedAnn
 - -> src/lib/public/announcement-inbox.ts::newestPublishAt (calls, medium)
 - -> src/lib/public/announcement-inbox.ts::readMarker (calls, medium)
 - -> src/lib/public/announcement-inbox.ts::unreadCount (calls, medium)
+- -> src/lib/public/foreground-events.ts::listenForeground (calls, medium)
 - -> src/lib/public/announcement-inbox.ts (imports, medium)
 - -> src/lib/public/app-backend-public.ts (imports, medium)
 - -> src/lib/public/attendee-api.ts (imports, medium)
+- -> src/lib/public/foreground-events.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

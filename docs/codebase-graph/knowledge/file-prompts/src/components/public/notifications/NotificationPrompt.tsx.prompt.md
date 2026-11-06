@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/NotificationPrompt.tsx",
   "purpose": "First-visit 'Stay updated!' bottom card of the Notifications plugin: Enable / Not now, hidden while the install banner owns the bottom edge and never in Safari on iPhone.",
   "confidence": "verified",
-  "reviewed_hash": "987ade3d1341",
+  "reviewed_hash": "fbe3b3a42932",
   "symbols": {
     "NotificationPrompt": {
       "purpose": "Bottom card with Enable / Not now; waits only while the install banner is actually on screen (install-banner-state store).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/NotificationPrompt.tsx" language="tsx" blast_radius="medium" current_hash="987ade3d1341" review_status="verified">
+<file_context path="src/components/public/notifications/NotificationPrompt.tsx" language="tsx" blast_radius="medium" current_hash="fbe3b3a42932" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,6 +39,8 @@ First-visit 'Stay updated!' bottom card of the Notifications plugin: Enable / No
 - -> src/hooks/public/use-push-notifications.ts (calls, medium)
 - -> src/lib/public/install-banner-state.ts::useInstallBannerShowing (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> src/components/public/app-layers.ts (imports, medium)
+- -> src/components/public/app-surface.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/hooks/public/use-push-notifications.ts (imports, medium)
 - -> src/lib/public/install-banner-state.ts (imports, medium)

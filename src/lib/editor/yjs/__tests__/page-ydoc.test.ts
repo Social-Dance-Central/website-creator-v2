@@ -15,11 +15,11 @@ import {
 
 import {
   applyPageToYDoc,
-  normalizePageForYDoc,
   pageToYDoc,
   syncStructuredMap,
   yDocToPage,
 } from "../page-ydoc";
+import { normalizePageForYDoc } from "../page-normalization";
 
 // ---------------------------------------------------------------------------
 // Fixtures

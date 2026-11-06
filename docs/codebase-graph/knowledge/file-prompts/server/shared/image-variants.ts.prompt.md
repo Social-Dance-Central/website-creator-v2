@@ -53,7 +53,6 @@
 - <- server/worker/services/variant-self-heal.ts::collectPageRasterKeys (calls, medium)
 - <- server/worker/services/variant-self-heal.ts::variantProbeKey (calls, medium)
 - <- src/lib/public/image-cdn.ts::cdnImage (calls, medium)
-- <- src/lib/public/image-cdn.ts::cdnImageSrcSet (calls, medium)
 - <- src/lib/public/image-cdn.ts::cdnPictureSources (calls, medium)
 - <- scripts/backfill-image-variants.ts (imports, medium)
 - <- scripts/migrate-media-prefixes.ts (imports, medium)

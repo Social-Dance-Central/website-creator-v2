@@ -19,10 +19,7 @@ import { pageSchema } from "@/schemas/page";
 import { blogPostSchema } from "@/schemas/blog";
 import type { BlogPost, Page, Section } from "@/types";
 import { finalizeSectionsWithIdMap, type RawSection } from "@/lib/section-transfer";
-import {
-  FULL_PAGE_EXPORT_KIND,
-  serializeFullPageExport,
-} from "@shared/page-adapter";
+import { serializeFullPageExport } from "@shared/page-adapter";
 
 /**
  * Fields never copied from the imported file. Identity / system fields plus
@@ -41,8 +38,6 @@ const SKIP_FIELDS = new Set<string>([
 
 /** Page fields holding a section id for "scroll to section" CTAs. */
 const CTA_TARGET_FIELDS = ["main_cta_target", "bottom_cta_target", "floating_cta_target"] as const;
-
-export { FULL_PAGE_EXPORT_KIND };
 
 export interface FullPageImportResult {
   /** Page-field updates to merge onto the current page (includes `sections`). */

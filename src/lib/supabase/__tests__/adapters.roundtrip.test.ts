@@ -24,7 +24,9 @@ import {
   appSectionToDb,
   dbSectionToApp,
 } from "@/lib/supabase/adapters";
-import type { RpcFullPage, DbSection, DbSectionForSave } from "@/lib/supabase/adapters";
+import type { RpcFullPage } from "@/lib/supabase/adapters";
+import type { DbSection } from "@shared/page-adapter";
+import type { DbSectionForSave } from "@shared/save-full-page-payload";
 import { HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS, SECTION_DESIGN_FIELDS } from "@shared/page-adapter";
 import { pageSchema } from "@/schemas/page";
 import type { Section } from "@/types";

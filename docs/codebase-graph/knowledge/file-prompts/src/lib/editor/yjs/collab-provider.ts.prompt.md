@@ -6,26 +6,14 @@
   "path": "src/lib/editor/yjs/collab-provider.ts",
   "purpose": "Client collaboration bootstrap/provider factory with one token+HTTP deadline, shared schema validation, version-fenced rooms, presence, and sync-health callbacks.",
   "confidence": "verified",
-  "reviewed_hash": "16c99122bcd9",
+  "reviewed_hash": "8ecb96cc9b4c",
   "symbols": {
     "createCollabProvider": {
       "purpose": "Construct a HocuspocusProvider bound to the given Y.Doc for pageId's room, connecting immediately. Wires onSynced/onStatus/onAuthenticationFailed to caller callbacks, derives presence via onAwarenessChange + derivePresenceList (excluding self via the doc's own clientID), and writes the local user's awareness identity once via buildAwarenessIdentity when `user` is provided.",
       "confidence": "verified"
     },
-    "DEFAULT_COLLAB_URL": {
-      "purpose": "Local-dev default websocket URL (ws://localhost:1234) when VITE_COLLAB_URL is unset — matches the collab service's COLLAB_PORT default.",
-      "confidence": "verified"
-    },
-    "resolveCollabHttpUrl": {
-      "purpose": "Derive the collab service's HTTP(S) origin from resolveCollabUrl (ws->http, wss->https), trailing slash trimmed — used by the C4b publish barrier to POST <httpUrl>/api/flush on the same host/port the websocket runs on.",
-      "confidence": "verified"
-    },
     "resolveCollabToken": {
       "purpose": "Resolve either a static collaboration token or an async token supplier to the current access token.",
-      "confidence": "verified"
-    },
-    "resolveCollabUrl": {
-      "purpose": "Resolve the collab websocket URL: an explicit override wins, else the build-time VITE_COLLAB_URL, else DEFAULT_COLLAB_URL. A blank/whitespace-only value is treated as unset.",
       "confidence": "verified"
     }
   },
@@ -35,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/yjs/collab-provider.ts" language="ts" blast_radius="medium" current_hash="16c99122bcd9" review_status="verified">
+<file_context path="src/lib/editor/yjs/collab-provider.ts" language="ts" blast_radius="medium" current_hash="8ecb96cc9b4c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

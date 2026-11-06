@@ -6,7 +6,7 @@
   "path": "server/shared/reminder-plan.ts",
   "purpose": "Builds the one bookmark-reminder plan (server.js bakes it, the app rebuilds it for its in-app fallback): session start instants in app_timezone, text, page path.",
   "confidence": "docstring",
-  "reviewed_hash": "935cc393116a",
+  "reviewed_hash": "1a2fa7cc5b27",
   "symbols": {
     "buildReminderPlan": {
       "purpose": "Every remindable session (key, start instant, title, body, path), soonest first, given the generator's plugin context; empty when reminders are off.",
@@ -14,10 +14,6 @@
     },
     "cut": {
       "purpose": "Cuts a string to N code points with a trailing ellipsis.",
-      "confidence": "verified"
-    },
-    "isRecord": {
-      "purpose": "Plain-object guard for untyped page JSON.",
       "confidence": "verified"
     },
     "remindersEnabled": {
@@ -43,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/reminder-plan.ts" language="ts" blast_radius="high" current_hash="935cc393116a" review_status="verified">
+<file_context path="server/shared/reminder-plan.ts" language="ts" blast_radius="high" current_hash="1a2fa7cc5b27" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -54,7 +50,6 @@ Moved to server/shared (2026-11-05, app inbox PR) so the published app can rebui
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] startsAtTemplate (exported) — The reminder line for `lang`: exact, then base subtag ("pt-BR" → "pt"), then English — like ui-strings' `t()`. [docstring]
-- [fn] isRecord — Plain-object guard for untyped page JSON. [verified]
 - [fn] str — String or "" for untyped values. [verified]
 - [fn] trimmed — Trimmed string or "". [verified]
 - [fn] cut — Cuts a string to N code points with a trailing ellipsis. [verified]
@@ -70,6 +65,7 @@ Moved to server/shared (2026-11-05, app inbox PR) so the published app can rebui
 - -> server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
 - -> server/shared/app-plugins.ts::resolveAppPlugins (calls, medium)
 - -> server/shared/localized.ts::pickLocalized (calls, medium)
+- -> server/shared/record.ts::isRecord (calls, medium)
 - -> server/shared/session-reminders.ts::bookmarkKey (calls, medium)
 - -> server/shared/session-reminders.ts::defaultAllRoomsLabel (calls, medium)
 - -> server/shared/session-reminders.ts::remindersReady (calls, medium)
@@ -78,6 +74,7 @@ Moved to server/shared (2026-11-05, app inbox PR) so the published app can rebui
 - -> server/shared/app-identity.ts (imports, medium)
 - -> server/shared/app-plugins.ts (imports, medium)
 - -> server/shared/localized.ts (imports, medium)
+- -> server/shared/record.ts (imports, medium)
 - -> server/shared/session-reminders.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

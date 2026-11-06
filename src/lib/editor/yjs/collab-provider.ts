@@ -25,11 +25,6 @@ import {
 } from "@/lib/editor/yjs/presence";
 import { resolveCollabHttpUrl, resolveCollabUrl } from "@/lib/editor/yjs/collab-url";
 import { COLLAB_YDOC_SCHEMA_VERSION } from "@/lib/editor/yjs/page-ydoc";
-export {
-  DEFAULT_COLLAB_URL,
-  resolveCollabHttpUrl,
-  resolveCollabUrl,
-} from "@/lib/editor/yjs/collab-url";
 
 /**
  * The auth token, as accepted by Hocuspocus. Prefer the FUNCTION form: it is

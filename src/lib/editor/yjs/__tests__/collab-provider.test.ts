@@ -35,11 +35,9 @@ import {
   createCollabProvider as createRawCollabProvider,
   fetchCollabSession,
   parseSyncHealthMessage,
-  resolveCollabUrl,
-  resolveCollabHttpUrl,
-  DEFAULT_COLLAB_URL,
   COLLAB_YDOC_SCHEMA_VERSION,
 } from "@/lib/editor/yjs/collab-provider";
+import { resolveCollabUrl, resolveCollabHttpUrl, DEFAULT_COLLAB_URL } from "@/lib/editor/yjs/collab-url";
 import { colorForUserId } from "@/lib/editor/yjs/presence";
 
 function createCollabProvider(
