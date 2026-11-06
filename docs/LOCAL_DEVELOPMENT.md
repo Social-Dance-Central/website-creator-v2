@@ -103,11 +103,22 @@ idempotent — re-running it is safe.
 
 ## 5. Run the app
 
+The editor persists through the real-time collaboration server (the Y.Doc store is the only
+editor store), so start it first, in its own terminal:
+
+```bash
+npm run dev:collab:local   # loads .env; port 1234, allows the origin http://localhost:8080
+```
+
+Then the web server, in a second terminal:
+
 ```bash
 npm run dev:local
 ```
 
-Open **http://localhost:8080**.
+Open **http://localhost:8080**. Without `dev:collab:local` the editor loads but "unsaved changes"
+never clear and nothing is written. Override `COLLAB_PORT` / `COLLAB_ALLOWED_ORIGINS` in the shell if you
+serve the app from another port.
 
 ## 6. Sign in (magic link)
 
@@ -205,6 +216,7 @@ tables, policies, triggers, and RPCs all come from the actual migrations.
 | `supabase stop` | Stop the stack (data volumes persist) |
 | `supabase db reset` | Wipe + re-run all migrations — then re-seed with `npm run setup:local` |
 | `./scripts/seed-local.sh` | (Re)seed the admin user + demo page |
+| `npm run dev:collab:local` | Run the collaboration server (editor write path) with `.env` loaded |
 | `npm run dev:local` | Run the web server with `.env` loaded |
 | `npm run dev:worker` | Run the export/publish worker (needs `DATABASE_URL`) |
 

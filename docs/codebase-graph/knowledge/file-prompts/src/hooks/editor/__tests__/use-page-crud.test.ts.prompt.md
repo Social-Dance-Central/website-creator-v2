@@ -21,8 +21,8 @@
 - src/lib/logger.ts
 - src/lib/supabase/client.ts
 - src/lib/supabase/queries.ts
-- src/store/editor-store.ts
 - src/store/index.ts
+- src/test/local-editor-store.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>

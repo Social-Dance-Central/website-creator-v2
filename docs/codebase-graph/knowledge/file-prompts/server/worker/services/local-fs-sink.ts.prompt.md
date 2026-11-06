@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/local-fs-sink.ts" language="ts" blast_radius="medium" current_hash="1767c0eff352" review_status="verified">
+<file_context path="server/worker/services/local-fs-sink.ts" language="ts" blast_radius="high" current_hash="1767c0eff352" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,10 +48,12 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- scripts/size-export.ts::main (calls, medium)
 - <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
 - <- server/worker/jobs/push-to-github.ts::handlePushToGitHub (calls, medium)
 - <- server/worker/services/export-artifact.ts::loadExportArtifact (calls, medium)
 - <- server/worker/services/github-push.ts::pushToGitHub (calls, medium)
+- <- scripts/size-export.ts (imports, medium)
 - <- server/worker/jobs/generate-export.ts (imports, medium)
 - <- server/worker/jobs/push-to-github.ts (imports, medium)
 - <- server/worker/services/export-artifact.ts (imports, medium)

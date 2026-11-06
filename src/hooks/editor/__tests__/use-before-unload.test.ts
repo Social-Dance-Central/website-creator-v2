@@ -10,7 +10,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { act } from "react";
-import { createEditorStore } from "@/store/editor-store";
+import { createLocalEditorStore as createEditorStore } from "@/test/local-editor-store";
 import { useBeforeUnload } from "../use-before-unload";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -145,7 +145,6 @@ describe("useBeforeUnload (collab mode)", () => {
 
   beforeEach(() => {
     vi.resetModules();
-    vi.doMock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: true }));
     vi.doMock("@hocuspocus/provider", () => {
       class HocuspocusProvider {
         synced = false;
@@ -160,7 +159,6 @@ describe("useBeforeUnload (collab mode)", () => {
   afterEach(() => {
     addSpy.mockRestore();
     removeSpy.mockRestore();
-    vi.doUnmock("@/lib/editor/yjs/flag");
     vi.doUnmock("@hocuspocus/provider");
     vi.resetModules();
   });

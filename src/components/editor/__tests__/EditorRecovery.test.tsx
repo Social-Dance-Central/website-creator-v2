@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { EditorErrorBoundary } from "../EditorErrorBoundary";
 import { EditorLayout } from "../EditorLayout";
-import { createEditorStore } from "@/store/editor-store";
+import { createLocalEditorStore as createEditorStore } from "@/test/local-editor-store";
 import { getLatestBackup, saveBackup } from "@/lib/backup";
 import { useUIStore } from "@/store/ui-store";
 import type { Page } from "@/types";
@@ -10,7 +10,6 @@ import type { Page } from "@/types";
 // This suite exercises the FLAG-OFF (Immer) crash/backup-recovery flow that C4c
 // retires in collab mode. Pin the flag off so `createEditorStore` is the Immer
 // store even under the flag-on test run. (C4c)
-vi.mock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: false }));
 
 // Keep the real backup/recovery and before-unload hooks. Only unrelated shell
 // children and network hooks are stubbed, with a controlled toolbar render crash.

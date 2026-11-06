@@ -6,12 +6,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useAutoBackup } from "@/hooks/editor/use-auto-backup";
-import { createEditorStore } from "@/store/editor-store";
+import { createLocalEditorStore as createEditorStore } from "@/test/local-editor-store";
 import type { Page, Section } from "@/types";
 
 // FLAG-OFF (Immer) suite — see use-auto-backup.test.ts. Pin the flag off so
 // `createEditorStore` is the Immer store under either test run. (C4c)
-vi.mock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: false }));
 
 const { mockSaveBackup, mockGetLatestBackup } = vi.hoisted(() => ({
   mockSaveBackup: vi.fn(),
@@ -180,7 +179,7 @@ describe("useAutoBackup — page becomes null", () => {
     renderHook(() => useAutoBackup(store));
 
     act(() => {
-      store.getState().setPage(makePage("page-1", [makeSection("s1")]));
+      store.setState({ page: makePage("page-1", [makeSection("s1")]) });
     });
 
     // Clear the page

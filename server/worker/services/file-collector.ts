@@ -7,7 +7,7 @@
  */
 
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
-import { join, relative, extname } from "node:path";
+import { join, relative, extname, posix } from "node:path";
 import type { InMemoryFile } from "../../shared/types.js";
 import { EXPORT_MANIFEST } from "../config/export-manifest.js";
 
@@ -130,7 +130,8 @@ export function collectPublicComponentFiles(projectRoot: string): InMemoryFile[]
 
 /**
  * Collect UI component files — applying `EXPORT_MANIFEST.uiSwaps` /
- * `excludedUiComponents` (both empty today).
+ * `excludedUiComponents` (both empty today). Returns the whole directory; the
+ * generator then calls {@link pruneUnreachableUiComponents} on the assembled export.
  */
 export function collectUIComponentFiles(projectRoot: string): InMemoryFile[] {
   const files: InMemoryFile[] = [];
@@ -160,6 +161,54 @@ export function collectUIComponentFiles(projectRoot: string): InMemoryFile[] {
   }
 
   return files;
+}
+
+const UI_DIR = "src/components/ui/";
+const MODULE_SPECIFIER_RE = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)["']([^"']+)["']/g;
+
+const stripTsExt = (path: string): string => path.replace(/\.(?:ts|tsx)$/, "");
+
+/** Resolve an import specifier found in `fromPath` to an extension-less export path, or null for packages. */
+function resolveSpecifierBase(fromPath: string, specifier: string): string | null {
+  if (specifier.startsWith("@/")) return `src/${specifier.slice(2)}`;
+  if (specifier.startsWith(".")) return posix.join(posix.dirname(fromPath), specifier);
+  return null;
+}
+
+/**
+ * Drop `src/components/ui/*` files that nothing else in the export imports.
+ *
+ * The collector copies the whole ui directory (the editor's shadcn set), but the
+ * published site only reaches a subset — the rest (resizable, sheet, tabs, ...) is
+ * editor chrome and would ship dead code plus its dependencies (react-resizable-panels)
+ * to every customer. Reachability is DERIVED from the import graph of the files that
+ * actually ship (roots = every non-ui source file, then transitively the ui files they
+ * pull in), so a new public component that starts using a ui primitive keeps it with
+ * no manifest edit. Detection is a deliberately conservative text scan: type-only
+ * imports and string-literal dynamic imports both count as references.
+ */
+export function pruneUnreachableUiComponents(files: InMemoryFile[]): InMemoryFile[] {
+  const isSource = (f: InMemoryFile) => f.encoding === "utf8" && /\.(?:ts|tsx|js|mjs)$/.test(f.path);
+  const uiByBase = new Map<string, InMemoryFile>();
+  for (const f of files) {
+    if (f.path.startsWith(UI_DIR) && isSource(f)) uiByBase.set(stripTsExt(f.path), f);
+  }
+  if (uiByBase.size === 0) return files;
+
+  const reachable = new Set<string>();
+  const queue: InMemoryFile[] = files.filter((f) => isSource(f) && !uiByBase.has(stripTsExt(f.path)));
+  for (let file = queue.pop(); file; file = queue.pop()) {
+    for (const match of file.content.matchAll(MODULE_SPECIFIER_RE)) {
+      const base = resolveSpecifierBase(file.path, match[1] ?? "");
+      const target = base ? uiByBase.get(stripTsExt(base)) : undefined;
+      if (target && !reachable.has(target.path)) {
+        reachable.add(target.path);
+        queue.push(target);
+      }
+    }
+  }
+
+  return files.filter((f) => !uiByBase.has(stripTsExt(f.path)) || reachable.has(f.path));
 }
 
 /**

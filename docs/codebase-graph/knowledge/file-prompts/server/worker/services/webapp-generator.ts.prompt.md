@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "dbae012b9e47",
+  "reviewed_hash": "281a69ae0fbf",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="dbae012b9e47" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="281a69ae0fbf" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -103,6 +103,7 @@
 - -> server/worker/services/file-collector.ts::collectStaticAssets (calls, medium)
 - -> server/worker/services/file-collector.ts::collectTypeFiles (calls, medium)
 - -> server/worker/services/file-collector.ts::collectUIComponentFiles (calls, medium)
+- -> server/worker/services/file-collector.ts::pruneUnreachableUiComponents (calls, medium)
 - -> server/worker/services/media-embedder.ts::embedMedia (calls, medium)
 - -> server/worker/services/pwa-assets.ts::buildPwaFiles (calls, medium)
 - -> server/worker/templates/scaffold.ts::canonicalHostFromUrl (calls, medium)
@@ -123,15 +124,16 @@
 - -> server/worker/config/env.ts (imports, medium)
 - -> server/worker/config/export-manifest.ts (imports, medium)
 - -> server/worker/services/favicon-asset.ts (imports, medium)
-- -> server/worker/services/file-collector.ts (imports, medium)
-- …and 3 more — query the graph parts for the full list
+- …and 4 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- scripts/size-export.ts::main (calls, medium)
 - <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
+- <- scripts/size-export.ts (imports, medium)
 - <- server/worker/jobs/generate-export.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

@@ -10,7 +10,6 @@
     "server/collab/instrument.ts!",
     "server/start-all.mjs!",
     "scripts/export-local.ts!",
-    "src/store/editor-store-runtime.yjs.ts!",
     "src/i18n/dynamic-keys.ts!",
     "src/components/public/AuthorScriptsContext.tsx!",
     "src/components/public/BottomCTA.tsx!",

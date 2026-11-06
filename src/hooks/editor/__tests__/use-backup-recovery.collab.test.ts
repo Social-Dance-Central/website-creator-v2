@@ -1,17 +1,15 @@
 /**
  * @file use-backup-recovery.collab.test.ts
- * @description FLAG-ON collab mode (C4c). With `VITE_YJS_EDITOR` mocked on and a
- * Y.Doc-backed store, the server persists continuously, so the startup
+ * @description Collab mode (C4c). With a Y.Doc-backed store, the server persists continuously, so the startup
  * backup-recovery flow is OBSOLETE — `useBackupRecovery` must never surface a
  * recovery candidate (even when a newer differing backup exists) and must mark
- * startup recovery resolved. The flag-off Immer recovery behaviour is covered by
+ * startup recovery resolved. The behaviour of a store with no collab slice is covered by
  * use-backup-recovery.test.ts.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderHook } from "@testing-library/react";
 
 // Flag ON for this suite only.
-vi.mock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: true }));
 
 // The Y.Doc store imports the provider transitively; mock it so no socket opens.
 vi.mock("@hocuspocus/provider", () => {

@@ -39,7 +39,8 @@ Prerequisites: Node 24, Docker, and the Supabase CLI.
 ```bash
 npm install
 npm run setup:local  # start and seed the local Supabase stack
-npm run dev:local    # development server at http://localhost:8080
+npm run dev:collab:local  # collaboration server on :1234 (the editor saves through it)
+npm run dev:local    # development server at http://localhost:8080 (second terminal)
 ```
 
 Run `npm test`, `npm run typecheck`, `npm run build`, `npm run lint`, and `npm run graph:check`

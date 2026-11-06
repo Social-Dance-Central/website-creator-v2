@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/hooks/editor/use-page-crud.ts",
-  "purpose": "Load pages through legacy-fetch or collaboration paths under a generation guard and shared deadlines without replacing dirty drafts, and expose a collab-only savePage() that performs no writes of its own: resolves true while a collab session is active (the server-side Y.Doc projection is the sole writer) and otherwise logs and REJECTS so a flag-off/misconfigured build never silently discards edits.",
+  "purpose": "Load pages through legacy-fetch or collaboration paths under a generation guard and shared deadlines without replacing dirty drafts, and expose a collab-only savePage() that performs no writes of its own: resolves true while a collab session is active (the server-side Y.Doc projection is the sole writer) and otherwise logs and REJECTS so a store with no collab slice never silently discards edits.",
   "confidence": "verified",
-  "reviewed_hash": "1e2a11602485",
+  "reviewed_hash": "6b84d51dfd20",
   "symbols": {
     "usePageCrud": {
-      "purpose": "hook exposing isLoading, isSaving (hardcoded false — no client-side save-in-flight state remains), error, recoveryData, loadPage, loadPageById, savePage; loadPage has owner→collaborator(non-admin, RLS-scoped)→admin-random(capped 100 rows) fallback, both loaders hydrate via connectViaCollab (Y.Doc bind, when YJS_EDITOR_ENABLED + a collab store is mounted) or fetchEditorPage+setPage; savePage resolves true only when isCollabEditor(store), else logs via logger.error and rejects — it never resolves false.",
+      "purpose": "hook exposing isLoading, isSaving (hardcoded false — no client-side save-in-flight state remains), error, recoveryData, loadPage, loadPageById, savePage; loadPage has owner→collaborator(non-admin, RLS-scoped)→admin-random(capped 100 rows) fallback, both loaders hydrate via connectViaCollab (Y.Doc bind, when a collab store is mounted) or fetchEditorPage+setPage; savePage resolves true only when isCollabEditor(store), else logs via logger.error and rejects — it never resolves false.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" blast_radius="medium" current_hash="1e2a11602485" review_status="verified">
+<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" blast_radius="medium" current_hash="6b84d51dfd20" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] usePageCrud (exported) — hook exposing isLoading, isSaving (hardcoded false — no client-side save-in-flight state remains), error, recoveryData, loadPage, loadPageById, savePage; loadPage has owner→collaborator(non-admin, RLS-scoped)→admin-random(capped 100 rows) fallback, both loaders hydrate via connectViaCollab (Y.Doc bind, when YJS_EDITOR_ENABLED + a collab store is mounted) or fetchEditorPage+setPage; savePage resolves true only when isCollabEditor(store), else logs via logger.error and rejects — it never resolves false. [verified]
+- [fn] usePageCrud (exported) — hook exposing isLoading, isSaving (hardcoded false — no client-side save-in-flight state remains), error, recoveryData, loadPage, loadPageById, savePage; loadPage has owner→collaborator(non-admin, RLS-scoped)→admin-random(capped 100 rows) fallback, both loaders hydrate via connectViaCollab (Y.Doc bind, when a collab store is mounted) or fetchEditorPage+setPage; savePage resolves true only when isCollabEditor(store), else logs via logger.error and rejects — it never resolves false. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -43,7 +43,6 @@
 - -> src/store/editor-store.shared.ts::isCollabEditor (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/lib/editor/server-state.ts (imports, medium)
-- -> src/lib/editor/yjs/flag.ts (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/operation-timeout.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
@@ -76,8 +75,8 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Both default and explicit loads share a `loadRequestRef` generation guard, incremented on every new load AND on unmount, so a superseded/late-resolving load never commits stale state. `loadPageIntoStore` never replaces an already-dirty same-page draft (`state.page?.id === page.id && state.saveStatus !== "clean"` short-circuits); malformed load errors surface `recoveryData` when the thrown error carries it.
-- COLLAB MODE owns ALL persistence via the server-side projection (Y.Doc → `save_full_page_service`). The legacy authenticated write path (`save_full_page_v2`) was removed, so `savePage` itself performs NO writes — it is a status probe, not a save: it resolves `true` (no-op success) ONLY while `isCollabEditor(store)` is true, because collab is already persisting through its own connection. Callers (`handleSave`/`useAutosave`) already gate on `inCollab`/`isCollabEditor` and skip calling `savePage` while collab is active, so in a correctly configured prod build (`VITE_YJS_EDITOR="true"`) the `true` branch is effectively unreachable in practice — it exists purely as the defensive no-op for that already-gated caller path.
-- A flag-off/misconfigured build (collab inactive) has NO such caller-side guard, so `savePage` WOULD be invoked with genuinely nowhere to write. It now fails LOUDLY instead of silently discarding the user's edits: it calls `logger.error(message)` and returns a REJECTED promise (`Promise.reject(new Error(message))`), not a resolved `false` — the misconfiguration must surface to the caller, never behave like an ordinary/expected save failure.
+- COLLAB MODE owns ALL persistence via the server-side projection (Y.Doc → `save_full_page_service`). The legacy authenticated write path (`save_full_page_v2`) was removed, so `savePage` itself performs NO writes — it is a status probe, not a save: it resolves `true` (no-op success) ONLY while `isCollabEditor(store)` is true, because collab is already persisting through its own connection. Callers (`handleSave`) already gate on `inCollab`/`isCollabEditor` and skip calling `savePage` while collab is active, so in the product the `true` branch is effectively unreachable in practice — it exists purely as the defensive no-op for that already-gated caller path.
+- A store with no collab slice (a test double) has NO such caller-side guard, so `savePage` WOULD be invoked with genuinely nowhere to write. It now fails LOUDLY instead of silently discarding the user's edits: it calls `logger.error(message)` and returns a REJECTED promise (`Promise.reject(new Error(message))`), not a resolved `false` — the misconfiguration must surface to the caller, never behave like an ordinary/expected save failure.
 - `isSaving` in the returned result is a HARDCODED `false` — there is no longer any client-side save-in-flight state to track (no writes happen here), collab's own connection owns save-status. Do not reintroduce save-progress UI logic against this field without first re-plumbing a real signal.
 - Collaboration load uses one 15-second budget across the initial Supabase session lookup and store/provider bootstrap. The initial otherwise-unabortable auth promise is signal-bounded and only the remaining time is passed into `.collab.connect`; every later websocket reconnect asks Supabase for the latest token through a fresh, independently signal-bounded 15-second callback.
 <!-- SEMANTIC:END invariants -->
@@ -85,7 +84,7 @@ Both default and explicit loads share a `loadRequestRef` generation guard, incre
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- `savePage`'s contract is now BINARY, not the old lossy-boolean shape: it resolves `true` when `isCollabEditor(store)`, and otherwise REJECTS (never resolves `false`). A caller written against a "returns falsy on failure" assumption must `catch`/`await` correctly — an un-caught `await savePage()` now throws synchronously on a flag-off/misconfigured build instead of yielding a falsy result. Do not reintroduce a resolved-`false` branch here; the whole point of this shape is that a no-write-path misconfiguration is never silent.
+- `savePage`'s contract is now BINARY, not the old lossy-boolean shape: it resolves `true` when `isCollabEditor(store)`, and otherwise REJECTS (never resolves `false`). A caller written against a "returns falsy on failure" assumption must `catch`/`await` correctly — an un-caught `await savePage()` now throws synchronously on a store with no collab slice instead of yielding a falsy result. Do not reintroduce a resolved-`false` branch here; the whole point of this shape is that a no-write-path misconfiguration is never silent.
 - `loadRequestRef` generations prevent stale LOAD state commits only; they do not cancel already-issued Supabase requests, and they have no bearing on `savePage` at all (save is not implemented client-side — there is nothing to race there). Admin branching in `loadPage` must stay consistent with RLS.
 - Do not split collaboration authentication and provider setup (`connectViaCollab`) into independent full-duration timeouts; that doubles the user-visible loading ceiling.
 - The admin random fallback samples only the first 100 available rows.
@@ -99,7 +98,7 @@ Both default and explicit loads share a `loadRequestRef` generation guard, incre
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run: `npx vitest run src/hooks/editor/__tests__/use-page-crud.test.ts src/hooks/editor/__tests__/use-page-crud.collab.test.ts`
-Supabase client and queries are fully mocked via vi.mock. `use-page-crud.test.ts` covers: `savePage` rejects loudly when collab is inactive (flag off), both with and without a loaded page — no more success/failure/throw/no-page boolean-return cases, since `savePage` no longer writes; `loadPage` owned-page-found, `fetchPage` null; `loadPageById` found/null/throw/`isLoading` lifecycle; undo-history/preview/selected-section reset on page switch; `loadPage` non-admin empty state, non-admin RLS-scoped collaborator fallback, admin random fallback, admin no-pages-anywhere empty state; request-ordering (stale load error ignored, explicit navigation supersedes a pending default lookup, no load after unmount). `use-page-crud.collab.test.ts` covers the `connectViaCollab` path (YJS_EDITOR_ENABLED + mounted collab store).
+Supabase client and queries are fully mocked via vi.mock. `use-page-crud.test.ts` covers: `savePage` rejects loudly when collab is inactive (no collab slice), both with and without a loaded page — no more success/failure/throw/no-page boolean-return cases, since `savePage` no longer writes; `loadPage` owned-page-found, `fetchPage` null; `loadPageById` found/null/throw/`isLoading` lifecycle; undo-history/preview/selected-section reset on page switch; `loadPage` non-admin empty state, non-admin RLS-scoped collaborator fallback, admin random fallback, admin no-pages-anywhere empty state; request-ordering (stale load error ignored, explicit navigation supersedes a pending default lookup, no load after unmount). `use-page-crud.collab.test.ts` covers the `connectViaCollab` path (mounted collab store).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

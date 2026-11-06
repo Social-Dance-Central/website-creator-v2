@@ -30,6 +30,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { transform } from "esbuild";
 import { generateWebapp } from "../webapp-generator.js";
+import { pruneUnreachableUiComponents } from "../file-collector.js";
 import type { InMemoryFile } from "../../../shared/types.js";
 import { appModePageData } from "./app-mode-export-fixture.js";
 
@@ -247,6 +248,32 @@ describe.each(EXPORT_CASES)("export import resolution guard: $name", ({ input, e
     for (const allowed of Object.keys(RUNTIME_ONLY_DEPENDENCIES)) {
       expect(dependencies, `stale RUNTIME_ONLY entry: ${allowed}`).toContain(allowed);
     }
+  });
+
+  // DEAD-HYG-3: the collector copies all of src/components/ui, but the editor-only
+  // primitives (resizable, sheet, tabs, ...) are unreachable from public code. The
+  // generator derives the shipped set from the import graph, so nothing here is a
+  // maintained list: a ui file survives iff another exported file imports it.
+  it("ships only the src/components/ui primitives the export imports", () => {
+    const ui = files.map((f) => f.path).filter((p) => p.startsWith("src/components/ui/"));
+    expect(ui.length).toBeGreaterThan(0);
+    expect(pruneUnreachableUiComponents(files).length, "a second prune pass removed more files").toBe(files.length);
+
+    const importers = files.filter((f) => f.encoding === "utf8" && /\.(?:tsx?|m?js)$/.test(f.path) && !f.path.startsWith("src/components/ui/"));
+    for (const path of ui) {
+      const name = path.slice("src/components/ui/".length).replace(/\.tsx?$/, "");
+      expect(
+        importers.some((f) => f.content.includes(`components/ui/${name}"`) || f.content.includes(`components/ui/${name}'`)),
+        `${path} is shipped but no non-ui exported file imports it`,
+      ).toBe(true);
+    }
+    // The audit's canonical examples of editor-only chrome must never ride along.
+    const shipped = new Set(ui);
+    for (const dead of ["resizable", "sheet", "tabs", "dropdown-menu", "tooltip"]) {
+      expect(shipped.has(`src/components/ui/${dead}.tsx`), `${dead}.tsx shipped`).toBe(false);
+    }
+    const manifest = JSON.parse(files.find((f) => f.path === "package.json")?.content ?? "{}");
+    expect(Object.keys(manifest.dependencies ?? {})).not.toContain("react-resizable-panels");
   });
 
   it("produces a non-trivial set of exported files", () => {

@@ -54,12 +54,10 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/lib/section-transfer.ts::finalizeSectionsWithIdMap (calls, medium)
 - <- src/lib/supabase/queries.ts::fetchPage (calls, medium)
-- <- src/store/editor-store.ts::createImmerEditorStore (calls, medium)
 - <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
 - <- src/lib/section-transfer.ts (imports, medium)
 - <- src/lib/supabase/queries.ts (imports, medium)
 - <- src/schemas/page.ts (imports, medium)
-- <- src/store/editor-store.ts (imports, medium)
 - <- src/store/editor-store.yjs.ts (imports, medium)
 - <- src/test/fixtures/all-sections-page.ts (imports, medium)
 - <- src/types/section.ts (imports, medium)
