@@ -6,7 +6,7 @@
   "path": "src/components/public/AppInstallBanner.tsx",
   "purpose": "Install banner (App mode setting, Admin → App mode, on by default): phone-only bottom card inviting visitors to add the app to the home screen.",
   "confidence": "verified",
-  "reviewed_hash": "0fa3cbb9d8c1",
+  "reviewed_hash": "a1578003e9c5",
   "symbols": {
     "AppInstallBanner": {
       "purpose": "Render the install card after mount: Android once beforeinstallprompt is captured, iOS after 2.5s; Not now snoozes 14 days.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppInstallBanner.tsx" language="tsx" blast_radius="medium" current_hash="0fa3cbb9d8c1" review_status="verified">
+<file_context path="src/components/public/AppInstallBanner.tsx" language="tsx" blast_radius="medium" current_hash="a1578003e9c5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,12 +47,14 @@ Mounted by PageChrome when app mode is on and its Install banner setting (app_in
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/app-footer-offset.ts::appFooterOffsetPadding (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/lib/public/install-banner-state.ts::setInstallBannerShowing (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/lib/public/ui-strings.ts::tf (calls, medium)
 - -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
+- -> src/components/public/app-footer-offset.ts (imports, medium)
 - -> src/components/public/app-layers.ts (imports, medium)
 - -> src/components/public/app-surface.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
@@ -83,7 +85,6 @@ Mounted by PageChrome when app mode is on and its Install banner setting (app_in
 - Android shows only when the browser offered an install event (so never once installed); iOS has no install API and shows the Share → Add to Home Screen steps.
 - Decided in an effect after mount: the prerendered HTML never contains the banner (hydration-safe).
 - Strings come from ui-strings (installApp*), `{name}`/`{share}` placeholders.
-- The card is a named `role="region"` (non-modal, no focus trap), the same role as the NotificationPrompt card on the same bottom edge (APP-CONSIST-15). The exported head script also clears `window.__sdcInstallPrompt` on `appinstalled` (scaffold.ts), so a used event is never re-offered before React mounts.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
