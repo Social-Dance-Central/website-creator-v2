@@ -9,6 +9,8 @@ import { useProgressiveList } from "@/hooks/public/use-progressive-list";
 import type { GalleryImage } from "@/types";
 import { distributeMasonryColumns, normalizeGalleryImages } from "@/lib/public/gallery";
 import { withAlpha } from "@/lib/colors";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { t } from "@/lib/public/ui-strings";
 
 interface EnhancedGallerySectionProps {
   images?: unknown[];
@@ -94,6 +96,7 @@ export default function EnhancedGallerySection({
   imageFit = "cover",
   cardColumns,
 }: EnhancedGallerySectionProps) {
+  const lang = usePublicLanguageCode();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [activeVideoIndex, setActiveVideoIndex] = useState<number | null>(null);
   const lastPointerTypeRef = useRef<string>("mouse");
@@ -445,14 +448,14 @@ export default function EnhancedGallerySection({
         <button
           className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 z-10 w-10 h-10 rounded-full bg-black/60 text-white items-center justify-center opacity-0 group-hover/strip:opacity-100 transition-opacity duration-200 hover:bg-black/80"
           onClick={() => { scrollStrip("left"); }}
-          aria-label="Scroll left"
+          aria-label={t("chromeGalleryScrollLeft", lang)}
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
         <button
           className="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 z-10 w-10 h-10 rounded-full bg-black/60 text-white items-center justify-center opacity-0 group-hover/strip:opacity-100 transition-opacity duration-200 hover:bg-black/80"
           onClick={() => { scrollStrip("right"); }}
-          aria-label="Scroll right"
+          aria-label={t("chromeGalleryScrollRight", lang)}
         >
           <ChevronRight className="h-5 w-5" />
         </button>
@@ -540,7 +543,7 @@ export default function EnhancedGallerySection({
       <button
         className="absolute top-4 right-4 text-white hover:text-white/80 z-10 p-2"
         onClick={() => { setLightboxIndex(null); }}
-        aria-label="Close lightbox"
+        aria-label={t("chromeGalleryClose", lang)}
       >
         <X className="h-8 w-8" />
       </button>
@@ -555,7 +558,7 @@ export default function EnhancedGallerySection({
           size="icon"
           className="absolute left-4 top-1/2 -translate-y-1/2 text-white hover:bg-white/10 z-10 h-12 w-12"
           onClick={(e) => { e.stopPropagation(); goToPrevious(); }}
-          aria-label="Previous image"
+          aria-label={t("chromeGalleryPrevious", lang)}
         >
           <ChevronLeft className="h-8 w-8" />
         </Button>
@@ -597,7 +600,7 @@ export default function EnhancedGallerySection({
           size="icon"
           className="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:bg-white/10 z-10 h-12 w-12"
           onClick={(e) => { e.stopPropagation(); goToNext(); }}
-          aria-label="Next image"
+          aria-label={t("chromeGalleryNext", lang)}
         >
           <ChevronRight className="h-8 w-8" />
         </Button>
