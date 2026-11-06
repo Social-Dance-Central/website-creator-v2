@@ -3,7 +3,8 @@
  * @description First-visit "Stay updated!" card at the bottom of the app
  * (Notifications plugin), as in the original festival app: Enable asks the
  * browser for permission and subscribes; Not now hides it for good. It waits
- * while the install banner is actually on screen (both sit at the bottom) and never shows
+ * while the install banner is actually on screen (both sit at the bottom, above the visible
+ * part of the app footer — app-footer-offset — so its bell stays tappable) and never shows
  * in Safari on iPhone, where push needs the installed app. In the app's own surface look at 16px
  * (app-surface.tsx), like the inbox, the banners and the popup. Export-safe.
  */
@@ -14,6 +15,7 @@ import { APP_SURFACE_STYLE } from "@/components/public/app-surface";
 import { useInstallBannerShowing } from "@/lib/public/install-banner-state";
 import { t } from "@/lib/public/ui-strings";
 import type { PushNotifications } from "@/hooks/public/use-push-notifications";
+import { APP_FOOTER_OFFSET_BOTTOM, appFooterOffsetPadding } from "@/components/public/app-footer-offset";
 
 export function NotificationPrompt({ push }: { push: PushNotifications }) {
   const lang = usePublicLanguageCode();
@@ -23,7 +25,7 @@ export function NotificationPrompt({ push }: { push: PushNotifications }) {
   const bannerShowing = useInstallBannerShowing();
   if (!push.shouldPrompt || bannerShowing) return null;
   return (
-    <div data-notification-prompt role="region" aria-label={t("notifyPromptTitle", lang)} className={`fixed inset-x-0 bottom-0 ${APP_Z.edge} px-3 pb-[max(12px,env(safe-area-inset-bottom))]`}>
+    <div data-notification-prompt role="region" aria-label={t("notifyPromptTitle", lang)} className={`fixed inset-x-0 ${APP_Z.edge} px-3`} style={{ bottom: APP_FOOTER_OFFSET_BOTTOM, paddingBottom: appFooterOffsetPadding("12px") }}>
       <div className="mx-auto flex max-w-md items-center gap-3 rounded-2xl p-3" style={APP_SURFACE_STYLE}>
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary" aria-hidden>
           <Bell className="h-6 w-6" />

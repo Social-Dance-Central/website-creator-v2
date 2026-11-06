@@ -11,14 +11,17 @@
  * picks its look, the first links' own icons stacked (default) or a "Contact" label.
  * Rendered on the app home screen instead of the full FooterSection; app
  * sub-pages show no footer.
+ * While on screen it publishes its visible height (app-footer-offset) so the
+ * install banner and the notifications prompt sit above it, not over its buttons.
  * Reads the theme CSS variables set by PageChrome. Export-safe.
  */
 
-import { Suspense, useState, type CSSProperties } from "react";
+import { Suspense, useRef, useState, type CSSProperties } from "react";
 import { MessagesSquare } from "lucide-react";
 import { getSocialIcon, socialLinkAnchor, socialPlatformLabel } from "./social-icons";
 import { usePublicLanguageCode } from "./PublicLanguageContext";
 import { AppFooterSlotTarget, useAppFooterSlot } from "./app-footer-slot";
+import { useAppFooterOffset } from "./app-footer-offset";
 import { resolveAppConfig, type AppFooterLinks } from "@/lib/public/app-config";
 import { lazyWithReload } from "@/lib/lazy-with-reload";
 import { t } from "@/lib/public/ui-strings";
@@ -98,6 +101,8 @@ export function AppFooter({ page }: AppFooterProps) {
   const showBranding = page.show_footer_branding !== false;
   const slotWanted = useAppFooterSlot()?.wanted === true;
   const [sheetOpen, setSheetOpen] = useState(false);
+  const footerRef = useRef<HTMLElement>(null);
+  useAppFooterOffset(footerRef);
   if (!showBranding && socials.length === 0 && !slotWanted) return null;
   // Known from the page's settings (not the slot, which fills after mount), so the prerendered row is already folded.
   const app = resolveAppConfig(page);
@@ -105,6 +110,7 @@ export function AppFooter({ page }: AppFooterProps) {
 
   return (
     <footer
+      ref={footerRef}
       data-app-footer
       className="relative z-10 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4"
     >

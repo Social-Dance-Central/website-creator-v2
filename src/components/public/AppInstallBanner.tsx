@@ -13,6 +13,8 @@
  * remembered in storage, so the card never comes back in that browser; the
  * captured event is dropped from `window` once `prompt()` uses it (it works once),
  * so a remount on the next page cannot re-offer it.
+ * Sits above the visible part of the compact app footer (app-footer-offset), so
+ * the footer's bell and account button stay tappable while it shows.
  * Decided after mount (hydration-safe). Export-safe.
  */
 import { useEffect, useState } from "react";
@@ -23,6 +25,7 @@ import { APP_SURFACE_STYLE } from "@/components/public/app-surface";
 import { t, tf } from "@/lib/public/ui-strings";
 import { readStorageString, writeStorageString } from "@/lib/storage";
 import { setInstallBannerShowing } from "@/lib/public/install-banner-state";
+import { APP_FOOTER_OFFSET_BOTTOM, appFooterOffsetPadding } from "./app-footer-offset";
 
 export const INSTALL_BANNER_DISMISSED_KEY = "app-install-banner-dismissed";
 /** Set (to the time) once the app was installed from this browser: no banner any more. */
@@ -167,8 +170,8 @@ export function AppInstallBanner({ appName, iconUrl = "/app-icons/icon-192.png" 
       data-app-install-banner={platform}
       role="dialog"
       aria-label={tf("installAppTitle", lang, { name: appName })}
-      className={`fixed inset-x-0 bottom-0 ${APP_Z.edge} px-3`}
-      style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+      className={`fixed inset-x-0 ${APP_Z.edge} px-3`}
+      style={{ bottom: APP_FOOTER_OFFSET_BOTTOM, paddingBottom: appFooterOffsetPadding("0.75rem") }}
     >
       <div className="mx-auto flex max-w-md items-center gap-3 rounded-2xl p-3" style={APP_SURFACE_STYLE}>
         {iconOk && (

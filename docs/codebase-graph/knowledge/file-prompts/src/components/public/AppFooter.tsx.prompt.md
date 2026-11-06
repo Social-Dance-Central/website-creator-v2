@@ -6,7 +6,7 @@
   "path": "src/components/public/AppFooter.tsx",
   "purpose": "Render the compact app-mode footer: SDC logo badge with no Powered-by text (honours show_footer_branding) plus round social-link buttons and the app-footer-slot actions target (notifications bell, account button); past four round buttons the links fold into one button that opens AppFooterLinksSheet.",
   "confidence": "verified",
-  "reviewed_hash": "24382823d083",
+  "reviewed_hash": "592882334059",
   "symbols": {
     "APP_FOOTER_ICON_CLASS": {
       "purpose": "Round 40px footer icon button classes, shared by social links and slot fillers.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppFooter.tsx" language="tsx" blast_radius="medium" current_hash="24382823d083" review_status="verified">
+<file_context path="src/components/public/AppFooter.tsx" language="tsx" blast_radius="medium" current_hash="592882334059" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,6 +50,7 @@ Fold rule (2026-11-06, owner): when plugin buttons (bell + account, counted from
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/app-footer-offset.ts::useAppFooterOffset (calls, medium)
 - -> src/components/public/app-footer-slot.tsx::AppFooterSlotTarget (calls, medium)
 - -> src/components/public/app-footer-slot.tsx::useAppFooterSlot (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
@@ -59,6 +60,7 @@ Fold rule (2026-11-06, owner): when plugin buttons (bell + account, counted from
 - -> src/lib/lazy-with-reload.ts::lazyWithReload (calls, medium)
 - -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> src/components/public/app-footer-offset.ts (imports, medium)
 - -> src/components/public/app-footer-slot.tsx (imports, medium)
 - -> src/components/public/AppFooterLinksSheet.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
