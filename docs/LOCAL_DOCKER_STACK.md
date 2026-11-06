@@ -49,17 +49,11 @@ Local Supabase does not send real email — it captures it in **Mailpit/Inbucket
    pre-added to `supabase/config.toml` → `[auth].additional_redirect_urls`. If you
    change that file, restart Supabase (`supabase stop && supabase start`).
 
-## The Yjs editor flag
+## The collaboration URL
 
-`VITE_YJS_EDITOR=true` and `VITE_COLLAB_URL=ws://localhost:1234` are passed as
-**build ARGs** in `docker-compose.yml`, so they
-is baked into the client bundle (`src/lib/editor/yjs/flag.ts` reads
-`import.meta.env.VITE_YJS_EDITOR`). The editor store therefore uses the Y.Doc-backed
-path in this stack.
-
-**To turn it OFF:** edit the `web.build.args.VITE_YJS_EDITOR` value in
-`docker-compose.yml` (set to `"false"` or remove it) and re-run `npm run stack:up`.
-A normal production build leaves the ARG empty, so the flag defaults OFF there.
+`VITE_COLLAB_URL=ws://localhost:1234` is a **build ARG** in `docker-compose.yml`, so it is baked
+into the client bundle (`src/lib/editor/collab-url` falls back to the same value when it is unset).
+The Y.Doc-backed collaborative store is the only editor store; there is no flag to turn it off.
 
 ## The networking gotcha (why two URLs)
 

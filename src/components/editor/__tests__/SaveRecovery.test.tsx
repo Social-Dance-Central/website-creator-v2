@@ -12,7 +12,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { createEditorStore } from "@/store/editor-store";
+import { createLocalEditorStore as createEditorStore } from "@/test/local-editor-store";
 import { SaveRecovery } from "../SaveRecovery";
 import type { EditorStoreApi } from "@/store/editor-store";
 
@@ -60,7 +60,6 @@ describe("SaveRecovery NavigationGuard (collab mode)", () => {
 
   beforeEach(() => {
     vi.resetModules();
-    vi.doMock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: true }));
     vi.doMock("@hocuspocus/provider", () => {
       class HocuspocusProvider {
         synced = false;
@@ -74,7 +73,6 @@ describe("SaveRecovery NavigationGuard (collab mode)", () => {
   afterEach(() => {
     cleanup();
     confirmSpy.mockRestore();
-    vi.doUnmock("@/lib/editor/yjs/flag");
     vi.doUnmock("@hocuspocus/provider");
     vi.resetModules();
   });

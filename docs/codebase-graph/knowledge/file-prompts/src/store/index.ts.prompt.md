@@ -6,7 +6,7 @@
   "path": "src/store/index.ts",
   "purpose": "Re-export the build-time-selected editor factory, shared editor types, and the UI/auth/chrome-theme stores through the single @/store barrel.",
   "confidence": "verified",
-  "reviewed_hash": "fc3ea20324c8",
+  "reviewed_hash": "ea0a8cfe2326",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/index.ts" language="ts" blast_radius="high" current_hash="fc3ea20324c8" review_status="verified">
+<file_context path="src/store/index.ts" language="ts" blast_radius="high" current_hash="ea0a8cfe2326" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -31,7 +31,6 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/store/auth-store.ts (imports, medium)
 - -> src/store/chrome-theme.ts (imports, medium)
-- -> src/store/editor-store-runtime.ts (imports, medium)
 - -> src/store/editor-store.ts (imports, medium)
 - -> src/store/ui-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -95,7 +94,7 @@
 - This file contains only re-exports; adding any runtime value here would create real import-time side effects for all 22+ consumers.
 - All four stores (editor, ui, auth, chrome-theme) must be exported here for consumers that import from `@/store`.
 - `UpdatePage` is exported so panels that receive `updatePage` as a prop type it from here rather than re-declaring `(u: Partial<Page>) => void`, which would drop the read-modify-write recipe form.
-- The runtime factory import must stay on the exact `@/store/editor-store-runtime` specifier matched by Vite's flag-dependent alias; importing either concrete implementation here defeats compile-time exclusion.
+- `createEditorStore` is re-exported from `./editor-store`, which exposes the Y.Doc-backed factory (the only editor store).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -44,10 +44,8 @@ Re-applies the client `Page` contract around the loosely typed shared module. It
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/store/editor-store.ts::createImmerEditorStore (calls, medium)
 - <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
 - <- src/lib/editor/yjs/page-ydoc.ts (imports, medium)
-- <- src/store/editor-store.ts (imports, medium)
 - <- src/store/editor-store.yjs.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

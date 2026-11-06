@@ -18,6 +18,7 @@ import {
   collectStaticAssets,
   collectFontAssets,
   collectSharedRegistryFiles,
+  pruneUnreachableUiComponents,
 } from "../file-collector.js";
 import { EXPORT_MANIFEST, manifestPathProblems, type HookSwap } from "../../config/export-manifest.js";
 
@@ -171,6 +172,41 @@ describe("collectPublicComponentFiles", () => {
 
     expect(blog).toBeDefined();
     expect(blog?.content).toContain("// original");
+  });
+});
+
+describe("pruneUnreachableUiComponents", () => {
+  const f = (path: string, content: string) => ({ path, content, encoding: "utf8" as const });
+
+  it("keeps ui files reachable from non-ui code, transitively, and drops the rest", () => {
+    const files = [
+      f("src/components/public/Hero.tsx", `import { Button } from "@/components/ui/button";\nexport const Hero = () => Button;`),
+      f("src/components/public/Lazy.tsx", `export const L = () => import("../ui/accordion");`),
+      f("src/components/ui/button.tsx", `import { cn } from "@/lib/utils";\nimport { Label } from "./label";`),
+      f("src/components/ui/label.tsx", `export const Label = 1;`),
+      f("src/components/ui/accordion.tsx", `export const Accordion = 1;`),
+      f("src/components/ui/resizable.tsx", `import { Group } from "react-resizable-panels";`),
+      f("src/components/ui/sheet.tsx", `import { Button } from "@/components/ui/button";`),
+      f("public/fonts/a.woff2", "binary"),
+    ];
+
+    expect(pruneUnreachableUiComponents(files).map((x) => x.path)).toEqual([
+      "src/components/public/Hero.tsx",
+      "src/components/public/Lazy.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/accordion.tsx",
+      "public/fonts/a.woff2",
+    ]);
+  });
+
+  it("does not let dead ui files keep each other alive", () => {
+    const files = [
+      f("src/App.tsx", `export const App = 1;`),
+      f("src/components/ui/a.tsx", `import "./b";`),
+      f("src/components/ui/b.tsx", `import "./a";`),
+    ];
+    expect(pruneUnreachableUiComponents(files).map((x) => x.path)).toEqual(["src/App.tsx"]);
   });
 });
 

@@ -6,6 +6,7 @@
 # Idempotent and NON-INTERACTIVE — safe to re-run and safe for an agent to run
 # unattended. Does everything EXCEPT start the long-running dev server; finish with:
 #
+#     npm run dev:collab:local   # collaboration server (the editor saves through it)
 #     npm run dev:local
 #
 # Usage:  ./scripts/setup-local.sh [email]   (email defaults to rodrigo@rodrigomompo.com)
@@ -63,7 +64,9 @@ echo "→ Seeding admin user + demo page…"
 
 # ── 5. Next steps ──────────────────────────────────────────────────────────
 echo
-echo "✓ Local stack ready. Start the app with:"
+echo "✓ Local stack ready. Start the collaboration server (the editor saves through it),"
+echo "  then the app, each in its own terminal:"
+echo "    npm run dev:collab:local"
 echo "    npm run dev:local"
 echo
 echo "  Then sign in at   http://localhost:8080/signin   with: $EMAIL"

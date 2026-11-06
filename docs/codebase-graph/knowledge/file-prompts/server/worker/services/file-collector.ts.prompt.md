@@ -6,7 +6,7 @@
   "path": "server/worker/services/file-collector.ts",
   "purpose": "Collect public sources and manifest-declared export exceptions, rejecting missing configured source paths.",
   "confidence": "verified",
-  "reviewed_hash": "68a3d0ea2bc6",
+  "reviewed_hash": "1aa0c93efbdb",
   "symbols": {
     "applyImportTransforms": {
       "purpose": "Apply regex transforms to file content: strip Supabase imports, rewrite @shared/→@/shared/, inject JSX type import for React 19",
@@ -63,6 +63,10 @@
     "resolveManifestPath": {
       "purpose": "Resolve a required manifest source path and throw a diagnostic naming its field and missing file.",
       "confidence": "verified"
+    },
+    "stripTsExt": {
+      "purpose": "Drop a trailing .ts/.tsx so import specifiers and ui file paths compare as extension-less module bases.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -71,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/file-collector.ts" language="ts" blast_radius="medium" current_hash="68a3d0ea2bc6" review_status="verified">
+<file_context path="server/worker/services/file-collector.ts" language="ts" blast_radius="medium" current_hash="1aa0c93efbdb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -85,6 +89,9 @@
 - [fn] collectFilesRecursive — Recursively collect .ts/.tsx (or specified extensions) files under a directory, skipping __tests__/test/node_modules [verified]
 - [fn] collectPublicComponentFiles (exported) — Collect public components at their original paths plus required root component files. [verified]
 - [fn] collectUIComponentFiles (exported) — Collect UI components with configured exclusions and swaps, rejecting missing swap replacements. [verified]
+- [fn] stripTsExt — Drop a trailing .ts/.tsx so import specifiers and ui file paths compare as extension-less module bases. [verified]
+- [fn] resolveSpecifierBase — Resolve an import specifier found in `fromPath` to an extension-less export path, or null for packages. [docstring]
+- [fn] pruneUnreachableUiComponents (exported) — Drop `src/components/ui/*` files that nothing else in the export imports. [docstring]
 - [fn] collectLibFiles (exported) — Collect src/lib/public/ files with import transforms [verified]
 - [fn] collectRootLibFiles (exported) — Collect export-safe root src/lib files declared by EXPORT_MANIFEST [verified]
 - [fn] collectSchemaFiles (exported) — Collect export-safe schema files (src/schemas/*.ts) that carry runtime helpers. [docstring]
@@ -142,6 +149,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/worker/services/__tests__/export-import-resolution.test.ts
 - server/worker/services/__tests__/file-collector.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

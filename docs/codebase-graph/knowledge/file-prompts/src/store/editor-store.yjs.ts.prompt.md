@@ -115,7 +115,10 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/store/editor-store-runtime.yjs.ts (imports, medium)
+- <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
+- <- src/pages/Edit.tsx::Edit (calls, medium)
+- <- src/test/local-editor-store.ts::createLocalEditorStore (calls, medium)
+- <- src/store/editor-store.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -151,7 +154,7 @@
 - In the `observeDeep` handler (`handleChange`), always call `materializer.invalidate(events)` BEFORE `materializer.materialize()` — reversing the order re-materializes from a stale cache.
 - Never destroy a provider with pending edits before awaiting the IndexedDB snapshot. Route/page teardown may be the only chance to preserve an offline update.
 - Do not clear or replace a live offline key while stale-generation quarantine is unresolved, even after a durability vector for the current generation arrives; that key may still be the only copy of the older draft.
-- This factory is selected through Vite's compile-time alias to `editor-store-runtime.yjs.ts`; do not reintroduce a static import from the default runtime facade or the flag-off bundle will contain Yjs.
+- This factory is the only editor store, exposed as `createEditorStore` by `editor-store.ts`; there is no build flag or alias any more.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -160,7 +163,6 @@
 - src/components/editor/__tests__/SaveRecovery.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 - src/hooks/editor/__tests__/use-auto-backup.collab.test.ts
-- src/hooks/editor/__tests__/use-autosave.collab.test.ts
 - src/hooks/editor/__tests__/use-backup-recovery.collab.test.ts
 - src/hooks/editor/__tests__/use-before-unload.test.ts
 - src/hooks/editor/__tests__/use-editor-publish.collab.test.ts

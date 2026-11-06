@@ -2,7 +2,6 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
     "scripts/**/*.{ts,mjs}",
-    "src/store/editor-store-runtime.yjs.ts",
     "src/pages/Dev*.tsx",
     "src/i18n/dynamic-keys.ts"
   ],

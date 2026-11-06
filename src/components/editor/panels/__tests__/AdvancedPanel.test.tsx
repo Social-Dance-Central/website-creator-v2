@@ -53,7 +53,6 @@ import type { EditorStoreApi } from "@/store";
 // Collab detection still requires a store with a `.collab` slice, so legacy
 // store cases remain legacy while the dedicated navigation-race case can run in
 // both feature-mode test invocations.
-vi.mock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: true }));
 
 vi.mock("@/lib/supabase/queries", () => ({
   getPageOwnerEmail: vi.fn().mockResolvedValue("owner@example.com"),

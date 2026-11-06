@@ -17,7 +17,7 @@ jobs. In order, `checks` runs: typecheck, `graph:check`, the `supabase-app/setup
 parity tests in one `vitest run`, about 1 s: export allow-list vs `EXPORT_MANIFEST`, SQL parity of
 section types, admin-only fields, wristband ids and routes, route tables, escapers, app identity and
 plugins, plus the export import-resolution guard), `npm run i18n:check` (editor catalogs extracted and
-complete), then the build + size-limit of both collaboration modes. The `lint` job (lint + knip) is
+complete), then the build + size-limit of the editor bundle and of the exported customer site (`npm run size:export`, about 10 s). The `lint` job (lint + knip) is
 push-only. Only cheap, deterministic, DB-free guards belong in the PR job; add a parity test to the
 drift-guard list in `ci.yml` when you write one, and never the full suite.
 
@@ -45,8 +45,12 @@ The editor runs against a local Supabase stack (Postgres, Auth, Storage, Studio,
 
 ```bash
 npm run setup:local   # idempotent: starts Supabase, writes .env, seeds demo data
+npm run dev:collab:local  # collaboration server on :1234; start it BEFORE the web server
 npm run dev:local     # Express + Vite on http://localhost:8080
 ```
+
+The Y.Doc collaboration server is the editor's only write path: without `dev:collab:local` the editor loads
+but cannot save.
 
 - Prerequisites: Node 24, Docker, and the Supabase CLI (`brew install supabase/tap/supabase`). The CLI
   is **global**, not an npm dependency: `npm run db:types` (which regenerates
@@ -240,7 +244,8 @@ rg -l 'save_full_page' supabase/migrations | sort | tail -1
 **Collaboration (Y.docs) is the sole write path; the server-side collab projection writes the
 normalized rows via the service-role `save_full_page_service` with explicit deletion tombstones.**
 The legacy authenticated writer (`save_full_page_v2`) has been removed — the editor client no
-longer writes directly (its `savePage` is a no-op). Edit authorization now lives entirely at the
+longer writes directly (its `savePage` is a no-op). The Y.Doc-backed store is the only editor store
+(`VITE_YJS_EDITOR` and the Immer store are gone), so a local editor saves only while `npm run dev:collab:local` runs. Edit authorization now lives entirely at the
 collab connection boundary (`onAuthenticate` → `user_can_edit_page`). Missing sections/translations
 are preserved and cross-page section IDs abort the transaction; the Y.Doc is authoritative
 (last-projection-wins, no expected-revision lock). The legacy `save_full_page` returns a
@@ -428,9 +433,10 @@ published app reports `outdated`, or `setup.sql` silently differs from what the 
   `package.json` (that is how `esbuild` and `@hocuspocus/common` were fixed).
 - One-off scripts (data migrations, incident recoveries) move to `scripts/archive/<yyyy-mm>-<name>/` in
   the PR that applies them; see `scripts/archive/README.md`. Delete them 90 days after they were applied (the README table lists the date).
-- `npm run size` and `npm run size:collab` check a startup (entry + static imports) budget, a total JS
-  budget and CSS. When one must be raised, keep real headroom and log the reason in
-  `docs/size-budget-history.md`, not in `.size-limit.cjs`.
+- `npm run size` (the editor bundle) checks a startup (entry + static imports) budget, a total JS
+  budget and CSS; `npm run size:export` builds a plain and an app-mode exported site and budgets
+  their startup and total JS (`.size-limit.export.cjs`). When one must be raised, keep real headroom and log
+  the reason in `docs/size-budget-history.md`, not in the size-limit files.
 
 ## General conventions
 

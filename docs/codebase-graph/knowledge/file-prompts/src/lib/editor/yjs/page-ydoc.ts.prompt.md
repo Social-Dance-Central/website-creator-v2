@@ -96,7 +96,7 @@ Thin Page/Section-typed adapters over the isomorphic shared materializer. It als
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- WIRED (C1b+): consumed by `editor-store.yjs.ts` (`createYjsEditorStore`'s setPage/replacePage/updatePage) and `materialize.ts` (`createMaterializer`), gated behind `VITE_YJS_EDITOR`. No store/React imports of its own — these are thin typed pass-throughs; the real transform (including the section↔Y.Map helper, `sectionToYMap`) lives in `server/shared/page-ydoc.ts`, which this file re-exports.
+- WIRED (C1b+): consumed by `editor-store.yjs.ts` (`createYjsEditorStore`'s setPage/replacePage/updatePage) and `materialize.ts` (`createMaterializer`). No store/React imports of its own — these are thin typed pass-throughs; the real transform (including the section↔Y.Map helper, `sectionToYMap`) lives in `server/shared/page-ydoc.ts`, which this file re-exports.
 - DETERMINISM (must mirror `appPageToDbWrites`): never store an undefined-valued key; preserve null and nested array order; materialize sections in `sort_order`; represent content and translations as nested Y structures without changing their plain JSON shape.
 - The digest-parity invariant is the real contract: `appPageToDbWrites(yDocToPage(pageToYDoc(p)))` must deep-equal `appPageToDbWrites(p)`. Keep the corresponding test green.
 - Quarantined sections must round-trip verbatim (all own keys, incl. `__quarantined`/raw payload) so the save-layer hold-out stays symmetric.

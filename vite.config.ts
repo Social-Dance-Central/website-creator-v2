@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv, type PluginOption } from "vite";
+import { defineConfig, type PluginOption } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import tailwindcss from "@tailwindcss/vite";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
@@ -23,10 +23,6 @@ function resolveSentryRelease(): string {
 }
 
 export default defineConfig(({ mode, command }) => {
-  const env = loadEnv(mode, process.cwd(), "");
-  const editorStoreRuntime = env.VITE_YJS_EDITOR === "true"
-    ? "./src/store/editor-store-runtime.yjs.ts"
-    : "./src/store/editor-store-runtime.ts";
 
   // Sentry release id: the git short SHA, shared between the client init
   // (VITE_SENTRY_RELEASE) and the upload plugin's `release.name` below, so
@@ -68,10 +64,6 @@ export default defineConfig(({ mode, command }) => {
     plugins: [react(), tailwindcss(), ...sentryPlugin],
     resolve: {
       alias: [
-        {
-          find: "@/store/editor-store-runtime",
-          replacement: path.resolve(import.meta.dirname, editorStoreRuntime),
-        },
         { find: "@", replacement: path.resolve(import.meta.dirname, "./src") },
         { find: "@shared", replacement: path.resolve(import.meta.dirname, "./server/shared") },
       ],

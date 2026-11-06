@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorLayout.tsx",
   "purpose": "Coordinate editor saving, backup recovery, publishing, persistent recovery controls, and (C4c/C4d) the collab sync-status + presence indicators.",
   "confidence": "verified",
-  "reviewed_hash": "878b8bad50e9",
+  "reviewed_hash": "126e753d201e",
   "symbols": {
     "EditorLayout": {
       "purpose": "Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="high" current_hash="878b8bad50e9" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="high" current_hash="126e753d201e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -64,7 +64,6 @@
 - -> src/components/ui/sheet.tsx::SheetTrigger (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::EditorLanguageProvider (calls, medium)
 - -> src/hooks/editor/use-auto-backup.ts::useAutoBackup (calls, medium)
-- -> src/hooks/editor/use-autosave.ts::useAutosave (calls, medium)
 - -> src/hooks/editor/use-backup-recovery.ts::useBackupRecovery (calls, medium)
 - -> src/hooks/editor/use-before-unload.ts::useBeforeUnload (calls, medium)
 - -> src/hooks/editor/use-editor-publish.ts::useEditorPublish (calls, medium)
@@ -84,7 +83,8 @@
 - -> server/shared/app-plugins.ts (imports, medium)
 - -> src/components/editor/AddSectionDialog.tsx (imports, medium)
 - -> src/components/editor/BackupRecoveryDialog.tsx (imports, medium)
-- …and 27 more — query the graph parts for the full list
+- -> src/components/editor/DiscardChangesDialog.tsx (imports, medium)
+- …and 25 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

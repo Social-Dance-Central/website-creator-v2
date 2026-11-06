@@ -97,7 +97,7 @@ echo "✓ Local container stack is up."
 echo "    Editor:        $WEB_URL/dev/editor"
 echo "    Sign in:       $WEB_URL/sign-in   (admin: $EMAIL)"
 echo "    Magic-link:    $MAILPIT_URL_EFFECTIVE   (the login email lands here)"
-echo "    Yjs editor:    ON (VITE_YJS_EDITOR=true baked into the client bundle)"
+echo "    Collab editor: ws://localhost:1234 (VITE_COLLAB_URL baked into the client bundle)"
 echo "    Exports:       ./.local-exports  (publish writes here — no real R2/GitHub)"
 echo
 echo "  Containers:"

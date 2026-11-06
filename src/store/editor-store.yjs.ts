@@ -1,8 +1,8 @@
 /**
  * @file editor-store.yjs.ts
- * @description Y.Doc-backed editor store (C1b) — the flag-ON alternative to the
- * Immer+Zundo store in {@link ./editor-store}. Behind `VITE_YJS_EDITOR="true"`
- * (see `src/lib/editor/yjs/flag.ts`); the default build never loads this path.
+ * @description Y.Doc-backed editor store (C1b) — the editor's only store (the Immer+Zundo
+ * store and the `VITE_YJS_EDITOR` flag were removed). Exposed as `createEditorStore` from
+ * {@link ./editor-store}.
  *
  * ## Shape
  * Returns the SAME `EditorStoreApi` surface (EditorState + EditorActions + a
@@ -198,11 +198,11 @@ interface TemporalFacade {
  * Length-only placeholder arrays: every WIRED `.temporal` consumer reads only
  * `.length` (EditorLayout undo/redo counts, history.ts `unsavedCount`/`historyCount`).
  *
- * PRE-FLIP CAVEAT: the PARKED History-popover path in `src/lib/editor/history.ts`
+ * CAVEAT: the PARKED History-popover path in `src/lib/editor/history.ts`
  * (`trackHistory`/`summarizeChange`) reads `pastStates[last].page` to diff states.
  * Under this façade those elements are `{}`, so per-entry summaries would degrade to
  * the generic "Edited page". This is inert today (that popover is unshipped) — but if
- * `VITE_YJS_EDITOR` is flipped on AND the History popover is shipped, source the
+ * the History popover is shipped, source the
  * summaries from a real snapshot (e.g. Y.UndoManager stack-item metadata) instead of
  * these placeholders. See history.ts summarizeChange.
  */

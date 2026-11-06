@@ -1,23 +1,18 @@
 /**
  * @file editor-store.shared.ts
- * @description Cycle-breaker: the editor-state TYPES, shared by BOTH
- * `editor-store.ts` (Immer+Zundo factory) and `editor-store.yjs.ts` (Y.Doc-backed
- * factory, flag-gated). Neither store file imports from the other —
- * `editor-store.ts` imports the `createYjsEditorStore` VALUE (one direction
- * only), and both import their shared types from here — so there is no import
- * cycle between the two store implementations.
+ * @description Cycle-breaker: the editor-state TYPES and the collab predicates, shared by
+ * `editor-store.ts` (the public entry point) and `editor-store.yjs.ts` (the Y.Doc-backed
+ * factory). Neither imports the other's internals — `editor-store.ts` re-exports the
+ * `createYjsEditorStore` VALUE (one direction only) and both take their types from here.
  *
- * `EditorStoreApi` is intentionally defined STRUCTURALLY (not via
- * `ReturnType<typeof createImmerEditorStore>`) so it depends on neither
- * factory: both `createImmerEditorStore`'s zundo-backed `.temporal` and
- * `createYjsEditorStore`'s hand-rolled `.temporal` façade satisfy it as-is.
+ * `EditorStoreApi` is defined STRUCTURALLY (not via `ReturnType<typeof createYjsEditorStore>`)
+ * so consumers and test doubles depend on the shape, not on the factory.
  */
 
 import type { StoreApi } from "zustand/vanilla";
 import type { Page, Section, BlogPost, SectionType } from "@/types";
 import type { CollabToken } from "@/lib/editor/yjs/collab-provider";
 import type { PresenceUser } from "@/lib/editor/yjs/presence";
-import { YJS_EDITOR_ENABLED } from "@/lib/editor/yjs/flag";
 
 export type { PresenceUser } from "@/lib/editor/yjs/presence";
 
@@ -265,16 +260,15 @@ export function getCollabStore(store: EditorStoreApi): CollabStoreApi | null {
 }
 
 /**
- * True when the editor is in COLLAB MODE (C4c): the Y.Doc flag is on AND the
- * mounted store actually carries a `.collab` slice. In this mode the doc syncs
- * continuously to the server (C3) and projects to Supabase (C4a), so the old
- * explicit-save machinery (client `savePage`, autosave, local backup/recovery)
- * is obsolete and the hooks that drive it no-op. The Immer store never has a
- * `.collab` slice and the flag defaults off, so the default path stays
- * byte-identical (this returns `false`).
+ * True when the mounted store carries a `.collab` slice, i.e. the editor is in COLLAB MODE
+ * (C4c). Every store `createEditorStore` builds does, so this is true in the product; it is
+ * false only for test doubles that model a store with no write path. In this mode the doc
+ * syncs continuously to the server (C3) and projects to Supabase (C4a), so the old
+ * explicit-save machinery (client `savePage`, local backup/recovery) is obsolete and the
+ * hooks that drive it no-op.
  */
 export function isCollabEditor(store: EditorStoreApi): boolean {
-  return YJS_EDITOR_ENABLED && getCollabStore(store) != null;
+  return getCollabStore(store) != null;
 }
 
 /**
