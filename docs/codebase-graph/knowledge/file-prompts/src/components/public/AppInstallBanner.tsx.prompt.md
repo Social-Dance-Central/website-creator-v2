@@ -6,7 +6,7 @@
   "path": "src/components/public/AppInstallBanner.tsx",
   "purpose": "Install banner (App mode setting, Admin → App mode, on by default): phone-only bottom card inviting visitors to add the app to the home screen.",
   "confidence": "verified",
-  "reviewed_hash": "6488ea87e7f2",
+  "reviewed_hash": "13c4d9fece9a",
   "symbols": {
     "AppInstallBanner": {
       "purpose": "Render the install card after mount: Android once beforeinstallprompt is captured, iOS after 2.5s; Not now snoozes 14 days.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppInstallBanner.tsx" language="tsx" blast_radius="medium" current_hash="6488ea87e7f2" review_status="verified">
+<file_context path="src/components/public/AppInstallBanner.tsx" language="tsx" blast_radius="medium" current_hash="13c4d9fece9a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,6 +40,7 @@ Mounted by PageChrome when app mode is on and its Install banner setting (app_in
 - [fn] installPlatform (exported) — Which install flow a device gets; null = no banner (desktop, installed, in-app browser). [docstring]
 - [fn] isStandalone — True inside the installed app (display-mode standalone or iOS navigator.standalone). [verified]
 - [fn] isSnoozed — True while the visitor's 'Not now' (localStorage app-install-banner-dismissed) is under 14 days old. [verified]
+- [fn] rememberInstalled — The app is installed: forget the (spent) prompt event and never offer the banner again. [docstring]
 - [fn] AppInstallBanner (exported) — Render the install card after mount: Android once beforeinstallprompt is captured, iOS after 2.5s; Not now snoozes 14 days. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -78,6 +79,7 @@ Mounted by PageChrome when app mode is on and its Install banner setting (app_in
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Never on desktop, in the installed app, or in social in-app browsers (installPlatform → null).
+- APP-CONSIST-2: `install()` clears `window.__sdcInstallPrompt` before `prompt()` (an event works once) and wraps `prompt()`/`userChoice` in try/catch (hide on error). An accepted install or the browser `appinstalled` event writes `app-install-banner-installed`; after that `isSnoozed()` is always true in that browser. A remount BEFORE Install is tapped still re-offers the captured event.
 - Android shows only when the browser offered an install event (so never once installed); iOS has no install API and shows the Share → Add to Home Screen steps.
 - Decided in an effect after mount: the prerendered HTML never contains the banner (hydration-safe).
 - Strings come from ui-strings (installApp*), `{name}`/`{share}` placeholders.

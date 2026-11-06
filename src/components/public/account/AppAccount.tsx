@@ -53,7 +53,7 @@ export function AppAccount({ backend, home, syncBookmarks, besideBell = false }:
 
   return (
     <>
-      {home && <AccountButton account={account} onOpen={() => { setOpen(true); }} besideBell={besideBell} />}
+      {home && <AccountButton account={account} onOpen={() => { setOpen(true); }} besideBell={besideBell} open={open} />}
       {open && <AccountSheet api={api} account={account} linkToken={linkToken} onClose={close} />}
     </>
   );

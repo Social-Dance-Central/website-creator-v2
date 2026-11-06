@@ -249,7 +249,7 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
             pageId={page.id}
           />
           <PanelNote className="-mt-1">
-            {t("Optional: shown only here, in the home page hero. Leave it empty to use your main logo, which is shown everywhere else.")}
+            {t("Optional: shown only here, in the home page hero. Leave it empty to use your main logo, which is shown everywhere else. Screen readers announce it with your main logo's alt text.")}
           </PanelNote>
         </>
       )}

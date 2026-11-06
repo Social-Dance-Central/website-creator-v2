@@ -150,6 +150,7 @@
 - src/components/public/__tests__/AppInstallBanner.test.tsx
 - src/components/public/__tests__/app-chrome-i18n.test.tsx
 - src/components/public/__tests__/app-chrome-labels.test.tsx
+- src/components/public/account/__tests__/AccountButton.test.tsx
 - src/components/public/account/__tests__/AccountSheet.test.tsx
 - src/components/public/hero/__tests__/hero-info-line.test.tsx
 - src/components/public/notifications/__tests__/AppNotifications.test.tsx

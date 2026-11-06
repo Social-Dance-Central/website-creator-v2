@@ -126,6 +126,7 @@ App mode (`page.app_mode === true`): the home body is replaced by the hero (no s
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/PageChrome.app-chunk-error.test.tsx
 - src/components/public/__tests__/PageChrome.app-chunk.test.tsx
 - src/components/public/__tests__/PageChrome.app-plugins.test.tsx
 - src/components/public/__tests__/PageChrome.plugin-wiring.test.tsx

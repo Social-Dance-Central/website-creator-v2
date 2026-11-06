@@ -6,7 +6,7 @@
   "path": "src/components/shared/SafeHtml.tsx",
   "purpose": "Sanitize and render HTML in strict, permissive, or embed mode, isolating embed content that contains a <style> block into an open shadow root to prevent global CSS leakage.",
   "confidence": "verified",
-  "reviewed_hash": "85095c9db129",
+  "reviewed_hash": "6a31c792233b",
   "symbols": {
     "EmbedShadow": {
       "purpose": "Internal component that mounts sanitized embed HTML into an open shadow root via useEffect, injecting a baseline :host style and optional HTML-block media sizing rules to prevent page CSS cross-contamination.",
@@ -34,7 +34,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/shared/SafeHtml.tsx" language="tsx" blast_radius="high" current_hash="85095c9db129" review_status="verified">
+<file_context path="src/components/shared/SafeHtml.tsx" language="tsx" blast_radius="high" current_hash="6a31c792233b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,6 +55,8 @@ EmbedShadow is intentionally internal (not exported). The shadow root is attache
 - -> src/lib/sanitize.ts::sanitizePermissive (calls, high)
 - -> src/lib/sanitize.ts::sanitizeStrict (calls, high)
 - -> src/lib/sanitize.ts (imports, high)
+- -> src/components/public/AuthorScriptsContext.tsx::useAuthorScriptsPolicy (calls, medium)
+- -> src/components/public/AuthorScriptsContext.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -107,7 +109,7 @@ EmbedShadow is intentionally internal (not exported). The shadow root is attache
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/AuthorScriptsContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -115,6 +117,7 @@ EmbedShadow is intentionally internal (not exported). The shadow root is attache
 <!-- SEMANTIC:BEGIN invariants -->
 - Shadow isolation (EmbedShadow) is triggered ONLY when mode="embed" AND the sanitized HTML contains a real `<style` opening tag (regex /<style[\s>]/i, line 72); attribute values containing the substring "style" do not trigger isolation.
 - sanitizeEmbed is always called first in embed mode; shadow vs light-DOM is decided on the already-sanitized clean string — scripts/event handlers are stripped before any DOM insertion regardless of path.
+- Reads `useAuthorScriptsPolicy()`: when inert (no provider = editor origin: live preview, /p/:slug, /:slug, /blog) the permissive and embed sanitizers sandbox author iframes and strip `allow=` (SEC-PUB-2); under `RUN_AUTHOR_SCRIPTS` (the exported App.tsx, also what the SSG prerender renders) iframes stay as authored, so prerender and hydration agree.
 - HTML-block media sizing (HTML_BLOCK_MEDIA_CSS: iframe 16:9 aspect-ratio, full-width, img max-width) is injected into the shadow baseline ONLY when the host element carries the class "html-block-content" (line 46); Script/Shortcode embeds without that class keep their authored iframe/video sizes.
 - Shadow root is opened with mode:"open" (line 54) — isolation is for CSS containment only, not security; scripts within the shadow can still reach document globals.
 - For non-embed modes, sanitizeStrict (strict) or sanitizePermissive (permissive) is applied and the result is injected via dangerouslySetInnerHTML into Tag (line 77–78); the Tag defaults to "div".

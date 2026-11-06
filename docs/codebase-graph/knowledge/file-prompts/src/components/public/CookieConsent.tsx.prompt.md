@@ -6,7 +6,7 @@
   "path": "src/components/public/CookieConsent.tsx",
   "purpose": "Render a footer-triggered cookie preferences dialog that persists analytics/marketing choices to localStorage under the key 'cookie_preferences'.",
   "confidence": "inferred",
-  "reviewed_hash": "72a744ac426f",
+  "reviewed_hash": "4b5cdf8f4823",
   "symbols": {
     "CookieConsent": {
       "purpose": "Public cookie consent dialog: reads/writes cookiePrefsSchema-validated JSON from localStorage key 'cookie_preferences' via getStorageItem/setStorageItem; essential cookies are always true and non-toggleable; Cancel reverts in-flight changes to the last saved state.",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CookieConsent.tsx" language="tsx" blast_radius="medium" current_hash="72a744ac426f" review_status="verified">
+<file_context path="src/components/public/CookieConsent.tsx" language="tsx" blast_radius="medium" current_hash="4b5cdf8f4823" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -57,6 +57,7 @@
 - -> src/lib/meta-pixel.ts::applyMetaPixelConsent (calls, medium)
 - -> src/lib/public/color-contrast.ts::resolveFooterTextColors (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> src/components/public/app-layers.ts (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/dialog.tsx (imports, medium)
@@ -111,6 +112,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/__tests__/CookieConsent.test.tsx
+- src/components/public/sections/schedule/__tests__/schedule-dialogs.z-layer.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Covered by `__tests__/CookieConsent.test.tsx` (categories, save/PostHog consent, reload-on-open sync with the banner, theming/contrast, Save-button token). Manual verification: open any public page footer, click "Manage Cookies", toggle analytics/marketing, Save — confirm `cookie_preferences` key appears in `localStorage` with correct shape. Cancel without saving — confirm toggles revert. On the exported site, click "Accept all" in the first-visit banner, then open "Manage Cookies" — confirm the toggles reflect the accepted state.

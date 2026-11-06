@@ -163,6 +163,7 @@
 - src/components/public/__tests__/BottomCTA.test.tsx
 - src/components/public/__tests__/CardGridRow.test.tsx
 - src/components/public/__tests__/FooterSection.test.tsx
+- src/components/public/__tests__/PageChrome.app-chunk-error.test.tsx
 - src/components/public/__tests__/PageChrome.app-chunk.test.tsx
 - src/components/public/__tests__/PageChrome.app-plugins.test.tsx
 - src/components/public/__tests__/PageChrome.plugin-wiring.test.tsx

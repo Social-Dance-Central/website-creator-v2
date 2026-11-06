@@ -6,7 +6,7 @@
   "path": "src/lib/public/navbar-config.ts",
   "purpose": "Maps a page's flat nav_* personalization fields into the resolved NavbarStyleProps consumed by NavigationHeader; single home for the navbar defaults shared across the three mount sites.",
   "confidence": "verified",
-  "reviewed_hash": "e77c17162787",
+  "reviewed_hash": "fa121da3af12",
   "symbols": {
     "buildNavbarProps": {
       "purpose": "Resolve nav_* fields (enums→px/weight, blank→unset, nav_layout→navLayout defaulting to \"left\") into NavbarStyleProps; accepts a nullable page and returns the pre-personalization defaults.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/navbar-config.ts" language="ts" blast_radius="medium" current_hash="e77c17162787" review_status="verified">
+<file_context path="src/lib/public/navbar-config.ts" language="ts" blast_radius="medium" current_hash="fa121da3af12" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,12 +32,15 @@ mount site (PageChrome, Blog, BlogPost) so navbar defaults can't drift between t
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] nonEmpty — A blank/whitespace string counts as "unset" so it falls back cleanly. [docstring]
+- [fn] navColor — A navbar colour run through the ONE colour sanitiser (`toCssColor`): a safe hex / rgb() / hsl() / named colour (a bare HSL triplet is wrapped), or `undefined` (fall back to the default) for a blank or unsafe value. [docstring]
 - [fn] buildNavbarProps (exported) — Resolve nav_* fields (enums→px/weight, blank→unset, nav_layout→navLayout defaulting to "left") into NavbarStyleProps; accepts a nullable page and returns the pre-personalization defaults. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/css-color.ts::toCssColor (calls, medium)
+- -> server/shared/css-color.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -68,6 +71,10 @@ mount site (PageChrome, Blog, BlogPost) so navbar defaults can't drift between t
   NavigationHeader's own prop defaults mirror these for legacy/direct callers.
 - Colours proper (nav background/text) are NOT mapped here — they stay colour-registry
   tokens passed to NavigationHeader as backgroundColor/textColor by the mount site.
+- Every nav colour mapped here (hover, progress, CTA background/text) goes through
+  `navColor` = `toCssColor(v, "")` (server/shared/css-color): blank or unsafe becomes
+  `undefined` (default look), a bare HSL triplet is wrapped. The hover colour reaches CSS
+  text in NavigationHeader, so this is the SEC-PUB-1 boundary: never pass raw `color_nav_*`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

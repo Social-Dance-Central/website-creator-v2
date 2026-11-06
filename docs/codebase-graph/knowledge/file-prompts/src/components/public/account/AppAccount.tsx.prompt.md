@@ -6,7 +6,7 @@
   "path": "src/components/public/account/AppAccount.tsx",
   "purpose": "Mount point of the attendee Accounts plugin (PageChrome, app screens, never the editor preview): account button on home, the sheet, sign-in link landing (#sdc-login token stripped from the URL), and the account's bookmark sync when Notifications is off.",
   "confidence": "verified",
-  "reviewed_hash": "6f17906dbf98",
+  "reviewed_hash": "3ed26de0a46a",
   "symbols": {
     "AppAccount": {
       "purpose": "Owns the shared attendee/account clients, opens the sheet for a sign-in link, runs useBookmarkSync for a signed-in account when syncBookmarks is set.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/AppAccount.tsx" language="tsx" blast_radius="medium" current_hash="6f17906dbf98" review_status="verified">
+<file_context path="src/components/public/account/AppAccount.tsx" language="tsx" blast_radius="medium" current_hash="3ed26de0a46a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

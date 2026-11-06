@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AuthorScriptsContext.tsx" language="tsx" blast_radius="medium" current_hash="d97cc899e4fb" review_status="verified">
+<file_context path="src/components/public/AuthorScriptsContext.tsx" language="tsx" blast_radius="high" current_hash="d97cc899e4fb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,10 +44,12 @@
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
 - <- src/components/public/sections/ScriptSection.tsx::ScriptSection (calls, medium)
 - <- src/components/public/sections/ShortcodeSection.tsx::ShortcodeSection (calls, medium)
+- <- src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - <- src/components/editor/LivePreview.tsx (imports, medium)
 - <- src/components/public/sections/InertAuthorScript.tsx (imports, medium)
 - <- src/components/public/sections/ScriptSection.tsx (imports, medium)
 - <- src/components/public/sections/ShortcodeSection.tsx (imports, medium)
+- <- src/components/shared/SafeHtml.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -57,6 +59,7 @@
 - shares_data_with <- src/components/editor/LivePreview.tsx (medium)
 - shares_data_with <- src/components/public/sections/ScriptSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/ShortcodeSection.tsx (medium)
+- shares_data_with <- src/components/shared/SafeHtml.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -75,6 +78,7 @@ Providing { run: true } anywhere on the editor origin (preview iframe, /p/:slug,
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/sections/__tests__/author-scripts-isolation.test.tsx
+- src/components/shared/__tests__/SafeHtml.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

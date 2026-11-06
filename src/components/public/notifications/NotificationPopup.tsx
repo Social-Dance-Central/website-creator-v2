@@ -17,7 +17,7 @@
  * close it, focus returns, the page behind is inert). Every announcement it shows is reported (`onShown`) so the
  * inbox reloads and never banners it again. Export-safe; rendered inside the themed root.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { isUuid } from "@shared/uuid";
 import { SW_NOTIFICATION_CLICK, SW_PUSH_RECEIVED } from "@shared/sw-messages";
@@ -64,6 +64,7 @@ export interface NotificationPopupProps {
 
 export function NotificationPopup({ appName, backend, onShown }: NotificationPopupProps) {
   const lang = usePublicLanguageCode();
+  const titleId = useId();
   const [announcement, setAnnouncement] = useState<Announcement | null>(null);
   // react-router's in-app navigate (null outside the published app's router: full navigation then).
   const navigate = useSiteNavigate();
@@ -135,8 +136,8 @@ export function NotificationPopup({ appName, backend, onShown }: NotificationPop
     setAnnouncement(null);
   };
   return (
-    <AppDialog onClose={close} label={t("notifyPopupLabel", lang)} data={{ "data-notification-popup": "" }} className="rounded-2xl p-6">
-      <button type="button" onClick={close} aria-label={t("installAppDismiss", lang)} className="absolute right-3 top-3 p-1 opacity-80 hover:opacity-100">
+    <AppDialog onClose={close} labelledBy={titleId} data={{ "data-notification-popup": "" }} className="rounded-2xl p-6">
+      <button type="button" onClick={close} aria-label={t("notifyClose", lang)} className="absolute right-3 top-3 p-1 opacity-80 hover:opacity-100">
         <X className="h-5 w-5" aria-hidden />
       </button>
       <div className="flex flex-col items-center text-center">
@@ -148,7 +149,7 @@ export function NotificationPopup({ appName, backend, onShown }: NotificationPop
             {t(KIND_LABEL_KEY[announcement.kind], lang)}
           </p>
         )}
-        <h2 className="mb-3 text-xl font-bold text-primary" style={{ fontFamily: "var(--font-heading)" }}>{announcement.title}</h2>
+        <h2 id={titleId} className="mb-3 text-xl font-bold text-primary" style={{ fontFamily: "var(--font-heading)" }}>{announcement.title}</h2>
         {announcement.body && <p className="mb-5 whitespace-pre-line text-base leading-relaxed">{announcement.body}</p>}
         <button type="button" data-autofocus onClick={close} className="rounded-full bg-primary px-10 py-3 text-base font-semibold text-primary-foreground">
           {t("notifyGotIt", lang)}

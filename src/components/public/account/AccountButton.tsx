@@ -24,9 +24,11 @@ interface AccountButtonProps {
   onOpen?: () => void;
   /** The notifications bell floats top-right too: sit to its left. */
   besideBell?: boolean;
+  /** Whether the account sheet it opens is showing (`aria-expanded`, as on the bell). */
+  open?: boolean;
 }
 
-export function AccountButton({ account, onOpen, besideBell = false }: AccountButtonProps) {
+export function AccountButton({ account, onOpen, besideBell = false, open = false }: AccountButtonProps) {
   const lang = usePublicLanguageCode();
   const id = useId();
   const slot = useAppFooterSlot();
@@ -48,6 +50,7 @@ export function AccountButton({ account, onOpen, besideBell = false }: AccountBu
         type="button"
         onClick={onOpen}
         aria-haspopup="dialog"
+        aria-expanded={open}
         aria-label={label}
         title={label}
         className={inFooter

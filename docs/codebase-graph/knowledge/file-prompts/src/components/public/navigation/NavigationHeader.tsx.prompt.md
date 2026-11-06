@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/NavigationHeader.tsx",
   "purpose": "Render the sticky navigation bar with logo, desktop/mobile nav tree, scroll-progress bar, and optional language switcher, handling both preview-iframe and published-site scroll contexts.",
   "confidence": "verified",
-  "reviewed_hash": "d8662d49b51a",
+  "reviewed_hash": "ce2b5b0d0d89",
   "symbols": {
     "NavigationHeader": {
       "purpose": "Sticky nav component that builds a NavItem tree from sections via useMemo(buildNavItems), tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" blast_radius="medium" current_hash="d8662d49b51a" review_status="verified">
+<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" blast_radius="medium" current_hash="ce2b5b0d0d89" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -99,6 +99,7 @@ navItems is built via useMemo from the pure `buildNavItems` (./build-nav-items.t
 - Both logo `<img>` (preview + published branches) request `cdnImage(logo, { width: 400, profile: "nearLossless" })` — the crisp `.nl.webp` variant so line-art/text logos keep sharp edges — with `handleImgVariantError(logo)` as the onError fallback (recovers via the Cloudflare transform if the variant is missing).
 - Navbar personalisation props come from `buildNavbarProps` (src/lib/public/navbar-config.ts); every prop here has a default that reproduces the pre-personalisation look, so direct/legacy callers are unaffected.
 - The custom link hover colour is applied via a scoped `<style>` (`[data-nav-scope=…] [data-nav-links] …:hover`) and MUST use `!important`: each link carries an inline `style={{color}}`, and an inline style otherwise beats a stylesheet `:hover` rule. `data-nav-links` wraps ONLY the nav links so the rule can't recolour the CTA button or language switcher.
+- SEC-PUB-1: that `<style>` text is static (`color:var(--nav-hover) !important`); the colour is the `--nav-hover` custom property on the `<nav>` style object, never interpolated into CSS text. buildNavbarProps already ran it through toCssColor.
 - Publishes its REAL rendered height as `--nav-offset` (px) on `navRef.current.ownerDocument.documentElement` (the preview iframe's root in the editor) via ResizeObserver; `0px` when not sticky; removed on unmount. Sections use `scroll-margin-top: var(--nav-offset, 4rem)` (SectionWrapper) and useHashScroll subtracts it, so anchor jumps clear any navbar height (compact/tall/stacked, large logo, mobile bar). Never reintroduce a hard-coded 64px offset.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

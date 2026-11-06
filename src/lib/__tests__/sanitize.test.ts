@@ -112,3 +112,49 @@ describe("sanitizeEmbed", () => {
     expect(sanitizeStrict('<a href="https://x.test" target="_blank">x</a>')).toContain('target="_blank"');
   });
 });
+
+// SEC-PUB-2: on the editor origin (author scripts inert) author iframes are sandboxed
+// without top-level navigation and lose their `allow=` permissions; the exported site
+// (no option) keeps them exactly as authored.
+describe("author iframe sandbox (sandboxIframes)", () => {
+  const YT =
+    '<iframe src="https://www.youtube.com/embed/abc" allow="camera; microphone; geolocation; autoplay" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="Video"></iframe>';
+  const iframeOf = (html: string) => {
+    const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
+    const el = doc.querySelector("iframe");
+    if (!el) throw new Error("iframe stripped");
+    return el;
+  };
+  const SANITIZERS = [
+    ["sanitizeEmbed", sanitizeEmbed],
+    ["sanitizePermissive", sanitizePermissive],
+  ] as const;
+
+  for (const [name, sanitize] of SANITIZERS) {
+    it(`${name}: sandboxes the iframe, drops allow=, keeps the embed working`, () => {
+      const el = iframeOf(sanitize(YT, { sandboxIframes: true }));
+      const tokens = (el.getAttribute("sandbox") ?? "").split(/\s+/);
+      expect(tokens).toEqual(expect.arrayContaining([
+        "allow-scripts", "allow-same-origin", "allow-forms", "allow-popups", "allow-presentation",
+      ]));
+      expect(tokens.some((tok) => tok.startsWith("allow-top-navigation"))).toBe(false);
+      expect(el.hasAttribute("allow")).toBe(false);
+      expect(el.getAttribute("src")).toBe("https://www.youtube.com/embed/abc");
+      expect(el.hasAttribute("allowfullscreen")).toBe(true);
+      expect(el.getAttribute("referrerpolicy")).toBe("strict-origin-when-cross-origin");
+    });
+
+    it(`${name}: an author-supplied sandbox cannot add top navigation`, () => {
+      const html = '<iframe src="https://maps.example/x" sandbox="allow-scripts allow-top-navigation"></iframe>';
+      const el = iframeOf(sanitize(html, { sandboxIframes: true }));
+      expect(el.getAttribute("sandbox")).not.toContain("allow-top-navigation");
+    });
+
+    it(`${name}: without the option (exported site) the iframe is unchanged, and the flag never leaks`, () => {
+      sanitize(YT, { sandboxIframes: true });
+      const el = iframeOf(sanitize(YT));
+      expect(el.hasAttribute("sandbox")).toBe(false);
+      expect(el.getAttribute("allow")).toBe("camera; microphone; geolocation; autoplay");
+    });
+  }
+});

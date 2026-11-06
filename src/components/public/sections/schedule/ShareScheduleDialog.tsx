@@ -18,6 +18,7 @@ import { readStorageString, writeStorageString } from "@/lib/storage";
 import { slugifyAscii } from "@/lib/slug";
 import { Download, Share2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { APP_Z } from "@/components/public/app-layers";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { PublicSchedule, PublicScheduleSession } from "@/lib/public/schedule";
@@ -166,6 +167,7 @@ export default function ShareScheduleDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         container={container}
+        layerClassName={APP_Z.dialog}
         overlayClassName="bg-black/80 supports-backdrop-filter:backdrop-blur-none"
         className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md gap-4 overflow-y-auto rounded-2xl border border-white/10 bg-card p-6 text-foreground sm:max-w-md"
       >

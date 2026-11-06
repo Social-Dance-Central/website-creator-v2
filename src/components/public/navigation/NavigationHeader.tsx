@@ -624,12 +624,18 @@ export function NavigationHeader({
         backgroundColor: withAlpha(backgroundColor, navBackgroundOpacity),
         color: toCSS(textColor),
         ...(navShowBorder ? { borderBottomColor: withAlpha(textColor, 13) } : {}),
-      }}
+        // The hover colour travels as a custom property on a style OBJECT, never as
+        // CSS text: a stored value cannot close the rule below and add global CSS
+        // (SEC-PUB-1). buildNavbarProps also runs it through toCssColor.
+        ...(navLinkHoverColor ? { "--nav-hover": navLinkHoverColor } : {}),
+      } as React.CSSProperties}
     >
       {/* Optional custom link hover colour, scoped to this navbar's desktop links.
-          Without it, links keep the default `hover:opacity-80` dim. */}
+          Without it, links keep the default `hover:opacity-80` dim. The rule text is
+          static (only the useId scope, stripped to [a-zA-Z0-9]); the colour is read
+          from the --nav-hover custom property. */}
       {navLinkHoverColor && (
-        <style>{`[data-nav-scope="${hoverScopeId}"] [data-nav-links] a:hover,[data-nav-scope="${hoverScopeId}"] [data-nav-links] button:hover{color:${navLinkHoverColor} !important;opacity:1 !important}`}</style>
+        <style>{`[data-nav-scope="${hoverScopeId}"] [data-nav-links] a:hover,[data-nav-scope="${hoverScopeId}"] [data-nav-links] button:hover{color:var(--nav-hover) !important;opacity:1 !important}`}</style>
       )}
       <div className={navFullWidth ? "px-4" : "container mx-auto px-4"}>
         {desktopBar}

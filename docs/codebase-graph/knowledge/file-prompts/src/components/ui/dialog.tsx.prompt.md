@@ -6,7 +6,7 @@
   "path": "src/components/ui/dialog.tsx",
   "purpose": "Compose base-ui Dialog primitives into a styled modal system with backdrop blur, animated popup, optional close button (icon-sm Button), and header/footer/title/description slots.",
   "confidence": "verified",
-  "reviewed_hash": "5c43cd42b096",
+  "reviewed_hash": "6c2aff3b6ac4",
   "symbols": {
     "Dialog": {
       "purpose": "root wrapper over DialogPrimitive.Root",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/dialog.tsx" language="tsx" blast_radius="high" current_hash="5c43cd42b096" review_status="verified">
+<file_context path="src/components/ui/dialog.tsx" language="tsx" blast_radius="high" current_hash="6c2aff3b6ac4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -118,6 +118,7 @@
 - `DialogOverlay` maps to `DialogPrimitive.Backdrop` (not `.Overlay`) — base-ui naming convention.
 - Used by both editor (AddSectionDialog) and public renderer (CookieConsent) — visual changes ripple to both surfaces.
 - `z-50` on overlay and popup; overlay uses `isolate` to create a stacking context — do not remove `isolate` or overlay may bleed through other z-50 elements.
+- `DialogContent` takes `layerClassName`: a z utility applied to BOTH backdrop and popup, merged after the default `z-50` (tailwind-merge drops the default). Public modals pass `APP_Z.dialog` (schedule session/share/tutorial dialogs, cookie preferences) so they sit above the app banners and the inbox.
 - `DialogContent` accepts an optional `container` (portal target, default document.body) and `overlayClassName` (backdrop classes). Public sections pass the page's themed root (`[data-theme-root]` in PageChrome) as `container`: document.body carries no site-theme CSS variables, so a body-portalled public dialog renders in the default light theme — and in the editor preview it would also land in the wrong document.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

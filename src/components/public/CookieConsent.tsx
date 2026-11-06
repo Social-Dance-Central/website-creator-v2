@@ -29,6 +29,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { APP_Z } from "@/components/public/app-layers";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 
@@ -160,6 +161,7 @@ export function CookieConsent({
         {t("cookieManage", lang)}
       </DialogTrigger>
       <DialogContent
+        layerClassName={APP_Z.dialog}
         className="sm:max-w-md border"
         style={{ backgroundColor: effectiveColorFooterBg, borderColor: effectiveColorBorder }}
       >

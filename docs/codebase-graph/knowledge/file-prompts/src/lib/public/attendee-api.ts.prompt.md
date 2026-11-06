@@ -155,6 +155,7 @@ Wave 7 (2026-11-06, SEC-APP-3/-4, ARCH-SCHED-1/-3): cross-tab coherence — `ado
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - scripts/__tests__/app-setup-sql.test.ts
+- src/components/public/sections/schedule/__tests__/schedule-dialogs.z-layer.test.tsx
 - src/hooks/public/__tests__/use-push-notifications.test.tsx
 - src/lib/public/__tests__/announcement-inbox.test.ts
 - src/lib/public/__tests__/attendee-account.test.ts
