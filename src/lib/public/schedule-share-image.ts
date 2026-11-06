@@ -5,13 +5,14 @@
  * needs it) in the festival-app look the Bachata Czech Republic app used — the
  * page theme as a gradient with a glow (or a photo under a theme tint: the
  * visitor's team background, else the page's hero), the logo or app name, a big possessive title, frosted day headers,
- * session cards with a time column and a footer holding only the Social Dance
- * Central logo (the app footer's), bottom right — no site address. With Teams & scores on the visitor can pick their team: its emblem and
+ * session cards with a time column and a centred "Powered by" footer with the Social
+ * Dance Central logo — no site address. With Teams & scores on the visitor can pick their team: its emblem and
  * name go under the title, its colour drives the glow and its background photo
  * becomes the backdrop. Short lists are centred vertically instead of leaving
  * the bottom empty; the top and bottom bands Instagram covers with its own UI
- * (profile row, reply bar) are kept clear, and a long list is scaled down to
- * stay 9:16 before the image is allowed to grow taller.
+ * (profile row, reply bar) are kept clear, and a long list is set denser (smaller
+ * type and spacing on the same full-width cards) to stay 9:16 before the image is
+ * allowed to grow taller.
  *
  * Drawn with the Canvas 2D API; the primitives (ops, painter, theme reading,
  * CORS image loading, font preloading, wrapping) live in `schedule-canvas.ts`. Split in two so the layout is testable
@@ -27,7 +28,6 @@ import {
   imageSizes,
   loadImage,
   renderLayoutToPng,
-  scaleOps,
   wrapText,
   type CanvasLayout,
   type CanvasOp,
@@ -54,8 +54,14 @@ export const STORY_MAX_HEIGHT = 12000;
  */
 export const STORY_SAFE_TOP = 250;
 export const STORY_SAFE_BOTTOM = 250;
-/** A long list is shrunk down to this scale to stay 9:16 before the image grows taller. */
-export const STORY_FIT_MIN_SCALE = 0.6;
+/**
+ * A long list is set denser, down to this fraction of the cards' full type size (46px
+ * titles → 23px), to stay 9:16 before the image grows taller.
+ */
+export const STORY_FIT_MIN_SCALE = 0.5;
+const DENSITY_STEP = 0.025;
+/** How far the header (logo, title, team) shrinks before the session cards do. */
+const HEADER_MIN_SCALE = 0.6;
 
 export interface StoryDay {
   day: PublicScheduleDay;
@@ -116,22 +122,24 @@ export interface StoryInput {
   team?: StoryTeam;
   /** Sizes of the images that loaded; missing ones are left out of the layout. */
   images?: Partial<Record<StoryImageKey, StorySize>>;
+  /** The site's language, for the footer credit ("Powered by"). Default English. */
+  lang?: string;
 }
 
 export type StoryOp = CanvasOp;
 export type StoryLayout = CanvasLayout;
 export type { MeasureText };
 
-const PAD = 72;
+const PAD = 48;
 const CONTENT_W = STORY_WIDTH - PAD * 2;
 const CARD_PAD = 30;
 const STRIPE = 12;
-const TIME_COL = 150;
+const TIME_COL = 160;
 const FOOTER_H = 120;
 /** Footer baseline, measured up from the bottom edge: just above Instagram's reply bar. */
 const FOOTER_BASELINE = STORY_SAFE_BOTTOM + 16;
-/** The footer's Social Dance Central logo box (about the app footer's proportion on a phone). */
-const SDC_LOGO_BOX = { w: 240, h: 96 };
+/** The footer's Social Dance Central logo box: a credit, smaller than the festival's logo. */
+const SDC_LOGO_BOX = { w: 210, h: 84 };
 
 const font = canvasFont;
 /** Heaviest weight drawn (see {@link MAX_CANVAS_FONT_WEIGHT}). */
@@ -139,7 +147,66 @@ const BOLD = MAX_CANVAS_FONT_WEIGHT;
 
 export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayout {
   const { theme, images = {} } = input;
-  // Content ops are laid out from y = 0, then shifted to centre short lists.
+  const centerX = STORY_WIDTH / 2;
+
+  // Page: 9:16 when the content fits. A list too long for that is set denser (smaller
+  // type and spacing, down to STORY_FIT_MIN_SCALE) on the same full-width cards, so the
+  // width stays used and wider lines wrap less; only when even that does not fit does
+  // the image grow taller. Content is centred between the safe bands, above the footer.
+  const available = STORY_MIN_HEIGHT - STORY_SAFE_TOP - STORY_SAFE_BOTTOM - FOOTER_H;
+  // The header (logo, title, team) gives way first, so the sessions stay as big as possible.
+  let header = 1;
+  let cards = 1;
+  let laid = layoutContent(input, measure, header, cards);
+  while (laid.height > available && (header > HEADER_MIN_SCALE || cards > STORY_FIT_MIN_SCALE)) {
+    if (header > HEADER_MIN_SCALE) header = Math.max(HEADER_MIN_SCALE, header - DENSITY_STEP);
+    else cards = Math.max(STORY_FIT_MIN_SCALE, cards - DENSITY_STEP);
+    laid = layoutContent(input, measure, header, cards);
+  }
+  const height = Math.min(STORY_MAX_HEIGHT, Math.max(STORY_MIN_HEIGHT, STORY_SAFE_TOP + laid.height + FOOTER_H + STORY_SAFE_BOTTOM));
+  const free = height - STORY_SAFE_BOTTOM - FOOTER_H - STORY_SAFE_TOP - laid.height;
+  const top = STORY_SAFE_TOP + Math.max(0, Math.round(free / 2));
+  const content = laid.ops.map((op) => ({ ...op, y: op.y + top }));
+
+  const backdrop: StoryOp[] = [];
+  if (images.background) {
+    backdrop.push({ kind: "image", key: "background", x: 0, y: 0, w: STORY_WIDTH, h: height });
+    // Darker where the header and footer text sit, lighter mid-list so the photo shows.
+    backdrop.push({ kind: "scrim", x: 0, y: 0, w: STORY_WIDTH, h: height, color: theme.background, stops: [[0, 0.85], [0.3, 0.6], [0.7, 0.35], [1, 0.8]] });
+  } else {
+    backdrop.push({ kind: "gradient", x: 0, y: 0, w: STORY_WIDTH, h: height, from: theme.background, to: theme.gradientEnd });
+  }
+  backdrop.push({ kind: "glow", x: centerX, y: top + Math.round(120 * header), r: 620, color: input.team?.color ?? theme.glow, alpha: 0.35 });
+
+  // Footer: "POWERED BY" and the Social Dance Central logo, centred, small and muted so
+  // it credits the platform without competing with the festival's own logo.
+  const footer: StoryOp[] = [];
+  if (images.poweredBy) {
+    const label = t("storyPoweredBy", input.lang ?? "en").toLocaleUpperCase(input.lang ?? "en");
+    const labelFont = font(600, 26, theme.bodyFont);
+    const box = contain(images.poweredBy, SDC_LOGO_BOX.w, SDC_LOGO_BOX.h);
+    const labelW = measure(label, labelFont);
+    const gap = 22;
+    const x = centerX - (labelW + gap + box.width) / 2;
+    const midY = height - FOOTER_BASELINE - box.height / 2;
+    footer.push({ kind: "text", x, y: midY + 8, text: label, font: labelFont, fill: theme.muted, align: "left" });
+    footer.push({ kind: "image", key: "poweredBy", x: x + labelW + gap, y: midY - box.height / 2, w: box.width, h: box.height });
+  }
+
+  return { width: STORY_WIDTH, height, ops: [...backdrop, ...content, ...footer] };
+}
+
+/**
+ * The header and the cards, from y = 0, at the given densities (1 = full size): every type
+ * size, gap and padding of the header is multiplied by `headerDensity`, the cards' by
+ * `cardDensity`; the side margins and card width stay.
+ */
+function layoutContent(
+  input: StoryInput, measure: MeasureText, headerDensity: number, cardDensity: number,
+): { ops: StoryOp[]; height: number } {
+  const { theme, images = {} } = input;
+  const h = (n: number) => Math.round(n * headerDensity);
+  const d = (n: number) => Math.round(n * cardDensity);
   const ops: StoryOp[] = [];
   const text = (x: number, y: number, s: string, f: string, fill: string, align?: "left" | "center" | "right") => {
     ops.push({ kind: "text", x, y, text: s, font: f, fill, align });
@@ -162,106 +229,78 @@ export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayou
   // Header: logo (or the app name), title, team, the days covered.
   let y = 0;
   if (images.logo) {
-    const box = contain(images.logo, 620, 220);
+    const box = contain(images.logo, h(620), h(220));
     ops.push({ kind: "image", key: "logo", x: centerX - box.width / 2, y, w: box.width, h: box.height });
-    y += box.height + 44;
+    y += box.height + h(44);
   } else if (input.eyebrow.trim()) {
-    y = lines(centerX, y, input.eyebrow.toUpperCase(), font(700, 34, theme.headingFont), 34, theme.accent, CONTENT_W, "center") + 28;
+    y = lines(centerX, y, input.eyebrow.toUpperCase(), font(700, h(34), theme.headingFont), h(34), theme.accent, CONTENT_W, "center") + h(28);
   }
-  y = lines(centerX, y, input.title, font(BOLD, 92, theme.headingFont), 92, theme.text, CONTENT_W, "center") + 18;
+  y = lines(centerX, y, input.title, font(BOLD, h(92), theme.headingFont), h(92), theme.text, CONTENT_W, "center") + h(18);
   if (input.team) {
     // Team row: [emblem] TEAM NAME, centred, in the team colour.
-    const teamFont = font(BOLD, 36, theme.headingFont);
+    const teamFont = font(BOLD, h(36), theme.headingFont);
     const label = input.team.name.toUpperCase();
-    const emblem = images.emblem ? contain(images.emblem, 84, 84) : undefined;
-    const gap = emblem ? 16 : 0;
+    const emblem = images.emblem ? contain(images.emblem, h(84), h(84)) : undefined;
+    const gap = emblem ? h(16) : 0;
     const rowW = (emblem?.width ?? 0) + gap + measure(label, teamFont);
-    const rowH = Math.max(emblem?.height ?? 0, 44);
+    const rowH = Math.max(emblem?.height ?? 0, h(44));
     let x = centerX - rowW / 2;
     if (emblem) {
-      ops.push({ kind: "image", key: "emblem", x, y: y + 8 + (rowH - emblem.height) / 2, w: emblem.width, h: emblem.height });
+      ops.push({ kind: "image", key: "emblem", x, y: y + h(8) + (rowH - emblem.height) / 2, w: emblem.width, h: emblem.height });
       x += emblem.width + gap;
     }
-    text(x, y + 8 + rowH / 2 + 13, label, teamFont, input.team.color, "left");
-    y += rowH + 30;
+    text(x, y + h(8) + rowH / 2 + h(13), label, teamFont, input.team.color, "left");
+    y += rowH + h(30);
   }
   // The days covered, only when there are two or more: one day is already its own heading below.
-  const dayList = input.days.length > 1 ? input.days.map((d) => d.day.label.toUpperCase()).join(" · ") : "";
-  if (dayList) y = lines(centerX, y, dayList, font(600, 28, theme.bodyFont), 28, theme.muted, CONTENT_W, "center");
-  y += 64;
+  const dayList = input.days.length > 1 ? input.days.map((day) => day.day.label.toUpperCase()).join(" · ") : "";
+  if (dayList) y = lines(centerX, y, dayList, font(600, h(28), theme.bodyFont), h(28), theme.muted, CONTENT_W, "center");
+  y += h(64);
 
-  const timeFont = font(BOLD, 34, theme.bodyFont);
-  const endFont = font(600, 26, theme.bodyFont);
-  const titleFont = font(BOLD, 38, theme.headingFont);
-  const artistsFont = font(700, 30, theme.bodyFont);
-  const placeFont = font(500, 26, theme.bodyFont);
-  const bodyX = PAD + STRIPE + CARD_PAD + TIME_COL;
-  const bodyW = CONTENT_W - STRIPE - CARD_PAD * 2 - TIME_COL;
+  const cardPad = d(CARD_PAD);
+  const timeCol = d(TIME_COL);
+  const timeFont = font(BOLD, d(40), theme.bodyFont);
+  const endFont = font(600, d(30), theme.bodyFont);
+  const titleFont = font(BOLD, d(46), theme.headingFont);
+  const artistsFont = font(700, d(36), theme.bodyFont);
+  const placeFont = font(500, d(30), theme.bodyFont);
+  const bodyX = PAD + STRIPE + cardPad + timeCol;
+  const bodyW = CONTENT_W - STRIPE - cardPad * 2 - timeCol;
 
   for (const { day, sessions } of input.days) {
     // Frosted day header: mostly-opaque card colour so it reads over any photo.
-    const dayH = 76;
+    const dayH = d(76);
     ops.push({ kind: "rect", x: PAD, y, w: CONTENT_W, h: dayH, r: dayH / 2, fill: theme.card, alpha: 0.72, stroke: theme.cardText });
-    text(centerX, y + dayH / 2 + 14, day.label.toUpperCase(), font(BOLD, 38, theme.headingFont), theme.cardText, "center");
-    y += dayH + 24;
+    text(centerX, y + dayH / 2 + d(14), day.label.toUpperCase(), font(BOLD, d(38), theme.headingFont), theme.cardText, "center");
+    y += dayH + d(24);
 
     for (const session of sessions) {
       // Measure the card's content first (positions relative to its top), then
       // emit the card behind it.
       const start = ops.length;
-      let ty = CARD_PAD;
-      const timeX = PAD + STRIPE + CARD_PAD;
+      let ty = cardPad;
+      const timeX = PAD + STRIPE + cardPad;
       if (session.timeLabel) {
-        ty = lines(timeX, ty, session.timeLabel, endFont, 26, theme.cardText, TIME_COL - 16);
+        ty = lines(timeX, ty, session.timeLabel, endFont, d(30), theme.cardText, timeCol - d(16));
       } else if (session.start) {
-        ty = lines(timeX, ty, session.start, timeFont, 34, theme.cardText, TIME_COL - 16);
-        if (session.end) ty = lines(timeX, ty + 2, session.end, endFont, 26, theme.muted, TIME_COL - 16);
+        ty = lines(timeX, ty, session.start, timeFont, d(40), theme.cardText, timeCol - d(16));
+        if (session.end) ty = lines(timeX, ty + d(2), session.end, endFont, d(30), theme.muted, timeCol - d(16));
       }
-      let by = CARD_PAD;
-      by = lines(bodyX, by, session.title.toUpperCase(), titleFont, 38, theme.cardText, bodyW) + 6;
-      if (session.artists.trim()) by = lines(bodyX, by, session.artists, artistsFont, 30, theme.accent, bodyW) + 6;
-      by = lines(bodyX, by, sessionPlace(session, input.schedule), placeFont, 26, theme.muted, bodyW);
-      const cardH = Math.max(ty, by) + CARD_PAD;
+      let by = cardPad;
+      by = lines(bodyX, by, session.title.toUpperCase(), titleFont, d(46), theme.cardText, bodyW) + d(6);
+      if (session.artists.trim()) by = lines(bodyX, by, session.artists, artistsFont, d(36), theme.accent, bodyW) + d(6);
+      by = lines(bodyX, by, sessionPlace(session, input.schedule), placeFont, d(30), theme.muted, bodyW);
+      const cardH = Math.max(ty, by) + cardPad;
       const body = ops.splice(start).map((op) => ({ ...op, y: op.y + y }));
 
-      ops.push({ kind: "rect", x: PAD, y, w: CONTENT_W, h: cardH, r: 28, fill: theme.card, alpha: 0.92 });
+      ops.push({ kind: "rect", x: PAD, y, w: CONTENT_W, h: cardH, r: d(28), fill: theme.card, alpha: 0.92 });
       ops.push({ kind: "rect", x: PAD, y, w: STRIPE, h: cardH, r: 6, fill: input.colorOf(session) });
       ops.push(...body);
-      y += cardH + 18;
+      y += cardH + d(18);
     }
-    y += 34;
+    y += d(34);
   }
-  const contentH = y - 34;
-
-  // Page: 9:16 when the content fits — scaled down (to a limit) when it doesn't —
-  // else taller; content centred between the safe bands, above the footer.
-  const available = STORY_MIN_HEIGHT - STORY_SAFE_TOP - STORY_SAFE_BOTTOM - FOOTER_H;
-  const scale = contentH <= available ? 1 : Math.max(STORY_FIT_MIN_SCALE, available / contentH);
-  const scaledH = Math.round(contentH * scale);
-  const height = Math.min(STORY_MAX_HEIGHT, Math.max(STORY_MIN_HEIGHT, STORY_SAFE_TOP + scaledH + FOOTER_H + STORY_SAFE_BOTTOM));
-  const free = height - STORY_SAFE_BOTTOM - FOOTER_H - STORY_SAFE_TOP - scaledH;
-  const top = STORY_SAFE_TOP + Math.max(0, Math.round(free / 2));
-  const content = scaleOps(ops, scale, centerX).map((op) => ({ ...op, y: op.y + top }));
-
-  const backdrop: StoryOp[] = [];
-  if (images.background) {
-    backdrop.push({ kind: "image", key: "background", x: 0, y: 0, w: STORY_WIDTH, h: height });
-    // Darker where the header and footer text sit, lighter mid-list so the photo shows.
-    backdrop.push({ kind: "scrim", x: 0, y: 0, w: STORY_WIDTH, h: height, color: theme.background, stops: [[0, 0.85], [0.3, 0.6], [0.7, 0.35], [1, 0.8]] });
-  } else {
-    backdrop.push({ kind: "gradient", x: 0, y: 0, w: STORY_WIDTH, h: height, from: theme.background, to: theme.gradientEnd });
-  }
-  backdrop.push({ kind: "glow", x: centerX, y: top + 120, r: 620, color: input.team?.color ?? theme.glow, alpha: 0.35 });
-
-  // Footer: only the Social Dance Central logo, bottom right (as in the app's footer).
-  const footerY = height - FOOTER_BASELINE;
-  const footer: StoryOp[] = [];
-  if (images.poweredBy) {
-    const box = contain(images.poweredBy, SDC_LOGO_BOX.w, SDC_LOGO_BOX.h);
-    footer.push({ kind: "image", key: "poweredBy", x: STORY_WIDTH - PAD - box.width, y: footerY + 8 - box.height, w: box.width, h: box.height });
-  }
-
-  return { width: STORY_WIDTH, height, ops: [...backdrop, ...content, ...footer] };
+  return { ops, height: y - d(34) };
 }
 
 export interface StoryImageSources {
