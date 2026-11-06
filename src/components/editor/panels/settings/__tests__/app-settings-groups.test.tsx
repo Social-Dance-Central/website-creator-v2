@@ -50,8 +50,18 @@ describe("SettingsPanel — app groups", () => {
     expect(updatePage).toHaveBeenCalledWith({ app_menu_depth: "top" });
     await user.click(screen.getByRole("radio", { name: "Menu bar" }));
     expect(updatePage).toHaveBeenCalledWith({ app_header_style: "site" });
+    await user.click(screen.getByRole("radio", { name: "“Contact” label" }));
+    expect(updatePage).toHaveBeenCalledWith({ app_footer_links: "contact" });
     await user.click(screen.getByRole("radio", { name: "Full" }));
     expect(updatePage).toHaveBeenCalledWith({ app_footer_style: "full" });
+  });
+
+  it("offers the contact button look only with the compact footer", async () => {
+    const user = userEvent.setup();
+    render(<SettingsPanel page={makePage({ app_mode: true, app_footer_style: "full" })} updatePage={vi.fn()} />);
+    await user.click(screen.getByText("App layout"));
+    expect(screen.getByRole("radio", { name: "Full" })).toBeChecked();
+    expect(screen.queryByRole("radio", { name: "“Contact” label" })).not.toBeInTheDocument();
   });
 
   it("writes the install fields", async () => {

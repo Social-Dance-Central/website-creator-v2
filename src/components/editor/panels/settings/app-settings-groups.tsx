@@ -22,6 +22,7 @@ import { i18nextEditor } from "@/i18n/i18n";
 import { TimeZoneField } from "./TimeZoneField";
 import {
   resolveAppConfig,
+  type AppFooterLinks,
   type AppFooterStyle,
   type AppHeaderStyle,
   type AppHomeLayout,
@@ -106,6 +107,22 @@ export function buildAppSettingsGroups(page: Page, updatePage: (updates: Partial
           ]}
         />
       </FieldRow>
+      {app.footerStyle === "compact" && (
+        <FieldRow
+          label={t("Contact button")}
+          help={t("When the footer has more than four buttons, your contact and social links fold into one button that opens a list.")}
+        >
+          <ChromeSegmented<AppFooterLinks>
+            ariaLabel={t("Contact button")}
+            value={app.footerLinks}
+            onChange={(v) => { updatePage({ app_footer_links: v }); }}
+            options={[
+              { value: "icons", label: t("Icons") },
+              { value: "contact", label: t("“Contact” label") },
+            ]}
+          />
+        </FieldRow>
+      )}
       <PanelNote>
         {t("Page titles and their glow: Pages → a page → Page title.")}
       </PanelNote>

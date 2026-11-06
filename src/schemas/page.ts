@@ -346,6 +346,9 @@ export const pageSchema = z.object({
   app_menu_depth: z.enum(["all", "top"]).optional(),
   app_header_style: z.enum(["app", "site"]).optional(),
   app_footer_style: z.enum(["compact", "full"]).optional(),
+  // Compact footer: the button its contact & social links fold into when the row is full
+  // ("icons" = the links' icons stacked, default · "contact" = a "Contact" label).
+  app_footer_links: z.enum(["icons", "contact"]).optional(),
   // Site-wide despite the `app_` prefix: neon glow on the visible page titles any
   // site can show (Pages → page → Page title).
   app_title_glow: z.boolean().optional(),

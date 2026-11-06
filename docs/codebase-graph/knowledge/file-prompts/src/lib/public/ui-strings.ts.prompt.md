@@ -54,6 +54,8 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/account/AccountButton.tsx::AccountButton (calls, medium)
 - <- src/components/public/account/AccountSheet.tsx::AccountSheet (calls, medium)
+- <- src/components/public/AppFooter.tsx::FoldedLinksButton (calls, medium)
+- <- src/components/public/AppFooterLinksSheet.tsx::AppFooterLinksSheet (calls, medium)
 - <- src/components/public/AppInstallBanner.tsx::AppInstallBanner (calls, medium)
 - <- src/components/public/AppMenu.tsx::AppMenu (calls, medium)
 - <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
@@ -90,9 +92,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - <- src/components/public/social-icons.tsx::socialPlatformLabel (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::storyTitle (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::usesEnglishPossessive (calls, medium)
-- <- src/lib/public/schedule.ts::toSchedule (calls, medium)
-- <- src/components/public/account/AccountButton.tsx (imports, medium)
-- …and 33 more — query the graph parts for the full list
+- …and 37 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
