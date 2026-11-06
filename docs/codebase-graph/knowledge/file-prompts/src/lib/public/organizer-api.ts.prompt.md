@@ -6,10 +6,14 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend used by /manage and the editor's Notifications tab: organizer email-code sign-in, stored session, attendees, wristband codes, typed announcements and live scores (one publish_live_scores call, schema-12 fallback, ≤ 200 teams) over PostgREST.",
   "confidence": "verified",
-  "reviewed_hash": "756bf8be48e7",
+  "reviewed_hash": "1bc2d4948994",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
+      "confidence": "verified"
+    },
+    "deliveriesOf": {
+      "purpose": "Read the embedded announcement_deliveries as a list: PostgREST embeds it as ONE object or null (primary key = foreign key, one-to-one).",
       "confidence": "verified"
     },
     "errorFrom": {
@@ -29,7 +33,7 @@
       "confidence": "verified"
     },
     "withKind": {
-      "purpose": "An announcement row with `kind` normalized (announcementKind: missing/unknown → info).",
+      "purpose": "An announcement row with `kind` normalized (announcementKind: missing/unknown → info) and announcement_deliveries read as a list (deliveriesOf).",
       "confidence": "verified"
     }
   },
@@ -39,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="756bf8be48e7" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="1bc2d4948994" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -59,7 +63,8 @@ Wave 8 (2026-11-06, SEC-APP-5): the session store DEFAULTS to a new memory-only 
 - [fn] isLiveScoreEntry (exported) — Is this team id → points entry inside the live-score bounds (id 1–80 chars, points finite and within ±1e9)? [docstring]
 - [fn] isMissingFunction — PostgREST's answer for an RPC the project does not have yet (a schema-12 project has no publish_live_scores). [docstring]
 - [fn] isMissingKindColumn — A missing `kind` column (schema 9): 42703 on select, PGRST204 on insert. [docstring]
-- [fn] withKind — An announcement row with `kind` normalized (announcementKind: missing/unknown → info). [verified]
+- [fn] deliveriesOf — Read the embedded announcement_deliveries as a list: PostgREST embeds it as ONE object or null (primary key = foreign key, one-to-one). [verified]
+- [fn] withKind — An announcement row with `kind` normalized (announcementKind: missing/unknown → info) and announcement_deliveries read as a list (deliveriesOf). [verified]
 - [fn] errorFrom — Translate an Auth/PostgREST error response into an OrganizerApiError by status and code. [verified]
 - [fn] createOrganizerApi (exported) — Organizer client for one app backend. [docstring]
 - [fn] isHttpsOrigin — `https://host[:port]` and nothing else (mirrors the wristband_codes.base_url check). [docstring]
