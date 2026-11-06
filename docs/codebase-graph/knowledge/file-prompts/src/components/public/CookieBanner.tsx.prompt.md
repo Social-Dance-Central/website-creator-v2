@@ -6,10 +6,10 @@
   "path": "src/components/public/CookieBanner.tsx",
   "purpose": "Collect published-site analytics and marketing consent, persist the decision and reconcile PostHog, Meta Pixel and Google tags.",
   "confidence": "verified",
-  "reviewed_hash": "a09535f9db0a",
+  "reviewed_hash": "e8db9aa16792",
   "symbols": {
     "CookieBanner": {
-      "purpose": "Show a localized tracker-gated cookie notice, accept all or reject optional tracking, and support keyboard dismissal.",
+      "purpose": "Show a localized tracker-gated cookie notice above the compact app footer (APP_FOOTER_OFFSET_BOTTOM), accept all or reject optional tracking, support keyboard dismissal, and publish its visibility so the install banner and notifications prompt wait for it.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CookieBanner.tsx" language="tsx" blast_radius="medium" current_hash="a09535f9db0a" review_status="verified">
+<file_context path="src/components/public/CookieBanner.tsx" language="tsx" blast_radius="medium" current_hash="e8db9aa16792" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,7 +29,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CookieBanner (exported) — Show a localized tracker-gated cookie notice, accept all or reject optional tracking, and support keyboard dismissal. [verified]
+- [fn] CookieBanner (exported) — Show a localized tracker-gated cookie notice above the compact app footer (APP_FOOTER_OFFSET_BOTTOM), accept all or reject optional tracking, support keyboard dismissal, and publish its visibility so the install banner and notifications prompt wait for it. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -47,8 +47,10 @@
 - -> src/lib/meta-pixel.ts::applyMetaPixelConsent (calls, medium)
 - -> src/lib/meta-pixel.ts::isMetaPixelConfigured (calls, medium)
 - -> src/lib/public/color-contrast.ts::resolveFooterTextColors (calls, medium)
+- -> src/lib/public/install-banner-state.ts::setCookieBannerShowing (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/lib/public/whatsapp-link-tracker.ts::initWhatsappLinkTracking (calls, medium)
+- -> src/components/public/app-footer-offset.ts (imports, medium)
 - -> src/components/public/app-layers.ts (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
@@ -56,6 +58,7 @@
 - -> src/lib/google-tags.ts (imports, medium)
 - -> src/lib/meta-pixel.ts (imports, medium)
 - -> src/lib/public/color-contrast.ts (imports, medium)
+- -> src/lib/public/install-banner-state.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/lib/public/whatsapp-link-tracker.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -106,6 +109,7 @@
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/__tests__/CookieBanner.test.tsx
 - src/components/public/__tests__/site-chrome-i18n.test.tsx
+- src/components/public/notifications/__tests__/NotificationPrompt.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

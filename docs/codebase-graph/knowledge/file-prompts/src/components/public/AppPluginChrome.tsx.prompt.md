@@ -77,6 +77,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/AppFooter.chrome.test.tsx
 - src/components/public/__tests__/PageChrome.plugin-wiring.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

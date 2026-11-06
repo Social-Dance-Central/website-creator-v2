@@ -245,7 +245,8 @@ export function EditorToolbar({
         )}
 
         {/* Passive sync-status indicator. The doc syncs continuously; Publish is the
-            one explicit action. */}
+            one explicit action. The label stays in the live region at every width (visually
+            hidden below sm, never display:none), so narrow editors still hear each change. */}
         <div
           role="status"
           aria-live="polite"
@@ -264,8 +265,8 @@ export function EditorToolbar({
           <span
             className={
               sync.tone === "error"
-                ? "hidden sm:inline text-chrome-danger"
-                : "hidden sm:inline"
+                ? "sr-only sm:not-sr-only text-chrome-danger"
+                : "sr-only sm:not-sr-only"
             }
           >
             {sync.label}

@@ -354,7 +354,7 @@ export default function FormSection({
                 onClick={() => { previewDoc.getElementById(`file-${controlId}`)?.click(); }}
               >
                 <Upload className="h-4 w-4 mr-2" />
-                {fileNames[field.id] ?? "Choose file"}
+                {fileNames[field.id] ?? uiString("chromeChooseFile", lang)}
               </Button>
               {fileNames[field.id] && (
                 <Button

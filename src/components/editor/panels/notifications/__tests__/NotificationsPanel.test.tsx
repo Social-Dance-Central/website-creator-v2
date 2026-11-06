@@ -211,6 +211,25 @@ describe("NotificationsPanel", () => {
     expect(screen.getByText("Code lists")).toBeInTheDocument();
   });
 
+  it("wristbands without Notifications: the login sits in the wristbands group, enabled (APP-CONSIST-1)", async () => {
+    const api = fakeApi(null);
+    render(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true, app_notifications: false })} updatePage={vi.fn()} api={api} />);
+    // Not inside the switched-off (disabled) Notifications body.
+    await userEvent.click(screen.getByRole("button", { name: /^Notifications/ }));
+    expect(screen.queryByText("Database login")).not.toBeInTheDocument();
+    await openWristbands();
+    const login = screen.getByText("Database login");
+    const body = login.closest('[data-slot="panel-group-body"]');
+    expect(body).not.toBeNull();
+    expect(body).not.toHaveAttribute("aria-disabled");
+    expect(body?.className).not.toContain("pointer-events-none");
+    await userEvent.click(screen.getByText("Code lists"));
+    expect(screen.getByText(/Log in first \(Database login above\)/)).toBeInTheDocument();
+    await userEvent.click(login);
+    await userEvent.click(screen.getByRole("button", { name: "Send code" }));
+    expect(api.requestCode).toHaveBeenCalledWith("Admin@Fest.test");
+  });
+
   it("deletes an unprinted batch after confirmation", async () => {
     const api = fakeApi(signed, [code("ZZZZZZZF", "Spare")]);
     render(<NotificationsPanel page={page({ ...BACKEND, app_wristbands: true, app_wristband_url: "https://social.fest.test" })} updatePage={vi.fn()} api={api} />);

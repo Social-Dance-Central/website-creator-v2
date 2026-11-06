@@ -3,7 +3,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { toCSS, withAlpha } from "@/lib/colors";
 import { getLanguageByCode } from "@/lib/public/languages";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
-import { t } from "@/lib/public/ui-strings";
+import { t, tf } from "@/lib/public/ui-strings";
 
 export type LanguageSwitcherStyle = "dropdown" | "flags-only" | "full-names" | "compact";
 
@@ -90,7 +90,7 @@ export function LanguageSwitcher({
         className="flex items-center gap-1 px-2 py-1 rounded-md hover:bg-white/10 transition-colors"
         style={{ color: toCSS(textColor) }}
         aria-label={t("chromeChangeLanguage", currentLanguage)}
-        title={`Current: ${currentLang?.nativeName ?? currentLanguage}. Click to change.`}
+        title={tf("chromeCurrentLanguage", currentLanguage, { language: currentLang?.nativeName ?? currentLanguage })}
       >
         <LanguageFlag language={currentLang} className="text-base" />
         <span className="text-xs font-bold">{currentLanguage.toUpperCase()}</span>

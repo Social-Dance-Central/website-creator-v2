@@ -222,10 +222,10 @@ export function NavigationHeader({
   const navItems = useMemo<NavItem[]>(
     () => buildNavItems(sections, {
       showHomeNavLink,
-      homeNavLabel,
+      homeNavLabel: homeNavLabel?.trim() || t("chromeHome", uiLang),
       dropdownParentLink: navDropdownParentLink,
     }),
-    [sections, showHomeNavLink, homeNavLabel, navDropdownParentLink],
+    [sections, showHomeNavLink, homeNavLabel, navDropdownParentLink, uiLang],
   );
 
   useEffect(() => {
@@ -506,7 +506,7 @@ export function NavigationHeader({
   const logoInner = logo ? (
     <img
       src={cdnImage(logo, { width: 400, profile: "nearLossless" })}
-      alt={logoAlt ?? "Logo"}
+      alt={logoAlt ?? t("chromeLogo", uiLang)}
       decoding="async"
       onError={handleImgVariantError(logo)}
       ref={imgVariantRecoveryRef(logo)}

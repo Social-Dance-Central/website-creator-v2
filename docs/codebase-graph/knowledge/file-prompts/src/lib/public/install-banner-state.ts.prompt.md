@@ -4,12 +4,24 @@
 ```json
 {
   "path": "src/lib/public/install-banner-state.ts",
-  "purpose": "Tiny shared store: AppInstallBanner publishes whether its card is really on screen, NotificationPrompt subscribes so the two bottom-edge cards never overlap.",
+  "purpose": "Tiny shared store of which bottom-edge cards are actually on screen (cookie banner, install banner) so they take turns: cookie banner first, then the install banner, then the notifications prompt.",
   "confidence": "heuristic",
-  "reviewed_hash": "820c3df6dc15",
+  "reviewed_hash": "81c7646b1f2a",
   "symbols": {
+    "emit": {
+      "purpose": "Notifies every subscriber after a card's visibility changed.",
+      "confidence": "verified"
+    },
+    "setCookieBannerShowing": {
+      "purpose": "Called by CookieBanner with whether it is rendered; the install banner and the notifications prompt wait while it is.",
+      "confidence": "verified"
+    },
     "subscribe": {
       "purpose": "useSyncExternalStore subscription: register a listener, return its unsubscribe.",
+      "confidence": "verified"
+    },
+    "useCookieBannerShowing": {
+      "purpose": "useSyncExternalStore read of the cookie banner's visibility (false on the server).",
       "confidence": "verified"
     }
   },
@@ -19,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/install-banner-state.ts" language="ts" blast_radius="medium" current_hash="820c3df6dc15" review_status="verified">
+<file_context path="src/lib/public/install-banner-state.ts" language="ts" blast_radius="medium" current_hash="81c7646b1f2a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,9 +40,12 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] setInstallBannerShowing (exported) — Called by the banner: true while its card is rendered, false when it hides or unmounts. [docstring]
+- [fn] emit — Notifies every subscriber after a card's visibility changed. [verified]
+- [fn] setInstallBannerShowing (exported) — Called by the install banner: true while its card is rendered, false when it hides or unmounts. [docstring]
+- [fn] setCookieBannerShowing (exported) — Called by CookieBanner with whether it is rendered; the install banner and the notifications prompt wait while it is. [verified]
 - [fn] subscribe — useSyncExternalStore subscription: register a listener, return its unsubscribe. [verified]
 - [fn] useInstallBannerShowing (exported) — True while the install banner is visible. [docstring]
+- [fn] useCookieBannerShowing (exported) — useSyncExternalStore read of the cookie banner's visibility (false on the server). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -44,8 +59,10 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/AppInstallBanner.tsx::AppInstallBanner (calls, medium)
+- <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/notifications/NotificationPrompt.tsx::NotificationPrompt (calls, medium)
 - <- src/components/public/AppInstallBanner.tsx (imports, medium)
+- <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPrompt.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

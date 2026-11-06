@@ -3,7 +3,7 @@
  * @description First-visit "Stay updated!" card at the bottom of the app
  * (Notifications plugin), as in the original festival app: Enable asks the
  * browser for permission and subscribes; Not now hides it for good. It waits
- * while the install banner is actually on screen (both sit at the bottom, above the visible
+ * while the cookie banner or the install banner is actually on screen (all sit at the bottom, above the visible
  * part of the app footer — app-footer-offset — so its bell stays tappable) and never shows
  * in Safari on iPhone, where push needs the installed app. In the app's own surface look at 16px
  * (app-surface.tsx), like the inbox, the banners and the popup. Export-safe.
@@ -12,7 +12,7 @@ import { Bell } from "lucide-react";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { APP_Z } from "@/components/public/app-layers";
 import { APP_SURFACE_STYLE } from "@/components/public/app-surface";
-import { useInstallBannerShowing } from "@/lib/public/install-banner-state";
+import { useCookieBannerShowing, useInstallBannerShowing } from "@/lib/public/install-banner-state";
 import { t } from "@/lib/public/ui-strings";
 import type { PushNotifications } from "@/hooks/public/use-push-notifications";
 import { APP_FOOTER_OFFSET_BOTTOM, appFooterOffsetPadding } from "@/components/public/app-footer-offset";
@@ -23,7 +23,8 @@ export function NotificationPrompt({ push }: { push: PushNotifications }) {
   // install event, and not at all when the App mode setting is off), so the prompt waits
   // only while it is actually in the way.
   const bannerShowing = useInstallBannerShowing();
-  if (!push.shouldPrompt || bannerShowing) return null;
+  const cookieBannerShowing = useCookieBannerShowing();
+  if (!push.shouldPrompt || bannerShowing || cookieBannerShowing) return null;
   return (
     <div data-notification-prompt role="region" aria-label={t("notifyPromptTitle", lang)} className={`fixed inset-x-0 ${APP_Z.edge} px-3`} style={{ bottom: APP_FOOTER_OFFSET_BOTTOM, paddingBottom: appFooterOffsetPadding("12px") }}>
       <div className="mx-auto flex max-w-md items-center gap-3 rounded-2xl p-3" style={APP_SURFACE_STYLE}>

@@ -19,11 +19,18 @@
 <!-- AUTO:BEGIN covers -->
 - src/components/public/CookieBanner.tsx
 - src/components/public/FloatingLanguageSwitcher.tsx
+- src/components/public/hero/HeroScrollIndicator.tsx
+- src/components/public/hero/HeroSection.tsx
+- src/components/public/hero/layouts/StackedLayout.tsx
 - src/components/public/navigation/LanguageSwitcher.tsx
 - src/components/public/navigation/MobileMenu.tsx
 - src/components/public/navigation/NavigationHeader.tsx
 - src/components/public/PublicLanguageContext.tsx
 - src/components/public/sections/EnhancedGallerySection.tsx
+- src/components/public/sections/FormSection.tsx
+- src/components/public/sections/schedule/ScheduleTutorial.tsx
+- src/components/public/sections/VideoSection.tsx
+- src/hooks/public/use-effective-colors.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>

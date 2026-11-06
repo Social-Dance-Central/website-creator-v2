@@ -4,6 +4,7 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
+import { DialogCloseLabelContext } from "@/components/ui/dialog-close-label"
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
@@ -41,12 +42,16 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  closeLabel,
   container,
   overlayClassName,
   layerClassName,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
+  /** The close button's accessible name; defaults to DialogCloseLabelProvider's
+   *  (dialog-close-label.ts: the page language on the public site), else "Close". */
+  closeLabel?: string
   /** Portal target; defaults to document.body. Public sections pass the page's
    *  themed root so the dialog inherits the site theme (and, in the editor
    *  preview, opens inside the preview iframe). */
@@ -58,6 +63,7 @@ function DialogContent({
    *  (src/components/public/app-layers.ts) so they sit above the app banners. */
   layerClassName?: string
 }) {
+  const defaultCloseLabel = React.useContext(DialogCloseLabelContext)
   return (
     <DialogPortal container={container}>
       <DialogOverlay className={cn(layerClassName, overlayClassName)} />
@@ -84,7 +90,7 @@ function DialogContent({
           >
             <XIcon
             />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{closeLabel ?? defaultCloseLabel}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>

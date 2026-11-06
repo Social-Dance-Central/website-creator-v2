@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/notifications/Announcements.tsx",
   "purpose": "Announcement composer of the Notifications tab as section bodies inside the Notifications group: Subscribers (count + prune), Compose (type, title, message, link; send now or schedule) and History (type, delivery counts, delete any announcement after a confirmation; a sent one leaves every phone's inbox on its next read).",
   "confidence": "verified",
-  "reviewed_hash": "23c0d23b615d",
+  "reviewed_hash": "3b05338b6f93",
   "symbols": {
     "assertSafeOrigin": {
       "purpose": "Re-checks the origin with parsePublishedAppUrl right before the access token is read; throws otherwise.",
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="23c0d23b615d" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="3b05338b6f93" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -99,16 +99,9 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/app-backend.ts::parsePublishedAppUrl (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
+- -> src/components/editor/shared/ConfirmDialog.tsx::ConfirmDialog (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogCancel (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogContent (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogDescription (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogFooter (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogHeader (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogTitle (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
@@ -119,9 +112,9 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 - -> server/shared/announcement-kinds.ts (imports, medium)
 - -> server/shared/app-backend.ts (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
+- -> src/components/editor/shared/ConfirmDialog.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
-- -> src/components/ui/alert-dialog.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)

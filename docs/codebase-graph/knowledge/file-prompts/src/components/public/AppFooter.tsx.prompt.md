@@ -6,7 +6,7 @@
   "path": "src/components/public/AppFooter.tsx",
   "purpose": "Render the compact app-mode footer: SDC logo badge with no Powered-by text (honours show_footer_branding) plus round social-link buttons and the app-footer-slot actions target (notifications bell, account button); past four round buttons the links fold into one button that opens AppFooterLinksSheet.",
   "confidence": "verified",
-  "reviewed_hash": "592882334059",
+  "reviewed_hash": "a1a1964093e3",
   "symbols": {
     "APP_FOOTER_ICON_CLASS": {
       "purpose": "Round 40px footer icon button classes, shared by social links and slot fillers.",
@@ -31,12 +31,12 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppFooter.tsx" language="tsx" blast_radius="medium" current_hash="592882334059" review_status="verified">
+<file_context path="src/components/public/AppFooter.tsx" language="tsx" blast_radius="medium" current_hash="a1a1964093e3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Used by PageChrome (stacked home) and PublicLanding (inside the overlay home). App sub-pages render no footer when the compact style is on.
-Fold rule (2026-11-06, owner): when plugin buttons (bell + account, counted from resolveAppConfig so the prerendered row is already folded) plus one button per link would pass MAX_ROUND_BUTTONS = 4 (360 px phones), the links fold into ONE button (`foldsFooterLinks`; a single link never folds) that lazily opens AppFooterLinksSheet. Its look is the page setting `app_footer_links`: "icons" (default, first two links' icons stacked + "+N") or "contact" (a translated "Contact" label). Accessible name "Contact and social links" starts with the visible label (WCAG 2.5.3).
+Fold rule (2026-11-06, owner): when plugin buttons (bell + account, counted by `footerSlotButtons(useAppConfig(page).app)` (app-footer-slot FOOTER_SLOT_PLUGINS) so the prerendered row is already folded) plus one button per link would pass MAX_ROUND_BUTTONS = 4 (360 px phones), the links fold into ONE button (`foldsFooterLinks`; a single link never folds) that lazily opens AppFooterLinksSheet. Its look is the page setting `app_footer_links`: "icons" (default, first two links' icons stacked + "+N") or "contact" (a translated "Contact" label). Accessible name "Contact and social links" starts with the visible label (WCAG 2.5.3).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -52,17 +52,21 @@ Fold rule (2026-11-06, owner): when plugin buttons (bell + account, counted from
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/app-footer-offset.ts::useAppFooterOffset (calls, medium)
 - -> src/components/public/app-footer-slot.tsx::AppFooterSlotTarget (calls, medium)
+- -> src/components/public/app-footer-slot.tsx::footerSlotButtons (calls, medium)
 - -> src/components/public/app-footer-slot.tsx::useAppFooterSlot (calls, medium)
+- -> src/components/public/AppConfigContext.tsx::useAppConfig (calls, medium)
+- -> src/components/public/OptionalChromeBoundary.tsx::OptionalChromeBoundary (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/public/social-icons.tsx::getSocialIcon (calls, medium)
 - -> src/components/public/social-icons.tsx::socialLinkAnchor (calls, medium)
 - -> src/components/public/social-icons.tsx::socialPlatformLabel (calls, medium)
 - -> src/lib/lazy-with-reload.ts::lazyWithReload (calls, medium)
-- -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/components/public/app-footer-offset.ts (imports, medium)
 - -> src/components/public/app-footer-slot.tsx (imports, medium)
+- -> src/components/public/AppConfigContext.tsx (imports, medium)
 - -> src/components/public/AppFooterLinksSheet.tsx (imports, medium)
+- -> src/components/public/OptionalChromeBoundary.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/social-icons.tsx (imports, medium)
 - -> src/lib/lazy-with-reload.ts (imports, medium)
@@ -86,6 +90,7 @@ Fold rule (2026-11-06, owner): when plugin buttons (bell + account, counted from
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
+- shares_data_with -> src/components/public/AppConfigContext.tsx (medium)
 - shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 - shares_data_with -> src/components/public/app-footer-slot.tsx (medium)
 <!-- AUTO:END shared_state -->
@@ -106,7 +111,9 @@ Fold rule (2026-11-06, owner): when plugin buttons (bell + account, counted from
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/AppFooter.chrome.test.tsx
 - src/components/public/__tests__/AppFooter.links.test.tsx
+- src/components/public/__tests__/AppFooter.sheet-chunk-error.test.tsx
 - src/components/public/__tests__/app-chrome-labels.test.tsx
 - src/components/public/notifications/__tests__/AppNotifications.test.tsx
 <!-- AUTO:END test-files -->

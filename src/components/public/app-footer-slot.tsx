@@ -16,6 +16,21 @@
  * Export-safe: React only.
  */
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import type { AppConfig } from "@/lib/public/app-config";
+
+/**
+ * The plugins that put a round button in this slot on the app home (AppPluginChrome's
+ * mount conditions: the Notifications bell, the Accounts button), as their `resolveAppConfig`
+ * flags. AppFooter counts them from the page's settings, before the slot fills, to decide
+ * whether the links fold; a new footer plugin is added here (AppPluginChrome.test checks the list
+ * against what AppPluginChrome really mounts).
+ */
+export const FOOTER_SLOT_PLUGINS = ["notifications", "accounts"] as const satisfies readonly (keyof AppConfig)[];
+
+/** How many round buttons plugins add to the footer slot for this config. */
+export function footerSlotButtons(app: Pick<AppConfig, (typeof FOOTER_SLOT_PLUGINS)[number]>): number {
+  return FOOTER_SLOT_PLUGINS.filter((flag) => app[flag]).length;
+}
 
 export interface AppFooterSlot {
   /** This screen renders the compact app footer (known from the first render). */

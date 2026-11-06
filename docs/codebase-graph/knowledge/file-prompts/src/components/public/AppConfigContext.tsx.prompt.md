@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppConfigContext.tsx" language="tsx" blast_radius="medium" current_hash="741f24be60c2" review_status="verified">
+<file_context path="src/components/public/AppConfigContext.tsx" language="tsx" blast_radius="high" current_hash="741f24be60c2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,10 +43,12 @@ Context that shares the page resolved app config (resolveAppConfig) and enabled 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/AppFooter.tsx::AppFooter (calls, medium)
 - <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
+- <- src/components/public/AppFooter.tsx (imports, medium)
 - <- src/components/public/PageChrome.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
@@ -57,6 +59,7 @@ Context that shares the page resolved app config (resolveAppConfig) and enabled 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - global: context:AppConfigContext
+- shares_data_with <- src/components/public/AppFooter.tsx (medium)
 - shares_data_with <- src/components/public/PageChrome.tsx (medium)
 - shares_data_with <- src/components/public/PublicLanding.tsx (medium)
 - shares_data_with <- src/components/public/SectionPagePreview.tsx (medium)

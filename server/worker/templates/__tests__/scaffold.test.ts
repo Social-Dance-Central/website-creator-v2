@@ -1317,6 +1317,17 @@ describe("generateAppTsx", () => {
     expect(tsx).not.toContain("state.error?.message");
   });
 
+  it("words the error fallback in the site's language (ui-strings, <html lang>), not hard-coded English (APP-CONSIST-4)", () => {
+    const tsx = generateAppTsx({}, false);
+    expect(tsx).toContain('import { t as uiString } from "@/lib/public/ui-strings";');
+    expect(tsx).toContain("document.documentElement.lang");
+    for (const key of ["chromeErrorTitle", "chromeErrorBody", "chromeErrorRefresh"]) {
+      expect(tsx).toContain(`uiString("${key}", lang)`);
+    }
+    expect(tsx).not.toContain("Something went wrong");
+    expect(tsx).not.toMatch(/>\s*Refresh\s*</);
+  });
+
   it("detects chunk-load errors and recovers via a guarded reload instead of an error screen", () => {
     const tsx = generateAppTsx({}, false);
     expect(tsx).toContain("isChunkLoadError");

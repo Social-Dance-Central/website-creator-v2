@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/NotificationPopup.tsx",
   "purpose": "In-app announcement popup (Notifications plugin): opens for the published announcement whose `?nid=<uuid>` the service worker used to launch the app (loaded from the festival project, then the URL is cleaned), or from the worker's PUSH_RECEIVED / NOTIFICATION_CLICK messages while the app is open.",
   "confidence": "verified",
-  "reviewed_hash": "85769c80895b",
+  "reviewed_hash": "ed612bd622c7",
   "symbols": {
     "NotificationPopup": {
       "purpose": "Modal with the announcement's type icon/name, title and body; fed by the `?nid` published announcement and the worker's messages; reports what it shows via onShown and, when closed, the announcement read via onRead.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/NotificationPopup.tsx" language="tsx" blast_radius="medium" current_hash="85769c80895b" review_status="verified">
+<file_context path="src/components/public/notifications/NotificationPopup.tsx" language="tsx" blast_radius="medium" current_hash="ed612bd622c7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -93,6 +93,7 @@ In-app announcement popup (Notifications plugin): opens for the published announ
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/__tests__/AppDialog.test.tsx
 - src/components/public/notifications/__tests__/AppNotifications.test.tsx
+- src/components/public/notifications/__tests__/NotificationPopup.replace.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

@@ -135,6 +135,7 @@ App mode (`page.app_mode === true`): the home body is replaced by the hero (no s
 - src/components/public/__tests__/PublicLanding.extra.test.tsx
 - src/components/public/__tests__/PublicLanding.test.tsx
 - src/components/public/__tests__/cta-parity.test.tsx
+- src/components/public/__tests__/select-layer.test.tsx
 - src/components/public/__tests__/ssg-hydration.test.tsx
 - src/components/public/__tests__/ssg-prerender.test.tsx
 <!-- AUTO:END test-files -->

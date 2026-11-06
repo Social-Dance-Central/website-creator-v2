@@ -88,6 +88,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/site-chrome-i18n.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.i18n.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleTutorial.test.tsx
 - src/components/public/sections/schedule/__tests__/schedule-dialogs.z-layer.test.tsx

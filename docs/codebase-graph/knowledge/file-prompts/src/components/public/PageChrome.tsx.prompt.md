@@ -6,7 +6,7 @@
   "path": "src/components/public/PageChrome.tsx",
   "purpose": "Compose public-page providers, theme variables, navigation, one main landmark, footer, language controls and tracker-gated consent UI.",
   "confidence": "verified",
-  "reviewed_hash": "cf1272aadaec",
+  "reviewed_hash": "13dfeff91143",
   "symbols": {
     "PageChrome": {
       "purpose": "Render the shared public-page shell around host-owned content and CTA slots, preserving supplied navigation and language context.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="cf1272aadaec" review_status="verified">
+<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="13dfeff91143" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -31,7 +31,6 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [class] OptionalChromeBoundary — The app chrome is optional. [docstring]
 - [fn] PageChrome (exported) — Render the shared public-page shell around host-owned content and CTA slots, preserving supplied navigation and language context. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -48,16 +47,18 @@
 - -> src/components/public/navigation/AppHeader.tsx::AppHeader (calls, medium)
 - -> src/components/public/navigation/header-actions-slot.tsx::HeaderActionsSlotProvider (calls, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
+- -> src/components/public/OptionalChromeBoundary.tsx::OptionalChromeBoundary (calls, medium)
 - -> src/components/public/PreviewNavContext.tsx (calls, medium)
-- -> src/components/public/PublicLanguageContext.tsx (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx::PublicLanguageProvider (calls, medium)
 - -> src/components/public/SiteBaseUrlContext.tsx (calls, medium)
+- -> src/components/ui/select-layer.ts (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/lazy-with-reload.ts::lazyWithReload (calls, medium)
-- -> src/lib/logger.ts (calls, medium)
 - -> src/lib/public/hero-visibility.ts::isHeroEffectivelyVisible (calls, medium)
 - -> src/lib/public/navbar-config.ts::buildNavbarProps (calls, medium)
 - -> src/lib/public/theme-vars.ts::buildThemeVars (calls, medium)
 - -> src/components/public/app-footer-slot.tsx (imports, medium)
+- -> src/components/public/app-layers.ts (imports, medium)
 - -> src/components/public/AppConfigContext.tsx (imports, medium)
 - -> src/components/public/AppFooter.tsx (imports, medium)
 - -> src/components/public/AppPluginChrome.tsx (imports, medium)
@@ -68,16 +69,15 @@
 - -> src/components/public/navigation/header-actions-slot.tsx (imports, medium)
 - -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)
+- -> src/components/public/OptionalChromeBoundary.tsx (imports, medium)
 - -> src/components/public/PreviewNavContext.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/SiteBaseUrlContext.tsx (imports, medium)
+- -> src/components/ui/select-layer.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/lazy-with-reload.ts (imports, medium)
-- -> src/lib/logger.ts (imports, medium)
 - -> src/lib/public/hero-visibility.ts (imports, medium)
-- -> src/lib/public/navbar-config.ts (imports, medium)
-- -> src/lib/public/theme-vars.ts (imports, medium)
-- -> src/types/index.ts (imports, medium)
+- …and 3 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -99,6 +99,7 @@
 - shares_data_with -> src/components/public/SiteBaseUrlContext.tsx (medium)
 - shares_data_with -> src/components/public/app-footer-slot.tsx (medium)
 - shares_data_with -> src/components/public/navigation/header-actions-slot.tsx (medium)
+- shares_data_with -> src/components/ui/select-layer.ts (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -106,7 +107,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - The themed root `<div>` carries `data-theme-root`: public portals (ScheduleSection's popup, the announcements inbox) mount inside it to inherit the theme variables/fonts. Keep the attribute on the element that holds `buildThemeVars`, and never give that element a transform/filter (it would break `position: fixed` portalled content).
 - Mounts AppInstallBanner when !isPreview && app mode && app.installBanner (App mode admin setting).
-- The lazy AppPluginChrome Suspense sits inside a local `OptionalChromeBoundary` (class in this file): if the chunk still fails after lazyWithReload's one reload, or the chrome throws, it renders nothing and logs through the export-safe `logger`, instead of the error reaching the exported app's top-level ErrorBoundary (which would blank the page). TEST-REGR-6.
+- The lazy AppPluginChrome Suspense sits inside the shared `OptionalChromeBoundary` (OptionalChromeBoundary.tsx, name "app chrome"): if the chunk still fails after lazyWithReload's one reload, or the chrome throws, it renders nothing and logs through the export-safe `logger`, instead of the error reaching the exported app's top-level ErrorBoundary (which would blank the page). TEST-REGR-6. PageChrome also provides the public select layer (`SelectLayerProvider value={APP_Z.popup}`), so every ui/select popup on the site opens above the app banners and dialogs.
 - Notifications: AppNotifications only when !isPreview; the preview draws just a still NotificationBell (PREVIEW_PUSH, no inbox) on the app home when the plugin is live.
 - Provides AppFooterSlotProvider (available = compact app footer on the app home) around the whole shell, so the footer slot also reaches the AppFooter PublicLanding renders inside main on the overlay home.
 - AppNotifications gets `reminders={app.reminders}` (bookmark sync + the in-app reminder fallback) and the language-resolved `page` (the reminder plan).

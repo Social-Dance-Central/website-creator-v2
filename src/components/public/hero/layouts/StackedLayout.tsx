@@ -7,6 +7,8 @@ import type { Page } from "@/types";
 import { FallbackVideo } from "@/components/public/FallbackVideo";
 import { useVideoFallback } from "@/hooks/public/use-video-fallback";
 import { MOBILE_MAX } from "@/lib/public/responsive-image-css";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { t } from "@/lib/public/ui-strings";
 
 interface StackedLayoutProps {
   page: Page;
@@ -57,6 +59,7 @@ export function StackedLayout({
   showTitle = true,
   showTagline = true,
 }: StackedLayoutProps) {
+  const lang = usePublicLanguageCode();
   const { failed: videoFailed, onFail: onVideoFail } = useVideoFallback(page.hero_video);
   const showVideo =
     page.hero_background_type === "video" && !!page.hero_video && !videoFailed;
@@ -83,7 +86,7 @@ export function StackedLayout({
                     )}
                     <img
                       src={effectiveHeroImage}
-                      alt={toPlainText(page.title) || "Hero"}
+                      alt={toPlainText(page.title) || t("chromeHeroImage", lang)}
                       className="w-full h-full object-cover"
                     />
                   </picture>

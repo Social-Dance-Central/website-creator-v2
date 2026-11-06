@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/notifications/NotificationsPanel.tsx",
   "purpose": "Render the app-mode Notifications tab as two plugin groups: Notifications (Database login to the festival project, explaining which features need it, plus subscribers / compose / history) and QR code wristbands (QR address field and code lists: generate, CSV, print sheet, delete).",
   "confidence": "verified",
-  "reviewed_hash": "733ba2b9f08a",
+  "reviewed_hash": "51f834e9e38c",
   "symbols": {
     "CodeLists": {
       "purpose": "Generate batches into wristband_codes and offer CSV / print sheet / delete per batch, with attached counts.",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "NotificationsPanel": {
-      "purpose": "Tab root: two plugin groups (admin-only switches, locked without a valid app backend) whose options are PanelDivisions; the Database login always sits under Notifications (wristbands are always used together with notifications).",
+      "purpose": "Tab root: two plugin groups (admin-only switches, locked without a valid app backend) whose options are PanelDivisions; the Database login sits under Notifications while that switch is on, else (wristbands-only) at the top of the wristbands group, whose body stays enabled (round-6 APP-CONSIST-1).",
       "confidence": "verified"
     },
     "WristbandAddress": {
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="733ba2b9f08a" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/NotificationsPanel.tsx" language="tsx" blast_radius="medium" current_hash="51f834e9e38c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,7 +42,7 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] download — Save text as a file through a temporary blob link. [verified]
-- [fn] NotificationsPanel (exported) — Tab root: two plugin groups (admin-only switches, locked without a valid app backend) whose options are PanelDivisions; the Database login always sits under Notifications (wristbands are always used together with notifications). [verified]
+- [fn] NotificationsPanel (exported) — Tab root: two plugin groups (admin-only switches, locked without a valid app backend) whose options are PanelDivisions; the Database login sits under Notifications while that switch is on, else (wristbands-only) at the top of the wristbands group, whose body stays enabled (round-6 APP-CONSIST-1). [verified]
 - [fn] DatabaseLoginUses — What the database login is for, so organizers know when they need it. [docstring]
 - [fn] WristbandAddress — Edit and validate app_wristband_url (https origin), warning about temporary hosting addresses. [verified]
 - [fn] CodeLists — Generate batches into wristband_codes and offer CSV / print sheet / delete per batch, with attached counts. [verified]
@@ -65,20 +65,13 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 - -> src/components/editor/panels/notifications/Announcements.tsx::subscribersSummary (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx::useAnnouncements (calls, medium)
 - -> src/components/editor/panels/notifications/FestivalSignIn.tsx::FestivalSignIn (calls, medium)
+- -> src/components/editor/shared/ConfirmDialog.tsx::ConfirmDialog (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelCallout.tsx::PanelCallout (calls, medium)
 - -> src/components/editor/shared/PanelDivision.tsx::PanelDivision (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogCancel (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogContent (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogDescription (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogFooter (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogHeader (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogTitle (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/hooks/editor/use-draft-field.ts::useDraftField (calls, medium)
@@ -91,7 +84,14 @@ Announcements (2026-10-31, Notifications v1): with the Notifications plugin on, 
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> server/shared/app-backend.ts (imports, medium)
-- …and 21 more — query the graph parts for the full list
+- -> server/shared/app-identity.ts (imports, medium)
+- -> server/shared/app-plugins.ts (imports, medium)
+- -> src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
+- -> src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
+- -> src/components/editor/panels/notifications/FestivalSignIn.tsx (imports, medium)
+- -> src/components/editor/shared/ConfirmDialog.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- …and 14 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

@@ -1409,6 +1409,7 @@ import { AuthorScriptsProvider, RUN_AUTHOR_SCRIPTS } from "@/components/public/A
 import { BlogPostsProvider } from "@/components/public/blog/BlogPostsContext";
 import { blogPosts } from "@/data/blogData";
 import { PageTransition } from "@/components/public/PageTransition";
+import { t as uiString } from "@/lib/public/ui-strings";
 ${hasBlog ? 'import Blog from "@/pages/Blog";\nimport BlogPost from "@/pages/BlogPost";' : ""}
 
 // A failed dynamic import() of a section chunk (e.g. a stale/deleted hash after a
@@ -1454,7 +1455,9 @@ class ErrorBoundary extends React.Component<
       // flash (and let Google index) an error screen over the good prerendered page.
       if (this.state.isChunkError) return null;
       // Genuine app error: a minimal user-facing fallback. NEVER render the raw error
-      // message/stack — it leaks internals and gets indexed by crawlers.
+      // message/stack — it leaks internals and gets indexed by crawlers. It sits outside the
+      // page's language provider, so it speaks the language baked into <html lang>.
+      const lang = typeof document !== "undefined" ? document.documentElement.lang : "en";
       return (
         <div style={{
           minHeight: "100vh",
@@ -1465,9 +1468,9 @@ class ErrorBoundary extends React.Component<
           textAlign: "center"
         }}>
           <div style={{ maxWidth: "480px" }}>
-            <h1 style={{ fontSize: "22px", marginBottom: "12px" }}>Something went wrong</h1>
+            <h1 style={{ fontSize: "22px", marginBottom: "12px" }}>{uiString("chromeErrorTitle", lang)}</h1>
             <p style={{ opacity: 0.8, marginBottom: "20px" }}>
-              Please refresh the page to try again.
+              {uiString("chromeErrorBody", lang)}
             </p>
             <button
               type="button"
@@ -1482,7 +1485,7 @@ class ErrorBoundary extends React.Component<
                 fontSize: "15px"
               }}
             >
-              Refresh
+              {uiString("chromeErrorRefresh", lang)}
             </button>
           </div>
         </div>

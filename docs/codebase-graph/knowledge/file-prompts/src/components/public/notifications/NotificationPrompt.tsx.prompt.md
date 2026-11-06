@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/public/notifications/NotificationPrompt.tsx",
-  "purpose": "First-visit 'Stay updated!' bottom card of the Notifications plugin: Enable / Not now, hidden while the install banner owns the bottom edge and never in Safari on iPhone.",
+  "purpose": "First-visit 'Stay updated!' bottom card of the Notifications plugin: Enable / Not now, hidden while the cookie banner or the install banner owns the bottom edge and never in Safari on iPhone.",
   "confidence": "verified",
-  "reviewed_hash": "8703b2b7a22b",
+  "reviewed_hash": "3ce1200aa86f",
   "symbols": {
     "NotificationPrompt": {
-      "purpose": "Bottom card with Enable / Not now; waits only while the install banner is actually on screen (install-banner-state store).",
+      "purpose": "Bottom card with Enable / Not now; waits while the cookie banner or the install banner is actually on screen (install-banner-state store).",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/NotificationPrompt.tsx" language="tsx" blast_radius="medium" current_hash="8703b2b7a22b" review_status="verified">
+<file_context path="src/components/public/notifications/NotificationPrompt.tsx" language="tsx" blast_radius="medium" current_hash="3ce1200aa86f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,7 +29,7 @@ First-visit 'Stay updated!' bottom card of the Notifications plugin: Enable / No
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] NotificationPrompt (exported) — Bottom card with Enable / Not now; waits only while the install banner is actually on screen (install-banner-state store). [verified]
+- [fn] NotificationPrompt (exported) — Bottom card with Enable / Not now; waits while the cookie banner or the install banner is actually on screen (install-banner-state store). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -38,6 +38,7 @@ First-visit 'Stay updated!' bottom card of the Notifications plugin: Enable / No
 - -> src/components/public/app-footer-offset.ts::appFooterOffsetPadding (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/hooks/public/use-push-notifications.ts (calls, medium)
+- -> src/lib/public/install-banner-state.ts::useCookieBannerShowing (calls, medium)
 - -> src/lib/public/install-banner-state.ts::useInstallBannerShowing (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/components/public/app-footer-offset.ts (imports, medium)

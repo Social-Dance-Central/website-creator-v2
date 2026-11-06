@@ -84,6 +84,7 @@ Do not make this validate differently from the server export (@shared/app-backen
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/__tests__/AppDialog.test.tsx
+- src/components/public/notifications/__tests__/NotificationPopup.replace.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

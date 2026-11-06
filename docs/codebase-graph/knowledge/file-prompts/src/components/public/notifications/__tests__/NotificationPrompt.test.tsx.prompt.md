@@ -17,7 +17,9 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- src/components/public/app-footer-offset.ts
 - src/components/public/AppInstallBanner.tsx
+- src/components/public/CookieBanner.tsx
 - src/components/public/notifications/NotificationPrompt.tsx
 - src/components/public/PublicLanguageContext.tsx
 - src/hooks/public/use-push-notifications.ts

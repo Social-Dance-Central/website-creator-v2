@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroSection.tsx",
   "purpose": "Orchestrates the full hero section by resolving colors, CTAs, and visibility flags, then dispatching to the correct layout component based on page.hero_layout.",
   "confidence": "verified",
-  "reviewed_hash": "48554b32d4d9",
+  "reviewed_hash": "0ecc8241784a",
   "symbols": {
     "getHeightClass": {
       "purpose": "Maps hero_height string to a Tailwind min-h class; falls back to min-h-screen.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" blast_radius="medium" current_hash="48554b32d4d9" review_status="verified">
+<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" blast_radius="medium" current_hash="0ecc8241784a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -58,6 +58,7 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 - -> src/components/public/hero/layouts/RightLayout.tsx::RightLayout (calls, medium)
 - -> src/components/public/hero/layouts/SplitLayout.tsx::SplitLayout (calls, medium)
 - -> src/components/public/hero/layouts/StackedLayout.tsx::StackedLayout (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/hooks/public/use-public-styles.ts::usePublicStyles (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/public/cta-link.ts::ctaResolutionSections (calls, medium)
@@ -67,6 +68,7 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 - -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
 - -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
 - -> src/lib/public/image-cdn.ts::imgVariantRecoveryRef (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/components/public/hero/hero-scroll-icons.ts (imports, medium)
 - -> src/components/public/hero/HeroBackground.tsx (imports, medium)
 - -> src/components/public/hero/HeroCTAButtons.tsx (imports, medium)
@@ -81,10 +83,8 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 - -> src/components/public/hero/layouts/RightLayout.tsx (imports, medium)
 - -> src/components/public/hero/layouts/SplitLayout.tsx (imports, medium)
 - -> src/components/public/hero/layouts/StackedLayout.tsx (imports, medium)
-- -> src/hooks/public/use-public-styles.ts (imports, medium)
-- -> src/lib/colors.ts (imports, medium)
-- -> src/lib/public/cta-link.ts (imports, medium)
-- …and 4 more — query the graph parts for the full list
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- …and 8 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -100,7 +100,7 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -135,6 +135,7 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/__tests__/cta-hero-parity.test.tsx
+- src/components/public/__tests__/site-chrome-i18n.test.tsx
 - src/components/public/hero/__tests__/hero-cta-page-link.test.tsx
 - src/components/public/hero/__tests__/hero-logo.test.tsx
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx

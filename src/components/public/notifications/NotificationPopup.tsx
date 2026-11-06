@@ -16,7 +16,9 @@
  * untyped (info) announcement. It is an AppDialog (focus moves in and is trapped, Escape and a tap outside
  * close it, focus returns, the page behind is inert). Every announcement it shows is reported (`onShown`) so the
  * inbox reloads and never banners it again; closing it ("Got it", the X, Escape, a tap outside) reports it read
- * (`onRead`), so the bell's badge does not count an announcement the attendee just acknowledged. Export-safe; rendered inside the themed root.
+ * (`onRead`), so the bell's badge does not count an announcement the attendee just acknowledged. A new announcement
+ * arriving while one is on screen replaces it, and the replaced one is reported read too (the attendee had it on
+ * screen; it was never bannered). Export-safe; rendered inside the themed root.
  */
 import { useEffect, useId, useRef, useState } from "react";
 import { X } from "lucide-react";
@@ -75,10 +77,22 @@ export function NotificationPopup({ appName, backend, onShown, onRead }: Notific
   const navigate = useSiteNavigate();
   const navigateRef = useRef(navigate);
   const onShownRef = useRef(onShown);
+  const onReadRef = useRef(onRead);
   useEffect(() => {
     navigateRef.current = navigate;
     onShownRef.current = onShown;
-  }, [navigate, onShown]);
+    onReadRef.current = onRead;
+  }, [navigate, onShown, onRead]);
+  // The announcement on screen, read by `show` (which runs in event handlers, outside render).
+  const shownRef = useRef<Announcement | null>(null);
+  /** Shows `next`, reporting it shown; one it replaces was on screen, so it is read. */
+  const showRef = useRef((next: Announcement) => {
+    const previous = shownRef.current;
+    if (previous?.id && previous.id !== next.id) onReadRef.current?.(previous.id);
+    shownRef.current = next;
+    setAnnouncement(next);
+    onShownRef.current?.(next.id);
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -93,8 +107,7 @@ export function NotificationPopup({ appName, backend, onShown, onRead }: Notific
       if (id) {
         void fetchPublishedAnnouncement(backend, id).then((found) => {
           if (cancelled || !found) return;
-          setAnnouncement({ id: found.id, title: found.title || appName, body: found.body ?? "", kind: found.kind });
-          onShownRef.current?.(found.id);
+          showRef.current({ id: found.id, title: found.title || appName, body: found.body ?? "", kind: found.kind });
         });
       }
     } catch {
@@ -111,8 +124,7 @@ export function NotificationPopup({ appName, backend, onShown, onRead }: Notific
       if (!data) return;
       if (data.type === SW_PUSH_RECEIVED) {
         // (A worker from before schema 10 posts no id or kind: an untyped announcement then.)
-        setAnnouncement({ id: announcementId(data.id), title: data.title || appName, body: data.body ?? "", kind: announcementKind(data.kind) });
-        onShownRef.current?.(announcementId(data.id));
+        showRef.current({ id: announcementId(data.id), title: data.title || appName, body: data.body ?? "", kind: announcementKind(data.kind) });
         return;
       }
       if (data.type !== SW_NOTIFICATION_CLICK) return;
@@ -125,8 +137,7 @@ export function NotificationPopup({ appName, backend, onShown, onRead }: Notific
       // An announcement also shows as the popup; a reminder only opens its page. (A worker from
       // before the id was posted sends none: keep showing the popup then.)
       if (data.id === undefined || announcementId(data.id)) {
-        setAnnouncement({ id: announcementId(data.id), title: data.title || appName, body: data.body ?? "", kind: announcementKind(data.kind) });
-        onShownRef.current?.(announcementId(data.id));
+        showRef.current({ id: announcementId(data.id), title: data.title || appName, body: data.body ?? "", kind: announcementKind(data.kind) });
       }
     };
     navigator.serviceWorker.addEventListener("message", onMessage);
@@ -139,6 +150,7 @@ export function NotificationPopup({ appName, backend, onShown, onRead }: Notific
   if (!announcement) return null;
   const close = () => {
     if (announcement.id) onRead?.(announcement.id);
+    shownRef.current = null;
     setAnnouncement(null);
   };
   return (

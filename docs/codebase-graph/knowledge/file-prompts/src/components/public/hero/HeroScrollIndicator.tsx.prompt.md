@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroScrollIndicator.tsx",
   "purpose": "Renders an animated bounce-chevron button that scrolls the user to the first section or one viewport-height down.",
   "confidence": "verified",
-  "reviewed_hash": "de131325be48",
+  "reviewed_hash": "157db07556fe",
   "symbols": {
     "HeroScrollIndicator": {
       "purpose": "Animated chevron button that smooth-scrolls to a target section by DOM id, or one viewport height if no id supplied.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroScrollIndicator.tsx" language="tsx" blast_radius="medium" current_hash="de131325be48" review_status="verified">
+<file_context path="src/components/public/hero/HeroScrollIndicator.tsx" language="tsx" blast_radius="medium" current_hash="157db07556fe" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,8 +35,12 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/PreviewDocumentContext.tsx::usePreviewDocument (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/components/public/hero/hero-scroll-icons.ts (imports, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -51,6 +55,7 @@
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/components/public/PreviewDocumentContext.tsx (medium)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -71,7 +76,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/__tests__/site-chrome-i18n.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test coverage. To manually verify: load a published page or the editor preview, confirm the chevron appears at the bottom-center of the hero and clicking it smooth-scrolls to `#section-<id>`.
