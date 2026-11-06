@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/AnnouncementInbox.tsx",
   "purpose": "Renders the announcements inbox popover: push on/off row with outcome messages, then published announcements with type, relative time, message and link.",
   "confidence": "verified",
-  "reviewed_hash": "336f48adc997",
+  "reviewed_hash": "ff6de5fdec78",
   "symbols": {
     "AnnouncementInbox": {
       "purpose": "Controlled Base UI Popover anchored to the bell (top from the footer, bottom from the floating bell, flips with collision) or a virtual top-centre anchor without a bell; portalled into the themed root.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/AnnouncementInbox.tsx" language="tsx" blast_radius="medium" current_hash="336f48adc997" review_status="verified">
+<file_context path="src/components/public/notifications/AnnouncementInbox.tsx" language="tsx" blast_radius="medium" current_hash="ff6de5fdec78" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

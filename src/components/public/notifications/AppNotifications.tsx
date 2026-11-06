@@ -87,7 +87,7 @@ export function AppNotifications({ backend, publicKey, appName, home, reminders 
         onDismissAnnouncement={inbox.dismissBanner}
       />
       <NotificationPrompt push={push} />
-      <NotificationPopup appName={appName} backend={backend} onShown={inbox.markShown} />
+      <NotificationPopup appName={appName} backend={backend} onShown={inbox.markShown} onRead={inbox.markRead} />
     </>
   );
 }

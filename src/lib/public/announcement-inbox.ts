@@ -11,8 +11,11 @@
  * - `banner`: the publish time of the newest announcement the banner (or the popup a
  *   push opened) has already shown, so the banner shows each new announcement ONCE and
  *   never one the attendee has read.
+ * - `seen`: the ids of announcements the attendee closed in the popup ("Got it"): they
+ *   saw it whole, so it is read even while older ones stay unread. The last
+ *   {@link SEEN_IDS_MAX} are kept (the read marker soon passes older ones).
  *
- * Both markers are publish times served by the festival project, never the phone's
+ * The two markers are publish times served by the festival project, never the phone's
  * clock, so a phone set to the wrong time cannot hide or repeat announcements. A
  * marker that is not a valid ISO time reads as unset. Export-safe.
  */
@@ -29,6 +32,32 @@ export function inboxReadKey(backend: AppBackendPublic): string {
 
 export function inboxBannerKey(backend: AppBackendPublic): string {
   return projectKey("sdc-inbox-banner", backend);
+}
+
+export function inboxSeenKey(backend: AppBackendPublic): string {
+  return projectKey("sdc-inbox-seen", backend);
+}
+
+/** How many popup-read ids are kept. */
+export const SEEN_IDS_MAX = 50;
+
+/** The announcement ids read in the popup (empty when unset or unreadable). */
+export function readSeenIds(key: string): ReadonlySet<string> {
+  try {
+    const parsed: unknown = JSON.parse(readStorageString(key) ?? "[]");
+    return new Set(Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+
+/** Remember `id` as read in the popup (the newest {@link SEEN_IDS_MAX} are kept); the set after. */
+export function addSeenId(key: string, id: string): ReadonlySet<string> {
+  const ids = [...readSeenIds(key)].filter((known) => known !== id);
+  ids.push(id);
+  const kept = ids.slice(-SEEN_IDS_MAX);
+  writeStorageString(key, JSON.stringify(kept));
+  return new Set(kept);
 }
 
 /** A stored marker as epoch ms, or null when unset or unreadable. */
@@ -57,13 +86,18 @@ export function newestPublishAt(list: readonly PublishedAnnouncement[]): string 
   return newest ? newest.publishAt : null;
 }
 
-/** Whether `a` was published after the read marker (every announcement, before the inbox was first opened). */
-export function isUnread(a: PublishedAnnouncement, read: number | null): boolean {
-  return read === null || publishedAt(a) > read;
+const NONE_SEEN: ReadonlySet<string> = new Set();
+
+/**
+ * Whether `a` was published after the read marker (every announcement, before the inbox was first
+ * opened) and was not read in the popup.
+ */
+export function isUnread(a: PublishedAnnouncement, read: number | null, seen: ReadonlySet<string> = NONE_SEEN): boolean {
+  return (read === null || publishedAt(a) > read) && !seen.has(a.id);
 }
 
-export function unreadCount(list: readonly PublishedAnnouncement[], read: number | null): number {
-  return list.filter((a) => isUnread(a, read)).length;
+export function unreadCount(list: readonly PublishedAnnouncement[], read: number | null, seen: ReadonlySet<string> = NONE_SEEN): number {
+  return list.filter((a) => isUnread(a, read, seen)).length;
 }
 
 /** The badge text: the count, "9+" above {@link UNREAD_BADGE_MAX}, "" for none. */
@@ -112,10 +146,11 @@ export function bannerCandidate(
   list: readonly PublishedAnnouncement[],
   read: number | null,
   bannered: number | null,
+  seen: ReadonlySet<string> = NONE_SEEN,
 ): PublishedAnnouncement | null {
   let best: PublishedAnnouncement | null = null;
   for (const a of list) {
-    if (!isUnread(a, read) || (bannered !== null && publishedAt(a) <= bannered)) continue;
+    if (!isUnread(a, read, seen) || (bannered !== null && publishedAt(a) <= bannered)) continue;
     if (!best || publishedAt(a) > publishedAt(best)) best = a;
   }
   return best;

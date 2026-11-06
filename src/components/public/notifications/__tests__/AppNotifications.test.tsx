@@ -205,6 +205,24 @@ describe("AppNotifications", () => {
     expect(localStorage.getItem("sdc-inbox-read:abcdefghijklmnopqrst.supabase.co")).toBe(new Date(inboxRows[0]?.publish_at as string).toISOString());
   });
 
+  it("counts an announcement closed in the popup (Got it) as read: the bell's badge drops it, older unread ones stay", async () => {
+    const user = userEvent.setup();
+    const pushed = "c0000000-0000-4000-8000-000000000002";
+    inboxRows = [row(pushed, "Doors open", 1), row("a1", "Welcome", 60)];
+    localStorage.setItem("sdc-inbox-banner:abcdefghijklmnopqrst.supabase.co", minutesAgo(1));
+    renderApp(push({ shouldPrompt: false, state: "granted" }));
+    await screen.findByRole("button", { name: "Announcements, 2 new" });
+    act(() => { listeners.message?.forEach((fn) => { fn({ data: { type: "PUSH_RECEIVED", id: pushed, title: "Doors open", body: "Now" } } as MessageEvent); }); });
+    await user.click(within(screen.getByRole("dialog", { name: "Doors open" })).getByRole("button", { name: "Got it!" }));
+    expect(screen.queryByRole("dialog", { name: "Doors open" })).not.toBeInTheDocument();
+    const bell = await screen.findByRole("button", { name: "Announcements, 1 new" });
+    expect(bell.querySelector("[data-unread-badge]")).toHaveTextContent("1");
+    // In the inbox only the one not seen in the popup shows as new.
+    await user.click(bell);
+    const inbox = await screen.findByRole("dialog", { name: "Announcements" });
+    expect(within(inbox).getAllByText("New")).toHaveLength(1);
+  });
+
   it("shows the new-announcement banner once, for the newest unread one; never for what was read", async () => {
     const user = userEvent.setup();
     inboxRows = [row("a2", "Workshop moved", 3, { kind: "schedule" }), row("a1", "Doors open", 30)];

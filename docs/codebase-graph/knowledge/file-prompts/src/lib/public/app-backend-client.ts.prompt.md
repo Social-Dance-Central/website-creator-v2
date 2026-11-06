@@ -56,6 +56,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/lib/public/announcement-inbox.ts::inboxBannerKey (calls, medium)
 - <- src/lib/public/announcement-inbox.ts::inboxReadKey (calls, medium)
+- <- src/lib/public/announcement-inbox.ts::inboxSeenKey (calls, medium)
 - <- src/lib/public/attendee-account.ts::attendeeAccountKey (calls, medium)
 - <- src/lib/public/attendee-account.ts::createAccountApi (calls, medium)
 - <- src/lib/public/attendee-account.ts::errorFrom (calls, medium)
