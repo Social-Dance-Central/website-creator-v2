@@ -60,13 +60,13 @@ export function generatePackageJson(): string {
 }
 export const PACKAGE_JSON = generatePackageJson();
 export const PACKAGE_LOCK_JSON = readFileSync(join(exportPackageDir, "package-lock.json"), "utf8");
-export const EXPORT_DOCKERFILE = `FROM node:24.21.0-bookworm-slim AS build
+export const EXPORT_DOCKERFILE = `FROM node:24.22.1-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 RUN npm run build && npm prune --omit=dev
-FROM node:24.21.0-bookworm-slim
+FROM node:24.22.1-bookworm-slim
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build --chown=node:node /app/package.json ./
