@@ -470,6 +470,7 @@ export function SectionRenderer({
             shareEyebrow={app.name}
             shareImages={{ logo: page?.logo, background: page?.hero_image_mobile || page?.hero_image }}
             tutorial={!isPreview}
+            accountBackend={app.accounts ? app.backend : null}
             schedule={ownSchedule}
           />
         );
