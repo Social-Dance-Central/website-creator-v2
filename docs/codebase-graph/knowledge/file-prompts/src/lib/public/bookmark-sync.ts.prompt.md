@@ -6,7 +6,7 @@
   "path": "src/lib/public/bookmark-sync.ts",
   "purpose": "Device ↔ festival-project bookmark sync: anonymous mirror (reconcileBookmarks: remote = device) and attendee-account three-way merge against a per-account baseline (mergeBookmarks), plus device storage helpers (apply changes, clear on sign-out) and the changed/replaced window events; export-safe.",
   "confidence": "docstring",
-  "reviewed_hash": "7d6a1aeae2ed",
+  "reviewed_hash": "949aa6bcf3f8",
   "symbols": {
     "announceReplaced": {
       "purpose": "Dispatch BOOKMARKS_REPLACED_EVENT so mounted schedules re-read their bookmarks.",
@@ -23,12 +23,13 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/bookmark-sync.ts" language="ts" blast_radius="medium" current_hash="7d6a1aeae2ed" review_status="verified">
+<file_context path="src/lib/public/bookmark-sync.ts" language="ts" blast_radius="medium" current_hash="949aa6bcf3f8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Owns the `schedule-bookmarks:` storage prefix (use-schedule-bookmarks builds its key from it) and the `sdc:schedule-bookmarks-changed` window event the sync listens to.
 Also owns `sdc:schedule-bookmarks-replaced` (a sync or sign-out changed this device's bookmarks; use-schedule-bookmarks re-reads) and the `sdc-bookmarks-synced:<user id>` baseline prefix.
+mergeBookmarks re-checks `api.session?.userId === userId` before and after EVERY await (list, remove, add) and returns null before the local apply / baseline save when it changed (ARCH-SCHED-1); both syncs are meant to run on `AttendeeApi.pin()` calls, which throw instead of acting for the next identity.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -93,6 +94,7 @@ Also owns `sdc:schedule-bookmarks-replaced` (a sync or sign-out changed this dev
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/lib/public/__tests__/attendee-account.test.ts
+- src/lib/public/__tests__/bookmark-sync.identity.test.ts
 - src/lib/public/__tests__/bookmark-sync.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

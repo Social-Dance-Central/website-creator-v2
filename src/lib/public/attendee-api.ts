@@ -39,7 +39,7 @@ import {
   type BackendCallInit,
   type BackendDeps,
 } from "./app-backend-client";
-import { browserStorage, type StorageLike } from "../storage";
+import { browserStorage, readStorageString, type StorageLike } from "../storage";
 import { timeoutSignal } from "./timeout-signal";
 
 /** Rows per bookmark insert, and keys per delete (keeps the filter URL a few KB). */
@@ -89,8 +89,88 @@ export interface PushSubscriptionInput {
 /** A VAPID public key as push_subscriptions.push_public_key stores it: 65 bytes, base64url without padding. */
 const PUSH_PUBLIC_KEY_RE = /^[A-Za-z0-9_-]{87}$/;
 
+/**
+ * The longest push keys the project stores (schema 12 CHECKs): a P-256 key is 87 base64url
+ * characters and an auth secret 22, so these leave room for padding without letting one row
+ * grow a page of subscriptions past the app server's response cap.
+ */
+export const PUSH_P256DH_MAX = 100;
+export const PUSH_AUTH_MAX = 32;
+
+/** The part of the Web Locks API (`navigator.locks`) the client uses. */
+export interface SessionLocks {
+  request<T>(name: string, options: { signal?: AbortSignal }, callback: () => Promise<T>): Promise<T>;
+}
+
+/** How long a renewal waits for another tab's before it goes on without the lock (a frozen tab may hold it). */
+export const SESSION_LOCK_WAIT_MS = 20_000;
+
 interface Deps extends BackendDeps {
   storage?: StorageLike;
+  /** Cross-tab lock around sign-in and refresh (default `navigator.locks`; null = none). */
+  locks?: SessionLocks | null;
+  /** Where other tabs' `storage` events arrive (default `window`; null = none). */
+  storageEvents?: Pick<Window, "addEventListener"> | null;
+}
+
+/** A call made for a pinned identity (`pin()`) after the device moved on to another one; nothing was sent. */
+export class SessionChangedError extends AttendeeApiError {
+  constructor() {
+    super(0, "The attendee changed while this ran.");
+    this.name = "SessionChangedError";
+  }
+}
+
+type AuthedCall = (path: string, init?: BackendCallInit) => Promise<{ status: number; body: unknown; headers: Headers }>;
+
+/** The bookmark calls (schema 7), made through `request`: the current attendee, or a pinned one. */
+function bookmarkCalls(request: AuthedCall) {
+  return {
+    /** The attendee's synced bookmark keys (row-level security: their own only). */
+    async listBookmarks(): Promise<string[]> {
+      const { status, body } = await request(`/rest/v1/bookmarks?select=session_id&limit=${String(BOOKMARK_SYNC_MAX)}`);
+      if (status !== 200 || !Array.isArray(body)) throw new AttendeeApiError(status, "Could not load bookmarks.");
+      return body.flatMap((row: unknown) => {
+        const id = typeof row === "object" && row !== null ? (row as Record<string, unknown>).session_id : null;
+        return typeof id === "string" ? [id] : [];
+      });
+    },
+
+    /** Add bookmark keys (already-synced ones are ignored, so a retry is harmless). */
+    async addBookmarks(keys: readonly string[]): Promise<void> {
+      const valid = keys.filter((k) => BOOKMARK_KEY_RE.test(k));
+      for (let i = 0; i < valid.length; i += BOOKMARK_WRITE_CHUNK) {
+        const { status } = await request("/rest/v1/bookmarks", {
+          method: "POST",
+          body: JSON.stringify(valid.slice(i, i + BOOKMARK_WRITE_CHUNK).map((key) => ({ session_id: key }))),
+          headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+        });
+        if (status < 200 || status >= 300) throw new AttendeeApiError(status, "Could not save bookmarks.");
+      }
+    },
+
+    /** Remove bookmark keys. */
+    async removeBookmarks(keys: readonly string[]): Promise<void> {
+      const valid = keys.filter((k) => BOOKMARK_KEY_RE.test(k));
+      for (let i = 0; i < valid.length; i += BOOKMARK_DELETE_CHUNK) {
+        const list = valid.slice(i, i + BOOKMARK_DELETE_CHUNK).map((k) => `"${k}"`).join(",");
+        const { status } = await request(`/rest/v1/bookmarks?session_id=in.${encodeURIComponent(`(${list})`)}`, {
+          method: "DELETE",
+          headers: { Prefer: "return=minimal" },
+        });
+        if (status < 200 || status >= 300) throw new AttendeeApiError(status, "Could not remove bookmarks.");
+      }
+    },
+
+    /** Remove every synced bookmark (notifications switched off: reminders no longer need them). */
+    async clearBookmarks(): Promise<void> {
+      const { status } = await request("/rest/v1/bookmarks?session_id=not.is.null", {
+        method: "DELETE",
+        headers: { Prefer: "return=minimal" },
+      });
+      if (status < 200 || status >= 300) throw new AttendeeApiError(status, "Could not remove bookmarks.");
+    },
+  };
 }
 
 /**
@@ -231,13 +311,18 @@ export async function fetchPublishedAnnouncement(
  * token); false for an attendee account, and for a token that cannot be read.
  */
 export function isAnonymousSession(session: Pick<AttendeeSession, "accessToken"> | null | undefined): boolean {
-  if (!session) return false;
+  return anonymousClaim(session) === true;
+}
+
+/** The access token's `is_anonymous` claim; undefined when there is no session or the token cannot be read. */
+function anonymousClaim(session: Pick<AttendeeSession, "accessToken"> | null | undefined): unknown {
+  if (!session) return undefined;
   try {
     const part = session.accessToken.split(".")[1] ?? "";
     const json = atob(part.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (part.length % 4)) % 4));
-    return (JSON.parse(json) as { is_anonymous?: unknown }).is_anonymous === true;
+    return (JSON.parse(json) as { is_anonymous?: unknown }).is_anonymous;
   } catch {
-    return false;
+    return undefined;
   }
 }
 
@@ -251,31 +336,100 @@ function sessionFrom(body: unknown, now: () => number): AttendeeSession | null {
  * Attendee client for one app backend. `ensureSession` signs the browser in
  * anonymously the first time (Authentication → "Allow anonymous sign-ins" in the
  * festival project) and refreshes the token when it is about to expire.
+ *
+ * Every tab of the app (and the installed app beside a browser tab) shares ONE stored
+ * session, and a refresh token is single-use, so the tabs must agree on it (SEC-APP-4):
+ *  - before every use and inside every renewal the stored session is read again, and a
+ *    session another tab stored (a sign-in, a sign-out, a renewal) is adopted instead of
+ *    being overwritten;
+ *  - `storage` events for the session key adopt another tab's change at once (identity
+ *    listeners fire as for a local change);
+ *  - sign-in and refresh run under a cross-tab Web Lock where the browser has one, so two
+ *    tabs never spend the same refresh token (GoTrue's reuse detection would revoke it).
+ * `pin()` hands out calls bound to the CURRENT identity: they throw `SessionChangedError`
+ * instead of signing in anonymously once the device moved on to another identity (sync code).
  */
 export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
   const now = deps.now ?? (() => Date.now());
   const storage = deps.storage ?? browserStorage();
   const key = attendeeSessionKey(backend);
+  const locks = deps.locks !== undefined ? deps.locks : defaultLocks();
 
   const load = (): AttendeeSession | null => loadStoredSession(key, "userId", storage);
+  // The stored value as this client last wrote or read it: a different value now was written by another tab.
+  let lastRaw = readStorageString(key, storage);
   let session: AttendeeSession | null = load();
+  // Bumped on every change of identity: a pinned call made for an older one throws.
+  let epoch = 0;
   const listeners = new Set<(next: AttendeeSession | null, previous: AttendeeSession | null) => void>();
   // Read through a function: TypeScript narrows `session` across an await, but replaceSession may change it.
   const currentSession = (): AttendeeSession | null => session;
-  /** Store the session; listeners hear about a change of identity (another user id, or none). */
-  const setSession = (next: AttendeeSession | null) => {
+  const apply = (next: AttendeeSession | null, persist: boolean) => {
     const previous = session;
     session = next;
-    saveStoredSession(key, next, storage);
-    if (previous?.userId !== next?.userId) for (const listener of listeners) listener(next, previous);
+    if (persist) saveStoredSession(key, next, storage);
+    // What is really stored now (a failed write leaves the old value, which must not read as "another tab").
+    lastRaw = readStorageString(key, storage);
+    if (previous?.userId !== next?.userId) {
+      epoch += 1;
+      for (const listener of listeners) listener(next, previous);
+    }
   };
+  /** Store the session; listeners hear about a change of identity (another user id, or none). */
+  const setSession = (next: AttendeeSession | null) => {
+    apply(next, true);
+  };
+  /** Adopt the session another tab stored since this client last looked; true when it did. */
+  const adoptStored = (): boolean => {
+    const raw = readStorageString(key, storage);
+    if (raw === lastRaw) return false;
+    const stored = load();
+    if (raw !== null && !stored) {
+      // An unreadable (corrupt) value: keep this tab's session rather than dropping it.
+      lastRaw = raw;
+      return false;
+    }
+    if (stored && session && stored.refreshToken === session.refreshToken && stored.userId === session.userId) {
+      lastRaw = raw;
+      return false;
+    }
+    apply(stored, false);
+    return true;
+  };
+  const events = deps.storageEvents !== undefined ? deps.storageEvents : typeof window === "undefined" ? null : window;
+  events?.addEventListener("storage", (event: StorageEvent) => {
+    if (event.key === null || event.key === key) adoptStored();
+  });
 
   const call = createBackendCall(backend, deps, () => new AttendeeApiError(0, "No connection."));
+  const lockName = key.replace("sdc-attendee-session:", "sdc-attendee-auth:");
+
+  /** `task` under the cross-tab lock; without one (or after waiting too long for it) it simply runs. */
+  const underLock = async <T>(task: () => Promise<T>): Promise<T> => {
+    if (!locks) return task();
+    const wait = timeoutSignal(SESSION_LOCK_WAIT_MS);
+    // An object: TypeScript does not see the callback's write to a plain `let`.
+    const lock = { held: false };
+    try {
+      return await locks.request(lockName, { signal: wait.signal }, () => {
+        lock.held = true;
+        wait.clear();
+        return task();
+      });
+    } catch (error) {
+      // The task itself failed: that error stands. Waiting failed (aborted, no lock API): run without it.
+      if (lock.held) throw error;
+      return await task();
+    } finally {
+      wait.clear();
+    }
+  };
 
   const signInAnonymously = async (): Promise<AttendeeSession> => {
     const before = session;
     const { status, body } = await call("/auth/v1/signup", { method: "POST", body: JSON.stringify({ data: {} }) });
-    // An account signed in while this ran (replaceSession): keep it, never overwrite it.
+    // An account signed in while this ran (replaceSession, or another tab): keep it, never overwrite it.
+    adoptStored();
     const latest = currentSession();
     if (latest && latest !== before) return latest;
     const next = status >= 200 && status < 300 ? sessionFrom(body, now) : null;
@@ -285,13 +439,16 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
   };
 
   /**
-   * Sign in, or renew the stored session, once for every concurrent caller (singleFlight): parallel
-   * calls must neither create two anonymous users nor spend one refresh token twice. Only a refresh
-   * GoTrue refuses as revoked (classifyRefreshAnswer), or a 200 without a usable session, starts over
-   * with a new anonymous user; 429, 5xx and network errors keep the session (and the bookmarks and
+   * Sign in, or renew the stored session, once for every concurrent caller (singleFlight) and once
+   * across tabs (the lock): parallel calls must neither create two anonymous users nor spend one
+   * refresh token twice. Inside the lock the stored session is read again first: when another tab
+   * has just signed in or renewed, its fresh session is used as it is. Only a refresh GoTrue
+   * refuses as revoked (classifyRefreshAnswer), or a 200 without a usable session, starts over with
+   * a new anonymous user; 429, 5xx and network errors keep the session (and the bookmarks and
    * subscription under its user id) and throw a retryable error.
    */
-  const obtainSession = singleFlight(async (): Promise<AttendeeSession> => {
+  const obtainSession = singleFlight(() => underLock(async (): Promise<AttendeeSession> => {
+    if (adoptStored() && session && isTokenFresh(session.expiresAt, now)) return session;
     if (!session) return signInAnonymously();
     const startedWith = session.refreshToken;
     const refresh = refreshTokenRequest(startedWith);
@@ -299,7 +456,8 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
     const verdict = classifyRefreshAnswer(status, body);
     if (verdict === "unavailable") throw new AttendeeApiError(status, "The session could not be renewed. Try again.");
     const next = verdict === "ok" ? sessionFrom(body, now) : null;
-    // A sign-in or sign-out while the refresh ran (replaceSession) wins over its answer.
+    // A sign-in or sign-out while the refresh ran (replaceSession, another tab) wins over its answer.
+    adoptStored();
     const latest = currentSession();
     if (latest?.refreshToken !== startedWith) return latest ?? signInAnonymously();
     if (next) {
@@ -310,24 +468,31 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
     // out everywhere): start over as a new anonymous attendee.
     setSession(null);
     return signInAnonymously();
-  });
+  }));
 
   const ensureSession = async (): Promise<AttendeeSession> => {
+    adoptStored();
     if (session && isTokenFresh(session.expiresAt, now)) return session;
     return obtainSession();
   };
 
+  const bearer = (init: BackendCallInit, current: AttendeeSession): BackendCallInit => ({
+    ...init,
+    headers: { Authorization: "Bearer " + current.accessToken, ...init.headers },
+  });
+
+  /** An authenticated call as the current attendee; `as` is the user id it was made as. */
   const authed = async (path: string, init: BackendCallInit = {}) => {
     const current = await ensureSession();
-    const first = await call(path, { ...init, headers: { Authorization: "Bearer " + current.accessToken, ...init.headers } });
-    if (first.status !== 401) return first;
+    const first = await call(path, bearer(init, current));
+    if (first.status !== 401) return { ...first, as: current.userId };
     // The access token was rejected (typically "JWT expired" from a stale clock or a long-idle tab).
     // The refresh token usually still works, so renew once (single-flight) and retry. Only a
     // definite revocation answer from GoTrue (obtainSession) starts over as a new anonymous user;
     // a refresh hiccup throws a retryable error and keeps the session and its bookmarks.
     // (If a concurrent call already renewed the session, just retry with its token.)
     const fresh = session && session.accessToken !== current.accessToken ? session : await obtainSession();
-    return call(path, { ...init, headers: { Authorization: "Bearer " + fresh.accessToken, ...init.headers } });
+    return { ...(await call(path, bearer(init, fresh))), as: fresh.userId };
   };
 
   return {
@@ -344,7 +509,7 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
       setSession(next);
     },
 
-    /** Hear about every change of identity (sign-in, sign-out, a new anonymous attendee). */
+    /** Hear about every change of identity (sign-in, sign-out, a new anonymous attendee, another tab's). */
     onSessionChange(listener: (next: AttendeeSession | null, previous: AttendeeSession | null) => void): () => void {
       listeners.add(listener);
       return () => {
@@ -352,15 +517,59 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
       };
     },
 
-    /** An authenticated call as the current attendee (renewed once on a 401). */
+    /** An authenticated call as the current attendee (renewed once on a 401); `as` = the user id used. */
     request(path: string, init: BackendCallInit = {}) {
       return authed(path, init);
     },
 
-    /** Store (or re-claim) this browser's push subscription for the signed-in attendee. */
-    async registerPushSubscription(subscription: PushSubscriptionInput, userAgent?: string): Promise<void> {
+    /**
+     * Calls bound to the identity signed in NOW (null when there is none yet). They renew its token
+     * when needed, but throw `SessionChangedError` — never sign in anonymously, never act for the
+     * next identity — once this device moved on (sign-out, sign-in, a refused refresh, another tab);
+     * `session` reads null from then on. The bookmark sync runs on these (ARCH-SCHED-1/-3).
+     */
+    pin() {
+      adoptStored();
+      const start = session;
+      if (!start) return null;
+      const pinnedEpoch = epoch;
+      const userId = start.userId;
+      const alive = () => epoch === pinnedEpoch && session?.userId === userId;
+      const request: AuthedCall = async (path, init = {}) => {
+        adoptStored();
+        if (!alive() || !session) throw new SessionChangedError();
+        let current: AttendeeSession = session;
+        if (!isTokenFresh(current.expiresAt, now)) current = await obtainSession();
+        if (!alive()) throw new SessionChangedError();
+        const first = await call(path, bearer(init, current));
+        if (first.status !== 401) return first;
+        const latest = currentSession();
+        const fresh = latest && latest.accessToken !== current.accessToken ? latest : await obtainSession();
+        if (!alive()) throw new SessionChangedError();
+        return call(path, bearer(init, fresh));
+      };
+      return {
+        userId,
+        // Not an account: only a token that says `is_anonymous: false` is one (an unreadable token mirrors as before).
+        anonymous: anonymousClaim(start) !== false,
+        /** The pinned session while it is still this device's; null once it moved on. */
+        get session(): AttendeeSession | null {
+          return alive() ? session : null;
+        },
+        ...bookmarkCalls(request),
+      };
+    },
+
+    /**
+     * Store (or re-claim) this browser's push subscription for the signed-in attendee. Resolves with
+     * the user id it was registered AS (an account may sign in while it runs: the caller compares).
+     */
+    async registerPushSubscription(subscription: PushSubscriptionInput, userAgent?: string): Promise<string> {
       if (!isAllowedPushEndpoint(subscription.endpoint)) throw new AttendeeApiError(400, "This browser's push service is not supported.");
-      const { status, body } = await authed("/rest/v1/rpc/register_push_subscription", {
+      if (subscription.keys.p256dh.length > PUSH_P256DH_MAX || subscription.keys.auth.length > PUSH_AUTH_MAX) {
+        throw new AttendeeApiError(400, "This browser's push keys are not supported.");
+      }
+      const { status, body, as } = await authed("/rest/v1/rpc/register_push_subscription", {
         method: "POST",
         body: JSON.stringify({
           p_endpoint: subscription.endpoint,
@@ -376,6 +585,7 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
         const b = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
         throw new AttendeeApiError(status, typeof b.message === "string" ? b.message : "Could not save the subscription.");
       }
+      return as;
     },
 
     /** Forget this browser's subscription (the attendee switched notifications off). */
@@ -387,51 +597,15 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
       if (status < 200 || status >= 300) throw new AttendeeApiError(status, "Could not remove the subscription.");
     },
 
-    /** The attendee's synced bookmark keys (row-level security: their own only). */
-    async listBookmarks(): Promise<string[]> {
-      const { status, body } = await authed(`/rest/v1/bookmarks?select=session_id&limit=${String(BOOKMARK_SYNC_MAX)}`);
-      if (status !== 200 || !Array.isArray(body)) throw new AttendeeApiError(status, "Could not load bookmarks.");
-      return body.flatMap((row: unknown) => {
-        const id = typeof row === "object" && row !== null ? (row as Record<string, unknown>).session_id : null;
-        return typeof id === "string" ? [id] : [];
-      });
-    },
-
-    /** Add bookmark keys (already-synced ones are ignored, so a retry is harmless). */
-    async addBookmarks(keys: readonly string[]): Promise<void> {
-      const valid = keys.filter((k) => BOOKMARK_KEY_RE.test(k));
-      for (let i = 0; i < valid.length; i += BOOKMARK_WRITE_CHUNK) {
-        const { status } = await authed("/rest/v1/bookmarks", {
-          method: "POST",
-          body: JSON.stringify(valid.slice(i, i + BOOKMARK_WRITE_CHUNK).map((key) => ({ session_id: key }))),
-          headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
-        });
-        if (status < 200 || status >= 300) throw new AttendeeApiError(status, "Could not save bookmarks.");
-      }
-    },
-
-    /** Remove bookmark keys. */
-    async removeBookmarks(keys: readonly string[]): Promise<void> {
-      const valid = keys.filter((k) => BOOKMARK_KEY_RE.test(k));
-      for (let i = 0; i < valid.length; i += BOOKMARK_DELETE_CHUNK) {
-        const list = valid.slice(i, i + BOOKMARK_DELETE_CHUNK).map((k) => `"${k}"`).join(",");
-        const { status } = await authed(`/rest/v1/bookmarks?session_id=in.${encodeURIComponent(`(${list})`)}`, {
-          method: "DELETE",
-          headers: { Prefer: "return=minimal" },
-        });
-        if (status < 200 || status >= 300) throw new AttendeeApiError(status, "Could not remove bookmarks.");
-      }
-    },
-
-    /** Remove every synced bookmark (notifications switched off: reminders no longer need them). */
-    async clearBookmarks(): Promise<void> {
-      const { status } = await authed("/rest/v1/bookmarks?session_id=not.is.null", {
-        method: "DELETE",
-        headers: { Prefer: "return=minimal" },
-      });
-      if (status < 200 || status >= 300) throw new AttendeeApiError(status, "Could not remove bookmarks.");
-    },
+    ...bookmarkCalls(authed),
   };
+}
+
+/** `navigator.locks` where the browser has it (Safari ≥ 15.4, every current Chromium and Firefox). */
+function defaultLocks(): SessionLocks | null {
+  if (typeof navigator === "undefined") return null;
+  const locks = (navigator as { locks?: SessionLocks }).locks;
+  return locks && typeof locks.request === "function" ? locks : null;
 }
 
 export type AttendeeApi = ReturnType<typeof createAttendeeApi>;

@@ -76,7 +76,7 @@
 - <- src/hooks/public/use-public-language.ts::storeLanguage (calls, medium)
 - <- src/hooks/public/use-push-notifications.ts::readFlag (calls, medium)
 - <- src/hooks/public/use-push-notifications.ts::writeFlag (calls, medium)
-- <- src/hooks/public/use-schedule-bookmarks.ts::readBookmarks (calls, medium)
+- <- src/hooks/public/use-schedule-bookmarks.ts::readStoredBookmarks (calls, medium)
 - <- src/hooks/public/use-schedule-bookmarks.ts::useScheduleBookmarks (calls, medium)
 - <- src/lib/backup.ts::clearBackups (calls, medium)
 - <- src/lib/backup.ts::getAllBackups (calls, medium)

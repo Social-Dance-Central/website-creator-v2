@@ -3,8 +3,8 @@
  * @description The attendee-facing Accounts plugin, mounted by PageChrome on every
  * app screen (never in the editor preview): the account button on the app home
  * and the account sheet. A page opened by a sign-in link (`#sdc-login=<token>`,
- * see attendee-account.ts) opens the sheet at once to verify it, and the token is
- * removed from the address bar first. It shares the page's ONE attendee client
+ * see attendee-account.ts) opens the sheet at once, which asks before it verifies
+ * anything (SEC-APP-1), and the token is removed from the address bar first. It shares the page's ONE attendee client
  * with the Notifications plugin (sharedAttendeeApi / sharedAccountApi), so a
  * sign-in reaches the push registration at once. When the Notifications plugin is
  * not on (`syncBookmarks`), it runs the account's bookmark sync itself (otherwise

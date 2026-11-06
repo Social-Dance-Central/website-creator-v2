@@ -30,6 +30,7 @@ function fakeApi(start: AttendeeAccount | null = null) {
     setDisplayName: vi.fn(async (name: string) => { const next = { ...DANCER, displayName: name }; set(next); return next; }),
     countDevices: vi.fn(async () => 2),
     signOut: vi.fn(async () => { set(null); }),
+    pendingSignIn: vi.fn((): { email: string; at: number } | null => null),
   };
   return api as unknown as AccountApi & typeof api;
 }
@@ -93,17 +94,74 @@ describe("AccountSheet", () => {
     expect(await screen.findByRole("dialog", { name: "Sign in" })).toBeInTheDocument();
   });
 
-  it("verifies a sign-in link once, and an expired link asks for a code", async () => {
-    const api = fakeApi();
-    render(<Harness api={api} linkToken="a1b2c3d4e5f6a7b8c9d0" />);
-    expect(screen.getByText("Signing in…")).toBeInTheDocument();
-    expect(await screen.findByRole("dialog", { name: "Your account" })).toBeInTheDocument();
-    expect(api.verifyLink).toHaveBeenCalledTimes(1);
+  describe("a sign-in link (SEC-APP-1)", () => {
+    const TOKEN = "a1b2c3d4e5f6a7b8c9d0";
 
-    const expired = fakeApi();
-    expired.verifyLink.mockRejectedValueOnce(new AccountApiError("link_expired", 403, "x"));
-    render(<Harness api={expired} linkToken="a1b2c3d4e5f6a7b8c9d0" />);
-    expect(await screen.findByText(/This sign-in link has expired/)).toBeInTheDocument();
+    it("never verifies on open: it asks, and verifies once on the tap", async () => {
+      const user = userEvent.setup();
+      const api = fakeApi();
+      api.pendingSignIn.mockReturnValue({ email: "dancer@fest.test", at: Date.now() });
+      render(<Harness api={api} linkToken={TOKEN} />);
+      expect(screen.getByText("Sign in to this app as dancer@fest.test?")).toBeInTheDocument();
+      expect(screen.queryByText(/was not requested in this app/)).not.toBeInTheDocument();
+      await new Promise((r) => setTimeout(r, 20));
+      expect(api.verifyLink).not.toHaveBeenCalled();
+      await user.click(screen.getByRole("button", { name: "Sign in" }));
+      expect(await screen.findByRole("dialog", { name: "Your account" })).toBeInTheDocument();
+      expect(api.verifyLink).toHaveBeenCalledTimes(1);
+      // The link must sign in the address this app asked for.
+      expect(api.verifyLink).toHaveBeenCalledWith(TOKEN, { expectedEmail: "dancer@fest.test" });
+    });
+
+    it("warns about a link this app did not ask for (someone else's, another phone, an organizer screen)", async () => {
+      const user = userEvent.setup();
+      const api = fakeApi();
+      render(<Harness api={api} linkToken={TOKEN} />);
+      expect(screen.getByText(/This sign-in link was not requested in this app on this phone/)).toBeInTheDocument();
+      expect(api.verifyLink).not.toHaveBeenCalled();
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+      expect(screen.getByText("closed")).toBeInTheDocument();
+      expect(api.verifyLink).not.toHaveBeenCalled();
+    });
+
+    it("never switches accounts silently: signs the current one out first, on the tap", async () => {
+      const user = userEvent.setup();
+      const api = fakeApi({ ...DANCER, email: "other@fest.test", userId: "acc-0", displayName: "Bo" });
+      api.pendingSignIn.mockReturnValue({ email: "dancer@fest.test", at: Date.now() });
+      const order: string[] = [];
+      api.signOut.mockImplementation(async () => { order.push("signOut"); });
+      api.verifyLink.mockImplementation(async () => { order.push("verifyLink"); return { ...DANCER, displayName: "Ana" }; });
+      render(<Harness api={api} linkToken={TOKEN} />);
+      expect(screen.getByText(/You are signed in as other@fest.test/)).toBeInTheDocument();
+      expect(api.signOut).not.toHaveBeenCalled();
+      await user.click(screen.getByRole("button", { name: "Sign out and continue" }));
+      await waitFor(() => { expect(order).toEqual(["signOut", "verifyLink"]); });
+    });
+
+    it("just shows the account when the link is for the account already signed in", () => {
+      const api = fakeApi({ ...DANCER, displayName: "Ana" });
+      api.pendingSignIn.mockReturnValue({ email: "dancer@fest.test", at: Date.now() });
+      render(<Harness api={api} linkToken={TOKEN} />);
+      expect(screen.getByRole("dialog", { name: "Your account" })).toBeInTheDocument();
+      expect(api.verifyLink).not.toHaveBeenCalled();
+    });
+
+    it("an expired link, or one for another address, asks for a code", async () => {
+      const user = userEvent.setup();
+      const expired = fakeApi();
+      expired.verifyLink.mockRejectedValueOnce(new AccountApiError("link_expired", 403, "x"));
+      const { unmount } = render(<Harness api={expired} linkToken={TOKEN} />);
+      await user.click(screen.getByRole("button", { name: "Sign in" }));
+      expect(await screen.findByText(/This sign-in link has expired/)).toBeInTheDocument();
+      expect(screen.getByLabelText("Email")).toBeInTheDocument();
+      unmount();
+
+      const other = fakeApi();
+      other.verifyLink.mockRejectedValueOnce(new AccountApiError("link_other_account", 200, "x"));
+      render(<Harness api={other} linkToken={TOKEN} />);
+      await user.click(screen.getByRole("button", { name: "Sign in" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent("This link is for another email address");
+    });
   });
 
   it("closes with Escape and is accessible", async () => {
@@ -130,13 +188,18 @@ describe("AccountButton", () => {
 describe("AppAccount", () => {
   const backend = { url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "k" };
 
-  it("opens on a sign-in link and removes its token from the address bar first", async () => {
+  it("opens on a sign-in link, removes its token from the address bar first, and spends it only on a tap", async () => {
+    const user = userEvent.setup();
     const fetchFn = vi.fn<(input: string, init?: RequestInit) => Promise<Response>>(async () => new Response(JSON.stringify({ error_code: "otp_expired" }), { status: 403 }));
     vi.stubGlobal("fetch", fetchFn);
     window.history.replaceState(null, "", "/#sdc-login=a1b2c3d4e5f6a7b8c9d0e1f2");
     render(<AppAccount backend={backend} home={false} syncBookmarks={false} />);
     await waitFor(() => { expect(screen.getByRole("dialog")).toBeInTheDocument(); });
     expect(window.location.hash).toBe("");
+    // A mail scanner that runs the page spends nothing.
+    await new Promise((r) => setTimeout(r, 20));
+    expect(fetchFn).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByText(/This sign-in link has expired/)).toBeInTheDocument();
     expect(JSON.parse(fetchFn.mock.calls[0]?.[1]?.body as string)).toEqual({ type: "email", token_hash: "a1b2c3d4e5f6a7b8c9d0e1f2" });
     vi.unstubAllGlobals();

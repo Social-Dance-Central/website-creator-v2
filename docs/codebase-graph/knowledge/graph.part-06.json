@@ -1224,6 +1224,7 @@
   {"source": "server/worker/jobs/transcode-video.ts::handleTranscodeVideo", "target": "server/shared/r2-media.ts::mediaPublicUrlForKey", "relationship": "calls", "criticality": "medium"},
   {"source": "server/worker/jobs/transcode-video.ts::handleTranscodeVideo", "target": "server/shared/r2-media.ts::purgeMediaCdnCache", "relationship": "calls", "criticality": "medium"},
   {"source": "server/worker/jobs/transcode-video.ts::handleTranscodeVideo", "target": "server/shared/r2-media.ts::putMediaObjectStream", "relationship": "calls", "criticality": "medium"},
+  {"source": "server/worker/services/__tests__/app-plugins-export.characterization.test.ts", "target": "server/shared/app-backend.ts", "relationship": "imports", "criticality": "low"},
   {"source": "server/worker/services/__tests__/app-plugins-export.characterization.test.ts", "target": "server/worker/services/webapp-generator.ts", "relationship": "imports", "criticality": "low"},
   {"source": "server/worker/services/__tests__/app-plugins-export.characterization.test.ts", "target": "server/worker/templates/scaffold.ts", "relationship": "imports", "criticality": "low"},
   {"source": "server/worker/services/__tests__/export-artifact.test.ts", "target": "server/worker/services/export-artifact.ts", "relationship": "imports", "criticality": "low"},

@@ -46,7 +46,7 @@ function fakeApi(): AttendeeApi & { registerPushSubscription: ReturnType<typeof 
     session: null,
     ensureSession: vi.fn(),
     onSessionChange: vi.fn(() => () => undefined),
-    registerPushSubscription: vi.fn(async () => undefined),
+    registerPushSubscription: vi.fn(async () => "anon-1"),
     removePushSubscription: vi.fn(async () => undefined),
   } as unknown as AttendeeApi & { registerPushSubscription: ReturnType<typeof vi.fn>; removePushSubscription: ReturnType<typeof vi.fn> };
 }
@@ -207,12 +207,21 @@ describe("usePushNotifications", () => {
     type Listener = (next: { userId: string; accessToken: string } | null, previous: unknown) => void;
     function switchingApi() {
       const listeners: Listener[] = [];
-      const state = { session: { userId: "anon-1", accessToken: ANON_TOKEN } as { userId: string; accessToken: string } | null };
+      const state = {
+        session: { userId: "anon-1", accessToken: ANON_TOKEN } as { userId: string; accessToken: string } | null,
+        // A registration's request can be held open to sign in while it runs.
+        hold: null as Promise<void> | null,
+      };
       const api = {
         get session() { return state.session; },
         ensureSession: vi.fn(),
         onSessionChange: vi.fn((listener: Listener) => { listeners.push(listener); return () => undefined; }),
-        registerPushSubscription: vi.fn(async () => undefined),
+        // Like the real client: resolves with the user it registered AS (the session when the request went out).
+        registerPushSubscription: vi.fn(async () => {
+          const as = state.session?.userId ?? "anon-new";
+          if (state.hold) await state.hold;
+          return as;
+        }),
         removePushSubscription: vi.fn(async () => undefined),
       };
       const signIn = (next: { userId: string; accessToken: string } | null) => {
@@ -220,8 +229,29 @@ describe("usePushNotifications", () => {
         state.session = next;
         for (const listener of listeners) listener(next, previous);
       };
-      return { api: api as unknown as AttendeeApi & typeof api, signIn };
+      return { api: api as unknown as AttendeeApi & typeof api, signIn, state };
     }
+
+    it("registers again when an account signs in WHILE a registration runs (it went out as the anonymous attendee) (SEC-APP-3)", async () => {
+      const existing: FakeSubscription = { endpoint: "https://push.example/old", toJSON: () => ({ endpoint: "https://push.example/old", keys: { p256dh: "p", auth: "a" } }), unsubscribe: vi.fn(async () => true) };
+      installBrowser("granted", existing);
+      const { api, signIn, state } = switchingApi();
+      let release: () => void = () => undefined;
+      state.hold = new Promise<void>((resolve) => { release = resolve; });
+      const { result } = renderHook(() => usePushNotifications({ backend, publicKey, api }));
+      await waitFor(() => { expect(api.registerPushSubscription).toHaveBeenCalledTimes(1); });
+      // The sign-in link verifies while the app-start registration is still in flight.
+      act(() => { signIn({ userId: "acc-1", accessToken: ACCOUNT_TOKEN }); });
+      state.hold = null;
+      await act(async () => { release(); await Promise.resolve(); });
+      await waitFor(() => { expect(api.registerPushSubscription).toHaveBeenCalledTimes(2); });
+      await expect(api.registerPushSubscription.mock.results[1]?.value).resolves.toBe("acc-1");
+      expect(result.current.registered).toBe(true);
+      // Registered as the account now: a token refresh of the same account registers nothing more.
+      act(() => { signIn({ userId: "acc-1", accessToken: ACCOUNT_TOKEN + "x" }); });
+      await new Promise((r) => setTimeout(r, 20));
+      expect(api.registerPushSubscription).toHaveBeenCalledTimes(2);
+    });
 
     it("registers the subscription again under the account that signed in", async () => {
       const existing: FakeSubscription = { endpoint: "https://push.example/old", toJSON: () => ({ endpoint: "https://push.example/old", keys: { p256dh: "p", auth: "a" } }), unsubscribe: vi.fn(async () => true) };

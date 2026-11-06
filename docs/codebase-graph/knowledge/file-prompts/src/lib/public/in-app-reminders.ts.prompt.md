@@ -68,8 +68,10 @@ Pure; used by use-in-app-reminders.ts. Due = `at > now && at - now <= lead` exac
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/notifications/AppNotifications.tsx::AppNotifications (calls, medium)
 - <- src/hooks/public/use-in-app-reminders.ts::useInAppReminders (calls, medium)
+- <- src/lib/public/attendee-account.ts::createAccountApi (calls, medium)
 - <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
 - <- src/hooks/public/use-in-app-reminders.ts (imports, medium)
+- <- src/lib/public/attendee-account.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -93,6 +95,7 @@ Pure; used by use-in-app-reminders.ts. Due = `at > now && at - now <= lead` exac
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/lib/public/__tests__/attendee-account.test.ts
 - src/lib/public/__tests__/in-app-reminders.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

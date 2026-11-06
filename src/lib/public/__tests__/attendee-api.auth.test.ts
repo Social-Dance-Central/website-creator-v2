@@ -68,7 +68,7 @@ describe("attendee api: rejected access token (401) (SEC-APP-5)", () => {
     });
     const api = createAttendeeApi(backend, { fetch: fn, storage, now });
 
-    await expect(api.registerPushSubscription(sub)).resolves.toBeUndefined();
+    await expect(api.registerPushSubscription(sub)).resolves.toBe("old-user");
 
     expect(calls.map((c) => `${c.method ?? "GET"} ${c.path.split("?")[0] ?? ""} ${c.auth ?? "-"}`)).toEqual([
       `POST ${REGISTER} Bearer stale`,
@@ -95,7 +95,7 @@ describe("attendee api: rejected access token (401) (SEC-APP-5)", () => {
     });
     const api = createAttendeeApi(backend, { fetch: fn, storage, now });
 
-    await expect(api.registerPushSubscription(sub)).resolves.toBeUndefined();
+    await expect(api.registerPushSubscription(sub)).resolves.toBe("new-user");
 
     expect(calls.map((c) => `${c.method ?? "GET"} ${c.path.split("?")[0] ?? ""} ${c.auth ?? "-"}`)).toEqual([
       `POST ${REGISTER} Bearer revoked`,
@@ -359,7 +359,7 @@ describe("attendee api: corrupted or unavailable storage", () => {
     const { fn, calls } = scriptedFetch((path) => (path === "/auth/v1/signup" ? json(authBody("tok", "u")) : new Response(null, { status: 204 })));
     const api = createAttendeeApi(backend, { fetch: fn, storage: throwing, now });
 
-    await expect(api.registerPushSubscription(sub)).resolves.toBeUndefined();
+    await expect(api.registerPushSubscription(sub)).resolves.toBe("u");
     await api.registerPushSubscription(sub);
     // One sign-in only: the session lives in memory for the page.
     expect(calls.filter((c) => c.path === "/auth/v1/signup")).toHaveLength(1);
