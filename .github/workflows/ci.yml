@@ -107,6 +107,8 @@ jobs:
           src/lib/public/__tests__/blog-order.parity.test.ts
           src/lib/public/__tests__/normalize-site-base-url.parity.test.ts
           src/lib/supabase/__tests__/save-full-page-payload.parity.test.ts
+          src/lib/public/__tests__/sign-in-link.parity.test.ts
+          server/shared/__tests__/uuid.test.ts
           server/worker/templates/__tests__/server-js-snapshot.test.ts
           server/shared/__tests__/session-reminders.test.ts
           scripts/__tests__/app-setup-sql.test.ts
