@@ -159,7 +159,7 @@ export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayou
   };
   const centerX = STORY_WIDTH / 2;
 
-  // Header: logo (or the app name), title, the days covered.
+  // Header: logo (or the app name), title, team, the days covered.
   let y = 0;
   if (images.logo) {
     const box = contain(images.logo, 620, 220);
@@ -185,7 +185,8 @@ export function layoutStory(input: StoryInput, measure: MeasureText): StoryLayou
     text(x, y + 8 + rowH / 2 + 13, label, teamFont, input.team.color, "left");
     y += rowH + 30;
   }
-  const dayList = input.days.map((d) => d.day.label.toUpperCase()).join(" · ");
+  // The days covered, only when there are two or more: one day is already its own heading below.
+  const dayList = input.days.length > 1 ? input.days.map((d) => d.day.label.toUpperCase()).join(" · ") : "";
   if (dayList) y = lines(centerX, y, dayList, font(600, 28, theme.bodyFont), 28, theme.muted, CONTENT_W, "center");
   y += 64;
 
