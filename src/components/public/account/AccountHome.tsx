@@ -4,11 +4,12 @@
  * schemas 14–16): the person under an avatar ringed in their team's colour; their team as a
  * festival card (artwork, emblem, THEIR OWN points big — only they see them, never the
  * public profile — the team's live points, the pass kind and the wristband);
- * the choice when several tickets share the email (only admins unlink a ticket, in /manage); the public profile switch with "Edit
- * profile"; sign out. Little text: a short line only where the attendee must act. Without a
+ * the choice when several tickets share the email (only admins unlink a ticket, in /manage)
+ * and, once chosen, "Add emails to your friends' tickets" for the others (schema 18); the
+ * public profile switch with "Edit profile"; sign out. Little text: a short line only where the attendee must act. Without a
  * pass on the project (before schema 14) it shows just the name. Export-safe.
  */
-import { ChevronRight, QrCode } from "lucide-react";
+import { ChevronRight, QrCode, Users } from "lucide-react";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import type { AttendeeAccount } from "@/lib/public/attendee-account";
 import type { FestivalPass, PassApi, PassState } from "@/lib/public/attendee-pass";
@@ -129,6 +130,8 @@ export function AccountHome({
   pass: passHook,
   onEditProfile,
   onShowPass,
+  friendTickets = 0,
+  onFriendTickets,
   onEditName,
   onSignOut,
 }: {
@@ -139,6 +142,9 @@ export function AccountHome({
   onEditProfile: () => void;
   /** Open the pass QR screen. */
   onShowPass: () => void;
+  /** How many other tickets were bought with this email (schema 18; 0 hides the row). */
+  friendTickets?: number;
+  onFriendTickets?: () => void;
   onEditName: () => void;
   onSignOut: () => void;
 }) {
@@ -172,6 +178,14 @@ export function AccountHome({
       {failed && <p className="text-base" role="alert">{tp("passError", lang)}</p>}
 
       {pass && <TeamPassCard pass={pass} team={found} onShowPass={onShowPass} />}
+      {pass && friendTickets > 0 && onFriendTickets && (
+        <button type="button" onClick={onFriendTickets} className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-base font-semibold" style={FIELD_STYLE} data-testid="friend-tickets-button">
+          <Users className="h-5 w-5 shrink-0" aria-hidden />
+          <span className="min-w-0 flex-1">{tp("friendsAdd", lang)}</span>
+          <span className="shrink-0 opacity-75">{friendTickets}</span>
+          <ChevronRight className="h-5 w-5 shrink-0 opacity-75" aria-hidden />
+        </button>
+      )}
 
       {state && !pass && state.candidates.length > 0 && (
         <div className="space-y-2" data-pass-choose>

@@ -646,8 +646,8 @@ describe("schema 14: tickets, blocks, import and wristband assignment", () => {
     const api = createOrganizerApi(backend, { fetch: fn });
     expect(await api.listAttendees()).toEqual([attendee()]);
     await api.updateAttendee("a1", { name: "Ana" });
-    // Schema 15's columns, then 14's (both refused here), then 13's, which the next call keeps.
-    expect(calls.map((c) => (c.url.includes(",team,dance_role") ? 15 : c.url.includes(",ref,kind") ? 14 : 13))).toEqual([15, 14, 13, 13]);
+    // Schema 18's columns, then 15's and 14's (all refused here), then 13's, which the next call keeps.
+    expect(calls.map((c) => (c.url.includes(",assigned_email") ? 18 : c.url.includes(",team,dance_role") ? 15 : c.url.includes(",ref,kind") ? 14 : 13))).toEqual([18, 15, 14, 13, 13]);
   });
 
   it("lists tickets and blocks, and reads an older project's missing tables as none", async () => {
@@ -787,5 +787,18 @@ describe("schema 17: only an admin unlinks an app account", () => {
     await expect(api.unlinkAccount("a1")).rejects.toMatchObject({ kind: "server" });
     answer = json({ code: "42501", message: "organizers only" }, 403);
     await expect(api.unlinkAccount("a1")).rejects.toBeInstanceOf(OrganizerApiError);
+  });
+});
+
+describe("schema 18: a ticket given to a friend's email", () => {
+  it("reads the given email, and steps down to schema 15's columns on a project without it", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock((call) =>
+      call.url.includes("assigned_email") ? json({ code: "42703", message: "column attendees.assigned_email does not exist" }, 400) : json([attendee({ team: null })]),
+    );
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect(await api.listAttendees()).toEqual([attendee({ team: null })]);
+    expect(calls.map((c) => c.url.includes(",assigned_email"))).toEqual([true, false]);
+    expect(calls[1]?.url).toContain(",team,dance_role");
   });
 });

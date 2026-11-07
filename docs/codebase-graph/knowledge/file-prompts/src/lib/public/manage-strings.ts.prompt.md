@@ -6,7 +6,7 @@
   "path": "src/lib/public/manage-strings.ts",
   "purpose": "Built-in en/es/ca translations of every /manage string and friendly error, with ui-strings' fallback to English; separate from ui-strings so public pages do not ship them.",
   "confidence": "verified",
-  "reviewed_hash": "a740bbf1fd77",
+  "reviewed_hash": "3b1c25d17d48",
   "symbols": {
     "MANAGE_STRING_KEYS": {
       "purpose": "All keys, for completeness tests.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/manage-strings.ts" language="ts" blast_radius="high" current_hash="a740bbf1fd77" review_status="verified">
+<file_context path="src/lib/public/manage-strings.ts" language="ts" blast_radius="high" current_hash="3b1c25d17d48" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -69,6 +69,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - unlinkAccount/confirmUnlink (admin unlink) and passNotFound (pass QR no one on the list has) are en/es/ca like the rest.
+- givenTo (schema 18) is en/es/ca like the rest.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

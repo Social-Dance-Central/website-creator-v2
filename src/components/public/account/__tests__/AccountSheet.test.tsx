@@ -8,7 +8,7 @@ import { AccountSheet } from "../AccountSheet";
 import { AccountButton } from "../AccountButton";
 import { AppAccount } from "../AppAccount";
 import { AccountApiError, type AccountApi, type AttendeeAccount } from "@/lib/public/attendee-account";
-import { PassApiError, type FestivalPass, type PassState } from "@/lib/public/attendee-pass";
+import { PassApiError, type FestivalPass, type FriendTicket, type PassState } from "@/lib/public/attendee-pass";
 import type { PublicScheduleTeam } from "@/lib/public/schedule";
 import { useAttendeeAccount } from "@/hooks/public/use-attendee-account";
 import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
@@ -36,6 +36,9 @@ function fakeApi(start: AttendeeAccount | null = null) {
       load: vi.fn(async (): Promise<PassState | null> => null),
       choose: vi.fn(async (): Promise<PassState | null> => null),
       updateProfile: vi.fn<(profile: { public?: boolean; name: string; instagram: string }) => Promise<PassState | null>>(async () => null),
+      // No friends' tickets (before schema 18) unless a test says otherwise.
+      friends: vi.fn(async (): Promise<FriendTicket[] | null> => null),
+      setFriendEmail: vi.fn<(attendeeId: string, email: string) => Promise<FriendTicket[] | null>>(async () => null),
     },
     signOut: vi.fn(async () => { set(null); }),
     pendingSignIn: vi.fn((): { email: string; at: number } | null => null),
@@ -420,6 +423,60 @@ describe("AccountSheet: the account home, team card and public profile (schemas 
     await user.click(screen.getByRole("button", { name: /Maria Garcia\s*Full pass, Party/ }));
     expect(api.pass.choose).toHaveBeenCalledWith("p2");
     expect(await screen.findByText("Wristband 7K3M9QX2")).toBeInTheDocument();
+  });
+
+  it("after choosing, gives the other tickets bought with the email to friends' emails", async () => {
+    const api = fakeApi(SIGNED);
+    let friends: FriendTicket[] = [
+      { attendee_id: "p2", name: "Alex Smith", ticket_types: ["Full pass"], email: null, in_app: false },
+      { attendee_id: "p3", name: "Sam Lee", ticket_types: ["Battle pass"], email: "sam@fest.test", in_app: true },
+    ];
+    api.pass.load.mockResolvedValueOnce({ pass: pass(), candidates: [], newLink: false });
+    api.pass.friends.mockImplementation(async () => friends);
+    api.pass.setFriendEmail.mockImplementation(async (id: string, email: string) => {
+      if (email === "nope") throw new PassApiError(400, "bad_email");
+      if (email === "maria@fest.test") throw new PassApiError(400, "own_email");
+      friends = friends.map((f) => (f.attendee_id === id ? { ...f, email: email.trim().toLowerCase() || null } : f));
+      return friends;
+    });
+    const user = userEvent.setup();
+    render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} teams={TEAMS} onClose={() => {}} />);
+    const row = await screen.findByRole("button", { name: /Add emails to your friends' tickets/ });
+    expect(row).toHaveTextContent("2");
+    expect(api.pass.friends).toHaveBeenCalledTimes(1);
+    await user.click(row);
+    expect(screen.getByText("Your friends' tickets")).toBeInTheDocument();
+    // A friend already in the app: no box to change.
+    expect(screen.getByText("In the app")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Email of Sam Lee")).not.toBeInTheDocument();
+    const box = screen.getByLabelText("Email of Alex Smith");
+    const save = screen.getByRole("button", { name: "Save" });
+    expect(save).toBeDisabled();
+    await user.type(box, "nope");
+    await user.click(save);
+    expect(await screen.findByRole("alert")).toHaveTextContent("That isn't an email address.");
+    await user.clear(box);
+    await user.type(box, "maria@fest.test");
+    await user.click(save);
+    expect(await screen.findByRole("alert")).toHaveTextContent("That's your own email: use your friend's.");
+    await user.clear(box);
+    await user.type(box, "Alex@Fest.test");
+    await user.click(save);
+    expect(api.pass.setFriendEmail).toHaveBeenLastCalledWith("p2", "Alex@Fest.test");
+    expect(await screen.findByRole("status")).toHaveTextContent("Saved");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    expect(await screen.findByTestId("team-pass")).toBeInTheDocument();
+  });
+
+  it("shows no friends' tickets row without other tickets, or on an older project", async () => {
+    const api = fakeApi(SIGNED);
+    api.pass.load.mockResolvedValueOnce({ pass: pass(), candidates: [], newLink: false });
+    api.pass.friends.mockResolvedValueOnce([]);
+    render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} teams={TEAMS} onClose={() => {}} />);
+    await screen.findByTestId("team-pass");
+    await waitFor(() => { expect(api.pass.friends).toHaveBeenCalled(); });
+    expect(screen.queryByTestId("friend-tickets-button")).not.toBeInTheDocument();
   });
 
   it("shows only the name on a project without the pass, and says so when it can't load", async () => {

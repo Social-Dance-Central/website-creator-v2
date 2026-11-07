@@ -161,6 +161,7 @@ const MANAGE_STRINGS = {
   notCheckedIn: { en: "Not checked in", es: "No ha entrado", ca: "No ha entrat" },
   accountLinked: { en: "App account linked", es: "Cuenta de la app vinculada", ca: "Compte de l'app vinculat" },
   noAccount: { en: "No app account", es: "Sin cuenta de la app", ca: "Sense compte de l'app" },
+  givenTo: { en: "Ticket given to {email}", es: "Entrada dada a {email}", ca: "Entrada donada a {email}" },
   unlinkAccount: { en: "Unlink app account", es: "Desvincular la cuenta de la app", ca: "Desvincula el compte de l'app" },
   confirmUnlink: {
     en: "Unlink {name}'s app account? Their email won't link to this person again by itself.",

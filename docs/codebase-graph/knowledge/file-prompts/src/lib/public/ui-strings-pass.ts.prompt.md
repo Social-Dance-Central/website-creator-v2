@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings-pass.ts",
   "purpose": "8-language strings of the account sheet's festival pass, kept out of the preloaded ui-strings table; tp() translates with English fallback.",
   "confidence": "verified",
-  "reviewed_hash": "17bead7fe8e6",
+  "reviewed_hash": "78bd3d30d32e",
   "symbols": {
     "tp": {
       "purpose": "Translate a pass string (English fallback, base subtag for locales) and fill {placeholders}.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings-pass.ts" language="ts" blast_radius="medium" current_hash="17bead7fe8e6" review_status="verified">
+<file_context path="src/lib/public/ui-strings-pass.ts" language="ts" blast_radius="medium" current_hash="78bd3d30d32e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,9 +46,12 @@
 - <- src/components/public/account/AccountHome.tsx::AccountHome (calls, medium)
 - <- src/components/public/account/AccountHome.tsx::ProfileRow (calls, medium)
 - <- src/components/public/account/AccountHome.tsx::TeamPassCard (calls, medium)
+- <- src/components/public/account/FriendTicketsView.tsx::FriendRow (calls, medium)
+- <- src/components/public/account/FriendTicketsView.tsx::FriendTicketsView (calls, medium)
 - <- src/components/public/account/PassQrView.tsx::PassQrView (calls, medium)
 - <- src/components/public/account/ProfileEditor.tsx::ProfileEditor (calls, medium)
 - <- src/components/public/account/AccountHome.tsx (imports, medium)
+- <- src/components/public/account/FriendTicketsView.tsx (imports, medium)
 - <- src/components/public/account/PassQrView.tsx (imports, medium)
 - <- src/components/public/account/ProfileEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -65,6 +68,7 @@
 - Same languages and fallback as ui-strings.ts (en, es, ca, fr, de, it, pt, nl).
 - Import it only from code inside the lazy app chrome (FestivalPass): importing it from the static page chrome would move it back into the startup bundle.
 - No passRank / passNotYou (removed 2026-11-07); passQrTitle / passQrHint / passShowQr are the pass QR screen's strings.
+- friends* keys (schema 18 friends' tickets screen) exist in all 8 languages; the screen reuses profileSave/profileSaving/profileFailed/profileBack.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

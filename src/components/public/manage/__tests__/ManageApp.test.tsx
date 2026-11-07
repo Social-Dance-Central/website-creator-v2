@@ -474,7 +474,7 @@ describe("ManageApp: one person, their tickets and wristband (schema 14)", () =>
   });
   const people = () => [
     attendee({ ref: "K7QX3M9", kind: "ticket", user_id: "u1", checked_in_at: "2026-11-27T18:00:00Z" }),
-    attendee({ id: "a2", name: "Bea Follower", ticket_id: null, wristband_id: null, email: null, ref: "B3AF0WX", kind: "ticket", user_id: null, checked_in_at: null }),
+    attendee({ id: "a2", name: "Bea Follower", ticket_id: null, wristband_id: null, email: null, ref: "B3AF0WX", kind: "ticket", user_id: null, checked_in_at: null, assigned_email: "bea@friend.test" }),
   ];
   const tickets = [
     ticket({}),
@@ -500,6 +500,7 @@ describe("ManageApp: one person, their tickets and wristband (schema 14)", () =>
     expect(detail).toHaveTextContent("Code B3A-F0WX · Ticket holder");
     expect(detail).toHaveTextContent("Not checked in");
     expect(detail).toHaveTextContent("No app account");
+    expect(within(detail).getByTestId("detail-given-to")).toHaveTextContent("Ticket given to bea@friend.test");
     const ticketList = within(detail).getByRole("list", { name: "Tickets" });
     expect(ticketList).toHaveTextContent("Day pass · TT-78 · cancelled");
     expect(ticketList).toHaveTextContent("Party add-on · TT-79 · not in the latest list");
