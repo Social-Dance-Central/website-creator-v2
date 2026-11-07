@@ -3,13 +3,17 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/components/public/account/FestivalPass.tsx",
-  "purpose": "'Your festival pass' in the account sheet: the linked person (code, tickets, wristband), a chooser for several email matches, Not me, or how to get linked.",
+  "path": "src/components/public/account/ProfileEditor.tsx",
+  "purpose": "Edit profile: live PublicProfileCard preview, name and Instagram; saves via update_my_profile and syncs the account display name.",
   "confidence": "verified",
-  "reviewed_hash": "3abbe65bdefa",
+  "reviewed_hash": "df0c4123d48e",
   "symbols": {
-    "FestivalPass": {
-      "purpose": "Load the pass on mount; null (pre-schema-14 project) renders nothing; actions replace the state with the project's answer.",
+    "handleOf": {
+      "purpose": "Instagram handle from a link or @handle, for the preview (the project validates again).",
+      "confidence": "verified"
+    },
+    "ProfileEditor": {
+      "purpose": "The editor; maps bad_instagram to its own message.",
       "confidence": "verified"
     }
   },
@@ -19,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/FestivalPass.tsx" language="tsx" blast_radius="medium" current_hash="3abbe65bdefa" review_status="verified">
+<file_context path="src/components/public/account/ProfileEditor.tsx" language="tsx" blast_radius="medium" current_hash="df0c4123d48e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,18 +32,27 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] FestivalPass (exported) — Load the pass on mount; null (pre-schema-14 project) renders nothing; actions replace the state with the project's answer. [verified]
+- [fn] handleOf — Instagram handle from a link or @handle, for the preview (the project validates again). [verified]
+- [fn] ProfileEditor (exported) — The editor; maps bad_instagram to its own message. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/account/account-ui.ts::findTeam (calls, medium)
+- -> src/components/public/account/PublicProfileCard.tsx::PublicProfileCard (calls, medium)
+- -> src/components/public/account/use-festival-pass.ts (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
+- -> src/lib/public/attendee-account.ts (calls, medium)
 - -> src/lib/public/attendee-pass.ts (calls, medium)
-- -> src/lib/public/attendee-pass.ts::formatRef (calls, medium)
 - -> src/lib/public/ui-strings-pass.ts::tp (calls, medium)
+- -> src/components/public/account/account-ui.ts (imports, medium)
+- -> src/components/public/account/PublicProfileCard.tsx (imports, medium)
+- -> src/components/public/account/use-festival-pass.ts (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- -> src/lib/public/attendee-account.ts (imports, medium)
 - -> src/lib/public/attendee-pass.ts (imports, medium)
+- -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/public/ui-strings-pass.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -60,14 +73,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Shows only what my_festival_pass() returns for this account (own tickets; candidates' names and ticket types only).
-- 'This isn't me' shows for automatic links (new_link or link_method email_auto).
+- Only name and Instagram are editable (owner scope).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- It ships in the app's account chunk: keep it small (size budgets are thin).
+- The project is the validator; the client only previews.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -76,7 +88,7 @@
 No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-account/__tests__/AccountSheet.test.tsx § festival pass (found by email + Not me, chooser, no pass / load error).
+AccountSheet.test.tsx (edit + bad_instagram).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

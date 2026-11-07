@@ -10,12 +10,13 @@
  * product code.
  */
 
-import type { Attendee, Ticket, WristbandBlock } from "@/lib/public/organizer-api";
+import type { Attendee, PointsAward, Ticket, WristbandBlock } from "@/lib/public/organizer-api";
 import { generateWristbandId } from "@/lib/public/wristband-id";
 
 export const FAKE_MANAGE_URL = "https://abcdefghijklmnopqrst.supabase.co";
 
-export function fakeManageBackend(): typeof fetch {
+export function fakeManageBackend(options: { role?: "admin" | "staff" } = {}): typeof fetch {
+  const team: { email: string; role: "admin" | "staff" }[] = [{ email: "org@fest.test", role: "admin" }, { email: "door@fest.test", role: "staff" }];
   const rows: Attendee[] = [
     { id: "a1", name: "Ana Dancer", email: "ana@example.com", ticket_id: null, wristband_id: generateWristbandId(), profile_public: true, photo_url: null, bio: "Lead & follow", instagram: "ana.dances", website: null, notes: null, wristband_attached_at: new Date().toISOString(), updated_at: new Date().toISOString(), ref: "K7QX3M9", kind: "ticket", user_id: "u1", link_method: "email_auto", checked_in_at: new Date().toISOString(), team: "Piroufae", dance_role: "Role Rotation" },
     { id: "a2", name: "Bea Follower", email: "bea@example.com", ticket_id: null, wristband_id: null, profile_public: true, photo_url: null, bio: null, instagram: null, website: null, notes: "VIP", wristband_attached_at: null, updated_at: new Date().toISOString(), ref: "B3AF0LW", kind: "ticket", user_id: null, link_method: null, checked_in_at: null, team: null, dance_role: "Follower" },
@@ -31,6 +32,7 @@ export function fakeManageBackend(): typeof fetch {
     ticket("t4", "a2", "TT-0999", "Day pass", "Day pass", "void"),
     ticket("t5", "a3", "TT-1003", "Battle Pass", "Battle pass"),
   ];
+  const awards: PointsAward[] = [{ id: 1, attendee_id: "a1", points: 5, reason: "Warm-up challenge", created_at: new Date().toISOString() }];
   const blocks: WristbandBlock[] = [{ wristband_id: "ABCDEFGN", reason: "lost", attendee_name: "Dani Old", blocked_at: new Date().toISOString() }];
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
   return async (input, init) => {
@@ -48,6 +50,33 @@ export function fakeManageBackend(): typeof fetch {
       ]);
     }
     if (url.includes("/rest/v1/tickets")) return json(tickets);
+    if (url.includes("/rest/v1/rpc/my_organizer_role")) return json(options.role ?? "admin");
+    if (url.includes("/rest/v1/rpc/organizer_team")) return json(team);
+    if (url.includes("/rest/v1/rpc/set_organizer")) {
+      const args = parsed as unknown as { p_email: string; p_role: "admin" | "staff" };
+      const email = args.p_email.trim().toLowerCase();
+      const member = team.find((m) => m.email === email);
+      if (member?.role === "admin" && args.p_role === "staff" && team.filter((m) => m.role === "admin").length <= 1) return json({ code: "23514", message: "last_admin" }, 400);
+      if (member) member.role = args.p_role;
+      else team.push({ email, role: args.p_role });
+      return json(null);
+    }
+    if (url.includes("/rest/v1/rpc/remove_organizer")) {
+      const email = (parsed as unknown as { p_email: string }).p_email;
+      if (team.find((m) => m.email === email)?.role === "admin" && team.filter((m) => m.role === "admin").length <= 1) return json({ code: "23514", message: "last_admin" }, 400);
+      team.splice(team.findIndex((m) => m.email === email), 1);
+      return json(null);
+    }
+    if (url.includes("/rest/v1/rpc/award_points")) {
+      const args = parsed as unknown as { p_attendee_id: string; p_points: number; p_reason: string | null };
+      awards.push({ id: awards.length + 1, attendee_id: args.p_attendee_id, points: args.p_points, reason: args.p_reason, created_at: new Date().toISOString() });
+      return json(awards.filter((a) => a.attendee_id === args.p_attendee_id).reduce((sum, a) => sum + a.points, 0));
+    }
+    if (url.includes("/rest/v1/points_awards")) {
+      const id = /id=eq\.(\d+)/.exec(url)?.[1];
+      if (init?.method === "DELETE" && id) awards.splice(awards.findIndex((a) => a.id === Number(id)), 1);
+      return init?.method === "DELETE" ? new Response(null, { status: 204 }) : json([...awards]);
+    }
     if (url.includes("/rest/v1/wristband_blocks")) return json(blocks);
     if (url.includes("/rest/v1/rpc/assign_wristband")) {
       const args = parsed as unknown as { p_attendee_id: string; p_wristband_id: string; p_replace_reason: string | null; p_move: boolean };

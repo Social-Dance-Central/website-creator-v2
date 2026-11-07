@@ -59,12 +59,14 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/account/PublicProfileCard.tsx::PublicProfileCard (calls, medium)
 - <- src/components/public/AppFooter.tsx::AppFooter (calls, medium)
 - <- src/components/public/AppFooter.tsx::FoldedLinksButton (calls, medium)
 - <- src/components/public/AppFooterLinksSheet.tsx::AppFooterLinksSheet (calls, medium)
 - <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleTutorial.tsx::ScheduleTutorial (calls, medium)
+- <- src/components/public/account/PublicProfileCard.tsx (imports, medium)
 - <- src/components/public/AppFooter.tsx (imports, medium)
 - <- src/components/public/AppFooterLinksSheet.tsx (imports, medium)
 - <- src/components/public/FooterSection.tsx (imports, medium)

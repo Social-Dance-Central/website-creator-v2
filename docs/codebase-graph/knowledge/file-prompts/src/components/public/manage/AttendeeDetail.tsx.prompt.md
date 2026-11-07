@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/AttendeeDetail.tsx",
   "purpose": "One person on /manage: code, pass kind, team, status, tickets; attach or replace (with a reason) the band; confirms a band printed for another pass kind.",
   "confidence": "verified",
-  "reviewed_hash": "0e6d4d4f9064",
+  "reviewed_hash": "781ef1251a56",
   "symbols": {
     "AttendeeDetail": {
       "purpose": "Person view; replacing asks lost/damaged/swap (lost and damaged block the old band); 'Edit details' opens AttendeeForm.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeeDetail.tsx" language="tsx" blast_radius="medium" current_hash="0e6d4d4f9064" review_status="verified">
+<file_context path="src/components/public/manage/AttendeeDetail.tsx" language="tsx" blast_radius="medium" current_hash="781ef1251a56" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,12 +38,14 @@
 - -> src/components/public/manage/manage-ui.ts::bandKindMismatch (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::passKindsOf (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
+- -> src/components/public/manage/PointsControl.tsx::PointsControl (calls, medium)
 - -> src/components/public/manage/QrScannerView.tsx::QrScannerView (calls, medium)
 - -> src/lib/public/attendee-pass.ts::formatRef (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/lib/public/wristband-id.ts::parseWristbandScan (calls, medium)
 - -> src/components/public/manage/ErrorNotice.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
+- -> src/components/public/manage/PointsControl.tsx (imports, medium)
 - -> src/components/public/manage/QrScannerView.tsx (imports, medium)
 - -> src/lib/public/manage-strings.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)

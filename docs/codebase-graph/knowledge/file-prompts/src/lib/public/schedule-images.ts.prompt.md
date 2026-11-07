@@ -50,6 +50,8 @@ Every festival image in the public tree (schedule cards and popup, Teams, scoreb
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/account/AccountHome.tsx::TeamPassCard (calls, medium)
+- <- src/components/public/account/PublicProfileCard.tsx::PublicProfileCard (calls, medium)
 - <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
 - <- src/components/public/AppScoreboard.tsx::TeamCard (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleSessionCard.tsx::HalfBodyPhoto (calls, medium)
@@ -57,6 +59,8 @@ Every festival image in the public tree (schedule cards and popup, Teams, scoreb
 - <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx::SessionDialog (calls, medium)
 - <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
 - <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
+- <- src/components/public/account/AccountHome.tsx (imports, medium)
+- <- src/components/public/account/PublicProfileCard.tsx (imports, medium)
 - <- src/components/public/AppScoreboard.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleSessionCard.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx (imports, medium)

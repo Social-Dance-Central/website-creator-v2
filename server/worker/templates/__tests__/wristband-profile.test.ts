@@ -8,7 +8,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { EXPRESS_SERVER_TEMPLATE } from "../scaffold.js";
 
-interface Profile { name: string; photoUrl: string; bio: string; instagram: string; website: string }
+interface Profile { name: string; photoUrl: string; bio: string; instagram: string; website: string; team: string }
 type Lookup = (config: object, id: string, deps: { fetch: typeof fetch }) => Promise<{ status: "ok" | "none" | "error"; profile?: Profile; http?: number }>;
 type Render = (page: object, state: "ok" | "none" | "error", profile: Profile | null, id: string) => string;
 type Normalize = (raw: unknown) => string;
@@ -52,21 +52,33 @@ describe("normalizeWristbandId (server mirror of src/lib/public/wristband-id.ts)
 });
 
 describe("lookupPublicProfile", () => {
-  it("asks the public_profile RPC with the anon key and returns the public fields only", async () => {
+  it("asks the public_profile_card RPC with the anon key and returns the public fields only (never points)", async () => {
     const fetchMock = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
-      expect(href(input)).toBe(`${URL_}/rest/v1/rpc/public_profile`);
+      expect(href(input)).toBe(`${URL_}/rest/v1/rpc/public_profile_card`);
       expect(init?.method).toBe("POST");
       expect(init?.redirect).toBe("manual");
       expect((init?.headers as Record<string, string>).apikey).toBe("sb_publishable_anon");
       expect((init?.headers as Record<string, string>).Authorization).toBeUndefined();
       expect(JSON.parse(typeof init?.body === "string" ? init.body : "")).toEqual({ p_wristband_id: ID });
-      return json([{ name: "Ana", photo_url: "https://cdn.example/ana.jpg", bio: "Hi", instagram: "ana.dances", website: "https://ana.example", email: "leak@x" }]);
+      return json({ name: "Ana", photo_url: "https://cdn.example/ana.jpg", bio: "Hi", instagram: "ana.dances", website: "https://ana.example", team: "Piroufae", email: "leak@x", points: 12 });
     });
     const result = await block.lookupPublicProfile(config, ID, { fetch: fetchMock as unknown as typeof fetch });
     expect(result).toEqual({
       status: "ok",
-      profile: { name: "Ana", photoUrl: "https://cdn.example/ana.jpg", bio: "Hi", instagram: "ana.dances", website: "https://ana.example" },
+      profile: { name: "Ana", photoUrl: "https://cdn.example/ana.jpg", bio: "Hi", instagram: "ana.dances", website: "https://ana.example", team: "Piroufae" },
     });
+  });
+
+  it("falls back to the schema-2 public_profile on a project without the card (404), and reads null as none", async () => {
+    const calls: string[] = [];
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      calls.push(href(input));
+      return href(input).endsWith("/public_profile_card") ? json({ code: "PGRST202" }, 404) : json([{ name: "Ana", instagram: "ana.dances" }]);
+    });
+    const result = await block.lookupPublicProfile(config, ID, { fetch: fetchMock as unknown as typeof fetch });
+    expect(calls).toEqual([`${URL_}/rest/v1/rpc/public_profile_card`, `${URL_}/rest/v1/rpc/public_profile`]);
+    expect(result).toEqual({ status: "ok", profile: { name: "Ana", photoUrl: "", bio: "", instagram: "ana.dances", website: "", team: "" } });
+    expect((await block.lookupPublicProfile(config, ID, { fetch: (async () => json(null)) as unknown as typeof fetch })).status).toBe("none");
   });
 
   it("sends a Bearer header only for legacy JWT keys", async () => {
@@ -80,14 +92,14 @@ describe("lookupPublicProfile", () => {
   });
 
   it("drops unsafe or malformed field values instead of rendering them", async () => {
-    const fetchMock = vi.fn(async () => json([{ name: "Ana", photo_url: "javascript:alert(1)", instagram: "<b>", website: "http://plain.example", bio: 42 }]));
+    const fetchMock = vi.fn(async () => json({ name: "Ana", photo_url: "javascript:alert(1)", instagram: "<b>", website: "http://plain.example", bio: 42, team: 7 }));
     const result = await block.lookupPublicProfile(config, ID, { fetch: fetchMock as unknown as typeof fetch });
-    expect(result.profile).toEqual({ name: "Ana", photoUrl: "", bio: "", instagram: "", website: "" });
+    expect(result.profile).toEqual({ name: "Ana", photoUrl: "", bio: "", instagram: "", website: "", team: "" });
   });
 
   it("reports none for an empty result or a row without a name, error for HTTP/network failures, none without a backend", async () => {
-    expect((await block.lookupPublicProfile(config, ID, { fetch: (async () => json([])) as unknown as typeof fetch })).status).toBe("none");
-    expect((await block.lookupPublicProfile(config, ID, { fetch: (async () => json([{ name: "" }])) as unknown as typeof fetch })).status).toBe("none");
+    expect((await block.lookupPublicProfile(config, ID, { fetch: (async () => json(null)) as unknown as typeof fetch })).status).toBe("none");
+    expect((await block.lookupPublicProfile(config, ID, { fetch: (async () => json({ name: "" })) as unknown as typeof fetch })).status).toBe("none");
     expect(await block.lookupPublicProfile(config, ID, { fetch: (async () => json({ message: "nope" }, 401)) as unknown as typeof fetch })).toEqual({ status: "error", http: 401 });
     expect((await block.lookupPublicProfile(config, ID, { fetch: (async () => { throw new TypeError("network"); }) as unknown as typeof fetch })).status).toBe("error");
     const fetchMock = vi.fn();
@@ -107,13 +119,13 @@ describe("lookupPublicProfile", () => {
     expect(await block.lookupPublicProfile(config, ID, { fetch: endless as unknown as typeof fetch })).toEqual({ status: "error" });
     // 64 KiB is 4 chunks of 16 KiB: it stopped a few chunks past the cap, not after 16 MB.
     expect(pulled).toBeLessThan(10);
-    // A body that is not JSON is an error too.
+    // A body that is not JSON is an error too (only the card's JSON null means "none").
     expect(await block.lookupPublicProfile(config, ID, { fetch: (async () => new Response("<html>", { status: 200 })) as unknown as typeof fetch })).toEqual({ status: "error" });
   });
 });
 
 describe("renderProfilePage", () => {
-  const profile: Profile = { name: "Ana <Dancer>", photoUrl: "https://cdn.example/a.jpg?x=1&y=2", bio: "Line 1\nLine 2 \"quoted\"", instagram: "ana.dances", website: "https://ana.example/me" };
+  const profile: Profile = { name: "Ana <Dancer>", photoUrl: "https://cdn.example/a.jpg?x=1&y=2", bio: "Line 1\nLine 2 \"quoted\"", instagram: "ana.dances", website: "https://ana.example/me", team: "" };
 
   it("renders the profile with escaped content, the photo, the links and the way into the app", () => {
     const html = block.renderProfilePage(page, "ok", profile, ID);
@@ -122,7 +134,7 @@ describe("renderProfilePage", () => {
     expect(html).toContain("<h1>Ana &lt;Dancer&gt;</h1>");
     expect(html).toContain('src="https://cdn.example/a.jpg?x=1&amp;y=2"');
     expect(html).toContain("Line 1\nLine 2 &quot;quoted&quot;");
-    expect(html).toContain('href="https://instagram.com/ana.dances">@ana.dances</a>');
+    expect(html).toMatch(/href="https:\/\/instagram\.com\/ana\.dances"><svg[^]*?<\/svg>@ana\.dances<\/a>/);
     expect(html).toContain('href="https://ana.example/me">ana.example</a>');
     expect(html).toContain('<a class="app" href="/">Open Bachata Beyond</a>');
     expect(html).toContain(`<link rel="canonical" href="/${ID}" />`);
@@ -132,7 +144,7 @@ describe("renderProfilePage", () => {
   });
 
   it("falls back to an initial without a photo and omits empty sections", () => {
-    const html = block.renderProfilePage(page, "ok", { name: "élodie", photoUrl: "", bio: "", instagram: "", website: "" }, ID);
+    const html = block.renderProfilePage(page, "ok", { name: "élodie", photoUrl: "", bio: "", instagram: "", website: "", team: "" }, ID);
     expect(html).toContain('<div class="photo initial" aria-hidden="true">É</div>');
     expect(html).not.toContain('class="bio"');
     expect(html).not.toContain('class="links"');
@@ -148,5 +160,27 @@ describe("renderProfilePage", () => {
     const html = block.renderProfilePage({ ...page, siteName: 'X"<s>', background: "red;}</style><script>" }, "none", null, ID);
     expect(html).not.toContain("<script>");
     expect(html).toContain("X&quot;&lt;s&gt;");
+  });
+
+  it("dresses the profile in its team: artwork, emblem, colour, full name, the heading font", () => {
+    const teams = [{ name: "Piroufae", fullName: "The Piroufae Collective", color: "#1FAF7B", emblem: "https://media.example/emblem.webp", background: "https://media.example/quarters.webp" }];
+    const html = block.renderProfilePage({ ...page, fontHeading: "Orbitron", teams }, "ok", { ...profile, team: "piroufae", photoUrl: "" }, ID);
+    expect(html).toContain("background-image:url('https://media.example/quarters.webp')");
+    expect(html).toContain('<img class="emblem" src="https://media.example/emblem.webp" alt="" />');
+    expect(html).toContain('<p class="team">The Piroufae Collective</p>');
+    expect(html).toContain("border:2px solid #1FAF7B");
+    expect(html).toContain("family=Orbitron:wght@700;900");
+    expect(html).toContain("font-family:'Orbitron',system-ui");
+    expect(html).not.toMatch(/points/i);
+  });
+
+  it("never lets a team's colour, artwork or the font break out of the page's CSS", () => {
+    const teams = [{ name: "X", color: "red;}</style><script>", emblem: "javascript:alert(1)", background: "https://evil.example/a.webp') no-repeat;}body{display:none" }];
+    const html = block.renderProfilePage({ ...page, fontHeading: "Evil';}<x>", teams }, "ok", { ...profile, team: "X" }, ID);
+    expect(html).not.toContain("<script");
+    expect(html).not.toContain("evil.example");
+    expect(html).not.toContain("javascript:");
+    expect(html).toContain("border:2px solid hsl(222 90% 53%)");
+    expect(html).toContain("family=Evilx:wght");
   });
 });

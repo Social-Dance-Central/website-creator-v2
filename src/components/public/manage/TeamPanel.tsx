@@ -1,0 +1,111 @@
+/**
+ * @file TeamPanel.tsx
+ * @description The Team tab of `/manage`, for admins (festival schema 16): who can sign in
+ * here and as what. Admins do everything; staff run the entrance (scan, look people up,
+ * attach wristbands). Add an email with a role, change a role, remove someone. The
+ * project refuses to leave the festival without an admin (`last_admin`). Export-safe.
+ */
+import { useCallback, useEffect, useState, type SyntheticEvent } from "react";
+import { Trash2, UserPlus } from "lucide-react";
+import type { OrganizerApi, OrganizerRole, TeamMember } from "@/lib/public/organizer-api";
+import { ErrorNotice } from "./ErrorNotice";
+import { inputClass, primaryButton, useManageText } from "./manage-ui";
+
+export function TeamPanel({ api, me }: { api: OrganizerApi; me: string }) {
+  const text = useManageText();
+  const [team, setTeam] = useState<TeamMember[] | null>(null);
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<OrganizerRole>("staff");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+
+  const reload = useCallback(async () => {
+    try {
+      setTeam(await api.listTeam());
+    } catch (err) {
+      setError(err);
+    }
+  }, [api]);
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+
+  const run = async (task: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await task();
+      await reload();
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const add = (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void run(async () => {
+      await api.setTeamMember(email, role);
+      setEmail("");
+    });
+  };
+
+  const roleSelect = (value: OrganizerRole, onChange: (r: OrganizerRole) => void, label: string) => (
+    <select
+      value={value}
+      onChange={(e) => { onChange(e.target.value as OrganizerRole); }}
+      aria-label={label}
+      className="w-36 shrink-0 rounded-xl border border-border bg-card px-3 py-2.5 text-base text-card-foreground outline-none focus:ring-2 focus:ring-primary"
+      disabled={busy}
+    >
+      <option value="admin">{text("roleAdmin")}</option>
+      <option value="staff">{text("roleStaff")}</option>
+    </select>
+  );
+
+  return (
+    <div className="flex flex-col gap-4" data-testid="team-panel">
+      <div className="rounded-2xl border border-border bg-card p-4 text-sm text-card-foreground">
+        <p><span className="font-semibold">{text("roleAdmin")}</span> · {text("roleAdminHint")}</p>
+        <p className="mt-1"><span className="font-semibold">{text("roleStaff")}</span> · {text("roleStaffHint")}</p>
+      </div>
+      <form onSubmit={add} className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4 text-card-foreground">
+        <input
+          type="email"
+          inputMode="email"
+          autoComplete="off"
+          value={email}
+          onChange={(e) => { setEmail(e.target.value); }}
+          placeholder={text("email")}
+          aria-label={text("email")}
+          className={inputClass}
+        />
+        <div className="flex gap-2">
+          {roleSelect(role, setRole, text("teamRoleOf", { email: email || "…" }))}
+          <button type="submit" className={`${primaryButton} min-w-0 flex-1 whitespace-nowrap`} disabled={busy || !email.trim()}>
+            <UserPlus className="h-4 w-4" aria-hidden="true" /> {text("teamAdd")}
+          </button>
+        </div>
+      </form>
+      {error !== null && <ErrorNotice error={error} className="text-sm text-red-700" />}
+      <ul className="divide-y divide-border rounded-2xl border border-border bg-card text-card-foreground" aria-label={text("tabTeam")}>
+        {(team ?? []).map((m) => (
+          <li key={m.email} className="flex flex-col gap-2 px-4 py-3">
+            <span className="truncate font-medium">
+              {m.email}
+              {m.email === me.toLowerCase() && <span className="font-normal text-muted-foreground"> ({text("teamYou")})</span>}
+            </span>
+            <span className="flex items-center gap-2">
+              {roleSelect(m.role, (r) => { void run(() => api.setTeamMember(m.email, r)); }, text("teamRoleOf", { email: m.email }))}
+              <button type="button" className="ml-auto rounded-full p-2" disabled={busy} onClick={() => { void run(() => api.removeTeamMember(m.email)); }} aria-label={text("teamRemove", { email: m.email })}>
+                <Trash2 className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </span>
+          </li>
+        ))}
+        {team === null && <li className="px-3 py-2.5 text-sm text-muted-foreground">{text("loading")}</li>}
+      </ul>
+    </div>
+  );
+}

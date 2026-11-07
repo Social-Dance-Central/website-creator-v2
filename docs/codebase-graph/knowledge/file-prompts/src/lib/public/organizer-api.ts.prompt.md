@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend (/manage, editor Notifications tab): organizer code sign-in, people, tickets, wristbands, codes, announcements, live scores.",
   "confidence": "verified",
-  "reviewed_hash": "eb0bb89186eb",
+  "reviewed_hash": "b4f73e06921f",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="eb0bb89186eb" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="b4f73e06921f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -111,8 +111,10 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/components/editor/panels/notifications/TicketImport.tsx::TicketImport (calls, medium)
 - <- src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
 - <- src/components/public/manage/AttendeeForm.tsx::AttendeeForm (calls, medium)
+- <- src/components/public/manage/PointsControl.tsx::PointsControl (calls, medium)
 - <- src/components/public/manage/ScanAttach.tsx::ScanAttach (calls, medium)
 - <- src/components/public/manage/SignIn.tsx::SignIn (calls, medium)
+- <- src/components/public/manage/TeamPanel.tsx::TeamPanel (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
 - <- src/hooks/editor/use-festival-organizer.ts::festivalOrganizerApi (calls, medium)
 - <- src/hooks/editor/use-festival-organizer.ts::useOrganizerSessionOf (calls, medium)
@@ -132,14 +134,12 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/components/public/manage/manage-ui.ts (imports, medium)
 - <- src/components/public/manage/ManageApp.tsx (imports, medium)
 - <- src/components/public/manage/ManageLayout.tsx (imports, medium)
+- <- src/components/public/manage/PointsControl.tsx (imports, medium)
 - <- src/components/public/manage/ScanAttach.tsx (imports, medium)
 - <- src/components/public/manage/ScanPanel.tsx (imports, medium)
 - <- src/components/public/manage/ScanResult.tsx (imports, medium)
 - <- src/components/public/manage/SignIn.tsx (imports, medium)
-- <- src/components/public/manage/Workspace.tsx (imports, medium)
-- <- src/dev/fake-manage-backend.ts (imports, medium)
-- <- src/hooks/editor/use-festival-organizer.ts (imports, medium)
-- …and 8 more — query the graph parts for the full list
+- …and 12 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -156,6 +156,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - Session storage is injected (`deps.sessionStore`): default `persistentOrganizerSessionStore` (localStorage, the EDITOR: author scripts are inert there, logout runs forgetOrganizerSessions); the published `/manage` passes `createMemoryOrganizerSessionStore()`.
 - Schema 14: attendee selects name ref,kind,user_id,link_method,checked_in_at and, on 42703 (older project), switch once per client to the schema-13 columns; listTickets/listBlocks read a missing table (PGRST205/42P01/404) as []; assignWristband falls back to the plain PATCH on PGRST202. Backend slugs (wristband_taken, wristband_blocked, …) become `reason` only with SQLSTATE 42501/23505/22023/23514/54000, so a plain Postgres message is never mistaken for one.
 - Schema 15: attendee/ticket/code selects step down 15 → 14 (→ 13) on 42703 per table; importTickets sends p_group ONLY when false (a schema-14 project has no such argument); createCodes sends pass_kind only when given.
+- Schema 16: myRole() treats a project without my_organizer_role (404) as admin (before roles every organizer was one); team calls are admin-only in the project.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

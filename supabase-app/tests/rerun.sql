@@ -17,8 +17,9 @@ SELECT test_support.assert_true(
   'schema 6 constraints exist once after re-running the setup');
 -- Schema 8's organizer check survives a re-run (0001 re-creates the pre-amr version; 0008 replaces it).
 SELECT test_support.assert_true(
-  pg_get_functiondef('public.is_app_organizer()'::regprocedure) LIKE '%amr%',
-  'is_app_organizer keeps the emailed-code (amr) check after re-running the setup');
+  pg_get_functiondef('public.is_app_organizer()'::regprocedure) LIKE '%app_organizer_role%'
+  AND pg_get_functiondef('public.app_organizer_role()'::regprocedure) LIKE '%amr%',
+  'is_app_organizer keeps the emailed-code (amr) check (schema 16: through app_organizer_role) after re-running the setup');
 -- Schema 9: re-running drops the overloads 0001/0007 re-create; the key check exists once.
 SELECT test_support.assert_true(
   to_regprocedure('public.register_push_subscription(text,text,text,text)') IS NULL

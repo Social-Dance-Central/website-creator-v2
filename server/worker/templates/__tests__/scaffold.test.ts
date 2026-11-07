@@ -1415,15 +1415,22 @@ describe("generateServerJs", () => {
   });
 
   it("bakes the wristband profile page's look (the route behaviour is in express-server.runtime.test.ts)", () => {
-    const js = generateServerJs("", [], [], {}, "", {}, { siteName: "Fest", lang: "es", background: "hsl(0 0% 100%)", text: "#333", accent: "#1b62f3" });
-    expect(js).toContain('const PROFILE_PAGE = {"siteName":"Fest","lang":"es","background":"hsl(0 0% 100%)","text":"#333","accent":"#1b62f3"};');
+    const js = generateServerJs("", [], [], {}, "", {}, { siteName: "Fest", lang: "es", background: "hsl(0 0% 100%)", text: "#333", accent: "#1b62f3", fontHeading: "Orbitron", teams: [] });
+    expect(js).toContain('const PROFILE_PAGE = {"siteName":"Fest","lang":"es","background":"hsl(0 0% 100%)","text":"#333","accent":"#1b62f3","fontHeading":"Orbitron","teams":[]};');
     expect(generateServerJs()).toContain("const PROFILE_PAGE = {};");
   });
 
-  it("derives the profile page's look from the page (app name, language, colours)", () => {
-    expect(profilePageConfig({ title: "Site", app_name: "Fest App", default_language: "es", color_background: "0 0% 100%", color_text: "0 0% 20%", color_primary: "#ff0000" }))
-      .toEqual({ siteName: "Fest App", lang: "es", background: "hsl(0 0% 100%)", text: "hsl(0 0% 20%)", accent: "#ff0000" });
-    expect(profilePageConfig({ title: "Site" })).toEqual({ siteName: "Site", lang: "en", background: "hsl(25 33% 95%)", text: "hsl(0 0% 20%)", accent: "hsl(222 90% 53%)" });
+  it("derives the profile page's look from the page (app name, language, colours, heading font, teams)", () => {
+    expect(profilePageConfig({ title: "Site", app_name: "Fest App", default_language: "es", color_background: "0 0% 100%", color_text: "0 0% 20%", color_primary: "#ff0000", font_heading: "Orbitron" }))
+      .toEqual({ siteName: "Fest App", lang: "es", background: "hsl(0 0% 100%)", text: "hsl(0 0% 20%)", accent: "#ff0000", fontHeading: "Orbitron", teams: [] });
+    expect(profilePageConfig({ title: "Site" })).toEqual({ siteName: "Site", lang: "en", background: "hsl(25 33% 95%)", text: "hsl(0 0% 20%)", accent: "hsl(222 90% 53%)", fontHeading: "Outfit", teams: [] });
+  });
+
+  it("takes the teams of the first Schedule section with teams, the page's own first, then a sub-page's", () => {
+    const team = { id: "p", name: "Piroufae", fullName: "The Piroufae Collective", color: "#1FAF7B", emblem: "https://m/e.webp", background: "https://m/b.webp", points: 5 };
+    const sub = { sections: [{ type: "schedule", content: { teams: [team, { id: "x" }] } }] };
+    expect(profilePageConfig({ title: "Site", sections: [{ type: "hero", content: {} }], child_pages: [sub] }).teams)
+      .toEqual([{ name: "Piroufae", fullName: "The Piroufae Collective", color: "#1FAF7B", emblem: "https://m/e.webp", background: "https://m/b.webp" }]);
   });
 
   it("bakes the canonical host as the default, overridable by CANONICAL_HOST env", () => {

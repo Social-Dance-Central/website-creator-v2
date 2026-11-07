@@ -9,7 +9,8 @@ import { Ban, Check, X } from "lucide-react";
 import type { Attendee, OrganizerApi, WristbandBlock } from "@/lib/public/organizer-api";
 import type { ManageStringKey } from "@/lib/public/manage-strings";
 import { ScanAttach } from "./ScanAttach";
-import { formatRef, passKindsOf, useManageText, type BandKinds, type TicketsByAttendee } from "./manage-ui";
+import { formatRef, passKindsOf, useManageText, type BandKinds, type PointsData, type TicketsByAttendee } from "./manage-ui";
+import { PointsControl } from "./PointsControl";
 
 const BLOCK_KEY: Record<WristbandBlock["reason"], ManageStringKey> = { lost: "blockedLost", damaged: "blockedDamaged", void: "blockedVoid" };
 
@@ -27,6 +28,8 @@ export function ScanResult({
   attendees,
   tickets,
   bandKinds,
+  points,
+  canCreate = true,
   api,
   onSaved,
   onClose,
@@ -37,6 +40,8 @@ export function ScanResult({
   attendees: Attendee[];
   tickets: TicketsByAttendee;
   bandKinds: BandKinds;
+  points?: PointsData;
+  canCreate?: boolean;
   api: OrganizerApi;
   onSaved: (row: Attendee, id: string) => void;
   onClose: () => void;
@@ -111,12 +116,18 @@ export function ScanResult({
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
+      {(scan.kind === "attached" || scan.kind === "done") && points && scan.attendee.ref !== undefined && (
+        <div className="mt-3 border-t border-current/20 pt-3">
+          <PointsControl api={api} attendeeId={scan.attendee.id} awards={points.byPerson.get(scan.attendee.id) ?? []} onChanged={points.reload} compact />
+        </div>
+      )}
       {scan.kind === "new" && (
         <ScanAttach
           wristbandId={scan.id}
           attendees={attendees}
           tickets={tickets}
           bandKind={bandKinds.get(scan.id) ?? null}
+          canCreate={canCreate}
           api={api}
           onSaved={(row) => {
             onSaved(row, scan.id);

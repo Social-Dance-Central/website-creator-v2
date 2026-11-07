@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/AnnouncementInbox.tsx",
   "purpose": "Renders the announcements inbox popover: push on/off row with outcome messages, then published announcements with type, relative time, message and link.",
   "confidence": "verified",
-  "reviewed_hash": "ff6de5fdec78",
+  "reviewed_hash": "15c948f58085",
   "symbols": {
     "AnnouncementInbox": {
       "purpose": "Controlled Base UI Popover anchored to the bell (top from the footer, bottom from the floating bell, flips with collision) or a virtual top-centre anchor without a bell; portalled into the themed root.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/AnnouncementInbox.tsx" language="tsx" blast_radius="medium" current_hash="ff6de5fdec78" review_status="verified">
+<file_context path="src/components/public/notifications/AnnouncementInbox.tsx" language="tsx" blast_radius="medium" current_hash="15c948f58085" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,7 +34,7 @@ Opened by the bell (home) or by tapping the new-announcement banner (any screen)
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] appPath — A link of this app as a path, or null (an https link elsewhere opens in the browser). [docstring]
-- [fn] PushRow — This phone's notifications: state by icon (Bell / BellOff), the hint, and one outlined button. [docstring]
+- [fn] PushRow — This phone's notifications as one row: the bell (BellOff when off), the label and a switch. [docstring]
 - [fn] AnnouncementRow — One announcement: type icon, New mark (unread when opened), type name, relative time, title, message and an Open link (app path navigates in place; https opens a new tab). [verified]
 - [fn] AnnouncementInbox (exported) — Controlled Base UI Popover anchored to the bell (top from the footer, bottom from the floating bell, flips with collision) or a virtual top-centre anchor without a bell; portalled into the themed root. [verified]
 <!-- AUTO:END owns -->

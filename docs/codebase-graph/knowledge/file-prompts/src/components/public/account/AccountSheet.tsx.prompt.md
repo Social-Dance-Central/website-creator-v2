@@ -6,7 +6,7 @@
   "path": "src/components/public/account/AccountSheet.tsx",
   "purpose": "Accounts plugin modal in the app's own look: email → emailed code (or link) → display name for new accounts; signed-in view with device count, change name and confirmed sign-out that clears this phone's schedule; a link switch verifies before signing out, check_failed focuses Resend, initialError shows organizer_signed_out.",
   "confidence": "verified",
-  "reviewed_hash": "c53a4f1cbdb2",
+  "reviewed_hash": "60d749a8f122",
   "symbols": {
     "AccountSheet": {
       "purpose": "Step machine (email/code/name/account/sign_out/verifying) over an AccountApi; verifies a sign-in link token once and maps AccountApiError reasons to translated messages.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/AccountSheet.tsx" language="tsx" blast_radius="medium" current_hash="c53a4f1cbdb2" review_status="verified">
+<file_context path="src/components/public/account/AccountSheet.tsx" language="tsx" blast_radius="medium" current_hash="60d749a8f122" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,18 +40,24 @@ Link step: never verifies on open; `pendingLink = api.pendingSignIn()` decides t
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/public/account/FestivalPass.tsx::FestivalPass (calls, medium)
+- -> src/components/public/account/AccountHome.tsx::AccountHome (calls, medium)
+- -> src/components/public/account/ProfileEditor.tsx::ProfileEditor (calls, medium)
+- -> src/components/public/account/use-festival-pass.ts::useFestivalPass (calls, medium)
 - -> src/components/public/AppDialog.tsx::AppDialog (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/hooks/public/use-push-notifications.ts::isIosNonStandalone (calls, medium)
 - -> src/lib/public/attendee-account.ts (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/lib/public/ui-strings.ts::tf (calls, medium)
-- -> src/components/public/account/FestivalPass.tsx (imports, medium)
+- -> src/components/public/account/account-ui.ts (imports, medium)
+- -> src/components/public/account/AccountHome.tsx (imports, medium)
+- -> src/components/public/account/ProfileEditor.tsx (imports, medium)
+- -> src/components/public/account/use-festival-pass.ts (imports, medium)
 - -> src/components/public/AppDialog.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/hooks/public/use-push-notifications.ts (imports, medium)
 - -> src/lib/public/attendee-account.ts (imports, medium)
+- -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

@@ -24,6 +24,7 @@
 - src/hooks/public/use-attendee-account.ts
 - src/lib/public/attendee-account.ts
 - src/lib/public/attendee-pass.ts
+- src/lib/public/schedule.ts
 <!-- AUTO:END covers -->
 </covers>
 

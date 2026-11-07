@@ -32,6 +32,7 @@ const BY_REASON: Record<string, ManageStringKey> = {
   bad_wristband: "errBadWristband",
   attendee_gone: "errAttendeeGone",
   wristband_blocked: "errWristbandBlocked",
+  last_admin: "errLastAdmin",
 };
 
 /** Violated `attendees_*_check` constraints, by column. */

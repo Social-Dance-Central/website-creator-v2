@@ -40,9 +40,31 @@ export interface ProfilePageConfig {
   background: string;
   text: string;
   accent: string;
+  /** The site's heading font (the profile's name and team are set in it). */
+  fontHeading: string;
+  /** The festival's teams (the first Schedule section with teams, on the page or a sub-page). */
+  teams: { name: string; fullName: string; color: string; emblem: string; background: string }[];
 }
 
-/** The profile page's look from the page: the app's name (the one identity rule, @shared/app-identity), language and the site's own colours. */
+/** The teams of the first Schedule section that has any (the page's own sections, then its sub-pages'). */
+function profileTeams(pageData: Record<string, unknown>): ProfilePageConfig["teams"] {
+  const pages = [pageData, ...(Array.isArray(pageData.child_pages) ? (pageData.child_pages as Record<string, unknown>[]) : [])];
+  for (const page of pages) {
+    const sections = Array.isArray(page.sections) ? (page.sections as Record<string, unknown>[]) : [];
+    for (const section of sections) {
+      if (section.type !== "schedule") continue;
+      const content = (section.content ?? {}) as Record<string, unknown>;
+      const teams = Array.isArray(content.teams) ? (content.teams as Record<string, unknown>[]) : [];
+      const out = teams
+        .map((t) => ({ name: toStr(t.name, ""), fullName: toStr(t.fullName, ""), color: toStr(t.color, ""), emblem: toStr(t.emblem, ""), background: toStr(t.background, "") }))
+        .filter((t) => t.name || t.fullName);
+      if (out.length > 0) return out.slice(0, 50);
+    }
+  }
+  return [];
+}
+
+/** The profile page's look from the page: the app's name (the one identity rule, @shared/app-identity), language, the site's own colours and heading font, and the teams. */
 export function profilePageConfig(pageData: Record<string, unknown>): ProfilePageConfig {
   return {
     siteName: resolveAppIdentity(pageData).name,
@@ -50,6 +72,8 @@ export function profilePageConfig(pageData: Record<string, unknown>): ProfilePag
     background: toCssColor(toStr(pageData.color_background, "25 33% 95%")),
     text: toCssColor(toStr(pageData.color_text, "0 0% 20%"), "hsl(0 0% 20%)"),
     accent: toCssColor(toStr(pageData.color_primary, "222 90% 53%"), "hsl(222 90% 53%)"),
+    fontHeading: toStr(pageData.font_heading, "Outfit"),
+    teams: profileTeams(pageData),
   };
 }
 

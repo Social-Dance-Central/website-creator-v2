@@ -6,7 +6,7 @@
   "path": "src/components/public/account/AppAccount.tsx",
   "purpose": "Mount point of the attendee Accounts plugin (PageChrome, app screens, never the editor preview): account button on home, the sheet, sign-in link landing (#sdc-login token stripped from the URL), the account's bookmark sync when Notifications is off, and the sheet opened with organizer_signed_out when the client signed an organizer address out.",
   "confidence": "verified",
-  "reviewed_hash": "f76497bbc2bc",
+  "reviewed_hash": "b9b0738af091",
   "symbols": {
     "AppAccount": {
       "purpose": "Owns the shared attendee/account clients, opens the sheet for a sign-in link, runs useBookmarkSync for a signed-in account when syncBookmarks is set.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/AppAccount.tsx" language="tsx" blast_radius="medium" current_hash="f76497bbc2bc" review_status="verified">
+<file_context path="src/components/public/account/AppAccount.tsx" language="tsx" blast_radius="medium" current_hash="b9b0738af091" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,19 +37,27 @@ Wave 8 (2026-11-06): the link token comes from takeLoginLinkToken(window): the e
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/account/AccountButton.tsx::AccountButton (calls, medium)
 - -> src/components/public/account/AccountSheet.tsx::AccountSheet (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/hooks/public/use-attendee-account.ts::useAttendeeAccount (calls, medium)
 - -> src/hooks/public/use-bookmark-sync.ts::useBookmarkSync (calls, medium)
+- -> src/hooks/public/use-live-scores.ts::useLiveTeams (calls, medium)
 - -> src/lib/public/attendee-account.ts (calls, medium)
 - -> src/lib/public/attendee-account.ts::sharedAccountApi (calls, medium)
 - -> src/lib/public/attendee-account.ts::takeLoginLinkToken (calls, medium)
 - -> src/lib/public/attendee-api.ts::sharedAttendeeApi (calls, medium)
+- -> src/lib/public/schedule.ts::rankTeams (calls, medium)
+- -> src/lib/public/schedule.ts::scheduleFromSections (calls, medium)
 - -> src/components/public/account/AccountButton.tsx (imports, medium)
 - -> src/components/public/account/AccountSheet.tsx (imports, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/hooks/public/use-attendee-account.ts (imports, medium)
 - -> src/hooks/public/use-bookmark-sync.ts (imports, medium)
+- -> src/hooks/public/use-live-scores.ts (imports, medium)
 - -> src/lib/public/app-backend-public.ts (imports, medium)
 - -> src/lib/public/attendee-account.ts (imports, medium)
 - -> src/lib/public/attendee-api.ts (imports, medium)
+- -> src/lib/public/schedule.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -63,7 +71,7 @@ Wave 8 (2026-11-06): the link token comes from takeLoginLinkToken(window): the e
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

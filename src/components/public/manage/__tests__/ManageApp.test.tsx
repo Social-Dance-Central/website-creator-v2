@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ManageApp } from "../ManageApp";
-import { OrganizerApiError, type Attendee, type OrganizerApi, type OrganizerSession, type Ticket, type WristbandBlock } from "@/lib/public/organizer-api";
+import { OrganizerApiError, type Attendee, type OrganizerApi, type OrganizerSession, type PointsAward, type Ticket, type WristbandBlock } from "@/lib/public/organizer-api";
 import type { QrScannerOptions } from "@/lib/public/qr-scanner";
 import type * as QrScannerModule from "@/lib/public/qr-scanner";
 
@@ -32,9 +32,11 @@ function fakeApi(
   initial: OrganizerSession | null,
   rows: Attendee[],
   codes: string[] = [],
-  extra: { tickets?: Ticket[]; blocks?: WristbandBlock[]; codeKinds?: Record<string, string> } = {},
+  extra: { tickets?: Ticket[]; blocks?: WristbandBlock[]; codeKinds?: Record<string, string>; awards?: PointsAward[]; role?: "admin" | "staff" } = {},
 ) {
   let session = initial;
+  const awards: PointsAward[] = [...(extra.awards ?? [])];
+  const team: { email: string; role: "admin" | "staff" }[] = [{ email: "org@fest.test", role: "admin" }];
   const listeners = new Set<(s: OrganizerSession | null) => void>();
   const set = (next: OrganizerSession | null) => {
     session = next;
@@ -75,6 +77,30 @@ function fakeApi(
     ),
     listTickets: vi.fn(() => Promise.resolve(extra.tickets ?? [])),
     listBlocks: vi.fn(() => Promise.resolve(extra.blocks ?? [])),
+    listPointsAwards: vi.fn(() => Promise.resolve([...awards])),
+    myRole: vi.fn(() => Promise.resolve(extra.role ?? "admin")),
+    listTeam: vi.fn(() => Promise.resolve([...team])),
+    setTeamMember: vi.fn((email: string, role: "admin" | "staff") => {
+      if (role === "staff" && team.filter((m) => m.role === "admin").length <= 1 && team.find((m) => m.email === email)?.role === "admin") {
+        return Promise.reject(new OrganizerApiError("invalid", 400, "last_admin", "23514", "last_admin"));
+      }
+      const existing = team.find((m) => m.email === email.trim().toLowerCase());
+      if (existing) existing.role = role;
+      else team.push({ email: email.trim().toLowerCase(), role });
+      return Promise.resolve();
+    }),
+    removeTeamMember: vi.fn((email: string) => {
+      team.splice(team.findIndex((m) => m.email === email), 1);
+      return Promise.resolve();
+    }),
+    awardPoints: vi.fn((attendeeId: string, points: number, reason?: string) => {
+      awards.push({ id: awards.length + 1, attendee_id: attendeeId, points, reason: reason?.trim() || null, created_at: "" });
+      return Promise.resolve(awards.filter((x) => x.attendee_id === attendeeId).reduce((sum, x) => sum + x.points, 0));
+    }),
+    deletePointsAward: vi.fn((id: number) => {
+      awards.splice(awards.findIndex((x) => x.id === id), 1);
+      return Promise.resolve();
+    }),
   };
   return api as unknown as OrganizerApi & typeof api;
 }
@@ -592,5 +618,100 @@ describe("ManageApp: pass kinds and teams (schema 15)", () => {
     await user.type(screen.getByLabelText("Wristband code"), ID);
     await user.click(screen.getByRole("button", { name: "Look up" }));
     expect(await screen.findByTestId("scan-pass")).toHaveTextContent("Battle pass · Team Spinvokers");
+  });
+});
+
+describe("ManageApp: personal points (schema 16)", () => {
+  const people = () => [
+    attendee({ id: "a1", name: "Ana Dancer", wristband_id: ID, ref: "K7QX3M9", kind: "ticket", user_id: null, checked_in_at: "2026-11-27T18:00:00Z", team: "Piroufae" }),
+  ];
+
+  it("awards points on the person, with a reason, and undoes the last one", async () => {
+    const api = fakeApi(signed, people(), [], { awards: [{ id: 1, attendee_id: "a1", points: 5, reason: "Warm-up", created_at: "" }] });
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await user.click(await screen.findByRole("button", { name: /Attendees/ }));
+    await user.click(await screen.findByRole("button", { name: /Ana Dancer/ }));
+    const control = await screen.findByTestId("points-control");
+    expect(within(control).getByTestId("points-total")).toHaveTextContent("5");
+    await user.type(within(control).getByLabelText("Reason (optional)"), "Battle round 1");
+    await user.click(within(control).getByRole("button", { name: "Add 10 points" }));
+    expect(api.awardPoints).toHaveBeenCalledWith("a1", 10, "Battle round 1");
+    await waitFor(() => { expect(within(control).getByTestId("points-total")).toHaveTextContent("15"); });
+    const recent = await within(control).findByRole("list", { name: "Latest points" });
+    expect(recent).toHaveTextContent("+10Battle round 1");
+    await user.click(within(recent).getAllByRole("button", { name: "Undo" })[0] as HTMLElement);
+    expect(api.deletePointsAward).toHaveBeenCalledWith(2);
+    await waitFor(() => { expect(within(control).getByTestId("points-total")).toHaveTextContent("5"); });
+  });
+
+  it("awards points straight from a wristband scan", async () => {
+    const api = fakeApi(signed, people());
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await screen.findByRole("button", { name: /Start camera/ });
+    await user.type(screen.getByLabelText("Wristband code"), ID);
+    await user.click(screen.getByRole("button", { name: "Look up" }));
+    const result = await screen.findByTestId("scan-result");
+    await user.click(within(result).getByRole("button", { name: "Add 5 points" }));
+    expect(api.awardPoints).toHaveBeenCalledWith("a1", 5, "");
+    expect(within(result).queryByLabelText("Reason (optional)")).not.toBeInTheDocument();
+  });
+});
+
+describe("ManageApp: admins and staff (schema 16)", () => {
+  const people = () => [
+    attendee({ id: "a1", name: "Ana Dancer", wristband_id: ID, ref: "K7QX3M9", kind: "ticket", user_id: null, checked_in_at: "2026-11-27T18:00:00Z", team: "Piroufae" }),
+    attendee({ id: "a2", name: "Bea Follower", wristband_id: null, ticket_id: null, email: null, ref: "B3AF0LW", kind: "ticket", user_id: null, checked_in_at: null, team: null }),
+  ];
+
+  it("gives staff the entrance only: scan, look up, attach — no adding, editing, points or team", async () => {
+    const api = fakeApi(signed, people(), [], { role: "staff" });
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await screen.findByRole("button", { name: /Start camera/ });
+    expect(screen.queryByRole("button", { name: /Team/ })).not.toBeInTheDocument();
+    // A scan of a worn band: who it is, no points.
+    await user.type(screen.getByLabelText("Wristband code"), ID);
+    await user.click(screen.getByRole("button", { name: "Look up" }));
+    const result = await screen.findByTestId("scan-result");
+    expect(result).toHaveTextContent("Ana Dancer");
+    expect(within(result).queryByTestId("points-control")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    // A new band: attach to someone on the list, but no new attendee.
+    await user.type(screen.getByLabelText("Wristband code"), NEW_ID);
+    await user.click(screen.getByRole("button", { name: "Look up" }));
+    expect(await screen.findByText(`New wristband ${NEW_ID}`)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /New attendee/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Bea Follower/ }));
+    expect(api.assignWristband).toHaveBeenCalledWith("a2", NEW_ID);
+    // The list: no Add; the person: attach or replace, but no edit and no points.
+    await user.click(screen.getByRole("button", { name: /Attendees/ }));
+    expect(screen.queryByRole("button", { name: /^Add$/ })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: /Ana Dancer/ }));
+    expect(screen.getByRole("button", { name: /Replace the wristband/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Edit details" })).not.toBeInTheDocument();
+    expect(screen.queryByTestId("points-control")).not.toBeInTheDocument();
+    expect(api.listPointsAwards).not.toHaveBeenCalled();
+  });
+
+  it("lets an admin add staff, change a role and remove someone, and keeps an admin", async () => {
+    const api = fakeApi(signed, people());
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await user.click(await screen.findByRole("button", { name: /Team/ }));
+    const panel = await screen.findByTestId("team-panel");
+    expect(await within(panel).findByText("org@fest.test")).toBeInTheDocument();
+    expect(panel).toHaveTextContent("(you)");
+    await user.type(within(panel).getByLabelText("Email"), "Door@Fest.test");
+    await user.click(within(panel).getByRole("button", { name: /Add to the team/ }));
+    expect(api.setTeamMember).toHaveBeenCalledWith("Door@Fest.test", "staff");
+    expect(await within(panel).findByText("door@fest.test")).toBeInTheDocument();
+    // The last admin cannot step down.
+    await user.selectOptions(within(panel).getByLabelText("Role of org@fest.test"), "staff");
+    expect(await within(panel).findByRole("alert")).toHaveTextContent("The team needs at least one admin.");
+    await user.click(within(panel).getByRole("button", { name: "Remove door@fest.test" }));
+    expect(api.removeTeamMember).toHaveBeenCalledWith("door@fest.test");
+    await waitFor(() => { expect(within(panel).queryByText("door@fest.test")).not.toBeInTheDocument(); });
   });
 });

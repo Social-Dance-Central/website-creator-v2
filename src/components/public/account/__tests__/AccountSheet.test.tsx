@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -8,7 +8,8 @@ import { AccountSheet } from "../AccountSheet";
 import { AccountButton } from "../AccountButton";
 import { AppAccount } from "../AppAccount";
 import { AccountApiError, type AccountApi, type AttendeeAccount } from "@/lib/public/attendee-account";
-import type { FestivalPass, PassState } from "@/lib/public/attendee-pass";
+import { PassApiError, type FestivalPass, type PassState } from "@/lib/public/attendee-pass";
+import type { PublicScheduleTeam } from "@/lib/public/schedule";
 import { useAttendeeAccount } from "@/hooks/public/use-attendee-account";
 import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
 
@@ -35,6 +36,7 @@ function fakeApi(start: AttendeeAccount | null = null) {
       load: vi.fn(async (): Promise<PassState | null> => null),
       choose: vi.fn(async (): Promise<PassState | null> => null),
       notMe: vi.fn(async (): Promise<PassState | null> => null),
+      updateProfile: vi.fn<(profile: { public?: boolean; name: string; instagram: string }) => Promise<PassState | null>>(async () => null),
     },
     signOut: vi.fn(async () => { set(null); }),
     pendingSignIn: vi.fn((): { email: string; at: number } | null => null),
@@ -53,7 +55,7 @@ afterEach(() => {
 });
 
 describe("AccountSheet", () => {
-  it("signs up: email → code → name → the account, with the devices count", async () => {
+  it("signs up: email → code → name → the account", async () => {
     const user = userEvent.setup();
     const api = fakeApi();
     render(<Harness api={api} />);
@@ -71,7 +73,8 @@ describe("AccountSheet", () => {
     expect(api.setDisplayName).toHaveBeenCalledWith("Ana");
     expect(await screen.findByRole("dialog", { name: "Your account" })).toBeInTheDocument();
     expect(screen.getByText("Ana")).toBeInTheDocument();
-    expect(await screen.findByText("Devices with notifications: 2")).toBeInTheDocument();
+    // A project without the pass (the fake answers null): the name can still be changed.
+    expect(await screen.findByRole("button", { name: "Change name" })).toBeInTheDocument();
   });
 
   it("shows why a code was refused and can send a new one", async () => {
@@ -319,33 +322,81 @@ describe("AppAccount", () => {
   });
 });
 
-describe("AccountSheet: the festival pass (schema 14)", () => {
+describe("AccountSheet: the account home, team card and public profile (schemas 14–16)", () => {
   const SIGNED: AttendeeAccount = { userId: "acc-1", email: "maria@fest.test", displayName: "Maria" };
+  const TEAMS: PublicScheduleTeam[] = [
+    { id: "pir", name: "Piroufae", fullName: "The Piroufae Collective", color: "#1FAF7B", points: 145 } as PublicScheduleTeam,
+    { id: "spin", name: "Spinvokers", fullName: "Spinvokers Syndicate", color: "#A558B7", points: 90 } as PublicScheduleTeam,
+  ];
   const pass = (over: Partial<FestivalPass> = {}): FestivalPass => ({
-    attendee_id: "p1", ref: "K7QX3M9", name: "Maria Garcia", kind: "ticket", wristband_id: null, checked_in_at: null, link_method: "email_auto", linked_at: "",
+    attendee_id: "p1", ref: "K7QX3M9", name: "Maria Garcia", kind: "ticket", team: "Spinvokers", wristband_id: null, checked_in_at: null, link_method: "email_auto", linked_at: "",
+    profile_public: false, public_name: null, instagram: null, points: 12,
     tickets: [
-      { source: "tickettailor", external_id: "TT-1", ticket_type: "Full pass", status: "valid" },
+      { source: "tickettailor", external_id: "TT-1", ticket_type: "Full Pass", pass_kind: "Full pass", status: "valid" },
       { source: "tickettailor", external_id: "TT-9", ticket_type: "Day pass", status: "void" },
     ],
     ...over,
   });
 
-  it("shows the ticket found by email, with the desk code, and undoes it on \"This isn't me\"", async () => {
+  it("shows the person, their team's points and rank, the pass and the wristband, with little text", async () => {
     const api = fakeApi(SIGNED);
     api.pass.load.mockResolvedValueOnce({ pass: pass(), candidates: [], newLink: true });
     api.pass.notMe.mockResolvedValueOnce({ pass: null, candidates: [], newLink: false });
     const user = userEvent.setup();
-    render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} onClose={() => {}} />);
-    const card = await screen.findByRole("region", { name: "Your festival pass" });
-    expect(card).toHaveTextContent("Maria Garcia");
-    expect(card).toHaveTextContent("Code K7Q-X3M9");
+    render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} teams={TEAMS} onClose={() => {}} />);
+    const card = await screen.findByTestId("team-pass");
+    expect(card).toHaveTextContent("Spinvokers");
+    expect(card).toHaveTextContent("90 team points#2");
+    expect(within(card).getByTestId("my-points")).toHaveTextContent("12your points");
     expect(card).toHaveTextContent("Full pass");
-    expect(card).toHaveTextContent("Day pass · cancelled");
-    expect(card).toHaveTextContent("Pick up your wristband at the entrance.");
-    expect(card).toHaveTextContent("We found your ticket with your email.");
-    await user.click(screen.getByRole("button", { name: "This isn't me" }));
+    expect(card).not.toHaveTextContent("Day pass");
+    expect(card).toHaveTextContent("K7Q-X3M9");
+    expect(card).toHaveTextContent("Pick up your wristband at the entrance");
+    expect(screen.queryByText(/follow you to every phone/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Not you?" }));
     expect(api.pass.notMe).toHaveBeenCalled();
-    expect(await screen.findByText(/We didn't find a ticket for maria@fest.test/)).toBeInTheDocument();
+    expect(await screen.findByText(/No ticket found for maria@fest.test/)).toBeInTheDocument();
+  });
+
+  it("switches the public profile on, and edits it with a live preview", async () => {
+    const api = fakeApi(SIGNED);
+    api.pass.load.mockResolvedValueOnce({ pass: pass(), candidates: [], newLink: false });
+    api.pass.updateProfile.mockImplementation(async (p: { public?: boolean; name: string; instagram: string }) => ({
+      pass: pass({ profile_public: p.public ?? true, public_name: p.name || null, instagram: p.instagram.replace(/^@/, "") || null }), candidates: [], newLink: false,
+    }));
+    const user = userEvent.setup();
+    render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} teams={TEAMS} onClose={() => {}} />);
+    const toggle = await screen.findByRole("switch", { name: "Public profile" });
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+    await user.click(toggle);
+    expect(api.pass.updateProfile).toHaveBeenCalledWith({ public: true, name: "", instagram: "" });
+    await waitFor(() => { expect(screen.getByRole("switch", { name: "Public profile" })).toHaveAttribute("aria-checked", "true"); });
+
+    await user.click(screen.getByRole("button", { name: "Edit profile" }));
+    const preview = screen.getByTestId("profile-card");
+    expect(preview).toHaveTextContent("Maria");
+    expect(preview).toHaveTextContent("Spinvokers Syndicate");
+    await user.clear(screen.getByLabelText("Name"));
+    await user.type(screen.getByLabelText("Name"), "Maria G.");
+    await user.type(screen.getByLabelText("Instagram"), "https://instagram.com/maria.dances");
+    expect(preview).toHaveTextContent("Maria G.");
+    expect(preview).toHaveTextContent("@maria.dances");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(api.pass.updateProfile).toHaveBeenLastCalledWith({ name: "Maria G.", instagram: "https://instagram.com/maria.dances" });
+    expect(api.setDisplayName).toHaveBeenCalledWith("Maria G.");
+    expect(await screen.findByTestId("account-home")).toBeInTheDocument();
+  });
+
+  it("says when the Instagram handle is refused", async () => {
+    const api = fakeApi(SIGNED);
+    api.pass.load.mockResolvedValueOnce({ pass: pass(), candidates: [], newLink: false });
+    api.pass.updateProfile.mockRejectedValueOnce(new PassApiError(400, "bad_instagram"));
+    const user = userEvent.setup();
+    render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} teams={TEAMS} onClose={() => {}} />);
+    await user.click(await screen.findByRole("button", { name: "Edit profile" }));
+    await user.type(screen.getByLabelText("Instagram"), "not a handle");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("That isn't an Instagram handle.");
   });
 
   it("asks which ticket is theirs when several were bought with the email", async () => {
@@ -354,25 +405,25 @@ describe("AccountSheet: the festival pass (schema 14)", () => {
       { attendee_id: "p1", name: "Alex Smith", ticket_types: ["Full pass"] },
       { attendee_id: "p2", name: "Maria Garcia", ticket_types: ["Full pass", "Party"] },
     ] });
-    api.pass.choose.mockResolvedValueOnce({ pass: pass({ link_method: "email_chosen", wristband_id: "7K3M9QX2", team: "Piroufae" }), candidates: [], newLink: true });
+    api.pass.choose.mockResolvedValueOnce({ pass: pass({ link_method: "email_chosen", wristband_id: "7K3M9QX2" }), candidates: [], newLink: true });
     const user = userEvent.setup();
-    render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} onClose={() => {}} />);
+    render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} teams={TEAMS} onClose={() => {}} />);
     expect(await screen.findByText("Which ticket is yours?")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Maria Garcia\s*Full pass, Party/ }));
     expect(api.pass.choose).toHaveBeenCalledWith("p2");
     expect(await screen.findByText("Wristband 7K3M9QX2")).toBeInTheDocument();
-    expect(screen.getByText("Team Piroufae")).toBeInTheDocument();
   });
 
-  it("shows nothing on a project without the pass, and says so when it can't load", async () => {
+  it("shows only the name on a project without the pass, and says so when it can't load", async () => {
     const api = fakeApi(SIGNED);
     const { unmount } = render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} onClose={() => {}} />);
     await waitFor(() => { expect(api.pass.load).toHaveBeenCalled(); });
     await waitFor(() => { expect(screen.queryByText("Looking for your ticket…")).not.toBeInTheDocument(); });
-    expect(screen.queryByRole("region", { name: "Your festival pass" })).not.toBeInTheDocument();
+    expect(screen.queryByTestId("team-pass")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Change name" })).toBeInTheDocument();
     unmount();
     api.pass.load.mockRejectedValueOnce(new Error("HTTP 500"));
     render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} onClose={() => {}} />);
-    expect(await screen.findByText("Couldn't load your festival pass. Try again later.")).toBeInTheDocument();
+    expect(await screen.findByText("Couldn't load your pass. Try again later.")).toBeInTheDocument();
   });
 });

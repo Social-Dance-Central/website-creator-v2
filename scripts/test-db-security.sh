@@ -130,6 +130,7 @@ db_test_with_version() {
 db_test_with_version "$db_test_repo/supabase-app/tests/rls.sql" | "${db_test_app_psql[@]}" -f -
 "${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/identity.sql"
 "${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/door-list.sql"
+"${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/profile.sql"
 # Once more after real data exists: one-time steps (schema 6's profile backfill) must not repeat.
 "${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
 "${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/rerun.sql"
@@ -256,4 +257,16 @@ done
 "${db_test_upgrade14_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-14-fixture.sql"
 "${db_test_upgrade14_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
 "${db_test_upgrade14_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-14.sql"
+
+# Upgrading a live schema-15 project: migrations 0001–0015, a public profile set by hand, then today's setup.sql twice.
+"${db_test_psql[@]}" -c "CREATE DATABASE app_upgrade15_test"
+db_test_upgrade15_psql=("${db_test_psql[@]:0:${#db_test_psql[@]}-1}" app_upgrade15_test)
+"${db_test_upgrade15_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/bootstrap.sql"
+for db_test_app_migration in "$db_test_repo"/supabase-app/migrations/000[1-9]_*.sql "$db_test_repo"/supabase-app/migrations/001[0-5]_*.sql; do
+  "${db_test_upgrade15_psql[@]}" -f - < "$db_test_app_migration"
+done
+"${db_test_upgrade15_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-15-fixture.sql"
+"${db_test_upgrade15_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
+"${db_test_upgrade15_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
+"${db_test_upgrade15_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-15.sql"
 echo "Database security tests passed (disposable PostgreSQL cluster)."

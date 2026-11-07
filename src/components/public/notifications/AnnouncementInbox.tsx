@@ -55,7 +55,12 @@ function appPath(url: string): string | null {
   }
 }
 
-/** This phone's notifications: state by icon (Bell / BellOff), the hint, and one outlined button. */
+/**
+ * This phone's notifications as one row: the bell (BellOff when off), the label and a switch.
+ * A line under it only when the attendee has something to do: notifications blocked in the
+ * browser, Safari on iPhone (install the app first) or a browser without push. The outcome
+ * of a tap (enabled, failed…) is announced there too.
+ */
 function PushRow({ push }: { push: PushNotifications }) {
   const lang = usePublicLanguageCode();
   const [message, setMessage] = useState<PushOutcome | null>(null);
@@ -67,41 +72,44 @@ function PushRow({ push }: { push: PushNotifications }) {
     clearOutcome();
   }, [outcome, clearOutcome]);
   const on = push.state === "granted";
-  // Safari on iPhone has no push outside the installed app: the button explains how to get it.
+  // Safari on iPhone has no push outside the installed app; some browsers have none at all.
   const unsupported = push.state === "unsupported" && !push.isIosNonStandalone;
-  const hint = on
-    ? t("notifyPushOnHint", lang)
-    : push.isIosNonStandalone
-      ? t("notifyInstallFirst", lang)
-      : unsupported
-        ? t("notifyPushUnsupported", lang)
-        : push.state === "denied"
-          ? t("notifyBlocked", lang)
-          : t("notifyPushOffHint", lang);
+  const blocked = push.state === "denied";
+  const hint = push.isIosNonStandalone
+    ? t("notifyInstallFirst", lang)
+    : unsupported
+      ? t("notifyPushUnsupported", lang)
+      : blocked
+        ? t("notifyBlocked", lang)
+        : null;
+  const canSwitch = !unsupported && !push.isIosNonStandalone;
   return (
-    <div data-inbox-push className="flex flex-col gap-3 px-4 py-4" style={{ borderBottom: `1px solid ${APP_HAIRLINE}` }}>
-      <div className="flex items-start gap-3">
-        <span className="mt-0.5 shrink-0 [&_svg]:h-6 [&_svg]:w-6" aria-hidden>
+    <div data-inbox-push className="px-4 py-3" style={{ borderBottom: `1px solid ${APP_HAIRLINE}` }}>
+      <div className="flex items-center gap-3">
+        <span className="shrink-0 [&_svg]:h-6 [&_svg]:w-6" aria-hidden>
           {on ? <Bell /> : <BellOff />}
         </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-base font-bold leading-snug">{on ? t("notifyPushOn", lang) : t("notifyPushOff", lang)}</p>
-          <p className="mt-1 text-base leading-snug opacity-80">{hint}</p>
-        </div>
+        <p id="inbox-push-label" className="min-w-0 flex-1 text-base font-semibold leading-snug">{t("notifyPushSwitch", lang)}</p>
+        {canSwitch && (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={on}
+            aria-labelledby="inbox-push-label"
+            disabled={push.busy || (blocked && !on)}
+            onClick={() => { void (on ? push.disable() : push.enable()); }}
+            className="relative h-8 w-14 shrink-0 rounded-full border-2 transition-colors disabled:opacity-50"
+            style={{ borderColor: on ? "var(--accent)" : "color-mix(in srgb, var(--heading-color) 35%, transparent)", backgroundColor: on ? "var(--accent)" : "transparent" }}
+          >
+            <span
+              className="absolute top-1/2 h-6 w-6 -translate-y-1/2 rounded-full transition-all"
+              style={{ left: on ? "calc(100% - 1.625rem)" : "0.125rem", backgroundColor: on ? "var(--background)" : "color-mix(in srgb, var(--heading-color) 55%, transparent)" }}
+            />
+          </button>
+        )}
       </div>
-      {!unsupported && (
-        <button
-          type="button"
-          className={`${OUTLINE_BUTTON} self-start`}
-          style={OUTLINE_STYLE}
-          disabled={push.busy}
-          onClick={() => { void (on ? push.disable() : push.enable()); }}
-        >
-          {on ? <BellOff aria-hidden className="h-5 w-5" /> : <Bell aria-hidden className="h-5 w-5" />}
-          {on ? t("notifyTurnOff", lang) : push.busy ? t("notifyEnabling", lang) : t("notifyTurnOn", lang)}
-        </button>
-      )}
-      <p data-inbox-push-outcome role="status" aria-live="polite" className={message ? "text-base font-medium leading-snug" : "sr-only"}>
+      {hint && <p className="mt-2 text-base leading-snug opacity-80">{hint}</p>}
+      <p data-inbox-push-outcome role="status" aria-live="polite" className={message ? "mt-2 text-base font-medium leading-snug" : "sr-only"}>
         {message ? t(OUTCOME_KEY[message], lang) : ""}
       </p>
     </div>
