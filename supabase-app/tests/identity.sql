@@ -87,7 +87,7 @@ BEGIN
   END LOOP;
   PERFORM test_support.assert_true(has_function_privilege('service_role', 'public.take_email_claim(uuid)', 'EXECUTE'), 'the app server takes codes');
   FOREACH f IN ARRAY ARRAY['my_festival_pass()', 'choose_my_ticket(uuid)', 'unlink_my_pass()', 'request_email_claim(text)', 'verify_email_claim(text,text)',
-                           'redeem_attendee_invite(text)', 'create_pairing_token()', 'import_tickets(text,jsonb,text,boolean,boolean)',
+                           'redeem_attendee_invite(text)', 'create_pairing_token()', 'import_tickets(text,jsonb,text,boolean,boolean,boolean)',
                            'assign_wristband(uuid,text,text,boolean)', 'report_wristband(text,text)', 'merge_attendees(uuid,uuid)', 'organizer_accounts()'] LOOP
     PERFORM test_support.assert_true(
       NOT has_function_privilege('anon', 'public.' || f, 'EXECUTE') AND has_function_privilege('authenticated', 'public.' || f, 'EXECUTE'),

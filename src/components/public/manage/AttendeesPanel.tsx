@@ -10,7 +10,7 @@ import { RefreshCw, Search, UserPlus } from "lucide-react";
 import type { Attendee, OrganizerApi } from "@/lib/public/organizer-api";
 import { AttendeeDetail } from "./AttendeeDetail";
 import { AttendeeForm } from "./AttendeeForm";
-import { attendeeSubtitle, formatRef, ghostButton, inputClass, matches, primaryButton, useManageText, type TicketsByAttendee } from "./manage-ui";
+import { attendeeSubtitle, formatRef, ghostButton, inputClass, matches, primaryButton, useManageText, type BandKinds, type TicketsByAttendee } from "./manage-ui";
 
 const NO_TICKETS: readonly never[] = [];
 
@@ -18,6 +18,7 @@ export function AttendeesPanel({
   api,
   attendees,
   tickets,
+  bandKinds,
   loading,
   onReload,
   onSaved,
@@ -26,6 +27,7 @@ export function AttendeesPanel({
   api: OrganizerApi;
   attendees: Attendee[] | null;
   tickets: TicketsByAttendee;
+  bandKinds: BandKinds;
   loading: boolean;
   onReload: () => void;
   onSaved: (row: Attendee) => void;
@@ -37,9 +39,19 @@ export function AttendeesPanel({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [adding, setAdding] = useState(false);
+  // Teams are set by name (schema 15): the ones already in the list are the choices; the
+  // "no team yet" filter finds the people the desk still has to place.
+  const [withoutTeamOnly, setWithoutTeamOnly] = useState(false);
+  const teams = useMemo(
+    () => [...new Set((attendees ?? []).map((a) => a.team?.trim()).filter((t): t is string => Boolean(t)))].sort((a, b) => a.localeCompare(b)),
+    [attendees],
+  );
+  const withoutTeam = useMemo(() => (attendees ?? []).filter((a) => a.team === null).length, [attendees]);
   const rows = useMemo(
-    () => (attendees ?? []).filter((a) => matches(a, query, tickets.get(a.id) ?? NO_TICKETS)).slice(0, 200),
-    [attendees, query, tickets],
+    () => (attendees ?? [])
+      .filter((a) => (!withoutTeamOnly || a.team === null) && matches(a, query, tickets.get(a.id) ?? NO_TICKETS))
+      .slice(0, 200),
+    [attendees, query, tickets, withoutTeamOnly],
   );
   const withBand = useMemo(() => (attendees ?? []).filter((a) => a.wristband_id).length, [attendees]);
   const selected = selectedId ? (attendees ?? []).find((a) => a.id === selectedId) ?? null : null;
@@ -49,6 +61,7 @@ export function AttendeesPanel({
       <AttendeeForm
         api={api}
         attendee={selected}
+        teams={teams}
         onDone={(row) => {
           if (row) onSaved(row);
           setEditing(false);
@@ -67,6 +80,7 @@ export function AttendeesPanel({
         api={api}
         attendee={selected}
         tickets={tickets.get(selected.id) ?? NO_TICKETS}
+        bandKinds={bandKinds}
         onSaved={onSaved}
         onEdit={() => {
           setEditing(true);
@@ -81,6 +95,7 @@ export function AttendeesPanel({
     return (
       <AttendeeForm
         api={api}
+        teams={teams}
         onDone={(row) => {
           if (row) onSaved(row);
           setAdding(false);
@@ -117,7 +132,23 @@ export function AttendeesPanel({
           <UserPlus className="h-4 w-4" aria-hidden="true" /> {text("add")}
         </button>
       </div>
-      {attendees && <p className="text-xs text-muted-foreground">{text("attendeeCount", { count: attendees.length, withBand })}</p>}
+      {attendees && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-muted-foreground">{text("attendeeCount", { count: attendees.length, withBand })}</p>
+          {(withoutTeam > 0 && teams.length > 0) || withoutTeamOnly ? (
+            <button
+              type="button"
+              aria-pressed={withoutTeamOnly}
+              onClick={() => {
+                setWithoutTeamOnly(!withoutTeamOnly);
+              }}
+              className={`rounded-full border px-3 py-1 text-sm ${withoutTeamOnly ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}
+            >
+              {withoutTeamOnly ? text("showEveryone") : text("withoutTeam", { count: withoutTeam })}
+            </button>
+          ) : null}
+        </div>
+      )}
       <ul className="divide-y divide-border rounded-2xl border border-border bg-card text-card-foreground">
         {rows.map((a) => (
           <li key={a.id}>

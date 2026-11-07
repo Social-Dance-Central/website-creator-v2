@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend (/manage, editor Notifications tab): organizer code sign-in, people, tickets, wristbands, codes, announcements, live scores.",
   "confidence": "verified",
-  "reviewed_hash": "e2d8041e33dd",
+  "reviewed_hash": "eb0bb89186eb",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="e2d8041e33dd" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="eb0bb89186eb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -106,6 +106,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/components/editor/panels/notifications/Announcements.tsx::Subscribers (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx::useAnnouncements (calls, medium)
 - <- src/components/editor/panels/notifications/FestivalSignIn.tsx::FestivalSignIn (calls, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::BatchPassKind (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::CodeLists (calls, medium)
 - <- src/components/editor/panels/notifications/TicketImport.tsx::TicketImport (calls, medium)
 - <- src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
@@ -138,8 +139,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/components/public/manage/Workspace.tsx (imports, medium)
 - <- src/dev/fake-manage-backend.ts (imports, medium)
 - <- src/hooks/editor/use-festival-organizer.ts (imports, medium)
-- <- src/hooks/editor/use-publish-scores.ts (imports, medium)
-- …and 7 more — query the graph parts for the full list
+- …and 8 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -155,6 +155,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - publishLiveScores (Teams & scores with a backend): upsert live_scores (merge-duplicates on team_id; ids 1–80 chars, |points| ≤ 1e9, ≤ 200 teams), DELETE the teams not in the set, then DELETE + INSERT live_scores_meta {id: 1} so the column default stamps the time with the project's clock; RLS lets only organizers write.
 - Session storage is injected (`deps.sessionStore`): default `persistentOrganizerSessionStore` (localStorage, the EDITOR: author scripts are inert there, logout runs forgetOrganizerSessions); the published `/manage` passes `createMemoryOrganizerSessionStore()`.
 - Schema 14: attendee selects name ref,kind,user_id,link_method,checked_in_at and, on 42703 (older project), switch once per client to the schema-13 columns; listTickets/listBlocks read a missing table (PGRST205/42P01/404) as []; assignWristband falls back to the plain PATCH on PGRST202. Backend slugs (wristband_taken, wristband_blocked, …) become `reason` only with SQLSTATE 42501/23505/22023/23514/54000, so a plain Postgres message is never mistaken for one.
+- Schema 15: attendee/ticket/code selects step down 15 → 14 (→ 13) on 42703 per table; importTickets sends p_group ONLY when false (a schema-14 project has no such argument); createCodes sends pass_kind only when given.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -283,6 +283,36 @@ interface Batch {
   name: string;
   codes: WristbandCode[];
   attached: number;
+  /** Schema 15: the pass the batch is for ("" = any). */
+  passKind: string;
+}
+
+/** The pass a printed batch is for, editable (bands printed before pass kinds existed get one later). */
+function BatchPassKind({ api, batch, onSaved }: { api: OrganizerApi; batch: Batch; onSaved: () => void }) {
+  const { t } = useTranslation("editor");
+  const [value, setValue] = useState(batch.passKind);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setValue(batch.passKind); }, [batch.passKind]);
+  const save = async () => {
+    setBusy(true);
+    try {
+      await api.setBatchPassKind(batch.name, value);
+      toast.success(t("Saved"));
+      onSaved();
+    } catch (err) {
+      toast.error(describeError(err, t("Couldn't save the pass of this batch.")));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mt-1.5 flex gap-1.5">
+      <Input value={value} placeholder={t("Any pass")} maxLength={40} aria-label={t("Pass of {{name}}", { name: batch.name })} onChange={(e) => { setValue(e.target.value); }} />
+      {value.trim() !== batch.passKind && (
+        <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => { void save(); }}>{t("Save")}</Button>
+      )}
+    </div>
+  );
 }
 
 /** Generate batches and hand them to the printer. */
@@ -293,6 +323,7 @@ function CodeLists({ api, page, loginAbove }: { api: OrganizerApi; page: Page; l
   const [attachedIds, setAttachedIds] = useState<ReadonlySet<string>>(new Set());
   const [loadError, setLoadError] = useState<string | null>(null);
   const [batchName, setBatchName] = useState("");
+  const [passKind, setPassKind] = useState("");
   const [count, setCount] = useState("100");
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<Batch | null>(null);
@@ -321,7 +352,9 @@ function CodeLists({ api, page, loginAbove }: { api: OrganizerApi; page: Page; l
       list.push(code);
       byName.set(code.batch, list);
     }
-    return [...byName.entries()].map(([name, list]) => ({ name, codes: list, attached: list.filter((c) => attachedIds.has(c.id)).length })).reverse();
+    return [...byName.entries()]
+      .map(([name, list]) => ({ name, codes: list, attached: list.filter((c) => attachedIds.has(c.id)).length, passKind: list[0]?.pass_kind ?? "" }))
+      .reverse();
   }, [codes, attachedIds]);
 
   if (!session) {
@@ -344,7 +377,7 @@ function CodeLists({ api, page, loginAbove }: { api: OrganizerApi; page: Page; l
     if (!address.ok) return;
     setBusy(true);
     try {
-      const created = await api.createCodes(batchName.trim() || suggestedName, address.origin, howMany);
+      const created = await api.createCodes(batchName.trim() || suggestedName, address.origin, howMany, passKind);
       toast.success(t("{{count}} codes generated", { count: created.length }));
       setBatchName("");
       await reload();
@@ -391,6 +424,9 @@ function CodeLists({ api, page, loginAbove }: { api: OrganizerApi; page: Page; l
         <FieldRow label={t("Batch name")} help={t("For example the wristband order or the ticket type.")}>
           <Input value={batchName} placeholder={suggestedName} maxLength={80} onChange={(e) => { setBatchName(e.target.value); }} />
         </FieldRow>
+        <FieldRow label={t("For which pass")} help={t("Optional: Full pass, Battle pass… The entrance is warned before a band goes on someone with another pass.")}>
+          <Input value={passKind} placeholder={t("Any pass")} maxLength={40} onChange={(e) => { setPassKind(e.target.value); }} />
+        </FieldRow>
         <FieldRow label={t("Number of codes")} error={countError}>
           <Input type="number" inputMode="numeric" min={1} max={MAX_CODES_PER_BATCH} value={count} onChange={(e) => { setCount(e.target.value); }} />
         </FieldRow>
@@ -412,6 +448,7 @@ function CodeLists({ api, page, loginAbove }: { api: OrganizerApi; page: Page; l
               </PanelNote>
             </div>
             <PanelNote className="truncate">{batch.codes[0]?.base_url.replace(/^https:\/\//, "")}</PanelNote>
+            <BatchPassKind api={api} batch={batch} onSaved={() => { void reload(); }} />
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               <Button type="button" variant="secondary" size="sm" onClick={() => { download(batchFileName(batch.name, "csv"), "text/csv", buildCodesCsv(batch.codes)); }}>
                 <Download className="mr-1.5 h-3.5 w-3.5" aria-hidden />

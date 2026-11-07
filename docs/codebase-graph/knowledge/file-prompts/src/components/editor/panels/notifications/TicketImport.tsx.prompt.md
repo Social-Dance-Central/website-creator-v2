@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/notifications/TicketImport.tsx",
-  "purpose": "Editor 'Ticket list': pick platform + CSV, review guessed columns, dry-run Check via import_tickets(), then Import with the same settings.",
+  "purpose": "Editor 'Ticket list': platform + CSV, guessed columns, pass kind per ticket type, team per answer, grouping switch, dry-run Check, then Import.",
   "confidence": "verified",
-  "reviewed_hash": "deb44790621c",
+  "reviewed_hash": "c864e409e3e8",
   "symbols": {
     "ImportPreview": {
       "purpose": "List the dry-run report's non-zero counts and the first left-out rows.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/TicketImport.tsx" language="tsx" blast_radius="medium" current_hash="deb44790621c" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/TicketImport.tsx" language="tsx" blast_radius="medium" current_hash="c864e409e3e8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -56,7 +56,10 @@
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/lib/editor/ticket-import.ts::buildTicketRows (calls, medium)
+- -> src/lib/editor/ticket-import.ts::columnValues (calls, medium)
 - -> src/lib/editor/ticket-import.ts::guessMapping (calls, medium)
+- -> src/lib/editor/ticket-import.ts::guessPassKind (calls, medium)
+- -> src/lib/editor/ticket-import.ts::guessTeam (calls, medium)
 - -> src/lib/editor/ticket-import.ts::parseCsv (calls, medium)
 - -> src/lib/editor/ticket-import.ts::ticketSourceId (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
@@ -90,6 +93,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Import only after a dry-run Check with the SAME rows and settings (changing anything clears the preview).
 - Uses the organizer's own session in the festival project; the editor server is never involved.
+- Grouping ("same email and name = one person") is OFF by default: only lists with add-ons need it; door lists put the buyer's email on a friend's ticket.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -28,7 +28,12 @@ function attendee(over: Partial<Attendee> = {}): Attendee {
   return { id: "a1", name: "Ana Dancer", email: "ana@x.test", ticket_id: "TT-1", wristband_id: ID, profile_public: true, photo_url: null, bio: null, instagram: null, website: null, notes: null, wristband_attached_at: null, updated_at: "2026-10-30T00:00:00Z", ...over };
 }
 
-function fakeApi(initial: OrganizerSession | null, rows: Attendee[], codes: string[] = [], extra: { tickets?: Ticket[]; blocks?: WristbandBlock[] } = {}) {
+function fakeApi(
+  initial: OrganizerSession | null,
+  rows: Attendee[],
+  codes: string[] = [],
+  extra: { tickets?: Ticket[]; blocks?: WristbandBlock[]; codeKinds?: Record<string, string> } = {},
+) {
   let session = initial;
   const listeners = new Set<(s: OrganizerSession | null) => void>();
   const set = (next: OrganizerSession | null) => {
@@ -56,7 +61,9 @@ function fakeApi(initial: OrganizerSession | null, rows: Attendee[], codes: stri
       return Promise.resolve();
     }),
     listAttendees: vi.fn(() => Promise.resolve(rows)),
-    listCodes: vi.fn(() => Promise.resolve(codes.map((id) => ({ id, batch: "Batch 1", base_url: "https://social.fest.test", created_at: "" })))),
+    listCodes: vi.fn(() =>
+      Promise.resolve([...codes, ...Object.keys(extra.codeKinds ?? {})].map((id) => ({ id, batch: "Batch 1", base_url: "https://social.fest.test", created_at: "", pass_kind: extra.codeKinds?.[id] ?? null }))),
+    ),
     createAttendee: vi.fn((input: Partial<Attendee>) => Promise.resolve(attendee({ id: "new", wristband_id: null, ticket_id: null, email: null, ...input }))),
     updateAttendee: vi.fn((id: string, input: Partial<Attendee>) => Promise.resolve(attendee({ ...rows.find((r) => r.id === id), ...input }))),
     deleteAttendee: vi.fn(() => Promise.resolve()),
@@ -519,5 +526,71 @@ describe("ManageApp: one person, their tickets and wristband (schema 14)", () =>
     const result = await screen.findByTestId("scan-result");
     expect(within(result).getByRole("alert")).toHaveTextContent(`Blocked wristband ${NEW_ID}Reported lost · It was worn by Dani Old.Don't let it in.`);
     expect(within(result).queryByLabelText("Find attendee")).not.toBeInTheDocument();
+  });
+});
+
+describe("ManageApp: pass kinds and teams (schema 15)", () => {
+  const BATTLE_BAND = "BATT0001";
+  const ticket = (over: Partial<Ticket>): Ticket => ({
+    id: "t1", attendee_id: "a1", source: "tt-door", external_id: "Xk7Pq2R", order_ref: "684", ticket_type: "Mystery Full Pass", holder_name: null,
+    holder_email: null, buyer_email: "jonas@x.test", match_email: "jonas@x.test", status: "valid", missing_since: null, email_changed_at: null,
+    pass_kind: "Full pass", buyer_name: "Jonas Becker", holder_alias: null, ...over,
+  });
+  const people = () => [
+    attendee({ id: "a1", name: "Jonas Becker", wristband_id: null, ticket_id: null, ref: "K7QX3M9", kind: "ticket", user_id: null, checked_in_at: null, team: "Piroufae", dance_role: "Leader" }),
+    attendee({ id: "a2", name: "Lena Vogel", wristband_id: null, ticket_id: null, email: "jonas@x.test", ref: "Z0EKE11", kind: "ticket", user_id: null, checked_in_at: null, team: null, dance_role: "Follower" }),
+    attendee({ id: "a3", name: "Katharina Brandt", wristband_id: ID, ticket_id: null, ref: "V1KT0R1", kind: "ticket", user_id: null, checked_in_at: "2026-11-27T18:00:00Z", team: "Spinvokers", dance_role: null }),
+  ];
+  const tickets = [
+    ticket({}),
+    ticket({ id: "t2", attendee_id: "a2", external_id: "Lm3Np8W" }),
+    ticket({ id: "t3", attendee_id: "a3", external_id: "Tr0R1ka", ticket_type: "Battle Pass", pass_kind: "Battle pass", holder_alias: "Kati", buyer_name: "Katharina Brandt" }),
+  ];
+
+  it("shows the pass kind and team, and asks before a band printed for another pass", async () => {
+    const api = fakeApi(signed, people(), [], { tickets, codeKinds: { [BATTLE_BAND]: "Battle pass" } });
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await user.click(await screen.findByRole("button", { name: /Attendees/ }));
+    await user.click(await screen.findByRole("button", { name: /Jonas Becker/ }));
+    expect(screen.getByTestId("detail-pass")).toHaveTextContent("Full passTeam Piroufae· Leader");
+    await user.click(screen.getByRole("button", { name: /Attach a wristband/ }));
+    await user.type(screen.getByLabelText("Wristband code"), BATTLE_BAND);
+    await user.click(screen.getByRole("button", { name: "Attach" }));
+    const warning = await screen.findByTestId("kind-mismatch");
+    expect(warning).toHaveTextContent("This wristband is for Battle pass.Jonas Becker has Full pass. Attach it anyway?");
+    expect(api.assignWristband).not.toHaveBeenCalled();
+    await user.click(within(warning).getByRole("button", { name: "Attach anyway" }));
+    expect(api.assignWristband).toHaveBeenCalledWith("a1", BATTLE_BAND, {});
+  });
+
+  it("finds people by the attendee's own answer, filters those without a team, and sets a team from the list's teams", async () => {
+    const api = fakeApi(signed, people(), [], { tickets });
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await user.click(await screen.findByRole("button", { name: /Attendees/ }));
+    await user.type(await screen.findByLabelText("Search attendees"), "kati");
+    expect(screen.getByRole("button", { name: /Katharina Brandt/ })).toHaveTextContent("Battle pass");
+    await user.clear(screen.getByLabelText("Search attendees"));
+    await user.click(screen.getByRole("button", { name: "No team yet (1)" }));
+    expect(screen.queryByRole("button", { name: /Jonas Becker/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Lena Vogel/ }));
+    await user.click(screen.getByRole("button", { name: "Edit details" }));
+    const select = screen.getByLabelText("Team");
+    expect([...select.querySelectorAll("option")].map((o) => o.textContent)).toEqual(["No team", "Piroufae", "Spinvokers"]);
+    await user.selectOptions(select, "Spinvokers");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => { expect(api.updateAttendee).toHaveBeenCalled(); });
+    expect(api.updateAttendee.mock.calls[0]?.[1]).toMatchObject({ team: "Spinvokers", dance_role: "Follower" });
+  });
+
+  it("says at the scanner which pass and team the wearer has", async () => {
+    const api = fakeApi(signed, people(), [], { tickets });
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await screen.findByRole("button", { name: /Start camera/ });
+    await user.type(screen.getByLabelText("Wristband code"), ID);
+    await user.click(screen.getByRole("button", { name: "Look up" }));
+    expect(await screen.findByTestId("scan-pass")).toHaveTextContent("Battle pass · Team Spinvokers");
   });
 });

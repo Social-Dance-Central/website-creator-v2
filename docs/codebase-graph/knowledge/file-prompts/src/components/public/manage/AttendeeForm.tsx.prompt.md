@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/AttendeeForm.tsx",
-  "purpose": "Create/edit form of one attendee (name, ticket, email, wristband, instagram, notes) with delete; the public/private profile state is read-only (never sent by organizers).",
-  "confidence": "heuristic",
-  "reviewed_hash": "fe189ac0eb92",
+  "purpose": "Add/edit one attendee on /manage: name, ticket, email, wristband, team (from the list's teams) and dance role, Instagram, notes; profile flag read-only.",
+  "confidence": "verified",
+  "reviewed_hash": "4f9f9af92137",
   "symbols": {
     "AttendeeForm": {
       "purpose": "Validates the wristband code locally, saves or deletes through the organizer API.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeeForm.tsx" language="tsx" blast_radius="medium" current_hash="fe189ac0eb92" review_status="verified">
+<file_context path="src/components/public/manage/AttendeeForm.tsx" language="tsx" blast_radius="medium" current_hash="4f9f9af92137" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

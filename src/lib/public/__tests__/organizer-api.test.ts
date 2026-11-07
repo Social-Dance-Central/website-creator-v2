@@ -456,7 +456,7 @@ describe("wristband codes", () => {
     const { fn, calls } = fetchMock(({ init }) => (init.method === "DELETE" ? new Response(null, { status: 204 }) : json([code("AAAAAAAA")])));
     const api = createOrganizerApi(backend, { fetch: fn });
     expect(await api.listCodes()).toEqual([code("AAAAAAAA")]);
-    expect(calls[0]?.url).toContain("/rest/v1/wristband_codes?select=id,batch,base_url,created_at&order=created_at.asc,id.asc");
+    expect(calls[0]?.url).toContain("/rest/v1/wristband_codes?select=id,batch,base_url,created_at,pass_kind&order=created_at.asc,id.asc");
     await api.deleteBatch("Main, VIP");
     expect(calls[1]?.init.method).toBe("DELETE");
     expect(calls[1]?.url).toBe(`${URL_}/rest/v1/wristband_codes?batch=eq.Main%2C%20VIP`);
@@ -646,7 +646,8 @@ describe("schema 14: tickets, blocks, import and wristband assignment", () => {
     const api = createOrganizerApi(backend, { fetch: fn });
     expect(await api.listAttendees()).toEqual([attendee()]);
     await api.updateAttendee("a1", { name: "Ana" });
-    expect(calls.map((c) => c.url.includes(",ref,kind,user_id,link_method,checked_in_at"))).toEqual([true, false, false]);
+    // Schema 15's columns, then 14's (both refused here), then 13's, which the next call keeps.
+    expect(calls.map((c) => (c.url.includes(",team,dance_role") ? 15 : c.url.includes(",ref,kind") ? 14 : 13))).toEqual([15, 14, 13, 13]);
   });
 
   it("lists tickets and blocks, and reads an older project's missing tables as none", async () => {
@@ -701,5 +702,45 @@ describe("schema 14: tickets, blocks, import and wristband assignment", () => {
     expect((await api.assignWristband("a1", ID)).wristband_id).toBe(ID);
     expect(calls[1]?.init.method).toBe("PATCH");
     expect(JSON.parse(calls[1]?.init.body ?? "{}")).toEqual({ wristband_id: ID });
+  });
+});
+
+describe("schema 15: pass kinds, grouping, team", () => {
+  const code = (id: string) => ({ id, batch: "Batch 1", base_url: "https://social.fest.test", created_at: "2026-10-31T00:00:00Z" });
+  it("labels a batch with its pass kind (only when given) and relabels it", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(({ init }) => (init.method === "PATCH" ? new Response(null, { status: 204 }) : json([])));
+    const api = createOrganizerApi(backend, { fetch: fn, newCode: (() => { let n = 0; return () => `AAAAAAA${String(n++)}`; })() });
+    await api.createCodes("Battle bands", "https://social.fest.test", 1, " Battle pass ").catch(() => {});
+    expect(JSON.parse(calls[0]?.init.body ?? "[]")).toEqual([{ id: "AAAAAAA0", batch: "Battle bands", base_url: "https://social.fest.test", pass_kind: "Battle pass" }]);
+    expect(calls[0]?.url).toContain("select=id,batch,base_url,created_at,pass_kind");
+    calls.length = 0;
+    await api.createCodes("Main", "https://social.fest.test", 1).catch(() => {});
+    expect(JSON.parse(calls[0]?.init.body ?? "[]")[0]).not.toHaveProperty("pass_kind");
+    expect(calls[0]?.url).not.toContain("pass_kind");
+    calls.length = 0;
+    await api.setBatchPassKind("Battle bands", "  ");
+    expect(calls[0]?.url).toBe(`${URL_}/rest/v1/wristband_codes?batch=eq.Battle%20bands`);
+    expect(JSON.parse(calls[0]?.init.body ?? "{}")).toEqual({ pass_kind: null });
+  });
+
+  it("reads codes of an older project without pass kinds", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock((call) => (call.url.includes("pass_kind") ? json({ code: "42703", message: "column wristband_codes.pass_kind does not exist" }, 400) : json([code("AAAAAAAA")])));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect(await api.listCodes()).toEqual([code("AAAAAAAA")]);
+    expect(calls).toHaveLength(2);
+  });
+
+  it("sends p_group only to turn grouping off, and writes team and role", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock((call) => (call.url.includes("import_tickets") ? json({ rows: 0 }) : json([attendee({ team: "Piroufae" })])));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    await api.importTickets("tt", [], { group: false });
+    await api.importTickets("tt", [], { group: true });
+    expect(JSON.parse(calls[0]?.init.body ?? "{}")).toMatchObject({ p_group: false });
+    expect(JSON.parse(calls[1]?.init.body ?? "{}")).not.toHaveProperty("p_group");
+    await api.updateAttendee("a1", { team: " Piroufae ", dance_role: "" });
+    expect(JSON.parse(calls[2]?.init.body ?? "{}")).toEqual({ team: "Piroufae", dance_role: null });
   });
 });

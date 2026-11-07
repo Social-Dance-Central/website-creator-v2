@@ -6,10 +6,14 @@
   "path": "src/components/public/manage/manage-ui.ts",
   "purpose": "Shared bits of the /manage screens: control classes, the site-language translator, the person search (incl. codes and tickets), subtitles and formatRef.",
   "confidence": "verified",
-  "reviewed_hash": "d7cc9b6c10c9",
+  "reviewed_hash": "7adf6f28cd1e",
   "symbols": {
     "attendeeSubtitle": {
       "purpose": "Ticket types (or ids) of valid tickets, else the legacy ticket id, then the email.",
+      "confidence": "verified"
+    },
+    "bandKindMismatch": {
+      "purpose": "True when a labelled band's kind is none of the person's kinds (both known).",
       "confidence": "verified"
     },
     "ghostButton": {
@@ -28,6 +32,10 @@
       "purpose": "Search predicate: name, email, legacy ticket id, wristband, desk code (hyphen optional) and every ticket's id/order/holder/emails.",
       "confidence": "verified"
     },
+    "passKindsOf": {
+      "purpose": "Distinct pass kinds of a person's valid tickets.",
+      "confidence": "verified"
+    },
     "primaryButton": {
       "purpose": "Tailwind classes of the primary button.",
       "confidence": "verified"
@@ -43,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="d7cc9b6c10c9" review_status="verified">
+<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="7adf6f28cd1e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -54,6 +62,8 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] useManageText (exported) — Hook returning text(key, vars) in the site language (English outside a provider). [verified]
 - [fn] matches (exported) — Search predicate: name, email, legacy ticket id, wristband, desk code (hyphen optional) and every ticket's id/order/holder/emails. [verified]
+- [fn] passKindsOf (exported) — Distinct pass kinds of a person's valid tickets. [verified]
+- [fn] bandKindMismatch (exported) — True when a labelled band's kind is none of the person's kinds (both known). [verified]
 - [fn] attendeeSubtitle (exported) — Ticket types (or ids) of valid tickets, else the legacy ticket id, then the email. [verified]
 <!-- AUTO:END owns -->
 </owns>

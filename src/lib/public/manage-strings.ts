@@ -184,6 +184,20 @@ const MANAGE_STRINGS = {
   blockedVoid: { en: "Voided", es: "Anulada", ca: "Anul·lada" },
   blockedWasWornBy: { en: "It was worn by {name}.", es: "La llevaba {name}.", ca: "La portava {name}." },
   blockedUseAnother: { en: "Don't let it in. Give a new wristband at the desk.", es: "No la dejes pasar. Da una pulsera nueva en el mostrador.", ca: "No la deixis passar. Dona una polsera nova al taulell." },
+  // Pass kinds, teams, roles (schema 15)
+  bandForKind: { en: "This wristband is for {kind}.", es: "Esta pulsera es para {kind}.", ca: "Aquesta polsera és per a {kind}." },
+  kindMismatch: {
+    en: "{name} has {kinds}. Attach it anyway?",
+    es: "{name} tiene {kinds}. ¿La asignas igualmente?",
+    ca: "{name} té {kinds}. L'assignes igualment?",
+  },
+  attachAnyway: { en: "Attach anyway", es: "Asignar igualmente", ca: "Assigna igualment" },
+  team: { en: "Team", es: "Equipo", ca: "Equip" },
+  noTeam: { en: "No team", es: "Sin equipo", ca: "Sense equip" },
+  teamName: { en: "Team {team}", es: "Equipo {team}", ca: "Equip {team}" },
+  danceRole: { en: "Dance role", es: "Rol de baile", ca: "Rol de ball" },
+  withoutTeam: { en: "No team yet ({count})", es: "Sin equipo aún ({count})", ca: "Encara sense equip ({count})" },
+  showEveryone: { en: "Show everyone", es: "Mostrar a todos", ca: "Mostra tothom" },
   // Friendly errors (see manage-errors.ts)
   errDetails: { en: "Technical details", es: "Detalles técnicos", ca: "Detalls tècnics" },
   errUnknown: { en: "Something went wrong. Try again.", es: "Algo ha fallado. Inténtalo de nuevo.", ca: "Alguna cosa ha fallat. Torna-ho a provar." },

@@ -153,6 +153,9 @@ export interface Attendee {
   link_method?: string | null;
   /** The first wristband; never undone. */
   checked_in_at?: string | null;
+  /** Schema 15: the team chosen at checkout (by team name) or set at the desk, and the dance role. */
+  team?: string | null;
+  dance_role?: string | null;
 }
 
 /** How a person came in (schema 14): from the ticket list, as a guest, paying at the door, or added by hand. */
@@ -176,6 +179,11 @@ export interface Ticket {
   /** A complete list of this source no longer has it (refund?): review it. */
   missing_since: string | null;
   email_changed_at: string | null;
+  /** Schema 15: Full pass, Battle pass, …: the same in the app, a different wristband at the door. */
+  pass_kind?: string | null;
+  /** Schema 15: the buyer's name (on every ticket of an order) and the attendee's own answer. */
+  buyer_name?: string | null;
+  holder_alias?: string | null;
 }
 
 /** A band that may not be attached again (schema 14). */
@@ -190,6 +198,13 @@ export interface WristbandBlock {
 export interface TicketImportRow {
   external_id: string;
   holder_name?: string | null;
+  /** Schema 15 fields (an older project ignores them). */
+  holder_alias?: string | null;
+  buyer_name?: string | null;
+  pass_kind?: string | null;
+  instagram?: string | null;
+  team?: string | null;
+  dance_role?: string | null;
   holder_email?: string | null;
   buyer_email?: string | null;
   ticket_type?: string | null;
@@ -233,11 +248,14 @@ export interface WristbandCode {
   /** `https://<app host>` printed in the code's QR. */
   base_url: string;
   created_at: string;
+  /** Schema 15: the pass this batch is printed for ("Battle pass"); null = any. */
+  pass_kind?: string | null;
 }
 
 /** Largest batch generated in one go (printers take a CSV of this size easily). */
 export const MAX_CODES_PER_BATCH = 5000;
-const CODE_COLUMNS = "id,batch,base_url,created_at";
+const CODE_COLUMNS_SCHEMA_4 = "id,batch,base_url,created_at";
+const CODE_COLUMNS = [CODE_COLUMNS_SCHEMA_4 + ",pass_kind", CODE_COLUMNS_SCHEMA_4] as const;
 const INSERT_CHUNK = 500;
 
 /** An announcement row with its delivery log (Notifications plugin). */
@@ -331,11 +349,14 @@ const withKind = (row: unknown): Announcement => {
  * The columns organizers write. Never `profile_public`: a profile is private unless
  * the attendee makes it public (schema 6 revokes the organizers' grant on it).
  */
-export type AttendeeInput = Partial<Pick<Attendee, "name" | "email" | "ticket_id" | "wristband_id" | "photo_url" | "bio" | "instagram" | "website" | "notes">>;
+export type AttendeeInput = Partial<Pick<Attendee, "name" | "email" | "ticket_id" | "wristband_id" | "photo_url" | "bio" | "instagram" | "website" | "notes" | "team" | "dance_role">>;
 
 const ATTENDEE_COLUMNS_SCHEMA_13 = "id,name,email,ticket_id,wristband_id,profile_public,photo_url,bio,instagram,website,notes,wristband_attached_at,updated_at";
-const ATTENDEE_COLUMNS = ATTENDEE_COLUMNS_SCHEMA_13 + ",ref,kind,user_id,link_method,checked_in_at";
-const TICKET_COLUMNS = "id,attendee_id,source,external_id,order_ref,ticket_type,holder_name,holder_email,buyer_email,match_email,status,missing_since,email_changed_at";
+const ATTENDEE_COLUMNS_SCHEMA_14 = ATTENDEE_COLUMNS_SCHEMA_13 + ",ref,kind,user_id,link_method,checked_in_at";
+/** Newest first: a project that refuses a column (42703) is read with the next set. */
+const ATTENDEE_COLUMNS = [ATTENDEE_COLUMNS_SCHEMA_14 + ",team,dance_role", ATTENDEE_COLUMNS_SCHEMA_14, ATTENDEE_COLUMNS_SCHEMA_13] as const;
+const TICKET_COLUMNS_SCHEMA_14 = "id,attendee_id,source,external_id,order_ref,ticket_type,holder_name,holder_email,buyer_email,match_email,status,missing_since,email_changed_at";
+const TICKET_COLUMNS = [TICKET_COLUMNS_SCHEMA_14 + ",pass_kind,buyer_name,holder_alias", TICKET_COLUMNS_SCHEMA_14] as const;
 const BLOCK_COLUMNS = "wristband_id,reason,attendee_name,blocked_at";
 /** Supabase's PostgREST caps a response at 1000 rows: page through with Range. */
 const PAGE_SIZE = 1000;
@@ -460,18 +481,24 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
   const rows = (data: unknown): Attendee[] => (Array.isArray(data) ? (data as Attendee[]) : []);
   const codeRows = (data: unknown): WristbandCode[] => (Array.isArray(data) ? (data as WristbandCode[]) : []);
 
-  // Schema 14 added the identity columns; an older project refuses a select naming them (42703).
-  // Learned once per client, so a schema-13 project keeps working with the columns it has.
-  let attendeeColumns = ATTENDEE_COLUMNS;
-  const withAttendeeColumns = async <T>(task: (columns: string) => Promise<T>): Promise<T> => {
-    try {
-      return await task(attendeeColumns);
-    } catch (err) {
-      if (attendeeColumns === ATTENDEE_COLUMNS_SCHEMA_13 || !isMissingColumn(err)) throw err;
-      attendeeColumns = ATTENDEE_COLUMNS_SCHEMA_13;
-      return task(attendeeColumns);
-    }
+  // Schemas 14 and 15 added columns; an older project refuses a select naming them (42703). Each
+  // table steps down to the next column set once per client, so an older project keeps working.
+  const columnFallback = (sets: readonly string[]) => {
+    let level = 0;
+    return async <T>(task: (columns: string) => Promise<T>): Promise<T> => {
+      for (;;) {
+        try {
+          return await task(sets[level] ?? sets[sets.length - 1] ?? "");
+        } catch (err) {
+          if (level >= sets.length - 1 || !isMissingColumn(err)) throw err;
+          level += 1;
+        }
+      }
+    };
   };
+  const withAttendeeColumns = columnFallback(ATTENDEE_COLUMNS);
+  const withTicketColumns = columnFallback(TICKET_COLUMNS);
+  const withCodeColumns = columnFallback(CODE_COLUMNS);
   /** Every row of a table, 1000 at a time; [] on a project without the table (older schema). */
   const listAll = async <T>(path: string): Promise<T[]> => {
     const all: T[] = [];
@@ -784,7 +811,7 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
 
     /** Every ticket (schema 14; [] on an older project). */
     async listTickets(): Promise<Ticket[]> {
-      return listAll<Ticket>(`/tickets?select=${TICKET_COLUMNS}&order=created_at.asc,id.asc`);
+      return withTicketColumns((columns) => listAll<Ticket>(`/tickets?select=${columns}&order=created_at.asc,id.asc`));
     },
 
     /** Every blocked band (schema 14; [] on an older project). */
@@ -796,14 +823,22 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
      * Import one source's ticket list (`import_tickets()`, schema 14). A dry run returns the
      * same report and changes nothing; `complete` flags tickets the list no longer has.
      */
-    async importTickets(source: string, list: readonly TicketImportRow[], options: { fileName?: string; complete?: boolean; dryRun?: boolean } = {}): Promise<TicketImportReport> {
+    async importTickets(
+      source: string,
+      list: readonly TicketImportRow[],
+      options: { fileName?: string; complete?: boolean; dryRun?: boolean; group?: boolean } = {},
+    ): Promise<TicketImportReport> {
       if (!TICKET_SOURCE_PATTERN.test(source)) throw new OrganizerApiError("invalid", 400, "Not a ticket source.", "", "bad_source");
       if (list.length > MAX_TICKETS_PER_IMPORT) {
         throw new OrganizerApiError("invalid", 400, "Too many tickets for one import.", "", "too_many_rows", { max: String(MAX_TICKETS_PER_IMPORT) });
       }
       const { data } = await rest("/rpc/import_tickets", {
         method: "POST",
-        body: JSON.stringify({ p_source: source, p_rows: list, p_file_name: options.fileName ?? null, p_complete: options.complete ?? false, p_dry_run: options.dryRun ?? false }),
+        // p_group (schema 15) only when it is off: a schema-14 project has no such argument and always groups.
+        body: JSON.stringify({
+          p_source: source, p_rows: list, p_file_name: options.fileName ?? null, p_complete: options.complete ?? false, p_dry_run: options.dryRun ?? false,
+          ...(options.group === false ? { p_group: false } : {}),
+        }),
       });
       if (!data || typeof data !== "object" || typeof (data as { rows?: unknown }).rows !== "number") {
         throw new OrganizerApiError("server", 200, "The festival project did not return an import report.");
@@ -813,16 +848,18 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
 
     /** Every generated code, oldest first (1000-row pages). */
     async listCodes(): Promise<WristbandCode[]> {
-      const all: WristbandCode[] = [];
-      for (let from = 0; ; from += PAGE_SIZE) {
-        const { data } = await rest(`/wristband_codes?select=${CODE_COLUMNS}&order=created_at.asc,id.asc`, {
-          headers: { Range: `${String(from)}-${String(from + PAGE_SIZE - 1)}`, "Range-Unit": "items" },
-        });
-        const page = codeRows(data);
-        all.push(...page);
-        if (page.length < PAGE_SIZE) break;
-      }
-      return all;
+      return withCodeColumns(async (columns) => {
+        const all: WristbandCode[] = [];
+        for (let from = 0; ; from += PAGE_SIZE) {
+          const { data } = await rest(`/wristband_codes?select=${columns}&order=created_at.asc,id.asc`, {
+            headers: { Range: `${String(from)}-${String(from + PAGE_SIZE - 1)}`, "Range-Unit": "items" },
+          });
+          const page = codeRows(data);
+          all.push(...page);
+          if (page.length < PAGE_SIZE) break;
+        }
+        return all;
+      });
     },
 
     /**
@@ -831,7 +868,8 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
      * inserts skip codes that already exist (ignore-duplicates) and the shortfall
      * is regenerated until the batch is complete.
      */
-    async createCodes(batch: string, baseUrl: string, count: number): Promise<WristbandCode[]> {
+    async createCodes(batch: string, baseUrl: string, count: number, passKind?: string): Promise<WristbandCode[]> {
+      const kind = passKind?.trim().slice(0, 40) ?? "";
       const label = batch.trim();
       if (!label || label.length > 80) throw new OrganizerApiError("invalid", 400, "Give the batch a name (up to 80 characters).", "", "batch_name");
       if (!Number.isInteger(count) || count < 1 || count > MAX_CODES_PER_BATCH) {
@@ -851,14 +889,25 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
             ids.push(id);
           }
         }
-        const { data } = await rest(`/wristband_codes?on_conflict=id&select=${CODE_COLUMNS}`, {
+        // pass_kind (schema 15) only when given, so an older project still takes unlabelled batches.
+        const { data } = await rest(`/wristband_codes?on_conflict=id&select=${kind ? CODE_COLUMNS[0] : CODE_COLUMNS_SCHEMA_4}`, {
           method: "POST",
           headers: { Prefer: "return=representation,resolution=ignore-duplicates" },
-          body: JSON.stringify(ids.map((id) => ({ id, batch: label, base_url: baseUrl }))),
+          body: JSON.stringify(ids.map((id) => ({ id, batch: label, base_url: baseUrl, ...(kind ? { pass_kind: kind } : {}) }))),
         });
         created.push(...codeRows(data));
       }
       return created;
+    },
+
+    /** Label a batch with the pass it is for (schema 15); empty = any pass. */
+    async setBatchPassKind(batch: string, passKind: string): Promise<void> {
+      const kind = passKind.trim().slice(0, 40);
+      await rest(`/wristband_codes?batch=eq.${encodeURIComponent(batch)}`, {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ pass_kind: kind || null }),
+      });
     },
 
     /** Remove every code of a batch (before it is printed). */
@@ -897,5 +946,7 @@ function cleanInput(input: AttendeeInput): AttendeeInput {
   if (input.instagram !== undefined) out.instagram = text(input.instagram)?.replace(/^@/, "") ?? null;
   if (input.website !== undefined) out.website = text(input.website) ?? null;
   if (input.notes !== undefined) out.notes = text(input.notes) ?? null;
+  if (input.team !== undefined) out.team = text(input.team) ?? null;
+  if (input.dance_role !== undefined) out.dance_role = text(input.dance_role) ?? null;
   return out;
 }

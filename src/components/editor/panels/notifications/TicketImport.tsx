@@ -5,9 +5,13 @@
  * (`import_tickets()`, schema 14). Pick the platform (its source id keeps ticket ids
  * of different platforms apart), choose the CSV, check the guessed columns, then
  * "Check" runs the import as a dry run and shows what it would do; "Import" runs
- * it for real with the same settings. Importing again updates tickets in place;
- * with "full list" on, tickets the list no longer has are flagged for review,
- * never deleted. Uses the organizer's own session in the festival project.
+ * it for real with the same settings. Two review tables come from the file: each
+ * ticket type's pass kind (schema 15: the same in the app, a different wristband
+ * at the door) and each checkout team answer's team ("" = set at the desk).
+ * Grouping "same email and name = one person" is off by default (a list of passes:
+ * every ticket is a person). Importing again updates tickets in place; with "full
+ * list" on, tickets the list no longer has are flagged for review, never deleted.
+ * Uses the organizer's own session in the festival project.
  */
 import { useMemo, useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,7 +24,19 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { MAX_TICKETS_PER_IMPORT, type OrganizerApi, type TicketImportReport } from "@/lib/public/organizer-api";
-import { TICKET_FIELDS, TICKET_PLATFORMS, buildTicketRows, guessMapping, parseCsv, ticketSourceId, type TicketField, type TicketMapping } from "@/lib/editor/ticket-import";
+import {
+  TICKET_FIELDS,
+  TICKET_PLATFORMS,
+  buildTicketRows,
+  columnValues,
+  guessMapping,
+  guessPassKind,
+  guessTeam,
+  parseCsv,
+  ticketSourceId,
+  type TicketField,
+  type TicketMapping,
+} from "@/lib/editor/ticket-import";
 import { describeError } from "./Announcements";
 
 const NONE = "none";
@@ -49,6 +65,10 @@ export function TicketImport({ api }: { api: OrganizerApi }) {
   const [parsed, setParsed] = useState<Parsed | null>(null);
   const [mapping, setMapping] = useState<TicketMapping | null>(null);
   const [complete, setComplete] = useState(false);
+  const [group, setGroup] = useState(false);
+  // Overrides of the guessed pass kind per ticket type and team per checkout answer.
+  const [passKinds, setPassKinds] = useState<Record<string, string>>({});
+  const [teams, setTeams] = useState<Record<string, string>>({});
   const [preview, setPreview] = useState<TicketImportReport | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -59,13 +79,23 @@ export function TicketImport({ api }: { api: OrganizerApi }) {
     last_name: t("Last name"),
     holder_email: t("Attendee email"),
     buyer_email: t("Buyer email"),
+    buyer_name: t("Buyer name"),
+    answer_name: t("Attendee's own name (their answer)"),
     ticket_type: t("Ticket type"),
     order_ref: t("Order"),
     status: t("Status"),
+    team: t("Team"),
+    dance_role: t("Dance role"),
+    instagram: t("Instagram"),
   };
 
   const source = platform === OTHER ? ticketSourceId(otherName) : platform;
-  const built = useMemo(() => (parsed && mapping ? buildTicketRows(parsed.data, mapping) : null), [parsed, mapping]);
+  const types = useMemo(() => (parsed && mapping ? columnValues(parsed.data, mapping.ticket_type) : []), [parsed, mapping]);
+  const teamAnswers = useMemo(() => (parsed && mapping ? columnValues(parsed.data, mapping.team) : []), [parsed, mapping]);
+  const built = useMemo(
+    () => (parsed && mapping ? buildTicketRows(parsed.data, mapping, { passKinds, teams }) : null),
+    [parsed, mapping, passKinds, teams],
+  );
   const tooMany = built !== null && built.rows.length > MAX_TICKETS_PER_IMPORT;
   const ready = built !== null && built.rows.length > 0 && !tooMany && source !== "" && mapping?.external_id !== null;
 
@@ -84,6 +114,8 @@ export function TicketImport({ api }: { api: OrganizerApi }) {
       const [headers = [], ...data] = rows;
       setParsed({ fileName: file.name, headers, data });
       setMapping(guessMapping(headers));
+      setPassKinds({});
+      setTeams({});
       setPreview(null);
     } catch (err) {
       toast.error(describeError(err, t("Couldn't read the file.")));
@@ -94,7 +126,7 @@ export function TicketImport({ api }: { api: OrganizerApi }) {
     if (!built || !ready || !parsed) return;
     setBusy(true);
     try {
-      const report = await api.importTickets(source, built.rows, { fileName: parsed.fileName, complete, dryRun });
+      const report = await api.importTickets(source, built.rows, { fileName: parsed.fileName, complete, dryRun, group });
       if (dryRun) setPreview(report);
       else {
         toast.success(t("Imported {{count}} tickets.", { count: report.tickets_new + report.tickets_updated + report.tickets_unchanged }));
@@ -166,6 +198,45 @@ export function TicketImport({ api }: { api: OrganizerApi }) {
             </PanelNote>
           )}
           {tooMany && <PanelNote tone="danger">{t("At most {{max}} tickets per import: split the file.", { max: MAX_TICKETS_PER_IMPORT })}</PanelNote>}
+          {types.length > 0 && (
+            <div className="space-y-1.5" data-testid="pass-kinds">
+              <p className="text-[12.5px] font-semibold text-chrome-ink">{t("Pass kind of each ticket type")}</p>
+              <PanelNote>{t("Passes of the same kind are the same in the app; at the door each kind gets its own wristband.")}</PanelNote>
+              {types.map(({ value, count }) => (
+                <FieldRow key={value} label={`${value} (${String(count)})`}>
+                  <Input
+                    value={passKinds[value] ?? guessPassKind(value)}
+                    maxLength={40}
+                    aria-label={t("Pass kind of {{type}}", { type: value })}
+                    onChange={(e) => { change(setPassKinds)({ ...passKinds, [value]: e.target.value }); }}
+                  />
+                </FieldRow>
+              ))}
+            </div>
+          )}
+          {teamAnswers.length > 0 && (
+            <div className="space-y-1.5" data-testid="team-answers">
+              <p className="text-[12.5px] font-semibold text-chrome-ink">{t("Team of each answer")}</p>
+              <PanelNote>{t("Leave it empty to set the team at the desk (/manage).")}</PanelNote>
+              {teamAnswers.map(({ value, count }) => (
+                <FieldRow key={value} label={`${value} (${String(count)})`}>
+                  <Input
+                    value={teams[value] ?? guessTeam(value)}
+                    maxLength={80}
+                    placeholder={t("No team yet")}
+                    aria-label={t("Team for {{answer}}", { answer: value })}
+                    onChange={(e) => { change(setTeams)({ ...teams, [value]: e.target.value }); }}
+                  />
+                </FieldRow>
+              ))}
+            </div>
+          )}
+          <ChromeSwitchRow
+            label={t("Same email and same name are one person")}
+            help={t("Only for lists with add-ons (a pass plus a workshop ticket). Off: every ticket is its own person.")}
+            checked={group}
+            onChange={change(setGroup)}
+          />
           <ChromeSwitchRow
             label={t("This is the full list for this platform")}
             help={t("Tickets missing from it are flagged for review, never deleted. Leave it off for a partial export.")}

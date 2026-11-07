@@ -16,6 +16,8 @@ export interface PassTicket {
   source: string;
   external_id: string;
   ticket_type: string | null;
+  /** Schema 15: Full pass, Battle pass, … (absent on an older project). */
+  pass_kind?: string | null;
   status: "valid" | "void";
 }
 
@@ -25,6 +27,8 @@ export interface FestivalPass {
   ref: string;
   name: string;
   kind: string;
+  /** Schema 15: the person's team, by name (absent on an older project). */
+  team?: string | null;
   wristband_id: string | null;
   checked_in_at: string | null;
   link_method: string | null;

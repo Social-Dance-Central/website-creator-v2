@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/AttendeeDetail.tsx",
-  "purpose": "One person on /manage (person-first entrance): code, status, tickets, and attach or replace (with a reason) the wristband via assign_wristband().",
+  "purpose": "One person on /manage: code, pass kind, team, status, tickets; attach or replace (with a reason) the band; confirms a band printed for another pass kind.",
   "confidence": "verified",
-  "reviewed_hash": "f1ce8e11051a",
+  "reviewed_hash": "0e6d4d4f9064",
   "symbols": {
     "AttendeeDetail": {
       "purpose": "Person view; replacing asks lost/damaged/swap (lost and damaged block the old band); 'Edit details' opens AttendeeForm.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeeDetail.tsx" language="tsx" blast_radius="medium" current_hash="f1ce8e11051a" review_status="verified">
+<file_context path="src/components/public/manage/AttendeeDetail.tsx" language="tsx" blast_radius="medium" current_hash="0e6d4d4f9064" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,8 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/manage/ErrorNotice.tsx::ErrorNotice (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::bandKindMismatch (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::passKindsOf (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/components/public/manage/QrScannerView.tsx::QrScannerView (calls, medium)
 - -> src/lib/public/attendee-pass.ts::formatRef (calls, medium)
@@ -68,6 +70,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Attaching goes through api.assignWristband (blocked bands refused, history recorded); never patch wristband_id directly here.
 - Status chips render only when the project has the schema-14 columns (undefined = older project).
+- A band whose batch is labelled for another pass kind than the person's valid tickets needs an explicit "Attach anyway" (bandKindMismatch); unlabelled bands or people without kinds never warn.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

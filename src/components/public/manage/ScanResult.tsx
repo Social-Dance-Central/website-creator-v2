@@ -9,7 +9,7 @@ import { Ban, Check, X } from "lucide-react";
 import type { Attendee, OrganizerApi, WristbandBlock } from "@/lib/public/organizer-api";
 import type { ManageStringKey } from "@/lib/public/manage-strings";
 import { ScanAttach } from "./ScanAttach";
-import { formatRef, useManageText, type TicketsByAttendee } from "./manage-ui";
+import { formatRef, passKindsOf, useManageText, type BandKinds, type TicketsByAttendee } from "./manage-ui";
 
 const BLOCK_KEY: Record<WristbandBlock["reason"], ManageStringKey> = { lost: "blockedLost", damaged: "blockedDamaged", void: "blockedVoid" };
 
@@ -26,6 +26,7 @@ export function ScanResult({
   unregistered,
   attendees,
   tickets,
+  bandKinds,
   api,
   onSaved,
   onClose,
@@ -35,6 +36,7 @@ export function ScanResult({
   unregistered: boolean;
   attendees: Attendee[];
   tickets: TicketsByAttendee;
+  bandKinds: BandKinds;
   api: OrganizerApi;
   onSaved: (row: Attendee, id: string) => void;
   onClose: () => void;
@@ -69,6 +71,16 @@ export function ScanResult({
                 {scan.attendee.ref ? ` · ${text("personCode", { ref: formatRef(scan.attendee.ref) })}` : ""}
                 {scan.attendee.ticket_id ? ` · ${text("ticketNumber", { ticket: scan.attendee.ticket_id })}` : ""}
               </p>
+              {(() => {
+                // Which pass (and so which areas) the wearer has, and their team (schema 15).
+                const kinds = passKindsOf(tickets.get(scan.attendee.id) ?? []);
+                const team = scan.attendee.team;
+                return kinds.length > 0 || team ? (
+                  <p className="mt-1 text-base font-semibold" data-testid="scan-pass">
+                    {[kinds.join(", "), team && text("teamName", { team })].filter(Boolean).join(" · ")}
+                  </p>
+                ) : null;
+              })()}
             </>
           )}
           {scan.kind === "blocked" && (
@@ -104,6 +116,7 @@ export function ScanResult({
           wristbandId={scan.id}
           attendees={attendees}
           tickets={tickets}
+          bandKind={bandKinds.get(scan.id) ?? null}
           api={api}
           onSaved={(row) => {
             onSaved(row, scan.id);
