@@ -51,4 +51,16 @@ SELECT test_support.assert_true(
   AND has_function_privilege('authenticated', 'public.publish_live_scores(jsonb)', 'EXECUTE')
   AND (SELECT count(*) = 2 FROM public.live_scores),
   'schema 13 publish function, its grants and the published scores survive re-running the setup');
+-- Schema 14: the legacy-ticket copy is one-time (rls.sql's TT-100x were entered after the
+-- first setup, so they never become tickets); refs are stable; the attendee triggers are
+-- the schema-14 ones; organizers keep the kind column.
+SELECT test_support.assert_true(
+  NOT EXISTS (SELECT 1 FROM public.tickets WHERE source = 'manual')
+  AND (SELECT ref FROM public.attendees WHERE name = 'Maria Garcia') = (SELECT value FROM test_support.vars WHERE name = 'maria_ref')
+  AND pg_get_functiondef('public.attendees_before_write()'::regprocedure) LIKE '%wristband_blocks%'
+  AND (SELECT count(*) = 2 FROM pg_trigger WHERE tgrelid = 'public.attendees'::regclass AND NOT tgisinternal)
+  AND has_column_privilege('authenticated', 'public.attendees', 'kind', 'INSERT,UPDATE')
+  AND NOT has_column_privilege('authenticated', 'public.attendees', 'user_id', 'INSERT,UPDATE')
+  AND (SELECT count(*) = 1 FROM pg_constraint WHERE conname = 'attendees_ref_format'),
+  'schema 14 backfill, refs, triggers and grants survive re-running the setup');
 SELECT 'app schema re-run tests passed';

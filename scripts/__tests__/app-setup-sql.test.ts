@@ -20,7 +20,7 @@ const sql = migrations.map((f) => readFileSync(join(dir, "migrations", f), "utf8
 const createdTables = [...sql.matchAll(/create table if not exists public\.(\w+)/g)].map((m) => m[1]);
 
 /** Tables no client role may touch at all (app server / SQL editor only). */
-const SERVICE_ONLY = ["app_organizers", "reminders_sent"];
+const SERVICE_ONLY = ["app_organizers", "reminders_sent", "account_emails", "link_rejections", "claim_tokens", "claim_failures"];
 /** Tables clients may read (under RLS) but never write. */
 const CLIENT_READ_ONLY = ["app_schema_version", "announcement_deliveries"];
 
