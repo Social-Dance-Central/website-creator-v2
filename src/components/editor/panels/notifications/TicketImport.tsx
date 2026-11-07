@@ -3,7 +3,7 @@
  * @description "Ticket list" in the editor's Notifications tab (QR code wristbands
  * group): import a ticketing platform's export into the festival project
  * (`import_tickets()`, schema 14). Pick the platform (its source id keeps ticket ids
- * of different platforms apart), choose the CSV, check the guessed columns, then
+ * of different platforms apart), choose or drop the CSV, check the guessed columns, then
  * "Check" runs the import as a dry run and shows what it would do; "Import" runs
  * it for real with the same settings. Two review tables come from the file: each
  * ticket type's pass kind (schema 15: the same in the app, a different wristband
@@ -71,6 +71,7 @@ export function TicketImport({ api }: { api: OrganizerApi }) {
   const [teams, setTeams] = useState<Record<string, string>>({});
   const [preview, setPreview] = useState<TicketImportReport | null>(null);
   const [busy, setBusy] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
 
   const fieldLabels: Record<TicketField, string> = {
     external_id: t("Ticket id"),
@@ -105,10 +106,13 @@ export function TicketImport({ api }: { api: OrganizerApi }) {
     setPreview(null);
   };
 
-  const pickFile = async (event: ChangeEvent<HTMLInputElement>) => {
+  const pickFile = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file) return;
+    if (file) void loadFile(file);
+  };
+
+  const loadFile = async (file: File) => {
     try {
       const rows = parseCsv(await readText(file));
       const [headers = [], ...data] = rows;
@@ -164,10 +168,23 @@ export function TicketImport({ api }: { api: OrganizerApi }) {
           <Input value={otherName} maxLength={60} onChange={(e) => { change(setOtherName)(e.target.value); }} />
         </FieldRow>
       )}
-      <label className="flex cursor-pointer items-center justify-center gap-2 rounded-chrome border border-dashed border-chrome-line px-3 py-3 text-[12.5px] font-semibold text-chrome-ink">
+      <label
+        data-testid="ticket-drop"
+        onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+        onDragLeave={() => { setDragOver(false); }}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragOver(false);
+          const file = e.dataTransfer.files[0];
+          if (file) void loadFile(file);
+        }}
+        className={`flex cursor-pointer items-center justify-center gap-2 rounded-chrome border border-dashed px-3 py-3 text-[12.5px] font-semibold text-chrome-ink transition-colors ${
+          dragOver ? "border-chrome-accent bg-chrome-accent-bg" : "border-chrome-line hover:border-chrome-line-strong"
+        }`}
+      >
         <FileUp className="h-4 w-4" aria-hidden />
-        {parsed ? parsed.fileName : t("Choose a CSV file")}
-        <input type="file" accept=".csv,text/csv" className="sr-only" aria-label={t("Ticket list file")} onChange={(e) => { void pickFile(e); }} />
+        {parsed ? parsed.fileName : t("Choose or drop a CSV file")}
+        <input type="file" accept=".csv,text/csv" className="sr-only" aria-label={t("Ticket list file")} onChange={pickFile} />
       </label>
 
       {parsed && mapping && (

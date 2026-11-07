@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { TicketImport } from "../TicketImport";
@@ -109,5 +109,16 @@ describe("TicketImport", () => {
       ["Katharina Brandt", "Kati", "Katharina Brandt", "kati@x.test", null, "Battle pass", "Spinvokers", "Role Rotation", "kati.dances"],
     ]);
     expect(importTickets.mock.calls[0]?.[2]).toMatchObject({ group: false });
+  });
+
+  it("takes a CSV dropped on the file box", async () => {
+    const { api } = fakeApi();
+    render(<TicketImport api={api} />);
+    const box = screen.getByTestId("ticket-drop");
+    const file = new File(["Ticket ID,Name\nTT-9,Ana\n"], "dropped.csv", { type: "text/csv" });
+    fireEvent.dragOver(box, { dataTransfer: { files: [file] } });
+    fireEvent.drop(box, { dataTransfer: { files: [file] } });
+    expect(await screen.findByTestId("ticket-mapping")).toBeInTheDocument();
+    expect(box).toHaveTextContent("dropped.csv");
   });
 });
