@@ -75,6 +75,7 @@ The editor stores only the PUBLIC half of a festival's Supabase connection on th
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - <- server/worker/services/webapp-generator.ts::withPublicAppBackendFields (calls, medium)
+- <- server/worker/templates/scaffold.ts::staffHostFromUrl (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::anonKeyError (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::AppBackendSettings (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::buildAppBackendGroup (calls, medium)
@@ -82,6 +83,7 @@ The editor stores only the PUBLIC half of a festival's Supabase connection on th
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::publishedUrlError (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::SetupCheck (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::SignInEmailSetup (calls, medium)
+- <- src/components/editor/panels/advanced/app-backend-group.tsx::StaffAppAddress (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::urlError (calls, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx::buildPluginsGroup (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx::assertSafeOrigin (calls, medium)
@@ -91,6 +93,7 @@ The editor stores only the PUBLIC half of a festival's Supabase connection on th
 - <- src/lib/public/app-backend-public.ts::appBackendFromPage (calls, medium)
 - <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
+- <- server/worker/templates/scaffold.ts (imports, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)

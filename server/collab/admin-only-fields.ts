@@ -14,7 +14,7 @@
  * over PostgREST, so the same keys are guarded in the database by the
  * `protect_page_settings_admin_fields` trigger
  * (supabase/migrations/20261031100000_page_settings_admin_only_fields.sql; latest
- * definition: 20261101130000_app_published_url_admin_only.sql).
+ * definition: 20261108090000_app_manage_url_admin_only.sql).
  * `__tests__/admin-only-fields-sql-parity.test.ts` fails when that trigger's key
  * list and ADMIN_ONLY_PAGE_FIELDS differ — change both together.
  *
@@ -22,7 +22,7 @@
  * (`APP_PLUGIN_FIELDS`, server/shared/app-plugins.ts), so a new plugin is admin-only
  * here automatically; the other keys (`app_mode`, its Admin setting
  * `app_install_banner`, and the app-backend settings `app_backend_url`,
- * `app_backend_anon_key`, `app_push_public_key`, `app_published_url`) stay explicit.
+ * `app_backend_anon_key`, `app_push_public_key`, `app_published_url`, `app_manage_url`) stay explicit.
  * `src/lib/public/__tests__/app-plugins.test.ts` pins the full list.
  */
 import type * as Y from "yjs";
@@ -46,6 +46,9 @@ export const ADMIN_ONLY_PAGE_FIELDS: ReadonlySet<string> = new Set([
   // sends the organizer's festival access token ("Send now" / "Clean"). A page
   // editor changing it could collect organizers' sign-ins.
   "app_published_url",
+  // The staff app's address (Admin → App backend): server.js sends /manage there, so a
+  // page editor changing it could send organizers to sign in somewhere else.
+  "app_manage_url",
 ]);
 
 /** Transaction origin of the server's own reverts (persisted like any other change). */

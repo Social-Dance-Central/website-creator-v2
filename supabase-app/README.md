@@ -217,7 +217,9 @@ the last one a check character). The same text serves two readers:
   signs in with an emailed code, loads the attendee list once, and scans wristbands with the
   phone camera (native `BarcodeDetector`, jsQR fallback): a known wristband shows who wears it,
   a new one asks which attendee (or a new one) to attach it to. The scanner only extracts the id
-  from the link. Attendees can also be added, searched and edited there.
+  from the link. Attendees can also be added, searched and edited there. To install it on an
+  Android phone next to the attendee app, give it its own address (Admin → App backend → Staff
+  app address); `/manage` then opens there.
 
 Attendee writes go straight from the organizer's phone to the project with the organizer's own
 JWT, so the `attendees` RLS policies (`is_app_organizer()`) are the whole authorization.

@@ -4,7 +4,7 @@
  *
  * The exported site's server.js, pinned byte for byte. `__snapshots__/server.default.js.txt`
  * is the unsubstituted program generateServerJs() ships (every export's server.js is this
- * text with the eight `/*SCAFFOLD:...*\/` values filled in), so a refactor of how the
+ * text with the nine `/*SCAFFOLD:...*\/` values filled in), so a refactor of how the
  * template is authored or assembled cannot change what customer sites run without this
  * test failing. A deliberate change to the shipped program: update with
  * `npx vitest run server/worker/templates/__tests__/server-js-snapshot.test.ts -u` and
@@ -27,7 +27,7 @@ describe("exported server.js", () => {
     await expect(generateServerJs()).toMatchFileSnapshot("./__snapshots__/server.default.js.txt");
   });
 
-  it("differs from the default only in the eight substituted lines", () => {
+  it("differs from the default only in the nine substituted lines", () => {
     const configured = generateServerJs(
       "www.example.com",
       ["/ads-landing"],
@@ -37,6 +37,7 @@ describe("exported server.js", () => {
       { url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "anon", pushPublicKey: "pub", notifications: true, liveScores: false, expectedSchemaVersion: EXPECTED_APP_SCHEMA_VERSION, tables: ["attendees"] },
       { siteName: "Fest", lang: "en", background: "#fff", text: "#000", accent: "#f00", fontHeading: "Orbitron", teams: [{ name: "Reds", fullName: "The Reds", color: "#f00", emblem: "", background: "" }] },
       { leadMinutes: 10, sessions: [{ key: "s/1", at: 1767225600000, title: "Workshop", body: "Starts at 10:00", url: "/schedule" }] },
+      "staff.example.com",
     );
     // The schema version is the current constant, not a pinned literal: mask it so
     // bumping EXPECTED_APP_SCHEMA_VERSION never needs a snapshot update.
