@@ -88,7 +88,10 @@ export interface PublicScheduleSession {
   id: string;
   dayId: string;
   title: string;
+  /** Empty when the session is marked "No artist". */
   artists: string;
+  /** A "No artist" session's line under the title (where the artists would be). */
+  subtitle?: string;
   start?: string;
   end?: string;
   timeLabel?: string;
@@ -243,11 +246,13 @@ export function toSchedule(content: ScheduleContentInput, language?: string): Pu
     const categoryId = ref(item.categoryId);
     const levelId = ref(item.levelId);
     const teamId = ref(item.teamId);
+    const noArtist = item.noArtist === true;
     return {
       id,
       dayId: ref(item.dayId) ?? "",
       title: str(item.title) ?? "",
-      artists: str(item.artists) ?? "",
+      artists: noArtist ? "" : str(item.artists) ?? "",
+      subtitle: noArtist ? nonEmpty(item.subtitle) : undefined,
       start: nonEmpty(item.start),
       end: nonEmpty(item.end),
       timeLabel: nonEmpty(item.timeLabel),

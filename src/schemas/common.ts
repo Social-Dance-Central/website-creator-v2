@@ -200,6 +200,9 @@ export const scheduleSessionSchema = z.object({
   dayId: z.string().optional(),
   title: z.string(),
   artists: z.string().optional(),
+  /** No artist: `artists` is ignored and `subtitle` is the line under the title. */
+  noArtist: z.boolean().optional(),
+  subtitle: z.string().optional(),
   start: z.string().optional(),
   end: z.string().optional(),
   timeLabel: z.string().optional(),

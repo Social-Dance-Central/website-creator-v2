@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule-share-image.ts",
   "purpose": "My schedule plugin's share image: a visitor's bookmarked sessions as a 1080-wide Instagram story in the festival-app look (theme gradient + glow or a tinted team/hero photo, logo or app name, title, optional team row, frosted day headers, full-width time-column cards, centred \"Powered by\" + Social Dance Central logo footer), painted with Canvas 2D into a PNG, kept clear of Instagram's UI bands; a long list is set denser (header first, then cards) to stay 9:16 before growing taller.",
   "confidence": "verified",
-  "reviewed_hash": "ae154f55e72a",
+  "reviewed_hash": "e1a52cf4935d",
   "symbols": {
     "layoutContent": {
       "purpose": "Header (logo or app name, title, team row, day list) and full-width time-column session cards from y = 0 at a header density and a card density (type, gaps, padding multiplied; side margins and card width fixed); returns ops + height.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-share-image.ts" language="ts" blast_radius="medium" current_hash="ae154f55e72a" review_status="verified">
+<file_context path="src/lib/public/schedule-share-image.ts" language="ts" blast_radius="medium" current_hash="e1a52cf4935d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

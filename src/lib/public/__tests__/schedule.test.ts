@@ -60,6 +60,15 @@ describe("toSchedule", () => {
     expect(schedule.sessions[0]).toMatchObject({ id: "a", artists: "", start: "10:00", end: "11:00", roomId: "r1" });
   });
 
+  it("reads a subtitle instead of the artists for a session marked \"No artist\"", () => {
+    const schedule = toSchedule({ ...base, sessions: [
+      { id: "a", dayId: "sat", title: "a", roomId: "r1", artists: "Left over", noArtist: true, subtitle: "Bring water" },
+      { id: "b", dayId: "sat", title: "b", roomId: "r1", artists: "Ana", subtitle: "Not shown" },
+    ] });
+    expect(schedule.sessions[0]).toMatchObject({ artists: "", subtitle: "Bring water" });
+    expect(schedule.sessions[1]).toMatchObject({ artists: "Ana", subtitle: undefined });
+  });
+
   it("tolerates junk and legacy items without ids", () => {
     const schedule = toSchedule({
       days: [null, "x", { label: "Sunday" }],

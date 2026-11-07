@@ -121,6 +121,24 @@ describe("SchedulePanel", () => {
     expect(screen.getByText("Turns")).toBeInTheDocument();
   });
 
+  it("marks a session as having no artist: a Subtitle field replaces Artists, and the list shows title · subtitle", async () => {
+    const user = userEvent.setup();
+    const store = makeStore(seeded());
+    renderPanel(store);
+    await user.click(screen.getByRole("button", { name: /Sessions/ }));
+    await user.click(screen.getByText("All Artists · Opening"));
+    expect(screen.getByLabelText("Artists")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("switch", { name: "No artist" }));
+    expect(scheduleContent(store).sessions.find((s) => s.title === "Opening")?.noArtist).toBe(true);
+    expect(screen.queryByLabelText("Artists")).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText("Subtitle (optional)"), "Doors at 19:30");
+    expect(scheduleContent(store).sessions.find((s) => s.title === "Opening")?.subtitle).toBe("Doors at 19:30");
+
+    await user.click(screen.getByRole("button", { name: "All sessions" }));
+    expect(screen.getByText("Opening · Doors at 19:30")).toBeInTheDocument();
+  });
+
   it("adds a session after the day's last one and opens it", async () => {
     const user = userEvent.setup();
     const store = makeStore(seeded());
