@@ -1,16 +1,16 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { DownloadFile } from "@/types";
 import { Input } from "@/components/ui/input";
 import { InlineTitleInput } from "@/components/editor/shared/InlineTitleInput";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
+import { ChromeDropBox } from "@/components/editor/shared/ChromeDropBox";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
-import { Plus, Loader2, FileText } from "lucide-react";
+import { Plus, FileText } from "lucide-react";
 import { uploadFile, uploadErrorMessage, ALLOWED_FILE_TYPES } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
@@ -45,8 +45,6 @@ export default function DownloadsEditor({ pageId, content, onContentChange }: Do
   const [addMode, setAddMode] = useState<"upload" | "url">("upload");
   const [urlInput, setUrlInput] = useState("");
   const [urlName, setUrlName] = useState("");
-  const [dragOver, setDragOver] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   const files: DownloadFile[] = Array.isArray(content.files) ? (content.files as DownloadFile[]) : [];
 
@@ -154,50 +152,14 @@ export default function DownloadsEditor({ pageId, content, onContentChange }: Do
       >
         {addMode === "upload" ? (
           <>
-            {/* Same drop-or-browse tile as the image/video uploaders (a file-icon
-                gradient tile instead of an image thumbnail); each pick appends to
-                the list above. */}
-            <button
-              type="button"
-              aria-label={t("Upload a file")}
-              onClick={() => { inputRef.current?.click(); }}
-              onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-              onDragLeave={() => { setDragOver(false); }}
-              onDrop={(e) => {
-                e.preventDefault();
-                setDragOver(false);
-                const file = e.dataTransfer.files[0];
-                if (file) void uploadPicked(file);
-              }}
-              className={cn(
-                "flex h-[var(--chrome-control-h-lg)] w-full items-center gap-2.5 rounded-[var(--chrome-control-r)] border px-[var(--chrome-control-px)] text-left outline-none transition-colors focus-visible:ring-3 focus-visible:ring-chrome-ring",
-                dragOver
-                  ? "border-chrome-accent bg-chrome-accent-bg"
-                  : "border-chrome-line hover:border-chrome-line-strong",
-              )}
-            >
-              <span className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-[5px] chrome-mark opacity-80">
-                <FileText className="size-3.5 text-white" aria-hidden />
-              </span>
-              <span className="min-w-0 flex-1 truncate text-[13px] text-chrome-ink-2">
-                {t("Drop a file or")} <span className="font-medium text-chrome-accent">{t("browse")}</span>
-              </span>
-              {isUploading && (
-                <Loader2 className="size-4 shrink-0 animate-spin text-chrome-ink-3" aria-hidden />
-              )}
-            </button>
-            <input
-              ref={inputRef}
-              type="file"
+            {/* Each pick appends to the list above, so the box never shows a file. */}
+            <ChromeDropBox
+              ariaLabel={t("Upload a file")}
+              prompt={t("Drop a file or")}
+              icon={FileText}
               accept={FILE_UPLOAD_ACCEPT}
-              className="sr-only"
-              aria-hidden
-              tabIndex={-1}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) void uploadPicked(file);
-                e.target.value = "";
-              }}
+              onFile={(file) => { void uploadPicked(file); }}
+              busy={isUploading}
             />
             {uploadError && (
               <PanelNote tone="danger" role="alert">

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/DownloadsEditor.tsx",
   "purpose": "Render the editor panel for downloads sections, managing a list of downloadable files via upload or URL and writing them into section content.",
   "confidence": "verified",
-  "reviewed_hash": "6b4cb13673f0",
+  "reviewed_hash": "f97a4cad7a29",
   "symbols": {
     "DownloadsEditor": {
       "purpose": "Default-exported editor component for the downloads section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/DownloadsEditor.tsx" language="tsx" blast_radius="medium" current_hash="6b4cb13673f0" review_status="verified">
+<file_context path="src/components/editor/section-editors/DownloadsEditor.tsx" language="tsx" blast_radius="medium" current_hash="f97a4cad7a29" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,6 +39,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ChromeDropBox.tsx::ChromeDropBox (calls, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
@@ -51,7 +52,7 @@
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/media-upload.ts::uploadErrorMessage (calls, medium)
 - -> src/lib/media-upload.ts::uploadFile (calls, medium)
-- -> src/lib/utils.ts::cn (calls, medium)
+- -> src/components/editor/shared/ChromeDropBox.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
@@ -63,7 +64,6 @@
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/media-upload.ts (imports, medium)
-- -> src/lib/utils.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
