@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "3472234d6ca4",
+  "reviewed_hash": "8062bac7cf22",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="3472234d6ca4" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="8062bac7cf22" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

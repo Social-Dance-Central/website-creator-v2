@@ -596,6 +596,7 @@ export async function generateWebapp(
       version: buildId,
       notificationsReady: plugins.notifications.ready,
       pushPublicKey: appBackendPublic?.pushPublicKey ?? "",
+      manageReady: wristbandsOn,
     });
     files.push(...pwaResult.files);
     if (pwaResult.error) errors.push(pwaResult.error);

@@ -4,12 +4,20 @@
 ```json
 {
   "path": "server/worker/services/pwa-assets.ts",
-  "purpose": "Emit the app-mode PWA export files: manifest.webmanifest, an offline service worker (sw.js), version.json and sharp-resized home-screen icons.",
+  "purpose": "Emit the app-mode PWA export files: manifest.webmanifest, an offline service worker (sw.js), version.json and sharp-resized home-screen icons, plus the staff app (manage.webmanifest + manage-icons/) when the wristbands plugin is ready.",
   "confidence": "verified",
-  "reviewed_hash": "6bd18f5ce8f8",
+  "reviewed_hash": "09e7fc50e8cf",
   "symbols": {
     "buildIcons": {
       "purpose": "Decode the owner image ONCE (sharp limitInputPixels = PWA_ICON_MAX_INPUT_PIXELS) into a 1024px-bounded lossless PNG working copy, then cut the 192/512/maskable PNGs under app-icons/ plus the flattened 180px iOS icon at the root (apple-touch-icon.png + -precomposed) from it; the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos.",
+      "confidence": "verified"
+    },
+    "buildManageIcons": {
+      "purpose": "The staff app's icons: the SDC symbol (public/branding/sdc-favicon.png) centred on the opaque MANAGE_ICON_BACKGROUND tile, 78% for 192/512/iOS and 64% for the maskable icon.",
+      "confidence": "verified"
+    },
+    "buildManageManifest": {
+      "purpose": "Serialize the staff app manifest: id, start_url and scope /manage (a second installed app beside the attendee app's id /), named by the identity's manageName, with the manage-icons/ icons.",
       "confidence": "verified"
     },
     "buildManifest": {
@@ -17,11 +25,11 @@
       "confidence": "verified"
     },
     "buildPwaFiles": {
-      "purpose": "Return manifest + sw + icons for app-mode pages (no-op for websites); sw.js gets push handlers only with notificationsReady; icon failure is a non-fatal warning.",
+      "purpose": "Return manifest + sw + icons for app-mode pages (no-op for websites); sw.js gets push handlers only with notificationsReady; the staff app files only with manageReady (manifest dropped with its icons if they fail); icon failures are non-fatal warnings.",
       "confidence": "verified"
     },
     "buildServiceWorker": {
-      "purpose": "Versioned offline worker: network-first navigations with a 4s cached fallback (immediate offline), cache-first same-origin static assets; home-screen icons (app-icons/, apple-touch-icon*) bypass it.",
+      "purpose": "Versioned offline worker: network-first navigations with a 4s cached fallback (immediate offline), cache-first same-origin static assets; home-screen icons (app-icons/, manage-icons/, apple-touch-icon*) bypass it.",
       "confidence": "verified"
     },
     "resolvePwaConfig": {
@@ -35,11 +43,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="6bd18f5ce8f8" review_status="verified">
+<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="09e7fc50e8cf" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iOS meta and SW registration for app_mode pages. The exported server (templates/server/core.mjs) serves sw.js/.webmanifest with no-cache.
+Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iOS meta and SW registration for app_mode pages. prerender.mjs repoints dist/manage/index.html at manage.webmanifest, the staff iOS icon and title when that manifest exists. The exported server (templates/server/core.mjs) serves sw.js/.webmanifest with no-cache.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -47,12 +55,14 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 <!-- AUTO:BEGIN owns -->
 - [fn] resolvePwaConfig (exported) — The manifest/icon identity, picked from the one app identity (resolveAppIdentity, server/shared/app-identity.ts). [verified]
 - [fn] buildManifest (exported) — Serialize the web manifest; icons listed only when generated. [verified]
-- [fn] buildServiceWorker (exported) — Versioned offline worker: network-first navigations with a 4s cached fallback (immediate offline), cache-first same-origin static assets; home-screen icons (app-icons/, apple-touch-icon*) bypass it. [verified]
+- [fn] buildManageManifest (exported) — Serialize the staff app manifest: id, start_url and scope /manage (a second installed app beside the attendee app's id /), named by the identity's manageName, with the manage-icons/ icons. [verified]
+- [fn] buildServiceWorker (exported) — Versioned offline worker: network-first navigations with a 4s cached fallback (immediate offline), cache-first same-origin static assets; home-screen icons (app-icons/, manage-icons/, apple-touch-icon*) bypass it. [verified]
 - [fn] buildPushHandlers — Push handlers (Notifications plugin): a push message from the app's own server (server.js, Web Push with the site's VAPID keys) becomes an OS notification, and every open window is told about it so the app can show it… [docstring]
 - [fn] iconBackground — The icons' fill: the app identity's colour when sharp can parse it (hex, rgb()/hsl() including the converted legacy triplet, named colours) AND it is fully opaque (a value with alpha, e.g. [docstring]
 - [fn] iconMasterSize (exported) — The working copy's size for a `width` × `height` image: the SHORT side brought down to {@link PWA_ICON_MASTER_SIZE} (never enlarged), so the square icons, which are cut from the centre (`cover`), are never upscaled fr… [docstring]
 - [fn] buildIcons — Decode the owner image ONCE (sharp limitInputPixels = PWA_ICON_MAX_INPUT_PIXELS) into a 1024px-bounded lossless PNG working copy, then cut the 192/512/maskable PNGs under app-icons/ plus the flattened 180px iOS icon at the root (apple-touch-icon.png + -precomposed) from it; the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos. [verified]
-- [fn] buildPwaFiles (exported) — Return manifest + sw + icons for app-mode pages (no-op for websites); sw.js gets push handlers only with notificationsReady; icon failure is a non-fatal warning. [verified]
+- [fn] buildManageIcons — The staff app's icons: the SDC symbol (public/branding/sdc-favicon.png) centred on the opaque MANAGE_ICON_BACKGROUND tile, 78% for 192/512/iOS and 64% for the maskable icon. [verified]
+- [fn] buildPwaFiles (exported) — Return manifest + sw + icons for app-mode pages (no-op for websites); sw.js gets push handlers only with notificationsReady; the staff app files only with manageReady (manifest dropped with its icons if they fail); icon failures are non-fatal warnings. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

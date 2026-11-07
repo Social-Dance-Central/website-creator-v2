@@ -49,6 +49,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/worker/services/pwa-assets.ts::buildManageIcons (calls, medium)
 - <- server/worker/services/pwa-assets.ts::buildPwaFiles (calls, medium)
 - <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - <- server/worker/services/pwa-assets.ts (imports, medium)

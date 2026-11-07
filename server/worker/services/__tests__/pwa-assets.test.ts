@@ -338,6 +338,39 @@ describe("pwa-assets", () => {
     expect(await cornersOf("#aabbccdd")).toEqual([[255, 255, 255], [255, 255, 255]]);
   });
 
+  it("emits the staff app (/manage) only with the wristbands plugin ready", async () => {
+    const pageData = { app_mode: true, title: "Bachata Beyond", app_short_name: "BB", color_background: "#080B17" };
+    expect((await buildPwaFiles({ ...ctx, pageData })).files.map((f) => f.path)).not.toContain("public/manage.webmanifest");
+
+    const result = await buildPwaFiles({ ...ctx, pageData, manageReady: true });
+    expect(result.error).toBeUndefined();
+    expect(result.files.map((f) => f.path)).toEqual([
+      "public/manifest.webmanifest",
+      "public/sw.js",
+      "public/version.json",
+      "public/manage.webmanifest",
+      "public/manage-icons/icon-192.png",
+      "public/manage-icons/icon-512.png",
+      "public/manage-icons/icon-maskable-512.png",
+      "public/manage-icons/apple-touch-icon.png",
+    ]);
+    const manifest = JSON.parse(result.files.find((f) => f.path === "public/manage.webmanifest")?.content ?? "") as Record<string, unknown>;
+    // A different id from the attendee app ("/"): phones install it as a second app.
+    expect(manifest).toMatchObject({ id: "/manage", name: "BB Staff", short_name: "BB Staff", start_url: "/manage", scope: "/manage" });
+    // Named by app_manage_name when set.
+    const named = await buildPwaFiles({ ...ctx, pageData: { ...pageData, app_manage_name: "BB Door" }, manageReady: true });
+    expect(JSON.parse(named.files.find((f) => f.path === "public/manage.webmanifest")?.content ?? "")).toMatchObject({ short_name: "BB Door" });
+
+    // The SDC symbol on the dark tile, opaque (iOS shows transparency as black).
+    for (const [path, size] of [["public/manage-icons/icon-512.png", 512], ["public/manage-icons/apple-touch-icon.png", 180]] as const) {
+      const buf = Buffer.from(result.files.find((f) => f.path === path)?.content ?? "", "base64");
+      const meta = await sharp(buf).metadata();
+      expect([meta.width, meta.height, meta.hasAlpha], path).toEqual([size, size, false]);
+      const { data } = await sharp(buf).raw().toBuffer({ resolveWithObject: true });
+      expect([...data.subarray(0, 3)], path).toEqual([0x0b, 0x0f, 0x1e]);
+    }
+  });
+
   it("still ships the manifest and worker when the icon is unusable", async () => {
     const result = await buildPwaFiles({
       ...ctx,

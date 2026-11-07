@@ -74,4 +74,20 @@ describe("SettingsPanel — app groups", () => {
     await user.click(screen.getByRole("button", { name: /App icon/ }));
     expect(updatePage).toHaveBeenCalledWith({ app_icon: "https://cdn.example/icon.png" });
   });
+
+  it("names the staff app only with the QR code wristbands plugin on", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<SettingsPanel page={makePage({ app_mode: true })} updatePage={vi.fn()} />);
+    await user.click(screen.getByText("App install"));
+    expect(screen.queryByLabelText("Staff app name")).not.toBeInTheDocument();
+    unmount();
+
+    const updatePage = vi.fn();
+    // The group stays open from above (its open state outlives the render).
+    render(<SettingsPanel page={makePage({ app_mode: true, app_wristbands: true, app_short_name: "BB" })} updatePage={updatePage} />);
+    const field = screen.getByLabelText("Staff app name");
+    expect(field).toHaveAttribute("placeholder", "BB Staff");
+    await user.type(field, "B");
+    expect(updatePage).toHaveBeenCalledWith({ app_manage_name: "B" });
+  });
 });

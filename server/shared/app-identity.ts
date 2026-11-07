@@ -20,6 +20,8 @@
  *  - name       = `app_name` || page title || "App".
  *  - short name = `app_short_name` || name — never cut (the manifest `short_name`,
  *    the iOS home-screen title and the in-app short name are the same string).
+ *  - staff name = `app_manage_name` || "<short name> Staff" — the second installed app,
+ *    the organizer screen (/manage, QR code wristbands plugin), see pwa-assets.ts.
  *  - Colours go through `toCssColor` (a safe CSS colour or nothing; a legacy bare
  *    HSL triplet becomes `hsl(…)`); "page background" = the validated
  *    `color_background`:
@@ -39,6 +41,7 @@ export interface AppIdentityPage {
   readonly title?: unknown;
   readonly app_name?: unknown;
   readonly app_short_name?: unknown;
+  readonly app_manage_name?: unknown;
   readonly app_icon?: unknown;
   readonly logo?: unknown;
   readonly app_theme_color?: unknown;
@@ -51,6 +54,8 @@ export interface AppIdentity {
   name: string;
   /** Home-screen label (manifest `short_name`, iOS `apple-mobile-web-app-title`): `app_short_name`, else `name`. */
   shortName: string;
+  /** The organizer screen's installed app (/manage): name and home-screen label. `app_manage_name`, else "<shortName> Staff". */
+  manageName: string;
   /** `app_icon`, trimmed; undefined when blank. */
   icon?: string;
   /** The home-screen icon source: `app_icon`, else the site logo. */
@@ -77,10 +82,12 @@ const trimmed = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 
 export function resolveAppIdentity(page: AppIdentityPage): AppIdentity {
   const name = plain(page.app_name) || plain(page.title) || "App";
+  const shortName = plain(page.app_short_name) || name;
   const pageBackground = color(page.color_background);
   return {
     name,
-    shortName: plain(page.app_short_name) || name,
+    shortName,
+    manageName: plain(page.app_manage_name) || `${shortName} Staff`,
     icon: trimmed(page.app_icon) || undefined,
     iconRef: trimmed(page.app_icon) || trimmed(page.logo) || undefined,
     themeColor: color(page.app_theme_color) || pageBackground || DEFAULT_APP_THEME_COLOR,

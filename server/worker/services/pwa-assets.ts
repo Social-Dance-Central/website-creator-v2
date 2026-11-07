@@ -18,6 +18,11 @@
  *  - `apple-touch-icon.png` + `apple-touch-icon-precomposed.png` — the 180px iOS icon at the
  *    site root, the conventional names iOS also asks for. Without them iOS 26's Add to Home
  *    Screen showed a letter tile instead of the icon.
+ *  - with the QR code wristbands plugin ready, the staff app: the organizer screen (/manage)
+ *    installs as its own app — `manage.webmanifest` (its own id, start_url and scope /manage,
+ *    named by the app identity's `manageName`) and `manage-icons/*.png`, the Social Dance
+ *    Central symbol on a dark tile so staff never confuse it with the attendee app.
+ *    prerender.mjs points dist/manage/index.html at them.
  * The matching <head> tags + SW registration are emitted by generateIndexHtml.
  * Never fatal: an unusable icon only drops the icon files (with a warning).
  */
@@ -38,6 +43,19 @@ export const PWA_ICON_PATHS = {
   appleTouch: "/apple-touch-icon.png",
   appleTouchPrecomposed: "/apple-touch-icon-precomposed.png",
 } as const;
+
+/** The staff app (the organizer screen, /manage): its manifest and icons. */
+export const MANAGE_APP_PATHS = {
+  manifest: "/manage.webmanifest",
+  icon192: "/manage-icons/icon-192.png",
+  icon512: "/manage-icons/icon-512.png",
+  maskable512: "/manage-icons/icon-maskable-512.png",
+  appleTouch: "/manage-icons/apple-touch-icon.png",
+} as const;
+
+/** The staff app icon's artwork (repo public/, read at export) and its dark tile. */
+const MANAGE_ICON_SOURCE = "/branding/sdc-favicon.png";
+export const MANAGE_ICON_BACKGROUND = "#0b0f1e";
 
 export interface PwaConfig {
   name: string;
@@ -76,6 +94,30 @@ export function buildManifest(config: PwaConfig, withIcons: boolean): string {
       background_color: config.splashColor,
       theme_color: config.themeColor,
       icons,
+    },
+    null,
+    2,
+  );
+}
+
+/** The staff app's manifest: the organizer screen as its own installed app (a different id from the attendee app's "/"). */
+export function buildManageManifest(config: PwaConfig, name: string): string {
+  return JSON.stringify(
+    {
+      id: "/manage",
+      name,
+      short_name: name,
+      start_url: "/manage",
+      scope: "/manage",
+      display: "standalone",
+      orientation: "portrait",
+      background_color: MANAGE_ICON_BACKGROUND,
+      theme_color: config.themeColor,
+      icons: [
+        { src: MANAGE_APP_PATHS.icon192, sizes: "192x192", type: "image/png", purpose: "any" },
+        { src: MANAGE_APP_PATHS.icon512, sizes: "512x512", type: "image/png", purpose: "any" },
+        { src: MANAGE_APP_PATHS.maskable512, sizes: "512x512", type: "image/png", purpose: "maskable" },
+      ],
     },
     null,
     2,
@@ -182,7 +224,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   // Home-screen icons go straight to the network: the phone fetches them when the app is
   // added, and a cached or failed copy there leaves iOS with a letter tile.
-  if (url.pathname.startsWith("/app-icons/") || url.pathname.startsWith("/apple-touch-icon")) return;
+  if (url.pathname.startsWith("/app-icons/") || url.pathname.startsWith("/manage-icons/") || url.pathname.startsWith("/apple-touch-icon")) return;
 
   // Pages: network first (fresh content). On a weak connection the cached copy (or the
   // home screen) answers after NAV_TIMEOUT instead of a long blank wait, and offline it
@@ -458,6 +500,31 @@ async function buildIcons(bytes: Buffer, config: PwaConfig): Promise<InMemoryFil
   ];
 }
 
+/**
+ * The staff app's icons: the SDC symbol on {@link MANAGE_ICON_BACKGROUND}, at 78% of the
+ * tile for the regular and iOS icons and 64% for the maskable one (inside the 80% safe
+ * zone a launcher's circle crop keeps).
+ */
+async function buildManageIcons(input: ImageRefContext): Promise<InMemoryFile[]> {
+  const logo = await resolveImageRefBytes(MANAGE_ICON_SOURCE, input);
+  const tile = async (size: number, share: number) => {
+    const inner = Math.round(size * share);
+    const composed = await sharp({ create: { width: size, height: size, channels: 4, background: MANAGE_ICON_BACKGROUND } })
+      .composite([{ input: await sharp(logo).resize(inner, inner, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer(), gravity: "centre" }])
+      .png()
+      .toBuffer();
+    // sharp composites last in its pipeline, so the alpha channel is dropped in a second pass.
+    return sharp(composed).flatten({ background: MANAGE_ICON_BACKGROUND }).png().toBuffer();
+  };
+  const file = (path: string, buf: Buffer): InMemoryFile => ({ path: `public${path}`, content: buf.toString("base64"), encoding: "base64" });
+  return [
+    file(MANAGE_APP_PATHS.icon192, await tile(192, 0.78)),
+    file(MANAGE_APP_PATHS.icon512, await tile(512, 0.78)),
+    file(MANAGE_APP_PATHS.maskable512, await tile(512, 0.64)),
+    file(MANAGE_APP_PATHS.appleTouch, await tile(180, 0.78)),
+  ];
+}
+
 export interface BuildPwaResult {
   files: InMemoryFile[];
   /** Non-fatal warning when the icon could not be used. */
@@ -476,6 +543,8 @@ export async function buildPwaFiles(
     notificationsReady?: boolean;
     /** The site's validated VAPID public key (resolveAppBackendConfig), baked into sw.js for pushsubscriptionchange. */
     pushPublicKey?: string;
+    /** The QR code wristbands plugin is `ready` (the /manage route ships): the staff app is emitted too. */
+    manageReady?: boolean;
   },
 ): Promise<BuildPwaResult> {
   if (input.pageData.app_mode !== true) return { files: [] };
@@ -490,6 +559,21 @@ export async function buildPwaFiles(
       const message = err instanceof Error ? err.message : String(err);
       getLogger().warn({ err, message }, "pwa: app icon unusable — exporting without home-screen icons");
       error = `App icon could not be used: ${message}`;
+    }
+  }
+
+  // The staff app (/manage): its manifest only with its icons, so a failure never leaves
+  // an installable organizer screen with a letter tile.
+  let manageFiles: InMemoryFile[] = [];
+  if (input.manageReady === true) {
+    try {
+      const manageIcons = await buildManageIcons(input);
+      const manifest = buildManageManifest(config, resolveAppIdentity(input.pageData).manageName);
+      manageFiles = [{ path: `public${MANAGE_APP_PATHS.manifest}`, content: manifest, encoding: "utf8" }, ...manageIcons];
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      getLogger().warn({ err, message }, "pwa: staff app icons failed — /manage installs as the attendee app");
+      error = error ? `${error}; staff app icons could not be built: ${message}` : `Staff app icons could not be built: ${message}`;
     }
   }
 
@@ -510,6 +594,7 @@ export async function buildPwaFiles(
         : undefined)),
       text("public/version.json", JSON.stringify({ build: version })),
       ...icons,
+      ...manageFiles,
     ],
     error,
   };

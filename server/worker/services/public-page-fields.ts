@@ -66,7 +66,7 @@ const READ_BY_EXPORTED_SITE = [
   "show_home_nav_link", "home_nav_label", "app_mode", "app_home_layout", "app_menu_style",
   "app_menu_depth", "app_header_style", "app_footer_style", "app_footer_links", "app_title_glow",
   "app_install_banner", "app_backend_url", "app_backend_anon_key", "app_push_public_key", "app_timezone",
-  "app_name", "app_short_name", "app_icon", "app_theme_color", "app_splash_color",
+  "app_name", "app_short_name", "app_manage_name", "app_icon", "app_theme_color", "app_splash_color",
   "nav_dropdown_parent_link", "nav_layout", "nav_sticky", "nav_background_opacity", "nav_height",
   "nav_logo_height", "nav_show_border", "nav_width", "nav_show_cta", "nav_cta_label", "nav_cta_target",
   "nav_cta_type", "nav_cta_style", "nav_font", "nav_link_weight", "nav_link_size", "nav_link_uppercase",

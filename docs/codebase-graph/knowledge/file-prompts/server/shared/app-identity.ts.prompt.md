@@ -6,7 +6,7 @@
   "path": "server/shared/app-identity.ts",
   "purpose": "Resolves the installed app's identity once, by one rule (plain trimmed uncut names, toCssColor-validated colours), for the app, manifest, head, profile page and reminders.",
   "confidence": "verified",
-  "reviewed_hash": "beee2b72f57b",
+  "reviewed_hash": "8493dffeccf4",
   "symbols": {
     "DEFAULT_APP_BACKGROUND_COLOR": {
       "purpose": "Splash colour and icon fill with no valid page background: #ffffff.",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "resolveAppIdentity": {
-      "purpose": "The one app identity: name / shortName (plain text, trimmed, blank ignored, never cut), icon / iconRef, and theme / splash / icon-fill colours with documented fallbacks.",
+      "purpose": "The one app identity: name / shortName (plain text, trimmed, blank ignored, never cut), manageName (the staff app: app_manage_name or \"<shortName> Staff\"), icon / iconRef, and theme / splash / icon-fill colours with documented fallbacks.",
       "confidence": "verified"
     }
   },
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/app-identity.ts" language="ts" blast_radius="high" current_hash="beee2b72f57b" review_status="verified">
+<file_context path="server/shared/app-identity.ts" language="ts" blast_radius="high" current_hash="8493dffeccf4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,7 +40,7 @@ Wave 1.2 of the 2026-10-31 quality audit unified the call sites (#624); the owne
 - [fn] plain — A name candidate as plain, trimmed text ("" for non-strings and blank values). [docstring]
 - [fn] color — A colour candidate as a safe CSS colour ("" when blank or invalid). [docstring]
 - [fn] trimmed — A URL candidate (icon, logo), trimmed ("" for non-strings). [docstring]
-- [fn] resolveAppIdentity (exported) — The one app identity: name / shortName (plain text, trimmed, blank ignored, never cut), icon / iconRef, and theme / splash / icon-fill colours with documented fallbacks. [verified]
+- [fn] resolveAppIdentity (exported) — The one app identity: name / shortName (plain text, trimmed, blank ignored, never cut), manageName (the staff app: app_manage_name or "<shortName> Staff"), icon / iconRef, and theme / splash / icon-fill colours with documented fallbacks. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -57,11 +57,13 @@ Wave 1.2 of the 2026-10-31 quality audit unified the call sites (#624); the owne
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/shared/reminder-plan.ts::buildReminderPlan (calls, medium)
+- <- server/worker/services/pwa-assets.ts::buildPwaFiles (calls, medium)
 - <- server/worker/services/pwa-assets.ts::resolvePwaConfig (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateIndexHtml (calls, medium)
 - <- server/worker/templates/scaffold.ts::profilePageConfig (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::AppBackendSettings (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::CodeLists (calls, medium)
+- <- src/components/editor/panels/settings/app-settings-groups.tsx::buildAppSettingsGroups (calls, medium)
 - <- src/components/public/manage/ManageLayout.tsx::ManageLayout (calls, medium)
 - <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - <- server/shared/reminder-plan.ts (imports, medium)
@@ -69,6 +71,7 @@ Wave 1.2 of the 2026-10-31 quality audit unified the call sites (#624); the owne
 - <- server/worker/templates/scaffold.ts (imports, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
+- <- src/components/editor/panels/settings/app-settings-groups.tsx (imports, medium)
 - <- src/components/public/manage/ManageLayout.tsx (imports, medium)
 - <- src/lib/public/app-config.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
