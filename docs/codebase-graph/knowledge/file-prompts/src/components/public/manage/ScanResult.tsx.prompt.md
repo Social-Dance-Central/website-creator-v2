@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/ScanResult.tsx",
   "purpose": "Scan result: not a code, attached (wearer, pass kind, team), just attached, blocked (don't let it in), or new asking who wears it.",
   "confidence": "verified",
-  "reviewed_hash": "ce162215013c",
+  "reviewed_hash": "7a7696e9d349",
   "symbols": {
     "ScanResult": {
       "purpose": "Renders the sheet for a scan state; delegates the attach flow to ScanAttach.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ScanResult.tsx" language="tsx" blast_radius="medium" current_hash="ce162215013c" review_status="verified">
+<file_context path="src/components/public/manage/ScanResult.tsx" language="tsx" blast_radius="medium" current_hash="7a7696e9d349" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,9 +40,11 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/manage/manage-ui.ts::passKindsOf (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
+- -> src/components/public/manage/PointsControl.tsx::PointsControl (calls, medium)
 - -> src/components/public/manage/ScanAttach.tsx::ScanAttach (calls, medium)
 - -> src/lib/public/attendee-pass.ts::formatRef (calls, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
+- -> src/components/public/manage/PointsControl.tsx (imports, medium)
 - -> src/components/public/manage/ScanAttach.tsx (imports, medium)
 - -> src/lib/public/manage-strings.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)

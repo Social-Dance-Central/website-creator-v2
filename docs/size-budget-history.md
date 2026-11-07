@@ -54,6 +54,7 @@ Moved here verbatim from `.size-limit.cjs` on 2026-11-01. Entries are `+default 
 - Total +13 KB (2026-11-07, festival schema 14, one identity per person): the lazily-loaded setup.sql chunk behind "Copy setup SQL" carries the new migration (tickets, account links, wristband history and their functions), +13.2 KB gzipped; no other chunk changes and startup is unchanged. Clean local builds, origin/main 10b84784 -> this PR: startup 761.77 -> 761.67 KB (cap 769, unchanged), total 961.06 -> 974.22 KB. Total cap 967 -> 980 KB (measured + ~6 KB).
 - Total +9 KB (2026-11-07, ticket list import + festival pass + person-first entrance): the editor's lazy NotificationsPanel chunk gains the ticket import (CSV parser, column guessing, dry-run preview; +3.1 KB with its es/en strings), the lazy app chrome gains the account sheet's festival pass with its own 8-language string module (+2.7 KB, kept out of the preloaded ui-strings table on purpose), and the startup bundle +2.0 KB (the editor catalogs' new strings). Clean local builds, schema-14 PR -> this PR: startup 761.67 -> 763.67 KB (cap 769, unchanged), total 974.22 -> 983.39 KB. Total cap 980 -> 989 KB (measured + ~6 KB).
 - Total +6 KB (2026-11-07, festival schema 15, pass kinds and the door list's details): the setup.sql chunk carries the new migration (the import function restated with buyer/attendee names, pass kinds, team, role and the grouping switch), the editor's NotificationsPanel chunk the pass-kind and team review tables and the batch pass field (+es/en strings), and the app's /manage the pass-kind badge, team field and band-kind warning. Clean local builds, origin/main 73fbff02 -> this PR: startup 763.70 -> 764.25 KB (cap 769, unchanged), total 983.42 -> 988.63 KB. Total cap 989 -> 995 KB (measured + ~6 KB). Exported sites stay under their caps (app-mode 271.68 / 445.01 KB against 276 / 449).
+- Total +5 KB (2026-11-08, festival schema 16: public profile, personal points, admins and staff): the setup.sql chunk carries the migration; the app chrome chunk the redesigned account screen (team card with the attendee's own points, public profile switch and editor with a live branded card, 8-language strings kept in ui-strings-pass); /manage the points control and the Team tab. The inbox push row became one switch, so startup dropped a little. Clean local builds, origin/main 988053b7 -> this PR: startup 764.86 -> 763.80 KB (cap 769, unchanged), total 989.00 -> 993.46 KB. Total cap 995 -> 1000 KB (measured + ~6 KB).
 
 ## Exported site budget (`npm run size:export`)
 
@@ -97,3 +98,10 @@ Raised on 2026-11-07 for the identity UI (ticket list import, festival pass, per
 | --- | --- | --- |
 | plain (blog) | 255 | 380 -> 383 |
 | app-mode | 272 -> 276 | 443 -> 449 |
+
+Raised on 2026-11-08 for festival schema 16 (public profile, personal points, admins and staff): `/manage` sits in the exported app's entry chunk, so its points control, Team tab and staff gating add to the app-mode startup; the account screen's redesign is in the lazy app chrome every export carries. Clean local builds, origin/main 988053b7 -> this PR: plain 249.37 -> 248.81 / 377.53 -> 379.31 KB, app-mode 271.68 -> 273.78 / 445.04 -> 449.37 KB (startup / total). Caps re-set to measured + ~5-6 KB:
+
+| Site | Startup cap | Total cap |
+| --- | --- | --- |
+| plain (blog) | 255 | 383 -> 385 |
+| app-mode | 276 -> 279 | 449 -> 455 |

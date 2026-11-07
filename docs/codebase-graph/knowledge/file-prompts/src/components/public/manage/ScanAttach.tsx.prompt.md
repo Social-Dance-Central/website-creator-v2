@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/ScanAttach.tsx",
   "purpose": "New-wristband attach: search people (names, emails, codes, ticket ids; unattached first), attach via assign_wristband(), or create one from the scan.",
   "confidence": "verified",
-  "reviewed_hash": "beff1532a3b0",
+  "reviewed_hash": "224fb8c0e8b1",
   "symbols": {
     "ScanAttach": {
       "purpose": "Candidate search, attach and add-and-attach writes with error display.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ScanAttach.tsx" language="tsx" blast_radius="medium" current_hash="beff1532a3b0" review_status="verified">
+<file_context path="src/components/public/manage/ScanAttach.tsx" language="tsx" blast_radius="medium" current_hash="224fb8c0e8b1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

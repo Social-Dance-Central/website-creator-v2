@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings-pass.ts",
   "purpose": "8-language strings of the account sheet's festival pass, kept out of the preloaded ui-strings table; tp() translates with English fallback.",
   "confidence": "verified",
-  "reviewed_hash": "cc533a6f613a",
+  "reviewed_hash": "3f1a3ac71310",
   "symbols": {
     "tp": {
       "purpose": "Translate a pass string (English fallback, base subtag for locales) and fill {placeholders}.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings-pass.ts" language="ts" blast_radius="medium" current_hash="cc533a6f613a" review_status="verified">
+<file_context path="src/lib/public/ui-strings-pass.ts" language="ts" blast_radius="medium" current_hash="3f1a3ac71310" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,8 +43,12 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/account/FestivalPass.tsx::FestivalPass (calls, medium)
-- <- src/components/public/account/FestivalPass.tsx (imports, medium)
+- <- src/components/public/account/AccountHome.tsx::AccountHome (calls, medium)
+- <- src/components/public/account/AccountHome.tsx::ProfileRow (calls, medium)
+- <- src/components/public/account/AccountHome.tsx::TeamPassCard (calls, medium)
+- <- src/components/public/account/ProfileEditor.tsx::ProfileEditor (calls, medium)
+- <- src/components/public/account/AccountHome.tsx (imports, medium)
+- <- src/components/public/account/ProfileEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

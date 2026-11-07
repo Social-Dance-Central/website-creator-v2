@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/Workspace.tsx",
   "purpose": "Signed-in shell of /manage: loads people, tickets, codes (with their pass kinds) and blocked bands once, keeps the list in step, switches tabs.",
   "confidence": "verified",
-  "reviewed_hash": "dfdb07b520bc",
+  "reviewed_hash": "5c366c5c0c35",
   "symbols": {
     "Workspace": {
       "purpose": "Owns the shared attendee list, load/retry state and the tab switch.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="dfdb07b520bc" review_status="verified">
+<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="5c366c5c0c35" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,11 +38,13 @@
 - -> src/components/public/manage/ErrorNotice.tsx::ErrorNotice (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/components/public/manage/ScanPanel.tsx::ScanPanel (calls, medium)
+- -> src/components/public/manage/TeamPanel.tsx::TeamPanel (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/components/public/manage/AttendeesPanel.tsx (imports, medium)
 - -> src/components/public/manage/ErrorNotice.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
 - -> src/components/public/manage/ScanPanel.tsx (imports, medium)
+- -> src/components/public/manage/TeamPanel.tsx (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -63,6 +65,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Schema 16: role from myRole(); staff get no points data, no Add/Edit, no Team tab, no new attendee from a scan; a failed role read falls back to staff (least privilege).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

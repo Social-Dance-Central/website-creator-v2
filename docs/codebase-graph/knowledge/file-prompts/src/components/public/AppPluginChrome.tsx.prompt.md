@@ -6,7 +6,7 @@
   "path": "src/components/public/AppPluginChrome.tsx",
   "purpose": "The single lazy chunk behind PageChrome holding every app-mode-only piece of public chrome (install banner, Notifications and Accounts plugins, the editor preview's still bell and account button), so plain sites and the editor/export startup bundles never load it.",
   "confidence": "heuristic",
-  "reviewed_hash": "424b20cfca30",
+  "reviewed_hash": "2a0d34a02bbe",
   "symbols": {
     "AppPluginChrome": {
       "purpose": "Renders the install banner, the live Notifications / Accounts plugins (published) or the still bell / account button (editor preview), each under PageChrome's former gating conditions.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppPluginChrome.tsx" language="tsx" blast_radius="medium" current_hash="424b20cfca30" review_status="verified">
+<file_context path="src/components/public/AppPluginChrome.tsx" language="tsx" blast_radius="medium" current_hash="2a0d34a02bbe" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

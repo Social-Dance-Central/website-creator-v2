@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/manage-ui.ts",
   "purpose": "Shared bits of the /manage screens: control classes, the site-language translator, the person search (incl. codes and tickets), subtitles and formatRef.",
   "confidence": "verified",
-  "reviewed_hash": "7adf6f28cd1e",
+  "reviewed_hash": "d5de4f4b9346",
   "symbols": {
     "attendeeSubtitle": {
       "purpose": "Ticket types (or ids) of valid tickets, else the legacy ticket id, then the email.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="7adf6f28cd1e" review_status="verified">
+<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="d5de4f4b9346" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -89,11 +89,13 @@
 - <- src/components/public/manage/ManageApp.tsx::ManageScreen (calls, medium)
 - <- src/components/public/manage/ManageLayout.tsx::ManageLayout (calls, medium)
 - <- src/components/public/manage/NoBackend.tsx::NoBackend (calls, medium)
+- <- src/components/public/manage/PointsControl.tsx::PointsControl (calls, medium)
 - <- src/components/public/manage/QrScannerView.tsx::QrScannerView (calls, medium)
 - <- src/components/public/manage/ScanAttach.tsx::ScanAttach (calls, medium)
 - <- src/components/public/manage/ScanPanel.tsx::ScanPanel (calls, medium)
 - <- src/components/public/manage/ScanResult.tsx::ScanResult (calls, medium)
 - <- src/components/public/manage/SignIn.tsx::SignIn (calls, medium)
+- <- src/components/public/manage/TeamPanel.tsx::TeamPanel (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
 - <- src/components/public/manage/AttendeeDetail.tsx (imports, medium)
 - <- src/components/public/manage/AttendeeForm.tsx (imports, medium)
@@ -102,11 +104,13 @@
 - <- src/components/public/manage/ManageApp.tsx (imports, medium)
 - <- src/components/public/manage/ManageLayout.tsx (imports, medium)
 - <- src/components/public/manage/NoBackend.tsx (imports, medium)
+- <- src/components/public/manage/PointsControl.tsx (imports, medium)
 - <- src/components/public/manage/QrScannerView.tsx (imports, medium)
 - <- src/components/public/manage/ScanAttach.tsx (imports, medium)
 - <- src/components/public/manage/ScanPanel.tsx (imports, medium)
 - <- src/components/public/manage/ScanResult.tsx (imports, medium)
 - <- src/components/public/manage/SignIn.tsx (imports, medium)
+- <- src/components/public/manage/TeamPanel.tsx (imports, medium)
 - <- src/components/public/manage/Workspace.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
