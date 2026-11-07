@@ -288,7 +288,8 @@ function layoutContent(
       }
       let by = cardPad;
       by = lines(bodyX, by, session.title.toUpperCase(), titleFont, d(46), theme.cardText, bodyW) + d(6);
-      if (session.artists.trim()) by = lines(bodyX, by, session.artists, artistsFont, d(36), theme.accent, bodyW) + d(6);
+      const byline = session.artists.trim() || session.subtitle;
+      if (byline) by = lines(bodyX, by, byline, artistsFont, d(36), theme.accent, bodyW) + d(6);
       by = lines(bodyX, by, sessionPlace(session, input.schedule), placeFont, d(30), theme.muted, bodyW);
       const cardH = Math.max(ty, by) + cardPad;
       const body = ops.splice(start).map((op) => ({ ...op, y: op.y + y }));

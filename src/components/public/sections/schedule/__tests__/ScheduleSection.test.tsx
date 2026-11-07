@@ -98,6 +98,25 @@ describe("ScheduleSection", () => {
     expect([...trio!.querySelectorAll("[data-schedule-session]")].map((c) => c.getAttribute("data-schedule-session"))).toEqual(["a", "b", "c"]);
   });
 
+  it("puts the artists over the title; a session with no artist has its title over its own subtitle", () => {
+    const day = toSchedule({
+      days: [{ id: "d", label: "Day" }],
+      rooms: [{ id: "r1", name: "Room 1" }, { id: "r2", name: "Room 2" }, { id: "r3", name: "Room 3" }],
+      sessions: [
+        { id: "with", dayId: "d", title: "Boost", artists: "Aaron", start: "10:00", roomId: "r1" },
+        { id: "bare", dayId: "d", title: "Opening", artists: "", start: "10:00", roomId: "r2" },
+        { id: "none", dayId: "d", title: "Open practice", artists: "Left over", noArtist: true, subtitle: "Bring water", start: "10:00", roomId: "r3" },
+      ],
+    });
+    render(<ScheduleSection schedule={day} sectionId="s1" />);
+    // Heading (bold) and subtitle lines of a card, in order.
+    const lines = (name: RegExp) => [...screen.getByRole("button", { name }).querySelectorAll(".line-clamp-2, .line-clamp-3")]
+      .map((el) => [el.textContent, el.classList.contains("font-bold")]);
+    expect(lines(/^Boost, with Aaron/)).toEqual([["Aaron", true], ["Boost", false]]);
+    expect(lines(/^Opening/)).toEqual([["Opening", true]]);
+    expect(lines(/^Open practice, Bring water, 10:00/)).toEqual([["Open practice", true], ["Bring water", false]]);
+  });
+
   it("puts a workshop starting a little later beside the running one, its card pushed down by the gap and shortened by its earlier end", () => {
     const staggered = toSchedule({
       days: [{ id: "d", label: "Day" }],

@@ -119,7 +119,9 @@ export function SessionDialog({
             <DialogTitle className="mt-1 text-xl font-bold uppercase leading-tight" style={HEADING_FONT}>
               {session.title}
             </DialogTitle>
-            {session.artists && <p className="mt-1 text-lg font-semibold text-accent">{session.artists}</p>}
+            {(session.artists || session.subtitle) && (
+              <p className="mt-1 text-lg font-semibold text-accent">{session.artists || session.subtitle}</p>
+            )}
           </div>
 
           <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">

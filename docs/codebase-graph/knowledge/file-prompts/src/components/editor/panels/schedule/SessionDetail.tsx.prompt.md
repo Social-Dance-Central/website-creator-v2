@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/schedule/SessionDetail.tsx",
-  "purpose": "Schedule tab detail form for one session (title, artists, times, time text, room, category, track, place, description, delete).",
+  "purpose": "Schedule tab detail form for one session (title, artists, or with the 'No artist' switch a subtitle instead, times, time text, room, category, track, place, description, delete).",
   "confidence": "heuristic",
-  "reviewed_hash": "f646d1ff6b35",
+  "reviewed_hash": "47e614b374a2",
   "symbols": {
     "SessionDetail": {
       "purpose": "Render the session form; every change is written immediately through onChange.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/SessionDetail.tsx" language="tsx" blast_radius="medium" current_hash="f646d1ff6b35" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/SessionDetail.tsx" language="tsx" blast_radius="medium" current_hash="47e614b374a2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
@@ -47,6 +48,7 @@
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::sessionRowMeta (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::timeInputValue (calls, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx (imports, medium)

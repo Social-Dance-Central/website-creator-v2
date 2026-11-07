@@ -10,6 +10,7 @@ import { ArrowLeft, Clock, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { ALL_ROOMS } from "@/lib/public/schedule";
@@ -77,13 +78,29 @@ export function SessionDetail({ session, content, allRoomsLabel, pageId, onBack,
             autoFocus={!session.title}
           />
         </FieldRow>
-        <FieldRow label={t("Artists")} help={t("Names as shown on the card.")}>
-          <Input
-            value={session.artists ?? ""}
-            onChange={(e) => { onChange({ artists: e.target.value }); }}
-            placeholder={t("Artist names")}
-          />
-        </FieldRow>
+        <ChromeSwitchRow
+          label={t("No artist")}
+          help={t("The title is the card's heading, with a subtitle under it instead of artist names.")}
+          checked={session.noArtist === true}
+          onChange={(noArtist) => { onChange({ noArtist }); }}
+        />
+        {session.noArtist === true ? (
+          <FieldRow label={t("Subtitle (optional)")} help={t("Shown under the title on the card and in the popup.")}>
+            <Input
+              value={session.subtitle ?? ""}
+              onChange={(e) => { onChange({ subtitle: e.target.value }); }}
+              placeholder={t("Subtitle")}
+            />
+          </FieldRow>
+        ) : (
+          <FieldRow label={t("Artists")} help={t("Names as shown on the card.")}>
+            <Input
+              value={session.artists ?? ""}
+              onChange={(e) => { onChange({ artists: e.target.value }); }}
+              placeholder={t("Artist names")}
+            />
+          </FieldRow>
+        )}
         <div className="grid grid-cols-2 gap-2">
           <FieldRow label={t("Starts")}>
             <Input type="time" value={timeInputValue(session.start)} onChange={(e) => { onChange({ start: e.target.value }); }} />
