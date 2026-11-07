@@ -206,6 +206,20 @@ const MANAGE_STRINGS = {
   pointsReason: { en: "Reason (optional)", es: "Motivo (opcional)", ca: "Motiu (opcional)" },
   pointsRecent: { en: "Latest points", es: "Últimos puntos", ca: "Últims punts" },
   pointsUndo: { en: "Undo", es: "Deshacer", ca: "Desfés" },
+  // The festival team: admins and staff (schema 16)
+  tabTeam: { en: "Team", es: "Equipo", ca: "Equip" },
+  roleAdmin: { en: "Admin", es: "Admin", ca: "Admin" },
+  roleStaff: { en: "Staff", es: "Staff", ca: "Staff" },
+  roleAdminHint: { en: "Everything: lists, points, edits, team.", es: "Todo: listas, puntos, cambios, equipo.", ca: "Tot: llistes, punts, canvis, equip." },
+  roleStaffHint: {
+    en: "The entrance: scan, look people up, attach wristbands.",
+    es: "La entrada: escanear, buscar personas, asignar pulseras.",
+    ca: "L'entrada: escanejar, cercar persones, assignar polseres.",
+  },
+  teamAdd: { en: "Add to the team", es: "Añadir al equipo", ca: "Afegeix a l'equip" },
+  teamRemove: { en: "Remove {email}", es: "Quitar a {email}", ca: "Treu {email}" },
+  teamRoleOf: { en: "Role of {email}", es: "Rol de {email}", ca: "Rol de {email}" },
+  teamYou: { en: "you", es: "tú", ca: "tu" },
   // Friendly errors (see manage-errors.ts)
   errDetails: { en: "Technical details", es: "Detalles técnicos", ca: "Detalls tècnics" },
   errUnknown: { en: "Something went wrong. Try again.", es: "Algo ha fallado. Inténtalo de nuevo.", ca: "Alguna cosa ha fallat. Torna-ho a provar." },
@@ -302,6 +316,11 @@ const MANAGE_STRINGS = {
     en: "This wristband was reported lost or damaged, so it is blocked. Use another wristband.",
     es: "Esta pulsera se ha marcado como perdida o dañada y está bloqueada. Usa otra pulsera.",
     ca: "Aquesta polsera s'ha marcat com a perduda o malmesa i està bloquejada. Fes servir una altra polsera.",
+  },
+  errLastAdmin: {
+    en: "The team needs at least one admin. Make someone else an admin first.",
+    es: "El equipo necesita al menos un admin. Haz admin a otra persona primero.",
+    ca: "L'equip necessita almenys un admin. Fes admin una altra persona primer.",
   },
   errAttendeeGone: {
     en: "This attendee no longer exists, or you may not edit them.",

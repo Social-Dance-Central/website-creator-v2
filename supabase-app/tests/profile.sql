@@ -88,4 +88,59 @@ SELECT test_support.assert_true(
   AND NOT (public.public_profile_card('B0000006') ? 'points'),
   'the reason is tidied; the public profile never shows points');
 
+-- ── Admins and staff ────────────────────────────────────────────────────────
+INSERT INTO auth.users (id, email, email_confirmed_at, is_anonymous) VALUES
+  ('b0000000-0000-4000-8000-000000000013', 'door@fest.test', now(), false);
+SELECT test_support.assert_true(
+  (SELECT role = 'admin' FROM public.app_organizers WHERE email = 'org@fest.test'), 'existing organizers are admins');
+SET ROLE authenticated;
+SELECT test_support.act('b0000000-0000-4000-8000-000000000013', false);
+SELECT test_support.assert_true(public.my_organizer_role() IS NULL, 'not on the team yet');
+SELECT test_support.act_org();
+SELECT test_support.assert_true(public.my_organizer_role() = 'admin', 'the organizer is an admin');
+SELECT test_support.assert_error($q$SELECT public.set_organizer('nope', 'staff')$q$, '22023', 'bad_email');
+SELECT test_support.assert_error($q$SELECT public.set_organizer('door@fest.test', 'owner')$q$, '22023', 'bad_role');
+SELECT public.set_organizer(' Door@Fest.test ', 'staff');
+SELECT test_support.assert_true((SELECT count(*) = 1 FROM public.organizer_team() WHERE email = 'door@fest.test' AND role = 'staff'), 'the admin added staff');
+-- Staff: the entrance only.
+SELECT test_support.act('b0000000-0000-4000-8000-000000000013', false);
+SELECT test_support.assert_true(public.my_organizer_role() = 'staff' AND NOT public.is_app_organizer() AND public.is_app_staff(), 'staff is staff, not admin');
+SELECT test_support.assert_true(
+  (SELECT count(*) > 0 FROM public.attendees) AND (SELECT count(*) > 0 FROM public.tickets) AND (SELECT count(*) > 0 FROM public.wristband_codes)
+  AND (SELECT count(*) > 0 FROM public.wristband_blocks) AND (SELECT count(*) > 0 FROM public.wristband_events),
+  'staff read people, tickets, codes, blocks and band history');
+SELECT test_support.assert_true((public.assign_wristband(test_support.person('Gina Guest'), 'D00R0001') ->> 'wristband_id') = 'D00R0001', 'staff attach a wristband');
+SELECT test_support.assert_true((SELECT count(*) = 0 FROM public.points_awards), 'staff read no points');
+SELECT test_support.assert_denied($q$INSERT INTO public.attendees (name) VALUES ('Walk In')$q$);
+DELETE FROM public.attendees WHERE name = 'Gina Guest';
+UPDATE public.attendees SET notes = 'staff note' WHERE name = 'Gina Guest';
+SELECT test_support.assert_error(format('SELECT public.award_points(%L, 1)', test_support.person('Gina Guest')), '42501', 'organizers only');
+SELECT test_support.assert_error($q$SELECT public.import_tickets('tickettailor', '[]'::jsonb)$q$, '42501', 'organizers only');
+SELECT test_support.assert_error($q$SELECT public.report_wristband('D00R0001', 'lost')$q$, '42501', 'organizers only');
+SELECT test_support.assert_error($q$SELECT public.set_organizer('door@fest.test', 'admin')$q$, '42501', 'organizers only');
+SELECT test_support.assert_denied($q$INSERT INTO public.announcements (title) VALUES ('from staff')$q$);
+-- A password session for the staff address is nobody.
+SELECT test_support.act_amr('b0000000-0000-4000-8000-000000000013', false, '[{"method": "password", "timestamp": 1}]'::jsonb);
+SELECT test_support.assert_true(public.my_organizer_role() IS NULL AND (SELECT count(*) = 0 FROM public.attendees), 'a password session is not staff');
+RESET ROLE;
+SELECT test_support.assert_true(
+  (SELECT notes IS DISTINCT FROM 'staff note' FROM public.attendees WHERE name = 'Gina Guest'),
+  'staff deleted and edited nobody');
+-- The last admin stays (rls.sql's other listed addresses become staff for this).
+UPDATE public.app_organizers SET role = 'staff' WHERE email IN ('pending@fest.test', 'anon-listed@fest.test');
+SET ROLE authenticated;
+SELECT test_support.act_org();
+SELECT test_support.assert_error($q$SELECT public.set_organizer('org@fest.test', 'staff')$q$, '23514', 'last_admin');
+SELECT test_support.assert_error($q$SELECT public.remove_organizer('org@fest.test')$q$, '23514', 'last_admin');
+SELECT public.set_organizer('door@fest.test', 'admin');
+SELECT public.set_organizer('org@fest.test', 'staff');
+SELECT test_support.assert_true(public.my_organizer_role() = 'staff', 'with another admin, an admin may step down');
+RESET ROLE;
+UPDATE public.app_organizers SET role = 'admin' WHERE email = 'org@fest.test';
+SET ROLE authenticated;
+SELECT test_support.act_org();
+SELECT public.remove_organizer('door@fest.test');
+SELECT test_support.assert_true((SELECT count(*) = 0 FROM public.organizer_team() WHERE email = 'door@fest.test'), 'the admin removed a team member');
+RESET ROLE;
+
 SELECT 'app public profile (schema 16) tests passed';

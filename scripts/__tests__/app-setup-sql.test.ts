@@ -97,8 +97,11 @@ describe("supabase-app schema", () => {
   });
 
   it("defines an organizer as a confirmed, non-anonymous, listed user signed in with an emailed code", () => {
-    // The LAST definition wins: setup.sql runs every migration in order and schema 8 redefines it.
-    const fn = [...sql.matchAll(/create or replace function public\.is_app_organizer\(\)[\s\S]*?\$\$;/g)].at(-1)?.[0] ?? "";
+    // The LAST definitions win: setup.sql runs every migration in order. Since schema 16 the rules
+    // live in app_organizer_role() (admin or staff) and is_app_organizer() means an admin.
+    const last = [...sql.matchAll(/create or replace function public\.is_app_organizer\(\)[\s\S]*?\$\$;/g)].at(-1)?.[0] ?? "";
+    expect(last).toContain("public.app_organizer_role() = 'admin'");
+    const fn = [...sql.matchAll(/create or replace function public\.app_organizer_role\(\)[\s\S]*?\$\$;/g)].at(-1)?.[0] ?? "";
     expect(fn).toContain("security definer");
     expect(fn).toContain("set search_path = public, pg_temp");
     expect(fn).toContain("'is_anonymous'");
@@ -167,7 +170,7 @@ describe("supabase-app schema", () => {
 
     it("is the last migration to define is_app_organizer", () => {
       const definers = migrations.filter((f) => readFileSync(join(dir, "migrations", f), "utf8").toLowerCase().includes("create or replace function public.is_app_organizer()"));
-      expect(definers.at(-1)).toBe("0008_organizer_code_sign_in.sql");
+      expect(definers.at(-1)).toBe("0016_profiles_points_staff.sql");
     });
   });
 

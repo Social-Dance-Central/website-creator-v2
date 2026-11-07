@@ -15,7 +15,8 @@ import { generateWristbandId } from "@/lib/public/wristband-id";
 
 export const FAKE_MANAGE_URL = "https://abcdefghijklmnopqrst.supabase.co";
 
-export function fakeManageBackend(): typeof fetch {
+export function fakeManageBackend(options: { role?: "admin" | "staff" } = {}): typeof fetch {
+  const team: { email: string; role: "admin" | "staff" }[] = [{ email: "org@fest.test", role: "admin" }, { email: "door@fest.test", role: "staff" }];
   const rows: Attendee[] = [
     { id: "a1", name: "Ana Dancer", email: "ana@example.com", ticket_id: null, wristband_id: generateWristbandId(), profile_public: true, photo_url: null, bio: "Lead & follow", instagram: "ana.dances", website: null, notes: null, wristband_attached_at: new Date().toISOString(), updated_at: new Date().toISOString(), ref: "K7QX3M9", kind: "ticket", user_id: "u1", link_method: "email_auto", checked_in_at: new Date().toISOString(), team: "Piroufae", dance_role: "Role Rotation" },
     { id: "a2", name: "Bea Follower", email: "bea@example.com", ticket_id: null, wristband_id: null, profile_public: true, photo_url: null, bio: null, instagram: null, website: null, notes: "VIP", wristband_attached_at: null, updated_at: new Date().toISOString(), ref: "B3AF0LW", kind: "ticket", user_id: null, link_method: null, checked_in_at: null, team: null, dance_role: "Follower" },
@@ -49,6 +50,23 @@ export function fakeManageBackend(): typeof fetch {
       ]);
     }
     if (url.includes("/rest/v1/tickets")) return json(tickets);
+    if (url.includes("/rest/v1/rpc/my_organizer_role")) return json(options.role ?? "admin");
+    if (url.includes("/rest/v1/rpc/organizer_team")) return json(team);
+    if (url.includes("/rest/v1/rpc/set_organizer")) {
+      const args = parsed as unknown as { p_email: string; p_role: "admin" | "staff" };
+      const email = args.p_email.trim().toLowerCase();
+      const member = team.find((m) => m.email === email);
+      if (member?.role === "admin" && args.p_role === "staff" && team.filter((m) => m.role === "admin").length <= 1) return json({ code: "23514", message: "last_admin" }, 400);
+      if (member) member.role = args.p_role;
+      else team.push({ email, role: args.p_role });
+      return json(null);
+    }
+    if (url.includes("/rest/v1/rpc/remove_organizer")) {
+      const email = (parsed as unknown as { p_email: string }).p_email;
+      if (team.find((m) => m.email === email)?.role === "admin" && team.filter((m) => m.role === "admin").length <= 1) return json({ code: "23514", message: "last_admin" }, 400);
+      team.splice(team.findIndex((m) => m.email === email), 1);
+      return json(null);
+    }
     if (url.includes("/rest/v1/rpc/award_points")) {
       const args = parsed as unknown as { p_attendee_id: string; p_points: number; p_reason: string | null };
       awards.push({ id: awards.length + 1, attendee_id: args.p_attendee_id, points: args.p_points, reason: args.p_reason, created_at: new Date().toISOString() });

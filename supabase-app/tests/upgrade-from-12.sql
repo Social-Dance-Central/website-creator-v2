@@ -15,7 +15,7 @@ BEGIN
      OR (SELECT prosecdef FROM pg_proc WHERE oid = 'public.publish_live_scores(jsonb)'::regprocedure) THEN
     RAISE EXCEPTION 'schema 13 grants are wrong after the upgrade';
   END IF;
-  IF pg_get_functiondef('public.is_app_organizer()'::regprocedure) NOT LIKE '%amr%' THEN
+  IF pg_get_functiondef(coalesce(to_regprocedure('public.app_organizer_role()'), 'public.is_app_organizer()'::regprocedure)) NOT LIKE '%amr%' THEN
     RAISE EXCEPTION 'the upgrade brought back the pre-schema-8 organizer check';
   END IF;
 END;

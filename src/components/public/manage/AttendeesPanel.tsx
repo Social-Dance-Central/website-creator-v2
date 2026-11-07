@@ -20,6 +20,7 @@ export function AttendeesPanel({
   tickets,
   bandKinds,
   points,
+  isAdmin = true,
   loading,
   onReload,
   onSaved,
@@ -29,7 +30,10 @@ export function AttendeesPanel({
   attendees: Attendee[] | null;
   tickets: TicketsByAttendee;
   bandKinds: BandKinds;
-  points: PointsData;
+  /** Undefined for staff (no points). */
+  points?: PointsData;
+  /** Staff (schema 16) look people up and attach wristbands only: no adding or editing. */
+  isAdmin?: boolean;
   loading: boolean;
   onReload: () => void;
   onSaved: (row: Attendee) => void;
@@ -85,9 +89,7 @@ export function AttendeesPanel({
         bandKinds={bandKinds}
         points={points}
         onSaved={onSaved}
-        onEdit={() => {
-          setEditing(true);
-        }}
+        onEdit={isAdmin ? () => { setEditing(true); } : undefined}
         onBack={() => {
           setSelectedId(null);
         }}
@@ -125,15 +127,17 @@ export function AttendeesPanel({
         <button type="button" onClick={onReload} className={ghostButton} aria-label={text("reloadAttendees")} disabled={loading}>
           <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
         </button>
-        <button
-          type="button"
-          onClick={() => {
-            setAdding(true);
-          }}
-          className={primaryButton}
-        >
-          <UserPlus className="h-4 w-4" aria-hidden="true" /> {text("add")}
-        </button>
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={() => {
+              setAdding(true);
+            }}
+            className={primaryButton}
+          >
+            <UserPlus className="h-4 w-4" aria-hidden="true" /> {text("add")}
+          </button>
+        )}
       </div>
       {attendees && (
         <div className="flex flex-wrap items-center justify-between gap-2">

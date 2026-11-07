@@ -744,3 +744,32 @@ describe("schema 15: pass kinds, grouping, team", () => {
     expect(JSON.parse(calls[2]?.init.body ?? "{}")).toEqual({ team: "Piroufae", dance_role: null });
   });
 });
+
+describe("schema 16: admins and staff", () => {
+  it("reads the session's role, and treats an older project's organizers as admins", async () => {
+    signedIn();
+    let answer = json("staff");
+    const { fn, calls } = fetchMock(() => answer);
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect(await api.myRole()).toBe("staff");
+    expect(calls[0]?.url).toBe(`${URL_}/rest/v1/rpc/my_organizer_role`);
+    answer = json(null);
+    expect(await api.myRole()).toBeNull();
+    answer = json({ code: "PGRST202", message: "Could not find the function" }, 404);
+    expect(await api.myRole()).toBe("admin");
+  });
+
+  it("manages the team and maps the last-admin refusal to a reason", async () => {
+    signedIn();
+    let answer = json([{ email: "org@fest.test", role: "admin" }]);
+    const { fn, calls } = fetchMock(() => answer);
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect(await api.listTeam()).toEqual([{ email: "org@fest.test", role: "admin" }]);
+    answer = json(null);
+    await api.setTeamMember(" door@fest.test ", "staff");
+    expect(JSON.parse(calls[1]?.init.body ?? "{}")).toEqual({ p_email: "door@fest.test", p_role: "staff" });
+    await expect(api.setTeamMember("nope", "staff")).rejects.toMatchObject({ reason: "bad_email" });
+    answer = json({ code: "23514", message: "last_admin" }, 400);
+    await expect(api.removeTeamMember("org@fest.test")).rejects.toMatchObject({ reason: "last_admin" });
+  });
+});

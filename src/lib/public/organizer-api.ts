@@ -203,6 +203,14 @@ export interface PointsAward {
   created_at: string;
 }
 
+/** A festival team member's role (schema 16): admins do everything, staff run the entrance. */
+export type OrganizerRole = "admin" | "staff";
+
+export interface TeamMember {
+  email: string;
+  role: OrganizerRole;
+}
+
 /** Most points one award gives or takes (the points_awards CHECK and award_points()). */
 export const POINTS_AWARD_MAX = 1000;
 
@@ -824,6 +832,37 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     /** Every ticket (schema 14; [] on an older project). */
     async listTickets(): Promise<Ticket[]> {
       return withTicketColumns((columns) => listAll<Ticket>(`/tickets?select=${columns}&order=created_at.asc,id.asc`));
+    },
+
+    /**
+     * This session's role (schema 16). A project before it has no roles: every organizer
+     * is an admin there. null = not on the team.
+     */
+    async myRole(): Promise<OrganizerRole | null> {
+      try {
+        const { data } = await rest("/rpc/my_organizer_role", { method: "POST", body: "{}" });
+        return data === "admin" || data === "staff" ? data : null;
+      } catch (err) {
+        if (isMissingFunction(err)) return "admin";
+        throw err;
+      }
+    },
+
+    /** The festival team (admins only). */
+    async listTeam(): Promise<TeamMember[]> {
+      const { data } = await rest("/rpc/organizer_team", { method: "POST", body: "{}" });
+      return Array.isArray(data) ? (data as TeamMember[]) : [];
+    },
+
+    /** Add a team member or change their role (admins only; the last admin cannot be demoted). */
+    async setTeamMember(email: string, role: OrganizerRole): Promise<void> {
+      if (!EMAIL_RE.test(email.trim())) throw new OrganizerApiError("invalid", 400, "Enter a valid email address.", "", "bad_email");
+      await rest("/rpc/set_organizer", { method: "POST", body: JSON.stringify({ p_email: email.trim(), p_role: role }) });
+    },
+
+    /** Remove a team member (admins only; never the last admin). */
+    async removeTeamMember(email: string): Promise<void> {
+      await rest("/rpc/remove_organizer", { method: "POST", body: JSON.stringify({ p_email: email }) });
     },
 
     /** Every personal points award, oldest first (schema 16; [] on an older project). */

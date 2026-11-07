@@ -4,7 +4,7 @@
 -- re-granted organizers profile_public). setup.sql is one transaction (SEC-APP-3),
 -- so none of that may survive: the project is exactly as before the failed run.
 SELECT test_support.assert_true(
-  pg_get_functiondef('public.is_app_organizer()'::regprocedure) LIKE '%amr%',
+  pg_get_functiondef(coalesce(to_regprocedure('public.app_organizer_role()'), 'public.is_app_organizer()'::regprocedure)) LIKE '%amr%',
   'a failed re-run left the pre-schema-8 organizer check active');
 SELECT test_support.assert_true(
   NOT has_column_privilege('authenticated', 'public.attendees', 'profile_public', 'INSERT,UPDATE'),

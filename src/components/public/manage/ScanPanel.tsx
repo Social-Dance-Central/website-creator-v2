@@ -21,6 +21,7 @@ export function ScanPanel({
   blocks,
   bandKinds,
   points,
+  canCreate = true,
   onSaved,
 }: {
   api: OrganizerApi;
@@ -32,6 +33,8 @@ export function ScanPanel({
   /** The pass each printed code is for (schema 15). */
   bandKinds: BandKinds;
   points?: PointsData;
+  /** Admins may add a new attendee straight from a scan; staff may not. */
+  canCreate?: boolean;
   onSaved: (row: Attendee) => void;
 }) {
   const text = useManageText();
@@ -71,6 +74,7 @@ export function ScanPanel({
           tickets={tickets}
           bandKinds={bandKinds}
           points={points}
+          canCreate={canCreate}
           api={api}
           onSaved={(row, id) => {
             onSaved(row);

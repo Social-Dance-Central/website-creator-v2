@@ -46,7 +46,8 @@ export function AttendeeDetail({
   bandKinds: BandKinds;
   points?: PointsData;
   onSaved: (row: Attendee) => void;
-  onEdit: () => void;
+  /** Undefined for staff: they do not edit people. */
+  onEdit?: () => void;
   onBack: () => void;
 }) {
   const text = useManageText();
@@ -255,9 +256,11 @@ export function AttendeeDetail({
         </ul>
       </div>
 
-      <button type="button" onClick={onEdit} className={ghostButton}>
-        {text("editDetails")}
-      </button>
+      {onEdit && (
+        <button type="button" onClick={onEdit} className={ghostButton}>
+          {text("editDetails")}
+        </button>
+      )}
     </section>
   );
 }

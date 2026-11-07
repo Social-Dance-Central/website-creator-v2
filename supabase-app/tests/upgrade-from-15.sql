@@ -15,4 +15,11 @@ BEGIN
   END IF;
 END;
 $$;
+DO $$
+BEGIN
+  IF (SELECT role FROM public.app_organizers WHERE email = 'org@fest.test') IS DISTINCT FROM 'admin' THEN
+    RAISE EXCEPTION 'an organizer from before schema 16 must be an admin';
+  END IF;
+END;
+$$;
 SELECT 'app schema upgrade (15 → 16) tests passed';

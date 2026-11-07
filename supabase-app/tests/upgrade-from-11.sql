@@ -24,7 +24,7 @@ BEGIN
      OR has_table_privilege('anon', 'public.push_subscriptions', 'SELECT,INSERT,UPDATE,DELETE') THEN
     RAISE EXCEPTION 'schema 12 grants are wrong after the upgrade';
   END IF;
-  IF pg_get_functiondef('public.is_app_organizer()'::regprocedure) NOT LIKE '%amr%' THEN
+  IF pg_get_functiondef(coalesce(to_regprocedure('public.app_organizer_role()'), 'public.is_app_organizer()'::regprocedure)) NOT LIKE '%amr%' THEN
     RAISE EXCEPTION 'the upgrade brought back the pre-schema-8 organizer check';
   END IF;
 END;

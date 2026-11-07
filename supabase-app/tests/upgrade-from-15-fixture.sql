@@ -8,3 +8,4 @@ BEGIN
 END;
 $$;
 INSERT INTO public.attendees (name, wristband_id, profile_public, instagram, team) VALUES ('Lia Legacy', '7K3M9QX2', true, 'lia.dances', 'Piroufae');
+INSERT INTO public.app_organizers (email) VALUES ('org@fest.test');

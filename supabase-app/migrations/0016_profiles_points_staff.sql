@@ -1,5 +1,5 @@
--- Festival app backend — schema version 16: attendees run their own public profile, and
--- personal points.
+-- Festival app backend — schema version 16: attendees run their own public profile,
+-- personal points, and two kinds of festival team member (admins and staff).
 --
 -- The wristband's QR code opens the wearer's public profile (`public_profile()`, schema 2),
 -- private by default since schema 6 ("making a profile public will be the attendee's own
@@ -21,6 +21,16 @@
 --    (±1–1000 points, an optional reason, who and when), so a mistake is undone by deleting
 --    that award. Organizers award with `award_points()` and read / delete awards; the
 --    person's total reaches only their own pass (`points`), never the public profile.
+-- 6. Admins and staff. `app_organizers.role` is `admin` (everything, as every organizer
+--    could before; every existing row) or `staff` (the entrance: scan, read people,
+--    tickets, codes, blocks and band history, attach or replace a wristband — never
+--    delete, edit, give points, import, publish, send announcements or manage the team).
+--    `is_app_organizer()` now means an ADMIN, so every write policy and organizer
+--    function stays admin-only as written; `is_app_staff()` (admin or staff) opens the
+--    reads above and `assign_wristband()`. Admins manage the team with
+--    `organizer_team()`, `set_organizer(email, role)` and `remove_organizer(email)` (the
+--    last admin can never be removed or demoted); `my_organizer_role()` tells the app
+--    which screens to show.
 --
 -- Idempotent: safe to run again.
 
@@ -206,5 +216,217 @@ as $$
 $$;
 revoke all on function public.public_profile_card(text) from public, anon, authenticated;
 grant execute on function public.public_profile_card(text) to anon, authenticated, service_role;
+
+-- ── 6. Admins and staff ─────────────────────────────────────────────────────
+alter table public.app_organizers add column if not exists role text not null default 'admin';
+alter table public.app_organizers drop constraint if exists app_organizers_role_check;
+alter table public.app_organizers add constraint app_organizers_role_check check (role in ('admin', 'staff'));
+
+-- A team member's role for this session: listed, confirmed, non-anonymous, signed in with
+-- an emailed code (schema 8's rules), else null.
+create or replace function public.app_organizer_role()
+returns text
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select o.role
+  from auth.users u
+  join public.app_organizers o on o.email = lower(u.email)
+  where u.id = auth.uid()
+    and u.email_confirmed_at is not null
+    and coalesce(u.is_anonymous, false) = false
+    and coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false) = false
+    and coalesce(auth.jwt() -> 'amr', '[]'::jsonb) @> '[{"method": "otp"}]'::jsonb;
+$$;
+revoke all on function public.app_organizer_role() from public, anon, authenticated;
+
+-- An ADMIN (from schema 16 on; every organizer before it was one).
+create or replace function public.is_app_organizer()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select coalesce(public.app_organizer_role() = 'admin', false);
+$$;
+revoke all on function public.is_app_organizer() from public, anon, authenticated;
+grant execute on function public.is_app_organizer() to authenticated, service_role;
+
+-- Admin or staff.
+create or replace function public.is_app_staff()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select public.app_organizer_role() is not null;
+$$;
+revoke all on function public.is_app_staff() from public, anon, authenticated;
+grant execute on function public.is_app_staff() to authenticated, service_role;
+
+create or replace function public.my_organizer_role()
+returns text
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select public.app_organizer_role();
+$$;
+revoke all on function public.my_organizer_role() from public, anon, authenticated;
+grant execute on function public.my_organizer_role() to authenticated;
+
+-- What staff read (the entrance and the list); writes stay with the admin policies.
+drop policy if exists attendees_organizer_select on public.attendees;
+create policy attendees_organizer_select on public.attendees
+  for select to authenticated using ((select public.is_app_staff()));
+drop policy if exists tickets_organizer_select on public.tickets;
+create policy tickets_organizer_select on public.tickets
+  for select to authenticated using ((select public.is_app_staff()));
+drop policy if exists wristband_codes_organizer_select on public.wristband_codes;
+create policy wristband_codes_organizer_select on public.wristband_codes
+  for select to authenticated using ((select public.is_app_staff()));
+drop policy if exists wristband_blocks_organizer_select on public.wristband_blocks;
+create policy wristband_blocks_organizer_select on public.wristband_blocks
+  for select to authenticated using ((select public.is_app_staff()));
+drop policy if exists wristband_events_organizer_select on public.wristband_events;
+create policy wristband_events_organizer_select on public.wristband_events
+  for select to authenticated using ((select public.is_app_staff()));
+
+-- The entrance attaches and replaces bands: staff too.
+create or replace function public.assign_wristband(p_attendee_id uuid, p_wristband_id text, p_replace_reason text default null, p_move boolean default false)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  band text := upper(btrim(coalesce(p_wristband_id, '')));
+  person public.attendees;
+  holder public.attendees;
+  why text := coalesce(p_replace_reason, 'swap');
+begin
+  if not public.is_app_staff() then
+    raise exception 'organizers only' using errcode = '42501';
+  end if;
+  if band !~ '^[0-9A-HJKMNP-TV-Z]{8}$' then
+    raise exception 'bad_wristband' using errcode = '22023';
+  end if;
+  if why not in ('lost', 'damaged', 'swap') then
+    raise exception 'bad_reason' using errcode = '22023';
+  end if;
+  select * into person from public.attendees where id = p_attendee_id for update;
+  if not found then
+    raise exception 'attendee_gone' using errcode = '22023';
+  end if;
+  if person.wristband_id = band then
+    return public.app_attendee_json(p_attendee_id);
+  end if;
+  if exists (select 1 from public.wristband_blocks where wristband_id = band) then
+    raise exception 'wristband_blocked' using errcode = '23514',
+      detail = (select reason from public.wristband_blocks where wristband_id = band);
+  end if;
+  select * into holder from public.attendees where wristband_id = band for update;
+  if found then
+    if not coalesce(p_move, false) then
+      raise exception 'wristband_taken' using errcode = '23505', detail = holder.name;
+    end if;
+    perform set_config('app.wristband_reason', 'mistake', true);
+    update public.attendees set wristband_id = null where id = holder.id;
+  end if;
+  if person.wristband_id is not null and why in ('lost', 'damaged') then
+    insert into public.wristband_blocks (wristband_id, reason, attendee_name)
+    values (person.wristband_id, why, person.name)
+    on conflict (wristband_id) do update set reason = excluded.reason;
+  end if;
+  perform set_config('app.wristband_reason', case when person.wristband_id is null then '' else why end, true);
+  update public.attendees set wristband_id = band where id = p_attendee_id;
+  perform set_config('app.wristband_reason', '', true);
+  return public.app_attendee_json(p_attendee_id);
+end;
+$$;
+revoke all on function public.assign_wristband(uuid, text, text, boolean) from public, anon, authenticated;
+grant execute on function public.assign_wristband(uuid, text, text, boolean) to authenticated;
+
+-- The team, for admins.
+create or replace function public.organizer_team()
+returns table (email text, role text)
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if not public.is_app_organizer() then
+    raise exception 'organizers only' using errcode = '42501';
+  end if;
+  return query select o.email, o.role from public.app_organizers o order by o.role, o.email;
+end;
+$$;
+revoke all on function public.organizer_team() from public, anon, authenticated;
+grant execute on function public.organizer_team() to authenticated;
+
+-- Add a team member or change their role; the last admin is never demoted.
+create or replace function public.set_organizer(p_email text, p_role text)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  e text := public.app_clean_email(p_email);
+begin
+  if not public.is_app_organizer() then
+    raise exception 'organizers only' using errcode = '42501';
+  end if;
+  if e is null then
+    raise exception 'bad_email' using errcode = '22023';
+  end if;
+  if p_role is null or p_role not in ('admin', 'staff') then
+    raise exception 'bad_role' using errcode = '22023';
+  end if;
+  -- Serialize team changes: two admins demoting each other at once must not leave none.
+  lock table public.app_organizers in share row exclusive mode;
+  if p_role = 'staff'
+     and exists (select 1 from public.app_organizers where email = e and role = 'admin')
+     and (select count(*) from public.app_organizers where role = 'admin') <= 1 then
+    raise exception 'last_admin' using errcode = '23514';
+  end if;
+  insert into public.app_organizers (email, role) values (e, p_role)
+  on conflict (email) do update set role = excluded.role;
+end;
+$$;
+revoke all on function public.set_organizer(text, text) from public, anon, authenticated;
+grant execute on function public.set_organizer(text, text) to authenticated;
+
+create or replace function public.remove_organizer(p_email text)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  e text := public.app_clean_email(p_email);
+begin
+  if not public.is_app_organizer() then
+    raise exception 'organizers only' using errcode = '42501';
+  end if;
+  lock table public.app_organizers in share row exclusive mode;
+  if exists (select 1 from public.app_organizers where email = e and role = 'admin')
+     and (select count(*) from public.app_organizers where role = 'admin') <= 1 then
+    raise exception 'last_admin' using errcode = '23514';
+  end if;
+  delete from public.app_organizers where email = e;
+end;
+$$;
+revoke all on function public.remove_organizer(text) from public, anon, authenticated;
+grant execute on function public.remove_organizer(text) to authenticated;
 
 commit;

@@ -29,6 +29,7 @@ export function ScanResult({
   tickets,
   bandKinds,
   points,
+  canCreate = true,
   api,
   onSaved,
   onClose,
@@ -40,6 +41,7 @@ export function ScanResult({
   tickets: TicketsByAttendee;
   bandKinds: BandKinds;
   points?: PointsData;
+  canCreate?: boolean;
   api: OrganizerApi;
   onSaved: (row: Attendee, id: string) => void;
   onClose: () => void;
@@ -125,6 +127,7 @@ export function ScanResult({
           attendees={attendees}
           tickets={tickets}
           bandKind={bandKinds.get(scan.id) ?? null}
+          canCreate={canCreate}
           api={api}
           onSaved={(row) => {
             onSaved(row, scan.id);

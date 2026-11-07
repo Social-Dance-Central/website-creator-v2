@@ -18,6 +18,7 @@ export function ScanAttach({
   attendees,
   tickets,
   bandKind,
+  canCreate = true,
   api,
   onSaved,
 }: {
@@ -26,6 +27,8 @@ export function ScanAttach({
   tickets: TicketsByAttendee;
   /** The pass this band's batch is printed for (schema 15); null = any. */
   bandKind: string | null;
+  /** Staff attach to someone on the list only; admins may add a new attendee. */
+  canCreate?: boolean;
   api: OrganizerApi;
   onSaved: (row: Attendee) => void;
 }) {
@@ -120,15 +123,17 @@ export function ScanAttach({
               ))}
               {candidates.length === 0 && <li className="px-3 py-2.5 text-sm text-muted-foreground">{text("noMatchingAttendee")}</li>}
             </ul>
-            <button
-              type="button"
-              onClick={() => {
-                setAdding(true);
-              }}
-              className={`${ghostButton} mt-3`}
-            >
-              <UserPlus className="h-4 w-4" aria-hidden="true" /> {text("newAttendee")}
-            </button>
+            {canCreate && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAdding(true);
+                }}
+                className={`${ghostButton} mt-3`}
+              >
+                <UserPlus className="h-4 w-4" aria-hidden="true" /> {text("newAttendee")}
+              </button>
+            )}
           </>
         ) : (
           <form
