@@ -33,6 +33,30 @@ function post(overrides: Partial<BlogPost> = {}): BlogPost {
   } as BlogPost;
 }
 
+describe("buildRouteHead — organizer screen (/manage)", () => {
+  it("shares as the staff app with its icon, never as the festival, and stays out of search", () => {
+    const model = buildRouteHead("/manage", basePage({ app_short_name: "BB", seo_image: "https://cdn.example/poster.jpg", og_title: "Festival" }), []);
+    expect(model).toMatchObject({
+      title: "BB Staff",
+      ogTitle: "BB Staff",
+      ogImage: "https://example.com/manage-icons/icon-512.png",
+      ogImageAlt: "BB Staff",
+      twitterCardType: "summary",
+      robotsIndex: false,
+      robotsFollow: false,
+      canonicalUrl: "https://example.com/manage",
+      schemas: [],
+    });
+    expect(model.ogDescription).toBe("Organizer screen: sign in and scan wristbands at the entrance.");
+  });
+
+  it("names it by app_manage_name, in the site language, with a site-relative image without a canonical URL", () => {
+    const model = buildRouteHead("/manage", basePage({ canonical_url: "", app_manage_name: "BB Door", default_language: "es" }), []);
+    expect(model).toMatchObject({ ogTitle: "BB Door", ogImage: "/manage-icons/icon-512.png", canonicalUrl: undefined });
+    expect(model.ogDescription).toContain("escanea pulseras");
+  });
+});
+
 describe("buildRouteHead — home (/)", () => {
   it("uses the page title + description and canonical base/", () => {
     const model = buildRouteHead("/", basePage(), []);

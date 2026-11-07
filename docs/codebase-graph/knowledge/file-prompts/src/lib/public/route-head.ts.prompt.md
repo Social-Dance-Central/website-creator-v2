@@ -6,10 +6,10 @@
   "path": "src/lib/public/route-head.ts",
   "purpose": "Build per-route export SEO, giving editable blog landings the same metadata precedence as other pages.",
   "confidence": "verified",
-  "reviewed_hash": "b9462983aeb7",
+  "reviewed_hash": "a7c3ad79be35",
   "symbols": {
     "buildRouteHead": {
-      "purpose": "Branch on the route to build the HeadModel: reuses subPageHeadFields/isAdvancedSeoEnabled for sub-pages, buildSchemaOrgSchemas for JSON-LD (fed the route's own sections so the FAQPage is per-route), normalizeSiteBaseUrl for the canonical base, and a BlogPosting builder for blog posts.",
+      "purpose": "Branch on the route to build the HeadModel: /manage shares as the staff app (manageName, staff icon, summary card, noindex/nofollow, no JSON-LD); reuses subPageHeadFields/isAdvancedSeoEnabled for sub-pages, buildSchemaOrgSchemas for JSON-LD (fed the route's own sections so the FAQPage is per-route), normalizeSiteBaseUrl for the canonical base, and a BlogPosting builder for blog posts.",
       "confidence": "verified"
     },
     "HeadModel": {
@@ -19,6 +19,10 @@
     "joinCanonical": {
       "purpose": "Append a route path to an already normalized site base, leaving canonical undefined when the base is absent.",
       "confidence": "verified"
+    },
+    "MANAGE_SHARE_IMAGE": {
+      "purpose": "The staff app's 512px icon path, /manage's link-preview image (site-relative without a canonical base; server.js makes it absolute per request).",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -27,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/route-head.ts" language="ts" blast_radius="medium" current_hash="b9462983aeb7" review_status="verified">
+<file_context path="src/lib/public/route-head.ts" language="ts" blast_radius="medium" current_hash="a7c3ad79be35" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,24 +43,28 @@
 - [fn] resolveLanguages — enabled/default languages via the same pure derivation as `usePublicLanguage`. [docstring]
 - [fn] findMainSection — The sub-page's "main" section — same filter as SectionPage / SectionPagePreview. [docstring]
 - [fn] joinCanonical — Append a route path to an already normalized site base, leaving canonical undefined when the base is absent. [verified]
-- [fn] buildRouteHead (exported) — Branch on the route to build the HeadModel: reuses subPageHeadFields/isAdvancedSeoEnabled for sub-pages, buildSchemaOrgSchemas for JSON-LD (fed the route's own sections so the FAQPage is per-route), normalizeSiteBaseUrl for the canonical base, and a BlogPosting builder for blog posts. [verified]
+- [fn] buildRouteHead (exported) — Branch on the route to build the HeadModel: /manage shares as the staff app (manageName, staff icon, summary card, noindex/nofollow, no JSON-LD); reuses subPageHeadFields/isAdvancedSeoEnabled for sub-pages, buildSchemaOrgSchemas for JSON-LD (fed the route's own sections so the FAQPage is per-route), normalizeSiteBaseUrl for the canonical base, and a BlogPosting builder for blog posts. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
 - -> src/lib/public/blog-post-schema.ts::buildBlogPostSchema (calls, medium)
 - -> src/lib/public/blog-post-title.ts::buildBlogPostTitle (calls, medium)
 - -> src/lib/public/coerce.ts::toStr (calls, medium)
+- -> src/lib/public/manage-strings.ts::tm (calls, medium)
 - -> src/lib/public/normalize-site-base-url.ts::normalizeSiteBaseUrl (calls, medium)
 - -> src/lib/public/schema-org.ts::buildSchemaOrgSchemas (calls, medium)
 - -> src/lib/public/section-navigation.ts::sectionsForRoute (calls, medium)
 - -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
 - -> src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
+- -> server/shared/app-identity.ts (imports, medium)
 - -> src/lib/public/blog-post-schema.ts (imports, medium)
 - -> src/lib/public/blog-post-title.ts (imports, medium)
 - -> src/lib/public/branding-defaults.ts (imports, medium)
 - -> src/lib/public/coerce.ts (imports, medium)
+- -> src/lib/public/manage-strings.ts (imports, medium)
 - -> src/lib/public/normalize-site-base-url.ts (imports, medium)
 - -> src/lib/public/schema-org.ts (imports, medium)
 - -> src/lib/public/section-navigation.ts (imports, medium)
