@@ -19,12 +19,10 @@ export const LINK_CLASS = "text-base font-medium underline underline-offset-4 di
 export const TEXT_SHADOW = "0 1px 3px rgb(0 0 0 / 0.7)";
 
 /** The festival team a person's team name refers to (name, display name or id, case-insensitive). */
-export function findTeam(teams: readonly PublicScheduleTeam[], name: string | null | undefined): { team: PublicScheduleTeam; rank: number } | null {
+export function findTeam(teams: readonly PublicScheduleTeam[], name: string | null | undefined): PublicScheduleTeam | null {
   const key = name?.trim().toLowerCase();
   if (!key) return null;
-  const index = teams.findIndex((t) => [t.name, t.fullName, t.id].some((v) => v.trim().toLowerCase() === key));
-  const team = index >= 0 ? teams[index] : undefined;
-  return team ? { team, rank: index + 1 } : null;
+  return teams.find((t) => [t.name, t.fullName, t.id].some((v) => v.trim().toLowerCase() === key)) ?? null;
 }
 
 /** Initials for the avatar: first letters of the first two words. */

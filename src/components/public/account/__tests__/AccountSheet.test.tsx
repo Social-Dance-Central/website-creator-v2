@@ -35,7 +35,6 @@ function fakeApi(start: AttendeeAccount | null = null) {
     pass: {
       load: vi.fn(async (): Promise<PassState | null> => null),
       choose: vi.fn(async (): Promise<PassState | null> => null),
-      notMe: vi.fn(async (): Promise<PassState | null> => null),
       updateProfile: vi.fn<(profile: { public?: boolean; name: string; instagram: string }) => Promise<PassState | null>>(async () => null),
     },
     signOut: vi.fn(async () => { set(null); }),
@@ -338,24 +337,33 @@ describe("AccountSheet: the account home, team card and public profile (schemas 
     ...over,
   });
 
-  it("shows the person, their team's points and rank, the pass and the wristband, with little text", async () => {
+  it("shows the person, their team's points, the pass and the wristband, with little text; the pass opens its QR", async () => {
     const api = fakeApi(SIGNED);
     api.pass.load.mockResolvedValueOnce({ pass: pass(), candidates: [], newLink: true });
-    api.pass.notMe.mockResolvedValueOnce({ pass: null, candidates: [], newLink: false });
     const user = userEvent.setup();
     render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} teams={TEAMS} onClose={() => {}} />);
     const card = await screen.findByTestId("team-pass");
     expect(card).toHaveTextContent("Spinvokers");
-    expect(card).toHaveTextContent("90 team points#2");
+    expect(card).toHaveTextContent("90 team points");
+    // No ranking position on the card.
+    expect(card).not.toHaveTextContent("#");
     expect(within(card).getByTestId("my-points")).toHaveTextContent("12your points");
     expect(card).toHaveTextContent("Full pass");
     expect(card).not.toHaveTextContent("Day pass");
-    expect(card).toHaveTextContent("K7Q-X3M9");
     expect(card).toHaveTextContent("Pick up your wristband at the entrance");
+    // The desk code lives in the QR popup now; nobody unlinks their own ticket (admins do).
+    expect(card).not.toHaveTextContent("K7Q-X3M9");
+    expect(screen.queryByRole("button", { name: /Not you/ })).not.toBeInTheDocument();
     expect(screen.queryByText(/follow you to every phone/)).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Not you?" }));
-    expect(api.pass.notMe).toHaveBeenCalled();
-    expect(await screen.findByText(/No ticket found for maria@fest.test/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show my pass" }));
+    const qr = await screen.findByTestId("pass-qr");
+    await waitFor(() => { expect(qr.querySelector("svg")).not.toBeNull(); });
+    const view = qr.parentElement as HTMLElement;
+    expect(view).toHaveTextContent("Full pass");
+    expect(view).toHaveTextContent("K7Q-X3M9");
+    expect(view).toHaveTextContent("Show this at the entrance.");
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    expect(await screen.findByTestId("team-pass")).toBeInTheDocument();
   });
 
   it("switches the public profile on, and edits it with a live preview", async () => {

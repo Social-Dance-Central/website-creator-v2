@@ -773,3 +773,19 @@ describe("schema 16: admins and staff", () => {
     await expect(api.removeTeamMember("org@fest.test")).rejects.toMatchObject({ reason: "last_admin" });
   });
 });
+
+describe("schema 17: only an admin unlinks an app account", () => {
+  it("unlinks through organizer_unlink_account and maps a staff refusal", async () => {
+    signedIn();
+    let answer = json(attendee({ id: "a1", user_id: null }));
+    const { fn, calls } = fetchMock(() => answer);
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect((await api.unlinkAccount("a1")).user_id).toBeNull();
+    expect(calls[0]?.url).toBe(`${URL_}/rest/v1/rpc/organizer_unlink_account`);
+    expect(JSON.parse(calls[0]?.init.body ?? "{}")).toEqual({ p_attendee_id: "a1" });
+    answer = json(null);
+    await expect(api.unlinkAccount("a1")).rejects.toMatchObject({ kind: "server" });
+    answer = json({ code: "42501", message: "organizers only" }, 403);
+    await expect(api.unlinkAccount("a1")).rejects.toBeInstanceOf(OrganizerApiError);
+  });
+});

@@ -19,7 +19,7 @@ export function fakeManageBackend(options: { role?: "admin" | "staff" } = {}): t
   const team: { email: string; role: "admin" | "staff" }[] = [{ email: "org@fest.test", role: "admin" }, { email: "door@fest.test", role: "staff" }];
   const rows: Attendee[] = [
     { id: "a1", name: "Ana Dancer", email: "ana@example.com", ticket_id: null, wristband_id: generateWristbandId(), profile_public: true, photo_url: null, bio: "Lead & follow", instagram: "ana.dances", website: null, notes: null, wristband_attached_at: new Date().toISOString(), updated_at: new Date().toISOString(), ref: "K7QX3M9", kind: "ticket", user_id: "u1", link_method: "email_auto", checked_in_at: new Date().toISOString(), team: "Piroufae", dance_role: "Role Rotation" },
-    { id: "a2", name: "Bea Follower", email: "bea@example.com", ticket_id: null, wristband_id: null, profile_public: true, photo_url: null, bio: null, instagram: null, website: null, notes: "VIP", wristband_attached_at: null, updated_at: new Date().toISOString(), ref: "B3AF0LW", kind: "ticket", user_id: null, link_method: null, checked_in_at: null, team: null, dance_role: "Follower" },
+    { id: "a2", name: "Bea Follower", email: "bea@example.com", ticket_id: null, wristband_id: null, profile_public: true, photo_url: null, bio: null, instagram: null, website: null, notes: "VIP", wristband_attached_at: null, updated_at: new Date().toISOString(), ref: "B3AF0WX", kind: "ticket", user_id: null, link_method: null, checked_in_at: null, team: null, dance_role: "Follower" },
     { id: "a3", name: "Carlos Lead", email: null, ticket_id: null, wristband_id: null, profile_public: false, photo_url: null, bio: null, instagram: null, website: null, notes: null, wristband_attached_at: null, updated_at: new Date().toISOString(), ref: "C4RL05D", kind: "guest", user_id: null, link_method: null, checked_in_at: null, team: "Spinvokers", dance_role: "Leader" },
   ];
   const ticket = (id: string, attendee_id: string, external_id: string, ticket_type: string, pass_kind: string, status: Ticket["status"] = "valid"): Ticket => ({
@@ -78,6 +78,12 @@ export function fakeManageBackend(options: { role?: "admin" | "staff" } = {}): t
       return init?.method === "DELETE" ? new Response(null, { status: 204 }) : json([...awards]);
     }
     if (url.includes("/rest/v1/wristband_blocks")) return json(blocks);
+    if (url.includes("/rest/v1/rpc/organizer_unlink_account")) {
+      const row = rows.find((r) => r.id === (parsed as unknown as { p_attendee_id: string }).p_attendee_id);
+      if (!row) return json({ code: "22023", message: "attendee_gone" }, 400);
+      Object.assign(row, { user_id: null, updated_at: new Date().toISOString() });
+      return json(row);
+    }
     if (url.includes("/rest/v1/rpc/assign_wristband")) {
       const args = parsed as unknown as { p_attendee_id: string; p_wristband_id: string; p_replace_reason: string | null; p_move: boolean };
       const row = rows.find((r) => r.id === args.p_attendee_id);

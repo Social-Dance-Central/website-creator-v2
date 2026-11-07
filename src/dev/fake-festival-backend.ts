@@ -10,7 +10,7 @@
  * published ones, as row-level security would serve them. Schema 14: "Ticket list"
  * gets an import report (a dry run changes nothing), and the signed-in account's
  * festival pass is a Full pass in team Piroufae (the sample team with artwork) with a public profile to switch and
- * edit (schema 16); "Not you?" offers the two tickets bought with its email. Dev-only;
+ * edit (schema 16). Dev-only;
  * never imported by product code.
  */
 
@@ -98,10 +98,6 @@ export function installFakeFestivalBackend(): () => void {
       if (typeof body.p_public === "boolean") profile.profile_public = body.p_public;
       profile.public_name = (typeof body.p_name === "string" ? body.p_name : "").trim() || null;
       profile.instagram = handle || null;
-      return json(passState(false));
-    }
-    if (url.includes("/rest/v1/rpc/unlink_my_pass")) {
-      passChoice = null;
       return json(passState(false));
     }
     // Teams & scores → "Publish scores" with a backend (organizer-api publishLiveScores): schema 13's one call.

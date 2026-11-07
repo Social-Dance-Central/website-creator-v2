@@ -15,7 +15,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Page } from "@/types";
-import { rankTeams, scheduleFromSections } from "@/lib/public/schedule";
+import { scheduleFromSections } from "@/lib/public/schedule";
 import { useLiveTeams } from "@/hooks/public/use-live-scores";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { sharedAttendeeApi } from "@/lib/public/attendee-api";
@@ -41,13 +41,12 @@ interface AppAccountProps {
 
 export function AppAccount({ backend, home, syncBookmarks, besideBell = false, page, teams: teamsOn = false }: AppAccountProps) {
   const lang = usePublicLanguageCode();
-  // The festival's teams with their live points (as the home scoreboard shows them), ranked.
+  // The festival's teams with their live points (as the home scoreboard shows them).
   const scheduleTeams = useMemo(
     () => (teamsOn && page ? scheduleFromSections(page.sections, { teams: true, mySchedule: false, language: lang }).teams : []),
     [teamsOn, page, lang],
   );
-  const liveTeams = useLiveTeams(scheduleTeams);
-  const teams = useMemo(() => rankTeams(liveTeams), [liveTeams]);
+  const teams = useLiveTeams(scheduleTeams);
   const [attendee] = useState(() => sharedAttendeeApi(backend));
   const [api] = useState(() => sharedAccountApi(backend));
   const account = useAttendeeAccount(api);

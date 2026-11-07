@@ -6,10 +6,10 @@
   "path": "src/components/public/account/AccountSheet.tsx",
   "purpose": "Accounts plugin modal in the app's own look: email → emailed code (or link) → display name for new accounts; signed-in view with device count, change name and confirmed sign-out that clears this phone's schedule; a link switch verifies before signing out, check_failed focuses Resend, initialError shows organizer_signed_out.",
   "confidence": "verified",
-  "reviewed_hash": "60d749a8f122",
+  "reviewed_hash": "e247abe60af1",
   "symbols": {
     "AccountSheet": {
-      "purpose": "Step machine (email/code/name/account/sign_out/verifying) over an AccountApi; verifies a sign-in link token once and maps AccountApiError reasons to translated messages.",
+      "purpose": "Step machine (email/code/name/account/profile/pass/sign_out/verifying) over an AccountApi; verifies a sign-in link token once and maps AccountApiError reasons to translated messages.",
       "confidence": "verified"
     },
     "reasonOf": {
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/AccountSheet.tsx" language="tsx" blast_radius="medium" current_hash="60d749a8f122" review_status="verified">
+<file_context path="src/components/public/account/AccountSheet.tsx" language="tsx" blast_radius="medium" current_hash="e247abe60af1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,13 +34,15 @@ Link step: never verifies on open; `pendingLink = api.pendingSignIn()` decides t
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] reasonOf — The AccountErrorReason of a thrown error (AccountApiError reason, else 'failed'). [verified]
-- [fn] AccountSheet (exported) — Step machine (email/code/name/account/sign_out/verifying) over an AccountApi; verifies a sign-in link token once and maps AccountApiError reasons to translated messages. [verified]
+- [fn] AccountSheet (exported) — Step machine (email/code/name/account/profile/pass/sign_out/verifying) over an AccountApi; verifies a sign-in link token once and maps AccountApiError reasons to translated messages. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/account/AccountHome.tsx::AccountHome (calls, medium)
+- -> src/components/public/account/AccountHome.tsx::passLabel (calls, medium)
+- -> src/components/public/account/PassQrView.tsx::PassQrView (calls, medium)
 - -> src/components/public/account/ProfileEditor.tsx::ProfileEditor (calls, medium)
 - -> src/components/public/account/use-festival-pass.ts::useFestivalPass (calls, medium)
 - -> src/components/public/AppDialog.tsx::AppDialog (calls, medium)
@@ -51,6 +53,7 @@ Link step: never verifies on open; `pendingLink = api.pendingSignIn()` decides t
 - -> src/lib/public/ui-strings.ts::tf (calls, medium)
 - -> src/components/public/account/account-ui.ts (imports, medium)
 - -> src/components/public/account/AccountHome.tsx (imports, medium)
+- -> src/components/public/account/PassQrView.tsx (imports, medium)
 - -> src/components/public/account/ProfileEditor.tsx (imports, medium)
 - -> src/components/public/account/use-festival-pass.ts (imports, medium)
 - -> src/components/public/AppDialog.tsx (imports, medium)
@@ -78,6 +81,7 @@ Link step: never verifies on open; `pendingLink = api.pendingSignIn()` decides t
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The pass QR is a step of this sheet (`pass` → PassQrView, Back → account), never its own AppDialog: app dialogs never stack, so a nested one would not show.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

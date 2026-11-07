@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/lib/public/attendee-pass.ts",
-  "purpose": "Attendee festival pass client (schema 14): my_festival_pass / choose_my_ticket / unlink_my_pass through the account's authed request, plus formatRef.",
+  "purpose": "Attendee festival pass client (schema 14+): my_festival_pass / choose_my_ticket / update_my_profile through the account's authed request, plus formatRef.",
   "confidence": "verified",
-  "reviewed_hash": "ffdefe08697f",
+  "reviewed_hash": "4226578b9259",
   "symbols": {
     "createPassApi": {
-      "purpose": "Build load/choose/notMe over an authed request; 404 (function missing, pre-schema-14 project) answers null.",
+      "purpose": "Build load/choose/updateProfile over an authed request; 404 (function missing, pre-schema-14 project) answers null. No unlink: only admins unlink (schema 17).",
       "confidence": "verified"
     },
     "formatRef": {
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-pass.ts" language="ts" blast_radius="high" current_hash="ffdefe08697f" review_status="verified">
+<file_context path="src/lib/public/attendee-pass.ts" language="ts" blast_radius="high" current_hash="4226578b9259" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,7 +43,7 @@
 - [class] PassApiError (exported) — Error for a pass call that failed (non-2xx other than 404). [verified]
 - [fn] reasonOf — The slug a schema-14+ function raises as its message (`bad_instagram`). [docstring]
 - [fn] stateFrom — Normalise an RPC answer into PassState (pass, candidates, newLink), tolerating junk. [verified]
-- [fn] createPassApi (exported) — Build load/choose/notMe over an authed request; 404 (function missing, pre-schema-14 project) answers null. [verified]
+- [fn] createPassApi (exported) — Build load/choose/updateProfile over an authed request; 404 (function missing, pre-schema-14 project) answers null. No unlink: only admins unlink (schema 17). [verified]
 - [fn] formatRef (exported) — Format a 7-char desk code as XXX-XXXX for reading out. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -58,7 +58,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/account/AccountHome.tsx::AccountHome (calls, medium)
-- <- src/components/public/account/AccountHome.tsx::TeamPassCard (calls, medium)
+- <- src/components/public/account/PassQrView.tsx::PassQrView (calls, medium)
 - <- src/components/public/account/ProfileEditor.tsx::ProfileEditor (calls, medium)
 - <- src/components/public/account/use-festival-pass.ts::useFestivalPass (calls, medium)
 - <- src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
@@ -67,6 +67,7 @@
 - <- src/components/public/manage/ScanResult.tsx::ScanResult (calls, medium)
 - <- src/lib/public/attendee-account.ts::createAccountApi (calls, medium)
 - <- src/components/public/account/AccountHome.tsx (imports, medium)
+- <- src/components/public/account/PassQrView.tsx (imports, medium)
 - <- src/components/public/account/ProfileEditor.tsx (imports, medium)
 - <- src/components/public/account/use-festival-pass.ts (imports, medium)
 - <- src/components/public/manage/manage-ui.ts (imports, medium)

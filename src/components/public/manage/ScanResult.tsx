@@ -2,8 +2,9 @@
  * @file ScanResult.tsx
  * @description The result sheet of a scan on `/manage`: not a wristband code,
  * a wristband that is already attached (names the wearer), one just attached,
- * a blocked one (reported lost or damaged: don't let it in), or a new one that
- * asks who is wearing it (`ScanAttach`). Export-safe.
+ * a blocked one (reported lost or damaged: don't let it in), a new one that
+ * asks who is wearing it (`ScanAttach`), or a pass QR no one on the list has
+ * (a known pass opens the person in ScanPanel). Export-safe.
  */
 import { Ban, Check, X } from "lucide-react";
 import type { Attendee, OrganizerApi, WristbandBlock } from "@/lib/public/organizer-api";
@@ -17,6 +18,8 @@ const BLOCK_KEY: Record<WristbandBlock["reason"], ManageStringKey> = { lost: "bl
 export type ScanState =
   | { kind: "idle" }
   | { kind: "unknown"; text: string }
+  | { kind: "noPass"; ref: string }
+  | { kind: "person"; attendee: Attendee }
   | { kind: "attached"; id: string; attendee: Attendee }
   | { kind: "new"; id: string }
   | { kind: "blocked"; id: string; block: WristbandBlock }
@@ -34,7 +37,7 @@ export function ScanResult({
   onSaved,
   onClose,
 }: {
-  scan: Exclude<ScanState, { kind: "idle" }>;
+  scan: Exclude<ScanState, { kind: "idle" | "person" }>;
   /** A valid code that isn't in any generated batch (possibly copied or from another event). */
   unregistered: boolean;
   attendees: Attendee[];
@@ -52,7 +55,7 @@ export function ScanResult({
       ? "border-green-500 bg-green-50 text-green-900"
       : scan.kind === "blocked"
         ? "border-red-500 bg-red-50 text-red-900"
-        : scan.kind === "unknown"
+        : scan.kind === "unknown" || scan.kind === "noPass"
           ? "border-amber-400 bg-amber-50 text-amber-900"
           : "border-border bg-card text-card-foreground";
 
@@ -66,6 +69,7 @@ export function ScanResult({
               <p className="mt-1 break-all text-sm opacity-80">{scan.text}</p>
             </>
           )}
+          {scan.kind === "noPass" && <p className="font-semibold">{text("passNotFound", { ref: formatRef(scan.ref) })}</p>}
           {(scan.kind === "attached" || scan.kind === "done") && (
             <>
               <p className="flex items-center gap-2 text-lg font-bold">

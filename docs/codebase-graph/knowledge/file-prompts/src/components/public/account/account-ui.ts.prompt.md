@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/public/account/account-ui.ts",
-  "purpose": "Shared look of the account screens (field/button classes, text shadow) plus findTeam (team by name/id, with rank) and initials.",
+  "purpose": "Shared look of the account screens (field/button classes, text shadow) plus findTeam (team by name/id) and initials.",
   "confidence": "verified",
-  "reviewed_hash": "51bf9f3dcdb7",
+  "reviewed_hash": "8d5a42307f33",
   "symbols": {
     "findTeam": {
-      "purpose": "The festival team a person's team name refers to (name, full name or id, case-insensitive) and its 1-based rank.",
+      "purpose": "The festival team a person's team name refers to (name, full name or id, case-insensitive), or null.",
       "confidence": "verified"
     },
     "initials": {
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/account-ui.ts" language="ts" blast_radius="medium" current_hash="51bf9f3dcdb7" review_status="verified">
+<file_context path="src/components/public/account/account-ui.ts" language="ts" blast_radius="medium" current_hash="8d5a42307f33" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,7 +32,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] findTeam (exported) — The festival team a person's team name refers to (name, full name or id, case-insensitive) and its 1-based rank. [verified]
+- [fn] findTeam (exported) — The festival team a person's team name refers to (name, full name or id, case-insensitive), or null. [verified]
 - [fn] initials (exported) — Avatar initials: first letters of the first two words. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -69,7 +69,7 @@
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- findTeam relies on `teams` being RANKED (AppAccount ranks live teams).
+- No rank (owner removed the team position, 2026-11-07): findTeam returns the team only; don't bring ranking back without asking.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

@@ -97,6 +97,7 @@ function fakeApi(
       awards.push({ id: awards.length + 1, attendee_id: attendeeId, points, reason: reason?.trim() || null, created_at: "" });
       return Promise.resolve(awards.filter((x) => x.attendee_id === attendeeId).reduce((sum, x) => sum + x.points, 0));
     }),
+    unlinkAccount: vi.fn((id: string) => Promise.resolve(attendee({ ...rows.find((r) => r.id === id), user_id: null }))),
     deletePointsAward: vi.fn((id: number) => {
       awards.splice(awards.findIndex((x) => x.id === id), 1);
       return Promise.resolve();
@@ -473,7 +474,7 @@ describe("ManageApp: one person, their tickets and wristband (schema 14)", () =>
   });
   const people = () => [
     attendee({ ref: "K7QX3M9", kind: "ticket", user_id: "u1", checked_in_at: "2026-11-27T18:00:00Z" }),
-    attendee({ id: "a2", name: "Bea Follower", ticket_id: null, wristband_id: null, email: null, ref: "B3AF0LW", kind: "ticket", user_id: null, checked_in_at: null }),
+    attendee({ id: "a2", name: "Bea Follower", ticket_id: null, wristband_id: null, email: null, ref: "B3AF0WX", kind: "ticket", user_id: null, checked_in_at: null }),
   ];
   const tickets = [
     ticket({}),
@@ -490,13 +491,13 @@ describe("ManageApp: one person, their tickets and wristband (schema 14)", () =>
     await user.type(screen.getByLabelText("Search attendees"), "tt-79");
     expect(screen.queryByText("Ana Dancer")).not.toBeInTheDocument();
     await user.clear(screen.getByLabelText("Search attendees"));
-    await user.type(screen.getByLabelText("Search attendees"), "b3a-f0lw");
+    await user.type(screen.getByLabelText("Search attendees"), "b3a-f0wx");
     expect(screen.queryByText("Ana Dancer")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Bea Follower/ })).toHaveTextContent("B3A-F0LW · Full pass, Party add-on");
+    expect(screen.getByRole("button", { name: /Bea Follower/ })).toHaveTextContent("B3A-F0WX · Full pass, Party add-on");
     await user.click(screen.getByRole("button", { name: /Bea Follower/ }));
 
     const detail = screen.getByTestId("attendee-detail");
-    expect(detail).toHaveTextContent("Code B3A-F0LW · Ticket holder");
+    expect(detail).toHaveTextContent("Code B3A-F0WX · Ticket holder");
     expect(detail).toHaveTextContent("Not checked in");
     expect(detail).toHaveTextContent("No app account");
     const ticketList = within(detail).getByRole("list", { name: "Tickets" });
@@ -540,6 +541,57 @@ describe("ManageApp: one person, their tickets and wristband (schema 14)", () =>
     await user.type(screen.getByLabelText("Wristband code"), NEW_ID);
     await user.click(screen.getByRole("button", { name: "Attach" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("reported lost or damaged, so it is blocked");
+  });
+
+  it("opens the person from their app's pass QR, ready to attach the wristband", async () => {
+    const api = fakeApi(signed, people(), [], { tickets });
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await user.click(await screen.findByRole("button", { name: /Start camera/ }));
+    await waitFor(() => {
+      expect(scanners).toHaveLength(1);
+    });
+    act(() => {
+      scanners[0]?.onResult({ text: "PASS:B3AF0WX", at: 1, engine: "native" });
+    });
+    const detail = await screen.findByTestId("attendee-detail");
+    expect(detail).toHaveTextContent("Bea Follower");
+    await user.click(within(detail).getByRole("button", { name: /Attach a wristband/ }));
+    await user.type(within(detail).getByLabelText("Wristband code"), NEW_ID);
+    await user.click(within(detail).getByRole("button", { name: "Attach" }));
+    expect(api.assignWristband).toHaveBeenCalledWith("a2", NEW_ID, {});
+    expect(await within(detail).findByTestId("detail-wristband")).toHaveTextContent(`${NEW_ID}Wristband attached`);
+    await user.click(within(detail).getByRole("button", { name: "Back" }));
+    expect(screen.queryByTestId("attendee-detail")).not.toBeInTheDocument();
+    // A desk code typed by hand opens the person too; an unknown pass says so.
+    await user.type(screen.getByLabelText("Wristband code"), "k7q-x3m9");
+    await user.click(screen.getByRole("button", { name: "Look up" }));
+    expect(await screen.findByTestId("attendee-detail")).toHaveTextContent("Ana Dancer");
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    await user.type(screen.getByLabelText("Wristband code"), "PASS:ZZZZZZZ");
+    await user.click(screen.getByRole("button", { name: "Look up" }));
+    expect(await screen.findByTestId("scan-result")).toHaveTextContent("No one on the list has pass ZZZ-ZZZZ");
+  });
+
+  it("lets an admin unlink a person's app account, after asking", async () => {
+    const api = fakeApi(signed, people(), [], { tickets });
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await user.click(await screen.findByRole("button", { name: /Attendees/ }));
+    await user.click(await screen.findByRole("button", { name: /Bea Follower/ }));
+    expect(screen.queryByRole("button", { name: "Unlink app account" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    await user.click(await screen.findByRole("button", { name: /Ana Dancer/ }));
+    const detail = screen.getByTestId("attendee-detail");
+    await user.click(within(detail).getByRole("button", { name: "Unlink app account" }));
+    expect(api.unlinkAccount).not.toHaveBeenCalled();
+    await user.click(within(detail).getByRole("button", { name: "Unlink app account" }));
+    expect(confirm).toHaveBeenLastCalledWith("Unlink Ana Dancer's app account? Their email won't link to this person again by itself.");
+    expect(api.unlinkAccount).toHaveBeenCalledWith("a1");
+    expect(await within(detail).findByText("No app account")).toBeInTheDocument();
+    expect(within(detail).queryByRole("button", { name: "Unlink app account" })).not.toBeInTheDocument();
+    confirm.mockRestore();
   });
 
   it("stops a blocked band at the scanner and names who wore it", async () => {
@@ -662,7 +714,7 @@ describe("ManageApp: personal points (schema 16)", () => {
 describe("ManageApp: admins and staff (schema 16)", () => {
   const people = () => [
     attendee({ id: "a1", name: "Ana Dancer", wristband_id: ID, ref: "K7QX3M9", kind: "ticket", user_id: null, checked_in_at: "2026-11-27T18:00:00Z", team: "Piroufae" }),
-    attendee({ id: "a2", name: "Bea Follower", wristband_id: null, ticket_id: null, email: null, ref: "B3AF0LW", kind: "ticket", user_id: null, checked_in_at: null, team: null }),
+    attendee({ id: "a2", name: "Bea Follower", wristband_id: null, ticket_id: null, email: null, ref: "B3AF0WX", kind: "ticket", user_id: null, checked_in_at: null, team: null }),
   ];
 
   it("gives staff the entrance only: scan, look up, attach — no adding, editing, points or team", async () => {
@@ -691,6 +743,7 @@ describe("ManageApp: admins and staff (schema 16)", () => {
     await user.click(await screen.findByRole("button", { name: /Ana Dancer/ }));
     expect(screen.getByRole("button", { name: /Replace the wristband/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Edit details" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Unlink app account" })).not.toBeInTheDocument();
     expect(screen.queryByTestId("points-control")).not.toBeInTheDocument();
     expect(api.listPointsAwards).not.toHaveBeenCalled();
   });

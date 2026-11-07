@@ -64,7 +64,7 @@ export function ProfileEditor({
         <ArrowLeft className="h-5 w-5" aria-hidden />
         {tp("profileBack", lang)}
       </button>
-      <PublicProfileCard name={name.trim() || pass.name} instagram={/^[A-Za-z0-9._]{1,30}$/.test(handle) ? handle : null} team={found?.team} teamName={pass.team} />
+      <PublicProfileCard name={name.trim() || pass.name} instagram={/^[A-Za-z0-9._]{1,30}$/.test(handle) ? handle : null} team={found} teamName={pass.team} />
       <p className="text-base opacity-75">{tp("profileHint", lang)}</p>
       <label className="block space-y-2">
         <span className="block text-base font-semibold">{tp("profileName", lang)}</span>
