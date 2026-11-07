@@ -52,6 +52,7 @@ Moved here verbatim from `.size-limit.cjs` on 2026-11-01. Entries are `+default 
 - No cap change, +0.7 KB startup / +0.8 KB total (2026-11-06, wave 9.6 leftovers): five more site-chrome strings × 8 languages in ui-strings (gallery alt fallback, form "Accepted" hint, three video placeholders), the organizer input-check reasons + es/en strings, the sign-in handoff drop and the account re-check with Accounts off. Clean local builds, origin/main 9718111f -> this PR: startup 760.33 -> 761.04 KB, total 959.41 -> 960.24 KB (caps 769 / 962). Exported sites (same PR, caps unchanged): plain 248.76 -> 249.32 / 373.37 -> 373.93 KB, app-mode 265.95 -> 266.55 / 436.26 -> 436.84 KB (startup / total; caps 251 / 375, 268 / 438). Total headroom left: editor ~1.8 KB, app-mode export ~1.2 KB before CI's +0.5-1.8 KB.
 - Total +5 KB (2026-11-06, headroom reset after #702 / #703 / #705): the share image's full-width layout + "Powered by" credit, the wave 9.6 strings and the share dialog's account-name prefill left the total 1.06 KB under its cap on a clean local build, less than CI's usual +1.5-1.8 KB. Clean local build of origin/main f59f81b4: startup 761.65 KB (cap 769, unchanged), total 960.94 KB. Total cap 962 -> 967 KB (measured + ~6 KB).
 - Total +13 KB (2026-11-07, festival schema 14, one identity per person): the lazily-loaded setup.sql chunk behind "Copy setup SQL" carries the new migration (tickets, account links, wristband history and their functions), +13.2 KB gzipped; no other chunk changes and startup is unchanged. Clean local builds, origin/main 10b84784 -> this PR: startup 761.77 -> 761.67 KB (cap 769, unchanged), total 961.06 -> 974.22 KB. Total cap 967 -> 980 KB (measured + ~6 KB).
+- Total +9 KB (2026-11-07, ticket list import + festival pass + person-first entrance): the editor's lazy NotificationsPanel chunk gains the ticket import (CSV parser, column guessing, dry-run preview; +3.1 KB with its es/en strings), the lazy app chrome gains the account sheet's festival pass with its own 8-language string module (+2.7 KB, kept out of the preloaded ui-strings table on purpose), and the startup bundle +2.0 KB (the editor catalogs' new strings). Clean local builds, schema-14 PR -> this PR: startup 761.67 -> 763.67 KB (cap 769, unchanged), total 974.22 -> 983.39 KB. Total cap 980 -> 989 KB (measured + ~6 KB).
 
 ## Exported site budget (`npm run size:export`)
 
@@ -88,3 +89,10 @@ Raised on 2026-11-06 because both sites sat within CI's usual +0.5-1.8 KB of the
 | --- | --- | --- |
 | plain (blog) | 251 -> 255 | 375 -> 380 |
 | app-mode | 268 -> 272 | 438 -> 443 |
+
+Raised on 2026-11-07 for the identity UI (ticket list import, festival pass, person-first entrance). The exported app's `/manage` screens are part of its entry chunk (already so before this change), so the person view, the blocked-band result and the schema-14 organizer calls add +3.6 KB to the app-mode startup; the account sheet's festival pass is a lazy chunk (`AppPluginChrome`, +2.8 KB) that every export carries, which is the plain site's +3.0 KB total. Clean local builds, schema-14 PR -> this PR: plain 249.24 -> 249.24 / 374.29 -> 377.28 KB, app-mode 266.54 -> 270.09 / 437.02 -> 443.33 KB (startup / total). Loading `/manage` lazily in exported apps would take it out of every attendee's startup (follow-up). Caps re-set to measured + ~6 KB:
+
+| Site | Startup cap | Total cap |
+| --- | --- | --- |
+| plain (blog) | 255 | 380 -> 383 |
+| app-mode | 272 -> 276 | 443 -> 449 |

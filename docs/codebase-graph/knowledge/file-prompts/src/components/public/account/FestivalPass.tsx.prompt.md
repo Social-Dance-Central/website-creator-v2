@@ -6,7 +6,7 @@
   "path": "src/components/public/account/FestivalPass.tsx",
   "purpose": "'Your festival pass' in the account sheet: the linked person (code, tickets, wristband), a chooser for several email matches, Not me, or how to get linked.",
   "confidence": "verified",
-  "reviewed_hash": "bb9303264f24",
+  "reviewed_hash": "2229d982ef0c",
   "symbols": {
     "FestivalPass": {
       "purpose": "Load the pass on mount; null (pre-schema-14 project) renders nothing; actions replace the state with the project's answer.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/FestivalPass.tsx" language="tsx" blast_radius="medium" current_hash="bb9303264f24" review_status="verified">
+<file_context path="src/components/public/account/FestivalPass.tsx" language="tsx" blast_radius="medium" current_hash="2229d982ef0c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,11 +37,10 @@
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/lib/public/attendee-pass.ts (calls, medium)
 - -> src/lib/public/attendee-pass.ts::formatRef (calls, medium)
-- -> src/lib/public/ui-strings.ts::t (calls, medium)
-- -> src/lib/public/ui-strings.ts::tf (calls, medium)
+- -> src/lib/public/ui-strings-pass.ts::tp (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/lib/public/attendee-pass.ts (imports, medium)
-- -> src/lib/public/ui-strings.ts (imports, medium)
+- -> src/lib/public/ui-strings-pass.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

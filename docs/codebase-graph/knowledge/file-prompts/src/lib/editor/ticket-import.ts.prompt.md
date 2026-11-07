@@ -6,7 +6,7 @@
   "path": "src/lib/editor/ticket-import.ts",
   "purpose": "Turn a ticketing platform's CSV into import_tickets() rows: RFC 4180 parse with separator detection, header-guessed column mapping, void statuses, source ids.",
   "confidence": "verified",
-  "reviewed_hash": "8f597b8713d4",
+  "reviewed_hash": "8d70ccb3b439",
   "symbols": {
     "buildTicketRows": {
       "purpose": "Map CSV data rows to TicketImportRow (first+last name join, cancelled/refunded → void); counts rows without an id.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/ticket-import.ts" language="ts" blast_radius="medium" current_hash="8f597b8713d4" review_status="verified">
+<file_context path="src/lib/editor/ticket-import.ts" language="ts" blast_radius="medium" current_hash="8d70ccb3b439" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -34,7 +34,7 @@ describe("TicketImport", () => {
     expect(within(mapping).getByRole("combobox", { name: "Ticket id" })).toHaveTextContent("Ticket ID");
     expect(within(mapping).getByRole("combobox", { name: "First name" })).toHaveTextContent("First name");
     expect(within(mapping).getByRole("combobox", { name: "Buyer email" })).toHaveTextContent("Not in the file");
-    expect(screen.getByTestId("ticket-count")).toHaveTextContent("3 tickets in the file · 1 rows without a ticket id are left out");
+    expect(screen.getByTestId("ticket-count")).toHaveTextContent("3 tickets in the file · 1 row without a ticket id is left out");
 
     await user.click(screen.getByRole("switch", { name: "This is the full list for this platform" }));
     await user.click(screen.getByRole("button", { name: "Check" }));
