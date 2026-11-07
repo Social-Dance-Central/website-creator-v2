@@ -100,7 +100,8 @@ export function SessionCard({ session, photos, colour, category, level, team, co
   const lang = usePublicLanguageCode();
   const time = sessionTime(session);
   const heading = session.artists || session.title;
-  const subtitle = session.artists ? session.title : "";
+  // Without artists the title is the heading, over the session's own subtitle (if any).
+  const subtitle = session.artists ? session.title : session.subtitle;
   const isWide = session.roomId === ALL_ROOMS;
   // Category cards sit on a saturated category colour → white text. Team cards sit
   // on the theme's card colour (light on light themes) → the card's own text colour.
@@ -109,6 +110,7 @@ export function SessionCard({ session, photos, colour, category, level, team, co
   // (otherwise only its colours and emblem, whose alt the name hides), level, category.
   const label = [
     session.title,
+    session.subtitle,
     session.artists && tf("scheduleCardWith", lang, { artists: session.artists }),
     time,
     room,

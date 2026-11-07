@@ -66,7 +66,7 @@ export function SessionsGroupBody({ content, sessionContent, schedule, dayId, on
               key={session.id}
               icon={Clock}
               hideGrip
-              title={[session.artists, session.title].filter(Boolean).join(" · ") || t("Untitled session")}
+              title={(session.noArtist ? [session.title, session.subtitle] : [session.artists, session.title]).filter(Boolean).join(" · ") || t("Untitled session")}
               meta={sessionRowMeta(session, sessionContent, schedule.allRoomsLabel)}
               onSelect={() => { onEditSession(session.id ?? null); }}
             />

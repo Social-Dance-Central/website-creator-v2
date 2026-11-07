@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleSessionDialog.tsx",
   "purpose": "The Schedule section's session popup: artists' whole photos (or team emblem) over the category/team backdrop, eyebrow, title, artists, time, place, level badge, rich-text description and the add/remove my-schedule button; portalled into the page's themed root. Renders nothing without a session. Export-safe.",
   "confidence": "verified",
-  "reviewed_hash": "b74773c3bf61",
+  "reviewed_hash": "5d7a24b70e45",
   "symbols": {
     "SessionDialog": {
       "purpose": "Session popup for one session; portals into the themed root so it inherits theme variables.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleSessionDialog.tsx" language="tsx" blast_radius="medium" current_hash="b74773c3bf61" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleSessionDialog.tsx" language="tsx" blast_radius="medium" current_hash="5d7a24b70e45" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

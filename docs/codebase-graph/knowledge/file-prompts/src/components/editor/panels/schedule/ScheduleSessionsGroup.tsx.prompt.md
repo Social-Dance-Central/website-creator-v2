@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/ScheduleSessionsGroup.tsx",
   "purpose": "Body of the Schedule tab's Sessions group: day switcher, the selected day's sessions in the order the app shows them (a row opens the session detail) and Add session. The selected day lives in SchedulePanel so it survives the detail view. Editor-only.",
   "confidence": "verified",
-  "reviewed_hash": "b4bea3c3d410",
+  "reviewed_hash": "8217e929b153",
   "symbols": {
     "SessionsGroupBody": {
       "purpose": "Day switcher + ordered session rows + Add session (or the add-a-day-first hint).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/ScheduleSessionsGroup.tsx" language="tsx" blast_radius="medium" current_hash="b4bea3c3d410" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/ScheduleSessionsGroup.tsx" language="tsx" blast_radius="medium" current_hash="8217e929b153" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
