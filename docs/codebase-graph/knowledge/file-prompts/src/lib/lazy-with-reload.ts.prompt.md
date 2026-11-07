@@ -6,10 +6,10 @@
   "path": "src/lib/lazy-with-reload.ts",
   "purpose": "Recover from stale dynamic-import chunks after a deploy: a lazy() drop-in and vite:preloadError listener that reload once (sessionStorage-cooldown-guarded) instead of crashing.",
   "confidence": "verified",
-  "reviewed_hash": "c4c39f945736",
+  "reviewed_hash": "0e05785af148",
   "symbols": {
     "installChunkReloadListener": {
-      "purpose": "Register a vite:preloadError listener that reloads once (same cooldown) instead of surfacing an unhandled modulepreload failure; call once at app startup.",
+      "purpose": "Register a vite:preloadError listener that reloads once (same cooldown) without cancelling the event, so the failed import() still rejects; call once at app startup.",
       "confidence": "verified"
     },
     "isChunkLoadError": {
@@ -25,7 +25,11 @@
       "confidence": "verified"
     },
     "reloadForFreshChunks": {
-      "purpose": "Reload the page once — guarded by the sessionStorage cooldown — to fetch fresh chunk hashes after a deploy; returns whether it actually triggered a reload.",
+      "purpose": "Reload the page once — guarded by the sessionStorage cooldown — to fetch fresh chunk hashes after a deploy; returns true while a reload this page started is under way, false when the cooldown suppresses it.",
+      "confidence": "verified"
+    },
+    "reloadPending": {
+      "purpose": "Whether THIS page asked for a chunk reload within the cooldown (window.__sdcChunkReloadAt, shared with the exported guard), so later calls for the same failed deploy know a reload is coming.",
       "confidence": "verified"
     },
     "withChunkReload": {
@@ -39,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/lazy-with-reload.ts" language="ts" blast_radius="high" current_hash="c4c39f945736" review_status="verified">
+<file_context path="src/lib/lazy-with-reload.ts" language="ts" blast_radius="high" current_hash="0e05785af148" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -56,10 +60,11 @@ the page once to pick up the fresh bundle.
 <!-- AUTO:BEGIN owns -->
 - [fn] isChunkLoadError (exported) — True when an error is a browser dynamic-import/chunk-load failure (stale 404 chunk or network fail), matched by message across Firefox/Chromium/Safari. [verified]
 - [fn] reloadedWithinCooldown — Whether an auto-reload was recorded in sessionStorage within the cooldown window; fails closed (returns true) if storage throws, to avoid reload loops. [verified]
-- [fn] reloadForFreshChunks (exported) — Reload the page once — guarded by the sessionStorage cooldown — to fetch fresh chunk hashes after a deploy; returns whether it actually triggered a reload. [verified]
+- [fn] reloadPending — Whether THIS page asked for a chunk reload within the cooldown (window.__sdcChunkReloadAt, shared with the exported guard), so later calls for the same failed deploy know a reload is coming. [verified]
+- [fn] reloadForFreshChunks (exported) — Reload the page once — guarded by the sessionStorage cooldown — to fetch fresh chunk hashes after a deploy; returns true while a reload this page started is under way, false when the cooldown suppresses it. [verified]
 - [fn] withChunkReload (exported) — Wrap a dynamic-import factory so a chunk-load error triggers a one-shot reload (returns a pending promise) or, past the cooldown, rethrows so a Suspense error boundary handles it. [verified]
 - [fn] lazyWithReload (exported) — React.lazy drop-in that adds stale-chunk reload recovery while preserving lazy's generic component/prop typing (typeof lazy). [verified]
-- [fn] installChunkReloadListener (exported) — Register a vite:preloadError listener that reloads once (same cooldown) instead of surfacing an unhandled modulepreload failure; call once at app startup. [verified]
+- [fn] installChunkReloadListener (exported) — Register a vite:preloadError listener that reloads once (same cooldown) without cancelling the event, so the failed import() still rejects; call once at app startup. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -108,6 +113,15 @@ the page once to pick up the fresh bundle.
 - Dependency-free BY DESIGN (no store/backup/editor imports): this module ships in BOTH the editor and
   the published-site bundle. Keep it importing nothing app-specific.
 - `lazyWithReload` is typed `typeof lazy` so each call site keeps its concrete component/prop types.
+- NEVER `preventDefault()` the `vite:preloadError` event: Vite's preload helper then swallows the
+  failure and the `import()` RESOLVES with `undefined`, so `React.lazy` crashes on
+  `undefined.default` ("can't access property \"default\", e._result is undefined") and
+  `withChunkReload` never sees the error. Vite dispatches the event synchronously before rejecting,
+  so the listener reloads first; the `window.__sdcChunkReloadAt` marker (shared with the exported
+  `STALE_CHUNK_RECOVERY`, expires with the cooldown because `beforeunload` can cancel the reload)
+  makes the wrapper's own call return true and hang instead of reading the cooldown as "suppressed".
+- `isChunkLoadError` also matches Vite's "Unable to preload CSS" rejection: a stale deploy deletes
+  the chunk's stylesheet too, and that failure rejects the import before the script is fetched.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -128,9 +142,11 @@ the page once to pick up the fresh bundle.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 `lazy-with-reload.test.ts` mocks `window.location.reload` + `sessionStorage`: success returns the
-module without reloading; a chunk error reloads once and keeps the promise pending; a second failure
-within the cooldown suppresses the reload and rethrows (for an error boundary); non-chunk errors
-rethrow immediately; and a throwing sessionStorage fails closed (no reload).
+module without reloading; a chunk error reloads once and keeps the promise pending; a second call
+on the same page reports the pending reload; after the reload a failure within the cooldown
+suppresses it and rethrows (for an error boundary); a reload started by the preload listener keeps
+the lazy import pending; the listener never cancels the event; non-chunk errors rethrow immediately;
+and a throwing sessionStorage fails closed (no reload).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

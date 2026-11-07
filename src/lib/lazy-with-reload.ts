@@ -28,9 +28,11 @@ import { browserSessionStorage, readStorageResult, writeStorageString } from "@/
  * Matches the browser messages emitted when a dynamically imported module fails to
  * load (stale/404 chunk, or a network failure fetching it). Firefox: "error loading
  * dynamically imported module"; Chromium: "Failed to fetch dynamically imported
- * module"; Safari: "Importing a module script failed".
+ * module"; Safari: "Importing a module script failed". Vite's preload helper rejects
+ * with "Unable to preload CSS" when a chunk's stylesheet is gone, which a stale deploy
+ * causes as often as a missing script.
  */
-const CHUNK_LOAD_ERROR = /error loading dynamically imported module|Failed to fetch dynamically imported module|Importing a module script failed/i;
+const CHUNK_LOAD_ERROR = /error loading dynamically imported module|Failed to fetch dynamically imported module|Importing a module script failed|Unable to preload CSS/i;
 
 export function isChunkLoadError(error: unknown): boolean {
   return error instanceof Error && CHUNK_LOAD_ERROR.test(error.message);
@@ -50,12 +52,34 @@ function reloadedWithinCooldown(): boolean {
   return Number.isFinite(at) && Date.now() - at < RELOAD_COOLDOWN_MS;
 }
 
+/**
+ * When THIS page last asked for a chunk reload. One failed deploy breaks several imports
+ * at once (the `vite:preloadError` listener and each lazy wrapper see the same failure),
+ * and only the first call reloads; the rest must know a reload is already coming instead
+ * of reading the sessionStorage cooldown as "suppressed" and surfacing the error. Kept on
+ * `window` so the exported site's own copy of the guard (STALE_CHUNK_RECOVERY in
+ * server/worker/templates/scaffold.ts) shares it. It expires with the cooldown because a
+ * `beforeunload` prompt can cancel the reload.
+ */
+const RELOAD_PENDING_KEY = "__sdcChunkReloadAt";
+
+type ReloadPendingWindow = Window & { [RELOAD_PENDING_KEY]?: number };
+
+function reloadPending(): boolean {
+  const at = (window as ReloadPendingWindow)[RELOAD_PENDING_KEY];
+  return typeof at === "number" && Date.now() - at < RELOAD_COOLDOWN_MS;
+}
+
 /** Reload once to pick up the fresh chunk hashes, guarded against looping. Returns
- *  true if a reload was triggered, false if suppressed by the cooldown. */
+ *  true if a reload is under way (triggered now or moments ago by this page), false
+ *  if suppressed by the cooldown. */
 export function reloadForFreshChunks(): boolean {
-  if (typeof window === "undefined" || reloadedWithinCooldown()) return false;
+  if (typeof window === "undefined") return false;
+  if (reloadPending()) return true;
+  if (reloadedWithinCooldown()) return false;
   // Best-effort guard: a failed write is ignored (an unreadable guard already fails closed above).
   writeStorageString(RELOAD_GUARD_KEY, String(Date.now()), browserSessionStorage());
+  (window as ReloadPendingWindow)[RELOAD_PENDING_KEY] = Date.now();
   window.location.reload();
   return true;
 }
@@ -90,15 +114,16 @@ export const lazyWithReload: typeof lazy = (factory) => lazy(withChunkReload(fac
 
 /**
  * Belt-and-suspenders: Vite fires `vite:preloadError` when a `<link rel=modulepreload>`
- * or the preload helper fails to fetch a chunk — covering lazy routes/chunks that are
- * not section components. Reload once (same cooldown) instead of surfacing an
- * unhandled rejection. Call once at app startup.
+ * or the preload helper fails to fetch a chunk — covering dynamic imports that are not
+ * wrapped by `lazyWithReload`. Reload once (same cooldown). Call once at app startup.
+ *
+ * Never `preventDefault()` the event: Vite then swallows the failure and the `import()`
+ * RESOLVES with `undefined`, so `React.lazy` crashes on `undefined.default` and callers
+ * destructuring the module crash too, instead of `withChunkReload` seeing the real error.
  */
 export function installChunkReloadListener(): void {
   if (typeof window === "undefined") return;
-  window.addEventListener("vite:preloadError", (event) => {
-    // Prevent Vite from throwing the error (which would surface as unhandled).
-    event.preventDefault();
+  window.addEventListener("vite:preloadError", () => {
     reloadForFreshChunks();
   });
 }

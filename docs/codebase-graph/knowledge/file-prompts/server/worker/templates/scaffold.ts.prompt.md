@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "653df493d1b6",
+  "reviewed_hash": "da169c0dc900",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -151,7 +151,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="653df493d1b6" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="da169c0dc900" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -233,7 +233,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- The generated App.tsx ErrorBoundary renders null for a chunk-load error ONLY while `recoverFromStaleChunk()` actually started a reload; when the guard refuses (10 s cooldown, sessionStorage unreadable) componentDidCatch flips `isChunkError` off so the localized error screen with its Refresh button shows instead of a blank page (wave 9.6). Run by `src/lib/__tests__/exported-error-boundary.runtime.test.tsx`.
+- The generated App.tsx ErrorBoundary renders null for a chunk-load error ONLY while `recoverFromStaleChunk()` reports a reload under way (started now, or by the main.tsx `vite:preloadError` listener moments before via the shared `window.__sdcChunkReloadAt` marker); when the guard refuses (10 s cooldown, sessionStorage unreadable) componentDidCatch flips `isChunkError` off so the localized error screen with its Refresh button shows instead of a blank page (wave 9.6). Run by `src/lib/__tests__/exported-error-boundary.runtime.test.tsx`. The MAIN_TSX `vite:preloadError` listener must NEVER `preventDefault()`: Vite would then resolve the failed `import()` with `undefined` and `React.lazy` crashes on `.default` instead of the boundary seeing the chunk error.
 - server.js is authored as typed modules in server/worker/templates/server/*.mjs (@ts-check, tsconfig.server-template.json) and assembled by assembleServerTemplate at module load; the build copies those .mjs files into server-dist/worker/templates/server/. The assembled output must stay byte-identical unless the change is meant to ship (server-js-snapshot.test.ts). Type annotations go on their own line (`/** @type … */`, `// @ts-expect-error …`) so they are stripped; a mid-line JSDoc cast would ship.
 - Generated App supplies bundled articles via BlogPostsProvider for all page routes. BLOG_PAGE delegates a visible authored blog page to SectionPagePreview; DefaultBlog preserves native behavior and updates client head metadata. Sitemap adds the native /blog entry only when child_pages has no blog entry, preserving authored noindex. Existing getRoutes Set deduplication keeps one prerender per route.
 Read the maintained export-package manifest and lockfile; never inherit root dependencies. Generated form submissions use saved section config, bounded values, escaped output and a mail timeout. Export Docker builds run npm ci on Node 24.
