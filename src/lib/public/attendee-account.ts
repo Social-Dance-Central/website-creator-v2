@@ -80,6 +80,7 @@ import {
   type BackendDeps,
 } from "./app-backend-client";
 import { clearDeviceBookmarks } from "./bookmark-sync";
+import { createPassApi } from "./attendee-pass";
 import { LOGIN_LINK_HANDOFF } from "./login-link-handoff";
 import { remindersShownKey } from "./in-app-reminders";
 import { browserStorage, readStorageString, removeStorageItem, writeStorageString } from "../storage";
@@ -547,6 +548,9 @@ export function createAccountApi(backend: AppBackendPublic, attendee: AttendeeAp
       setAccount(next);
       return next;
     },
+
+    /** The account's festival pass (schema 14): its person, or the people its email matches. */
+    pass: createPassApi((path, init) => attendee.request(path, init)),
 
     /** How many devices of the account receive notifications (null when it cannot be told). */
     async countDevices(): Promise<number | null> {

@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ErrorNotice.tsx" language="tsx" blast_radius="medium" current_hash="a9a1cd860159" review_status="verified">
+<file_context path="src/components/public/manage/ErrorNotice.tsx" language="tsx" blast_radius="high" current_hash="a9a1cd860159" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,10 +44,12 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
 - <- src/components/public/manage/AttendeeForm.tsx::AttendeeForm (calls, medium)
 - <- src/components/public/manage/ScanAttach.tsx::ScanAttach (calls, medium)
 - <- src/components/public/manage/SignIn.tsx::SignIn (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
+- <- src/components/public/manage/AttendeeDetail.tsx (imports, medium)
 - <- src/components/public/manage/AttendeeForm.tsx (imports, medium)
 - <- src/components/public/manage/ScanAttach.tsx (imports, medium)
 - <- src/components/public/manage/SignIn.tsx (imports, medium)

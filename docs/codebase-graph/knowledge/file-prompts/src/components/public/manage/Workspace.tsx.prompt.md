@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/Workspace.tsx",
-  "purpose": "Signed-in shell of /manage: loads the attendee list and generated codes once, keeps them in step with saves and switches the Scan/Attendees tabs.",
-  "confidence": "heuristic",
-  "reviewed_hash": "0c5d4baeabbf",
+  "purpose": "Signed-in shell of /manage: loads people, tickets, generated codes and blocked bands once, keeps the list in step with saves, switches Scan/Attendees.",
+  "confidence": "verified",
+  "reviewed_hash": "0286b7a625ff",
   "symbols": {
     "Workspace": {
       "purpose": "Owns the shared attendee list, load/retry state and the tab switch.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="0c5d4baeabbf" review_status="verified">
+<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="0286b7a625ff" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

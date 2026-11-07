@@ -44,6 +44,7 @@ Replaces five hand-rolled copies (ui-strings t, manage-strings tm, announcement 
 - <- server/shared/session-reminders.ts::defaultAllRoomsLabel (calls, medium)
 - <- src/lib/editor/app-backend-email.ts::signInCodeEmail (calls, medium)
 - <- src/lib/public/manage-strings.ts::tm (calls, medium)
+- <- src/lib/public/ui-strings-pass.ts::tp (calls, medium)
 - <- src/lib/public/ui-strings.ts::t (calls, medium)
 - <- src/lib/public/ui-strings.ts::tf (calls, medium)
 - <- server/shared/announcement-kinds.ts (imports, medium)
@@ -51,6 +52,7 @@ Replaces five hand-rolled copies (ui-strings t, manage-strings tm, announcement 
 - <- server/shared/session-reminders.ts (imports, medium)
 - <- src/lib/editor/app-backend-email.ts (imports, medium)
 - <- src/lib/public/manage-strings.ts (imports, medium)
+- <- src/lib/public/ui-strings-pass.ts (imports, medium)
 - <- src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

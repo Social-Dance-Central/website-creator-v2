@@ -7,7 +7,9 @@
 import { useCallback } from "react";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { tm, type ManageStringKey } from "@/lib/public/manage-strings";
-import type { Attendee } from "@/lib/public/organizer-api";
+import type { Attendee, Ticket } from "@/lib/public/organizer-api";
+
+export { formatRef } from "@/lib/public/attendee-pass";
 
 export const inputClass =
   "w-full rounded-xl border border-border bg-card px-3 py-2.5 text-base text-card-foreground outline-none focus:ring-2 focus:ring-primary";
@@ -23,8 +25,29 @@ export function useManageText(): ManageText {
   return useCallback((key, vars) => tm(key, lang, vars), [lang]);
 }
 
-export function matches(attendee: Attendee, query: string): boolean {
+/** The person's tickets by person id (schema 14; empty on an older project). */
+export type TicketsByAttendee = ReadonlyMap<string, readonly Ticket[]>;
+
+/**
+ * Does the search match this person: name, email, the desk code (`ref`, typed with
+ * or without the hyphen), the wristband, or any of their tickets (id, order, holder,
+ * emails)?
+ */
+export function matches(attendee: Attendee, query: string, tickets: readonly Ticket[] = []): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
-  return [attendee.name, attendee.ticket_id, attendee.email, attendee.wristband_id].some((v) => v && v.toLowerCase().includes(q));
+  const compact = q.replace(/[\s-]+/g, "");
+  if (attendee.ref && compact.length >= 3 && attendee.ref.toLowerCase().includes(compact)) return true;
+  const values = [attendee.name, attendee.ticket_id, attendee.email, attendee.wristband_id];
+  for (const t of tickets) values.push(t.external_id, t.order_ref, t.holder_name, t.holder_email, t.buyer_email);
+  return values.some((v) => v && v.toLowerCase().includes(q));
+}
+
+/** The ticket summary under a person's name: ticket types (or ids), else the legacy ticket id, then the email. */
+export function attendeeSubtitle(attendee: Attendee, tickets: readonly Ticket[], text: ManageText): string {
+  const valid = tickets.filter((t) => t.status === "valid");
+  const ticketText = valid.length
+    ? valid.map((t) => t.ticket_type ?? text("ticketNumber", { ticket: t.external_id })).join(", ")
+    : attendee.ticket_id ? text("ticketNumber", { ticket: attendee.ticket_id }) : "";
+  return [ticketText, attendee.email].filter(Boolean).join(" · ") || text("noTicket");
 }

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/AttendeesPanel.tsx",
-  "purpose": "Attendees tab: searchable attendee list with reload and add, opening the edit form.",
-  "confidence": "heuristic",
-  "reviewed_hash": "e3e6983b7ba2",
+  "purpose": "Attendees tab: searchable list (codes, ticket types) with reload and add; a tap opens the person (AttendeeDetail), Edit details the form.",
+  "confidence": "verified",
+  "reviewed_hash": "41b682fa36fe",
   "symbols": {
     "AttendeesPanel": {
       "purpose": "List, search and counts; switches to AttendeeForm for edit or add.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeesPanel.tsx" language="tsx" blast_radius="medium" current_hash="e3e6983b7ba2" review_status="verified">
+<file_context path="src/components/public/manage/AttendeesPanel.tsx" language="tsx" blast_radius="medium" current_hash="41b682fa36fe" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,9 +34,13 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
 - -> src/components/public/manage/AttendeeForm.tsx::AttendeeForm (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::attendeeSubtitle (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::matches (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
+- -> src/lib/public/attendee-pass.ts::formatRef (calls, medium)
+- -> src/components/public/manage/AttendeeDetail.tsx (imports, medium)
 - -> src/components/public/manage/AttendeeForm.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)

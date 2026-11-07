@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/ScanPanel.tsx",
-  "purpose": "Scan tab: camera started from a tap plus a manual wristband-code box; resolves a scan locally against the loaded list into attached/new/unknown.",
-  "confidence": "heuristic",
-  "reviewed_hash": "ee857f64342e",
+  "purpose": "Scan tab: camera from a tap plus a manual code box; resolves a scan locally into attached/blocked/new/unknown against the loaded list and blocks.",
+  "confidence": "verified",
+  "reviewed_hash": "cb6c5d8148c6",
   "symbols": {
     "ScanPanel": {
       "purpose": "Holds the scan state and opens the result sheet; pauses the camera while it is open.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ScanPanel.tsx" language="tsx" blast_radius="medium" current_hash="ee857f64342e" review_status="verified">
+<file_context path="src/components/public/manage/ScanPanel.tsx" language="tsx" blast_radius="medium" current_hash="cb6c5d8148c6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

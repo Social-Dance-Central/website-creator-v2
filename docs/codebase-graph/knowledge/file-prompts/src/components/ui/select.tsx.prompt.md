@@ -104,6 +104,7 @@
 - <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx::LanguageSwitcherAppearance (calls, medium)
 - <- src/components/editor/panels/NavbarEditor.tsx::NavbarEditor (calls, medium)
+- <- src/components/editor/panels/notifications/TicketImport.tsx::TicketImport (calls, medium)
 - <- src/components/editor/panels/pages/page-settings-group.tsx::buildPageSettingsGroup (calls, medium)
 - <- src/components/editor/panels/schedule/SessionDetail.tsx::SessionDetail (calls, medium)
 - <- src/components/editor/panels/sections/type-layout-group.tsx::buildTypeLayoutGroup (calls, medium)
@@ -128,8 +129,7 @@
 - <- src/components/editor/panels/AnimationEditor.tsx (imports, medium)
 - <- src/components/editor/panels/ButtonEffectsEditor.tsx (imports, medium)
 - <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
-- <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
-- …and 27 more — query the graph parts for the full list
+- …and 29 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

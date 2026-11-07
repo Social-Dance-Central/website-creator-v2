@@ -2,25 +2,31 @@
  * @file ScanPanel.tsx
  * @description The Scan tab of `/manage`: the camera (started from a tap), a
  * manual wristband-code field and the result sheet. A scan resolves locally
- * against the loaded attendee list, so it is instant at the door. Export-safe.
+ * against the loaded attendee list (and the blocked bands), so it is instant at
+ * the door. Export-safe.
  */
 import { useCallback, useRef, useState, type SyntheticEvent } from "react";
 import { QrCode } from "lucide-react";
-import type { Attendee, OrganizerApi } from "@/lib/public/organizer-api";
+import type { Attendee, OrganizerApi, WristbandBlock } from "@/lib/public/organizer-api";
 import { parseWristbandScan } from "@/lib/public/wristband-id";
 import { QrScannerView } from "./QrScannerView";
 import { ScanResult, type ScanState } from "./ScanResult";
-import { inputClass, primaryButton, useManageText } from "./manage-ui";
+import { inputClass, primaryButton, useManageText, type TicketsByAttendee } from "./manage-ui";
 
 export function ScanPanel({
   api,
   attendees,
+  tickets,
   registered,
+  blocks,
   onSaved,
 }: {
   api: OrganizerApi;
   attendees: Attendee[];
+  tickets: TicketsByAttendee;
   registered: ReadonlySet<string>;
+  /** Bands reported lost, damaged or voided (schema 14). */
+  blocks: ReadonlyMap<string, WristbandBlock>;
   onSaved: (row: Attendee) => void;
 }) {
   const text = useManageText();
@@ -29,6 +35,8 @@ export function ScanPanel({
   const [manual, setManual] = useState("");
   const attendeesRef = useRef(attendees);
   attendeesRef.current = attendees;
+  const blocksRef = useRef(blocks);
+  blocksRef.current = blocks;
 
   const resolve = useCallback((raw: string) => {
     const parsed = parseWristbandScan(raw);
@@ -37,7 +45,8 @@ export function ScanPanel({
       return;
     }
     const wearer = attendeesRef.current.find((a) => a.wristband_id === parsed.id);
-    setScan(wearer ? { kind: "attached", id: parsed.id, attendee: wearer } : { kind: "new", id: parsed.id });
+    const block = blocksRef.current.get(parsed.id);
+    setScan(wearer ? { kind: "attached", id: parsed.id, attendee: wearer } : block ? { kind: "blocked", id: parsed.id, block } : { kind: "new", id: parsed.id });
   }, []);
 
   const submitManual = (event: SyntheticEvent<HTMLFormElement>) => {
@@ -54,6 +63,7 @@ export function ScanPanel({
           scan={scan}
           unregistered={scan.kind === "new" && registered.size > 0 && !registered.has(scan.id)}
           attendees={attendees}
+          tickets={tickets}
           api={api}
           onSaved={(row, id) => {
             onSaved(row);

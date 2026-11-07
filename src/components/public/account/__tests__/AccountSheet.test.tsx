@@ -8,6 +8,7 @@ import { AccountSheet } from "../AccountSheet";
 import { AccountButton } from "../AccountButton";
 import { AppAccount } from "../AppAccount";
 import { AccountApiError, type AccountApi, type AttendeeAccount } from "@/lib/public/attendee-account";
+import type { FestivalPass, PassState } from "@/lib/public/attendee-pass";
 import { useAttendeeAccount } from "@/hooks/public/use-attendee-account";
 import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
 
@@ -29,6 +30,12 @@ function fakeApi(start: AttendeeAccount | null = null) {
     verifyLink: vi.fn(async () => { const named = { ...DANCER, displayName: "Ana" }; set(named); return named; }),
     setDisplayName: vi.fn(async (name: string) => { const next = { ...DANCER, displayName: name }; set(next); return next; }),
     countDevices: vi.fn(async () => 2),
+    // No festival pass on this project (before schema 14) unless a test says otherwise.
+    pass: {
+      load: vi.fn(async (): Promise<PassState | null> => null),
+      choose: vi.fn(async (): Promise<PassState | null> => null),
+      notMe: vi.fn(async (): Promise<PassState | null> => null),
+    },
     signOut: vi.fn(async () => { set(null); }),
     pendingSignIn: vi.fn((): { email: string; at: number } | null => null),
   };
@@ -309,5 +316,62 @@ describe("AppAccount", () => {
       vi.unstubAllGlobals();
       localStorage.clear();
     }
+  });
+});
+
+describe("AccountSheet: the festival pass (schema 14)", () => {
+  const SIGNED: AttendeeAccount = { userId: "acc-1", email: "maria@fest.test", displayName: "Maria" };
+  const pass = (over: Partial<FestivalPass> = {}): FestivalPass => ({
+    attendee_id: "p1", ref: "K7QX3M9", name: "Maria Garcia", kind: "ticket", wristband_id: null, checked_in_at: null, link_method: "email_auto", linked_at: "",
+    tickets: [
+      { source: "tickettailor", external_id: "TT-1", ticket_type: "Full pass", status: "valid" },
+      { source: "tickettailor", external_id: "TT-9", ticket_type: "Day pass", status: "void" },
+    ],
+    ...over,
+  });
+
+  it("shows the ticket found by email, with the desk code, and undoes it on \"This isn't me\"", async () => {
+    const api = fakeApi(SIGNED);
+    api.pass.load.mockResolvedValueOnce({ pass: pass(), candidates: [], newLink: true });
+    api.pass.notMe.mockResolvedValueOnce({ pass: null, candidates: [], newLink: false });
+    const user = userEvent.setup();
+    render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} onClose={() => {}} />);
+    const card = await screen.findByRole("region", { name: "Your festival pass" });
+    expect(card).toHaveTextContent("Maria Garcia");
+    expect(card).toHaveTextContent("Code K7Q-X3M9");
+    expect(card).toHaveTextContent("Full pass");
+    expect(card).toHaveTextContent("Day pass · cancelled");
+    expect(card).toHaveTextContent("Pick up your wristband at the entrance.");
+    expect(card).toHaveTextContent("We found your ticket with your email.");
+    await user.click(screen.getByRole("button", { name: "This isn't me" }));
+    expect(api.pass.notMe).toHaveBeenCalled();
+    expect(await screen.findByText(/We didn't find a ticket for maria@fest.test/)).toBeInTheDocument();
+  });
+
+  it("asks which ticket is theirs when several were bought with the email", async () => {
+    const api = fakeApi(SIGNED);
+    api.pass.load.mockResolvedValueOnce({ pass: null, newLink: false, candidates: [
+      { attendee_id: "p1", name: "Alex Smith", ticket_types: ["Full pass"] },
+      { attendee_id: "p2", name: "Maria Garcia", ticket_types: ["Full pass", "Party"] },
+    ] });
+    api.pass.choose.mockResolvedValueOnce({ pass: pass({ link_method: "email_chosen", wristband_id: "7K3M9QX2" }), candidates: [], newLink: true });
+    const user = userEvent.setup();
+    render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} onClose={() => {}} />);
+    expect(await screen.findByText("Which ticket is yours?")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Maria Garcia\s*Full pass, Party/ }));
+    expect(api.pass.choose).toHaveBeenCalledWith("p2");
+    expect(await screen.findByText("Wristband 7K3M9QX2")).toBeInTheDocument();
+  });
+
+  it("shows nothing on a project without the pass, and says so when it can't load", async () => {
+    const api = fakeApi(SIGNED);
+    const { unmount } = render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} onClose={() => {}} />);
+    await waitFor(() => { expect(api.pass.load).toHaveBeenCalled(); });
+    await waitFor(() => { expect(screen.queryByText("Looking for your ticket…")).not.toBeInTheDocument(); });
+    expect(screen.queryByRole("region", { name: "Your festival pass" })).not.toBeInTheDocument();
+    unmount();
+    api.pass.load.mockRejectedValueOnce(new Error("HTTP 500"));
+    render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} onClose={() => {}} />);
+    expect(await screen.findByText("Couldn't load your festival pass. Try again later.")).toBeInTheDocument();
   });
 });

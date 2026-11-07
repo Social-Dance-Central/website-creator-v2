@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/organizer-api.ts",
-  "purpose": "Client for the festival app backend used by /manage and the editor's Notifications tab: organizer email-code sign-in, stored session, attendees, wristband codes, typed announcements and live scores (one publish_live_scores call, schema-12 fallback, ≤ 200 teams) over PostgREST.",
+  "purpose": "Client for the festival app backend (/manage, editor Notifications tab): organizer code sign-in, people, tickets, wristbands, codes, announcements, live scores.",
   "confidence": "verified",
-  "reviewed_hash": "66f300a3ae3f",
+  "reviewed_hash": "e2d8041e33dd",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="66f300a3ae3f" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="e2d8041e33dd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,6 +62,8 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - [class] OrganizerApiError (exported) — Error with a UI-facing kind (network/auth/forbidden/conflict/invalid/server), HTTP status and Postgres code. [verified]
 - [fn] isLiveScoreEntry (exported) — Is this team id → points entry inside the live-score bounds (id 1–80 chars, points finite and within ±1e9)? [docstring]
 - [fn] isMissingFunction — PostgREST's answer for an RPC the project does not have yet (a schema-12 project has no publish_live_scores). [docstring]
+- [fn] isMissingTable — A table the project does not have yet (PostgREST: PGRST205, older 42P01, or a 404). [docstring]
+- [fn] isMissingColumn — A column a select names that the project does not have (an older schema): Postgres 42703. [docstring]
 - [fn] isMissingKindColumn — A missing `kind` column (schema 9): 42703 on select, PGRST204 on insert. [docstring]
 - [fn] deliveriesOf — Read the embedded announcement_deliveries as a list: PostgREST embeds it as ONE object or null (primary key = foreign key, one-to-one). [verified]
 - [fn] withKind — An announcement row with `kind` normalized (announcementKind: missing/unknown → info) and announcement_deliveries read as a list (deliveriesOf). [verified]
@@ -105,6 +107,8 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/components/editor/panels/notifications/Announcements.tsx::useAnnouncements (calls, medium)
 - <- src/components/editor/panels/notifications/FestivalSignIn.tsx::FestivalSignIn (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::CodeLists (calls, medium)
+- <- src/components/editor/panels/notifications/TicketImport.tsx::TicketImport (calls, medium)
+- <- src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
 - <- src/components/public/manage/AttendeeForm.tsx::AttendeeForm (calls, medium)
 - <- src/components/public/manage/ScanAttach.tsx::ScanAttach (calls, medium)
 - <- src/components/public/manage/SignIn.tsx::SignIn (calls, medium)
@@ -119,7 +123,9 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/FestivalSignIn.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
+- <- src/components/editor/panels/notifications/TicketImport.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx (imports, medium)
+- <- src/components/public/manage/AttendeeDetail.tsx (imports, medium)
 - <- src/components/public/manage/AttendeeForm.tsx (imports, medium)
 - <- src/components/public/manage/AttendeesPanel.tsx (imports, medium)
 - <- src/components/public/manage/manage-ui.ts (imports, medium)
@@ -133,11 +139,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/dev/fake-manage-backend.ts (imports, medium)
 - <- src/hooks/editor/use-festival-organizer.ts (imports, medium)
 - <- src/hooks/editor/use-publish-scores.ts (imports, medium)
-- <- src/hooks/public/use-organizer-session.ts (imports, medium)
-- <- src/lib/editor/organizer-errors.ts (imports, medium)
-- <- src/lib/public/manage-errors.ts (imports, medium)
-- <- src/pages/DevManagePreview.tsx (imports, medium)
-- …and 1 more — query the graph parts for the full list
+- …and 7 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -152,6 +154,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - Announcements (schema 10): listAnnouncements selects kind and, on 42703 (a schema-9 project), retries without it; createAnnouncement sends kind only when it is not info, retries untyped on a missing column, and refuses a typed one there with reason "kind_unsupported" (the composer explains: run the latest setup SQL).
 - publishLiveScores (Teams & scores with a backend): upsert live_scores (merge-duplicates on team_id; ids 1–80 chars, |points| ≤ 1e9, ≤ 200 teams), DELETE the teams not in the set, then DELETE + INSERT live_scores_meta {id: 1} so the column default stamps the time with the project's clock; RLS lets only organizers write.
 - Session storage is injected (`deps.sessionStore`): default `persistentOrganizerSessionStore` (localStorage, the EDITOR: author scripts are inert there, logout runs forgetOrganizerSessions); the published `/manage` passes `createMemoryOrganizerSessionStore()`.
+- Schema 14: attendee selects name ref,kind,user_id,link_method,checked_in_at and, on 42703 (older project), switch once per client to the schema-13 columns; listTickets/listBlocks read a missing table (PGRST205/42P01/404) as []; assignWristband falls back to the plain PATCH on PGRST202. Backend slugs (wristband_taken, wristband_blocked, …) become `reason` only with SQLSTATE 42501/23505/22023/23514/54000, so a plain Postgres message is never mistaken for one.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -167,6 +170,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - src/components/editor/panels/notifications/__tests__/FestivalSignIn.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.refetch.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
+- src/components/editor/panels/notifications/__tests__/TicketImport.test.tsx
 - src/components/public/manage/__tests__/ManageApp.test.tsx
 - src/hooks/editor/__tests__/use-publish-scores.test.tsx
 - src/hooks/public/__tests__/use-organizer-session.test.tsx

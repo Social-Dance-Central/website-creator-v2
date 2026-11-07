@@ -145,7 +145,86 @@ export interface Attendee {
   notes: string | null;
   wristband_attached_at: string | null;
   updated_at: string;
+  /** Schema 14 identity columns: absent when the project is older. The 7-character code for the desk. */
+  ref?: string;
+  kind?: AttendeeKind;
+  /** The attendee account linked to this person (one account = one person). */
+  user_id?: string | null;
+  link_method?: string | null;
+  /** The first wristband; never undone. */
+  checked_in_at?: string | null;
 }
+
+/** How a person came in (schema 14): from the ticket list, as a guest, paying at the door, or added by hand. */
+export type AttendeeKind = "ticket" | "guest" | "door" | "manual";
+
+/** One imported ticket (schema 14): unique per source and ticket id, never deleted (void instead). */
+export interface Ticket {
+  id: string;
+  attendee_id: string;
+  /** `tickettailor`, `other-platform`, `manual`, …: ticket ids are unique per source only. */
+  source: string;
+  external_id: string;
+  order_ref: string | null;
+  ticket_type: string | null;
+  holder_name: string | null;
+  holder_email: string | null;
+  buyer_email: string | null;
+  /** The email an account must prove to claim it: the holder's, else the buyer's. */
+  match_email: string | null;
+  status: "valid" | "void";
+  /** A complete list of this source no longer has it (refund?): review it. */
+  missing_since: string | null;
+  email_changed_at: string | null;
+}
+
+/** A band that may not be attached again (schema 14). */
+export interface WristbandBlock {
+  wristband_id: string;
+  reason: "lost" | "damaged" | "void";
+  attendee_name: string | null;
+  blocked_at: string;
+}
+
+/** One row of a ticket list, as `import_tickets()` takes it. */
+export interface TicketImportRow {
+  external_id: string;
+  holder_name?: string | null;
+  holder_email?: string | null;
+  buyer_email?: string | null;
+  ticket_type?: string | null;
+  order_ref?: string | null;
+  status?: "valid" | "void";
+}
+
+/** What an import did (or, for a dry run, would do). */
+export interface TicketImportReport {
+  import_id: string | null;
+  dry_run: boolean;
+  rows: number;
+  people_created: number;
+  tickets_new: number;
+  tickets_grouped: number;
+  tickets_updated: number;
+  tickets_unchanged: number;
+  tickets_voided: number;
+  tickets_revived: number;
+  tickets_missing_now: number;
+  tickets_missing_total: number;
+  emails_changed: number;
+  bad_emails: number;
+  accounts_linked: number;
+  accounts_ambiguous: number;
+  skipped: number;
+  skipped_rows: { row: number; reason: string; external_id?: string }[];
+}
+
+/** Most rows one import takes (import_tickets() in supabase-app/migrations/0014_attendee_identity.sql). */
+export const MAX_TICKETS_PER_IMPORT = 5000;
+/** A ticket source id (the same CHECK as tickets.source). */
+export const TICKET_SOURCE_PATTERN = /^[a-z0-9][a-z0-9_-]{0,39}$/;
+/** Why a band is replaced: lost and damaged block it for good, swap does not. */
+export type WristbandReplaceReason = "lost" | "damaged" | "swap";
 
 /** A generated wristband code (schema 4 registry). */
 export interface WristbandCode {
@@ -218,6 +297,16 @@ function isMissingFunction(error: unknown): boolean {
   return error instanceof OrganizerApiError && (error.code === "PGRST202" || error.status === 404);
 }
 
+/** A table the project does not have yet (PostgREST: PGRST205, older 42P01, or a 404). */
+function isMissingTable(error: unknown): boolean {
+  return error instanceof OrganizerApiError && (error.code === "PGRST205" || error.code === "42P01" || error.status === 404);
+}
+
+/** A column a select names that the project does not have (an older schema): Postgres 42703. */
+function isMissingColumn(error: unknown): boolean {
+  return error instanceof OrganizerApiError && error.code === "42703";
+}
+
 /** A missing `kind` column (schema 9): 42703 on select, PGRST204 on insert. */
 function isMissingKindColumn(error: unknown): boolean {
   return error instanceof OrganizerApiError && (error.code === "42703" || error.code === "PGRST204");
@@ -244,7 +333,10 @@ const withKind = (row: unknown): Announcement => {
  */
 export type AttendeeInput = Partial<Pick<Attendee, "name" | "email" | "ticket_id" | "wristband_id" | "photo_url" | "bio" | "instagram" | "website" | "notes">>;
 
-const ATTENDEE_COLUMNS = "id,name,email,ticket_id,wristband_id,profile_public,photo_url,bio,instagram,website,notes,wristband_attached_at,updated_at";
+const ATTENDEE_COLUMNS_SCHEMA_13 = "id,name,email,ticket_id,wristband_id,profile_public,photo_url,bio,instagram,website,notes,wristband_attached_at,updated_at";
+const ATTENDEE_COLUMNS = ATTENDEE_COLUMNS_SCHEMA_13 + ",ref,kind,user_id,link_method,checked_in_at";
+const TICKET_COLUMNS = "id,attendee_id,source,external_id,order_ref,ticket_type,holder_name,holder_email,buyer_email,match_email,status,missing_since,email_changed_at";
+const BLOCK_COLUMNS = "wristband_id,reason,attendee_name,blocked_at";
 /** Supabase's PostgREST caps a response at 1000 rows: page through with Range. */
 const PAGE_SIZE = 1000;
 
@@ -261,16 +353,27 @@ interface Deps extends BackendDeps {
 type Json = Record<string, unknown>;
 type CallInit = BackendCallInit;
 
+/**
+ * Schema 14's functions raise a stable slug as the message (`wristband_taken`) with the
+ * detail (who wears it) in `details`: it becomes the error's `reason`, which the screens translate.
+ */
+const BACKEND_SLUG = /^[a-z][a-z_]{2,40}$/;
+/** The SQLSTATEs those functions raise with a slug (forbidden, conflict, invalid, blocked, rate limited). */
+const SLUG_CODES = new Set(["42501", "23505", "22023", "23514", "54000"]);
+
 function errorFrom(status: number, body: unknown, fallback: string): OrganizerApiError {
   const b = (typeof body === "object" && body !== null ? body : {}) as Json;
   const message = gotrueMessage(b, ["error", "details"]);
   const code = typeof b.code === "string" ? b.code : "";
+  const slug = SLUG_CODES.has(code) && typeof b.message === "string" && BACKEND_SLUG.test(b.message) ? b.message : "";
+  const detail = typeof b.details === "string" ? b.details : "";
+  const params: Record<string, string> = !detail ? {} : slug === "wristband_taken" ? { owner: detail } : { detail };
   if (status === 401) return new OrganizerApiError("auth", status, message ?? "Your session has ended. Sign in again.", code);
-  if (status === 403 || code === "42501") return new OrganizerApiError("forbidden", status, "This email is not an organizer of this app.", code);
-  if (status === 409 || code === "23505") return new OrganizerApiError("conflict", status, message ?? "Already in use.", code);
-  if (status === 400 || status === 422 || code === "23514" || code === "22P02") return new OrganizerApiError("invalid", status, message ?? "Invalid value.", code);
+  if (status === 403 || code === "42501") return new OrganizerApiError("forbidden", status, "This email is not an organizer of this app.", code, slug, params);
+  if (status === 409 || code === "23505") return new OrganizerApiError("conflict", status, message ?? "Already in use.", code, slug, params);
+  if (status === 400 || status === 422 || code === "23514" || code === "22P02" || code === "22023") return new OrganizerApiError("invalid", status, message ?? "Invalid value.", code, slug, params);
   if (status === 429) return new OrganizerApiError("server", status, "Too many attempts. Wait a moment and try again.", code);
-  return new OrganizerApiError("server", status, message ?? fallback, code);
+  return new OrganizerApiError("server", status, message ?? fallback, code, slug, params);
 }
 
 /**
@@ -356,6 +459,35 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
   /** Rows from a REST answer (anything else is treated as none). */
   const rows = (data: unknown): Attendee[] => (Array.isArray(data) ? (data as Attendee[]) : []);
   const codeRows = (data: unknown): WristbandCode[] => (Array.isArray(data) ? (data as WristbandCode[]) : []);
+
+  // Schema 14 added the identity columns; an older project refuses a select naming them (42703).
+  // Learned once per client, so a schema-13 project keeps working with the columns it has.
+  let attendeeColumns = ATTENDEE_COLUMNS;
+  const withAttendeeColumns = async <T>(task: (columns: string) => Promise<T>): Promise<T> => {
+    try {
+      return await task(attendeeColumns);
+    } catch (err) {
+      if (attendeeColumns === ATTENDEE_COLUMNS_SCHEMA_13 || !isMissingColumn(err)) throw err;
+      attendeeColumns = ATTENDEE_COLUMNS_SCHEMA_13;
+      return task(attendeeColumns);
+    }
+  };
+  /** Every row of a table, 1000 at a time; [] on a project without the table (older schema). */
+  const listAll = async <T>(path: string): Promise<T[]> => {
+    const all: T[] = [];
+    try {
+      for (let from = 0; ; from += PAGE_SIZE) {
+        const { data } = await rest(path, { headers: { Range: `${String(from)}-${String(from + PAGE_SIZE - 1)}`, "Range-Unit": "items" } });
+        const page = Array.isArray(data) ? (data as T[]) : [];
+        all.push(...page);
+        if (page.length < PAGE_SIZE) break;
+      }
+    } catch (err) {
+      if (isMissingTable(err)) return [];
+      throw err;
+    }
+    return all;
+  };
 
   return {
     get session() {
@@ -550,35 +682,41 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
      * not listed in app_organizers sees an empty list, which the UI reports as such.
      */
     async listAttendees(): Promise<Attendee[]> {
-      const all: Attendee[] = [];
-      for (let from = 0; ; from += PAGE_SIZE) {
-        const { data } = await rest(`/attendees?select=${ATTENDEE_COLUMNS}&order=name.asc,id.asc`, {
-          headers: { Range: `${String(from)}-${String(from + PAGE_SIZE - 1)}`, "Range-Unit": "items" },
-        });
-        const page = rows(data);
-        all.push(...page);
-        if (page.length < PAGE_SIZE) break;
-      }
-      return all;
+      return withAttendeeColumns(async (columns) => {
+        const all: Attendee[] = [];
+        for (let from = 0; ; from += PAGE_SIZE) {
+          const { data } = await rest(`/attendees?select=${columns}&order=name.asc,id.asc`, {
+            headers: { Range: `${String(from)}-${String(from + PAGE_SIZE - 1)}`, "Range-Unit": "items" },
+          });
+          const page = rows(data);
+          all.push(...page);
+          if (page.length < PAGE_SIZE) break;
+        }
+        return all;
+      });
     },
 
     async createAttendee(input: AttendeeInput): Promise<Attendee> {
-      const { data } = await rest(`/attendees?select=${ATTENDEE_COLUMNS}`, {
-        method: "POST",
-        headers: { Prefer: "return=representation" },
-        body: JSON.stringify(cleanInput(input)),
-      });
+      const { data } = await withAttendeeColumns((columns) =>
+        rest(`/attendees?select=${columns}`, {
+          method: "POST",
+          headers: { Prefer: "return=representation" },
+          body: JSON.stringify(cleanInput(input)),
+        }),
+      );
       const row = rows(data)[0];
       if (!row) throw new OrganizerApiError("server", 200, "The attendee was not returned after saving.");
       return row;
     },
 
     async updateAttendee(id: string, input: AttendeeInput): Promise<Attendee> {
-      const { data } = await rest(`/attendees?id=eq.${encodeURIComponent(id)}&select=${ATTENDEE_COLUMNS}`, {
-        method: "PATCH",
-        headers: { Prefer: "return=representation" },
-        body: JSON.stringify(cleanInput(input)),
-      });
+      const { data } = await withAttendeeColumns((columns) =>
+        rest(`/attendees?id=eq.${encodeURIComponent(id)}&select=${columns}`, {
+          method: "PATCH",
+          headers: { Prefer: "return=representation" },
+          body: JSON.stringify(cleanInput(input)),
+        }),
+      );
       const row = rows(data)[0];
       if (!row) throw new OrganizerApiError("forbidden", 404, "This attendee no longer exists, or you may not edit them.", "", "attendee_gone");
       return row;
@@ -591,7 +729,7 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     /** The attendee wearing a wristband, straight from the project (null when unattached). */
     async findByWristband(wristbandId: string): Promise<Attendee | null> {
       if (!WRISTBAND_ID_PATTERN.test(wristbandId)) throw new OrganizerApiError("invalid", 400, "Not a wristband id.", "", "bad_wristband");
-      const { data } = await rest(`/attendees?wristband_id=eq.${wristbandId}&select=${ATTENDEE_COLUMNS}&limit=1`);
+      const { data } = await withAttendeeColumns((columns) => rest(`/attendees?wristband_id=eq.${wristbandId}&select=${columns}&limit=1`));
       return rows(data)[0] ?? null;
     },
 
@@ -621,6 +759,56 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
 
     async detachWristband(attendeeId: string): Promise<Attendee> {
       return this.updateAttendee(attendeeId, { wristband_id: null });
+    },
+
+    /**
+     * Attach a band through `assign_wristband()` (schema 14): a lost or damaged band is
+     * refused (`wristband_blocked`), one on someone else is `wristband_taken` naming them
+     * unless `move`, and the band the person wore is released with `replaceReason`
+     * (lost and damaged block it). On an older project: the plain attach.
+     */
+    async assignWristband(attendeeId: string, wristbandId: string, options: { replaceReason?: WristbandReplaceReason; move?: boolean } = {}): Promise<Attendee> {
+      if (!WRISTBAND_ID_PATTERN.test(wristbandId)) throw new OrganizerApiError("invalid", 400, "Not a wristband id.", "", "bad_wristband");
+      try {
+        const { data } = await rest("/rpc/assign_wristband", {
+          method: "POST",
+          body: JSON.stringify({ p_attendee_id: attendeeId, p_wristband_id: wristbandId, p_replace_reason: options.replaceReason ?? null, p_move: options.move ?? false }),
+        });
+        if (!data || typeof data !== "object") throw new OrganizerApiError("server", 200, "The attendee was not returned after saving.");
+        return data as Attendee;
+      } catch (err) {
+        if (!isMissingFunction(err)) throw err;
+      }
+      return this.attachWristband(attendeeId, wristbandId);
+    },
+
+    /** Every ticket (schema 14; [] on an older project). */
+    async listTickets(): Promise<Ticket[]> {
+      return listAll<Ticket>(`/tickets?select=${TICKET_COLUMNS}&order=created_at.asc,id.asc`);
+    },
+
+    /** Every blocked band (schema 14; [] on an older project). */
+    async listBlocks(): Promise<WristbandBlock[]> {
+      return listAll<WristbandBlock>(`/wristband_blocks?select=${BLOCK_COLUMNS}&order=blocked_at.asc`);
+    },
+
+    /**
+     * Import one source's ticket list (`import_tickets()`, schema 14). A dry run returns the
+     * same report and changes nothing; `complete` flags tickets the list no longer has.
+     */
+    async importTickets(source: string, list: readonly TicketImportRow[], options: { fileName?: string; complete?: boolean; dryRun?: boolean } = {}): Promise<TicketImportReport> {
+      if (!TICKET_SOURCE_PATTERN.test(source)) throw new OrganizerApiError("invalid", 400, "Not a ticket source.", "", "bad_source");
+      if (list.length > MAX_TICKETS_PER_IMPORT) {
+        throw new OrganizerApiError("invalid", 400, "Too many tickets for one import.", "", "too_many_rows", { max: String(MAX_TICKETS_PER_IMPORT) });
+      }
+      const { data } = await rest("/rpc/import_tickets", {
+        method: "POST",
+        body: JSON.stringify({ p_source: source, p_rows: list, p_file_name: options.fileName ?? null, p_complete: options.complete ?? false, p_dry_run: options.dryRun ?? false }),
+      });
+      if (!data || typeof data !== "object" || typeof (data as { rows?: unknown }).rows !== "number") {
+        throw new OrganizerApiError("server", 200, "The festival project did not return an import report.");
+      }
+      return data as TicketImportReport;
     },
 
     /** Every generated code, oldest first (1000-row pages). */

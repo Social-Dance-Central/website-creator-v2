@@ -6,7 +6,7 @@
   "path": "src/lib/public/manage-strings.ts",
   "purpose": "Built-in en/es/ca translations of every /manage string and friendly error, with ui-strings' fallback to English; separate from ui-strings so public pages do not ship them.",
   "confidence": "heuristic",
-  "reviewed_hash": "02b2f070362d",
+  "reviewed_hash": "e812c5df5086",
   "symbols": {
     "MANAGE_STRING_KEYS": {
       "purpose": "All keys, for completeness tests.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/manage-strings.ts" language="ts" blast_radius="medium" current_hash="02b2f070362d" review_status="verified">
+<file_context path="src/lib/public/manage-strings.ts" language="ts" blast_radius="high" current_hash="e812c5df5086" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,8 +52,10 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
+- <- src/components/public/manage/AttendeeDetail.tsx (imports, medium)
 - <- src/components/public/manage/manage-ui.ts (imports, medium)
 - <- src/components/public/manage/QrScannerView.tsx (imports, medium)
+- <- src/components/public/manage/ScanResult.tsx (imports, medium)
 - <- src/lib/public/manage-errors.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

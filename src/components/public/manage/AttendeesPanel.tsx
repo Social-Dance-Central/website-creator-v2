@@ -1,17 +1,23 @@
 /**
  * @file AttendeesPanel.tsx
- * @description The Attendees tab of `/manage`: search the loaded list, open an
- * attendee to edit, add a new one. Export-safe.
+ * @description The Attendees tab of `/manage`: search the loaded list (names,
+ * emails, desk codes, wristbands and ticket ids), open a person (their tickets,
+ * account and wristband: attach or replace it there), edit them, add a new one.
+ * Export-safe.
  */
 import { useMemo, useState } from "react";
 import { RefreshCw, Search, UserPlus } from "lucide-react";
 import type { Attendee, OrganizerApi } from "@/lib/public/organizer-api";
+import { AttendeeDetail } from "./AttendeeDetail";
 import { AttendeeForm } from "./AttendeeForm";
-import { ghostButton, inputClass, matches, primaryButton, useManageText } from "./manage-ui";
+import { attendeeSubtitle, formatRef, ghostButton, inputClass, matches, primaryButton, useManageText, type TicketsByAttendee } from "./manage-ui";
+
+const NO_TICKETS: readonly never[] = [];
 
 export function AttendeesPanel({
   api,
   attendees,
+  tickets,
   loading,
   onReload,
   onSaved,
@@ -19,6 +25,7 @@ export function AttendeesPanel({
 }: {
   api: OrganizerApi;
   attendees: Attendee[] | null;
+  tickets: TicketsByAttendee;
   loading: boolean;
   onReload: () => void;
   onSaved: (row: Attendee) => void;
@@ -26,23 +33,46 @@ export function AttendeesPanel({
 }) {
   const text = useManageText();
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<Attendee | null>(null);
+  // The open person, by id: the view follows the list as it changes (a save, a reload).
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
   const [adding, setAdding] = useState(false);
-  const rows = useMemo(() => (attendees ?? []).filter((a) => matches(a, query)).slice(0, 200), [attendees, query]);
+  const rows = useMemo(
+    () => (attendees ?? []).filter((a) => matches(a, query, tickets.get(a.id) ?? NO_TICKETS)).slice(0, 200),
+    [attendees, query, tickets],
+  );
   const withBand = useMemo(() => (attendees ?? []).filter((a) => a.wristband_id).length, [attendees]);
+  const selected = selectedId ? (attendees ?? []).find((a) => a.id === selectedId) ?? null : null;
 
-  if (selected) {
+  if (selected && editing) {
     return (
       <AttendeeForm
         api={api}
         attendee={selected}
         onDone={(row) => {
           if (row) onSaved(row);
-          setSelected(null);
+          setEditing(false);
         }}
         onRemoved={(id) => {
           onRemoved(id);
-          setSelected(null);
+          setEditing(false);
+          setSelectedId(null);
+        }}
+      />
+    );
+  }
+  if (selected) {
+    return (
+      <AttendeeDetail
+        api={api}
+        attendee={selected}
+        tickets={tickets.get(selected.id) ?? NO_TICKETS}
+        onSaved={onSaved}
+        onEdit={() => {
+          setEditing(true);
+        }}
+        onBack={() => {
+          setSelectedId(null);
         }}
       />
     );
@@ -94,14 +124,14 @@ export function AttendeesPanel({
             <button
               type="button"
               onClick={() => {
-                setSelected(a);
+                setSelectedId(a.id);
               }}
               className="flex w-full items-center justify-between gap-3 px-3 py-3 text-left"
             >
               <span className="min-w-0">
                 <span className="block truncate font-medium">{a.name}</span>
                 <span className="block truncate text-xs text-muted-foreground">
-                  {[a.ticket_id && text("ticketNumber", { ticket: a.ticket_id }), a.email].filter(Boolean).join(" · ") || text("noTicket")}
+                  {[a.ref && formatRef(a.ref), attendeeSubtitle(a, tickets.get(a.id) ?? NO_TICKETS, text)].filter(Boolean).join(" · ")}
                 </span>
               </span>
               {a.wristband_id ? (

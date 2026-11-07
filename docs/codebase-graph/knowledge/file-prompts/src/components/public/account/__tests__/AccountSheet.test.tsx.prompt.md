@@ -23,6 +23,7 @@
 - src/components/public/PublicLanguageContext.tsx
 - src/hooks/public/use-attendee-account.ts
 - src/lib/public/attendee-account.ts
+- src/lib/public/attendee-pass.ts
 <!-- AUTO:END covers -->
 </covers>
 

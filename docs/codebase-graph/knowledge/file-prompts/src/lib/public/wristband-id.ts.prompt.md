@@ -48,11 +48,13 @@ Import-free and export-safe. The exported server.js carries a copy of normalizeW
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
 - <- src/components/public/manage/AttendeeForm.tsx::AttendeeForm (calls, medium)
 - <- src/components/public/manage/ScanPanel.tsx::ScanPanel (calls, medium)
 - <- src/dev/fake-manage-backend.ts::fakeManageBackend (calls, medium)
 - <- src/lib/editor/wristband-print.ts::codeQrText (calls, medium)
 - <- src/lib/public/organizer-api.ts::createOrganizerApi (calls, medium)
+- <- src/components/public/manage/AttendeeDetail.tsx (imports, medium)
 - <- src/components/public/manage/AttendeeForm.tsx (imports, medium)
 - <- src/components/public/manage/ScanPanel.tsx (imports, medium)
 - <- src/dev/fake-manage-backend.ts (imports, medium)

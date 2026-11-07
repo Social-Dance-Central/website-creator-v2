@@ -4,10 +4,14 @@
 ```json
 {
   "path": "src/components/public/manage/manage-ui.ts",
-  "purpose": "Shared bits of the /manage screens: control class strings, the translator hook bound to the site language and the attendee search predicate.",
-  "confidence": "heuristic",
-  "reviewed_hash": "30eb2a4f7120",
+  "purpose": "Shared bits of the /manage screens: control classes, the site-language translator, the person search (incl. codes and tickets), subtitles and formatRef.",
+  "confidence": "verified",
+  "reviewed_hash": "d7cc9b6c10c9",
   "symbols": {
+    "attendeeSubtitle": {
+      "purpose": "Ticket types (or ids) of valid tickets, else the legacy ticket id, then the email.",
+      "confidence": "verified"
+    },
     "ghostButton": {
       "purpose": "Tailwind classes of the outlined button.",
       "confidence": "verified"
@@ -21,7 +25,7 @@
       "confidence": "verified"
     },
     "matches": {
-      "purpose": "Case-insensitive search over name, ticket, email and wristband.",
+      "purpose": "Search predicate: name, email, legacy ticket id, wristband, desk code (hyphen optional) and every ticket's id/order/holder/emails.",
       "confidence": "verified"
     },
     "primaryButton": {
@@ -39,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="30eb2a4f7120" review_status="verified">
+<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="d7cc9b6c10c9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,7 +53,8 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] useManageText (exported) — Hook returning text(key, vars) in the site language (English outside a provider). [verified]
-- [fn] matches (exported) — Case-insensitive search over name, ticket, email and wristband. [verified]
+- [fn] matches (exported) — Search predicate: name, email, legacy ticket id, wristband, desk code (hyphen optional) and every ticket's id/order/holder/emails. [verified]
+- [fn] attendeeSubtitle (exported) — Ticket types (or ids) of valid tickets, else the legacy ticket id, then the email. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,6 +63,7 @@
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/lib/public/manage-strings.ts::tm (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- -> src/lib/public/attendee-pass.ts (imports, medium)
 - -> src/lib/public/manage-strings.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -66,6 +72,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
 - <- src/components/public/manage/AttendeeForm.tsx::AttendeeForm (calls, medium)
 - <- src/components/public/manage/AttendeesPanel.tsx::AttendeesPanel (calls, medium)
 - <- src/components/public/manage/ErrorNotice.tsx::ErrorNotice (calls, medium)
@@ -78,6 +85,7 @@
 - <- src/components/public/manage/ScanResult.tsx::ScanResult (calls, medium)
 - <- src/components/public/manage/SignIn.tsx::SignIn (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
+- <- src/components/public/manage/AttendeeDetail.tsx (imports, medium)
 - <- src/components/public/manage/AttendeeForm.tsx (imports, medium)
 - <- src/components/public/manage/AttendeesPanel.tsx (imports, medium)
 - <- src/components/public/manage/ErrorNotice.tsx (imports, medium)

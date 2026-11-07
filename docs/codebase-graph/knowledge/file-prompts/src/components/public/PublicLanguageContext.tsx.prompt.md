@@ -51,6 +51,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/account/AccountButton.tsx::AccountButton (calls, medium)
 - <- src/components/public/account/AccountSheet.tsx::AccountSheet (calls, medium)
+- <- src/components/public/account/FestivalPass.tsx::FestivalPass (calls, medium)
 - <- src/components/public/AppFooter.tsx::AppFooter (calls, medium)
 - <- src/components/public/AppInstallBanner.tsx::AppInstallBanner (calls, medium)
 - <- src/components/public/AppMenu.tsx::AppMenu (calls, medium)
@@ -88,8 +89,7 @@
 - <- src/components/public/sections/schedule/ScheduleFilterBar.tsx::ScheduleFilterBar (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleHeaderButtons.tsx::ScheduleHeaderButtons (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleMyList.tsx::ScheduleMyList (calls, medium)
-- <- src/components/public/sections/schedule/ScheduleNoMatch.tsx::NoMatch (calls, medium)
-- …and 53 more — query the graph parts for the full list
+- …and 55 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -106,6 +106,7 @@
 - shares_data_with <- src/components/public/PageChrome.tsx (medium)
 - shares_data_with <- src/components/public/account/AccountButton.tsx (medium)
 - shares_data_with <- src/components/public/account/AccountSheet.tsx (medium)
+- shares_data_with <- src/components/public/account/FestivalPass.tsx (medium)
 - shares_data_with <- src/components/public/hero/HeroInfoLine.tsx (medium)
 - shares_data_with <- src/components/public/hero/HeroScrollIndicator.tsx (medium)
 - shares_data_with <- src/components/public/hero/HeroSection.tsx (medium)

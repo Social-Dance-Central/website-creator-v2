@@ -2,24 +2,30 @@
  * @file ScanResult.tsx
  * @description The result sheet of a scan on `/manage`: not a wristband code,
  * a wristband that is already attached (names the wearer), one just attached,
- * or a new one that asks who is wearing it (`ScanAttach`). Export-safe.
+ * a blocked one (reported lost or damaged: don't let it in), or a new one that
+ * asks who is wearing it (`ScanAttach`). Export-safe.
  */
-import { Check, X } from "lucide-react";
-import type { Attendee, OrganizerApi } from "@/lib/public/organizer-api";
+import { Ban, Check, X } from "lucide-react";
+import type { Attendee, OrganizerApi, WristbandBlock } from "@/lib/public/organizer-api";
+import type { ManageStringKey } from "@/lib/public/manage-strings";
 import { ScanAttach } from "./ScanAttach";
-import { useManageText } from "./manage-ui";
+import { formatRef, useManageText, type TicketsByAttendee } from "./manage-ui";
+
+const BLOCK_KEY: Record<WristbandBlock["reason"], ManageStringKey> = { lost: "blockedLost", damaged: "blockedDamaged", void: "blockedVoid" };
 
 export type ScanState =
   | { kind: "idle" }
   | { kind: "unknown"; text: string }
   | { kind: "attached"; id: string; attendee: Attendee }
   | { kind: "new"; id: string }
+  | { kind: "blocked"; id: string; block: WristbandBlock }
   | { kind: "done"; id: string; attendee: Attendee };
 
 export function ScanResult({
   scan,
   unregistered,
   attendees,
+  tickets,
   api,
   onSaved,
   onClose,
@@ -28,13 +34,20 @@ export function ScanResult({
   /** A valid code that isn't in any generated batch (possibly copied or from another event). */
   unregistered: boolean;
   attendees: Attendee[];
+  tickets: TicketsByAttendee;
   api: OrganizerApi;
   onSaved: (row: Attendee, id: string) => void;
   onClose: () => void;
 }) {
   const text = useManageText();
   const tone =
-    scan.kind === "attached" || scan.kind === "done" ? "border-green-500 bg-green-50 text-green-900" : scan.kind === "unknown" ? "border-amber-400 bg-amber-50 text-amber-900" : "border-border bg-card text-card-foreground";
+    scan.kind === "attached" || scan.kind === "done"
+      ? "border-green-500 bg-green-50 text-green-900"
+      : scan.kind === "blocked"
+        ? "border-red-500 bg-red-50 text-red-900"
+        : scan.kind === "unknown"
+          ? "border-amber-400 bg-amber-50 text-amber-900"
+          : "border-border bg-card text-card-foreground";
 
   return (
     <section className={`rounded-2xl border p-4 ${tone}`} aria-live="polite" data-testid="scan-result">
@@ -53,9 +66,22 @@ export function ScanResult({
               </p>
               <p className="mt-1 text-sm opacity-80">
                 {scan.kind === "done" ? text("wristbandAttached") : text("wristbandAlreadyAttached")} · {scan.id}
+                {scan.attendee.ref ? ` · ${text("personCode", { ref: formatRef(scan.attendee.ref) })}` : ""}
                 {scan.attendee.ticket_id ? ` · ${text("ticketNumber", { ticket: scan.attendee.ticket_id })}` : ""}
               </p>
             </>
+          )}
+          {scan.kind === "blocked" && (
+            <div role="alert">
+              <p className="flex items-center gap-2 text-lg font-bold">
+                <Ban className="h-5 w-5" aria-hidden="true" /> {text("blockedWristband", { id: scan.id })}
+              </p>
+              <p className="mt-1 text-sm">
+                {text(BLOCK_KEY[scan.block.reason])}
+                {scan.block.attendee_name ? ` · ${text("blockedWasWornBy", { name: scan.block.attendee_name })}` : ""}
+              </p>
+              <p className="mt-1 text-sm font-semibold">{text("blockedUseAnother")}</p>
+            </div>
           )}
           {scan.kind === "new" && (
             <>
@@ -77,6 +103,7 @@ export function ScanResult({
         <ScanAttach
           wristbandId={scan.id}
           attendees={attendees}
+          tickets={tickets}
           api={api}
           onSaved={(row) => {
             onSaved(row, scan.id);
