@@ -93,10 +93,10 @@ export function installFakeFestivalBackend(): () => void {
       return json(passState(true));
     }
     if (url.includes("/rest/v1/rpc/update_my_profile")) {
-      const handle = String(body.p_instagram ?? "").trim().replace(/^@/, "");
+      const handle = (typeof body.p_instagram === "string" ? body.p_instagram : "").trim().replace(/^@/, "");
       if (handle && !/^[A-Za-z0-9._]{1,30}$/.test(handle)) return json({ code: "22023", message: "bad_instagram" }, 400);
       if (typeof body.p_public === "boolean") profile.profile_public = body.p_public;
-      profile.public_name = String(body.p_name ?? "").trim() || null;
+      profile.public_name = (typeof body.p_name === "string" ? body.p_name : "").trim() || null;
       profile.instagram = handle || null;
       return json(passState(false));
     }

@@ -36,7 +36,7 @@ function fakeApi(start: AttendeeAccount | null = null) {
       load: vi.fn(async (): Promise<PassState | null> => null),
       choose: vi.fn(async (): Promise<PassState | null> => null),
       notMe: vi.fn(async (): Promise<PassState | null> => null),
-      updateProfile: vi.fn(async (_profile: { public?: boolean; name: string; instagram: string }): Promise<PassState | null> => null),
+      updateProfile: vi.fn(async (profile: { public?: boolean; name: string; instagram: string }): Promise<PassState | null> => (profile.name === "\u0000" ? null : null)),
     },
     signOut: vi.fn(async () => { set(null); }),
     pendingSignIn: vi.fn((): { email: string; at: number } | null => null),
