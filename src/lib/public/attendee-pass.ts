@@ -4,10 +4,11 @@
  * schema 14): the person the account is linked to — desk code, tickets, wristband —
  * or, before that, the people its email matches. `my_festival_pass()` links the
  * single match on the way (the project decides: it never links by ticket id alone,
- * and never again after a "Not me"); `choose_my_ticket()` picks among several;
- * `unlink_my_pass()` is "Not me"; `update_my_profile()` (schema 16) sets the person's
- * public profile (on/off, public name, Instagram). Calls go through the account's authenticated
- * request (attendee-api.ts), so only a code-verified account session gets an answer.
+ * and never again after an admin unlinked them); `choose_my_ticket()` picks among
+ * several; only an admin unlinks (in /manage, schema 17: the attendee has no "Not me");
+ * `update_my_profile()` (schema 16) sets the person's public profile (on/off, public
+ * name, Instagram). Calls go through the account's authenticated request
+ * (attendee-api.ts), so only a code-verified account session gets an answer.
  * A project before schema 14 has no such functions: `null`, and the app shows no
  * pass. Export-safe and small (it ships in the app's account chunk).
  */
@@ -53,7 +54,7 @@ export interface PassCandidate {
 export interface PassState {
   pass: FestivalPass | null;
   candidates: PassCandidate[];
-  /** This call linked the account (show "found by your email" with "Not me"). */
+  /** This call linked the account (by its email, just now). */
   newLink: boolean;
 }
 
@@ -99,7 +100,6 @@ export function createPassApi(request: AuthedRequest) {
   return {
     load: () => rpc("my_festival_pass"),
     choose: (attendeeId: string) => rpc("choose_my_ticket", { p_attendee_id: attendeeId }),
-    notMe: () => rpc("unlink_my_pass"),
     /** Schema 16: switch the public profile on or off, and set its name and Instagram ("" clears them). */
     updateProfile: (profile: { public?: boolean; name: string; instagram: string }) =>
       rpc("update_my_profile", { p_public: profile.public ?? null, p_name: profile.name, p_instagram: profile.instagram }),

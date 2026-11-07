@@ -3,12 +3,15 @@
  * @description The Scan tab of `/manage`: the camera (started from a tap), a
  * manual wristband-code field and the result sheet. A scan resolves locally
  * against the loaded attendee list (and the blocked bands), so it is instant at
- * the door. Export-safe.
+ * the door. A pass QR from the attendee app (`PASS:<desk code>`, or the desk code
+ * typed) opens that person, ready to attach their wristband. Export-safe.
  */
 import { useCallback, useRef, useState, type SyntheticEvent } from "react";
 import { QrCode } from "lucide-react";
 import type { Attendee, OrganizerApi, WristbandBlock } from "@/lib/public/organizer-api";
 import { parseWristbandScan } from "@/lib/public/wristband-id";
+import { parsePassScan, PASS_QR_PREFIX } from "@/lib/public/pass-qr";
+import { AttendeeDetail } from "./AttendeeDetail";
 import { QrScannerView } from "./QrScannerView";
 import { ScanResult, type ScanState } from "./ScanResult";
 import { inputClass, primaryButton, useManageText, type BandKinds, type PointsData, type TicketsByAttendee } from "./manage-ui";
@@ -33,7 +36,7 @@ export function ScanPanel({
   /** The pass each printed code is for (schema 15). */
   bandKinds: BandKinds;
   points?: PointsData;
-  /** Admins may add a new attendee straight from a scan; staff may not. */
+  /** Admins may add a new attendee straight from a scan, and unlink an app account; staff may not. */
   canCreate?: boolean;
   onSaved: (row: Attendee) => void;
 }) {
@@ -46,7 +49,14 @@ export function ScanPanel({
   const blocksRef = useRef(blocks);
   blocksRef.current = blocks;
 
-  const resolve = useCallback((raw: string) => {
+  const resolve = useCallback((raw: string, typed = false) => {
+    // A pass QR, or (typed) a bare desk code: open the person.
+    const ref = parsePassScan(raw) ?? (typed ? parsePassScan(PASS_QR_PREFIX + raw) : null);
+    if (ref) {
+      const person = attendeesRef.current.find((a) => a.ref === ref);
+      setScan(person ? { kind: "person", attendee: person } : { kind: "noPass", ref });
+      return;
+    }
     const parsed = parseWristbandScan(raw);
     if (!parsed) {
       setScan({ kind: "unknown", text: raw });
@@ -59,8 +69,30 @@ export function ScanPanel({
 
   const submitManual = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (manual.trim()) resolve(manual);
+    if (manual.trim()) resolve(manual, true);
   };
+
+  const close = () => {
+    setScan({ kind: "idle" });
+    setManual("");
+  };
+
+  if (scan.kind === "person") {
+    // The live row (a band attached here updates the list).
+    const person = attendees.find((a) => a.id === scan.attendee.id) ?? scan.attendee;
+    return (
+      <AttendeeDetail
+        api={api}
+        attendee={person}
+        tickets={tickets.get(person.id) ?? []}
+        bandKinds={bandKinds}
+        points={points}
+        onSaved={onSaved}
+        canUnlink={canCreate}
+        onBack={close}
+      />
+    );
+  }
 
   const sheetOpen = scan.kind !== "idle";
 
@@ -80,10 +112,7 @@ export function ScanPanel({
             onSaved(row);
             setScan({ kind: "done", id, attendee: row });
           }}
-          onClose={() => {
-            setScan({ kind: "idle" });
-            setManual("");
-          }}
+          onClose={close}
         />
       )}
       {camera ? (

@@ -5,7 +5,8 @@
  * team and dance role, check-in and account status, their tickets, and the
  * wristband: attach one (scan or type it), or replace it with a reason — a lost or
  * damaged band is blocked for good (`assign_wristband()`, schema 14). A band printed
- * for another pass kind asks first. "Edit details" opens the form. Export-safe.
+ * for another pass kind asks first. "Edit details" opens the form. Admins unlink the
+ * person's app account (attendees cannot, schema 17). Export-safe.
  */
 import { useState, type SyntheticEvent } from "react";
 import { ArrowLeft, Check, QrCode } from "lucide-react";
@@ -38,6 +39,7 @@ export function AttendeeDetail({
   points,
   onSaved,
   onEdit,
+  canUnlink = false,
   onBack,
 }: {
   api: OrganizerApi;
@@ -48,6 +50,8 @@ export function AttendeeDetail({
   onSaved: (row: Attendee) => void;
   /** Undefined for staff: they do not edit people. */
   onEdit?: () => void;
+  /** Admins only: unlink the person's app account. */
+  canUnlink?: boolean;
   onBack: () => void;
 }) {
   const text = useManageText();
@@ -95,6 +99,19 @@ export function AttendeeDetail({
     }
   };
 
+  const unlink = async () => {
+    if (busy || !window.confirm(text("confirmUnlink", { name: attendee.name }))) return;
+    setBusy(true);
+    setError(null);
+    try {
+      onSaved(await api.unlinkAccount(attendee.id));
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const submitManual = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (manual.trim()) void assign(manual);
@@ -133,6 +150,11 @@ export function AttendeeDetail({
       <div className="flex flex-wrap gap-2">
         {attendee.checked_in_at !== undefined && chip(Boolean(attendee.checked_in_at), attendee.checked_in_at ? text("checkedIn") : text("notCheckedIn"))}
         {attendee.user_id !== undefined && chip(Boolean(attendee.user_id), attendee.user_id ? text("accountLinked") : text("noAccount"))}
+        {canUnlink && attendee.user_id && (
+          <button type="button" onClick={() => { void unlink(); }} disabled={busy} className={`${ghostButton} text-red-700`}>
+            {text("unlinkAccount")}
+          </button>
+        )}
       </div>
 
       <div>

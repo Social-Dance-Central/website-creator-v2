@@ -5,8 +5,8 @@
 {
   "path": "src/dev/fake-festival-backend.ts",
   "purpose": "In-memory fake of a festival project (Auth + REST, one typed announcement of each kind; session-less reads get published ones only) and the published app push routes for the dev harnesses.",
-  "confidence": "heuristic",
-  "reviewed_hash": "18e42e42ee18",
+  "confidence": "verified",
+  "reviewed_hash": "fd9101685f6b",
   "symbols": {
     "installFakeFestivalBackend": {
       "purpose": "Wraps window.fetch for the fake origins; returns the restore function.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/dev/fake-festival-backend.ts" language="ts" blast_radius="medium" current_hash="18e42e42ee18" review_status="verified">
+<file_context path="src/dev/fake-festival-backend.ts" language="ts" blast_radius="medium" current_hash="fd9101685f6b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -59,6 +59,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Dev-only (never imported by product code; reached only through the import.meta.env.DEV-gated /dev routes), so it must stay out of the production bundle: `rg -l fake-festival dist/` is empty after `npm run build`.
 - `installFakeFestivalBackend()` must be called from an effect and its return value used as the cleanup, so the global fetch patch never outlives the preview; the restore is a no-op if something else wrapped fetch afterwards.
+- No unlink_my_pass route: attendees cannot unlink (schema 17).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
