@@ -1,4 +1,4 @@
-import { isChunkLoadError, reloadForFreshChunks, withChunkReload } from "@/lib/lazy-with-reload";
+import { installChunkReloadListener, isChunkLoadError, reloadForFreshChunks, withChunkReload } from "@/lib/lazy-with-reload";
 
 /** Resolves to "pending" if `p` has not settled within a tick — used to assert
  *  the reload path returns a promise that intentionally never settles. */
@@ -14,6 +14,7 @@ describe("isChunkLoadError", () => {
     expect(isChunkLoadError(new Error("error loading dynamically imported module: https://x/HeroBlockSection-abc.js"))).toBe(true);
     expect(isChunkLoadError(new TypeError("Failed to fetch dynamically imported module: https://x/y.js"))).toBe(true);
     expect(isChunkLoadError(new Error("Importing a module script failed."))).toBe(true);
+    expect(isChunkLoadError(new Error("Unable to preload CSS for https://x/assets/Hero-abc.css"))).toBe(true);
   });
 
   it("ignores unrelated errors and non-Error values", () => {
@@ -26,8 +27,14 @@ describe("isChunkLoadError", () => {
 describe("reloadForFreshChunks / withChunkReload", () => {
   let reload: ReturnType<typeof vi.fn>;
 
+  /** A real reload starts a fresh page: only the sessionStorage cooldown survives it. */
+  function newPage(): void {
+    Reflect.deleteProperty(window, "__sdcChunkReloadAt");
+  }
+
   beforeEach(() => {
     sessionStorage.clear();
+    newPage();
     reload = vi.fn();
     vi.stubGlobal("location", { reload } as unknown as Location);
   });
@@ -63,8 +70,9 @@ describe("reloadForFreshChunks / withChunkReload", () => {
     expect(await isPending(first)).toBe("pending");
     expect(reload).toHaveBeenCalledTimes(1);
 
-    // A second failure while the cooldown guard is set must NOT reload again;
-    // it rethrows so React's error boundary shows a recoverable UI.
+    // After the reload, a second failure while the cooldown guard is set must NOT
+    // reload again; it rethrows so React's error boundary shows a recoverable UI.
+    newPage();
     await expect(withChunkReload(factory)()).rejects.toThrow(/Failed to fetch dynamically imported module/);
     expect(reload).toHaveBeenCalledTimes(1);
   });
@@ -78,8 +86,25 @@ describe("reloadForFreshChunks / withChunkReload", () => {
   it("reloadForFreshChunks reports whether it triggered a reload", () => {
     expect(reloadForFreshChunks()).toBe(true);
     expect(reload).toHaveBeenCalledTimes(1);
-    // Guard now set → suppressed within cooldown.
+    // Same page: the reload is still under way, so report it without reloading again.
+    expect(reloadForFreshChunks()).toBe(true);
+    expect(reload).toHaveBeenCalledTimes(1);
+    // Next page: guard set → suppressed within cooldown.
+    newPage();
     expect(reloadForFreshChunks()).toBe(false);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a lazy import pending when the preload listener already started the reload", async () => {
+    // Vite's preload helper dispatches vite:preloadError synchronously, THEN rejects the
+    // import(): the listener reloads first, and the wrapper must not read the cooldown it
+    // just set as "suppressed" and throw the chunk error into the error boundary.
+    const error = new Error("error loading dynamically imported module: /assets/HeroBlockSection-abc.js");
+    const wrapped = withChunkReload(() => {
+      reloadForFreshChunks();
+      return Promise.reject(error);
+    });
+    expect(await isPending(wrapped())).toBe("pending");
     expect(reload).toHaveBeenCalledTimes(1);
   });
 
@@ -92,5 +117,25 @@ describe("reloadForFreshChunks / withChunkReload", () => {
     });
     expect(reloadForFreshChunks()).toBe(false);
     expect(reload).not.toHaveBeenCalled();
+  });
+});
+
+describe("installChunkReloadListener", () => {
+  it("reloads on vite:preloadError but never cancels it, so the failed import() still rejects", () => {
+    // Cancelling the event makes Vite resolve the import() with undefined, which crashed
+    // React.lazy with "can't access property \"default\", e._result is undefined".
+    sessionStorage.clear();
+    Reflect.deleteProperty(window, "__sdcChunkReloadAt");
+    const reload = vi.fn();
+    vi.stubGlobal("location", { reload } as unknown as Location);
+    try {
+      installChunkReloadListener();
+      const event = new Event("vite:preloadError", { cancelable: true });
+      window.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+      expect(reload).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
