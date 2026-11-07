@@ -23,7 +23,8 @@ import { useEffect, useId, useRef, useState, type ReactNode, type SyntheticEvent
 import { X } from "lucide-react";
 import { AppDialog } from "@/components/public/AppDialog";
 import type { PublicScheduleTeam } from "@/lib/public/schedule";
-import { AccountHome } from "./AccountHome";
+import { AccountHome, passLabel } from "./AccountHome";
+import { PassQrView } from "./PassQrView";
 import { ProfileEditor } from "./ProfileEditor";
 import { useFestivalPass } from "./use-festival-pass";
 import { FIELD_CLASS, FIELD_STYLE, LINK_CLASS, PRIMARY_CLASS, SECONDARY_CLASS } from "./account-ui";
@@ -38,6 +39,7 @@ type Step =
   | { kind: "name"; editing: boolean }
   | { kind: "account" }
   | { kind: "profile" }
+  | { kind: "pass" }
   | { kind: "sign_out" }
   | { kind: "link" };
 
@@ -67,7 +69,7 @@ interface AccountSheetProps {
   linkToken?: string | null;
   /** Shown when the sheet opens (the device was signed out as an organizer: `organizer_signed_out`). */
   initialError?: AccountErrorReason | null;
-  /** The festival's teams ranked by live points (Teams & scores), for the team card; empty without. */
+  /** The festival's teams with live points (Teams & scores), for the team card; empty without. */
   teams?: readonly PublicScheduleTeam[];
   onClose: () => void;
 }
@@ -136,7 +138,7 @@ export function AccountSheet({ api, account, linkToken = null, initialError = nu
   // Signed out elsewhere (another tab, a refused refresh) while the sheet shows the account.
   // (Read live from the client: the prop may trail a sign-in by one render.)
   useEffect(() => {
-    if (!api.account && (step.kind === "account" || step.kind === "profile" || step.kind === "sign_out" || (step.kind === "name" && step.editing))) go({ kind: "email" });
+    if (!api.account && (step.kind === "account" || step.kind === "profile" || step.kind === "pass" || step.kind === "sign_out" || (step.kind === "name" && step.editing))) go({ kind: "email" });
   }, [api, account, step]);
 
   const passHook = useFestivalPass(api.pass, account?.userId ?? null);
@@ -316,11 +318,24 @@ export function AccountSheet({ api, account, linkToken = null, initialError = nu
           teams={teams}
           pass={passHook}
           onEditProfile={() => { go({ kind: "profile" }); }}
+          onShowPass={() => { go({ kind: "pass" }); }}
           onEditName={() => { setName(account.displayName); go({ kind: "name", editing: true }); }}
           onSignOut={() => { go({ kind: "sign_out" }); }}
         />
       );
       if (fromLink && iosBrowser) body = <>{body}<p className="mt-4 text-base leading-relaxed" data-account-installed-hint>{t("accountInstalledHint", lang)}</p></>;
+      break;
+    case "pass":
+      title = "accountTitle";
+      quietTitle = true;
+      body = passHook.state?.pass ? (
+        <PassQrView
+          name={passHook.state.pass.public_name || passHook.state.pass.name}
+          passLabel={passLabel(passHook.state.pass)}
+          code={passHook.state.pass.ref}
+          onBack={() => { go({ kind: "account" }); }}
+        />
+      ) : null;
       break;
     case "profile":
       title = "accountTitle";

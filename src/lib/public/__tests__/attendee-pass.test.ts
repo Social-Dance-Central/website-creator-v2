@@ -7,11 +7,9 @@ describe("attendee-pass", () => {
     const api = createPassApi(request);
     expect(await api.load()).toEqual({ pass: { attendee_id: "p1", ref: "K7QX3M9", name: "Maria", tickets: [] }, candidates: [], newLink: true });
     await api.choose("p2");
-    await api.notMe();
     expect(request.mock.calls).toEqual([
       ["/rest/v1/rpc/my_festival_pass", { method: "POST", body: "{}" }],
       ["/rest/v1/rpc/choose_my_ticket", { method: "POST", body: '{"p_attendee_id":"p2"}' }],
-      ["/rest/v1/rpc/unlink_my_pass", { method: "POST", body: "{}" }],
     ]);
   });
 

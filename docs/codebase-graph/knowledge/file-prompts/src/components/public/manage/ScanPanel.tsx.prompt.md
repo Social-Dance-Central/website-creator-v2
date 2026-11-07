@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/public/manage/ScanPanel.tsx",
-  "purpose": "Scan tab: camera from a tap plus a manual code box; resolves a scan locally into attached/blocked/new/unknown against the loaded list and blocks.",
+  "purpose": "Scan tab: camera from a tap plus a manual code box; a pass QR (or typed desk code) opens the person, else a band resolves to attached/blocked/new/unknown.",
   "confidence": "verified",
-  "reviewed_hash": "0a6eb95893d4",
+  "reviewed_hash": "19ddfeea4111",
   "symbols": {
     "ScanPanel": {
-      "purpose": "Holds the scan state and opens the result sheet; pauses the camera while it is open.",
+      "purpose": "Holds the scan state; a known pass renders AttendeeDetail (Back closes), anything else the result sheet; pauses the camera while it is open.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ScanPanel.tsx" language="tsx" blast_radius="medium" current_hash="0a6eb95893d4" review_status="verified">
+<file_context path="src/components/public/manage/ScanPanel.tsx" language="tsx" blast_radius="medium" current_hash="19ddfeea4111" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,20 +28,24 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ScanPanel (exported) — Holds the scan state and opens the result sheet; pauses the camera while it is open. [verified]
+- [fn] ScanPanel (exported) — Holds the scan state; a known pass renders AttendeeDetail (Back closes), anything else the result sheet; pauses the camera while it is open. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/components/public/manage/QrScannerView.tsx::QrScannerView (calls, medium)
 - -> src/components/public/manage/ScanResult.tsx::ScanResult (calls, medium)
+- -> src/lib/public/pass-qr.ts::parsePassScan (calls, medium)
 - -> src/lib/public/wristband-id.ts::parseWristbandScan (calls, medium)
+- -> src/components/public/manage/AttendeeDetail.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
 - -> src/components/public/manage/QrScannerView.tsx (imports, medium)
 - -> src/components/public/manage/ScanResult.tsx (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
+- -> src/lib/public/pass-qr.ts (imports, medium)
 - -> src/lib/public/wristband-id.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -62,6 +66,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Pass first: parsePassScan (camera) or the bare desk code (typed only) is tried before parseWristbandScan; an unknown pass is `noPass`, never a 'new wristband'.
+- The person view replaces the whole panel (camera unmounted) so AttendeeDetail's own scanner is the only camera.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

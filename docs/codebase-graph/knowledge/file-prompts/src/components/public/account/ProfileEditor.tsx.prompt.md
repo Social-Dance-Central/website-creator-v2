@@ -6,7 +6,7 @@
   "path": "src/components/public/account/ProfileEditor.tsx",
   "purpose": "Edit profile: live PublicProfileCard preview, name and Instagram; saves via update_my_profile and syncs the account display name.",
   "confidence": "verified",
-  "reviewed_hash": "df0c4123d48e",
+  "reviewed_hash": "69b40923d111",
   "symbols": {
     "handleOf": {
       "purpose": "Instagram handle from a link or @handle, for the preview (the project validates again).",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/ProfileEditor.tsx" language="tsx" blast_radius="medium" current_hash="df0c4123d48e" review_status="verified">
+<file_context path="src/components/public/account/ProfileEditor.tsx" language="tsx" blast_radius="medium" current_hash="69b40923d111" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -74,6 +74,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Only name and Instagram are editable (owner scope).
+- The preview's team is findTeam's team (no rank).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

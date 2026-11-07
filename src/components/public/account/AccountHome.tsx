@@ -3,30 +3,30 @@
  * @description The signed-in account sheet, as an app screen (Accounts plugin, festival
  * schemas 14–16): the person under an avatar ringed in their team's colour; their team as a
  * festival card (artwork, emblem, THEIR OWN points big — only they see them, never the
- * public profile — the team's live points and rank, the pass kind and the wristband);
- * the choice when several tickets share the email; the public profile switch with "Edit
+ * public profile — the team's live points, the pass kind and the wristband);
+ * the choice when several tickets share the email (only admins unlink a ticket, in /manage); the public profile switch with "Edit
  * profile"; sign out. Little text: a short line only where the attendee must act. Without a
  * pass on the project (before schema 14) it shows just the name. Export-safe.
  */
-import { ChevronRight, Ticket } from "lucide-react";
+import { ChevronRight, QrCode } from "lucide-react";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import type { AttendeeAccount } from "@/lib/public/attendee-account";
-import { formatRef, type FestivalPass, type PassApi, type PassState } from "@/lib/public/attendee-pass";
+import type { FestivalPass, PassApi, PassState } from "@/lib/public/attendee-pass";
 import { glow, teamColor } from "@/lib/public/festival-style";
 import { scheduleImage } from "@/lib/public/schedule-images";
 import type { PublicScheduleTeam } from "@/lib/public/schedule";
 import { tp } from "@/lib/public/ui-strings-pass";
 import { t } from "@/lib/public/ui-strings";
-import { FIELD_STYLE, LINK_CLASS, SECONDARY_CLASS, TEXT_SHADOW, findTeam, initials } from "./account-ui";
+import { FIELD_STYLE, SECONDARY_CLASS, TEXT_SHADOW, findTeam, initials } from "./account-ui";
 import type { FestivalPassHook } from "./use-festival-pass";
 
 /** The kinds of the pass's valid tickets ("Full pass"), else their ticket types. */
-function passLabel(pass: FestivalPass): string {
+export function passLabel(pass: FestivalPass): string {
   const labels = pass.tickets.filter((t) => t.status === "valid").map((t) => t.pass_kind ?? t.ticket_type ?? "");
   return [...new Set(labels.filter(Boolean))].join(" · ");
 }
 
-function TeamPassCard({ pass, team, rank }: { pass: FestivalPass; team: PublicScheduleTeam | null; rank: number }) {
+function TeamPassCard({ pass, team, onShowPass }: { pass: FestivalPass; team: PublicScheduleTeam | null; onShowPass: () => void }) {
   const lang = usePublicLanguageCode();
   const color = team ? teamColor(team) : "var(--accent)";
   const label = passLabel(pass);
@@ -49,11 +49,8 @@ function TeamPassCard({ pass, team, rank }: { pass: FestivalPass; team: PublicSc
             </p>
           )}
           {team && (
-            <p className="flex items-center gap-2 text-base" style={{ textShadow: TEXT_SHADOW }} data-team-points>
-              <span className="opacity-90">{tp("passTeamPoints", lang, { points: team.points })}</span>
-              <span className="rounded-full px-2 py-0.5 text-base font-black leading-tight" style={{ backgroundColor: color, color: "var(--background)" }}>
-                {tp("passRank", lang, { rank })}
-              </span>
+            <p className="text-base opacity-90" style={{ textShadow: TEXT_SHADOW }} data-team-points>
+              {tp("passTeamPoints", lang, { points: team.points })}
             </p>
           )}
         </div>
@@ -64,16 +61,23 @@ function TeamPassCard({ pass, team, rank }: { pass: FestivalPass; team: PublicSc
           <span className="text-base font-semibold uppercase opacity-90">{tp("passYourPoints", lang)}</span>
         </p>
       )}
-      <div className="relative mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/15 px-5 py-3 text-base" style={{ textShadow: TEXT_SHADOW }}>
-        {label && (
-          <span className="inline-flex items-center gap-1.5 font-semibold">
-            <Ticket className="h-4 w-4" aria-hidden />
-            {label}
-          </span>
-        )}
-        <span className="font-mono opacity-80" data-pass-code>{formatRef(pass.ref)}</span>
-        <span className="w-full opacity-90">{pass.wristband_id ? tp("passWristband", lang, { id: pass.wristband_id }) : tp("passNoWristband", lang)}</span>
-      </div>
+      {/* The pass opens its QR code (and the desk code under it) for the entrance. */}
+      <button
+        type="button"
+        onClick={onShowPass}
+        className="relative mt-4 flex w-full items-center gap-3 border-t border-white/15 px-5 py-3 text-left text-base"
+        style={{ textShadow: TEXT_SHADOW }}
+        aria-label={tp("passShowQr", lang)}
+        data-testid="pass-button"
+      >
+        <span className="min-w-0 flex-1">
+          {label && <span className="block font-semibold">{label}</span>}
+          <span className="block opacity-90">{pass.wristband_id ? tp("passWristband", lang, { id: pass.wristband_id }) : tp("passNoWristband", lang)}</span>
+        </span>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-black" aria-hidden>
+          <QrCode className="h-7 w-7" />
+        </span>
+      </button>
     </div>
   );
 }
@@ -124,6 +128,7 @@ export function AccountHome({
   teams,
   pass: passHook,
   onEditProfile,
+  onShowPass,
   onEditName,
   onSignOut,
 }: {
@@ -132,6 +137,8 @@ export function AccountHome({
   teams: readonly PublicScheduleTeam[];
   pass: FestivalPassHook;
   onEditProfile: () => void;
+  /** Open the pass QR screen. */
+  onShowPass: () => void;
   onEditName: () => void;
   onSignOut: () => void;
 }) {
@@ -139,7 +146,7 @@ export function AccountHome({
   const { state, failed, act } = passHook;
   const pass = state?.pass ?? null;
   const found = findTeam(teams, pass?.team);
-  const color = found ? teamColor(found.team) : "var(--accent)";
+  const color = found ? teamColor(found) : "var(--accent)";
   const name = pass?.public_name || account.displayName || pass?.name || account.email;
   const run = (task: () => Promise<PassState | null>) => {
     void act(task).catch(() => {});
@@ -164,12 +171,7 @@ export function AccountHome({
       {state === undefined && !failed && <p className="text-base opacity-75" role="status">{tp("passLoading", lang)}</p>}
       {failed && <p className="text-base" role="alert">{tp("passError", lang)}</p>}
 
-      {pass && <TeamPassCard pass={pass} team={found?.team ?? null} rank={found?.rank ?? 0} />}
-      {pass && (state?.newLink || pass.link_method === "email_auto") && (
-        <button type="button" className={`${LINK_CLASS} opacity-80`} onClick={() => { run(api.notMe); }}>
-          {tp("passNotYou", lang)}
-        </button>
-      )}
+      {pass && <TeamPassCard pass={pass} team={found} onShowPass={onShowPass} />}
 
       {state && !pass && state.candidates.length > 0 && (
         <div className="space-y-2" data-pass-choose>

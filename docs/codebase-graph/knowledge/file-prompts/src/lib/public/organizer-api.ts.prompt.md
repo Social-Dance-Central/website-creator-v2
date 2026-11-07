@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend (/manage, editor Notifications tab): organizer code sign-in, people, tickets, wristbands, codes, announcements, live scores.",
   "confidence": "verified",
-  "reviewed_hash": "b4f73e06921f",
+  "reviewed_hash": "6efb37e4dde5",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="b4f73e06921f" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="6efb37e4dde5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -157,6 +157,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - Schema 14: attendee selects name ref,kind,user_id,link_method,checked_in_at and, on 42703 (older project), switch once per client to the schema-13 columns; listTickets/listBlocks read a missing table (PGRST205/42P01/404) as []; assignWristband falls back to the plain PATCH on PGRST202. Backend slugs (wristband_taken, wristband_blocked, …) become `reason` only with SQLSTATE 42501/23505/22023/23514/54000, so a plain Postgres message is never mistaken for one.
 - Schema 15: attendee/ticket/code selects step down 15 → 14 (→ 13) on 42703 per table; importTickets sends p_group ONLY when false (a schema-14 project has no such argument); createCodes sends pass_kind only when given.
 - Schema 16: myRole() treats a project without my_organizer_role (404) as admin (before roles every organizer was one); team calls are admin-only in the project.
+- Schema 17: unlinkAccount → organizer_unlink_account (admins only; the attendee's unlink_my_pass is dropped).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/ScanResult.tsx",
   "purpose": "Scan result: not a code, attached (wearer, pass kind, team), just attached, blocked (don't let it in), or new asking who wears it.",
   "confidence": "verified",
-  "reviewed_hash": "7a7696e9d349",
+  "reviewed_hash": "bff90c7f1930",
   "symbols": {
     "ScanResult": {
       "purpose": "Renders the sheet for a scan state; delegates the attach flow to ScanAttach.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ScanResult.tsx" language="tsx" blast_radius="medium" current_hash="7a7696e9d349" review_status="verified">
+<file_context path="src/components/public/manage/ScanResult.tsx" language="tsx" blast_radius="medium" current_hash="bff90c7f1930" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -67,6 +67,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- ScanState also has `person` (rendered by ScanPanel as AttendeeDetail, never here) and `noPass` (a pass QR no one on the list has; amber).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

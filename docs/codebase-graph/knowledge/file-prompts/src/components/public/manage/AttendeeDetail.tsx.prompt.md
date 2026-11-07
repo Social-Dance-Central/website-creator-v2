@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/AttendeeDetail.tsx",
-  "purpose": "One person on /manage: code, pass kind, team, status, tickets; attach or replace (with a reason) the band; confirms a band printed for another pass kind.",
+  "purpose": "One person on /manage: code, pass kind, team, status, tickets; attach or replace (with a reason) the band; admins unlink the app account.",
   "confidence": "verified",
-  "reviewed_hash": "781ef1251a56",
+  "reviewed_hash": "0d31167e8b67",
   "symbols": {
     "AttendeeDetail": {
       "purpose": "Person view; replacing asks lost/damaged/swap (lost and damaged block the old band); 'Edit details' opens AttendeeForm.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeeDetail.tsx" language="tsx" blast_radius="medium" current_hash="781ef1251a56" review_status="verified">
+<file_context path="src/components/public/manage/AttendeeDetail.tsx" language="tsx" blast_radius="medium" current_hash="0d31167e8b67" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -58,7 +58,9 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/manage/AttendeesPanel.tsx::AttendeesPanel (calls, medium)
+- <- src/components/public/manage/ScanPanel.tsx::ScanPanel (calls, medium)
 - <- src/components/public/manage/AttendeesPanel.tsx (imports, medium)
+- <- src/components/public/manage/ScanPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -73,6 +75,7 @@
 - Attaching goes through api.assignWristband (blocked bands refused, history recorded); never patch wristband_id directly here.
 - Status chips render only when the project has the schema-14 columns (undefined = older project).
 - A band whose batch is labelled for another pass kind than the person's valid tickets needs an explicit "Attach anyway" (bandKindMismatch); unlabelled bands or people without kinds never warn.
+- Unlink is admin-only (`canUnlink`), asks first and goes through api.unlinkAccount (organizer_unlink_account records the refusal so the email never re-links by itself). Attendees cannot unlink (schema 17).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

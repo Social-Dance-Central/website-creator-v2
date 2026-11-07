@@ -829,6 +829,16 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
       return this.attachWristband(attendeeId, wristbandId);
     },
 
+    /**
+     * Unlink the person's app account (admins only, `organizer_unlink_account()`): the
+     * account's email never links them again by itself. Attendees cannot unlink (schema 17).
+     */
+    async unlinkAccount(attendeeId: string): Promise<Attendee> {
+      const { data } = await rest("/rpc/organizer_unlink_account", { method: "POST", body: JSON.stringify({ p_attendee_id: attendeeId }) });
+      if (!data || typeof data !== "object") throw new OrganizerApiError("server", 200, "The attendee was not returned after saving.");
+      return data as Attendee;
+    },
+
     /** Every ticket (schema 14; [] on an older project). */
     async listTickets(): Promise<Ticket[]> {
       return withTicketColumns((columns) => listAll<Ticket>(`/tickets?select=${columns}&order=created_at.asc,id.asc`));

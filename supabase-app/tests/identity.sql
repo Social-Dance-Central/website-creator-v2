@@ -86,7 +86,7 @@ BEGIN
       f || ' must not be callable by clients');
   END LOOP;
   PERFORM test_support.assert_true(has_function_privilege('service_role', 'public.take_email_claim(uuid)', 'EXECUTE'), 'the app server takes codes');
-  FOREACH f IN ARRAY ARRAY['my_festival_pass()', 'choose_my_ticket(uuid)', 'unlink_my_pass()', 'request_email_claim(text)', 'verify_email_claim(text,text)',
+  FOREACH f IN ARRAY ARRAY['my_festival_pass()', 'choose_my_ticket(uuid)', 'request_email_claim(text)', 'verify_email_claim(text,text)',
                            'redeem_attendee_invite(text)', 'create_pairing_token()', 'import_tickets(text,jsonb,text,boolean,boolean,boolean)',
                            'assign_wristband(uuid,text,text,boolean)', 'report_wristband(text,text)', 'merge_attendees(uuid,uuid)', 'organizer_accounts()'] LOOP
     PERFORM test_support.assert_true(
@@ -265,7 +265,7 @@ SELECT test_support.assert_true(
   AND (SELECT count(*) = 2 FROM public.tickets WHERE external_id = 'TT-1'),
   'ids are unique per platform; the same person across platforms is one person');
 
--- ── Accounts: automatic link, chooser, "Not me" ─────────────────────────────
+-- ── Accounts: automatic link, chooser, an admin's unlink ────────────────────
 -- Maria signs up after the import (the password pre-registration was replaced by her code sign-in).
 UPDATE auth.users SET email_confirmed_at = now(), raw_user_meta_data = '{"display_name": "Maria"}' WHERE id = 'b0000000-0000-4000-8000-000000000006';
 SET ROLE authenticated;
@@ -290,11 +290,23 @@ BEGIN
   -- An account reads only its own pass, never the tables.
   PERFORM test_support.assert_true((SELECT count(*) = 0 FROM public.tickets) AND (SELECT count(*) = 0 FROM public.attendees),
     'an account reads no tickets or people directly');
-  -- "Not me".
-  p := public.unlink_my_pass();
-  PERFORM test_support.assert_true(p -> 'pass' = 'null'::jsonb AND p -> 'candidates' = '[]'::jsonb, '"Not me" unlinks and stops offering: ' || p::text);
-  p := public.my_festival_pass();
-  PERFORM test_support.assert_true(p -> 'pass' = 'null'::jsonb, 'a refused match is never linked again automatically');
+  -- Schema 17: an attendee cannot unlink their own pass ("Not me" is gone).
+  PERFORM test_support.assert_true(to_regprocedure('public.unlink_my_pass()') IS NULL, 'attendees have no unlink');
+END;
+$$;
+-- Only an admin unlinks; the account's email never links that person again by itself.
+SELECT test_support.act_org();
+SELECT test_support.assert_true(
+  public.organizer_unlink_account(test_support.person('Maria Garcia')) IS NOT NULL
+  AND public.organizer_unlink_account(test_support.person('Maria Garcia')) IS NOT NULL,
+  'an admin unlinks (twice is fine)');
+SELECT test_support.act('b0000000-0000-4000-8000-000000000006', false);
+DO $$
+DECLARE
+  p jsonb := public.my_festival_pass();
+BEGIN
+  PERFORM test_support.assert_true(p -> 'pass' = 'null'::jsonb AND p -> 'candidates' = '[]'::jsonb,
+    'an unlinked match is never offered or linked again automatically: ' || p::text);
 END;
 $$;
 
@@ -445,7 +457,7 @@ SELECT test_support.assert_error(
   format('SELECT public.organizer_link_account(%L, %L)', test_support.person('Alex Smith'), 'b0000000-0000-4000-8000-000000000007'), '22023', 'not_an_account');
 SELECT test_support.assert_error(
   format('SELECT public.organizer_link_account(%L, %L, %L)', test_support.person('Alex Smith'), 'b0000000-0000-4000-8000-000000000009', 'email_auto'), '22023', 'bad_method');
--- The organizer re-links Maria after her mistaken "Not me" (clears the refusal).
+-- The organizer re-links Maria after the unlink (clears the refusal).
 SELECT public.organizer_link_account(test_support.person('Maria Garcia'), 'b0000000-0000-4000-8000-000000000006');
 RESET ROLE;
 SELECT test_support.assert_true(

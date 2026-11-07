@@ -4,16 +4,16 @@
 ```json
 {
   "path": "src/components/public/account/AccountHome.tsx",
-  "purpose": "Signed-in account screen: avatar in team colour, team card with YOUR points + team points/rank, pass and wristband, chooser, public-profile switch, sign out.",
+  "purpose": "Signed-in account screen: avatar in team colour, team card with YOUR points + team points, the pass row (opens its QR), chooser, public-profile switch, sign out.",
   "confidence": "verified",
-  "reviewed_hash": "c2d51777111b",
+  "reviewed_hash": "69cf63a85626",
   "symbols": {
     "AccountHome": {
       "purpose": "The account home; minimal text by owner request.",
       "confidence": "verified"
     },
     "passLabel": {
-      "purpose": "Pass kinds (else ticket types) of valid tickets.",
+      "purpose": "Pass kinds (else ticket types) of valid tickets; exported for the pass QR screen title.",
       "confidence": "verified"
     },
     "ProfileRow": {
@@ -21,7 +21,7 @@
       "confidence": "verified"
     },
     "TeamPassCard": {
-      "purpose": "Team artwork card: own points big, team total + rank small, pass kind, desk code, wristband.",
+      "purpose": "Team artwork card: own points big, team total small, then a pass button (kind, wristband status, QR icon) that calls onShowPass; no desk code, no rank.",
       "confidence": "verified"
     }
   },
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/AccountHome.tsx" language="tsx" blast_radius="medium" current_hash="c2d51777111b" review_status="verified">
+<file_context path="src/components/public/account/AccountHome.tsx" language="tsx" blast_radius="medium" current_hash="69cf63a85626" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,8 +40,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] passLabel — Pass kinds (else ticket types) of valid tickets. [verified]
-- [fn] TeamPassCard — Team artwork card: own points big, team total + rank small, pass kind, desk code, wristband. [verified]
+- [fn] passLabel (exported) — Pass kinds (else ticket types) of valid tickets; exported for the pass QR screen title. [verified]
+- [fn] TeamPassCard — Team artwork card: own points big, team total small, then a pass button (kind, wristband status, QR icon) that calls onShowPass; no desk code, no rank. [verified]
 - [fn] ProfileRow — Public profile switch (update_my_profile) and the Edit profile entry. [verified]
 - [fn] AccountHome (exported) — The account home; minimal text by owner request. [verified]
 <!-- AUTO:END owns -->
@@ -53,7 +53,6 @@
 - -> src/components/public/account/account-ui.ts::initials (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/lib/public/attendee-pass.ts (calls, medium)
-- -> src/lib/public/attendee-pass.ts::formatRef (calls, medium)
 - -> src/lib/public/festival-style.ts::glow (calls, medium)
 - -> src/lib/public/festival-style.ts::teamColor (calls, medium)
 - -> src/lib/public/schedule-images.ts::scheduleImage (calls, medium)
@@ -89,7 +88,8 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Personal points show ONLY here (owner rule): never on the public profile.
-- 'Not you?' only for automatic links.
+- No team rank and no 'Not you?' (owner, 2026-11-07): attendees never unlink; admins do in /manage (schema 17).
+- The desk code is not printed on the card: the pass button opens the QR screen (PassQrView) with the code under it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

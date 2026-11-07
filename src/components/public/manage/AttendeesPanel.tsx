@@ -90,6 +90,7 @@ export function AttendeesPanel({
         points={points}
         onSaved={onSaved}
         onEdit={isAdmin ? () => { setEditing(true); } : undefined}
+        canUnlink={isAdmin}
         onBack={() => {
           setSelectedId(null);
         }}
