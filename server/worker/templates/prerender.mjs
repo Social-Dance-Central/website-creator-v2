@@ -3,7 +3,7 @@
 // The root build also copies this asset beside compiled scaffold.js so production
 // workers can read it. Exercise changes with generated-project.test.ts.
 import { JSDOM } from "jsdom";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname, relative, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -51,6 +51,22 @@ const ROOT_RE = /(<div id="root">)([\s\S]*?)(<\/div>)/;
 const HEAD_RE = /(<!--ROUTE_HEAD:START-->)([\s\S]*?)(<!--ROUTE_HEAD:END-->)/;
 const HTML_LANG_RE = /<html lang="[^"]*"/;
 
+// The staff app (QR code wristbands plugin, pwa-assets.ts): the organizer screen installs
+// as its own app, so dist/manage/index.html points at manage.webmanifest, its icon and
+// its home-screen title instead of the attendee app's. Absent file = no staff app.
+const MANAGE_MANIFEST = join(distDir, "manage.webmanifest");
+const escapeAttr = (value) =>
+  String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function withStaffAppHead(html) {
+  if (!existsSync(MANAGE_MANIFEST)) return html;
+  const manifest = JSON.parse(readFileSync(MANAGE_MANIFEST, "utf8"));
+  const name = escapeAttr(manifest.short_name);
+  return html
+    .replace(/(<link rel="manifest" href=")[^"]*(")/, (_m, open, close) => open + "/manage.webmanifest" + close)
+    .replace(/(<link rel="apple-touch-icon"[^>]*? href=")[^"]*(")/, (_m, open, close) => open + "/manage-icons/apple-touch-icon.png" + close)
+    .replace(/(<meta name="apple-mobile-web-app-title" content=")[^"]*(")/, (_m, open, close) => open + name + close);
+}
+
 const routes = getRoutes();
 const failedRoutes = [];
 let prerendered = 0;
@@ -77,6 +93,7 @@ for (const route of routes) {
     if (!failedRoutes.includes(route)) failedRoutes.push(route);
     continue;
   }
+  if (route === "/manage") html = withStaffAppHead(html);
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, "index.html"), html);
 }

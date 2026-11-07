@@ -391,6 +391,9 @@ export const pageSchema = z.object({
   // degradingString, so an over-long stored value never stops the page from loading.
   app_name: degradingString(APP_IDENTITY_MAX.name),
   app_short_name: degradingString(APP_IDENTITY_MAX.shortName),
+  // The organizer screen's own installed app (/manage, QR code wristbands plugin): name
+  // under its icon; unset = "<home-screen name> Staff" (server/shared/app-identity.ts).
+  app_manage_name: degradingString(APP_IDENTITY_MAX.shortName),
   app_icon: degradingString(APP_IDENTITY_MAX.icon, "drop"),
   app_theme_color: degradingString(APP_IDENTITY_MAX.color, "drop"),
   // Background of the installed app's launch (splash) screen; unset = the page background.

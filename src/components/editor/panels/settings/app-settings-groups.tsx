@@ -5,7 +5,9 @@
  *    sub-page header, footer (the title glow lives with the site-wide page title:
  *    Pages → page → Page title)
  *  - "App install" — name, home-screen name, icon and theme colour used to make the
- *    exported site installable on phones (manifest + icons + offline worker).
+ *    exported site installable on phones (manifest + icons + offline worker), and
+ *    with the QR code wristbands plugin on, the staff app's name (/manage installs as
+ *    its own app).
  *  - "Time zone"   — the festival's IANA time zone (`app_timezone`), used to schedule
  *    bookmark reminders; editable by site owners (not admin-only).
  * Defaults come from resolveAppConfig so the panel shows exactly what renders.
@@ -31,6 +33,8 @@ import {
 } from "@/lib/public/app-config";
 import type { Page } from "@/types";
 import { APP_IDENTITY_MAX } from "@/schemas/page";
+import { resolveAppIdentity } from "@shared/app-identity";
+import { pluginSwitch } from "@shared/app-plugins";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 export function buildAppSettingsGroups(page: Page, updatePage: (updates: Partial<Page>) => void) {
@@ -156,6 +160,21 @@ export function buildAppSettingsGroups(page: Page, updatePage: (updates: Partial
           onChange={(e) => { updatePage({ app_short_name: e.target.value }); }}
         />
       </FieldRow>
+      {pluginSwitch(page, "wristbands") && (
+        <FieldRow
+          label={t("Staff app name")}
+          htmlFor="app_manage_name"
+          help={t("The organizer screen (/manage) installs as its own app with the Social Dance Central icon. Label under that icon.")}
+        >
+          <Input
+            id="app_manage_name"
+            value={page.app_manage_name ?? ""}
+            placeholder={resolveAppIdentity(page).manageName}
+            maxLength={APP_IDENTITY_MAX.shortName}
+            onChange={(e) => { updatePage({ app_manage_name: e.target.value }); }}
+          />
+        </FieldRow>
+      )}
       <ImageUpload
         label={t("App icon (square, at least 512 × 512 px)")}
         value={page.app_icon ?? ""}

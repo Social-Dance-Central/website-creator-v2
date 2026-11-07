@@ -160,8 +160,14 @@ describe("generated project compilation", () => {
       // The management screen is a route of the app-mode export and was compiled into it.
       const manage = new JSDOM(readFileSync(join(project, "dist/manage/index.html"), "utf8")).window.document;
       expect(manage.querySelector("#root")).not.toBeNull();
+      // ...and installs as its own app (the staff app): its manifest, icon and home-screen title.
+      expect(manage.querySelector('link[rel="manifest"]')?.getAttribute("href")).toBe("/manage.webmanifest");
+      expect(manage.querySelector('link[rel="apple-touch-icon"]')?.getAttribute("href")).toBe("/manage-icons/apple-touch-icon.png");
+      expect(manage.querySelector('meta[name="apple-mobile-web-app-title"]')?.getAttribute("content")).toBe("Fixture Fest Staff");
+      expect(JSON.parse(readFileSync(join(project, "dist/manage.webmanifest"), "utf8"))).toMatchObject({ id: "/manage", start_url: "/manage", scope: "/manage" });
       const home = new JSDOM(readFileSync(join(project, "dist/index.html"), "utf8")).window.document;
       expect(home.querySelector('link[rel="manifest"]')?.getAttribute("href")).toBe("/manifest.webmanifest");
+      expect(home.querySelector('meta[name="apple-mobile-web-app-title"]')?.getAttribute("content")).toBe("Fixture Fest");
       expect(home.querySelector("#root")?.textContent ?? "").not.toBe("");
       expect(readFileSync(join(project, "dist/sw.js"), "utf8")).toContain('addEventListener("push"');
       const missing = new JSDOM(readFileSync(join(project, "dist/404.html"), "utf8")).window.document;

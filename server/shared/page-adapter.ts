@@ -225,7 +225,7 @@ export const SETTINGS_JSONB_FIELDS = [
   "app_mode",
   "app_home_layout", "app_menu_style", "app_menu_depth", "app_header_style", "app_footer_style",
   "app_footer_links",
-  "app_title_glow", "app_name", "app_short_name", "app_icon", "app_theme_color", "app_splash_color",
+  "app_title_glow", "app_name", "app_short_name", "app_manage_name", "app_icon", "app_theme_color", "app_splash_color",
   // App-mode plugin switches (Admin → App mode → Plugins), derived from the plugin
   // registry (server/shared/app-plugins.ts), then the wristband address and the
   // install-banner setting.
