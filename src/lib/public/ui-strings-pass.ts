@@ -18,6 +18,10 @@ const PASS_STRINGS = {
     en: "Code {ref}", es: "Código {ref}", ca: "Codi {ref}", fr: "Code {ref}",
     de: "Code {ref}", it: "Codice {ref}", pt: "Código {ref}", nl: "Code {ref}",
   },
+  passTeam: {
+    en: "Team {team}", es: "Equipo {team}", ca: "Equip {team}", fr: "Équipe {team}",
+    de: "Team {team}", it: "Squadra {team}", pt: "Equipa {team}", nl: "Team {team}",
+  },
   passCancelled: {
     en: "cancelled", es: "cancelada", ca: "cancel·lada", fr: "annulé",
     de: "storniert", it: "annullato", pt: "cancelado", nl: "geannuleerd",

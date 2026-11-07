@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/AttendeesPanel.tsx",
-  "purpose": "Attendees tab: searchable list (codes, ticket types) with reload and add; a tap opens the person (AttendeeDetail), Edit details the form.",
+  "purpose": "Attendees tab: searchable list (codes, tickets, aliases) with a 'no team yet' filter; a tap opens the person, Edit details the form.",
   "confidence": "verified",
-  "reviewed_hash": "41b682fa36fe",
+  "reviewed_hash": "4c7dcd7b910c",
   "symbols": {
     "AttendeesPanel": {
       "purpose": "List, search and counts; switches to AttendeeForm for edit or add.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeesPanel.tsx" language="tsx" blast_radius="medium" current_hash="41b682fa36fe" review_status="verified">
+<file_context path="src/components/public/manage/AttendeesPanel.tsx" language="tsx" blast_radius="medium" current_hash="4c7dcd7b910c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

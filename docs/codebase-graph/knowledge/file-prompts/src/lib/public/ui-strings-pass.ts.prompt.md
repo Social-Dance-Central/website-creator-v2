@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings-pass.ts",
   "purpose": "8-language strings of the account sheet's festival pass, kept out of the preloaded ui-strings table; tp() translates with English fallback.",
   "confidence": "verified",
-  "reviewed_hash": "9dc4b66ed5dd",
+  "reviewed_hash": "cc533a6f613a",
   "symbols": {
     "tp": {
       "purpose": "Translate a pass string (English fallback, base subtag for locales) and fill {placeholders}.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings-pass.ts" language="ts" blast_radius="medium" current_hash="9dc4b66ed5dd" review_status="verified">
+<file_context path="src/lib/public/ui-strings-pass.ts" language="ts" blast_radius="medium" current_hash="cc533a6f613a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

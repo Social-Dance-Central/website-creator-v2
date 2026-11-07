@@ -1,10 +1,11 @@
 /**
  * @file AttendeeDetail.tsx
  * @description One person on `/manage` (the person-first entrance flow): name, desk
- * code, how they came in, check-in and account status, their tickets, and the
+ * code, how they came in, their pass kind (schema 15: which wristband they get),
+ * team and dance role, check-in and account status, their tickets, and the
  * wristband: attach one (scan or type it), or replace it with a reason — a lost or
- * damaged band is blocked for good (`assign_wristband()`, schema 14). "Edit
- * details" opens the form. Export-safe.
+ * damaged band is blocked for good (`assign_wristband()`, schema 14). A band printed
+ * for another pass kind asks first. "Edit details" opens the form. Export-safe.
  */
 import { useState, type SyntheticEvent } from "react";
 import { ArrowLeft, Check, QrCode } from "lucide-react";
@@ -13,7 +14,7 @@ import type { ManageStringKey } from "@/lib/public/manage-strings";
 import { parseWristbandScan } from "@/lib/public/wristband-id";
 import { ErrorNotice } from "./ErrorNotice";
 import { QrScannerView } from "./QrScannerView";
-import { formatRef, ghostButton, inputClass, primaryButton, useManageText } from "./manage-ui";
+import { bandKindMismatch, formatRef, ghostButton, inputClass, passKindsOf, primaryButton, useManageText, type BandKinds } from "./manage-ui";
 
 const KIND_KEY: Record<AttendeeKind, ManageStringKey> = {
   ticket: "kindTicket",
@@ -32,6 +33,7 @@ export function AttendeeDetail({
   api,
   attendee,
   tickets,
+  bandKinds,
   onSaved,
   onEdit,
   onBack,
@@ -39,6 +41,7 @@ export function AttendeeDetail({
   api: OrganizerApi;
   attendee: Attendee;
   tickets: readonly Ticket[];
+  bandKinds: BandKinds;
   onSaved: (row: Attendee) => void;
   onEdit: () => void;
   onBack: () => void;
@@ -50,9 +53,12 @@ export function AttendeeDetail({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [attached, setAttached] = useState<string | null>(null);
+  // A band printed for another pass kind, waiting for "Attach anyway".
+  const [mismatch, setMismatch] = useState<{ id: string; kind: string } | null>(null);
   const replacing = Boolean(attendee.wristband_id);
+  const kinds = passKindsOf(tickets);
 
-  const assign = async (raw: string) => {
+  const assign = async (raw: string, confirmed = false) => {
     if (busy) return;
     const parsed = parseWristbandScan(raw);
     if (!parsed) {
@@ -63,6 +69,13 @@ export function AttendeeDetail({
       setScanning(false);
       return;
     }
+    const bandKind = bandKinds.get(parsed.id);
+    if (!confirmed && bandKindMismatch(bandKind, kinds)) {
+      setError(null);
+      setMismatch({ id: parsed.id, kind: bandKind ?? "" });
+      return;
+    }
+    setMismatch(null);
     setBusy(true);
     setError(null);
     try {
@@ -102,6 +115,16 @@ export function AttendeeDetail({
           </p>
         </div>
       </div>
+
+      {(kinds.length > 0 || attendee.team || attendee.dance_role) && (
+        <div className="flex flex-wrap items-center gap-2" data-testid="detail-pass">
+          {kinds.map((kind) => (
+            <span key={kind} className="rounded-full bg-primary px-3 py-1 text-base font-semibold text-primary-foreground">{kind}</span>
+          ))}
+          {attendee.team && <span className="text-base">{text("teamName", { team: attendee.team })}</span>}
+          {attendee.dance_role && <span className="text-base text-muted-foreground">· {attendee.dance_role}</span>}
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-2">
         {attendee.checked_in_at !== undefined && chip(Boolean(attendee.checked_in_at), attendee.checked_in_at ? text("checkedIn") : text("notCheckedIn"))}
@@ -186,6 +209,20 @@ export function AttendeeDetail({
             >
               {text("cancel")}
             </button>
+          </div>
+        )}
+        {mismatch && (
+          <div className="mt-2 rounded-xl border border-amber-400 bg-amber-50 p-3 text-amber-900" role="alert" data-testid="kind-mismatch">
+            <p className="font-semibold">{text("bandForKind", { kind: mismatch.kind })}</p>
+            <p className="text-sm">{text("kindMismatch", { name: attendee.name, kinds: kinds.join(", ") })}</p>
+            <div className="mt-2 flex gap-2">
+              <button type="button" className={primaryButton} disabled={busy} onClick={() => { void assign(mismatch.id, true); }}>
+                {text("attachAnyway")}
+              </button>
+              <button type="button" className={ghostButton} onClick={() => { setMismatch(null); }}>
+                {text("cancel")}
+              </button>
+            </div>
           </div>
         )}
         {error !== null && <ErrorNotice error={error} className="mt-2 text-sm text-red-700" />}

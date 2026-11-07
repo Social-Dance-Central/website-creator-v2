@@ -41,11 +41,12 @@ describe("TicketImport", () => {
     await waitFor(() => { expect(importTickets).toHaveBeenCalledTimes(1); });
     const [source, rows, options] = importTickets.mock.calls[0] ?? [];
     expect(source).toBe("tickettailor");
-    expect(options).toEqual({ fileName: "tt-export.csv", complete: true, dryRun: true });
+    expect(options).toEqual({ fileName: "tt-export.csv", complete: true, dryRun: true, group: false });
+    const none = { holder_alias: null, buyer_name: null, buyer_email: null, instagram: null, team: null, dance_role: null };
     expect(rows).toEqual([
-      { external_id: "TT-1", holder_name: "Maria Garcia", holder_email: "maria@x.test", buyer_email: null, ticket_type: "Full pass", order_ref: "O-1", status: "valid" },
-      { external_id: "TT-2", holder_name: "Maria Garcia", holder_email: "maria@x.test", buyer_email: null, ticket_type: "Party", order_ref: "O-1", status: "valid" },
-      { external_id: "TT-1", holder_name: "Dup", holder_email: null, buyer_email: null, ticket_type: "Full pass", order_ref: "O-2", status: "void" },
+      { ...none, external_id: "TT-1", holder_name: "Maria Garcia", holder_email: "maria@x.test", ticket_type: "Full pass", pass_kind: "Full pass", order_ref: "O-1", status: "valid" },
+      { ...none, external_id: "TT-2", holder_name: "Maria Garcia", holder_email: "maria@x.test", ticket_type: "Party", pass_kind: "Party pass", order_ref: "O-1", status: "valid" },
+      { ...none, external_id: "TT-1", holder_name: "Dup", holder_email: null, ticket_type: "Full pass", pass_kind: "Full pass", order_ref: "O-2", status: "void" },
     ]);
 
     const preview = await screen.findByTestId("ticket-preview");
@@ -56,7 +57,7 @@ describe("TicketImport", () => {
 
     await user.click(screen.getByRole("button", { name: "Import" }));
     await waitFor(() => { expect(importTickets).toHaveBeenCalledTimes(2); });
-    expect(importTickets.mock.calls[1]?.[2]).toEqual({ fileName: "tt-export.csv", complete: true, dryRun: false });
+    expect(importTickets.mock.calls[1]?.[2]).toEqual({ fileName: "tt-export.csv", complete: true, dryRun: false, group: false });
     expect(toast.success).toHaveBeenCalledWith("Imported 3 tickets.");
     expect(screen.queryByTestId("ticket-mapping")).not.toBeInTheDocument();
   });
@@ -71,5 +72,42 @@ describe("TicketImport", () => {
     await screen.findByTestId("ticket-mapping");
     expect(screen.getByText("Choose the column with the ticket id.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Check" })).toBeDisabled();
+  });
+
+  it("reads a Ticket Tailor door list: buyer vs attendee names, pass kinds and teams the organizer can change", async () => {
+    const { api, importTickets } = fakeApi();
+    const user = userEvent.setup();
+    render(<TicketImport api={api} />);
+    const door = [
+      "Name,Ticket type,Ticket code,Order ID,Status,Checked-in,Group ticket code,Name,Dance Role,Choose your faction,Share your instagram (optional),Email address",
+      "Jonas Becker,Mystery Full Pass,Xk7Pq2R,684,,No,,Jonas Becker,Leader,Piroufae(green),@jonas,jonas@x.test",
+      "Jonas Becker,Mystery Full Pass,Lm3Np8W,684,,No,,Lena Vogel,Follower,I feel adventurous; you choose for me,,jonas@x.test",
+      "Katharina Brandt,Battle Pass,Tr0R1ka,700,,No,,Kati,Role Rotation,spinvokers (red),https://www.instagram.com/kati.dances?igsh=x,kati@x.test",
+    ].join("\n");
+    await user.upload(screen.getByLabelText("Ticket list file"), new File([door], "doorlist.csv", { type: "text/csv" }));
+    const mapping = await screen.findByTestId("ticket-mapping");
+    expect(within(mapping).getByRole("combobox", { name: "Buyer name" })).toHaveTextContent("Name");
+    expect(within(mapping).getByRole("combobox", { name: "Attendee's own name (their answer)" })).toHaveTextContent("Name");
+    expect(within(mapping).getByRole("combobox", { name: "Buyer email" })).toHaveTextContent("Email address");
+    expect(within(mapping).getByRole("combobox", { name: "Attendee email" })).toHaveTextContent("Not in the file");
+    expect(within(mapping).getByRole("combobox", { name: "Team" })).toHaveTextContent("Choose your faction");
+
+    expect(screen.getByLabelText("Pass kind of Battle Pass")).toHaveValue("Battle pass");
+    expect(screen.getByLabelText("Pass kind of Mystery Full Pass")).toHaveValue("Full pass");
+    expect(screen.getByLabelText("Team for Piroufae(green)")).toHaveValue("Piroufae");
+    expect(screen.getByLabelText("Team for I feel adventurous; you choose for me")).toHaveValue("");
+    await user.clear(screen.getByLabelText("Team for spinvokers (red)"));
+    await user.type(screen.getByLabelText("Team for spinvokers (red)"), "Spinvokers");
+    expect(screen.getByRole("switch", { name: "Same email and same name are one person" })).not.toBeChecked();
+
+    await user.click(screen.getByRole("button", { name: "Check" }));
+    await waitFor(() => { expect(importTickets).toHaveBeenCalledTimes(1); });
+    const rows = importTickets.mock.calls[0]?.[1] ?? [];
+    expect(rows.map((r) => [r.holder_name, r.holder_alias, r.buyer_name, r.buyer_email, r.holder_email, r.pass_kind, r.team, r.dance_role, r.instagram])).toEqual([
+      ["Jonas Becker", null, "Jonas Becker", "jonas@x.test", null, "Full pass", "Piroufae", "Leader", "jonas"],
+      ["Lena Vogel", null, "Jonas Becker", "jonas@x.test", null, "Full pass", null, "Follower", null],
+      ["Katharina Brandt", "Kati", "Katharina Brandt", "kati@x.test", null, "Battle pass", "Spinvokers", "Role Rotation", "kati.dances"],
+    ]);
+    expect(importTickets.mock.calls[0]?.[2]).toMatchObject({ group: false });
   });
 });

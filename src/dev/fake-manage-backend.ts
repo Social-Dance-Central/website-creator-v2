@@ -4,7 +4,8 @@
  * dev-only `/dev/manage` harness (DevManagePreview). `fakeManageBackend()` returns a
  * standalone fetch implementation handed to `createOrganizerApi({ fetch })`, so it
  * never patches the global fetch. Any emailed code is accepted. It answers like a
- * schema-14 project: people with desk codes and tickets, one blocked band
+ * schema-15 project: people with desk codes, tickets with pass kinds, teams (one
+ * person still without), a Battle-pass band batch ("BATT0001"), one blocked band
  * ("ABCDEFGN", reported lost) and `assign_wristband()`. Dev-only; never imported by
  * product code.
  */
@@ -16,18 +17,19 @@ export const FAKE_MANAGE_URL = "https://abcdefghijklmnopqrst.supabase.co";
 
 export function fakeManageBackend(): typeof fetch {
   const rows: Attendee[] = [
-    { id: "a1", name: "Ana Dancer", email: "ana@example.com", ticket_id: null, wristband_id: generateWristbandId(), profile_public: true, photo_url: null, bio: "Lead & follow", instagram: "ana.dances", website: null, notes: null, wristband_attached_at: new Date().toISOString(), updated_at: new Date().toISOString(), ref: "K7QX3M9", kind: "ticket", user_id: "u1", link_method: "email_auto", checked_in_at: new Date().toISOString() },
-    { id: "a2", name: "Bea Follower", email: "bea@example.com", ticket_id: null, wristband_id: null, profile_public: true, photo_url: null, bio: null, instagram: null, website: null, notes: "VIP", wristband_attached_at: null, updated_at: new Date().toISOString(), ref: "B3AF0LW", kind: "ticket", user_id: null, link_method: null, checked_in_at: null },
-    { id: "a3", name: "Carlos Lead", email: null, ticket_id: null, wristband_id: null, profile_public: false, photo_url: null, bio: null, instagram: null, website: null, notes: null, wristband_attached_at: null, updated_at: new Date().toISOString(), ref: "C4RL05D", kind: "guest", user_id: null, link_method: null, checked_in_at: null },
+    { id: "a1", name: "Ana Dancer", email: "ana@example.com", ticket_id: null, wristband_id: generateWristbandId(), profile_public: true, photo_url: null, bio: "Lead & follow", instagram: "ana.dances", website: null, notes: null, wristband_attached_at: new Date().toISOString(), updated_at: new Date().toISOString(), ref: "K7QX3M9", kind: "ticket", user_id: "u1", link_method: "email_auto", checked_in_at: new Date().toISOString(), team: "Piroufae", dance_role: "Role Rotation" },
+    { id: "a2", name: "Bea Follower", email: "bea@example.com", ticket_id: null, wristband_id: null, profile_public: true, photo_url: null, bio: null, instagram: null, website: null, notes: "VIP", wristband_attached_at: null, updated_at: new Date().toISOString(), ref: "B3AF0LW", kind: "ticket", user_id: null, link_method: null, checked_in_at: null, team: null, dance_role: "Follower" },
+    { id: "a3", name: "Carlos Lead", email: null, ticket_id: null, wristband_id: null, profile_public: false, photo_url: null, bio: null, instagram: null, website: null, notes: null, wristband_attached_at: null, updated_at: new Date().toISOString(), ref: "C4RL05D", kind: "guest", user_id: null, link_method: null, checked_in_at: null, team: "Spinvokers", dance_role: "Leader" },
   ];
-  const ticket = (id: string, attendee_id: string, external_id: string, ticket_type: string, status: Ticket["status"] = "valid"): Ticket => ({
+  const ticket = (id: string, attendee_id: string, external_id: string, ticket_type: string, pass_kind: string, status: Ticket["status"] = "valid"): Ticket => ({
     id, attendee_id, source: "tickettailor", external_id, order_ref: null, ticket_type, holder_name: null, holder_email: null, buyer_email: null, match_email: null, status, missing_since: null, email_changed_at: null,
+    pass_kind, buyer_name: null, holder_alias: null,
   });
   const tickets: Ticket[] = [
-    ticket("t1", "a1", "TT-1001", "Full pass"),
-    ticket("t2", "a1", "TT-1004", "Party add-on"),
-    ticket("t3", "a2", "TT-1002", "Full pass"),
-    ticket("t4", "a2", "TT-0999", "Day pass", "void"),
+    ticket("t1", "a1", "TT-1001", "Mystery Full Pass", "Full pass"),
+    ticket("t3", "a2", "TT-1002", "Full Pass (inc. extra class)", "Full pass"),
+    ticket("t4", "a2", "TT-0999", "Day pass", "Day pass", "void"),
+    ticket("t5", "a3", "TT-1003", "Battle Pass", "Battle pass"),
   ];
   const blocks: WristbandBlock[] = [{ wristband_id: "ABCDEFGN", reason: "lost", attendee_name: "Dani Old", blocked_at: new Date().toISOString() }];
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -38,8 +40,13 @@ export function fakeManageBackend(): typeof fetch {
     if (url.endsWith("/auth/v1/otp")) return json({});
     if (url.endsWith("/auth/v1/verify")) return json({ access_token: "dev", refresh_token: "dev", expires_in: 3600, user: { email: parsed.email } });
     if (url.includes("/auth/v1/logout")) return json({});
-    // One generated batch (editor → Notifications → Code lists); "ZZZZZZZF" is flagged as foreign.
-    if (url.includes("/rest/v1/wristband_codes")) return json(["7K3M9QX2", "ABCDEFGN"].map((id) => ({ id, batch: "Batch 1", base_url: "https://social.example.com", created_at: new Date().toISOString() })));
+    // Two generated batches (editor → Notifications → Code lists), one per pass kind; "ZZZZZZZF" is flagged as foreign.
+    if (url.includes("/rest/v1/wristband_codes")) {
+      return json([
+        ...["7K3M9QX2", "ABCDEFGN"].map((id) => ({ id, batch: "Full pass bands", base_url: "https://social.example.com", created_at: new Date().toISOString(), pass_kind: "Full pass" })),
+        { id: "BATT0001", batch: "Battle bands", base_url: "https://social.example.com", created_at: new Date().toISOString(), pass_kind: "Battle pass" },
+      ]);
+    }
     if (url.includes("/rest/v1/tickets")) return json(tickets);
     if (url.includes("/rest/v1/wristband_blocks")) return json(blocks);
     if (url.includes("/rest/v1/rpc/assign_wristband")) {

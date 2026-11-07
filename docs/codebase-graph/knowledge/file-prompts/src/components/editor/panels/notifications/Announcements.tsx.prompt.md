@@ -131,6 +131,7 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::BatchPassKind (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::CodeLists (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
 - <- src/components/editor/panels/notifications/TicketImport.tsx::TicketImport (calls, medium)

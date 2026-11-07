@@ -4,12 +4,16 @@
 ```json
 {
   "path": "src/lib/editor/ticket-import.ts",
-  "purpose": "Turn a ticketing platform's CSV into import_tickets() rows: RFC 4180 parse with separator detection, header-guessed column mapping, void statuses, source ids.",
+  "purpose": "Turn a ticket CSV into import_tickets() rows: parse, guess columns (door lists: buyer vs attendee), pick the holder, guess pass kinds and teams.",
   "confidence": "verified",
-  "reviewed_hash": "8d70ccb3b439",
+  "reviewed_hash": "37e0ff37d520",
   "symbols": {
     "buildTicketRows": {
       "purpose": "Map CSV data rows to TicketImportRow (first+last name join, cancelled/refunded → void); counts rows without an id.",
+      "confidence": "verified"
+    },
+    "columnValues": {
+      "purpose": "Distinct non-empty values of a column with counts, most frequent first.",
       "confidence": "verified"
     },
     "detectSeparator": {
@@ -20,12 +24,32 @@
       "purpose": "Guess one CSV column per ticket field from header synonyms; each column serves one field.",
       "confidence": "verified"
     },
+    "guessPassKind": {
+      "purpose": "Default pass kind of a ticket type (Battle/Day/Party pass, else Full pass).",
+      "confidence": "verified"
+    },
+    "guessTeam": {
+      "purpose": "Default team of a checkout answer: strip '(colour)', capitalise; 'you choose for me' → ''.",
+      "confidence": "verified"
+    },
     "headerKey": {
       "purpose": "Normalise a header for synonym matching (accents folded, non-alphanumerics dropped).",
       "confidence": "verified"
     },
+    "instagramHandle": {
+      "purpose": "A handle from a profile link, @handle or handle; null otherwise.",
+      "confidence": "verified"
+    },
+    "nameKey": {
+      "purpose": "Compare names: accents folded, lower case, spaces collapsed.",
+      "confidence": "verified"
+    },
     "parseCsv": {
       "purpose": "Parse CSV text (BOM, CRLF, quoted fields, doubled quotes, line breaks in quotes) into rows, dropping blank lines.",
+      "confidence": "verified"
+    },
+    "ticketHolder": {
+      "purpose": "Holder = the attendee's answer when it names someone else (group-order friend, different full name), else the buyer.",
       "confidence": "verified"
     },
     "ticketSourceId": {
@@ -39,7 +63,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/ticket-import.ts" language="ts" blast_radius="medium" current_hash="8d70ccb3b439" review_status="verified">
+<file_context path="src/lib/editor/ticket-import.ts" language="ts" blast_radius="medium" current_hash="37e0ff37d520" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,6 +76,12 @@
 - [fn] guessMapping (exported) — Guess one CSV column per ticket field from header synonyms; each column serves one field. [verified]
 - [fn] detectSeparator — Pick comma, semicolon or tab from the header line, outside quotes. [verified]
 - [fn] parseCsv (exported) — Parse CSV text (BOM, CRLF, quoted fields, doubled quotes, line breaks in quotes) into rows, dropping blank lines. [verified]
+- [fn] nameKey — Compare names: accents folded, lower case, spaces collapsed. [verified]
+- [fn] ticketHolder (exported) — Holder = the attendee's answer when it names someone else (group-order friend, different full name), else the buyer. [verified]
+- [fn] instagramHandle (exported) — A handle from a profile link, @handle or handle; null otherwise. [verified]
+- [fn] guessPassKind (exported) — Default pass kind of a ticket type (Battle/Day/Party pass, else Full pass). [verified]
+- [fn] guessTeam (exported) — Default team of a checkout answer: strip '(colour)', capitalise; 'you choose for me' → ''. [verified]
+- [fn] columnValues (exported) — Distinct non-empty values of a column with counts, most frequent first. [verified]
 - [fn] buildTicketRows (exported) — Map CSV data rows to TicketImportRow (first+last name join, cancelled/refunded → void); counts rows without an id. [verified]
 - [fn] ticketSourceId (exported) — Slug a platform name into the project's source id (^[a-z0-9][a-z0-9_-]{0,39}$). [verified]
 <!-- AUTO:END owns -->
@@ -82,6 +112,7 @@
 - The source id pattern must equal tickets.source's CHECK and TICKET_SOURCE_PATTERN in organizer-api.ts.
 - Rows without a ticket id are never sent (the project would skip them); the count is reported to the organizer.
 - A status cell only ever makes a ticket void when it reads like cancelled/refunded/void (English + Spanish); anything else is valid.
+- Two "Name" headers = a door list: first = buyer, second = attendee answer, and the plain email is the BUYER's (never holder_email). Grouping is then unsafe: the import sends p_group false by default.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

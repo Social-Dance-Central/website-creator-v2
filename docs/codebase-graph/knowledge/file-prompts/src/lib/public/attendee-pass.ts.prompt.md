@@ -6,7 +6,7 @@
   "path": "src/lib/public/attendee-pass.ts",
   "purpose": "Attendee festival pass client (schema 14): my_festival_pass / choose_my_ticket / unlink_my_pass through the account's authed request, plus formatRef.",
   "confidence": "verified",
-  "reviewed_hash": "936a6df44410",
+  "reviewed_hash": "a04dea3f29f0",
   "symbols": {
     "createPassApi": {
       "purpose": "Build load/choose/notMe over an authed request; 404 (function missing, pre-schema-14 project) answers null.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-pass.ts" language="ts" blast_radius="high" current_hash="936a6df44410" review_status="verified">
+<file_context path="src/lib/public/attendee-pass.ts" language="ts" blast_radius="high" current_hash="a04dea3f29f0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

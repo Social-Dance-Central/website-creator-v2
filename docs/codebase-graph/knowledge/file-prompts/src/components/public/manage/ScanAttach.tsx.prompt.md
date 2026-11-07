@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/ScanAttach.tsx",
   "purpose": "New-wristband attach: search people (names, emails, codes, ticket ids; unattached first), attach via assign_wristband(), or create one from the scan.",
   "confidence": "verified",
-  "reviewed_hash": "d0aa4ca11372",
+  "reviewed_hash": "beff1532a3b0",
   "symbols": {
     "ScanAttach": {
       "purpose": "Candidate search, attach and add-and-attach writes with error display.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ScanAttach.tsx" language="tsx" blast_radius="medium" current_hash="d0aa4ca11372" review_status="verified">
+<file_context path="src/components/public/manage/ScanAttach.tsx" language="tsx" blast_radius="medium" current_hash="beff1532a3b0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,7 +36,9 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/manage/ErrorNotice.tsx::ErrorNotice (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::attendeeSubtitle (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::bandKindMismatch (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::matches (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::passKindsOf (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/lib/public/attendee-pass.ts::formatRef (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)

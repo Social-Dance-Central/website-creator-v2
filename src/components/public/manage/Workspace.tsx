@@ -23,6 +23,8 @@ export function Workspace({ api, session }: { api: OrganizerApi; session: Organi
   // Codes generated in the editor's Notifications tab (schema 4). Empty when none
   // were generated, or on a project without the registry: then nothing is flagged.
   const [registered, setRegistered] = useState<ReadonlySet<string>>(new Set());
+  // Schema 15: the pass each printed code is for (unlabelled codes are absent).
+  const [bandKinds, setBandKinds] = useState<ReadonlyMap<string, string>>(new Map());
   // Schema 14: tickets per person and the bands that may not be attached (empty on an older project).
   const [ticketList, setTicketList] = useState<Ticket[]>([]);
   const [blocks, setBlocks] = useState<ReadonlyMap<string, WristbandBlock>>(new Map());
@@ -41,6 +43,7 @@ export function Workspace({ api, session }: { api: OrganizerApi; session: Organi
       ]);
       setAttendees(list);
       setRegistered(new Set(codes.map((c) => c.id)));
+      setBandKinds(new Map(codes.flatMap((c) => (c.pass_kind ? [[c.id, c.pass_kind] as const] : []))));
       setTicketList(ticketRows);
       setBlocks(new Map(blockRows.map((b) => [b.wristband_id, b])));
     } catch (err) {
@@ -122,12 +125,13 @@ export function Workspace({ api, session }: { api: OrganizerApi; session: Organi
         </p>
       )}
       {tab === "scan" ? (
-        <ScanPanel api={api} attendees={attendees ?? []} tickets={tickets} registered={registered} blocks={blocks} onSaved={upsert} />
+        <ScanPanel api={api} attendees={attendees ?? []} tickets={tickets} registered={registered} blocks={blocks} bandKinds={bandKinds} onSaved={upsert} />
       ) : (
         <AttendeesPanel
           api={api}
           attendees={attendees}
           tickets={tickets}
+          bandKinds={bandKinds}
           loading={loading}
           onReload={() => {
             void reload();

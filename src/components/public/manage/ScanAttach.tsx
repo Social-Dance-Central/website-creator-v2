@@ -9,7 +9,7 @@ import { useMemo, useState, type SyntheticEvent } from "react";
 import { Search, UserPlus } from "lucide-react";
 import type { Attendee, OrganizerApi } from "@/lib/public/organizer-api";
 import { ErrorNotice } from "./ErrorNotice";
-import { attendeeSubtitle, formatRef, ghostButton, inputClass, matches, primaryButton, useManageText, type TicketsByAttendee } from "./manage-ui";
+import { attendeeSubtitle, bandKindMismatch, formatRef, ghostButton, inputClass, matches, passKindsOf, primaryButton, useManageText, type TicketsByAttendee } from "./manage-ui";
 
 const NO_TICKETS: readonly never[] = [];
 
@@ -17,12 +17,15 @@ export function ScanAttach({
   wristbandId,
   attendees,
   tickets,
+  bandKind,
   api,
   onSaved,
 }: {
   wristbandId: string;
   attendees: Attendee[];
   tickets: TicketsByAttendee;
+  /** The pass this band's batch is printed for (schema 15); null = any. */
+  bandKind: string | null;
   api: OrganizerApi;
   onSaved: (row: Attendee) => void;
 }) {
@@ -33,6 +36,8 @@ export function ScanAttach({
   const [newTicket, setNewTicket] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  // Someone without the band's pass kind, waiting for "Attach anyway".
+  const [mismatch, setMismatch] = useState<Attendee | null>(null);
 
   const candidates = useMemo(() => {
     const q = query.trim();
@@ -40,7 +45,12 @@ export function ScanAttach({
     return pool.slice(0, 8);
   }, [attendees, query, tickets]);
 
-  const attach = async (attendee: Attendee) => {
+  const attach = async (attendee: Attendee, confirmed = false) => {
+    if (!confirmed && bandKindMismatch(bandKind, passKindsOf(tickets.get(attendee.id) ?? NO_TICKETS))) {
+      setMismatch(attendee);
+      return;
+    }
+    setMismatch(null);
     setBusy(true);
     setError(null);
     try {
@@ -163,6 +173,20 @@ export function ScanAttach({
           </form>
         )}
       </div>
+      {mismatch && (
+        <div className="mt-3 rounded-xl border border-amber-400 bg-amber-50 p-3 text-amber-900" role="alert" data-testid="kind-mismatch">
+          <p className="font-semibold">{text("bandForKind", { kind: bandKind ?? "" })}</p>
+          <p className="text-sm">{text("kindMismatch", { name: mismatch.name, kinds: passKindsOf(tickets.get(mismatch.id) ?? NO_TICKETS).join(", ") })}</p>
+          <div className="mt-2 flex gap-2">
+            <button type="button" className={primaryButton} disabled={busy} onClick={() => { void attach(mismatch, true); }}>
+              {text("attachAnyway")}
+            </button>
+            <button type="button" className={ghostButton} onClick={() => { setMismatch(null); }}>
+              {text("cancel")}
+            </button>
+          </div>
+        </div>
+      )}
       {error !== null && <ErrorNotice error={error} />}
     </>
   );

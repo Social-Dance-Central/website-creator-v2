@@ -1,8 +1,9 @@
 /**
  * @file AttendeeForm.tsx
  * @description The add / edit form of one attendee on `/manage`: name, ticket,
- * email, wristband code, Instagram and organizer notes. The profile's public
- * flag is shown read-only: only the attendee can change it. Export-safe.
+ * email, wristband code, team (one of the teams already in the list, schema 15),
+ * dance role, Instagram and organizer notes. The profile's public flag is shown
+ * read-only: only the attendee can change it. Export-safe.
  */
 import { useState, type SyntheticEvent } from "react";
 import { OrganizerApiError, type Attendee, type OrganizerApi } from "@/lib/public/organizer-api";
@@ -13,11 +14,14 @@ import { ghostButton, inputClass, primaryButton, useManageText } from "./manage-
 export function AttendeeForm({
   api,
   attendee,
+  teams = [],
   onDone,
   onRemoved,
 }: {
   api: OrganizerApi;
   attendee?: Attendee;
+  /** The teams already in the list (schema 15); empty on an older project or before an import. */
+  teams?: readonly string[];
   onDone: (row: Attendee | null) => void;
   onRemoved?: (id: string) => void;
 }) {
@@ -28,6 +32,11 @@ export function AttendeeForm({
   const [wristband, setWristband] = useState(attendee?.wristband_id ?? "");
   const [instagram, setInstagram] = useState(attendee?.instagram ?? "");
   const [notes, setNotes] = useState(attendee?.notes ?? "");
+  const [team, setTeam] = useState(attendee?.team ?? "");
+  const [role, setRole] = useState(attendee?.dance_role ?? "");
+  // The team field only on a project with the column (schema 15: the row has the key).
+  const hasTeam = attendee ? attendee.team !== undefined : teams.length > 0;
+  const teamChoices = [...new Set([...teams, ...(attendee?.team ? [attendee.team] : [])])];
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
@@ -42,7 +51,7 @@ export function AttendeeForm({
       return;
     }
     // Never profile_public: profiles are private unless the attendee makes theirs public.
-    const input = { name, email, ticket_id: ticket, wristband_id: band ?? null, instagram, notes };
+    const input = { name, email, ticket_id: ticket, wristband_id: band ?? null, instagram, notes, ...(hasTeam ? { team, dance_role: role } : {}) };
     try {
       onDone(attendee ? await api.updateAttendee(attendee.id, input) : await api.createAttendee(input));
     } catch (err) {
@@ -93,6 +102,27 @@ export function AttendeeForm({
       {field("att-ticket", text("ticketId"), ticket, setTicket, { autoComplete: "off" })}
       {field("att-email", text("email"), email, setEmail, { type: "email", inputMode: "email", autoComplete: "off" })}
       {field("att-wristband", text("wristbandCode"), wristband, setWristband, { autoCapitalize: "characters", autoCorrect: "off", spellCheck: false })}
+      {hasTeam && (
+        <label className="block text-sm font-medium" htmlFor="att-team">
+          {text("team")}
+          <select
+            id="att-team"
+            value={team}
+            onChange={(e) => {
+              setTeam(e.target.value);
+            }}
+            className={`${inputClass} mt-1 font-normal`}
+          >
+            <option value="">{text("noTeam")}</option>
+            {teamChoices.map((choice) => (
+              <option key={choice} value={choice}>
+                {choice}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {hasTeam && field("att-role", text("danceRole"), role, setRole, { autoComplete: "off" })}
       {field("att-instagram", text("instagram"), instagram, setInstagram, { autoCapitalize: "none", autoCorrect: "off", placeholder: text("instagramPlaceholder") })}
       {field("att-notes", text("notes"), notes, setNotes)}
       <p className="text-sm" data-testid="att-profile-status">

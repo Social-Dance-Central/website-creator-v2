@@ -58,6 +58,7 @@ export function FestivalPass({ api, email }: { api: PassApi; email: string }) {
           <div>
             <p className="text-base font-semibold">{pass.name}</p>
             <p className="font-mono text-base" data-pass-code>{tp("passCode", lang, { ref: formatRef(pass.ref) })}</p>
+            {pass.team && <p className="text-base" data-pass-team>{tp("passTeam", lang, { team: pass.team })}</p>}
           </div>
           {pass.tickets.length > 0 && (
             <ul className="space-y-1 text-base">

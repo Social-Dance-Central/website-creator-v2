@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/ScanResult.tsx",
-  "purpose": "Result sheet of a scan: not a code, already attached, just attached, blocked (lost/damaged: don't let it in), or new asking who wears it.",
+  "purpose": "Scan result: not a code, attached (wearer, pass kind, team), just attached, blocked (don't let it in), or new asking who wears it.",
   "confidence": "verified",
-  "reviewed_hash": "8ccee5834661",
+  "reviewed_hash": "ce162215013c",
   "symbols": {
     "ScanResult": {
       "purpose": "Renders the sheet for a scan state; delegates the attach flow to ScanAttach.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ScanResult.tsx" language="tsx" blast_radius="medium" current_hash="8ccee5834661" review_status="verified">
+<file_context path="src/components/public/manage/ScanResult.tsx" language="tsx" blast_radius="medium" current_hash="ce162215013c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,6 +38,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/manage/manage-ui.ts::passKindsOf (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/components/public/manage/ScanAttach.tsx::ScanAttach (calls, medium)
 - -> src/lib/public/attendee-pass.ts::formatRef (calls, medium)

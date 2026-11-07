@@ -354,13 +354,14 @@ describe("AccountSheet: the festival pass (schema 14)", () => {
       { attendee_id: "p1", name: "Alex Smith", ticket_types: ["Full pass"] },
       { attendee_id: "p2", name: "Maria Garcia", ticket_types: ["Full pass", "Party"] },
     ] });
-    api.pass.choose.mockResolvedValueOnce({ pass: pass({ link_method: "email_chosen", wristband_id: "7K3M9QX2" }), candidates: [], newLink: true });
+    api.pass.choose.mockResolvedValueOnce({ pass: pass({ link_method: "email_chosen", wristband_id: "7K3M9QX2", team: "Piroufae" }), candidates: [], newLink: true });
     const user = userEvent.setup();
     render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} onClose={() => {}} />);
     expect(await screen.findByText("Which ticket is yours?")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Maria Garcia\s*Full pass, Party/ }));
     expect(api.pass.choose).toHaveBeenCalledWith("p2");
     expect(await screen.findByText("Wristband 7K3M9QX2")).toBeInTheDocument();
+    expect(screen.getByText("Team Piroufae")).toBeInTheDocument();
   });
 
   it("shows nothing on a project without the pass, and says so when it can't load", async () => {

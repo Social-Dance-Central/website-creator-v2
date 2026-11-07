@@ -38,16 +38,35 @@ export function matches(attendee: Attendee, query: string, tickets: readonly Tic
   if (!q) return true;
   const compact = q.replace(/[\s-]+/g, "");
   if (attendee.ref && compact.length >= 3 && attendee.ref.toLowerCase().includes(compact)) return true;
-  const values = [attendee.name, attendee.ticket_id, attendee.email, attendee.wristband_id];
-  for (const t of tickets) values.push(t.external_id, t.order_ref, t.holder_name, t.holder_email, t.buyer_email);
+  const values = [attendee.name, attendee.ticket_id, attendee.email, attendee.wristband_id, attendee.team];
+  for (const t of tickets) values.push(t.external_id, t.order_ref, t.holder_name, t.holder_email, t.buyer_email, t.buyer_name, t.holder_alias);
   return values.some((v) => v && v.toLowerCase().includes(q));
 }
+
+/** The pass kinds of a person's valid tickets (schema 15), as labelled, without repeats. */
+export function passKindsOf(tickets: readonly Ticket[]): string[] {
+  const seen = new Map<string, string>();
+  for (const t of tickets) {
+    const kind = t.status === "valid" ? t.pass_kind?.trim() : "";
+    if (kind && !seen.has(kind.toLowerCase())) seen.set(kind.toLowerCase(), kind);
+  }
+  return [...seen.values()];
+}
+
+/** A band printed for one pass going on someone without that pass: warn first. Unknown on either side = no warning. */
+export function bandKindMismatch(bandKind: string | null | undefined, personKinds: readonly string[]): boolean {
+  const kind = bandKind?.trim().toLowerCase();
+  return Boolean(kind) && personKinds.length > 0 && !personKinds.some((k) => k.toLowerCase() === kind);
+}
+
+/** The pass the codes of a batch are printed for, by code (schema 15; unlabelled codes are absent). */
+export type BandKinds = ReadonlyMap<string, string>;
 
 /** The ticket summary under a person's name: ticket types (or ids), else the legacy ticket id, then the email. */
 export function attendeeSubtitle(attendee: Attendee, tickets: readonly Ticket[], text: ManageText): string {
   const valid = tickets.filter((t) => t.status === "valid");
   const ticketText = valid.length
-    ? valid.map((t) => t.ticket_type ?? text("ticketNumber", { ticket: t.external_id })).join(", ")
+    ? valid.map((t) => t.pass_kind ?? t.ticket_type ?? text("ticketNumber", { ticket: t.external_id })).join(", ")
     : attendee.ticket_id ? text("ticketNumber", { ticket: attendee.ticket_id }) : "";
   return [ticketText, attendee.email].filter(Boolean).join(" · ") || text("noTicket");
 }

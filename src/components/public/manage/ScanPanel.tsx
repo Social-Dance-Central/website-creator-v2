@@ -11,7 +11,7 @@ import type { Attendee, OrganizerApi, WristbandBlock } from "@/lib/public/organi
 import { parseWristbandScan } from "@/lib/public/wristband-id";
 import { QrScannerView } from "./QrScannerView";
 import { ScanResult, type ScanState } from "./ScanResult";
-import { inputClass, primaryButton, useManageText, type TicketsByAttendee } from "./manage-ui";
+import { inputClass, primaryButton, useManageText, type BandKinds, type TicketsByAttendee } from "./manage-ui";
 
 export function ScanPanel({
   api,
@@ -19,6 +19,7 @@ export function ScanPanel({
   tickets,
   registered,
   blocks,
+  bandKinds,
   onSaved,
 }: {
   api: OrganizerApi;
@@ -27,6 +28,8 @@ export function ScanPanel({
   registered: ReadonlySet<string>;
   /** Bands reported lost, damaged or voided (schema 14). */
   blocks: ReadonlyMap<string, WristbandBlock>;
+  /** The pass each printed code is for (schema 15). */
+  bandKinds: BandKinds;
   onSaved: (row: Attendee) => void;
 }) {
   const text = useManageText();
@@ -64,6 +67,7 @@ export function ScanPanel({
           unregistered={scan.kind === "new" && registered.size > 0 && !registered.has(scan.id)}
           attendees={attendees}
           tickets={tickets}
+          bandKinds={bandKinds}
           api={api}
           onSaved={(row, id) => {
             onSaved(row);

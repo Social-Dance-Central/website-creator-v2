@@ -159,7 +159,7 @@ describe("NotificationsPanel", () => {
     await userEvent.clear(screen.getByLabelText("Number of codes"));
     await userEvent.type(screen.getByLabelText("Number of codes"), "3");
     await userEvent.click(screen.getByRole("button", { name: "Generate codes" }));
-    expect(api.createCodes).toHaveBeenCalledWith("Batch 2", "https://social.fest.test", 3);
+    expect(api.createCodes).toHaveBeenCalledWith("Batch 2", "https://social.fest.test", 3, "");
     await waitFor(() => { expect(screen.getAllByTestId("code-batch")).toHaveLength(2); });
     expect(screen.getAllByTestId("code-batch")[0]).toHaveTextContent("Batch 2");
   });
