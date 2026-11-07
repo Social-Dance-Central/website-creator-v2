@@ -635,3 +635,71 @@ describe("announcements (Notifications tab)", () => {
     await expect(api.createAnnouncement({ title: "Room 3 closed", kind: "urgent" })).rejects.toMatchObject({ reason: "kind_unsupported", kind: "invalid" });
   });
 });
+
+describe("schema 14: tickets, blocks, import and wristband assignment", () => {
+  it("reads the identity columns, and falls back to the schema-13 columns on an older project (once)", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock((call) => {
+      if (call.url.includes("ref,kind")) return json({ code: "42703", message: "column attendees.ref does not exist" }, 400);
+      return json([attendee()]);
+    });
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect(await api.listAttendees()).toEqual([attendee()]);
+    await api.updateAttendee("a1", { name: "Ana" });
+    expect(calls.map((c) => c.url.includes(",ref,kind,user_id,link_method,checked_in_at"))).toEqual([true, false, false]);
+  });
+
+  it("lists tickets and blocks, and reads an older project's missing tables as none", async () => {
+    signedIn();
+    const ticket = { id: "t1", attendee_id: "a1", source: "tickettailor", external_id: "TT-1", status: "valid" };
+    const { fn, calls } = fetchMock((call) =>
+      call.url.includes("/tickets?") ? json([ticket]) : json({ code: "PGRST205", message: "Could not find the table 'public.wristband_blocks'" }, 404),
+    );
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect(await api.listTickets()).toEqual([ticket]);
+    expect(await api.listBlocks()).toEqual([]);
+    expect(calls[0]?.init.headers.Range).toBe("0-999");
+  });
+
+  it("imports through import_tickets() and checks the source and the size first", async () => {
+    signedIn();
+    const report = { rows: 1, tickets_new: 1, dry_run: true };
+    const { fn, calls } = fetchMock(() => json(report));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect(await api.importTickets("tickettailor", [{ external_id: "TT-1" }], { fileName: "a.csv", complete: true, dryRun: true })).toEqual(report);
+    expect(calls[0]?.url).toBe(`${URL_}/rest/v1/rpc/import_tickets`);
+    expect(JSON.parse(calls[0]?.init.body ?? "{}")).toEqual({ p_source: "tickettailor", p_rows: [{ external_id: "TT-1" }], p_file_name: "a.csv", p_complete: true, p_dry_run: true });
+    await expect(api.importTickets("Ticket Tailor", [])).rejects.toMatchObject({ reason: "bad_source" });
+    await expect(api.importTickets("tt", Array.from({ length: 5001 }, (_, i) => ({ external_id: String(i) })))).rejects.toMatchObject({ reason: "too_many_rows" });
+    expect(calls).toHaveLength(1);
+  });
+
+  it("assigns through assign_wristband() and turns its slugs into reasons the screens translate", async () => {
+    signedIn();
+    let answer = json({ ...attendee(), wristband_id: ID, checked_in_at: "2026-11-27T18:00:00Z" });
+    const { fn, calls } = fetchMock(() => answer);
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect((await api.assignWristband("a1", ID, { replaceReason: "lost" })).wristband_id).toBe(ID);
+    expect(JSON.parse(calls[0]?.init.body ?? "{}")).toEqual({ p_attendee_id: "a1", p_wristband_id: ID, p_replace_reason: "lost", p_move: false });
+
+    answer = json({ code: "23505", message: "wristband_taken", details: "Bea Follower" }, 409);
+    await expect(api.assignWristband("a1", ID)).rejects.toMatchObject({ kind: "conflict", reason: "wristband_taken", params: { owner: "Bea Follower" } });
+    answer = json({ code: "23514", message: "wristband_blocked", details: "lost" }, 400);
+    await expect(api.assignWristband("a1", ID)).rejects.toMatchObject({ kind: "invalid", reason: "wristband_blocked", params: { detail: "lost" } });
+    // A plain Postgres message is never mistaken for a slug.
+    answer = json({ code: "23514", message: "new row violates check constraint \"attendees_wristband_id_check\"" }, 400);
+    await expect(api.assignWristband("a1", ID)).rejects.toMatchObject({ reason: "" });
+    await expect(api.assignWristband("a1", "nope")).rejects.toMatchObject({ reason: "bad_wristband" });
+  });
+
+  it("attaches the old way on a project without assign_wristband()", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock((call) =>
+      call.url.includes("/rpc/assign_wristband") ? json({ code: "PGRST202", message: "Could not find the function" }, 404) : json([attendee({ wristband_id: ID })]),
+    );
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect((await api.assignWristband("a1", ID)).wristband_id).toBe(ID);
+    expect(calls[1]?.init.method).toBe("PATCH");
+    expect(JSON.parse(calls[1]?.init.body ?? "{}")).toEqual({ wristband_id: ID });
+  });
+});

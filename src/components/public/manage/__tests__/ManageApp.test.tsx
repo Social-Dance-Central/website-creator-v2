@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ManageApp } from "../ManageApp";
-import { OrganizerApiError, type Attendee, type OrganizerApi, type OrganizerSession } from "@/lib/public/organizer-api";
+import { OrganizerApiError, type Attendee, type OrganizerApi, type OrganizerSession, type Ticket, type WristbandBlock } from "@/lib/public/organizer-api";
 import type { QrScannerOptions } from "@/lib/public/qr-scanner";
 import type * as QrScannerModule from "@/lib/public/qr-scanner";
 
@@ -28,7 +28,7 @@ function attendee(over: Partial<Attendee> = {}): Attendee {
   return { id: "a1", name: "Ana Dancer", email: "ana@x.test", ticket_id: "TT-1", wristband_id: ID, profile_public: true, photo_url: null, bio: null, instagram: null, website: null, notes: null, wristband_attached_at: null, updated_at: "2026-10-30T00:00:00Z", ...over };
 }
 
-function fakeApi(initial: OrganizerSession | null, rows: Attendee[], codes: string[] = []) {
+function fakeApi(initial: OrganizerSession | null, rows: Attendee[], codes: string[] = [], extra: { tickets?: Ticket[]; blocks?: WristbandBlock[] } = {}) {
   let session = initial;
   const listeners = new Set<(s: OrganizerSession | null) => void>();
   const set = (next: OrganizerSession | null) => {
@@ -63,6 +63,11 @@ function fakeApi(initial: OrganizerSession | null, rows: Attendee[], codes: stri
     findByWristband: vi.fn(() => Promise.resolve(null)),
     attachWristband: vi.fn((id: string, wristbandId: string) => Promise.resolve(attendee({ ...rows.find((r) => r.id === id), wristband_id: wristbandId }))),
     detachWristband: vi.fn((id: string) => Promise.resolve(attendee({ ...rows.find((r) => r.id === id), wristband_id: null }))),
+    assignWristband: vi.fn((id: string, wristbandId: string) =>
+      Promise.resolve(attendee({ ...rows.find((r) => r.id === id), wristband_id: wristbandId, checked_in_at: "2026-11-27T18:00:00Z" })),
+    ),
+    listTickets: vi.fn(() => Promise.resolve(extra.tickets ?? [])),
+    listBlocks: vi.fn(() => Promise.resolve(extra.blocks ?? [])),
   };
   return api as unknown as OrganizerApi & typeof api;
 }
@@ -127,7 +132,7 @@ describe("ManageApp", () => {
     expect(result).toHaveTextContent("Ana Dancer");
     expect(result).toHaveTextContent("Wristband already attached");
     expect(result).toHaveTextContent("Ticket TT-1");
-    expect(api.attachWristband).not.toHaveBeenCalled();
+    expect(api.assignWristband).not.toHaveBeenCalled();
   });
 
   it("attaches a new wristband to a chosen attendee, then reports the attach", async () => {
@@ -148,7 +153,7 @@ describe("ManageApp", () => {
     expect(within(result).getByRole("list")).toHaveTextContent(`has ${ID}`);
     await user.clear(within(result).getByLabelText("Find attendee"));
     await user.click(within(result).getByRole("button", { name: /Bea Follower/ }));
-    expect(api.attachWristband).toHaveBeenCalledWith("a2", NEW_ID);
+    expect(api.assignWristband).toHaveBeenCalledWith("a2", NEW_ID);
     expect(await screen.findByText("Bea Follower")).toBeInTheDocument();
     expect(screen.getByTestId("scan-result")).toHaveTextContent("Wristband attached");
     // The list now knows the wearer: scanning again resolves locally.
@@ -160,7 +165,7 @@ describe("ManageApp", () => {
 
   it("surfaces a conflict when the wristband is already on someone else", async () => {
     const api = fakeApi(signed, [attendee({ wristband_id: null })]);
-    api.attachWristband.mockRejectedValueOnce(new OrganizerApiError("conflict", 409, "This wristband is already attached to Zed.", "23505", "wristband_taken", { owner: "Zed" }));
+    api.assignWristband.mockRejectedValueOnce(new OrganizerApiError("conflict", 409, "This wristband is already attached to Zed.", "23505", "wristband_taken", { owner: "Zed" }));
     const user = userEvent.setup();
     render(<ManageApp page={page} api={api} />);
     await screen.findByRole("button", { name: /Start camera/ });
@@ -230,6 +235,8 @@ describe("ManageApp", () => {
     expect(screen.queryByText("Ana Dancer")).not.toBeInTheDocument();
     expect(screen.getByText("Bea Follower")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Bea Follower/ }));
+    // The person opens first (entrance flow); the form is one tap away.
+    await user.click(screen.getByRole("button", { name: "Edit details" }));
     // Organizers cannot make a profile public: read-only status, no checkbox.
     expect(screen.getByTestId("att-profile-status")).toHaveTextContent("Profile: Private — the attendee can make it public once attendee sign-in is available.");
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
@@ -247,6 +254,7 @@ describe("ManageApp", () => {
     expect(api.updateAttendee.mock.calls[0]?.[1]).not.toHaveProperty("profile_public");
     expect(await screen.findByText(NEW_ID)).toBeInTheDocument();
 
+    await user.click(screen.getByRole("button", { name: "Back" }));
     await user.click(screen.getByRole("button", { name: /Add/ }));
     await user.type(screen.getByLabelText("Name"), "Dani");
     await user.click(screen.getByRole("button", { name: "Add" }));
@@ -309,6 +317,8 @@ describe("ManageApp in the site language", () => {
     expect(await screen.findByText("2 asistentes · 2 con pulsera")).toBeInTheDocument();
     expect(screen.getByLabelText("Buscar asistentes")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Ana Dancer/ }));
+    expect(screen.getByRole("heading", { name: "Ana Dancer" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Editar datos" }));
     expect(screen.getByRole("heading", { name: "Editar asistente" })).toBeInTheDocument();
     expect(screen.getByTestId("att-profile-status")).toHaveTextContent("Perfil: Público");
   });
@@ -378,7 +388,7 @@ describe("ManageApp friendly errors", () => {
     ["an unexpected error", new Error("TypeError: x is undefined"), "Something went wrong. Try again."],
   ])("maps %s to a friendly message", async (_name, failure, friendly) => {
     const api = fakeApi(signed, [attendee({ wristband_id: null })]);
-    api.attachWristband.mockRejectedValueOnce(failure);
+    api.assignWristband.mockRejectedValueOnce(failure);
     const user = userEvent.setup();
     render(<ManageApp page={page} api={api} />);
     await screen.findByRole("button", { name: /Start camera/ });
@@ -393,7 +403,7 @@ describe("ManageApp friendly errors", () => {
 
   it("names the current wearer when the wristband is already taken, in Spanish", async () => {
     const api = fakeApi(signed, [attendee({ wristband_id: null })]);
-    api.attachWristband.mockRejectedValueOnce(new OrganizerApiError("conflict", 409, "This wristband is already attached to Zed.", "23505", "wristband_taken", { owner: "Zed" }));
+    api.assignWristband.mockRejectedValueOnce(new OrganizerApiError("conflict", 409, "This wristband is already attached to Zed.", "23505", "wristband_taken", { owner: "Zed" }));
     const user = userEvent.setup();
     render(<ManageApp page={spanish} api={api} />);
     await screen.findByRole("button", { name: /Activar la cámara/ });
@@ -420,5 +430,94 @@ describe("ManageApp friendly errors", () => {
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Sin conexión. Revisa el wifi o los datos móviles y vuelve a intentarlo.");
     expect(within(alert).getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
+  });
+});
+
+describe("ManageApp: one person, their tickets and wristband (schema 14)", () => {
+  const ticket = (over: Partial<Ticket>): Ticket => ({
+    id: "t1", attendee_id: "a2", source: "tickettailor", external_id: "TT-77", order_ref: null, ticket_type: "Full pass", holder_name: null,
+    holder_email: null, buyer_email: null, match_email: null, status: "valid", missing_since: null, email_changed_at: null, ...over,
+  });
+  const people = () => [
+    attendee({ ref: "K7QX3M9", kind: "ticket", user_id: "u1", checked_in_at: "2026-11-27T18:00:00Z" }),
+    attendee({ id: "a2", name: "Bea Follower", ticket_id: null, wristband_id: null, email: null, ref: "B3AF0LW", kind: "ticket", user_id: null, checked_in_at: null }),
+  ];
+  const tickets = [
+    ticket({}),
+    ticket({ id: "t2", external_id: "TT-78", ticket_type: "Day pass", status: "void" }),
+    ticket({ id: "t3", external_id: "TT-79", ticket_type: "Party add-on", missing_since: "2026-11-20T00:00:00Z" }),
+  ];
+
+  it("finds a person by ticket id or desk code and attaches their first wristband", async () => {
+    const api = fakeApi(signed, people(), [], { tickets });
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await user.click(await screen.findByRole("button", { name: /Attendees/ }));
+    await screen.findByText("Bea Follower");
+    await user.type(screen.getByLabelText("Search attendees"), "tt-79");
+    expect(screen.queryByText("Ana Dancer")).not.toBeInTheDocument();
+    await user.clear(screen.getByLabelText("Search attendees"));
+    await user.type(screen.getByLabelText("Search attendees"), "b3a-f0lw");
+    expect(screen.queryByText("Ana Dancer")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Bea Follower/ })).toHaveTextContent("B3A-F0LW · Full pass, Party add-on");
+    await user.click(screen.getByRole("button", { name: /Bea Follower/ }));
+
+    const detail = screen.getByTestId("attendee-detail");
+    expect(detail).toHaveTextContent("Code B3A-F0LW · Ticket holder");
+    expect(detail).toHaveTextContent("Not checked in");
+    expect(detail).toHaveTextContent("No app account");
+    const ticketList = within(detail).getByRole("list", { name: "Tickets" });
+    expect(ticketList).toHaveTextContent("Day pass · TT-78 · cancelled");
+    expect(ticketList).toHaveTextContent("Party add-on · TT-79 · not in the latest list");
+
+    await user.click(within(detail).getByRole("button", { name: /Attach a wristband/ }));
+    expect(within(detail).queryByRole("group", { name: "Why is it replaced?" })).not.toBeInTheDocument();
+    await user.type(within(detail).getByLabelText("Wristband code"), NEW_ID.toLowerCase());
+    await user.click(within(detail).getByRole("button", { name: "Attach" }));
+    expect(api.assignWristband).toHaveBeenCalledWith("a2", NEW_ID, {});
+    expect(await within(detail).findByTestId("detail-wristband")).toHaveTextContent(`${NEW_ID}Wristband attached`);
+    expect(detail).toHaveTextContent("Checked in");
+  });
+
+  it("replaces a lost wristband with a reason", async () => {
+    const api = fakeApi(signed, people(), [], { tickets });
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await user.click(await screen.findByRole("button", { name: /Attendees/ }));
+    await user.click(await screen.findByRole("button", { name: /Ana Dancer/ }));
+    const detail = screen.getByTestId("attendee-detail");
+    expect(detail).toHaveTextContent("App account linked");
+    await user.click(within(detail).getByRole("button", { name: /Replace the wristband/ }));
+    const why = within(detail).getByRole("group", { name: "Why is it replaced?" });
+    expect(within(why).getByRole("radio", { name: "Lost" })).toBeChecked();
+    await user.click(within(why).getByRole("radio", { name: "Damaged" }));
+    await user.type(within(detail).getByLabelText("Wristband code"), NEW_ID);
+    await user.click(within(detail).getByRole("button", { name: "Attach" }));
+    expect(api.assignWristband).toHaveBeenCalledWith("a1", NEW_ID, { replaceReason: "damaged" });
+  });
+
+  it("says why a blocked band can't be attached", async () => {
+    const api = fakeApi(signed, people(), [], { tickets });
+    api.assignWristband.mockRejectedValueOnce(new OrganizerApiError("invalid", 400, "wristband_blocked", "23514", "wristband_blocked", { detail: "lost" }));
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await user.click(await screen.findByRole("button", { name: /Attendees/ }));
+    await user.click(await screen.findByRole("button", { name: /Bea Follower/ }));
+    await user.click(screen.getByRole("button", { name: /Attach a wristband/ }));
+    await user.type(screen.getByLabelText("Wristband code"), NEW_ID);
+    await user.click(screen.getByRole("button", { name: "Attach" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("reported lost or damaged, so it is blocked");
+  });
+
+  it("stops a blocked band at the scanner and names who wore it", async () => {
+    const api = fakeApi(signed, people(), [], { blocks: [{ wristband_id: NEW_ID, reason: "lost", attendee_name: "Dani Old", blocked_at: "" }] });
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await screen.findByRole("button", { name: /Start camera/ });
+    await user.type(screen.getByLabelText("Wristband code"), NEW_ID);
+    await user.click(screen.getByRole("button", { name: "Look up" }));
+    const result = await screen.findByTestId("scan-result");
+    expect(within(result).getByRole("alert")).toHaveTextContent(`Blocked wristband ${NEW_ID}Reported lost · It was worn by Dani Old.Don't let it in.`);
+    expect(within(result).queryByLabelText("Find attendee")).not.toBeInTheDocument();
   });
 });

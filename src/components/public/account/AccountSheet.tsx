@@ -3,7 +3,8 @@
  * @description The Accounts plugin's sheet (a modal dialog in the app's own look:
  * page background, heading colour, hairline border, 16px text). Signed out: email
  * → "check your email" (the code, or the link on this device) → for a new account,
- * the display name. Signed in: the name and email, how many devices get
+ * the display name. Signed in: the name and email, the festival pass (FestivalPass:
+ * the linked ticket holder, desk code and wristband), how many devices get
  * notifications, change name, and sign out (confirmed: it also removes this
  * phone's saved schedule). Opened by a sign-in link (`linkToken`), it ASKS first and
  * verifies only on a tap: "Sign in as <email>?" when this app requested
@@ -21,6 +22,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type SyntheticEvent } from "react";
 import { X } from "lucide-react";
 import { AppDialog } from "@/components/public/AppDialog";
+import { FestivalPass } from "./FestivalPass";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { isIosNonStandalone } from "@/hooks/public/use-push-notifications";
 import { AccountApiError, DISPLAY_NAME_MAX, type AccountApi, type AccountErrorReason, type AttendeeAccount } from "@/lib/public/attendee-account";
@@ -320,6 +322,7 @@ export function AccountSheet({ api, account, linkToken = null, initialError = nu
             {account.displayName && <p className="text-lg font-semibold">{account.displayName}</p>}
             <p className="break-all text-base opacity-80">{account.email}</p>
           </div>
+          <FestivalPass api={api.pass} email={account.email} />
           <p className="text-base leading-relaxed">{t("accountFollowsYou", lang)}</p>
           {devices !== null && <p className="text-base" data-account-devices>{tf("accountDevices", lang, { count: devices })}</p>}
           {fromLink && iosBrowser && <p className="text-base leading-relaxed" data-account-installed-hint>{t("accountInstalledHint", lang)}</p>}

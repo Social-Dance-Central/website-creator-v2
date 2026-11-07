@@ -6,7 +6,7 @@
   "path": "src/lib/public/attendee-account.ts",
   "purpose": "Attendee accounts on the festival backend (Accounts plugin): email code/link sign-in that is also sign-up (organizer addresses refused, check_failed when the check cannot be made), display name in user metadata, device count, local sign-out that clears device bookmarks; a stored account is re-checked with is_app_organizer on load and after each token refresh (organizer = signed out + notice, blip = retry with backoff); a confirmed link switch verifies before signing the old account out; hands the session to the shared attendee client.",
   "confidence": "verified",
-  "reviewed_hash": "1f803b042506",
+  "reviewed_hash": "eceb0c0bfa9b",
   "symbols": {
     "AccountApiError": {
       "purpose": "Account call failure with a stable reason id (bad_email, code_wrong, link_expired, link_other_account, organizer_email, organizer_signed_out, check_failed, rate_limited, network, bad_name, failed) and HTTP status.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-account.ts" language="ts" blast_radius="high" current_hash="1f803b042506" review_status="verified">
+<file_context path="src/lib/public/attendee-account.ts" language="ts" blast_radius="high" current_hash="eceb0c0bfa9b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -60,6 +60,7 @@ Wave 8 (2026-11-06): after every successful verify (code or link) and the expect
 - -> src/lib/public/attendee-api.ts (calls, medium)
 - -> src/lib/public/attendee-api.ts::isAnonymousSession (calls, medium)
 - -> src/lib/public/attendee-api.ts::sharedAttendeeApi (calls, medium)
+- -> src/lib/public/attendee-pass.ts::createPassApi (calls, medium)
 - -> src/lib/public/bookmark-sync.ts::clearDeviceBookmarks (calls, medium)
 - -> src/lib/public/in-app-reminders.ts::remindersShownKey (calls, medium)
 - -> src/lib/storage.ts::browserStorage (calls, medium)
@@ -70,6 +71,7 @@ Wave 8 (2026-11-06): after every successful verify (code or link) and the expect
 - -> src/lib/public/app-backend-client.ts (imports, medium)
 - -> src/lib/public/attendee-account-store.ts (imports, medium)
 - -> src/lib/public/attendee-api.ts (imports, medium)
+- -> src/lib/public/attendee-pass.ts (imports, medium)
 - -> src/lib/public/bookmark-sync.ts (imports, medium)
 - -> src/lib/public/in-app-reminders.ts (imports, medium)
 - -> src/lib/public/login-link-handoff.ts (imports, medium)

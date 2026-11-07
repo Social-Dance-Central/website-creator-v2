@@ -1,23 +1,28 @@
 /**
  * @file ScanAttach.tsx
  * @description The "who is wearing it?" part of a new-wristband scan on
- * `/manage`: search the attendee list (unattached people first) and attach, or
- * create a new attendee straight from the scan. Export-safe.
+ * `/manage`: search the attendee list (unattached people first; names, emails,
+ * desk codes and ticket ids) and attach through `assign_wristband()`, or create a
+ * new attendee straight from the scan. Export-safe.
  */
 import { useMemo, useState, type SyntheticEvent } from "react";
 import { Search, UserPlus } from "lucide-react";
 import type { Attendee, OrganizerApi } from "@/lib/public/organizer-api";
 import { ErrorNotice } from "./ErrorNotice";
-import { ghostButton, inputClass, matches, primaryButton, useManageText } from "./manage-ui";
+import { attendeeSubtitle, formatRef, ghostButton, inputClass, matches, primaryButton, useManageText, type TicketsByAttendee } from "./manage-ui";
+
+const NO_TICKETS: readonly never[] = [];
 
 export function ScanAttach({
   wristbandId,
   attendees,
+  tickets,
   api,
   onSaved,
 }: {
   wristbandId: string;
   attendees: Attendee[];
+  tickets: TicketsByAttendee;
   api: OrganizerApi;
   onSaved: (row: Attendee) => void;
 }) {
@@ -31,15 +36,15 @@ export function ScanAttach({
 
   const candidates = useMemo(() => {
     const q = query.trim();
-    const pool = q ? attendees.filter((a) => matches(a, q)) : attendees.filter((a) => !a.wristband_id);
+    const pool = q ? attendees.filter((a) => matches(a, q, tickets.get(a.id) ?? NO_TICKETS)) : attendees.filter((a) => !a.wristband_id);
     return pool.slice(0, 8);
-  }, [attendees, query]);
+  }, [attendees, query, tickets]);
 
   const attach = async (attendee: Attendee) => {
     setBusy(true);
     setError(null);
     try {
-      onSaved(await api.attachWristband(attendee.id, wristbandId));
+      onSaved(await api.assignWristband(attendee.id, wristbandId));
     } catch (err) {
       setError(err);
     } finally {
@@ -92,7 +97,7 @@ export function ScanAttach({
                     <span className="min-w-0">
                       <span className="block truncate font-medium">{a.name}</span>
                       <span className="block truncate text-xs text-muted-foreground">
-                        {[a.ticket_id && text("ticketNumber", { ticket: a.ticket_id }), a.email].filter(Boolean).join(" · ") || text("noTicket")}
+                        {[a.ref && formatRef(a.ref), attendeeSubtitle(a, tickets.get(a.id) ?? NO_TICKETS, text)].filter(Boolean).join(" · ")}
                       </span>
                     </span>
                     {a.wristband_id ? (

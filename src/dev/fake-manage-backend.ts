@@ -3,21 +3,33 @@
  * @description In-memory fake of the festival project's Auth + REST endpoints for the
  * dev-only `/dev/manage` harness (DevManagePreview). `fakeManageBackend()` returns a
  * standalone fetch implementation handed to `createOrganizerApi({ fetch })`, so it
- * never patches the global fetch. Any emailed code is accepted. Dev-only; never
- * imported by product code.
+ * never patches the global fetch. Any emailed code is accepted. It answers like a
+ * schema-14 project: people with desk codes and tickets, one blocked band
+ * ("ABCDEFGN", reported lost) and `assign_wristband()`. Dev-only; never imported by
+ * product code.
  */
 
-import type { Attendee } from "@/lib/public/organizer-api";
+import type { Attendee, Ticket, WristbandBlock } from "@/lib/public/organizer-api";
 import { generateWristbandId } from "@/lib/public/wristband-id";
 
 export const FAKE_MANAGE_URL = "https://abcdefghijklmnopqrst.supabase.co";
 
 export function fakeManageBackend(): typeof fetch {
   const rows: Attendee[] = [
-    { id: "a1", name: "Ana Dancer", email: "ana@example.com", ticket_id: "TT-1001", wristband_id: generateWristbandId(), profile_public: true, photo_url: null, bio: "Lead & follow", instagram: "ana.dances", website: null, notes: null, wristband_attached_at: new Date().toISOString(), updated_at: new Date().toISOString() },
-    { id: "a2", name: "Bea Follower", email: "bea@example.com", ticket_id: "TT-1002", wristband_id: null, profile_public: true, photo_url: null, bio: null, instagram: null, website: null, notes: "VIP", wristband_attached_at: null, updated_at: new Date().toISOString() },
-    { id: "a3", name: "Carlos Lead", email: null, ticket_id: "TT-1003", wristband_id: null, profile_public: false, photo_url: null, bio: null, instagram: null, website: null, notes: null, wristband_attached_at: null, updated_at: new Date().toISOString() },
+    { id: "a1", name: "Ana Dancer", email: "ana@example.com", ticket_id: null, wristband_id: generateWristbandId(), profile_public: true, photo_url: null, bio: "Lead & follow", instagram: "ana.dances", website: null, notes: null, wristband_attached_at: new Date().toISOString(), updated_at: new Date().toISOString(), ref: "K7QX3M9", kind: "ticket", user_id: "u1", link_method: "email_auto", checked_in_at: new Date().toISOString() },
+    { id: "a2", name: "Bea Follower", email: "bea@example.com", ticket_id: null, wristband_id: null, profile_public: true, photo_url: null, bio: null, instagram: null, website: null, notes: "VIP", wristband_attached_at: null, updated_at: new Date().toISOString(), ref: "B3AF0LW", kind: "ticket", user_id: null, link_method: null, checked_in_at: null },
+    { id: "a3", name: "Carlos Lead", email: null, ticket_id: null, wristband_id: null, profile_public: false, photo_url: null, bio: null, instagram: null, website: null, notes: null, wristband_attached_at: null, updated_at: new Date().toISOString(), ref: "C4RL05D", kind: "guest", user_id: null, link_method: null, checked_in_at: null },
   ];
+  const ticket = (id: string, attendee_id: string, external_id: string, ticket_type: string, status: Ticket["status"] = "valid"): Ticket => ({
+    id, attendee_id, source: "tickettailor", external_id, order_ref: null, ticket_type, holder_name: null, holder_email: null, buyer_email: null, match_email: null, status, missing_since: null, email_changed_at: null,
+  });
+  const tickets: Ticket[] = [
+    ticket("t1", "a1", "TT-1001", "Full pass"),
+    ticket("t2", "a1", "TT-1004", "Party add-on"),
+    ticket("t3", "a2", "TT-1002", "Full pass"),
+    ticket("t4", "a2", "TT-0999", "Day pass", "void"),
+  ];
+  const blocks: WristbandBlock[] = [{ wristband_id: "ABCDEFGN", reason: "lost", attendee_name: "Dani Old", blocked_at: new Date().toISOString() }];
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
   return async (input, init) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
@@ -28,13 +40,31 @@ export function fakeManageBackend(): typeof fetch {
     if (url.includes("/auth/v1/logout")) return json({});
     // One generated batch (editor → Notifications → Code lists); "ZZZZZZZF" is flagged as foreign.
     if (url.includes("/rest/v1/wristband_codes")) return json(["7K3M9QX2", "ABCDEFGN"].map((id) => ({ id, batch: "Batch 1", base_url: "https://social.example.com", created_at: new Date().toISOString() })));
+    if (url.includes("/rest/v1/tickets")) return json(tickets);
+    if (url.includes("/rest/v1/wristband_blocks")) return json(blocks);
+    if (url.includes("/rest/v1/rpc/assign_wristband")) {
+      const args = parsed as unknown as { p_attendee_id: string; p_wristband_id: string; p_replace_reason: string | null; p_move: boolean };
+      const row = rows.find((r) => r.id === args.p_attendee_id);
+      if (!row) return json({ code: "22023", message: "attendee_gone" }, 400);
+      const block = blocks.find((b) => b.wristband_id === args.p_wristband_id);
+      if (block) return json({ code: "23514", message: "wristband_blocked", details: block.reason }, 400);
+      const holder = rows.find((r) => r.wristband_id === args.p_wristband_id && r.id !== row.id);
+      if (holder && !args.p_move) return json({ code: "23505", message: "wristband_taken", details: holder.name }, 409);
+      if (holder) holder.wristband_id = null;
+      if (row.wristband_id && (args.p_replace_reason === "lost" || args.p_replace_reason === "damaged")) {
+        blocks.push({ wristband_id: row.wristband_id, reason: args.p_replace_reason, attendee_name: row.name, blocked_at: new Date().toISOString() });
+      }
+      const now = new Date().toISOString();
+      Object.assign(row, { wristband_id: args.p_wristband_id, wristband_attached_at: now, checked_in_at: row.checked_in_at ?? now, updated_at: now });
+      return json(row);
+    }
     if (url.includes("/rest/v1/attendees")) {
       const body: Partial<Attendee> = parsed;
       const idMatch = /id=eq\.([^&]+)/.exec(url);
       const bandMatch = /wristband_id=eq\.([^&]+)/.exec(url);
       if (init?.method === "POST") {
         if (body.wristband_id && rows.some((r) => r.wristband_id === body.wristband_id)) return json({ code: "23505", message: "duplicate key" }, 409);
-        const row: Attendee = { id: `a${String(rows.length + 1)}`, name: "", email: null, ticket_id: null, wristband_id: null, profile_public: false, photo_url: null, bio: null, instagram: null, website: null, notes: null, wristband_attached_at: null, updated_at: new Date().toISOString(), ...body };
+        const row: Attendee = { id: `a${String(rows.length + 1)}`, name: "", email: null, ticket_id: null, wristband_id: null, profile_public: false, photo_url: null, bio: null, instagram: null, website: null, notes: null, wristband_attached_at: null, updated_at: new Date().toISOString(), ref: `N${String(rows.length + 1).padStart(6, "0")}`, kind: "manual", user_id: null, link_method: null, checked_in_at: body.wristband_id ? new Date().toISOString() : null, ...body };
         rows.push(row);
         return json([row]);
       }

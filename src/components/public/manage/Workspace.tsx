@@ -1,12 +1,13 @@
 /**
  * @file Workspace.tsx
- * @description The signed-in part of `/manage`: loads the attendee list (and
- * the generated wristband codes) once and shares it between the Scan and
- * Attendees tabs, keeping it in step with every save. Export-safe.
+ * @description The signed-in part of `/manage`: loads the attendee list, their
+ * tickets, the generated wristband codes and the blocked bands once and shares
+ * them between the Scan and Attendees tabs, keeping the list in step with every
+ * save. Export-safe.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ScanLine, Users } from "lucide-react";
-import type { Attendee, OrganizerApi, OrganizerSession } from "@/lib/public/organizer-api";
+import type { Attendee, OrganizerApi, OrganizerSession, Ticket, WristbandBlock } from "@/lib/public/organizer-api";
 import { AttendeesPanel } from "./AttendeesPanel";
 import { ErrorNotice } from "./ErrorNotice";
 import { ScanPanel } from "./ScanPanel";
@@ -22,6 +23,9 @@ export function Workspace({ api, session }: { api: OrganizerApi; session: Organi
   // Codes generated in the editor's Notifications tab (schema 4). Empty when none
   // were generated, or on a project without the registry: then nothing is flagged.
   const [registered, setRegistered] = useState<ReadonlySet<string>>(new Set());
+  // Schema 14: tickets per person and the bands that may not be attached (empty on an older project).
+  const [ticketList, setTicketList] = useState<Ticket[]>([]);
+  const [blocks, setBlocks] = useState<ReadonlyMap<string, WristbandBlock>>(new Map());
   const [loadError, setLoadError] = useState<unknown>(null);
   const [loading, setLoading] = useState(false);
 
@@ -29,9 +33,16 @@ export function Workspace({ api, session }: { api: OrganizerApi; session: Organi
     setLoading(true);
     setLoadError(null);
     try {
-      const [list, codes] = await Promise.all([api.listAttendees(), api.listCodes().catch(() => [])]);
+      const [list, codes, ticketRows, blockRows] = await Promise.all([
+        api.listAttendees(),
+        api.listCodes().catch(() => []),
+        api.listTickets(),
+        api.listBlocks().catch(() => []),
+      ]);
       setAttendees(list);
       setRegistered(new Set(codes.map((c) => c.id)));
+      setTicketList(ticketRows);
+      setBlocks(new Map(blockRows.map((b) => [b.wristband_id, b])));
     } catch (err) {
       setLoadError(err);
     } finally {
@@ -42,6 +53,16 @@ export function Workspace({ api, session }: { api: OrganizerApi; session: Organi
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  const tickets = useMemo(() => {
+    const byPerson = new Map<string, Ticket[]>();
+    for (const t of ticketList) {
+      const list = byPerson.get(t.attendee_id);
+      if (list) list.push(t);
+      else byPerson.set(t.attendee_id, [t]);
+    }
+    return byPerson;
+  }, [ticketList]);
 
   const upsert = useCallback((row: Attendee) => {
     setAttendees((list) => {
@@ -101,11 +122,12 @@ export function Workspace({ api, session }: { api: OrganizerApi; session: Organi
         </p>
       )}
       {tab === "scan" ? (
-        <ScanPanel api={api} attendees={attendees ?? []} registered={registered} onSaved={upsert} />
+        <ScanPanel api={api} attendees={attendees ?? []} tickets={tickets} registered={registered} blocks={blocks} onSaved={upsert} />
       ) : (
         <AttendeesPanel
           api={api}
           attendees={attendees}
+          tickets={tickets}
           loading={loading}
           onReload={() => {
             void reload();

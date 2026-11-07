@@ -1,0 +1,91 @@
+/**
+ * @file attendee-pass.ts
+ * @description The signed-in attendee's festival pass (Accounts plugin, festival
+ * schema 14): the person the account is linked to — desk code, tickets, wristband —
+ * or, before that, the people its email matches. `my_festival_pass()` links the
+ * single match on the way (the project decides: it never links by ticket id alone,
+ * and never again after a "Not me"); `choose_my_ticket()` picks among several;
+ * `unlink_my_pass()` is "Not me". Calls go through the account's authenticated
+ * request (attendee-api.ts), so only a code-verified account session gets an answer.
+ * A project before schema 14 has no such functions: `null`, and the app shows no
+ * pass. Export-safe and small (it ships in the app's account chunk).
+ */
+
+/** One ticket on the pass (never the buyer's or anyone else's details). */
+export interface PassTicket {
+  source: string;
+  external_id: string;
+  ticket_type: string | null;
+  status: "valid" | "void";
+}
+
+export interface FestivalPass {
+  attendee_id: string;
+  /** 7 characters; read out at the desk (`formatRef`). */
+  ref: string;
+  name: string;
+  kind: string;
+  wristband_id: string | null;
+  checked_in_at: string | null;
+  link_method: string | null;
+  linked_at: string | null;
+  tickets: PassTicket[];
+}
+
+/** A person the account's email matches (several tickets bought with one email). */
+export interface PassCandidate {
+  attendee_id: string;
+  name: string;
+  ticket_types: string[];
+}
+
+export interface PassState {
+  pass: FestivalPass | null;
+  candidates: PassCandidate[];
+  /** This call linked the account (show "found by your email" with "Not me"). */
+  newLink: boolean;
+}
+
+export class PassApiError extends Error {
+  readonly status: number;
+  constructor(status: number) {
+    super(`The festival pass call failed (HTTP ${String(status)}).`);
+    this.name = "PassApiError";
+    this.status = status;
+  }
+}
+
+/** The account's authenticated call (attendee-api.ts `request`). */
+type AuthedRequest = (path: string, init?: { method?: string; body?: string }) => Promise<{ status: number; body: unknown }>;
+
+function stateFrom(body: unknown): PassState {
+  const b = (typeof body === "object" && body !== null ? body : {}) as { pass?: unknown; candidates?: unknown; new_link?: unknown };
+  const pass = typeof b.pass === "object" && b.pass !== null ? (b.pass as FestivalPass) : null;
+  return {
+    pass: pass ? { ...pass, tickets: Array.isArray(pass.tickets) ? pass.tickets : [] } : null,
+    candidates: Array.isArray(b.candidates) ? (b.candidates as PassCandidate[]) : [],
+    newLink: b.new_link === true,
+  };
+}
+
+export function createPassApi(request: AuthedRequest) {
+  /** null = the project has no such function yet (before schema 14). */
+  const rpc = async (name: string, args: Record<string, unknown> = {}): Promise<PassState | null> => {
+    const { status, body } = await request(`/rest/v1/rpc/${name}`, { method: "POST", body: JSON.stringify(args) });
+    if (status === 404) return null;
+    if (status < 200 || status >= 300) throw new PassApiError(status);
+    return stateFrom(body);
+  };
+  return {
+    load: () => rpc("my_festival_pass"),
+    choose: (attendeeId: string) => rpc("choose_my_ticket", { p_attendee_id: attendeeId }),
+    notMe: () => rpc("unlink_my_pass"),
+  };
+}
+
+export type PassApi = ReturnType<typeof createPassApi>;
+
+/** `K7QX3M9` → `K7Q-X3M9`: easier to read out at the desk. */
+export function formatRef(ref: string): string {
+  return ref.length === 7 ? `${ref.slice(0, 3)}-${ref.slice(3)}` : ref;
+}

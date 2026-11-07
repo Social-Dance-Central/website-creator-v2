@@ -7,8 +7,10 @@
  * calls it from an effect so the patch never outlives the preview. Any code is
  * accepted at sign-in (as one stable fake user, so the Accounts plugin's sheet can be walked through); announcements (one of each type, schema 10) and published live scores persist
  * while installed, and a read without a session (the published app's inbox) gets only the
- * published ones, as row-level security would serve them. Dev-only; never imported by
- * product code.
+ * published ones, as row-level security would serve them. Schema 14: "Ticket list"
+ * gets an import report (a dry run changes nothing), and the signed-in account's
+ * festival pass offers two tickets bought with its email, then shows the chosen one
+ * ("This isn't me" goes back). Dev-only; never imported by product code.
  */
 
 export const FAKE_BACKEND_URL = "https://abcdefghijklmnopqrst.supabase.co";
@@ -35,6 +37,23 @@ export function installFakeFestivalBackend(): () => void {
   const liveScores = new Map<string, number>();
   let liveScoresAt: string | null = null;
   let stale = 2;
+  const importedTickets = new Set<string>();
+  let passChoice: string | null = null;
+  const passCandidates = [
+    { attendee_id: "p1", name: "Alex Smith", ticket_types: ["Full pass"] },
+    { attendee_id: "p2", name: "Maria Garcia", ticket_types: ["Full pass", "Party add-on"] },
+  ];
+  const passState = (newLink: boolean) => {
+    const chosen = passCandidates.find((c) => c.attendee_id === passChoice);
+    return {
+      pass: chosen
+        ? { attendee_id: chosen.attendee_id, ref: "K7QX3M9", name: chosen.name, kind: "ticket", wristband_id: null, checked_in_at: null, link_method: "email_chosen", linked_at: new Date().toISOString(),
+            tickets: chosen.ticket_types.map((ticket_type, i) => ({ source: "tickettailor", external_id: `TT-10${String(i)}`, ticket_type, status: "valid" })) }
+        : null,
+      candidates: chosen ? [] : passCandidates,
+      new_link: newLink,
+    };
+  };
   const previousFetch = window.fetch;
   const realFetch = previousFetch.bind(window);
   const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
@@ -48,9 +67,32 @@ export function installFakeFestivalBackend(): () => void {
     if (url.includes("/auth/v1/otp")) return json({});
     if (url.includes("/auth/v1/verify")) return json({ access_token: "dev", refresh_token: "dev", expires_in: 3600, user: { id: FAKE_USER_ID, email: body.email, user_metadata: {} } });
     if (url.includes("/auth/v1/logout")) return json({});
+    // The new account's display name (Accounts plugin sheet).
+    if (url.includes("/auth/v1/user")) return json({ id: FAKE_USER_ID, email: "dancer@festival.test", user_metadata: (body.data ?? {}) as Record<string, unknown> });
     // The attendee account sign-in checks the new session is not an organizer one.
     if (url.includes("/rest/v1/rpc/is_app_organizer")) return json(false);
     if (url.includes("/rest/v1/rpc/organizer_push_stats")) return json([{ subscribers, stale }]);
+    if (url.includes("/rest/v1/rpc/import_tickets")) {
+      const rows = (Array.isArray(body.p_rows) ? body.p_rows : []) as { external_id?: string; holder_email?: string | null; status?: string }[];
+      const ids = rows.map((r) => r.external_id ?? "").filter(Boolean);
+      const fresh = ids.filter((id) => !importedTickets.has(id));
+      if (body.p_dry_run !== true) for (const id of ids) importedTickets.add(id);
+      return json({
+        import_id: body.p_dry_run === true ? null : "imp-dev", dry_run: body.p_dry_run === true, rows: rows.length, people_created: Math.max(0, fresh.length - 1),
+        tickets_new: fresh.length, tickets_grouped: fresh.length > 1 ? 1 : 0, tickets_updated: 0, tickets_unchanged: ids.length - fresh.length,
+        tickets_voided: rows.filter((r) => r.status === "void").length, tickets_revived: 0, tickets_missing_now: 0, tickets_missing_total: 0,
+        emails_changed: 0, bad_emails: 0, accounts_linked: rows.some((r) => r.holder_email) ? 1 : 0, accounts_ambiguous: 0, skipped: 0, skipped_rows: [],
+      });
+    }
+    if (url.includes("/rest/v1/rpc/my_festival_pass")) return json(passState(false));
+    if (url.includes("/rest/v1/rpc/choose_my_ticket")) {
+      passChoice = typeof body.p_attendee_id === "string" ? body.p_attendee_id : null;
+      return json(passState(true));
+    }
+    if (url.includes("/rest/v1/rpc/unlink_my_pass")) {
+      passChoice = null;
+      return json(passState(false));
+    }
     // Teams & scores → "Publish scores" with a backend (organizer-api publishLiveScores): schema 13's one call.
     if (url.includes("/rest/v1/rpc/publish_live_scores")) {
       liveScores.clear();

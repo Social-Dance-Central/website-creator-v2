@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/ScanAttach.tsx",
-  "purpose": "Attach flow of a new wristband: search the attendee list (unattached first) and attach, or create a new attendee from the scan.",
-  "confidence": "heuristic",
-  "reviewed_hash": "1377e994585a",
+  "purpose": "New-wristband attach: search people (names, emails, codes, ticket ids; unattached first), attach via assign_wristband(), or create one from the scan.",
+  "confidence": "verified",
+  "reviewed_hash": "d0aa4ca11372",
   "symbols": {
     "ScanAttach": {
       "purpose": "Candidate search, attach and add-and-attach writes with error display.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ScanAttach.tsx" language="tsx" blast_radius="medium" current_hash="1377e994585a" review_status="verified">
+<file_context path="src/components/public/manage/ScanAttach.tsx" language="tsx" blast_radius="medium" current_hash="d0aa4ca11372" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,8 +35,10 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/manage/ErrorNotice.tsx::ErrorNotice (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::attendeeSubtitle (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::matches (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
+- -> src/lib/public/attendee-pass.ts::formatRef (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/components/public/manage/ErrorNotice.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)

@@ -10,7 +10,9 @@
  * - QR code wristbands: the address printed in every QR code (`app_wristband_url`)
  *   and the code lists: generate a batch (stored in the project's `wristband_codes`,
  *   unique across batches), download it as CSV, open a print sheet of QR codes
- *   (save as PDF), or delete it before printing. They use the same login. When the
+ *   (save as PDF), or delete it before printing. The ticket list (TicketImport.tsx):
+ *   import a ticketing platform's export as the people the entrance finds and app
+ *   accounts link to. They use the same login. When the
  *   Notifications switch is off (a wristbands-only festival), its group's body is
  *   disabled, so the login moves to the top of this group instead.
  *
@@ -44,6 +46,7 @@ import { resolveAppIdentity } from "@shared/app-identity";
 import { pluginSwitchState } from "../advanced/plugins-group";
 import { useFestivalOrganizer, useOrganizerSessionOf } from "@/hooks/editor/use-festival-organizer";
 import { FestivalSignIn } from "./FestivalSignIn";
+import { TicketImport } from "./TicketImport";
 import { Compose, History, describeError, Subscribers, forgetLegacyTrustedOrigins, resolveSendTarget, subscribersSummary, useAnnouncements } from "./Announcements";
 import type { Page } from "@/types";
 import { APP_ADDRESS_MAX } from "@/schemas/page";
@@ -184,6 +187,11 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
             <PanelDivision title={t("Code lists")} summary={t("For the printer")}>
               <CodeLists api={api} page={page} loginAbove={!loginInNotifications} />
             </PanelDivision>
+            {session && (
+              <PanelDivision title={t("Ticket list")} summary={t("Import")}>
+                <TicketImport api={api} />
+              </PanelDivision>
+            )}
           </div>
         )}
       </PanelGroup>
@@ -196,10 +204,11 @@ function DatabaseLoginUses() {
   const { t } = useTranslation("editor");
   return (
     <div>
-      <PanelNote>{t("Your festival's own database stores announcements, subscribers and wristband codes. Logging in is needed to:")}</PanelNote>
+      <PanelNote>{t("Your festival's own database stores announcements, subscribers, wristband codes and tickets. Logging in is needed to:")}</PanelNote>
       <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-chrome-ink-2">
         <li>{t("send announcements and see subscribers and history (Notifications)")}</li>
         <li>{t("generate, download and print wristband code lists (QR code wristbands)")}</li>
+        <li>{t("import the ticket list (QR code wristbands)")}</li>
         <li>{t("publish live scores (Schedule → Teams)")}</li>
       </ul>
     </div>
