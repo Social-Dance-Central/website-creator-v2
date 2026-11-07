@@ -54,7 +54,7 @@ export function AppPluginChrome({ page, app, isPreview, isApp, appScreen, useCom
 
       {/* Accounts plugin: optional attendee sign-in (button on the home, sheet, sign-in links); the preview draws the button, still. */}
       {!isPreview && isApp && app.accounts && app.backend && (
-        <AppAccount backend={app.backend} home={appScreen === "home"} syncBookmarks={!app.notifications} besideBell={app.notifications && !useCompactFooter} />
+        <AppAccount backend={app.backend} home={appScreen === "home"} syncBookmarks={!app.notifications} besideBell={app.notifications && !useCompactFooter} page={page} teams={app.teams} />
       )}
       {isPreview && isApp && app.accounts && appScreen === "home" && <AccountButton account={null} besideBell={app.notifications && !useCompactFooter} />}
     </>

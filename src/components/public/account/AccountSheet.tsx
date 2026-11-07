@@ -3,9 +3,9 @@
  * @description The Accounts plugin's sheet (a modal dialog in the app's own look:
  * page background, heading colour, hairline border, 16px text). Signed out: email
  * → "check your email" (the code, or the link on this device) → for a new account,
- * the display name. Signed in: the name and email, the festival pass (FestivalPass:
- * the linked ticket holder, desk code and wristband), how many devices get
- * notifications, change name, and sign out (confirmed: it also removes this
+ * the display name. Signed in: the account home (AccountHome: the person, their team
+ * as a festival card with live points, the pass and wristband, the public profile
+ * switch), "Edit profile" (ProfileEditor: preview + name + Instagram), and sign out (confirmed: it also removes this
  * phone's saved schedule). Opened by a sign-in link (`linkToken`), it ASKS first and
  * verifies only on a tap: "Sign in as <email>?" when this app requested
  * that code (the pending request, which `verifyLink` also holds the link to), a
@@ -19,10 +19,14 @@
  * out (`organizer_signed_out`). In iPhone Safari it then reminds that the home-screen app keeps
  * its own sign-in. It is an AppDialog (focus trapped and restored, page behind inert); Escape, the close button and a tap outside close it. Export-safe.
  */
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type SyntheticEvent } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
 import { X } from "lucide-react";
 import { AppDialog } from "@/components/public/AppDialog";
-import { FestivalPass } from "./FestivalPass";
+import type { PublicScheduleTeam } from "@/lib/public/schedule";
+import { AccountHome } from "./AccountHome";
+import { ProfileEditor } from "./ProfileEditor";
+import { useFestivalPass } from "./use-festival-pass";
+import { FIELD_CLASS, FIELD_STYLE, LINK_CLASS, PRIMARY_CLASS, SECONDARY_CLASS } from "./account-ui";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { isIosNonStandalone } from "@/hooks/public/use-push-notifications";
 import { AccountApiError, DISPLAY_NAME_MAX, type AccountApi, type AccountErrorReason, type AttendeeAccount } from "@/lib/public/attendee-account";
@@ -33,6 +37,7 @@ type Step =
   | { kind: "code"; email: string }
   | { kind: "name"; editing: boolean }
   | { kind: "account" }
+  | { kind: "profile" }
   | { kind: "sign_out" }
   | { kind: "link" };
 
@@ -50,15 +55,6 @@ const ERROR_KEY: Record<AccountErrorReason, UiStringKey> = {
   failed: "accountErrFailed",
 };
 
-const FIELD_STYLE: CSSProperties = {
-  backgroundColor: "transparent",
-  color: "inherit",
-  border: "1px solid color-mix(in srgb, var(--heading-color) 35%, transparent)",
-};
-const FIELD_CLASS = "w-full rounded-xl px-4 py-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]";
-const PRIMARY_CLASS = "w-full rounded-full bg-primary px-6 py-3 text-base font-semibold text-primary-foreground disabled:opacity-60";
-const SECONDARY_CLASS = "w-full rounded-full px-6 py-3 text-base font-semibold disabled:opacity-60";
-const LINK_CLASS = "text-base font-medium underline underline-offset-4 disabled:opacity-60";
 
 function reasonOf(error: unknown): AccountErrorReason {
   return error instanceof AccountApiError ? error.reason : "failed";
@@ -71,10 +67,14 @@ interface AccountSheetProps {
   linkToken?: string | null;
   /** Shown when the sheet opens (the device was signed out as an organizer: `organizer_signed_out`). */
   initialError?: AccountErrorReason | null;
+  /** The festival's teams ranked by live points (Teams & scores), for the team card; empty without. */
+  teams?: readonly PublicScheduleTeam[];
   onClose: () => void;
 }
 
-export function AccountSheet({ api, account, linkToken = null, initialError = null, onClose }: AccountSheetProps) {
+const NO_TEAMS: readonly PublicScheduleTeam[] = [];
+
+export function AccountSheet({ api, account, linkToken = null, initialError = null, teams = NO_TEAMS, onClose }: AccountSheetProps) {
   const lang = usePublicLanguageCode();
   const titleId = useId();
   // The code request this app made for the link's sign-in, if any (read once, when the sheet opens).
@@ -90,7 +90,6 @@ export function AccountSheet({ api, account, linkToken = null, initialError = nu
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AccountErrorReason | null>(initialError);
   const [notice, setNotice] = useState<UiStringKey | null>(null);
-  const [devices, setDevices] = useState<number | null>(null);
   const [fromLink, setFromLink] = useState(false);
   const usedLink = useRef<string | null>(null);
   const resendRef = useRef<HTMLButtonElement>(null);
@@ -137,19 +136,10 @@ export function AccountSheet({ api, account, linkToken = null, initialError = nu
   // Signed out elsewhere (another tab, a refused refresh) while the sheet shows the account.
   // (Read live from the client: the prop may trail a sign-in by one render.)
   useEffect(() => {
-    if (!api.account && (step.kind === "account" || step.kind === "sign_out" || (step.kind === "name" && step.editing))) go({ kind: "email" });
+    if (!api.account && (step.kind === "account" || step.kind === "profile" || step.kind === "sign_out" || (step.kind === "name" && step.editing))) go({ kind: "email" });
   }, [api, account, step]);
 
-  useEffect(() => {
-    if (step.kind !== "account") return;
-    let cancelled = false;
-    void api.countDevices().then((count) => {
-      if (!cancelled) setDevices(count);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [api, step.kind]);
+  const passHook = useFestivalPass(api.pass, account?.userId ?? null);
 
   const run = async (task: () => Promise<void>) => {
     if (busy) return;
@@ -204,6 +194,8 @@ export function AccountSheet({ api, account, linkToken = null, initialError = nu
     && isIosNonStandalone(navigator as Navigator & { standalone?: boolean }, window.matchMedia("(display-mode: standalone)").matches);
 
   let title: UiStringKey = "accountSignInTitle";
+  // The account screens draw their own header (the person): the dialog title stays for screen readers.
+  let quietTitle = false;
   let body: ReactNode = null;
   switch (step.kind) {
     case "link":
@@ -316,24 +308,26 @@ export function AccountSheet({ api, account, linkToken = null, initialError = nu
       break;
     case "account":
       title = "accountTitle";
+      quietTitle = true;
       body = account && (
-        <div className="space-y-4">
-          <div>
-            {account.displayName && <p className="text-lg font-semibold">{account.displayName}</p>}
-            <p className="break-all text-base opacity-80">{account.email}</p>
-          </div>
-          <FestivalPass api={api.pass} email={account.email} />
-          <p className="text-base leading-relaxed">{t("accountFollowsYou", lang)}</p>
-          {devices !== null && <p className="text-base" data-account-devices>{tf("accountDevices", lang, { count: devices })}</p>}
-          {fromLink && iosBrowser && <p className="text-base leading-relaxed" data-account-installed-hint>{t("accountInstalledHint", lang)}</p>}
-          <button type="button" className={SECONDARY_CLASS} style={FIELD_STYLE} onClick={() => { setName(account.displayName); go({ kind: "name", editing: true }); }}>
-            {t("accountChangeName", lang)}
-          </button>
-          <button type="button" className={SECONDARY_CLASS} style={FIELD_STYLE} onClick={() => { go({ kind: "sign_out" }); }}>
-            {t("accountSignOut", lang)}
-          </button>
-        </div>
+        <AccountHome
+          api={api.pass}
+          account={account}
+          teams={teams}
+          pass={passHook}
+          onEditProfile={() => { go({ kind: "profile" }); }}
+          onEditName={() => { setName(account.displayName); go({ kind: "name", editing: true }); }}
+          onSignOut={() => { go({ kind: "sign_out" }); }}
+        />
       );
+      if (fromLink && iosBrowser) body = <>{body}<p className="mt-4 text-base leading-relaxed" data-account-installed-hint>{t("accountInstalledHint", lang)}</p></>;
+      break;
+    case "profile":
+      title = "accountTitle";
+      quietTitle = true;
+      body = passHook.state?.pass ? (
+        <ProfileEditor api={api} pass={passHook.state.pass} teams={teams} passHook={passHook} onDone={() => { go({ kind: "account" }); }} />
+      ) : null;
       break;
     case "sign_out":
       title = "accountSignOutTitle";
@@ -354,7 +348,7 @@ export function AccountSheet({ api, account, linkToken = null, initialError = nu
       <button type="button" onClick={onClose} aria-label={t("accountClose", lang)} className="absolute right-3 top-3 p-1 opacity-80 hover:opacity-100">
         <X className="h-5 w-5" aria-hidden />
       </button>
-      <h2 id={titleId} className="mb-4 pr-8 text-xl font-bold" style={{ fontFamily: "var(--font-heading)" }}>{t(title, lang)}</h2>
+      <h2 id={titleId} className={quietTitle ? "sr-only" : "mb-4 pr-8 text-xl font-bold"} style={{ fontFamily: "var(--font-heading)" }}>{t(title, lang)}</h2>
       {error && <p role="alert" className="mb-4 text-base font-semibold">{t(ERROR_KEY[error], lang)}</p>}
       {notice && <p role="status" className="mb-4 text-base">{t(notice, lang)}</p>}
       {body}

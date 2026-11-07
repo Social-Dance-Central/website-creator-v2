@@ -13,7 +13,11 @@
  * because the account's address became an organizer's, it opens the
  * sheet with that notice. Export-safe.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { Page } from "@/types";
+import { rankTeams, scheduleFromSections } from "@/lib/public/schedule";
+import { useLiveTeams } from "@/hooks/public/use-live-scores";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { sharedAttendeeApi } from "@/lib/public/attendee-api";
 import { sharedAccountApi, takeLoginLinkToken, type AccountErrorReason } from "@/lib/public/attendee-account";
 import type { AppBackendPublic } from "@/lib/public/app-backend-public";
@@ -30,9 +34,20 @@ interface AppAccountProps {
   syncBookmarks: boolean;
   /** The notifications bell floats top-right as well (no compact footer): sit beside it. */
   besideBell?: boolean;
+  /** The page (its Schedule section holds the teams), for the account's team card; with Teams & scores on. */
+  page?: Page;
+  teams?: boolean;
 }
 
-export function AppAccount({ backend, home, syncBookmarks, besideBell = false }: AppAccountProps) {
+export function AppAccount({ backend, home, syncBookmarks, besideBell = false, page, teams: teamsOn = false }: AppAccountProps) {
+  const lang = usePublicLanguageCode();
+  // The festival's teams with their live points (as the home scoreboard shows them), ranked.
+  const scheduleTeams = useMemo(
+    () => (teamsOn && page ? scheduleFromSections(page.sections, { teams: true, mySchedule: false, language: lang }).teams : []),
+    [teamsOn, page, lang],
+  );
+  const liveTeams = useLiveTeams(scheduleTeams);
+  const teams = useMemo(() => rankTeams(liveTeams), [liveTeams]);
   const [attendee] = useState(() => sharedAttendeeApi(backend));
   const [api] = useState(() => sharedAccountApi(backend));
   const account = useAttendeeAccount(api);
@@ -71,7 +86,7 @@ export function AppAccount({ backend, home, syncBookmarks, besideBell = false }:
     <>
       {home && <AccountButton account={account} onOpen={() => { setOpen(true); }} besideBell={besideBell} open={open} />}
       {/* Keyed on the notice: an already open sheet starts over to show it. */}
-      {open && <AccountSheet key={notice ?? "sheet"} api={api} account={account} linkToken={linkToken} initialError={notice} onClose={close} />}
+      {open && <AccountSheet key={notice ?? "sheet"} api={api} account={account} linkToken={linkToken} initialError={notice} teams={teams} onClose={close} />}
     </>
   );
 }

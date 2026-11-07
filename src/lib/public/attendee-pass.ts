@@ -5,7 +5,8 @@
  * or, before that, the people its email matches. `my_festival_pass()` links the
  * single match on the way (the project decides: it never links by ticket id alone,
  * and never again after a "Not me"); `choose_my_ticket()` picks among several;
- * `unlink_my_pass()` is "Not me". Calls go through the account's authenticated
+ * `unlink_my_pass()` is "Not me"; `update_my_profile()` (schema 16) sets the person's
+ * public profile (on/off, public name, Instagram). Calls go through the account's authenticated
  * request (attendee-api.ts), so only a code-verified account session gets an answer.
  * A project before schema 14 has no such functions: `null`, and the app shows no
  * pass. Export-safe and small (it ships in the app's account chunk).
@@ -29,6 +30,10 @@ export interface FestivalPass {
   kind: string;
   /** Schema 15: the person's team, by name (absent on an older project). */
   team?: string | null;
+  /** Schema 16: the public profile the wristband's QR code opens (absent on an older project). */
+  profile_public?: boolean;
+  public_name?: string | null;
+  instagram?: string | null;
   wristband_id: string | null;
   checked_in_at: string | null;
   link_method: string | null;
@@ -52,11 +57,20 @@ export interface PassState {
 
 export class PassApiError extends Error {
   readonly status: number;
-  constructor(status: number) {
-    super(`The festival pass call failed (HTTP ${String(status)}).`);
+  /** The project's reason when it names one (`bad_instagram`, `no_pass`), else "". */
+  readonly reason: string;
+  constructor(status: number, reason = "") {
+    super(`The festival pass call failed (HTTP ${String(status)}${reason ? `, ${reason}` : ""}).`);
     this.name = "PassApiError";
     this.status = status;
+    this.reason = reason;
   }
+}
+
+/** The slug a schema-14+ function raises as its message (`bad_instagram`). */
+function reasonOf(body: unknown): string {
+  const message = typeof body === "object" && body !== null ? (body as { message?: unknown }).message : undefined;
+  return typeof message === "string" && /^[a-z][a-z_]{2,40}$/.test(message) ? message : "";
 }
 
 /** The account's authenticated call (attendee-api.ts `request`). */
@@ -77,13 +91,16 @@ export function createPassApi(request: AuthedRequest) {
   const rpc = async (name: string, args: Record<string, unknown> = {}): Promise<PassState | null> => {
     const { status, body } = await request(`/rest/v1/rpc/${name}`, { method: "POST", body: JSON.stringify(args) });
     if (status === 404) return null;
-    if (status < 200 || status >= 300) throw new PassApiError(status);
+    if (status < 200 || status >= 300) throw new PassApiError(status, reasonOf(body));
     return stateFrom(body);
   };
   return {
     load: () => rpc("my_festival_pass"),
     choose: (attendeeId: string) => rpc("choose_my_ticket", { p_attendee_id: attendeeId }),
     notMe: () => rpc("unlink_my_pass"),
+    /** Schema 16: switch the public profile on or off, and set its name and Instagram ("" clears them). */
+    updateProfile: (profile: { public?: boolean; name: string; instagram: string }) =>
+      rpc("update_my_profile", { p_public: profile.public ?? null, p_name: profile.name, p_instagram: profile.instagram }),
   };
 }
 

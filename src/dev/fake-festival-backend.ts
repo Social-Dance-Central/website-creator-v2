@@ -9,8 +9,9 @@
  * while installed, and a read without a session (the published app's inbox) gets only the
  * published ones, as row-level security would serve them. Schema 14: "Ticket list"
  * gets an import report (a dry run changes nothing), and the signed-in account's
- * festival pass offers two tickets bought with its email, then shows the chosen one
- * ("This isn't me" goes back). Dev-only; never imported by product code.
+ * festival pass is a Full pass in team Piroufae (the sample team with artwork) with a public profile to switch and
+ * edit (schema 16); "Not you?" offers the two tickets bought with its email. Dev-only;
+ * never imported by product code.
  */
 
 export const FAKE_BACKEND_URL = "https://abcdefghijklmnopqrst.supabase.co";
@@ -38,7 +39,8 @@ export function installFakeFestivalBackend(): () => void {
   let liveScoresAt: string | null = null;
   let stale = 2;
   const importedTickets = new Set<string>();
-  let passChoice: string | null = null;
+  let passChoice: string | null = "p2";
+  const profile = { profile_public: false, public_name: null as string | null, instagram: null as string | null };
   const passCandidates = [
     { attendee_id: "p1", name: "Alex Smith", ticket_types: ["Full pass"] },
     { attendee_id: "p2", name: "Maria Garcia", ticket_types: ["Full pass", "Party add-on"] },
@@ -47,8 +49,9 @@ export function installFakeFestivalBackend(): () => void {
     const chosen = passCandidates.find((c) => c.attendee_id === passChoice);
     return {
       pass: chosen
-        ? { attendee_id: chosen.attendee_id, ref: "K7QX3M9", name: chosen.name, kind: "ticket", wristband_id: null, checked_in_at: null, link_method: "email_chosen", linked_at: new Date().toISOString(),
-            tickets: chosen.ticket_types.map((ticket_type, i) => ({ source: "tickettailor", external_id: `TT-10${String(i)}`, ticket_type, status: "valid" })) }
+        ? { attendee_id: chosen.attendee_id, ref: "K7QX3M9", name: chosen.name, kind: "ticket", team: "Piroufae", wristband_id: null, checked_in_at: null, link_method: "email_auto", linked_at: new Date().toISOString(),
+            ...profile,
+            tickets: chosen.ticket_types.slice(0, 1).map((ticket_type, i) => ({ source: "tickettailor", external_id: `TT-10${String(i)}`, ticket_type, pass_kind: "Full pass", status: "valid" })) }
         : null,
       candidates: chosen ? [] : passCandidates,
       new_link: newLink,
@@ -88,6 +91,14 @@ export function installFakeFestivalBackend(): () => void {
     if (url.includes("/rest/v1/rpc/choose_my_ticket")) {
       passChoice = typeof body.p_attendee_id === "string" ? body.p_attendee_id : null;
       return json(passState(true));
+    }
+    if (url.includes("/rest/v1/rpc/update_my_profile")) {
+      const handle = String(body.p_instagram ?? "").trim().replace(/^@/, "");
+      if (handle && !/^[A-Za-z0-9._]{1,30}$/.test(handle)) return json({ code: "22023", message: "bad_instagram" }, 400);
+      if (typeof body.p_public === "boolean") profile.profile_public = body.p_public;
+      profile.public_name = String(body.p_name ?? "").trim() || null;
+      profile.instagram = handle || null;
+      return json(passState(false));
     }
     if (url.includes("/rest/v1/rpc/unlink_my_pass")) {
       passChoice = null;

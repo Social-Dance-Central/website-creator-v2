@@ -1,0 +1,205 @@
+/**
+ * @file AccountHome.tsx
+ * @description The signed-in account sheet, as an app screen (Accounts plugin, festival
+ * schemas 14–16): the person under an avatar ringed in their team's colour; their team as a
+ * festival card (artwork, emblem, live points and rank, the pass kind and the wristband);
+ * the choice when several tickets share the email; the public profile switch with "Edit
+ * profile"; sign out. Little text: a short line only where the attendee must act. Without a
+ * pass on the project (before schema 14) it shows just the name. Export-safe.
+ */
+import { ChevronRight, Ticket } from "lucide-react";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import type { AttendeeAccount } from "@/lib/public/attendee-account";
+import { formatRef, type FestivalPass, type PassApi, type PassState } from "@/lib/public/attendee-pass";
+import { glow, teamColor } from "@/lib/public/festival-style";
+import { scheduleImage } from "@/lib/public/schedule-images";
+import type { PublicScheduleTeam } from "@/lib/public/schedule";
+import { tp } from "@/lib/public/ui-strings-pass";
+import { t } from "@/lib/public/ui-strings";
+import { FIELD_STYLE, LINK_CLASS, SECONDARY_CLASS, TEXT_SHADOW, findTeam, initials } from "./account-ui";
+import type { FestivalPassHook } from "./use-festival-pass";
+
+/** The kinds of the pass's valid tickets ("Full pass"), else their ticket types. */
+function passLabel(pass: FestivalPass): string {
+  const labels = pass.tickets.filter((t) => t.status === "valid").map((t) => t.pass_kind ?? t.ticket_type ?? "");
+  return [...new Set(labels.filter(Boolean))].join(" · ");
+}
+
+function TeamPassCard({ pass, team, rank }: { pass: FestivalPass; team: PublicScheduleTeam | null; rank: number }) {
+  const lang = usePublicLanguageCode();
+  const color = team ? teamColor(team) : "var(--accent)";
+  const label = passLabel(pass);
+  return (
+    <div
+      className="relative overflow-hidden rounded-3xl border-2 text-white"
+      style={{ borderColor: color, boxShadow: glow(color, 20, 30), backgroundColor: "var(--background)" }}
+      data-testid="team-pass"
+    >
+      <div className="absolute inset-0" aria-hidden>
+        {team?.background && <img {...scheduleImage(team.background, "teamBackgroundSmall")} alt="" className="h-full w-full object-cover object-center" />}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/50 to-black/85" />
+      </div>
+      <div className="relative flex items-center gap-4 px-5 pt-5">
+        {team?.emblem && <img {...scheduleImage(team.emblem, "emblem")} alt="" className="h-14 w-auto" />}
+        <div className="min-w-0 flex-1">
+          {(team || pass.team) && (
+            <p className="truncate text-lg font-bold uppercase" style={{ color, fontFamily: "var(--font-heading)", textShadow: TEXT_SHADOW }}>
+              {team ? team.name || team.fullName : pass.team}
+            </p>
+          )}
+          {team && (
+            <p className="flex items-baseline gap-2" style={{ textShadow: TEXT_SHADOW }} data-team-points>
+              <span className="text-4xl font-black leading-none">{team.points}</span>
+              <span className="text-base font-semibold uppercase opacity-90">{tp("passPoints", lang)}</span>
+              <span className="ml-auto rounded-full px-2.5 py-0.5 text-base font-black" style={{ backgroundColor: color, color: "var(--background)" }}>
+                {tp("passRank", lang, { rank })}
+              </span>
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="relative mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/15 px-5 py-3 text-base" style={{ textShadow: TEXT_SHADOW }}>
+        {label && (
+          <span className="inline-flex items-center gap-1.5 font-semibold">
+            <Ticket className="h-4 w-4" aria-hidden />
+            {label}
+          </span>
+        )}
+        <span className="font-mono opacity-80" data-pass-code>{formatRef(pass.ref)}</span>
+        <span className="w-full opacity-90">{pass.wristband_id ? tp("passWristband", lang, { id: pass.wristband_id }) : tp("passNoWristband", lang)}</span>
+      </div>
+    </div>
+  );
+}
+
+/** The public profile row: a switch, and the way into the editor. */
+function ProfileRow({ pass, color, busy, onToggle, onEdit }: { pass: FestivalPass; color: string; busy: boolean; onToggle: (on: boolean) => void; onEdit: () => void }) {
+  const lang = usePublicLanguageCode();
+  const on = pass.profile_public === true;
+  return (
+    <div className="rounded-2xl" style={FIELD_STYLE} data-profile-row>
+      <div className="flex items-center gap-3 px-4 py-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-base font-semibold" id="profile-switch-label">{tp("profileTitle", lang)}</p>
+          <p className="text-base opacity-75">{tp("profileHint", lang)}</p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-labelledby="profile-switch-label"
+          disabled={busy}
+          onClick={() => { onToggle(!on); }}
+          className="relative h-8 w-14 shrink-0 rounded-full border-2 transition-colors disabled:opacity-60"
+          style={{ borderColor: on ? color : "color-mix(in srgb, var(--heading-color) 35%, transparent)", backgroundColor: on ? color : "transparent" }}
+        >
+          <span
+            className="absolute top-1/2 h-6 w-6 -translate-y-1/2 rounded-full transition-all"
+            style={{ left: on ? "calc(100% - 1.625rem)" : "0.125rem", backgroundColor: on ? "var(--background)" : "color-mix(in srgb, var(--heading-color) 55%, transparent)" }}
+          />
+        </button>
+      </div>
+      <button
+        type="button"
+        onClick={onEdit}
+        className="flex w-full items-center justify-between border-t px-4 py-3 text-base font-semibold"
+        style={{ borderColor: "color-mix(in srgb, var(--heading-color) 20%, transparent)" }}
+      >
+        {tp("profileEdit", lang)}
+        <ChevronRight className="h-5 w-5" aria-hidden />
+      </button>
+    </div>
+  );
+}
+
+export function AccountHome({
+  api,
+  account,
+  teams,
+  pass: passHook,
+  onEditProfile,
+  onEditName,
+  onSignOut,
+}: {
+  api: PassApi;
+  account: AttendeeAccount;
+  teams: readonly PublicScheduleTeam[];
+  pass: FestivalPassHook;
+  onEditProfile: () => void;
+  onEditName: () => void;
+  onSignOut: () => void;
+}) {
+  const lang = usePublicLanguageCode();
+  const { state, failed, act } = passHook;
+  const pass = state?.pass ?? null;
+  const found = findTeam(teams, pass?.team);
+  const color = found ? teamColor(found.team) : "var(--accent)";
+  const name = pass?.public_name || account.displayName || pass?.name || account.email;
+  const run = (task: () => Promise<PassState | null>) => {
+    void act(task).catch(() => {});
+  };
+
+  return (
+    <div className="space-y-5" data-testid="account-home">
+      <div className="flex items-center gap-4 pr-8">
+        <span
+          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-[3px] text-xl font-black"
+          style={{ borderColor: color, boxShadow: glow(color, 12, 40), fontFamily: "var(--font-heading)" }}
+          aria-hidden
+        >
+          {initials(name)}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-xl font-bold" style={{ fontFamily: "var(--font-heading)" }}>{name}</p>
+          <p className="truncate text-base opacity-70">{account.email}</p>
+        </div>
+      </div>
+
+      {state === undefined && !failed && <p className="text-base opacity-75" role="status">{tp("passLoading", lang)}</p>}
+      {failed && <p className="text-base" role="alert">{tp("passError", lang)}</p>}
+
+      {pass && <TeamPassCard pass={pass} team={found?.team ?? null} rank={found?.rank ?? 0} />}
+      {pass && (state?.newLink || pass.link_method === "email_auto") && (
+        <button type="button" className={`${LINK_CLASS} opacity-80`} onClick={() => { run(api.notMe); }}>
+          {tp("passNotYou", lang)}
+        </button>
+      )}
+
+      {state && !pass && state.candidates.length > 0 && (
+        <div className="space-y-2" data-pass-choose>
+          <p className="text-lg font-semibold">{tp("passChooseTitle", lang)}</p>
+          {state.candidates.map((c) => (
+            <button key={c.attendee_id} type="button" className="w-full rounded-2xl px-4 py-3 text-left text-base" style={FIELD_STYLE} onClick={() => { run(() => api.choose(c.attendee_id)); }}>
+              <span className="block font-semibold">{c.name}</span>
+              {c.ticket_types.length > 0 && <span className="block opacity-75">{c.ticket_types.join(", ")}</span>}
+            </button>
+          ))}
+        </div>
+      )}
+      {state && !pass && state.candidates.length === 0 && (
+        <p className="text-base leading-relaxed" data-pass-none>
+          {tp("passNoTicket", lang, { email: account.email })} {tp("passAskEntrance", lang)}
+        </p>
+      )}
+
+      {pass && pass.profile_public !== undefined && (
+        <ProfileRow
+          pass={pass}
+          color={color}
+          busy={false}
+          onToggle={(on) => { run(() => api.updateProfile({ public: on, name: pass.public_name ?? "", instagram: pass.instagram ?? "" })); }}
+          onEdit={onEditProfile}
+        />
+      )}
+      {(!pass || pass.profile_public === undefined) && (
+        <button type="button" className={SECONDARY_CLASS} style={FIELD_STYLE} onClick={onEditName}>
+          {t("accountChangeName", lang)}
+        </button>
+      )}
+
+      <button type="button" className={SECONDARY_CLASS} style={FIELD_STYLE} onClick={onSignOut}>
+        {t("accountSignOut", lang)}
+      </button>
+    </div>
+  );
+}

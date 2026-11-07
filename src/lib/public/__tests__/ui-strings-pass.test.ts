@@ -6,10 +6,10 @@ const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) 
 
 describe("ui-strings-pass: tp()", () => {
   it("translates, interpolates and falls back to English", () => {
-    expect(tp("passTitle", "es")).toBe("Tu pase del festival");
+    expect(tp("profileTitle", "es")).toBe("Perfil público");
     expect(tp("passCode", "de", { ref: "K7Q-X3M9" })).toBe("Code K7Q-X3M9");
-    expect(tp("passTitle", "xx")).toBe("Your festival pass");
-    expect(tp("passTitle", "pt-BR")).toBe("O seu passe do festival");
+    expect(tp("profileTitle", "xx")).toBe("Public profile");
+    expect(tp("profileTitle", "pt-BR")).toBe("Perfil público");
   });
 
   it.each(PASS_STRING_KEYS)("%s exists in every app language with the same placeholders", (key) => {
