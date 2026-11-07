@@ -3,9 +3,9 @@
  * @description "Ticket list" in the editor's Notifications tab (QR code wristbands
  * group): import a ticketing platform's export into the festival project
  * (`import_tickets()`, schema 14). Pick the platform (its source id keeps ticket ids
- * of different platforms apart), choose or drop the CSV, check the guessed columns, then
- * "Check" runs the import as a dry run and shows what it would do; "Import" runs
- * it for real with the same settings. Two review tables come from the file: each
+ * of different platforms apart), drop or browse for the CSV (the shared ChromeDropBox),
+ * check the guessed columns, then "Check" runs the import as a dry run and shows
+ * what it would do; "Import" runs it for real with the same settings. Two review tables come from the file: each
  * ticket type's pass kind (schema 15: the same in the app, a different wristband
  * at the door) and each checkout team answer's team ("" = set at the desk).
  * Grouping "same email and name = one person" is off by default (a list of passes:
@@ -13,9 +13,9 @@
  * list" on, tickets the list no longer has are flagged for review, never deleted.
  * Uses the organizer's own session in the festival project.
  */
-import { useMemo, useState, type ChangeEvent } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FileUp } from "lucide-react";
+import { FileSpreadsheet } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
+import { ChromeDropBox } from "@/components/editor/shared/ChromeDropBox";
 import { MAX_TICKETS_PER_IMPORT, type OrganizerApi, type TicketImportReport } from "@/lib/public/organizer-api";
 import {
   TICKET_FIELDS,
@@ -71,7 +72,6 @@ export function TicketImport({ api }: { api: OrganizerApi }) {
   const [teams, setTeams] = useState<Record<string, string>>({});
   const [preview, setPreview] = useState<TicketImportReport | null>(null);
   const [busy, setBusy] = useState(false);
-  const [dragOver, setDragOver] = useState(false);
 
   const fieldLabels: Record<TicketField, string> = {
     external_id: t("Ticket id"),
@@ -104,12 +104,6 @@ export function TicketImport({ api }: { api: OrganizerApi }) {
   const change = <T,>(set: (value: T) => void) => (value: T) => {
     set(value);
     setPreview(null);
-  };
-
-  const pickFile = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (file) void loadFile(file);
   };
 
   const loadFile = async (file: File) => {
@@ -168,24 +162,16 @@ export function TicketImport({ api }: { api: OrganizerApi }) {
           <Input value={otherName} maxLength={60} onChange={(e) => { change(setOtherName)(e.target.value); }} />
         </FieldRow>
       )}
-      <label
-        data-testid="ticket-drop"
-        onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-        onDragLeave={() => { setDragOver(false); }}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragOver(false);
-          const file = e.dataTransfer.files[0];
-          if (file) void loadFile(file);
-        }}
-        className={`flex cursor-pointer items-center justify-center gap-2 rounded-chrome border border-dashed px-3 py-3 text-[12.5px] font-semibold text-chrome-ink transition-colors ${
-          dragOver ? "border-chrome-accent bg-chrome-accent-bg" : "border-chrome-line hover:border-chrome-line-strong"
-        }`}
-      >
-        <FileUp className="h-4 w-4" aria-hidden />
-        {parsed ? parsed.fileName : t("Choose or drop a CSV file")}
-        <input type="file" accept=".csv,text/csv" className="sr-only" aria-label={t("Ticket list file")} onChange={pickFile} />
-      </label>
+      <FieldRow label={t("Ticket list file")} help={t("CSV export from your ticketing platform")}>
+        <ChromeDropBox
+          ariaLabel={t("Upload the ticket list")}
+          prompt={t("Drop a CSV file or")}
+          icon={FileSpreadsheet}
+          fileName={parsed?.fileName}
+          accept=".csv,text/csv"
+          onFile={(file) => { void loadFile(file); }}
+        />
+      </FieldRow>
 
       {parsed && mapping && (
         <div className="space-y-2" data-testid="ticket-mapping">

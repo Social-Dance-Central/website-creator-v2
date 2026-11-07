@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/notifications/TicketImport.tsx",
   "purpose": "Editor 'Ticket list': platform + CSV, guessed columns, pass kind per ticket type, team per answer, grouping switch, dry-run Check, then Import.",
   "confidence": "verified",
-  "reviewed_hash": "e8137babe8d3",
+  "reviewed_hash": "dec348b993b9",
   "symbols": {
     "ImportPreview": {
       "purpose": "List the dry-run report's non-zero counts and the first left-out rows.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/TicketImport.tsx" language="tsx" blast_radius="medium" current_hash="e8137babe8d3" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/TicketImport.tsx" language="tsx" blast_radius="medium" current_hash="dec348b993b9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,6 +45,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/panels/notifications/Announcements.tsx::describeError (calls, medium)
+- -> src/components/editor/shared/ChromeDropBox.tsx::ChromeDropBox (calls, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
@@ -64,6 +65,7 @@
 - -> src/lib/editor/ticket-import.ts::ticketSourceId (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
+- -> src/components/editor/shared/ChromeDropBox.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)

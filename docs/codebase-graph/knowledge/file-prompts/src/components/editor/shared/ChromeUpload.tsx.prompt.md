@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/shared/ChromeUpload.tsx",
-  "purpose": "Render a low-level image upload/drop target and URL switch while callers own uploading and persistence.",
+  "purpose": "Render a low-level image upload field (ChromeDropBox with a thumbnail) and URL switch while callers own uploading and persistence.",
   "confidence": "verified",
-  "reviewed_hash": "e2d6abc3336e",
+  "reviewed_hash": "ed3892f7b987",
   "symbols": {
     "ChromeUpload": {
       "purpose": "Render an image picker with drag/drop, URL mode and upload status while delegating file handling to its caller.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeUpload.tsx" language="tsx" blast_radius="medium" current_hash="e2d6abc3336e" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeUpload.tsx" language="tsx" blast_radius="medium" current_hash="ed3892f7b987" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,14 +39,14 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ChromeDropBox.tsx::ChromeDropBox (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/lib/utils.ts::cn (calls, medium)
+- -> src/components/editor/shared/ChromeDropBox.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
-- -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

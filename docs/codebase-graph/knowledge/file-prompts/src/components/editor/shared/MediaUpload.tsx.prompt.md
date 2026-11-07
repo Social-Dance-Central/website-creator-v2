@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/shared/MediaUpload.tsx",
-  "purpose": "Own the shared image/video upload field, URL mode, upload errors and image-variant requests for editor media controls.",
+  "purpose": "Own the shared image/video upload field (ChromeDropBox plus Remove), URL mode, upload errors and image-variant requests for editor media controls.",
   "confidence": "inferred",
-  "reviewed_hash": "0a6587c102e2",
+  "reviewed_hash": "920628e0d5ed",
   "symbols": {
     "filenameOf": {
       "purpose": "Extract and decode a media URL’s final path segment for display, falling back safely on malformed escapes.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/MediaUpload.tsx" language="tsx" blast_radius="medium" current_hash="0a6587c102e2" review_status="verified">
+<file_context path="src/components/editor/shared/MediaUpload.tsx" language="tsx" blast_radius="medium" current_hash="920628e0d5ed" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,6 +39,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ChromeDropBox.tsx::ChromeDropBox (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
@@ -48,14 +49,13 @@
 - -> src/lib/media-upload.ts::uploadErrorMessage (calls, medium)
 - -> src/lib/media-upload.ts::uploadImage (calls, medium)
 - -> src/lib/media-upload.ts::uploadVideo (calls, medium)
-- -> src/lib/utils.ts::cn (calls, medium)
+- -> src/components/editor/shared/ChromeDropBox.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/media-upload.ts (imports, medium)
-- -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

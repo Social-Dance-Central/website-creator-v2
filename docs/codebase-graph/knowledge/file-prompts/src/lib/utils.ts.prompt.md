@@ -63,18 +63,16 @@
 - <- src/components/editor/panels/sections/type-layout-group.tsx::buildTypeLayoutGroup (calls, medium)
 - <- src/components/editor/panels/seo/SEOScore.tsx::SEOScore (calls, medium)
 - <- src/components/editor/PresenceStack.tsx::PresenceStack (calls, medium)
-- <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
+- <- src/components/editor/shared/ChromeDropBox.tsx::ChromeDropBox (calls, medium)
 - <- src/components/editor/shared/ChromeItemList.tsx::ChromeItem (calls, medium)
 - <- src/components/editor/shared/ChromeSearchField.tsx::ChromeSearchField (calls, medium)
 - <- src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
-- <- src/components/editor/shared/ChromeUpload.tsx::ChromeUpload (calls, medium)
 - <- src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - <- src/components/editor/shared/DatePair.tsx::DateBox (calls, medium)
 - <- src/components/editor/shared/DatePair.tsx::DatePair (calls, medium)
 - <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
 - <- src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - <- src/components/editor/shared/InlineTitleInput.tsx::InlineTitleInput (calls, medium)
-- <- src/components/editor/shared/MediaUpload.tsx::MediaUpload (calls, medium)
 - <- src/components/editor/shared/ObjectRow.tsx (calls, medium)
 - <- src/components/editor/shared/ObjectRow.tsx::ObjectRowMenuItem (calls, medium)
 - <- src/components/editor/shared/PanelCallout.tsx::PanelCallout (calls, medium)
@@ -82,7 +80,9 @@
 - <- src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - <- src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
 - <- src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
-- …and 170 more — query the graph parts for the full list
+- <- src/components/editor/shared/RoleBadge.tsx::RoleBadge (calls, medium)
+- <- src/components/editor/shared/ToggleChip.tsx::ToggleChip (calls, medium)
+- …and 166 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

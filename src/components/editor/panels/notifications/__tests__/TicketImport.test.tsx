@@ -20,6 +20,9 @@ function fakeApi() {
   return { api: { importTickets } as unknown as OrganizerApi, importTickets };
 }
 
+// The shared drop box keeps the native input hidden; the visible box is a button.
+const fileInput = () => document.querySelector<HTMLInputElement>('input[type="file"]') as HTMLInputElement;
+
 const CSV = "Order ID;Ticket ID;Ticket type;First name;Last name;Email;Status\nO-1;TT-1;Full pass;Maria;Garcia;maria@x.test;Valid\nO-1;TT-2;Party;Maria;Garcia;maria@x.test;Valid\n;;;No;Id;;\nO-2;TT-1;Full pass;Dup;;;Refunded\n";
 
 describe("TicketImport", () => {
@@ -28,7 +31,7 @@ describe("TicketImport", () => {
     const user = userEvent.setup();
     render(<TicketImport api={api} />);
     expect(screen.queryByRole("button", { name: "Check" })).not.toBeInTheDocument();
-    await user.upload(screen.getByLabelText("Ticket list file"), new File([CSV], "tt-export.csv", { type: "text/csv" }));
+    await user.upload(fileInput(), new File([CSV], "tt-export.csv", { type: "text/csv" }));
 
     const mapping = await screen.findByTestId("ticket-mapping");
     expect(within(mapping).getByRole("combobox", { name: "Ticket id" })).toHaveTextContent("Ticket ID");
@@ -68,7 +71,7 @@ describe("TicketImport", () => {
     render(<TicketImport api={api} />);
     await user.click(screen.getByRole("combobox", { name: "Platform" }));
     await user.click(await screen.findByRole("option", { name: "Other platform" }));
-    await user.upload(screen.getByLabelText("Ticket list file"), new File(["Name,Email\nAna,a@x.test\n"], "list.csv", { type: "text/csv" }));
+    await user.upload(fileInput(), new File(["Name,Email\nAna,a@x.test\n"], "list.csv", { type: "text/csv" }));
     await screen.findByTestId("ticket-mapping");
     expect(screen.getByText("Choose the column with the ticket id.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Check" })).toBeDisabled();
@@ -84,7 +87,7 @@ describe("TicketImport", () => {
       "Jonas Becker,Mystery Full Pass,Lm3Np8W,684,,No,,Lena Vogel,Follower,I feel adventurous; you choose for me,,jonas@x.test",
       "Katharina Brandt,Battle Pass,Tr0R1ka,700,,No,,Kati,Role Rotation,spinvokers (red),https://www.instagram.com/kati.dances?igsh=x,kati@x.test",
     ].join("\n");
-    await user.upload(screen.getByLabelText("Ticket list file"), new File([door], "doorlist.csv", { type: "text/csv" }));
+    await user.upload(fileInput(), new File([door], "doorlist.csv", { type: "text/csv" }));
     const mapping = await screen.findByTestId("ticket-mapping");
     expect(within(mapping).getByRole("combobox", { name: "Buyer name" })).toHaveTextContent("Name");
     expect(within(mapping).getByRole("combobox", { name: "Attendee's own name (their answer)" })).toHaveTextContent("Name");
@@ -114,9 +117,11 @@ describe("TicketImport", () => {
   it("takes a CSV dropped on the file box", async () => {
     const { api } = fakeApi();
     render(<TicketImport api={api} />);
-    const box = screen.getByTestId("ticket-drop");
+    const box = screen.getByRole("button", { name: "Upload the ticket list" });
+    expect(box).toHaveTextContent("Drop a CSV file or browse");
     const file = new File(["Ticket ID,Name\nTT-9,Ana\n"], "dropped.csv", { type: "text/csv" });
     fireEvent.dragOver(box, { dataTransfer: { files: [file] } });
+    expect(box.className).toContain("border-chrome-accent");
     fireEvent.drop(box, { dataTransfer: { files: [file] } });
     expect(await screen.findByTestId("ticket-mapping")).toBeInTheDocument();
     expect(box).toHaveTextContent("dropped.csv");
