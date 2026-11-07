@@ -331,7 +331,12 @@ export function generateServerJs(
 // after every reload, so an unguarded reload would loop for as long as the chunk stays
 // unfetchable. stale-chunk-guard.parity.test.ts runs both.
 export const STALE_CHUNK_RECOVERY = `const PRELOAD_RELOAD_KEY = "sdc_chunk_reload_at";
+// Set by whichever guard copy reloads first, so the other calls for the same failed
+// deploy know a reload is coming (expires: a beforeunload prompt can cancel it).
+const RELOAD_PENDING_KEY = "__sdcChunkReloadAt";
 function recoverFromStaleChunk(): boolean {
+  const pendingAt = (window as unknown as Record<string, unknown>)[RELOAD_PENDING_KEY];
+  if (typeof pendingAt === "number" && Date.now() - pendingAt < 10000) return true;
   try {
     const last = Number(sessionStorage.getItem(PRELOAD_RELOAD_KEY) || "0");
     if (Date.now() - last < 10000) return false;
@@ -344,6 +349,7 @@ function recoverFromStaleChunk(): boolean {
   } catch {
     // Best effort, like the editor guard: the read above already succeeded.
   }
+  (window as unknown as Record<string, unknown>)[RELOAD_PENDING_KEY] = Date.now();
   window.location.reload();
   return true;
 }`;
@@ -359,10 +365,11 @@ import "./index.css";
 // (Vite fires a "vite:preloadError" event). Reload ONCE to pull the fresh HTML +
 // chunk set instead of surfacing an error page. The timestamp guard prevents a
 // reload loop when the chunk is genuinely, persistently unfetchable (e.g. offline),
-// while still allowing recovery from a later, unrelated stale deploy.
+// while still allowing recovery from a later, unrelated stale deploy. Never
+// preventDefault(): Vite would then resolve the failed import() with undefined and
+// React.lazy would crash on it instead of the error boundary seeing the real error.
 ${STALE_CHUNK_RECOVERY}
-window.addEventListener("vite:preloadError", (event) => {
-  event.preventDefault();
+window.addEventListener("vite:preloadError", () => {
   recoverFromStaleChunk();
 });
 
@@ -1419,7 +1426,8 @@ function isChunkLoadError(error: unknown): boolean {
     err?.name === "ChunkLoadError" ||
     /dynamically imported module/i.test(msg) ||
     /Loading chunk [\\d]+ failed/i.test(msg) ||
-    /Importing a module script failed/i.test(msg)
+    /Importing a module script failed/i.test(msg) ||
+    /Unable to preload CSS/i.test(msg)
   );
 }
 

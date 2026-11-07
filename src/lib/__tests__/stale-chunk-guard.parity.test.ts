@@ -28,6 +28,12 @@ const GUARDS: Array<[string, () => Guard]> = [
 
 let reload: ReturnType<typeof vi.fn>;
 
+/** A real reload starts a fresh `window`: the in-page "reload pending" marker is gone,
+ *  only the sessionStorage cooldown survives. */
+function newPage(): void {
+  vi.stubGlobal("window", { location: { reload } });
+}
+
 function memoryStorage(overrides: Partial<Storage> = {}): Storage {
   const data = new Map<string, string>();
   return {
@@ -79,9 +85,22 @@ describe.each(GUARDS)("%s", (_name, makeGuard) => {
     vi.stubGlobal("sessionStorage", memoryStorage());
     const guard = makeGuard();
     expect(guard()).toBe(true);
+    newPage();
     vi.advanceTimersByTime(9_999);
     expect(guard()).toBe(false);
     vi.advanceTimersByTime(2);
+    expect(guard()).toBe(true);
+    expect(reload).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports a reload already under way on the same page without reloading again", () => {
+    vi.stubGlobal("sessionStorage", memoryStorage());
+    const guard = makeGuard();
+    expect(guard()).toBe(true);
+    expect(guard()).toBe(true);
+    expect(reload).toHaveBeenCalledOnce();
+    // A beforeunload prompt can cancel the reload: the marker expires with the cooldown.
+    vi.advanceTimersByTime(10_001);
     expect(guard()).toBe(true);
     expect(reload).toHaveBeenCalledTimes(2);
   });
@@ -97,10 +116,19 @@ describe("one guard for both", () => {
   it("shares the key: a reload by one suppresses the other inside the cooldown", () => {
     vi.stubGlobal("sessionStorage", memoryStorage());
     expect(exportedGuard()()).toBe(true);
+    newPage();
     expect(reloadForFreshChunks()).toBe(false);
     vi.advanceTimersByTime(10_001);
     expect(reloadForFreshChunks()).toBe(true);
+    newPage();
     expect(exportedGuard()()).toBe(false);
     expect(reload).toHaveBeenCalledTimes(2);
+  });
+
+  it("shares the pending marker: on the same page the other one knows a reload is coming", () => {
+    vi.stubGlobal("sessionStorage", memoryStorage());
+    expect(exportedGuard()()).toBe(true);
+    expect(reloadForFreshChunks()).toBe(true);
+    expect(reload).toHaveBeenCalledOnce();
   });
 });

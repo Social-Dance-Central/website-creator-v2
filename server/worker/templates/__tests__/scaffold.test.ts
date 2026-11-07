@@ -295,6 +295,9 @@ describe("MAIN_TSX", () => {
     expect(MAIN_TSX).toContain("location.reload");
     // Guarded so a persistently-unfetchable chunk can't loop.
     expect(MAIN_TSX).toContain("PRELOAD_RELOAD_KEY");
+    // Cancelling the event makes Vite resolve the failed import() with undefined, which
+    // crashes React.lazy instead of reaching the error boundary.
+    expect(MAIN_TSX).not.toContain("event.preventDefault()");
   });
 
   // Main.tsx and App.tsx carry ONE snippet (one guard key, one cooldown), not two hand copies.
