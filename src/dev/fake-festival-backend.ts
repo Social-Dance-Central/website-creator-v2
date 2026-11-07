@@ -40,7 +40,7 @@ export function installFakeFestivalBackend(): () => void {
   let stale = 2;
   const importedTickets = new Set<string>();
   let passChoice: string | null = "p2";
-  const profile = { profile_public: false, public_name: null as string | null, instagram: null as string | null };
+  const profile = { profile_public: false, public_name: null as string | null, instagram: null as string | null, points: 12 };
   const passCandidates = [
     { attendee_id: "p1", name: "Alex Smith", ticket_types: ["Full pass"] },
     { attendee_id: "p2", name: "Maria Garcia", ticket_types: ["Full pass", "Party add-on"] },

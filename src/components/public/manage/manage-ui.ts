@@ -7,7 +7,7 @@
 import { useCallback } from "react";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { tm, type ManageStringKey } from "@/lib/public/manage-strings";
-import type { Attendee, Ticket } from "@/lib/public/organizer-api";
+import type { Attendee, PointsAward, Ticket } from "@/lib/public/organizer-api";
 
 export { formatRef } from "@/lib/public/attendee-pass";
 
@@ -57,6 +57,12 @@ export function passKindsOf(tickets: readonly Ticket[]): string[] {
 export function bandKindMismatch(bandKind: string | null | undefined, personKinds: readonly string[]): boolean {
   const kind = bandKind?.trim().toLowerCase();
   return Boolean(kind) && personKinds.length > 0 && !personKinds.some((k) => k.toLowerCase() === kind);
+}
+
+/** Personal points awards by person (schema 16), and the way to reload them after a change. */
+export interface PointsData {
+  byPerson: ReadonlyMap<string, readonly PointsAward[]>;
+  reload: () => void;
 }
 
 /** The pass the codes of a batch are printed for, by code (schema 15; unlabelled codes are absent). */

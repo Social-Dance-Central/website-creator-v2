@@ -194,6 +194,18 @@ export interface WristbandBlock {
   blocked_at: string;
 }
 
+/** One personal points award (schema 16): ±1–1000 points, why, when. */
+export interface PointsAward {
+  id: number;
+  attendee_id: string;
+  points: number;
+  reason: string | null;
+  created_at: string;
+}
+
+/** Most points one award gives or takes (the points_awards CHECK and award_points()). */
+export const POINTS_AWARD_MAX = 1000;
+
 /** One row of a ticket list, as `import_tickets()` takes it. */
 export interface TicketImportRow {
   external_id: string;
@@ -812,6 +824,29 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     /** Every ticket (schema 14; [] on an older project). */
     async listTickets(): Promise<Ticket[]> {
       return withTicketColumns((columns) => listAll<Ticket>(`/tickets?select=${columns}&order=created_at.asc,id.asc`));
+    },
+
+    /** Every personal points award, oldest first (schema 16; [] on an older project). */
+    async listPointsAwards(): Promise<PointsAward[]> {
+      return listAll<PointsAward>("/points_awards?select=id,attendee_id,points,reason,created_at&order=created_at.asc,id.asc");
+    },
+
+    /** Give (or, negative, take) a person points (`award_points()`, schema 16); returns their new total. */
+    async awardPoints(attendeeId: string, points: number, reason?: string): Promise<number> {
+      if (!Number.isInteger(points) || points === 0 || Math.abs(points) > POINTS_AWARD_MAX) {
+        throw new OrganizerApiError("invalid", 400, "Not a points award.", "", "bad_points", { max: String(POINTS_AWARD_MAX) });
+      }
+      const { data } = await rest("/rpc/award_points", {
+        method: "POST",
+        body: JSON.stringify({ p_attendee_id: attendeeId, p_points: points, p_reason: reason?.trim() || null }),
+      });
+      if (typeof data !== "number") throw new OrganizerApiError("server", 200, "The festival project did not return the new total.");
+      return data;
+    },
+
+    /** Undo an award. */
+    async deletePointsAward(id: number): Promise<void> {
+      await rest(`/points_awards?id=eq.${String(id)}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
     },
 
     /** Every blocked band (schema 14; [] on an older project). */

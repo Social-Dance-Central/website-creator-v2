@@ -7,7 +7,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ScanLine, Users } from "lucide-react";
-import type { Attendee, OrganizerApi, OrganizerSession, Ticket, WristbandBlock } from "@/lib/public/organizer-api";
+import type { Attendee, OrganizerApi, OrganizerSession, PointsAward, Ticket, WristbandBlock } from "@/lib/public/organizer-api";
 import { AttendeesPanel } from "./AttendeesPanel";
 import { ErrorNotice } from "./ErrorNotice";
 import { ScanPanel } from "./ScanPanel";
@@ -25,6 +25,8 @@ export function Workspace({ api, session }: { api: OrganizerApi; session: Organi
   const [registered, setRegistered] = useState<ReadonlySet<string>>(new Set());
   // Schema 15: the pass each printed code is for (unlabelled codes are absent).
   const [bandKinds, setBandKinds] = useState<ReadonlyMap<string, string>>(new Map());
+  // Schema 16: personal points awards (empty on an older project).
+  const [awards, setAwards] = useState<PointsAward[]>([]);
   // Schema 14: tickets per person and the bands that may not be attached (empty on an older project).
   const [ticketList, setTicketList] = useState<Ticket[]>([]);
   const [blocks, setBlocks] = useState<ReadonlyMap<string, WristbandBlock>>(new Map());
@@ -44,6 +46,7 @@ export function Workspace({ api, session }: { api: OrganizerApi; session: Organi
       setAttendees(list);
       setRegistered(new Set(codes.map((c) => c.id)));
       setBandKinds(new Map(codes.flatMap((c) => (c.pass_kind ? [[c.id, c.pass_kind] as const] : []))));
+      setAwards(await api.listPointsAwards().catch(() => []));
       setTicketList(ticketRows);
       setBlocks(new Map(blockRows.map((b) => [b.wristband_id, b])));
     } catch (err) {
@@ -66,6 +69,19 @@ export function Workspace({ api, session }: { api: OrganizerApi; session: Organi
     }
     return byPerson;
   }, [ticketList]);
+
+  const reloadAwards = useCallback(() => {
+    void api.listPointsAwards().then(setAwards, () => undefined);
+  }, [api]);
+  const points = useMemo(() => {
+    const byPerson = new Map<string, PointsAward[]>();
+    for (const a of awards) {
+      const list = byPerson.get(a.attendee_id);
+      if (list) list.push(a);
+      else byPerson.set(a.attendee_id, [a]);
+    }
+    return { byPerson, reload: reloadAwards };
+  }, [awards, reloadAwards]);
 
   const upsert = useCallback((row: Attendee) => {
     setAttendees((list) => {
@@ -125,13 +141,14 @@ export function Workspace({ api, session }: { api: OrganizerApi; session: Organi
         </p>
       )}
       {tab === "scan" ? (
-        <ScanPanel api={api} attendees={attendees ?? []} tickets={tickets} registered={registered} blocks={blocks} bandKinds={bandKinds} onSaved={upsert} />
+        <ScanPanel api={api} attendees={attendees ?? []} tickets={tickets} registered={registered} blocks={blocks} bandKinds={bandKinds} points={points} onSaved={upsert} />
       ) : (
         <AttendeesPanel
           api={api}
           attendees={attendees}
           tickets={tickets}
           bandKinds={bandKinds}
+          points={points}
           loading={loading}
           onReload={() => {
             void reload();

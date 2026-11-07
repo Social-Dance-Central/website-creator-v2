@@ -2,7 +2,8 @@
  * @file AccountHome.tsx
  * @description The signed-in account sheet, as an app screen (Accounts plugin, festival
  * schemas 14–16): the person under an avatar ringed in their team's colour; their team as a
- * festival card (artwork, emblem, live points and rank, the pass kind and the wristband);
+ * festival card (artwork, emblem, THEIR OWN points big — only they see them, never the
+ * public profile — the team's live points and rank, the pass kind and the wristband);
  * the choice when several tickets share the email; the public profile switch with "Edit
  * profile"; sign out. Little text: a short line only where the attendee must act. Without a
  * pass on the project (before schema 14) it shows just the name. Export-safe.
@@ -48,16 +49,21 @@ function TeamPassCard({ pass, team, rank }: { pass: FestivalPass; team: PublicSc
             </p>
           )}
           {team && (
-            <p className="flex items-baseline gap-2" style={{ textShadow: TEXT_SHADOW }} data-team-points>
-              <span className="text-4xl font-black leading-none">{team.points}</span>
-              <span className="text-base font-semibold uppercase opacity-90">{tp("passPoints", lang)}</span>
-              <span className="ml-auto rounded-full px-2.5 py-0.5 text-base font-black" style={{ backgroundColor: color, color: "var(--background)" }}>
+            <p className="flex items-center gap-2 text-base" style={{ textShadow: TEXT_SHADOW }} data-team-points>
+              <span className="opacity-90">{tp("passTeamPoints", lang, { points: team.points })}</span>
+              <span className="rounded-full px-2 py-0.5 text-base font-black leading-tight" style={{ backgroundColor: color, color: "var(--background)" }}>
                 {tp("passRank", lang, { rank })}
               </span>
             </p>
           )}
         </div>
       </div>
+      {pass.points !== undefined && (
+        <p className="relative mt-3 flex items-baseline gap-2 px-5" style={{ textShadow: TEXT_SHADOW }} data-testid="my-points">
+          <span className="text-5xl font-black leading-none">{pass.points}</span>
+          <span className="text-base font-semibold uppercase opacity-90">{tp("passYourPoints", lang)}</span>
+        </p>
+      )}
       <div className="relative mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/15 px-5 py-3 text-base" style={{ textShadow: TEXT_SHADOW }}>
         {label && (
           <span className="inline-flex items-center gap-1.5 font-semibold">

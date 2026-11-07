@@ -14,7 +14,8 @@ import type { ManageStringKey } from "@/lib/public/manage-strings";
 import { parseWristbandScan } from "@/lib/public/wristband-id";
 import { ErrorNotice } from "./ErrorNotice";
 import { QrScannerView } from "./QrScannerView";
-import { bandKindMismatch, formatRef, ghostButton, inputClass, passKindsOf, primaryButton, useManageText, type BandKinds } from "./manage-ui";
+import { bandKindMismatch, formatRef, ghostButton, inputClass, passKindsOf, primaryButton, useManageText, type BandKinds, type PointsData } from "./manage-ui";
+import { PointsControl } from "./PointsControl";
 
 const KIND_KEY: Record<AttendeeKind, ManageStringKey> = {
   ticket: "kindTicket",
@@ -34,6 +35,7 @@ export function AttendeeDetail({
   attendee,
   tickets,
   bandKinds,
+  points,
   onSaved,
   onEdit,
   onBack,
@@ -42,6 +44,7 @@ export function AttendeeDetail({
   attendee: Attendee;
   tickets: readonly Ticket[];
   bandKinds: BandKinds;
+  points?: PointsData;
   onSaved: (row: Attendee) => void;
   onEdit: () => void;
   onBack: () => void;
@@ -227,6 +230,13 @@ export function AttendeeDetail({
         )}
         {error !== null && <ErrorNotice error={error} className="mt-2 text-sm text-red-700" />}
       </div>
+
+      {points && attendee.ref !== undefined && (
+        <div>
+          <h3 className="mb-1 text-sm font-semibold">{text("pointsTitle")}</h3>
+          <PointsControl api={api} attendeeId={attendee.id} awards={points.byPerson.get(attendee.id) ?? []} onChanged={points.reload} />
+        </div>
+      )}
 
       <div>
         <h3 className="text-sm font-semibold">{text("tickets")}</h3>

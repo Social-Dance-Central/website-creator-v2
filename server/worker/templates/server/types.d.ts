@@ -207,12 +207,24 @@ export interface ReminderPlan {
 // ── wristband profile ──────────────────────────────────────────────────────────
 
 /** The profile page's look (PROFILE_PAGE); `{}` unless the QR code wristbands plugin is on. */
+export interface ProfileTeam {
+  name?: string;
+  fullName?: string;
+  color?: string;
+  emblem?: string;
+  background?: string;
+}
+
 export interface ProfilePage {
   siteName?: string;
   lang?: string;
   background?: string;
   text?: string;
   accent?: string;
+  /** The site's heading font (a Google Fonts family). */
+  fontHeading?: string;
+  /** The festival's teams (the Schedule section's Teams), to dress a profile in its team. */
+  teams?: ProfileTeam[];
 }
 
 export interface PublicProfile {
@@ -221,6 +233,8 @@ export interface PublicProfile {
   bio: string;
   instagram: string;
   website: string;
+  /** Schema 15/16: the person's team, by name ("" when unknown). */
+  team: string;
 }
 
 export type ProfileLookup =

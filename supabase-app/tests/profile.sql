@@ -67,4 +67,25 @@ SELECT test_support.act_org();
 SELECT test_support.assert_denied(format('UPDATE public.attendees SET profile_public = true WHERE id = %L', test_support.person('Pat Buyer')));
 RESET ROLE;
 
+-- ── Personal points: only organizers award them; only the person sees the total ──
+SET ROLE authenticated;
+SELECT test_support.act('b0000000-0000-4000-8000-000000000002', false);
+SELECT test_support.assert_error(format('SELECT public.award_points(%L, 5)', test_support.person('Pat Buyer')), '42501', 'organizers only');
+SELECT test_support.assert_true((SELECT count(*) = 0 FROM public.points_awards), 'an attendee reads no awards');
+SELECT test_support.act_org();
+SELECT test_support.assert_error(format('SELECT public.award_points(%L, 0)', test_support.person('Pat Buyer')), '22023', 'bad_points');
+SELECT test_support.assert_error(format('SELECT public.award_points(%L, 5000)', test_support.person('Pat Buyer')), '22023', 'bad_points');
+SELECT test_support.assert_true(public.award_points(test_support.person('Pat Buyer'), 10, '  Battle   round 1 ') = 10, 'the award returns the new total');
+SELECT test_support.assert_true(public.award_points(test_support.person('Pat Buyer'), -3) = 7, 'points can be taken back');
+SELECT test_support.assert_denied($q$INSERT INTO public.points_awards (attendee_id, points) VALUES ((SELECT id FROM public.attendees LIMIT 1), 1)$q$);
+DELETE FROM public.points_awards WHERE points = -3;
+SELECT test_support.act('b0000000-0000-4000-8000-000000000002', false);
+SELECT public.update_my_profile(true, 'Pat', NULL);
+SELECT test_support.assert_true((public.my_festival_pass() -> 'pass' ->> 'points')::int = 10, 'the person sees their total (an undone award is gone)');
+RESET ROLE;
+SELECT test_support.assert_true(
+  (SELECT reason = 'Battle round 1' FROM public.points_awards WHERE points = 10)
+  AND NOT (public.public_profile_card('B0000006') ? 'points'),
+  'the reason is tidied; the public profile never shows points');
+
 SELECT 'app public profile (schema 16) tests passed';

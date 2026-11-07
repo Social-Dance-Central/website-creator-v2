@@ -46,6 +46,7 @@ export const APP_BACKEND_TABLES = [
   "link_rejections",
   "claim_tokens",
   "claim_failures",
+  "points_awards",
 ] as const;
 
 /** Hosted Supabase project URLs: `https://<20-char project ref>.supabase.co`. */

@@ -10,7 +10,7 @@ import { RefreshCw, Search, UserPlus } from "lucide-react";
 import type { Attendee, OrganizerApi } from "@/lib/public/organizer-api";
 import { AttendeeDetail } from "./AttendeeDetail";
 import { AttendeeForm } from "./AttendeeForm";
-import { attendeeSubtitle, formatRef, ghostButton, inputClass, matches, primaryButton, useManageText, type BandKinds, type TicketsByAttendee } from "./manage-ui";
+import { attendeeSubtitle, formatRef, ghostButton, inputClass, matches, primaryButton, useManageText, type BandKinds, type PointsData, type TicketsByAttendee } from "./manage-ui";
 
 const NO_TICKETS: readonly never[] = [];
 
@@ -19,6 +19,7 @@ export function AttendeesPanel({
   attendees,
   tickets,
   bandKinds,
+  points,
   loading,
   onReload,
   onSaved,
@@ -28,6 +29,7 @@ export function AttendeesPanel({
   attendees: Attendee[] | null;
   tickets: TicketsByAttendee;
   bandKinds: BandKinds;
+  points: PointsData;
   loading: boolean;
   onReload: () => void;
   onSaved: (row: Attendee) => void;
@@ -81,6 +83,7 @@ export function AttendeesPanel({
         attendee={selected}
         tickets={tickets.get(selected.id) ?? NO_TICKETS}
         bandKinds={bandKinds}
+        points={points}
         onSaved={onSaved}
         onEdit={() => {
           setEditing(true);

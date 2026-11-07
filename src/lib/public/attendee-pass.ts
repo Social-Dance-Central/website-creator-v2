@@ -34,6 +34,8 @@ export interface FestivalPass {
   profile_public?: boolean;
   public_name?: string | null;
   instagram?: string | null;
+  /** Schema 16: the person's own points (only they and the organizers see them). */
+  points?: number;
   wristband_id: string | null;
   checked_in_at: string | null;
   link_method: string | null;

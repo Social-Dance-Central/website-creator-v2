@@ -198,6 +198,14 @@ const MANAGE_STRINGS = {
   danceRole: { en: "Dance role", es: "Rol de baile", ca: "Rol de ball" },
   withoutTeam: { en: "No team yet ({count})", es: "Sin equipo aún ({count})", ca: "Encara sense equip ({count})" },
   showEveryone: { en: "Show everyone", es: "Mostrar a todos", ca: "Mostra tothom" },
+  // Personal points (schema 16)
+  pointsTitle: { en: "Points", es: "Puntos", ca: "Punts" },
+  points: { en: "points", es: "puntos", ca: "punts" },
+  pointsAdd: { en: "Add {count} points", es: "Sumar {count} puntos", ca: "Suma {count} punts" },
+  pointsTake: { en: "Take {count} points", es: "Restar {count} puntos", ca: "Resta {count} punts" },
+  pointsReason: { en: "Reason (optional)", es: "Motivo (opcional)", ca: "Motiu (opcional)" },
+  pointsRecent: { en: "Latest points", es: "Últimos puntos", ca: "Últims punts" },
+  pointsUndo: { en: "Undo", es: "Deshacer", ca: "Desfés" },
   // Friendly errors (see manage-errors.ts)
   errDetails: { en: "Technical details", es: "Detalles técnicos", ca: "Detalls tècnics" },
   errUnknown: { en: "Something went wrong. Try again.", es: "Algo ha fallado. Inténtalo de nuevo.", ca: "Alguna cosa ha fallat. Torna-ho a provar." },

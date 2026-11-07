@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ManageApp } from "../ManageApp";
-import { OrganizerApiError, type Attendee, type OrganizerApi, type OrganizerSession, type Ticket, type WristbandBlock } from "@/lib/public/organizer-api";
+import { OrganizerApiError, type Attendee, type OrganizerApi, type OrganizerSession, type PointsAward, type Ticket, type WristbandBlock } from "@/lib/public/organizer-api";
 import type { QrScannerOptions } from "@/lib/public/qr-scanner";
 import type * as QrScannerModule from "@/lib/public/qr-scanner";
 
@@ -32,9 +32,10 @@ function fakeApi(
   initial: OrganizerSession | null,
   rows: Attendee[],
   codes: string[] = [],
-  extra: { tickets?: Ticket[]; blocks?: WristbandBlock[]; codeKinds?: Record<string, string> } = {},
+  extra: { tickets?: Ticket[]; blocks?: WristbandBlock[]; codeKinds?: Record<string, string>; awards?: PointsAward[] } = {},
 ) {
   let session = initial;
+  const awards: PointsAward[] = [...(extra.awards ?? [])];
   const listeners = new Set<(s: OrganizerSession | null) => void>();
   const set = (next: OrganizerSession | null) => {
     session = next;
@@ -75,6 +76,15 @@ function fakeApi(
     ),
     listTickets: vi.fn(() => Promise.resolve(extra.tickets ?? [])),
     listBlocks: vi.fn(() => Promise.resolve(extra.blocks ?? [])),
+    listPointsAwards: vi.fn(() => Promise.resolve([...awards])),
+    awardPoints: vi.fn((attendeeId: string, points: number, reason?: string) => {
+      awards.push({ id: awards.length + 1, attendee_id: attendeeId, points, reason: reason?.trim() || null, created_at: "" });
+      return Promise.resolve(awards.filter((x) => x.attendee_id === attendeeId).reduce((sum, x) => sum + x.points, 0));
+    }),
+    deletePointsAward: vi.fn((id: number) => {
+      awards.splice(awards.findIndex((x) => x.id === id), 1);
+      return Promise.resolve();
+    }),
   };
   return api as unknown as OrganizerApi & typeof api;
 }
@@ -592,5 +602,43 @@ describe("ManageApp: pass kinds and teams (schema 15)", () => {
     await user.type(screen.getByLabelText("Wristband code"), ID);
     await user.click(screen.getByRole("button", { name: "Look up" }));
     expect(await screen.findByTestId("scan-pass")).toHaveTextContent("Battle pass · Team Spinvokers");
+  });
+});
+
+describe("ManageApp: personal points (schema 16)", () => {
+  const people = () => [
+    attendee({ id: "a1", name: "Ana Dancer", wristband_id: ID, ref: "K7QX3M9", kind: "ticket", user_id: null, checked_in_at: "2026-11-27T18:00:00Z", team: "Piroufae" }),
+  ];
+
+  it("awards points on the person, with a reason, and undoes the last one", async () => {
+    const api = fakeApi(signed, people(), [], { awards: [{ id: 1, attendee_id: "a1", points: 5, reason: "Warm-up", created_at: "" }] });
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await user.click(await screen.findByRole("button", { name: /Attendees/ }));
+    await user.click(await screen.findByRole("button", { name: /Ana Dancer/ }));
+    const control = await screen.findByTestId("points-control");
+    expect(within(control).getByTestId("points-total")).toHaveTextContent("5");
+    await user.type(within(control).getByLabelText("Reason (optional)"), "Battle round 1");
+    await user.click(within(control).getByRole("button", { name: "Add 10 points" }));
+    expect(api.awardPoints).toHaveBeenCalledWith("a1", 10, "Battle round 1");
+    await waitFor(() => { expect(within(control).getByTestId("points-total")).toHaveTextContent("15"); });
+    const recent = await within(control).findByRole("list", { name: "Latest points" });
+    expect(recent).toHaveTextContent("+10Battle round 1");
+    await user.click(within(recent).getAllByRole("button", { name: "Undo" })[0] as HTMLElement);
+    expect(api.deletePointsAward).toHaveBeenCalledWith(2);
+    await waitFor(() => { expect(within(control).getByTestId("points-total")).toHaveTextContent("5"); });
+  });
+
+  it("awards points straight from a wristband scan", async () => {
+    const api = fakeApi(signed, people());
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await screen.findByRole("button", { name: /Start camera/ });
+    await user.type(screen.getByLabelText("Wristband code"), ID);
+    await user.click(screen.getByRole("button", { name: "Look up" }));
+    const result = await screen.findByTestId("scan-result");
+    await user.click(within(result).getByRole("button", { name: "Add 5 points" }));
+    expect(api.awardPoints).toHaveBeenCalledWith("a1", 5, "");
+    expect(within(result).queryByLabelText("Reason (optional)")).not.toBeInTheDocument();
   });
 });

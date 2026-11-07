@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -330,7 +330,7 @@ describe("AccountSheet: the account home, team card and public profile (schemas 
   ];
   const pass = (over: Partial<FestivalPass> = {}): FestivalPass => ({
     attendee_id: "p1", ref: "K7QX3M9", name: "Maria Garcia", kind: "ticket", team: "Spinvokers", wristband_id: null, checked_in_at: null, link_method: "email_auto", linked_at: "",
-    profile_public: false, public_name: null, instagram: null,
+    profile_public: false, public_name: null, instagram: null, points: 12,
     tickets: [
       { source: "tickettailor", external_id: "TT-1", ticket_type: "Full Pass", pass_kind: "Full pass", status: "valid" },
       { source: "tickettailor", external_id: "TT-9", ticket_type: "Day pass", status: "void" },
@@ -346,7 +346,8 @@ describe("AccountSheet: the account home, team card and public profile (schemas 
     render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} teams={TEAMS} onClose={() => {}} />);
     const card = await screen.findByTestId("team-pass");
     expect(card).toHaveTextContent("Spinvokers");
-    expect(card).toHaveTextContent("90points#2");
+    expect(card).toHaveTextContent("90 team points#2");
+    expect(within(card).getByTestId("my-points")).toHaveTextContent("12your points");
     expect(card).toHaveTextContent("Full pass");
     expect(card).not.toHaveTextContent("Day pass");
     expect(card).toHaveTextContent("K7Q-X3M9");

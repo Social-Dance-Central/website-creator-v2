@@ -3014,7 +3014,8 @@ create policy wristband_codes_organizer_update on public.wristband_codes
   for update to authenticated using ((select public.is_app_organizer())) with check ((select public.is_app_organizer()));
 
 -- ════ 0016_attendee_public_profile.sql ════
--- Festival app backend — schema version 16: attendees run their own public profile.
+-- Festival app backend — schema version 16: attendees run their own public profile, and
+-- personal points.
 --
 -- The wristband's QR code opens the wearer's public profile (`public_profile()`, schema 2),
 -- private by default since schema 6 ("making a profile public will be the attendee's own
@@ -3032,6 +3033,10 @@ create policy wristband_codes_organizer_update on public.wristband_codes
 -- 4. `public_profile()` returns the public name (else the ticket name); its columns stay
 --    (servers published before schema 16 read them). `public_profile_card(id)` returns
 --    everything the branded page shows as one object, the team included.
+-- 5. Personal points (next to the team scoreboard): `points_awards` keeps every award
+--    (±1–1000 points, an optional reason, who and when), so a mistake is undone by deleting
+--    that award. Organizers award with `award_points()` and read / delete awards; the
+--    person's total reaches only their own pass (`points`), never the public profile.
 --
 -- Idempotent: safe to run again.
 
@@ -3042,6 +3047,54 @@ insert into public.app_schema_version (version) values (16) on conflict (version
 alter table public.attendees add column if not exists public_name text;
 alter table public.attendees drop constraint if exists attendees_public_name_check;
 alter table public.attendees add constraint attendees_public_name_check check (public_name is null or char_length(public_name) between 1 and 60);
+
+-- ── 5. Personal points (table first: the pass below sums it) ─────────────────
+create table if not exists public.points_awards (
+  id bigint generated always as identity primary key,
+  attendee_id uuid not null references public.attendees (id) on delete cascade,
+  points int not null check (points between -1000 and 1000 and points <> 0),
+  reason text check (reason is null or char_length(reason) between 1 and 120),
+  created_at timestamptz not null default now(),
+  created_by uuid default auth.uid() references auth.users (id) on delete set null
+);
+create index if not exists points_awards_attendee_idx on public.points_awards (attendee_id, created_at);
+alter table public.points_awards enable row level security;
+revoke all on public.points_awards from anon, authenticated;
+grant select, delete on public.points_awards to authenticated;
+grant select, insert, update, delete on public.points_awards to service_role;
+drop policy if exists points_awards_organizer_select on public.points_awards;
+create policy points_awards_organizer_select on public.points_awards
+  for select to authenticated using ((select public.is_app_organizer()));
+drop policy if exists points_awards_organizer_delete on public.points_awards;
+create policy points_awards_organizer_delete on public.points_awards
+  for delete to authenticated using ((select public.is_app_organizer()));
+
+-- An award; returns the person's new total.
+create or replace function public.award_points(p_attendee_id uuid, p_points int, p_reason text default null)
+returns int
+language plpgsql
+volatile
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_reason text := left(nullif(btrim(regexp_replace(coalesce(p_reason, ''), '[[:cntrl:][:space:]]+', ' ', 'g')), ''), 120);
+begin
+  if not public.is_app_organizer() then
+    raise exception 'organizers only' using errcode = '42501';
+  end if;
+  if p_points is null or p_points = 0 or p_points not between -1000 and 1000 then
+    raise exception 'bad_points' using errcode = '22023';
+  end if;
+  if not exists (select 1 from public.attendees where id = p_attendee_id) then
+    raise exception 'attendee_gone' using errcode = '22023';
+  end if;
+  insert into public.points_awards (attendee_id, points, reason) values (p_attendee_id, p_points, v_reason);
+  return (select coalesce(sum(points), 0)::int from public.points_awards where attendee_id = p_attendee_id);
+end;
+$$;
+revoke all on function public.award_points(uuid, int, text) from public, anon, authenticated;
+grant execute on function public.award_points(uuid, int, text) to authenticated;
 
 -- ── 2. The attendee's own profile ───────────────────────────────────────────
 create or replace function public.update_my_profile(p_public boolean default null, p_name text default null, p_instagram text default null)
@@ -3102,6 +3155,7 @@ as $$
         'profile_public', a.profile_public,
         'public_name', a.public_name,
         'instagram', a.instagram,
+        'points', (select coalesce(sum(w.points), 0)::int from public.points_awards w where w.attendee_id = a.id),
         'wristband_id', a.wristband_id,
         'checked_in_at', a.checked_in_at,
         'link_method', a.link_method,

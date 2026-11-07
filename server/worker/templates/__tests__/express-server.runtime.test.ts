@@ -41,7 +41,7 @@ import { EXPECTED_APP_SCHEMA_VERSION } from "../../../shared/app-backend.js";
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
 
 const SUPABASE = "https://abcdefghijklmnopqrst.supabase.co";
-const PROFILE_PAGE: ProfilePageConfig = { siteName: "Fest <App>", lang: "es", background: "hsl(0 0% 100%)", text: "#333333", accent: "#1b62f3" };
+const PROFILE_PAGE: ProfilePageConfig = { siteName: "Fest <App>", lang: "es", background: "hsl(0 0% 100%)", text: "#333333", accent: "#1b62f3", fontHeading: "Outfit", teams: [] };
 // Same Crockford alphabet + odd weights as src/lib/public/wristband-id.ts (not importable from the
 // server project); wristband-profile.test.ts and the app's own tests pin the contract.
 const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -902,8 +902,9 @@ describe("express-server runtime: /:wristbandId", () => {
     website: "https://ana.example.com/path",
   };
   const profileHandler: Handler = ({ url, body }) => {
-    if (url === `${SUPABASE}/rest/v1/rpc/public_profile`) {
-      return (JSON.parse(body ?? "{}") as { p_wristband_id: string }).p_wristband_id === ID_A ? json([profileRow]) : json([]);
+    // Schema 16's card: one object, or null for an unknown or private band.
+    if (url === `${SUPABASE}/rest/v1/rpc/public_profile_card`) {
+      return (JSON.parse(body ?? "{}") as { p_wristband_id: string }).p_wristband_id === ID_A ? json(profileRow) : json(null);
     }
     return json({}, 500);
   };

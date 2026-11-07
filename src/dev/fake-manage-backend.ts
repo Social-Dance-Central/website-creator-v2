@@ -10,7 +10,7 @@
  * product code.
  */
 
-import type { Attendee, Ticket, WristbandBlock } from "@/lib/public/organizer-api";
+import type { Attendee, PointsAward, Ticket, WristbandBlock } from "@/lib/public/organizer-api";
 import { generateWristbandId } from "@/lib/public/wristband-id";
 
 export const FAKE_MANAGE_URL = "https://abcdefghijklmnopqrst.supabase.co";
@@ -31,6 +31,7 @@ export function fakeManageBackend(): typeof fetch {
     ticket("t4", "a2", "TT-0999", "Day pass", "Day pass", "void"),
     ticket("t5", "a3", "TT-1003", "Battle Pass", "Battle pass"),
   ];
+  const awards: PointsAward[] = [{ id: 1, attendee_id: "a1", points: 5, reason: "Warm-up challenge", created_at: new Date().toISOString() }];
   const blocks: WristbandBlock[] = [{ wristband_id: "ABCDEFGN", reason: "lost", attendee_name: "Dani Old", blocked_at: new Date().toISOString() }];
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
   return async (input, init) => {
@@ -48,6 +49,16 @@ export function fakeManageBackend(): typeof fetch {
       ]);
     }
     if (url.includes("/rest/v1/tickets")) return json(tickets);
+    if (url.includes("/rest/v1/rpc/award_points")) {
+      const args = parsed as unknown as { p_attendee_id: string; p_points: number; p_reason: string | null };
+      awards.push({ id: awards.length + 1, attendee_id: args.p_attendee_id, points: args.p_points, reason: args.p_reason, created_at: new Date().toISOString() });
+      return json(awards.filter((a) => a.attendee_id === args.p_attendee_id).reduce((sum, a) => sum + a.points, 0));
+    }
+    if (url.includes("/rest/v1/points_awards")) {
+      const id = /id=eq\.(\d+)/.exec(url)?.[1];
+      if (init?.method === "DELETE" && id) awards.splice(awards.findIndex((a) => a.id === Number(id)), 1);
+      return init?.method === "DELETE" ? new Response(null, { status: 204 }) : json([...awards]);
+    }
     if (url.includes("/rest/v1/wristband_blocks")) return json(blocks);
     if (url.includes("/rest/v1/rpc/assign_wristband")) {
       const args = parsed as unknown as { p_attendee_id: string; p_wristband_id: string; p_replace_reason: string | null; p_move: boolean };

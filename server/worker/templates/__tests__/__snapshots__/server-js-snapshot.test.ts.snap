@@ -9,6 +9,6 @@ exports[`exported server.js > differs from the default only in the eight substit
   "const LIVE_SCORES_URL = "https://media.example.com/live-scores/abc.json";",
   "const APP_BACKEND = {"url":"https://abcdefghijklmnopqrst.supabase.co","anonKey":"anon","pushPublicKey":"pub","notifications":true,"liveScores":false,"expectedSchemaVersion":"<EXPECTED_APP_SCHEMA_VERSION>","tables":["attendees"]};",
   "const APP_REMINDERS = {"leadMinutes":10,"sessions":[{"key":"s/1","at":1767225600000,"title":"Workshop","body":"Starts at 10:00","url":"/schedule"}]};",
-  "const PROFILE_PAGE = {"siteName":"Fest","lang":"en","background":"#fff","text":"#000","accent":"#f00"};",
+  "const PROFILE_PAGE = {"siteName":"Fest","lang":"en","background":"#fff","text":"#000","accent":"#f00","fontHeading":"Orbitron","teams":[{"name":"Reds","fullName":"The Reds","color":"#f00","emblem":"","background":""}]};",
 ]
 `;

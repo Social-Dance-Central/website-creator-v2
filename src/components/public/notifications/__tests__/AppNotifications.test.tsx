@@ -109,8 +109,9 @@ describe("AppNotifications", () => {
     await user.click(bell);
     expect(bell).toHaveAttribute("aria-expanded", "true");
     const inbox = await screen.findByRole("dialog", { name: "Avisos" });
-    expect(inbox).toHaveTextContent("Las notificaciones están desactivadas");
-    await user.click(within(inbox).getByRole("button", { name: "Activar" }));
+    const pushSwitch = within(inbox).getByRole("switch", { name: "Notificaciones en este móvil" });
+    expect(pushSwitch).toHaveAttribute("aria-checked", "false");
+    await user.click(pushSwitch);
     expect(off.enable).toHaveBeenCalled();
     // The bell toggles the inbox closed again (its press is not an "outside" press that reopens it).
     await user.click(bell);
@@ -121,8 +122,11 @@ describe("AppNotifications", () => {
     renderApp(on);
     await user.click(screen.getByRole("button", { name: "Announcements" }));
     const open = await screen.findByRole("dialog", { name: "Announcements" });
-    expect(open).toHaveTextContent("Notifications are on");
-    await user.click(within(open).getByRole("button", { name: "Turn off" }));
+    const onSwitch = within(open).getByRole("switch", { name: "Notifications on this phone" });
+    expect(onSwitch).toHaveAttribute("aria-checked", "true");
+    // Nothing to explain when push is simply on.
+    expect(open).not.toHaveTextContent(/even with the app closed/);
+    await user.click(onSwitch);
     expect(on.disable).toHaveBeenCalled();
     await user.keyboard("{Escape}");
     await waitFor(() => { expect(screen.queryByRole("dialog", { name: "Announcements" })).not.toBeInTheDocument(); });
