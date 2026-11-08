@@ -6,7 +6,7 @@
   "path": "server/worker/services/pwa-assets.ts",
   "purpose": "Emit the app-mode PWA export files: manifest.webmanifest, an offline service worker (sw.js), version.json and sharp-resized home-screen icons, plus the staff app (manage.webmanifest + manage-icons/) when the wristbands plugin is ready.",
   "confidence": "verified",
-  "reviewed_hash": "5862f235312a",
+  "reviewed_hash": "f3a0a2541505",
   "symbols": {
     "buildIcons": {
       "purpose": "Decode the owner image ONCE (sharp limitInputPixels = PWA_ICON_MAX_INPUT_PIXELS) into a 1024px-bounded lossless PNG working copy, then cut the 192/512/maskable PNGs under app-icons/ plus the flattened 180px iOS icon at the root (apple-touch-icon.png + -precomposed) from it; the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="5862f235312a" review_status="verified">
+<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="f3a0a2541505" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -9,7 +9,9 @@
  *    a few seconds on a weak connection, or offline; keyed by path without the query, the
  *    SW_MAX_CACHED_PAGES most recent plus the home page; never an attendee's `/<wristband id>`
  *    profile or a `no-store`/`private` response), cache-first same-origin static
- *    assets; versioned per export so a new deploy replaces the old cache
+ *    assets; versioned per export so a new deploy replaces the old cache. The staff app
+ *    (/manage) uses its cached copy only while it is the build `version.json` names (or
+ *    offline): after a new publish it waits for the new page however long it takes
  *  - `version.json` — `{ build }`, the same id index.html bakes in; the app re-checks
  *    it whenever it comes back to the foreground and reloads onto a newer publish
  *  - `app-icons/*.png` — 192, 512, maskable 512 (opaque artwork full-bleed; a transparent
@@ -223,6 +225,28 @@ function isProfilePath(pathname) {
   return WRISTBAND_ALPHABET[sum % 32] === id[7];
 }
 
+// The staff app (/manage) is kept open at the door for hours: its cached copy stands in
+// only for the build the server has now. After a new publish the old copy's scripts are
+// gone from the cache, so the new page is waited for, however slow the network.
+function isStaffPath(pathname) {
+  return pathname === "/manage" || pathname.startsWith("/manage/");
+}
+// The build the server has now, or null when it can't be told (offline).
+function latestBuild() {
+  return fetch("/version.json", { cache: "no-store" })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((v) => (v && typeof v.build === "string" ? v.build : null))
+    .catch(() => null);
+}
+const PAGE_BUILD = /__SDC_APP__ = \\{"build":"([^"]+)"/;
+// The cached page if it is that build (or the build can't be told), else nothing: keep waiting.
+function sameBuild(hit, latest) {
+  return Promise.all([hit.clone().text().catch(() => ""), latest]).then(([html, build]) => {
+    const page = PAGE_BUILD.exec(html);
+    return !build || (page && page[1] === build) ? hit : undefined;
+  });
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
@@ -235,17 +259,20 @@ self.addEventListener("fetch", (event) => {
   // Pages: network first (fresh content). On a weak connection the cached copy (or the
   // home screen) answers after NAV_TIMEOUT instead of a long blank wait, and offline it
   // answers at once; the network response still refreshes the cache in the background.
-  // Attendee profiles are never kept (and never answered from the cache).
+  // Attendee profiles are never kept (and never answered from the cache). The staff app
+  // waits instead when its cached copy is an older build (isStaffPath).
   if (request.mode === "navigate") {
     const keep = !isProfilePath(url.pathname);
     const network = fetch(request).then((response) => (keep ? storePage(url.pathname, response) : response));
     const cached = () => (keep ? caches.match(url.pathname) : Promise.resolve(undefined)).then((hit) => hit || caches.match("/"));
+    const latest = keep && isStaffPath(url.pathname) ? latestBuild() : null;
+    const slowCopy = () => cached().then((hit) => (hit && latest ? sameBuild(hit, latest) : hit));
     event.waitUntil(network.catch(() => undefined));
     event.respondWith(
       new Promise((resolve) => {
         let done = false;
         const answer = (response) => { if (response && !done) { done = true; resolve(response); } };
-        const timer = setTimeout(() => { cached().then(answer); }, NAV_TIMEOUT);
+        const timer = setTimeout(() => { slowCopy().then(answer); }, NAV_TIMEOUT);
         network.then(
           (response) => { clearTimeout(timer); answer(response); },
           () => { clearTimeout(timer); cached().then((hit) => { answer(hit || Response.error()); }); },
