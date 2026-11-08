@@ -105,3 +105,10 @@ Raised on 2026-11-08 for festival schema 16 (public profile, personal points, ad
 | --- | --- | --- |
 | plain (blog) | 255 | 383 -> 385 |
 | app-mode | 276 -> 279 | 449 -> 455 |
+
+Raised on 2026-11-07 for the account's pass QR (#717: `uqr`, lazy, only when the pass screen opens) and festival schema 18 (friends' tickets: the screen, its hook and 8 × 8-language strings). Both live in the lazy app chrome every export carries, so they count in the totals but not in any startup. Clean local builds, origin/main 3f4edc17 + #717 (0ad71bef) -> this PR: plain 248.85 -> 248.88 / 383.73 -> 385.82 KB, app-mode 274.32 -> 274.50 / 454.27 -> 456.20 KB (startup / total). Totals re-set to measured + ~4-5 KB:
+
+| Site | Startup cap | Total cap |
+| --- | --- | --- |
+| plain (blog) | 255 | 385 -> 390 |
+| app-mode | 279 | 455 -> 461 |

@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/account-ui.ts" language="ts" blast_radius="medium" current_hash="8d5a42307f33" review_status="verified">
+<file_context path="src/components/public/account/account-ui.ts" language="ts" blast_radius="high" current_hash="8d5a42307f33" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,6 +50,7 @@
 - <- src/components/public/account/ProfileEditor.tsx::ProfileEditor (calls, medium)
 - <- src/components/public/account/AccountHome.tsx (imports, medium)
 - <- src/components/public/account/AccountSheet.tsx (imports, medium)
+- <- src/components/public/account/FriendTicketsView.tsx (imports, medium)
 - <- src/components/public/account/ProfileEditor.tsx (imports, medium)
 - <- src/components/public/account/PublicProfileCard.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

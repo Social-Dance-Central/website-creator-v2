@@ -5,7 +5,8 @@
  * → "check your email" (the code, or the link on this device) → for a new account,
  * the display name. Signed in: the account home (AccountHome: the person, their team
  * as a festival card with live points, the pass and wristband, the public profile
- * switch), "Edit profile" (ProfileEditor: preview + name + Instagram), and sign out (confirmed: it also removes this
+ * switch), "Edit profile" (ProfileEditor: preview + name + Instagram), the pass QR (PassQrView),
+ * the friends' tickets (FriendTicketsView, schema 18), and sign out (confirmed: it also removes this
  * phone's saved schedule). Opened by a sign-in link (`linkToken`), it ASKS first and
  * verifies only on a tap: "Sign in as <email>?" when this app requested
  * that code (the pending request, which `verifyLink` also holds the link to), a
@@ -24,9 +25,10 @@ import { X } from "lucide-react";
 import { AppDialog } from "@/components/public/AppDialog";
 import type { PublicScheduleTeam } from "@/lib/public/schedule";
 import { AccountHome, passLabel } from "./AccountHome";
+import { FriendTicketsView } from "./FriendTicketsView";
 import { PassQrView } from "./PassQrView";
 import { ProfileEditor } from "./ProfileEditor";
-import { useFestivalPass } from "./use-festival-pass";
+import { useFestivalPass, useFriendTickets } from "./use-festival-pass";
 import { FIELD_CLASS, FIELD_STYLE, LINK_CLASS, PRIMARY_CLASS, SECONDARY_CLASS } from "./account-ui";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { isIosNonStandalone } from "@/hooks/public/use-push-notifications";
@@ -40,6 +42,7 @@ type Step =
   | { kind: "account" }
   | { kind: "profile" }
   | { kind: "pass" }
+  | { kind: "friends" }
   | { kind: "sign_out" }
   | { kind: "link" };
 
@@ -138,10 +141,11 @@ export function AccountSheet({ api, account, linkToken = null, initialError = nu
   // Signed out elsewhere (another tab, a refused refresh) while the sheet shows the account.
   // (Read live from the client: the prop may trail a sign-in by one render.)
   useEffect(() => {
-    if (!api.account && (step.kind === "account" || step.kind === "profile" || step.kind === "pass" || step.kind === "sign_out" || (step.kind === "name" && step.editing))) go({ kind: "email" });
+    if (!api.account && (step.kind === "account" || step.kind === "profile" || step.kind === "pass" || step.kind === "friends" || step.kind === "sign_out" || (step.kind === "name" && step.editing))) go({ kind: "email" });
   }, [api, account, step]);
 
   const passHook = useFestivalPass(api.pass, account?.userId ?? null);
+  const friends = useFriendTickets(api.pass, passHook.state?.pass?.attendee_id ?? null);
 
   const run = async (task: () => Promise<void>) => {
     if (busy) return;
@@ -319,6 +323,8 @@ export function AccountSheet({ api, account, linkToken = null, initialError = nu
           pass={passHook}
           onEditProfile={() => { go({ kind: "profile" }); }}
           onShowPass={() => { go({ kind: "pass" }); }}
+          friendTickets={friends.list.length}
+          onFriendTickets={() => { go({ kind: "friends" }); }}
           onEditName={() => { setName(account.displayName); go({ kind: "name", editing: true }); }}
           onSignOut={() => { go({ kind: "sign_out" }); }}
         />
@@ -336,6 +342,11 @@ export function AccountSheet({ api, account, linkToken = null, initialError = nu
           onBack={() => { go({ kind: "account" }); }}
         />
       ) : null;
+      break;
+    case "friends":
+      title = "accountTitle";
+      quietTitle = true;
+      body = <FriendTicketsView friends={friends} onBack={() => { go({ kind: "account" }); }} />;
       break;
     case "profile":
       title = "accountTitle";

@@ -4,16 +4,20 @@
 ```json
 {
   "path": "src/lib/public/attendee-pass.ts",
-  "purpose": "Attendee festival pass client (schema 14+): my_festival_pass / choose_my_ticket / update_my_profile through the account's authed request, plus formatRef.",
+  "purpose": "Attendee festival pass client (schema 14+): my_festival_pass / choose_my_ticket / update_my_profile / friends' tickets through the account's authed request, plus formatRef.",
   "confidence": "verified",
-  "reviewed_hash": "4226578b9259",
+  "reviewed_hash": "9793e0982fc6",
   "symbols": {
     "createPassApi": {
-      "purpose": "Build load/choose/updateProfile over an authed request; 404 (function missing, pre-schema-14 project) answers null. No unlink: only admins unlink (schema 17).",
+      "purpose": "Build load/choose/updateProfile/friends/setFriendEmail over an authed request; 404 (function missing on an older project) answers null. No unlink: only admins unlink (schema 17).",
       "confidence": "verified"
     },
     "formatRef": {
       "purpose": "Format a 7-char desk code as XXX-XXXX for reading out.",
+      "confidence": "verified"
+    },
+    "friendsFrom": {
+      "purpose": "Normalise a friends' tickets answer (ticket_types array, email null, in_app boolean), tolerating junk.",
       "confidence": "verified"
     },
     "PassApiError": {
@@ -31,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-pass.ts" language="ts" blast_radius="high" current_hash="4226578b9259" review_status="verified">
+<file_context path="src/lib/public/attendee-pass.ts" language="ts" blast_radius="high" current_hash="9793e0982fc6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,8 +46,9 @@
 <!-- AUTO:BEGIN owns -->
 - [class] PassApiError (exported) — Error for a pass call that failed (non-2xx other than 404). [verified]
 - [fn] reasonOf — The slug a schema-14+ function raises as its message (`bad_instagram`). [docstring]
+- [fn] friendsFrom — Normalise a friends' tickets answer (ticket_types array, email null, in_app boolean), tolerating junk. [verified]
 - [fn] stateFrom — Normalise an RPC answer into PassState (pass, candidates, newLink), tolerating junk. [verified]
-- [fn] createPassApi (exported) — Build load/choose/updateProfile over an authed request; 404 (function missing, pre-schema-14 project) answers null. No unlink: only admins unlink (schema 17). [verified]
+- [fn] createPassApi (exported) — Build load/choose/updateProfile/friends/setFriendEmail over an authed request; 404 (function missing on an older project) answers null. No unlink: only admins unlink (schema 17). [verified]
 - [fn] formatRef (exported) — Format a 7-char desk code as XXX-XXXX for reading out. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -61,12 +66,14 @@
 - <- src/components/public/account/PassQrView.tsx::PassQrView (calls, medium)
 - <- src/components/public/account/ProfileEditor.tsx::ProfileEditor (calls, medium)
 - <- src/components/public/account/use-festival-pass.ts::useFestivalPass (calls, medium)
+- <- src/components/public/account/use-festival-pass.ts::useFriendTickets (calls, medium)
 - <- src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
 - <- src/components/public/manage/AttendeesPanel.tsx::AttendeesPanel (calls, medium)
 - <- src/components/public/manage/ScanAttach.tsx::ScanAttach (calls, medium)
 - <- src/components/public/manage/ScanResult.tsx::ScanResult (calls, medium)
 - <- src/lib/public/attendee-account.ts::createAccountApi (calls, medium)
 - <- src/components/public/account/AccountHome.tsx (imports, medium)
+- <- src/components/public/account/FriendTicketsView.tsx (imports, medium)
 - <- src/components/public/account/PassQrView.tsx (imports, medium)
 - <- src/components/public/account/ProfileEditor.tsx (imports, medium)
 - <- src/components/public/account/use-festival-pass.ts (imports, medium)
@@ -85,6 +92,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Every call goes through the ACCOUNT's authenticated request (attendee-account.ts `pass`); the project refuses anonymous and password sessions (schema 12/14), so nothing here is privileged.
 - 404 means the project predates schema 14: return null and the UI shows no pass (never an error).
+- Schema 18: which tickets a buyer may give away is decided in SQL (app_friend_tickets); the client only sends the attendee id the project listed and the email (trimmed).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -7,7 +7,8 @@
  * and never again after an admin unlinked them); `choose_my_ticket()` picks among
  * several; only an admin unlinks (in /manage, schema 17: the attendee has no "Not me");
  * `update_my_profile()` (schema 16) sets the person's public profile (on/off, public
- * name, Instagram). Calls go through the account's authenticated request
+ * name, Instagram); `my_friend_tickets()` / `set_friend_ticket_email()` (schema 18) let a
+ * buyer give the other tickets bought with their email to their friends' emails. Calls go through the account's authenticated request
  * (attendee-api.ts), so only a code-verified account session gets an answer.
  * A project before schema 14 has no such functions: `null`, and the app shows no
  * pass. Export-safe and small (it ships in the app's account chunk).
@@ -51,6 +52,17 @@ export interface PassCandidate {
   ticket_types: string[];
 }
 
+/** Schema 18: another ticket bought with the account's email (a friend's). */
+export interface FriendTicket {
+  attendee_id: string;
+  name: string;
+  ticket_types: string[];
+  /** The email the buyer gave it to, or null. */
+  email: string | null;
+  /** The friend has signed in and the ticket is theirs (the email can no longer change). */
+  in_app: boolean;
+}
+
 export interface PassState {
   pass: FestivalPass | null;
   candidates: PassCandidate[];
@@ -79,6 +91,12 @@ function reasonOf(body: unknown): string {
 /** The account's authenticated call (attendee-api.ts `request`). */
 type AuthedRequest = (path: string, init?: { method?: string; body?: string }) => Promise<{ status: number; body: unknown }>;
 
+function friendsFrom(body: unknown): FriendTicket[] {
+  return Array.isArray(body)
+    ? (body as FriendTicket[]).map((f) => ({ ...f, ticket_types: Array.isArray(f.ticket_types) ? f.ticket_types : [], email: f.email ?? null, in_app: (f as { in_app?: unknown }).in_app === true }))
+    : [];
+}
+
 function stateFrom(body: unknown): PassState {
   const b = (typeof body === "object" && body !== null ? body : {}) as { pass?: unknown; candidates?: unknown; new_link?: unknown };
   const pass = typeof b.pass === "object" && b.pass !== null ? (b.pass as FestivalPass) : null;
@@ -97,12 +115,23 @@ export function createPassApi(request: AuthedRequest) {
     if (status < 200 || status >= 300) throw new PassApiError(status, reasonOf(body));
     return stateFrom(body);
   };
+  /** null = a project before schema 18. */
+  const friendRpc = async (name: string, args: Record<string, unknown> = {}): Promise<FriendTicket[] | null> => {
+    const { status, body } = await request(`/rest/v1/rpc/${name}`, { method: "POST", body: JSON.stringify(args) });
+    if (status === 404) return null;
+    if (status < 200 || status >= 300) throw new PassApiError(status, reasonOf(body));
+    return friendsFrom(body);
+  };
   return {
     load: () => rpc("my_festival_pass"),
     choose: (attendeeId: string) => rpc("choose_my_ticket", { p_attendee_id: attendeeId }),
     /** Schema 16: switch the public profile on or off, and set its name and Instagram ("" clears them). */
     updateProfile: (profile: { public?: boolean; name: string; instagram: string }) =>
       rpc("update_my_profile", { p_public: profile.public ?? null, p_name: profile.name, p_instagram: profile.instagram }),
+    /** Schema 18: the other tickets bought with the account's email ([] before choosing one's own). */
+    friends: () => friendRpc("my_friend_tickets"),
+    /** Schema 18: give a friend's ticket to their email ("" takes it back); answers the new list. */
+    setFriendEmail: (attendeeId: string, email: string) => friendRpc("set_friend_ticket_email", { p_attendee_id: attendeeId, p_email: email.trim() }),
   };
 }
 

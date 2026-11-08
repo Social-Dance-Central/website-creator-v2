@@ -10,7 +10,7 @@
  * published ones, as row-level security would serve them. Schema 14: "Ticket list"
  * gets an import report (a dry run changes nothing), and the signed-in account's
  * festival pass is a Full pass in team Piroufae (the sample team with artwork) with a public profile to switch and
- * edit (schema 16). Dev-only;
+ * edit (schema 16), and the other tickets bought with its email to give to friends (schema 18). Dev-only;
  * never imported by product code.
  */
 
@@ -45,6 +45,13 @@ export function installFakeFestivalBackend(): () => void {
     { attendee_id: "p1", name: "Alex Smith", ticket_types: ["Full pass"] },
     { attendee_id: "p2", name: "Maria Garcia", ticket_types: ["Full pass", "Party add-on"] },
   ];
+  // Schema 18: the other tickets bought with the same email; one friend is already in the app.
+  const friendEmails = new Map<string, string | null>([["p3", "sam@festival.test"]]);
+  const friendTickets = () => [
+    ...passCandidates.filter((c) => c.attendee_id !== passChoice),
+    { attendee_id: "p3", name: "Sam Lee", ticket_types: ["Full pass"] },
+    { attendee_id: "p4", name: "Uma Rivera", ticket_types: ["Battle pass"] },
+  ].map((f) => ({ ...f, email: friendEmails.get(f.attendee_id) ?? null, in_app: f.attendee_id === "p3" }));
   const passState = (newLink: boolean) => {
     const chosen = passCandidates.find((c) => c.attendee_id === passChoice);
     return {
@@ -91,6 +98,14 @@ export function installFakeFestivalBackend(): () => void {
     if (url.includes("/rest/v1/rpc/choose_my_ticket")) {
       passChoice = typeof body.p_attendee_id === "string" ? body.p_attendee_id : null;
       return json(passState(true));
+    }
+    if (url.includes("/rest/v1/rpc/my_friend_tickets")) return json(passChoice ? friendTickets() : []);
+    if (url.includes("/rest/v1/rpc/set_friend_ticket_email")) {
+      const email = (typeof body.p_email === "string" ? body.p_email : "").trim().toLowerCase();
+      if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ code: "22023", message: "bad_email" }, 400);
+      if (email === "dancer@festival.test") return json({ code: "22023", message: "own_email" }, 400);
+      friendEmails.set(String(body.p_attendee_id), email || null);
+      return json(friendTickets());
     }
     if (url.includes("/rest/v1/rpc/update_my_profile")) {
       const handle = (typeof body.p_instagram === "string" ? body.p_instagram : "").trim().replace(/^@/, "");
