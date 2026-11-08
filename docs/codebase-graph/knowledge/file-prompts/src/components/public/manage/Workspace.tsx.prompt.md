@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/Workspace.tsx",
   "purpose": "Signed-in /manage by role: score → the points scanner only; door → Scan + Attendees; admin → also Points and Team tabs, with View as Admin/Door/Score kept on the phone.",
   "confidence": "verified",
-  "reviewed_hash": "01a98ad6806b",
+  "reviewed_hash": "7e22fa887c94",
   "symbols": {
     "ListWorkspace": {
       "purpose": "Door and admin: derives the shared maps from useManageData, passes its queued api to the tabs, shows SyncStatus and the tab switch (Points and Team for admins).",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="01a98ad6806b" review_status="verified">
+<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="7e22fa887c94" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -56,9 +56,11 @@
 - -> src/lib/public/manage-sync.ts::saveManageChoice (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/lib/public/organizer-api.ts::organizerRoleOf (calls, medium)
+- -> src/lib/public/schedule.ts::scheduleFromSections (calls, medium)
 - -> src/components/public/manage/AttendeesPanel.tsx (imports, medium)
 - -> src/components/public/manage/ErrorNotice.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
+- -> src/components/public/manage/PersonPass.tsx (imports, medium)
 - -> src/components/public/manage/ScanPanel.tsx (imports, medium)
 - -> src/components/public/manage/ScorePanel.tsx (imports, medium)
 - -> src/components/public/manage/SyncStatus.tsx (imports, medium)
@@ -66,6 +68,7 @@
 - -> src/components/public/manage/use-manage-data.ts (imports, medium)
 - -> src/lib/public/manage-sync.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
+- -> src/lib/public/schedule.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

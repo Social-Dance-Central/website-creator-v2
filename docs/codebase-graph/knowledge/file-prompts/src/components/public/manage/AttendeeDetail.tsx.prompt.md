@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/AttendeeDetail.tsx",
   "purpose": "One person on /manage: code, pass kind, team, status, tickets; attach or replace (with a reason) the band; admins unlink the app account.",
   "confidence": "verified",
-  "reviewed_hash": "173857f2cbed",
+  "reviewed_hash": "59ed8d9b55d6",
   "symbols": {
     "AttendeeDetail": {
       "purpose": "Person view; replacing asks lost/damaged/swap (lost and damaged block the old band); 'Edit details' opens AttendeeForm.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeeDetail.tsx" language="tsx" blast_radius="medium" current_hash="173857f2cbed" review_status="verified">
+<file_context path="src/components/public/manage/AttendeeDetail.tsx" language="tsx" blast_radius="medium" current_hash="59ed8d9b55d6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,6 +38,7 @@
 - -> src/components/public/manage/manage-ui.ts::bandKindMismatch (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::passKindsOf (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
+- -> src/components/public/manage/PersonPass.tsx::PersonPass (calls, medium)
 - -> src/components/public/manage/PointsControl.tsx::PointsControl (calls, medium)
 - -> src/components/public/manage/QrScannerView.tsx::QrScannerView (calls, medium)
 - -> src/lib/public/attendee-pass.ts::formatRef (calls, medium)
@@ -45,6 +46,7 @@
 - -> src/lib/public/wristband-id.ts::parseWristbandScan (calls, medium)
 - -> src/components/public/manage/ErrorNotice.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
+- -> src/components/public/manage/PersonPass.tsx (imports, medium)
 - -> src/components/public/manage/PointsControl.tsx (imports, medium)
 - -> src/components/public/manage/QrScannerView.tsx (imports, medium)
 - -> src/lib/public/manage-strings.ts (imports, medium)
@@ -66,7 +68,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/manage/PersonPass.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

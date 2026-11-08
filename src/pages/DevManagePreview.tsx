@@ -5,8 +5,9 @@
  * in-memory fake of the festival project's Auth + REST endpoints, so the
  * sign-in, scan and attendee flows can be eyeballed without a Supabase project
  * or a camera (type a code in the "Or type a wristband or ticket code" box). Any
- * emailed code is accepted; `?role=door|score` signs in as that team role. The page has a
- * schedule of today with two rooms for the points scanner. Only reachable when
+ * emailed code is accepted; `?role=door|score` signs in as that team role, `&dark=1` applies a
+ * dark festival theme. The page has a schedule of today with two rooms for the points scanner,
+ * and the teams with their house colours (the person's team shows in it). Only reachable when
  * `import.meta.env.DEV` is true.
  */
 import { useMemo } from "react";
@@ -28,6 +29,11 @@ function devSchedule() {
     content: {
       days: [{ id: "today", label: "Today", date: festivalDate(now) }],
       rooms: [{ id: "a", name: "Room A" }, { id: "b", name: "Room B" }],
+      teams: [
+        { id: "piroufae", name: "Piroufae", color: "#22C55E" },
+        { id: "spinvokers", name: "Spinvokers", color: "#3B82F6" },
+        { id: "eledancers", name: "Eledancers", color: "#F59E0B" },
+      ],
       sessions: [
         { id: "a1", dayId: "today", roomId: "a", artists: "Ola & Tiago", title: "Bachata sensual", start: hh(0), end: hh(1) },
         { id: "a2", dayId: "today", roomId: "a", artists: "Mia", title: "Styling", start: hh(1), end: hh(2) },
@@ -49,8 +55,9 @@ export default function DevManagePreview() {
       title: "Dev Fest",
       app_mode: true,
       app_name: "Dev Fest",
-      color_primary: "150 60% 35%",
-      color_background: "150 20% 97%",
+      ...(new URLSearchParams(window.location.search).get("dark") != null
+        ? { color_primary: "#F97316", color_background: "#0B0F1E", color_text: "#F1F5F9", color_card: "#151B2E" }
+        : { color_primary: "150 60% 35%", color_background: "150 20% 97%" }),
       app_backend_url: FAKE_MANAGE_URL,
       app_backend_anon_key: "sb_publishable_dev",
       sections: [devSchedule()],
