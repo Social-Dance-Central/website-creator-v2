@@ -112,3 +112,10 @@ Raised on 2026-11-07 for the account's pass QR (#717: `uqr`, lazy, only when the
 | --- | --- | --- |
 | plain (blog) | 255 | 385 -> 390 |
 | app-mode | 279 | 455 -> 461 |
+
+Changed on 2026-11-08: #727 made `/manage` its own chunk (attendees no longer download the organizer screen: app-mode startup 274.49 -> 247.84 KB, total +1.9 KB from the split), then #726 (door sync for slow internet: kept list, change polling, queued wristbands and points, ticket-code scans) added ~4.3 KB inside that lazy chunk. The startup cap drops to keep the #727 win; the total rises for code attendees never load. Clean local builds, origin/main b6e9c3c2 + #726: app-mode 247.86 / 462.90 KB (startup / total); plain unchanged.
+
+| Site | Startup cap | Total cap |
+| --- | --- | --- |
+| plain (blog) | 255 | 390 |
+| app-mode | 279 -> 263 | 461 -> 468 |
