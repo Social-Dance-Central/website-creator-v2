@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeSearchField.tsx" language="tsx" blast_radius="medium" current_hash="c08e461d388e" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeSearchField.tsx" language="tsx" blast_radius="high" current_hash="c08e461d388e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,10 +48,12 @@
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
 - <- src/components/editor/panels/sections/SectionsListHeader.tsx::SectionsListHeader (calls, medium)
+- <- src/components/editor/section-editors/StoreEditor.tsx::StoreEditor (calls, medium)
 - <- src/components/editor/AddSectionDialog.tsx (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/panels/sections/SectionsListHeader.tsx (imports, medium)
+- <- src/components/editor/section-editors/StoreEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

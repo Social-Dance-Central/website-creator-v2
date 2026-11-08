@@ -53,6 +53,7 @@ The named stacking order (z-index classes) of the public site floating UI: float
 - <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleTutorial.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
+- <- src/components/public/sections/StoreSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

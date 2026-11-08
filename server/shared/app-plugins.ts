@@ -1,8 +1,8 @@
 /**
  * @file app-plugins.ts
  * @description The app-plugin contract: the ONE registry of app-mode plugins
- * (optional features an SDC admin switches on per site in Admin → App mode →
- * Plugins: Teams & scores, My schedule, Notifications, QR code wristbands, Accounts) and the
+ * (optional features an SDC admin switches on per site in Admin → Plugins: Teams &
+ * scores, My schedule, Notifications, QR code wristbands, Accounts, Store) and the
  * ONE resolver every gate reads — the editor, the public renderers and the export.
  *
  * Each plugin is one optional boolean Page field (stored in `page_settings.settings`).
@@ -10,7 +10,8 @@
  *  - `switch`  — the stored flag, unset = the plugin's `defaultOn` (what the Admin
  *                toggle shows; survives app mode being off);
  *  - `enabled` — `switch` and `page.app_mode === true` (outside app mode every plugin
- *                is off, but its flag and data are kept);
+ *                is off, but its flag and data are kept) — except an `everywhere`
+ *                plugin (Store), which works on websites too: `enabled` = `switch`;
  *  - `ready`   — `enabled` and the plugin's needs met: a valid festival app backend
  *                (`needsBackend`) and a valid push public key (`needsPushKey`).
  * `isPluginEnabled` / `enabledPlugins` are the `enabled` level for callers without a
@@ -38,12 +39,15 @@ const PLUGIN_DEFS = [
   { id: "wristbands", field: "app_wristbands", defaultOn: false, needsBackend: true },
   /** Attendee accounts: optional sign-in with an emailed code or link, so notifications and bookmarks follow the attendee to every device. Off by default. */
   { id: "accounts", field: "app_accounts", defaultOn: false, needsBackend: true },
+  /** The Store section: products imported from The Role Rotation Store, a basket and one checkout link. Websites and apps alike. Off by default. */
+  { id: "store", field: "app_store", defaultOn: false, everywhere: true },
 ] as const satisfies readonly {
   id: string;
   field: `app_${string}`;
   defaultOn: boolean;
   needsBackend?: true;
   needsPushKey?: true;
+  everywhere?: true;
 }[];
 
 export type AppPluginId = (typeof PLUGIN_DEFS)[number]["id"];
@@ -64,6 +68,12 @@ export interface AppPluginDef {
   needsBackend?: boolean;
   /** The plugin is only `ready` with a valid push (VAPID) public key. */
   needsPushKey?: boolean;
+  /**
+   * The plugin works on every site, not only in app mode (owner decision
+   * 2026-11-08, Store): its `enabled` level ignores `app_mode` and the Admin
+   * Plugins group offers it on websites too.
+   */
+  everywhere?: boolean;
 }
 
 export const APP_PLUGINS: readonly AppPluginDef[] = PLUGIN_DEFS;
@@ -111,12 +121,20 @@ export function pluginSwitch(page: AppPluginPage, id: AppPluginId): boolean {
   return typeof stored === "boolean" ? stored : def.defaultOn;
 }
 
-/** Whether the plugin is live: app mode on and the plugin's switch on (`resolveAppPlugins(…)[id].enabled`). */
+/**
+ * Whether the plugin is live (`resolveAppPlugins(…)[id].enabled`): its switch on,
+ * and app mode on unless the plugin works `everywhere`.
+ */
 export function isPluginEnabled(page: AppPluginPage, id: AppPluginId): boolean {
-  return page.app_mode === true && pluginSwitch(page, id);
+  return (appPlugin(id).everywhere === true || page.app_mode === true) && pluginSwitch(page, id);
 }
 
-/** Every live plugin for the page (empty outside app mode): the `enabled` level, which section types gate on. */
+/** Plugins the Admin Plugins group offers: every plugin in app mode, only the `everywhere` ones on a website. */
+export function offeredPlugins(appMode: boolean): readonly AppPluginDef[] {
+  return appMode ? APP_PLUGINS : APP_PLUGINS.filter((p) => p.everywhere === true);
+}
+
+/** Every live plugin for the page (outside app mode only the `everywhere` ones): the `enabled` level, which section types gate on. */
 export function enabledPlugins(page: AppPluginPage): ReadonlySet<AppPluginId> {
   // `enabled`, not `ready`, on purpose (owner decision 2026-11-01, Q6): no plugin-owned section type needs a backend today.
   return new Set(APP_PLUGINS.filter((p) => isPluginEnabled(page, p.id)).map((p) => p.id));

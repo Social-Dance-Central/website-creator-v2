@@ -82,7 +82,7 @@
 - <- src/components/editor/panels/TypographyEditor.tsx::CustomFontField (calls, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
 - <- src/components/editor/section-editors/BlogSectionEditor.tsx::BlogSectionEditor (calls, medium)
-- …and 91 more — query the graph parts for the full list
+- …and 93 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

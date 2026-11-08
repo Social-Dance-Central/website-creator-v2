@@ -97,6 +97,7 @@
 <!-- AUTO:BEGIN test-files -->
 - server/web/routes/__tests__/exports.test.ts
 - server/web/routes/__tests__/live-scores.test.ts
+- server/web/routes/__tests__/store.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

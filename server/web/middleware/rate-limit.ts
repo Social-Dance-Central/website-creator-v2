@@ -171,6 +171,20 @@ export const repoProbeLimiter = rateLimit({
 });
 
 /**
+ * Store section import (editor): each Load products / Add / Refresh reads the shop's
+ * API once (a refresh of 60 products is ~60–400 shop requests), so keep it modest.
+ */
+export const storeImportLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user?.id ?? clientIpKey(req),
+  store: limiterStore(),
+  message: { error: "Store import rate limit exceeded" },
+});
+
+/**
  * Teams & scores "Publish scores": staff push the scoreboard during a live event,
  * often after every round. Generous per account; each call is one small R2 PUT.
  */

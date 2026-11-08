@@ -4,6 +4,7 @@ import {
   APP_PLUGIN_FIELDS,
   enabledPlugins,
   isPluginEnabled,
+  offeredPlugins,
   resolveAppPlugins,
   type AppPluginContext,
 } from "../app-plugins.js";
@@ -26,6 +27,7 @@ describe("resolveAppPlugins", () => {
       notifications: { switch: true, enabled: true, ready: true },
       wristbands: { switch: true, enabled: true, ready: true },
       accounts: { switch: true, enabled: true, ready: true },
+      store: { switch: false, enabled: false, ready: false },
     });
     // No push key: only Notifications needs one.
     const noPush = resolveAppPlugins(page, { backendOk: true, pushKeyOk: false });
@@ -40,10 +42,24 @@ describe("resolveAppPlugins", () => {
     expect(noBackend.teams.ready).toBe(true);
   });
 
-  it("keeps the switch but turns everything off outside app mode", () => {
+  it("keeps the switch but turns every app-only plugin off outside app mode", () => {
     const resolved = resolveAppPlugins({ app_mode: false, app_teams: true }, { backendOk: true, pushKeyOk: true });
     expect(resolved.teams).toEqual({ switch: true, enabled: false, ready: false });
     expect(resolved.my_schedule).toEqual({ switch: true, enabled: false, ready: false });
+  });
+
+  it("enables an `everywhere` plugin (Store) on websites too", () => {
+    const site = { app_mode: false, app_store: true };
+    expect(resolveAppPlugins(site, { backendOk: false, pushKeyOk: false }).store).toEqual({ switch: true, enabled: true, ready: true });
+    expect(isPluginEnabled(site, "store")).toBe(true);
+    expect([...enabledPlugins(site)]).toEqual(["store"]);
+    expect(isPluginEnabled({ app_mode: true, app_store: false }, "store")).toBe(false);
+    expect(isPluginEnabled({}, "store")).toBe(false);
+  });
+
+  it("offers every plugin in app mode and only the `everywhere` ones on a website", () => {
+    expect(offeredPlugins(true).map((p) => p.id)).toEqual(APP_PLUGINS.map((p) => p.id));
+    expect(offeredPlugins(false).map((p) => p.id)).toEqual(["store"]);
   });
 
   it("treats a non-boolean stored value as unset (the plugin's default)", () => {

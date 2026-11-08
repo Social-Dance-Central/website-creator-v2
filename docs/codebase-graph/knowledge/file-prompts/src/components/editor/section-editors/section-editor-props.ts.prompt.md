@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/section-editor-props.ts" language="ts" blast_radius="medium" current_hash="518f65d60bfb" review_status="verified">
+<file_context path="src/components/editor/section-editors/section-editor-props.ts" language="ts" blast_radius="high" current_hash="518f65d60bfb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -51,6 +51,7 @@ incrementally (see AboutEditor.tsx / ButtonEditor.tsx).
 - <- src/components/editor/section-editors/ButtonEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/PageMenuEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/SectionEditorRegistry.tsx (imports, medium)
+- <- src/components/editor/section-editors/StoreEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

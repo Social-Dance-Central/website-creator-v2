@@ -6,10 +6,18 @@
   "path": "server/shared/app-plugins.ts",
   "purpose": "The app-plugin contract: the one registry of app-mode plugins (id, Page switch field, defaultOn, needsBackend/needsPushKey) and resolveAppPlugins → switch / enabled / ready, read by the editor, public renderers and export.",
   "confidence": "verified",
-  "reviewed_hash": "ad9c88330cc0",
+  "reviewed_hash": "4091983fc031",
   "symbols": {
     "appPlugin": {
       "purpose": "Look up a plugin definition by id (throws on an unknown id).",
+      "confidence": "verified"
+    },
+    "isPluginEnabled": {
+      "purpose": "Plugin live: its switch on, and app mode on unless the plugin works `everywhere`.",
+      "confidence": "verified"
+    },
+    "offeredPlugins": {
+      "purpose": "Plugins the Admin Plugins group offers: all in app mode, only `everywhere` ones (Store) on a website.",
       "confidence": "verified"
     }
   },
@@ -19,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/app-plugins.ts" language="ts" blast_radius="high" current_hash="ad9c88330cc0" review_status="verified">
+<file_context path="server/shared/app-plugins.ts" language="ts" blast_radius="high" current_hash="4091983fc031" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,8 +40,9 @@ Plugins: teams, my_schedule, notifications (needsBackend+needsPushKey), wristban
 <!-- AUTO:BEGIN owns -->
 - [fn] appPlugin (exported) — Look up a plugin definition by id (throws on an unknown id). [verified]
 - [fn] pluginSwitch (exported) — The stored switch, ignoring app mode — what the Admin toggle shows. [docstring]
-- [fn] isPluginEnabled (exported) — Whether the plugin is live: app mode on and the plugin's switch on (`resolveAppPlugins(…)[id].enabled`). [docstring]
-- [fn] enabledPlugins (exported) — Every live plugin for the page (empty outside app mode): the `enabled` level, which section types gate on. [docstring]
+- [fn] isPluginEnabled (exported) — Plugin live: its switch on, and app mode on unless the plugin works `everywhere`. [verified]
+- [fn] offeredPlugins (exported) — Plugins the Admin Plugins group offers: all in app mode, only `everywhere` ones (Store) on a website. [verified]
+- [fn] enabledPlugins (exported) — Every live plugin for the page (outside app mode only the `everywhere` ones): the `enabled` level, which section types gate on. [docstring]
 - [fn] resolveAppPlugins (exported) — Every plugin's `switch` / `enabled` / `ready` for the page (see the file header). [docstring]
 <!-- AUTO:END owns -->
 </owns>

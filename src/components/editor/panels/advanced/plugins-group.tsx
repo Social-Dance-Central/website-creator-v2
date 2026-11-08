@@ -1,8 +1,8 @@
 /**
  * @file plugins-group.tsx
- * @description Builds AdvancedPanel's "Plugins" PanelGroup (admin-only, shown
- * only in app mode): one switch per app-mode plugin from the registry in
- * `server/shared/app-plugins.ts`. Like app mode itself, which plugins a site
+ * @description Builds AdvancedPanel's "Plugins" PanelGroup (admin-only): one
+ * switch per plugin from the registry in `server/shared/app-plugins.ts` — every
+ * plugin in app mode, only the ones that work `everywhere` (Store) on a website. Like app mode itself, which plugins a site
  * gets is decided per client by SDC, not by the site owner; owners then use
  * the plugin (e.g. Teams in the Schedule tab). Switching a plugin off hides it
  * everywhere but keeps its data. The editor copy for each plugin lives here so
@@ -13,7 +13,7 @@ import { Puzzle } from "lucide-react";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { i18nextEditor } from "@/i18n/i18n";
-import { APP_PLUGINS, appPlugin, resolveAppPlugins, type AppPluginId } from "@shared/app-plugins";
+import { appPlugin, offeredPlugins, resolveAppPlugins, type AppPluginId } from "@shared/app-plugins";
 import { isVapidPublicKey, resolveAppBackendConfig } from "@shared/app-backend";
 import type { Page } from "@/types";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
@@ -56,6 +56,12 @@ const PLUGIN_COPY: Record<AppPluginId, () => { label: string; help: string }> = 
       "Attendees can sign in with their email (a code or a link) to keep their schedule and notifications on every phone they use. Signing in is optional. Needs the festival's app backend (App backend group below).",
     ),
   }),
+  store: () => ({
+    label: i18nextEditor.t("Store"),
+    help: i18nextEditor.t(
+      "The Store section: products imported from The Role Rotation Store, a basket and one checkout link. Works on websites and apps.",
+    ),
+  }),
 };
 
 /** A plugin's editor label and help text (see PLUGIN_COPY). */
@@ -84,7 +90,9 @@ export function buildPluginsGroup(page: Page, updatePage: (updates: Partial<Page
   const backendOk = resolveAppBackendConfig(page, { allowLocalDev }) !== null;
   // The plugin contract (server/shared/app-plugins.ts): these switches show `switch`.
   const plugins = resolveAppPlugins(page, { backendOk, pushKeyOk: isVapidPublicKey(page.app_push_public_key) });
-  const onCount = APP_PLUGINS.filter((p) => plugins[p.id].switch).length;
+  const appMode = page.app_mode === true;
+  const offered = offeredPlugins(appMode);
+  const onCount = offered.filter((p) => plugins[p.id].switch).length;
   return (
     <PanelGroup id="plugins-group"
       key="app-plugins"
@@ -93,10 +101,12 @@ export function buildPluginsGroup(page: Page, updatePage: (updates: Partial<Page
       icon={Puzzle}
     >
       <PanelNote>
-        {i18nextEditor.t("Optional app features. Turning one off hides it but keeps its content.")}
+        {appMode
+          ? i18nextEditor.t("Optional app features. Turning one off hides it but keeps its content.")
+          : i18nextEditor.t("Optional features. Turning one off hides it but keeps its content. Turn on app mode for the app-only plugins.")}
       </PanelNote>
       <div className="mt-3 space-y-3">
-        {APP_PLUGINS.map((plugin) => {
+        {offered.map((plugin) => {
           const { label, help } = pluginCopy(plugin.id);
           const checked = plugins[plugin.id].switch;
           const { locked, disabled } = pluginSwitchState(plugin.id, { backendOk, switchedOn: checked });

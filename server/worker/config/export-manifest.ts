@@ -89,7 +89,7 @@ export const EXPORT_MANIFEST = {
     "color-tokens.ts", "image-variants.ts", "session-reminders.ts",
     "app-plugins.ts", "app-identity.ts", "css-color.ts", "plain-text.ts", "app-backend.ts", "html-escape.ts", "uuid.ts",
     "announcement-kinds.ts", "reminder-plan.ts", "localized.ts", "sw-messages.ts", "record.ts",
-    "base64url.ts",
+    "base64url.ts", "store-catalog.ts",
   ] as readonly string[],
   /**
    * Empty today: the two swapped hooks (useFormSubmit, use-mobile) and the whole

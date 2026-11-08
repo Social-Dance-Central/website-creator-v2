@@ -319,6 +319,45 @@ export const pageMenuContentSchema = z.object({
   menu_style: z.enum(["theme", "glass", "outline"]).optional(),
 }).loose();
 
+// Store plugin (server/shared/store-catalog.ts owns the shapes and the import):
+// a snapshot of products imported from The Role Rotation Store. Published sites
+// render it as is; the editor refreshes it from the shop.
+const storeImageSchema = z.object({ src: z.string(), thumb: z.string(), alt: z.string() });
+const storeVariantSchema = z.object({
+  id: z.number().int(),
+  values: z.array(z.string()),
+  price: z.number().int().nonnegative(),
+  inStock: z.boolean(),
+  image: storeImageSchema.optional(),
+});
+export const storeProductSchema = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  label: z.string(),
+  group: z.string(),
+  url: z.string(),
+  images: z.array(storeImageSchema),
+  options: z.array(z.object({ name: z.string(), values: z.array(z.string()) })),
+  variants: z.array(storeVariantSchema),
+});
+export const storeCurrencySchema = z.object({
+  code: z.string(),
+  prefix: z.string(),
+  suffix: z.string(),
+  minorUnit: z.number().int().min(0).max(4),
+  decimalSeparator: z.string(),
+  thousandSeparator: z.string(),
+});
+
+export const storeContentSchema = z.object({
+  /** Short intro under the section title. */
+  text: z.string().optional(),
+  store_products: z.array(storeProductSchema).optional(),
+  store_currency: storeCurrencySchema.optional(),
+  /** ISO time of the last import/refresh from the shop. */
+  store_updated_at: z.string().optional(),
+}).loose();
+
 // section-scaffold:content-schema
 /**
  * "empty" = the deliberate blank/spacer section type (see EMPTY in
@@ -426,6 +465,7 @@ export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodType> = {
   teams: teamsContentSchema,
   session_list: sessionListContentSchema,
   page_menu: pageMenuContentSchema,
+  store: storeContentSchema,
   // section-scaffold:content-map
   empty: emptyContentSchema,
   metadata: metadataContentSchema,

@@ -292,9 +292,21 @@ describe("AdvancedPanel", () => {
   });
 
   describe("plugins", () => {
-    it("are only offered in app mode", () => {
+    it("offers only the plugins that work on websites outside app mode (Store)", async () => {
       renderPanel();
-      expect(screen.queryByText("Plugins")).not.toBeInTheDocument();
+      await openGroup("Plugins");
+      expect(screen.getByRole("switch", { name: "Store" })).not.toBeChecked();
+      expect(screen.queryByRole("switch", { name: "Teams & scores" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("switch", { name: "Notifications" })).not.toBeInTheDocument();
+    });
+
+    it("switches the Store plugin on a website", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(undefined, updatePage);
+      await openGroup("Plugins");
+      await user.click(screen.getByRole("switch", { name: "Store" }));
+      expect(updatePage).toHaveBeenCalledWith({ app_store: true });
     });
 
     it("lists each plugin with its switch, defaults applied", async () => {

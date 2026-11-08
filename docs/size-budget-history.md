@@ -57,6 +57,7 @@ Moved here verbatim from `.size-limit.cjs` on 2026-11-01. Entries are `+default 
 - Total +5 KB (2026-11-08, festival schema 16: public profile, personal points, admins and staff): the setup.sql chunk carries the migration; the app chrome chunk the redesigned account screen (team card with the attendee's own points, public profile switch and editor with a live branded card, 8-language strings kept in ui-strings-pass); /manage the points control and the Team tab. The inbox push row became one switch, so startup dropped a little. Clean local builds, origin/main 988053b7 -> this PR: startup 764.86 -> 763.80 KB (cap 769, unchanged), total 989.00 -> 993.46 KB. Total cap 995 -> 1000 KB (measured + ~6 KB).
 - Total +6 KB (2026-11-08, ticket codes from a list imported while /manage is open): origin/main 30b13f1c already measured 1000.05 KB against the 1000 KB cap (#723-#729 grew the setup.sql and app chrome chunks); this PR adds ~0.1 KB (the tickets changed-since query the door screen polls, its merge, typed ticket codes before "no one has that pass"). Clean local builds, origin/main 30b13f1c -> this PR: total 1000.05 -> 1000.15 KB, startup 764.53 KB (cap 769, unchanged). Total cap 1000 -> 1006 KB (measured + ~6 KB).
 - Total +3 KB (2026-11-08, festival schema 21: door and score team members, points scored by scanning): the setup.sql chunk carries the new migration (three roles, points per class, special events, `score_class()` / `score_event()` and their answers) and 0016's widened role check. Startup unchanged. Clean local builds, origin/main 61a8e40d -> this PR: total 1000.15 -> 1003.65 KB, startup 765.03 KB (cap 769, unchanged). Total cap 1006 -> 1009 KB (measured + ~5 KB for CI's +1.5-1.8 KB).
+- Startup +15 KB, total +23 KB (2026-11-08, Store plugin): the Store section (products imported from The Role Rotation Store, options popup, basket, checkout link) and its editor (product picker, refresh) are lazy chunks; their 8-language visitor strings live in their own module (`ui-strings-store`, kept out of the preloaded ui-strings table) and the stored-product parsing runs inside the lazy section, so startup only gains the content schema, the Admin Plugins copy and the es/en editor strings. Clean local builds, origin/main 30b13f1c -> this PR: startup 764.50 -> 767.78 KB, total 1000.05 -> 1016.31 KB (main already sat at its then 1000 KB cap; #730/#731 raised it to 1009 KB). Startup cap 769 -> 784 KB (back to the policy's ~15 KB over CI), total cap 1009 -> 1026 KB (measured + ~6 KB; after merging #731 the build measures 768.34 / 1019.83 KB).
 
 ## Exported site budget (`npm run size:export`)
 
@@ -128,3 +129,9 @@ Raised on 2026-11-08 for festival schema 21 (door and score team members, points
 | --- | --- | --- |
 | plain (blog) | 255 | 390 |
 | app-mode | 263 | 468 -> 476 |
+Raised on 2026-11-08 for the Store plugin: every export carries the lazy Store section chunk (grid, options popup, basket, its own 8-language strings), so the totals grow while no startup does (the section's parsing and strings stay out of the entry on purpose). Clean local builds, origin/main 30b13f1c -> this PR: plain 248.42 -> 248.22 / 385.96 -> 394.14 KB, app-mode 247.85 -> 247.64 / 463.03 -> 471.19 KB (startup / total). Totals re-set to measured + ~6 KB:
+
+| Site | Startup cap | Total cap |
+| --- | --- | --- |
+| plain (blog) | 255 | 390 -> 400 |
+| app-mode | 263 | 476 -> 485 (with #731 merged: 247.97 / 478.54 KB) |

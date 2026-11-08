@@ -15,6 +15,7 @@ import { liveScoresRoutes } from "./routes/live-scores.js";
 import { formRoutes } from "./routes/forms.js";
 import { mediaRoutes } from "./routes/media.js";
 import { githubRoutes } from "./routes/github.js";
+import { storeRoutes } from "./routes/store.js";
 
 /**
  * Build the API app: security headers, correlation, origin enforcement, CORS,
@@ -85,6 +86,7 @@ export function createApp(): express.Express {
   app.use("/api/v1", liveScoresRoutes);
   app.use("/api/v1", mediaRoutes);
   app.use("/api/v1", githubRoutes);
+  app.use("/api/v1", storeRoutes);
 
   return app;
 }
