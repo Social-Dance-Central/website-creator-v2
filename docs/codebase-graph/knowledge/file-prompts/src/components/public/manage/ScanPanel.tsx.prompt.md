@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/ScanPanel.tsx",
-  "purpose": "Scan tab: camera from a tap plus a manual code box; a pass QR (or typed desk code) opens the person, else a band resolves to attached/blocked/new/unknown.",
+  "purpose": "Scan tab: camera from a tap plus a manual code box; a pass QR (or typed desk code) or a ticket code (Ticket Tailor QR) opens the person, else a band resolves to attached/blocked/new/unknown.",
   "confidence": "verified",
-  "reviewed_hash": "19ddfeea4111",
+  "reviewed_hash": "416625453f6a",
   "symbols": {
     "ScanPanel": {
       "purpose": "Holds the scan state; a known pass renders AttendeeDetail (Back closes), anything else the result sheet; pauses the camera while it is open.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ScanPanel.tsx" language="tsx" blast_radius="medium" current_hash="19ddfeea4111" review_status="verified">
+<file_context path="src/components/public/manage/ScanPanel.tsx" language="tsx" blast_radius="medium" current_hash="416625453f6a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::findByTicketCode (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/components/public/manage/QrScannerView.tsx::QrScannerView (calls, medium)
 - -> src/components/public/manage/ScanResult.tsx::ScanResult (calls, medium)
@@ -67,6 +68,8 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Pass first: parsePassScan (camera) or the bare desk code (typed only) is tried before parseWristbandScan; an unknown pass is `noPass`, never a 'new wristband'.
+- Then a ticket code (findByTicketCode over the loaded tickets) before parseWristbandScan: a valid ticket opens the holder, a cancelled one is `cancelledTicket`.
+- A pass or ticket whose person already wears a band is `alreadyIn` first (used ticket), never straight to the person.
 - The person view replaces the whole panel (camera unmounted) so AttendeeDetail's own scanner is the only camera.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

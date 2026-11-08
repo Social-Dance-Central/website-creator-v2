@@ -230,6 +230,31 @@ describe("attendees", () => {
     expect(calls[1]?.init.headers.Range).toBe("1000-1999");
   });
 
+  it("asks only for the people changed since a time, and the awards after an id", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(() => json([attendee()]));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect(await api.listAttendeesChangedSince("2026-11-27T18:00:00+00:00")).toHaveLength(1);
+    expect(calls[0]?.url).toContain("updated_at=gte.2026-11-27T18%3A00%3A00%2B00%3A00");
+    expect(calls[0]?.url).toContain("order=updated_at.asc,id.asc&limit=1000");
+    await api.listPointsAwardsAfter(41);
+    expect(calls[1]?.url).toContain("/rest/v1/points_awards?select=id,attendee_id,points,reason,created_at&id=gt.41&order=id.asc");
+  });
+
+  it("sends an award's queue id, and drops it on a project before schema 20", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(({ init }) =>
+      init.body?.includes("p_client_ref") ? json({ code: "PGRST202", message: "Could not find the function" }, 404) : json(12),
+    );
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect(await api.awardPoints("a1", 5, " Battle ", "c0000000-0000-4000-8000-000000000001")).toBe(12);
+    expect(JSON.parse(calls[0]?.init.body ?? "{}")).toEqual({ p_attendee_id: "a1", p_points: 5, p_reason: "Battle", p_client_ref: "c0000000-0000-4000-8000-000000000001" });
+    expect(JSON.parse(calls[1]?.init.body ?? "{}")).toEqual({ p_attendee_id: "a1", p_points: 5, p_reason: "Battle" });
+    // Without a queue id: one call, no fallback.
+    await api.awardPoints("a1", 5);
+    expect(calls).toHaveLength(3);
+  });
+
   it("refreshes an expiring token once before a call, and signs out when the refresh is refused", async () => {
     signedIn(Math.floor(NOW / 1000) + 30);
     const { fn, calls } = fetchMock(({ url }) => {

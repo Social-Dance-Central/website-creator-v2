@@ -25,6 +25,12 @@ export function useManageText(): ManageText {
   return useCallback((key, vars) => tm(key, lang, vars), [lang]);
 }
 
+/** "18:42" in the site language; "" without a time. */
+export function timeOf(iso: string | null | undefined, lang: string): string {
+  const at = iso ? new Date(iso) : null;
+  return at && !Number.isNaN(at.getTime()) ? at.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) : "";
+}
+
 /** The person's tickets by person id (schema 14; empty on an older project). */
 export type TicketsByAttendee = ReadonlyMap<string, readonly Ticket[]>;
 
@@ -41,6 +47,34 @@ export function matches(attendee: Attendee, query: string, tickets: readonly Tic
   const values = [attendee.name, attendee.ticket_id, attendee.email, attendee.wristband_id, attendee.team];
   for (const t of tickets) values.push(t.external_id, t.order_ref, t.holder_name, t.holder_email, t.buyer_email, t.buyer_name, t.holder_alias);
   return values.some((v) => v && v.toLowerCase().includes(q));
+}
+
+/**
+ * The person a scanned or typed ticket code belongs to (a Ticket Tailor QR holds just the
+ * ticket code): an exact match first, then ignoring case, spaces and hyphens; a valid
+ * ticket wins over a cancelled one. The legacy `ticket_id` counts too. Null when no one has it.
+ */
+export function findByTicketCode(
+  raw: string,
+  attendees: readonly Attendee[],
+  tickets: TicketsByAttendee,
+): { attendee: Attendee; code: string; cancelled: boolean } | null {
+  const code = raw.trim();
+  if (!code) return null;
+  const loose = (value: string) => value.replace(/[\s-]+/g, "").toUpperCase();
+  for (const same of [(v: string) => v === code, (v: string) => loose(v) === loose(code)]) {
+    let cancelled: { attendee: Attendee; code: string; cancelled: boolean } | null = null;
+    for (const attendee of attendees) {
+      for (const t of tickets.get(attendee.id) ?? []) {
+        if (!same(t.external_id)) continue;
+        if (t.status === "valid") return { attendee, code: t.external_id, cancelled: false };
+        cancelled ??= { attendee, code: t.external_id, cancelled: true };
+      }
+      if (attendee.ticket_id && same(attendee.ticket_id)) return { attendee, code: attendee.ticket_id, cancelled: false };
+    }
+    if (cancelled) return cancelled;
+  }
+  return null;
 }
 
 /** The pass kinds of a person's valid tickets (schema 15), as labelled, without repeats. */

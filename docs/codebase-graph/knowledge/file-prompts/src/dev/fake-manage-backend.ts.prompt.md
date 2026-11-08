@@ -6,7 +6,7 @@
   "path": "src/dev/fake-manage-backend.ts",
   "purpose": "In-memory fake of the festival Auth + REST endpoints for the /dev/manage harness, returned as a standalone fetch (no global patch).",
   "confidence": "verified",
-  "reviewed_hash": "4f6015185ef4",
+  "reviewed_hash": "ce9d946de863",
   "symbols": {
     "fakeManageBackend": {
       "purpose": "Returns a fake fetch handed to createOrganizerApi({ fetch }); any emailed code is accepted.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/dev/fake-manage-backend.ts" language="ts" blast_radius="medium" current_hash="4f6015185ef4" review_status="verified">
+<file_context path="src/dev/fake-manage-backend.ts" language="ts" blast_radius="medium" current_hash="ce9d946de863" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/public/manage/Workspace.tsx",
-  "purpose": "Signed-in shell of /manage: loads people, tickets, codes (with their pass kinds) and blocked bands once, keeps the list in step, switches tabs.",
+  "purpose": "Signed-in shell of /manage: people, tickets, codes (with their pass kinds) and blocked bands from useManageData (kept on the phone, refreshed on its own, bands and points queued), sync line, tab switch.",
   "confidence": "verified",
-  "reviewed_hash": "5c366c5c0c35",
+  "reviewed_hash": "b01e7d27249e",
   "symbols": {
     "Workspace": {
-      "purpose": "Owns the shared attendee list, load/retry state and the tab switch.",
+      "purpose": "Derives the shared maps from useManageData, passes its queued api to the tabs, shows SyncStatus and the tab switch.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="5c366c5c0c35" review_status="verified">
+<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="b01e7d27249e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Workspace (exported) — Owns the shared attendee list, load/retry state and the tab switch. [verified]
+- [fn] Workspace (exported) — Derives the shared maps from useManageData, passes its queued api to the tabs, shows SyncStatus and the tab switch. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -38,13 +38,16 @@
 - -> src/components/public/manage/ErrorNotice.tsx::ErrorNotice (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/components/public/manage/ScanPanel.tsx::ScanPanel (calls, medium)
+- -> src/components/public/manage/SyncStatus.tsx::SyncStatus (calls, medium)
 - -> src/components/public/manage/TeamPanel.tsx::TeamPanel (calls, medium)
-- -> src/lib/public/organizer-api.ts (calls, medium)
+- -> src/components/public/manage/use-manage-data.ts::useManageData (calls, medium)
 - -> src/components/public/manage/AttendeesPanel.tsx (imports, medium)
 - -> src/components/public/manage/ErrorNotice.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
 - -> src/components/public/manage/ScanPanel.tsx (imports, medium)
+- -> src/components/public/manage/SyncStatus.tsx (imports, medium)
 - -> src/components/public/manage/TeamPanel.tsx (imports, medium)
+- -> src/components/public/manage/use-manage-data.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -65,6 +68,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The tabs get the QUEUED api (useManageData): assignWristband / awardPoints / deletePointsAward answer at once from the list; other calls go straight to the project.
 - Schema 16: role from myRole(); staff get no points data, no Add/Edit, no Team tab, no new attendee from a scan; a failed role read falls back to staff (least privilege).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

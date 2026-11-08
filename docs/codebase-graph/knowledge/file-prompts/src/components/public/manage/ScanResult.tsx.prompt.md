@@ -6,14 +6,14 @@
   "path": "src/components/public/manage/ScanResult.tsx",
   "purpose": "Scan result: not a code, attached (wearer, pass kind, team), just attached, blocked (don't let it in), or new asking who wears it.",
   "confidence": "verified",
-  "reviewed_hash": "bff90c7f1930",
+  "reviewed_hash": "ba6c47834b8e",
   "symbols": {
     "ScanResult": {
       "purpose": "Renders the sheet for a scan state; delegates the attach flow to ScanAttach.",
       "confidence": "verified"
     },
     "ScanState": {
-      "purpose": "Union of scan outcomes: idle, unknown, attached, new, done.",
+      "purpose": "Union of scan outcomes: idle, unknown, noPass, person, cancelledTicket, alreadyIn, attached, new, blocked, done.",
       "confidence": "verified"
     }
   },
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ScanResult.tsx" language="tsx" blast_radius="medium" current_hash="bff90c7f1930" review_status="verified">
+<file_context path="src/components/public/manage/ScanResult.tsx" language="tsx" blast_radius="medium" current_hash="ba6c47834b8e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,13 +39,16 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/manage/manage-ui.ts::passKindsOf (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::timeOf (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/components/public/manage/PointsControl.tsx::PointsControl (calls, medium)
 - -> src/components/public/manage/ScanAttach.tsx::ScanAttach (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/lib/public/attendee-pass.ts::formatRef (calls, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
 - -> src/components/public/manage/PointsControl.tsx (imports, medium)
 - -> src/components/public/manage/ScanAttach.tsx (imports, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/lib/public/manage-strings.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -61,13 +64,13 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- ScanState also has `person` (rendered by ScanPanel as AttendeeDetail, never here) and `noPass` (a pass QR no one on the list has; amber).
+- ScanState also has `person` (rendered by ScanPanel as AttendeeDetail, never here) and `noPass` (a pass QR no one on the list has; amber); `cancelledTicket` is a red alert naming the ticket and its holder; `alreadyIn` (pass or ticket of someone wearing a band) is a red alert with the band and time, and an Open button (onOpen).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

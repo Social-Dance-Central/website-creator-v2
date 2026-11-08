@@ -4,7 +4,7 @@
  * (`/dev/manage`): mounts ManageApp against the editor's sample page with an
  * in-memory fake of the festival project's Auth + REST endpoints, so the
  * sign-in, scan and attendee flows can be eyeballed without a Supabase project
- * or a camera (type a code in the "Or type the wristband code" box). Any
+ * or a camera (type a code in the "Or type a wristband or ticket code" box). Any
  * emailed code is accepted. Only reachable when `import.meta.env.DEV` is true.
  */
 import { useMemo } from "react";

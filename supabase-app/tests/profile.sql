@@ -77,6 +77,10 @@ SELECT test_support.assert_error(format('SELECT public.award_points(%L, 0)', tes
 SELECT test_support.assert_error(format('SELECT public.award_points(%L, 5000)', test_support.person('Pat Buyer')), '22023', 'bad_points');
 SELECT test_support.assert_true(public.award_points(test_support.person('Pat Buyer'), 10, '  Battle   round 1 ') = 10, 'the award returns the new total');
 SELECT test_support.assert_true(public.award_points(test_support.person('Pat Buyer'), -3) = 7, 'points can be taken back');
+-- Schema 20: the phone's id for an award makes a retry count once.
+SELECT test_support.assert_true(public.award_points(test_support.person('Pat Buyer'), 5, NULL, 'c0000000-0000-4000-8000-000000000001') = 12, 'a queued award adds once');
+SELECT test_support.assert_true(public.award_points(test_support.person('Pat Buyer'), 5, NULL, 'c0000000-0000-4000-8000-000000000001') = 12, 'the same award sent again adds nothing');
+DELETE FROM public.points_awards WHERE client_ref IS NOT NULL;
 SELECT test_support.assert_denied($q$INSERT INTO public.points_awards (attendee_id, points) VALUES ((SELECT id FROM public.attendees LIMIT 1), 1)$q$);
 DELETE FROM public.points_awards WHERE points = -3;
 SELECT test_support.act('b0000000-0000-4000-8000-000000000002', false);

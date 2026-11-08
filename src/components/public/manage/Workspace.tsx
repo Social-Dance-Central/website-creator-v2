@@ -1,106 +1,69 @@
 /**
  * @file Workspace.tsx
- * @description The signed-in part of `/manage`: loads the attendee list, their
- * tickets, the generated wristband codes and the blocked bands once and shares
- * them between the Scan and Attendees tabs, keeping the list in step with every
- * save. Admins see everything and a Team tab; staff (schema 16) only scan, look people up
+ * @description The signed-in part of `/manage`: the attendee list, their tickets,
+ * the generated wristband codes and the blocked bands (use-manage-data: kept on the
+ * phone, refreshed on its own, wristbands and points queued for slow internet), shared
+ * between the Scan and Attendees tabs, with the sync status under the tabs. Admins see everything and a Team tab; staff (schema 16) only scan, look people up
  * and attach wristbands: no adding, editing, points or team. Export-safe.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ScanLine, ShieldCheck, Users } from "lucide-react";
-import type { Attendee, OrganizerApi, OrganizerRole, OrganizerSession, PointsAward, Ticket, WristbandBlock } from "@/lib/public/organizer-api";
+import type { OrganizerApi, OrganizerSession, PointsAward, Ticket, WristbandBlock } from "@/lib/public/organizer-api";
 import { TeamPanel } from "./TeamPanel";
 import { AttendeesPanel } from "./AttendeesPanel";
 import { ErrorNotice } from "./ErrorNotice";
 import { ScanPanel } from "./ScanPanel";
+import { SyncStatus } from "./SyncStatus";
 import { useManageText } from "./manage-ui";
+import { useManageData, type ManageDevice } from "./use-manage-data";
 
 type Tab = "scan" | "attendees" | "team";
 
-/** Signed-in: the attendee list (loaded once) shared by the Scan and Attendees tabs. */
-export function Workspace({ api, session }: { api: OrganizerApi; session: OrganizerSession }) {
+/** Signed-in: the attendee list (kept on the phone and in step, see use-manage-data) shared by the Scan and Attendees tabs. */
+export function Workspace({ api: projectApi, session, device }: { api: OrganizerApi; session: OrganizerSession; device: ManageDevice }) {
   const text = useManageText();
   const [tab, setTab] = useState<Tab>("scan");
-  const [attendees, setAttendees] = useState<Attendee[] | null>(null);
+  const sync = useManageData(projectApi, session.email, device);
+  const { data, api, loading, loadError, reload, upsert, remove } = sync;
+  const attendees = data?.attendees ?? null;
+  // Schema 16: admin or staff (an older project has no roles: admin).
+  const isAdmin = data?.role === "admin";
   // Codes generated in the editor's Notifications tab (schema 4). Empty when none
   // were generated, or on a project without the registry: then nothing is flagged.
-  const [registered, setRegistered] = useState<ReadonlySet<string>>(new Set());
+  const registered = useMemo<ReadonlySet<string>>(() => new Set((data?.codes ?? []).map((c) => c.id)), [data?.codes]);
   // Schema 15: the pass each printed code is for (unlabelled codes are absent).
-  const [bandKinds, setBandKinds] = useState<ReadonlyMap<string, string>>(new Map());
-  // Schema 16: personal points awards (empty on an older project).
-  const [awards, setAwards] = useState<PointsAward[]>([]);
-  // Schema 16: admin or staff (an older project has no roles: admin).
-  const [role, setRole] = useState<OrganizerRole | null>(null);
-  const isAdmin = role === "admin";
-  // Schema 14: tickets per person and the bands that may not be attached (empty on an older project).
-  const [ticketList, setTicketList] = useState<Ticket[]>([]);
-  const [blocks, setBlocks] = useState<ReadonlyMap<string, WristbandBlock>>(new Map());
-  const [loadError, setLoadError] = useState<unknown>(null);
-  const [loading, setLoading] = useState(false);
-
-  const reload = useCallback(async () => {
-    setLoading(true);
-    setLoadError(null);
-    try {
-      const [myRole, list, codes, ticketRows, blockRows] = await Promise.all([
-        api.myRole().catch(() => "staff" as const),
-        api.listAttendees(),
-        api.listCodes().catch(() => []),
-        api.listTickets(),
-        api.listBlocks().catch(() => []),
-      ]);
-      setRole(myRole);
-      setAttendees(list);
-      setRegistered(new Set(codes.map((c) => c.id)));
-      setBandKinds(new Map(codes.flatMap((c) => (c.pass_kind ? [[c.id, c.pass_kind] as const] : []))));
-      setAwards(myRole === "admin" ? await api.listPointsAwards().catch(() => []) : []);
-      setTicketList(ticketRows);
-      setBlocks(new Map(blockRows.map((b) => [b.wristband_id, b])));
-    } catch (err) {
-      setLoadError(err);
-    } finally {
-      setLoading(false);
-    }
-  }, [api]);
-
-  useEffect(() => {
-    void reload();
-  }, [reload]);
+  const bandKinds = useMemo<ReadonlyMap<string, string>>(
+    () => new Map((data?.codes ?? []).flatMap((c) => (c.pass_kind ? [[c.id, c.pass_kind] as const] : []))),
+    [data?.codes],
+  );
+  // Schema 14: the bands that may not be attached (empty on an older project).
+  const blocks = useMemo<ReadonlyMap<string, WristbandBlock>>(() => new Map((data?.blocks ?? []).map((b) => [b.wristband_id, b])), [data?.blocks]);
 
   const tickets = useMemo(() => {
     const byPerson = new Map<string, Ticket[]>();
-    for (const t of ticketList) {
+    for (const t of data?.tickets ?? []) {
       const list = byPerson.get(t.attendee_id);
       if (list) list.push(t);
       else byPerson.set(t.attendee_id, [t]);
     }
     return byPerson;
-  }, [ticketList]);
+  }, [data?.tickets]);
 
-  const reloadAwards = useCallback(() => {
-    void api.listPointsAwards().then(setAwards, () => undefined);
-  }, [api]);
+  const { refreshAwards } = sync;
   const points = useMemo(() => {
     const byPerson = new Map<string, PointsAward[]>();
-    for (const a of awards) {
+    for (const a of data?.awards ?? []) {
       const list = byPerson.get(a.attendee_id);
       if (list) list.push(a);
       else byPerson.set(a.attendee_id, [a]);
     }
-    return { byPerson, reload: reloadAwards };
-  }, [awards, reloadAwards]);
-
-  const upsert = useCallback((row: Attendee) => {
-    setAttendees((list) => {
-      const next = (list ?? []).filter((a) => a.id !== row.id);
-      next.push(row);
-      next.sort((a, b) => a.name.localeCompare(b.name));
-      return next;
-    });
-  }, []);
-  const remove = useCallback((id: string) => {
-    setAttendees((list) => (list ?? []).filter((a) => a.id !== id));
-  }, []);
+    return {
+      byPerson,
+      reload: () => {
+        void refreshAwards();
+      },
+    };
+  }, [data?.awards, refreshAwards]);
 
   return (
     <>
@@ -126,6 +89,7 @@ export function Workspace({ api, session }: { api: OrganizerApi; session: Organi
           </button>
         ))}
       </nav>
+      <SyncStatus sync={sync} />
       {loadError !== null && (
         <ErrorNotice
           error={loadError}

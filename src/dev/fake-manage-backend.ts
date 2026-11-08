@@ -75,7 +75,8 @@ export function fakeManageBackend(options: { role?: "admin" | "staff" } = {}): t
     if (url.includes("/rest/v1/points_awards")) {
       const id = /id=eq\.(\d+)/.exec(url)?.[1];
       if (init?.method === "DELETE" && id) awards.splice(awards.findIndex((a) => a.id === Number(id)), 1);
-      return init?.method === "DELETE" ? new Response(null, { status: 204 }) : json([...awards]);
+      const after = Number(/id=gt\.(\d+)/.exec(url)?.[1] ?? 0);
+      return init?.method === "DELETE" ? new Response(null, { status: 204 }) : json(awards.filter((a) => a.id > after));
     }
     if (url.includes("/rest/v1/wristband_blocks")) return json(blocks);
     if (url.includes("/rest/v1/rpc/organizer_unlink_account")) {
@@ -130,6 +131,8 @@ export function fakeManageBackend(options: { role?: "admin" | "staff" } = {}): t
         return new Response(null, { status: 204 });
       }
       if (bandMatch) return json(rows.filter((r) => r.wristband_id === bandMatch[1]));
+      const since = /updated_at=gte\.([^&]+)/.exec(url)?.[1];
+      if (since) return json(rows.filter((r) => r.updated_at >= new Date(decodeURIComponent(since)).toISOString()));
       return json([...rows].sort((a, b) => a.name.localeCompare(b.name)));
     }
     return json({ message: "not found" }, 404);
