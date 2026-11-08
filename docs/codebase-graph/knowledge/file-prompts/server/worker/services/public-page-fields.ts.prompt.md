@@ -6,7 +6,7 @@
   "path": "server/worker/services/public-page-fields.ts",
   "purpose": "The ALLOWLIST of page fields the exported site's client bundle (src/data/pageData.ts) may carry, plus the explicit NON_PUBLIC list with reasons.",
   "confidence": "verified",
-  "reviewed_hash": "a66ffe4d431a",
+  "reviewed_hash": "21d3bc4d5634",
   "symbols": {
     "NON_PUBLIC_PAGE_FIELDS": {
       "purpose": "Page fields decided private (owner_id, github_repo_name, version, status, page_views, card_glow_enabled, seo_keywords, focus_keyword, app_wristband_url, app_published_url), listed so the classification test can tell them from forgotten ones.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/public-page-fields.ts" language="ts" blast_radius="medium" current_hash="a66ffe4d431a" review_status="verified">
+<file_context path="server/worker/services/public-page-fields.ts" language="ts" blast_radius="medium" current_hash="21d3bc4d5634" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,6 +62,7 @@ Replaced the old denylist in webapp-generator.ts: a new private page or settings
 - Every page field the export job loads (rpcResponseToAppPage keys = Page schema) is in exactly one of the two lists.
 - Colour tokens and plugin switches are public by registry: the public code reads them through COLOR_TOKENS / APP_PLUGIN_FIELDS.
 - Only pageData.ts is shaped: index.html, manifest, robots and server.js config read the full page in webapp-generator.
+- app_manage_url is PUBLIC since 2026-11-08: /manage reads it to keep organizers signed in only on the staff app's own address; it is no secret (the site's /manage 302s to it). app_published_url stays non-public.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

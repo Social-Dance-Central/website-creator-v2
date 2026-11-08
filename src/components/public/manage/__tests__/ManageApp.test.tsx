@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ManageApp } from "../ManageApp";
+import { SignIn } from "../SignIn";
 import { OrganizerApiError, type Attendee, type OrganizerApi, type OrganizerSession, type PointsAward, type Ticket, type WristbandBlock } from "@/lib/public/organizer-api";
 import type { QrScannerOptions } from "@/lib/public/qr-scanner";
 import type * as QrScannerModule from "@/lib/public/qr-scanner";
@@ -793,5 +794,16 @@ describe("ManageApp: admins and staff (schema 16)", () => {
     await user.click(within(panel).getByRole("button", { name: "Remove door@fest.test" }));
     expect(api.removeTeamMember).toHaveBeenCalledWith("door@fest.test");
     await waitFor(() => { expect(within(panel).queryByText("door@fest.test")).not.toBeInTheDocument(); });
+  });
+});
+
+describe("SignIn", () => {
+  it("says the session lasts the page only off the staff app's own address", () => {
+    const api = fakeApi(null, []);
+    const { unmount } = render(<SignIn api={api} />);
+    expect(screen.getByTestId("sign-in-memory-note")).toBeInTheDocument();
+    unmount();
+    render(<SignIn api={api} staysSignedIn />);
+    expect(screen.queryByTestId("sign-in-memory-note")).not.toBeInTheDocument();
   });
 });

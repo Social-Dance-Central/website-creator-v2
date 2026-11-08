@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/ManageApp.tsx",
   "purpose": "Compose the published app's /manage screen in the site language: themed layout, then no-backend notice, organizer sign-in or the signed-in workspace, driven by useOrganizerSession.",
   "confidence": "verified",
-  "reviewed_hash": "c28e50be6992",
+  "reviewed_hash": "ba16bcfa1b8b",
   "symbols": {
     "ManageApp": {
       "purpose": "Root: resolves the site language (usePublicLanguage) and provides it to the screens.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ManageApp.tsx" language="tsx" blast_radius="medium" current_hash="c28e50be6992" review_status="verified">
+<file_context path="src/components/public/manage/ManageApp.tsx" language="tsx" blast_radius="medium" current_hash="ba16bcfa1b8b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -81,6 +81,7 @@ Renders 'Loading…' until mounted so the prerendered /manage shell hydrates cle
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Passes useOrganizerSession's staysSignedIn to SignIn (no memory-only note on the staff app's own address).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
