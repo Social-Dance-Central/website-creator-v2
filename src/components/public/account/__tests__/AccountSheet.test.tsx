@@ -347,10 +347,13 @@ describe("AccountSheet: the account home, team card and public profile (schemas 
     render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} teams={TEAMS} onClose={() => {}} />);
     const card = await screen.findByTestId("team-pass");
     expect(card).toHaveTextContent("Spinvokers");
-    expect(card).toHaveTextContent("90 team points");
+    // No team points: the person's own, with an encouraging line.
+    expect(card).not.toHaveTextContent("team points");
+    expect(card).not.toHaveTextContent("90");
+    expect(card).toHaveTextContent("Great work, keep it up!");
     // No ranking position on the card.
     expect(card).not.toHaveTextContent("#");
-    expect(within(card).getByTestId("my-points")).toHaveTextContent("12your points");
+    expect(within(card).getByTestId("my-points")).toHaveTextContent("12points");
     expect(card).toHaveTextContent("Full pass");
     expect(card).not.toHaveTextContent("Day pass");
     expect(card).toHaveTextContent("Pick up your wristband at the entrance");
@@ -367,6 +370,13 @@ describe("AccountSheet: the account home, team card and public profile (schemas 
     expect(view).toHaveTextContent("Show this at the entrance.");
     await user.click(screen.getByRole("button", { name: "Back" }));
     expect(await screen.findByTestId("team-pass")).toBeInTheDocument();
+  });
+
+  it("cheers a person without points yet", async () => {
+    const api = fakeApi(SIGNED);
+    api.pass.load.mockResolvedValueOnce({ pass: pass({ points: 0 }), candidates: [], newLink: false });
+    render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} teams={TEAMS} onClose={() => {}} />);
+    expect(await screen.findByTestId("team-pass")).toHaveTextContent("Your first points are waiting. Go for it!");
   });
 
   it("switches the public profile on, and edits it with a live preview", async () => {

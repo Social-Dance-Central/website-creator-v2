@@ -2,8 +2,8 @@
  * @file AccountHome.tsx
  * @description The signed-in account sheet, as an app screen (Accounts plugin, festival
  * schemas 14–16): the person under an avatar ringed in their team's colour; their team as a
- * festival card (artwork, emblem, THEIR OWN points big — only they see them, never the
- * public profile — the team's live points, the pass kind and the wristband);
+ * festival card (artwork, emblem, THEIR OWN points big with an encouraging line — only they
+ * see them, never the public profile; no team points — the pass kind and the wristband);
  * the choice when several tickets share the email (only admins unlink a ticket, in /manage)
  * and, once chosen, "Add emails to your friends' tickets" for the others (schema 18); the
  * public profile switch with "Edit profile"; sign out. Little text: a short line only where the attendee must act. Without a
@@ -49,9 +49,10 @@ function TeamPassCard({ pass, team, onShowPass }: { pass: FestivalPass; team: Pu
               {team ? team.name || team.fullName : pass.team}
             </p>
           )}
-          {team && (
-            <p className="text-base opacity-90" style={{ textShadow: TEXT_SHADOW }} data-team-points>
-              {tp("passTeamPoints", lang, { points: team.points })}
+          {/* Always encouraging, about the person's own points (never the team's). */}
+          {pass.points !== undefined && (
+            <p className="text-base font-semibold opacity-95" style={{ textShadow: TEXT_SHADOW }} data-points-cheer>
+              {tp(pass.points > 0 ? "passPointsGreat" : "passPointsStart", lang)}
             </p>
           )}
         </div>
@@ -59,7 +60,7 @@ function TeamPassCard({ pass, team, onShowPass }: { pass: FestivalPass; team: Pu
       {pass.points !== undefined && (
         <p className="relative mt-3 flex items-baseline gap-2 px-5" style={{ textShadow: TEXT_SHADOW }} data-testid="my-points">
           <span className="text-5xl font-black leading-none">{pass.points}</span>
-          <span className="text-base font-semibold uppercase opacity-90">{tp("passYourPoints", lang)}</span>
+          <span className="text-base font-semibold uppercase opacity-90">{tp("passPoints", lang)}</span>
         </p>
       )}
       {/* The pass opens its QR code (and the desk code under it) for the entrance. */}
