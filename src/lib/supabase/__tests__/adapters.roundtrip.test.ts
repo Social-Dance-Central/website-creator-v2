@@ -385,6 +385,7 @@ describe("app backend public settings, published app address + festival time zon
     app_backend_anon_key: "sb_publishable_abc123",
     app_push_public_key: `B${"A".repeat(86)}`,
     app_published_url: "https://bachata-beyond-2026-production.up.railway.app",
+    app_manage_url: "https://bachata-beyond-2026-staff.up.railway.app",
     app_timezone: "Europe/Madrid",
   };
   const original = {
@@ -413,7 +414,7 @@ describe("app backend public settings, published app address + festival time zon
 
   it("drops an over-long app address instead of failing the page load", () => {
     const tooLong = `https://${"a".repeat(200)}.com`;
-    for (const field of ["app_published_url", "app_wristband_url", "app_backend_url"]) {
+    for (const field of ["app_published_url", "app_manage_url", "app_wristband_url", "app_backend_url"]) {
       const result = pageSchema.safeParse({ ...roundTripped, [field]: tooLong });
       expect(result.success).toBe(true);
       expect(result.success && (result.data as Record<string, unknown>)[field]).toBeUndefined();

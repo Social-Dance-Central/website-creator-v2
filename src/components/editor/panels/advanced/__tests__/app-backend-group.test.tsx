@@ -195,6 +195,29 @@ describe("App backend group", () => {
     expect(updatePage).toHaveBeenLastCalledWith({ app_published_url: "" });
   });
 
+  it("shows the staff app address only with the QR code wristbands plugin on", async () => {
+    renderGroup();
+    await open();
+    expect(screen.queryByLabelText("Staff app address")).not.toBeInTheDocument();
+  });
+
+  it("commits only an https staff app address that differs from the published app", async () => {
+    const { updatePage } = renderGroup({ app_wristbands: true, app_published_url: "https://app.fest.es" });
+    await open();
+    const input = screen.getByLabelText("Staff app address");
+    fireEvent.change(input, { target: { value: "http://staff.fest.es" } });
+    expect(screen.getByText(/Use an https address/)).toBeInTheDocument();
+    fireEvent.change(input, { target: { value: "https://APP.fest.es/" } });
+    expect(screen.getByText("Use a different address from the published app.")).toBeInTheDocument();
+    expect(updatePage).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: "https://Staff.Fest.es/" } });
+    expect(updatePage).toHaveBeenLastCalledWith({ app_manage_url: "https://staff.fest.es" });
+    fireEvent.blur(input);
+    expect(input).toHaveValue("https://staff.fest.es");
+    fireEvent.change(input, { target: { value: "" } });
+    expect(updatePage).toHaveBeenLastCalledWith({ app_manage_url: "" });
+  });
+
   it("'Use the site address' fills the published app address from the canonical URL's origin", async () => {
     const { updatePage } = renderGroup({ canonical_url: "https://bachata-beyond-2026-production.up.railway.app/en/home" });
     await open();

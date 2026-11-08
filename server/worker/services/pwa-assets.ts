@@ -158,8 +158,14 @@ const MAX_PAGES = ${String(SW_MAX_CACHED_PAGES)};
 const STATIC = /\\.(?:js|css|png|jpe?g|webp|avif|gif|svg|ico|woff2?)$/;
 const NAV_TIMEOUT = 4000;
 
+// On the staff app's own address "/" redirects to /manage: a redirected response can't
+// answer a navigation, so it is not kept (/manage is kept once it has been opened).
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(PAGES).then((cache) => cache.add("/")).catch(() => undefined));
+  event.waitUntil(
+    fetch("/")
+      .then((response) => (response.ok && !response.redirected ? caches.open(PAGES).then((cache) => cache.put("/", response)) : undefined))
+      .catch(() => undefined),
+  );
   self.skipWaiting();
 });
 

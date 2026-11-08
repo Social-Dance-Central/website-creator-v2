@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "8062bac7cf22",
+  "reviewed_hash": "f9dac79a597d",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="8062bac7cf22" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="f9dac79a597d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -115,6 +115,7 @@
 - -> server/worker/templates/scaffold.ts::generateServerJs (calls, medium)
 - -> server/worker/templates/scaffold.ts::generateSitemapXml (calls, medium)
 - -> server/worker/templates/scaffold.ts::profilePageConfig (calls, medium)
+- -> server/worker/templates/scaffold.ts::staffHostFromUrl (calls, medium)
 - -> server/shared/app-backend.ts (imports, medium)
 - -> server/shared/app-plugins.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
@@ -123,8 +124,7 @@
 - -> server/shared/reminder-plan.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
 - -> server/worker/config/env.ts (imports, medium)
-- -> server/worker/config/export-manifest.ts (imports, medium)
-- …and 7 more — query the graph parts for the full list
+- …and 8 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

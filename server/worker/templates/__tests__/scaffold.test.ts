@@ -44,6 +44,7 @@ import {
   NOT_FOUND_PAGE,
   generateServerJs,
   canonicalHostFromUrl,
+  staffHostFromUrl,
   generateLlmsTxt,
   toCssColor,
   resolveRawFavicon,
@@ -1402,6 +1403,21 @@ describe("canonicalHostFromUrl", () => {
     expect(canonicalHostFromUrl("/relative/path")).toBe("");
     expect(canonicalHostFromUrl("not a url")).toBe("");
     expect(canonicalHostFromUrl(42)).toBe("");
+  });
+});
+
+// ── staffHostFromUrl ──────────────────────────────────────────────────────────
+
+describe("staffHostFromUrl", () => {
+  it("takes the host of an https origin", () => {
+    expect(staffHostFromUrl("https://staff.festival.com")).toBe("staff.festival.com");
+    expect(staffHostFromUrl(" https://Fest-Staff.up.railway.app/ ")).toBe("fest-staff.up.railway.app");
+  });
+
+  it("returns '' for anything that is not an https origin", () => {
+    for (const value of [undefined, null, 42, "", "http://staff.festival.com", "https://staff.festival.com/manage", "staff.festival.com", "https://u:p@staff.festival.com"]) {
+      expect(staffHostFromUrl(value), String(value)).toBe("");
+    }
   });
 });
 

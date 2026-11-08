@@ -13,6 +13,7 @@ import { toCssColor } from "../../shared/css-color.js";
 import { resolveAppIdentity } from "../../shared/app-identity.js";
 import { escapeHtml, serializeJsonLd } from "../../shared/html-escape.js";
 import type { ReminderPlan } from "../../shared/reminder-plan.js";
+import { parsePublishedAppUrl } from "../../shared/app-backend.js";
 
 // Moved to server/shared/css-color.ts (the app identity needs it in the browser too).
 export { toCssColor };
@@ -117,6 +118,8 @@ export default defineRailway(() => {
       // Operator-set canonical-host redirect overrides — preserved on apply.
       CANONICAL_HOST: preserve(),
       CANONICAL_HOST_EXCLUDE: preserve(),
+      // Operator override of the staff app address (/manage on its own host).
+      STAFF_HOST: preserve(),
       // Contact-form email (Resend) — set by hand in Railway; without preserve() an
       // apply would delete them and silently turn form emails off.
       RESEND_API_KEY: preserve(),
@@ -203,6 +206,16 @@ export function canonicalHostFromUrl(url: unknown): string {
   } catch {
     return "";
   }
+}
+
+/**
+ * The host of the staff app address (`app_manage_url`, an https origin set in Admin ->
+ * App backend), e.g. "staff.festival.com". "" when unset or not an https origin, so a
+ * stored value that no longer parses never moves /manage.
+ */
+export function staffHostFromUrl(url: unknown): string {
+  const parsed = parsePublishedAppUrl(typeof url === "string" ? url : "");
+  return parsed.ok ? new URL(parsed.origin).host : "";
 }
 
 // Exported site's Express server (server.js): ONE standalone ESM program, authored as
@@ -292,6 +305,8 @@ export const EXPRESS_SERVER_TEMPLATE = assembleServerTemplate();
  * `reminders` is the bookmark-reminder plan (`buildReminderPlan`: every session's start
  * instant and notification text) the Notifications dispatcher reminds from; `{}` when
  * reminders are off.
+ * `staffHost` is the host the organizer screen is served on alone (`app_manage_url`,
+ * see `staffHostFromUrl`); "" keeps /manage on the site's own host.
  */
 export function generateServerJs(
   canonicalHost = "",
@@ -302,6 +317,7 @@ export function generateServerJs(
   appBackend: AppBackendServerConfig | Record<string, never> = {},
   profilePage: ProfilePageConfig | Record<string, never> = {},
   reminders: ReminderPlan | Record<string, never> = {},
+  staffHost = "",
 ): string {
   const normalizedRecipients = Array.from(
     new Set(allowedRecipients.map((e) => e.trim().toLowerCase()).filter(Boolean)),
@@ -328,6 +344,7 @@ export function generateServerJs(
     APP_BACKEND: JSON.stringify(appBackend),
     PROFILE_PAGE: JSON.stringify(profilePage),
     APP_REMINDERS: JSON.stringify(reminders),
+    STAFF_HOST: JSON.stringify(staffHost),
   };
   return EXPRESS_SERVER_TEMPLATE.replace(
     /\/\*SCAFFOLD:(\w+)\*\/ (?:""|\[\]|\{\})/g,

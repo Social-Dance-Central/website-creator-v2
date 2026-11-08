@@ -361,6 +361,16 @@ describe("generateWebapp app backend (public settings only)", () => {
     expect(await serverJs({ app_mode: true, app_wristbands: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_secret_leak" })).toContain("const PROFILE_PAGE = {};");
   });
 
+  it("bakes the staff app address only with the organizer screen", async () => {
+    const wristbands = { app_mode: true, app_wristbands: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_publishable_abc" };
+    const STAFF = 'const STAFF_HOST = (process.env.STAFF_HOST || "staff.fest.example").toLowerCase();';
+    expect(await serverJs({ ...wristbands, app_manage_url: "https://staff.fest.example" })).toContain(STAFF);
+    // Unset, not an https origin, or no organizer screen: /manage stays where it is.
+    expect(await serverJs(wristbands)).toContain('process.env.STAFF_HOST || ""');
+    expect(await serverJs({ ...wristbands, app_manage_url: "http://staff.fest.example" })).toContain('process.env.STAFF_HOST || ""');
+    expect(await serverJs({ ...wristbands, app_wristbands: false, app_manage_url: "https://staff.fest.example" })).toContain('process.env.STAFF_HOST || ""');
+  });
+
   it("bakes the bookmark-reminder plan only with Notifications, a backend and a festival time zone", async () => {
     const scheduleSection = {
       id: "sched-1",

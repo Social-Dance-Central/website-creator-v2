@@ -395,6 +395,7 @@ describe("pwa-assets", () => {
       const self = {
         location: { origin: "https://app.test" },
         addEventListener: (type: string, fn: (event: FetchEvent) => void) => { listeners[type] = fn; },
+        skipWaiting: () => undefined,
       };
       // One ordered store for every cache name: put() moves a key to the end (like the Cache API).
       const store = new Map<string, unknown>(Object.entries(cached));
@@ -435,7 +436,13 @@ describe("pwa-assets", () => {
         });
         return handled;
       };
-      return { navigate, fetchPath, errorResponse, store, opened };
+      /** Runs the install step and waits for it. */
+      const install = async () => {
+        let pending: Promise<unknown> = Promise.resolve();
+        listeners.install?.({ request: { method: "GET", url: "", mode: "" }, respondWith: () => undefined, waitUntil: (p) => { pending = p; } });
+        await pending;
+      };
+      return { navigate, fetchPath, install, errorResponse, store, opened };
     }
 
     /** A network page; `control` = its Cache-Control header. */
@@ -543,6 +550,18 @@ describe("pwa-assets", () => {
       expect(fetchPath("/apple-touch-icon-precomposed.png")).toBe(false);
       expect(fetchPath("/app-icons/icon-192.png")).toBe(false);
       expect(fetchPath("/branding/logo.png")).toBe(true);
+    });
+
+    it("keeps the home page on install, unless it redirects (the staff app's own address)", async () => {
+      const home = pageResponse("home");
+      const site = loadWorker(() => Promise.resolve(home), {});
+      await site.install();
+      expect(site.store.get("/")).toBe(home);
+      const staff = loadWorker(() => Promise.resolve({ ...pageResponse("manage"), redirected: true }), {});
+      await staff.install();
+      expect(staff.store.has("/")).toBe(false);
+      const offline = loadWorker(() => Promise.reject(new Error("offline")), {});
+      await expect(offline.install()).resolves.toBeUndefined();
     });
 
     it("answers offline from the cache, or with a network error when nothing is cached", async () => {
