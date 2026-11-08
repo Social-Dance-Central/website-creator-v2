@@ -236,6 +236,9 @@ export const SETTINGS_JSONB_FIELDS = [
   // The published app's https origin (Admin → App backend, admin-only): where the
   // announcement composer may send the organizer's access token.
   "app_published_url",
+  // The staff app's own https origin (Admin → App backend, admin-only): where server.js
+  // serves the organizer screen alone.
+  "app_manage_url",
   "nav_dropdown_parent_link",
   // Navbar personalisation (Branding → Navbar). Flat nav_* fields; nav colours
   // proper (color_nav / color_nav_text) ride in COLOR_DB_KEYS above.

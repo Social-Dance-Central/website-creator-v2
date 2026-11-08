@@ -43,6 +43,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::AppBackendSettings (calls, medium)
+- <- src/components/editor/panels/advanced/app-backend-group.tsx::StaffAppAddress (calls, medium)
 - <- src/components/editor/panels/advanced/collaborators-group.tsx::buildCollaboratorsGroup (calls, medium)
 - <- src/components/editor/panels/advanced/github-group.tsx::buildGithubGroup (calls, medium)
 - <- src/components/editor/panels/advanced/ownership-group.tsx::buildOwnershipGroup (calls, medium)
@@ -81,8 +82,7 @@
 - <- src/components/editor/section-editors/ButtonEditor.tsx::ButtonEditor (calls, medium)
 - <- src/components/editor/section-editors/CountdownEditor.tsx::CountdownEditor (calls, medium)
 - <- src/components/editor/section-editors/DetailsEditor.tsx::DetailsEditor (calls, medium)
-- <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
-- …and 88 more — query the graph parts for the full list
+- …and 89 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

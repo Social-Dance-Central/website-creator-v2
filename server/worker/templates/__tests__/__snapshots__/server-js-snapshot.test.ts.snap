@@ -1,7 +1,8 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`exported server.js > differs from the default only in the eight substituted lines 1`] = `
+exports[`exported server.js > differs from the default only in the nine substituted lines 1`] = `
 [
+  "const STAFF_HOST = (process.env.STAFF_HOST || "staff.example.com").toLowerCase();",
   "const CANONICAL_HOST = process.env.CANONICAL_HOST || "www.example.com";",
   "    : ["/ads-landing"])",
   "const ALLOWED_RECIPIENTS = new Set(["owner@example.com"]);",

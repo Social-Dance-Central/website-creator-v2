@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/app-backend-group.tsx",
   "purpose": "Admin → App backend PanelGroup: festival Supabase setup steps, Copy setup SQL, public URL/anon key, browser VAPID keys, Check setup via the published app.",
   "confidence": "verified",
-  "reviewed_hash": "799d14796b53",
+  "reviewed_hash": "4310f945519f",
   "symbols": {
     "advisoryMessage": {
       "purpose": "Translated guidance for one auth-settings advisory (anonymous per-IP limit, sign-in email abuse, sign-ups off).",
@@ -60,6 +60,10 @@
       "purpose": "Organizer sign-in emails section: Resend SMTP values to paste into Supabase and copy buttons for the Confirm signup / Magic Link code template.",
       "confidence": "verified"
     },
+    "StaffAppAddress": {
+      "purpose": "Staff app address field (app_manage_url), shown with the wristbands plugin on: commits only an https origin that differs from the published app's.",
+      "confidence": "verified"
+    },
     "t": {
       "purpose": "Shorthand for i18nextEditor.t.",
       "confidence": "verified"
@@ -75,7 +79,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="799d14796b53" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="4310f945519f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -94,6 +98,7 @@ With the Accounts plugin switched on, the sign-in email section adds step 3 (Sit
 - [fn] publishedUrlError — Inline error for the published app address draft (not https, has a path, not a full address). [verified]
 - [fn] canonicalOrigin — https origin of canonical_url for the 'Use the site address' helper (fills the field only), or null. [verified]
 - [fn] AppBackendSettings — Stateful body: drafts for URL/anon key/published app address (commit only valid values), lazy setup.sql, one-time VAPID panel, regenerate confirm, Railway variable list, SetupCheck. [verified]
+- [fn] StaffAppAddress — Staff app address field (app_manage_url), shown with the wristbands plugin on: commits only an https origin that differs from the published app's. [verified]
 - [fn] isCheckItem — Type guard for one checklist item from the published app's health JSON. [verified]
 - [fn] itemLabel — Translated label per checklist item id. [verified]
 - [fn] itemMessage — Translated guidance per item outcome (id:code), falling back to the app's English message. [verified]

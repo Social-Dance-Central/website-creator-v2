@@ -381,6 +381,11 @@ export const pageSchema = z.object({
   // reason as above; parsePublishedAppUrl (@shared/app-backend) enforces
   // "https origin only" where the value is entered and where it is used.
   app_published_url: degradingString(APP_ADDRESS_MAX, "drop"),
+  // Https origin the organizer screen (/manage) is served on ALONE, so it installs as its
+  // own app next to the attendee app (Admin → App backend, admin-only): server.js sends
+  // /manage there. Unset = /manage stays on the site's address. Same bound and format
+  // as app_published_url.
+  app_manage_url: degradingString(APP_ADDRESS_MAX, "drop"),
   // Festival time zone (IANA, e.g. "Europe/Madrid") used to schedule bookmark
   // reminders (baked at export, server/shared/reminder-plan.ts) and to pick
   // the schedule's "today"; unset = reminders off, "today" = the visitor's date.

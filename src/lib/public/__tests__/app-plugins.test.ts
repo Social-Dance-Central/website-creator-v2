@@ -54,11 +54,12 @@ describe("app plugins", () => {
   it("are admin-only on the collab server, like app mode itself", () => {
     // Admin-only = app mode (+ its own Admin setting) + every plugin switch + the
     // app backend's public settings + the published app's address (where the
-    // organizer's token may be sent) — nothing more, nothing less.
+    // organizer's token may be sent) and the staff app's address (where organizers
+    // sign in) — nothing more, nothing less.
     const appMode = ["app_mode", "app_install_banner"];
     const pluginSwitches = APP_PLUGINS.map((p) => p.field);
     const appBackendPublicSettings = ["app_backend_url", "app_backend_anon_key", "app_push_public_key"];
-    const publishedApp = ["app_published_url"];
+    const publishedApp = ["app_published_url", "app_manage_url"];
     expect([...ADMIN_ONLY_PAGE_FIELDS].sort()).toEqual(
       [...appMode, ...pluginSwitches, ...appBackendPublicSettings, ...publishedApp].sort(),
     );

@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "4fb77c637557",
+  "reviewed_hash": "34f9df10ff49",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -37,7 +37,7 @@
       "confidence": "verified"
     },
     "EXPORT_RAILWAY_IAC": {
-      "purpose": "Railway Infrastructure-as-Code (.railway/railway.ts) for the exported site — a static railway/iac definition (one web service, healthcheck '/', preserve()d CANONICAL_HOST env; source/domains dashboard-managed). Replaces the deprecated railway.toml/railpack.json Config-as-Code; Railway auto-detects the root Dockerfile so builds work before apply (exported constant).",
+      "purpose": "Railway Infrastructure-as-Code (.railway/railway.ts) for the exported site — a static railway/iac definition (one web service, healthcheck '/', preserve()d CANONICAL_HOST/STAFF_HOST and operator secrets env; source/domains dashboard-managed). Replaces the deprecated railway.toml/railpack.json Config-as-Code; Railway auto-detects the root Dockerfile so builds work before apply (exported constant).",
       "confidence": "verified"
     },
     "EXPRESS_SERVER_TEMPLATE": {
@@ -124,6 +124,10 @@
       "purpose": "site-config.ts template — getSiteBaseUrl/getAbsoluteUrl/hasConfiguredBaseUrl (exported constant).",
       "confidence": "verified"
     },
+    "staffHostFromUrl": {
+      "purpose": "Host of the staff app address (app_manage_url) when it is an https origin, else ''; baked into server.js as STAFF_HOST (organizer screen alone on that host, /manage elsewhere 302s there).",
+      "confidence": "verified"
+    },
     "toCssColor": {
       "purpose": "Coerce a stored background color (hex/rgb/hsl/named or legacy bare HSL triplet) into a valid CSS color for the document background + theme-color.",
       "confidence": "verified"
@@ -151,7 +155,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="4fb77c637557" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="34f9df10ff49" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -170,6 +174,7 @@
 - [fn] profilePageConfig (exported) — The profile page's look from the page: the app's name (the one identity rule, [docstring]
 - [fn] generatePackageJson (exported) — Generates the exported site's package.json string with filtered deps. [verified]
 - [fn] canonicalHostFromUrl (exported) — Parses a site's canonical URL into its hostname (or '' for missing/relative/invalid); used to bake generateServerJs's redirect target. [verified]
+- [fn] staffHostFromUrl (exported) — Host of the staff app address (app_manage_url) when it is an https origin, else ''; baked into server.js as STAFF_HOST (organizer screen alone on that host, /manage elsewhere 302s there). [verified]
 - [fn] assembleServerTemplate (exported) — Joins the typed server.js template modules (./server/*.mjs) into ONE program in SERVER_TEMPLATE_PARTS order, dropping module headers, line-start `export ` and type-only comment lines. [verified]
 - [fn] generateServerJs (exported) — Build the exported Express server with canonical redirects, allowlisted and escaped form email delivery, rate limiting, health, the /api/live-scores proxy, and prerender/404 serving. [verified]
 - [fn] sanitizePosthogKey — PostHog project keys look like `phc_<token>`; allow only safe token chars so the value cannot break out of the inline JS string context. [docstring]
@@ -202,11 +207,13 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/app-backend.ts::parsePublishedAppUrl (calls, medium)
 - -> server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
 - -> server/shared/css-color.ts::toCssColor (calls, medium)
 - -> server/shared/html-escape.ts::escapeHtml (calls, medium)
 - -> server/shared/html-escape.ts::serializeJsonLd (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/app-backend.ts (imports, medium)
 - -> server/shared/app-identity.ts (imports, medium)
 - -> server/shared/css-color.ts (imports, medium)
 - -> server/shared/html-escape.ts (imports, medium)

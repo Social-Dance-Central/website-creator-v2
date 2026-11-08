@@ -46,6 +46,7 @@ import {
   TSCONFIG_NODE,
   generateServerJs,
   canonicalHostFromUrl,
+  staffHostFromUrl,
   MAIN_TSX,
   ENTRY_SERVER_TSX,
   PRERENDER_MJS,
@@ -549,6 +550,8 @@ export async function generateWebapp(
         appBackend,
         wristbandsOn ? profilePageConfig(pageRecord) : {},
         reminderPlan.sessions.length > 0 ? reminderPlan : {},
+        // The staff app's own host (Admin -> App backend): only with the organizer screen.
+        wristbandsOn ? staffHostFromUrl(pageRecord.app_manage_url) : "",
       ),
       encoding: "utf8",
     });

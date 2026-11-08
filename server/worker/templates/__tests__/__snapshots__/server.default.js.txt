@@ -141,6 +141,31 @@ app.use(function (req, res, next) {
   next();
 });
 
+// Staff app address. The organizer screen (/manage) installs as its own app, but Android
+// Chrome treats any page inside an installed app's scope as that app, and the attendee
+// app's scope "/" covers /manage, so on one host the staff app shows as "already
+// installed". With a second host (Admin -> App backend -> Staff app address, baked here;
+// overridable with the STAFF_HOST env var) that host serves only the organizer screen:
+// "/" and any other page go to /manage (files, /api/* and /manage itself pass), and
+// /manage on every other host goes there. It also keeps author pages, and their
+// scripts, off the origin organizers sign in on. Empty = /manage stays on every host.
+const STAFF_HOST = (process.env.STAFF_HOST || "").toLowerCase();
+app.use(function (req, res, next) {
+  if (!STAFF_HOST || (req.method !== "GET" && req.method !== "HEAD")) return next();
+  const onStaffHost = String(req.headers.host || "").toLowerCase() === STAFF_HOST;
+  const isManage = /^\/manage\/?$/i.test(req.path);
+  const query = req.originalUrl.indexOf("?") === -1 ? "" : req.originalUrl.slice(req.originalUrl.indexOf("?"));
+  if (!onStaffHost) {
+    if (isManage) return res.redirect(302, "https://" + STAFF_HOST + "/manage" + query);
+    return next();
+  }
+  // A page is a path without a file extension; files (the build, icons, sw.js, the
+  // manifests) are served as usual.
+  const isPage = req.path.indexOf("/api/") !== 0 && !/\.[a-z0-9]+$/i.test(req.path);
+  if (isPage && !isManage) return res.redirect(302, "/manage" + query);
+  next();
+});
+
 // Canonical-host 301 redirect. When a canonical host is configured, any request that
 // arrives on a DIFFERENT host is permanently redirected to it, so search engines and
 // AI crawlers index a single URL (e.g. apex -> www, or .com -> .es) instead of treating
@@ -152,8 +177,8 @@ app.use(function (req, res, next) {
 // pages and overridable via the CANONICAL_HOST_EXCLUDE env var (comma-separated); paths
 // are matched case-insensitively with any trailing slash ignored. Deliberately skipped:
 // non-GET/HEAD requests (form POSTs to /api are never rewritten), /api/* (the health
-// check must return 200), and Railway's own *.railway.app hosts (internal health checks +
-// the default deploy domain).
+// check must return 200), Railway's own *.railway.app hosts (internal health checks +
+// the default deploy domain) and the staff app address (above).
 const CANONICAL_HOST = process.env.CANONICAL_HOST || "";
 const CANONICAL_HOST_EXCLUDE = new Set(
   (process.env.CANONICAL_HOST_EXCLUDE
@@ -169,6 +194,7 @@ app.use(function (req, res, next) {
     CANONICAL_HOST &&
     host &&
     host !== CANONICAL_HOST &&
+    host.toLowerCase() !== STAFF_HOST &&
     (req.method === "GET" || req.method === "HEAD") &&
     host.indexOf(".railway.app") === -1 &&
     req.path.indexOf("/api/") !== 0 &&
