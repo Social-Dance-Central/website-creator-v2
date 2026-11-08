@@ -19,10 +19,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ScanLine, ShieldCheck, Trophy, Users } from "lucide-react";
 import { loadManageChoice, saveManageChoice } from "@/lib/public/manage-sync";
 import { organizerRoleOf, type OrganizerApi, type OrganizerRole, type OrganizerSession, type PointsAward, type Ticket, type WristbandBlock } from "@/lib/public/organizer-api";
+import { scheduleFromSections } from "@/lib/public/schedule";
 import type { Page } from "@/types";
 import { TeamPanel } from "./TeamPanel";
 import { AttendeesPanel } from "./AttendeesPanel";
 import { ErrorNotice } from "./ErrorNotice";
+import { ManageTeamsContext } from "./PersonPass";
 import { ScanPanel } from "./ScanPanel";
 import { ScorePanel } from "./ScorePanel";
 import { SyncStatus } from "./SyncStatus";
@@ -168,9 +170,11 @@ function ListWorkspace({ api: projectApi, session, device, page, isAdmin }: Work
       },
     };
   }, [data?.awards, refreshAwards]);
+  // The festival's teams with their house colours (the page's schedule), for the person's team.
+  const teams = useMemo(() => scheduleFromSections(page.sections, { teams: true, mySchedule: false }).teams, [page.sections]);
 
   return (
-    <>
+    <ManageTeamsContext.Provider value={teams}>
       <nav className={`mb-4 ${isAdmin ? "flex" : "grid grid-cols-2"} gap-1 rounded-full border border-border p-1`} aria-label={text("sections")}>
         {(
           [
@@ -238,6 +242,6 @@ function ListWorkspace({ api: projectApi, session, device, page, isAdmin }: Work
           onRemoved={remove}
         />
       )}
-    </>
+    </ManageTeamsContext.Provider>
   );
 }

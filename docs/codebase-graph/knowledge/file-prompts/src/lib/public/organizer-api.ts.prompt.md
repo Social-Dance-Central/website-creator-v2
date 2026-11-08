@@ -154,7 +154,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/components/public/manage/AttendeesPanel.tsx (imports, medium)
 - <- src/components/public/manage/manage-ui.ts (imports, medium)
 - <- src/components/public/manage/ManageApp.tsx (imports, medium)
-- …and 25 more — query the graph parts for the full list
+- …and 26 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

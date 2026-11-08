@@ -133,6 +133,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - <- src/components/editor/section-editors/SessionListEditor.tsx::sessionOptionLabel (calls, medium)
 - <- src/components/public/account/AppAccount.tsx::AppAccount (calls, medium)
 - <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
+- <- src/components/public/manage/Workspace.tsx::ListWorkspace (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleDayGrid.tsx::ScheduleDayGrid (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleDayTabs.tsx::ScheduleDayTabs (calls, medium)
@@ -164,8 +165,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - <- src/components/public/account/AccountSheet.tsx (imports, medium)
 - <- src/components/public/account/AppAccount.tsx (imports, medium)
 - <- src/components/public/account/ProfileEditor.tsx (imports, medium)
-- <- src/components/public/account/PublicProfileCard.tsx (imports, medium)
-- …and 22 more — query the graph parts for the full list
+- …and 25 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
