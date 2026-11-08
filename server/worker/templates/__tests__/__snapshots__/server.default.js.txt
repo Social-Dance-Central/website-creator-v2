@@ -1434,6 +1434,11 @@ function cssColor(v) {
 function cssImage(v) {
   return typeof v === "string" && v.length <= 2048 && /^https:\/\/[^\s'"()<>\\]+$/.test(v) ? v : "";
 }
+// What may go into an <img src>: an https URL (escaped on output, so parentheses, quotes
+// spaces and the like in a file name are fine there, unlike in CSS).
+function imgUrl(v) {
+  return typeof v === "string" && v.length <= 2048 && /^https:\/\/[^\t\n\r<>"]+$/.test(v.trim()) ? v.trim() : "";
+}
 function fontFamily(v) {
   return typeof v === "string" ? v.replace(/[^A-Za-z0-9 -]/g, "").replace(/\s+/g, " ").trim().slice(0, 60) : "";
 }
@@ -1449,7 +1454,7 @@ function renderProfilePage(page, state, profile, id) {
   const siteName = escapeHtml(page.siteName || "App");
   const lang = escapeHtml(page.lang || "en");
   const heading = fontFamily(page.fontHeading);
-  const logo = cssImage(page.logo);
+  const logo = imgUrl(page.logo);
   const logoImg = function (cls) { return '<img class="' + cls + '" src="' + escapeHtml(logo) + '" alt="' + siteName + '" />'; };
   const teamKey = profile && profile.team ? profile.team.trim().toLowerCase() : "";
   const team = teamKey && Array.isArray(page.teams)
@@ -1457,7 +1462,7 @@ function renderProfilePage(page, state, profile, id) {
     : null;
   const color = escapeHtml((team && cssColor(team.color)) || cssColor(page.accent) || "#1b62f3");
   const art = team ? cssImage(team.background) : "";
-  const emblem = team ? cssImage(team.emblem) : "";
+  const emblem = team ? imgUrl(team.emblem) : "";
   const teamLabel = team ? team.fullName || team.name || "" : profile ? profile.team : "";
   const initial = profile && profile.name ? escapeHtml(Array.from(profile.name.trim())[0] || "").toUpperCase() : "";
   const tint = function (percent) { return "color-mix(in srgb," + color + " " + percent + "%,transparent)"; };
@@ -1508,7 +1513,10 @@ function renderProfilePage(page, state, profile, id) {
     "<title>" + title + "</title>\n" +
     "<style>" +
     "html{background:#0a0a0f;color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-text-size-adjust:100%}" +
-    "body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;box-sizing:border-box;text-align:center;" +
+    // The body is pinned to the visible screen (fixed, inset 0) rather than sized in vh: in the
+    // installed app (standalone, translucent status bar) iOS reports 100vh/100dvh taller than
+    // what is visible, which pushed the page past the screen. Anything taller scrolls inside.
+    "body{margin:0;position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;box-sizing:border-box;text-align:center;" +
     "padding:max(16px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom))}" +
     // The backdrop stays put behind the page (a fixed layer: iOS ignores background-attachment).
     ".backdrop{position:fixed;inset:0;z-index:-1;background:color-mix(in srgb," + color + " 22%,#0a0a0f)}" +

@@ -43,26 +43,40 @@ export interface ProfilePageConfig {
   accent: string;
   /** The site's heading font (the profile's name and team are set in it). */
   fontHeading: string;
-  /** The festival's teams (the first Schedule section with teams, on the page or a sub-page). */
+  /** The festival's teams (every Schedule section's, merged by name: see profileTeams). */
   teams: { name: string; fullName: string; color: string; emblem: string; background: string }[];
 }
 
-/** The teams of the first Schedule section that has any (the page's own sections, then its sub-pages'). */
+/**
+ * The festival's teams for the profile page: every Schedule section's teams (the page's own
+ * sections, then its sub-pages'), in first-seen order. A team that appears in several
+ * sections (a scoreboard on the home page, the full schedule on a sub-page) keeps the first
+ * non-empty colour, emblem and artwork it has anywhere, so a section without emblems never
+ * hides the house's shield.
+ */
 function profileTeams(pageData: Record<string, unknown>): ProfilePageConfig["teams"] {
   const pages = [pageData, ...(Array.isArray(pageData.child_pages) ? (pageData.child_pages as Record<string, unknown>[]) : [])];
+  const byKey = new Map<string, ProfilePageConfig["teams"][number]>();
   for (const page of pages) {
     const sections = Array.isArray(page.sections) ? (page.sections as Record<string, unknown>[]) : [];
     for (const section of sections) {
       if (section.type !== "schedule") continue;
       const content = (section.content ?? {}) as Record<string, unknown>;
       const teams = Array.isArray(content.teams) ? (content.teams as Record<string, unknown>[]) : [];
-      const out = teams
-        .map((t) => ({ name: toStr(t.name, ""), fullName: toStr(t.fullName, ""), color: toStr(t.color, ""), emblem: toStr(t.emblem, ""), background: toStr(t.background, "") }))
-        .filter((t) => t.name || t.fullName);
-      if (out.length > 0) return out.slice(0, 50);
+      for (const t of teams) {
+        const team = { name: toStr(t.name, "").trim(), fullName: toStr(t.fullName, "").trim(), color: toStr(t.color, "").trim(), emblem: toStr(t.emblem, "").trim(), background: toStr(t.background, "").trim() };
+        const key = (team.name || team.fullName).toLowerCase();
+        if (!key) continue;
+        const seen = byKey.get(key);
+        if (!seen) {
+          if (byKey.size < 50) byKey.set(key, team);
+          continue;
+        }
+        for (const field of ["fullName", "color", "emblem", "background"] as const) if (!seen[field]) seen[field] = team[field];
+      }
     }
   }
-  return [];
+  return [...byKey.values()];
 }
 
 /** The profile page's look from the page: the app's name (the one identity rule, @shared/app-identity), logo, language, the site's accent and heading font, and the teams. */

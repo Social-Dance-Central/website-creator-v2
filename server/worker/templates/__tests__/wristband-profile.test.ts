@@ -159,6 +159,9 @@ describe("renderProfilePage", () => {
     expect(html).not.toContain('class="brand"');
     expect(html).toContain("height:clamp(64px,17dvh,150px)");
     expect(html).toContain("-webkit-line-clamp:3");
+    // Pinned to the visible screen, never sized in vh (the installed app's vh is taller than the screen).
+    expect(html).toContain("body{margin:0;position:fixed;inset:0;overflow-y:auto;");
+    expect(html).not.toMatch(/min-height:100d?vh/);
     expect(block.renderProfilePage(withLogo, "none", null, ID)).toContain('<img class="logo hero" src="https://media.example/logo.png" alt="Bachata Beyond" />');
     expect(block.renderProfilePage(withLogo, "none", null, ID)).not.toContain("<h1>");
     for (const bad of ["/branding/sdc-logo.png", "javascript:alert(1)", "http://plain.example/logo.png"]) {
@@ -195,6 +198,13 @@ describe("renderProfilePage", () => {
     // With a photo, the emblem is pinned to it.
     const withPhoto = block.renderProfilePage({ ...page, teams }, "ok", { ...profile, team: "Piroufae" }, ID);
     expect(withPhoto).toContain('<img class="photo" src="https://cdn.example/a.jpg?x=1&amp;y=2" alt="" width="136" height="136" /><img class="badge" src="https://media.example/emblem.webp" alt="" />');
+  });
+
+  it("shows an emblem whose file name has spaces, parentheses or quotes (escaped in the img, never in CSS)", () => {
+    const teams = [{ name: "Spin", color: "#E040FB", emblem: "https://media.example/Spin emblem (1)'s.webp", background: "" }];
+    const html = block.renderProfilePage({ ...page, teams }, "ok", { ...profile, team: "Spin", photoUrl: "" }, ID);
+    expect(html).toContain('<img class="emblem" src="https://media.example/Spin emblem (1)&#039;s.webp" alt="" />');
+    expect(block.renderProfilePage({ ...page, teams: [{ name: "Spin", emblem: 'https://x.example/a"onerror="alert(1)' }] }, "ok", { ...profile, team: "Spin", photoUrl: "" }, ID)).not.toContain("onerror");
   });
 
   it("never lets a team's colour, artwork or the font break out of the page's CSS", () => {
