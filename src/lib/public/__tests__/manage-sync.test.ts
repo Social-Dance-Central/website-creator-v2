@@ -9,6 +9,7 @@ import {
   loadSnapshot,
   localAssignError,
   mergeAttendees,
+  mergeTickets,
   newOpId,
   replaceAttendees,
   saveOutbox,
@@ -16,7 +17,7 @@ import {
   type ManageData,
   type PendingOp,
 } from "../manage-sync";
-import { OrganizerApiError, type Attendee } from "../organizer-api";
+import { OrganizerApiError, type Attendee, type Ticket } from "../organizer-api";
 
 const person = (over: Partial<Attendee>): Attendee => ({
   id: "a1", name: "Ana", email: null, ticket_id: null, wristband_id: null, profile_public: false, photo_url: null, bio: null,
@@ -71,6 +72,15 @@ describe("manage-sync", () => {
     expect(replaceAttendees(list, [stale]).map((a) => [a.id, a.wristband_id])).toEqual([["a2", null]]);
     expect(latestChange(list)).toBe("2026-11-27T19:00:00Z");
     expect(latestChange([])).toBeNull();
+  });
+
+  it("merges changed tickets and starts the next poll from the newest one", () => {
+    const t = (id: string, status: "valid" | "void", updated_at?: string) => ({ id, status, ...(updated_at ? { updated_at } : {}) }) as unknown as Ticket;
+    const merged = mergeTickets([t("t1", "valid"), t("t2", "valid")], [t("t2", "void", "2026-11-27T18:00:00Z"), t("t3", "valid", "2026-11-27T18:01:00Z")]);
+    expect(merged.map((x) => [x.id, x.status])).toEqual([["t1", "valid"], ["t2", "void"], ["t3", "valid"]]);
+    // A ticket kept by an older build has no `updated_at`: skipped.
+    expect(latestChange(merged)).toBe("2026-11-27T18:01:00Z");
+    expect(latestChange([t("t1", "valid")])).toBeNull();
   });
 
   it("retries only what may work later", () => {

@@ -6,7 +6,7 @@
   "path": "src/lib/public/manage-sync.ts",
   "purpose": "The door phone's copy for slow internet: last list + queue of unsent bands/awards (kept where the session is: the phone on the staff address, else memory); pure merge/apply/retry helpers.",
   "confidence": "verified",
-  "reviewed_hash": "a1a445f5f970",
+  "reviewed_hash": "7258df483d23",
   "symbols": {
     "applyPending": {
       "purpose": "The shown list: queued assigns (move, lost/damaged block), awards (temp ids) and undos applied in order.",
@@ -87,7 +87,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/manage-sync.ts" language="ts" blast_radius="medium" current_hash="a1a445f5f970" review_status="verified">
+<file_context path="src/lib/public/manage-sync.ts" language="ts" blast_radius="medium" current_hash="7258df483d23" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -110,6 +110,7 @@
 - [fn] older — True when row a's updated_at is before row b's. [verified]
 - [fn] mergeAttendees (exported) — Changed rows into the list, newer updated_at wins, sorted by name. [verified]
 - [fn] replaceAttendees (exported) — A full list replaces the current one but keeps a newer local row. [verified]
+- [fn] mergeTickets (exported) — Changed tickets into the list: a ticket replaces the one with its id, a new one is added. [docstring]
 - [fn] latestChange (exported) — Newest updated_at (the next changed-since cursor), or null. [verified]
 - [fn] applyPending (exported) — The shown list: queued assigns (move, lost/damaged block), awards (temp ids) and undos applied in order. [verified]
 - [fn] localAssignError (exported) — wristband_blocked / wristband_taken errors known from the list, same shape as assign_wristband(). [verified]
