@@ -49,8 +49,10 @@ Mount from a tap (camera/audio need a gesture). Releases the camera when the doc
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
 - <- src/components/public/manage/ScanPanel.tsx::ScanPanel (calls, medium)
+- <- src/components/public/manage/ScorePanel.tsx::ScorePanel (calls, medium)
 - <- src/components/public/manage/AttendeeDetail.tsx (imports, medium)
 - <- src/components/public/manage/ScanPanel.tsx (imports, medium)
+- <- src/components/public/manage/ScorePanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

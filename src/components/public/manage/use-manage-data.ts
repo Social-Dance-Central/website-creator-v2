@@ -115,7 +115,7 @@ export function useManageData(api: OrganizerApi, email: string, device: ManageDe
     setLoadError(null);
     try {
       const [role, attendees, codes, tickets, blocks] = await Promise.all([
-        api.myRole().catch(() => "staff" as const),
+        api.myRole().catch(() => "door" as const),
         api.listAttendees(),
         api.listCodes().catch(() => []),
         api.listTickets(),

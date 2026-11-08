@@ -3,7 +3,20 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ManageApp } from "../ManageApp";
 import { SignIn } from "../SignIn";
-import { OrganizerApiError, type Attendee, type OrganizerApi, type OrganizerSession, type PointsAward, type Ticket, type WristbandBlock } from "@/lib/public/organizer-api";
+import {
+  OrganizerApiError,
+  type Attendee,
+  type OrganizerApi,
+  type OrganizerRole,
+  type OrganizerSession,
+  type PointsAward,
+  type PointsEvent,
+  type ScoreAnswer,
+  type ScoredClass,
+  type Ticket,
+  type WristbandBlock,
+} from "@/lib/public/organizer-api";
+import { festivalDate } from "@shared/session-reminders";
 import { createMemoryManageStore, loadOutbox, saveOutbox, saveSnapshot } from "@/lib/public/manage-sync";
 import type { QrScannerOptions } from "@/lib/public/qr-scanner";
 import type * as QrScannerModule from "@/lib/public/qr-scanner";
@@ -34,11 +47,25 @@ function fakeApi(
   initial: OrganizerSession | null,
   rows: Attendee[],
   codes: string[] = [],
-  extra: { tickets?: Ticket[]; blocks?: WristbandBlock[]; codeKinds?: Record<string, string>; awards?: PointsAward[]; role?: "admin" | "staff" } = {},
+  extra: { tickets?: Ticket[]; blocks?: WristbandBlock[]; codeKinds?: Record<string, string>; awards?: PointsAward[]; role?: OrganizerRole } = {},
 ) {
   let session = initial;
   const awards: PointsAward[] = [...(extra.awards ?? [])];
-  const team: { email: string; role: "admin" | "staff" }[] = [{ email: "org@fest.test", role: "admin" }];
+  const team: { email: string; role: OrganizerRole }[] = [{ email: "org@fest.test", role: "admin" }];
+  // The points scanner (schema 21): who scored where, as the project keeps it.
+  let classPoints = 15;
+  const events: PointsEvent[] = [];
+  const scored = new Set<string>();
+  const totals = new Map<string, number>();
+  const score = (code: string, place: string, points: number): ScoreAnswer => {
+    const person = rows.find((r) => r.wristband_id === code || r.ref === code);
+    if (!person) return { status: "unknown" };
+    const key = `${person.id}|${place}`;
+    if (scored.has(key)) return { status: "already", name: person.name, points: 0, total: totals.get(person.id) ?? 0 };
+    scored.add(key);
+    totals.set(person.id, (totals.get(person.id) ?? 0) + points);
+    return { status: "scored", name: person.name, team: null, points, total: totals.get(person.id) ?? 0 };
+  };
   const listeners = new Set<(s: OrganizerSession | null) => void>();
   const set = (next: OrganizerSession | null) => {
     session = next;
@@ -85,8 +112,8 @@ function fakeApi(
     listTicketsChangedSince: vi.fn<(since: string) => Promise<Ticket[]>>(() => Promise.resolve([])),
     myRole: vi.fn(() => Promise.resolve(extra.role ?? "admin")),
     listTeam: vi.fn(() => Promise.resolve([...team])),
-    setTeamMember: vi.fn((email: string, role: "admin" | "staff") => {
-      if (role === "staff" && team.filter((m) => m.role === "admin").length <= 1 && team.find((m) => m.email === email)?.role === "admin") {
+    setTeamMember: vi.fn((email: string, role: OrganizerRole) => {
+      if (role !== "admin" && team.filter((m) => m.role === "admin").length <= 1 && team.find((m) => m.email === email)?.role === "admin") {
         return Promise.reject(new OrganizerApiError("invalid", 400, "last_admin", "23514", "last_admin"));
       }
       const existing = team.find((m) => m.email === email.trim().toLowerCase());
@@ -108,6 +135,19 @@ function fakeApi(
       awards.splice(awards.findIndex((x) => x.id === id), 1);
       return Promise.resolve();
     }),
+    scoreSetup: vi.fn(() => Promise.resolve({ classPoints, events: [...events] })),
+    scoreClass: vi.fn<(code: string, cls: ScoredClass, clientRef: string) => Promise<ScoreAnswer>>((code, cls) => Promise.resolve(score(code, cls.sessionRef, classPoints))),
+    scoreEvent: vi.fn<(code: string, eventId: string, clientRef: string) => Promise<ScoreAnswer>>((code, eventId) => Promise.resolve(score(code, eventId, events.find((e) => e.id === eventId)?.points ?? 0))),
+    setClassPoints: vi.fn((points: number) => {
+      classPoints = points;
+      return Promise.resolve(points);
+    }),
+    savePointsEvent: vi.fn((input: { name: string; points: number }) => {
+      const saved = { id: `e${String(events.length + 1)}`, name: input.name.trim(), points: input.points };
+      events.push(saved);
+      return Promise.resolve(saved);
+    }),
+    removePointsEvent: vi.fn(() => Promise.resolve()),
   };
   return api as unknown as OrganizerApi & typeof api;
 }
@@ -902,14 +942,14 @@ describe("ManageApp: personal points (schema 16)", () => {
   });
 });
 
-describe("ManageApp: admins and staff (schema 16)", () => {
+describe("ManageApp: admins and door staff (schema 16, door since 21)", () => {
   const people = () => [
     attendee({ id: "a1", name: "Ana Dancer", wristband_id: ID, ref: "K7QX3M9", kind: "ticket", user_id: null, checked_in_at: "2026-11-27T18:00:00Z", team: "Piroufae" }),
     attendee({ id: "a2", name: "Bea Follower", wristband_id: null, ticket_id: null, email: null, ref: "B3AF0WX", kind: "ticket", user_id: null, checked_in_at: null, team: null }),
   ];
 
-  it("gives staff the entrance only: scan, look up, attach — no adding, editing, points or team", async () => {
-    const api = fakeApi(signed, people(), [], { role: "staff" });
+  it("gives door the entrance only: scan, look up, attach — no adding, editing, points or team", async () => {
+    const api = fakeApi(signed, people(), [], { role: "door" });
     const user = userEvent.setup();
     render(<ManageApp page={page} api={api} />);
     await screen.findByRole("button", { name: /Start camera/ });
@@ -939,7 +979,7 @@ describe("ManageApp: admins and staff (schema 16)", () => {
     expect(api.listPointsAwards).not.toHaveBeenCalled();
   });
 
-  it("lets an admin add staff, change a role and remove someone, and keeps an admin", async () => {
+  it("lets an admin add door staff, change a role and remove someone, and keeps an admin", async () => {
     const api = fakeApi(signed, people());
     const user = userEvent.setup();
     render(<ManageApp page={page} api={api} />);
@@ -949,14 +989,153 @@ describe("ManageApp: admins and staff (schema 16)", () => {
     expect(panel).toHaveTextContent("(you)");
     await user.type(within(panel).getByLabelText("Email"), "Door@Fest.test");
     await user.click(within(panel).getByRole("button", { name: /Add to the team/ }));
-    expect(api.setTeamMember).toHaveBeenCalledWith("Door@Fest.test", "staff");
+    expect(api.setTeamMember).toHaveBeenCalledWith("Door@Fest.test", "door");
     expect(await within(panel).findByText("door@fest.test")).toBeInTheDocument();
     // The last admin cannot step down.
-    await user.selectOptions(within(panel).getByLabelText("Role of org@fest.test"), "staff");
+    await user.selectOptions(within(panel).getByLabelText("Role of org@fest.test"), "score");
     expect(await within(panel).findByRole("alert")).toHaveTextContent("The team needs at least one admin.");
     await user.click(within(panel).getByRole("button", { name: "Remove door@fest.test" }));
     expect(api.removeTeamMember).toHaveBeenCalledWith("door@fest.test");
     await waitFor(() => { expect(within(panel).queryByText("door@fest.test")).not.toBeInTheDocument(); });
+  });
+});
+
+describe("ManageApp: door, score and the points scanner (schema 21)", () => {
+  const people = () => [
+    attendee({ id: "a1", name: "Ana Dancer", wristband_id: ID, ref: "K7QX3M9", kind: "ticket", user_id: null, checked_in_at: null, team: null }),
+    attendee({ id: "a2", name: "Bea Follower", wristband_id: NEW_ID, ref: "B3AF0WX", kind: "ticket", user_id: null, checked_in_at: null, team: null }),
+  ];
+  // Today's classes in UTC, wherever and whenever the test runs.
+  const today = festivalDate(Date.now(), "UTC");
+  const schedulePage = {
+    ...page,
+    app_timezone: "UTC",
+    sections: [
+      {
+        id: "sched",
+        type: "schedule",
+        show: true,
+        sort_order: 0,
+        content: {
+          days: [{ id: "d1", label: "Friday", date: today }],
+          rooms: [{ id: "r1", name: "Room A" }, { id: "r2", name: "Room B" }],
+          sessions: [
+            { id: "s1", dayId: "d1", roomId: "r1", title: "Bachata 1", start: "10:00", end: "11:00" },
+            { id: "s2", dayId: "d1", roomId: "r2", title: "Salsa 1", start: "10:00", end: "11:00" },
+          ],
+        },
+      },
+    ],
+  } as unknown as Parameters<typeof ManageApp>[0]["page"];
+  const typeCode = async (user: ReturnType<typeof userEvent.setup>, code: string) => {
+    await user.type(screen.getByLabelText("Or type the wristband or desk code"), code);
+    await user.click(screen.getByRole("button", { name: "Look up" }));
+  };
+
+  it("gives score the points scanner only: a room, its class, then scans the project decides on", async () => {
+    const api = fakeApi(signed, people(), [], { role: "score" });
+    const user = userEvent.setup();
+    render(<ManageApp page={schedulePage} api={api} />);
+    expect(await screen.findByText("Where are you scoring?")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Attendees/ })).not.toBeInTheDocument();
+    expect(screen.queryByTestId("view-as")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Special event/ })).not.toBeInTheDocument();
+    expect(screen.queryByTestId("score-settings")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Room A/ }));
+    await user.click(await screen.findByRole("button", { name: /Bachata 1/ }));
+    expect(await screen.findByTestId("score-scanner")).toHaveTextContent("+15 points per person");
+    await typeCode(user, ID);
+    expect(await screen.findByTestId("score-result")).toHaveTextContent("+15 for Ana Dancer");
+    expect(api.scoreClass).toHaveBeenCalledWith(ID, expect.objectContaining({ sessionRef: "sched/s1", room: "Room A", title: "Bachata 1", start: `${today}T10:00:00.000Z` }), expect.any(String));
+    // Her pass's desk code, typed: the same person, already scored in this class.
+    await typeCode(user, "k7q-x3m9");
+    await waitFor(() => { expect(screen.getByTestId("score-result")).toHaveTextContent("Ana Dancer already scored here"); });
+    await typeCode(user, "hello");
+    expect(screen.getByTestId("score-result")).toHaveTextContent("That is not a wristband or a pass.");
+    expect(api.scoreClass).toHaveBeenCalledTimes(2);
+    // The room stays on the phone; Change goes back to the room's classes.
+    await user.click(screen.getByRole("button", { name: "Change" }));
+    expect(await screen.findByText("Room A · Which class?")).toBeInTheDocument();
+    expect(api.listAttendees).not.toHaveBeenCalled();
+  });
+
+  it("keeps a scan on the phone while the project does not answer, and sends it when back", async () => {
+    const api = fakeApi(signed, people(), [], { role: "score" });
+    api.scoreClass.mockRejectedValueOnce(new OrganizerApiError("network", 0, "offline"));
+    const store = createMemoryManageStore();
+    const user = userEvent.setup();
+    render(<ManageApp page={schedulePage} api={api} deviceStore={store} />);
+    await user.click(await screen.findByRole("button", { name: /Room B/ }));
+    await user.click(await screen.findByRole("button", { name: /Salsa 1/ }));
+    await typeCode(user, NEW_ID);
+    expect(await screen.findByText("Not sent yet, trying again. Changes waiting: 1")).toBeInTheDocument();
+    expect(screen.getByTestId("score-result")).toHaveTextContent("Kept on this phone, sending…");
+    act(() => {
+      window.dispatchEvent(new Event("online"));
+    });
+    await waitFor(() => { expect(screen.getByTestId("score-result")).toHaveTextContent("+15 for Bea Follower"); });
+    // The retry is the same scan: one id, counted once.
+    const refs = api.scoreClass.mock.calls.map((c) => c[2]);
+    expect(refs).toHaveLength(2);
+    expect(refs[0]).toBe(refs[1]);
+  });
+
+  it("lets an admin view as door or score, and keeps the choice", async () => {
+    const api = fakeApi(signed, people());
+    const store = createMemoryManageStore();
+    const user = userEvent.setup();
+    const { unmount } = render(<ManageApp page={schedulePage} api={api} deviceStore={store} />);
+    const viewAs = await screen.findByTestId("view-as");
+    expect(await screen.findByRole("button", { name: /Team/ })).toBeInTheDocument();
+    await user.click(within(viewAs).getByRole("button", { name: "Score" }));
+    expect(await screen.findByText("Where are you scoring?")).toBeInTheDocument();
+    expect(viewAs).toHaveTextContent("You see what a Score team member sees.");
+    expect(screen.queryByRole("button", { name: /Special event/ })).not.toBeInTheDocument();
+    expect(screen.queryByTestId("score-settings")).not.toBeInTheDocument();
+    await user.click(within(viewAs).getByRole("button", { name: "Door" }));
+    expect(await screen.findByRole("button", { name: /Start camera/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Team/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Points$/ })).not.toBeInTheDocument();
+    unmount();
+    render(<ManageApp page={schedulePage} api={api} deviceStore={store} />);
+    const again = await screen.findByTestId("view-as");
+    expect(within(again).getByRole("button", { name: "Door" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(within(again).getByRole("button", { name: "Admin" }));
+    expect(await screen.findByRole("button", { name: /Team/ })).toBeInTheDocument();
+  });
+
+  it("lets an admin set the points per class, add a special event and score it once per person", async () => {
+    const api = fakeApi(signed, people());
+    const user = userEvent.setup();
+    render(<ManageApp page={schedulePage} api={api} />);
+    await user.click(await screen.findByRole("button", { name: /^Points$/ }));
+    const settings = await screen.findByTestId("score-settings");
+    const perClass = within(settings).getByLabelText("Points per class");
+    await waitFor(() => { expect(perClass).toHaveValue(15); });
+    await user.clear(perClass);
+    await user.type(perClass, "20");
+    await user.click(within(settings).getByRole("button", { name: "Save" }));
+    expect(api.setClassPoints).toHaveBeenCalledWith(20);
+    await user.type(within(settings).getByLabelText("Event name"), "Friday battle");
+    await user.type(within(settings).getByLabelText("Points"), "50");
+    await user.click(within(settings).getByRole("button", { name: /Add event/ }));
+    expect(api.savePointsEvent).toHaveBeenCalledWith({ name: "Friday battle", points: 50 });
+    expect(await within(settings).findByText("Friday battle")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Special event/ }));
+    await user.click(await screen.findByRole("button", { name: /Friday battle/ }));
+    expect(await screen.findByTestId("score-scanner")).toHaveTextContent("+50 points per person");
+    await typeCode(user, ID);
+    expect(await screen.findByTestId("score-result")).toHaveTextContent("+50 for Ana Dancer");
+    await typeCode(user, ID);
+    await waitFor(() => { expect(screen.getByTestId("score-result")).toHaveTextContent("Ana Dancer already scored here"); });
+    expect(api.scoreEvent).toHaveBeenCalledWith(ID, "e1", expect.any(String));
+  });
+
+  it("says when the festival project needs its newest setup", async () => {
+    const api = fakeApi(signed, people(), [], { role: "score" });
+    api.scoreSetup.mockRejectedValue(new OrganizerApiError("invalid", 404, "needs setup", "PGRST202", "needs_setup"));
+    render(<ManageApp page={schedulePage} api={api} />);
+    expect(await screen.findByText(/needs its newest setup/)).toBeInTheDocument();
   });
 });
 

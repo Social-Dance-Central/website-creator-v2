@@ -773,14 +773,18 @@ describe("schema 15: pass kinds, grouping, team", () => {
   });
 });
 
-describe("schema 16: admins and staff", () => {
-  it("reads the session's role, and treats an older project's organizers as admins", async () => {
+describe("schema 16: admins and staff; schema 21: door and score", () => {
+  it("reads the session's role, staff as door, and treats an older project's organizers as admins", async () => {
     signedIn();
     let answer = json("staff");
     const { fn, calls } = fetchMock(() => answer);
     const api = createOrganizerApi(backend, { fetch: fn });
-    expect(await api.myRole()).toBe("staff");
+    expect(await api.myRole()).toBe("door");
     expect(calls[0]?.url).toBe(`${URL_}/rest/v1/rpc/my_organizer_role`);
+    answer = json("score");
+    expect(await api.myRole()).toBe("score");
+    answer = json("owner");
+    expect(await api.myRole()).toBeNull();
     answer = json(null);
     expect(await api.myRole()).toBeNull();
     answer = json({ code: "PGRST202", message: "Could not find the function" }, 404);
@@ -789,16 +793,65 @@ describe("schema 16: admins and staff", () => {
 
   it("manages the team and maps the last-admin refusal to a reason", async () => {
     signedIn();
-    let answer = json([{ email: "org@fest.test", role: "admin" }]);
+    let answer = json([{ email: "org@fest.test", role: "admin" }, { email: "old@fest.test", role: "staff" }]);
     const { fn, calls } = fetchMock(() => answer);
     const api = createOrganizerApi(backend, { fetch: fn });
-    expect(await api.listTeam()).toEqual([{ email: "org@fest.test", role: "admin" }]);
+    expect(await api.listTeam()).toEqual([{ email: "org@fest.test", role: "admin" }, { email: "old@fest.test", role: "door" }]);
     answer = json(null);
-    await api.setTeamMember(" door@fest.test ", "staff");
-    expect(JSON.parse(calls[1]?.init.body ?? "{}")).toEqual({ p_email: "door@fest.test", p_role: "staff" });
-    await expect(api.setTeamMember("nope", "staff")).rejects.toMatchObject({ reason: "bad_email" });
+    await api.setTeamMember(" door@fest.test ", "door");
+    expect(JSON.parse(calls[1]?.init.body ?? "{}")).toEqual({ p_email: "door@fest.test", p_role: "door" });
+    await expect(api.setTeamMember("nope", "door")).rejects.toMatchObject({ reason: "bad_email" });
     answer = json({ code: "23514", message: "last_admin" }, 400);
     await expect(api.removeTeamMember("org@fest.test")).rejects.toMatchObject({ reason: "last_admin" });
+  });
+
+  it("sends door as staff to a project before schema 21, which has no score role", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock((call) =>
+      (JSON.parse(call.init.body ?? "{}") as { p_role?: string }).p_role === "staff" ? json(null) : json({ code: "22023", message: "bad_role" }, 400),
+    );
+    const api = createOrganizerApi(backend, { fetch: fn });
+    await api.setTeamMember("door@fest.test", "door");
+    expect(calls.map((c) => (JSON.parse(c.init.body ?? "{}") as { p_role: string }).p_role)).toEqual(["door", "staff"]);
+    await expect(api.setTeamMember("score@fest.test", "score")).rejects.toMatchObject({ reason: "needs_setup" });
+    await expect(api.setTeamMember("org2@fest.test", "admin")).rejects.toMatchObject({ reason: "bad_role" });
+  });
+
+  it("scans into a class and an event, and reads the scanner setup", async () => {
+    signedIn();
+    let answer = json({ class_points: 15, events: [{ id: "e1", name: "Battle", points: 50 }] });
+    const { fn, calls } = fetchMock(() => answer);
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect(await api.scoreSetup()).toEqual({ classPoints: 15, events: [{ id: "e1", name: "Battle", points: 50 }] });
+    answer = json({ status: "scored", name: "Sam", team: null, points: 15, total: 15 });
+    const cls = { sessionRef: "sched/s1", room: "Room A", title: "Bachata 1", start: "2026-11-27T09:00:00.000Z", end: "2026-11-27T10:00:00.000Z" };
+    expect(await api.scoreClass("SC0RE001", cls, "ref-1")).toMatchObject({ status: "scored", total: 15 });
+    expect(calls[1]?.url).toBe(`${URL_}/rest/v1/rpc/score_class`);
+    expect(JSON.parse(calls[1]?.init.body ?? "{}")).toEqual({
+      p_code: "SC0RE001", p_session_ref: "sched/s1", p_room: "Room A", p_title: "Bachata 1",
+      p_start: "2026-11-27T09:00:00.000Z", p_end: "2026-11-27T10:00:00.000Z", p_client_ref: "ref-1",
+    });
+    answer = json({ status: "already", name: "Sam", points: 0, total: 65 });
+    expect(await api.scoreEvent("SC0RE001", "e1", "ref-2")).toMatchObject({ status: "already" });
+    expect(JSON.parse(calls[2]?.init.body ?? "{}")).toEqual({ p_code: "SC0RE001", p_event_id: "e1", p_client_ref: "ref-2" });
+    answer = json({ status: "maybe" });
+    await expect(api.scoreEvent("SC0RE001", "e1", "ref-3")).rejects.toMatchObject({ kind: "server" });
+  });
+
+  it("manages the points settings and events, and says when the project needs its newest setup", async () => {
+    signedIn();
+    let answer = json(20);
+    const { fn, calls } = fetchMock(() => answer);
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect(await api.setClassPoints(20)).toBe(20);
+    await expect(api.setClassPoints(0)).rejects.toMatchObject({ reason: "bad_points" });
+    answer = json({ id: "e2", name: "Saturday battle", points: 30 });
+    expect(await api.savePointsEvent({ name: "Saturday battle", points: 30 })).toEqual({ id: "e2", name: "Saturday battle", points: 30 });
+    expect(JSON.parse(calls[1]?.init.body ?? "{}")).toEqual({ p_id: null, p_name: "Saturday battle", p_points: 30 });
+    answer = json({ code: "23503", message: "event_has_points" }, 409);
+    await expect(api.removePointsEvent("e2")).rejects.toMatchObject({ reason: "event_has_points" });
+    answer = json({ code: "PGRST202", message: "Could not find the function" }, 404);
+    await expect(api.scoreSetup()).rejects.toMatchObject({ reason: "needs_setup" });
   });
 });
 

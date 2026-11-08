@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/dev/fake-manage-backend.ts",
-  "purpose": "In-memory fake of the festival Auth + REST endpoints for the /dev/manage harness, returned as a standalone fetch (no global patch).",
+  "purpose": "In-memory fake of the festival Auth + REST endpoints for the /dev/manage harness (team roles, points scanner included), returned as a standalone fetch (no global patch).",
   "confidence": "verified",
-  "reviewed_hash": "ce9d946de863",
+  "reviewed_hash": "f4cc4b9c7502",
   "symbols": {
     "fakeManageBackend": {
-      "purpose": "Returns a fake fetch handed to createOrganizerApi({ fetch }); any emailed code is accepted.",
+      "purpose": "Returns a fake fetch handed to createOrganizerApi({ fetch }); any emailed code is accepted; role option admin/door/score; score_class/score_event follow schema 21's rules.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/dev/fake-manage-backend.ts" language="ts" blast_radius="medium" current_hash="ce9d946de863" review_status="verified">
+<file_context path="src/dev/fake-manage-backend.ts" language="ts" blast_radius="medium" current_hash="f4cc4b9c7502" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] fakeManageBackend (exported) — Returns a fake fetch handed to createOrganizerApi({ fetch }); any emailed code is accepted. [verified]
+- [fn] fakeManageBackend (exported) — Returns a fake fetch handed to createOrganizerApi({ fetch }); any emailed code is accepted; role option admin/door/score; score_class/score_event follow schema 21's rules. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

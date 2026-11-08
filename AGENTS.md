@@ -141,7 +141,9 @@ data. This is the one place the harness parameters are listed. They are parsed i
   attendee sign-in first.
 - `/dev/manage` (`DevManagePreview.tsx`) mounts the published app's management screen (`ManageApp`)
   against a fake festival project. Any emailed code signs in, and you type the wristband code in the
-  "Or type the wristband code" box instead of using a camera.
+  "Or type the wristband code" box instead of using a camera. You sign in as an admin by default;
+  `?role=door` signs in as door staff (the entrance) and `?role=score` as score (only the points
+  scanner, with a schedule of today in two rooms).
 
 ## Reuse the editor-chrome kit
 

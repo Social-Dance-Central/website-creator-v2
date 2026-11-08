@@ -4,12 +4,16 @@
 ```json
 {
   "path": "src/pages/DevManagePreview.tsx",
-  "purpose": "Dev-only harness (/dev/manage): mounts ManageApp against an in-memory fake of the festival project's Auth + REST endpoints so the flows can be eyeballed without Supabase or a camera.",
+  "purpose": "Dev-only harness (/dev/manage): mounts ManageApp against an in-memory fake festival project (?role=door|score) with today's two-room schedule, without Supabase or a camera.",
   "confidence": "verified",
-  "reviewed_hash": "114905b52763",
+  "reviewed_hash": "4ffcf2723ae4",
   "symbols": {
     "DevManagePreview": {
-      "purpose": "Page component wiring the fake api into ManageApp with a green-themed partial page.",
+      "purpose": "Page component wiring the fake api (role from ?role) into ManageApp with a green-themed partial page and a schedule of today.",
+      "confidence": "verified"
+    },
+    "devSchedule": {
+      "purpose": "A schedule section of today: two rooms, classes starting this hour and the next.",
       "confidence": "verified"
     }
   },
@@ -19,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevManagePreview.tsx" language="tsx" blast_radius="low" current_hash="114905b52763" review_status="verified">
+<file_context path="src/pages/DevManagePreview.tsx" language="tsx" blast_radius="low" current_hash="4ffcf2723ae4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,18 +33,22 @@ Never exported (src/pages is not collected) and only routed when import.meta.env
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] DevManagePreview (exported) — Page component wiring the fake api into ManageApp with a green-themed partial page. [verified]
+- [fn] devSchedule — A schedule section of today: two rooms, classes starting this hour and the next. [verified]
+- [fn] DevManagePreview (exported) — Page component wiring the fake api (role from ?role) into ManageApp with a green-themed partial page and a schedule of today. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/session-reminders.ts::festivalDate (calls, medium)
 - -> src/components/public/manage/ManageApp.tsx::ManageApp (calls, medium)
 - -> src/dev/fake-manage-backend.ts::fakeManageBackend (calls, medium)
 - -> src/lib/public/organizer-api.ts::createOrganizerApi (calls, medium)
+- -> server/shared/session-reminders.ts (imports, medium)
 - -> src/components/public/manage/ManageApp.tsx (imports, medium)
 - -> src/dev/fake-manage-backend.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
