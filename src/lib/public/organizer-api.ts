@@ -247,11 +247,12 @@ export interface ScoredClass {
 
 /**
  * The project's answer to a scan (schema 21): `scored`, `already` (this class or event),
- * `busy` (scored in another room at that time: `room`, `reason`), `unknown` (no one wears
- * the code) or `blocked` (a lost or damaged band). Name, team and points come with a person.
+ * `busy` (scored in another room at that time: `room`, `reason`), `closed` (schema 22: not
+ * within 20 minutes of the class's start), `unknown` (no one wears the code) or `blocked` (a
+ * lost or damaged band). Name, team and points come with a person.
  */
 export interface ScoreAnswer {
-  status: "scored" | "already" | "busy" | "unknown" | "blocked";
+  status: "scored" | "already" | "busy" | "closed" | "unknown" | "blocked";
   name?: string;
   team?: string | null;
   /** What this scan gave (0 unless scored). */
@@ -261,7 +262,7 @@ export interface ScoreAnswer {
   reason?: string | null;
 }
 
-const SCORE_STATUSES = new Set<ScoreAnswer["status"]>(["scored", "already", "busy", "unknown", "blocked"]);
+const SCORE_STATUSES = new Set<ScoreAnswer["status"]>(["scored", "already", "busy", "closed", "unknown", "blocked"]);
 
 export interface TeamMember {
   email: string;
@@ -996,19 +997,29 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
       return { classPoints: typeof data?.class_points === "number" ? data.class_points : 0, events };
     },
 
-    /** A scan in a class (admin or score, schema 21); `clientRef` (a uuid) makes a retry count once. */
-    async scoreClass(code: string, cls: ScoredClass, clientRef: string): Promise<ScoreAnswer> {
-      return scoreAnswer(
-        await scoreRpc("score_class", {
-          p_code: code,
-          p_session_ref: cls.sessionRef,
-          p_room: cls.room,
-          p_title: cls.title,
-          p_start: cls.start,
-          p_end: cls.end,
-          p_client_ref: clientRef,
-        }),
-      );
+    /**
+     * A scan in a class (admin or score, schema 21); `clientRef` (a uuid) makes a retry count
+     * once. `scannedAt` (ISO, schema 22) is when the phone scanned, checked against the class's
+     * start; a schema-21 project is sent the scan without it.
+     */
+    async scoreClass(code: string, cls: ScoredClass, clientRef: string, scannedAt?: string): Promise<ScoreAnswer> {
+      const args: Json = {
+        p_code: code,
+        p_session_ref: cls.sessionRef,
+        p_room: cls.room,
+        p_title: cls.title,
+        p_start: cls.start,
+        p_end: cls.end,
+        p_client_ref: clientRef,
+      };
+      if (scannedAt) {
+        try {
+          return scoreAnswer(await scoreRpc("score_class", { ...args, p_scanned_at: scannedAt }));
+        } catch (err) {
+          if (!(err instanceof OrganizerApiError) || err.reason !== "needs_setup") throw err;
+        }
+      }
+      return scoreAnswer(await scoreRpc("score_class", args));
     },
 
     /** A scan at a special event (admins, schema 21): its points, once per person. */

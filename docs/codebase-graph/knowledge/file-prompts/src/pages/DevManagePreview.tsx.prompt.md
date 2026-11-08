@@ -6,14 +6,14 @@
   "path": "src/pages/DevManagePreview.tsx",
   "purpose": "Dev-only harness (/dev/manage): mounts ManageApp against an in-memory fake festival project (?role=door|score) with today's two-room schedule, without Supabase or a camera.",
   "confidence": "verified",
-  "reviewed_hash": "4ffcf2723ae4",
+  "reviewed_hash": "40ccf8dbce10",
   "symbols": {
     "DevManagePreview": {
       "purpose": "Page component wiring the fake api (role from ?role) into ManageApp with a green-themed partial page and a schedule of today.",
       "confidence": "verified"
     },
     "devSchedule": {
-      "purpose": "A schedule section of today: two rooms, classes starting this hour and the next.",
+      "purpose": "A schedule section of today: Room A and B started 5 minutes ago (points open), Room C in two hours (closed).",
       "confidence": "verified"
     }
   },
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevManagePreview.tsx" language="tsx" blast_radius="low" current_hash="4ffcf2723ae4" review_status="verified">
+<file_context path="src/pages/DevManagePreview.tsx" language="tsx" blast_radius="low" current_hash="40ccf8dbce10" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,7 +33,7 @@ Never exported (src/pages is not collected) and only routed when import.meta.env
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] devSchedule — A schedule section of today: two rooms, classes starting this hour and the next. [verified]
+- [fn] devSchedule — A schedule section of today: Room A and B started 5 minutes ago (points open), Room C in two hours (closed). [verified]
 - [fn] DevManagePreview (exported) — Page component wiring the fake api (role from ?role) into ManageApp with a green-themed partial page and a schedule of today. [verified]
 <!-- AUTO:END owns -->
 </owns>

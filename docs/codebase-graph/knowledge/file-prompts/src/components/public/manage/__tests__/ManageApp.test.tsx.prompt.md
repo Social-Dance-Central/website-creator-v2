@@ -17,7 +17,6 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
-- server/shared/session-reminders.ts
 - src/components/public/manage/ManageApp.tsx
 - src/components/public/manage/SignIn.tsx
 - src/lib/public/manage-sync.ts

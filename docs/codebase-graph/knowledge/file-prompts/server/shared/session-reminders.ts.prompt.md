@@ -94,7 +94,6 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 - <- src/lib/public/schedule.ts::sessionPlace (calls, medium)
 - <- src/lib/public/schedule.ts::sortMinutes (calls, medium)
 - <- src/lib/public/schedule.ts::withIds (calls, medium)
-- <- src/lib/public/score-classes.ts::classesForToday (calls, medium)
 - <- src/lib/public/score-classes.ts::scoreRooms (calls, medium)
 - <- src/lib/public/score-classes.ts::scoreTimeZone (calls, medium)
 - <- src/pages/DevManagePreview.tsx::devSchedule (calls, medium)
@@ -141,7 +140,6 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 <!-- AUTO:BEGIN test-files -->
 - server/shared/__tests__/localized.test.ts
 - server/shared/__tests__/session-reminders.test.ts
-- src/components/public/manage/__tests__/ManageApp.test.tsx
 - src/lib/public/__tests__/in-app-reminders.test.ts
 - src/lib/public/__tests__/reminder-plan.parity.test.ts
 - src/lib/public/__tests__/schedule.test.ts

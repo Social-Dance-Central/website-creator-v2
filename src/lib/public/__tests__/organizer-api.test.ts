@@ -838,6 +838,19 @@ describe("schema 16: admins and staff; schema 21: door and score", () => {
     await expect(api.scoreEvent("SC0RE001", "e1", "ref-3")).rejects.toMatchObject({ kind: "server" });
   });
 
+  it("sends the scan time (schema 22), and the scan without it to a schema-21 project", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock((call) =>
+      "p_scanned_at" in (JSON.parse(call.init.body ?? "{}") as object)
+        ? json({ code: "PGRST202", message: "Could not find the function" }, 404)
+        : json({ status: "closed", name: "Sam", points: 0, total: 15 }),
+    );
+    const api = createOrganizerApi(backend, { fetch: fn });
+    const cls = { sessionRef: "sched/s1", room: "Room A", title: "Bachata 1", start: "2026-11-27T09:00:00.000Z", end: "2026-11-27T10:00:00.000Z" };
+    expect(await api.scoreClass("SC0RE001", cls, "ref-1", "2026-11-27T09:05:00.000Z")).toMatchObject({ status: "closed" });
+    expect(calls.map((c) => (JSON.parse(c.init.body ?? "{}") as { p_scanned_at?: string }).p_scanned_at)).toEqual(["2026-11-27T09:05:00.000Z", undefined]);
+  });
+
   it("manages the points settings and events, and says when the project needs its newest setup", async () => {
     signedIn();
     let answer = json(20);

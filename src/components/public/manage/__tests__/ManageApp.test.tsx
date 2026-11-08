@@ -16,7 +16,6 @@ import {
   type Ticket,
   type WristbandBlock,
 } from "@/lib/public/organizer-api";
-import { festivalDate } from "@shared/session-reminders";
 import { createMemoryManageStore, loadOutbox, saveOutbox, saveSnapshot } from "@/lib/public/manage-sync";
 import type { QrScannerOptions } from "@/lib/public/qr-scanner";
 import type * as QrScannerModule from "@/lib/public/qr-scanner";
@@ -136,7 +135,12 @@ function fakeApi(
       return Promise.resolve();
     }),
     scoreSetup: vi.fn(() => Promise.resolve({ classPoints, events: [...events] })),
-    scoreClass: vi.fn<(code: string, cls: ScoredClass, clientRef: string) => Promise<ScoreAnswer>>((code, cls) => Promise.resolve(score(code, cls.sessionRef, classPoints))),
+    scoreClass: vi.fn<(code: string, cls: ScoredClass, clientRef: string, scannedAt?: string) => Promise<ScoreAnswer>>((code, cls, _clientRef, scannedAt) => {
+      // Schema 22: only within 20 minutes of the class's start.
+      const at = Date.parse(scannedAt ?? new Date().toISOString());
+      if (Math.abs(at - Date.parse(cls.start)) > 20 * 60_000) return Promise.resolve({ status: "closed" as const, name: "Someone", points: 0 });
+      return Promise.resolve(score(code, cls.sessionRef, classPoints));
+    }),
     scoreEvent: vi.fn<(code: string, eventId: string, clientRef: string) => Promise<ScoreAnswer>>((code, eventId) => Promise.resolve(score(code, eventId, events.find((e) => e.id === eventId)?.points ?? 0))),
     setClassPoints: vi.fn((points: number) => {
       classPoints = points;
@@ -406,7 +410,7 @@ describe("ManageApp in the site language", () => {
   it("renders in Catalan, and falls back to English for a language without a translation", async () => {
     const { unmount } = render(<ManageApp page={catalan} api={fakeApi(signed, [])} />);
     expect(await screen.findByRole("button", { name: /Activa la càmera/ })).toBeInTheDocument();
-    expect(screen.getByText(/Encara no hi ha assistents/)).toBeInTheDocument();
+    expect(await screen.findByText(/Encara no hi ha assistents/)).toBeInTheDocument();
     unmount();
     render(<ManageApp page={{ ...page, default_language: "sw", enabled_languages: ["sw"] }} api={fakeApi(signed, [])} />);
     expect(await screen.findByRole("button", { name: /Start camera/ })).toBeInTheDocument();
@@ -1000,13 +1004,21 @@ describe("ManageApp: admins and door staff (schema 16, door since 21)", () => {
   });
 });
 
-describe("ManageApp: door, score and the points scanner (schema 21)", () => {
+describe("ManageApp: door, score and the points scanner (schemas 21-22)", () => {
   const people = () => [
     attendee({ id: "a1", name: "Ana Dancer", wristband_id: ID, ref: "K7QX3M9", kind: "ticket", user_id: null, checked_in_at: null, team: null }),
     attendee({ id: "a2", name: "Bea Follower", wristband_id: NEW_ID, ref: "B3AF0WX", kind: "ticket", user_id: null, checked_in_at: null, team: null }),
   ];
-  // Today's classes in UTC, wherever and whenever the test runs.
-  const today = festivalDate(Date.now(), "UTC");
+  // Friday 27 November 2026, 10:05 UTC: Room A and Room B classes started 5 minutes ago.
+  const NOW = "2026-11-27T10:05:00Z";
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(NOW));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  const today = "2026-11-27";
   const schedulePage = {
     ...page,
     app_timezone: "UTC",
@@ -1018,10 +1030,12 @@ describe("ManageApp: door, score and the points scanner (schema 21)", () => {
         sort_order: 0,
         content: {
           days: [{ id: "d1", label: "Friday", date: today }],
-          rooms: [{ id: "r1", name: "Room A" }, { id: "r2", name: "Room B" }],
+          rooms: [{ id: "r1", name: "Room A" }, { id: "r2", name: "Room B" }, { id: "r3", name: "Room C" }],
           sessions: [
             { id: "s1", dayId: "d1", roomId: "r1", title: "Bachata 1", start: "10:00", end: "11:00" },
             { id: "s2", dayId: "d1", roomId: "r2", title: "Salsa 1", start: "10:00", end: "11:00" },
+            { id: "s3", dayId: "d1", roomId: "r1", title: "Bachata 2", start: "14:00", end: "15:00" },
+            { id: "s4", dayId: "d1", roomId: "r3", title: "Zouk 1", start: "12:00", end: "13:00" },
           ],
         },
       },
@@ -1032,7 +1046,7 @@ describe("ManageApp: door, score and the points scanner (schema 21)", () => {
     await user.click(screen.getByRole("button", { name: "Look up" }));
   };
 
-  it("gives score the points scanner only: a room, its class, then scans the project decides on", async () => {
+  it("gives score the points scanner only: a room scans for its class open now, and the project decides", async () => {
     const api = fakeApi(signed, people(), [], { role: "score" });
     const user = userEvent.setup();
     render(<ManageApp page={schedulePage} api={api} />);
@@ -1041,22 +1055,72 @@ describe("ManageApp: door, score and the points scanner (schema 21)", () => {
     expect(screen.queryByTestId("view-as")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Special event/ })).not.toBeInTheDocument();
     expect(screen.queryByTestId("score-settings")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Room A/ })).toHaveTextContent("Now: Bachata 1");
+    expect(screen.getByRole("button", { name: /Room C/ })).toHaveTextContent("Next: Zouk 1 · from Friday · 11:40");
+    // No class to pick: the room's class open now.
     await user.click(screen.getByRole("button", { name: /Room A/ }));
-    await user.click(await screen.findByRole("button", { name: /Bachata 1/ }));
-    expect(await screen.findByTestId("score-scanner")).toHaveTextContent("+15 points per person");
+    const scanner = await screen.findByTestId("score-scanner");
+    expect(scanner).toHaveTextContent("Bachata 1");
+    await waitFor(() => { expect(scanner).toHaveTextContent("+15 points per person · points from 09:40 to 10:20"); });
     await typeCode(user, ID);
     expect(await screen.findByTestId("score-result")).toHaveTextContent("+15 for Ana Dancer");
-    expect(api.scoreClass).toHaveBeenCalledWith(ID, expect.objectContaining({ sessionRef: "sched/s1", room: "Room A", title: "Bachata 1", start: `${today}T10:00:00.000Z` }), expect.any(String));
+    expect(api.scoreClass).toHaveBeenCalledWith(
+      ID,
+      expect.objectContaining({ sessionRef: "sched/s1", room: "Room A", title: "Bachata 1", start: `${today}T10:00:00.000Z` }),
+      expect.any(String),
+      NOW.replace("Z", ".000Z"),
+    );
     // Her pass's desk code, typed: the same person, already scored in this class.
     await typeCode(user, "k7q-x3m9");
     await waitFor(() => { expect(screen.getByTestId("score-result")).toHaveTextContent("Ana Dancer already scored here"); });
     await typeCode(user, "hello");
     expect(screen.getByTestId("score-result")).toHaveTextContent("That is not a wristband or a pass.");
     expect(api.scoreClass).toHaveBeenCalledTimes(2);
-    // The room stays on the phone; Change goes back to the room's classes.
+    // Change goes back to the rooms.
     await user.click(screen.getByRole("button", { name: "Change" }));
-    expect(await screen.findByText("Room A · Which class?")).toBeInTheDocument();
+    expect(await screen.findByText("Where are you scoring?")).toBeInTheDocument();
     expect(api.listAttendees).not.toHaveBeenCalled();
+  });
+
+  it("says a room has no points to award outside its classes' scanning time, and hides the scanner", async () => {
+    const api = fakeApi(signed, people(), [], { role: "score" });
+    const user = userEvent.setup();
+    render(<ManageApp page={schedulePage} api={api} />);
+    await user.click(await screen.findByRole("button", { name: /Room C/ }));
+    const closed = await screen.findByTestId("score-room-closed");
+    expect(closed).toHaveTextContent("No points to award in this room right now.");
+    expect(closed).toHaveTextContent("Next: Zouk 1 · from Friday · 11:40");
+    expect(screen.queryByLabelText("Or type the wristband or desk code")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Start camera/ })).not.toBeInTheDocument();
+  });
+
+  it("shows the project's answer for a scan that reached it after the class's scanning time", async () => {
+    const api = fakeApi(signed, people(), [], { role: "score" });
+    api.scoreClass.mockResolvedValueOnce({ status: "closed", name: "Ana Dancer", points: 0, total: 0 });
+    const user = userEvent.setup();
+    render(<ManageApp page={schedulePage} api={api} />);
+    await user.click(await screen.findByRole("button", { name: /Room A/ }));
+    await typeCode(user, ID);
+    expect(await screen.findByTestId("score-result")).toHaveTextContent("Ana Dancer: outside this class's scanning time");
+  });
+
+  it("sends scans without waiting for the previous answer, for a fast line of people", async () => {
+    const api = fakeApi(signed, [...people(), attendee({ id: "a3", name: "Cleo Third", wristband_id: "ABCDEFGN", ref: "C3EF0WX" })], [], { role: "score" });
+    // The first answer is slow: the next scans go out anyway.
+    let answerFirst: (a: ScoreAnswer) => void = () => undefined;
+    api.scoreClass.mockImplementationOnce(() => new Promise((resolve) => { answerFirst = resolve; }));
+    const user = userEvent.setup();
+    render(<ManageApp page={schedulePage} api={api} />);
+    await user.click(await screen.findByRole("button", { name: /Room A/ }));
+    await typeCode(user, ID);
+    await typeCode(user, NEW_ID);
+    await typeCode(user, "ABCDEFGN");
+    await waitFor(() => { expect(api.scoreClass).toHaveBeenCalledTimes(3); });
+    expect(await screen.findByTestId("score-result")).toHaveTextContent("+15 for Cleo Third");
+    act(() => {
+      answerFirst({ status: "scored", name: "Ana Dancer", points: 15, total: 15 });
+    });
+    expect(await screen.findByText("+15 for Ana Dancer")).toBeInTheDocument();
   });
 
   it("keeps a scan on the phone while the project does not answer, and sends it when back", async () => {
@@ -1066,7 +1130,6 @@ describe("ManageApp: door, score and the points scanner (schema 21)", () => {
     const user = userEvent.setup();
     render(<ManageApp page={schedulePage} api={api} deviceStore={store} />);
     await user.click(await screen.findByRole("button", { name: /Room B/ }));
-    await user.click(await screen.findByRole("button", { name: /Salsa 1/ }));
     await typeCode(user, NEW_ID);
     expect(await screen.findByText("Not sent yet, trying again. Changes waiting: 1")).toBeInTheDocument();
     expect(screen.getByTestId("score-result")).toHaveTextContent("Kept on this phone, sending…");
@@ -1074,10 +1137,11 @@ describe("ManageApp: door, score and the points scanner (schema 21)", () => {
       window.dispatchEvent(new Event("online"));
     });
     await waitFor(() => { expect(screen.getByTestId("score-result")).toHaveTextContent("+15 for Bea Follower"); });
-    // The retry is the same scan: one id, counted once.
-    const refs = api.scoreClass.mock.calls.map((c) => c[2]);
-    expect(refs).toHaveLength(2);
-    expect(refs[0]).toBe(refs[1]);
+    // The retry is the same scan: one id, counted once, at the time it was scanned.
+    const calls = api.scoreClass.mock.calls;
+    expect(calls).toHaveLength(2);
+    expect(calls[0]?.[2]).toBe(calls[1]?.[2]);
+    expect(calls[1]?.[3]).toBe(calls[0]?.[3]);
   });
 
   it("lets an admin view as door or score, and keeps the choice", async () => {

@@ -1,23 +1,26 @@
 /**
  * @file ScorePanel.tsx
- * @description The points scanner of `/manage` (festival schema 21): the whole screen of a
+ * @description The points scanner of `/manage` (festival schemas 21–22): the whole screen of a
  * score team member (and an admin viewing as one), the Points tab of an admin. First "Where
- * are you scoring?": a room of the published schedule (score-classes.ts), then its class
- * (today's, the one on now marked), or, for admins only, a special event. Then every scanned
- * wristband or pass (or a typed band or desk code) goes into the scan queue (use-score-queue)
- * and the project decides: the class's points once per person, never in two rooms at the same
- * time, an event's points once. The answer shows big (who, how many points, or why not), the
- * latest scans under the camera. The chosen room stays on the phone with the session. No
- * attendee list is loaded here. Admins also get the points settings (ScoreSettings).
+ * are you scoring?": a room of the published schedule (score-classes.ts) or, for admins only,
+ * a special event. A room has no class to pick: a scan is for the room's class whose start is
+ * within 20 minutes of the scan (`openClass`); with none, the room says there are no points to
+ * award now (and when the next class opens) and the scanner hides. Every scanned wristband or
+ * pass (or a typed band or desk code) goes into the scan queue (use-score-queue) with its scan
+ * time, and the project decides: the class's points once per person, only around its start,
+ * never in two rooms at the same time, an event's points once. The answer shows big (who, how
+ * many points, or why not), the latest scans under the camera. The chosen room stays on the
+ * phone with the session. No attendee list is loaded here. Admins also get the points
+ * settings (ScoreSettings).
  * Export-safe.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
-import { ChevronLeft, ChevronRight, QrCode, Swords } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, QrCode, Swords } from "lucide-react";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { loadManageChoice, saveManageChoice } from "@/lib/public/manage-sync";
 import type { OrganizerApi, PointsEvent, ScoreSetup } from "@/lib/public/organizer-api";
 import { parsePassScan, PASS_QR_PREFIX } from "@/lib/public/pass-qr";
-import { classesForToday, currentClass, scoreRooms, scoreTimeZone, type ScoreClassOption, type ScoreRoom } from "@/lib/public/score-classes";
+import { nextClass, openClass, scoreRooms, scoreTimeZone, scoreWindow, type ScoreClassOption, type ScoreRoom } from "@/lib/public/score-classes";
 import { parseWristbandScan } from "@/lib/public/wristband-id";
 import type { Page } from "@/types";
 import { ErrorNotice } from "./ErrorNotice";
@@ -30,14 +33,17 @@ import { useScoreQueue, type ScoreEntry } from "./use-score-queue";
 /** The same code at the same place again within this long is the camera seeing it twice, not a new scan. */
 const SAME_SCAN_MS = 10_000;
 
-/** What the phone keeps: the class (by its ref, found again in the schedule) or the event. */
-type SavedPlace = { kind: "class"; roomId: string; sessionRef: string } | { kind: "event"; eventId: string };
-type Place = { kind: "class"; room: ScoreRoom; option: ScoreClassOption } | { kind: "event"; event: PointsEvent };
-type Browsing = { kind: "room"; roomId: string } | { kind: "events" } | null;
+/** How often the room's class is looked at again (its scanning time opens and closes on its own). */
+const CLOCK_MS = 15_000;
+
+/** What the phone keeps: the room (its class follows the clock) or the event. */
+type SavedPlace = { kind: "room"; roomId: string } | { kind: "event"; eventId: string };
+type Place = { kind: "room"; room: ScoreRoom } | { kind: "event"; event: PointsEvent };
 
 function savedPlace(value: unknown): SavedPlace | null {
   const v = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
-  if (v.kind === "class" && typeof v.roomId === "string" && typeof v.sessionRef === "string") return { kind: "class", roomId: v.roomId, sessionRef: v.sessionRef };
+  // A class kept before schema 22 keeps its room.
+  if ((v.kind === "room" || v.kind === "class") && typeof v.roomId === "string") return { kind: "room", roomId: v.roomId };
   if (v.kind === "event" && typeof v.eventId === "string") return { kind: "event", eventId: v.eventId };
   return null;
 }
@@ -49,13 +55,13 @@ export function scoreCode(raw: string, typed: boolean): string | null {
   return parsePassScan(raw) ?? (typed ? parsePassScan(PASS_QR_PREFIX + raw) : null);
 }
 
-/** Re-render every minute (what is on "now"). */
-function useMinuteClock(): number {
+/** Re-render every few seconds (which class is open now). */
+function useClock(): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => {
       setNow(Date.now());
-    }, 60_000);
+    }, CLOCK_MS);
     return () => {
       clearInterval(timer);
     };
@@ -84,6 +90,8 @@ function entryLines(entry: ScoreEntry, text: ManageText): { tone: keyof typeof T
       return { tone: "warn", title: text("scoreAlready", { name }), detail: total };
     case "busy":
       return { tone: "bad", title: text("scoreBusy", { name, room: answer.room ?? "" }), detail: answer.reason ?? "" };
+    case "closed":
+      return { tone: "warn", title: text("scoreClosed", { name }), detail: op.kind === "class" ? op.cls.title : "" };
     case "blocked":
       return { tone: "bad", title: text("scoreBlocked"), detail: op.code };
     default:
@@ -108,7 +116,7 @@ const choiceButton = "flex w-full items-center gap-3 rounded-2xl border border-b
 export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; page: Partial<Page>; device: ManageDevice; admin: boolean }) {
   const text = useManageText();
   const lang = usePublicLanguageCode();
-  const now = useMinuteClock();
+  const now = useClock();
   const timeZone = useMemo(() => scoreTimeZone(page.app_timezone), [page.app_timezone]);
   const rooms = useMemo(() => scoreRooms(page.sections, { timeZone, language: lang }), [page.sections, timeZone, lang]);
   const queue = useScoreQueue(api, device);
@@ -132,14 +140,16 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
     setSaved(next);
     saveManageChoice(device.store, device.key, "score-place", next);
   };
-  const [browsing, setBrowsing] = useState<Browsing>(null);
+  const [browsingEvents, setBrowsingEvents] = useState(false);
+  // "10:20" in the festival's time zone.
+  const clock = useMemo(() => new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone }), [lang, timeZone]);
+  const when = (option: ScoreClassOption) => `${option.dayLabel} · ${clock.format(scoreWindow(option).opens)}`;
 
-  // The kept choice, found again (a class gone from the schedule, or an event for an admin viewing as score: none).
+  // The kept choice, found again (a room gone from the schedule, or an event for an admin viewing as score: none).
   const place = useMemo<Place | null>(() => {
-    if (saved?.kind === "class") {
+    if (saved?.kind === "room") {
       const room = rooms.find((r) => r.id === saved.roomId);
-      const option = room?.classes.find((c) => c.sessionRef === saved.sessionRef);
-      return room && option ? { kind: "class", room, option } : null;
+      return room ? { kind: "room", room } : null;
     }
     if (saved?.kind === "event" && admin) {
       const event = setup?.events.find((e) => e.id === saved.eventId);
@@ -152,7 +162,7 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
   const [manual, setManual] = useState("");
   const [notCode, setNotCode] = useState(false);
   const last = useRef<{ code: string; at: number; place: string } | null>(null);
-  const placeId = place?.kind === "class" ? place.option.sessionRef : place?.kind === "event" ? place.event.id : "";
+  const placeId = place?.kind === "room" ? `room:${place.room.id}` : place?.kind === "event" ? place.event.id : "";
 
   const submit = (raw: string, typed: boolean) => {
     if (!place) return;
@@ -162,8 +172,11 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
     const at = Date.now();
     if (!typed && last.current && last.current.code === code && last.current.place === placeId && at - last.current.at < SAME_SCAN_MS) return;
     last.current = { code, at, place: placeId };
-    if (place.kind === "class") {
-      const { option, room } = place;
+    if (place.kind === "room") {
+      const { room } = place;
+      // The class open at the moment of the scan (the screen may be a few seconds behind).
+      const option = openClass(room.classes, at);
+      if (!option) return;
       queue.scan({
         kind: "class",
         code,
@@ -189,20 +202,29 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
 
   // ── Scanning ──
   if (place) {
-    const latest = queue.entries.filter((e) => (e.op.kind === "class" ? e.op.cls.sessionRef : e.op.eventId) === placeId);
+    const option = place.kind === "room" ? openClass(place.room.classes, now) : undefined;
+    const upcoming = place.kind === "room" && !option ? nextClass(place.room.classes, now) : undefined;
+    const latest = queue.entries.filter((e) => (e.op.kind === "class" ? place.kind === "room" && e.op.cls.room === place.room.name : place.kind === "event" && e.op.eventId === place.event.id));
     const [first, ...rest] = latest;
-    const perScan = place.kind === "class" ? setup?.classPoints : place.event.points;
+    const perScan = place.kind === "room" ? setup?.classPoints : place.event.points;
+    const canScan = place.kind === "event" || option !== undefined;
+    const roomName = place.kind === "room" ? place.room.name : "";
     return (
       <div className="flex flex-col gap-4" data-testid="score-scanner">
         <div className="rounded-2xl border border-border bg-card p-4 text-card-foreground">
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-muted-foreground">{place.kind === "class" ? place.room.name : text("scoreSpecialEvent")}</p>
-              <p className="text-lg font-bold leading-snug">{place.kind === "class" ? place.option.title : place.event.name}</p>
-              {place.kind === "class" && (
-                <p className="text-sm text-muted-foreground">
-                  {place.option.dayLabel} · {place.option.time}
-                </p>
+              {canScan ? (
+                <p className="text-sm font-semibold text-muted-foreground">{place.kind === "room" ? place.room.name : text("scoreSpecialEvent")}</p>
+              ) : (
+                <p className="text-lg font-bold leading-snug">{roomName}</p>
+              )}
+              {place.kind === "event" && <p className="text-lg font-bold leading-snug">{place.event.name}</p>}
+              {option && (
+                <>
+                  <p className="text-lg font-bold leading-snug">{option.title}</p>
+                  <p className="text-sm text-muted-foreground">{option.time}</p>
+                </>
               )}
             </div>
             <button
@@ -210,17 +232,29 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
               className={ghostButton}
               onClick={() => {
                 choose(null);
-                setBrowsing(place.kind === "class" ? { kind: "room", roomId: place.room.id } : { kind: "events" });
+                setBrowsingEvents(place.kind === "event");
               }}
             >
               {text("scoreChange")}
             </button>
           </div>
-          <p className="mt-2 text-sm">
-            {perScan !== undefined && <span className="font-semibold">{text("scorePerScan", { points: perScan })} · </span>}
-            {text(place.kind === "class" ? "scoreOncePerClass" : "scoreOncePerEvent")}
-          </p>
+          {canScan && (
+            <p className="mt-2 text-sm">
+              {perScan !== undefined && <span className="font-semibold">{text("scorePerScan", { points: perScan })} · </span>}
+              {option
+                ? text("scoreWindow", { from: clock.format(scoreWindow(option).opens), to: clock.format(scoreWindow(option).closes) })
+                : text("scoreOncePerEvent")}
+            </p>
+          )}
         </div>
+        {!canScan && (
+          <div className="rounded-2xl border-2 border-amber-500 bg-amber-50 p-4 text-amber-900" role="status" data-testid="score-room-closed">
+            <p className="flex items-center gap-2 text-lg font-bold">
+              <Clock className="h-5 w-5 shrink-0" aria-hidden="true" /> {text("scoreRoomClosed")}
+            </p>
+            {upcoming && <p className="mt-1 text-base">{text("scoreNextClass", { title: upcoming.title, when: when(upcoming) })}</p>}
+          </div>
+        )}
         {queue.pending > 0 && (
           <p className={`text-sm ${queue.offline ? "font-semibold text-amber-800" : "text-muted-foreground"}`} role="status">
             {text(queue.offline ? "syncWaiting" : "syncSending", { n: queue.pending })}
@@ -233,42 +267,46 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
         ) : (
           first && <ScanLine entry={first} big />
         )}
-        {camera ? (
-          <QrScannerView
-            onScan={(raw) => {
-              submit(raw, false);
-            }}
-            className="aspect-square w-full"
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={() => {
-              setCamera(true);
-            }}
-            className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-card text-card-foreground"
-          >
-            <QrCode className="h-12 w-12" aria-hidden="true" />
-            <span className="text-base font-semibold">{text("startCamera")}</span>
-          </button>
+        {canScan && (
+          <>
+            {camera ? (
+              <QrScannerView
+                onScan={(raw) => {
+                  submit(raw, false);
+                }}
+                className="aspect-square w-full"
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setCamera(true);
+                }}
+                className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-card text-card-foreground"
+              >
+                <QrCode className="h-12 w-12" aria-hidden="true" />
+                <span className="text-base font-semibold">{text("startCamera")}</span>
+              </button>
+            )}
+            <form onSubmit={submitManual} className="flex gap-2">
+              <input
+                value={manual}
+                onChange={(e) => {
+                  setManual(e.target.value);
+                }}
+                placeholder={text("scoreManual")}
+                aria-label={text("scoreManual")}
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
+                className={inputClass}
+              />
+              <button type="submit" className={primaryButton} disabled={!manual.trim()}>
+                {text("lookUp")}
+              </button>
+            </form>
+          </>
         )}
-        <form onSubmit={submitManual} className="flex gap-2">
-          <input
-            value={manual}
-            onChange={(e) => {
-              setManual(e.target.value);
-            }}
-            placeholder={text("scoreManual")}
-            aria-label={text("scoreManual")}
-            autoCapitalize="characters"
-            autoCorrect="off"
-            spellCheck={false}
-            className={inputClass}
-          />
-          <button type="submit" className={primaryButton} disabled={!manual.trim()}>
-            {text("lookUp")}
-          </button>
-        </form>
         {rest.length > 0 && (
           <section aria-label={text("scoreRecent")} className="flex flex-col gap-2">
             <h2 className="text-sm font-semibold text-muted-foreground">{text("scoreRecent")}</h2>
@@ -281,50 +319,13 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
     );
   }
 
-  // ── A room's classes ──
-  if (browsing?.kind === "room") {
-    const room = rooms.find((r) => r.id === browsing.roomId);
-    if (room) {
-      const { classes, today } = classesForToday(room, now, timeZone);
-      const onNow = currentClass(classes, now);
-      return (
-        <div className="flex flex-col gap-3">
-          {backButton(() => {
-            setBrowsing(null);
-          })}
-          <h2 className="text-lg font-bold">{room.name} · {text("scorePickClass")}</h2>
-          {!today && <p className="text-sm text-muted-foreground">{text("scoreEveryDay")}</p>}
-          {classes.map((option) => (
-            <button
-              key={option.sessionRef}
-              type="button"
-              className={`${choiceButton} ${option === onNow ? "border-2 border-primary" : ""}`}
-              onClick={() => {
-                choose({ kind: "class", roomId: room.id, sessionRef: option.sessionRef });
-                setBrowsing(null);
-              }}
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold">{option.title}</span>
-                <span className="block text-sm text-muted-foreground">
-                  {today ? option.time : `${option.dayLabel} · ${option.time}`}
-                </span>
-              </span>
-              {option === onNow && <span className="rounded-full bg-primary px-2.5 py-1 text-sm font-semibold text-primary-foreground">{text("scoreNow")}</span>}
-            </button>
-          ))}
-        </div>
-      );
-    }
-  }
-
   // ── Special events (admins) ──
-  if (browsing?.kind === "events" && admin) {
+  if (browsingEvents && admin) {
     const events = setup?.events ?? [];
     return (
       <div className="flex flex-col gap-3">
         {backButton(() => {
-          setBrowsing(null);
+          setBrowsingEvents(false);
         })}
         <h2 className="text-lg font-bold">{text("scorePickEvent")}</h2>
         {events.length === 0 && <p className="text-sm text-muted-foreground">{text("scoreNoEvents")}</p>}
@@ -335,7 +336,7 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
             className={choiceButton}
             onClick={() => {
               choose({ kind: "event", eventId: ev.id });
-              setBrowsing(null);
+              setBrowsingEvents(false);
             }}
           >
             <span className="min-w-0 flex-1 font-semibold">{ev.name}</span>
@@ -353,19 +354,26 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
       {setupError !== null && <ErrorNotice error={setupError} className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700" />}
       {rooms.length === 0 && <p className="text-sm text-muted-foreground">{text("scoreNoRooms")}</p>}
       {rooms.map((room) => {
-        const current = currentClass(room.classes, now);
+        const current = openClass(room.classes, now);
+        const upcoming = current ? undefined : nextClass(room.classes, now);
         return (
           <button
             key={room.id}
             type="button"
             className={choiceButton}
             onClick={() => {
-              setBrowsing({ kind: "room", roomId: room.id });
+              choose({ kind: "room", roomId: room.id });
             }}
           >
             <span className="min-w-0 flex-1">
               <span className="block text-base font-semibold">{room.name}</span>
-              {current && <span className="block truncate text-sm text-muted-foreground">{text("scoreNowIn", { title: current.title })}</span>}
+              <span className="block truncate text-sm text-muted-foreground">
+                {current
+                  ? text("scoreNowIn", { title: current.title })
+                  : upcoming
+                    ? text("scoreNextClass", { title: upcoming.title, when: when(upcoming) })
+                    : text("scoreRoomClosed")}
+              </span>
             </span>
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -376,7 +384,7 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
           type="button"
           className={choiceButton}
           onClick={() => {
-            setBrowsing({ kind: "events" });
+            setBrowsingEvents(true);
           }}
         >
           <Swords className="h-5 w-5 shrink-0" aria-hidden="true" />
