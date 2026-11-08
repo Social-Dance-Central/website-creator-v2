@@ -5,7 +5,7 @@
  * redesigned toolbar / sidebar / panels / preview / status bar can be inspected
  * locally. The route is gated behind `import.meta.env.DEV` in App.tsx and is
  * never reachable in production. Not part of the product. The fixtures (sample
- * page, `?app=1` / `?pagemenu=` / `?gallery=` / `?tickettailor=` builders) and the
+ * page, `?app=1` / `?pagemenu=` / `?gallery=` / `?tickettailor=` / `?store=` builders) and the
  * fake festival backend live in `src/dev/`; this file only wires the URL params to
  * the editor store. The fake backend patches window.fetch only while this page is
  * mounted (it is restored on unmount).
@@ -21,6 +21,7 @@ import { SAMPLE_PAGE } from "@/dev/fixtures/sample-page";
 import { buildGallerySection, buildTicketTailorSection } from "@/dev/fixtures/perf-sections";
 import { buildPageMenuDemo } from "@/dev/fixtures/page-menu-demo";
 import { applyAppHarness } from "@/dev/fixtures/app-harness";
+import { buildStoreSection, installFakeStoreImport, storeDemoEnabled } from "@/dev/fixtures/store-demo";
 import { writeStorageString } from "@/lib/storage";
 
 export default function DevEditorPreview() {
@@ -35,6 +36,9 @@ export default function DevEditorPreview() {
     if (!fakeBackend) return;
     return installFakeFestivalBackend();
   }, [fakeBackend]);
+  // `?store=1`: a Store section of real shop data and an offline Store import.
+  const storeDemo = storeDemoEnabled();
+  useLayoutEffect(() => (storeDemo ? installFakeStoreImport() : undefined), [storeDemo]);
   useEffect(() => {
     if (!pageUrl) return;
     const store = storeApiRef.current;
@@ -56,6 +60,7 @@ export default function DevEditorPreview() {
     const extraSections = [
       buildGallerySection(),
       buildTicketTailorSection(),
+      buildStoreSection(),
       ...(pageMenuDemo?.sections ?? []),
     ].filter((s): s is Section => s !== null);
     // `&app_<field>=<value>` sets any app_* page field (e.g. app_menu_depth=top,
@@ -69,6 +74,7 @@ export default function DevEditorPreview() {
       ? ({
           ...SAMPLE_PAGE,
           ...(pageMenuDemo?.app ? { app_mode: true } : {}),
+          ...(storeDemo ? { app_store: true } : {}),
           ...appFields,
           sections: [...(SAMPLE_PAGE.sections ?? []), ...extraSections],
         } as unknown as Page)

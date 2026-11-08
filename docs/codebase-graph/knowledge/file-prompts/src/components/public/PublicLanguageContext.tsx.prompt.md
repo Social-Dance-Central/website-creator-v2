@@ -89,7 +89,7 @@
 - <- src/components/public/sections/BlogSection.tsx::BlogCard (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogListCard (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogSection (calls, medium)
-- …and 70 more — query the graph parts for the full list
+- …and 73 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -135,6 +135,7 @@
 - shares_data_with <- src/components/public/sections/PricingSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/SectionRenderer.tsx (medium)
 - shares_data_with <- src/components/public/sections/SessionListSection.tsx (medium)
+- shares_data_with <- src/components/public/sections/StoreSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/TeamsSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/VideoSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/schedule/ScheduleDayGrid.tsx (medium)

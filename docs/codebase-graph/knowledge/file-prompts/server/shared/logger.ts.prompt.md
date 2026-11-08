@@ -77,14 +77,14 @@
 - <- server/web/routes/github.ts (calls, medium)
 - <- server/web/routes/live-scores.ts (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
+- <- server/web/routes/store.ts (calls, medium)
 - <- server/web/services/form-config.ts::loadPublishedFormConfig (calls, medium)
 - <- server/web/services/job-queue.ts::getBoss (calls, medium)
 - <- server/web/services/job-queue.ts::stopWebBoss (calls, medium)
 - <- server/worker/index.ts (calls, medium)
 - <- server/worker/index.ts::startHealthServer (calls, medium)
 - <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
-- <- server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
-- …and 45 more — query the graph parts for the full list
+- …and 47 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

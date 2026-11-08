@@ -35,6 +35,7 @@ export const SECTION_TYPE = {
   TEAMS: "teams",
   SESSION_LIST: "session_list",
   PAGE_MENU: "page_menu",
+  STORE: "store",
   // section-scaffold:type-constant
   EMPTY: "empty",
   // Page node. Structural-only "section" that carries the navigation fields for a
@@ -77,8 +78,9 @@ export interface SectionTypeConfig {
    */
   appModeOnly?: boolean;
   /**
-   * The app-mode plugin (Admin → App mode → Plugins) that owns the type: it is
-   * offered — and renders — only while that plugin is on. Implies app mode.
+   * The plugin (Admin → Plugins) that owns the type: it is offered — and renders —
+   * only while that plugin is on. Implies app mode unless the plugin works
+   * `everywhere` (Store).
    */
   plugin?: AppPluginId;
 }
@@ -118,6 +120,7 @@ export const SECTION_TYPES = [
   { value: "teams", label: "Teams", icon: "Shield", description: "Team cards from your schedule", category: "content", appModeOnly: true, plugin: "teams" },
   { value: "session_list", label: "Session list", icon: "ListChecks", description: "Sessions picked from your schedule", category: "content", appModeOnly: true },
   { value: "page_menu", label: "Page menu", icon: "LayoutList", description: "Buttons to sub-pages", category: "layout", appModeOnly: true },
+  { value: "store", label: "Store", icon: "ShoppingBag", description: "Products, basket and checkout", category: "commerce", plugin: "store" },
   // section-scaffold:type-config
 ] as const satisfies readonly SectionTypeConfig[];
 

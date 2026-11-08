@@ -15,7 +15,7 @@ migration runs against the environment automatically. A handful of older migrati
 "APPLY MANUALLY"; that wording is stale — ignore it. See [`AGENTS.md`](../AGENTS.md#change-the-database)
 for the full mechanics, including the silent-skip hazard on duplicate version prefixes.
 
-Current as of migration `20261108090000_app_manage_url_admin_only.sql` (64 migrations).
+Current as of migration `20261108120500_app_store_admin_only.sql` (66 migrations).
 `scripts/__tests__/supabase-readme-current.test.ts` fails when this line does not name the newest file in
 `supabase/migrations/`, so extend this index in the same PR that adds a migration.
 
@@ -72,7 +72,9 @@ precedence over its function and RLS rows:
 | `20261101150500_page_settings_revoke_client_delete.sql` | `REVOKE DELETE, TRUNCATE ON page_settings FROM anon, authenticated`: the trigger above does not fire on DELETE, so DELETE-then-INSERT could wipe the admin-only keys. `service_role` keeps DELETE; deleting a page still cascades through the `pages_v2` FK. |
 | `20261102174200_reserve_manage_slug.sql` | **Owns `validate_page_navigation` at head.** Reserves `manage` (the wristband scanner route) for NEW claims only: a row-level check at the top of the function rejects a section that newly claims `/manage` (INSERT, or UPDATE where the old row did not already own that route). The whole-page loop and its reserved list are `20260911030000` unchanged, so a page that already uses `/manage` keeps saving. |
 | `20261105120000_app_accounts_admin_only.sql` | Owns `protect_page_settings_admin_fields` until `20261108090000`. It gains `app_accounts` (the Accounts plugin switch: optional attendee sign-in in the festival app), so only an SDC admin can switch it, like every app plugin. |
-| `20261108090000_app_manage_url_admin_only.sql` | **Owns `clone_page` and `protect_page_settings_admin_fields` at head.** Adds `app_manage_url` (the staff app's own address: the exported server.js sends `/manage` there) to the admin-only keys and to the keys `clone_page` strips. |
+| `20261108090000_app_manage_url_admin_only.sql` | **Owns `clone_page` at head** (and `protect_page_settings_admin_fields` until `20261108120500`). Adds `app_manage_url` (the staff app's own address: the exported server.js sends `/manage` there) to the admin-only keys and to the keys `clone_page` strips. |
+| `20261108120000_add_store_section_type.sql` | Adds `store` to `section_type_v2` (the Store section: products imported from The Role Rotation Store, a basket and one checkout link). |
+| `20261108120500_app_store_admin_only.sql` | **Owns `protect_page_settings_admin_fields` at head.** Adds `app_store` (the Store plugin switch, which works on websites and apps) to the admin-only keys. `clone_page` is unchanged: a clone keeps its plugin switches. |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.
@@ -115,7 +117,7 @@ is the last one in filename order; earlier ones are superseded. `save_full_page_
 | `maybe_assign_initial_admin` | `20260602000000_admin_role_layer.sql` | — |
 | `migrate_page_ydoc_schema` | `20260917050000_collab_schema_write_fence.sql` | — |
 | `protect_advanced_fields` | `20260602000000_admin_role_layer.sql` | — |
-| `protect_page_settings_admin_fields` | `20261108090000_app_manage_url_admin_only.sql` | `20261031100000`, `20261101130000`, `20261105120000` |
+| `protect_page_settings_admin_fields` | `20261108120500_app_store_admin_only.sql` | `20261031100000`, `20261101130000`, `20261105120000`, `20261108090000` |
 | `protect_section_page_identity` | `20260910030000_section_page_identity.sql` | — |
 | `persist_page_ydoc` | `20260917050000_collab_schema_write_fence.sql` | — |
 | `reset_nav_validation_marker` | `20260911030000_navigation_trigger_perf.sql` | — |
@@ -214,7 +216,7 @@ page creation is admin-only).
 | Users can manage blog posts | ALL | `current_user_can_access_page(page_id)` (expr swapped in `20260915130000`) | `20260524000000` |
 
 `page_settings` also has the BEFORE INSERT OR UPDATE trigger `protect_page_settings_admin_fields`
-(`20261031100000`, latest `20261108090000`) and, since `20261101150500`, client roles have no `DELETE` or
+(`20261031100000`, latest `20261108120500`) and, since `20261101150500`, client roles have no `DELETE` or
 `TRUNCATE` privilege on it (the `ALL` policy above can no longer delete a row).
 
 The RESTRICTIVE "Editors insert/update/delete" write policies on these four tables (plus

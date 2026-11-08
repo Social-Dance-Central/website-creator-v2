@@ -155,7 +155,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
 
         {buildAppModeGroup(page, updatePage)}
 
-        {page.app_mode === true && buildPluginsGroup(page, updatePage)}
+        {buildPluginsGroup(page, updatePage)}
 
         {page.app_mode === true && buildAppBackendGroup(page, updatePage)}
 

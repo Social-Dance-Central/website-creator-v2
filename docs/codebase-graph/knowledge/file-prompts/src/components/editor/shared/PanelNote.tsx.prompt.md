@@ -87,7 +87,7 @@
 - <- src/components/editor/panels/sections/background-group.tsx::buildBackgroundGroup (calls, medium)
 - <- src/components/editor/panels/sections/SectionGroupList.tsx::SectionGroupList (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
-- …and 50 more — query the graph parts for the full list
+- …and 52 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

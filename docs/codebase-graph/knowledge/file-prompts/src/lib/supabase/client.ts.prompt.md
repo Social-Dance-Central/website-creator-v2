@@ -47,6 +47,7 @@
 - <- src/hooks/editor/use-editor-publish.ts::flushCollabProjection (calls, medium)
 - <- src/hooks/editor/use-export.ts::getAuthHeader (calls, medium)
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
+- <- src/lib/editor/store-import.ts::post (calls, medium)
 - <- src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
 - <- src/lib/media-upload.ts::enqueueTranscode (calls, medium)
 - <- src/lib/media-upload.ts::uploadToR2 (calls, medium)
@@ -79,9 +80,8 @@
 - <- src/hooks/editor/use-editor-publish.ts (imports, medium)
 - <- src/hooks/editor/use-export.ts (imports, medium)
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
-- <- src/lib/media-upload.ts (imports, medium)
-- <- src/lib/supabase/queries.ts (imports, medium)
-- …and 7 more — query the graph parts for the full list
+- <- src/lib/editor/store-import.ts (imports, medium)
+- …and 9 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -94,6 +94,7 @@
 - shares_data_with <- src/hooks/editor/use-editor-publish.ts (high)
 - shares_data_with <- src/hooks/editor/use-export.ts (high)
 - shares_data_with <- src/hooks/editor/use-page-crud.ts (high)
+- shares_data_with <- src/lib/editor/store-import.ts (high)
 - shares_data_with <- src/lib/media-upload.ts (high)
 - shares_data_with <- src/lib/supabase/queries.ts (high)
 - shares_data_with <- src/pages/AuthCallback.tsx (high)

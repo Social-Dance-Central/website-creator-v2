@@ -42,7 +42,9 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/section-editors/StoreEditor.tsx::StoreEditor (calls, medium)
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
+- <- src/components/editor/section-editors/StoreEditor.tsx (imports, medium)
 - <- src/components/public/sections/FormSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

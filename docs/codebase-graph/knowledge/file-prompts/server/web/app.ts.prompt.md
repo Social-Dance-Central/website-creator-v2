@@ -6,7 +6,7 @@
   "path": "server/web/app.ts",
   "purpose": "Assemble the Express API app — security headers (frameguard DENY + CSP frame-ancestors none: nothing frames the editor), correlation, origin enforcement, CORS, rate limiting and every /api/v1 router — without listening or serving static assets.",
   "confidence": "verified",
-  "reviewed_hash": "d485e0d2c665",
+  "reviewed_hash": "3122074eaccf",
   "symbols": {
     "createApp": {
       "purpose": "Build and return the API-only Express app with middleware and routers mounted in their security-critical order.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/app.ts" language="ts" blast_radius="medium" current_hash="d485e0d2c665" review_status="verified">
+<file_context path="server/web/app.ts" language="ts" blast_radius="medium" current_hash="3122074eaccf" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,6 +49,7 @@
 - -> server/web/routes/health.ts (imports, medium)
 - -> server/web/routes/live-scores.ts (imports, medium)
 - -> server/web/routes/media.ts (imports, medium)
+- -> server/web/routes/store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

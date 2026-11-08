@@ -77,6 +77,7 @@ import {
   TeamsSection,
   SessionListSection,
   PageMenuSection,
+  StoreSection,
   // section-scaffold:public-import
 } from "./section-loaders";
 
@@ -510,6 +511,18 @@ export function SectionRenderer({
             sections={page.sections ?? []}
             effectiveColors={effectiveColors}
             styleSettings={styleSettings}
+          />
+        );
+      }
+
+      case SECTION_TYPE.STORE: {
+        const c = sectionFields(section, type);
+        return (
+          <StoreSection
+            products={readArr(c, "store_products")}
+            currency={readRaw(c, "store_currency")}
+            intro={readStr(c, "text")}
+            pageId={pageId ?? page?.id}
           />
         );
       }

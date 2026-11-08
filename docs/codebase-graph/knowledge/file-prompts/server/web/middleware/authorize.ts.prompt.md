@@ -54,10 +54,13 @@
 - <- server/web/routes/media.ts::POST /api/v1/transcode-video (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/upload-svg (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/upload-url (calls, high)
+- <- server/web/routes/store.ts::POST /api/v1/store/catalog (calls, high)
+- <- server/web/routes/store.ts::POST /api/v1/store/products (calls, high)
 - <- server/web/routes/exports.ts (imports, medium)
 - <- server/web/routes/github.ts (imports, medium)
 - <- server/web/routes/live-scores.ts (imports, medium)
 - <- server/web/routes/media.ts (imports, medium)
+- <- server/web/routes/store.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

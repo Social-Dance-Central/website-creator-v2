@@ -46,6 +46,7 @@ export const SECTION_TYPE_VALUES = [
   "teams",
   "session_list",
   "page_menu",
+  "store",
   "empty",
   "metadata",
 ] as const;
