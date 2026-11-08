@@ -4,12 +4,16 @@
 ```json
 {
   "path": "src/components/public/account/use-festival-pass.ts",
-  "purpose": "Load the signed-in account's festival pass once per account and let actions replace it with the project's answer.",
+  "purpose": "Account-screen hooks: the festival pass (loaded per open, replaced by each action) and the friends' tickets list (schema 18).",
   "confidence": "verified",
-  "reviewed_hash": "1cec6c0cf600",
+  "reviewed_hash": "f8e4b5da95a1",
   "symbols": {
     "useFestivalPass": {
       "purpose": "State (undefined loading / null no pass / PassState), failed flag and act(task) that sets the answer and rethrows.",
+      "confidence": "verified"
+    },
+    "useFriendTickets": {
+      "purpose": "Loads my_friend_tickets once the account's own person is known; setEmail replaces the list with the answer; a load failure just hides the row.",
       "confidence": "verified"
     }
   },
@@ -19,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/use-festival-pass.ts" language="ts" blast_radius="medium" current_hash="1cec6c0cf600" review_status="verified">
+<file_context path="src/components/public/account/use-festival-pass.ts" language="ts" blast_radius="medium" current_hash="f8e4b5da95a1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,6 +33,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] useFestivalPass (exported) — State (undefined loading / null no pass / PassState), failed flag and act(task) that sets the answer and rethrows. [verified]
+- [fn] useFriendTickets (exported) — Loads my_friend_tickets once the account's own person is known; setEmail replaces the list with the answer; a load failure just hides the row. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -46,6 +51,7 @@
 - <- src/components/public/account/ProfileEditor.tsx::ProfileEditor (calls, medium)
 - <- src/components/public/account/AccountHome.tsx (imports, medium)
 - <- src/components/public/account/AccountSheet.tsx (imports, medium)
+- <- src/components/public/account/FriendTicketsView.tsx (imports, medium)
 - <- src/components/public/account/ProfileEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -59,6 +65,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - `null` = project before schema 14: screens render without the pass, never an error.
+- useFriendTickets resets to [] whenever the person changes and never shows an error: the account works without it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

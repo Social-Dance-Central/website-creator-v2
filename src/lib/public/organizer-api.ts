@@ -156,6 +156,8 @@ export interface Attendee {
   /** Schema 15: the team chosen at checkout (by team name) or set at the desk, and the dance role. */
   team?: string | null;
   dance_role?: string | null;
+  /** Schema 18: the email the buyer gave this ticket to (it replaces the ticket emails for sign-in). */
+  assigned_email?: string | null;
 }
 
 /** How a person came in (schema 14): from the ticket list, as a guest, paying at the door, or added by hand. */
@@ -374,7 +376,8 @@ export type AttendeeInput = Partial<Pick<Attendee, "name" | "email" | "ticket_id
 const ATTENDEE_COLUMNS_SCHEMA_13 = "id,name,email,ticket_id,wristband_id,profile_public,photo_url,bio,instagram,website,notes,wristband_attached_at,updated_at";
 const ATTENDEE_COLUMNS_SCHEMA_14 = ATTENDEE_COLUMNS_SCHEMA_13 + ",ref,kind,user_id,link_method,checked_in_at";
 /** Newest first: a project that refuses a column (42703) is read with the next set. */
-const ATTENDEE_COLUMNS = [ATTENDEE_COLUMNS_SCHEMA_14 + ",team,dance_role", ATTENDEE_COLUMNS_SCHEMA_14, ATTENDEE_COLUMNS_SCHEMA_13] as const;
+const ATTENDEE_COLUMNS_SCHEMA_15 = ATTENDEE_COLUMNS_SCHEMA_14 + ",team,dance_role";
+const ATTENDEE_COLUMNS = [ATTENDEE_COLUMNS_SCHEMA_15 + ",assigned_email", ATTENDEE_COLUMNS_SCHEMA_15, ATTENDEE_COLUMNS_SCHEMA_14, ATTENDEE_COLUMNS_SCHEMA_13] as const;
 const TICKET_COLUMNS_SCHEMA_14 = "id,attendee_id,source,external_id,order_ref,ticket_type,holder_name,holder_email,buyer_email,match_email,status,missing_since,email_changed_at";
 const TICKET_COLUMNS = [TICKET_COLUMNS_SCHEMA_14 + ",pass_kind,buyer_name,holder_alias", TICKET_COLUMNS_SCHEMA_14] as const;
 const BLOCK_COLUMNS = "wristband_id,reason,attendee_name,blocked_at";

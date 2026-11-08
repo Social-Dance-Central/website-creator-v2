@@ -6,7 +6,7 @@
   "path": "src/dev/fake-manage-backend.ts",
   "purpose": "In-memory fake of the festival Auth + REST endpoints for the /dev/manage harness, returned as a standalone fetch (no global patch).",
   "confidence": "verified",
-  "reviewed_hash": "9555afcb378e",
+  "reviewed_hash": "cf694684c4e4",
   "symbols": {
     "fakeManageBackend": {
       "purpose": "Returns a fake fetch handed to createOrganizerApi({ fetch }); any emailed code is accepted.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/dev/fake-manage-backend.ts" language="ts" blast_radius="medium" current_hash="9555afcb378e" review_status="verified">
+<file_context path="src/dev/fake-manage-backend.ts" language="ts" blast_radius="medium" current_hash="cf694684c4e4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -59,6 +59,7 @@
 - Dev-only (never imported by product code; reached only through the import.meta.env.DEV-gated /dev routes), so it must stay out of the production bundle: `rg -l fake-festival dist/` is empty after `npm run build`.
 - Fixture desk codes must be valid Crockford (no I, L, O, U): the pass QR parser maps look-alikes, so an invalid fixture code never matches.
 - organizer_unlink_account clears user_id (the fake keeps no link_rejections).
+- Bea carries an assigned_email so /dev/manage shows 'Ticket given to …'.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

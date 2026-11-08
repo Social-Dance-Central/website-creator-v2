@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/account/AccountHome.tsx",
-  "purpose": "Signed-in account screen: avatar in team colour, team card with YOUR points + team points, the pass row (opens its QR), chooser, public-profile switch, sign out.",
+  "purpose": "Signed-in account screen: avatar in team colour, team card with YOUR points + team points, the pass row (opens its QR), friends' tickets row, chooser, public-profile switch, sign out.",
   "confidence": "verified",
-  "reviewed_hash": "69cf63a85626",
+  "reviewed_hash": "90a1be794571",
   "symbols": {
     "AccountHome": {
       "purpose": "The account home; minimal text by owner request.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/AccountHome.tsx" language="tsx" blast_radius="medium" current_hash="69cf63a85626" review_status="verified">
+<file_context path="src/components/public/account/AccountHome.tsx" language="tsx" blast_radius="medium" current_hash="90a1be794571" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -90,6 +90,7 @@
 - Personal points show ONLY here (owner rule): never on the public profile.
 - No team rank and no 'Not you?' (owner, 2026-11-07): attendees never unlink; admins do in /manage (schema 17).
 - The desk code is not printed on the card: the pass button opens the QR screen (PassQrView) with the code under it.
+- "Add emails to your friends' tickets" sits where 'Not you?' was, only with a pass and friendTickets > 0 (owner, 2026-11-07).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

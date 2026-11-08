@@ -55,6 +55,8 @@
 - <- src/components/public/account/AccountHome.tsx::TeamPassCard (calls, medium)
 - <- src/components/public/account/AccountSheet.tsx::AccountSheet (calls, medium)
 - <- src/components/public/account/AppAccount.tsx::AppAccount (calls, medium)
+- <- src/components/public/account/FriendTicketsView.tsx::FriendRow (calls, medium)
+- <- src/components/public/account/FriendTicketsView.tsx::FriendTicketsView (calls, medium)
 - <- src/components/public/account/PassQrView.tsx::PassQrView (calls, medium)
 - <- src/components/public/account/ProfileEditor.tsx::ProfileEditor (calls, medium)
 - <- src/components/public/AppFooter.tsx::AppFooter (calls, medium)
@@ -87,9 +89,7 @@
 - <- src/components/public/sections/BlogSection.tsx::BlogSection (calls, medium)
 - <- src/components/public/sections/EnhancedGallerySection.tsx::EnhancedGallerySection (calls, medium)
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
-- <- src/components/public/sections/PageMenuSection.tsx::PageMenuSection (calls, medium)
-- <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
-- …and 63 more — query the graph parts for the full list
+- …and 66 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -108,6 +108,7 @@
 - shares_data_with <- src/components/public/account/AccountHome.tsx (medium)
 - shares_data_with <- src/components/public/account/AccountSheet.tsx (medium)
 - shares_data_with <- src/components/public/account/AppAccount.tsx (medium)
+- shares_data_with <- src/components/public/account/FriendTicketsView.tsx (medium)
 - shares_data_with <- src/components/public/account/PassQrView.tsx (medium)
 - shares_data_with <- src/components/public/account/ProfileEditor.tsx (medium)
 - shares_data_with <- src/components/public/hero/HeroInfoLine.tsx (medium)
