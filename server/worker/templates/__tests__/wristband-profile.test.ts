@@ -31,7 +31,7 @@ const block = new Function(`${escapeSource}\n${readCapped}\n${template.slice(sta
 
 const URL_ = "https://abcdefghijklmnopqrst.supabase.co";
 const config = { url: URL_, anonKey: "sb_publishable_anon" };
-const page = { siteName: "Bachata Beyond", lang: "es", background: "hsl(25 33% 95%)", text: "hsl(0 0% 20%)", accent: "hsl(222 90% 53%)" };
+const page = { siteName: "Bachata Beyond", lang: "es", accent: "hsl(222 90% 53%)" };
 // A valid id (check character included); src/lib/public/__tests__/wristband-id.sql-parity.test.ts
 // proves this block and the app's module agree on every generated id.
 const ID = "7K3M9QX2";
@@ -140,7 +140,9 @@ describe("renderProfilePage", () => {
     expect(html).toContain(`<link rel="canonical" href="/${ID}" />`);
     expect(html).toContain('name="robots" content="noindex"');
     expect(html).not.toContain("<script");
-    expect(html).toContain("background:hsl(25 33% 95%)");
+    // Full screen in the site's accent without a team, the site's name on top.
+    expect(html).toContain(".backdrop{position:fixed;inset:0;z-index:-1;background:color-mix(in srgb,hsl(222 90% 53%) 22%,#0a0a0f)}");
+    expect(html).toContain('<p class="brand">Bachata Beyond</p>');
   });
 
   it("falls back to an initial without a photo and omits empty sections", () => {
@@ -154,6 +156,7 @@ describe("renderProfilePage", () => {
     expect(block.renderProfilePage(page, "none", null, ID)).toContain("This wristband has no public profile.");
     expect(block.renderProfilePage(page, "error", null, ID)).toContain("could not be loaded right now");
     expect(block.renderProfilePage({}, "none", null, ID)).toContain("<title>App</title>");
+    expect(block.renderProfilePage(page, "none", null, ID)).not.toContain('class="brand"');
   });
 
   it("escapes the site's own configuration too", () => {
@@ -168,10 +171,14 @@ describe("renderProfilePage", () => {
     expect(html).toContain("background-image:url('https://media.example/quarters.webp')");
     expect(html).toContain('<img class="emblem" src="https://media.example/emblem.webp" alt="" />');
     expect(html).toContain('<p class="team">The Piroufae Collective</p>');
-    expect(html).toContain("border:2px solid #1FAF7B");
+    expect(html).toContain("background:color-mix(in srgb,#1FAF7B 22%,#0a0a0f)");
+    expect(html).toContain("border:1.5px solid #1FAF7B");
     expect(html).toContain("family=Orbitron:wght@700;900");
     expect(html).toContain("font-family:'Orbitron',system-ui");
     expect(html).not.toMatch(/points/i);
+    // With a photo, the emblem is pinned to it.
+    const withPhoto = block.renderProfilePage({ ...page, teams }, "ok", { ...profile, team: "Piroufae" }, ID);
+    expect(withPhoto).toContain('<img class="photo" src="https://cdn.example/a.jpg?x=1&amp;y=2" alt="" width="136" height="136" /><img class="badge" src="https://media.example/emblem.webp" alt="" />');
   });
 
   it("never lets a team's colour, artwork or the font break out of the page's CSS", () => {
@@ -180,7 +187,7 @@ describe("renderProfilePage", () => {
     expect(html).not.toContain("<script");
     expect(html).not.toContain("evil.example");
     expect(html).not.toContain("javascript:");
-    expect(html).toContain("border:2px solid hsl(222 90% 53%)");
+    expect(html).toContain("border:1.5px solid hsl(222 90% 53%)");
     expect(html).toContain("family=Evilx:wght");
   });
 });

@@ -218,8 +218,6 @@ export interface ProfileTeam {
 export interface ProfilePage {
   siteName?: string;
   lang?: string;
-  background?: string;
-  text?: string;
   accent?: string;
   /** The site's heading font (a Google Fonts family). */
   fontHeading?: string;

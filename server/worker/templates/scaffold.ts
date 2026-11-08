@@ -37,9 +37,7 @@ export interface AppBackendServerConfig {
 export interface ProfilePageConfig {
   siteName: string;
   lang: string;
-  /** CSS colours (already resolved from the page's HSL triplets). */
-  background: string;
-  text: string;
+  /** The site's accent, a CSS colour (resolved from the page's HSL triplet): the page's colour for a profile without a team. */
   accent: string;
   /** The site's heading font (the profile's name and team are set in it). */
   fontHeading: string;
@@ -65,13 +63,11 @@ function profileTeams(pageData: Record<string, unknown>): ProfilePageConfig["tea
   return [];
 }
 
-/** The profile page's look from the page: the app's name (the one identity rule, @shared/app-identity), language, the site's own colours and heading font, and the teams. */
+/** The profile page's look from the page: the app's name (the one identity rule, @shared/app-identity), language, the site's accent and heading font, and the teams. */
 export function profilePageConfig(pageData: Record<string, unknown>): ProfilePageConfig {
   return {
     siteName: resolveAppIdentity(pageData).name,
     lang: toStr(pageData.default_language, "en"),
-    background: toCssColor(toStr(pageData.color_background, "25 33% 95%")),
-    text: toCssColor(toStr(pageData.color_text, "0 0% 20%"), "hsl(0 0% 20%)"),
     accent: toCssColor(toStr(pageData.color_primary, "222 90% 53%"), "hsl(222 90% 53%)"),
     fontHeading: toStr(pageData.font_heading, "Outfit"),
     teams: profileTeams(pageData),
