@@ -6,7 +6,8 @@
  * see them, never the public profile; no team points — the pass kind and the wristband);
  * the choice when several tickets share the email (only admins unlink a ticket, in /manage)
  * and, once chosen, "Add emails to your friends' tickets" for the others (schema 18); the
- * public profile switch with "Edit profile"; sign out. Little text: a short line only where the attendee must act. Without a
+ * public profile switch with "Edit profile"; sign out. Tapping the team and points opens the
+ * full-screen profile page (`/<wristband id>`) when it is public, else "Edit profile". Little text: a short line only where the attendee must act. Without a
  * pass on the project (before schema 14) it shows just the name. Export-safe.
  */
 import { ChevronRight, QrCode, Users } from "lucide-react";
@@ -27,10 +28,45 @@ export function passLabel(pass: FestivalPass): string {
   return [...new Set(labels.filter(Boolean))].join(" · ");
 }
 
-function TeamPassCard({ pass, team, onShowPass }: { pass: FestivalPass; team: PublicScheduleTeam | null; onShowPass: () => void }) {
+/** Where tapping the card opens the profile: its full-screen page (public, with a wristband), else the editor and its preview. */
+function profileTarget(pass: FestivalPass, onEditProfile: () => void): { href: string } | { onClick: () => void } | null {
+  if (pass.wristband_id && pass.profile_public === true) return { href: `/${pass.wristband_id}` };
+  return pass.profile_public !== undefined ? { onClick: onEditProfile } : null;
+}
+
+function TeamPassCard({ pass, team, onShowPass, onEditProfile }: { pass: FestivalPass; team: PublicScheduleTeam | null; onShowPass: () => void; onEditProfile: () => void }) {
   const lang = usePublicLanguageCode();
   const color = team ? teamColor(team) : "var(--accent)";
   const label = passLabel(pass);
+  const target = profileTarget(pass, onEditProfile);
+  const top = (
+    <>
+      <span className="flex items-center gap-4">
+        {team?.emblem && <img {...scheduleImage(team.emblem, "emblem")} alt="" className="h-14 w-auto" />}
+        <span className="min-w-0 flex-1">
+          {(team || pass.team) && (
+            <span className="block truncate text-lg font-bold uppercase" style={{ color, fontFamily: "var(--font-heading)", textShadow: TEXT_SHADOW }}>
+              {team ? team.name || team.fullName : pass.team}
+            </span>
+          )}
+          {/* Always encouraging, about the person's own points (never the team's). */}
+          {pass.points !== undefined && (
+            <span className="block text-base font-semibold opacity-95" style={{ textShadow: TEXT_SHADOW }} data-points-cheer>
+              {tp(pass.points > 0 ? "passPointsGreat" : "passPointsStart", lang)}
+            </span>
+          )}
+        </span>
+        {target && <ChevronRight className="h-6 w-6 shrink-0 opacity-80" aria-hidden />}
+      </span>
+      {pass.points !== undefined && (
+        <span className="mt-3 flex items-baseline gap-2" style={{ textShadow: TEXT_SHADOW }} data-testid="my-points">
+          <span className="text-5xl font-black leading-none">{pass.points}</span>
+          <span className="text-base font-semibold uppercase opacity-90">{tp("passPoints", lang)}</span>
+        </span>
+      )}
+    </>
+  );
+  const topClass = "relative block w-full px-5 pt-5 text-left";
   return (
     <div
       className="relative overflow-hidden rounded-3xl border-2 text-white"
@@ -41,27 +77,13 @@ function TeamPassCard({ pass, team, onShowPass }: { pass: FestivalPass; team: Pu
         {team?.background && <img {...scheduleImage(team.background, "teamBackgroundSmall")} alt="" className="h-full w-full object-cover object-center" />}
         <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/50 to-black/85" />
       </div>
-      <div className="relative flex items-center gap-4 px-5 pt-5">
-        {team?.emblem && <img {...scheduleImage(team.emblem, "emblem")} alt="" className="h-14 w-auto" />}
-        <div className="min-w-0 flex-1">
-          {(team || pass.team) && (
-            <p className="truncate text-lg font-bold uppercase" style={{ color, fontFamily: "var(--font-heading)", textShadow: TEXT_SHADOW }}>
-              {team ? team.name || team.fullName : pass.team}
-            </p>
-          )}
-          {/* Always encouraging, about the person's own points (never the team's). */}
-          {pass.points !== undefined && (
-            <p className="text-base font-semibold opacity-95" style={{ textShadow: TEXT_SHADOW }} data-points-cheer>
-              {tp(pass.points > 0 ? "passPointsGreat" : "passPointsStart", lang)}
-            </p>
-          )}
-        </div>
-      </div>
-      {pass.points !== undefined && (
-        <p className="relative mt-3 flex items-baseline gap-2 px-5" style={{ textShadow: TEXT_SHADOW }} data-testid="my-points">
-          <span className="text-5xl font-black leading-none">{pass.points}</span>
-          <span className="text-base font-semibold uppercase opacity-90">{tp("passPoints", lang)}</span>
-        </p>
+      {/* The team and points open the profile: the full-screen page the wristband's QR code opens. */}
+      {target && "href" in target ? (
+        <a href={target.href} className={topClass} data-testid="profile-open">{top}</a>
+      ) : target ? (
+        <button type="button" onClick={target.onClick} className={topClass} data-testid="profile-open">{top}</button>
+      ) : (
+        <div className={topClass}>{top}</div>
       )}
       {/* The pass opens its QR code (and the desk code under it) for the entrance. */}
       <button
@@ -178,7 +200,7 @@ export function AccountHome({
       {state === undefined && !failed && <p className="text-base opacity-75" role="status">{tp("passLoading", lang)}</p>}
       {failed && <p className="text-base" role="alert">{tp("passError", lang)}</p>}
 
-      {pass && <TeamPassCard pass={pass} team={found} onShowPass={onShowPass} />}
+      {pass && <TeamPassCard pass={pass} team={found} onShowPass={onShowPass} onEditProfile={onEditProfile} />}
       {pass && friendTickets > 0 && onFriendTickets && (
         <button type="button" onClick={onFriendTickets} className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-base font-semibold" style={FIELD_STYLE} data-testid="friend-tickets-button">
           <Users className="h-5 w-5 shrink-0" aria-hidden />

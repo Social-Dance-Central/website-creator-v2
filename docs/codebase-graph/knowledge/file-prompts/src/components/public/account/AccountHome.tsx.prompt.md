@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/account/AccountHome.tsx",
-  "purpose": "Signed-in account screen: avatar in team colour, team card with YOUR points and an encouraging line (no team points), the pass row (opens its QR), friends' tickets row, chooser, profile switch, sign out.",
+  "purpose": "Signed-in account screen: avatar in team colour, team card with YOUR points and an encouraging line (no team points; tapping them opens the full-screen /<wristband id> profile when public, else Edit profile), the pass row (opens its QR), friends' tickets row, chooser, profile switch, sign out.",
   "confidence": "verified",
-  "reviewed_hash": "06664a697c7c",
+  "reviewed_hash": "fa834f02e5dc",
   "symbols": {
     "AccountHome": {
       "purpose": "The account home; minimal text by owner request.",
@@ -20,8 +20,12 @@
       "purpose": "Public profile switch (update_my_profile) and the Edit profile entry.",
       "confidence": "verified"
     },
+    "profileTarget": {
+      "purpose": "Where the card's team and points lead: /<wristband id> (public, with a wristband), else Edit profile; none without public profiles.",
+      "confidence": "verified"
+    },
     "TeamPassCard": {
-      "purpose": "Team artwork card: team name, an encouraging line about the person's points, their points big, then the pass button (kind, wristband status, QR icon); no team points, rank or desk code.",
+      "purpose": "Team artwork card: team name, an encouraging line about the person's points, their points big, (a link/button to the profile), then the pass button (kind, wristband status, QR icon); no team points, rank or desk code.",
       "confidence": "verified"
     }
   },
@@ -31,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/AccountHome.tsx" language="tsx" blast_radius="medium" current_hash="06664a697c7c" review_status="verified">
+<file_context path="src/components/public/account/AccountHome.tsx" language="tsx" blast_radius="medium" current_hash="fa834f02e5dc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,7 +45,8 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] passLabel (exported) — Pass kinds (else ticket types) of valid tickets; exported for the pass QR screen title. [verified]
-- [fn] TeamPassCard — Team artwork card: team name, an encouraging line about the person's points, their points big, then the pass button (kind, wristband status, QR icon); no team points, rank or desk code. [verified]
+- [fn] profileTarget — Where the card's team and points lead: /<wristband id> (public, with a wristband), else Edit profile; none without public profiles. [verified]
+- [fn] TeamPassCard — Team artwork card: team name, an encouraging line about the person's points, their points big, (a link/button to the profile), then the pass button (kind, wristband status, QR icon); no team points, rank or desk code. [verified]
 - [fn] ProfileRow — Public profile switch (update_my_profile) and the Edit profile entry. [verified]
 - [fn] AccountHome (exported) — The account home; minimal text by owner request. [verified]
 <!-- AUTO:END owns -->
