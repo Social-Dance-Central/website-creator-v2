@@ -1,33 +1,137 @@
 /**
  * @file Workspace.tsx
- * @description The signed-in part of `/manage`: the attendee list, their tickets,
- * the generated wristband codes and the blocked bands (use-manage-data: kept on the
- * phone, refreshed on its own, wristbands and points queued for slow internet), shared
- * between the Scan and Attendees tabs, with the sync status under the tabs. Admins see everything and a Team tab; staff (schema 16) only scan, look people up
- * and attach wristbands: no adding, editing, points or team. Export-safe.
+ * @description The signed-in part of `/manage`, by role (festival schema 21; kept on the phone
+ * with the session, asked again on open):
+ *
+ * - Score: only the points scanner (ScorePanel); no list is loaded.
+ * - Door (schema 16's staff): the attendee list, their tickets, the generated wristband codes
+ *   and the blocked bands (use-manage-data: kept on the phone, refreshed on its own,
+ *   wristbands queued for slow internet), shared between the Scan and Attendees tabs, with
+ *   the sync status under the tabs: scan, look people up, attach wristbands; no adding,
+ *   editing, points or team.
+ * - Admin: everything, plus the Points tab (the scanner with special events and the points
+ *   settings) and the Team tab, and "View as" Door or Score, so an admin can work a room or
+ *   the door without full access on screen (an older project has no roles: admin).
+ *
+ * Export-safe.
  */
-import { useMemo, useState } from "react";
-import { ScanLine, ShieldCheck, Users } from "lucide-react";
-import type { OrganizerApi, OrganizerSession, PointsAward, Ticket, WristbandBlock } from "@/lib/public/organizer-api";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ScanLine, ShieldCheck, Trophy, Users } from "lucide-react";
+import { loadManageChoice, saveManageChoice } from "@/lib/public/manage-sync";
+import { organizerRoleOf, type OrganizerApi, type OrganizerRole, type OrganizerSession, type PointsAward, type Ticket, type WristbandBlock } from "@/lib/public/organizer-api";
+import type { Page } from "@/types";
 import { TeamPanel } from "./TeamPanel";
 import { AttendeesPanel } from "./AttendeesPanel";
 import { ErrorNotice } from "./ErrorNotice";
 import { ScanPanel } from "./ScanPanel";
+import { ScorePanel } from "./ScorePanel";
 import { SyncStatus } from "./SyncStatus";
 import { useManageText } from "./manage-ui";
 import { useManageData, type ManageDevice } from "./use-manage-data";
 
-type Tab = "scan" | "attendees" | "team";
+type Tab = "scan" | "attendees" | "points" | "team";
 
-/** Signed-in: the attendee list (kept on the phone and in step, see use-manage-data) shared by the Scan and Attendees tabs. */
-export function Workspace({ api: projectApi, session, device }: { api: OrganizerApi; session: OrganizerSession; device: ManageDevice }) {
+interface WorkspaceProps {
+  api: OrganizerApi;
+  session: OrganizerSession;
+  device: ManageDevice;
+  page: Partial<Page>;
+}
+
+const ROLE_TEXT = { admin: "roleAdmin", door: "roleDoor", score: "roleScore" } as const;
+
+/** This organizer's role: the one kept on the phone at once, then the project's answer. Undefined until known. */
+function useTeamRole(api: OrganizerApi, email: string, device: ManageDevice) {
+  const { store, key } = device;
+  const [role, setRole] = useState<OrganizerRole | null | undefined>(() => {
+    const kept = loadManageChoice(store, key, "role") as { email?: unknown; role?: unknown } | null;
+    return kept?.email === email ? (kept.role === null ? null : (organizerRoleOf(kept.role) ?? undefined)) : undefined;
+  });
+  const [error, setError] = useState<unknown>(null);
+  const load = useCallback(async () => {
+    setError(null);
+    try {
+      const answer = await api.myRole();
+      setRole(answer);
+      saveManageChoice(store, key, "role", { email, role: answer });
+    } catch (err) {
+      setError(err);
+    }
+  }, [api, store, key, email]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  return { role, error, retry: load };
+}
+
+/** Signed-in: the screens of this organizer's role (admins choose which one they see). */
+export function Workspace({ api, session, device, page }: WorkspaceProps) {
   const text = useManageText();
-  const [tab, setTab] = useState<Tab>("scan");
+  const { role, error, retry } = useTeamRole(api, session.email, device);
+  const [view, setView] = useState<OrganizerRole>(() => organizerRoleOf(loadManageChoice(device.store, device.key, "view")) ?? "admin");
+
+  if (role === undefined) {
+    return error === null ? (
+      <p className="text-sm text-muted-foreground">{text("loading")}</p>
+    ) : (
+      <ErrorNotice
+        error={error}
+        className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700"
+        action={
+          <button type="button" onClick={() => { void retry(); }} className="font-semibold underline">
+            {text("retry")}
+          </button>
+        }
+      />
+    );
+  }
+
+  // Not on the team (null) gets the door's screens, which say so.
+  const shown: OrganizerRole = role === "admin" ? view : (role ?? "door");
+  return (
+    <>
+      {role === "admin" && (
+        <div className="mb-4" data-testid="view-as">
+          <div className="flex items-center gap-2">
+            <span className="shrink-0 text-sm font-semibold text-muted-foreground">{text("viewAs")}</span>
+            <div className="grid flex-1 grid-cols-3 gap-1 rounded-full border border-border p-1" role="group" aria-label={text("viewAs")}>
+              {(["admin", "door", "score"] as const).map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  aria-pressed={view === r}
+                  onClick={() => {
+                    setView(r);
+                    saveManageChoice(device.store, device.key, "view", r);
+                  }}
+                  className={`rounded-full px-2 py-1.5 text-sm font-semibold ${view === r ? "bg-foreground text-background" : ""}`}
+                >
+                  {text(ROLE_TEXT[r])}
+                </button>
+              ))}
+            </div>
+          </div>
+          {view !== "admin" && <p className="mt-2 text-sm text-muted-foreground">{text("viewAsHint", { role: text(ROLE_TEXT[view]) })}</p>}
+        </div>
+      )}
+      {shown === "score" ? (
+        <ScorePanel api={api} page={page} device={device} admin={false} />
+      ) : (
+        <ListWorkspace api={api} session={session} device={device} page={page} isAdmin={shown === "admin"} />
+      )}
+    </>
+  );
+}
+
+/** Door and admin: the attendee list (kept on the phone and in step, see use-manage-data) shared by the Scan and Attendees tabs. */
+function ListWorkspace({ api: projectApi, session, device, page, isAdmin }: WorkspaceProps & { isAdmin: boolean }) {
+  const text = useManageText();
+  const [chosenTab, setTab] = useState<Tab>("scan");
+  // Viewing as door, the admin tabs are gone.
+  const tab: Tab = !isAdmin && (chosenTab === "points" || chosenTab === "team") ? "scan" : chosenTab;
   const sync = useManageData(projectApi, session.email, device);
   const { data, api, loading, loadError, reload, upsert, remove } = sync;
   const attendees = data?.attendees ?? null;
-  // Schema 16: admin or staff (an older project has no roles: admin).
-  const isAdmin = data?.role === "admin";
   // Codes generated in the editor's Notifications tab (schema 4). Empty when none
   // were generated, or on a project without the registry: then nothing is flagged.
   const registered = useMemo<ReadonlySet<string>>(() => new Set((data?.codes ?? []).map((c) => c.id)), [data?.codes]);
@@ -67,12 +171,12 @@ export function Workspace({ api: projectApi, session, device }: { api: Organizer
 
   return (
     <>
-      <nav className={`mb-4 grid ${isAdmin ? "grid-cols-3" : "grid-cols-2"} gap-2 rounded-full border border-border p-1`} aria-label={text("sections")}>
+      <nav className={`mb-4 ${isAdmin ? "flex" : "grid grid-cols-2"} gap-1 rounded-full border border-border p-1`} aria-label={text("sections")}>
         {(
           [
             ["scan", text("tabScan"), ScanLine],
             ["attendees", text("tabAttendees"), Users],
-            ...(isAdmin ? ([["team", text("tabTeam"), ShieldCheck]] as const) : []),
+            ...(isAdmin ? ([["points", text("tabPoints"), Trophy], ["team", text("tabTeam"), ShieldCheck]] as const) : []),
           ] as const
         ).map(([id, label, Icon]) => (
           <button
@@ -82,10 +186,10 @@ export function Workspace({ api: projectApi, session, device }: { api: Organizer
               setTab(id);
             }}
             aria-current={tab === id ? "page" : undefined}
-            className={`inline-flex items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-semibold ${tab === id ? "bg-primary text-primary-foreground" : ""}`}
+            className={`inline-flex min-w-0 flex-auto items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-semibold ${tab === id ? "bg-primary text-primary-foreground" : ""}`}
           >
-            <Icon className="h-4 w-4" aria-hidden="true" /> {label}
-            {id === "attendees" && attendees && <span className="text-xs opacity-80">({attendees.length})</span>}
+            <Icon className={`h-4 w-4 shrink-0 ${isAdmin ? "hidden min-[430px]:block" : ""}`} aria-hidden="true" /> <span className="truncate">{label}</span>
+            {id === "attendees" && attendees && !isAdmin && <span className="text-xs opacity-80">({attendees.length})</span>}
           </button>
         ))}
       </nav>
@@ -112,8 +216,10 @@ export function Workspace({ api: projectApi, session, device }: { api: Organizer
           {text("noAttendeesYet", { email: session.email })}
         </p>
       )}
-      {tab === "team" && isAdmin ? (
+      {tab === "team" ? (
         <TeamPanel api={api} me={session.email} />
+      ) : tab === "points" ? (
+        <ScorePanel api={projectApi} page={page} device={device} admin />
       ) : tab === "scan" ? (
         <ScanPanel api={api} attendees={attendees ?? []} tickets={tickets} registered={registered} blocks={blocks} bandKinds={bandKinds} points={isAdmin ? points : undefined} canCreate={isAdmin} onSaved={upsert} />
       ) : (

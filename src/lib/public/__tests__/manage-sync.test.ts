@@ -5,17 +5,23 @@ import {
   forgetManageDevice,
   isRetryable,
   latestChange,
+  loadManageChoice,
   loadOutbox,
+  loadScoreOutbox,
   loadSnapshot,
   localAssignError,
   mergeAttendees,
   mergeTickets,
   newOpId,
+  pendingOnDevice,
   replaceAttendees,
+  saveManageChoice,
   saveOutbox,
+  saveScoreOutbox,
   saveSnapshot,
   type ManageData,
   type PendingOp,
+  type ScoreOp,
 } from "../manage-sync";
 import { OrganizerApiError, type Attendee, type Ticket } from "../organizer-api";
 
@@ -110,5 +116,32 @@ describe("manage-sync", () => {
     forgetManageDevice(store, "https://p.test");
     expect(loadOutbox(store, "https://p.test")).toEqual([]);
     expect(loadSnapshot(store, "https://p.test", "org@fest.test")).toBeNull();
+  });
+
+  it("reads a snapshot from before schema 21: staff is door", () => {
+    const store = createMemoryManageStore();
+    saveSnapshot(store, "https://p.test", "door@fest.test", data(), at);
+    const kept = JSON.parse(store.read("sdc-manage-snapshot:https://p.test") ?? "{}") as Record<string, unknown>;
+    store.write("sdc-manage-snapshot:https://p.test", JSON.stringify({ ...kept, role: "staff" }));
+    expect(loadSnapshot(store, "https://p.test", "door@fest.test")?.data.role).toBe("door");
+    store.write("sdc-manage-snapshot:https://p.test", JSON.stringify({ ...kept, role: "owner" }));
+    expect(loadSnapshot(store, "https://p.test", "door@fest.test")).toBeNull();
+  });
+
+  it("keeps the points scans and the small choices until sign-out", () => {
+    const store = createMemoryManageStore();
+    const scan: ScoreOp = { id: newOpId(), kind: "event", at, code: "SC0RE001", eventId: "e1", eventName: "Battle" };
+    saveScoreOutbox(store, "https://p.test", [scan]);
+    saveOutbox(store, "https://p.test", [{ id: newOpId(), kind: "unaward", at, awardId: 1 }]);
+    expect(loadScoreOutbox(store, "https://p.test")).toEqual([scan]);
+    expect(pendingOnDevice(store, "https://p.test")).toBe(2);
+    saveManageChoice(store, "https://p.test", "view", "door");
+    saveManageChoice(store, "https://p.test", "score-place", { kind: "event", eventId: "e1" });
+    expect(loadManageChoice(store, "https://p.test", "view")).toBe("door");
+    saveManageChoice(store, "https://p.test", "view", null);
+    expect(loadManageChoice(store, "https://p.test", "view")).toBeNull();
+    forgetManageDevice(store, "https://p.test");
+    expect(pendingOnDevice(store, "https://p.test")).toBe(0);
+    expect(loadManageChoice(store, "https://p.test", "score-place")).toBeNull();
   });
 });

@@ -22,7 +22,7 @@ import { useMemo } from "react";
 import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
 import { useOrganizerSession } from "@/hooks/public/use-organizer-session";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
-import { browserManageStore, createMemoryManageStore, forgetManageDevice, loadOutbox, type ManageDeviceStore } from "@/lib/public/manage-sync";
+import { browserManageStore, createMemoryManageStore, forgetManageDevice, pendingOnDevice, type ManageDeviceStore } from "@/lib/public/manage-sync";
 import { appBackendFromPage, type OrganizerApi } from "@/lib/public/organizer-api";
 import type { Page } from "@/types";
 import { ManageLayout } from "./ManageLayout";
@@ -51,7 +51,7 @@ function ManageScreen({ page, api: apiProp, deviceStore }: ManageAppProps) {
 
   // Sign-out takes the list and the queue off the phone; changes not sent yet are asked about first.
   const signOutHere = () => {
-    const pending = loadOutbox(device.store, device.key).length;
+    const pending = pendingOnDevice(device.store, device.key);
     if (pending > 0 && !window.confirm(text("confirmSignOutPending", { n: pending }))) return;
     forgetManageDevice(device.store, device.key);
     signOut();
@@ -66,7 +66,7 @@ function ManageScreen({ page, api: apiProp, deviceStore }: ManageAppProps) {
       ) : !session ? (
         <SignIn api={api} staysSignedIn={staysSignedIn} />
       ) : (
-        <Workspace api={api} session={session} device={device} />
+        <Workspace api={api} session={session} device={device} page={page} />
       )}
     </ManageLayout>
   );

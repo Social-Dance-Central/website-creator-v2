@@ -220,7 +220,8 @@ grant execute on function public.public_profile_card(text) to anon, authenticate
 -- ── 6. Admins and staff ─────────────────────────────────────────────────────
 alter table public.app_organizers add column if not exists role text not null default 'admin';
 alter table public.app_organizers drop constraint if exists app_organizers_role_check;
-alter table public.app_organizers add constraint app_organizers_role_check check (role in ('admin', 'staff'));
+-- Schema 21 renames staff to door and adds score: a re-run of this file must accept them.
+alter table public.app_organizers add constraint app_organizers_role_check check (role in ('admin', 'staff', 'door', 'score'));
 
 -- A team member's role for this session: listed, confirmed, non-anonymous, signed in with
 -- an emailed code (schema 8's rules), else null.

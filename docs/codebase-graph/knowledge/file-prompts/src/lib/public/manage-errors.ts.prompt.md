@@ -5,8 +5,8 @@
 {
   "path": "src/lib/public/manage-errors.ts",
   "purpose": "Maps anything /manage catches (client reason, Postgres/PostgREST code + constraint name, HTTP status, network) to a translation key, keeping the raw text as detail.",
-  "confidence": "heuristic",
-  "reviewed_hash": "e0d1e9b5513b",
+  "confidence": "verified",
+  "reviewed_hash": "6a0f17065940",
   "symbols": {
     "detailOf": {
       "purpose": "Raw message plus code/HTTP status for the collapsible details.",
@@ -21,7 +21,7 @@
       "confidence": "verified"
     },
     "keyFor": {
-      "purpose": "Decision order: client reason, Postgres/PostgREST code + constraint, status/kind.",
+      "purpose": "Decision order: client or backend slug reason (incl. needs_setup, event_exists, event_has_points), Postgres/PostgREST code + constraint, status/kind.",
       "confidence": "verified"
     },
     "violatedConstraint": {
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/manage-errors.ts" language="ts" blast_radius="medium" current_hash="e0d1e9b5513b" review_status="verified">
+<file_context path="src/lib/public/manage-errors.ts" language="ts" blast_radius="medium" current_hash="6a0f17065940" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,7 +47,7 @@
 - [fn] violatedConstraint (exported) — Constraint name quoted in a Postgres message. [verified]
 - [fn] constraintColumn — `attendees_instagram_check` -> `instagram`; `attendees_ticket_id_key` -> `ticket_id`. [docstring]
 - [fn] detailOf — Raw message plus code/HTTP status for the collapsible details. [verified]
-- [fn] keyFor — Decision order: client reason, Postgres/PostgREST code + constraint, status/kind. [verified]
+- [fn] keyFor — Decision order: client or backend slug reason (incl. needs_setup, event_exists, event_has_points), Postgres/PostgREST code + constraint, status/kind. [verified]
 - [fn] friendlyManageError (exported) — Pick the friendly key for a caught value. [verified]
 <!-- AUTO:END owns -->
 </owns>

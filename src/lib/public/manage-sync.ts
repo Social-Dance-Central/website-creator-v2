@@ -2,7 +2,8 @@
  * @file manage-sync.ts
  * @description The door phone's copy of the festival data on `/manage`, for slow internet:
  * the last list it downloaded (people, tickets, codes, blocked bands, awards) and a queue of
- * the wristbands and points given here that are not sent yet. The screen shows the list with
+ * the wristbands and points given here that are not sent yet, plus the points scanner's own
+ * queue of scans (schema 21; it keeps no list). The screen shows the list with
  * the queue applied on top, so a scan or a tap answers at once; the queue goes out in order
  * as the connection allows (use-manage-data.ts).
  *
@@ -14,9 +15,11 @@
 import { readStorageString, removeStorageItem, writeStorageString } from "@/lib/storage";
 import {
   OrganizerApiError,
+  organizerRoleOf,
   type Attendee,
   type OrganizerRole,
   type PointsAward,
+  type ScoredClass,
   type Ticket,
   type WristbandBlock,
   type WristbandCode,
@@ -40,6 +43,11 @@ export type PendingOp =
   /** `id` is also the award's `client_ref` (schema 20); `tempId` (negative) stands for it until it is saved. */
   | { id: string; kind: "award"; at: string; attendeeId: string; points: number; reason: string | null; tempId: number }
   | { id: string; kind: "unaward"; at: string; awardId: number };
+
+/** A points scan made on this phone and not sent yet (schema 21). `id` is also the award's `client_ref`. */
+export type ScoreOp =
+  | { id: string; kind: "class"; at: string; code: string; cls: ScoredClass }
+  | { id: string; kind: "event"; at: string; code: string; eventId: string; eventName: string };
 
 /** Where the copy is kept: the phone's storage, or memory for the open page. */
 export interface ManageDeviceStore {
@@ -74,6 +82,20 @@ export const browserManageStore: ManageDeviceStore = {
 
 const snapshotKey = (backendUrl: string) => `sdc-manage-snapshot:${backendUrl}`;
 const outboxKey = (backendUrl: string) => `sdc-manage-outbox:${backendUrl}`;
+const scoreOutboxKey = (backendUrl: string) => `sdc-manage-score-outbox:${backendUrl}`;
+
+/** Small choices kept with the session: this organizer's role, the admin's "View as", the scanner's room. */
+export type ManageChoice = "role" | "view" | "score-place";
+const choiceKey = (name: ManageChoice, backendUrl: string) => `sdc-manage-${name}:${backendUrl}`;
+
+export function loadManageChoice(store: ManageDeviceStore, backendUrl: string, name: ManageChoice): unknown {
+  return parse(store.read(choiceKey(name, backendUrl)));
+}
+
+export function saveManageChoice(store: ManageDeviceStore, backendUrl: string, name: ManageChoice, value: unknown): void {
+  if (value === null || value === undefined) store.remove(choiceKey(name, backendUrl));
+  else store.write(choiceKey(name, backendUrl), JSON.stringify(value));
+}
 
 interface Snapshot extends ManageData {
   v: 1;
@@ -95,8 +117,10 @@ export function loadSnapshot(store: ManageDeviceStore, backendUrl: string, email
   const s = parse(store.read(snapshotKey(backendUrl))) as Partial<Snapshot> | null;
   if (!s || s.v !== 1 || s.email !== email || typeof s.savedAt !== "string") return null;
   const lists = [s.attendees, s.tickets, s.codes, s.blocks, s.awards];
-  if (!lists.every(Array.isArray) || (s.role !== "admin" && s.role !== "staff" && s.role !== null)) return null;
-  const { role = null, attendees = [], tickets = [], codes = [], blocks = [], awards = [] } = s;
+  // A snapshot from before schema 21 says "staff" (door).
+  const role = s.role === null ? null : organizerRoleOf(s.role);
+  if (!lists.every(Array.isArray) || role === null && s.role !== null) return null;
+  const { attendees = [], tickets = [], codes = [], blocks = [], awards = [] } = s;
   return { data: { role, attendees, tickets, codes, blocks, awards }, savedAt: s.savedAt };
 }
 
@@ -115,10 +139,31 @@ export function saveOutbox(store: ManageDeviceStore, backendUrl: string, ops: re
   else store.remove(outboxKey(backendUrl));
 }
 
-/** Sign-out: the list and the queue leave the phone. */
+export function loadScoreOutbox(store: ManageDeviceStore, backendUrl: string): ScoreOp[] {
+  const ops = parse(store.read(scoreOutboxKey(backendUrl)));
+  if (!Array.isArray(ops)) return [];
+  return ops.filter((op): op is ScoreOp => {
+    const o = (typeof op === "object" && op !== null ? op : {}) as Record<string, unknown>;
+    return typeof o.id === "string" && typeof o.code === "string" && (o.kind === "class" || o.kind === "event");
+  });
+}
+
+export function saveScoreOutbox(store: ManageDeviceStore, backendUrl: string, ops: readonly ScoreOp[]): void {
+  if (ops.length) store.write(scoreOutboxKey(backendUrl), JSON.stringify(ops));
+  else store.remove(scoreOutboxKey(backendUrl));
+}
+
+/** Changes made here and not sent yet: wristbands and points, and points scans. */
+export function pendingOnDevice(store: ManageDeviceStore, backendUrl: string): number {
+  return loadOutbox(store, backendUrl).length + loadScoreOutbox(store, backendUrl).length;
+}
+
+/** Sign-out: the list and the queues leave the phone. */
 export function forgetManageDevice(store: ManageDeviceStore, backendUrl: string): void {
   store.remove(snapshotKey(backendUrl));
   store.remove(outboxKey(backendUrl));
+  store.remove(scoreOutboxKey(backendUrl));
+  for (const name of ["role", "view", "score-place"] as const) store.remove(choiceKey(name, backendUrl));
 }
 
 /** A random uuid (the queue id, and an award's `client_ref`). */

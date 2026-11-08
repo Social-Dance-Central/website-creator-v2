@@ -6,17 +6,25 @@
  * never patches the global fetch. Any emailed code is accepted. It answers like a
  * schema-15 project: people with desk codes, tickets with pass kinds, teams (one
  * person still without), a Battle-pass band batch ("BATT0001"), one blocked band
- * ("ABCDEFGN", reported lost) and `assign_wristband()`. Dev-only; never imported by
- * product code.
+ * ("ABCDEFGN", reported lost) and `assign_wristband()`, plus schema 21's team roles (admin,
+ * door, score) and points scanner (points per class, special events, once per class or event,
+ * one room at a time). Dev-only; never imported by product code.
  */
 
-import type { Attendee, PointsAward, Ticket, WristbandBlock } from "@/lib/public/organizer-api";
+import type { Attendee, OrganizerRole, PointsAward, PointsEvent, Ticket, WristbandBlock } from "@/lib/public/organizer-api";
 import { generateWristbandId } from "@/lib/public/wristband-id";
 
 export const FAKE_MANAGE_URL = "https://abcdefghijklmnopqrst.supabase.co";
 
-export function fakeManageBackend(options: { role?: "admin" | "staff" } = {}): typeof fetch {
-  const team: { email: string; role: "admin" | "staff" }[] = [{ email: "org@fest.test", role: "admin" }, { email: "door@fest.test", role: "staff" }];
+export function fakeManageBackend(options: { role?: OrganizerRole } = {}): typeof fetch {
+  const team: { email: string; role: OrganizerRole }[] = [
+    { email: "org@fest.test", role: "admin" },
+    { email: "door@fest.test", role: "door" },
+    { email: "score@fest.test", role: "score" },
+  ];
+  let classPoints = 10;
+  const events: PointsEvent[] = [{ id: "e1", name: "Friday battle", points: 50 }];
+  const scored: { attendee: string; place: string; room?: string; reason: string; start?: number; end?: number }[] = [];
   const rows: Attendee[] = [
     { id: "a1", name: "Ana Dancer", email: "ana@example.com", ticket_id: null, wristband_id: generateWristbandId(), profile_public: true, photo_url: null, bio: "Lead & follow", instagram: "ana.dances", website: null, notes: null, wristband_attached_at: new Date().toISOString(), updated_at: new Date().toISOString(), ref: "K7QX3M9", kind: "ticket", user_id: "u1", link_method: "email_auto", checked_in_at: new Date().toISOString(), team: "Piroufae", dance_role: "Role Rotation" },
     { id: "a2", name: "Bea Follower", email: "bea@example.com", ticket_id: null, wristband_id: null, profile_public: true, photo_url: null, bio: null, instagram: null, website: null, notes: "VIP", wristband_attached_at: null, updated_at: new Date().toISOString(), ref: "B3AF0WX", kind: "ticket", user_id: null, link_method: null, checked_in_at: null, team: null, dance_role: "Follower", assigned_email: "bea.friend@example.com" },
@@ -53,10 +61,10 @@ export function fakeManageBackend(options: { role?: "admin" | "staff" } = {}): t
     if (url.includes("/rest/v1/rpc/my_organizer_role")) return json(options.role ?? "admin");
     if (url.includes("/rest/v1/rpc/organizer_team")) return json(team);
     if (url.includes("/rest/v1/rpc/set_organizer")) {
-      const args = parsed as unknown as { p_email: string; p_role: "admin" | "staff" };
+      const args = parsed as unknown as { p_email: string; p_role: OrganizerRole };
       const email = args.p_email.trim().toLowerCase();
       const member = team.find((m) => m.email === email);
-      if (member?.role === "admin" && args.p_role === "staff" && team.filter((m) => m.role === "admin").length <= 1) return json({ code: "23514", message: "last_admin" }, 400);
+      if (member?.role === "admin" && args.p_role !== "admin" && team.filter((m) => m.role === "admin").length <= 1) return json({ code: "23514", message: "last_admin" }, 400);
       if (member) member.role = args.p_role;
       else team.push({ email, role: args.p_role });
       return json(null);
@@ -79,6 +87,46 @@ export function fakeManageBackend(options: { role?: "admin" | "staff" } = {}): t
       return init?.method === "DELETE" ? new Response(null, { status: 204 }) : json(awards.filter((a) => a.id > after));
     }
     if (url.includes("/rest/v1/wristband_blocks")) return json(blocks);
+    if (url.includes("/rest/v1/rpc/score_setup")) return json({ class_points: classPoints, events: options.role === "score" ? [] : events });
+    if (url.includes("/rest/v1/rpc/set_class_points")) {
+      classPoints = (parsed as unknown as { p_points: number }).p_points;
+      return json(classPoints);
+    }
+    if (url.includes("/rest/v1/rpc/save_points_event")) {
+      const args = parsed as unknown as { p_id: string | null; p_name: string; p_points: number };
+      if (events.some((e) => e.name.toLowerCase() === args.p_name.trim().toLowerCase() && e.id !== args.p_id)) return json({ code: "23505", message: "event_exists" }, 409);
+      const saved = { id: args.p_id ?? `e${String(events.length + 1)}`, name: args.p_name.trim(), points: args.p_points };
+      events.push(saved);
+      return json(saved);
+    }
+    if (url.includes("/rest/v1/rpc/remove_points_event")) {
+      const id = (parsed as unknown as { p_id: string }).p_id;
+      if (scored.some((s) => s.place === id)) return json({ code: "23503", message: "event_has_points" }, 409);
+      events.splice(events.findIndex((e) => e.id === id), 1);
+      return json(null);
+    }
+    if (url.includes("/rest/v1/rpc/score_class") || url.includes("/rest/v1/rpc/score_event")) {
+      const args = parsed as unknown as { p_code: string; p_session_ref?: string; p_room?: string; p_title?: string; p_start?: string; p_end?: string; p_event_id?: string };
+      const code = args.p_code.toUpperCase();
+      const person = rows.find((r) => r.wristband_id === code || r.ref === code);
+      if (!person) return json({ status: blocks.some((b) => b.wristband_id === code) ? "blocked" : "unknown" });
+      const total = () => awards.filter((a) => a.attendee_id === person.id).reduce((sum, a) => sum + a.points, 0);
+      const answer = (status: string, points: number, extra: object = {}) => json({ status, name: person.name, team: person.team ?? null, points, total: total(), ...extra });
+      const place = args.p_session_ref ?? args.p_event_id ?? "";
+      if (scored.some((s) => s.attendee === person.id && s.place === place)) return answer("already", 0);
+      const event = events.find((e) => e.id === args.p_event_id);
+      const start = args.p_start ? Date.parse(args.p_start) : undefined;
+      const end = args.p_end ? Date.parse(args.p_end) : undefined;
+      if (start !== undefined && end !== undefined) {
+        const busy = scored.find((s) => s.attendee === person.id && s.start !== undefined && s.end !== undefined && s.start < end && s.end > start);
+        if (busy) return answer("busy", 0, { room: busy.room, reason: busy.reason });
+      }
+      const points = event ? event.points : classPoints;
+      const reason = event ? event.name : `${args.p_room ?? ""} · ${args.p_title ?? ""}`;
+      scored.push({ attendee: person.id, place, room: args.p_room, reason, start, end });
+      awards.push({ id: awards.length + 1, attendee_id: person.id, points, reason, created_at: new Date().toISOString() });
+      return answer("scored", points);
+    }
     if (url.includes("/rest/v1/rpc/organizer_unlink_account")) {
       const row = rows.find((r) => r.id === (parsed as unknown as { p_attendee_id: string }).p_attendee_id);
       if (!row) return json({ code: "22023", message: "attendee_gone" }, 400);
