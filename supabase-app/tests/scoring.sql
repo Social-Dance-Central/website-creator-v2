@@ -1,0 +1,149 @@
+-- Door and score team members, points scored by scanning in a class, and special events
+-- (schema 21), against REAL PostgreSQL. Runs after friends.sql in the same database and
+-- reuses the test_support helpers of rls.sql and identity.sql, and the admin org@fest.test.
+INSERT INTO auth.users (id, email, email_confirmed_at, is_anonymous) VALUES
+  ('b0000000-0000-4000-8000-000000000014', 'score@fest.test', now(), false),
+  ('b0000000-0000-4000-8000-000000000015', 'gate@fest.test', now(), false);
+INSERT INTO public.attendees (name, wristband_id) VALUES ('Sam Scored', 'SC0RE001'), ('Tia Twice', 'SC0RE002');
+INSERT INTO public.wristband_blocks (wristband_id, reason, attendee_name) VALUES ('SC0RE009', 'lost', 'Old Band');
+
+DO $$
+DECLARE
+  f text;
+BEGIN
+  FOREACH f IN ARRAY ARRAY[
+    'public.score_class(text,text,text,text,timestamptz,timestamptz,uuid)', 'public.score_event(text,uuid,uuid)', 'public.score_setup()',
+    'public.set_class_points(int)', 'public.save_points_event(uuid,text,int)', 'public.remove_points_event(uuid)', 'public.is_app_scorer()'
+  ] LOOP
+    PERFORM test_support.assert_true(NOT has_function_privilege('anon', f, 'EXECUTE') AND has_function_privilege('authenticated', f, 'EXECUTE'), f || ' is for signed-in sessions only');
+  END LOOP;
+  FOREACH f IN ARRAY ARRAY['public.app_scan_attendee(text)', 'public.app_score_nobody(text)'] LOOP
+    PERFORM test_support.assert_true(NOT has_function_privilege('authenticated', f, 'EXECUTE'), f || ' is internal');
+  END LOOP;
+  PERFORM test_support.assert_true(
+    NOT has_table_privilege('authenticated', 'public.points_settings', 'SELECT') AND NOT has_table_privilege('authenticated', 'public.points_events', 'SELECT'),
+    'settings and events are read through score_setup() only');
+END;
+$$;
+
+-- ── Roles ───────────────────────────────────────────────────────────────────
+SET ROLE authenticated;
+SELECT test_support.act_org();
+SELECT test_support.assert_error($q$SELECT public.set_organizer('score@fest.test', 'judge')$q$, '22023', 'bad_role');
+SELECT public.set_organizer('Score@Fest.test', 'score');
+SELECT public.set_organizer('gate@fest.test', 'door');
+SELECT test_support.assert_true(
+  (SELECT array_agg(email || ':' || role ORDER BY email) FROM public.organizer_team() WHERE email IN ('score@fest.test', 'gate@fest.test'))
+    = ARRAY['gate@fest.test:door', 'score@fest.test:score'],
+  'the admin added a door and a score team member');
+SELECT test_support.assert_true(public.is_app_scorer() AND public.is_app_staff(), 'an admin scores and runs the door');
+SELECT test_support.assert_error($q$SELECT public.set_class_points(0)$q$, '22023', 'bad_points');
+SELECT test_support.assert_true(public.set_class_points(15) = 15, 'the admin sets the points per class');
+SELECT test_support.assert_true((public.score_setup() ->> 'class_points')::int = 15, 'the scanner reads them');
+
+-- Score: the scanner only.
+SELECT test_support.act('b0000000-0000-4000-8000-000000000014', false);
+SELECT test_support.assert_true(
+  public.my_organizer_role() = 'score' AND public.is_app_scorer() AND NOT public.is_app_staff() AND NOT public.is_app_organizer(),
+  'score is score, not door or admin');
+SELECT test_support.assert_true(
+  (SELECT count(*) = 0 FROM public.attendees) AND (SELECT count(*) = 0 FROM public.tickets) AND (SELECT count(*) = 0 FROM public.points_awards)
+  AND (SELECT count(*) = 0 FROM public.wristband_codes) AND (SELECT count(*) = 0 FROM public.wristband_blocks),
+  'score reads no list');
+SELECT test_support.assert_error(format('SELECT public.assign_wristband(%L, %L)', test_support.person('Tia Twice'), 'SC0RE003'), '42501', 'organizers only');
+SELECT test_support.assert_error(format('SELECT public.award_points(%L, 1)', test_support.person('Tia Twice')), '42501', 'organizers only');
+SELECT test_support.assert_error($q$SELECT public.set_class_points(5)$q$, '42501', 'organizers only');
+SELECT test_support.assert_error($q$SELECT public.save_points_event(NULL, 'Battle', 10)$q$, '42501', 'organizers only');
+SELECT test_support.assert_true(public.score_setup() = '{"class_points": 15, "events": []}'::jsonb, 'score sees the points per class, no events');
+
+-- Door: no scanner.
+SELECT test_support.act('b0000000-0000-4000-8000-000000000015', false);
+SELECT test_support.assert_true(public.is_app_staff() AND NOT public.is_app_scorer(), 'door is not score');
+SELECT test_support.assert_error($q$SELECT public.score_setup()$q$, '42501', 'scorers only');
+SELECT test_support.assert_error(
+  $q$SELECT public.score_class('SC0RE001', 'sched/s1', 'Room A', 'Bachata 1', '2026-11-27 10:00+01', '2026-11-27 11:00+01')$q$, '42501', 'scorers only');
+
+-- ── A class: once per person, one room at a time ────────────────────────────
+SELECT test_support.act('b0000000-0000-4000-8000-000000000014', false);
+SELECT test_support.assert_error(
+  $q$SELECT public.score_class('SC0RE001', 'sched/s1', 'Room A', 'Bachata 1', '2026-11-27 11:00+01', '2026-11-27 10:00+01')$q$, '22023', 'bad_class');
+SELECT test_support.assert_error(
+  $q$SELECT public.score_class('SC0RE001', 'no slash', 'Room A', 'Bachata 1', '2026-11-27 10:00+01', '2026-11-27 11:00+01')$q$, '22023', 'bad_class');
+SELECT test_support.assert_error(
+  $q$SELECT public.score_class('SC0RE001', 'sched/s1', '  ', 'Bachata 1', '2026-11-27 10:00+01', '2026-11-27 11:00+01')$q$, '22023', 'bad_class');
+DO $$
+DECLARE
+  r jsonb;
+BEGIN
+  r := public.score_class('sc0re001', 'sched/s1', 'Room A', 'Bachata 1', '2026-11-27 10:00+01', '2026-11-27 11:00+01', 'c0000000-0000-4000-8000-000000000001');
+  PERFORM test_support.assert_true(r = '{"status": "scored", "name": "Sam Scored", "team": null, "points": 15, "total": 15}'::jsonb, 'a scan gives the class points: ' || r::text);
+  r := public.score_class('SC0RE001', 'sched/s1', 'Room A', 'Bachata 1', '2026-11-27 10:00+01', '2026-11-27 11:00+01', 'c0000000-0000-4000-8000-000000000001');
+  PERFORM test_support.assert_true(r ->> 'status' = 'scored' AND (r ->> 'total')::int = 15, 'the same scan sent again counts once: ' || r::text);
+  r := public.score_class('SC0RE001', 'sched/s1', 'Room A', 'Bachata 1', '2026-11-27 10:00+01', '2026-11-27 11:00+01', 'c0000000-0000-4000-8000-000000000002');
+  PERFORM test_support.assert_true(r ->> 'status' = 'already' AND (r ->> 'points')::int = 0 AND (r ->> 'total')::int = 15, 'a second scan in the class gives nothing: ' || r::text);
+  r := public.score_class('SC0RE001', 'sched/s2', 'Room B', 'Salsa 1', '2026-11-27 10:30+01', '2026-11-27 11:30+01', 'c0000000-0000-4000-8000-000000000003');
+  PERFORM test_support.assert_true(r ->> 'status' = 'busy' AND r ->> 'room' = 'Room A' AND r ->> 'reason' = 'Room A · Bachata 1' AND (r ->> 'total')::int = 15,
+    'another room at the same time gives nothing and says where: ' || r::text);
+  r := public.score_class('SC0RE001', 'sched/s3', 'Room A', 'Bachata 2', '2026-11-27 11:00+01', '2026-11-27 12:00+01', 'c0000000-0000-4000-8000-000000000004');
+  PERFORM test_support.assert_true(r ->> 'status' = 'scored' AND (r ->> 'total')::int = 30, 'the next class scores again: ' || r::text);
+  r := public.score_class((SELECT ref FROM test_support.person_row('Sam Scored')), 'sched/s4', 'Room B', 'Salsa 2', '2026-11-27 13:00+01', '2026-11-27 14:00+01', 'c0000000-0000-4000-8000-000000000005');
+  PERFORM test_support.assert_true(r ->> 'status' = 'scored' AND (r ->> 'total')::int = 45, 'a desk code scores too: ' || r::text);
+  r := public.score_class('SC0RE002', 'sched/s2', 'Room B', 'Salsa 1', '2026-11-27 10:30+01', '2026-11-27 11:30+01', 'c0000000-0000-4000-8000-000000000006');
+  PERFORM test_support.assert_true(r ->> 'status' = 'scored' AND r ->> 'name' = 'Tia Twice', 'someone else scores in the other room: ' || r::text);
+  r := public.score_class('SC0RE00Z', 'sched/s1', 'Room A', 'Bachata 1', '2026-11-27 10:00+01', '2026-11-27 11:00+01', 'c0000000-0000-4000-8000-000000000007');
+  PERFORM test_support.assert_true(r = '{"status": "unknown"}'::jsonb, 'a band no one wears: ' || r::text);
+  r := public.score_class('not a code', 'sched/s1', 'Room A', 'Bachata 1', '2026-11-27 10:00+01', '2026-11-27 11:00+01', NULL);
+  PERFORM test_support.assert_true(r = '{"status": "unknown"}'::jsonb, 'anything else: ' || r::text);
+  r := public.score_class('SC0RE009', 'sched/s1', 'Room A', 'Bachata 1', '2026-11-27 10:00+01', '2026-11-27 11:00+01', NULL);
+  PERFORM test_support.assert_true(r = '{"status": "blocked"}'::jsonb, 'a lost band: ' || r::text);
+END;
+$$;
+SELECT test_support.assert_error($q$SELECT public.score_event('SC0RE001', gen_random_uuid())$q$, '42501', 'organizers only');
+RESET ROLE;
+SELECT test_support.assert_true(
+  (SELECT count(*) = 3 FROM public.points_awards WHERE kind = 'class' AND attendee_id = test_support.person('Sam Scored'))
+  AND (SELECT count(*) = 1 FROM public.points_awards WHERE client_ref = 'c0000000-0000-4000-8000-000000000001'),
+  'three classes saved for Sam, the repeated scan once');
+SELECT test_support.assert_error(
+  format($q$INSERT INTO public.points_awards (attendee_id, points, kind) VALUES (%L, 5, 'class')$q$, test_support.person('Tia Twice')), '23514', NULL);
+
+-- ── Special events (admins) ─────────────────────────────────────────────────
+SET ROLE authenticated;
+SELECT test_support.act_org();
+SELECT test_support.assert_error($q$SELECT public.save_points_event(NULL, '  ', 10)$q$, '22023', 'bad_name');
+SELECT test_support.assert_error($q$SELECT public.save_points_event(NULL, 'Battle', 0)$q$, '22023', 'bad_points');
+INSERT INTO test_support.vars VALUES ('battle', public.save_points_event(NULL, '  Friday   battle ', 50) ->> 'id');
+SELECT test_support.assert_error($q$SELECT public.save_points_event(NULL, 'friday battle', 20)$q$, '23505', 'event_exists');
+SELECT test_support.assert_error($q$SELECT public.save_points_event(gen_random_uuid(), 'Ghost', 20)$q$, '22023', 'event_gone');
+SELECT test_support.assert_true(
+  public.score_setup() -> 'events' = jsonb_build_array(jsonb_build_object('id', (SELECT value FROM test_support.vars WHERE name = 'battle'), 'name', 'Friday battle', 'points', 50)),
+  'the admin sees the events');
+DO $$
+DECLARE
+  battle uuid := (SELECT value FROM test_support.vars WHERE name = 'battle');
+  r jsonb;
+BEGIN
+  r := public.score_event('SC0RE001', battle, 'e0000000-0000-4000-8000-000000000001');
+  PERFORM test_support.assert_true(r ->> 'status' = 'scored' AND (r ->> 'points')::int = 50 AND (r ->> 'total')::int = 95, 'an event gives its points: ' || r::text);
+  r := public.score_event('SC0RE001', battle, 'e0000000-0000-4000-8000-000000000002');
+  PERFORM test_support.assert_true(r ->> 'status' = 'already' AND (r ->> 'total')::int = 95, 'once per person: ' || r::text);
+  PERFORM test_support.assert_true(public.score_event('SC0RE009', battle) = '{"status": "blocked"}'::jsonb, 'a lost band scores nothing');
+  PERFORM test_support.assert_true((public.save_points_event(battle, 'Friday battle', 60) ->> 'points')::int = 60, 'the admin changes an event');
+  -- Undo (delete the award), then the person can score again.
+  DELETE FROM public.points_awards WHERE client_ref = 'e0000000-0000-4000-8000-000000000001';
+  r := public.score_event('SC0RE001', battle, 'e0000000-0000-4000-8000-000000000003');
+  PERFORM test_support.assert_true(r ->> 'status' = 'scored' AND (r ->> 'points')::int = 60 AND (r ->> 'total')::int = 105, 'after an undo it scores again: ' || r::text);
+  DELETE FROM public.points_awards WHERE client_ref = 'c0000000-0000-4000-8000-000000000001';
+  r := public.score_class('SC0RE001', 'sched/s1', 'Room A', 'Bachata 1', '2026-11-27 10:00+01', '2026-11-27 11:00+01', 'c0000000-0000-4000-8000-000000000008');
+  PERFORM test_support.assert_true(r ->> 'status' = 'scored' AND (r ->> 'points')::int = 15, 'an undone class scores again (admins scan classes too): ' || r::text);
+END;
+$$;
+SELECT test_support.assert_error(format('SELECT public.remove_points_event(%L)', (SELECT value FROM test_support.vars WHERE name = 'battle')), '23503', 'event_has_points');
+SELECT public.remove_points_event((public.save_points_event(NULL, 'Saturday battle', 30) ->> 'id')::uuid);
+SELECT test_support.assert_true(jsonb_array_length(public.score_setup() -> 'events') = 1, 'an event without points is removed');
+-- Hand-given points stay as they were.
+SELECT test_support.assert_true(public.award_points(test_support.person('Tia Twice'), 3, 'Helped') = 18, 'manual awards still add');
+RESET ROLE;
+SELECT test_support.assert_true((SELECT kind = 'manual' FROM public.points_awards WHERE reason = 'Helped'), 'a hand-given award is manual');
+
+SELECT 'app door + score roles (schema 21) tests passed';

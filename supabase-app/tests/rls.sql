@@ -141,7 +141,7 @@ INSERT INTO public.announcements (id, title, publish_at) VALUES
 INSERT INTO public.announcement_deliveries (announcement_id, sent, failed)
   VALUES ('b0000000-0000-4000-8000-000000000001', 10, 1);
 SELECT test_support.assert_true(
-  (SELECT count(*) = 20 AND bool_and(rls_enabled) FROM public.app_rls_status()), 'app_rls_status reports every table with RLS on');
+  (SELECT count(*) = 22 AND bool_and(rls_enabled) FROM public.app_rls_status()), 'app_rls_status reports every table with RLS on');
 RESET ROLE;
 
 -- Visitors without a session: published announcements only, nothing else.

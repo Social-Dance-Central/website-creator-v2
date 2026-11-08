@@ -4,12 +4,20 @@
 ```json
 {
   "path": "src/components/public/manage/Workspace.tsx",
-  "purpose": "Signed-in shell of /manage: people, tickets, codes (with their pass kinds) and blocked bands from useManageData (kept on the phone, refreshed on its own, bands and points queued), sync line, tab switch.",
+  "purpose": "Signed-in /manage by role: score → the points scanner only; door → Scan + Attendees; admin → also Points and Team tabs, with View as Admin/Door/Score kept on the phone.",
   "confidence": "verified",
-  "reviewed_hash": "b01e7d27249e",
+  "reviewed_hash": "01a98ad6806b",
   "symbols": {
+    "ListWorkspace": {
+      "purpose": "Door and admin: derives the shared maps from useManageData, passes its queued api to the tabs, shows SyncStatus and the tab switch (Points and Team for admins).",
+      "confidence": "verified"
+    },
+    "useTeamRole": {
+      "purpose": "This organizer's role: kept copy at once, then the project's answer (saved per email); error + retry while unknown.",
+      "confidence": "verified"
+    },
     "Workspace": {
-      "purpose": "Derives the shared maps from useManageData, passes its queued api to the tabs, shows SyncStatus and the tab switch.",
+      "purpose": "Resolves the role (kept, then my_organizer_role), shows the admin's View as switch and the screens of the shown role.",
       "confidence": "verified"
     }
   },
@@ -19,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="b01e7d27249e" review_status="verified">
+<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="01a98ad6806b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +36,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Workspace (exported) — Derives the shared maps from useManageData, passes its queued api to the tabs, shows SyncStatus and the tab switch. [verified]
+- [fn] useTeamRole — This organizer's role: kept copy at once, then the project's answer (saved per email); error + retry while unknown. [verified]
+- [fn] Workspace (exported) — Resolves the role (kept, then my_organizer_role), shows the admin's View as switch and the screens of the shown role. [verified]
+- [fn] ListWorkspace — Door and admin: derives the shared maps from useManageData, passes its queued api to the tabs, shows SyncStatus and the tab switch (Points and Team for admins). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -38,17 +48,25 @@
 - -> src/components/public/manage/ErrorNotice.tsx::ErrorNotice (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/components/public/manage/ScanPanel.tsx::ScanPanel (calls, medium)
+- -> src/components/public/manage/ScorePanel.tsx::ScorePanel (calls, medium)
 - -> src/components/public/manage/SyncStatus.tsx::SyncStatus (calls, medium)
 - -> src/components/public/manage/TeamPanel.tsx::TeamPanel (calls, medium)
 - -> src/components/public/manage/use-manage-data.ts::useManageData (calls, medium)
+- -> src/lib/public/manage-sync.ts::loadManageChoice (calls, medium)
+- -> src/lib/public/manage-sync.ts::saveManageChoice (calls, medium)
+- -> src/lib/public/organizer-api.ts (calls, medium)
+- -> src/lib/public/organizer-api.ts::organizerRoleOf (calls, medium)
 - -> src/components/public/manage/AttendeesPanel.tsx (imports, medium)
 - -> src/components/public/manage/ErrorNotice.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
 - -> src/components/public/manage/ScanPanel.tsx (imports, medium)
+- -> src/components/public/manage/ScorePanel.tsx (imports, medium)
 - -> src/components/public/manage/SyncStatus.tsx (imports, medium)
 - -> src/components/public/manage/TeamPanel.tsx (imports, medium)
 - -> src/components/public/manage/use-manage-data.ts (imports, medium)
+- -> src/lib/public/manage-sync.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

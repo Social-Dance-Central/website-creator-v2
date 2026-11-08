@@ -149,6 +149,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - <- src/lib/public/schedule-plan.ts::trackHeaders (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::layoutContent (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::myScheduleDays (calls, medium)
+- <- src/lib/public/score-classes.ts::scoreRooms (calls, medium)
 - <- src/components/editor/panels/schedule/ScheduleArtistsGroup.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/ScheduleDisplayGroup.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
@@ -164,8 +165,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - <- src/components/public/account/AppAccount.tsx (imports, medium)
 - <- src/components/public/account/ProfileEditor.tsx (imports, medium)
 - <- src/components/public/account/PublicProfileCard.tsx (imports, medium)
-- <- src/components/public/AppScoreboard.tsx (imports, medium)
-- …and 20 more — query the graph parts for the full list
+- …and 22 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

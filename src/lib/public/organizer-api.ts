@@ -209,8 +209,57 @@ export interface PointsAward {
   created_at: string;
 }
 
-/** A festival team member's role (schema 16): admins do everything, staff run the entrance. */
-export type OrganizerRole = "admin" | "staff";
+/**
+ * A festival team member's role (schema 21): admins do everything, door runs the entrance,
+ * score only scans points. Schemas 16–20 call door "staff" (read as door here).
+ */
+export type OrganizerRole = "admin" | "door" | "score";
+
+/** A role as the project answers it: schema 16–20's "staff" is door. */
+export function organizerRoleOf(value: unknown): OrganizerRole | null {
+  if (value === "staff") return "door";
+  return value === "admin" || value === "door" || value === "score" ? value : null;
+}
+
+/** A special event (a battle) and the points it gives each person once (schema 21). */
+export interface PointsEvent {
+  id: string;
+  name: string;
+  points: number;
+}
+
+/** What the points scanner needs (schema 21): the points one class gives, and (admins) the events. */
+export interface ScoreSetup {
+  classPoints: number;
+  events: PointsEvent[];
+}
+
+/** A class of the published schedule a scan is for: `sessionRef` = `<schedule section id>/<session id>`, times ISO. */
+export interface ScoredClass {
+  sessionRef: string;
+  room: string;
+  title: string;
+  start: string;
+  end: string;
+}
+
+/**
+ * The project's answer to a scan (schema 21): `scored`, `already` (this class or event),
+ * `busy` (scored in another room at that time: `room`, `reason`), `unknown` (no one wears
+ * the code) or `blocked` (a lost or damaged band). Name, team and points come with a person.
+ */
+export interface ScoreAnswer {
+  status: "scored" | "already" | "busy" | "unknown" | "blocked";
+  name?: string;
+  team?: string | null;
+  /** What this scan gave (0 unless scored). */
+  points?: number;
+  total?: number;
+  room?: string;
+  reason?: string | null;
+}
+
+const SCORE_STATUSES = new Set<ScoreAnswer["status"]>(["scored", "already", "busy", "unknown", "blocked"]);
 
 export interface TeamMember {
   email: string;
@@ -341,6 +390,18 @@ function isMissingFunction(error: unknown): boolean {
   return error instanceof OrganizerApiError && (error.code === "PGRST202" || error.status === 404);
 }
 
+/** A feature the festival project's schema does not have yet: an admin runs the setup SQL again. */
+function needsSetup(): OrganizerApiError {
+  return new OrganizerApiError("invalid", 404, "The festival project needs its newest setup.", "PGRST202", "needs_setup");
+}
+
+/** A scan answer as the screens use it (an unexpected one is an error, not a guess). */
+function scoreAnswer(data: unknown): ScoreAnswer {
+  const a = (typeof data === "object" && data !== null ? data : {}) as Partial<ScoreAnswer>;
+  if (!a.status || !SCORE_STATUSES.has(a.status)) throw new OrganizerApiError("server", 200, "The festival project did not answer the scan.");
+  return a as ScoreAnswer;
+}
+
 /** A table the project does not have yet (PostgREST: PGRST205, older 42P01, or a 404). */
 function isMissingTable(error: unknown): boolean {
   return error instanceof OrganizerApiError && (error.code === "PGRST205" || error.code === "42P01" || error.status === 404);
@@ -407,7 +468,7 @@ type CallInit = BackendCallInit;
  */
 const BACKEND_SLUG = /^[a-z][a-z_]{2,40}$/;
 /** The SQLSTATEs those functions raise with a slug (forbidden, conflict, invalid, blocked, rate limited). */
-const SLUG_CODES = new Set(["42501", "23505", "22023", "23514", "54000"]);
+const SLUG_CODES = new Set(["42501", "23505", "22023", "23514", "23503", "54000"]);
 
 function errorFrom(status: number, body: unknown, fallback: string): OrganizerApiError {
   const b = (typeof body === "object" && body !== null ? body : {}) as Json;
@@ -541,6 +602,16 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
       throw err;
     }
     return all;
+  };
+
+  /** A schema-21 function; a project without it says `needs_setup` (an admin runs the setup SQL again). */
+  const scoreRpc = async (name: string, args: Json): Promise<unknown> => {
+    try {
+      return (await rest("/rpc/" + name, { method: "POST", body: JSON.stringify(args) })).data;
+    } catch (err) {
+      if (isMissingFunction(err)) throw needsSetup();
+      throw err;
+    }
   };
 
   return {
@@ -882,7 +953,7 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     async myRole(): Promise<OrganizerRole | null> {
       try {
         const { data } = await rest("/rpc/my_organizer_role", { method: "POST", body: "{}" });
-        return data === "admin" || data === "staff" ? data : null;
+        return organizerRoleOf(data);
       } catch (err) {
         if (isMissingFunction(err)) return "admin";
         throw err;
@@ -892,13 +963,74 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     /** The festival team (admins only). */
     async listTeam(): Promise<TeamMember[]> {
       const { data } = await rest("/rpc/organizer_team", { method: "POST", body: "{}" });
-      return Array.isArray(data) ? (data as TeamMember[]) : [];
+      return Array.isArray(data) ? (data as { email: string; role: unknown }[]).map((m) => ({ email: m.email, role: organizerRoleOf(m.role) ?? "door" })) : [];
     },
 
-    /** Add a team member or change their role (admins only; the last admin cannot be demoted). */
+    /**
+     * Add a team member or change their role (admins only; the last admin cannot be demoted).
+     * A project before schema 21 knows door as "staff" and has no score role (`needs_setup`).
+     */
     async setTeamMember(email: string, role: OrganizerRole): Promise<void> {
       if (!EMAIL_RE.test(email.trim())) throw new OrganizerApiError("invalid", 400, "Enter a valid email address.", "", "bad_email");
-      await rest("/rpc/set_organizer", { method: "POST", body: JSON.stringify({ p_email: email.trim(), p_role: role }) });
+      const send = (r: string) => rest("/rpc/set_organizer", { method: "POST", body: JSON.stringify({ p_email: email.trim(), p_role: r }) });
+      try {
+        await send(role);
+      } catch (err) {
+        if (!(err instanceof OrganizerApiError) || err.reason !== "bad_role" || role === "admin") throw err;
+        if (role === "score") throw needsSetup();
+        await send("staff");
+      }
+    },
+
+    /** What the points scanner needs (schema 21; `needs_setup` before it). */
+    async scoreSetup(): Promise<ScoreSetup> {
+      const data = (await scoreRpc("score_setup", {})) as { class_points?: unknown; events?: unknown } | null;
+      const events = Array.isArray(data?.events) ? (data.events as PointsEvent[]) : [];
+      return { classPoints: typeof data?.class_points === "number" ? data.class_points : 0, events };
+    },
+
+    /** A scan in a class (admin or score, schema 21); `clientRef` (a uuid) makes a retry count once. */
+    async scoreClass(code: string, cls: ScoredClass, clientRef: string): Promise<ScoreAnswer> {
+      return scoreAnswer(
+        await scoreRpc("score_class", {
+          p_code: code,
+          p_session_ref: cls.sessionRef,
+          p_room: cls.room,
+          p_title: cls.title,
+          p_start: cls.start,
+          p_end: cls.end,
+          p_client_ref: clientRef,
+        }),
+      );
+    },
+
+    /** A scan at a special event (admins, schema 21): its points, once per person. */
+    async scoreEvent(code: string, eventId: string, clientRef: string): Promise<ScoreAnswer> {
+      return scoreAnswer(await scoreRpc("score_event", { p_code: code, p_event_id: eventId, p_client_ref: clientRef }));
+    },
+
+    /** The points one class gives (admins, schema 21, 1–1000). */
+    async setClassPoints(points: number): Promise<number> {
+      if (!Number.isInteger(points) || points < 1 || points > POINTS_AWARD_MAX) {
+        throw new OrganizerApiError("invalid", 400, "Not a points award.", "", "bad_points", { max: String(POINTS_AWARD_MAX) });
+      }
+      const data = await scoreRpc("set_class_points", { p_points: points });
+      return typeof data === "number" ? data : points;
+    },
+
+    /** Add (no id) or change a special event (admins, schema 21). */
+    async savePointsEvent(event: { id?: string; name: string; points: number }): Promise<PointsEvent> {
+      if (!Number.isInteger(event.points) || event.points < 1 || event.points > POINTS_AWARD_MAX) {
+        throw new OrganizerApiError("invalid", 400, "Not a points award.", "", "bad_points", { max: String(POINTS_AWARD_MAX) });
+      }
+      const data = await scoreRpc("save_points_event", { p_id: event.id ?? null, p_name: event.name, p_points: event.points });
+      if (!data || typeof data !== "object") throw new OrganizerApiError("server", 200, "The event was not returned after saving.");
+      return data as PointsEvent;
+    },
+
+    /** Remove a special event that gave no points yet (admins, schema 21; `event_has_points` otherwise). */
+    async removePointsEvent(id: string): Promise<void> {
+      await scoreRpc("remove_points_event", { p_id: id });
     },
 
     /** Remove a team member (admins only; never the last admin). */

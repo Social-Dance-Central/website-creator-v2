@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/manage-sync.ts",
-  "purpose": "The door phone's copy for slow internet: last list + queue of unsent bands/awards (kept where the session is: the phone on the staff address, else memory); pure merge/apply/retry helpers.",
+  "purpose": "The door phone's copy for slow internet: last list, queue of unsent bands/awards, the points scanner's scan queue and small kept choices (where the session is); pure merge/apply/retry helpers.",
   "confidence": "verified",
-  "reviewed_hash": "a1a445f5f970",
+  "reviewed_hash": "a487935566a2",
   "symbols": {
     "applyPending": {
       "purpose": "The shown list: queued assigns (move, lost/damaged block), awards (temp ids) and undos applied in order.",
@@ -16,12 +16,16 @@
       "purpose": "Sort people by name (localeCompare).",
       "confidence": "verified"
     },
+    "choiceKey": {
+      "purpose": "Storage key of a kept choice (role, view, score-place), per backend URL.",
+      "confidence": "verified"
+    },
     "createMemoryManageStore": {
       "purpose": "In-memory store for the open page (the site's own address, tests).",
       "confidence": "verified"
     },
     "forgetManageDevice": {
-      "purpose": "Sign-out: remove the kept list and the queue.",
+      "purpose": "Sign-out: remove the kept list, both queues and the kept choices.",
       "confidence": "verified"
     },
     "isRetryable": {
@@ -32,12 +36,20 @@
       "purpose": "Newest updated_at (the next changed-since cursor), or null.",
       "confidence": "verified"
     },
+    "loadManageChoice": {
+      "purpose": "A kept choice (parsed JSON) or null.",
+      "confidence": "verified"
+    },
     "loadOutbox": {
       "purpose": "The queued changes (garbage dropped).",
       "confidence": "verified"
     },
+    "loadScoreOutbox": {
+      "purpose": "The queued points scans (garbage dropped).",
+      "confidence": "verified"
+    },
     "loadSnapshot": {
-      "purpose": "The kept list for this organizer and project (null for another organizer, none or a broken copy).",
+      "purpose": "The kept list for this organizer and project (null for another organizer, none or a broken copy); a pre-21 staff role reads as door.",
       "confidence": "verified"
     },
     "localAssignError": {
@@ -64,16 +76,32 @@
       "purpose": "JSON.parse that answers null for missing or broken text.",
       "confidence": "verified"
     },
+    "pendingOnDevice": {
+      "purpose": "Changes not sent yet: queued bands/points plus queued scans (sign-out asks first).",
+      "confidence": "verified"
+    },
     "replaceAttendees": {
       "purpose": "A full list replaces the current one but keeps a newer local row.",
+      "confidence": "verified"
+    },
+    "saveManageChoice": {
+      "purpose": "Keep a choice; null/undefined removes it.",
       "confidence": "verified"
     },
     "saveOutbox": {
       "purpose": "Store the queue; an empty queue removes the key.",
       "confidence": "verified"
     },
+    "saveScoreOutbox": {
+      "purpose": "Store the scan queue; an empty queue removes the key.",
+      "confidence": "verified"
+    },
     "saveSnapshot": {
       "purpose": "Keep the list with the organizer's email and when it was saved.",
+      "confidence": "verified"
+    },
+    "scoreOutboxKey": {
+      "purpose": "Storage key of the scan queue, per backend URL.",
       "confidence": "verified"
     },
     "snapshotKey": {
@@ -87,7 +115,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/manage-sync.ts" language="ts" blast_radius="medium" current_hash="a1a445f5f970" review_status="verified">
+<file_context path="src/lib/public/manage-sync.ts" language="ts" blast_radius="high" current_hash="a487935566a2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -99,12 +127,19 @@
 - [fn] createMemoryManageStore (exported) — In-memory store for the open page (the site's own address, tests). [verified]
 - [fn] snapshotKey — Storage key of the kept list, per backend URL. [verified]
 - [fn] outboxKey — Storage key of the queue, per backend URL. [verified]
+- [fn] scoreOutboxKey — Storage key of the scan queue, per backend URL. [verified]
+- [fn] choiceKey — Storage key of a kept choice (role, view, score-place), per backend URL. [verified]
+- [fn] loadManageChoice (exported) — A kept choice (parsed JSON) or null. [verified]
+- [fn] saveManageChoice (exported) — Keep a choice; null/undefined removes it. [verified]
 - [fn] parse — JSON.parse that answers null for missing or broken text. [verified]
-- [fn] loadSnapshot (exported) — The kept list for this organizer and project (null for another organizer, none or a broken copy). [verified]
+- [fn] loadSnapshot (exported) — The kept list for this organizer and project (null for another organizer, none or a broken copy); a pre-21 staff role reads as door. [verified]
 - [fn] saveSnapshot (exported) — Keep the list with the organizer's email and when it was saved. [verified]
 - [fn] loadOutbox (exported) — The queued changes (garbage dropped). [verified]
 - [fn] saveOutbox (exported) — Store the queue; an empty queue removes the key. [verified]
-- [fn] forgetManageDevice (exported) — Sign-out: remove the kept list and the queue. [verified]
+- [fn] loadScoreOutbox (exported) — The queued points scans (garbage dropped). [verified]
+- [fn] saveScoreOutbox (exported) — Store the scan queue; an empty queue removes the key. [verified]
+- [fn] pendingOnDevice (exported) — Changes not sent yet: queued bands/points plus queued scans (sign-out asks first). [verified]
+- [fn] forgetManageDevice (exported) — Sign-out: remove the kept list, both queues and the kept choices. [verified]
 - [fn] newOpId (exported) — Random v4 uuid (queue id, and an award's client_ref). [verified]
 - [fn] byName — Sort people by name (localeCompare). [verified]
 - [fn] older — True when row a's updated_at is before row b's. [verified]
@@ -119,6 +154,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/organizer-api.ts::organizerRoleOf (calls, medium)
 - -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> src/lib/storage.ts::removeStorageItem (calls, medium)
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
@@ -132,9 +168,16 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/manage/ManageApp.tsx::ManageScreen (calls, medium)
+- <- src/components/public/manage/ScorePanel.tsx::ScorePanel (calls, medium)
 - <- src/components/public/manage/use-manage-data.ts::useManageData (calls, medium)
+- <- src/components/public/manage/use-score-queue.ts::useScoreQueue (calls, medium)
+- <- src/components/public/manage/Workspace.tsx::useTeamRole (calls, medium)
+- <- src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx (imports, medium)
+- <- src/components/public/manage/ScorePanel.tsx (imports, medium)
 - <- src/components/public/manage/use-manage-data.ts (imports, medium)
+- <- src/components/public/manage/use-score-queue.ts (imports, medium)
+- <- src/components/public/manage/Workspace.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

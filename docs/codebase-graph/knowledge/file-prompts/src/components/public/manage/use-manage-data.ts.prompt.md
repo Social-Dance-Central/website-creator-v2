@@ -6,14 +6,14 @@
   "path": "src/components/public/manage/use-manage-data.ts",
   "purpose": "Signed-in /manage data for slow internet: kept list first, full reload every 3 min, changed-since poll every 10 s, and a queued api for wristbands and points sent in order with retries.",
   "confidence": "verified",
-  "reviewed_hash": "0efe0314393d",
+  "reviewed_hash": "f2be99b01e51",
   "symbols": {
     "tempAwardId": {
       "purpose": "Negative id for an award still in the queue.",
       "confidence": "verified"
     },
     "useManageData": {
-      "purpose": "Returns the shown data (queue applied), a queued api facade, sync status (syncedAt, offline, pending, failures) and upsert/remove for direct writes.",
+      "purpose": "Returns the shown data (queue applied), a queued api facade, sync status (syncedAt, offline, pending, failures) and upsert/remove for direct writes; an unanswered role reads as door.",
       "confidence": "verified"
     }
   },
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/use-manage-data.ts" language="ts" blast_radius="medium" current_hash="0efe0314393d" review_status="verified">
+<file_context path="src/components/public/manage/use-manage-data.ts" language="ts" blast_radius="medium" current_hash="f2be99b01e51" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,7 +33,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] tempAwardId — Negative id for an award still in the queue. [verified]
-- [fn] useManageData (exported) — Returns the shown data (queue applied), a queued api facade, sync status (syncedAt, offline, pending, failures) and upsert/remove for direct writes. [verified]
+- [fn] useManageData (exported) — Returns the shown data (queue applied), a queued api facade, sync status (syncedAt, offline, pending, failures) and upsert/remove for direct writes; an unanswered role reads as door. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,8 +60,10 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
+- <- src/components/public/manage/Workspace.tsx::ListWorkspace (calls, medium)
+- <- src/components/public/manage/ScorePanel.tsx (imports, medium)
 - <- src/components/public/manage/SyncStatus.tsx (imports, medium)
+- <- src/components/public/manage/use-score-queue.ts (imports, medium)
 - <- src/components/public/manage/Workspace.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

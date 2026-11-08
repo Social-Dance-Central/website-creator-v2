@@ -73,6 +73,7 @@
 - <- src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::ManageApp (calls, medium)
 - <- src/components/public/manage/ScanResult.tsx::ScanResult (calls, medium)
+- <- src/components/public/manage/ScorePanel.tsx::ScorePanel (calls, medium)
 - <- src/components/public/manage/SyncStatus.tsx::SyncStatus (calls, medium)
 - <- src/components/public/navigation/AppHeader.tsx::AppHeader (calls, medium)
 - <- src/components/public/navigation/MobileMenu.tsx::MobileMenu (calls, medium)
@@ -88,8 +89,7 @@
 - <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogCard (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogListCard (calls, medium)
-- <- src/components/public/sections/BlogSection.tsx::BlogSection (calls, medium)
-- …and 70 more — query the graph parts for the full list
+- …and 72 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -117,6 +117,7 @@
 - shares_data_with <- src/components/public/hero/layouts/StackedLayout.tsx (medium)
 - shares_data_with <- src/components/public/manage/ManageApp.tsx (medium)
 - shares_data_with <- src/components/public/manage/ScanResult.tsx (medium)
+- shares_data_with <- src/components/public/manage/ScorePanel.tsx (medium)
 - shares_data_with <- src/components/public/manage/SyncStatus.tsx (medium)
 - shares_data_with <- src/components/public/manage/manage-ui.ts (medium)
 - shares_data_with <- src/components/public/navigation/AppHeader.tsx (medium)

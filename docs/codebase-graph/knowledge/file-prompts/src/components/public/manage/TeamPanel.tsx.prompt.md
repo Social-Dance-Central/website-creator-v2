@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/TeamPanel.tsx",
-  "purpose": "Team tab of /manage (admins): add an email as admin or staff, change roles, remove; the project keeps at least one admin.",
+  "purpose": "Team tab of /manage (admins): add an email as admin, door or score, change roles, remove; the project keeps at least one admin.",
   "confidence": "verified",
-  "reviewed_hash": "128491d97cb3",
+  "reviewed_hash": "20236e397f08",
   "symbols": {
     "TeamPanel": {
       "purpose": "Team list and form over organizer_team / set_organizer / remove_organizer.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/TeamPanel.tsx" language="tsx" blast_radius="medium" current_hash="128491d97cb3" review_status="verified">
+<file_context path="src/components/public/manage/TeamPanel.tsx" language="tsx" blast_radius="medium" current_hash="20236e397f08" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,7 +46,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
+- <- src/components/public/manage/Workspace.tsx::ListWorkspace (calls, medium)
 - <- src/components/public/manage/Workspace.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

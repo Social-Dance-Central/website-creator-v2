@@ -5,21 +5,56 @@
  * in-memory fake of the festival project's Auth + REST endpoints, so the
  * sign-in, scan and attendee flows can be eyeballed without a Supabase project
  * or a camera (type a code in the "Or type a wristband or ticket code" box). Any
- * emailed code is accepted. Only reachable when `import.meta.env.DEV` is true.
+ * emailed code is accepted; `?role=door|score` signs in as that team role. The page has a
+ * schedule of today with two rooms for the points scanner. Only reachable when
+ * `import.meta.env.DEV` is true.
  */
 import { useMemo } from "react";
 import { ManageApp } from "@/components/public/manage/ManageApp";
 import { createOrganizerApi, persistentOrganizerSessionStore } from "@/lib/public/organizer-api";
 import { FAKE_MANAGE_URL, fakeManageBackend } from "@/dev/fake-manage-backend";
+import { festivalDate } from "@shared/session-reminders";
+import type { Page } from "@/types";
+
+/** Today's classes in two rooms (one on now), so the points scanner has a schedule to offer. */
+function devSchedule() {
+  const now = new Date();
+  const hh = (offset: number) => `${String((now.getHours() + offset + 24) % 24).padStart(2, "0")}:00`;
+  return {
+    id: "dev-schedule",
+    type: "schedule",
+    show: true,
+    sort_order: 0,
+    content: {
+      days: [{ id: "today", label: "Today", date: festivalDate(now) }],
+      rooms: [{ id: "a", name: "Room A" }, { id: "b", name: "Room B" }],
+      sessions: [
+        { id: "a1", dayId: "today", roomId: "a", artists: "Ola & Tiago", title: "Bachata sensual", start: hh(0), end: hh(1) },
+        { id: "a2", dayId: "today", roomId: "a", artists: "Mia", title: "Styling", start: hh(1), end: hh(2) },
+        { id: "b1", dayId: "today", roomId: "b", artists: "Leo & Sara", title: "Salsa on1", start: hh(0), end: hh(1) },
+      ],
+    },
+  };
+}
 
 export default function DevManagePreview() {
-  // `?staff=1` signs in as staff (the entrance view) instead of an admin.
+  // `?role=door` signs in as door (the entrance), `?role=score` as score (the points scanner), else an admin.
   const api = useMemo(() => {
-    const role = new URLSearchParams(window.location.search).has("staff") ? "staff" : "admin";
+    const param = new URLSearchParams(window.location.search).get("role");
+    const role = param === "door" || param === "score" ? param : "admin";
     return createOrganizerApi({ url: FAKE_MANAGE_URL, anonKey: "sb_publishable_dev" }, { fetch: fakeManageBackend({ role }), sessionStore: persistentOrganizerSessionStore });
   }, []);
   const page = useMemo(
-    () => ({ title: "Dev Fest", app_mode: true, app_name: "Dev Fest", color_primary: "150 60% 35%", color_background: "150 20% 97%", app_backend_url: FAKE_MANAGE_URL, app_backend_anon_key: "sb_publishable_dev" }),
+    () => ({
+      title: "Dev Fest",
+      app_mode: true,
+      app_name: "Dev Fest",
+      color_primary: "150 60% 35%",
+      color_background: "150 20% 97%",
+      app_backend_url: FAKE_MANAGE_URL,
+      app_backend_anon_key: "sb_publishable_dev",
+      sections: [devSchedule()],
+    }) as unknown as Partial<Page>,
     [],
   );
   return <ManageApp page={page} api={api} />;

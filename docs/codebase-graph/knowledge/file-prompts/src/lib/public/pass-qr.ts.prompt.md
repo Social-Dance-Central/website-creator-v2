@@ -48,8 +48,10 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/account/PassQrView.tsx::PassQrView (calls, medium)
 - <- src/components/public/manage/ScanPanel.tsx::ScanPanel (calls, medium)
+- <- src/components/public/manage/ScorePanel.tsx::scoreCode (calls, medium)
 - <- src/components/public/account/PassQrView.tsx (imports, medium)
 - <- src/components/public/manage/ScanPanel.tsx (imports, medium)
+- <- src/components/public/manage/ScorePanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
