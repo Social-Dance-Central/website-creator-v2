@@ -802,3 +802,18 @@ describe("schema 18: a ticket given to a friend's email", () => {
     expect(calls[1]?.url).toContain(",team,dance_role");
   });
 });
+
+describe("schema 19: an admin handles the email a ticket was given to", () => {
+  it("sets or clears it through organizer_set_assigned_email, and refuses a malformed email first", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(() => json(attendee({ id: "a1", assigned_email: "bea@fest.test" })));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect((await api.setAssignedEmail("a1", " bea@fest.test ")).assigned_email).toBe("bea@fest.test");
+    expect(calls[0]?.url).toBe(`${URL_}/rest/v1/rpc/organizer_set_assigned_email`);
+    expect(JSON.parse(calls[0]?.init.body ?? "{}")).toEqual({ p_attendee_id: "a1", p_email: "bea@fest.test" });
+    await api.setAssignedEmail("a1", "");
+    expect(JSON.parse(calls[1]?.init.body ?? "{}")).toEqual({ p_attendee_id: "a1", p_email: "" });
+    await expect(api.setAssignedEmail("a1", "nope")).rejects.toMatchObject({ reason: "bad_email" });
+    expect(calls).toHaveLength(2);
+  });
+});

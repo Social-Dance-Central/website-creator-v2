@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/AttendeeForm.tsx",
   "purpose": "Add/edit one attendee on /manage: name, ticket, email, wristband, team (from the list's teams) and dance role, Instagram, notes; profile flag read-only.",
   "confidence": "verified",
-  "reviewed_hash": "4f9f9af92137",
+  "reviewed_hash": "eecf9fa3e653",
   "symbols": {
     "AttendeeForm": {
       "purpose": "Validates the wristband code locally, saves or deletes through the organizer API.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeeForm.tsx" language="tsx" blast_radius="medium" current_hash="4f9f9af92137" review_status="verified">
+<file_context path="src/components/public/manage/AttendeeForm.tsx" language="tsx" blast_radius="medium" current_hash="eecf9fa3e653" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,6 +62,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- 'Ticket given to (email)' shows only when the row has assigned_email (schema 18+); on save it calls api.setAssignedEmail ONLY when the value changed (after updateAttendee), never on create. assigned_email is never in the PATCH: organizers have no column grant on it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

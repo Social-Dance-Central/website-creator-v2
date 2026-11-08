@@ -2,8 +2,9 @@
  * @file AttendeeForm.tsx
  * @description The add / edit form of one attendee on `/manage`: name, ticket,
  * email, wristband code, team (one of the teams already in the list, schema 15),
- * dance role, Instagram and organizer notes. The profile's public flag is shown
- * read-only: only the attendee can change it. Export-safe.
+ * dance role, Instagram and organizer notes, and (schema 18+) the email the buyer gave
+ * the ticket to: admins change or clear it (`organizer_set_assigned_email()`, schema 19).
+ * The profile's public flag is shown read-only: only the attendee can change it. Export-safe.
  */
 import { useState, type SyntheticEvent } from "react";
 import { OrganizerApiError, type Attendee, type OrganizerApi } from "@/lib/public/organizer-api";
@@ -34,6 +35,9 @@ export function AttendeeForm({
   const [notes, setNotes] = useState(attendee?.notes ?? "");
   const [team, setTeam] = useState(attendee?.team ?? "");
   const [role, setRole] = useState(attendee?.dance_role ?? "");
+  const [givenTo, setGivenTo] = useState(attendee?.assigned_email ?? "");
+  // Only on a project with the column (schema 18: the row has the key).
+  const hasGivenTo = attendee?.assigned_email !== undefined;
   // The team field only on a project with the column (schema 15: the row has the key).
   const hasTeam = attendee ? attendee.team !== undefined : teams.length > 0;
   const teamChoices = [...new Set([...teams, ...(attendee?.team ? [attendee.team] : [])])];
@@ -53,7 +57,13 @@ export function AttendeeForm({
     // Never profile_public: profiles are private unless the attendee makes theirs public.
     const input = { name, email, ticket_id: ticket, wristband_id: band ?? null, instagram, notes, ...(hasTeam ? { team, dance_role: role } : {}) };
     try {
-      onDone(attendee ? await api.updateAttendee(attendee.id, input) : await api.createAttendee(input));
+      if (!attendee) {
+        onDone(await api.createAttendee(input));
+        return;
+      }
+      let row = await api.updateAttendee(attendee.id, input);
+      if (hasGivenTo && givenTo.trim().toLowerCase() !== (attendee.assigned_email ?? "")) row = await api.setAssignedEmail(attendee.id, givenTo);
+      onDone(row);
     } catch (err) {
       setError(err);
     } finally {
@@ -123,6 +133,7 @@ export function AttendeeForm({
         </label>
       )}
       {hasTeam && field("att-role", text("danceRole"), role, setRole, { autoComplete: "off" })}
+      {hasGivenTo && field("att-given-to", text("givenToField"), givenTo, setGivenTo, { type: "email", inputMode: "email", autoComplete: "off" })}
       {field("att-instagram", text("instagram"), instagram, setInstagram, { autoCapitalize: "none", autoCorrect: "off", placeholder: text("instagramPlaceholder") })}
       {field("att-notes", text("notes"), notes, setNotes)}
       <p className="text-sm" data-testid="att-profile-status">

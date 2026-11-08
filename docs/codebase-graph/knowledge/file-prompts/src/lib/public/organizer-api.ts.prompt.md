@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend (/manage, editor Notifications tab): organizer code sign-in, people, tickets, wristbands, codes, announcements, live scores.",
   "confidence": "verified",
-  "reviewed_hash": "6a4d1557f14d",
+  "reviewed_hash": "96f995a41399",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="6a4d1557f14d" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="96f995a41399" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -159,6 +159,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - Schema 16: myRole() treats a project without my_organizer_role (404) as admin (before roles every organizer was one); team calls are admin-only in the project.
 - Schema 17: unlinkAccount → organizer_unlink_account (admins only; the attendee's unlink_my_pass is dropped).
 - Schema 18: attendee selects try `assigned_email` first (the email a buyer gave the ticket to) and step down to schema 15's columns on 42703. Organizers only read it; the attendee sets it.
+- Schema 19: setAssignedEmail → organizer_set_assigned_email (admins only; '' clears; a malformed email is refused client-side as bad_email before any call).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

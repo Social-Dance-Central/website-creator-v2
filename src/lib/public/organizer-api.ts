@@ -842,6 +842,18 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
       return data as Attendee;
     },
 
+    /**
+     * Set, change or clear ("") the email a ticket was given to (admins only,
+     * `organizer_set_assigned_email()`, schema 19). It links and unlinks nobody.
+     */
+    async setAssignedEmail(attendeeId: string, email: string): Promise<Attendee> {
+      const value = email.trim();
+      if (value && !EMAIL_RE.test(value)) throw new OrganizerApiError("invalid", 400, "Enter a valid email address.", "", "bad_email");
+      const { data } = await rest("/rpc/organizer_set_assigned_email", { method: "POST", body: JSON.stringify({ p_attendee_id: attendeeId, p_email: value }) });
+      if (!data || typeof data !== "object") throw new OrganizerApiError("server", 200, "The attendee was not returned after saving.");
+      return data as Attendee;
+    },
+
     /** Every ticket (schema 14; [] on an older project). */
     async listTickets(): Promise<Ticket[]> {
       return withTicketColumns((columns) => listAll<Ticket>(`/tickets?select=${columns}&order=created_at.asc,id.asc`));
