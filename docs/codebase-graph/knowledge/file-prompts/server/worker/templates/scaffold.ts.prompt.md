@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "1b5fc8647328",
+  "reviewed_hash": "bd9dd5e772d5",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -155,7 +155,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="1b5fc8647328" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="bd9dd5e772d5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -170,7 +170,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] profileTeams — The teams of the first Schedule section that has any (the page's own sections, then its sub-pages'). [docstring]
+- [fn] profileTeams — The festival's teams for the profile page: every Schedule section's teams (the page's own sections, then its sub-pages'), in first-seen order. [docstring]
 - [fn] profilePageConfig (exported) — The profile page's look from the page: the app's name (the one identity rule, [docstring]
 - [fn] generatePackageJson (exported) — Generates the exported site's package.json string with filtered deps. [verified]
 - [fn] canonicalHostFromUrl (exported) — Parses a site's canonical URL into its hostname (or '' for missing/relative/invalid); used to bake generateServerJs's redirect target. [verified]

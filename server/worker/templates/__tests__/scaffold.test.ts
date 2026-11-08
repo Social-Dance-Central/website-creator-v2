@@ -1442,6 +1442,16 @@ describe("generateServerJs", () => {
     expect(profilePageConfig({ title: "Site" })).toEqual({ siteName: "Site", logo: "", lang: "en", accent: "hsl(222 90% 53%)", fontHeading: "Outfit", teams: [] });
   });
 
+  it("merges the teams of every Schedule section by name: a section without emblems never hides the shield", () => {
+    const scoreboard = { type: "schedule", content: { teams: [{ name: "Spin", color: "#E040FB", background: "https://m/spin-art.webp" }, { name: "Piroufae" }] } };
+    const full = { type: "schedule", content: { teams: [{ name: " spin ", fullName: "Spinvokers Syndicate", emblem: "https://m/spin (1).webp", color: "#000" }, { name: "Nova", emblem: "https://m/n.webp" }] } };
+    expect(profilePageConfig({ title: "Site", sections: [scoreboard], child_pages: [{ sections: [full] }] }).teams).toEqual([
+      { name: "Spin", fullName: "Spinvokers Syndicate", color: "#E040FB", emblem: "https://m/spin (1).webp", background: "https://m/spin-art.webp" },
+      { name: "Piroufae", fullName: "", color: "", emblem: "", background: "" },
+      { name: "Nova", fullName: "", color: "", emblem: "https://m/n.webp", background: "" },
+    ]);
+  });
+
   it("takes the teams of the first Schedule section with teams, the page's own first, then a sub-page's", () => {
     const team = { id: "p", name: "Piroufae", fullName: "The Piroufae Collective", color: "#1FAF7B", emblem: "https://m/e.webp", background: "https://m/b.webp", points: 5 };
     const sub = { sections: [{ type: "schedule", content: { teams: [team, { id: "x" }] } }] };
