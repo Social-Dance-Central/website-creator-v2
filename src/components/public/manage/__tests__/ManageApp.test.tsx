@@ -702,19 +702,19 @@ describe("ManageApp: one person, their tickets and wristband (schema 14)", () =>
       await screen.findByRole("button", { name: /Start camera/ });
       await waitFor(() => { expect(api.listAttendees).toHaveBeenCalled(); });
       // Typed, a 7-character ticket code also reads as a desk code no one has.
-      expect(await scanCode(user, "vG5fvCj")).toHaveTextContent("No one on the list has pass VG5-FVCJ");
+      expect(await scanCode(user, "hB6kx2P")).toHaveTextContent("No one on the list has pass HB6-KX2P");
       await user.click(within(screen.getByTestId("scan-result")).getByRole("button", { name: "Close" }));
       // The import in the editor adds a person and their ticket; the next poll brings both.
       api.listAttendeesChangedSince.mockResolvedValueOnce([
         attendee({ id: "a3", name: "Cleo New", ticket_id: null, wristband_id: null, email: null, ref: "C4BG1XY", kind: "ticket", updated_at: "2026-11-27T18:10:00Z" }),
       ]);
-      api.listTicketsChangedSince.mockResolvedValueOnce([ticket({ id: "t9", attendee_id: "a3", external_id: "vG5fvCj", updated_at: "2026-11-27T18:10:00Z" })]);
+      api.listTicketsChangedSince.mockResolvedValueOnce([ticket({ id: "t9", attendee_id: "a3", external_id: "hB6kx2P", updated_at: "2026-11-27T18:10:00Z" })]);
       act(() => {
         window.dispatchEvent(new Event("online"));
       });
       await waitFor(() => { expect(api.listTicketsChangedSince).toHaveBeenCalled(); });
       await user.clear(screen.getByLabelText("Wristband code"));
-      await user.type(screen.getByLabelText("Wristband code"), "vG5fvCj");
+      await user.type(screen.getByLabelText("Wristband code"), "hB6kx2P");
       await user.click(screen.getByRole("button", { name: "Look up" }));
       expect(await screen.findByTestId("attendee-detail")).toHaveTextContent("Cleo New");
     });
