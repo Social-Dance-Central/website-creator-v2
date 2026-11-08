@@ -126,6 +126,21 @@ SELECT public.import_tickets('friendsfest', $j$[
 SELECT test_support.assert_true(
   (SELECT assigned_email = 'uma2@friends.test' FROM public.attendees WHERE name = 'Uma Friend'),
   'organizers read the given email, and a re-import keeps it');
+
+-- Schema 19: an admin sets, changes or clears it; staff cannot; it links nobody.
+SELECT test_support.assert_error(format('SELECT public.organizer_set_assigned_email(%L, %L)', test_support.person('Uma Friend'), 'nope'), '22023', 'bad_email');
+SELECT test_support.assert_error(format('SELECT public.organizer_set_assigned_email(%L, %L)', gen_random_uuid(), 'x@friends.test'), '22023', 'attendee_gone');
+SELECT test_support.assert_true(
+  public.organizer_set_assigned_email(test_support.person('Uma Friend'), ' Uma.Desk@Friends.test ') ->> 'assigned_email' = 'uma.desk@friends.test',
+  'an admin changes the given email (cleaned)');
+SELECT test_support.assert_true(
+  public.organizer_set_assigned_email(test_support.person('Tom Friend'), '') -> 'assigned_email' = 'null'::jsonb
+  AND (test_support.person_row('Tom Friend')).user_id = 'b0000000-0000-4000-8000-000000000021',
+  'clearing it keeps a friend already in the app linked');
 RESET ROLE;
+SELECT test_support.assert_true(
+  (SELECT assigned_by = 'a0000000-0000-4000-8000-000000000003' AND assigned_at IS NOT NULL FROM public.attendees WHERE name = 'Uma Friend')
+  AND (SELECT assigned_by IS NULL AND assigned_at IS NULL FROM public.attendees WHERE name = 'Tom Friend'),
+  'an admin change records the admin; a clear forgets who and when');
 
 SELECT 'app friends'' tickets (schema 18) tests passed';

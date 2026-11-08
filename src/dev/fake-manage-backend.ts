@@ -84,6 +84,13 @@ export function fakeManageBackend(options: { role?: "admin" | "staff" } = {}): t
       Object.assign(row, { user_id: null, updated_at: new Date().toISOString() });
       return json(row);
     }
+    if (url.includes("/rest/v1/rpc/organizer_set_assigned_email")) {
+      const args = parsed as unknown as { p_attendee_id: string; p_email: string };
+      const row = rows.find((r) => r.id === args.p_attendee_id);
+      if (!row) return json({ code: "22023", message: "attendee_gone" }, 400);
+      Object.assign(row, { assigned_email: args.p_email.trim().toLowerCase() || null, updated_at: new Date().toISOString() });
+      return json(row);
+    }
     if (url.includes("/rest/v1/rpc/assign_wristband")) {
       const args = parsed as unknown as { p_attendee_id: string; p_wristband_id: string; p_replace_reason: string | null; p_move: boolean };
       const row = rows.find((r) => r.id === args.p_attendee_id);

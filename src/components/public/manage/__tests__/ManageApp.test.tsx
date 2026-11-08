@@ -97,6 +97,7 @@ function fakeApi(
       awards.push({ id: awards.length + 1, attendee_id: attendeeId, points, reason: reason?.trim() || null, created_at: "" });
       return Promise.resolve(awards.filter((x) => x.attendee_id === attendeeId).reduce((sum, x) => sum + x.points, 0));
     }),
+    setAssignedEmail: vi.fn((id: string, email: string) => Promise.resolve(attendee({ ...rows.find((r) => r.id === id), assigned_email: email.trim().toLowerCase() || null }))),
     unlinkAccount: vi.fn((id: string) => Promise.resolve(attendee({ ...rows.find((r) => r.id === id), user_id: null }))),
     deletePointsAward: vi.fn((id: number) => {
       awards.splice(awards.findIndex((x) => x.id === id), 1);
@@ -572,6 +573,31 @@ describe("ManageApp: one person, their tickets and wristband (schema 14)", () =>
     await user.type(screen.getByLabelText("Wristband code"), "PASS:ZZZZZZZ");
     await user.click(screen.getByRole("button", { name: "Look up" }));
     expect(await screen.findByTestId("scan-result")).toHaveTextContent("No one on the list has pass ZZZ-ZZZZ");
+  });
+
+  it("lets an admin change or clear the email a ticket was given to", async () => {
+    const api = fakeApi(signed, people(), [], { tickets });
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await user.click(await screen.findByRole("button", { name: /Attendees/ }));
+    await user.click(await screen.findByRole("button", { name: /Bea Follower/ }));
+    await user.click(screen.getByRole("button", { name: "Edit details" }));
+    const box = screen.getByLabelText("Ticket given to (email)");
+    expect(box).toHaveValue("bea@friend.test");
+    await user.clear(box);
+    await user.type(box, "Bea.Real@Friend.test");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(api.setAssignedEmail).toHaveBeenCalledWith("a2", "Bea.Real@Friend.test");
+    expect(await screen.findByTestId("detail-given-to")).toHaveTextContent("Ticket given to bea.real@friend.test");
+    // Saving without touching it does not call it again; an empty box clears it.
+    await user.click(screen.getByRole("button", { name: "Edit details" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(api.setAssignedEmail).toHaveBeenCalledTimes(1);
+    await user.click(await screen.findByRole("button", { name: "Edit details" }));
+    await user.clear(screen.getByLabelText("Ticket given to (email)"));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(api.setAssignedEmail).toHaveBeenLastCalledWith("a2", "");
+    await waitFor(() => { expect(screen.queryByTestId("detail-given-to")).not.toBeInTheDocument(); });
   });
 
   it("lets an admin unlink a person's app account, after asking", async () => {

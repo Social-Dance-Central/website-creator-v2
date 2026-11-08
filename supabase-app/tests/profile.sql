@@ -118,6 +118,7 @@ SELECT test_support.assert_error(format('SELECT public.award_points(%L, 1)', tes
 SELECT test_support.assert_error($q$SELECT public.import_tickets('tickettailor', '[]'::jsonb)$q$, '42501', 'organizers only');
 SELECT test_support.assert_error($q$SELECT public.report_wristband('D00R0001', 'lost')$q$, '42501', 'organizers only');
 SELECT test_support.assert_error(format('SELECT public.organizer_unlink_account(%L)', test_support.person('Gina Guest')), '42501', 'organizers only');
+SELECT test_support.assert_error(format('SELECT public.organizer_set_assigned_email(%L, %L)', test_support.person('Gina Guest'), 'g@fest.test'), '42501', 'organizers only');
 SELECT test_support.assert_error($q$SELECT public.set_organizer('door@fest.test', 'admin')$q$, '42501', 'organizers only');
 SELECT test_support.assert_denied($q$INSERT INTO public.announcements (title) VALUES ('from staff')$q$);
 -- A password session for the staff address is nobody.
