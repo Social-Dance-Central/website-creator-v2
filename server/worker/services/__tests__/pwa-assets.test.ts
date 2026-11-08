@@ -390,7 +390,7 @@ describe("pwa-assets", () => {
     afterEach(() => { vi.useRealTimers(); });
 
     /** Runs the generated worker against fakes and returns a navigate() helper. */
-    function loadWorker(network: () => Promise<unknown>, cached: Record<string, unknown>) {
+    function loadWorker(network: (req?: unknown) => Promise<unknown>, cached: Record<string, unknown>) {
       const listeners: Record<string, (event: FetchEvent) => void> = {};
       const self = {
         location: { origin: "https://app.test" },
@@ -542,6 +542,49 @@ describe("pwa-assets", () => {
       await vi.advanceTimersByTimeAsync(10_000);
       arrive(page);
       await expect(response).resolves.toBe(page);
+    });
+
+    describe("the staff app (/manage) after a new publish", () => {
+      /** A cached page that carries its build like generateIndexHtml bakes it. */
+      const copyOf = (build: string) => ({ build, clone: () => ({ text: () => Promise.resolve(`<script>window.__SDC_APP__ = {"build":"${build}","builtAt":1};</script>`) }) });
+      /** The page never arrives (slow); version.json answers `latest` (null = offline). */
+      const slowWith = (latest: string | null, page: Promise<unknown> = new Promise(() => undefined)) => (req: unknown) =>
+        req === "/version.json" ? (latest ? Promise.resolve({ ok: true, json: () => Promise.resolve({ build: latest }) }) : Promise.reject(new Error("offline"))) : page;
+
+      it("uses the cached copy on a slow network while it is the server's build", async () => {
+        vi.useFakeTimers();
+        const copy = copyOf("b1");
+        const response = loadWorker(slowWith("b1"), { "/manage": copy }).navigate("/manage");
+        await vi.advanceTimersByTimeAsync(4000);
+        await expect(response).resolves.toBe(copy);
+      });
+
+      it("waits for the new page, however long, when the server has a newer build", async () => {
+        vi.useFakeTimers();
+        const page = { ok: true, clone: () => page };
+        let arrive: (value: unknown) => void = () => undefined;
+        const response = loadWorker(slowWith("b2", new Promise((resolve) => { arrive = resolve; })), { "/manage": copyOf("b1") }).navigate("/manage");
+        let answered: unknown = null;
+        void response?.then((r) => { answered = r; });
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(answered).toBeNull();
+        arrive(page);
+        await expect(response).resolves.toBe(page);
+      });
+
+      it("uses the cached copy offline, and the attendee app keeps its 4 s fallback", async () => {
+        vi.useFakeTimers();
+        const copy = copyOf("b1");
+        const offline = loadWorker(slowWith(null), { "/manage": copy }).navigate("/manage");
+        await vi.advanceTimersByTimeAsync(4000);
+        await expect(offline).resolves.toBe(copy);
+        const down = loadWorker((req) => (req === "/version.json" ? Promise.reject(new Error("offline")) : Promise.reject(new Error("offline"))), { "/manage": copy });
+        await expect(down.navigate("/manage")).resolves.toBe(copy);
+        const schedule = copyOf("b1");
+        const attendee = loadWorker(slowWith("b2"), { "/schedule": schedule }).navigate("/schedule");
+        await vi.advanceTimersByTimeAsync(4000);
+        await expect(attendee).resolves.toBe(schedule);
+      });
     });
 
     it("leaves the home-screen icons to the network", () => {
