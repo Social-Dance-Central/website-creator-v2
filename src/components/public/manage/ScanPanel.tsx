@@ -4,7 +4,10 @@
  * manual wristband-code field and the result sheet. A scan resolves locally
  * against the loaded attendee list (and the blocked bands), so it is instant at
  * the door. A pass QR from the attendee app (`PASS:<desk code>`, or the desk code
- * typed) opens that person, ready to attach their wristband. Export-safe.
+ * typed) opens that person, ready to attach their wristband; so does a ticket code
+ * (a Ticket Tailor QR holds just the code), unless that ticket is cancelled. Someone who
+ * already wears a wristband is flagged first (the pass or ticket was used), with a button
+ * to open them anyway. Export-safe.
  */
 import { useCallback, useRef, useState, type SyntheticEvent } from "react";
 import { QrCode } from "lucide-react";
@@ -14,7 +17,7 @@ import { parsePassScan, PASS_QR_PREFIX } from "@/lib/public/pass-qr";
 import { AttendeeDetail } from "./AttendeeDetail";
 import { QrScannerView } from "./QrScannerView";
 import { ScanResult, type ScanState } from "./ScanResult";
-import { inputClass, primaryButton, useManageText, type BandKinds, type PointsData, type TicketsByAttendee } from "./manage-ui";
+import { findByTicketCode, inputClass, primaryButton, useManageText, type BandKinds, type PointsData, type TicketsByAttendee } from "./manage-ui";
 
 export function ScanPanel({
   api,
@@ -48,13 +51,24 @@ export function ScanPanel({
   attendeesRef.current = attendees;
   const blocksRef = useRef(blocks);
   blocksRef.current = blocks;
+  const ticketsRef = useRef(tickets);
+  ticketsRef.current = tickets;
+
+  // A pass or ticket of someone who already wears a band was used: say so before opening them.
+  const entry = (person: Attendee): ScanState => (person.wristband_id ? { kind: "alreadyIn", attendee: person } : { kind: "person", attendee: person });
 
   const resolve = useCallback((raw: string, typed = false) => {
     // A pass QR, or (typed) a bare desk code: open the person.
     const ref = parsePassScan(raw) ?? (typed ? parsePassScan(PASS_QR_PREFIX + raw) : null);
     if (ref) {
       const person = attendeesRef.current.find((a) => a.ref === ref);
-      setScan(person ? { kind: "person", attendee: person } : { kind: "noPass", ref });
+      setScan(person ? entry(person) : { kind: "noPass", ref });
+      return;
+    }
+    // A ticket code (a Ticket Tailor QR, or typed): open the holder.
+    const holder = findByTicketCode(raw, attendeesRef.current, ticketsRef.current);
+    if (holder) {
+      setScan(holder.cancelled ? { kind: "cancelledTicket", code: holder.code, attendee: holder.attendee } : entry(holder.attendee));
       return;
     }
     const parsed = parseWristbandScan(raw);
@@ -111,6 +125,9 @@ export function ScanPanel({
           onSaved={(row, id) => {
             onSaved(row);
             setScan({ kind: "done", id, attendee: row });
+          }}
+          onOpen={(person) => {
+            setScan({ kind: "person", attendee: person });
           }}
           onClose={close}
         />

@@ -6,18 +6,18 @@
   "path": "src/components/public/manage/ManageApp.tsx",
   "purpose": "Compose the published app's /manage screen in the site language: themed layout, then no-backend notice, organizer sign-in or the signed-in workspace, driven by useOrganizerSession.",
   "confidence": "verified",
-  "reviewed_hash": "ba16bcfa1b8b",
+  "reviewed_hash": "0e2f18fa769a",
   "symbols": {
     "ManageApp": {
       "purpose": "Root: resolves the site language (usePublicLanguage) and provides it to the screens.",
       "confidence": "verified"
     },
     "ManageAppProps": {
-      "purpose": "Props: the published page and an optional injected organizer API (test seam).",
+      "purpose": "Props: the published page, an optional injected organizer API and device store (test seams).",
       "confidence": "verified"
     },
     "ManageScreen": {
-      "purpose": "Reads the organizer session and picks shell/no-backend/sign-in/workspace.",
+      "purpose": "Reads the organizer session, keeps the list and queue where the session is (phone when staysSignedIn, else memory), picks shell/no-backend/sign-in/workspace; sign-out asks about unsent changes and wipes both.",
       "confidence": "verified"
     }
   },
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ManageApp.tsx" language="tsx" blast_radius="medium" current_hash="ba16bcfa1b8b" review_status="verified">
+<file_context path="src/components/public/manage/ManageApp.tsx" language="tsx" blast_radius="medium" current_hash="0e2f18fa769a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,7 +37,7 @@ Renders 'Loading…' until mounted so the prerendered /manage shell hydrates cle
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ManageScreen — Reads the organizer session and picks shell/no-backend/sign-in/workspace. [verified]
+- [fn] ManageScreen — Reads the organizer session, keeps the list and queue where the session is (phone when staysSignedIn, else memory), picks shell/no-backend/sign-in/workspace; sign-out asks about unsent changes and wipes both. [verified]
 - [fn] ManageApp (exported) — Root: resolves the site language (usePublicLanguage) and provides it to the screens. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -52,6 +52,10 @@ Renders 'Loading…' until mounted so the prerendered /manage shell hydrates cle
 - -> src/components/public/PublicLanguageContext.tsx::PublicLanguageProvider (calls, medium)
 - -> src/hooks/public/use-organizer-session.ts::useOrganizerSession (calls, medium)
 - -> src/hooks/public/use-public-language.ts::usePublicLanguage (calls, medium)
+- -> src/lib/public/app-backend-public.ts::appBackendFromPage (calls, medium)
+- -> src/lib/public/manage-sync.ts::createMemoryManageStore (calls, medium)
+- -> src/lib/public/manage-sync.ts::forgetManageDevice (calls, medium)
+- -> src/lib/public/manage-sync.ts::loadOutbox (calls, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
 - -> src/components/public/manage/ManageLayout.tsx (imports, medium)
 - -> src/components/public/manage/NoBackend.tsx (imports, medium)
@@ -60,6 +64,7 @@ Renders 'Loading…' until mounted so the prerendered /manage shell hydrates cle
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/hooks/public/use-organizer-session.ts (imports, medium)
 - -> src/hooks/public/use-public-language.ts (imports, medium)
+- -> src/lib/public/manage-sync.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

@@ -3,14 +3,16 @@
  * @description The result sheet of a scan on `/manage`: not a wristband code,
  * a wristband that is already attached (names the wearer), one just attached,
  * a blocked one (reported lost or damaged: don't let it in), a new one that
- * asks who is wearing it (`ScanAttach`), or a pass QR no one on the list has
- * (a known pass opens the person in ScanPanel). Export-safe.
+ * asks who is wearing it (`ScanAttach`), a pass QR no one on the list has
+ * (a known pass opens the person in ScanPanel), a cancelled ticket, or a pass or ticket
+ * of someone already in (wears a band; open them anyway). Export-safe.
  */
 import { Ban, Check, X } from "lucide-react";
 import type { Attendee, OrganizerApi, WristbandBlock } from "@/lib/public/organizer-api";
 import type { ManageStringKey } from "@/lib/public/manage-strings";
 import { ScanAttach } from "./ScanAttach";
-import { formatRef, passKindsOf, useManageText, type BandKinds, type PointsData, type TicketsByAttendee } from "./manage-ui";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { formatRef, ghostButton, passKindsOf, timeOf, useManageText, type BandKinds, type PointsData, type TicketsByAttendee } from "./manage-ui";
 import { PointsControl } from "./PointsControl";
 
 const BLOCK_KEY: Record<WristbandBlock["reason"], ManageStringKey> = { lost: "blockedLost", damaged: "blockedDamaged", void: "blockedVoid" };
@@ -19,6 +21,8 @@ export type ScanState =
   | { kind: "idle" }
   | { kind: "unknown"; text: string }
   | { kind: "noPass"; ref: string }
+  | { kind: "cancelledTicket"; code: string; attendee: Attendee }
+  | { kind: "alreadyIn"; attendee: Attendee }
   | { kind: "person"; attendee: Attendee }
   | { kind: "attached"; id: string; attendee: Attendee }
   | { kind: "new"; id: string }
@@ -35,6 +39,7 @@ export function ScanResult({
   canCreate = true,
   api,
   onSaved,
+  onOpen,
   onClose,
 }: {
   scan: Exclude<ScanState, { kind: "idle" | "person" }>;
@@ -47,13 +52,16 @@ export function ScanResult({
   canCreate?: boolean;
   api: OrganizerApi;
   onSaved: (row: Attendee, id: string) => void;
+  /** Open the person (after "already in"). */
+  onOpen: (attendee: Attendee) => void;
   onClose: () => void;
 }) {
   const text = useManageText();
+  const lang = usePublicLanguageCode();
   const tone =
     scan.kind === "attached" || scan.kind === "done"
       ? "border-green-500 bg-green-50 text-green-900"
-      : scan.kind === "blocked"
+      : scan.kind === "blocked" || scan.kind === "cancelledTicket" || scan.kind === "alreadyIn"
         ? "border-red-500 bg-red-50 text-red-900"
         : scan.kind === "unknown" || scan.kind === "noPass"
           ? "border-amber-400 bg-amber-50 text-amber-900"
@@ -102,6 +110,33 @@ export function ScanResult({
                 {scan.block.attendee_name ? ` · ${text("blockedWasWornBy", { name: scan.block.attendee_name })}` : ""}
               </p>
               <p className="mt-1 text-sm font-semibold">{text("blockedUseAnother")}</p>
+            </div>
+          )}
+          {scan.kind === "cancelledTicket" && (
+            <div role="alert">
+              <p className="flex items-center gap-2 text-lg font-bold">
+                <Ban className="h-5 w-5" aria-hidden="true" /> {text("ticketCancelled", { ticket: scan.code })}
+              </p>
+              <p className="mt-1 text-sm">{scan.attendee.name}</p>
+            </div>
+          )}
+          {scan.kind === "alreadyIn" && (
+            <div role="alert">
+              <p className="flex items-center gap-2 text-lg font-bold">
+                <Ban className="h-5 w-5" aria-hidden="true" /> {text("alreadyIn", { name: scan.attendee.name })}
+              </p>
+              <p className="mt-1 text-sm">
+                {text("alreadyInBand", { id: scan.attendee.wristband_id ?? "", time: timeOf(scan.attendee.wristband_attached_at ?? scan.attendee.checked_in_at, lang) })}
+              </p>
+              <button
+                type="button"
+                className={`${ghostButton} mt-3 border-current`}
+                onClick={() => {
+                  onOpen(scan.attendee);
+                }}
+              >
+                {text("openPerson", { name: scan.attendee.name })}
+              </button>
             </div>
           )}
           {scan.kind === "new" && (

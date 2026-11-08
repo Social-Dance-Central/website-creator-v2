@@ -97,7 +97,7 @@
 - <- src/lib/public/attendee-api.ts::createAttendeeApi (calls, medium)
 - <- src/lib/public/in-app-reminders.ts::readShownReminders (calls, medium)
 - <- src/lib/public/in-app-reminders.ts::recordShownReminders (calls, medium)
-- …and 32 more — query the graph parts for the full list
+- …and 34 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -49,6 +49,7 @@
 - <- src/components/public/manage/PointsControl.tsx::PointsControl (calls, medium)
 - <- src/components/public/manage/ScanAttach.tsx::ScanAttach (calls, medium)
 - <- src/components/public/manage/SignIn.tsx::SignIn (calls, medium)
+- <- src/components/public/manage/SyncStatus.tsx::SyncStatus (calls, medium)
 - <- src/components/public/manage/TeamPanel.tsx::TeamPanel (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
 - <- src/components/public/manage/AttendeeDetail.tsx (imports, medium)
@@ -56,6 +57,7 @@
 - <- src/components/public/manage/PointsControl.tsx (imports, medium)
 - <- src/components/public/manage/ScanAttach.tsx (imports, medium)
 - <- src/components/public/manage/SignIn.tsx (imports, medium)
+- <- src/components/public/manage/SyncStatus.tsx (imports, medium)
 - <- src/components/public/manage/TeamPanel.tsx (imports, medium)
 - <- src/components/public/manage/Workspace.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

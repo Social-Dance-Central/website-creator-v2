@@ -19,6 +19,7 @@
 <!-- AUTO:BEGIN covers -->
 - src/components/public/manage/ManageApp.tsx
 - src/components/public/manage/SignIn.tsx
+- src/lib/public/manage-sync.ts
 - src/lib/public/organizer-api.ts
 - src/lib/public/qr-scanner.ts
 <!-- AUTO:END covers -->

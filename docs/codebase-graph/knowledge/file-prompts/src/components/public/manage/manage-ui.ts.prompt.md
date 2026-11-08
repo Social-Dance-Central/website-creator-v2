@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/manage-ui.ts",
   "purpose": "Shared bits of the /manage screens: control classes, the site-language translator, the person search (incl. codes and tickets), subtitles and formatRef.",
   "confidence": "verified",
-  "reviewed_hash": "d5de4f4b9346",
+  "reviewed_hash": "e05d491af66b",
   "symbols": {
     "attendeeSubtitle": {
       "purpose": "Ticket types (or ids) of valid tickets, else the legacy ticket id, then the email.",
@@ -14,6 +14,10 @@
     },
     "bandKindMismatch": {
       "purpose": "True when a labelled band's kind is none of the person's kinds (both known).",
+      "confidence": "verified"
+    },
+    "findByTicketCode": {
+      "purpose": "The person a scanned/typed ticket code belongs to: exact match, then ignoring case/spaces/hyphens; valid beats cancelled; legacy ticket_id counts.",
       "confidence": "verified"
     },
     "ghostButton": {
@@ -51,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="d5de4f4b9346" review_status="verified">
+<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="e05d491af66b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -61,7 +65,9 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] useManageText (exported) — Hook returning text(key, vars) in the site language (English outside a provider). [verified]
+- [fn] timeOf (exported) — "18:42" in the site language; "" without a time. [docstring]
 - [fn] matches (exported) — Search predicate: name, email, legacy ticket id, wristband, desk code (hyphen optional) and every ticket's id/order/holder/emails. [verified]
+- [fn] findByTicketCode (exported) — The person a scanned/typed ticket code belongs to: exact match, then ignoring case/spaces/hyphens; valid beats cancelled; legacy ticket_id counts. [verified]
 - [fn] passKindsOf (exported) — Distinct pass kinds of a person's valid tickets. [verified]
 - [fn] bandKindMismatch (exported) — True when a labelled band's kind is none of the person's kinds (both known). [verified]
 - [fn] attendeeSubtitle (exported) — Ticket types (or ids) of valid tickets, else the legacy ticket id, then the email. [verified]
@@ -95,6 +101,7 @@
 - <- src/components/public/manage/ScanPanel.tsx::ScanPanel (calls, medium)
 - <- src/components/public/manage/ScanResult.tsx::ScanResult (calls, medium)
 - <- src/components/public/manage/SignIn.tsx::SignIn (calls, medium)
+- <- src/components/public/manage/SyncStatus.tsx::SyncStatus (calls, medium)
 - <- src/components/public/manage/TeamPanel.tsx::TeamPanel (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
 - <- src/components/public/manage/AttendeeDetail.tsx (imports, medium)
@@ -110,6 +117,7 @@
 - <- src/components/public/manage/ScanPanel.tsx (imports, medium)
 - <- src/components/public/manage/ScanResult.tsx (imports, medium)
 - <- src/components/public/manage/SignIn.tsx (imports, medium)
+- <- src/components/public/manage/SyncStatus.tsx (imports, medium)
 - <- src/components/public/manage/TeamPanel.tsx (imports, medium)
 - <- src/components/public/manage/Workspace.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

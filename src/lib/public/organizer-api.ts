@@ -386,7 +386,7 @@ const TICKET_COLUMNS_SCHEMA_14 = "id,attendee_id,source,external_id,order_ref,ti
 const TICKET_COLUMNS = [TICKET_COLUMNS_SCHEMA_14 + ",pass_kind,buyer_name,holder_alias", TICKET_COLUMNS_SCHEMA_14] as const;
 const BLOCK_COLUMNS = "wristband_id,reason,attendee_name,blocked_at";
 /** Supabase's PostgREST caps a response at 1000 rows: page through with Range. */
-const PAGE_SIZE = 1000;
+export const PAGE_SIZE = 1000;
 
 interface Deps extends BackendDeps {
   /** Test seam for code generation. */
@@ -750,6 +750,18 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
       });
     },
 
+    /**
+     * The attendees changed since `since` (an ISO time from an earlier answer: `updated_at`
+     * is set by the project on every change, a wristband included), oldest change first,
+     * at most PAGE_SIZE: a full page means more changed (an import), so reload the list.
+     */
+    async listAttendeesChangedSince(since: string): Promise<Attendee[]> {
+      return withAttendeeColumns(async (columns) => {
+        const { data } = await rest(`/attendees?select=${columns}&updated_at=gte.${encodeURIComponent(since)}&order=updated_at.asc,id.asc&limit=${String(PAGE_SIZE)}`);
+        return rows(data);
+      });
+    },
+
     async createAttendee(input: AttendeeInput): Promise<Attendee> {
       const { data } = await withAttendeeColumns((columns) =>
         rest(`/attendees?select=${columns}`, {
@@ -899,17 +911,34 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
       return listAll<PointsAward>("/points_awards?select=id,attendee_id,points,reason,created_at&order=created_at.asc,id.asc");
     },
 
-    /** Give (or, negative, take) a person points (`award_points()`, schema 16); returns their new total. */
-    async awardPoints(attendeeId: string, points: number, reason?: string): Promise<number> {
+    /** The awards newer than award `afterId`, oldest first (schema 16; [] on an older project). */
+    async listPointsAwardsAfter(afterId: number): Promise<PointsAward[]> {
+      return listAll<PointsAward>(`/points_awards?select=id,attendee_id,points,reason,created_at&id=gt.${String(afterId)}&order=id.asc`);
+    },
+
+    /**
+     * Give (or, negative, take) a person points (`award_points()`, schema 16); returns their new
+     * total. `clientRef` (a uuid, schema 20) makes a retry count once; an older project adds
+     * without it.
+     */
+    async awardPoints(attendeeId: string, points: number, reason?: string, clientRef?: string): Promise<number> {
       if (!Number.isInteger(points) || points === 0 || Math.abs(points) > POINTS_AWARD_MAX) {
         throw new OrganizerApiError("invalid", 400, "Not a points award.", "", "bad_points", { max: String(POINTS_AWARD_MAX) });
       }
-      const { data } = await rest("/rpc/award_points", {
-        method: "POST",
-        body: JSON.stringify({ p_attendee_id: attendeeId, p_points: points, p_reason: reason?.trim() || null }),
-      });
-      if (typeof data !== "number") throw new OrganizerApiError("server", 200, "The festival project did not return the new total.");
-      return data;
+      const send = async (ref: string | undefined) => {
+        const { data } = await rest("/rpc/award_points", {
+          method: "POST",
+          body: JSON.stringify({ p_attendee_id: attendeeId, p_points: points, p_reason: reason?.trim() || null, ...(ref ? { p_client_ref: ref } : {}) }),
+        });
+        if (typeof data !== "number") throw new OrganizerApiError("server", 200, "The festival project did not return the new total.");
+        return data;
+      };
+      try {
+        return await send(clientRef);
+      } catch (err) {
+        if (!clientRef || !isMissingFunction(err)) throw err;
+      }
+      return send(undefined);
     },
 
     /** Undo an award. */

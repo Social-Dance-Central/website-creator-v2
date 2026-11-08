@@ -306,4 +306,16 @@ done
 "${db_test_upgrade18_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
 "${db_test_upgrade18_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
 "${db_test_upgrade18_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-18.sql"
+
+# Upgrading a live schema-19 project: migrations 0001–0019, then today's setup.sql twice.
+"${db_test_psql[@]}" -c "CREATE DATABASE app_upgrade19_test"
+db_test_upgrade19_psql=("${db_test_psql[@]:0:${#db_test_psql[@]}-1}" app_upgrade19_test)
+"${db_test_upgrade19_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/bootstrap.sql"
+for db_test_app_migration in "$db_test_repo"/supabase-app/migrations/000[1-9]_*.sql "$db_test_repo"/supabase-app/migrations/001[0-9]_*.sql; do
+  "${db_test_upgrade19_psql[@]}" -f - < "$db_test_app_migration"
+done
+"${db_test_upgrade19_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-19-fixture.sql"
+"${db_test_upgrade19_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
+"${db_test_upgrade19_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
+"${db_test_upgrade19_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-19.sql"
 echo "Database security tests passed (disposable PostgreSQL cluster)."
