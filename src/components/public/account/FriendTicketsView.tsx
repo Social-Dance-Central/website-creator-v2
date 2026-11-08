@@ -10,6 +10,7 @@ import { useState, type SyntheticEvent } from "react";
 import { ArrowLeft, Check } from "lucide-react";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { PassApiError, type FriendTicket } from "@/lib/public/attendee-pass";
+import { APP_TITLE_CLASS, APP_TITLE_STYLE } from "@/lib/public/festival-style";
 import { tp, type PassStringKey } from "@/lib/public/ui-strings-pass";
 import { FIELD_CLASS, FIELD_STYLE } from "./account-ui";
 import type { FriendTicketsHook } from "./use-festival-pass";
@@ -87,7 +88,7 @@ export function FriendTicketsView({ friends, onBack }: { friends: FriendTicketsH
         <ArrowLeft className="h-5 w-5" aria-hidden />
         {tp("profileBack", lang)}
       </button>
-      <h3 className="text-xl font-bold" style={{ fontFamily: "var(--font-heading)" }}>{tp("friendsTitle", lang)}</h3>
+      <h3 className={`text-2xl ${APP_TITLE_CLASS}`} style={APP_TITLE_STYLE}>{tp("friendsTitle", lang)}</h3>
       <p className="text-base opacity-75">{tp("friendsHint", lang)}</p>
       <ul className="space-y-3">
         {friends.list.map((f) => <FriendRow key={f.attendee_id} friend={f} onSave={friends.setEmail} />)}

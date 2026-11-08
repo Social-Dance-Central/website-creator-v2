@@ -6,7 +6,7 @@
   "path": "src/components/public/account/FriendTicketsView.tsx",
   "purpose": "Friends' tickets screen of the account sheet: each other ticket bought with the account's email, with a box to give it to a friend's email (schema 18).",
   "confidence": "verified",
-  "reviewed_hash": "54c2edeb2819",
+  "reviewed_hash": "22a510c5a29b",
   "symbols": {
     "FriendRow": {
       "purpose": "One friend: name, ticket types, then 'In the app' (read-only) or an email box + Save; maps bad_email/own_email to messages.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/FriendTicketsView.tsx" language="tsx" blast_radius="medium" current_hash="54c2edeb2819" review_status="verified">
+<file_context path="src/components/public/account/FriendTicketsView.tsx" language="tsx" blast_radius="medium" current_hash="22a510c5a29b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,6 +45,7 @@
 - -> src/components/public/account/use-festival-pass.ts (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/lib/public/attendee-pass.ts (imports, medium)
+- -> src/lib/public/festival-style.ts (imports, medium)
 - -> src/lib/public/ui-strings-pass.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -68,6 +69,7 @@
 - A screen inside AccountSheet (step `friends`), never its own AppDialog (dialogs never stack).
 - A friend already in the app has no box: the project refuses changes once linked (already_linked).
 - Saving answers the whole list (setFriendEmail); the row's 'Saved' shows only while the box equals the saved email.
+- Titles use APP_TITLE_CLASS/APP_TITLE_STYLE (festival-style.ts): the page-title look (heading font, black, upper case, wide) with the Title-glow neon via --app-title-glow; list titles use APP_ITEM_TITLE_* (no glow). Owner 2026-11-08; don't hand-roll title classes.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

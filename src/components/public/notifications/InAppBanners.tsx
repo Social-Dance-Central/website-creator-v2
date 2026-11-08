@@ -21,6 +21,7 @@ import { t } from "@/lib/public/ui-strings";
 import type { PublishedAnnouncement } from "@/lib/public/attendee-api";
 import { APP_SURFACE_STYLE, AnnouncementKindIcon, KIND_LABEL_KEY, URGENT_COLOR } from "@/components/public/app-surface";
 import { APP_Z } from "@/components/public/app-layers";
+import { APP_ITEM_TITLE_CLASS, APP_ITEM_TITLE_STYLE } from "@/lib/public/festival-style";
 
 const ROW = "flex w-full items-stretch overflow-hidden rounded-2xl text-left";
 const TAP = "flex min-w-0 flex-1 items-start gap-3 py-3 pl-4 pr-1 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]";
@@ -53,7 +54,7 @@ export function InAppBanners({ reminders, onDismissReminder, announcement, onOpe
             <Clock aria-hidden className="mt-0.5 h-6 w-6 shrink-0" />
             <span className="min-w-0 flex-1">
               <span className="block text-base font-semibold leading-snug opacity-80">{t("notifyReminderBanner", lang)}</span>
-              <span className="block text-base font-bold leading-snug" style={{ fontFamily: "var(--font-heading)" }}>{entry.title}</span>
+              <span className={`block text-base ${APP_ITEM_TITLE_CLASS}`} style={APP_ITEM_TITLE_STYLE}>{entry.title}</span>
               <span className="block text-base leading-snug" style={{ color: "var(--text-color)" }}>{entry.body}</span>
             </span>
           </button>
@@ -73,7 +74,7 @@ export function InAppBanners({ reminders, onDismissReminder, announcement, onOpe
               >
                 {announcement.kind === "info" ? t("notifyNewBanner", lang) : t(KIND_LABEL_KEY[announcement.kind], lang)}
               </span>
-              <span className="line-clamp-2 block text-base font-bold leading-snug" style={{ fontFamily: "var(--font-heading)" }}>{announcement.title}</span>
+              <span className={`line-clamp-2 block text-base ${APP_ITEM_TITLE_CLASS}`} style={APP_ITEM_TITLE_STYLE}>{announcement.title}</span>
             </span>
           </button>
           <button type="button" className={CLOSE} aria-label={t("notifyClose", lang)} onClick={onDismissAnnouncement}>

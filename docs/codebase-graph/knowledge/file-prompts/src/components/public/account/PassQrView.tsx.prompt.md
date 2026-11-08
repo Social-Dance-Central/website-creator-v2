@@ -6,7 +6,7 @@
   "path": "src/components/public/account/PassQrView.tsx",
   "purpose": "Pass QR screen of the account sheet: the desk code as a big QR (PASS:<ref>, lazy uqr), the code under it, an entrance hint, and Back.",
   "confidence": "verified",
-  "reviewed_hash": "419b4d2dc83e",
+  "reviewed_hash": "95848f495829",
   "symbols": {
     "PassQrView": {
       "purpose": "Renders the pass QR (lazy uqr renderSVG, ecc M, black on white) with the formatted desk code and a Back button.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/PassQrView.tsx" language="tsx" blast_radius="medium" current_hash="419b4d2dc83e" review_status="verified">
+<file_context path="src/components/public/account/PassQrView.tsx" language="tsx" blast_radius="medium" current_hash="95848f495829" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,6 +40,7 @@
 - -> src/lib/public/ui-strings-pass.ts::tp (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/lib/public/attendee-pass.ts (imports, medium)
+- -> src/lib/public/festival-style.ts (imports, medium)
 - -> src/lib/public/pass-qr.ts (imports, medium)
 - -> src/lib/public/ui-strings-pass.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -64,6 +65,7 @@
 - A screen inside AccountSheet, not an AppDialog (dialogs never stack).
 - uqr loads only when the screen opens (dynamic import) so the app's account chunk stays small; the QR is always black on a white box so it scans on dark themes.
 - The QR text comes from pass-qr.ts `passQrText` — /manage reads it with `parsePassScan`; change both together.
+- Titles use APP_TITLE_CLASS/APP_TITLE_STYLE (festival-style.ts): the page-title look (heading font, black, upper case, wide) with the Title-glow neon via --app-title-glow; list titles use APP_ITEM_TITLE_* (no glow). Owner 2026-11-08; don't hand-roll title classes.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

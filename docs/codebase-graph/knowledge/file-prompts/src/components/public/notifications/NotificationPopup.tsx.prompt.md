@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/NotificationPopup.tsx",
   "purpose": "In-app announcement popup (Notifications plugin): opens for the published announcement whose `?nid=<uuid>` the service worker used to launch the app (loaded from the festival project, then the URL is cleaned), or from the worker's PUSH_RECEIVED / NOTIFICATION_CLICK messages while the app is open.",
   "confidence": "verified",
-  "reviewed_hash": "ed612bd622c7",
+  "reviewed_hash": "782cc7eb0bf9",
   "symbols": {
     "NotificationPopup": {
       "purpose": "Modal with the announcement's type icon/name, title and body; fed by the `?nid` published announcement and the worker's messages; reports what it shows via onShown and, when closed, the announcement read via onRead.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/NotificationPopup.tsx" language="tsx" blast_radius="medium" current_hash="ed612bd622c7" review_status="verified">
+<file_context path="src/components/public/notifications/NotificationPopup.tsx" language="tsx" blast_radius="medium" current_hash="782cc7eb0bf9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -54,6 +54,7 @@ In-app announcement popup (Notifications plugin): opens for the published announ
 - -> src/components/public/SiteNavigateContext.tsx (imports, medium)
 - -> src/lib/public/app-backend-public.ts (imports, medium)
 - -> src/lib/public/attendee-api.ts (imports, medium)
+- -> src/lib/public/festival-style.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -79,6 +80,7 @@ In-app announcement popup (Notifications plugin): opens for the published announ
 - NOTIFICATION_CLICK: navigates to `data.url` only when it is a same-origin path (appPath re-checks), via useSiteNavigate (react-router, in place) or `location.assign` without a router; skipped when already on that page. The popup opens only for an announcement uuid `id` (a reminder tap only navigates); a message with no `id` at all (older worker) still opens it.
 - Plain fixed overlay inside the themed root (no portal) so theme variables and the heading font apply; a tap outside or 'Got it!' closes.
 - Needs the page's app backend (`backend` prop): the `nid` announcement is read with the anon key (fetchPublishedAnnouncement); nothing renders when it is unknown, scheduled or unreachable.
+- Titles use APP_TITLE_CLASS/APP_TITLE_STYLE (festival-style.ts): the page-title look (heading font, black, upper case, wide) with the Title-glow neon via --app-title-glow; list titles use APP_ITEM_TITLE_* (no glow). Owner 2026-11-08; don't hand-roll title classes.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

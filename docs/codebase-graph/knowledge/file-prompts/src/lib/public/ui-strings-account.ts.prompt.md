@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings-account.ts",
   "purpose": "Built-in en/es/ca/fr/de/it/pt/nl strings of the Accounts plugin screens, merged into ui-strings t()/tf().",
   "confidence": "verified",
-  "reviewed_hash": "59d277735092",
+  "reviewed_hash": "a48779455ed4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings-account.ts" language="ts" blast_radius="medium" current_hash="59d277735092" review_status="verified">
+<file_context path="src/lib/public/ui-strings-account.ts" language="ts" blast_radius="medium" current_hash="a48779455ed4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,6 +48,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- accountSignInBody and accountNewHere were removed (2026-11-08): the sign-in step shows no explanation.
+- accountCodeBody mentions only the code (owner 2026-11-08: the sign-in email sends a code, no link).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

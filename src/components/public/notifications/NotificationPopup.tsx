@@ -32,6 +32,7 @@ import { fetchPublishedAnnouncement } from "@/lib/public/attendee-api";
 import type { AppBackendPublic } from "@/lib/public/app-backend-public";
 import { t } from "@/lib/public/ui-strings";
 import { AnnouncementKindIcon, KIND_LABEL_KEY, URGENT_COLOR } from "@/components/public/app-surface";
+import { APP_TITLE_CLASS, APP_TITLE_STYLE } from "@/lib/public/festival-style";
 
 interface Announcement {
   /** Unknown for a push from a worker that posts no id. */
@@ -167,7 +168,7 @@ export function NotificationPopup({ appName, backend, onShown, onRead }: Notific
             {t(KIND_LABEL_KEY[announcement.kind], lang)}
           </p>
         )}
-        <h2 id={titleId} className="mb-3 text-xl font-bold text-primary" style={{ fontFamily: "var(--font-heading)" }}>{announcement.title}</h2>
+        <h2 id={titleId} className={`mb-3 text-2xl text-primary ${APP_TITLE_CLASS}`} style={APP_TITLE_STYLE}>{announcement.title}</h2>
         {announcement.body && <p className="mb-5 whitespace-pre-line text-base leading-relaxed">{announcement.body}</p>}
         <button type="button" data-autofocus onClick={close} className="rounded-full bg-primary px-10 py-3 text-base font-semibold text-primary-foreground">
           {t("notifyGotIt", lang)}
