@@ -1447,7 +1447,7 @@ import { Toaster } from "sonner";
 import Index from "@/pages/Index";
 import SectionPage from "@/pages/SectionPage";
 import NotFound from "@/pages/NotFound";
-${hasManage ? 'import Manage from "@/pages/Manage";\n' : ""}import { ScrollManager } from "@/components/public/ScrollManager";
+${hasManage ? 'import { lazyWithReload } from "@/lib/lazy-with-reload";\n' : ""}import { ScrollManager } from "@/components/public/ScrollManager";
 import { SiteNavigateProvider } from "@/components/public/SiteNavigateContext";
 import { AuthorScriptsProvider, RUN_AUTHOR_SCRIPTS } from "@/components/public/AuthorScriptsContext";
 import { BlogPostsProvider } from "@/components/public/blog/BlogPostsContext";
@@ -1471,7 +1471,11 @@ function isChunkLoadError(error: unknown): boolean {
   );
 }
 
-// Stale-chunk recovery: the same snippet as main.tsx (STALE_CHUNK_RECOVERY in scaffold.ts).
+${hasManage ? `// The organizer screen is its own chunk: attendees never download it. Prerender waits for it;
+// on the client its Suspense keeps the prerendered HTML until the chunk is in.
+const Manage = lazyWithReload(() => import("@/pages/Manage"));
+
+` : ""}// Stale-chunk recovery: the same snippet as main.tsx (STALE_CHUNK_RECOVERY in scaffold.ts).
 ${STALE_CHUNK_RECOVERY}
 
 class ErrorBoundary extends React.Component<
@@ -1564,7 +1568,7 @@ function App() {
             <PageTransition durationMs={${transitionMs}}>
               <Routes>
                 <Route path="/" element={<Index />} />
-  ${hasManage ? '            <Route path="/manage" element={<Manage />} />' : ""}
+  ${hasManage ? '            <Route path="/manage" element={<React.Suspense fallback={null}><Manage /></React.Suspense>} />' : ""}
                 <Route path="/:slug" element={<SectionPage />} />
   ${hasBlog ? '            <Route path="/blog" element={<Blog />} />\n            <Route path="/blog/:slug" element={<BlogPost />} />' : ""}
                 <Route path="*" element={<NotFound />} />

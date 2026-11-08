@@ -1942,7 +1942,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=0 my=0 notif=1 wrist=1 acc=1 be=1 push=0 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -1950,7 +1950,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=0 notif=1 wrist=1 acc=1 be=1 push=0 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -1958,7 +1958,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=0 notif=1 wrist=1 acc=1 be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -1966,7 +1966,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=0 notif=1 wrist=1 acc=1 be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2002,7 +2002,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=0 my=0 notif=1 wrist=1 acc=u be=1 push=0 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2010,7 +2010,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=0 notif=1 wrist=1 acc=u be=1 push=0 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2018,7 +2018,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=0 notif=1 wrist=1 acc=u be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2026,7 +2026,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=0 notif=1 wrist=1 acc=u be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2174,7 +2174,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=0 my=0 notif=u wrist=1 acc=1 be=1 push=0 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2182,7 +2182,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=0 notif=u wrist=1 acc=1 be=1 push=0 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2190,7 +2190,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=0 notif=u wrist=1 acc=1 be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2198,7 +2198,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=0 notif=u wrist=1 acc=1 be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2234,7 +2234,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=0 my=0 notif=u wrist=1 acc=u be=1 push=0 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2242,7 +2242,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=0 notif=u wrist=1 acc=u be=1 push=0 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2250,7 +2250,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=0 notif=u wrist=1 acc=u be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2258,7 +2258,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=0 notif=u wrist=1 acc=u be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2408,7 +2408,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=0 my=u notif=1 wrist=1 acc=1 be=1 push=0 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2416,7 +2416,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=u notif=1 wrist=1 acc=1 be=1 push=0 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2424,7 +2424,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=u notif=1 wrist=1 acc=1 be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2433,7 +2433,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=u notif=1 wrist=1 acc=1 be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
     APP_REMINDERS{leadMinutes=10 sessions=1 first={"key":"9b2f8f0e-1c1d-4d39-9d0a-6b0d7c1e2f3a/s-1","at":"2027-03-26T17:00:00.000Z","title":"Bachata basics","body":"Starts at 18:00 · Sala","url":"/"}}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2469,7 +2469,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=0 my=u notif=1 wrist=1 acc=u be=1 push=0 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2477,7 +2477,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=u notif=1 wrist=1 acc=u be=1 push=0 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2485,7 +2485,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=u notif=1 wrist=1 acc=u be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2494,7 +2494,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=u notif=1 wrist=1 acc=u be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
     APP_REMINDERS{leadMinutes=10 sessions=1 first={"key":"9b2f8f0e-1c1d-4d39-9d0a-6b0d7c1e2f3a/s-1","at":"2027-03-26T17:00:00.000Z","title":"Bachata basics","body":"Starts at 18:00 · Sala","url":"/"}}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2642,7 +2642,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=0 my=u notif=u wrist=1 acc=1 be=1 push=0 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2650,7 +2650,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=u notif=u wrist=1 acc=1 be=1 push=0 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2658,7 +2658,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=u notif=u wrist=1 acc=1 be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2666,7 +2666,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=u notif=u wrist=1 acc=1 be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2702,7 +2702,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=0 my=u notif=u wrist=1 acc=u be=1 push=0 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2710,7 +2710,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=u notif=u wrist=1 acc=u be=1 push=0 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2718,7 +2718,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=u notif=u wrist=1 acc=u be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2726,7 +2726,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=u notif=u wrist=1 acc=u be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=false liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
@@ -2874,7 +2874,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=1 my=0 notif=1 wrist=1 acc=1 be=1 push=0 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -2882,7 +2882,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=0 notif=1 wrist=1 acc=1 be=1 push=0 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -2890,7 +2890,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=0 notif=1 wrist=1 acc=1 be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -2898,7 +2898,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=0 notif=1 wrist=1 acc=1 be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -2934,7 +2934,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=1 my=0 notif=1 wrist=1 acc=u be=1 push=0 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -2942,7 +2942,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=0 notif=1 wrist=1 acc=u be=1 push=0 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -2950,7 +2950,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=0 notif=1 wrist=1 acc=u be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -2958,7 +2958,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=0 notif=1 wrist=1 acc=u be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3106,7 +3106,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=1 my=0 notif=u wrist=1 acc=1 be=1 push=0 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3114,7 +3114,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=0 notif=u wrist=1 acc=1 be=1 push=0 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3122,7 +3122,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=0 notif=u wrist=1 acc=1 be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3130,7 +3130,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=0 notif=u wrist=1 acc=1 be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3166,7 +3166,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=1 my=0 notif=u wrist=1 acc=u be=1 push=0 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3174,7 +3174,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=0 notif=u wrist=1 acc=u be=1 push=0 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3182,7 +3182,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=0 notif=u wrist=1 acc=u be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3190,7 +3190,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=0 notif=u wrist=1 acc=u be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3340,7 +3340,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=1 my=u notif=1 wrist=1 acc=1 be=1 push=0 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3348,7 +3348,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=u notif=1 wrist=1 acc=1 be=1 push=0 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3356,7 +3356,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=u notif=1 wrist=1 acc=1 be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3365,7 +3365,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=u notif=1 wrist=1 acc=1 be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
     APP_REMINDERS{leadMinutes=10 sessions=1 first={"key":"9b2f8f0e-1c1d-4d39-9d0a-6b0d7c1e2f3a/s-1","at":"2027-03-26T17:00:00.000Z","title":"Bachata basics","body":"Starts at 18:00 · Sala","url":"/"}}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3401,7 +3401,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=1 my=u notif=1 wrist=1 acc=u be=1 push=0 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3409,7 +3409,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=u notif=1 wrist=1 acc=u be=1 push=0 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3417,7 +3417,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=u notif=1 wrist=1 acc=u be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3426,7 +3426,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=u notif=1 wrist=1 acc=u be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
     APP_REMINDERS{leadMinutes=10 sessions=1 first={"key":"9b2f8f0e-1c1d-4d39-9d0a-6b0d7c1e2f3a/s-1","at":"2027-03-26T17:00:00.000Z","title":"Bachata basics","body":"Starts at 18:00 · Sala","url":"/"}}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3574,7 +3574,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=1 my=u notif=u wrist=1 acc=1 be=1 push=0 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3582,7 +3582,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=u notif=u wrist=1 acc=1 be=1 push=0 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3590,7 +3590,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=u notif=u wrist=1 acc=1 be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3598,7 +3598,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=u notif=u wrist=1 acc=1 be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3634,7 +3634,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=1 my=u notif=u wrist=1 acc=u be=1 push=0 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3642,7 +3642,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=u notif=u wrist=1 acc=u be=1 push=0 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey="" notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3650,7 +3650,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=u notif=u wrist=1 acc=u be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
@@ -3658,7 +3658,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=1
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=u notif=u wrist=1 acc=u be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=false liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[20]}
-    PROFILE_PAGE={siteName="Bachata Beyond 2026" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
+    PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
   sw.js: no push handlers
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true

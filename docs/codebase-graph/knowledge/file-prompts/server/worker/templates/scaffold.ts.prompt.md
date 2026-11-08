@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "1d5b69a716b0",
+  "reviewed_hash": "1b5fc8647328",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -49,7 +49,7 @@
       "confidence": "verified"
     },
     "generateAppTsx": {
-      "purpose": "Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true.",
+      "purpose": "Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true and /manage (its own lazyWithReload chunk under Suspense) only when hasManage is true.",
       "confidence": "verified"
     },
     "generateCrawlerFallback": {
@@ -155,7 +155,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="1d5b69a716b0" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="1b5fc8647328" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -201,7 +201,7 @@
 - [fn] toStr — Coerces unknown to string with fallback. [verified]
 - [fn] generateCrawlerFallback — Produces noscript HTML for crawlers with the title (as a non-heading <p><strong>, never an <h1>), tagline, nav, and copyright. [verified]
 - [fn] generateIndexHtml (exported) — Generates index.html. The per-route-variable SEO tags (title, description, canonical/og:url, OG/Twitter, JSON-LD) live inside a <!--ROUTE_HEAD:START/END--> region that the prerender overwrites per route; charset/viewport/favicon/theme-color/preconnects, the dynamic-url <script>, and analytics stay OUTSIDE. canonicalBase now runs through normalizeSiteBaseUrl. [verified]
-- [fn] generateAppTsx (exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true. [verified]
+- [fn] generateAppTsx (exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true and /manage (its own lazyWithReload chunk under Suspense) only when hasManage is true. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { execFile } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -160,6 +160,12 @@ describe("generated project compilation", () => {
       // The management screen is a route of the app-mode export and was compiled into it.
       const manage = new JSDOM(readFileSync(join(project, "dist/manage/index.html"), "utf8")).window.document;
       expect(manage.querySelector("#root")).not.toBeNull();
+      // Its own chunk, loaded only there: prerender waited for it (the shell, not an empty
+      // Suspense fallback), and the attendees' pages never preload it.
+      expect(manage.querySelector("#root")?.textContent).toContain("Loading…");
+      const manageChunk = readdirSync(join(project, "dist/assets")).find((f) => /^Manage-.*\.js$/.test(f));
+      expect(manageChunk).toBeDefined();
+      expect(readFileSync(join(project, "dist/index.html"), "utf8")).not.toContain(manageChunk);
       // ...and installs as its own app (the staff app): its manifest, icon and home-screen title.
       expect(manage.querySelector('link[rel="manifest"]')?.getAttribute("href")).toBe("/manage.webmanifest");
       expect(manage.querySelector('link[rel="apple-touch-icon"]')?.getAttribute("href")).toBe("/manage-icons/apple-touch-icon.png");
