@@ -44,7 +44,7 @@
         "src/"
       ],
       "node_count": 1005,
-      "edge_count": 1031
+      "edge_count": 1035
     },
     {
       "file": "graph.part-06.json",
@@ -72,8 +72,8 @@
       "function": 1993
     },
     "edges_by_relationship": {
-      "calls": 3436,
-      "imports": 4052,
+      "calls": 3438,
+      "imports": 4054,
       "instantiates": 4,
       "shares_data_with": 178
     },

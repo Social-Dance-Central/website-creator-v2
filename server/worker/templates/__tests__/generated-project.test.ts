@@ -164,6 +164,10 @@ describe("generated project compilation", () => {
       expect(manage.querySelector('link[rel="manifest"]')?.getAttribute("href")).toBe("/manage.webmanifest");
       expect(manage.querySelector('link[rel="apple-touch-icon"]')?.getAttribute("href")).toBe("/manage-icons/apple-touch-icon.png");
       expect(manage.querySelector('meta[name="apple-mobile-web-app-title"]')?.getAttribute("content")).toBe("Fixture Fest Staff");
+      // ...and is shared as the staff app (link preview), kept out of search engines.
+      expect(manage.querySelector('meta[property="og:title"]')?.getAttribute("content")).toBe("Fixture Fest Staff");
+      expect(manage.querySelector('meta[property="og:image"]')?.getAttribute("content")).toBe("https://app-fixture.example/manage-icons/icon-512.png");
+      expect(manage.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex, nofollow");
       expect(JSON.parse(readFileSync(join(project, "dist/manage.webmanifest"), "utf8"))).toMatchObject({ id: "/manage", start_url: "/manage", scope: "/manage" });
       const home = new JSDOM(readFileSync(join(project, "dist/index.html"), "utf8")).window.document;
       expect(home.querySelector('link[rel="manifest"]')?.getAttribute("href")).toBe("/manifest.webmanifest");

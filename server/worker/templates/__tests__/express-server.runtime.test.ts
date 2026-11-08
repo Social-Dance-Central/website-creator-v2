@@ -358,6 +358,29 @@ describe("express-server runtime: cache headers and static serving", () => {
     expect(res.status).toBe(404);
     expect(res.text).not.toContain("express");
   });
+
+  it("answers /manage with an absolute link-preview image (link previews run no script)", async () => {
+    const head = '<meta property="og:image" content="/manage-icons/icon-512.png" /><meta name="twitter:image" content="/manage-icons/icon-512.png" /><meta property="og:url" content="https://x.test/a" />';
+    const files = { "manage/index.html": `<html><head>${head}</head><body>MANAGE</body></html>` };
+    const site = await startSite({ files });
+    for (const url of ["/manage", "/manage/"]) {
+      const res = await site.api.get(url).set("Host", "fest.example");
+      expect(res.status, url).toBe(200);
+      expect(res.headers["cache-control"], url).toBe("no-cache");
+      expect(res.headers["x-frame-options"], url).toBe("DENY");
+      expect(res.text).toContain('<meta property="og:image" content="https://fest.example/manage-icons/icon-512.png" />');
+      expect(res.text).toContain('<meta name="twitter:image" content="https://fest.example/manage-icons/icon-512.png" />');
+      expect(res.text).toContain('content="https://x.test/a"');
+    }
+    // A host that is not a plain host name never lands in the page.
+    expect((await site.api.get("/manage").set("Host", 'evil"><script>')).text).toContain('content="/manage-icons/icon-512.png"');
+    // The canonical host wins over the request's.
+    const canonical = await startSite({ files, canonicalHost: "app.fest.example" });
+    expect((await canonical.api.get("/manage").set("Host", "app.fest.example")).text).toContain('content="https://app.fest.example/manage-icons/icon-512.png"');
+    // Without the organizer screen, /manage is an unknown path as before.
+    const plain = await startSite();
+    expect((await plain.api.get("/manage")).status).toBe(404);
+  });
 });
 
 // ── form submission ───────────────────────────────────────────────────────────

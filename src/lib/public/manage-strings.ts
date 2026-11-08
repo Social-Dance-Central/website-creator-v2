@@ -18,6 +18,12 @@ type LangTable = { en: string } & Record<string, string>;
 const MANAGE_STRINGS = {
   // Shell
   manageEyebrow: { en: "Manage", es: "Gestión", ca: "Gestió" },
+  // Link preview (WhatsApp, iMessage) of the /manage address: the staff app's description.
+  shareDescription: {
+    en: "Organizer screen: sign in and scan wristbands at the entrance.",
+    es: "Pantalla de organización: inicia sesión y escanea pulseras en la entrada.",
+    ca: "Pantalla d'organització: inicia la sessió i escaneja polseres a l'entrada.",
+  },
   loading: { en: "Loading…", es: "Cargando…", ca: "Carregant…" },
   signOut: { en: "Sign out", es: "Cerrar sesión", ca: "Tanca la sessió" },
   signOutAs: { en: "Sign out {email}", es: "Cerrar la sesión de {email}", ca: "Tanca la sessió de {email}" },

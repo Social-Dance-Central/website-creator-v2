@@ -2,8 +2,8 @@
  * @file route-head.ts
  * @description Pure per-route SEO `<head>` model builder for the static export
  * prerender. `buildRouteHead(route, page, blogPosts)` returns a `HeadModel` for the
- * home, section (`/<slug>`), blog-index (`/blog`) and blog-post (`/blog/<slug>`)
- * routes, mirroring the exact precedence the client hooks use
+ * home, section (`/<slug>`), blog-index (`/blog`), blog-post (`/blog/<slug>`)
+ * and organizer (`/manage`, the staff app) routes, mirroring the exact precedence the client hooks use
  * (`use-document-head.ts`, `use-schema-org.ts`, the `SectionPagePreview` /
  * `SectionPage` sub-page head, and the exported Blog / BlogPost templates).
  *
@@ -23,6 +23,11 @@ import { normalizeSiteBaseUrl } from "@/lib/public/normalize-site-base-url";
 import { isAdvancedSeoEnabled, subPageHeadFields } from "@/lib/public/subpage-head";
 import { buildSchemaOrgSchemas } from "@/lib/public/schema-org";
 import { sectionsForRoute } from "@/lib/public/section-navigation";
+import { tm } from "@/lib/public/manage-strings";
+import { resolveAppIdentity } from "@shared/app-identity";
+
+/** The staff app's 512 px icon (server/worker/services/pwa-assets.ts MANAGE_APP_PATHS): /manage's link-preview image. */
+export const MANAGE_SHARE_IMAGE = "/manage-icons/icon-512.png";
 
 export interface HeadModel {
   /** `<html lang>` for the route (always the page default at prerender time). */
@@ -105,6 +110,29 @@ export function buildRouteHead(route: string, page: Page, blogPosts: BlogPost[])
       enabledLanguages,
       origin: base,
     });
+
+  // ── Organizer screen: /manage (the staff app) ────────────────────────────────
+  // Shared as the staff app, never as the festival: its name, the SDC icon (made
+  // absolute by server.js when no canonical base is set: link previews run no script),
+  // a square "summary" card, and kept out of search engines.
+  if (route === "/manage") {
+    const name = resolveAppIdentity(page).manageName;
+    const description = tm("shareDescription", defaultLanguage);
+    return {
+      ...baseModel,
+      title: name,
+      description,
+      ogTitle: name,
+      ogDescription: description,
+      ogImage: joinCanonical(base, MANAGE_SHARE_IMAGE) ?? MANAGE_SHARE_IMAGE,
+      ogImageAlt: name,
+      twitterCardType: "summary",
+      robotsIndex: false,
+      robotsFollow: false,
+      canonicalUrl: joinCanonical(base, "/manage"),
+      schemas: [],
+    };
+  }
 
   // ── Blog post: /blog/<slug> ──────────────────────────────────────────────────
   if (route.startsWith("/blog/")) {

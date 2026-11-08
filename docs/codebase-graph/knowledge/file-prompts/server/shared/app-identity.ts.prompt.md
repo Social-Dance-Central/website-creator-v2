@@ -66,6 +66,7 @@ Wave 1.2 of the 2026-10-31 quality audit unified the call sites (#624); the owne
 - <- src/components/editor/panels/settings/app-settings-groups.tsx::buildAppSettingsGroups (calls, medium)
 - <- src/components/public/manage/ManageLayout.tsx::ManageLayout (calls, medium)
 - <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
+- <- src/lib/public/route-head.ts::buildRouteHead (calls, medium)
 - <- server/shared/reminder-plan.ts (imports, medium)
 - <- server/worker/services/pwa-assets.ts (imports, medium)
 - <- server/worker/templates/scaffold.ts (imports, medium)
@@ -74,6 +75,7 @@ Wave 1.2 of the 2026-10-31 quality audit unified the call sites (#624); the owne
 - <- src/components/editor/panels/settings/app-settings-groups.tsx (imports, medium)
 - <- src/components/public/manage/ManageLayout.tsx (imports, medium)
 - <- src/lib/public/app-config.ts (imports, medium)
+- <- src/lib/public/route-head.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

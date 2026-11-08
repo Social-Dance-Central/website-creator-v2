@@ -50,7 +50,7 @@ import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
 import { createECDH } from "crypto";
-import { existsSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { isIP } from "net";
 
 export const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -241,6 +241,25 @@ app.get("/api/health", (req, res) => {
 });
 
 // ---SERVER_PART:static---
+// The organizer screen's link preview (QR code wristbands plugin). Without a canonical URL
+// its prerendered head names the staff icon by a site-relative og:image (route-head.ts),
+// and link previews (WhatsApp, iMessage, Slack) run no script to complete it, so /manage
+// is answered here with this request's https origin in front of that path. Only a plain
+// host is used (the canonical host first); the page itself is read once.
+const MANAGE_HTML_FILE = path.join(distPath, "manage", "index.html");
+const SHARE_IMAGE_RE = /(<meta (?:property="og:image"|name="twitter:image") content=")\/(?!\/)/g;
+const PLAIN_HOST_RE = /^[a-z0-9.-]+(?::\d{1,5})?$/i;
+/** @type {string | null | undefined} */
+let manageHtml;
+app.get(/^\/manage\/?$/i, function (req, res, next) {
+  if (manageHtml === undefined) manageHtml = existsSync(MANAGE_HTML_FILE) ? readFileSync(MANAGE_HTML_FILE, "utf8") : null;
+  if (manageHtml === null) return next();
+  const host = CANONICAL_HOST || String(req.headers.host || "");
+  const html = PLAIN_HOST_RE.test(host) ? manageHtml.replace(SHARE_IMAGE_RE, "$1https://" + host + "/") : manageHtml;
+  res.setHeader("Cache-Control", "no-cache");
+  res.type("html").send(html);
+});
+
 // Cache policy: Vite emits content-hashed, immutable build assets under
 // dist/assets/ — cache them for a year so client-side navigations and repeat
 // visits never re-request them (the max-age=0 default forced a revalidation
