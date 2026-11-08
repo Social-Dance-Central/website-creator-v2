@@ -185,6 +185,8 @@ export interface Ticket {
   /** A complete list of this source no longer has it (refund?): review it. */
   missing_since: string | null;
   email_changed_at: string | null;
+  /** When the ticket last changed (an import); absent in a list kept on the phone by an older build. */
+  updated_at?: string;
   /** Schema 15: Full pass, Battle pass, …: the same in the app, a different wristband at the door. */
   pass_kind?: string | null;
   /** Schema 15: the buyer's name (on every ticket of an order) and the attendee's own answer. */
@@ -382,7 +384,7 @@ const ATTENDEE_COLUMNS_SCHEMA_14 = ATTENDEE_COLUMNS_SCHEMA_13 + ",ref,kind,user_
 /** Newest first: a project that refuses a column (42703) is read with the next set. */
 const ATTENDEE_COLUMNS_SCHEMA_15 = ATTENDEE_COLUMNS_SCHEMA_14 + ",team,dance_role";
 const ATTENDEE_COLUMNS = [ATTENDEE_COLUMNS_SCHEMA_15 + ",assigned_email", ATTENDEE_COLUMNS_SCHEMA_15, ATTENDEE_COLUMNS_SCHEMA_14, ATTENDEE_COLUMNS_SCHEMA_13] as const;
-const TICKET_COLUMNS_SCHEMA_14 = "id,attendee_id,source,external_id,order_ref,ticket_type,holder_name,holder_email,buyer_email,match_email,status,missing_since,email_changed_at";
+const TICKET_COLUMNS_SCHEMA_14 = "id,attendee_id,source,external_id,order_ref,ticket_type,holder_name,holder_email,buyer_email,match_email,status,missing_since,email_changed_at,updated_at";
 const TICKET_COLUMNS = [TICKET_COLUMNS_SCHEMA_14 + ",pass_kind,buyer_name,holder_alias", TICKET_COLUMNS_SCHEMA_14] as const;
 const BLOCK_COLUMNS = "wristband_id,reason,attendee_name,blocked_at";
 /** Supabase's PostgREST caps a response at 1000 rows: page through with Range. */
@@ -873,6 +875,11 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     /** Every ticket (schema 14; [] on an older project). */
     async listTickets(): Promise<Ticket[]> {
       return withTicketColumns((columns) => listAll<Ticket>(`/tickets?select=${columns}&order=created_at.asc,id.asc`));
+    },
+
+    /** The tickets changed since `since` (an import made while the door screen is open). */
+    async listTicketsChangedSince(since: string): Promise<Ticket[]> {
+      return withTicketColumns((columns) => listAll<Ticket>(`/tickets?select=${columns}&updated_at=gte.${encodeURIComponent(since)}&order=updated_at.asc,id.asc`));
     },
 
     /**
