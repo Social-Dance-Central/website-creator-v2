@@ -217,6 +217,8 @@ export interface ProfileTeam {
 
 export interface ProfilePage {
   siteName?: string;
+  /** The site's logo (an https URL; anything else is ignored). */
+  logo?: string;
   lang?: string;
   accent?: string;
   /** The site's heading font (a Google Fonts family). */

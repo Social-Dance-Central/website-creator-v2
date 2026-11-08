@@ -152,6 +152,22 @@ describe("renderProfilePage", () => {
     expect(html).not.toContain('class="links"');
   });
 
+  it("puts the site's logo on top (https only; the name in text without one) and fits every size to the screen's height", () => {
+    const withLogo = { ...page, logo: "https://media.example/logo.png" };
+    const html = block.renderProfilePage(withLogo, "ok", profile, ID);
+    expect(html).toContain('<img class="logo" src="https://media.example/logo.png" alt="Bachata Beyond" />');
+    expect(html).not.toContain('class="brand"');
+    expect(html).toContain("height:clamp(64px,17dvh,150px)");
+    expect(html).toContain("-webkit-line-clamp:3");
+    expect(block.renderProfilePage(withLogo, "none", null, ID)).toContain('<img class="logo hero" src="https://media.example/logo.png" alt="Bachata Beyond" />');
+    expect(block.renderProfilePage(withLogo, "none", null, ID)).not.toContain("<h1>");
+    for (const bad of ["/branding/sdc-logo.png", "javascript:alert(1)", "http://plain.example/logo.png"]) {
+      const out = block.renderProfilePage({ ...page, logo: bad }, "ok", profile, ID);
+      expect(out).not.toContain('class="logo"');
+      expect(out).toContain('<p class="brand">Bachata Beyond</p>');
+    }
+  });
+
   it("renders the not-found and error states without any profile data", () => {
     expect(block.renderProfilePage(page, "none", null, ID)).toContain("This wristband has no public profile.");
     expect(block.renderProfilePage(page, "error", null, ID)).toContain("could not be loaded right now");

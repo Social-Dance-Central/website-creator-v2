@@ -36,6 +36,8 @@ export interface AppBackendServerConfig {
 /** The look of the server-rendered wristband profile page (`/<wristband id>`), see server/worker/templates/server/wristband-profile.mjs. */
 export interface ProfilePageConfig {
   siteName: string;
+  /** The site's logo (the navbar's), shown on top of the page; "" without one. */
+  logo: string;
   lang: string;
   /** The site's accent, a CSS colour (resolved from the page's HSL triplet): the page's colour for a profile without a team. */
   accent: string;
@@ -63,10 +65,11 @@ function profileTeams(pageData: Record<string, unknown>): ProfilePageConfig["tea
   return [];
 }
 
-/** The profile page's look from the page: the app's name (the one identity rule, @shared/app-identity), language, the site's accent and heading font, and the teams. */
+/** The profile page's look from the page: the app's name (the one identity rule, @shared/app-identity), logo, language, the site's accent and heading font, and the teams. */
 export function profilePageConfig(pageData: Record<string, unknown>): ProfilePageConfig {
   return {
     siteName: resolveAppIdentity(pageData).name,
+    logo: toStr(pageData.logo, ""),
     lang: toStr(pageData.default_language, "en"),
     accent: toCssColor(toStr(pageData.color_primary, "222 90% 53%"), "hsl(222 90% 53%)"),
     fontHeading: toStr(pageData.font_heading, "Outfit"),

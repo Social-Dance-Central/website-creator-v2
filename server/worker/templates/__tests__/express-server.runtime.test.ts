@@ -41,7 +41,7 @@ import { EXPECTED_APP_SCHEMA_VERSION } from "../../../shared/app-backend.js";
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
 
 const SUPABASE = "https://abcdefghijklmnopqrst.supabase.co";
-const PROFILE_PAGE: ProfilePageConfig = { siteName: "Fest <App>", lang: "es", accent: "#1b62f3", fontHeading: "Outfit", teams: [] };
+const PROFILE_PAGE: ProfilePageConfig = { siteName: "Fest <App>", logo: "", lang: "es", accent: "#1b62f3", fontHeading: "Outfit", teams: [] };
 // Same Crockford alphabet + odd weights as src/lib/public/wristband-id.ts (not importable from the
 // server project); wristband-profile.test.ts and the app's own tests pin the contract.
 const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";

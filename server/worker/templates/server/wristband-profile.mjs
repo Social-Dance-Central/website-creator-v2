@@ -17,8 +17,8 @@ import { APP_BACKEND } from "./app-backend-health.mjs";
 // `public_profile()`) with the PUBLIC anon key — no client bundle, so it loads on the
 // venue's weak wifi, and it never reveals more than the RPC returns (a public profile's
 // name, team, photo, bio and links; nothing for private or unknown ids; never points).
-// PROFILE_PAGE is the site's look (name, colours, lang, heading font, the teams' colours
-// and artwork);
+// PROFILE_PAGE is the site's look (name, logo, colours, lang, heading font, the teams'
+// colours and artwork);
 // it is `{}` unless the QR code wristbands plugin is on, which switches the route off.
 /** @type {ProfilePage} */
 const PROFILE_PAGE = /*SCAFFOLD:PROFILE_PAGE*/ {};
@@ -112,14 +112,19 @@ function fontFamily(v) {
 const INSTAGRAM_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>';
 // The profile page: the attendee's festival card in the app's look, full screen — their
 // house's artwork behind everything, washed in the house colour (the site accent without
-// a team), the emblem, the name in the site's heading font with the colour's neon, the
-// house, Instagram — self-contained HTML with no scripts (only the team images, the photo
-// and the font load). `state` is "ok" (profile), "none" (unknown or private) or "error".
+// a team), the site's logo on top, the emblem, the name in the site's heading font with
+// the colour's neon, the house, Instagram — self-contained HTML with no scripts (only the
+// logo, the team images, the photo and the font load). Every size follows the screen's
+// height so the whole card fits one phone screen without scrolling (a long bio is cut at
+// three lines). `state` is "ok" (profile), "none" (unknown or private) or "error".
 /** @param {ProfilePage} page @param {ProfileState} state @param {PublicProfile | null} profile @param {string} id @returns {string} */
 function renderProfilePage(page, state, profile, id) {
   const siteName = escapeHtml(page.siteName || "App");
   const lang = escapeHtml(page.lang || "en");
   const heading = fontFamily(page.fontHeading);
+  const logo = cssImage(page.logo);
+  /** @param {string} cls */
+  const logoImg = function (cls) { return '<img class="' + cls + '" src="' + escapeHtml(logo) + '" alt="' + siteName + '" />'; };
   const teamKey = profile && profile.team ? profile.team.trim().toLowerCase() : "";
   const team = teamKey && Array.isArray(page.teams)
     ? page.teams.find(function (t) { return [t.name, t.fullName].some(function (n) { return typeof n === "string" && n.trim().toLowerCase() === teamKey; }); }) || null
@@ -131,6 +136,11 @@ function renderProfilePage(page, state, profile, id) {
   const initial = profile && profile.name ? escapeHtml(Array.from(profile.name.trim())[0] || "").toUpperCase() : "";
   /** @param {number} percent */
   const tint = function (percent) { return "color-mix(in srgb," + color + " " + percent + "%,transparent)"; };
+  // A size between min and max px that follows the screen's height (dvh where supported).
+  /** @param {string} prop @param {number} min @param {number} vh @param {number} max */
+  const fit = function (prop, min, vh, max) {
+    return prop + ":clamp(" + min + "px," + vh + "vh," + max + "px);" + prop + ":clamp(" + min + "px," + vh + "dvh," + max + "px)";
+  };
   /** @type {string} */
   let body;
   if (state === "ok" && profile) {
@@ -158,9 +168,9 @@ function renderProfilePage(page, state, profile, id) {
       (profile.bio ? '<p class="bio">' + escapeHtml(profile.bio) + "</p>" : "") +
       (links.length ? '<p class="links">' + links.join(" ") + "</p>" : "");
   } else if (state === "error") {
-    body = '<h1>' + siteName + '</h1><p class="bio">This profile could not be loaded right now. Please try again in a moment.</p>';
+    body = (logo ? logoImg("logo hero") : "<h1>" + siteName + "</h1>") + '<p class="bio">This profile could not be loaded right now. Please try again in a moment.</p>';
   } else {
-    body = '<h1>' + siteName + '</h1><p class="bio">This wristband has no public profile.</p>';
+    body = (logo ? logoImg("logo hero") : "<h1>" + siteName + "</h1>") + '<p class="bio">This wristband has no public profile.</p>';
   }
   const title = state === "ok" && profile ? escapeHtml(profile.name) + " · " + siteName : siteName;
   const fontLink = heading
@@ -177,32 +187,34 @@ function renderProfilePage(page, state, profile, id) {
     "<style>" +
     "html{background:#0a0a0f;color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-text-size-adjust:100%}" +
     "body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;box-sizing:border-box;text-align:center;" +
-    "padding:max(20px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}" +
+    "padding:max(16px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom))}" +
     // The backdrop stays put behind the page (a fixed layer: iOS ignores background-attachment).
     ".backdrop{position:fixed;inset:0;z-index:-1;background:color-mix(in srgb," + color + " 22%,#0a0a0f)}" +
     ".art{position:absolute;inset:0;background-size:cover;background-position:center}" +
     ".shade{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 0%," + tint(55) + ",transparent 70%)," +
     "linear-gradient(to bottom,rgba(10,10,15,.25)," + tint(18) + " 40%,rgba(10,10,15,.92) 85%)}" +
     ".brand{font-family:" + headingFamily + "system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;margin:0;opacity:.85}" +
-    "main{flex:1;width:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px 0;text-shadow:0 1px 3px rgba(0,0,0,.6)}" +
-    ".emblem{height:150px;max-width:80%;width:auto;filter:drop-shadow(0 0 18px " + tint(70) + ") drop-shadow(0 6px 12px rgba(0,0,0,.5))}" +
+    ".logo{display:block;margin:0 auto;width:auto;max-width:min(70%,280px);object-fit:contain;" + fit("height", 36, 7, 64) + ";filter:drop-shadow(0 2px 8px rgba(0,0,0,.5))}" +
+    ".logo.hero{max-width:80%;" + fit("height", 72, 16, 140) + "}" +
+    "main{flex:1;width:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;" + fit("gap", 6, 1.4, 14) + ";" + fit("padding-top", 8, 2, 24) + ";" + fit("padding-bottom", 8, 2, 24) + ";text-shadow:0 1px 3px rgba(0,0,0,.6)}" +
+    ".emblem{max-width:80%;width:auto;" + fit("height", 64, 17, 150) + ";filter:drop-shadow(0 0 18px " + tint(70) + ") drop-shadow(0 6px 12px rgba(0,0,0,.5))}" +
     ".portrait{position:relative}" +
-    ".photo{width:136px;height:136px;border-radius:50%;object-fit:cover;display:block;border:3px solid " + color + ";box-shadow:0 0 0 6px " + tint(25) + ",0 0 36px " + tint(60) + "}" +
-    ".badge{position:absolute;right:-14px;bottom:-6px;height:60px;width:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}" +
-    ".initial{background:" + color + ";font-family:" + headingFamily + "system-ui,sans-serif;font-size:58px;font-weight:900;line-height:136px}" +
-    "h1{font-family:" + headingFamily + "system-ui,sans-serif;font-size:clamp(30px,9vw,44px);font-weight:900;line-height:1.1;letter-spacing:.06em;text-transform:uppercase;margin:6px 0 0;overflow-wrap:anywhere;" +
+    ".photo{" + fit("width", 84, 15, 136) + ";" + fit("height", 84, 15, 136) + ";border-radius:50%;object-fit:cover;display:block;border:3px solid " + color + ";box-shadow:0 0 0 6px " + tint(25) + ",0 0 36px " + tint(60) + "}" +
+    ".badge{position:absolute;right:-14px;bottom:-6px;width:auto;" + fit("height", 40, 6.5, 60) + ";filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}" +
+    ".initial{display:flex;align-items:center;justify-content:center;box-sizing:border-box;background:" + color + ";font-family:" + headingFamily + "system-ui,sans-serif;" + fit("font-size", 36, 6.5, 58) + ";font-weight:900}" +
+    "h1{font-family:" + headingFamily + "system-ui,sans-serif;font-size:clamp(24px,min(8.5vw,5.2vh),42px);font-size:clamp(24px,min(8.5vw,5.2dvh),42px);font-weight:900;line-height:1.1;letter-spacing:.06em;text-transform:uppercase;margin:4px 0 0;overflow-wrap:anywhere;" +
     "text-shadow:0 0 6px " + tint(70) + ",0 0 22px " + tint(45) + ",0 2px 4px rgba(0,0,0,.5)}" +
-    ".team{font-family:" + headingFamily + "system-ui,sans-serif;font-size:15px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin:0;" +
+    ".team{font-family:" + headingFamily + "system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin:0;" +
     "padding:8px 18px;border-radius:999px;border:1.5px solid " + color + ";background:" + tint(30) + ";box-shadow:0 0 18px " + tint(45) + "}" +
-    ".bio{font-size:17px;line-height:1.5;margin:4px 0 0;opacity:.92;white-space:pre-line;overflow-wrap:anywhere}" +
-    ".links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0 0}" +
-    ".link{display:inline-flex;align-items:center;gap:8px;color:#fff;font-size:17px;font-weight:600;text-decoration:none;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:10px 18px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}" +
+    ".bio{font-size:16px;line-height:1.45;margin:2px 0 0;opacity:.92;white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}" +
+    ".links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:2px 0 0}" +
+    ".link{display:inline-flex;align-items:center;gap:8px;color:#fff;font-size:16px;font-weight:600;text-decoration:none;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:9px 18px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}" +
     ".app{display:block;width:100%;max-width:440px;margin:0 auto;box-sizing:border-box;background:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.18))," + color + ";color:#fff;" +
     "font-family:" + headingFamily + "system-ui,sans-serif;font-size:16px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;text-shadow:0 1px 2px rgba(0,0,0,.5);" +
-    "border-radius:999px;padding:16px 26px;box-shadow:0 0 28px " + tint(55) + "}" +
+    "border-radius:999px;padding:14px 26px;box-shadow:0 0 28px " + tint(55) + "}" +
     "</style>\n</head>\n<body>\n" +
     '<div class="backdrop" aria-hidden="true">' + (art ? '<div class="art" style="background-image:url(\'' + escapeHtml(art) + '\')"></div>' : "") + '<div class="shade"></div></div>\n' +
-    (state === "ok" ? '<p class="brand">' + siteName + "</p>\n" : "") + "<main>\n" + body +
+    (state === "ok" ? (logo ? logoImg("logo") : '<p class="brand">' + siteName + "</p>") + "\n" : "") + "<main>\n" + body +
     '\n</main>\n<a class="app" href="/">Open ' + siteName + "</a>\n</body>\n</html>\n";
 }
 // ---WRISTBAND_PROFILE_END---
