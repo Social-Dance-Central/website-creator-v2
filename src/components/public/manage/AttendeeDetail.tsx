@@ -6,7 +6,8 @@
  * wristband: attach one (scan or type it), or replace it with a reason — a lost or
  * damaged band is blocked for good (`assign_wristband()`, schema 14). A band printed
  * for another pass kind asks first. "Edit details" opens the form. Admins unlink the
- * person's app account (attendees cannot, schema 17). Export-safe.
+ * person's app account (attendees cannot, schema 17). A ticket the buyer gave to a
+ * friend's email (schema 18) says so. Export-safe.
  */
 import { useState, type SyntheticEvent } from "react";
 import { ArrowLeft, Check, QrCode } from "lucide-react";
@@ -136,6 +137,10 @@ export function AttendeeDetail({
           </p>
         </div>
       </div>
+
+      {attendee.assigned_email && (
+        <p className="text-sm" data-testid="detail-given-to">{text("givenTo", { email: attendee.assigned_email })}</p>
+      )}
 
       {(kinds.length > 0 || attendee.team || attendee.dance_role) && (
         <div className="flex flex-wrap items-center gap-2" data-testid="detail-pass">

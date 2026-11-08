@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/AttendeeDetail.tsx",
   "purpose": "One person on /manage: code, pass kind, team, status, tickets; attach or replace (with a reason) the band; admins unlink the app account.",
   "confidence": "verified",
-  "reviewed_hash": "0d31167e8b67",
+  "reviewed_hash": "173857f2cbed",
   "symbols": {
     "AttendeeDetail": {
       "purpose": "Person view; replacing asks lost/damaged/swap (lost and damaged block the old band); 'Edit details' opens AttendeeForm.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeeDetail.tsx" language="tsx" blast_radius="medium" current_hash="0d31167e8b67" review_status="verified">
+<file_context path="src/components/public/manage/AttendeeDetail.tsx" language="tsx" blast_radius="medium" current_hash="173857f2cbed" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -76,6 +76,7 @@
 - Status chips render only when the project has the schema-14 columns (undefined = older project).
 - A band whose batch is labelled for another pass kind than the person's valid tickets needs an explicit "Attach anyway" (bandKindMismatch); unlabelled bands or people without kinds never warn.
 - Unlink is admin-only (`canUnlink`), asks first and goes through api.unlinkAccount (organizer_unlink_account records the refusal so the email never re-links by itself). Attendees cannot unlink (schema 17).
+- 'Ticket given to <email>' shows when the buyer gave this person's ticket away (assigned_email, schema 18): that email, not the ticket's, signs in to it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
