@@ -156,10 +156,17 @@ export function replaceAttendees(current: readonly Attendee[], fresh: readonly A
   }).sort(byName);
 }
 
+/** Changed tickets into the list: a ticket replaces the one with its id, a new one is added. */
+export function mergeTickets(list: readonly Ticket[], changed: readonly Ticket[]): Ticket[] {
+  const byId = new Map(list.map((t) => [t.id, t]));
+  for (const row of changed) byId.set(row.id, row);
+  return [...byId.values()];
+}
+
 /** The newest `updated_at` in the list (where the next "changed since" starts), or null. */
-export function latestChange(attendees: readonly Attendee[]): string | null {
+export function latestChange(rows: readonly { updated_at?: string }[]): string | null {
   let latest: string | null = null;
-  for (const a of attendees) if (!latest || Date.parse(a.updated_at) > Date.parse(latest)) latest = a.updated_at;
+  for (const { updated_at: at } of rows) if (at && (!latest || Date.parse(at) > Date.parse(latest))) latest = at;
   return latest;
 }
 

@@ -60,15 +60,20 @@ export function ScanPanel({
   const resolve = useCallback((raw: string, typed = false) => {
     // A pass QR, or (typed) a bare desk code: open the person.
     const ref = parsePassScan(raw) ?? (typed ? parsePassScan(PASS_QR_PREFIX + raw) : null);
-    if (ref) {
-      const person = attendeesRef.current.find((a) => a.ref === ref);
-      setScan(person ? entry(person) : { kind: "noPass", ref });
+    const person = ref ? attendeesRef.current.find((a) => a.ref === ref) : undefined;
+    if (person) {
+      setScan(entry(person));
       return;
     }
-    // A ticket code (a Ticket Tailor QR, or typed): open the holder.
+    // A ticket code (a Ticket Tailor QR, or typed): open the holder. Typed, a 7-character
+    // ticket code also reads as a desk code, so "no one has that pass" waits for the tickets.
     const holder = findByTicketCode(raw, attendeesRef.current, ticketsRef.current);
     if (holder) {
       setScan(holder.cancelled ? { kind: "cancelledTicket", code: holder.code, attendee: holder.attendee } : entry(holder.attendee));
+      return;
+    }
+    if (ref) {
+      setScan({ kind: "noPass", ref });
       return;
     }
     const parsed = parseWristbandScan(raw);

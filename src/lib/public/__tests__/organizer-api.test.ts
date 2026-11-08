@@ -685,6 +685,9 @@ describe("schema 14: tickets, blocks, import and wristband assignment", () => {
     expect(await api.listTickets()).toEqual([ticket]);
     expect(await api.listBlocks()).toEqual([]);
     expect(calls[0]?.init.headers.Range).toBe("0-999");
+    expect(await api.listTicketsChangedSince("2026-11-27T18:00:00Z")).toEqual([ticket]);
+    expect(calls.at(-1)?.url).toContain("updated_at=gte.2026-11-27T18%3A00%3A00Z&order=updated_at.asc,id.asc");
+    expect(calls.at(-1)?.url).toContain(",updated_at,pass_kind");
   });
 
   it("imports through import_tickets() and checks the source and the size first", async () => {

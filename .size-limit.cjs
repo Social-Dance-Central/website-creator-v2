@@ -38,7 +38,7 @@ module.exports = [
     name: "Total JS (all chunks)",
     path: "dist/assets/*.js",
     gzip: true,
-    limit: "1000 KB",
+    limit: "1006 KB",
   },
   {
     name: "Total CSS",

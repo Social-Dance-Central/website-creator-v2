@@ -5,9 +5,10 @@
  *
  * - It opens with the last list this organizer downloaded on the phone, then reloads it
  *   whole on open and every few minutes.
- * - Every few seconds it asks only for the people changed since the newest change it has
- *   (and the blocked bands, and new awards), so a wristband attached on another phone, and
- *   with it a ticket that was used, shows here within seconds.
+ * - Every few seconds it asks only for the people and tickets changed since the newest
+ *   change it has (and the blocked bands, and new awards), so a wristband attached on
+ *   another phone, and with it a ticket that was used, shows here within seconds, and so
+ *   does a ticket list imported in the editor (its codes scan at once).
  * - Wristbands and points given here go into a queue and show at once; the queue is sent
  *   in order, retried while there is no connection, and a change the project refuses (a
  *   band someone else took meanwhile) is listed as a failure to look at.
@@ -26,6 +27,7 @@ import {
   loadSnapshot,
   localAssignError,
   mergeAttendees,
+  mergeTickets,
   newOpId,
   replaceAttendees,
   saveOutbox,
@@ -139,9 +141,12 @@ export function useManageData(api: OrganizerApi, email: string, device: ManageDe
     busy.current.changes = true;
     try {
       const since = new Date(Date.parse(latest) - CHANGES_OVERLAP_MS).toISOString();
+      // A list kept by an older build has tickets without `updated_at`: start from the people's.
+      const ticketsSince = new Date(Date.parse(latestChange(data.tickets) ?? latest) - CHANGES_OVERLAP_MS).toISOString();
       const lastAward = data.awards.reduce((max, a) => Math.max(max, a.id), 0);
-      const [changed, blocks, awards] = await Promise.all([
+      const [changed, tickets, blocks, awards] = await Promise.all([
         api.listAttendeesChangedSince(since),
+        api.listTicketsChangedSince(ticketsSince).catch(() => []),
         api.listBlocks().catch(() => data.blocks),
         data.role === "admin" ? api.listPointsAwardsAfter(lastAward).catch(() => []) : Promise.resolve([]),
       ]);
@@ -155,8 +160,17 @@ export function useManageData(api: OrganizerApi, email: string, device: ManageDe
       const known = new Set(current.awards.map((a) => a.id));
       const newAwards = awards.filter((a) => !known.has(a.id));
       const blocksChanged = JSON.stringify(blocks) !== JSON.stringify(current.blocks);
-      if (changed.length || newAwards.length || blocksChanged) {
-        commit({ ...current, attendees: mergeAttendees(current.attendees, changed), blocks, awards: [...current.awards, ...newAwards] });
+      // The overlap sends some tickets again: only new or changed ones count as a change.
+      const ticketAt = new Map(current.tickets.map((t) => [t.id, t.updated_at]));
+      const newTickets = tickets.filter((t) => ticketAt.get(t.id) !== t.updated_at);
+      if (changed.length || newTickets.length || newAwards.length || blocksChanged) {
+        commit({
+          ...current,
+          attendees: mergeAttendees(current.attendees, changed),
+          tickets: mergeTickets(current.tickets, newTickets),
+          blocks,
+          awards: [...current.awards, ...newAwards],
+        });
       } else {
         setSyncedAt(new Date().toISOString());
       }

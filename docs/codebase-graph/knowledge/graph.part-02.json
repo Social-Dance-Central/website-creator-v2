@@ -1453,6 +1453,7 @@
   {"source": "src/components/public/manage/use-manage-data.ts::useManageData", "target": "src/lib/public/manage-sync.ts::loadSnapshot", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/manage/use-manage-data.ts::useManageData", "target": "src/lib/public/manage-sync.ts::localAssignError", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/manage/use-manage-data.ts::useManageData", "target": "src/lib/public/manage-sync.ts::mergeAttendees", "relationship": "calls", "criticality": "medium"},
+  {"source": "src/components/public/manage/use-manage-data.ts::useManageData", "target": "src/lib/public/manage-sync.ts::mergeTickets", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/manage/use-manage-data.ts::useManageData", "target": "src/lib/public/manage-sync.ts::newOpId", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/manage/use-manage-data.ts::useManageData", "target": "src/lib/public/manage-sync.ts::replaceAttendees", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/manage/use-manage-data.ts::useManageData", "target": "src/lib/public/manage-sync.ts::saveOutbox", "relationship": "calls", "criticality": "medium"},
