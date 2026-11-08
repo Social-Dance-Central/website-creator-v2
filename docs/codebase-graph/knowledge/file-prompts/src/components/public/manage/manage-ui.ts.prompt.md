@@ -95,6 +95,8 @@
 - <- src/components/public/manage/ManageApp.tsx::ManageScreen (calls, medium)
 - <- src/components/public/manage/ManageLayout.tsx::ManageLayout (calls, medium)
 - <- src/components/public/manage/NoBackend.tsx::NoBackend (calls, medium)
+- <- src/components/public/manage/PersonPass.tsx::passesOf (calls, medium)
+- <- src/components/public/manage/PersonPass.tsx::PersonPass (calls, medium)
 - <- src/components/public/manage/PointsControl.tsx::PointsControl (calls, medium)
 - <- src/components/public/manage/QrScannerView.tsx::QrScannerView (calls, medium)
 - <- src/components/public/manage/ScanAttach.tsx::ScanAttach (calls, medium)
@@ -115,6 +117,7 @@
 - <- src/components/public/manage/ManageApp.tsx (imports, medium)
 - <- src/components/public/manage/ManageLayout.tsx (imports, medium)
 - <- src/components/public/manage/NoBackend.tsx (imports, medium)
+- <- src/components/public/manage/PersonPass.tsx (imports, medium)
 - <- src/components/public/manage/PointsControl.tsx (imports, medium)
 - <- src/components/public/manage/QrScannerView.tsx (imports, medium)
 - <- src/components/public/manage/ScanAttach.tsx (imports, medium)
@@ -125,7 +128,7 @@
 - <- src/components/public/manage/SignIn.tsx (imports, medium)
 - <- src/components/public/manage/SyncStatus.tsx (imports, medium)
 - <- src/components/public/manage/TeamPanel.tsx (imports, medium)
-- <- src/components/public/manage/Workspace.tsx (imports, medium)
+- …and 1 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

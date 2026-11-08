@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/ScanResult.tsx",
   "purpose": "Scan result: not a code, attached (wearer, pass kind, team), just attached, blocked (don't let it in), or new asking who wears it.",
   "confidence": "verified",
-  "reviewed_hash": "ba6c47834b8e",
+  "reviewed_hash": "3fb340b20e6c",
   "symbols": {
     "ScanResult": {
       "purpose": "Renders the sheet for a scan state; delegates the attach flow to ScanAttach.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ScanResult.tsx" language="tsx" blast_radius="medium" current_hash="ba6c47834b8e" review_status="verified">
+<file_context path="src/components/public/manage/ScanResult.tsx" language="tsx" blast_radius="medium" current_hash="3fb340b20e6c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,14 +38,15 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/public/manage/manage-ui.ts::passKindsOf (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::timeOf (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
+- -> src/components/public/manage/PersonPass.tsx::PersonPass (calls, medium)
 - -> src/components/public/manage/PointsControl.tsx::PointsControl (calls, medium)
 - -> src/components/public/manage/ScanAttach.tsx::ScanAttach (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/lib/public/attendee-pass.ts::formatRef (calls, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
+- -> src/components/public/manage/PersonPass.tsx (imports, medium)
 - -> src/components/public/manage/PointsControl.tsx (imports, medium)
 - -> src/components/public/manage/ScanAttach.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
@@ -65,6 +66,7 @@
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
+- shares_data_with -> src/components/public/manage/PersonPass.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

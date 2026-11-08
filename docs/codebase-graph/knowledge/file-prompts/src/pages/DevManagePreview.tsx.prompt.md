@@ -6,7 +6,7 @@
   "path": "src/pages/DevManagePreview.tsx",
   "purpose": "Dev-only harness (/dev/manage): mounts ManageApp against an in-memory fake festival project (?role=door|score) with today's two-room schedule, without Supabase or a camera.",
   "confidence": "verified",
-  "reviewed_hash": "4ffcf2723ae4",
+  "reviewed_hash": "ab2b401ff84e",
   "symbols": {
     "DevManagePreview": {
       "purpose": "Page component wiring the fake api (role from ?role) into ManageApp with a green-themed partial page and a schedule of today.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevManagePreview.tsx" language="tsx" blast_radius="low" current_hash="4ffcf2723ae4" review_status="verified">
+<file_context path="src/pages/DevManagePreview.tsx" language="tsx" blast_radius="low" current_hash="ab2b401ff84e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
