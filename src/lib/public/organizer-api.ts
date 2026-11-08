@@ -83,7 +83,10 @@ export interface OrganizerSessionStore {
   save: (key: string, session: OrganizerSession | null) => void;
 }
 
-/** localStorage, so staff stay signed in across reloads. The EDITOR's store (its origin runs no author scripts). */
+/**
+ * localStorage, so staff stay signed in across reloads. For origins that run no author scripts:
+ * the EDITOR's, and the published `/manage` on the staff app's own address (use-organizer-session.ts).
+ */
 export const persistentOrganizerSessionStore: OrganizerSessionStore = {
   load: (key) => loadOrganizerSession(key),
   save: (key, session) => { saveOrganizerSession(session, key); },
@@ -91,8 +94,9 @@ export const persistentOrganizerSessionStore: OrganizerSessionStore = {
 
 /**
  * Memory only: the tokens live as long as the page, so a reload signs the organizer out (they sign
- * in again with a code). The published app's `/manage` uses it: script that other editors add to
- * the site runs on the same origin and could read anything in localStorage / sessionStorage.
+ * in again with a code). The published app's `/manage` uses it on the site's own address: script that
+ * other editors add to the site runs on that origin and could read anything in localStorage /
+ * sessionStorage (on the staff app's own address it saves the session instead).
  */
 export function createMemoryOrganizerSessionStore(): OrganizerSessionStore {
   const sessions = new Map<string, OrganizerSession>();

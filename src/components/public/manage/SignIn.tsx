@@ -1,14 +1,15 @@
 /**
  * @file SignIn.tsx
  * @description Organizer sign-in of the `/manage` screen: an email, then the
- * one-time code the project emails back. Export-safe.
+ * one-time code the project emails back. Off the staff app's own address it says the
+ * session lasts only while the page is open. Export-safe.
  */
 import { useState, type SyntheticEvent } from "react";
 import type { OrganizerApi } from "@/lib/public/organizer-api";
 import { ErrorNotice } from "./ErrorNotice";
 import { ghostButton, inputClass, primaryButton, useManageText } from "./manage-ui";
 
-export function SignIn({ api }: { api: OrganizerApi }) {
+export function SignIn({ api, staysSignedIn = false }: { api: OrganizerApi; staysSignedIn?: boolean }) {
   const text = useManageText();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -54,9 +55,11 @@ export function SignIn({ api }: { api: OrganizerApi }) {
       {step === "email" ? (
         <>
           <p className="mt-1 text-sm text-muted-foreground">{text("signInIntro")}</p>
-          <p className="mt-1 text-xs text-muted-foreground" data-testid="sign-in-memory-note">
-            {text("signInMemoryNote")}
-          </p>
+          {!staysSignedIn && (
+            <p className="mt-1 text-xs text-muted-foreground" data-testid="sign-in-memory-note">
+              {text("signInMemoryNote")}
+            </p>
+          )}
           <label className="mt-4 block text-sm font-medium" htmlFor="manage-email">
             {text("email")}
           </label>

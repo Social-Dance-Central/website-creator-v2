@@ -38,7 +38,7 @@ export interface ManageAppProps {
 
 function ManageScreen({ page, api: apiProp }: ManageAppProps) {
   const text = useManageText();
-  const { mounted, api, session, signOut } = useOrganizerSession(page, apiProp);
+  const { mounted, api, session, staysSignedIn, signOut } = useOrganizerSession(page, apiProp);
 
   return (
     <ManageLayout page={page} session={api ? session : null} onSignOut={signOut}>
@@ -47,7 +47,7 @@ function ManageScreen({ page, api: apiProp }: ManageAppProps) {
       ) : !api ? (
         <NoBackend />
       ) : !session ? (
-        <SignIn api={api} />
+        <SignIn api={api} staysSignedIn={staysSignedIn} />
       ) : (
         <Workspace api={api} session={session} />
       )}

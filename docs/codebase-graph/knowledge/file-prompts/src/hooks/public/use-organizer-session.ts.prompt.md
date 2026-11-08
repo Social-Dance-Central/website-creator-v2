@@ -4,16 +4,20 @@
 ```json
 {
   "path": "src/hooks/public/use-organizer-session.ts",
-  "purpose": "Organizer session of /manage: builds the organizer API client for the page (or takes an injected one), mirrors its session into state and exposes sign-out.",
-  "confidence": "heuristic",
-  "reviewed_hash": "0819c92fdfdb",
+  "purpose": "Organizer session of /manage: builds the organizer API client (saved session on the staff app's own address, memory elsewhere), mirrors it into state, exposes sign-out.",
+  "confidence": "verified",
+  "reviewed_hash": "3ca08a7aa38c",
   "symbols": {
+    "isStaffAppAddress": {
+      "purpose": "True when the host is the https staff app address (app_manage_url, public page data) and that address is not also the site's canonical one.",
+      "confidence": "verified"
+    },
     "OrganizerSessionState": {
       "purpose": "Shape returned by the hook.",
       "confidence": "verified"
     },
     "useOrganizerSession": {
-      "purpose": "Returns mounted/api/session/signOut; neutral until mounted for clean hydration.",
+      "purpose": "Returns mounted/api/session/staysSignedIn/signOut; neutral until mounted for clean hydration.",
       "confidence": "verified"
     }
   },
@@ -23,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-organizer-session.ts" language="ts" blast_radius="medium" current_hash="0819c92fdfdb" review_status="verified">
+<file_context path="src/hooks/public/use-organizer-session.ts" language="ts" blast_radius="medium" current_hash="3ca08a7aa38c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,7 +36,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useOrganizerSession (exported) — Returns mounted/api/session/signOut; neutral until mounted for clean hydration. [verified]
+- [fn] httpsHost — The https host of an address, lower case; null when it is not one. [docstring]
+- [fn] isStaffAppAddress (exported) — True when the host is the https staff app address (app_manage_url, public page data) and that address is not also the site's canonical one. [verified]
+- [fn] useOrganizerSession (exported) — Returns mounted/api/session/staysSignedIn/signOut; neutral until mounted for clean hydration. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -64,7 +70,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- The client it builds keeps the session in memory only (createMemoryOrganizerSessionStore): a reload signs the organizer out, and SignIn shows `signInMemoryNote`. On mount it deletes legacy `sdc-organizer-session:*` localStorage keys, but only when it builds its own client (an injected client = the editor-origin /dev/manage harness, whose persisted sessions must stay).
+- On the staff app's own address (isStaffAppAddress: host == https host of app_manage_url, and that host is NOT the site's canonical address) the client SAVES the session (persistentOrganizerSessionStore): organizers stay signed in until sign-out (owner 2026-11-08: 'too painful to log in every time'). Safe because server.js STAFF_HOST serves only /manage there, so no author page or Script/Shortcode block runs on that origin.
+- Anywhere else the session is memory only (createMemoryOrganizerSessionStore): a reload signs out and SignIn shows `signInMemoryNote`; on mount it deletes legacy `sdc-organizer-session:*` keys (never on the staff address, where they are its own session, nor with an injected client = the editor-origin /dev/manage harness).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

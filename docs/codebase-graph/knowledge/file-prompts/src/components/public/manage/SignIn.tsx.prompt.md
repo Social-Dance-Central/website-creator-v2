@@ -5,11 +5,11 @@
 {
   "path": "src/components/public/manage/SignIn.tsx",
   "purpose": "Two-step email then one-time-code organizer sign-in form.",
-  "confidence": "heuristic",
-  "reviewed_hash": "f0fce234b6ab",
+  "confidence": "verified",
+  "reviewed_hash": "61fb869f2d13",
   "symbols": {
     "SignIn": {
-      "purpose": "Requests the emailed code, then verifies it; shows backend errors.",
+      "purpose": "Requests the emailed code, then verifies it; shows backend errors; the 'session lasts this page' note only when staysSignedIn is false.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/SignIn.tsx" language="tsx" blast_radius="medium" current_hash="f0fce234b6ab" review_status="verified">
+<file_context path="src/components/public/manage/SignIn.tsx" language="tsx" blast_radius="medium" current_hash="61fb869f2d13" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SignIn (exported) — Requests the emailed code, then verifies it; shows backend errors. [verified]
+- [fn] SignIn (exported) — Requests the emailed code, then verifies it; shows backend errors; the 'session lasts this page' note only when staysSignedIn is false. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,6 +59,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- signInMemoryNote shows only off the staff app's own address (staysSignedIn false); there the session is saved.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -69,7 +70,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/manage/__tests__/ManageApp.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->
