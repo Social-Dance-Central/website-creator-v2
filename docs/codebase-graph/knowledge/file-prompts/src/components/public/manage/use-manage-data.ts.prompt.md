@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/use-manage-data.ts",
   "purpose": "Signed-in /manage data for slow internet: kept list first, full reload every 3 min, changed-since poll every 10 s, and a queued api for wristbands and points sent in order with retries.",
   "confidence": "verified",
-  "reviewed_hash": "f2be99b01e51",
+  "reviewed_hash": "0ce8e1c9dfdf",
   "symbols": {
     "tempAwardId": {
       "purpose": "Negative id for an award still in the queue.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/use-manage-data.ts" language="ts" blast_radius="medium" current_hash="f2be99b01e51" review_status="verified">
+<file_context path="src/components/public/manage/use-manage-data.ts" language="ts" blast_radius="medium" current_hash="0ce8e1c9dfdf" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,6 +46,7 @@
 - -> src/lib/public/manage-sync.ts::loadSnapshot (calls, medium)
 - -> src/lib/public/manage-sync.ts::localAssignError (calls, medium)
 - -> src/lib/public/manage-sync.ts::mergeAttendees (calls, medium)
+- -> src/lib/public/manage-sync.ts::mergeTickets (calls, medium)
 - -> src/lib/public/manage-sync.ts::newOpId (calls, medium)
 - -> src/lib/public/manage-sync.ts::replaceAttendees (calls, medium)
 - -> src/lib/public/manage-sync.ts::saveOutbox (calls, medium)

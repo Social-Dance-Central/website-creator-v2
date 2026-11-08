@@ -109,6 +109,7 @@ function fakeApi(
     listPointsAwards: vi.fn(() => Promise.resolve([...awards])),
     listPointsAwardsAfter: vi.fn((after: number) => Promise.resolve(awards.filter((a) => a.id > after))),
     listAttendeesChangedSince: vi.fn<(since: string) => Promise<Attendee[]>>(() => Promise.resolve([])),
+    listTicketsChangedSince: vi.fn<(since: string) => Promise<Ticket[]>>(() => Promise.resolve([])),
     myRole: vi.fn(() => Promise.resolve(extra.role ?? "admin")),
     listTeam: vi.fn(() => Promise.resolve([...team])),
     setTeamMember: vi.fn((email: string, role: OrganizerRole) => {
@@ -732,6 +733,30 @@ describe("ManageApp: one person, their tickets and wristband (schema 14)", () =>
       await waitFor(() => { expect(api.listAttendeesChangedSince).toHaveBeenCalled(); });
       const result = await scanCode(user, "TT-77");
       expect(within(result).getByRole("alert")).toHaveTextContent(`Already in: Bea FollowerWears wristband ${NEW_ID} since`);
+    });
+
+    it("scans the codes of a ticket list imported while the screen is open", async () => {
+      const api = fakeApi(signed, people(), [], { tickets });
+      const user = userEvent.setup();
+      render(<ManageApp page={page} api={api} deviceStore={createMemoryManageStore()} />);
+      await screen.findByRole("button", { name: /Start camera/ });
+      await waitFor(() => { expect(api.listAttendees).toHaveBeenCalled(); });
+      // Typed, a 7-character ticket code also reads as a desk code no one has.
+      expect(await scanCode(user, "hB6kx2P")).toHaveTextContent("No one on the list has pass HB6-KX2P");
+      await user.click(within(screen.getByTestId("scan-result")).getByRole("button", { name: "Close" }));
+      // The import in the editor adds a person and their ticket; the next poll brings both.
+      api.listAttendeesChangedSince.mockResolvedValueOnce([
+        attendee({ id: "a3", name: "Cleo New", ticket_id: null, wristband_id: null, email: null, ref: "C4BG1XY", kind: "ticket", updated_at: "2026-11-27T18:10:00Z" }),
+      ]);
+      api.listTicketsChangedSince.mockResolvedValueOnce([ticket({ id: "t9", attendee_id: "a3", external_id: "hB6kx2P", updated_at: "2026-11-27T18:10:00Z" })]);
+      act(() => {
+        window.dispatchEvent(new Event("online"));
+      });
+      await waitFor(() => { expect(api.listTicketsChangedSince).toHaveBeenCalled(); });
+      await user.clear(screen.getByLabelText("Wristband code"));
+      await user.type(screen.getByLabelText("Wristband code"), "hB6kx2P");
+      await user.click(screen.getByRole("button", { name: "Look up" }));
+      expect(await screen.findByTestId("attendee-detail")).toHaveTextContent("Cleo New");
     });
 
     it("asks before signing out with changes not sent, and takes the list and the queue off the phone", async () => {
