@@ -372,6 +372,36 @@ describe("AccountSheet: the account home, team card and public profile (schemas 
     expect(await screen.findByTestId("team-pass")).toBeInTheDocument();
   });
 
+  it("opens the full-screen profile from the team and points: its page when public, else the editor", async () => {
+    const api = fakeApi(SIGNED);
+    api.pass.load.mockResolvedValueOnce({ pass: pass({ wristband_id: "7K3M9QX2", profile_public: true }), candidates: [], newLink: false });
+    const { unmount } = render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} teams={TEAMS} onClose={() => {}} />);
+    const open = await screen.findByTestId("profile-open");
+    expect(open).toHaveAttribute("href", "/7K3M9QX2");
+    expect(open).toHaveTextContent("Spinvokers");
+    expect(open).toHaveTextContent("12points");
+    // The pass button stays its own target.
+    expect(within(open).queryByTestId("pass-button")).not.toBeInTheDocument();
+    unmount();
+
+    // Private (or no wristband yet): the editor, with its preview.
+    const user = userEvent.setup();
+    api.pass.load.mockResolvedValueOnce({ pass: pass({ wristband_id: "7K3M9QX2" }), candidates: [], newLink: false });
+    render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} teams={TEAMS} onClose={() => {}} />);
+    const edit = await screen.findByTestId("profile-open");
+    expect(edit.tagName).toBe("BUTTON");
+    await user.click(edit);
+    expect(screen.getByTestId("profile-card")).toBeInTheDocument();
+  });
+
+  it("leaves the card untappable on a project without public profiles", async () => {
+    const api = fakeApi(SIGNED);
+    api.pass.load.mockResolvedValueOnce({ pass: pass({ profile_public: undefined }), candidates: [], newLink: false });
+    render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} teams={TEAMS} onClose={() => {}} />);
+    await screen.findByTestId("team-pass");
+    expect(screen.queryByTestId("profile-open")).not.toBeInTheDocument();
+  });
+
   it("cheers a person without points yet", async () => {
     const api = fakeApi(SIGNED);
     api.pass.load.mockResolvedValueOnce({ pass: pass({ points: 0 }), candidates: [], newLink: false });
