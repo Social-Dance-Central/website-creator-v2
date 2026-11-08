@@ -6,7 +6,7 @@
   "path": "src/components/public/account/AppAccount.tsx",
   "purpose": "Mount point of the attendee Accounts plugin (PageChrome, app screens, never the editor preview): account button on home, the sheet, sign-in link landing (#sdc-login token stripped from the URL), the account's bookmark sync when Notifications is off, and the sheet opened with organizer_signed_out when the client signed an organizer address out.",
   "confidence": "verified",
-  "reviewed_hash": "2df078a74914",
+  "reviewed_hash": "228a66948d0b",
   "symbols": {
     "AppAccount": {
       "purpose": "Owns the shared attendee/account clients, opens the sheet for a sign-in link, runs useBookmarkSync for a signed-in account when syncBookmarks is set.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/AppAccount.tsx" language="tsx" blast_radius="medium" current_hash="2df078a74914" review_status="verified">
+<file_context path="src/components/public/account/AppAccount.tsx" language="tsx" blast_radius="medium" current_hash="228a66948d0b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,7 +40,6 @@ Wave 8 (2026-11-06): the link token comes from takeLoginLinkToken(window): the e
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/hooks/public/use-attendee-account.ts::useAttendeeAccount (calls, medium)
 - -> src/hooks/public/use-bookmark-sync.ts::useBookmarkSync (calls, medium)
-- -> src/hooks/public/use-live-scores.ts::useLiveTeams (calls, medium)
 - -> src/lib/public/attendee-account.ts (calls, medium)
 - -> src/lib/public/attendee-account.ts::sharedAccountApi (calls, medium)
 - -> src/lib/public/attendee-account.ts::takeLoginLinkToken (calls, medium)
@@ -51,7 +50,6 @@ Wave 8 (2026-11-06): the link token comes from takeLoginLinkToken(window): the e
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/hooks/public/use-attendee-account.ts (imports, medium)
 - -> src/hooks/public/use-bookmark-sync.ts (imports, medium)
-- -> src/hooks/public/use-live-scores.ts (imports, medium)
 - -> src/lib/public/app-backend-public.ts (imports, medium)
 - -> src/lib/public/attendee-account.ts (imports, medium)
 - -> src/lib/public/attendee-api.ts (imports, medium)
@@ -76,7 +74,7 @@ Wave 8 (2026-11-06): the link token comes from takeLoginLinkToken(window): the e
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Teams are live (useLiveTeams) but not ranked: the account shows no team position.
+- Teams come straight from the schedule (no useLiveTeams, no live-scores fetch): the account shows no team points or position (owner, 2026-11-08).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

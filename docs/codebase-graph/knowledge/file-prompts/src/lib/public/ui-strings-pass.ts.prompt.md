@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings-pass.ts",
   "purpose": "8-language strings of the account sheet's festival pass, kept out of the preloaded ui-strings table; tp() translates with English fallback.",
   "confidence": "verified",
-  "reviewed_hash": "78bd3d30d32e",
+  "reviewed_hash": "b7a34e3ad433",
   "symbols": {
     "tp": {
       "purpose": "Translate a pass string (English fallback, base subtag for locales) and fill {placeholders}.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings-pass.ts" language="ts" blast_radius="medium" current_hash="78bd3d30d32e" review_status="verified">
+<file_context path="src/lib/public/ui-strings-pass.ts" language="ts" blast_radius="medium" current_hash="b7a34e3ad433" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -69,6 +69,7 @@
 - Import it only from code inside the lazy app chrome (FestivalPass): importing it from the static page chrome would move it back into the startup bundle.
 - No passRank / passNotYou (removed 2026-11-07); passQrTitle / passQrHint / passShowQr are the pass QR screen's strings.
 - friends* keys (schema 18 friends' tickets screen) exist in all 8 languages; the screen reuses profileSave/profileSaving/profileFailed/profileBack.
+- passTeamPoints and passYourPoints are gone; passPoints / passPointsGreat / passPointsStart replace them (8 languages).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

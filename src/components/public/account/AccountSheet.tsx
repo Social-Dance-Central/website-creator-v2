@@ -4,7 +4,7 @@
  * page background, heading colour, hairline border, 16px text). Signed out: email
  * → "check your email" (the code, or the link on this device) → for a new account,
  * the display name. Signed in: the account home (AccountHome: the person, their team
- * as a festival card with live points, the pass and wristband, the public profile
+ * as a festival card with their own points and an encouraging line, the pass and wristband, the public profile
  * switch), "Edit profile" (ProfileEditor: preview + name + Instagram), the pass QR (PassQrView),
  * the friends' tickets (FriendTicketsView, schema 18), and sign out (confirmed: it also removes this
  * phone's saved schedule). Opened by a sign-in link (`linkToken`), it ASKS first and
@@ -72,7 +72,7 @@ interface AccountSheetProps {
   linkToken?: string | null;
   /** Shown when the sheet opens (the device was signed out as an organizer: `organizer_signed_out`). */
   initialError?: AccountErrorReason | null;
-  /** The festival's teams with live points (Teams & scores), for the team card; empty without. */
+  /** The festival's teams (Teams & scores), for the team card's name, colour and artwork; empty without. */
   teams?: readonly PublicScheduleTeam[];
   onClose: () => void;
 }
