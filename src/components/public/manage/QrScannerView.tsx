@@ -5,7 +5,8 @@
  * camera errors with a retry. Decoding is `startQrScanner`
  * (src/lib/public/qr-scanner.ts); this component only owns the element, the
  * lifecycle (start on mount, stop on unmount or when the tab is hidden, restart
- * when it is shown again) and the torch. Every decoded text goes to `onScan` —
+ * when it is shown again — one start per visible spell, an unfinished one
+ * aborted) and the torch. Every decoded text goes to `onScan` —
  * what it means is the caller's business. Mount it from a tap: browsers allow
  * the camera and the read-confirmation beep only after a user gesture.
  * Export-safe.
@@ -43,6 +44,7 @@ export function QrScannerView({ onScan, paused = false, className = "" }: QrScan
   const [engine, setEngine] = useState<QrScannerEngine | null>(null);
   const [torch, setTorch] = useState<{ available: boolean; on: boolean }>({ available: false, on: false });
   const [attempt, setAttempt] = useState(0);
+  const [visible, setVisible] = useState(() => document.visibilityState !== "hidden");
   onScanRef.current = onScan;
   pausedRef.current = paused;
 
@@ -52,14 +54,20 @@ export function QrScannerView({ onScan, paused = false, className = "" }: QrScan
     setTorch({ available: false, on: false });
   }, []);
 
+  // The camera runs only while the app is on screen. A lock screen can flick the
+  // page hidden and visible several times while a start is still opening the
+  // camera: each spell is its own run here, and the cleanup aborts an unfinished
+  // start, so two cameras never decode into the same element.
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || !visible) return;
     let cancelled = false;
+    const abort = new AbortController();
     setState("starting");
     setError(null);
     startQrScanner({
       video,
+      signal: abort.signal,
       onResult: (result) => {
         if (!pausedRef.current) onScanRef.current(result.text);
       },
@@ -83,21 +91,20 @@ export function QrScannerView({ onScan, paused = false, className = "" }: QrScan
       });
     return () => {
       cancelled = true;
+      abort.abort();
       stop();
     };
-  }, [attempt, stop]);
+  }, [attempt, visible, stop]);
 
-  // Release the camera while the app is in the background; come back on return.
   useEffect(() => {
     const onVisibility = () => {
-      if (document.visibilityState === "hidden") stop();
-      else if (!handleRef.current) setAttempt((n) => n + 1);
+      setVisible(document.visibilityState !== "hidden");
     };
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [stop]);
+  }, []);
 
   const toggleTorch = async () => {
     const handle = handleRef.current;

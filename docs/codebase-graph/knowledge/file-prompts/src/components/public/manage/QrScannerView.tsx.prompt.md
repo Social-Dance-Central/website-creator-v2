@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/QrScannerView.tsx",
   "purpose": "Render the live camera view for the scanner: starts/stops startQrScanner with the element lifecycle and tab visibility, shows viewfinder, torch toggle, engine badge and camera errors with retry.",
   "confidence": "verified",
-  "reviewed_hash": "78bb8a84c040",
+  "reviewed_hash": "e27786057517",
   "symbols": {
     "QrScannerView": {
       "purpose": "Camera view component; reports every decoded text through onScan unless paused.",
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/QrScannerView.tsx" language="tsx" blast_radius="medium" current_hash="78bb8a84c040" review_status="verified">
+<file_context path="src/components/public/manage/QrScannerView.tsx" language="tsx" blast_radius="medium" current_hash="e27786057517" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Mount from a tap (camera/audio need a gesture). Releases the camera when the document is hidden and restarts when visible.
+Mount from a tap (camera/audio need a gesture). Page visibility is state: the start effect runs once per visible spell (deps attempt + visible) and its cleanup aborts an unfinished start, so a lock screen flicking hidden/visible cannot leave two cameras on one video element. Never opens the camera while hidden.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -74,7 +74,7 @@ Mount from a tap (camera/audio need a gesture). Releases the camera when the doc
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/manage/__tests__/QrScannerView.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

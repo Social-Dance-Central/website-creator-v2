@@ -38,6 +38,12 @@ export interface QrScannerOptions {
   feedback?: boolean;
   /** Longest side of the frame handed to the JS decoder. Default 640. */
   maxSide?: number;
+  /**
+   * Cancels a start that is still opening the camera (the app went to the background
+   * meanwhile): the stream is released before it ever reaches `video`, so a late start
+   * cannot take the element from the one that replaced it. Aborting later stops the scanner.
+   */
+  signal?: AbortSignal;
 }
 
 export interface QrScannerHandle {
@@ -162,6 +168,9 @@ interface CameraCapabilities {
 }
 interface CameraTrack {
   stop(): void;
+  readonly muted?: boolean;
+  addEventListener?: (type: "unmute", listener: () => void) => void;
+  removeEventListener?: (type: "unmute", listener: () => void) => void;
   getCapabilities?: () => CameraCapabilities;
   applyConstraints?: (constraints: MediaTrackConstraints) => Promise<void>;
 }
@@ -192,13 +201,19 @@ function beep(context: AudioContext | null) {
  * from one.
  */
 export async function startQrScanner(options: QrScannerOptions): Promise<QrScannerHandle> {
-  const { video, onResult, onStatus, onError } = options;
+  const { video, onResult, onStatus, onError, signal } = options;
   const repeatDelayMs = options.repeatDelayMs ?? 2000;
   const feedback = options.feedback ?? true;
   const maxSide = options.maxSide ?? 640;
 
+  const aborted = () => new QrCameraError("failed", "The scanner was stopped while starting.");
+  if (signal?.aborted) throw aborted();
   onStatus?.("starting");
   const stream = await openCamera();
+  if (signal?.aborted) {
+    for (const t of stream.getTracks()) t.stop();
+    throw aborted();
+  }
   const track = stream.getVideoTracks()[0] as CameraTrack | undefined;
   // Read through a function: TypeScript would otherwise narrow the flag to `false`
   // across the awaits below, although stop() may flip it meanwhile.
@@ -207,11 +222,20 @@ export async function startQrScanner(options: QrScannerOptions): Promise<QrScann
   const stop = () => {
     if (stopped) return;
     stopped = true;
+    signal?.removeEventListener("abort", stop);
+    track?.removeEventListener?.("unmute", resume);
     for (const t of stream.getTracks()) t.stop();
     if (video.srcObject === stream) video.srcObject = null;
     void audio?.close().catch(() => undefined);
     onStatus?.("stopped");
   };
+  signal?.addEventListener("abort", stop);
+  // A camera the system interrupted (screen lock, a call) comes back with the
+  // element paused, and a paused element delivers no frames to decode.
+  const resume = () => {
+    if (!stopped && video.paused) void video.play().catch(() => undefined);
+  };
+  track?.addEventListener?.("unmute", resume);
 
   // The sound context must be born inside the gesture that started the scanner.
   const AudioCtor = feedback ? (globalThis as { AudioContext?: typeof AudioContext }).AudioContext : undefined;
@@ -245,7 +269,7 @@ export async function startQrScanner(options: QrScannerOptions): Promise<QrScann
     stop();
     throw error instanceof QrCameraError ? error : new QrCameraError("unsupported", "This browser cannot decode QR codes.");
   }
-  if (isStopped()) throw new QrCameraError("failed", "The scanner was stopped while starting.");
+  if (isStopped()) throw aborted();
 
   let lastText = "";
   let lastAt = -Infinity;
@@ -275,13 +299,16 @@ export async function startQrScanner(options: QrScannerOptions): Promise<QrScann
   let nativeFailures = 0;
   const tick = async () => {
     if (isStopped()) return;
-    if (video.readyState >= 2 && video.videoWidth > 0) {
+    if (video.readyState >= 2 && video.videoWidth > 0 && track?.muted !== true) {
       try {
         const text = await decoder.decode(video);
+        nativeFailures = 0;
         if (text) accept(text);
       } catch (error) {
         // A native detector that exists but cannot run (no ML module on this
-        // machine) throws on every frame: swap in the JS decoder instead.
+        // machine) throws on every frame: swap in the JS decoder instead. Only
+        // failures in a row count — a camera hiccup must not cost the fast path
+        // for the rest of the shift.
         if (decoder.engine === "native" && ++nativeFailures >= 3) {
           try {
             decoder = await jsqrDecoder(maxSide);

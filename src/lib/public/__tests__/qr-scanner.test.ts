@@ -7,11 +7,20 @@ vi.mock("jsqr", () => ({ default: (...args: [Uint8ClampedArray, number, number, 
 type FrameCb = () => void;
 
 function makeTrack(capabilities: { torch?: boolean; focusMode?: string[] } = {}) {
+  const listeners = new Set<() => void>();
   return {
     kind: "video",
+    muted: false,
     stop: vi.fn(),
     getCapabilities: vi.fn(() => capabilities),
     applyConstraints: vi.fn(async () => undefined),
+    addEventListener: vi.fn((_type: string, listener: () => void) => listeners.add(listener)),
+    removeEventListener: vi.fn((_type: string, listener: () => void) => listeners.delete(listener)),
+    /** The system hands the camera back (screen unlocked). */
+    unmute() {
+      this.muted = false;
+      for (const listener of listeners) listener();
+    },
   };
 }
 
@@ -161,6 +170,87 @@ describe("startQrScanner", () => {
     expect(onError).not.toHaveBeenCalled();
     await video.frame();
     expect(onResult).toHaveBeenCalledWith(expect.objectContaining({ text: "FROM-JS" }));
+  });
+
+  it("keeps the fast detector through a few failed frames that are not in a row", async () => {
+    let fail = true;
+    installNativeDetector(async () => {
+      if (fail) throw new Error("no frame");
+      return [];
+    });
+    const video = makeVideo();
+    handle = await startQrScanner({ video, onResult: vi.fn(), feedback: false });
+    await video.frame();
+    await video.frame();
+    fail = false;
+    await video.frame();
+    fail = true;
+    await video.frame();
+    await video.frame();
+    expect(handle.engine).toBe("native");
+    await video.frame();
+    expect(handle.engine).toBe("jsqr");
+  });
+
+  it("does not decode while the system holds the camera, and plays again when it hands it back", async () => {
+    const track = makeTrack();
+    getUserMedia.mockResolvedValue(makeStream(track));
+    let detects = 0;
+    installNativeDetector(async () => {
+      detects += 1;
+      return [];
+    });
+    const video = makeVideo();
+    handle = await startQrScanner({ video, onResult: vi.fn(), feedback: false });
+    track.muted = true;
+    await video.frame();
+    await video.frame();
+    expect(detects).toBe(0);
+    const plays = video.playSpy.mock.calls.length;
+    Object.defineProperty(video, "paused", { value: true, configurable: true });
+    track.unmute();
+    expect(video.playSpy).toHaveBeenCalledTimes(plays + 1);
+    await video.frame();
+    expect(detects).toBe(1);
+    handle.stop();
+    handle = null;
+    expect(track.removeEventListener).toHaveBeenCalledWith("unmute", expect.any(Function));
+  });
+
+  it("releases a camera that opens after the start was aborted, without touching the video", async () => {
+    const track = makeTrack();
+    let open: (stream: MediaStream) => void = () => undefined;
+    getUserMedia.mockReturnValueOnce(
+      new Promise<MediaStream>((resolve) => {
+        open = resolve;
+      }),
+    );
+    installNativeDetector(async () => []);
+    const video = makeVideo();
+    const abort = new AbortController();
+    const started = startQrScanner({ video, onResult: vi.fn(), feedback: false, signal: abort.signal });
+    await Promise.resolve();
+    abort.abort();
+    open(makeStream(track));
+    await expect(started).rejects.toMatchObject({ reason: "failed" });
+    expect(track.stop).toHaveBeenCalled();
+    expect(video.srcObject ?? null).toBeNull();
+    expect(video.playSpy).not.toHaveBeenCalled();
+
+    await expect(startQrScanner({ video, onResult: vi.fn(), signal: abort.signal })).rejects.toBeInstanceOf(QrCameraError);
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops when the start's signal is aborted later", async () => {
+    const track = makeTrack();
+    getUserMedia.mockResolvedValue(makeStream(track));
+    installNativeDetector(async () => []);
+    const abort = new AbortController();
+    const onStatus = vi.fn();
+    handle = await startQrScanner({ video: makeVideo(), onResult: vi.fn(), onStatus, feedback: false, signal: abort.signal });
+    abort.abort();
+    expect(track.stop).toHaveBeenCalledTimes(1);
+    expect(onStatus).toHaveBeenLastCalledWith("stopped");
   });
 
   it("skips frames until the video has data", async () => {
