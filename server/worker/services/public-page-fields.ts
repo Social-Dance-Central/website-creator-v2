@@ -103,4 +103,7 @@ export const NON_PUBLIC_PAGE_FIELDS = [
   // sheet) and the published app's origin the announcement composer sends to.
   "app_wristband_url",
   "app_published_url",
+  // The staff app's address: baked into server.js (the /manage redirect), never read by
+  // the site's own code.
+  "app_manage_url",
 ] as const;

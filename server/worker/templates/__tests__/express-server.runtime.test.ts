@@ -94,6 +94,7 @@ interface SiteOptions {
   appBackend?: AppBackendServerConfig | Record<string, never>;
   profilePage?: ProfilePageConfig | Record<string, never>;
   reminders?: ReminderPlan | Record<string, never>;
+  staffHost?: string;
   files?: Record<string, string>;
   env?: Record<string, string>;
   handler?: Handler;
@@ -143,6 +144,7 @@ async function startSite(options: SiteOptions = {}): Promise<Site> {
       options.appBackend ?? {},
       options.profilePage ?? {},
       options.reminders ?? {},
+      options.staffHost ?? "",
     ),
   );
 
@@ -172,6 +174,7 @@ async function startSite(options: SiteOptions = {}): Promise<Site> {
   vi.stubEnv("RESEND_API_KEY", "");
   vi.stubEnv("CANONICAL_HOST", "");
   vi.stubEnv("CANONICAL_HOST_EXCLUDE", "");
+  vi.stubEnv("STAFF_HOST", "");
   vi.stubEnv("APP_SUPABASE_SERVICE_KEY", "");
   vi.stubEnv("VAPID_PRIVATE_KEY", "");
   for (const [key, value] of Object.entries(options.env ?? {})) vi.stubEnv(key, value);
@@ -308,6 +311,65 @@ describe("express-server runtime: canonical host redirect", () => {
     expect(redirect.status).toBe(301);
     expect(redirect.headers.location).toBe("https://other.example.net/landing");
     expect((await overridden.api.get("/promo").set("Host", "ads.example.org")).status).not.toBe(301);
+  });
+});
+
+// ── staff app address ─────────────────────────────────────────────────────────
+
+describe("express-server runtime: staff app address", () => {
+  const files = {
+    "manage/index.html": "<html><body>MANAGE</body></html>",
+    "manage.webmanifest": "{}",
+    "manage-icons/icon-192.png": "png",
+  };
+  const STAFF = "staff.fest.example";
+
+  it("serves only the organizer screen on the staff host: every other page goes to /manage", async () => {
+    const site = await startSite({ files, staffHost: STAFF, canonicalHost: "www.fest.example" });
+    const home = await site.api.get("/?from=qr").set("Host", STAFF);
+    expect(home.status).toBe(302);
+    expect(home.headers.location).toBe("/manage?from=qr");
+    for (const url of ["/about", "/blog/post", "/A7K2M9QX"]) {
+      const res = await site.api.get(url).set("Host", STAFF);
+      expect(res.status, url).toBe(302);
+      expect(res.headers.location, url).toBe("/manage");
+    }
+    // The screen itself, files and APIs are answered as usual, and never sent to the canonical host.
+    for (const url of ["/manage", "/manage/"]) {
+      const res = await site.api.get(url).set("Host", STAFF);
+      expect(res.status, url).toBe(200);
+      expect(res.text, url).toContain("MANAGE");
+    }
+    for (const url of ["/manage.webmanifest", "/manage-icons/icon-192.png", "/assets/index-abc123.js", "/sw.js", "/version.json", "/favicon.png"]) {
+      expect((await site.api.get(url).set("Host", STAFF)).status, url).toBe(200);
+    }
+    expect((await site.api.get("/api/health").set("Host", STAFF)).status).toBe(200);
+    expect((await site.api.post("/api/v1/submit-form").set("Host", STAFF).send({})).status).toBe(404);
+    // The host is matched without regard to case.
+    expect((await site.api.get("/").set("Host", "Staff.Fest.Example")).headers.location).toBe("/manage");
+  });
+
+  it("sends /manage on any other host to the staff host and leaves the other pages alone", async () => {
+    const site = await startSite({ files, staffHost: STAFF });
+    for (const url of ["/manage", "/MANAGE/", "/manage?lang=es"]) {
+      const res = await site.api.get(url).set("Host", "fest-production.up.railway.app");
+      expect(res.status, url).toBe(302);
+      expect(res.headers.location, url).toBe(`https://${STAFF}/manage${url.includes("?") ? "?lang=es" : ""}`);
+    }
+    expect((await site.api.get("/").set("Host", "fest-production.up.railway.app")).text).toContain("HOME");
+    expect((await site.api.get("/about/").set("Host", "fest-production.up.railway.app")).text).toContain("ABOUT");
+    expect((await site.api.get("/manage-icons/icon-192.png").set("Host", "fest-production.up.railway.app")).status).toBe(200);
+  });
+
+  it("changes nothing when unset, and STAFF_HOST overrides the baked host", async () => {
+    const plain = await startSite({ files });
+    expect((await plain.api.get("/manage").set("Host", STAFF)).text).toContain("MANAGE");
+    expect((await plain.api.get("/").set("Host", STAFF)).text).toContain("HOME");
+
+    const overridden = await startSite({ files, staffHost: STAFF, env: { STAFF_HOST: "door.fest.example" } });
+    expect((await overridden.api.get("/").set("Host", "door.fest.example")).headers.location).toBe("/manage");
+    expect((await overridden.api.get("/").set("Host", STAFF)).text).toContain("HOME");
+    expect((await overridden.api.get("/manage").set("Host", STAFF)).headers.location).toBe("https://door.fest.example/manage");
   });
 });
 

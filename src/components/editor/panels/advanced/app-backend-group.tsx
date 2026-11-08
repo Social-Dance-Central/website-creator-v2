@@ -375,10 +375,50 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
       >
         {t("Use the site address")}
       </Button>
+      {pluginSwitch(page, "wristbands") && <StaffAppAddress page={page} updatePage={updatePage} />}
 
       <PanelEyebrow>{t("Check setup")}</PanelEyebrow>
       <SetupCheck publishedUrl={page.app_published_url ?? ""} backend={appBackendFromPage(page)} accounts={pluginSwitch(page, "accounts")} />
     </div>
+  );
+}
+
+// ── Staff app address ──────────────────────────────────────────────────────────
+
+/**
+ * The organizer screen's own address (`app_manage_url`). On the site's address, Android
+ * treats /manage as part of the installed festival app ("already installed"); served alone
+ * on a second address it installs as its own app. The exported server.js sends /manage there.
+ */
+function StaffAppAddress({ page, updatePage }: { page: Page; updatePage: (updates: Partial<Page>) => void }) {
+  const { draft, setDraft, commit } = useDraftField(
+    page.app_manage_url ?? "",
+    (value) => { updatePage({ app_manage_url: value }); },
+  );
+  const published = parsePublishedAppUrl(page.app_published_url ?? "", { allowLocalDev });
+  const parsed = parsePublishedAppUrl(draft, { allowLocalDev });
+  const sameAsSite = parsed.ok && published.ok && parsed.origin === published.origin;
+  const change = (value: string) => {
+    setDraft(value);
+    const next = parsePublishedAppUrl(value, { allowLocalDev });
+    if (next.ok && !(published.ok && next.origin === published.origin)) commit(next.origin);
+    else if (!next.ok && next.reason === "empty") commit("");
+  };
+  return (
+    <FieldRow
+      label={t("Staff app address")}
+      help={t("Optional: a second address of this site where only the organizer screen opens, so phones install it as its own app next to the festival app. Add it to the site's Railway service first (Settings → Networking), then publish. The organizer screen on the site's address then goes there.")}
+      error={sameAsSite ? t("Use a different address from the published app.") : publishedUrlError(draft)}
+    >
+      <Input
+        value={draft}
+        placeholder="https://staff.festival.com"
+        spellCheck={false}
+        autoComplete="off"
+        onChange={(e) => { change(e.target.value); }}
+        onBlur={() => { if (parsed.ok && !sameAsSite) setDraft(parsed.origin); }}
+      />
+    </FieldRow>
   );
 }
 

@@ -42,6 +42,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::AppBackendSettings (calls, medium)
+- <- src/components/editor/panels/advanced/app-backend-group.tsx::StaffAppAddress (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::WristbandAddress (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
