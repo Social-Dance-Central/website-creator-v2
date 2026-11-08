@@ -24,7 +24,7 @@
 
 ## Orphaned META.symbols entries (symbol no longer in scan)
 
-- src/lib/public/store.ts :: safeImage
+(none)
 
 ## edge_overrides that matched no edge
 

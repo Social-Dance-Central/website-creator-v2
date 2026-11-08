@@ -92,10 +92,6 @@
       "purpose": "Drop a variant's line.",
       "confidence": "verified"
     },
-    "safeImage": {
-      "purpose": "Keep an image only if hosted on the shop.",
-      "confidence": "verified"
-    },
     "selectionImage": {
       "purpose": "Photo for the current selection: exact variant, first matching variant, then the product's first image.",
       "confidence": "verified"

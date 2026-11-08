@@ -84,7 +84,7 @@
     "semantic_debt": {
       "empty_purposes": 0,
       "import_cycles": 0,
-      "orphaned_symbols": 1,
+      "orphaned_symbols": 0,
       "unmatched_edge_overrides": 0
     }
   }
