@@ -6,7 +6,7 @@
   "path": "src/components/public/PageChrome.tsx",
   "purpose": "Compose public-page providers, theme variables, navigation, one main landmark, footer, language controls and tracker-gated consent UI.",
   "confidence": "verified",
-  "reviewed_hash": "97e3cf855cf8",
+  "reviewed_hash": "0bbe1ccc1c29",
   "symbols": {
     "PageChrome": {
       "purpose": "Render the shared public-page shell around host-owned content and CTA slots, preserving supplied navigation and language context.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="97e3cf855cf8" review_status="verified">
+<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="0bbe1ccc1c29" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -76,8 +76,8 @@
 - -> src/components/ui/select-layer.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/lazy-with-reload.ts (imports, medium)
-- -> src/lib/public/hero-visibility.ts (imports, medium)
-- …and 4 more — query the graph parts for the full list
+- -> src/lib/public/festival-style.ts (imports, medium)
+- …and 5 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -111,6 +111,7 @@
 - Notifications: AppNotifications only when !isPreview; the preview draws just a still NotificationBell (PREVIEW_PUSH, no inbox) on the app home when the plugin is live.
 - Provides AppFooterSlotProvider (available = compact app footer on the app home) around the whole shell, so the footer slot also reaches the AppFooter PublicLanding renders inside main on the overlay home.
 - AppNotifications gets `reminders={app.reminders}` (bookmark sync + the in-app reminder fallback) and the language-resolved `page` (the reminder plan).
+- The themed root publishes --app-title-glow (TITLE_GLOW_SHADOW when app.titleGlow, else none): the sheet and announcement titles read it, so they glow exactly when the page titles do.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

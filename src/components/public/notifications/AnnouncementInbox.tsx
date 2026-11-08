@@ -28,6 +28,7 @@ import type { AnnouncementInbox as InboxState } from "@/hooks/public/use-announc
 import type { PushNotifications, PushOutcome } from "@/hooks/public/use-push-notifications";
 import { APP_HAIRLINE, APP_SURFACE_STYLE, AnnouncementKindIcon, KIND_LABEL_KEY, URGENT_COLOR } from "@/components/public/app-surface";
 import { APP_Z } from "@/components/public/app-layers";
+import { APP_ITEM_TITLE_CLASS, APP_ITEM_TITLE_STYLE, APP_TITLE_CLASS, APP_TITLE_STYLE } from "@/lib/public/festival-style";
 
 const OUTCOME_KEY: Record<PushOutcome, "notifyEnabled" | "notifyDisabled" | "notifyBlocked" | "notifyFailed" | "notifyInstallFirst"> = {
   enabled: "notifyEnabled",
@@ -137,7 +138,7 @@ function AnnouncementRow({ a, isNew, now, onNavigate }: { a: PublishedAnnounceme
           )}
           <time dateTime={a.publishAt} className="opacity-70">{relativeTime(a.publishAt, lang, now)}</time>
         </p>
-        <h3 className="mt-1 text-lg font-bold leading-snug" style={{ fontFamily: "var(--font-heading)" }}>{a.title}</h3>
+        <h3 className={`mt-1 text-lg ${APP_ITEM_TITLE_CLASS}`} style={APP_ITEM_TITLE_STYLE}>{a.title}</h3>
         {a.body && <p className="mt-1 whitespace-pre-line text-base leading-relaxed" style={{ color: "var(--text-color)" }}>{a.body}</p>}
         {a.url && (
           <a
@@ -222,7 +223,7 @@ export function AnnouncementInbox({ inbox, push, bell, inFooter }: AnnouncementI
               finalFocus={bell ?? true}
             >
               <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-4">
-                <Popover.Title className="text-xl font-bold leading-tight" style={{ fontFamily: "var(--font-heading)" }}>
+                <Popover.Title className={`text-2xl ${APP_TITLE_CLASS}`} style={APP_TITLE_STYLE}>
                   {t("notifyInboxTitle", lang)}
                 </Popover.Title>
                 <Popover.Close aria-label={t("notifyClose", lang)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:opacity-70">

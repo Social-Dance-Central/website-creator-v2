@@ -6,7 +6,7 @@
   "path": "src/components/public/AppPageTitle.tsx",
   "purpose": "Render the visible h1 title (+ optional subtitle, optional neon glow) of an app-mode sub-page.",
   "confidence": "verified",
-  "reviewed_hash": "cd074ec58185",
+  "reviewed_hash": "de2677cabaa9",
   "symbols": {
     "AppPageTitle": {
       "purpose": "Visible canonical h1 for app sub-pages; glow uses --glow-color.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppPageTitle.tsx" language="tsx" blast_radius="medium" current_hash="cd074ec58185" review_status="verified">
+<file_context path="src/components/public/AppPageTitle.tsx" language="tsx" blast_radius="medium" current_hash="de2677cabaa9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,6 +37,7 @@
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
 - -> src/components/shared/SafeHtml.tsx (imports, medium)
+- -> src/lib/public/festival-style.ts (imports, medium)
 - -> src/lib/public/simple-markdown.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -58,6 +59,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - It IS the page's canonical h1 (replaces the sr-only fallback in SectionPagePreview); only rendered when no content section has a visible h1.
+- The glow shadow is TITLE_GLOW_SHADOW (festival-style.ts), shared with the app's sheet titles via --app-title-glow.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

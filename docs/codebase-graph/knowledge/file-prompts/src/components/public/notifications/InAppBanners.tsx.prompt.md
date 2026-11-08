@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/InAppBanners.tsx",
   "purpose": "Renders the Notifications plugin's top banners: in-app session reminders (tap opens the schedule page) and the one new-announcement banner (tap opens the inbox).",
   "confidence": "verified",
-  "reviewed_hash": "cc5dd5cd1225",
+  "reviewed_hash": "b675b2cf8d90",
   "symbols": {
     "InAppBanners": {
       "purpose": "Fixed top stack in the app surface look: reminder rows (Starting soon · title · Starts at … · place) and the newest-unread announcement row, each with its own Close button.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/InAppBanners.tsx" language="tsx" blast_radius="medium" current_hash="cc5dd5cd1225" review_status="verified">
+<file_context path="src/components/public/notifications/InAppBanners.tsx" language="tsx" blast_radius="medium" current_hash="b675b2cf8d90" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,6 +45,7 @@ Pure view: AppNotifications feeds it useInAppReminders().visible and useAnnounce
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/SiteNavigateContext.tsx (imports, medium)
 - -> src/lib/public/attendee-api.ts (imports, medium)
+- -> src/lib/public/festival-style.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -68,6 +69,7 @@ Pure view: AppNotifications feeds it useInAppReminders().visible and useAnnounce
 <!-- SEMANTIC:BEGIN invariants -->
 - 16px text, page background + heading colour + hairline border (APP_SURFACE_STYLE); never a primary fill.
 - A reminder tap navigates through useSiteNavigate (react-router) or location.assign, and not at all when already on that page.
+- Titles use APP_TITLE_CLASS/APP_TITLE_STYLE (festival-style.ts): the page-title look (heading font, black, upper case, wide) with the Title-glow neon via --app-title-glow; list titles use APP_ITEM_TITLE_* (no glow). Owner 2026-11-08; don't hand-roll title classes.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

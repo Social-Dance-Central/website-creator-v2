@@ -23,6 +23,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
 import { X } from "lucide-react";
 import { AppDialog } from "@/components/public/AppDialog";
+import { APP_TITLE_CLASS, APP_TITLE_STYLE } from "@/lib/public/festival-style";
 import type { PublicScheduleTeam } from "@/lib/public/schedule";
 import { AccountHome, passLabel } from "./AccountHome";
 import { FriendTicketsView } from "./FriendTicketsView";
@@ -225,7 +226,6 @@ export function AccountSheet({ api, account, linkToken = null, initialError = nu
     case "email":
       body = (
         <form onSubmit={sendCode} className="space-y-4" noValidate>
-          <p className="text-base leading-relaxed">{t("accountSignInBody", lang)}</p>
           <label className="block space-y-2">
             <span className="block text-base font-semibold">{t("accountEmailLabel", lang)}</span>
             <input
@@ -245,7 +245,6 @@ export function AccountSheet({ api, account, linkToken = null, initialError = nu
           <button type="submit" className={PRIMARY_CLASS} disabled={busy || !email.trim()}>
             {busy ? t("accountSending", lang) : t("accountSendCode", lang)}
           </button>
-          <p className="text-base opacity-80">{t("accountNewHere", lang)}</p>
         </form>
       );
       break;
@@ -374,7 +373,7 @@ export function AccountSheet({ api, account, linkToken = null, initialError = nu
       <button type="button" onClick={onClose} aria-label={t("accountClose", lang)} className="absolute right-3 top-3 p-1 opacity-80 hover:opacity-100">
         <X className="h-5 w-5" aria-hidden />
       </button>
-      <h2 id={titleId} className={quietTitle ? "sr-only" : "mb-4 pr-8 text-xl font-bold"} style={{ fontFamily: "var(--font-heading)" }}>{t(title, lang)}</h2>
+      <h2 id={titleId} className={quietTitle ? "sr-only" : `mb-4 pr-8 text-2xl ${APP_TITLE_CLASS}`} style={APP_TITLE_STYLE}>{t(title, lang)}</h2>
       {error && <p role="alert" className="mb-4 text-base font-semibold">{t(ERROR_KEY[error], lang)}</p>}
       {notice && <p role="status" className="mb-4 text-base">{t(notice, lang)}</p>}
       {body}

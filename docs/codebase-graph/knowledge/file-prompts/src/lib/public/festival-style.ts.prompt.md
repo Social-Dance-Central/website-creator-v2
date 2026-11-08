@@ -5,16 +5,37 @@
 {
   "path": "src/lib/public/festival-style.ts",
   "purpose": "Shared inline-style helpers for the festival sections: team colour, colour halos and the --neon-glow variable for .animate-neon-pulse.",
-  "confidence": "heuristic",
-  "reviewed_hash": "05f39dfe6aed",
-  "symbols": {},
+  "confidence": "verified",
+  "reviewed_hash": "3832d2c8812b",
+  "symbols": {
+    "APP_ITEM_TITLE_CLASS": {
+      "purpose": "Title classes for items inside a list (announcements, banners): bold, upper case, no glow.",
+      "confidence": "verified"
+    },
+    "APP_ITEM_TITLE_STYLE": {
+      "purpose": "The heading font for list item titles.",
+      "confidence": "verified"
+    },
+    "APP_TITLE_CLASS": {
+      "purpose": "App title classes (black, upper case, tight, tracking-wider), matching the page titles; callers add the size.",
+      "confidence": "verified"
+    },
+    "APP_TITLE_STYLE": {
+      "purpose": "Heading font + text-shadow var(--app-title-glow, none): glows only when the page has Title glow on.",
+      "confidence": "verified"
+    },
+    "TITLE_GLOW_SHADOW": {
+      "purpose": "The page title's two-layer neon text-shadow in --glow-color (AppPageTitle and --app-title-glow).",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/festival-style.ts" language="ts" blast_radius="high" current_hash="05f39dfe6aed" review_status="verified">
+<file_context path="src/lib/public/festival-style.ts" language="ts" blast_radius="high" current_hash="3832d2c8812b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,8 +70,16 @@
 - <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
 - <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
 - <- src/components/public/account/AccountHome.tsx (imports, medium)
+- <- src/components/public/account/AccountSheet.tsx (imports, medium)
+- <- src/components/public/account/FriendTicketsView.tsx (imports, medium)
+- <- src/components/public/account/PassQrView.tsx (imports, medium)
 - <- src/components/public/account/PublicProfileCard.tsx (imports, medium)
+- <- src/components/public/AppPageTitle.tsx (imports, medium)
 - <- src/components/public/AppScoreboard.tsx (imports, medium)
+- <- src/components/public/notifications/AnnouncementInbox.tsx (imports, medium)
+- <- src/components/public/notifications/InAppBanners.tsx (imports, medium)
+- <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
+- <- src/components/public/PageChrome.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleSection.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleSessionCard.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx (imports, medium)
@@ -70,6 +99,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Pure + export-safe.
 - `.animate-neon-pulse` / `@keyframes neonPulse` live in src/index.css (shipped to exports) and read `--neon-glow`, falling back to the theme `--glow-color`; reduced motion disables it there.
+- APP_TITLE_* is the one title look for the attendee app's sheets, account screens and announcements; its glow comes from --app-title-glow, which PageChrome sets from app.titleGlow (TITLE_GLOW_SHADOW or none).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -65,7 +65,7 @@ describe("AccountSheet", () => {
     await user.type(screen.getByLabelText("Email"), "Dancer@Fest.test");
     await user.click(screen.getByRole("button", { name: "Email me a code" }));
     expect(api.requestCode).toHaveBeenCalledWith("Dancer@Fest.test");
-    expect(await screen.findByText(/We sent a code and a link to dancer@fest.test/)).toBeInTheDocument();
+    expect(await screen.findByText("We sent a code to dancer@fest.test.")).toBeInTheDocument();
     await user.type(screen.getByLabelText("Code"), "123456");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     expect(api.verifyCode).toHaveBeenCalledWith("dancer@fest.test", "123456");

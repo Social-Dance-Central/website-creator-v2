@@ -162,6 +162,8 @@ export function applyAppHarness(page: Page): Page {
       : {}),
     app_menu_style: "glass",
     app_home_layout: "overlay",
+    // Page titles glow, as a festival app usually has them (the sheet titles follow).
+    app_title_glow: true,
     // Wide display font + long team names: the tightest fit for the scoreboard.
     font_heading: "Orbitron",
     sections,

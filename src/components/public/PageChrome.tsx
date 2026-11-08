@@ -29,6 +29,7 @@ import { Suspense, type ReactNode } from "react";
 import type { EffectiveColors, Page, Section, StyleSettings } from "@/types";
 import { toCSS } from "@/lib/colors";
 import { buildThemeVars } from "@/lib/public/theme-vars";
+import { TITLE_GLOW_SHADOW } from "@/lib/public/festival-style";
 import { NavigationHeader } from "./navigation/NavigationHeader";
 import { buildNavbarProps } from "@/lib/public/navbar-config";
 import { isHeroEffectivelyVisible } from "@/lib/public/hero-visibility";
@@ -149,6 +150,8 @@ export function PageChrome({
           fontHeading: styleSettings.fontHeading,
         }),
         fontFamily: `'${styleSettings.fontBody}', system-ui, sans-serif`,
+        // The app's sheet and announcement titles glow like the page titles (Title glow).
+        "--app-title-glow": app.titleGlow ? TITLE_GLOW_SHADOW : "none",
       } as React.CSSProperties}
     >
       {!hideNav && useAppHeader && (

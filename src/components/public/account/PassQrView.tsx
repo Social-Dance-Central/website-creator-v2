@@ -9,6 +9,7 @@
  */
 import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
+import { APP_TITLE_CLASS, APP_TITLE_STYLE } from "@/lib/public/festival-style";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { formatRef } from "@/lib/public/attendee-pass";
 import { passQrText } from "@/lib/public/pass-qr";
@@ -32,7 +33,7 @@ export function PassQrView({ name, passLabel, code, onBack }: { name: string; pa
         <ArrowLeft className="h-5 w-5" aria-hidden />
         {tp("profileBack", lang)}
       </button>
-      <h3 className="mt-3 text-xl font-bold" style={{ fontFamily: "var(--font-heading)" }}>{passLabel || tp("passQrTitle", lang)}</h3>
+      <h3 className={`mt-3 text-2xl ${APP_TITLE_CLASS}`} style={APP_TITLE_STYLE}>{passLabel || tp("passQrTitle", lang)}</h3>
       <p className="mt-1 text-base opacity-80">{name}</p>
       <div
         className="mx-auto mt-5 aspect-square w-full max-w-[18rem] rounded-2xl bg-white p-3 [&_svg]:h-full [&_svg]:w-full"

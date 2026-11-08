@@ -6,7 +6,7 @@
   "path": "src/components/public/account/AccountSheet.tsx",
   "purpose": "Accounts plugin modal in the app's own look: email → emailed code (or link) → display name for new accounts; signed-in view with device count, change name and confirmed sign-out that clears this phone's schedule; a link switch verifies before signing out, check_failed focuses Resend, initialError shows organizer_signed_out.",
   "confidence": "verified",
-  "reviewed_hash": "6ff6a44ce9e8",
+  "reviewed_hash": "644dd5a96447",
   "symbols": {
     "AccountSheet": {
       "purpose": "Step machine (email/code/name/account/profile/pass/friends/sign_out/verifying) over an AccountApi; verifies a sign-in link token once and maps AccountApiError reasons to translated messages.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/AccountSheet.tsx" language="tsx" blast_radius="medium" current_hash="6ff6a44ce9e8" review_status="verified">
+<file_context path="src/components/public/account/AccountSheet.tsx" language="tsx" blast_radius="medium" current_hash="644dd5a96447" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -63,6 +63,7 @@ Link step: never verifies on open; `pendingLink = api.pendingSignIn()` decides t
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/hooks/public/use-push-notifications.ts (imports, medium)
 - -> src/lib/public/attendee-account.ts (imports, medium)
+- -> src/lib/public/festival-style.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -86,6 +87,8 @@ Link step: never verifies on open; `pendingLink = api.pendingSignIn()` decides t
 <!-- SEMANTIC:BEGIN invariants -->
 - The pass QR is a step of this sheet (`pass` → PassQrView, Back → account), never its own AppDialog: app dialogs never stack, so a nested one would not show.
 - Friends' tickets load (useFriendTickets) only once the pass has its own person, so a buyer chooses their own ticket first.
+- Titles use APP_TITLE_CLASS/APP_TITLE_STYLE (festival-style.ts): the page-title look (heading font, black, upper case, wide) with the Title-glow neon via --app-title-glow; list titles use APP_ITEM_TITLE_* (no glow). Owner 2026-11-08; don't hand-roll title classes.
+- The email step has no explanation text (owner: branded, minimal): title, field, button.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

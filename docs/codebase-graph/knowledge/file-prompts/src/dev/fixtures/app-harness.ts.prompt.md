@@ -5,8 +5,8 @@
 {
   "path": "src/dev/fixtures/app-harness.ts",
   "purpose": "`?app=1` fixture for the dev harnesses: turns the sample page into a festival app and applies the lang/dark/friday/notifications/reminder_in knobs.",
-  "confidence": "heuristic",
-  "reviewed_hash": "2cb077989638",
+  "confidence": "verified",
+  "reviewed_hash": "29cdd393a18e",
   "symbols": {
     "applyAppHarness": {
       "purpose": "Returns the sample page turned into a festival app per the URL params.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/dev/fixtures/app-harness.ts" language="ts" blast_radius="medium" current_hash="2cb077989638" review_status="verified">
+<file_context path="src/dev/fixtures/app-harness.ts" language="ts" blast_radius="medium" current_hash="29cdd393a18e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -59,6 +59,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Dev-only (never imported by product code; reached only through the import.meta.env.DEV-gated /dev routes), so it must stay out of the production bundle: `rg -l fake-festival dist/` is empty after `npm run build`.
 - Pure: it builds the page only. The fake backend that `?notifications=1` needs is installed by DevEditorPreview in an effect, not here.
+- The harness page has app_title_glow on, so page and sheet titles show the neon glow.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

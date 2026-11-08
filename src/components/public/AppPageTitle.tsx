@@ -8,6 +8,7 @@
  */
 
 import { SafeHtml } from "@/components/shared/SafeHtml";
+import { TITLE_GLOW_SHADOW } from "@/lib/public/festival-style";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 
 interface AppPageTitleProps {
@@ -15,10 +16,6 @@ interface AppPageTitleProps {
   subtitle?: string;
   glow?: boolean;
 }
-
-const GLOW_SHADOW =
-  "0 0 6px color-mix(in srgb, var(--glow-color) 60%, transparent), " +
-  "0 0 18px color-mix(in srgb, var(--glow-color) 35%, transparent)";
 
 export function AppPageTitle({ title, subtitle, glow = false }: AppPageTitleProps) {
   return (
@@ -30,7 +27,7 @@ export function AppPageTitle({ title, subtitle, glow = false }: AppPageTitleProp
         style={{
           fontFamily: "var(--font-heading)",
           color: "var(--heading-color)",
-          ...(glow ? { textShadow: GLOW_SHADOW } : {}),
+          ...(glow ? { textShadow: TITLE_GLOW_SHADOW } : {}),
         }}
       />
       {subtitle?.trim() && (
