@@ -1431,15 +1431,15 @@ describe("generateServerJs", () => {
   });
 
   it("bakes the wristband profile page's look (the route behaviour is in express-server.runtime.test.ts)", () => {
-    const js = generateServerJs("", [], [], {}, "", {}, { siteName: "Fest", lang: "es", accent: "#1b62f3", fontHeading: "Orbitron", teams: [] });
-    expect(js).toContain('const PROFILE_PAGE = {"siteName":"Fest","lang":"es","accent":"#1b62f3","fontHeading":"Orbitron","teams":[]};');
+    const js = generateServerJs("", [], [], {}, "", {}, { siteName: "Fest", logo: "", lang: "es", accent: "#1b62f3", fontHeading: "Orbitron", teams: [] });
+    expect(js).toContain('const PROFILE_PAGE = {"siteName":"Fest","logo":"","lang":"es","accent":"#1b62f3","fontHeading":"Orbitron","teams":[]};');
     expect(generateServerJs()).toContain("const PROFILE_PAGE = {};");
   });
 
   it("derives the profile page's look from the page (app name, language, accent, heading font, teams)", () => {
-    expect(profilePageConfig({ title: "Site", app_name: "Fest App", default_language: "es", color_background: "0 0% 100%", color_text: "0 0% 20%", color_primary: "#ff0000", font_heading: "Orbitron" }))
-      .toEqual({ siteName: "Fest App", lang: "es", accent: "#ff0000", fontHeading: "Orbitron", teams: [] });
-    expect(profilePageConfig({ title: "Site" })).toEqual({ siteName: "Site", lang: "en", accent: "hsl(222 90% 53%)", fontHeading: "Outfit", teams: [] });
+    expect(profilePageConfig({ title: "Site", app_name: "Fest App", default_language: "es", color_background: "0 0% 100%", color_text: "0 0% 20%", color_primary: "#ff0000", font_heading: "Orbitron", logo: "https://media.example/logo.png" }))
+      .toEqual({ siteName: "Fest App", logo: "https://media.example/logo.png", lang: "es", accent: "#ff0000", fontHeading: "Orbitron", teams: [] });
+    expect(profilePageConfig({ title: "Site" })).toEqual({ siteName: "Site", logo: "", lang: "en", accent: "hsl(222 90% 53%)", fontHeading: "Outfit", teams: [] });
   });
 
   it("takes the teams of the first Schedule section with teams, the page's own first, then a sub-page's", () => {

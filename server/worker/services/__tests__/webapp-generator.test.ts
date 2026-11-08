@@ -352,10 +352,10 @@ describe("generateWebapp app backend (public settings only)", () => {
 
   it("ships the wristband profile page only with the QR code wristbands plugin on", async () => {
     const js = await serverJs({ app_mode: true, app_wristbands: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_publishable_abc" });
-    expect(js).toContain('const PROFILE_PAGE = {"siteName":"App fixture","lang":"en"');
+    expect(js).toContain('const PROFILE_PAGE = {"siteName":"App fixture","logo":"","lang":"en"');
     // The site name is the app's name (the one identity rule): trimmed, plain text, blank ignored.
     expect(await serverJs({ app_mode: true, app_wristbands: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_publishable_abc", app_name: "   ", title: "<b>Fest</b> 26" }))
-      .toContain('const PROFILE_PAGE = {"siteName":"Fest 26","lang":"en"');
+      .toContain('const PROFILE_PAGE = {"siteName":"Fest 26","logo":"","lang":"en"');
     // Plugin on but no valid backend: nothing to ask, so nothing ships.
     expect(await serverJs({ app_mode: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_publishable_abc" })).toContain("const PROFILE_PAGE = {};");
     expect(await serverJs({ app_mode: true, app_wristbands: true, app_backend_url: REF_URL, app_backend_anon_key: "sb_secret_leak" })).toContain("const PROFILE_PAGE = {};");
