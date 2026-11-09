@@ -863,10 +863,15 @@ describe("ManageApp: pass kinds and teams (schema 15)", () => {
   it("shows the pass kind and team, and asks before a band printed for another pass", async () => {
     const api = fakeApi(signed, people(), [], { tickets, codeKinds: { [BATTLE_BAND]: "Battle pass" } });
     const user = userEvent.setup();
-    render(<ManageApp page={page} api={api} />);
+    const withTeams = { ...page, sections: [{ id: "s1", type: "schedule", content: { teams: [{ id: "p", name: "Piroufae", color: "#22c55e" }] } }] } as unknown as typeof page;
+    render(<ManageApp page={withTeams} api={api} />);
     await user.click(await screen.findByRole("button", { name: /Attendees/ }));
     await user.click(await screen.findByRole("button", { name: /Jonas Becker/ }));
-    expect(screen.getByTestId("detail-pass")).toHaveTextContent("Full passTeam Piroufae· Leader");
+    const pass = screen.getByTestId("detail-pass");
+    expect(pass).toHaveTextContent("Full passTeamPiroufaeDance roleLeader");
+    // The pass in its own colour, the team in its house colour (the page's schedule teams).
+    expect(pass.querySelector("[data-pass]")).toHaveStyle({ background: "#1d4ed8" });
+    expect(within(pass).getByText("Piroufae").closest("div")).toHaveStyle({ borderColor: "#22c55e" });
     await user.click(screen.getByRole("button", { name: /Attach a wristband/ }));
     await user.type(screen.getByLabelText("Wristband code"), BATTLE_BAND);
     await user.click(screen.getByRole("button", { name: "Attach" }));
@@ -904,7 +909,9 @@ describe("ManageApp: pass kinds and teams (schema 15)", () => {
     await screen.findByRole("button", { name: /Start camera/ });
     await user.type(screen.getByLabelText("Wristband code"), ID);
     await user.click(screen.getByRole("button", { name: "Look up" }));
-    expect(await screen.findByTestId("scan-pass")).toHaveTextContent("Battle pass · Team Spinvokers");
+    const pass = await screen.findByTestId("scan-pass");
+    expect(pass).toHaveTextContent("Battle passTeamSpinvokers");
+    expect(pass.querySelector("[data-pass]")).toHaveStyle({ background: "#a21caf" });
   });
 });
 

@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/public/__tests__/qr-scanner.test.ts",
-  "purpose": "Verify camera start/relaxation, native vs jsQR decoding, repeat suppression, torch, stop and error mapping with a hand-driven frame loop.",
+  "purpose": "Verify camera start/relaxation, native vs jsQR decoding, repeat suppression, torch, stop, abort while opening, muted-camera skip + unmute replay, consecutive native failures, and error mapping with a hand-driven frame loop.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

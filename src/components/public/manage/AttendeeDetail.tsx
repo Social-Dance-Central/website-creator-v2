@@ -17,6 +17,7 @@ import { parseWristbandScan } from "@/lib/public/wristband-id";
 import { ErrorNotice } from "./ErrorNotice";
 import { QrScannerView } from "./QrScannerView";
 import { bandKindMismatch, formatRef, ghostButton, inputClass, passKindsOf, primaryButton, useManageText, type BandKinds, type PointsData } from "./manage-ui";
+import { PersonPass } from "./PersonPass";
 import { PointsControl } from "./PointsControl";
 
 const KIND_KEY: Record<AttendeeKind, ManageStringKey> = {
@@ -129,7 +130,7 @@ export function AttendeeDetail({
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold">{attendee.name}</h2>
+          <h2 className="text-2xl font-bold leading-tight">{attendee.name}</h2>
           <p className="text-sm text-muted-foreground">
             {[attendee.ref && text("personCode", { ref: formatRef(attendee.ref) }), attendee.kind && text(KIND_KEY[attendee.kind]), attendee.email]
               .filter(Boolean)
@@ -142,15 +143,7 @@ export function AttendeeDetail({
         <p className="text-sm" data-testid="detail-given-to">{text("givenTo", { email: attendee.assigned_email })}</p>
       )}
 
-      {(kinds.length > 0 || attendee.team || attendee.dance_role) && (
-        <div className="flex flex-wrap items-center gap-2" data-testid="detail-pass">
-          {kinds.map((kind) => (
-            <span key={kind} className="rounded-full bg-primary px-3 py-1 text-base font-semibold text-primary-foreground">{kind}</span>
-          ))}
-          {attendee.team && <span className="text-base">{text("teamName", { team: attendee.team })}</span>}
-          {attendee.dance_role && <span className="text-base text-muted-foreground">· {attendee.dance_role}</span>}
-        </div>
-      )}
+      <PersonPass attendee={attendee} tickets={tickets} testId="detail-pass" />
 
       <div className="flex flex-wrap gap-2">
         {attendee.checked_in_at !== undefined && chip(Boolean(attendee.checked_in_at), attendee.checked_in_at ? text("checkedIn") : text("notCheckedIn"))}

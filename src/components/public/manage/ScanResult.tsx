@@ -12,7 +12,8 @@ import type { Attendee, OrganizerApi, WristbandBlock } from "@/lib/public/organi
 import type { ManageStringKey } from "@/lib/public/manage-strings";
 import { ScanAttach } from "./ScanAttach";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
-import { formatRef, ghostButton, passKindsOf, timeOf, useManageText, type BandKinds, type PointsData, type TicketsByAttendee } from "./manage-ui";
+import { formatRef, ghostButton, timeOf, useManageText, type BandKinds, type PointsData, type TicketsByAttendee } from "./manage-ui";
+import { PersonPass } from "./PersonPass";
 import { PointsControl } from "./PointsControl";
 
 const BLOCK_KEY: Record<WristbandBlock["reason"], ManageStringKey> = { lost: "blockedLost", damaged: "blockedDamaged", void: "blockedVoid" };
@@ -88,16 +89,6 @@ export function ScanResult({
                 {scan.attendee.ref ? ` · ${text("personCode", { ref: formatRef(scan.attendee.ref) })}` : ""}
                 {scan.attendee.ticket_id ? ` · ${text("ticketNumber", { ticket: scan.attendee.ticket_id })}` : ""}
               </p>
-              {(() => {
-                // Which pass (and so which areas) the wearer has, and their team (schema 15).
-                const kinds = passKindsOf(tickets.get(scan.attendee.id) ?? []);
-                const team = scan.attendee.team;
-                return kinds.length > 0 || team ? (
-                  <p className="mt-1 text-base font-semibold" data-testid="scan-pass">
-                    {[kinds.join(", "), team && text("teamName", { team })].filter(Boolean).join(" · ")}
-                  </p>
-                ) : null;
-              })()}
             </>
           )}
           {scan.kind === "blocked" && (
@@ -155,6 +146,12 @@ export function ScanResult({
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
+      {(scan.kind === "attached" || scan.kind === "done") && (
+        // Which pass (and so which areas) the wearer has, their team and role (schema 15), the card's full width.
+        <div className="mt-3 rounded-2xl bg-card p-2 text-card-foreground">
+          <PersonPass attendee={scan.attendee} tickets={tickets.get(scan.attendee.id) ?? []} testId="scan-pass" />
+        </div>
+      )}
       {(scan.kind === "attached" || scan.kind === "done") && points && scan.attendee.ref !== undefined && (
         <div className="mt-3 border-t border-current/20 pt-3">
           <PointsControl api={api} attendeeId={scan.attendee.id} awards={points.byPerson.get(scan.attendee.id) ?? []} onChanged={points.reload} compact />
