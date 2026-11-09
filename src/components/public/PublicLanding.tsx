@@ -35,7 +35,7 @@ import { SafeHtml } from "@/components/shared/SafeHtml";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { pageHasVisibleH1 } from "@/lib/public/page-h1";
 import { isHeroEffectivelyVisible } from "@/lib/public/hero-visibility";
-import { mainPageSections } from "@/lib/public/section-navigation";
+import { mainPageSections, publishedSections } from "@/lib/public/section-navigation";
 import type { Page, Section } from "@/types";
 
 
@@ -162,7 +162,7 @@ export function PublicLanding({
 
   // The nav source: app-only types that render nothing (app mode off) get no nav link either.
   const allVisibleSections = useMemo(
-    () => withRenderableTypes(sections.filter((s) => s.show).sort((a, b) => a.sort_order - b.sort_order), page ?? {}),
+    () => withRenderableTypes(publishedSections(sections).sort((a, b) => a.sort_order - b.sort_order), page ?? {}),
     [sections, page],
   );
 

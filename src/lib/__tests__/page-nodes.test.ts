@@ -12,6 +12,7 @@ import {
   assignToPageNodePatch,
   getSectionAssignment,
   groupContentByPage,
+  hiddenAncestor,
 } from "@/lib/page-nodes";
 
 function mk(partial: Partial<Section> & { id: string }): Section {
@@ -256,5 +257,24 @@ describe("depth cap in getParentCandidates", () => {
     const withTree = getParentCandidates(top, [...chain, top, mid, bottom]).map((s) => s.id);
     expect(withTree).toContain("l2");
     expect(withTree).not.toContain("l3");
+  });
+});
+
+describe("hiddenAncestor", () => {
+  it("returns the nearest hidden page a node is nested under", () => {
+    const all = [
+      mk({ id: "info", show: false }),
+      mk({ id: "venue", parent_section_id: "info" }),
+      mk({ id: "parking", parent_section_id: "venue" }),
+    ];
+    expect(hiddenAncestor(all[2]!, all)?.id).toBe("info");
+    expect(hiddenAncestor(all[0]!, all)).toBeUndefined();
+  });
+
+  it("is undefined for a top-level page and cycle-safe", () => {
+    const a = mk({ id: "a", parent_section_id: "b" });
+    const b = mk({ id: "b", parent_section_id: "a" });
+    expect(hiddenAncestor(a, [a, b])).toBeUndefined();
+    expect(hiddenAncestor(mk({ id: "top" }), [])).toBeUndefined();
   });
 });

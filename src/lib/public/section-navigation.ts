@@ -20,6 +20,7 @@
  * before silently failed for cases (1) and (3).
  */
 
+import { hiddenPageSectionIds } from "@shared/page-visibility";
 import type { Section } from "@/types";
 
 /** Which page a section renders on. */
@@ -66,22 +67,38 @@ export function sectionRoute(sectionId: string, sections: Section[]): SectionRou
 /**
  * The section that anchors the sub-page at `slug` — the inverse of
  * {@link sectionRoute}. A sub-page exists when a shown section claims the slug
- * either as a "page"-mode section or as a hidden section located on its own page.
- * Shared so the sub-page renderer and the hosted `/:slug` route (which must 404
- * instead of soft-rendering an empty shell) agree on what a valid sub-page is.
+ * either as a "page"-mode section or as a hidden section located on its own page,
+ * and no page it is nested under is hidden. Shared so the sub-page renderer and the
+ * hosted `/:slug` route (which must 404 instead of soft-rendering an empty shell)
+ * agree on what a valid sub-page is. `includeHidden` (the editor preview) also finds
+ * a hidden page, so its owner can keep working on it.
  */
 export function findSubPageSection(
   sections: Section[],
   slug: string | undefined,
+  { includeHidden = false }: { includeHidden?: boolean } = {},
 ): Section | undefined {
   if (!slug) return undefined;
-  return sections.find(
+  const anchor = sections.find(
     (s) =>
       s.page_slug === slug &&
-      s.show &&
+      (includeHidden || s.show) &&
       (s.navigation_mode === "page" ||
         (s.navigation_mode === "hidden" && s.hidden_location === "page")),
   );
+  if (!anchor || includeHidden) return anchor;
+  return hiddenPageSectionIds(sections).has(anchor.id) ? undefined : anchor;
+}
+
+/**
+ * The sections the published site shows: `show` on, and not a hidden page, a page
+ * nested under one or a section placed on one. The menu source (navbar, app menu,
+ * Page menu): filtering on `show` alone would drop a hidden page but promote the
+ * pages nested under it to the top level.
+ */
+export function publishedSections(sections: Section[]): Section[] {
+  const hidden = hiddenPageSectionIds(sections);
+  return sections.filter((s) => s.show && !hidden.has(s.id));
 }
 
 /**

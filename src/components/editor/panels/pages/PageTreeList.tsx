@@ -5,7 +5,9 @@
  * clone that follows the cursor. Pure render — all drag state/handlers come from
  * `usePageDnd`, all row-action callbacks from `usePageActions`.
  */
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { hiddenPageSectionIds } from "@shared/page-visibility";
 import {
   DndContext,
   DragOverlay,
@@ -59,6 +61,8 @@ export function PageTreeList({
 }) {
   const { t } = useTranslation("editor");
   const { activeDragId, projected, sensors, resetDrag, handleDragStart, handleDragMove, handleDragOver, handleDragEnd } = dnd;
+  // Pages left out of the published site: hidden, or nested under a hidden page.
+  const offIds = useMemo(() => hiddenPageSectionIds(pageNodes), [pageNodes]);
 
   return (
     <>
@@ -88,6 +92,7 @@ export function PageTreeList({
                     depth={depth}
                     dragDepth={activeDragId === node.id ? projected?.depth : undefined}
                     colorByLevel
+                    off={!node.show || offIds.has(node.id)}
                     canIndent={getIndentTargetId(visibleTree, i, leafIds) !== null}
                     canOutdent={getOutdentTarget(node, pageNodes) !== null}
                     attachedCount={(grouped.byNodeId.get(node.id) ?? []).length}
@@ -117,6 +122,7 @@ export function PageTreeList({
                     key={node.id}
                     node={node}
                     depth={0}
+                    off={!node.show || offIds.has(node.id)}
                     attachedCount={(grouped.byNodeId.get(node.id) ?? []).length}
                     storeApi={storeApi}
                     onSelect={onSelect}
@@ -154,6 +160,7 @@ export function PageTreeList({
                 meta={meta}
                 depth={overlayDepth}
                 levelColor={levelTileFor(overlayDepth)}
+                off={!active.show || offIds.has(active.id)}
                 className="cursor-grabbing border-chrome-line-strong bg-chrome-surface shadow-lg"
               />
             );

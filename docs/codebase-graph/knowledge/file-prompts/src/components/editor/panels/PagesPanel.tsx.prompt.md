@@ -109,6 +109,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx
+- src/components/editor/panels/__tests__/PagesPanel.hide.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

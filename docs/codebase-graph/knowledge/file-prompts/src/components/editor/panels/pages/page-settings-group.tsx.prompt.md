@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/panels/pages/page-settings-group.tsx",
-  "purpose": "Builds PageDetail's Page settings PanelGroup (slug, parent, hide-nav/footer toggles).",
+  "purpose": "Builds PageDetail's Page settings PanelGroup (publish switch, slug, parent, hide-nav/footer toggles).",
   "confidence": "verified",
-  "reviewed_hash": "193357ecf525",
+  "reviewed_hash": "75f57c5adc09",
   "symbols": {
     "buildPageSettingsGroup": {
-      "purpose": "Builds PageDetail's Page settings PanelGroup: slug, parent select, hide-nav/footer toggles.",
+      "purpose": "Builds PageDetail's Page settings PanelGroup: Publish this page (show), slug, parent select, hide-nav/footer toggles.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/page-settings-group.tsx" language="tsx" blast_radius="medium" current_hash="193357ecf525" review_status="verified">
+<file_context path="src/components/editor/panels/pages/page-settings-group.tsx" language="tsx" blast_radius="medium" current_hash="75f57c5adc09" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildPageSettingsGroup (exported) — Builds PageDetail's Page settings PanelGroup: slug, parent select, hide-nav/footer toggles. [verified]
+- [fn] buildPageSettingsGroup (exported) — Builds PageDetail's Page settings PanelGroup: Publish this page (show), slug, parent select, hide-nav/footer toggles. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -77,6 +77,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- 'Publish this page' is the page node's `show`, for every kind. Off = left out of the export with its nested pages and its sections (server/shared/page-visibility.ts); the note under it names the hidden page a published-looking node is nested under (hiddenParent).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "f9dac79a597d",
+  "reviewed_hash": "2473c7357190",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -47,6 +47,10 @@
     "shouldEmbedMedia": {
       "purpose": "Return true only when R2 is NOT configured — the exported site then ships media on disk instead of pointing at R2/CDN URLs",
       "confidence": "verified"
+    },
+    "withoutHiddenPages": {
+      "purpose": "Drop hidden pages, their nested pages, their sections and those sections' translations from the page data (identity when none is hidden).",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -55,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="f9dac79a597d" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="2473c7357190" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -66,6 +70,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] getProjectRoot — Return process.cwd() as the project root for all file-collector calls [verified]
 - [fn] sanitizeForExport (exported) — Recursively convert null→undefined and strip undefined keys from objects/arrays for clean JSON serialization [verified]
+- [fn] withoutHiddenPages (exported) — Drop hidden pages, their nested pages, their sections and those sections' translations from the page data (identity when none is hidden). [verified]
 - [fn] extractChildPages (exported) — Collect sections with navigation_mode='page' (or hidden+hidden_location='page') and show!==false into child page descriptors (id, slug, title, label, section) [verified]
 - [fn] extractFormRecipients (exported) — Collect normalized form notification recipients from base content and per-language overrides for known form section IDs [verified]
 - [fn] deepClone — Recursively rebuilds arrays/objects so the result shares no references with `value`. [docstring]
@@ -88,6 +93,7 @@
 - -> server/shared/app-plugins.ts::resolveAppPlugins (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/media-keys.ts::liveScoresKeyForPage (calls, medium)
+- -> server/shared/page-visibility.ts::hiddenPageSectionIds (calls, medium)
 - -> server/shared/r2-media.ts::mediaPublicUrlForKey (calls, medium)
 - -> server/shared/reminder-plan.ts::buildReminderPlan (calls, medium)
 - -> server/worker/services/favicon-asset.ts::buildFaviconIcoFile (calls, medium)
@@ -120,11 +126,10 @@
 - -> server/shared/app-plugins.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/media-keys.ts (imports, medium)
+- -> server/shared/page-visibility.ts (imports, medium)
 - -> server/shared/r2-media.ts (imports, medium)
 - -> server/shared/reminder-plan.ts (imports, medium)
-- -> server/shared/types.ts (imports, medium)
-- -> server/worker/config/env.ts (imports, medium)
-- …and 8 more — query the graph parts for the full list
+- …and 10 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -156,6 +161,7 @@ Ship the committed export manifest and lockfile, Node 24 Dockerfile, Railway Doc
 - server.js gets the festival app backend's PUBLIC config only for app-mode pages and only via resolveAppBackendConfig (https://<ref>.supabase.co + publishable key; local CLI gateway only outside production); otherwise `{}`. Never pass a secret into generateServerJs.
 - Client pageData.ts carries the app-backend fields only through withPublicAppBackendFields (validated public config or nothing), so a secret smuggled into app_backend_anon_key is never published.
 - server.js also gets the bookmark-reminder plan (buildReminderPlan with the same plugin context: Notifications + My schedule ready, i.e. valid backend AND push key, plus a time zone); `{}` when reminders are off or no session qualifies.
+- generateWebapp runs withoutHiddenPages on input.pageData FIRST (before media embedding), so a hidden page (show false, server/shared/page-visibility.ts) and everything on it never reach pageData.ts, routes, sitemap, server.js configs or downloaded media. The GitHub recovery JSON is built from the un-pruned page in generate-export.ts and keeps them.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -6,7 +6,7 @@
   "path": "src/lib/editor/panel-summaries.ts",
   "purpose": "Pure, unit-tested builders for the collapsed-state `summary` strings shown by every <PanelGroup> — derived from `page` on render (never stored) and reusing the real domain constants so a summary can't disagree with the control it describes.",
   "confidence": "heuristic",
-  "reviewed_hash": "b81c6cd7e124",
+  "reviewed_hash": "1fec3e249346",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/panel-summaries.ts" language="ts" blast_radius="high" current_hash="b81c6cd7e124" review_status="verified">
+<file_context path="src/lib/editor/panel-summaries.ts" language="ts" blast_radius="high" current_hash="1fec3e249346" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -93,6 +93,7 @@
 - `consentDependentSummary` returns "Needs cookie banner" whenever `cookie_consent_enabled === false`, regardless of the feature flag.
 - `presetSummary` matches a THEME_PRESETS entry on primary + background (mirrors ThemesEditor's `isThemeActive`), else "Custom".
 - Numbers in template strings are `.toString()`-ed (repo's restrict-template-expressions rule).
+- pageSettingsSummary returns 'Not published' first for a hidden page node (show false).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

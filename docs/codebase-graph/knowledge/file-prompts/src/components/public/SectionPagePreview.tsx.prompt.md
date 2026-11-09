@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "f19cb29d3486",
+  "reviewed_hash": "d8f0d46fb655",
   "symbols": {
     "SectionPagePreview": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="f19cb29d3486" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="d8f0d46fb655" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -65,6 +65,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - -> src/lib/public/rich-text.ts::hasPlainText (calls, medium)
 - -> src/lib/public/section-navigation.ts::findSubPageSection (calls, medium)
 - -> src/lib/public/section-navigation.ts::parentPageSlug (calls, medium)
+- -> src/lib/public/section-navigation.ts::publishedSections (calls, medium)
 - -> src/lib/public/section-navigation.ts::subPageChildSections (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
 - -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
@@ -74,8 +75,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - -> src/components/public/AppPageTitle.tsx (imports, medium)
 - -> src/components/public/blog/BlogIndexContent.tsx (imports, medium)
 - -> src/components/public/blog/BlogPostsContext.tsx (imports, medium)
-- -> src/components/public/BottomCTA.tsx (imports, medium)
-- …and 24 more — query the graph parts for the full list
+- …and 25 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -113,6 +113,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - Calls `useHashScroll(!isPreview && !!mainSection)` so `/slug#section-<id>` deep links (emitted by `section-navigation`) land on the section. Never inside the preview iframe, where `window.location` belongs to the editor.
 - Per-page `hide_nav` / `hide_footer` (campaign landings) come from the `metadata` anchor's `content` bag, honored only when the anchor is a metadata node; they gate the `<NavigationHeader>` / `<FooterSection>` render. PublicLanding is exempt (Main is a virtual node with no metadata section).
 - First block under the navbar: passes `collapseFirstTop: true` + `flushFirstToNav: false`; buildSectionBlocks then gives a full-width first section `pt-0` and a card / card-grid first block a compact top inset (never `pt-0`, which glued the card to the navbar).
+- The anchor lookup passes `includeHidden: isPreview`: the editor preview renders a hidden page; the published site and the hosted /:slug route never do.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

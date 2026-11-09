@@ -6,7 +6,7 @@
   "path": "server/worker/config/export-manifest.ts",
   "purpose": "Declare every exceptional static-export allowlist, exclusion, source swap, and output-path rewrite in one registry.",
   "confidence": "verified",
-  "reviewed_hash": "93ec69b68c56",
+  "reviewed_hash": "9bf961e80862",
   "symbols": {
     "manifestPathProblems": {
       "purpose": "Return a '<field>: <path>' line for every manifest entry that no longer resolves under the project root (empty array = clean)",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/config/export-manifest.ts" language="ts" blast_radius="medium" current_hash="93ec69b68c56" review_status="verified">
+<file_context path="server/worker/config/export-manifest.ts" language="ts" blast_radius="medium" current_hash="9bf961e80862" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -61,6 +61,7 @@ Convention-based public directories are collected recursively and do not belong 
 - sharedRegistryFiles includes session-reminders.ts (pure Intl time-zone math + bookmark keys, imported by src/lib/public/schedule.ts, bookmark-sync.ts, attendee-api.ts, app-config.ts).
 - sharedRegistryFiles includes app-backend.ts: the published client validates its backend / push key with it (organizer-api.ts, app-config.ts).
 - sharedRegistryFiles includes base64url.ts: the one base64url codec; app-backend.ts imports it relatively, attendee-api / attendee-account use it for push keys and the JWT claim. Must stay equal to EXPORT_SHARED_MODULES in eslint.config.js.
+- sharedRegistryFiles includes page-visibility.ts: buildNavItems and findSubPageSection read which pages are hidden from it; the worker uses the same module to prune the export.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -1,7 +1,7 @@
 /**
  * @file page-settings-group.tsx
- * @description Builds PageDetail's "Page settings" PanelGroup (slug, blog-homepage
- * hint, parent select, hide-nav/footer toggles). Returned as a plain `<PanelGroup>`
+ * @description Builds PageDetail's "Page settings" PanelGroup (publish switch, slug,
+ * blog-homepage hint, parent select, hide-nav/footer toggles). Returned as a plain `<PanelGroup>`
  * element — NOT wrapped in another component — because <PanelList> shallowly
  * inspects each direct child's `props.title`/`props.summary` for its search index
  * and rendering; a wrapper component would be filtered out of both (see
@@ -24,6 +24,7 @@ export function buildPageSettingsGroup({
   node,
   kind,
   hasUrl,
+  hiddenParent,
   otherSlugs,
   parentCandidates,
   content,
@@ -33,6 +34,8 @@ export function buildPageSettingsGroup({
   node: Section;
   kind: PageNodeKind;
   hasUrl: boolean;
+  /** The hidden page this one is nested under (it is left out of the site with it). */
+  hiddenParent?: Section;
   otherSlugs: string[];
   parentCandidates: Section[];
   content: Record<string, unknown>;
@@ -42,6 +45,21 @@ export function buildPageSettingsGroup({
   const t = i18nextEditor.t.bind(i18nextEditor);
   return (
     <PanelGroup id="page-settings-group" key="page-settings" title={t("Page settings")} summary={pageSettingsSummary(node)}>
+      {/* `show` = published. Off leaves the page, its nested pages and its sections
+          out of the export (server/shared/page-visibility.ts); the editor keeps them. */}
+      <ChromeSwitchRow
+        label={t("Publish this page")}
+        help={t("Off: the page stays here to keep working on, but it isn’t on your published site — no menu link, no address, nothing on it. Pages nested under it are left out too.")}
+        checked={node.show}
+        onChange={(v) => { update({ show: v }); }}
+      />
+      {node.show && hiddenParent && (
+        <PanelNote tone="strong">
+          {t("Not published: it is nested under “{{parent}}”, which is hidden.", { parent: hiddenParent.label || t("Untitled") })}
+        </PanelNote>
+      )}
+      <div className="h-px bg-chrome-line" />
+
       {kind === "hidden" && (
         <PanelNote className="rounded-chrome-sm bg-chrome-surface-3 px-2.5 py-2">
           {t("A hidden page isn’t shown in the navigation — it’s only reachable by its own direct URL below.")}

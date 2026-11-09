@@ -32,6 +32,7 @@ import { buildPwaFiles } from "./pwa-assets.js";
 import { PUBLIC_PAGE_FIELDS } from "./public-page-fields.js";
 import { withPublicBlogFields } from "./public-blog-fields.js";
 import { buildReminderPlan } from "../../shared/reminder-plan.js";
+import { hiddenPageSectionIds, type PageVisibilitySection } from "../../shared/page-visibility.js";
 import { mediaPublicUrlForKey } from "../../shared/r2-media.js";
 import { liveScoresKeyForPage } from "../../shared/media-keys.js";
 import { APP_BACKEND_TABLES, EXPECTED_APP_SCHEMA_VERSION, resolveAppBackendConfig } from "../../shared/app-backend.js";
@@ -89,6 +90,50 @@ export function sanitizeForExport(obj: unknown): unknown {
     return result;
   }
   return obj;
+}
+
+/**
+ * The page data without its hidden pages: each hidden page node, the pages nested
+ * under it and the sections placed on them leave the sections array and every
+ * language's section translations, so nothing on a hidden page reaches the site.
+ * Returns `pageData` itself when no page is hidden.
+ */
+export function withoutHiddenPages(pageData: Record<string, unknown>): Record<string, unknown> {
+  const sections = pageData.sections;
+  if (!Array.isArray(sections)) return pageData;
+  const hidden = hiddenPageSectionIds(
+    (sections as Array<Record<string, unknown>>).filter(
+      (s): s is Record<string, unknown> & PageVisibilitySection => typeof s.id === "string",
+    ),
+  );
+  if (hidden.size === 0) return pageData;
+  getLogger().info({ count: hidden.size }, "leaving hidden pages out of the export");
+
+  const out: Record<string, unknown> = {
+    ...pageData,
+    sections: (sections as Array<Record<string, unknown>>).filter((s) => !hidden.has(s.id as string)),
+  };
+  const translations = pageData.translations;
+  if (translations && typeof translations === "object" && !Array.isArray(translations)) {
+    out.translations = Object.fromEntries(
+      Object.entries(translations as Record<string, unknown>).map(([language, translation]) => {
+        if (!translation || typeof translation !== "object" || Array.isArray(translation)) {
+          return [language, translation];
+        }
+        const translated = (translation as Record<string, unknown>).sections;
+        if (!translated || typeof translated !== "object" || Array.isArray(translated)) {
+          return [language, translation];
+        }
+        return [language, {
+          ...translation,
+          sections: Object.fromEntries(
+            Object.entries(translated as Record<string, unknown>).filter(([id]) => !hidden.has(id)),
+          ),
+        }];
+      }),
+    );
+  }
+  return out;
 }
 
 /**
@@ -413,6 +458,8 @@ export async function generateWebapp(
   const projectRoot = getProjectRoot();
 
   getLogger().info({ projectRoot }, "starting generation");
+  // Hidden pages are left out before anything reads the page data (media included).
+  input = { ...input, pageData: withoutHiddenPages(input.pageData) };
   // One id per export, shared by the app's service-worker cache, /version.json and the
   // id baked into index.html, so an installed app can tell it is behind a new publish.
   const builtAt = Date.now();

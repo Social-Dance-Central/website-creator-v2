@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/build-nav-items.ts",
   "purpose": "Pure builder for the public navigation tree from sections (shared by NavigationHeader and the app-mode AppMenu), plus the depth-first flattening used by the app menu.",
   "confidence": "verified",
-  "reviewed_hash": "4f4bc16918ad",
+  "reviewed_hash": "8253d6b219e6",
   "symbols": {
     "buildAppMenuItems": {
       "purpose": "Flatten nav items depth-first to routable pages + external links, dropping scroll, Home and slug-less submenu parents.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/build-nav-items.ts" language="ts" blast_radius="high" current_hash="4f4bc16918ad" review_status="verified">
+<file_context path="src/components/public/navigation/build-nav-items.ts" language="ts" blast_radius="high" current_hash="8253d6b219e6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,7 +55,9 @@ Extracted from NavigationHeader's inline useMemo so the navbar and the app-mode 
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/page-visibility.ts::hiddenPageSectionIds (calls, medium)
 - -> src/lib/section-layout-matrix.ts::isSpacerSection (calls, medium)
+- -> server/shared/page-visibility.ts (imports, medium)
 - -> src/components/public/navigation/navigation-types.ts (imports, medium)
 - -> src/lib/section-layout-matrix.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -89,6 +91,7 @@ Extracted from NavigationHeader's inline useMemo so the navbar and the app-mode 
 - Drafts: a page without page_slug is dropped unless it has submenu/page children, in which case it stays as a dropdown parent whose target is its section id (not a /slug route).
 - External URLs are normalised to https:// exactly like FooterSection, EXCEPT a site-relative path ("/entrenamiento", not "//…"), which is kept as-is.
 - `dropdownParentLink` (page setting nav_dropdown_parent_link, via buildNavbarProps → NavigationHeader) prepends each dropdown's parent as its first child (id `<id>__parent`, under the parent's own label — no custom text by design) — only for parents with their own destination (external, scroll, or a page whose target starts with '/'). AppMenu calls buildNavItems without it.
+- Hidden pages (hiddenPageSectionIds, @shared/page-visibility) are filtered out first, so a page nested under a hidden page is dropped rather than promoted to the top level.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

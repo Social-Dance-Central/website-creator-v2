@@ -72,6 +72,7 @@ Do not re-add a second implementation behind this name: `EditorStoreApi` require
 - src/components/editor/__tests__/SaveRecovery.test.tsx
 - src/components/editor/panels/__tests__/DesignPanel.test.tsx
 - src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx
+- src/components/editor/panels/__tests__/PagesPanel.hide.test.tsx
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/components/editor/panels/advanced/__tests__/use-full-page-transfer.test.tsx
 - src/components/editor/panels/pages/__tests__/use-page-actions.test.tsx

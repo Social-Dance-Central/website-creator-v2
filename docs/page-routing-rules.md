@@ -45,6 +45,17 @@ A page node (or route-owning section) with an empty `page_slug`:
 
 This is the intended state for draft pages or pages the owner is not ready to publish.
 
+## What a hidden page does
+
+Any page node (sub-page, submenu, hidden page or external link) can be hidden from the Pages tab: the row's Hide action, or the "Publish this page" switch in its Page settings. Both write the node's `show`; no column or migration is involved. A hidden page:
+
+- Is left out of the export with the pages nested under it and the sections placed on any of them, including their translations (`withoutHiddenPages` in `server/worker/services/webapp-generator.ts`). No route, no menu link, no sitemap entry, no media download. The GitHub recovery JSON still holds it.
+- Takes its nested pages out of the menu too, rather than promoting them to the top level (`publishedSections` is the menu source; `buildNavItems` applies the same rule to unfiltered input), and the hosted `/:slug` route 404s for it and for its nested pages (`findSubPageSection`).
+- Still renders in the editor preview, so its owner can keep working on it.
+- Shows an OFF badge in the Pages tab, as do the pages nested under it.
+
+Which sections a hidden page takes with it is defined once, in `server/shared/page-visibility.ts`. A legacy content section in submenu mode renders on the home page, so a hidden parent never removes it. A link (CTA or text) to a hidden page is not rewritten and leads to the 404 page on the published site.
+
 ## Changing the rules
 
 Before modifying slug validation, follow this checklist:

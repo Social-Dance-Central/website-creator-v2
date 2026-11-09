@@ -116,6 +116,7 @@ const PAGE_KIND_LABEL: Record<PageNodeKind, string> = {
 /** A page node's URL (e.g. "/workshops") when it owns one, an external link's
  *  destination, else its kind label. */
 export function pageSettingsSummary(node: Section): string {
+  if (!node.show) return i18nextEditor.t("Not published");
   const kind = pageNodeKind(node);
   if (kind === "external") {
     const url = (node.content as { external_url?: string }).external_url ?? "";

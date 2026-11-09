@@ -16,7 +16,7 @@ import { PanelList } from "@/components/editor/shared/PanelList";
 import { EditorLanguageChip } from "@/components/editor/shared/EditorLanguageChip";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { useUIStore } from "@/store";
-import { pageNodeKind, getParentCandidates, routeSlugsOf } from "@/lib/page-nodes";
+import { pageNodeKind, getParentCandidates, hiddenAncestor, routeSlugsOf } from "@/lib/page-nodes";
 import { isAdvancedSeoEnabled } from "@/lib/public/subpage-head";
 import type { EditorStoreApi } from "@/store";
 import type { Page, Section } from "@/types";
@@ -182,6 +182,7 @@ export function PageDetail({
             node,
             kind,
             hasUrl,
+            hiddenParent: hiddenAncestor(node, allNodes),
             otherSlugs,
             parentCandidates,
             content,
