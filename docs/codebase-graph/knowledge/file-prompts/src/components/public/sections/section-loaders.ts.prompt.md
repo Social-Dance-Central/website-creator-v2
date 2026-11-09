@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/section-loaders.ts",
   "purpose": "Register every renderable section's typed lazy import and prefetch all public section chunks during browser idle time.",
   "confidence": "verified",
-  "reviewed_hash": "bca09230ff8b",
+  "reviewed_hash": "5bba2333d2f0",
   "symbols": {
     "warmSectionChunks": {
       "purpose": "Prefetch every registered public section chunk once during browser idle time.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/section-loaders.ts" language="ts" blast_radius="medium" current_hash="bca09230ff8b" review_status="verified">
+<file_context path="src/components/public/sections/section-loaders.ts" language="ts" blast_radius="medium" current_hash="5bba2333d2f0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,6 +36,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/lazy-with-reload.ts::lazyWithReload (calls, medium)
 - -> src/components/public/sections/AboutSection.tsx (imports, medium)
+- -> src/components/public/sections/AppHighlightSection.tsx (imports, medium)
 - -> src/components/public/sections/AttributesSection.tsx (imports, medium)
 - -> src/components/public/sections/BlogSection.tsx (imports, medium)
 - -> src/components/public/sections/ButtonSection.tsx (imports, medium)

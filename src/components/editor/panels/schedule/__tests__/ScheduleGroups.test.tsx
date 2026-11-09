@@ -206,17 +206,14 @@ describe("TeamsGroupBody", () => {
     expect(update).toHaveBeenLastCalledWith({ teams: [teams[0], { ...teams[1], emblem: "https://img.test/Emblem.png" }] });
   });
 
-  it("shows the competition logo alt-text field only once a logo is set", async () => {
+  it("points to the Highlight section for the logo under the points", () => {
     const { unmount } = renderTeams();
-    expect(screen.queryByText("Competition logo alt text")).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "upload Competition logo" }));
-    expect(update).toHaveBeenLastCalledWith({ competition_logo: "https://img.test/Competition logo.png" });
+    expect(screen.queryByRole("button", { name: "upload Competition logo" })).not.toBeInTheDocument();
+    expect(screen.getByText(/add a Highlight section in the Sections tab/)).toBeInTheDocument();
     unmount();
 
-    renderTeams({ competition_logo: "https://img.test/logo.png", competition_logo_alt: "Cup" });
-    const alt = screen.getByDisplayValue("Cup");
-    fireEvent.change(alt, { target: { value: "The cup" } });
-    expect(update).toHaveBeenLastCalledWith({ competition_logo_alt: "The cup" });
+    renderTeams({ competition_logo: "https://img.test/logo.png" });
+    expect(screen.getByText(/now lives in a Highlight section/)).toBeInTheDocument();
   });
 
   it("publishes the current teams, and reflects the sending / sent states", async () => {

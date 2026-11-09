@@ -68,6 +68,22 @@ describe("editor-store.yjs", () => {
       expect(sections[2]?.sort_order).toBe(2);
     });
 
+    it("starts a new Highlight section with the logo Schedule → Teams set", () => {
+      const store = createEditorStore();
+      const page = createTestPage(1);
+      page.sections = [
+        ...(page.sections ?? []),
+        { id: "sched", type: "schedule", label: "Schedule", show: true, sort_order: 1, layout: "card", content: { competition_logo: "https://cdn.test/cup.png", competition_logo_alt: "Cup" } },
+      ] as Page["sections"];
+      store.getState().setPage(page);
+      store.getState().addSection("app_highlight");
+      const added = store.getState().page!.sections!.find((s) => s.type === "app_highlight");
+      expect(added?.content).toEqual({ logo: "https://cdn.test/cup.png", logo_alt: "Cup" });
+      // The schedule keeps its copy.
+      const sched = store.getState().page!.sections!.find((s) => s.id === "sched");
+      expect((sched?.content as Record<string, unknown>).competition_logo).toBe("https://cdn.test/cup.png");
+    });
+
     it("inserts section after a specific section", () => {
       const store = createEditorStore();
       store.getState().setPage(createTestPage(3));

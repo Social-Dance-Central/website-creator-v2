@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/LinkTargetField.tsx" language="tsx" blast_radius="medium" current_hash="d97b80e20ce5" review_status="verified">
+<file_context path="src/components/editor/shared/LinkTargetField.tsx" language="tsx" blast_radius="high" current_hash="d97b80e20ce5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -54,10 +54,12 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/NavbarEditor.tsx::NavbarEditor (calls, medium)
+- <- src/components/editor/section-editors/AppHighlightEditor.tsx::AppHighlightEditor (calls, medium)
 - <- src/components/editor/section-editors/ImageSectionEditor.tsx::ImageSectionEditor (calls, medium)
 - <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
 - <- src/components/editor/panels/NavbarEditor.tsx (imports, medium)
 - <- src/components/editor/panels/pages/floating-cta-group.tsx (imports, medium)
+- <- src/components/editor/section-editors/AppHighlightEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/ImageSectionEditor.tsx (imports, medium)
 - <- src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

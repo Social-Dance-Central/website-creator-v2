@@ -26,10 +26,12 @@ import { HeroSection } from "./hero/HeroSection";
 import { AppMenu } from "./AppMenu";
 import { AppFooter } from "./AppFooter";
 import { AppScoreboard } from "./AppScoreboard";
+import { AppHighlight } from "./AppHighlight";
 import { HeroBackground } from "./hero/HeroBackground";
 import { withRenderableTypes } from "@/lib/public/app-config";
 import { AppConfigProvider, useBuiltAppConfig } from "./AppConfigContext";
 import { scheduleFromSections } from "@/lib/public/schedule";
+import { findHighlightSection, readHighlight } from "@/lib/public/app-highlight";
 import { toPlainText } from "@/lib/public/rich-text";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
@@ -266,23 +268,43 @@ export function PublicLanding({
     )
   );
   // Teams & scores: the team points sit above the menu as a row of cards.
-  const appScoreboard = scoreSchedule && scoreSchedule.teams.length > 0
+  const showScoreboard = !!scoreSchedule && scoreSchedule.teams.length > 0;
+  const appScoreboard = showScoreboard
     ? (
       <AppScoreboard
         schedule={scoreSchedule}
-        logoFallbackAlt={toPlainText(page.tagline ?? "") || undefined}
         // Overlay: tuck the cards up into the hero's bottom padding so they sit
         // just under the logo / caption instead of a band below it.
         className={appOverlay ? "-mt-12 pt-4" : undefined}
       />
     )
     : null;
-  // Overlay: the scoreboard stays right under the hero (logo · points ·
-  // competition logo) and only the menu is pushed to the bottom; otherwise it
-  // sits directly above the menu.
+  // Under the points: the home page's Highlight section (its switched-on button,
+  // else its logo). Without one, the logo an older page set in Schedule → Teams,
+  // which only ever showed with the scoreboard.
+  const highlightSection = findHighlightSection(sortedSections);
+  const highlight = highlightSection
+    ? readHighlight(highlightSection.content)
+    : showScoreboard && scoreSchedule.competitionLogo
+      ? { logo: scoreSchedule.competitionLogo, logoAlt: scoreSchedule.competitionLogoAlt }
+      : null;
+  const appHighlight = highlight && (highlight.button || highlight.logo)
+    ? (
+      <AppHighlight
+        highlight={highlight}
+        sections={page.sections}
+        logoFallbackAlt={toPlainText(page.tagline ?? "") || undefined}
+        className={appScoreboard ? "pt-4" : "pt-6"}
+      />
+    )
+    : null;
+  // Overlay: the scoreboard and highlight stay right under the hero (logo ·
+  // points · highlight) and only the menu is pushed to the bottom; otherwise
+  // they sit directly above the menu.
   const appMenu = (
     <div className={appOverlay ? "mt-auto" : undefined}>
       {!appOverlay && appScoreboard}
+      {!appOverlay && appHighlight}
       <AppMenu
         page={page}
         sections={allVisibleSections}
@@ -290,7 +312,7 @@ export function PublicLanding({
         styleSettings={styleSettings}
         menuStyle={app.menuStyle}
         menuDepth={app.menuDepth}
-        className={cn(appScoreboard && (appOverlay ? "pt-2" : "pt-4"), appOverlay && "pb-4")}
+        className={cn((appScoreboard || appHighlight) && (appOverlay ? "pt-2" : "pt-4"), appOverlay && "pb-4")}
       />
     </div>
   );
@@ -316,6 +338,7 @@ export function PublicLanding({
       <div className="relative z-10 flex flex-1 flex-col">
         {appHero}
         {appScoreboard}
+        {appHighlight}
         {appMenu}
         {compactFooterInOverlay && <AppFooter page={page} />}
       </div>

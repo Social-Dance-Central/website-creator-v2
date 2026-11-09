@@ -2,7 +2,8 @@
  * @file ScheduleTeamsGroup.tsx
  * @description Body of the Schedule tab's Teams group (shown only while Admin → App
  * mode → Teams & scores is on): the team list (names, points, colour, emblem, logo,
- * background artwork), the competition logo + alt text, and the live "Publish
+ * background artwork), a pointer to the Highlight section (the spot under the
+ * points), and the live "Publish
  * scores" button. With a valid festival app backend the points go to the festival
  * project with the organizer's session (usePublishScores), so while signed out the
  * button is replaced by the same email-code sign-in as the Notifications tab
@@ -28,7 +29,7 @@ import { FestivalSignIn } from "../notifications/FestivalSignIn";
 
 interface TeamsGroupBodyProps {
   content: ScheduleContent;
-  /** The schedule section's raw content bag (competition logo fields). */
+  /** The schedule section's raw content bag (the older competition logo field). */
   raw: Record<string, unknown>;
   pageId: string;
   update: ScheduleUpdate;
@@ -123,23 +124,11 @@ export function TeamsGroupBody({ content, raw, pageId, update, scores }: TeamsGr
           };
         }}
       />
-      <div className="mt-3 space-y-2">
-        <ImageUpload
-          label={t("Competition logo")}
-          value={typeof raw.competition_logo === "string" ? raw.competition_logo : ""}
-          onChange={(url) => { update({ competition_logo: url }); }}
-          pageId={pageId}
-        />
-        {typeof raw.competition_logo === "string" && raw.competition_logo !== "" && (
-          <FieldRow label={t("Competition logo alt text")} help={t("The logo shows under the scoreboard on the app's home screen. Alt text defaults to the page tagline.")}>
-            <Input
-              value={typeof raw.competition_logo_alt === "string" ? raw.competition_logo_alt : ""}
-              onChange={(e) => { update({ competition_logo_alt: e.target.value }); }}
-              placeholder={t("Optional")}
-            />
-          </FieldRow>
-        )}
-      </div>
+      <PanelNote className="mt-3">
+        {typeof raw.competition_logo === "string" && raw.competition_logo !== ""
+          ? t("The logo under the points now lives in a Highlight section. Add one in the Sections tab: it starts with this logo.")
+          : t("To show a logo or a button under the points, add a Highlight section in the Sections tab.")}
+      </PanelNote>
       <PanelNote className="mt-2">
         {t("Optional: teams, houses or crews. Pick a team on a session to show it in the team's colours, and add a Teams section to show team cards. Deleting a team keeps its sessions.")}
       </PanelNote>

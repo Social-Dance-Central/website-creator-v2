@@ -52,6 +52,7 @@
 - <- src/components/editor/panels/schedule/ScheduleStructureGroups.tsx::RoomsGroupBody (calls, medium)
 - <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx::TeamsGroupBody (calls, medium)
 - <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
+- <- src/components/editor/section-editors/AppHighlightEditor.tsx::AppHighlightEditor (calls, medium)
 - <- src/components/editor/section-editors/DetailsEditor.tsx::DetailsEditor (calls, medium)
 - <- src/components/editor/section-editors/DetailsEditor.tsx::StringList (calls, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
@@ -71,6 +72,7 @@
 - <- src/components/editor/panels/schedule/ScheduleStructureGroups.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx (imports, medium)
 - <- src/components/editor/panels/SocialLinksEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/AppHighlightEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/DetailsEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx (imports, medium)
@@ -79,8 +81,7 @@
 - <- src/components/editor/section-editors/LinksEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/PricingEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/SessionListEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/StoreEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/TestimonialsEditor.tsx (imports, medium)
+- …and 2 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -63,6 +63,7 @@ EmbedShadow is intentionally internal (not exported). The shadow root is attache
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/AppHighlight.tsx::HighlightLink (calls, medium)
 - <- src/components/public/AppPageTitle.tsx::AppPageTitle (calls, medium)
 - <- src/components/public/blog/BlogPostContent.tsx::BlogPostContent (calls, medium)
 - <- src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
@@ -84,6 +85,7 @@ EmbedShadow is intentionally internal (not exported). The shadow root is attache
 - <- src/components/public/sections/TestimonialsSection.tsx::TestimonialsSection (calls, medium)
 - <- src/components/shared/RichButtonLabel.tsx::RichButtonLabel (calls, medium)
 - <- src/components/shared/RichTextContent.tsx::RichTextContent (calls, medium)
+- <- src/components/public/AppHighlight.tsx (imports, medium)
 - <- src/components/public/AppPageTitle.tsx (imports, medium)
 - <- src/components/public/blog/BlogPostContent.tsx (imports, medium)
 - <- src/components/public/CardGridRow.tsx (imports, medium)
@@ -101,9 +103,7 @@ EmbedShadow is intentionally internal (not exported). The shadow root is attache
 - <- src/components/public/sections/PricingSection.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx (imports, medium)
 - <- src/components/public/sections/ScriptSection.tsx (imports, medium)
-- <- src/components/public/sections/ShortcodeSection.tsx (imports, medium)
-- <- src/components/public/sections/TestimonialsSection.tsx (imports, medium)
-- …and 2 more — query the graph parts for the full list
+- …and 4 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

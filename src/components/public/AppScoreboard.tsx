@@ -9,8 +9,8 @@
  * rank order in the DOM (screen readers read 1st, 2nd, 3rd); only CSS `order`
  * moves the cards into podium positions. Renders nothing without teams. Reads
  * the theme CSS variables set by PageChrome; each team card has a halo in its
- * colour. The optional competition logo (Schedule tab → Teams) sits
- * under the cards and comes and goes with the scoreboard. Export-safe.
+ * colour. The spot under the cards (a logo or a highlighted button) is
+ * AppHighlight, placed by PublicLanding. Export-safe.
  */
 
 import { glow, teamColor } from "@/lib/public/festival-style";
@@ -23,8 +23,6 @@ import { usePublicLanguageCode } from "./PublicLanguageContext";
 
 interface AppScoreboardProps {
   schedule: PublicSchedule;
-  /** Alt text for the competition logo when the schedule sets none (the page tagline). */
-  logoFallbackAlt?: string;
   className?: string;
 }
 
@@ -96,7 +94,7 @@ function TeamCard({
   );
 }
 
-export function AppScoreboard({ schedule, logoFallbackAlt, className }: AppScoreboardProps) {
+export function AppScoreboard({ schedule, className }: AppScoreboardProps) {
   const lang = usePublicLanguageCode();
   const teams = rankTeams(useLiveTeams(schedule.teams));
   if (teams.length === 0) return null;
@@ -126,15 +124,6 @@ export function AppScoreboard({ schedule, logoFallbackAlt, className }: AppScore
             <TeamCard key={team.id} team={team} rank={index + 4} />
           ))}
         </ol>
-      )}
-      {schedule.competitionLogo && (
-        <img
-          {...scheduleImage(schedule.competitionLogo, "competitionLogo")}
-          alt={schedule.competitionLogoAlt ?? logoFallbackAlt ?? ""}
-          decoding="async"
-          data-competition-logo
-          className="mx-auto mt-4 h-auto max-h-28 w-full max-w-xs object-contain"
-        />
       )}
     </section>
   );

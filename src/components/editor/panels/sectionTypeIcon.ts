@@ -37,6 +37,7 @@ import {
   Shield,
   LayoutList,
   ShoppingBag,
+  Sparkle,
   // section-scaffold:icon-import
   Files,
   type LucideIcon,
@@ -75,6 +76,7 @@ const ICON_MAP = {
   Shield,
   LayoutList,
   ShoppingBag,
+  Sparkle,
   // section-scaffold:icon-entry
 } satisfies Record<SectionIconName, LucideIcon>;
 

@@ -237,18 +237,19 @@ describe("POST /exports: logo near-lossless enqueue", () => {
     });
   });
 
-  it("also enqueues the Teams competition logo, once per distinct key", async () => {
+  it("also enqueues the Highlight and Teams logos under the scoreboard, once per distinct key", async () => {
     const logoKey = `pages/${VALID_UUID}/logo.png`;
     const compKey = `pages/${VALID_UUID}/neon-reign.png`;
+    const highlightKey = `pages/${VALID_UUID}/highlight.png`;
     const client = makeClient({
         rpcResult: { data: true, error: null },
         tableResults: {
           pages_v2: { data: { github_repo_name: null, hero_content: { logo: mediaPublicUrlForKey(logoKey) } }, error: null },
           sections: {
             data: [
-              { competition_logo: mediaPublicUrlForKey(compKey) },
-              { competition_logo: mediaPublicUrlForKey(compKey) },
-              { competition_logo: null },
+              { competition_logo: mediaPublicUrlForKey(compKey), highlight_logo: null },
+              { competition_logo: null, highlight_logo: mediaPublicUrlForKey(compKey) },
+              { competition_logo: null, highlight_logo: mediaPublicUrlForKey(highlightKey) },
             ],
             error: null,
           },
@@ -263,14 +264,14 @@ describe("POST /exports: logo near-lossless enqueue", () => {
       .send({ pageId: VALID_UUID });
 
     expect(res.status).toBe(202);
-    // Only the one JSON key is read, never the whole schedule `content`.
+    // Only the two JSON keys are read, never the whole schedule `content`.
     const sectionsIdx = client.from.mock.calls.findIndex(([table]) => table === "sections");
     const sectionsBuilder = client.from.mock.results[sectionsIdx]?.value as { select: { mock: { calls: unknown[][] } } };
-    expect(sectionsBuilder.select.mock.calls).toEqual([["competition_logo:content->competition_logo"]]);
+    expect(sectionsBuilder.select.mock.calls).toEqual([["competition_logo:content->competition_logo, highlight_logo:content->logo"]]);
     const nlKeys = sendSpy.mock.calls
       .filter(([queue]) => queue === "generate-image-variants")
       .map(([, data]) => (data as { key: string }).key);
-    expect(nlKeys).toEqual([logoKey, compKey]);
+    expect(nlKeys).toEqual([logoKey, compKey, highlightKey]);
   });
 
   it("enqueues only this page's own media, like /generate-image-variants", async () => {
