@@ -15,7 +15,7 @@ migration runs against the environment automatically. A handful of older migrati
 "APPLY MANUALLY"; that wording is stale — ignore it. See [`AGENTS.md`](../AGENTS.md#change-the-database)
 for the full mechanics, including the silent-skip hazard on duplicate version prefixes.
 
-Current as of migration `20261108120500_app_store_admin_only.sql` (66 migrations).
+Current as of migration `20261109120000_add_app_highlight_section_type.sql` (67 migrations).
 `scripts/__tests__/supabase-readme-current.test.ts` fails when this line does not name the newest file in
 `supabase/migrations/`, so extend this index in the same PR that adds a migration.
 
@@ -75,6 +75,7 @@ precedence over its function and RLS rows:
 | `20261108090000_app_manage_url_admin_only.sql` | **Owns `clone_page` at head** (and `protect_page_settings_admin_fields` until `20261108120500`). Adds `app_manage_url` (the staff app's own address: the exported server.js sends `/manage` there) to the admin-only keys and to the keys `clone_page` strips. |
 | `20261108120000_add_store_section_type.sql` | Adds `store` to `section_type_v2` (the Store section: products imported from The Role Rotation Store, a basket and one checkout link). |
 | `20261108120500_app_store_admin_only.sql` | **Owns `protect_page_settings_admin_fields` at head.** Adds `app_store` (the Store plugin switch, which works on websites and apps) to the admin-only keys. `clone_page` is unchanged: a clone keeps its plugin switches. |
+| `20261109120000_add_app_highlight_section_type.sql` | Adds `app_highlight` to `section_type_v2` (the Highlight section: the festival app's spot under the points, a logo or one switched-on button with its own HTML and CSS). |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.

@@ -63,6 +63,7 @@
 - <- src/components/editor/panels/schedule/ScheduleStructureGroups.tsx::CategoriesGroupBody (calls, medium)
 - <- src/components/editor/panels/schedule/SessionDetail.tsx::SessionDetail (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
+- <- src/components/editor/section-editors/AppHighlightEditor.tsx::AppHighlightEditor (calls, medium)
 - <- src/components/editor/section-editors/BlogSectionEditor.tsx::BlogSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx::EnhancedGalleryEditor (calls, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx::FormEditor (calls, medium)
@@ -83,8 +84,7 @@
 - <- src/components/editor/panels/notifications/TicketImport.tsx (imports, medium)
 - <- src/components/editor/panels/pages/advanced-seo-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/floating-cta-group.tsx (imports, medium)
-- <- src/components/editor/panels/pages/page-settings-group.tsx (imports, medium)
-- …and 14 more — query the graph parts for the full list
+- …and 16 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

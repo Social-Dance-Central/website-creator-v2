@@ -46,9 +46,9 @@ const STUCK_QUEUED_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
 const STUCK_QUEUED_MESSAGE = "Publish did not start — please try again.";
 
 /**
- * Competition logo URLs from the page's Schedule sections (Teams & scores),
- * which AppScoreboard requests as near-lossless variants. Best-effort: a read
- * error yields none.
+ * The logo URLs under the app scoreboard — Highlight sections' logo and the older
+ * Schedule (Teams & scores) competition logo — which AppHighlight requests as
+ * near-lossless variants. Best-effort: a read error yields none.
  */
 async function competitionLogoUrls(
   supabase: ReturnType<typeof getServiceRoleClient>,
@@ -57,12 +57,13 @@ async function competitionLogoUrls(
   try {
     const { data, error } = await supabase
       .from("sections")
-      // Project just the one key: `content` also holds every session, artist and team.
-      .select("competition_logo:content->competition_logo")
+      // Project just these keys: a schedule's `content` also holds every session, artist and team.
+      .select("competition_logo:content->competition_logo, highlight_logo:content->logo")
       .eq("page_id", pageId)
-      .eq("type", "schedule");
+      .in("type", ["schedule", "app_highlight"]);
     if (error || !Array.isArray(data)) return [];
-    return (data as { competition_logo?: unknown }[]).map((row) => row.competition_logo);
+    return (data as { competition_logo?: unknown; highlight_logo?: unknown }[])
+      .flatMap((row) => [row.competition_logo, row.highlight_logo]);
   } catch (err) {
     getLogger().warn({ err, pageId }, "failed to read competition logo (non-fatal)");
     return [];
@@ -136,7 +137,7 @@ router.post(
 
       // Best-effort: give the logos their near-lossless pair on publish (the only
       // path the renderer ever requests them for): the page logo, the home page
-      // hero logo and the Teams competition logo under the app scoreboard. Non-fatal — a missing/slow nl
+      // hero logo and the logo under the app scoreboard (Highlight, or the older Teams one). Non-fatal — a missing/slow nl
       // variant degrades to the Cloudflare-transform fallback (handleImgVariantError).
       // Only this page's own media, like /generate-image-variants. The worker
       // refuses any other key anyway (authorizeMediaJob), so a cloned page whose logo still

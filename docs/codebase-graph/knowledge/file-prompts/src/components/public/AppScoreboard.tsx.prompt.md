@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/public/AppScoreboard.tsx",
-  "purpose": "Render the app-mode home scoreboard: top three teams as equal cards (artwork, rank, emblem, name, points), 1st centre; optional competition logo below.",
+  "purpose": "Render the app-mode home scoreboard: top three teams as equal cards (artwork, rank, emblem, name, points), 1st centre.",
   "confidence": "verified",
-  "reviewed_hash": "2e6f3ca481a2",
+  "reviewed_hash": "1fb90ff183b0",
   "symbols": {
     "AppScoreboard": {
-      "purpose": "Equal team cards from a PublicSchedule (CSS order puts 1st in the centre; DOM stays in rank order); extra teams below, then the competition logo; null without teams.",
+      "purpose": "Equal team cards from a PublicSchedule (CSS order puts 1st in the centre; DOM stays in rank order); extra teams below; null without teams.",
       "confidence": "verified"
     },
     "TeamCard": {
@@ -23,11 +23,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="2e6f3ca481a2" review_status="verified">
+<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="1fb90ff183b0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Rendered by PublicLanding only when resolveAppConfig(page).teams (Admin → App mode → Teams & scores) and the page's schedule has teams. Points are edited in the Schedule tab → Teams. The competition logo (schedule content `competition_logo` / `competition_logo_alt`, Schedule tab → Teams) renders under the cards via `scheduleImage(url, "competitionLogo")` (the schedule image slot table: 800 px near-lossless, with the variant-recovery ref/onError); its alt falls back to `logoFallbackAlt` (PublicLanding passes the plain-text page tagline). It lives inside the scoreboard on purpose, so it disappears with it (plugin off or no teams).
+Rendered by PublicLanding only when resolveAppConfig(page).teams (Admin → App mode → Teams & scores) and the page's schedule has teams. Points are edited in the Schedule tab → Teams. The logo or button under the cards is `AppHighlight`, placed by PublicLanding after this section (a Highlight section, or the older Schedule → Teams competition logo).
 In an installed app the points come through useLiveTeams (src/hooks/public/use-live-scores.ts), updated live by Publish scores.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
@@ -35,7 +35,7 @@ In an installed app the points come through useLiveTeams (src/hooks/public/use-l
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] TeamCard — One equal-size team card: darkened team background artwork, rank badge, emblem, name, points. [verified]
-- [fn] AppScoreboard (exported) — Equal team cards from a PublicSchedule (CSS order puts 1st in the centre; DOM stays in rank order); extra teams below, then the competition logo; null without teams. [verified]
+- [fn] AppScoreboard (exported) — Equal team cards from a PublicSchedule (CSS order puts 1st in the centre; DOM stays in rank order); extra teams below; null without teams. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -90,7 +90,7 @@ In an installed app the points come through useLiveTeams (src/hooks/public/use-l
 - src/components/public/__tests__/app-chrome-i18n.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-PublicLanding.app-mode.test.tsx (Teams & scores scoreboard, competition logo + alt fallback).
+PublicLanding.app-mode.test.tsx (Teams & scores scoreboard; the highlight under it).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -122,6 +122,7 @@ export const ALLOWED_LAYOUTS: Record<SectionType, readonly SectionLayout[]> = {
   session_list: WIDE_ONLY,
   page_menu: NARROW_OK,
   store: WIDE_ONLY,
+  app_highlight: NARROW_OK,
   // section-scaffold:allowed-layout
 };
 

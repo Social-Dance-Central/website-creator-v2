@@ -48,6 +48,7 @@ incrementally (see AboutEditor.tsx / ButtonEditor.tsx).
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/section-editors/AboutEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/AppHighlightEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/ButtonEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/PageMenuEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/SectionEditorRegistry.tsx (imports, medium)

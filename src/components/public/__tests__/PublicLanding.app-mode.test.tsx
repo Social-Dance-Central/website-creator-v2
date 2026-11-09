@@ -237,18 +237,75 @@ describe("PublicLanding — app mode look options", () => {
         />,
       );
       const board = document.querySelector("[data-app-scoreboard]")!;
-      const logo = board.querySelector<HTMLImageElement>("[data-competition-logo]");
+      const logo = document.querySelector<HTMLImageElement>("[data-competition-logo]");
       expect(logo).not.toBeNull();
       expect(logo!.getAttribute("src")).toContain("neon-reign.png");
       expect(logo).toHaveAttribute("alt", "The Neon Reign of Rhythm");
-      // After the team cards.
-      const cards = board.querySelector("ol")!;
-      expect(cards.compareDocumentPosition(logo!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      // Right after the team cards, before the menu.
+      expect(board.nextElementSibling).toBe(logo!.closest("[data-app-highlight]"));
+      const menu = document.querySelector("[data-app-menu]")!;
+      expect(logo!.compareDocumentPosition(menu) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
     it("has no competition logo unless one is set", () => {
       wrap(<PublicLanding page={withSchedule({ app_teams: true } as Partial<Page>)} />);
       expect(document.querySelector("[data-competition-logo]")).toBeNull();
+    });
+
+    describe("Highlight section", () => {
+      const withTeamsLogo = makeSection({
+        ...schedule,
+        content: { ...(schedule.content as object), competition_logo: "https://cdn.test/old-logo.png" },
+      } as Partial<Section> & { id: string });
+      const highlight = (content: Record<string, unknown>, extra: Partial<Section> = {}) =>
+        makeSection({ id: "hl", type: "app_highlight", label: "Highlight", sort_order: 5, content, ...extra } as Partial<Section> & { id: string });
+      const tickets = { id: "b1", name: "Tickets 2027", label: "Get your 2027 pass", link_type: "url", link: "https://tickets.example.com/2027" };
+
+      it("replaces the Teams logo with its own logo while no button is on", () => {
+        wrap(
+          <PublicLanding
+            page={makePage({ sections: [...SECTIONS, withTeamsLogo, highlight({ logo: "https://cdn.test/new-logo.png", logo_alt: "BB", buttons: [tickets] })], app_teams: true } as Partial<Page>)}
+          />,
+        );
+        const logos = document.querySelectorAll<HTMLImageElement>("[data-competition-logo]");
+        expect(logos).toHaveLength(1);
+        expect(logos[0]!.getAttribute("src")).toContain("new-logo.png");
+        expect(logos[0]).toHaveAttribute("alt", "BB");
+        expect(screen.queryByRole("link", { name: "Get your 2027 pass" })).toBeNull();
+        // Pulled out of the section flow: the home renders no section body.
+        expect(screen.queryByTestId("section-renderer-hl")).toBeNull();
+      });
+
+      it("shows the switched-on button instead of the logo, linking to its target", () => {
+        wrap(
+          <PublicLanding
+            page={makePage({ sections: [...SECTIONS, withTeamsLogo, highlight({ logo: "https://cdn.test/new-logo.png", active: "b1", buttons: [tickets] })], app_teams: true } as Partial<Page>)}
+          />,
+        );
+        expect(document.querySelector("[data-competition-logo]")).toBeNull();
+        const link = screen.getByRole("link", { name: "Get your 2027 pass" });
+        expect(link).toHaveAttribute("href", "https://tickets.example.com/2027");
+        expect(link.closest("[data-app-highlight]")).toHaveAttribute("data-app-highlight", "button");
+      });
+
+      it("shows without Teams & scores, under the hero", () => {
+        wrap(
+          <PublicLanding
+            page={makePage({ sections: [...SECTIONS, highlight({ active: "b1", buttons: [tickets] })] } as Partial<Page>)}
+          />,
+        );
+        expect(document.querySelector("[data-app-scoreboard]")).toBeNull();
+        expect(screen.getByRole("link", { name: "Get your 2027 pass" })).toBeInTheDocument();
+      });
+
+      it("is ignored while hidden", () => {
+        wrap(
+          <PublicLanding
+            page={makePage({ sections: [...SECTIONS, highlight({ active: "b1", buttons: [tickets] }, { show: false })] } as Partial<Page>)}
+          />,
+        );
+        expect(document.querySelector("[data-app-highlight]")).toBeNull();
+      });
     });
 
     it("sits right under the hero in the overlay home, outside the bottom-pinned menu", () => {

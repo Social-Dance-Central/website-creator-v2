@@ -79,7 +79,7 @@
 - <- src/components/editor/panels/pages/use-page-actions.ts (imports, medium)
 - <- src/components/editor/panels/pages/use-page-tree.ts (imports, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
-- …and 149 more — query the graph parts for the full list
+- …and 152 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -234,6 +234,7 @@
 - src/lib/media/__tests__/external-media-urls.test.ts
 - src/lib/public/__tests__/app-config.characterization.test.ts
 - src/lib/public/__tests__/app-config.test.ts
+- src/lib/public/__tests__/app-highlight.test.ts
 - src/lib/public/__tests__/app-identity-parity.test.ts
 - src/lib/public/__tests__/blog-post-schema.test.ts
 - src/lib/public/__tests__/cta-link.test.ts

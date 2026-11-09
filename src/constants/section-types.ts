@@ -36,6 +36,7 @@ export const SECTION_TYPE = {
   SESSION_LIST: "session_list",
   PAGE_MENU: "page_menu",
   STORE: "store",
+  APP_HIGHLIGHT: "app_highlight",
   // section-scaffold:type-constant
   EMPTY: "empty",
   // Page node. Structural-only "section" that carries the navigation fields for a
@@ -121,6 +122,7 @@ export const SECTION_TYPES = [
   { value: "session_list", label: "Session list", icon: "ListChecks", description: "Sessions picked from your schedule", category: "content", appModeOnly: true },
   { value: "page_menu", label: "Page menu", icon: "LayoutList", description: "Buttons to sub-pages", category: "layout", appModeOnly: true },
   { value: "store", label: "Store", icon: "ShoppingBag", description: "Products, basket and checkout", category: "commerce", plugin: "store" },
+  { value: "app_highlight", label: "Highlight", icon: "Sparkle", description: "Logo or special button under the points", category: "layout", appModeOnly: true },
   // section-scaffold:type-config
 ] as const satisfies readonly SectionTypeConfig[];
 

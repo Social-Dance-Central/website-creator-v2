@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx",
-  "purpose": "Body of the Schedule tab's Teams group: team list, competition logo and Publish scores — or the festival sign-in when the backend path needs an organizer session.",
+  "purpose": "Body of the Schedule tab's Teams group: team list, a pointer to the Highlight section (the logo under the points) and Publish scores — or the festival sign-in when the backend path needs an organizer session.",
   "confidence": "verified",
-  "reviewed_hash": "023f24cf4444",
+  "reviewed_hash": "e3dcf07989b4",
   "symbols": {
     "TeamsGroupBody": {
-      "purpose": "Teams list editor, competition logo, and Publish scores (with its destination-specific note) or FestivalSignIn while scores.needsSignIn.",
+      "purpose": "Teams list editor, the Highlight-section note, and Publish scores (with its destination-specific note) or FestivalSignIn while scores.needsSignIn.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx" language="tsx" blast_radius="medium" current_hash="023f24cf4444" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx" language="tsx" blast_radius="medium" current_hash="e3dcf07989b4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] TeamsGroupBody (exported) — Teams list editor, competition logo, and Publish scores (with its destination-specific note) or FestivalSignIn while scores.needsSignIn. [verified]
+- [fn] TeamsGroupBody (exported) — Teams list editor, the Highlight-section note, and Publish scores (with its destination-specific note) or FestivalSignIn while scores.needsSignIn. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

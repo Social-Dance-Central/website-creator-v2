@@ -49,6 +49,7 @@
 - <- src/components/editor/panels/notifications/Announcements.tsx::Compose (calls, medium)
 - <- src/components/editor/panels/pages/advanced-seo-group.tsx::buildAdvancedSeoGroup (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
+- <- src/components/editor/section-editors/AppHighlightEditor.tsx::AppHighlightEditor (calls, medium)
 - <- src/components/editor/section-editors/CountdownEditor.tsx::CountdownEditor (calls, medium)
 - <- src/components/editor/section-editors/DetailsEditor.tsx::DetailsEditor (calls, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
@@ -69,6 +70,7 @@
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - <- src/components/editor/panels/pages/advanced-seo-group.tsx (imports, medium)
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
+- <- src/components/editor/section-editors/AppHighlightEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/CountdownEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/DetailsEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx (imports, medium)
@@ -80,8 +82,7 @@
 - <- src/components/editor/section-editors/StoreEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/TicketTailorEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/VideoEditor.tsx (imports, medium)
-- <- src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
-- <- src/components/public/sections/FormSection.tsx (imports, medium)
+- …and 2 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

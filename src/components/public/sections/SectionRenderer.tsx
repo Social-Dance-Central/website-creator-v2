@@ -78,6 +78,7 @@ import {
   SessionListSection,
   PageMenuSection,
   StoreSection,
+  AppHighlightSection,
   // section-scaffold:public-import
 } from "./section-loaders";
 
@@ -526,6 +527,9 @@ export function SectionRenderer({
           />
         );
       }
+
+      case SECTION_TYPE.APP_HIGHLIGHT:
+        return <AppHighlightSection content={section.content} sections={page?.sections} />;
 
       // section-scaffold:render-case
       case SECTION_TYPE.EMPTY:

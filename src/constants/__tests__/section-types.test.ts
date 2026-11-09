@@ -33,10 +33,10 @@ describe("section-types deprecation", () => {
 });
 
 describe("section-types app-mode-only types", () => {
-  const FESTIVAL = ["schedule", "teams", "session_list", "page_menu"];
+  const FESTIVAL = ["schedule", "teams", "session_list", "page_menu", "app_highlight"];
   const values = (appMode: boolean) => Object.values(sectionTypesByCategory(appMode)).flat().map((s) => s.value as string);
 
-  it("marks the festival-app types and the page menu app-mode-only", () => {
+  it("marks the festival-app types, the page menu and the highlight app-mode-only", () => {
     expect(SECTION_TYPE_CONFIGS.filter((s) => s.appModeOnly).map((s) => s.value).sort()).toEqual([...FESTIVAL].sort());
   });
 

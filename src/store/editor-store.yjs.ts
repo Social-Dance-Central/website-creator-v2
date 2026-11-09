@@ -29,6 +29,8 @@ import type { StoreApi } from "zustand/vanilla";
 import type { Section, SectionType } from "@/types";
 import { MAX_HISTORY } from "@/constants/limits";
 import { DEFAULT_SECTION_LABELS, DEFAULT_SECTION_LAYOUT } from "@/constants/defaults";
+import { SECTION_TYPE } from "@/constants/section-types";
+import { initialHighlightContent } from "@/lib/public/app-highlight";
 import { isLayoutAllowed, getDefaultLayout } from "@/lib/section-layout-matrix";
 import {
   MAIN_PAGE_ID,
@@ -362,12 +364,17 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       setBlogPosts: (posts) => { set({ blogPosts: posts }); },
 
       addSection: (type, afterSectionId, overrides) => {
-        if (!get().page) return;
+        const page = get().page;
+        if (!page) return;
+        // A new Highlight section takes over the logo Schedule → Teams set under the points.
+        const initial = type === SECTION_TYPE.APP_HIGHLIGHT && !overrides?.content
+          ? { ...overrides, content: initialHighlightContent(page.sections ?? []) }
+          : overrides;
         doc.transact(() => {
           // Placement is LOGICAL via sort_order (physical position is irrelevant
           // — the materializer orders by sort_order). Slot right after the target.
           const [order = 0] = ordersAfter(afterSectionId, 1);
-          const newSection = createNewSection(type, Math.floor(order), overrides);
+          const newSection = createNewSection(type, Math.floor(order), initial);
           const ymap = sectionToYMap(newSection);
           ymap.set("sort_order", order);
           ysections.push([ymap]);

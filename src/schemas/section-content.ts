@@ -358,6 +358,30 @@ export const storeContentSchema = z.object({
   store_updated_at: z.string().optional(),
 }).loose();
 
+/** One Highlight button: where it goes, its text, and optional custom HTML + CSS
+ *  that replace the default look (see src/lib/public/app-highlight.ts). */
+export const appHighlightButtonSchema = z.object({
+  id: z.string(),
+  /** Editor-only name ("Tickets 2027"). */
+  name: z.string().optional(),
+  /** The default button's text, and the link's accessible name with custom code. */
+  label: z.string().optional(),
+  /** "url" or "scroll-to-section" (a page or section id), as in LinkTargetField. */
+  link_type: z.string().optional(),
+  link: z.string().optional(),
+  html: z.string().optional(),
+  css: z.string().optional(),
+}).loose();
+
+/** Festival app: the spot under the points on the app's home. Shows the button
+ *  whose id is `active`, or the logo when none is. */
+export const appHighlightContentSchema = z.object({
+  logo: z.string().optional(),
+  logo_alt: z.string().optional(),
+  active: z.string().optional(),
+  buttons: z.array(appHighlightButtonSchema).optional(),
+}).loose();
+
 // section-scaffold:content-schema
 /**
  * "empty" = the deliberate blank/spacer section type (see EMPTY in
@@ -466,6 +490,7 @@ export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodType> = {
   session_list: sessionListContentSchema,
   page_menu: pageMenuContentSchema,
   store: storeContentSchema,
+  app_highlight: appHighlightContentSchema,
   // section-scaffold:content-map
   empty: emptyContentSchema,
   metadata: metadataContentSchema,
