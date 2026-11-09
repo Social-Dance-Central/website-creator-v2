@@ -19,6 +19,7 @@ import {
   stripFormSubmitOnlyFields,
   generateWebapp,
   withPublicAppBackendFields,
+  withoutHiddenPages,
 } from "../webapp-generator.js";
 
 describe("sanitizeForExport", () => {
@@ -151,6 +152,37 @@ describe("stripFormSubmitOnlyFields", () => {
     const result = stripFormSubmitOnlyFields(pageData);
     const childPages = result.child_pages as Array<{ section: { content: unknown } }>;
     expect(childPages[0]!.section.content).toEqual({});
+  });
+});
+
+describe("withoutHiddenPages", () => {
+  const pageData = {
+    id: "site",
+    sections: [
+      { id: "home-text", type: "about", show: true, navigation_mode: "menu" },
+      { id: "info", type: "metadata", show: false, navigation_mode: "page", page_slug: "info" },
+      { id: "info-text", type: "about", show: true, navigation_mode: "hidden", hidden_location: "parent", hidden_parent_id: "info" },
+      { id: "venue", type: "metadata", show: true, navigation_mode: "page", page_slug: "venue", parent_section_id: "info" },
+      { id: "faq", type: "metadata", show: true, navigation_mode: "page", page_slug: "faq" },
+    ],
+    translations: {
+      es: { title: "Sitio", sections: { "info-text": { content: { title: "Info" } }, faq: { label: "Preguntas" } } },
+    },
+  };
+
+  it("drops hidden pages, their nested pages, their sections and those translations", () => {
+    const out = withoutHiddenPages(pageData);
+    expect((out.sections as Array<{ id: string }>).map((s) => s.id)).toEqual(["home-text", "faq"]);
+    expect(out.translations).toEqual({ es: { title: "Sitio", sections: { faq: { label: "Preguntas" } } } });
+    expect(extractChildPages(out).map((p) => p.slug)).toEqual(["faq"]);
+    // The input is not mutated (the GitHub recovery JSON keeps hidden pages).
+    expect(pageData.sections).toHaveLength(5);
+  });
+
+  it("returns the page data itself when nothing is hidden", () => {
+    const visible = { sections: [{ id: "a", type: "metadata", show: true, navigation_mode: "page" }] };
+    expect(withoutHiddenPages(visible)).toBe(visible);
+    expect(withoutHiddenPages({})).toEqual({});
   });
 });
 

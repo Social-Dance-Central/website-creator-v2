@@ -13,6 +13,7 @@ import { PageMenu } from "@/components/public/PageMenu";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { t } from "@/lib/public/ui-strings";
 import { buildNavItems, buildPageMenuItems } from "@/components/public/navigation/build-nav-items";
+import { publishedSections } from "@/lib/public/section-navigation";
 import type { AppMenuStyle } from "@/lib/public/app-config";
 import type { EffectiveColors, Page, Section, StyleSettings } from "@/types";
 
@@ -29,7 +30,7 @@ interface PageMenuSectionProps {
 
 export default function PageMenuSection({ parentId, sections, ...rest }: PageMenuSectionProps) {
   const lang = usePublicLanguageCode();
-  const visible = useMemo(() => sections.filter((s) => s.show), [sections]);
+  const visible = useMemo(() => publishedSections(sections), [sections]);
   const items = useMemo(() => buildPageMenuItems(buildNavItems(visible), parentId), [visible, parentId]);
   return (
     <PageMenu

@@ -13,7 +13,7 @@ import { memo, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Copy, Trash2, ArrowUpToLine, ArrowDownToLine } from "lucide-react";
+import { Copy, Trash2, ArrowUpToLine, ArrowDownToLine, Eye, EyeOff } from "lucide-react";
 import { ObjectRow, ObjectRowMenuItem } from "@/components/editor/shared/ObjectRow";
 import { useUIStore } from "@/store";
 import type { EditorStoreApi } from "@/store";
@@ -27,6 +27,7 @@ export const SortablePageRow = memo(function SortablePageRow({
   depth,
   dragDepth,
   colorByLevel,
+  off,
   canIndent,
   canOutdent,
   storeApi,
@@ -42,6 +43,8 @@ export const SortablePageRow = memo(function SortablePageRow({
   dragDepth?: number;
   /** Colour the row by its nesting level (nav tree only, not the flat hidden list). */
   colorByLevel?: boolean;
+  /** Not published: hidden itself or nested under a hidden page (OFF badge). */
+  off?: boolean;
   /** Indent controls — omitted for the flat "hidden pages" list (no nesting there). */
   canIndent?: boolean;
   canOutdent?: boolean;
@@ -61,6 +64,7 @@ export const SortablePageRow = memo(function SortablePageRow({
     transition,
   };
   const effectiveDepth = dragDepth ?? depth;
+  const hidden = !node.show;
 
   const { icon: KindIcon, meta, title, hasUrl } = pageRowPresentation(node, attachedCount);
 
@@ -72,6 +76,7 @@ export const SortablePageRow = memo(function SortablePageRow({
       meta={meta}
       depth={effectiveDepth}
       levelColor={colorByLevel ? levelTileFor(effectiveDepth) : undefined}
+      off={off}
       // While dragging, this in-list row becomes the PREDICTED-LOCATION ghost (2nd
       // shadow): dashed accent outline, faded, indented to the projected level. The
       // floating clone (DragOverlay) is the 1st shadow that follows the cursor.
@@ -110,6 +115,13 @@ export const SortablePageRow = memo(function SortablePageRow({
             onClick={() => { onDuplicate(node.id); }}
           >
             {t("Duplicate")}
+          </ObjectRowMenuItem>
+          {/* Hidden = not published: left out of the export with its nested pages. */}
+          <ObjectRowMenuItem
+            icon={hidden ? Eye : EyeOff}
+            onClick={() => { storeApi.getState().updateSection(node.id, { show: hidden }); }}
+          >
+            {hidden ? t("Show") : t("Hide")}
           </ObjectRowMenuItem>
           <div className="my-1 h-px bg-chrome-line" />
           <ObjectRowMenuItem

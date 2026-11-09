@@ -6,7 +6,7 @@
   "path": "src/lib/public/section-navigation.ts",
   "purpose": "Provide a single goToSection entry-point handling page-mode routing, same-page scrolling, and cross-route hash navigation for CTAs and nav menus.",
   "confidence": "verified",
-  "reviewed_hash": "2e7bab74f1b5",
+  "reviewed_hash": "4695eb9e447c",
   "symbols": {
     "goToSection": {
       "purpose": "Resolve a section target and navigate or scroll appropriately across page-mode, in-page, and cross-route cases.",
@@ -18,6 +18,10 @@
     },
     "parentPageSlug": {
       "purpose": "Slug of the nearest ancestor page with a URL (back-button target), skipping URL-less containers; null at top level.",
+      "confidence": "verified"
+    },
+    "publishedSections": {
+      "purpose": "Sections the published site shows: show on and not taken off by a hidden page; the menu source for navbar, app menu and Page menu.",
       "confidence": "verified"
     },
     "sectionsForRoute": {
@@ -35,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/section-navigation.ts" language="ts" blast_radius="high" current_hash="2e7bab74f1b5" review_status="verified">
+<file_context path="src/lib/public/section-navigation.ts" language="ts" blast_radius="high" current_hash="4695eb9e447c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,6 +51,7 @@ Centralises navigation logic that previously diverged across NavigationHeader, C
 <!-- AUTO:BEGIN owns -->
 - [fn] sectionRoute (exported) — Resolve which page a section renders on, given the full sections array. [docstring]
 - [fn] findSubPageSection (exported) — The section that anchors the sub-page at `slug` — the inverse of {@link sectionRoute}. [docstring]
+- [fn] publishedSections (exported) — Sections the published site shows: show on and not taken off by a hidden page; the menu source for navbar, app menu and Page menu. [verified]
 - [fn] mainPageSections (exported) — The sections the home page renders (shown, not metadata, not page-mode, hidden only when located on main), sorted by sort_order — shared by PublicLanding's render loop and sectionsForRoute. [verified]
 - [fn] subPageChildSections (exported) — The shown hidden children (hidden_location parent + hidden_parent_id) of a sub-page anchor, sorted — shared by SectionPagePreview and sectionsForRoute. [verified]
 - [fn] sectionsForRoute (exported) — All sections that render on a route (slug null = home; else the anchor unless it is a metadata node, then its children; unknown slug = []) — the input to the per-route FAQPage JSON-LD. [verified]
@@ -58,6 +63,8 @@ Centralises navigation logic that previously diverged across NavigationHeader, C
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/page-visibility.ts::hiddenPageSectionIds (calls, medium)
+- -> server/shared/page-visibility.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -69,6 +76,7 @@ Centralises navigation logic that previously diverged across NavigationHeader, C
 - <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
+- <- src/components/public/sections/PageMenuSection.tsx::PageMenuSection (calls, medium)
 - <- src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
 - <- src/lib/public/cta-link.ts::buildCtaAnchorProps (calls, medium)
 - <- src/lib/public/cta-link.ts::interceptSameOriginClick (calls, medium)
@@ -79,6 +87,7 @@ Centralises navigation logic that previously diverged across NavigationHeader, C
 - <- src/components/public/navigation/NavigationHeader.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
+- <- src/components/public/sections/PageMenuSection.tsx (imports, medium)
 - <- src/hooks/public/use-cta-handlers.ts (imports, medium)
 - <- src/lib/public/cta-link.ts (imports, medium)
 - <- src/lib/public/route-head.ts (imports, medium)
@@ -104,6 +113,8 @@ Centralises navigation logic that previously diverged across NavigationHeader, C
 - The defensive fallback (isPreview true but no onPreviewNavigate and no DOM element) falls through to real window.location navigation so links are never dead ends.
 - Optional `navigate` option (react-router's client-side navigate, threaded from [[SiteNavigateContext]] via cta-link / NavigationHeader on the published site): when present, page-mode and cross-page targets use `navigate(...)` instead of `window.location.href`, so navigation happens without a full reload (use-hash-scroll finishes the scroll). Absent → `window.location` fallback, unchanged.
 - On-page (same-pathname) targets scroll directly and sync the URL fragment via `window.history.replaceState(null, "", "#section-<id>")` (production only) so the section stays deep-linkable / back-navigable.
+- findSubPageSection also rejects an anchor nested under a hidden page (hiddenPageSectionIds). `{ includeHidden: true }` (SectionPagePreview in the editor preview only) finds hidden pages too, so their owner can keep editing them.
+- publishedSections is THE menu source (PublicLanding / SectionPagePreview allVisibleSections, PageMenuSection). Filtering on `show` alone before buildNavItems hides a page but promotes its nested pages to the top level.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

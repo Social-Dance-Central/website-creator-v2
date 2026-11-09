@@ -5,6 +5,7 @@
  * so both list exactly the same pages, in the same order, with the same rules.
  */
 
+import { hiddenPageSectionIds } from "@shared/page-visibility";
 import { isSpacerSection } from "@/lib/section-layout-matrix";
 import type { Section } from "@/types";
 import type { NavItem } from "./navigation-types";
@@ -19,7 +20,11 @@ interface BuildNavItemsOptions {
 }
 
 /** Build the root nav items (with nested children) from the visible sections. */
-export function buildNavItems(sections: Section[], options: BuildNavItemsOptions = {}): NavItem[] {
+export function buildNavItems(allSections: Section[], options: BuildNavItemsOptions = {}): NavItem[] {
+  // A hidden page takes the pages nested under it out of the menu too, instead of
+  // promoting them to the top level.
+  const hiddenByPage = hiddenPageSectionIds(allSections);
+  const sections = hiddenByPage.size > 0 ? allSections.filter((s) => !hiddenByPage.has(s.id)) : allSections;
   const navItemMap = new Map<string, NavItem>();
   const hasNavChildren = (id: string) =>
     sections.some((s) => s.show && s.parent_section_id === id &&

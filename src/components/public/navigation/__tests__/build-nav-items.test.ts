@@ -36,6 +36,16 @@ describe("buildNavItems", () => {
     ]);
     expect(items).toEqual([]);
   });
+
+  it("drops the pages nested under a hidden page instead of promoting them", () => {
+    const items = buildNavItems([
+      s({ id: "info", page_slug: "info", show: false }),
+      s({ id: "venue", page_slug: "venue", parent_section_id: "info" }),
+      s({ id: "tickets", navigation_mode: "external", parent_section_id: "info", content: { external_url: "https://t.example" } }),
+      s({ id: "faq", page_slug: "faq" }),
+    ]);
+    expect(items.map((i) => i.id)).toEqual(["faq"]);
+  });
 });
 
 describe("buildAppMenuItems", () => {

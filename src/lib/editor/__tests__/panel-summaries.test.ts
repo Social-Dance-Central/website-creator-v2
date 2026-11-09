@@ -22,7 +22,7 @@ function makePage(overrides: Partial<Page> = {}): Page {
 }
 
 function makeNode(overrides: Partial<Section> = {}): Section {
-  return { id: "s1", type: "metadata", ...overrides } as Section;
+  return { id: "s1", type: "metadata", show: true, ...overrides } as Section;
 }
 
 describe("panel-summaries", () => {
@@ -119,6 +119,11 @@ describe("panel-summaries", () => {
       expect(pageSettingsSummary(makeNode({ navigation_mode: "page" }))).toBe("Sub-page");
       expect(pageSettingsSummary(makeNode({ navigation_mode: "submenu" }))).toBe("Submenu");
       expect(pageSettingsSummary(makeNode({ navigation_mode: "hidden" }))).toBe("Hidden page");
+    });
+
+    it("says a hidden page is not published, whatever its kind", () => {
+      expect(pageSettingsSummary(makeNode({ navigation_mode: "page", page_slug: "workshops", show: false }))).toBe("Not published");
+      expect(pageSettingsSummary(makeNode({ navigation_mode: "external", show: false }))).toBe("Not published");
     });
 
     it("ignores a slug on a submenu (no own URL)", () => {

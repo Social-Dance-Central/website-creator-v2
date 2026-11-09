@@ -120,12 +120,14 @@
 - src/components/editor/panels/__tests__/FooterInfoEditor.test.tsx
 - src/components/editor/panels/__tests__/LanguageEditor.test.tsx
 - src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx
+- src/components/editor/panels/__tests__/PagesPanel.hide.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.a11y.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.test.tsx
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.floating-cta.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.page-title.test.tsx
+- src/components/editor/panels/pages/__tests__/PageDetail.publish.test.tsx
 - src/components/editor/panels/sections/__tests__/use-section-detail-fields.test.tsx
 - src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx
 - src/contexts/__tests__/EditorLanguageContext.test.tsx

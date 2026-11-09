@@ -7,6 +7,8 @@ import {
   subPageChildSections,
   sectionsForRoute,
   parentPageSlug,
+  findSubPageSection,
+  publishedSections,
 } from "@/lib/public/section-navigation";
 import type { Section } from "@/types";
 
@@ -238,5 +240,42 @@ describe("parentPageSlug", () => {
     const a = node("a", { parent_section_id: "b" });
     const b = node("b", { parent_section_id: "a" });
     expect(parentPageSlug([a, b], a)).toBeNull();
+  });
+});
+
+describe("findSubPageSection", () => {
+  const node = (id: string, extra: Partial<Section> = {}) =>
+    ({ id, type: "metadata", show: true, navigation_mode: "page", page_slug: id, ...extra }) as unknown as Section;
+  const all = [
+    node("info", { show: false }),
+    node("venue", { parent_section_id: "info" }),
+    node("faq"),
+  ];
+
+  it("finds a published page", () => {
+    expect(findSubPageSection(all, "faq")?.id).toBe("faq");
+  });
+
+  it("does not find a hidden page or a page nested under one", () => {
+    expect(findSubPageSection(all, "info")).toBeUndefined();
+    expect(findSubPageSection(all, "venue")).toBeUndefined();
+  });
+
+  it("finds both in the editor preview (includeHidden)", () => {
+    expect(findSubPageSection(all, "info", { includeHidden: true })?.id).toBe("info");
+    expect(findSubPageSection(all, "venue", { includeHidden: true })?.id).toBe("venue");
+  });
+});
+
+describe("publishedSections", () => {
+  it("drops hidden sections and everything a hidden page takes with it", () => {
+    const all = [
+      { id: "home", type: "about", show: true, navigation_mode: "menu" },
+      { id: "off", type: "about", show: false, navigation_mode: "menu" },
+      { id: "info", type: "metadata", show: false, navigation_mode: "page", page_slug: "info" },
+      { id: "venue", type: "metadata", show: true, navigation_mode: "page", page_slug: "venue", parent_section_id: "info" },
+      { id: "faq", type: "metadata", show: true, navigation_mode: "page", page_slug: "faq" },
+    ] as unknown as Section[];
+    expect(publishedSections(all).map((s) => s.id)).toEqual(["home", "faq"]);
   });
 });

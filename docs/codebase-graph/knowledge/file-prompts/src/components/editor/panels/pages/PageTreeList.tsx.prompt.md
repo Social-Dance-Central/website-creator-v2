@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/PageTreeList.tsx",
   "purpose": "The DndContext-wrapped page-node tree list + drag overlay for PagesPanel.",
   "confidence": "verified",
-  "reviewed_hash": "17cf43a2d992",
+  "reviewed_hash": "e697904b0da2",
   "symbols": {
     "PageTreeList": {
       "purpose": "The DndContext-wrapped page-node tree list (nav-visible + hidden) plus the drag overlay clone.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/PageTreeList.tsx" language="tsx" blast_radius="medium" current_hash="17cf43a2d992" review_status="verified">
+<file_context path="src/components/editor/panels/pages/PageTreeList.tsx" language="tsx" blast_radius="medium" current_hash="e697904b0da2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,6 +34,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/page-visibility.ts::hiddenPageSectionIds (calls, medium)
 - -> src/components/editor/panels/pages/page-node-presentation.ts::levelTileFor (calls, medium)
 - -> src/components/editor/panels/pages/page-node-presentation.ts::pageRowPresentation (calls, medium)
 - -> src/components/editor/panels/pages/SortablePageRow.tsx (calls, medium)
@@ -41,6 +42,7 @@
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/lib/editor/page-tree.ts::getIndentTargetId (calls, medium)
 - -> src/lib/editor/page-tree.ts::getOutdentTarget (calls, medium)
+- -> server/shared/page-visibility.ts (imports, medium)
 - -> src/components/editor/panels/pages/page-node-presentation.ts (imports, medium)
 - -> src/components/editor/panels/pages/SortablePageRow.tsx (imports, medium)
 - -> src/components/editor/panels/pages/use-page-dnd.ts (imports, medium)
@@ -69,6 +71,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- offIds = hiddenPageSectionIds(pageNodes): rows (and the drag overlay) show OFF when the page is hidden or nested under a hidden page.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

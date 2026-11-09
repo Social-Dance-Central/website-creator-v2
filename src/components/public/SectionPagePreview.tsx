@@ -28,7 +28,7 @@ import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { buildBottomCtaProps, buildFloatingCtaProps } from "@/lib/public/cta-props";
-import { findSubPageSection, parentPageSlug, subPageChildSections } from "@/lib/public/section-navigation";
+import { findSubPageSection, parentPageSlug, publishedSections, subPageChildSections } from "@/lib/public/section-navigation";
 import { pageHasVisibleH1 } from "@/lib/public/page-h1";
 import { showsPageTitle, withRenderableTypes } from "@/lib/public/app-config";
 import { useBuiltAppConfig } from "./AppConfigContext";
@@ -127,11 +127,15 @@ export function SectionPagePreview({
 
   // The nav source: app-only types that render nothing (app mode off) get no nav link either.
   const allVisibleSections = useMemo(
-    () => withRenderableTypes(sections.filter((s) => s.show).sort((a, b) => a.sort_order - b.sort_order), page ?? {}),
+    () => withRenderableTypes(publishedSections(sections).sort((a, b) => a.sort_order - b.sort_order), page ?? {}),
     [sections, page],
   );
 
-  const mainSection = useMemo(() => findSubPageSection(sections, slug), [sections, slug]);
+  // The editor preview still shows a hidden page; the published site never does.
+  const mainSection = useMemo(
+    () => findSubPageSection(sections, slug, { includeHidden: isPreview }),
+    [sections, slug, isPreview],
+  );
 
   const childSections = useMemo(
     () => (mainSection ? subPageChildSections(sections, mainSection) : []),

@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/PageMenuSection.tsx",
   "purpose": "Page menu section renderer: buttons to the direct sub-pages of a page (or the top level) via buildPageMenuItems + PageMenu.",
   "confidence": "heuristic",
-  "reviewed_hash": "46fd8178384d",
+  "reviewed_hash": "6c6a52587926",
   "symbols": {
     "PageMenuSection": {
       "purpose": "Build one level of menu items for parentId from the visible sections and render them with PageMenu.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/PageMenuSection.tsx" language="tsx" blast_radius="medium" current_hash="46fd8178384d" review_status="verified">
+<file_context path="src/components/public/sections/PageMenuSection.tsx" language="tsx" blast_radius="medium" current_hash="6c6a52587926" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,11 +39,13 @@ parentId is resolved by SectionRenderer via pageMenuParentId (default = the page
 - -> src/components/public/navigation/build-nav-items.ts::buildPageMenuItems (calls, medium)
 - -> src/components/public/PageMenu.tsx::PageMenu (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
+- -> src/lib/public/section-navigation.ts::publishedSections (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/components/public/navigation/build-nav-items.ts (imports, medium)
 - -> src/components/public/PageMenu.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/lib/public/app-config.ts (imports, medium)
+- -> src/lib/public/section-navigation.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -64,6 +66,7 @@ parentId is resolved by SectionRenderer via pageMenuParentId (default = the page
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The menu source is publishedSections (section-navigation), not a plain `show` filter, so pages nested under a hidden page leave the menu too.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

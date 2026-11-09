@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanding.tsx",
   "purpose": "Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "874738c8640f",
+  "reviewed_hash": "7090c8c3174c",
   "symbols": {
     "PublicLanding": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" blast_radius="medium" current_hash="874738c8640f" review_status="verified">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" blast_radius="medium" current_hash="7090c8c3174c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -68,6 +68,7 @@ App mode (`page.app_mode === true`): the home body is replaced by the hero (no s
 - -> src/lib/public/page-h1.ts::pageHasVisibleH1 (calls, medium)
 - -> src/lib/public/schedule.ts::scheduleFromSections (calls, medium)
 - -> src/lib/public/section-navigation.ts::mainPageSections (calls, medium)
+- -> src/lib/public/section-navigation.ts::publishedSections (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/public/AppConfigContext.tsx (imports, medium)
@@ -76,8 +77,7 @@ App mode (`page.app_mode === true`): the home body is replaced by the hero (no s
 - -> src/components/public/AppScoreboard.tsx (imports, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/build-section-blocks.tsx (imports, medium)
-- -> src/components/public/FloatingCTA.tsx (imports, medium)
-- …and 25 more — query the graph parts for the full list
+- …and 26 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -113,6 +113,7 @@ App mode (`page.app_mode === true`): the home body is replaced by the hero (no s
 - Bottom / floating CTA props come from `buildBottomCtaProps` / `buildFloatingCtaProps` (src/lib/public/cta-props.ts), NOT from inline expressions — the sub-page shell builds the identical bag, and `__tests__/cta-parity.test.tsx` fails if they diverge. The home page's only extra rule is that it does not require `*_cta_all_pages`.
 - The CTA label falls back main-CTA-first with `||` (an empty stored label counts as unset), matching the sub-page shell; the visibility gate is that resolved label being truthy.
 - Brand fonts are loaded via `useThemeFonts({ fontHeading, fontBody, enabled: !isPreview })` right after `styleSettings` is resolved. This mirrors the font side of `SectionPagePreview`'s `useDocumentHead` call — the home page used to omit it, so the exported `/` shipped with system fonts while `/:slug` loaded the brand faces. The `!isPreview` gate keeps it from writing into the editor iframe's parent document. It does NOT set other `<head>` fields (title/robots/canonical/og) — those are baked into the prerendered head.
+- The menu source is publishedSections (section-navigation), not a plain `show` filter, so pages nested under a hidden page leave the menu too.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

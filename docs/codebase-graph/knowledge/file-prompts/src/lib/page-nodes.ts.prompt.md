@@ -6,10 +6,14 @@
   "path": "src/lib/page-nodes.ts",
   "purpose": "Shared model for the Pages tab: derives page nodes (sub-page/submenu/hidden) and their kind from a section's existing navigation fields (never from type alone, so legacy anchors auto-adopt), and builds the field patches that create a node or attach content to a page — all without changing the Postgres shape.",
   "confidence": "heuristic",
-  "reviewed_hash": "0262386f7645",
+  "reviewed_hash": "2091dc3884fe",
   "symbols": {
     "countAncestors": {
       "purpose": "Cycle-safe parent-hop counter over a prebuilt id map; used by the O(n) depth cap in getParentCandidates.",
+      "confidence": "verified"
+    },
+    "hiddenAncestor": {
+      "purpose": "Nearest page a node is nested under (parent_section_id) whose show is false, or undefined. Cycle-safe.",
       "confidence": "verified"
     }
   },
@@ -19,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/page-nodes.ts" language="ts" blast_radius="high" current_hash="0262386f7645" review_status="verified">
+<file_context path="src/lib/page-nodes.ts" language="ts" blast_radius="high" current_hash="2091dc3884fe" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -30,6 +34,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] isPageNodeSection (exported) — True when the section is a page node (structure), not page content. [docstring]
 - [fn] pageNodeKind (exported) — The node's kind, derived from its navigation_mode (single source of truth). [docstring]
+- [fn] hiddenAncestor (exported) — Nearest page a node is nested under (parent_section_id) whose show is false, or undefined. Cycle-safe. [verified]
 - [fn] getDescendantIds (exported) — All transitive descendant ids of `sectionId` following `parent_section_id` (children, grandchildren, …). [docstring]
 - [fn] countAncestors — Cycle-safe parent-hop counter over a prebuilt id map; used by the O(n) depth cap in getParentCandidates. [verified]
 - [fn] getSubtreeHeight (exported) — Longest `parent_section_id` chain BELOW `sectionId` (0 for a leaf). [docstring]

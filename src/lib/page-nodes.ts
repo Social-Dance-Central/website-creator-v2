@@ -52,6 +52,26 @@ export function pageNodeKind(s: Section): PageNodeKind {
   return "page";
 }
 
+/**
+ * The nearest page `node` is nested under (via `parent_section_id`) that is hidden
+ * (`show === false`), or undefined. A page under a hidden page is left out of the
+ * published site with it (see `hiddenPageSectionIds` in @shared/page-visibility).
+ * Cycle-safe.
+ */
+export function hiddenAncestor(node: Section, allSections: readonly Section[]): Section | undefined {
+  const byId = new Map(allSections.map((s) => [s.id, s]));
+  const seen = new Set<string>([node.id]);
+  let parentId = node.parent_section_id;
+  while (parentId && !seen.has(parentId)) {
+    seen.add(parentId);
+    const parent = byId.get(parentId);
+    if (!parent) return undefined;
+    if (!parent.show) return parent;
+    parentId = parent.parent_section_id;
+  }
+  return undefined;
+}
+
 // ── Parent-candidate rules ─────────────────────────────────────────────────────
 
 /**
