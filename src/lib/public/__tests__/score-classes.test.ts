@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { classesForToday, currentClass, scoreRooms, scoreTimeZone } from "../score-classes";
+import { nextClass, openClass, SCORE_WINDOW_MINUTES, scoreRooms, scoreTimeZone, scoreWindow } from "../score-classes";
 
 const content = {
   days: [
@@ -43,23 +45,29 @@ describe("score-classes", () => {
     expect(scoreRooms([{ id: "x", type: "hero" }], { timeZone: "UTC" })).toEqual([]);
   });
 
-  it("marks the class on now and shows today's classes (every day when today has none)", () => {
-    const rooms = scoreRooms(sections, { timeZone: "Europe/Amsterdam" });
-    const roomB = rooms[1];
-    if (!roomB) throw new Error("no room B");
-    const friday = classesForToday(roomB, at("2026-11-27T09:20:00Z"), "Europe/Amsterdam");
-    expect(friday.today).toBe(true);
-    expect(friday.classes.map((c) => c.sessionRef)).toEqual(["sched/s3"]);
-    expect(currentClass(friday.classes, at("2026-11-27T09:20:00Z"))?.sessionRef).toBe("sched/s3");
-    expect(currentClass(friday.classes, at("2026-11-27T09:00:00Z"))).toBeUndefined();
-    expect(currentClass(friday.classes, at("2026-11-27T10:30:00Z"))).toBeUndefined();
-    // The class running wins over the next one starting soon.
-    const roomA = rooms[0]?.classes ?? [];
-    expect(currentClass(roomA, at("2026-11-27T09:50:00Z"))?.sessionRef).toBe("sched/s1");
-    expect(currentClass(roomA, at("2026-11-27T10:00:00Z"))?.sessionRef).toBe("sched/s2");
-    const before = classesForToday(roomB, at("2026-11-20T12:00:00Z"), "Europe/Amsterdam");
-    expect(before).toMatchObject({ today: false });
-    expect(before.classes).toHaveLength(2);
+  it("gives a room's class points from 20 minutes before it starts to 20 minutes after", () => {
+    const [roomA, roomB] = scoreRooms(sections, { timeZone: "Europe/Amsterdam" });
+    if (!roomA || !roomB) throw new Error("no rooms");
+    // Salsa starts 09:30 UTC.
+    expect(openClass(roomB.classes, at("2026-11-27T09:09:00Z"))).toBeUndefined();
+    expect(openClass(roomB.classes, at("2026-11-27T09:10:00Z"))?.sessionRef).toBe("sched/s3");
+    expect(openClass(roomB.classes, at("2026-11-27T09:50:00Z"))?.sessionRef).toBe("sched/s3");
+    expect(openClass(roomB.classes, at("2026-11-27T09:51:00Z"))).toBeUndefined();
+    expect(scoreWindow({ start: at("2026-11-27T09:30:00Z") })).toEqual({ opens: at("2026-11-27T09:10:00Z"), closes: at("2026-11-27T09:50:00Z") });
+    // Back-to-back classes (09:00 and 10:00 UTC): each around its own start, nothing in between.
+    expect(openClass(roomA.classes, at("2026-11-27T09:20:00Z"))?.sessionRef).toBe("sched/s1");
+    expect(openClass(roomA.classes, at("2026-11-27T09:30:00Z"))).toBeUndefined();
+    expect(openClass(roomA.classes, at("2026-11-27T09:40:00Z"))?.sessionRef).toBe("sched/s2");
+    // The next class to open, also on another day.
+    expect(nextClass(roomB.classes, at("2026-11-27T09:00:00Z"))?.sessionRef).toBe("sched/s3");
+    expect(nextClass(roomB.classes, at("2026-11-27T09:51:00Z"))?.sessionRef).toBe("sched/sat1");
+    expect(nextClass(roomB.classes, at("2026-11-29T09:00:00Z"))).toBeUndefined();
+  });
+
+  it("closes the same window the project checks (festival schema 22)", () => {
+    const sql = readFileSync(path.resolve(import.meta.dirname, "../../../../supabase-app/migrations/0022_score_class_window.sql"), "utf8");
+    expect(sql).toContain(`p_start - interval '${String(SCORE_WINDOW_MINUTES)} minutes'`);
+    expect(sql).toContain(`p_start + interval '${String(SCORE_WINDOW_MINUTES)} minutes'`);
   });
 
   it("uses the festival's time zone, else the phone's", () => {

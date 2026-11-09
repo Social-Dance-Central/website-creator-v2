@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend (/manage, editor Notifications tab): organizer code sign-in, people, tickets, wristbands, codes, roles, points scanner, announcements, live scores.",
   "confidence": "verified",
-  "reviewed_hash": "c6202d2c4671",
+  "reviewed_hash": "07589d876724",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -41,7 +41,7 @@
       "confidence": "verified"
     },
     "scoreAnswer": {
-      "purpose": "Validates a scan answer's status; an unexpected answer is a server error.",
+      "purpose": "Validates a scan answer's status (scored, already, busy, closed, unknown, blocked); an unexpected answer is a server error.",
       "confidence": "verified"
     },
     "withKind": {
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="c6202d2c4671" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="07589d876724" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -76,7 +76,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - [fn] isLiveScoreEntry (exported) — Is this team id → points entry inside the live-score bounds (id 1–80 chars, points finite and within ±1e9)? [docstring]
 - [fn] isMissingFunction — PostgREST's answer for an RPC the project does not have yet (a schema-12 project has no publish_live_scores). [docstring]
 - [fn] needsSetup — The needs_setup error for a schema-21 function the project lacks (an admin reruns the setup SQL). [verified]
-- [fn] scoreAnswer — Validates a scan answer's status; an unexpected answer is a server error. [verified]
+- [fn] scoreAnswer — Validates a scan answer's status (scored, already, busy, closed, unknown, blocked); an unexpected answer is a server error. [verified]
 - [fn] isMissingTable — A table the project does not have yet (PostgREST: PGRST205, older 42P01, or a 404). [docstring]
 - [fn] isMissingColumn — A column a select names that the project does not have (an older schema): Postgres 42703. [docstring]
 - [fn] isMissingKindColumn — A missing `kind` column (schema 9): 42703 on select, PGRST204 on insert. [docstring]

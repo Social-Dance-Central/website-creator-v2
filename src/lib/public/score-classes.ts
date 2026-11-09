@@ -7,15 +7,15 @@
  * time zone (`app_timezone`, else the phone's). A class is sent to the project as
  * `<schedule section id>/<session id>` (`bookmarkKey`), so one class is the same on every
  * phone; sessions without a day date or a start time cannot be scored and are left out.
+ * The scanner does not ask for the class (festival schema 22): a scan in a room is for the
+ * class whose start is within 20 minutes of the scan (`openClass`), none = no points.
  * Pure and export-safe.
  */
-import { bookmarkKey, festivalDate, isValidTimeZone, sessionStartInstant } from "@shared/session-reminders";
+import { bookmarkKey, isValidTimeZone, sessionStartInstant } from "@shared/session-reminders";
 import { ALL_ROOMS, endMinutes, scheduleFromContent, sessionTime, sortMinutes } from "./schedule";
 
 /** A session without an end time counts as this long. */
 const DEFAULT_CLASS_MINUTES = 60;
-/** A class is "now" from this long before it starts. */
-const NOW_EARLY_MS = 15 * 60_000;
 
 export interface ScoreClassOption {
   /** `<schedule section id>/<session id>`. */
@@ -89,17 +89,32 @@ export function scoreRooms(
 }
 
 /**
- * The class on now: the one running (the latest started, when two overlap), else the next
- * one starting within a quarter of an hour. Undefined between classes.
+ * A class gives points from this long before it starts to this long after (the
+ * `score_class()` check of festival schema 22 uses the same 20 minutes).
  */
-export function currentClass<T extends Pick<ScoreClassOption, "start" | "end">>(classes: readonly T[], now: number): T | undefined {
-  const running = classes.filter((c) => c.start <= now && now < c.end).sort((a, b) => b.start - a.start)[0];
-  return running ?? classes.filter((c) => c.start > now && c.start - now <= NOW_EARLY_MS).sort((a, b) => a.start - b.start)[0];
+export const SCORE_WINDOW_MINUTES = 20;
+const WINDOW_MS = SCORE_WINDOW_MINUTES * 60_000;
+
+/** When a class's scanning time opens and closes. */
+export function scoreWindow(option: Pick<ScoreClassOption, "start">): { opens: number; closes: number } {
+  return { opens: option.start - WINDOW_MS, closes: option.start + WINDOW_MS };
 }
 
-/** The classes of the festival's "today" (`festivalDate`), or every class when today has none. */
-export function classesForToday(room: ScoreRoom, now: number, timeZone: string): { classes: ScoreClassOption[]; today: boolean } {
-  const date = festivalDate(now, timeZone);
-  const today = room.classes.filter((c) => c.date === date);
-  return today.length > 0 ? { classes: today, today: true } : { classes: room.classes, today: false };
+/**
+ * The class a scan in this room is for at `now`: one whose start is within 20 minutes of now
+ * (the closest start; on a tie, the later one). Undefined when the room has none: no points then.
+ */
+export function openClass<T extends Pick<ScoreClassOption, "start">>(classes: readonly T[], now: number): T | undefined {
+  let best: T | undefined;
+  for (const c of classes) {
+    const distance = Math.abs(now - c.start);
+    if (distance > WINDOW_MS) continue;
+    if (!best || distance < Math.abs(now - best.start) || (distance === Math.abs(now - best.start) && c.start > best.start)) best = c;
+  }
+  return best;
+}
+
+/** The room's next class whose scanning time has not opened yet (to say when points start again). */
+export function nextClass<T extends Pick<ScoreClassOption, "start">>(classes: readonly T[], now: number): T | undefined {
+  return classes.filter((c) => c.start - WINDOW_MS > now).sort((a, b) => a.start - b.start)[0];
 }

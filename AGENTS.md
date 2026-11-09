@@ -144,8 +144,8 @@ data. This is the one place the harness parameters are listed. They are parsed i
   against a fake festival project. Any emailed code signs in, and you type the wristband code in the
   "Or type the wristband code" box instead of using a camera. You sign in as an admin by default;
   `?role=door` signs in as door staff (the entrance) and `?role=score` as score (only the points
-  scanner, with a schedule of today in two rooms). `&dark=1` applies a dark festival theme; the
-  sample teams carry house colours.
+  scanner, with a schedule of today: two rooms open now, one later). `&dark=1` applies a dark
+  festival theme; the sample teams carry house colours.
 
 ## Reuse the editor-chrome kit
 

@@ -4,16 +4,16 @@
 ```json
 {
   "path": "src/components/public/manage/ScorePanel.tsx",
-  "purpose": "Points scanner of /manage (schema 21): pick a schedule room and class (or, admins, a special event), then scans go through the scan queue and show the project's answer.",
+  "purpose": "Points scanner of /manage (schemas 21-22): pick a room (its class open now, ±20 min of the start, is used) or, admins, a special event; scans go through the queue with their time.",
   "confidence": "verified",
-  "reviewed_hash": "c50ef512f623",
+  "reviewed_hash": "83fcf1623594",
   "symbols": {
     "entryLines": {
-      "purpose": "Tone, big line and detail of a scan entry in the site language.",
+      "purpose": "Tone, big line and detail of a scan entry (scored, already, busy, closed, blocked, unknown, sending, not saved).",
       "confidence": "verified"
     },
     "savedPlace": {
-      "purpose": "Reads the kept place (class by room id + session ref, or event id) from the device store; garbage → null.",
+      "purpose": "Reads the kept place (room id; a pre-22 kept class keeps its room) or event id from the device store; garbage → null.",
       "confidence": "verified"
     },
     "ScanLine": {
@@ -25,11 +25,11 @@
       "confidence": "verified"
     },
     "ScorePanel": {
-      "purpose": "Place picker (rooms, classes on today, special event for admins), scanner with camera + typed code, big last answer, latest scans; admins get ScoreSettings.",
+      "purpose": "Room list (open class or next one), room scanner for the class open now (no points + scanner hidden when none), event scanner for admins, big last answer, latest scans; admins get ScoreSettings.",
       "confidence": "verified"
     },
-    "useMinuteClock": {
-      "purpose": "Re-renders every minute so the class on now stays current.",
+    "useClock": {
+      "purpose": "Re-renders every 15 s so the room's open class follows the clock.",
       "confidence": "verified"
     }
   },
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ScorePanel.tsx" language="tsx" blast_radius="medium" current_hash="c50ef512f623" review_status="verified">
+<file_context path="src/components/public/manage/ScorePanel.tsx" language="tsx" blast_radius="medium" current_hash="83fcf1623594" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,12 +48,12 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] savedPlace — Reads the kept place (class by room id + session ref, or event id) from the device store; garbage → null. [verified]
+- [fn] savedPlace — Reads the kept place (room id; a pre-22 kept class keeps its room) or event id from the device store; garbage → null. [verified]
 - [fn] scoreCode (exported) — A wristband id or pass desk code from a scan or typed text; null for anything else. [verified]
-- [fn] useMinuteClock — Re-renders every minute so the class on now stays current. [verified]
-- [fn] entryLines — Tone, big line and detail of a scan entry in the site language. [verified]
+- [fn] useClock — Re-renders every 15 s so the room's open class follows the clock. [verified]
+- [fn] entryLines — Tone, big line and detail of a scan entry (scored, already, busy, closed, blocked, unknown, sending, not saved). [verified]
 - [fn] ScanLine — One scan as a coloured card: sending, scored (+points, total), already, busy (other room), unknown, blocked or not saved. [verified]
-- [fn] ScorePanel (exported) — Place picker (rooms, classes on today, special event for admins), scanner with camera + typed code, big last answer, latest scans; admins get ScoreSettings. [verified]
+- [fn] ScorePanel (exported) — Room list (open class or next one), room scanner for the class open now (no points + scanner hidden when none), event scanner for admins, big last answer, latest scans; admins get ScoreSettings. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -70,10 +70,11 @@
 - -> src/lib/public/manage-sync.ts::saveManageChoice (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/lib/public/pass-qr.ts::parsePassScan (calls, medium)
-- -> src/lib/public/score-classes.ts::classesForToday (calls, medium)
-- -> src/lib/public/score-classes.ts::currentClass (calls, medium)
+- -> src/lib/public/score-classes.ts::nextClass (calls, medium)
+- -> src/lib/public/score-classes.ts::openClass (calls, medium)
 - -> src/lib/public/score-classes.ts::scoreRooms (calls, medium)
 - -> src/lib/public/score-classes.ts::scoreTimeZone (calls, medium)
+- -> src/lib/public/score-classes.ts::scoreWindow (calls, medium)
 - -> src/lib/public/wristband-id.ts::parseWristbandScan (calls, medium)
 - -> src/components/public/manage/ErrorNotice.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)

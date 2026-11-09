@@ -4,16 +4,20 @@
 ```json
 {
   "path": "src/lib/public/score-classes.ts",
-  "purpose": "Rooms and classes the /manage points scanner offers, from the page's shown schedule: section/session refs and start/end instants in the festival time zone.",
+  "purpose": "Rooms and classes the /manage points scanner uses, from the page's shown schedule: refs, start/end instants in the festival zone, and the 20-minute scanning window around each start.",
   "confidence": "verified",
-  "reviewed_hash": "60bf33bb7872",
+  "reviewed_hash": "10f69d0ec453",
   "symbols": {
-    "classesForToday": {
-      "purpose": "A room's classes on the festival's today, or all of them when today has none.",
+    "nextClass": {
+      "purpose": "The room's next class whose scanning window has not opened yet.",
       "confidence": "verified"
     },
-    "currentClass": {
-      "purpose": "The class running now (latest started), else the next starting within 15 minutes.",
+    "openClass": {
+      "purpose": "The room's class whose start is within 20 minutes of now (closest start; tie → later), else undefined: no points.",
+      "confidence": "verified"
+    },
+    "SCORE_WINDOW_MINUTES": {
+      "purpose": "20: minutes before and after a class's start that it gives points (the same as score_class() in schema 22).",
       "confidence": "verified"
     },
     "scoreRooms": {
@@ -23,6 +27,10 @@
     "scoreTimeZone": {
       "purpose": "The festival's app_timezone when valid, else the phone's zone.",
       "confidence": "verified"
+    },
+    "scoreWindow": {
+      "purpose": "When a class's scanning time opens and closes (start ∓ 20 minutes).",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -31,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/score-classes.ts" language="ts" blast_radius="medium" current_hash="60bf33bb7872" review_status="verified">
+<file_context path="src/lib/public/score-classes.ts" language="ts" blast_radius="medium" current_hash="10f69d0ec453" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,15 +50,15 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] scoreTimeZone (exported) — The festival's app_timezone when valid, else the phone's zone. [verified]
 - [fn] scoreRooms (exported) — Rooms (all-rooms label last) with their scorable classes by start; sessions without a day date or start are left out, no end = 60 min. [verified]
-- [fn] currentClass (exported) — The class running now (latest started), else the next starting within 15 minutes. [verified]
-- [fn] classesForToday (exported) — A room's classes on the festival's today, or all of them when today has none. [verified]
+- [fn] scoreWindow (exported) — When a class's scanning time opens and closes (start ∓ 20 minutes). [verified]
+- [fn] openClass (exported) — The room's class whose start is within 20 minutes of now (closest start; tie → later), else undefined: no points. [verified]
+- [fn] nextClass (exported) — The room's next class whose scanning window has not opened yet. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/session-reminders.ts::bookmarkKey (calls, medium)
-- -> server/shared/session-reminders.ts::festivalDate (calls, medium)
 - -> server/shared/session-reminders.ts::isValidTimeZone (calls, medium)
 - -> server/shared/session-reminders.ts::sessionStartInstant (calls, medium)
 - -> src/lib/public/schedule.ts::endMinutes (calls, medium)

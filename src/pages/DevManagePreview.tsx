@@ -6,8 +6,9 @@
  * sign-in, scan and attendee flows can be eyeballed without a Supabase project
  * or a camera (type a code in the "Or type a wristband or ticket code" box). Any
  * emailed code is accepted; `?role=door|score` signs in as that team role, `&dark=1` applies a
- * dark festival theme. The page has a schedule of today with two rooms for the points scanner,
- * and the teams with their house colours (the person's team shows in it). Only reachable when
+ * dark festival theme. The page has a schedule of today with three rooms for the points scanner
+ * (two open now, one later), and the teams with their house colours (the person's team shows in
+ * it). Only reachable when
  * `import.meta.env.DEV` is true.
  */
 import { useMemo } from "react";
@@ -17,10 +18,14 @@ import { FAKE_MANAGE_URL, fakeManageBackend } from "@/dev/fake-manage-backend";
 import { festivalDate } from "@shared/session-reminders";
 import type { Page } from "@/types";
 
-/** Today's classes in two rooms (one on now), so the points scanner has a schedule to offer. */
+/** Today's classes: Room A and Room B started 5 minutes ago (points open), Room C in two hours (closed). */
 function devSchedule() {
   const now = new Date();
-  const hh = (offset: number) => `${String((now.getHours() + offset + 24) % 24).padStart(2, "0")}:00`;
+  // Local "HH:MM" `minutes` from now, on a 5-minute step.
+  const at = (minutes: number) => {
+    const t = new Date(Math.floor((now.getTime() + minutes * 60_000) / 300_000) * 300_000);
+    return `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
+  };
   return {
     id: "dev-schedule",
     type: "schedule",
@@ -28,16 +33,17 @@ function devSchedule() {
     sort_order: 0,
     content: {
       days: [{ id: "today", label: "Today", date: festivalDate(now) }],
-      rooms: [{ id: "a", name: "Room A" }, { id: "b", name: "Room B" }],
+      rooms: [{ id: "a", name: "Room A" }, { id: "b", name: "Room B" }, { id: "c", name: "Room C" }],
       teams: [
         { id: "piroufae", name: "Piroufae", color: "#22C55E" },
         { id: "spinvokers", name: "Spinvokers", color: "#3B82F6" },
         { id: "eledancers", name: "Eledancers", color: "#F59E0B" },
       ],
       sessions: [
-        { id: "a1", dayId: "today", roomId: "a", artists: "Ola & Tiago", title: "Bachata sensual", start: hh(0), end: hh(1) },
-        { id: "a2", dayId: "today", roomId: "a", artists: "Mia", title: "Styling", start: hh(1), end: hh(2) },
-        { id: "b1", dayId: "today", roomId: "b", artists: "Leo & Sara", title: "Salsa on1", start: hh(0), end: hh(1) },
+        { id: "a1", dayId: "today", roomId: "a", artists: "Ola & Tiago", title: "Bachata sensual", start: at(-5), end: at(55) },
+        { id: "a2", dayId: "today", roomId: "a", artists: "Mia", title: "Styling", start: at(55), end: at(115) },
+        { id: "b1", dayId: "today", roomId: "b", artists: "Leo & Sara", title: "Salsa on1", start: at(-5), end: at(55) },
+        { id: "c1", dayId: "today", roomId: "c", artists: "Ana", title: "Zouk flow", start: at(120), end: at(180) },
       ],
     },
   };

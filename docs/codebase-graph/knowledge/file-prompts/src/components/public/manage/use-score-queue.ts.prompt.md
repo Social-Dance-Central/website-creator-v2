@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/public/manage/use-score-queue.ts",
-  "purpose": "Points scanner queue for slow internet (schema 21): scans kept on the phone, sent in order with retries; the id is the award's client_ref, the answer fills the latest scans.",
+  "purpose": "Points scanner queue for fast lines on slow internet: scans kept on the phone, sent up to 4 at a time with retries; the id is the award's client_ref, the scan time goes along.",
   "confidence": "verified",
-  "reviewed_hash": "394d561c65f4",
+  "reviewed_hash": "866bfae29689",
   "symbols": {
     "useScoreQueue": {
-      "purpose": "Returns entries (newest first, answer or error once known), pending count, offline flag and scan() that keeps and sends a scan.",
+      "purpose": "Returns entries (newest first, answer or error once known), pending count, offline flag and scan() that keeps and sends a scan with its scan time.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/use-score-queue.ts" language="ts" blast_radius="medium" current_hash="394d561c65f4" review_status="verified">
+<file_context path="src/components/public/manage/use-score-queue.ts" language="ts" blast_radius="medium" current_hash="866bfae29689" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useScoreQueue (exported) — Returns entries (newest first, answer or error once known), pending count, offline flag and scan() that keeps and sends a scan. [verified]
+- [fn] useScoreQueue (exported) — Returns entries (newest first, answer or error once known), pending count, offline flag and scan() that keeps and sends a scan with its scan time. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

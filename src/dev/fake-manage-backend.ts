@@ -8,7 +8,7 @@
  * person still without), a Battle-pass band batch ("BATT0001"), one blocked band
  * ("ABCDEFGN", reported lost) and `assign_wristband()`, plus schema 21's team roles (admin,
  * door, score) and points scanner (points per class, special events, once per class or event,
- * one room at a time). Dev-only; never imported by product code.
+ * one room at a time, a class only within 20 minutes of its start). Dev-only; never imported by product code.
  */
 
 import type { Attendee, OrganizerRole, PointsAward, PointsEvent, Ticket, WristbandBlock } from "@/lib/public/organizer-api";
@@ -106,7 +106,7 @@ export function fakeManageBackend(options: { role?: OrganizerRole } = {}): typeo
       return json(null);
     }
     if (url.includes("/rest/v1/rpc/score_class") || url.includes("/rest/v1/rpc/score_event")) {
-      const args = parsed as unknown as { p_code: string; p_session_ref?: string; p_room?: string; p_title?: string; p_start?: string; p_end?: string; p_event_id?: string };
+      const args = parsed as unknown as { p_code: string; p_session_ref?: string; p_room?: string; p_title?: string; p_start?: string; p_end?: string; p_event_id?: string; p_scanned_at?: string };
       const code = args.p_code.toUpperCase();
       const person = rows.find((r) => r.wristband_id === code || r.ref === code);
       if (!person) return json({ status: blocks.some((b) => b.wristband_id === code) ? "blocked" : "unknown" });
@@ -116,6 +116,9 @@ export function fakeManageBackend(options: { role?: OrganizerRole } = {}): typeo
       if (scored.some((s) => s.attendee === person.id && s.place === place)) return answer("already", 0);
       const event = events.find((e) => e.id === args.p_event_id);
       const start = args.p_start ? Date.parse(args.p_start) : undefined;
+      // Schema 22: a class only within 20 minutes of its start.
+      const at = Math.min(args.p_scanned_at ? Date.parse(args.p_scanned_at) : Date.now(), Date.now());
+      if (start !== undefined && Math.abs(at - start) > 20 * 60_000) return answer("closed", 0);
       const end = args.p_end ? Date.parse(args.p_end) : undefined;
       if (start !== undefined && end !== undefined) {
         const busy = scored.find((s) => s.attendee === person.id && s.start !== undefined && s.end !== undefined && s.start < end && s.end > start);
