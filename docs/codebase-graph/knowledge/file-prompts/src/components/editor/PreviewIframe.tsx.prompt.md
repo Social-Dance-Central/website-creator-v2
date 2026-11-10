@@ -6,7 +6,7 @@
   "path": "src/components/editor/PreviewIframe.tsx",
   "purpose": "Mount children into an isolated iframe via React createPortal, mirroring parent stylesheets via MutationObserver, to provide a sandboxed live preview at configurable viewport widths.",
   "confidence": "verified",
-  "reviewed_hash": "958abc8594d0",
+  "reviewed_hash": "29401b32da21",
   "symbols": {
     "IframePortal": {
       "purpose": "Inner component: owns the real iframe element, sets up MutationObserver, portals children into iframe body via createPortal wrapped in PreviewDocumentProvider",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/PreviewIframe.tsx" language="tsx" blast_radius="medium" current_hash="958abc8594d0" review_status="verified">
+<file_context path="src/components/editor/PreviewIframe.tsx" language="tsx" blast_radius="medium" current_hash="29401b32da21" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -88,6 +88,7 @@
 - LOAD-BEARING: the iframe uses `srcDoc` (a minimal same-origin document), NOT `src="about:blank"`. A srcDoc document inherits the editor's real URL as its referrer, so nested third-party embeds (e.g. VideoSection's youtube-nocookie iframe with referrerPolicy="strict-origin-when-cross-origin") send a usable Referer and render in preview as they do on the exported site. Reverting to about:blank reintroduces YouTube "Error 153" (blank embeds in preview only).
 - LOAD-BEARING: setIframeRef mounts the portal on the iframe `load` event (listener left attached, no { once }), because the srcDoc navigation discards the transient initial document body. Mounting eagerly into the pre-parse body (the old about:blank behaviour) leaves the portal attached to a replaced document → the whole preview renders blank.
 - LOAD-BEARING: the eager (pre-load) mount is gated by `isSrcDocDocument` (URL === "about:srcdoc" AND a body), NOT by `readyState === "complete"` alone. The iframe's initial about:blank document is already "complete" when the ref callback runs, so a readiness-only check mounted the whole page into about:blank first and re-mounted it on the srcdoc load — React then unmounted nodes from a torn-down document, surfacing as the preview's `NotFoundError: Failed to execute 'removeChild' on 'Node'` crash (EditorErrorBoundary "Try again"). The `load` handler itself stays unconditional so a browser reporting a different srcdoc URL still mounts.
+- A device switch (size change) only changes the iframe width; the document is NOT reloaded. One frame after the new width lands, IframePortal hides and re-shows the iframe (`display: none` → reflow → `""`) and restores the previous `scrollY`, so browsers that keep the old scrolling state after the width change (Safari) scroll again without an editor refresh. Same document, so the portal and mountNode are untouched; never swap this for a `key={size}` remount (re-renders the whole page and loses scroll).
 - The srcDoc markup carries `<html translate="no">` + `<meta name="google" content="notranslate">`: browser page-translation rewrites text nodes behind React's back inside portalled trees (the other classic removeChild NotFoundError source). Editor-only; the exported site is untouched.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

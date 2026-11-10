@@ -146,6 +146,29 @@ function IframePortal({
     [],
   );
 
+  // Switching device only changes the iframe's width; the page inside is not
+  // reloaded. Some browsers (Safari) keep the frame's old scrolling state after
+  // that, and the preview stops scrolling until the editor is refreshed. Once the
+  // new width is laid out, hide and re-show the frame so the browser rebuilds it,
+  // then put the reader back where they were. Same document, so the portal and
+  // everything rendered into it stay as they are.
+  const lastSize = useRef(size);
+  useEffect(() => {
+    if (lastSize.current === size) return;
+    lastSize.current = size;
+    const iframe = innerRef.current;
+    const win = iframe?.contentWindow;
+    if (!iframe || !win) return;
+    const top = win.scrollY;
+    const frame = requestAnimationFrame(() => {
+      iframe.style.display = "none";
+      void iframe.offsetHeight;
+      iframe.style.display = "";
+      win.scrollTo({ top, left: 0, behavior: "instant" as ScrollBehavior });
+    });
+    return () => { cancelAnimationFrame(frame); };
+  }, [size]);
+
   useEffect(() => {
     if (!mountNode) return;
     const doc = innerRef.current?.contentDocument;
