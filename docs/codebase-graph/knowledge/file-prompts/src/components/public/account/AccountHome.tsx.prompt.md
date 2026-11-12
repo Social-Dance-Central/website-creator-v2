@@ -6,7 +6,7 @@
   "path": "src/components/public/account/AccountHome.tsx",
   "purpose": "Signed-in account screen: avatar in team colour, team card with YOUR points (no team points; opens the /<wristband id> profile or Edit profile), own team's WhatsApp group card, pass row, friends, profile, sign out.",
   "confidence": "verified",
-  "reviewed_hash": "d752153b35d8",
+  "reviewed_hash": "00e00de18fea",
   "symbols": {
     "AccountHome": {
       "purpose": "The account home; minimal text by owner request. Under the team card, the person's own team's WhatsApp group (team.groupUrl from the page) when set.",
@@ -24,6 +24,10 @@
       "purpose": "Where the card's team and points lead: /<wristband id> (public, with a wristband), else Edit profile; none without public profiles.",
       "confidence": "verified"
     },
+    "TeamGroupRow": {
+      "purpose": "The person's own team's WhatsApp group as a row like the friends' tickets one: chat icon, '<team> WhatsApp group', chevron; opens the invite in a new tab.",
+      "confidence": "verified"
+    },
     "TeamPassCard": {
       "purpose": "Team artwork card: team name, an encouraging line about the person's points, their points big, (a link/button to the profile), then the pass button (kind, wristband status, QR icon); no team points, rank or desk code.",
       "confidence": "verified"
@@ -35,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/AccountHome.tsx" language="tsx" blast_radius="medium" current_hash="d752153b35d8" review_status="verified">
+<file_context path="src/components/public/account/AccountHome.tsx" language="tsx" blast_radius="medium" current_hash="00e00de18fea" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,7 +51,7 @@
 - [fn] passLabel (exported) — Pass kinds (else ticket types) of valid tickets; exported for the pass QR screen title. [verified]
 - [fn] profileTarget — Where the card's team and points lead: /<wristband id> (public, with a wristband), else Edit profile; none without public profiles. [verified]
 - [fn] TeamPassCard — Team artwork card: team name, an encouraging line about the person's points, their points big, (a link/button to the profile), then the pass button (kind, wristband status, QR icon); no team points, rank or desk code. [verified]
-- [fn] TeamGroupCard — The WhatsApp group of the person's own team (its Schedule → Teams link), under their points. [docstring]
+- [fn] TeamGroupRow — The person's own team's WhatsApp group as a row like the friends' tickets one: chat icon, '<team> WhatsApp group', chevron; opens the invite in a new tab. [verified]
 - [fn] ProfileRow — Public profile switch (update_my_profile) and the Edit profile entry. [verified]
 - [fn] AccountHome (exported) — The account home; minimal text by owner request. Under the team card, the person's own team's WhatsApp group (team.groupUrl from the page) when set. [verified]
 <!-- AUTO:END owns -->

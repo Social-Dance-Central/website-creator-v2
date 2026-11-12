@@ -415,7 +415,9 @@ describe("AccountSheet: the account home, team card and public profile (schemas 
     expect(group).toHaveAttribute("href", "https://chat.whatsapp.com/AbCdEfGhIj123");
     expect(group).toHaveAttribute("target", "_blank");
     expect(group).toHaveAttribute("rel", "noopener noreferrer");
-    expect(group).toHaveTextContent("Your team's WhatsApp group");
+    expect(group).toHaveTextContent("Spinvokers WhatsApp group");
+    // A row like the friends' tickets one: no WhatsApp green, no glow.
+    expect(group.innerHTML).not.toContain("25D366");
     // Right under the points card.
     expect(screen.getByTestId("team-pass").nextElementSibling).toBe(group);
     unmount();
