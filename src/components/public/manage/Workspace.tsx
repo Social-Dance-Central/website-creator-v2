@@ -7,8 +7,9 @@
  * - Door (schema 16's staff): the attendee list, their tickets, the generated wristband codes
  *   and the blocked bands (use-manage-data: kept on the phone, refreshed on its own,
  *   wristbands queued for slow internet), shared between the Scan and Attendees tabs, with
- *   the sync status under the tabs: scan, look people up, attach wristbands; no adding,
- *   editing, points or team.
+ *   the sync status under the tabs: scan, look people up, attach wristbands, give a friend's
+ *   ticket to their email (schema 23: one email on several tickets, no app account yet); no
+ *   adding, editing, points or team.
  * - Admin: everything, plus the Points tab (the scanner with special events and the points
  *   settings) and the Team tab, and "View as" Door or Score, so an admin can work a room or
  *   the door without full access on screen (an older project has no roles: admin).
@@ -28,7 +29,7 @@ import { ManageTeamsContext } from "./PersonPass";
 import { ScanPanel } from "./ScanPanel";
 import { ScorePanel } from "./ScorePanel";
 import { SyncStatus } from "./SyncStatus";
-import { useManageText } from "./manage-ui";
+import { sharedTicketEmails, useManageText } from "./manage-ui";
 import { useManageData, type ManageDevice } from "./use-manage-data";
 
 type Tab = "scan" | "attendees" | "points" | "team";
@@ -154,6 +155,8 @@ function ListWorkspace({ api: projectApi, session, device, page, isAdmin }: Work
     }
     return byPerson;
   }, [data?.tickets]);
+  // Schema 23: one email on several tickets (a buyer's friends' passes): the door may give such a ticket to the friend's email.
+  const sharedEmails = useMemo(() => sharedTicketEmails(data?.tickets ?? []), [data?.tickets]);
 
   const { refreshAwards } = sync;
   const points = useMemo(() => {
@@ -225,13 +228,14 @@ function ListWorkspace({ api: projectApi, session, device, page, isAdmin }: Work
       ) : tab === "points" ? (
         <ScorePanel api={projectApi} page={page} device={device} admin />
       ) : tab === "scan" ? (
-        <ScanPanel api={api} attendees={attendees ?? []} tickets={tickets} registered={registered} blocks={blocks} bandKinds={bandKinds} points={isAdmin ? points : undefined} canCreate={isAdmin} onSaved={upsert} />
+        <ScanPanel api={api} attendees={attendees ?? []} tickets={tickets} registered={registered} blocks={blocks} bandKinds={bandKinds} sharedEmails={sharedEmails} points={isAdmin ? points : undefined} canCreate={isAdmin} onSaved={upsert} />
       ) : (
         <AttendeesPanel
           api={api}
           attendees={attendees}
           tickets={tickets}
           bandKinds={bandKinds}
+          sharedEmails={sharedEmails}
           points={isAdmin ? points : undefined}
           isAdmin={isAdmin}
           loading={loading}

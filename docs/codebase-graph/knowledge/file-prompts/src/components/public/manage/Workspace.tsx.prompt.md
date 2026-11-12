@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/Workspace.tsx",
   "purpose": "Signed-in /manage by role: score → the points scanner only; door → Scan + Attendees; admin → also Points and Team tabs, with View as Admin/Door/Score kept on the phone.",
   "confidence": "verified",
-  "reviewed_hash": "7e22fa887c94",
+  "reviewed_hash": "292115991b48",
   "symbols": {
     "ListWorkspace": {
       "purpose": "Door and admin: derives the shared maps from useManageData, passes its queued api to the tabs, shows SyncStatus and the tab switch (Points and Team for admins).",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="7e22fa887c94" review_status="verified">
+<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="292115991b48" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,6 +46,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/manage/AttendeesPanel.tsx::AttendeesPanel (calls, medium)
 - -> src/components/public/manage/ErrorNotice.tsx::ErrorNotice (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::sharedTicketEmails (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/components/public/manage/ScanPanel.tsx::ScanPanel (calls, medium)
 - -> src/components/public/manage/ScorePanel.tsx::ScorePanel (calls, medium)

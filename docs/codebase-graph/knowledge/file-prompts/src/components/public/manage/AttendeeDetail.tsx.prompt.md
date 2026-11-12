@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/AttendeeDetail.tsx",
-  "purpose": "One person on /manage: code, pass kind, team, status, tickets; attach or replace (with a reason) the band; admins unlink the app account.",
+  "purpose": "One person on /manage: code, pass kind, team, status, tickets; attach or replace (with a reason) the band; admins unlink the app account; the door gives a friend's ticket to their email (schema 23).",
   "confidence": "verified",
-  "reviewed_hash": "59ed8d9b55d6",
+  "reviewed_hash": "11e761c3acda",
   "symbols": {
     "AttendeeDetail": {
       "purpose": "Person view; replacing asks lost/damaged/swap (lost and damaged block the old band); 'Edit details' opens AttendeeForm.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeeDetail.tsx" language="tsx" blast_radius="medium" current_hash="59ed8d9b55d6" review_status="verified">
+<file_context path="src/components/public/manage/AttendeeDetail.tsx" language="tsx" blast_radius="medium" current_hash="11e761c3acda" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,6 +36,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/manage/ErrorNotice.tsx::ErrorNotice (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::bandKindMismatch (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::canGiveTicket (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::passKindsOf (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/components/public/manage/PersonPass.tsx::PersonPass (calls, medium)
@@ -79,6 +80,7 @@
 - A band whose batch is labelled for another pass kind than the person's valid tickets needs an explicit "Attach anyway" (bandKindMismatch); unlabelled bands or people without kinds never warn.
 - Unlink is admin-only (`canUnlink`), asks first and goes through api.unlinkAccount (organizer_unlink_account records the refusal so the email never re-links by itself). Attendees cannot unlink (schema 17).
 - 'Ticket given to <email>' shows when the buyer gave this person's ticket away (assigned_email, schema 18): that email, not the ticket's, signs in to it.
+- 'Add their email' / 'Change their email' shows only when canGiveTicket (sharedEmails from Workspace): no app account, ticket email on another ticket. It calls api.setAssignedEmail directly (not the queue) and shows its own error line.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

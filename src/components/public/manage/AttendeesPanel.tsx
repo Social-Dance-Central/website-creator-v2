@@ -19,6 +19,7 @@ export function AttendeesPanel({
   attendees,
   tickets,
   bandKinds,
+  sharedEmails,
   points,
   isAdmin = true,
   loading,
@@ -30,6 +31,8 @@ export function AttendeesPanel({
   attendees: Attendee[] | null;
   tickets: TicketsByAttendee;
   bandKinds: BandKinds;
+  /** Ticket emails on more than one ticket: the door may give such a ticket to a friend's email. */
+  sharedEmails?: ReadonlySet<string>;
   /** Undefined for staff (no points). */
   points?: PointsData;
   /** Staff (schema 16) look people up and attach wristbands only: no adding or editing. */
@@ -91,6 +94,7 @@ export function AttendeesPanel({
         onSaved={onSaved}
         onEdit={isAdmin ? () => { setEditing(true); } : undefined}
         canUnlink={isAdmin}
+        sharedEmails={sharedEmails}
         onBack={() => {
           setSelectedId(null);
         }}

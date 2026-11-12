@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/PersonPass.tsx",
-  "purpose": "The /manage at-a-glance block for one person: each pass as a big band in its own colour (Full pass blue, Battle pass purple, others a stable pick), the team tile in its house colour from the page schedule's teams (ManageTeamsContext), and the dance role tile; shared by AttendeeDetail and the scan result.",
+  "purpose": "The /manage at-a-glance block for one person: each pass as a big band in its own colour (Full pass blue, Battle pass purple, others a stable pick; an Artist or Quest Dancer ticket reads \"Artist · Full pass\" in full-pass blue), the team tile in its house colour from the page schedule's teams (ManageTeamsContext), and the dance role tile; shared by AttendeeDetail and the scan result.",
   "confidence": "heuristic",
-  "reviewed_hash": "24de4d80ae22",
+  "reviewed_hash": "2057b1064cb8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/PersonPass.tsx" language="tsx" blast_radius="medium" current_hash="24de4d80ae22" review_status="verified">
+<file_context path="src/components/public/manage/PersonPass.tsx" language="tsx" blast_radius="medium" current_hash="2057b1064cb8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -24,7 +24,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] passKindColor (exported) — A pass's band colour: the same colour for the same pass on every screen. [docstring]
-- [fn] passesOf (exported) — The passes to show: the pass kinds of the valid tickets, else their ticket types. [docstring]
+- [fn] passesOf (exported) — The passes to show, each as its label and the pass kind that picks its colour: the pass kinds of the valid tickets ("Artist · Full pass" for an Artist or Quest Dancer ticket), else their ticket types. [docstring]
 - [fn] PersonPass (exported) — The person's passes as coloured bands, then their team (house colour) and dance role as big tiles. [docstring]
 <!-- AUTO:END owns -->
 </owns>
@@ -32,7 +32,8 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/account/account-ui.ts::findTeam (calls, medium)
-- -> src/components/public/manage/manage-ui.ts::passKindsOf (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::fullPassRoleOf (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::ticketPassKind (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/components/public/account/account-ui.ts (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)

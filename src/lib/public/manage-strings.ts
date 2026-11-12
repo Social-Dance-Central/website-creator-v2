@@ -202,6 +202,13 @@ const MANAGE_STRINGS = {
   noAccount: { en: "No app account", es: "Sin cuenta de la app", ca: "Sense compte de l'app" },
   givenToField: { en: "Ticket given to (email)", es: "Entrada dada a (email)", ca: "Entrada donada a (correu)" },
   givenTo: { en: "Ticket given to {email}", es: "Entrada dada a {email}", ca: "Entrada donada a {email}" },
+  giveTicketAdd: { en: "Add their email", es: "Añadir su correo", ca: "Afegeix el seu correu" },
+  giveTicketChange: { en: "Change their email", es: "Cambiar su correo", ca: "Canvia el seu correu" },
+  giveTicketHint: {
+    en: "A friend bought this ticket? Type the email they will sign in to the app with.",
+    es: "¿Un amigo compró esta entrada? Escribe el correo con el que entrará en la app.",
+    ca: "Un amic ha comprat aquesta entrada? Escriu el correu amb què entrarà a l'app.",
+  },
   unlinkAccount: { en: "Unlink app account", es: "Desvincular la cuenta de la app", ca: "Desvincula el compte de l'app" },
   confirmUnlink: {
     en: "Unlink {name}'s app account? Their email won't link to this person again by itself.",
@@ -428,6 +435,16 @@ const MANAGE_STRINGS = {
     en: "The festival project needs its newest setup: an admin copies the setup SQL (Admin → App backend) and runs it again.",
     es: "El proyecto del festival necesita su última configuración: un admin copia el SQL de configuración (Admin → App backend) y lo vuelve a ejecutar.",
     ca: "El projecte del festival necessita la configuració més nova: un admin copia l'SQL de configuració (Admin → App backend) i el torna a executar.",
+  },
+  errAlreadyLinked: {
+    en: "This person already has an app account. Ask an admin.",
+    es: "Esta persona ya tiene cuenta en la app. Pide ayuda a un admin.",
+    ca: "Aquesta persona ja té compte a l'app. Demana-ho a un admin.",
+  },
+  errTicketNotShared: {
+    en: "No other ticket was bought with this ticket's email, so it stays theirs. Ask an admin.",
+    es: "Con el correo de esta entrada no se compró ninguna otra, así que es suya. Pide ayuda a un admin.",
+    ca: "Amb el correu d'aquesta entrada no se'n va comprar cap altra, així que és seva. Demana-ho a un admin.",
   },
   errEventExists: { en: "There is already an event with that name.", es: "Ya hay un evento con ese nombre.", ca: "Ja hi ha un esdeveniment amb aquest nom." },
   errEventHasPoints: {

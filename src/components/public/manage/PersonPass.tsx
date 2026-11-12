@@ -2,14 +2,14 @@
  * @file PersonPass.tsx
  * @description What the door needs to see at a glance on `/manage`: the person's pass as a
  * big band in its own colour (Full pass blue, Battle pass purple, …: the same colour for the
- * same pass everywhere), their team in its house colour (the page's schedule teams) and
+ * same pass everywhere; an Artist or Quest Dancer ticket reads "Artist · Full pass"), their team in its house colour (the page's schedule teams) and
  * their dance role. Shared by the person (AttendeeDetail) and the scan result. Export-safe.
  */
 import { createContext, useContext, type CSSProperties } from "react";
 import type { Attendee, Ticket } from "@/lib/public/organizer-api";
 import type { PublicScheduleTeam } from "@/lib/public/schedule";
 import { findTeam } from "@/components/public/account/account-ui";
-import { passKindsOf, useManageText } from "./manage-ui";
+import { fullPassRoleOf, ticketPassKind, useManageText } from "./manage-ui";
 
 /** The festival's teams (with their colours), from the page the app was published with. */
 export const ManageTeamsContext = createContext<readonly PublicScheduleTeam[]>([]);
@@ -32,16 +32,30 @@ export function passKindColor(kind: string): string {
   return OTHER_PASS_COLORS[hash % OTHER_PASS_COLORS.length] ?? "#334155";
 }
 
-/** The passes to show: the pass kinds of the valid tickets, else their ticket types. */
-export function passesOf(tickets: readonly Ticket[]): string[] {
-  const kinds = passKindsOf(tickets);
-  if (kinds.length) return kinds;
-  const types = new Map<string, string>();
+/**
+ * The passes to show, each as its label and the pass kind that picks its colour: the pass kinds
+ * of the valid tickets ("Artist · Full pass" for an Artist or Quest Dancer ticket), else their
+ * ticket types.
+ */
+export function passesOf(tickets: readonly Ticket[]): { label: string; kind: string }[] {
+  const passes = new Map<string, { label: string; kind: string }>();
+  const add = (label: string, kind: string) => {
+    if (!passes.has(label.toLowerCase())) passes.set(label.toLowerCase(), { label, kind });
+  };
+  for (const t of tickets) {
+    const kind = ticketPassKind(t);
+    const role = kind ? fullPassRoleOf(t) : null;
+    if (kind) add(role ? `${role} · ${kind}` : kind, kind);
+  }
+  // A plain pass the person also holds says nothing more than their Artist or Quest Dancer one.
+  const roles = [...passes.values()].filter((p) => p.label !== p.kind);
+  for (const p of roles) passes.delete(p.kind.toLowerCase());
+  if (passes.size) return [...passes.values()];
   for (const t of tickets) {
     const type = t.status === "valid" ? t.ticket_type?.trim() : "";
-    if (type && !types.has(type.toLowerCase())) types.set(type.toLowerCase(), type);
+    if (type) add(type, type);
   }
-  return [...types.values()];
+  return [...passes.values()];
 }
 
 /** The person's passes as coloured bands, then their team (house colour) and dance role as big tiles. */
@@ -60,14 +74,14 @@ export function PersonPass({ attendee, tickets, testId }: { attendee: Attendee; 
 
   return (
     <div className="flex flex-col gap-2" data-testid={testId}>
-      {passes.map((pass) => (
+      {passes.map(({ label, kind }) => (
         <p
-          key={pass}
+          key={label}
           className="rounded-xl px-4 py-3 text-center text-xl font-black uppercase tracking-wide text-white"
-          style={{ background: passKindColor(pass) }}
-          data-pass={pass}
+          style={{ background: passKindColor(kind) }}
+          data-pass={label}
         >
-          {pass}
+          {label}
         </p>
       ))}
       {(team || role) && (

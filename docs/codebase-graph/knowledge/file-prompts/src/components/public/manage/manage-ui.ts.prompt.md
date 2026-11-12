@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/manage-ui.ts",
-  "purpose": "Shared bits of the /manage screens: control classes, the site-language translator, the person search (incl. codes and tickets), subtitles and formatRef.",
+  "purpose": "Shared bits of the /manage screens: control classes, the site-language translator, the person search (incl. codes and tickets), pass kinds (Artist / Quest Dancer tickets count as a full pass), shared ticket emails, subtitles and formatRef.",
   "confidence": "verified",
-  "reviewed_hash": "e05d491af66b",
+  "reviewed_hash": "75109c68de16",
   "symbols": {
     "attendeeSubtitle": {
       "purpose": "Ticket types (or ids) of valid tickets, else the legacy ticket id, then the email.",
@@ -16,8 +16,16 @@
       "purpose": "True when a labelled band's kind is none of the person's kinds (both known).",
       "confidence": "verified"
     },
+    "canGiveTicket": {
+      "purpose": "Schema 23: the door may give this person's ticket to a friend's email (no app account, a valid ticket whose email is on another valid ticket).",
+      "confidence": "verified"
+    },
     "findByTicketCode": {
       "purpose": "The person a scanned/typed ticket code belongs to: exact match, then ignoring case/spaces/hyphens; valid beats cancelled; legacy ticket_id counts.",
+      "confidence": "verified"
+    },
+    "fullPassRoleOf": {
+      "purpose": "'Artist' or 'Quest Dancer' (also Guest Dancer) as the ticket type or pass kind writes it, else null.",
       "confidence": "verified"
     },
     "ghostButton": {
@@ -37,11 +45,19 @@
       "confidence": "verified"
     },
     "passKindsOf": {
-      "purpose": "Distinct pass kinds of a person's valid tickets.",
+      "purpose": "Distinct pass kinds of a person's valid tickets (via ticketPassKind).",
       "confidence": "verified"
     },
     "primaryButton": {
       "purpose": "Tailwind classes of the primary button.",
+      "confidence": "verified"
+    },
+    "sharedTicketEmails": {
+      "purpose": "Ticket emails on more than one valid ticket (one buyer, several passes).",
+      "confidence": "verified"
+    },
+    "ticketPassKind": {
+      "purpose": "A valid ticket's pass kind; an Artist or Quest Dancer ticket not labelled full counts as FULL_PASS.",
       "confidence": "verified"
     },
     "useManageText": {
@@ -55,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="e05d491af66b" review_status="verified">
+<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="75109c68de16" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -68,7 +84,11 @@
 - [fn] timeOf (exported) — "18:42" in the site language; "" without a time. [docstring]
 - [fn] matches (exported) — Search predicate: name, email, legacy ticket id, wristband, desk code (hyphen optional) and every ticket's id/order/holder/emails. [verified]
 - [fn] findByTicketCode (exported) — The person a scanned/typed ticket code belongs to: exact match, then ignoring case/spaces/hyphens; valid beats cancelled; legacy ticket_id counts. [verified]
-- [fn] passKindsOf (exported) — Distinct pass kinds of a person's valid tickets. [verified]
+- [fn] fullPassRoleOf (exported) — 'Artist' or 'Quest Dancer' (also Guest Dancer) as the ticket type or pass kind writes it, else null. [verified]
+- [fn] ticketPassKind (exported) — A valid ticket's pass kind; an Artist or Quest Dancer ticket not labelled full counts as FULL_PASS. [verified]
+- [fn] passKindsOf (exported) — Distinct pass kinds of a person's valid tickets (via ticketPassKind). [verified]
+- [fn] sharedTicketEmails (exported) — Ticket emails on more than one valid ticket (one buyer, several passes). [verified]
+- [fn] canGiveTicket (exported) — Schema 23: the door may give this person's ticket to a friend's email (no app account, a valid ticket whose email is on another valid ticket). [verified]
 - [fn] bandKindMismatch (exported) — True when a labelled band's kind is none of the person's kinds (both known). [verified]
 - [fn] attendeeSubtitle (exported) — Ticket types (or ids) of valid tickets, else the legacy ticket id, then the email. [verified]
 <!-- AUTO:END owns -->
@@ -140,6 +160,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- canGiveTicket mirrors organizer_set_assigned_email()'s door rule (schema 23); the project enforces it, the UI only hides the button.
+- Artist / Quest Dancer tickets are full passes for band matching (passKindsOf) and the pass bar (PersonPass.passesOf).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

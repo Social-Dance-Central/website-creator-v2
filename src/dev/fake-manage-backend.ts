@@ -8,7 +8,9 @@
  * person still without), a Battle-pass band batch ("BATT0001"), one blocked band
  * ("ABCDEFGN", reported lost) and `assign_wristband()`, plus schema 21's team roles (admin,
  * door, score) and points scanner (points per class, special events, once per class or event,
- * one room at a time, a class only within 20 minutes of its start). Dev-only; never imported by product code.
+ * one room at a time, a class only within 20 minutes of its start). An Artist and a Quest Dancer
+ * ticket (shown as full passes), and one buyer's email on two tickets (Dora and her friend Eli),
+ * so door staff may give Eli's ticket to his email (schema 23). Dev-only; never imported by product code.
  */
 
 import type { Attendee, OrganizerRole, PointsAward, PointsEvent, Ticket, WristbandBlock } from "@/lib/public/organizer-api";
@@ -28,6 +30,8 @@ export function fakeManageBackend(options: { role?: OrganizerRole } = {}): typeo
   const rows: Attendee[] = [
     { id: "a1", name: "Ana Dancer", email: "ana@example.com", ticket_id: null, wristband_id: generateWristbandId(), profile_public: true, photo_url: null, bio: "Lead & follow", instagram: "ana.dances", website: null, notes: null, wristband_attached_at: new Date().toISOString(), updated_at: new Date().toISOString(), ref: "K7QX3M9", kind: "ticket", user_id: "u1", link_method: "email_auto", checked_in_at: new Date().toISOString(), team: "Piroufae", dance_role: "Role Rotation" },
     { id: "a2", name: "Bea Follower", email: "bea@example.com", ticket_id: null, wristband_id: null, profile_public: true, photo_url: null, bio: null, instagram: null, website: null, notes: "VIP", wristband_attached_at: null, updated_at: new Date().toISOString(), ref: "B3AF0WX", kind: "ticket", user_id: null, link_method: null, checked_in_at: null, team: null, dance_role: "Follower", assigned_email: "bea.friend@example.com" },
+    { id: "a4", name: "Dora Artist", email: "dora@example.com", ticket_id: null, wristband_id: null, profile_public: false, photo_url: null, bio: null, instagram: null, website: null, notes: null, wristband_attached_at: null, updated_at: new Date().toISOString(), ref: "D0RA4RT", kind: "ticket", user_id: null, link_method: null, checked_in_at: null, team: null, dance_role: "Follower", assigned_email: null },
+    { id: "a5", name: "Eli Quest", email: null, ticket_id: null, wristband_id: null, profile_public: false, photo_url: null, bio: null, instagram: null, website: null, notes: null, wristband_attached_at: null, updated_at: new Date().toISOString(), ref: "E1QVE5T", kind: "ticket", user_id: null, link_method: null, checked_in_at: null, team: null, dance_role: "Leader", assigned_email: null },
     { id: "a3", name: "Carlos Lead", email: null, ticket_id: null, wristband_id: null, profile_public: false, photo_url: null, bio: null, instagram: null, website: null, notes: null, wristband_attached_at: null, updated_at: new Date().toISOString(), ref: "C4RL05D", kind: "guest", user_id: null, link_method: null, checked_in_at: null, team: "Spinvokers", dance_role: "Leader" },
   ];
   const ticket = (id: string, attendee_id: string, external_id: string, ticket_type: string, pass_kind: string, status: Ticket["status"] = "valid"): Ticket => ({
@@ -39,6 +43,9 @@ export function fakeManageBackend(options: { role?: OrganizerRole } = {}): typeo
     ticket("t3", "a2", "TT-1002", "Full Pass (inc. extra class)", "Full pass"),
     ticket("t4", "a2", "TT-0999", "Day pass", "Day pass", "void"),
     ticket("t5", "a3", "TT-1003", "Battle Pass", "Battle pass"),
+    // One buyer, two passes: Dora's own (Artist) and her friend Eli's (Quest Dancer).
+    { ...ticket("t6", "a4", "TT-1004", "Artist", "Artist"), buyer_email: "dora@example.com", match_email: "dora@example.com" },
+    { ...ticket("t7", "a5", "TT-1005", "Quest Dancer", "Full pass"), buyer_email: "dora@example.com", match_email: "dora@example.com" },
   ];
   const awards: PointsAward[] = [{ id: 1, attendee_id: "a1", points: 5, reason: "Warm-up challenge", created_at: new Date().toISOString() }];
   const blocks: WristbandBlock[] = [{ wristband_id: "ABCDEFGN", reason: "lost", attendee_name: "Dani Old", blocked_at: new Date().toISOString() }];
@@ -140,6 +147,13 @@ export function fakeManageBackend(options: { role?: OrganizerRole } = {}): typeo
       const args = parsed as unknown as { p_attendee_id: string; p_email: string };
       const row = rows.find((r) => r.id === args.p_attendee_id);
       if (!row) return json({ code: "22023", message: "attendee_gone" }, 400);
+      if (options.role === "score") return json({ code: "42501", message: "organizers only" }, 403);
+      // Door: a person without an app account whose ticket email is on another ticket too (schema 23).
+      if (options.role === "door") {
+        if (row.user_id) return json({ code: "42501", message: "already_linked" }, 403);
+        const own = tickets.filter((t) => t.attendee_id === row.id && t.status === "valid" && t.match_email);
+        if (!own.some((t) => tickets.some((o) => o.id !== t.id && o.status === "valid" && o.match_email === t.match_email))) return json({ code: "42501", message: "ticket_not_shared" }, 403);
+      }
       Object.assign(row, { assigned_email: args.p_email.trim().toLowerCase() || null, updated_at: new Date().toISOString() });
       return json(row);
     }

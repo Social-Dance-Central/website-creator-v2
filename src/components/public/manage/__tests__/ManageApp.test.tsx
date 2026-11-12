@@ -915,6 +915,82 @@ describe("ManageApp: pass kinds and teams (schema 15)", () => {
   });
 });
 
+describe("ManageApp: Artists, Quest Dancers and a friend's ticket at the door (schema 23)", () => {
+  const ticket = (over: Partial<Ticket>): Ticket => ({
+    id: "t1", attendee_id: "a1", source: "tt-door", external_id: "Xk7Pq2R", order_ref: "684", ticket_type: "Full Pass", holder_name: null,
+    holder_email: null, buyer_email: "mara@x.test", match_email: "mara@x.test", status: "valid", missing_since: null, email_changed_at: null,
+    pass_kind: "Full pass", buyer_name: "Mara Lind", holder_alias: null, ...over,
+  });
+  const people = () => [
+    attendee({ id: "a1", name: "Mara Lind", wristband_id: null, ticket_id: null, ref: "K7QX3M9", kind: "ticket", user_id: null, checked_in_at: null, assigned_email: null }),
+    attendee({ id: "a2", name: "Noah Pike", wristband_id: null, ticket_id: null, email: null, ref: "Z0EKE11", kind: "ticket", user_id: null, checked_in_at: null, assigned_email: null }),
+    attendee({ id: "a3", name: "Olga Sand", wristband_id: null, ticket_id: null, email: "olga@x.test", ref: "V1KT0R1", kind: "ticket", user_id: null, checked_in_at: null, assigned_email: null }),
+    attendee({ id: "a4", name: "Piet Rowe", wristband_id: null, ticket_id: null, email: null, ref: "B3AF0WX", kind: "ticket", user_id: "u4", checked_in_at: null, assigned_email: null }),
+  ];
+  // Mara bought her Artist pass, Noah's Quest Dancer pass and Piet's (Piet already in the app); Olga bought her own.
+  const tickets = [
+    ticket({ ticket_type: "Artist", pass_kind: "Artist" }),
+    ticket({ id: "t2", attendee_id: "a2", external_id: "Lm3Np8W", ticket_type: "QUEST DANCER" }),
+    ticket({ id: "t3", attendee_id: "a3", external_id: "Tr0R1ka", buyer_email: "olga@x.test", match_email: "olga@x.test", buyer_name: "Olga Sand" }),
+    ticket({ id: "t4", attendee_id: "a4", external_id: "Qw4Er5T" }),
+  ];
+  const open = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
+    await user.click(await screen.findByRole("button", { name: /Attendees/ }));
+    await user.click(await screen.findByRole("button", { name: (accessible) => accessible.includes(name) }));
+  };
+
+  it("shows an Artist or Quest Dancer ticket as their full pass, and takes a full-pass band without asking", async () => {
+    const api = fakeApi(signed, people(), [], { tickets, codeKinds: { [NEW_ID]: "Full pass" } });
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await open(user, "Mara Lind");
+    const pass = screen.getByTestId("detail-pass").querySelector("[data-pass]");
+    expect(pass).toHaveTextContent("Artist · Full pass");
+    expect(pass).toHaveStyle({ background: "#1d4ed8" });
+    await user.click(screen.getByRole("button", { name: /Attach a wristband/ }));
+    await user.type(screen.getByLabelText("Wristband code"), NEW_ID);
+    await user.click(screen.getByRole("button", { name: "Attach" }));
+    await waitFor(() => { expect(api.assignWristband).toHaveBeenCalledWith("a1", NEW_ID, {}); });
+    expect(screen.queryByTestId("kind-mismatch")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    await user.click(await screen.findByRole("button", { name: /Noah Pike/ }));
+    expect(screen.getByTestId("detail-pass").querySelector("[data-pass]")).toHaveTextContent("QUEST DANCER · Full pass");
+  });
+
+  it("lets the door give a ticket bought with an email that bought others to a friend's email, while they have no account", async () => {
+    const api = fakeApi(signed, people(), [], { tickets, role: "door" });
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await open(user, "Noah Pike");
+    await user.click(screen.getByRole("button", { name: "Add their email" }));
+    const box = screen.getByLabelText("A friend bought this ticket? Type the email they will sign in to the app with.");
+    await user.type(box, "Noah@Friend.test");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(api.setAssignedEmail).toHaveBeenCalledWith("a2", "Noah@Friend.test");
+    expect(await screen.findByTestId("detail-given-to")).toHaveTextContent("Ticket given to noah@friend.test");
+    expect(screen.getByRole("button", { name: "Change their email" })).toBeInTheDocument();
+    // Olga's email bought only her own ticket; Piet is already in the app.
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    await user.click(await screen.findByRole("button", { name: /Olga Sand/ }));
+    expect(screen.queryByTestId("give-ticket")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    await user.click(await screen.findByRole("button", { name: /Piet Rowe/ }));
+    expect(screen.queryByTestId("give-ticket")).not.toBeInTheDocument();
+  });
+
+  it("says why when the project refuses the door", async () => {
+    const api = fakeApi(signed, people(), [], { tickets, role: "door" });
+    api.setAssignedEmail.mockRejectedValueOnce(new OrganizerApiError("forbidden", 403, "This email is not an organizer of this app.", "42501", "ticket_not_shared"));
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await open(user, "Noah Pike");
+    await user.click(screen.getByRole("button", { name: "Add their email" }));
+    await user.type(screen.getByRole("textbox", { name: /A friend bought this ticket/ }), "noah@friend.test");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await within(screen.getByTestId("give-ticket-form")).findByRole("alert")).toHaveTextContent("No other ticket was bought with this ticket's email, so it stays theirs. Ask an admin.");
+  });
+});
+
 describe("ManageApp: personal points (schema 16)", () => {
   const people = () => [
     attendee({ id: "a1", name: "Ana Dancer", wristband_id: ID, ref: "K7QX3M9", kind: "ticket", user_id: null, checked_in_at: "2026-11-27T18:00:00Z", team: "Piroufae" }),

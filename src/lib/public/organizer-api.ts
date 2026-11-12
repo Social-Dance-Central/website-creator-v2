@@ -933,8 +933,9 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     },
 
     /**
-     * Set, change or clear ("") the email a ticket was given to (admins only,
-     * `organizer_set_assigned_email()`, schema 19). It links and unlinks nobody.
+     * Set, change or clear ("") the email a ticket was given to (`organizer_set_assigned_email()`:
+     * admins, schema 19; door staff for an unlinked person whose ticket email is on another
+     * ticket too, schema 23). It links and unlinks nobody.
      */
     async setAssignedEmail(attendeeId: string, email: string): Promise<Attendee> {
       const value = email.trim();
