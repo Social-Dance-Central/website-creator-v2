@@ -4,6 +4,7 @@ import {
   decodeEntities,
   isStoreUrl,
   mergeStoreProduct,
+  sizeOrder,
   storeCheckoutUrl,
   toStoreCatalogItem,
   toStoreCurrency,
@@ -82,6 +83,29 @@ describe("toStoreProduct", () => {
         { id: 103, values: ["Navy", "S"], price: 2600, inStock: true, image: expect.objectContaining({ src: img("owl-var").src }) as unknown },
       ],
     });
+  });
+
+  it("reads a shared shop attribute whose variations carry the term slug, sizes smallest first", () => {
+    const colourShirt = {
+      ...shirt,
+      attributes: [{
+        name: "Size", taxonomy: "pa_size", has_variations: true,
+        terms: [{ name: "2XL", slug: "2xl" }, { name: "L", slug: "l" }, { name: "M", slug: "m" }, { name: "S", slug: "s" }, { name: "XL", slug: "xl" }],
+      }],
+      variations: [
+        { id: 101, attributes: [{ name: "Size", value: "s" }] },
+        { id: 102, attributes: [{ name: "Size", value: "2xl" }] },
+        { id: 103, attributes: [{ name: "Size", value: "m" }] },
+      ],
+    };
+    const product = toStoreProduct(colourShirt, details);
+    expect(product?.options).toEqual([{ name: "Size", values: ["S", "M", "2XL"] }]);
+    expect(product?.variants.map((v) => v.values)).toEqual([["S"], ["2XL"], ["M"]]);
+  });
+
+  it("orders values by size only when every value is a size", () => {
+    expect(sizeOrder(["2XL", "L", "XXL", "s"])).toEqual(["s", "L", "2XL", "XXL"]);
+    expect(sizeOrder(["Navy", "Black", "S"])).toEqual(["Navy", "Black", "S"]);
   });
 
   it("maps a simple product to one variant without options", () => {

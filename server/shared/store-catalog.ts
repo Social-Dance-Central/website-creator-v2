@@ -167,6 +167,14 @@ export function toStoreCatalogItem(raw: unknown): StoreCatalogItem | null {
   return { id, name, thumb: first?.thumb ?? "", price: priceOf(raw), inStock: r.is_in_stock !== false };
 }
 
+const SIZES = ["XXS", "XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "6XL"];
+
+/** Clothing sizes smallest first when every value is one (the shop lists shared sizes A–Z); other values keep their order. */
+export function sizeOrder(values: readonly string[]): string[] {
+  const rank = (v: string) => SIZES.indexOf(v.trim().toUpperCase().replace(/^XXL$/, "2XL").replace(/^XXXL$/, "3XL"));
+  return values.every((v) => rank(v) >= 0) ? [...values].sort((a, b) => rank(a) - rank(b)) : [...values];
+}
+
 /**
  * A product (`GET /products/{id}`) plus the details of its variations
  * (`GET /products/{variationId}`, keyed by id) as a stored product. A simple
@@ -188,11 +196,21 @@ export function toStoreProduct(raw: unknown, variationDetails: ReadonlyMap<numbe
     return { id, name, label: "", group: "", url, images, options: [], variants: [{ id, values: [], price: priceOf(raw), inStock: r.is_in_stock !== false }] };
   }
 
-  // Options = the variation attributes, values in the shop's term order.
-  const options: StoreOption[] = arr(r.attributes)
+  // Options = the variation attributes, values in the shop's term order (sizes in size order).
+  // A shared shop attribute (taxonomy `pa_size`) gives each variation the term's slug
+  // ("2xl") rather than its name ("2XL"): `toName` maps either back to the name.
+  const options = arr(r.attributes)
     .map(rec)
     .filter((a) => a.has_variations === true)
-    .map((a) => ({ name: decodeEntities(str(a.name)), values: arr(a.terms).map((t) => decodeEntities(str(rec(t).name))).filter(Boolean) }))
+    .map((a) => {
+      const terms = arr(a.terms).map(rec).map((t) => ({ name: decodeEntities(str(t.name)), slug: decodeEntities(str(t.slug)) })).filter((t) => t.name);
+      const toName = new Map<string, string>();
+      for (const t of terms) {
+        toName.set(t.name, t.name);
+        if (t.slug && !toName.has(t.slug)) toName.set(t.slug, t.name);
+      }
+      return { name: decodeEntities(str(a.name)), values: sizeOrder(terms.map((t) => t.name)), toName };
+    })
     .filter((o) => o.name && o.values.length > 0);
 
   const variants: StoreVariant[] = [];
@@ -206,7 +224,10 @@ export function toStoreProduct(raw: unknown, variationDetails: ReadonlyMap<numbe
     const variantImage = image(arr(rec(detail).images)[0], name);
     variants.push({
       id: variantId,
-      values: options.map((o) => byName.get(o.name) ?? ""),
+      values: options.map((o) => {
+        const value = byName.get(o.name) ?? "";
+        return o.toName.get(value) ?? value;
+      }),
       price: priceOf(detail),
       inStock: rec(detail).is_in_stock !== false,
       ...(variantImage ? { image: variantImage } : {}),

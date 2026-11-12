@@ -6,7 +6,7 @@
   "path": "server/shared/store-catalog.ts",
   "purpose": "Store plugin shop contract: the one shop (The Role Rotation Store), stored product/variant/currency shapes, pure Store API → snapshot conversion and the checkout-link builder.",
   "confidence": "verified",
-  "reviewed_hash": "b688adf8c387",
+  "reviewed_hash": "042db198b135",
   "symbols": {
     "arr": {
       "purpose": "Narrow unknown to an array (else []).",
@@ -44,6 +44,10 @@
       "purpose": "String.fromCodePoint for a valid code point, else the original entity text.",
       "confidence": "verified"
     },
+    "sizeOrder": {
+      "purpose": "Clothing sizes smallest first when every value is a size (XXS..6XL, XXL/XXXL aliases); other lists keep their order.",
+      "confidence": "verified"
+    },
     "storeCheckoutUrl": {
       "purpose": "The shop's /checkout-link/?products=id:qty,... URL for a basket.",
       "confidence": "verified"
@@ -61,7 +65,7 @@
       "confidence": "verified"
     },
     "toStoreProduct": {
-      "purpose": "A product + its variation details → StoreProduct (options in term order, variants aligned with them, unused values dropped); null when not sellable.",
+      "purpose": "A product + its variation details → StoreProduct (options in term order, sizes smallest first, variation values mapped from term slug to name for shared pa_ attributes, variants aligned with them, unused values dropped); null when not sellable.",
       "confidence": "verified"
     },
     "uniqueImages": {
@@ -75,7 +79,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/store-catalog.ts" language="ts" blast_radius="high" current_hash="b688adf8c387" review_status="verified">
+<file_context path="server/shared/store-catalog.ts" language="ts" blast_radius="high" current_hash="042db198b135" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -96,7 +100,8 @@
 - [fn] toStoreCurrency (exported) — Read a product's prices block into StoreCurrency (EUR/2 decimals fallback). [verified]
 - [fn] priceOf — A Store API product's price in minor units (never negative). [verified]
 - [fn] toStoreCatalogItem (exported) — A /products listing row → picker item, or null. [verified]
-- [fn] toStoreProduct (exported) — A product + its variation details → StoreProduct (options in term order, variants aligned with them, unused values dropped); null when not sellable. [verified]
+- [fn] sizeOrder (exported) — Clothing sizes smallest first when every value is a size (XXS..6XL, XXL/XXXL aliases); other lists keep their order. [verified]
+- [fn] toStoreProduct (exported) — A product + its variation details → StoreProduct (options in term order, sizes smallest first, variation values mapped from term slug to name for shared pa_ attributes, variants aligned with them, unused values dropped); null when not sellable. [verified]
 - [fn] mergeStoreProduct (exported) — A refreshed product keeping the editor's label and group from the stored one. [verified]
 - [fn] storeCheckoutUrl (exported) — The shop's /checkout-link/?products=id:qty,... URL for a basket. [verified]
 <!-- AUTO:END owns -->
