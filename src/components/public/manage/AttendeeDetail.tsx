@@ -7,7 +7,8 @@
  * damaged band is blocked for good (`assign_wristband()`, schema 14). A band printed
  * for another pass kind asks first. "Edit details" opens the form. Admins unlink the
  * person's app account (attendees cannot, schema 17). A ticket the buyer gave to a
- * friend's email (schema 18) says so. Export-safe.
+ * friend's email (schema 18) says so; the door sets that email for someone without an app
+ * account whose ticket email bought other tickets too (schema 23). Export-safe.
  */
 import { useState, type SyntheticEvent } from "react";
 import { ArrowLeft, Check, QrCode } from "lucide-react";
@@ -16,7 +17,7 @@ import type { ManageStringKey } from "@/lib/public/manage-strings";
 import { parseWristbandScan } from "@/lib/public/wristband-id";
 import { ErrorNotice } from "./ErrorNotice";
 import { QrScannerView } from "./QrScannerView";
-import { bandKindMismatch, formatRef, ghostButton, inputClass, passKindsOf, primaryButton, useManageText, type BandKinds, type PointsData } from "./manage-ui";
+import { bandKindMismatch, canGiveTicket, formatRef, ghostButton, inputClass, passKindsOf, primaryButton, useManageText, type BandKinds, type PointsData } from "./manage-ui";
 import { PersonPass } from "./PersonPass";
 import { PointsControl } from "./PointsControl";
 
@@ -42,6 +43,7 @@ export function AttendeeDetail({
   onSaved,
   onEdit,
   canUnlink = false,
+  sharedEmails,
   onBack,
 }: {
   api: OrganizerApi;
@@ -54,6 +56,8 @@ export function AttendeeDetail({
   onEdit?: () => void;
   /** Admins only: unlink the person's app account. */
   canUnlink?: boolean;
+  /** Ticket emails on more than one ticket (sharedTicketEmails): with it, the door may give this person's ticket to a friend's email. */
+  sharedEmails?: ReadonlySet<string>;
   onBack: () => void;
 }) {
   const text = useManageText();
@@ -65,8 +69,12 @@ export function AttendeeDetail({
   const [attached, setAttached] = useState<string | null>(null);
   // A band printed for another pass kind, waiting for "Attach anyway".
   const [mismatch, setMismatch] = useState<{ id: string; kind: string } | null>(null);
+  // The friend's email the door is typing (null = closed).
+  const [giving, setGiving] = useState<string | null>(null);
+  const [giveError, setGiveError] = useState<unknown>(null);
   const replacing = Boolean(attendee.wristband_id);
   const kinds = passKindsOf(tickets);
+  const mayGive = sharedEmails !== undefined && canGiveTicket(attendee, tickets, sharedEmails);
 
   const assign = async (raw: string, confirmed = false) => {
     if (busy) return;
@@ -114,6 +122,21 @@ export function AttendeeDetail({
     }
   };
 
+  const give = async (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (busy || giving === null) return;
+    setBusy(true);
+    setGiveError(null);
+    try {
+      onSaved(await api.setAssignedEmail(attendee.id, giving));
+      setGiving(null);
+    } catch (err) {
+      setGiveError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const submitManual = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (manual.trim()) void assign(manual);
@@ -154,6 +177,41 @@ export function AttendeeDetail({
           </button>
         )}
       </div>
+
+      {mayGive &&
+        (giving === null ? (
+          <div>
+            <button type="button" onClick={() => { setGiveError(null); setGiving(attendee.assigned_email ?? ""); }} className={ghostButton} data-testid="give-ticket">
+              {attendee.assigned_email ? text("giveTicketChange") : text("giveTicketAdd")}
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={(event) => { void give(event); }} className="flex flex-col gap-2" data-testid="give-ticket-form">
+            <label className="text-sm font-medium" htmlFor="give-ticket-email">
+              {text("giveTicketHint")}
+            </label>
+            <input
+              id="give-ticket-email"
+              type="email"
+              inputMode="email"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={giving}
+              onChange={(e) => { setGiving(e.target.value); }}
+              className={inputClass}
+            />
+            {giveError !== null && <ErrorNotice error={giveError} className="text-sm text-red-700" />}
+            <div className="flex items-center gap-2">
+              <button type="submit" disabled={busy} className={primaryButton}>
+                {text("save")}
+              </button>
+              <button type="button" onClick={() => { setGiving(null); }} className={ghostButton}>
+                {text("cancel")}
+              </button>
+            </div>
+          </form>
+        ))}
 
       <div>
         <h3 className="text-sm font-semibold">{text("wristband")}</h3>

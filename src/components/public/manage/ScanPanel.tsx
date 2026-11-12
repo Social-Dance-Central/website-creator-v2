@@ -26,6 +26,7 @@ export function ScanPanel({
   registered,
   blocks,
   bandKinds,
+  sharedEmails,
   points,
   canCreate = true,
   onSaved,
@@ -38,6 +39,8 @@ export function ScanPanel({
   blocks: ReadonlyMap<string, WristbandBlock>;
   /** The pass each printed code is for (schema 15). */
   bandKinds: BandKinds;
+  /** Ticket emails on more than one ticket: the door may give such a ticket to a friend's email. */
+  sharedEmails?: ReadonlySet<string>;
   points?: PointsData;
   /** Admins may add a new attendee straight from a scan, and unlink an app account; staff may not. */
   canCreate?: boolean;
@@ -108,6 +111,7 @@ export function ScanPanel({
         points={points}
         onSaved={onSaved}
         canUnlink={canCreate}
+        sharedEmails={sharedEmails}
         onBack={close}
       />
     );

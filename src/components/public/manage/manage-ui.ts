@@ -77,14 +77,55 @@ export function findByTicketCode(
   return null;
 }
 
+/** The pass Artists and Quest Dancers get (when their ticket is not labelled with a full pass already). */
+export const FULL_PASS = "Full pass";
+const FULL_PASS_ROLES = [/\bartists?\b/i, /\b[gq]uest[\s-]*dancers?\b/i] as const;
+
+/** "Artist" or "Quest Dancer" as the ticket type or pass kind writes it: those tickets come with a full pass. Null for any other ticket. */
+export function fullPassRoleOf(ticket: Ticket): string | null {
+  const label = `${ticket.ticket_type ?? ""} ${ticket.pass_kind ?? ""}`;
+  for (const role of FULL_PASS_ROLES) {
+    const found = role.exec(label)?.[0];
+    if (found) return found.replace(/\s+/g, " ");
+  }
+  return null;
+}
+
+/** A valid ticket's pass kind: an Artist or Quest Dancer ticket counts as a full pass. */
+export function ticketPassKind(ticket: Ticket): string {
+  if (ticket.status !== "valid") return "";
+  const kind = ticket.pass_kind?.trim() ?? "";
+  return fullPassRoleOf(ticket) && !/full/i.test(kind) ? FULL_PASS : kind;
+}
+
 /** The pass kinds of a person's valid tickets (schema 15), as labelled, without repeats. */
 export function passKindsOf(tickets: readonly Ticket[]): string[] {
   const seen = new Map<string, string>();
   for (const t of tickets) {
-    const kind = t.status === "valid" ? t.pass_kind?.trim() : "";
+    const kind = ticketPassKind(t);
     if (kind && !seen.has(kind.toLowerCase())) seen.set(kind.toLowerCase(), kind);
   }
   return [...seen.values()];
+}
+
+/** The ticket emails on more than one valid ticket: one buyer, several passes (the friends' among them). */
+export function sharedTicketEmails(tickets: Iterable<Ticket>): ReadonlySet<string> {
+  const seen = new Set<string>();
+  const shared = new Set<string>();
+  for (const t of tickets) {
+    if (t.status !== "valid" || !t.match_email) continue;
+    if (seen.has(t.match_email)) shared.add(t.match_email);
+    else seen.add(t.match_email);
+  }
+  return shared;
+}
+
+/**
+ * May the door give this person's ticket to a friend's email (schema 23): no app account yet,
+ * and a valid ticket whose email bought another ticket too. The project checks the same.
+ */
+export function canGiveTicket(attendee: Attendee, tickets: readonly Ticket[], shared: ReadonlySet<string>): boolean {
+  return attendee.assigned_email !== undefined && !attendee.user_id && tickets.some((t) => t.status === "valid" && t.match_email !== null && shared.has(t.match_email));
 }
 
 /** A band printed for one pass going on someone without that pass: warn first. Unknown on either side = no warning. */

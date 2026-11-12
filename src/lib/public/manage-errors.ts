@@ -38,6 +38,8 @@ const BY_REASON: Record<string, ManageStringKey> = {
   event_has_points: "errEventHasPoints",
   event_gone: "errEventGone",
   bad_name: "errInvalidName",
+  already_linked: "errAlreadyLinked",
+  ticket_not_shared: "errTicketNotShared",
 };
 
 /** Violated `attendees_*_check` constraints, by column. */

@@ -143,4 +143,30 @@ SELECT test_support.assert_true(
   AND (SELECT assigned_by IS NULL AND assigned_at IS NULL FROM public.attendees WHERE name = 'Tom Friend'),
   'an admin change records the admin; a clear forgets who and when');
 
+-- Schema 23: door staff give a friend's ticket (bought with an email that bought another
+-- ticket too) to the friend's email, while the friend has no app account; nothing else.
+SET ROLE authenticated;
+SELECT test_support.act_org();
+SELECT public.set_organizer('door@fest.test', 'door');
+SELECT public.import_tickets('doorfest', $j$[
+  {"external_id": "DF-1", "holder_name": "Vera Buyer", "buyer_email": "vera@door.test", "ticket_type": "Full pass", "order_ref": "DO-1"},
+  {"external_id": "DF-2", "holder_name": "Walt Friend", "buyer_email": "vera@door.test", "ticket_type": "Full pass", "order_ref": "DO-1"},
+  {"external_id": "DF-3", "holder_name": "Xena Solo", "buyer_email": "xena@door.test", "ticket_type": "Battle pass", "order_ref": "DO-2"}
+]$j$::jsonb);
+SELECT test_support.act('b0000000-0000-4000-8000-000000000013', false);
+SELECT test_support.assert_true(public.my_organizer_role() = 'door', 'door staff');
+SELECT test_support.assert_true(
+  public.organizer_set_assigned_email(test_support.person('Walt Friend'), ' Walt@Door.test ') ->> 'assigned_email' = 'walt@door.test',
+  'the door gives a ticket whose email bought another ticket');
+SELECT test_support.assert_true(
+  public.organizer_set_assigned_email(test_support.person('Walt Friend'), '') -> 'assigned_email' = 'null'::jsonb,
+  'the door clears it again');
+SELECT test_support.assert_error(format('SELECT public.organizer_set_assigned_email(%L, %L)', test_support.person('Xena Solo'), 'x@door.test'), '42501', 'ticket_not_shared');
+SELECT test_support.assert_error(format('SELECT public.organizer_set_assigned_email(%L, %L)', test_support.person('Tom Friend'), 't@door.test'), '42501', 'already_linked');
+SELECT test_support.assert_error(format('SELECT public.organizer_set_assigned_email(%L, %L)', gen_random_uuid(), 'x@door.test'), '22023', 'attendee_gone');
+SELECT test_support.assert_error(format('SELECT public.organizer_set_assigned_email(%L, %L)', test_support.person('Walt Friend'), 'nope'), '22023', 'bad_email');
+SELECT test_support.act_org();
+SELECT public.remove_organizer('door@fest.test');
+RESET ROLE;
+
 SELECT 'app friends'' tickets (schema 18) tests passed';
