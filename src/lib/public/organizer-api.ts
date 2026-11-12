@@ -950,6 +950,29 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
       return withTicketColumns((columns) => listAll<Ticket>(`/tickets?select=${columns}&order=created_at.asc,id.asc`));
     },
 
+    /**
+     * A ticket added by hand for a person (an admin adding someone on /manage): source
+     * `manual`, the pass (Full pass, Battle pass) as both its type and its pass kind (schema 15).
+     */
+    async addManualTicket(attendeeId: string, input: { externalId: string; passKind: string; holderName?: string }): Promise<Ticket> {
+      const passKind = input.passKind.trim().slice(0, 40);
+      const { data } = await rest(`/tickets?select=${TICKET_COLUMNS[0]}`, {
+        method: "POST",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify({
+          attendee_id: attendeeId,
+          source: "manual",
+          external_id: input.externalId.trim().slice(0, 128),
+          ticket_type: passKind,
+          pass_kind: passKind,
+          holder_name: input.holderName?.trim().slice(0, 120) || null,
+        }),
+      });
+      const row = (Array.isArray(data) ? data[0] : undefined) as Ticket | undefined;
+      if (!row) throw new OrganizerApiError("server", 200, "The ticket was not returned after saving.");
+      return row;
+    },
+
     /** The tickets changed since `since` (an import made while the door screen is open). */
     async listTicketsChangedSince(since: string): Promise<Ticket[]> {
       return withTicketColumns((columns) => listAll<Ticket>(`/tickets?select=${columns}&updated_at=gte.${encodeURIComponent(since)}&order=updated_at.asc,id.asc`));

@@ -133,7 +133,7 @@ function ListWorkspace({ api: projectApi, session, device, page, isAdmin }: Work
   // Viewing as door, the admin tabs are gone.
   const tab: Tab = !isAdmin && (chosenTab === "points" || chosenTab === "team") ? "scan" : chosenTab;
   const sync = useManageData(projectApi, session.email, device);
-  const { data, api, loading, loadError, reload, upsert, remove } = sync;
+  const { data, api, loading, loadError, reload, upsert, upsertTicket, remove } = sync;
   const attendees = data?.attendees ?? null;
   // Codes generated in the editor's Notifications tab (schema 4). Empty when none
   // were generated, or on a project without the registry: then nothing is flagged.
@@ -243,6 +243,7 @@ function ListWorkspace({ api: projectApi, session, device, page, isAdmin }: Work
             void reload();
           }}
           onSaved={upsert}
+          onTicketSaved={upsertTicket}
           onRemoved={remove}
         />
       )}

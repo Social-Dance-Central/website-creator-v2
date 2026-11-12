@@ -2,12 +2,13 @@
  * @file AttendeeForm.tsx
  * @description The add / edit form of one attendee on `/manage`: name, ticket,
  * email, wristband code, team (one of the teams already in the list, schema 15),
+ * the pass of someone added by hand (Full pass or Battle pass: a `manual` ticket, schema 15),
  * dance role, Instagram and organizer notes, and (schema 18+) the email the buyer gave
  * the ticket to: admins change or clear it (`organizer_set_assigned_email()`, schema 19).
  * The profile's public flag is shown read-only: only the attendee can change it. Export-safe.
  */
 import { useState, type SyntheticEvent } from "react";
-import { OrganizerApiError, type Attendee, type OrganizerApi } from "@/lib/public/organizer-api";
+import { OrganizerApiError, type Attendee, type OrganizerApi, type Ticket } from "@/lib/public/organizer-api";
 import { parseWristbandScan } from "@/lib/public/wristband-id";
 import { ErrorNotice } from "./ErrorNotice";
 import { ghostButton, inputClass, primaryButton, useManageText } from "./manage-ui";
@@ -16,14 +17,20 @@ export function AttendeeForm({
   api,
   attendee,
   teams = [],
+  passes = [],
   onDone,
+  onTicketSaved,
   onRemoved,
 }: {
   api: OrganizerApi;
   attendee?: Attendee;
   /** The teams already in the list (schema 15); empty on an older project or before an import. */
   teams?: readonly string[];
+  /** The passes to choose from when adding (passChoices); empty = no pass field (a project before schema 15). */
+  passes?: readonly string[];
   onDone: (row: Attendee | null) => void;
+  /** The pass ticket made for someone just added. */
+  onTicketSaved?: (row: Ticket) => void;
   onRemoved?: (id: string) => void;
 }) {
   const text = useManageText();
@@ -36,6 +43,9 @@ export function AttendeeForm({
   const [team, setTeam] = useState(attendee?.team ?? "");
   const [role, setRole] = useState(attendee?.dance_role ?? "");
   const [givenTo, setGivenTo] = useState(attendee?.assigned_email ?? "");
+  const [pass, setPass] = useState("");
+  // The pass is chosen when adding only; later it is the person's ticket.
+  const hasPass = !attendee && passes.length > 0;
   // Only on a project with the column (schema 18: the row has the key).
   const hasGivenTo = attendee?.assigned_email !== undefined;
   // The team field only on a project with the column (schema 15: the row has the key).
@@ -58,7 +68,17 @@ export function AttendeeForm({
     const input = { name, email, ticket_id: ticket, wristband_id: band ?? null, instagram, notes, ...(hasTeam ? { team, dance_role: role } : {}) };
     try {
       if (!attendee) {
-        onDone(await api.createAttendee(input));
+        const created = await api.createAttendee(input);
+        if (hasPass && pass) {
+          try {
+            onTicketSaved?.(await api.addManualTicket(created.id, { externalId: ticket.trim() || created.ref || created.id, passKind: pass, holderName: name }));
+          } catch (err) {
+            // No person without the pass that was asked for: take them out again, so Add can be retried.
+            await api.deleteAttendee(created.id).catch(() => undefined);
+            throw err;
+          }
+        }
+        onDone(created);
         return;
       }
       let row = await api.updateAttendee(attendee.id, input);
@@ -110,6 +130,26 @@ export function AttendeeForm({
       <h2 className="text-lg font-semibold">{attendee ? text("editAttendee") : text("newAttendee")}</h2>
       {field("att-name", text("name"), name, setName, { required: true, autoComplete: "off" })}
       {field("att-ticket", text("ticketId"), ticket, setTicket, { autoComplete: "off" })}
+      {hasPass && (
+        <label className="block text-sm font-medium" htmlFor="att-pass">
+          {text("pass")}
+          <select
+            id="att-pass"
+            value={pass}
+            onChange={(e) => {
+              setPass(e.target.value);
+            }}
+            className={`${inputClass} mt-1 font-normal`}
+          >
+            <option value="">{text("noPass")}</option>
+            {passes.map((choice) => (
+              <option key={choice} value={choice}>
+                {choice}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {field("att-email", text("email"), email, setEmail, { type: "email", inputMode: "email", autoComplete: "off" })}
       {field("att-wristband", text("wristbandCode"), wristband, setWristband, { autoCapitalize: "characters", autoCorrect: "off", spellCheck: false })}
       {hasTeam && (

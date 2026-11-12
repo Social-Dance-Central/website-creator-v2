@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/AttendeesPanel.tsx",
   "purpose": "Attendees tab: searchable list (codes, tickets, aliases) with a 'no team yet' filter; a tap opens the person, Edit details the form.",
   "confidence": "verified",
-  "reviewed_hash": "2931829dcb09",
+  "reviewed_hash": "2fc3d6f26f55",
   "symbols": {
     "AttendeesPanel": {
       "purpose": "List, search and counts; switches to AttendeeForm for edit or add.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeesPanel.tsx" language="tsx" blast_radius="medium" current_hash="2931829dcb09" review_status="verified">
+<file_context path="src/components/public/manage/AttendeesPanel.tsx" language="tsx" blast_radius="medium" current_hash="2fc3d6f26f55" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,6 +38,7 @@
 - -> src/components/public/manage/AttendeeForm.tsx::AttendeeForm (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::attendeeSubtitle (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::matches (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::passChoices (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/lib/public/attendee-pass.ts::formatRef (calls, medium)
 - -> src/components/public/manage/AttendeeDetail.tsx (imports, medium)

@@ -7,10 +7,10 @@
  */
 import { useMemo, useState } from "react";
 import { RefreshCw, Search, UserPlus } from "lucide-react";
-import type { Attendee, OrganizerApi } from "@/lib/public/organizer-api";
+import type { Attendee, OrganizerApi, Ticket } from "@/lib/public/organizer-api";
 import { AttendeeDetail } from "./AttendeeDetail";
 import { AttendeeForm } from "./AttendeeForm";
-import { attendeeSubtitle, formatRef, ghostButton, inputClass, matches, primaryButton, useManageText, type BandKinds, type PointsData, type TicketsByAttendee } from "./manage-ui";
+import { attendeeSubtitle, formatRef, ghostButton, inputClass, matches, passChoices, primaryButton, useManageText, type BandKinds, type PointsData, type TicketsByAttendee } from "./manage-ui";
 
 const NO_TICKETS: readonly never[] = [];
 
@@ -25,6 +25,7 @@ export function AttendeesPanel({
   loading,
   onReload,
   onSaved,
+  onTicketSaved,
   onRemoved,
 }: {
   api: OrganizerApi;
@@ -40,6 +41,8 @@ export function AttendeesPanel({
   loading: boolean;
   onReload: () => void;
   onSaved: (row: Attendee) => void;
+  /** The pass ticket of someone just added by hand. */
+  onTicketSaved?: (row: Ticket) => void;
   onRemoved: (id: string) => void;
 }) {
   const text = useManageText();
@@ -62,6 +65,7 @@ export function AttendeesPanel({
       .slice(0, 200),
     [attendees, query, tickets, withoutTeamOnly],
   );
+  const passes = useMemo(() => passChoices([...tickets.values()].flat()), [tickets]);
   const withBand = useMemo(() => (attendees ?? []).filter((a) => a.wristband_id).length, [attendees]);
   const selected = selectedId ? (attendees ?? []).find((a) => a.id === selectedId) ?? null : null;
 
@@ -106,6 +110,8 @@ export function AttendeesPanel({
       <AttendeeForm
         api={api}
         teams={teams}
+        passes={passes}
+        onTicketSaved={onTicketSaved}
         onDone={(row) => {
           if (row) onSaved(row);
           setAdding(false);
