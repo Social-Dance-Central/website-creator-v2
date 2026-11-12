@@ -72,6 +72,7 @@ type BaseUiStringKey =
   | "notifyKindInfo"
   | "notifyKindSchedule"
   | "notifyKindUrgent"
+  | "notifyKindTeam"
   | "chromeOpenMenu"
   | "chromeCloseMenu"
   | "chromeToggleSubmenu"
@@ -766,6 +767,7 @@ export const BASE_UI_STRINGS: Record<BaseUiStringKey, LangTable> = {
   notifyKindInfo: ANNOUNCEMENT_KIND_LABELS.info,
   notifyKindSchedule: ANNOUNCEMENT_KIND_LABELS.schedule,
   notifyKindUrgent: ANNOUNCEMENT_KIND_LABELS.urgent,
+  notifyKindTeam: ANNOUNCEMENT_KIND_LABELS.team,
   // Site-chrome accessible names (menu, language switcher, cookie banner, gallery): the
   // same eight languages as the app chrome next to them.
   chromeOpenMenu: {

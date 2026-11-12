@@ -6,7 +6,7 @@
   "path": "server/worker/services/pwa-assets.ts",
   "purpose": "Emit the app-mode PWA export files: manifest.webmanifest, an offline service worker (sw.js), version.json and sharp-resized home-screen icons, plus the staff app (manage.webmanifest + manage-icons/) when the wristbands plugin is ready.",
   "confidence": "verified",
-  "reviewed_hash": "f3a0a2541505",
+  "reviewed_hash": "1c0c2ba136ff",
   "symbols": {
     "buildIcons": {
       "purpose": "Decode the owner image ONCE (sharp limitInputPixels = PWA_ICON_MAX_INPUT_PIXELS) into a 1024px-bounded lossless PNG working copy, then cut the 192/512/maskable PNGs under app-icons/ plus the flattened 180px iOS icon at the root (apple-touch-icon.png + -precomposed) from it; the maskable icon is full-bleed for opaque artwork and padded to the 80% safe zone on the background only for transparent logos.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="f3a0a2541505" review_status="verified">
+<file_context path="server/worker/services/pwa-assets.ts" language="ts" blast_radius="medium" current_hash="1c0c2ba136ff" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -106,6 +106,7 @@ Wired in webapp-generator step 4a2; generateIndexHtml adds the manifest link, iO
 - manifest background_color = splashColor (app_splash_color, else page background); the icons keep the page background as their fill.
 - Push handlers ship only with `notificationsReady` (the generator's `plugins.notifications.ready`: valid backend + push key; owner decision Q2); the option defaults to off.
 - Announcement types (schema 10): PUSH_DEFAULTS.kinds = pushKindPrefixes(default_language) (@shared/announcement-kinds); readPush keeps only a baked kind (own-property check), shownTitle prefixes "Urgent: …" / "Schedule change: …", urgent sets requireInteraction, and PUSH_RECEIVED / NOTIFICATION_CLICK carry id + kind with the RAW title.
+- Push handlers: a house push (kind team, schema 25) is titled with its own house name (`message.team`, ≤80 chars) instead of a baked prefix; its name and colour reach the open app (PUSH_RECEIVED / NOTIFICATION_CLICK) only for a house push, so every other message keeps its shape.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

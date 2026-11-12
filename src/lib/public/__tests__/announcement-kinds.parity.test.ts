@@ -15,7 +15,9 @@ import {
   DEFAULT_ANNOUNCEMENT_KIND,
   announcementKind,
   announcementKindLabel,
+  announcementTeamColor,
   pushKindPrefixes,
+  teamMatchKeys,
 } from "@shared/announcement-kinds";
 import { t } from "../ui-strings";
 
@@ -43,7 +45,7 @@ describe("announcement kinds parity", () => {
   });
 
   it("the app's ui-strings are the shared label tables, in every Notifications language", () => {
-    const keys = { info: "notifyKindInfo", schedule: "notifyKindSchedule", urgent: "notifyKindUrgent" } as const;
+    const keys = { info: "notifyKindInfo", schedule: "notifyKindSchedule", urgent: "notifyKindUrgent", team: "notifyKindTeam" } as const;
     for (const kind of ANNOUNCEMENT_KINDS) {
       expect(Object.keys(ANNOUNCEMENT_KIND_LABELS[kind]).sort()).toEqual([...NOTIFICATION_LANGUAGES].sort());
       for (const lang of [...NOTIFICATION_LANGUAGES, "pt-BR", "ja"]) {
@@ -57,15 +59,31 @@ describe("announcement kinds parity", () => {
     expect(announcementKind("party")).toBe("info");
     expect(announcementKind("__proto__")).toBe("info");
     expect(announcementKind("urgent")).toBe("urgent");
-    expect(pushKindPrefixes("es")).toEqual({ schedule: "Cambio de horario", urgent: "Urgente" });
-    expect(pushKindPrefixes("pt-BR")).toEqual({ schedule: "Mudança de horário", urgent: "Urgente" });
-    expect(pushKindPrefixes(undefined)).toEqual({ schedule: "Schedule change", urgent: "Urgent" });
+    expect(pushKindPrefixes("es")).toEqual({ schedule: "Cambio de horario", urgent: "Urgente", team: "Casa" });
+    expect(pushKindPrefixes("pt-BR")).toEqual({ schedule: "Mudança de horário", urgent: "Urgente", team: "Casa" });
+    expect(pushKindPrefixes(undefined)).toEqual({ schedule: "Schedule change", urgent: "Urgent", team: "House" });
   });
 
   it("the server.js send path and the clients only ever pass the known kinds on", () => {
     const push = readFileSync(join(process.cwd(), "server/worker/templates/server/push.mjs"), "utf8");
-    expect(push).toContain('const ANNOUNCEMENT_COLUMNS = "id,title,body,url,publish_at,kind";');
+    expect(push).toContain('const ANNOUNCEMENT_COLUMNS = "id,title,body,url,publish_at,kind,team,team_color,team_keys,team_only";');
     expect(push).toContain('if (announcement.kind === "schedule" || announcement.kind === "urgent") message.kind = announcement.kind;');
-    expect(ANNOUNCEMENT_KINDS.filter((k) => k !== DEFAULT_ANNOUNCEMENT_KIND)).toEqual(["schedule", "urgent"]);
+    expect(push).toContain('if (announcement.kind === "team" && typeof announcement.team === "string" && announcement.team.trim()) {');
+    expect(ANNOUNCEMENT_KINDS.filter((k) => k !== DEFAULT_ANNOUNCEMENT_KIND)).toEqual(["schedule", "urgent", "team"]);
+  });
+
+  it("a house colour (schema 25) passes the app exactly when it passes the festival project's CHECK", () => {
+    const sql = readFileSync(join(migrations, "0025_house_announcements.sql"), "utf8");
+    const pattern = /team_color ~\* '([^']+)'/.exec(sql)?.[1];
+    expect(pattern).toBeDefined();
+    // eslint-disable-next-line security/detect-non-literal-regexp -- the CHECK's own pattern, read from the repo's migration
+    const sqlRule = new RegExp(pattern ?? "$^", "i");
+    const samples = ["#E5484D", "#abc", "#12345678", "rgb(10, 20, 30)", "hsl(4 80% 50%)", "rgba(0,0,0,.5)", "red", "var(--x)", "url(x)", "#e5484d;color:red", "hsl(1 2% 3%) url(x)", "rgb(calc(1))", ""];
+    for (const sample of samples) expect(announcementTeamColor(sample) !== undefined, sample).toBe(sqlRule.test(sample));
+  });
+
+  it("a house goes by its id, short and full name, lower-cased, once each (the app's findTeam rule)", () => {
+    expect(teamMatchKeys({ id: "fuego", name: " Fuego ", fullName: "Casa FUEGO" })).toEqual(["fuego", "casa fuego"]);
+    expect(teamMatchKeys({ id: "", name: "x".repeat(81) })).toEqual([]);
   });
 });

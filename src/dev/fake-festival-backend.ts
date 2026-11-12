@@ -5,13 +5,14 @@
  * `installFakeFestivalBackend()` wraps window.fetch for the two fake origins only
  * and returns a restore function that puts the original fetch back; the harness
  * calls it from an effect so the patch never outlives the preview. Any code is
- * accepted at sign-in (as one stable fake user, so the Accounts plugin's sheet can be walked through); announcements (one of each type, schema 10) and published live scores persist
+ * accepted at sign-in (as one stable fake user, so the Accounts plugin's sheet can be walked through); announcements (one of each type, schema 10, and two from the
+ * house Piroufae, schema 25: one to everyone, one to its members only) and published live scores persist
  * while installed, and a read without a session (the published app's inbox) gets only the
- * published ones, as row-level security would serve them. Schema 14: "Ticket list"
+ * published ones not for one house only, as row-level security would serve them. Schema 14: "Ticket list"
  * gets an import report (a dry run changes nothing), and the signed-in account's
  * festival pass is a Full pass in team Piroufae (the sample team with artwork) with a public profile to switch and
  * edit (schema 16), and the other tickets bought with its email to give to friends (schema 18). Each team's
- * private WhatsApp group (schema 24) is kept in localStorage, so a link saved in the editor harness reaches
+ * private WhatsApp group (schema 25) is kept in localStorage, so a link saved in the editor harness reaches
  * the app harness's pass. Dev-only; never imported by product code.
  */
 import { readStorageString, writeStorageString } from "@/lib/storage";
@@ -31,6 +32,8 @@ export const FAKE_PUSH_PUBLIC_KEY = "B" + "A".repeat(86);
 export function installFakeFestivalBackend(): () => void {
   const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
   const announcements: Array<Record<string, unknown>> = [
+    { id: "n6", kind: "team", team: "Piroufae", team_color: "#1FAF7B", team_only: true, title: "Meet at the bar", body: "Battle warm-up in 15 minutes, by the bar.", url: null, publish_at: ago(60_000), created_at: ago(60_000), sent_at: ago(60_000), announcement_deliveries: { sent: 31, failed: 0, finished_at: ago(50_000) } },
+    { id: "n5", kind: "team", team: "Piroufae", team_color: "#1FAF7B", team_only: false, title: "Piroufae take the lead", body: "145 points after round 2. Can anyone catch them?", url: "/", publish_at: ago(2 * 60_000), created_at: ago(2 * 60_000), sent_at: ago(2 * 60_000), announcement_deliveries: { sent: 118, failed: 0, finished_at: ago(100_000) } },
     { id: "n4", kind: "urgent", title: "Room 3 is closed this afternoon", body: "Water leak. Workshops from Room 3 move to Room 1; the schedule is updated.", url: null, publish_at: ago(4 * 60_000), created_at: ago(4 * 60_000), sent_at: ago(4 * 60_000), announcement_deliveries: { sent: 118, failed: 0, finished_at: ago(3 * 60_000) } },
     { id: "n3", kind: "schedule", title: "Musicality lab starts at 20:00", body: "Daniel & Desirée start 10 minutes later.", url: "/workshops", publish_at: ago(35 * 60_000), created_at: ago(35 * 60_000), sent_at: ago(35 * 60_000), announcement_deliveries: { sent: 117, failed: 1, finished_at: ago(34 * 60_000) } },
     { id: "n1", kind: "info", title: "Doors open at 18:00", body: "Registration is on the first floor.", url: null, publish_at: ago(3600_000), created_at: ago(3600_000), sent_at: ago(3500_000), announcement_deliveries: { sent: 118, failed: 2, finished_at: ago(3490_000) } },
@@ -54,7 +57,7 @@ export function installFakeFestivalBackend(): () => void {
     { attendee_id: "p3", name: "Sam Lee", ticket_types: ["Full pass"] },
     { attendee_id: "p4", name: "Uma Rivera", ticket_types: ["Battle pass"] },
   ].map((f) => ({ ...f, email: friendEmails.get(f.attendee_id) ?? null, in_app: f.attendee_id === "p3" }));
-  // Schema 24: team id → { names, url }, shared between the editor and app harness tabs.
+  // Schema 25: team id → { names, url }, shared between the editor and app harness tabs.
   const GROUPS_KEY = "dev-fake-team-groups";
   const readGroups = (): Record<string, { names: string[]; url: string }> => {
     try {
@@ -160,7 +163,7 @@ export function installFakeFestivalBackend(): () => void {
     if (url.includes("/rest/v1/announcements")) {
       const idMatch = /id=eq\.([^&]+)/.exec(url);
       if (method === "POST") {
-        const row = { id: `n${String(announcements.length + 1)}`, kind: body.kind ?? "info", title: body.title, body: body.body ?? null, url: body.url ?? null, publish_at: body.publish_at ?? new Date().toISOString(), created_at: new Date().toISOString(), sent_at: null, announcement_deliveries: null };
+        const row = { id: `n${String(announcements.length + 1)}`, kind: body.kind ?? "info", team: body.team ?? null, team_color: body.team_color ?? null, team_only: body.team_only === true, title: body.title, body: body.body ?? null, url: body.url ?? null, publish_at: body.publish_at ?? new Date().toISOString(), created_at: new Date().toISOString(), sent_at: null, announcement_deliveries: null };
         announcements.unshift(row);
         return json([row]);
       }
@@ -172,7 +175,7 @@ export function installFakeFestivalBackend(): () => void {
       const newestFirst = [...announcements].sort((a, b) => String(b.publish_at).localeCompare(String(a.publish_at)));
       // No session (the app's inbox, anon key only): row-level security serves published ones only.
       const anon = !new Headers(init?.headers).has("Authorization");
-      return json(anon ? newestFirst.filter((a) => String(a.publish_at) <= new Date().toISOString()) : newestFirst);
+      return json(anon ? newestFirst.filter((a) => String(a.publish_at) <= new Date().toISOString() && a.team_only !== true) : newestFirst);
     }
     if (url.endsWith("/api/v1/announcements/dispatch")) {
       const due = announcements.filter((a) => !a.sent_at && new Date(String(a.publish_at)).getTime() <= Date.now());

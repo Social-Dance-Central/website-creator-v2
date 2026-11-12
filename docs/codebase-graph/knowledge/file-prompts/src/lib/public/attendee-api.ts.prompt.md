@@ -6,7 +6,7 @@
   "path": "src/lib/public/attendee-api.ts",
   "purpose": "Published app's attendee client for the festival app backend: one session per browser and project (anonymous by default, or an attendee account handed over via replaceSession), identity-change listeners, same-identity renewal listeners (onSessionRenewed, the organizer re-check hook), push-subscription calls, bookmark sync, session-less reads of published announcements (inbox list and one by id) with their type, and the page-wide sharedAttendeeApi.",
   "confidence": "verified",
-  "reviewed_hash": "86a0c7607b2e",
+  "reviewed_hash": "66b1f9afba0e",
   "symbols": {
     "applicationServerKey": {
       "purpose": "base64url VAPID public key → ArrayBuffer-backed bytes for PushManager.subscribe.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="high" current_hash="86a0c7607b2e" review_status="verified">
+<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="high" current_hash="66b1f9afba0e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -64,7 +64,8 @@ Wave 8 (2026-11-06): the renewal body is `renew(pinned)`; one per-tab flight (`r
 - [fn] resetProjectsWithoutKind (exported) — Test seam: forget which projects answered 42703 (as a fresh page load does). [docstring]
 - [fn] safeAnnouncementUrl — A link the app may open: an https URL or a path of the app (never `//host`, `/\host` or control characters). [docstring]
 - [fn] toPublishedAnnouncement — One announcement row as the app shows it, or null when it is not one. [docstring]
-- [fn] readAnnouncements — GET published announcements with the public anon key and NO session: row-level security serves anon only announcements whose publish time has come (schema 1's `announcements_published_read`, judged by the project's cl… [docstring]
+- [fn] accountAccessToken — The access token of this phone's attendee ACCOUNT, while it is fresh: a house's members read the announcements for their house only with it (schema 25's `announcements_published_read`). [docstring]
+- [fn] readAnnouncements — GET published announcements with the public anon key: row-level security serves only announcements whose publish time has come (schema 1's `announcements_published_read`, judged by the project's clock, not the phone's… [docstring]
 - [fn] listPublishedAnnouncements (exported) — The inbox: the newest {@link INBOX_LIMIT} PUBLISHED announcements, newest first (`publish_at` desc, then id). [docstring]
 - [fn] fetchPublishedAnnouncement (exported) — One published announcement by uuid with the anon key and no session (RLS serves anon only publish_at <= now()); null for a malformed id, unknown/scheduled id or any failure. [verified]
 - [fn] isAnonymousSession (exported) — Whether a session is an anonymous attendee (the `is_anonymous` claim GoTrue signs into the access token); false for an attendee account, and for a token that cannot be read. [docstring]
@@ -80,6 +81,7 @@ Wave 8 (2026-11-06): the renewal body is `renew(pinned)`; one per-tab flight (`r
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/announcement-kinds.ts::announcementKind (calls, medium)
+- -> server/shared/announcement-kinds.ts::announcementTeamColor (calls, medium)
 - -> server/shared/base64url.ts::base64UrlToBytes (calls, medium)
 - -> server/shared/uuid.ts::isUuid (calls, medium)
 - -> src/lib/public/app-backend-client.ts::classifyRefreshAnswer (calls, medium)
@@ -141,6 +143,7 @@ Wave 8 (2026-11-06): the renewal body is `renew(pinned)`; one per-tab flight (`r
 - Bookmark sync (schema 7): listBookmarks / addBookmarks (POST, `resolution=ignore-duplicates`, 200 rows per call) / removeBookmarks (quoted `in.(...)` filter, 40 keys per call) / clearBookmarks; only keys matching BOOKMARK_KEY_RE are ever sent; any non-2xx throws so the sync retries later.
 - An anonymous sign-up or a refresh answer that lands after replaceSession never overwrites the newer session (both re-read the live session through `currentSession()`).
 - Listeners only hear real identity changes (userId differs), not token refreshes.
+- Announcement reads select team,team_color (schema 25) with remembered fallbacks per project (no house columns, then no kind). With a fresh, non-anonymous ACCOUNT session (sharedAttendeeApi) the read carries its bearer, so a house's members also get its house-only announcements (RLS app_in_team); a 401 retries without; an anonymous session never sends its token.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

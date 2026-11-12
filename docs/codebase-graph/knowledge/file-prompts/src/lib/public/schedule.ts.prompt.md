@@ -125,6 +125,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
 - <- src/components/editor/panels/schedule/ScheduleSessionsGroup.tsx::SessionsGroupBody (calls, medium)
 - <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx::TeamsGroupBody (calls, medium)
@@ -151,6 +152,8 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - <- src/lib/public/schedule-share-image.ts::layoutContent (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::myScheduleDays (calls, medium)
 - <- src/lib/public/score-classes.ts::scoreRooms (calls, medium)
+- <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
+- <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/ScheduleArtistsGroup.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/ScheduleDisplayGroup.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
@@ -162,10 +165,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - <- src/components/editor/section-editors/SessionListEditor.tsx (imports, medium)
 - <- src/components/public/account/account-ui.ts (imports, medium)
 - <- src/components/public/account/AccountHome.tsx (imports, medium)
-- <- src/components/public/account/AccountSheet.tsx (imports, medium)
-- <- src/components/public/account/AppAccount.tsx (imports, medium)
-- <- src/components/public/account/ProfileEditor.tsx (imports, medium)
-- …and 25 more — query the graph parts for the full list
+- …and 28 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

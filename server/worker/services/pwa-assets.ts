@@ -138,7 +138,8 @@ export interface ServiceWorkerPushOptions {
   /**
    * Title prefix per announcement type (schema 10) in the site's default language
    * (`pushKindPrefixes`, @shared/announcement-kinds): "Urgent: Room 2 is closed". Every
-   * type but info; a push without a (known) type keeps its title.
+   * type but info; a push without a (known) type keeps its title. A house announcement
+   * (schema 25) carries its house's name, which is the prefix instead.
    */
   kindPrefixes?: Partial<Record<string, string>>;
   /**
@@ -319,7 +320,7 @@ function readPush(event) {
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : "" }; }
   const text = (v) => (typeof v === "string" ? v : "");
   const kind = text(data.kind);
-  return {
+  const message = {
     id: text(data.id),
     // Announcement type (schema 10): only a known one is kept, so it can only ever pick a baked prefix.
     kind: Object.prototype.hasOwnProperty.call(PUSH_DEFAULTS.kinds, kind) ? kind : "",
@@ -327,13 +328,23 @@ function readPush(event) {
     body: text(data.body),
     url: tapTarget(text(data.url)),
   };
+  // A house announcement (schema 25): the house's name (the title prefix) and colour (the open app paints its label).
+  const team = message.kind === "team" ? text(data.team).trim().slice(0, 80) : "";
+  if (team) { message.team = team; message.color = text(data.color).slice(0, 80); }
+  return message;
+}
+
+// What the open app is told about a message: its house only for a house announcement.
+function house(message) {
+  return message.team ? { team: message.team, color: message.color || "" } : {};
 }
 
 // The notification's title: a schedule change or an urgent announcement is named first
-// ("Urgent: Room 2 is closed"). A title prefix is the one mark every platform shows: iOS
-// ignores icon and badge, Android draws the badge as a monochrome mask.
+// ("Urgent: Room 2 is closed"), a house announcement by its house ("Casa Fuego: Meet at the
+// bar"). A title prefix is the one mark every platform shows: iOS ignores icon and badge,
+// Android draws the badge as a monochrome mask, and none paints a title in colour.
 function shownTitle(message) {
-  const prefix = message.kind ? PUSH_DEFAULTS.kinds[message.kind] : "";
+  const prefix = message.team || (message.kind ? PUSH_DEFAULTS.kinds[message.kind] : "");
   return prefix ? prefix + ": " + message.title : message.title;
 }
 
@@ -363,7 +374,7 @@ self.addEventListener("push", (event) => {
   event.waitUntil(Promise.all([
     self.registration.showNotification(shownTitle(message), options),
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
-      windows.forEach((w) => { w.postMessage({ type: ${JSON.stringify(SW_PUSH_RECEIVED)}, id: message.id, kind: message.kind, title: message.title, body: message.body, url: message.url }); });
+      windows.forEach((w) => { w.postMessage(Object.assign({ type: ${JSON.stringify(SW_PUSH_RECEIVED)}, id: message.id, kind: message.kind, title: message.title, body: message.body, url: message.url }, house(message))); });
     }),
   ]));
 });
@@ -384,7 +395,7 @@ self.addEventListener("notificationclick", (event) => {
       const open = windows.find((w) => "focus" in w);
       if (open) {
         // The open app moves to the page in place and, for an announcement, shows it (NotificationPopup).
-        open.postMessage({ type: ${JSON.stringify(SW_NOTIFICATION_CLICK)}, id: id, kind: message.kind || "", title: message.title || "", body: message.body || "", url: target });
+        open.postMessage(Object.assign({ type: ${JSON.stringify(SW_NOTIFICATION_CLICK)}, id: id, kind: message.kind || "", title: message.title || "", body: message.body || "", url: target }, house(message)));
         return open.focus();
       }
       const href = new URL(target, self.location.origin);

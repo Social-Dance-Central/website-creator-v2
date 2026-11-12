@@ -504,7 +504,7 @@ describe("announcements (Notifications tab)", () => {
     const api = createOrganizerApi(backend, { fetch: fn });
     // A row without a type reads as info.
     await expect(api.listAnnouncements()).resolves.toEqual([{ ...row, kind: "info" }]);
-    expect(calls[0]?.url).toContain("select=id,title,body,url,publish_at,kind,created_at");
+    expect(calls[0]?.url).toContain("select=id,title,body,url,publish_at,kind,team,team_color,team_only,created_at");
     expect(calls[0]?.url).toContain("announcement_deliveries(sent,failed,finished_at)");
     expect(calls[0]?.init.headers.Authorization).toBe("Bearer tok");
 
@@ -512,6 +512,17 @@ describe("announcements (Notifications tab)", () => {
     expect(created.title).toBe("Secret afterparty");
     expect(JSON.parse(calls[1]?.init.body ?? "{}")).toEqual({ title: "Secret afterparty", body: "Room 2", url: null, publish_at: "2026-11-28T01:00:00Z" });
     await expect(api.createAnnouncement({ title: "  " })).rejects.toMatchObject({ kind: "invalid" });
+
+    // A house announcement (schema 25): the house, its colour (only a safe one), the names it goes by, "only this house".
+    await api.createAnnouncement({ title: "Meet at the bar", kind: "team", team: { name: " Casa Fuego ", color: "url(x)", keys: ["fuego", "casa fuego"], only: true } });
+    expect(JSON.parse(calls.at(-1)?.init.body ?? "{}")).toEqual({
+      title: "Meet at the bar", body: null, url: null, kind: "team", team: "Casa Fuego", team_color: null, team_keys: ["fuego", "casa fuego"], team_only: true,
+    });
+    expect(calls.at(-1)?.url).toContain("select=id,title,body,url,publish_at,kind,team,team_color,team_only,created_at");
+    // No names to match: never "only this house" (nobody would get it).
+    await api.createAnnouncement({ title: "Lead", kind: "team", team: { name: "Fuego", color: "#E5484D", keys: [], only: true } });
+    expect(JSON.parse(calls.at(-1)?.init.body ?? "{}")).toMatchObject({ team_color: "#E5484D", team_keys: [], team_only: false });
+    await expect(api.createAnnouncement({ title: "No house", kind: "team" })).rejects.toMatchObject({ kind: "invalid", reason: "team_required" });
 
     const before = calls.length;
     await api.deleteAnnouncement("n1");
@@ -655,9 +666,26 @@ describe("announcements (Notifications tab)", () => {
     });
     const api = createOrganizerApi(backend, { fetch: fn });
     await expect(api.listAnnouncements()).resolves.toEqual([{ ...row, kind: "info" }]);
-    expect(calls.map((c) => c.url.includes(",kind"))).toEqual([true, false]);
+    expect(calls.map((c) => c.url.includes(",kind"))).toEqual([true, true, false]);
     await expect(api.createAnnouncement({ title: "Doors open" })).resolves.toMatchObject({ id: "n1", kind: "info" });
     await expect(api.createAnnouncement({ title: "Room 3 closed", kind: "urgent" })).rejects.toMatchObject({ reason: "kind_unsupported", kind: "invalid" });
+  });
+
+  it("refuses a house announcement clearly on a project before schema 25, and still saves typed ones there", async () => {
+    signedIn();
+    const row = { id: "n1", title: "Doors open", body: null, url: null, publish_at: "2026-11-27T17:00:00Z", created_at: "2026-11-27T16:00:00Z", sent_at: null, announcement_deliveries: [], kind: "urgent" };
+    const { fn, calls } = fetchMock(({ url, init }) => {
+      if (url.includes(",team")) return json({ code: "42703", message: "column announcements.team does not exist" }, 400);
+      if (init.method === "POST" && "team" in (JSON.parse(init.body ?? "{}") as object)) return json({ code: "PGRST204" }, 400);
+      return json([row]);
+    });
+    const api = createOrganizerApi(backend, { fetch: fn });
+    await expect(api.listAnnouncements()).resolves.toEqual([row]);
+    await expect(api.createAnnouncement({ title: "Room 3 closed", kind: "urgent" })).resolves.toMatchObject({ kind: "urgent" });
+    const before = calls.length;
+    await expect(api.createAnnouncement({ title: "Meet", kind: "team", team: { name: "Fuego", keys: ["fuego"], only: true } })).rejects.toMatchObject({ reason: "kind_unsupported" });
+    // Refused at once: never retried with fewer columns (which would drop the house).
+    expect(calls).toHaveLength(before + 1);
   });
 });
 

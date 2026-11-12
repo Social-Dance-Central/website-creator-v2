@@ -20,7 +20,7 @@
  * scopes every row to the session. Export-safe: no editor imports, no SDK.
  */
 
-import { announcementKind, type AnnouncementKind } from "@shared/announcement-kinds";
+import { ANNOUNCEMENT_TEAM_MAX, announcementKind, announcementTeamColor, type AnnouncementKind } from "@shared/announcement-kinds";
 import { base64UrlToBytes } from "@shared/base64url";
 import { BOOKMARK_KEY_RE, BOOKMARK_SYNC_MAX } from "@shared/session-reminders";
 import { isUuid } from "@shared/uuid";
@@ -192,6 +192,9 @@ export interface PublishedAnnouncement {
   publishAt: string;
   /** Schema 10; `info` for rows from before it and on a schema-9 project. */
   kind: AnnouncementKind;
+  /** Schema 25, a house announcement (kind `team`): the house's name, and its colour when it is a safe one. */
+  team?: string;
+  teamColor?: string;
 }
 
 
@@ -205,9 +208,12 @@ export const INBOX_LIMIT = 50;
  * one without types: an app published after schema 10 never stops showing
  * announcements because its project was not upgraded yet.
  */
-const ANNOUNCEMENT_COLUMNS = "id,title,body,url,publish_at,kind";
+const ANNOUNCEMENT_COLUMNS = "id,title,body,url,publish_at,kind,team,team_color";
+/** Before schema 25 (no house columns): read without them, remembered per page load like schema 9. */
+const ANNOUNCEMENT_COLUMNS_SCHEMA_10 = "id,title,body,url,publish_at,kind";
 const ANNOUNCEMENT_COLUMNS_SCHEMA_9 = "id,title,body,url,publish_at";
 const projectsWithoutKind = new Set<string>();
+const projectsWithoutTeam = new Set<string>();
 
 /**
  * Test seam: forget which projects answered 42703 (as a fresh page load does).
@@ -215,6 +221,7 @@ const projectsWithoutKind = new Set<string>();
  */
 export function resetProjectsWithoutKind(): void {
   projectsWithoutKind.clear();
+  projectsWithoutTeam.clear();
 }
 
 /** Characters a link may never contain (the schema-6 CHECK refuses them too). */
@@ -233,30 +240,67 @@ function toPublishedAnnouncement(raw: unknown): PublishedAnnouncement | null {
   const row = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
   if (typeof row.id !== "string" || typeof row.title !== "string" || typeof row.publish_at !== "string") return null;
   if (Number.isNaN(Date.parse(row.publish_at))) return null;
+  const kind = announcementKind(row.kind);
+  const team = kind === "team" && typeof row.team === "string" ? row.team.trim().slice(0, ANNOUNCEMENT_TEAM_MAX) : "";
+  const teamColor = team ? announcementTeamColor(row.team_color) : undefined;
   return {
     id: row.id,
     title: row.title,
     body: typeof row.body === "string" ? row.body : null,
     url: safeAnnouncementUrl(row.url),
     publishAt: row.publish_at,
-    kind: announcementKind(row.kind),
+    // A house announcement without its house reads as info.
+    kind: kind === "team" && !team ? "info" : kind,
+    ...(team ? { team } : {}),
+    ...(teamColor ? { teamColor } : {}),
   };
 }
 
 /**
- * GET published announcements with the public anon key and NO session: row-level
- * security serves anon only announcements whose publish time has come (schema 1's
- * `announcements_published_read`, judged by the project's clock, not the phone's), so
- * this works without push permission or an attendee account. Retries once without
- * `kind` on a schema-9 project (see ANNOUNCEMENT_COLUMNS). Throws on any failure.
+ * The access token of this phone's attendee ACCOUNT, while it is fresh: a house's members
+ * read the announcements for their house only with it (schema 25's
+ * `announcements_published_read`). Null for an anonymous session (it reads what anon
+ * reads), no session, or an expired token (the read then goes without; the account
+ * client renews it on its next call).
  */
-async function readAnnouncements(backend: AppBackendPublic, query: string, doFetch: typeof fetch): Promise<unknown[]> {
-  // The shared transport: 15 s covering the body read, the anon key, no session.
+function accountAccessToken(backend: AppBackendPublic): string | null {
+  const session = sharedAttendeeApi(backend).session;
+  if (anonymousClaim(session) !== false || !session || !isTokenFresh(session.expiresAt, Date.now)) return null;
+  return session.accessToken;
+}
+
+/**
+ * GET published announcements with the public anon key: row-level security serves only
+ * announcements whose publish time has come (schema 1's `announcements_published_read`,
+ * judged by the project's clock, not the phone's), so this works without push permission
+ * or an attendee account. A phone signed in to an attendee account reads with its token
+ * (`accountAccessToken`), which adds the announcements for its house only (schema 25); a
+ * token the project refuses (401) is dropped and the read goes without. Falls back to the
+ * columns an older project has (see ANNOUNCEMENT_COLUMNS). Throws on any failure.
+ */
+async function readAnnouncements(backend: AppBackendPublic, query: string, doFetch: typeof fetch, accessToken: string | null): Promise<unknown[]> {
+  // The shared transport: 15 s covering the body read, the anon key.
   const call = createBackendCall(backend, { fetch: doFetch }, () => new AttendeeApiError(0, "No connection."));
-  const get = (columns: string) => call(`/rest/v1/announcements?select=${columns}&${query}`);
-  const legacy = projectsWithoutKind.has(backend.url);
-  let answer = await get(legacy ? ANNOUNCEMENT_COLUMNS_SCHEMA_9 : ANNOUNCEMENT_COLUMNS);
-  if (!legacy && answer.status === 400 && (answer.body as { code?: unknown } | null)?.code === "42703") {
+  let token = accessToken;
+  const get = async (columns: string) => {
+    const path = `/rest/v1/announcements?select=${columns}&${query}`;
+    if (token) {
+      const authed = await call(path, { headers: { Authorization: "Bearer " + token } });
+      if (authed.status !== 401) return authed;
+      token = null;
+    }
+    return call(path);
+  };
+  const missingColumn = (a: { status: number; body: unknown }) => a.status === 400 && (a.body as { code?: unknown } | null)?.code === "42703";
+  const columns = projectsWithoutKind.has(backend.url)
+    ? ANNOUNCEMENT_COLUMNS_SCHEMA_9
+    : projectsWithoutTeam.has(backend.url) ? ANNOUNCEMENT_COLUMNS_SCHEMA_10 : ANNOUNCEMENT_COLUMNS;
+  let answer = await get(columns);
+  if (columns === ANNOUNCEMENT_COLUMNS && missingColumn(answer)) {
+    projectsWithoutTeam.add(backend.url);
+    answer = await get(ANNOUNCEMENT_COLUMNS_SCHEMA_10);
+  }
+  if (columns !== ANNOUNCEMENT_COLUMNS_SCHEMA_9 && missingColumn(answer)) {
     projectsWithoutKind.add(backend.url);
     answer = await get(ANNOUNCEMENT_COLUMNS_SCHEMA_9);
   }
@@ -272,7 +316,7 @@ export async function listPublishedAnnouncements(
   backend: AppBackendPublic,
   deps: Pick<Deps, "fetch"> = {},
 ): Promise<PublishedAnnouncement[]> {
-  const rows = await readAnnouncements(backend, `order=publish_at.desc,id.desc&limit=${String(INBOX_LIMIT)}`, deps.fetch ?? defaultFetch);
+  const rows = await readAnnouncements(backend, `order=publish_at.desc,id.desc&limit=${String(INBOX_LIMIT)}`, deps.fetch ?? defaultFetch, accountAccessToken(backend));
   return rows.flatMap((row) => {
     const announcement = toPublishedAnnouncement(row);
     return announcement ? [announcement] : [];
@@ -290,7 +334,7 @@ export async function fetchPublishedAnnouncement(
 ): Promise<PublishedAnnouncement | null> {
   if (!isUuid(id)) return null;
   try {
-    const rows = await readAnnouncements(backend, `id=eq.${encodeURIComponent(id)}&limit=1`, deps.fetch ?? defaultFetch);
+    const rows = await readAnnouncements(backend, `id=eq.${encodeURIComponent(id)}&limit=1`, deps.fetch ?? defaultFetch, accountAccessToken(backend));
     const found = toPublishedAnnouncement(rows[0]);
     return found && found.id.toLowerCase() === id.toLowerCase() ? found : null;
   } catch {

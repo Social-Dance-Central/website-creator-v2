@@ -61,6 +61,7 @@
 - <- src/lib/public/attendee-account.ts::createAccountApi (calls, medium)
 - <- src/lib/public/attendee-account.ts::errorFrom (calls, medium)
 - <- src/lib/public/attendee-account.ts::pendingSignInKey (calls, medium)
+- <- src/lib/public/attendee-api.ts::accountAccessToken (calls, medium)
 - <- src/lib/public/attendee-api.ts::attendeeSessionKey (calls, medium)
 - <- src/lib/public/attendee-api.ts::createAttendeeApi (calls, medium)
 - <- src/lib/public/attendee-api.ts::readAnnouncements (calls, medium)

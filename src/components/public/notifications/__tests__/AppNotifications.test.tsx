@@ -170,7 +170,7 @@ describe("AppNotifications", () => {
     // No bell off the home screen; the list was still read (the badge/banner need it).
     expect(screen.queryByRole("button", { name: /Announcements/ })).not.toBeInTheDocument();
     await waitFor(() => { expect(inboxRequests).toHaveLength(1); });
-    expect(inboxRequests[0]).toBe("/rest/v1/announcements?select=id,title,body,url,publish_at,kind&order=publish_at.desc,id.desc&limit=50");
+    expect(inboxRequests[0]).toBe("/rest/v1/announcements?select=id,title,body,url,publish_at,kind,team,team_color&order=publish_at.desc,id.desc&limit=50");
     const init = (vi.mocked(fetch).mock.calls[0] as unknown as [string, RequestInit])[1];
     expect(new Headers(init.headers).has("Authorization")).toBe(false);
     // The banner (newest unread) opens the inbox even on a screen without the bell.
@@ -188,6 +188,24 @@ describe("AppNotifications", () => {
     expect(external).toHaveAttribute("target", "_blank");
     // Every item was unread when the inbox opened (it was never opened before).
     expect(within(inbox).getAllByText("New")).toHaveLength(3);
+  });
+
+  it("names a house announcement (schema 25) after its house, in the house's colour, in the banner and the inbox", async () => {
+    const user = userEvent.setup();
+    inboxRows = [
+      row("h2", "Meet at the bar", 2, { kind: "team", team: "Casa Fuego", team_color: "#E5484D" }),
+      row("h1", "Agua leads", 5, { kind: "team", team: "Agua", team_color: "var(--x)" }),
+    ];
+    renderApp(push({ shouldPrompt: false }));
+    const banner = await screen.findByRole("button", { name: /Casa Fuego.*Meet at the bar/ });
+    expect(banner.querySelector("span > span")).toHaveStyle({ color: "#E5484D" });
+    await user.click(banner);
+    const inbox = await screen.findByRole("dialog", { name: "Announcements" });
+    const marks = within(inbox).getAllByText(/Casa Fuego|Agua/, { selector: "[data-inbox-mark]" });
+    expect(marks.map((m) => m.textContent)).toEqual(["Casa Fuego", "Agua"]);
+    expect(marks[0]).toHaveStyle({ color: "#E5484D" });
+    // A colour that is not a plain one never reaches the page: the theme's accent instead.
+    expect(marks[1]?.getAttribute("style")).toContain("var(--accent)");
   });
 
   it("badges the bell with the announcements published since the inbox was last opened; opening marks them read", async () => {
@@ -554,7 +572,7 @@ describe("NotificationPopup", () => {
     expect(dialog).toHaveTextContent("Now");
     expect(window.location.search).toBe("?day=fri");
     // Read from the festival project with the public key: the announcement must be published there.
-    expect((fetchFn.mock.calls[0] as unknown as [string])[0]).toBe(`${backend.url}/rest/v1/announcements?select=id,title,body,url,publish_at,kind&id=eq.${id}&limit=1`);
+    expect((fetchFn.mock.calls[0] as unknown as [string])[0]).toBe(`${backend.url}/rest/v1/announcements?select=id,title,body,url,publish_at,kind,team,team_color&id=eq.${id}&limit=1`);
     // Its type shows above the title.
     expect(dialog).toHaveTextContent("Urgent");
     await user.click(screen.getByRole("button", { name: "Got it!" }));
@@ -628,6 +646,18 @@ describe("NotificationPopup", () => {
     expect(screen.getByRole("dialog")).toHaveTextContent("Later");
     act(() => { listeners.message?.forEach((fn) => { fn({ data: { type: "OTHER" } } as MessageEvent); }); });
     expect(screen.getByRole("dialog")).toHaveTextContent("Later");
+  });
+
+  it("a house announcement's popup names the house and takes its colour for the title", () => {
+    renderPopup();
+    act(() => { listeners.message?.forEach((fn) => { fn({ data: { type: "PUSH_RECEIVED", kind: "team", team: "Casa Fuego", color: "#E5484D", title: "Meet at the bar", body: "" } } as MessageEvent); }); });
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.querySelector("[data-popup-kind]")).toHaveTextContent("Casa Fuego");
+    expect(dialog.querySelector("[data-popup-kind]")).toHaveStyle({ color: "#E5484D" });
+    expect(screen.getByRole("heading", { name: "Meet at the bar" })).toHaveStyle({ color: "#E5484D" });
+    // A house name on another type, or a house announcement without its house, shows no house.
+    act(() => { listeners.message?.forEach((fn) => { fn({ data: { type: "PUSH_RECEIVED", kind: "team", title: "Who?", body: "" } } as MessageEvent); }); });
+    expect(screen.getByRole("dialog").querySelector("[data-popup-kind]")).toBeNull();
   });
 
   describe("a tapped notification while the app is open", () => {

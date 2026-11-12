@@ -34,7 +34,7 @@ import {
 import { appBackendFromPage, type AppBackendPublic } from "./app-backend-public";
 import { removeStorageItemsWithPrefix, type EnumerableStorage } from "../storage";
 import { WRISTBAND_ID_PATTERN, generateWristbandId } from "./wristband-id";
-import { DEFAULT_ANNOUNCEMENT_KIND, announcementKind, type AnnouncementKind } from "@shared/announcement-kinds";
+import { ANNOUNCEMENT_TEAM_MAX, DEFAULT_ANNOUNCEMENT_KIND, announcementKind, announcementTeamColor, type AnnouncementKind } from "@shared/announcement-kinds";
 
 export { appBackendFromPage };
 export type { AppBackendPublic };
@@ -236,7 +236,7 @@ export interface ScoreSetup {
   events: PointsEvent[];
 }
 
-/** A team's private WhatsApp group (schema 24), by the schedule's team id. */
+/** A team's private WhatsApp group (schema 25), by the schedule's team id. */
 export interface TeamGroup {
   team_id: string;
   url: string;
@@ -350,6 +350,10 @@ export interface Announcement {
   url: string | null;
   /** Schema 10 (normalized: `info` for rows from before it and on a schema-9 project). */
   kind: AnnouncementKind;
+  /** Schema 25, a house announcement: the house's name and colour, and "only this house". */
+  team?: string | null;
+  team_color?: string | null;
+  team_only?: boolean;
   /** ISO; in the future = scheduled. */
   publish_at: string;
   created_at: string;
@@ -367,6 +371,8 @@ export interface AnnouncementInput {
   publish_at?: string;
   /** Schema 10; omitted or `info` = an untyped announcement (accepted by a schema-9 project too). */
   kind?: AnnouncementKind;
+  /** Schema 25, with kind `team` (required there): the house it comes from, and whether only its members get it. */
+  team?: { name: string; color?: string; keys: readonly string[]; only: boolean };
 }
 
 /** organizer_push_stats(): subscribed phones and the ones that keep failing. */
@@ -375,9 +381,17 @@ export interface PushStats {
   stale: number;
 }
 
-const ANNOUNCEMENT_COLUMNS = "id,title,body,url,publish_at,kind,created_at,sent_at,announcement_deliveries(sent,failed,finished_at)";
-/** A schema-9 project has no `kind` column: PostgREST refuses a select naming it (Postgres 42703). */
-const ANNOUNCEMENT_COLUMNS_SCHEMA_9 = "id,title,body,url,publish_at,created_at,sent_at,announcement_deliveries(sent,failed,finished_at)";
+const ANNOUNCEMENT_DELIVERY_COLUMNS = "created_at,sent_at,announcement_deliveries(sent,failed,finished_at)";
+/**
+ * The announcement columns, newest schema first: a project before schema 25 has no house
+ * columns, one at schema 9 no `kind`, and PostgREST refuses a select naming a column the
+ * project lacks (Postgres 42703), so a read falls back to the next set.
+ */
+const ANNOUNCEMENT_COLUMN_SETS = [
+  `id,title,body,url,publish_at,kind,team,team_color,team_only,${ANNOUNCEMENT_DELIVERY_COLUMNS}`,
+  `id,title,body,url,publish_at,kind,${ANNOUNCEMENT_DELIVERY_COLUMNS}`,
+  `id,title,body,url,publish_at,${ANNOUNCEMENT_DELIVERY_COLUMNS}`,
+] as const;
 
 /**
  * live_scores bounds (schema 1 CHECKs: team_id 1–80 chars, points ±1e9) and the most teams one publish may
@@ -437,9 +451,27 @@ const deliveriesOf = (value: unknown): Announcement["announcement_deliveries"] =
 };
 
 const withKind = (row: unknown): Announcement => {
-  const a = row as Announcement;
-  return { ...a, kind: announcementKind((a as { kind?: unknown }).kind), announcement_deliveries: deliveriesOf(a.announcement_deliveries) };
+  const { team, team_color: teamColor, team_only: teamOnly, ...a } = row as Announcement;
+  const kind = announcementKind((a as { kind?: unknown }).kind);
+  const base = { ...a, announcement_deliveries: deliveriesOf(a.announcement_deliveries) };
+  // A house announcement keeps its house (a row without one reads as info); every other type has none.
+  if (kind === "team" && typeof team === "string" && team) {
+    return { ...base, kind, team, team_color: announcementTeamColor(teamColor) ?? null, team_only: teamOnly === true };
+  }
+  return { ...base, kind: kind === "team" ? DEFAULT_ANNOUNCEMENT_KIND : kind };
 };
+
+/** Read with the newest column set the project has (see ANNOUNCEMENT_COLUMN_SETS). */
+async function withAnnouncementColumns<T>(read: (columns: string) => Promise<T>): Promise<T> {
+  for (const columns of ANNOUNCEMENT_COLUMN_SETS.slice(0, -1)) {
+    try {
+      return await read(columns);
+    } catch (err) {
+      if (!isMissingKindColumn(err)) throw err;
+    }
+  }
+  return read(ANNOUNCEMENT_COLUMN_SETS[2]);
+}
 
 /**
  * The columns organizers write. Never `profile_public`: a profile is private unless
@@ -678,20 +710,15 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
      */
     async listAnnouncements(): Promise<Announcement[]> {
       const query = "&order=publish_at.desc&limit=50";
-      let data: unknown;
-      try {
-        ({ data } = await rest(`/announcements?select=${ANNOUNCEMENT_COLUMNS}${query}`));
-      } catch (err) {
-        if (!isMissingKindColumn(err)) throw err;
-        ({ data } = await rest(`/announcements?select=${ANNOUNCEMENT_COLUMNS_SCHEMA_9}${query}`));
-      }
+      const { data } = await withAnnouncementColumns((columns) => rest(`/announcements?select=${columns}${query}`));
       return Array.isArray(data) ? data.map(withKind) : [];
     },
 
     /**
      * Save an announcement. `kind` is sent only when it is not `info`, so an untyped
-     * announcement still saves on a schema-9 project; a typed one there fails with
-     * reason "kind_unsupported" (the project must run the latest setup SQL).
+     * announcement still saves on a schema-9 project; a typed one there, or a house one
+     * before schema 25, fails with reason "kind_unsupported" (the project must run the
+     * latest setup SQL).
      */
     async createAnnouncement(input: AnnouncementInput): Promise<Announcement> {
       const title = input.title.trim();
@@ -700,20 +727,39 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
       const body: Record<string, unknown> = { title, body: input.body?.trim() || null, url: input.url?.trim() || null };
       if (input.publish_at) body.publish_at = input.publish_at;
       if (kind !== DEFAULT_ANNOUNCEMENT_KIND) body.kind = kind;
+      if (kind === "team") {
+        const name = input.team?.name.trim().slice(0, ANNOUNCEMENT_TEAM_MAX) ?? "";
+        if (!name) throw new OrganizerApiError("invalid", 400, "Pick a house.", "", "team_required");
+        const keys = (input.team?.keys ?? []).slice(0, 3);
+        body.team = name;
+        body.team_color = announcementTeamColor(input.team?.color) ?? null;
+        body.team_keys = keys;
+        body.team_only = input.team?.only === true && keys.length > 0;
+      }
       const post = (columns: string) => rest(`/announcements?select=${columns}`, {
         method: "POST",
         headers: { Prefer: "return=representation" },
         body: JSON.stringify(body),
       });
+      const outOfDate = (code: string) => new OrganizerApiError("invalid", 400, "This festival backend is out of date: run the latest setup SQL (Admin → App backend) to send typed announcements.", code, "kind_unsupported");
+      // The newest columns first; an older project gets the columns it has, as long as what
+      // is written fits it (a house before schema 25, a type at schema 9: "kind_unsupported").
+      const [latest, schema10, schema9] = ANNOUNCEMENT_COLUMN_SETS;
       let data: unknown;
       try {
-        ({ data } = await post(ANNOUNCEMENT_COLUMNS));
+        ({ data } = await post(latest));
       } catch (err) {
+        if (!(err instanceof OrganizerApiError)) throw err;
+        // A house announcement before schema 25: no house columns (PGRST204), or the kind CHECK refuses it (23514).
+        if (body.team !== undefined && (isMissingKindColumn(err) || err.code === "23514")) throw outOfDate(err.code);
         if (!isMissingKindColumn(err)) throw err;
-        if (body.kind !== undefined) {
-          throw new OrganizerApiError("invalid", 400, "This festival backend is out of date: run the latest setup SQL (Admin → App backend) to send typed announcements.", (err as OrganizerApiError).code, "kind_unsupported");
+        try {
+          ({ data } = await post(schema10));
+        } catch (err10) {
+          if (!isMissingKindColumn(err10)) throw err10;
+          if (body.kind !== undefined) throw outOfDate((err10 as OrganizerApiError).code);
+          ({ data } = await post(schema9));
         }
-        ({ data } = await post(ANNOUNCEMENT_COLUMNS_SCHEMA_9));
       }
       const row = Array.isArray(data) ? (data[0] as unknown) : undefined;
       if (!row) throw new OrganizerApiError("server", 200, "The announcement was not returned.");
@@ -1081,14 +1127,14 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
       await scoreRpc("remove_points_event", { p_id: id });
     },
 
-    /** Every team's WhatsApp group link (admins, schema 24; `needs_setup` before it). */
+    /** Every team's WhatsApp group link (admins, schema 25; `needs_setup` before it). */
     async teamGroups(): Promise<TeamGroup[]> {
       const data = await scoreRpc("team_groups", {});
       return Array.isArray(data) ? (data as TeamGroup[]) : [];
     },
 
     /**
-     * Save, change or clear ("") a team's WhatsApp group invite (admins, schema 24). `names`
+     * Save, change or clear ("") a team's WhatsApp group invite (admins, schema 25). `names`
      * are the team's name and full name: the pass matches the person's team against them.
      */
     async setTeamGroup(team: { id: string; names: string[] }, url: string): Promise<void> {

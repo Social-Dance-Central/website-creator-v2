@@ -116,6 +116,24 @@ describe("pwa-assets", () => {
       expect((posted[3] as { kind: string }).kind).toBe("");
     });
 
+    it("names a house announcement (schema 25) after its house and tells the app the house's colour", async () => {
+      const posted: unknown[] = [];
+      const { push, shown } = loadPushWorker([{ focus: () => Promise.resolve(), postMessage: (m) => posted.push(m) }], { schedule: "Schedule change", urgent: "Urgent", team: "House" });
+      let pending: Promise<unknown> | undefined;
+      const send = async (data: Record<string, unknown>) => {
+        push({ data: { json: () => data }, waitUntil: (p) => { pending = p; } });
+        await pending;
+      };
+      await send({ id: "a1", kind: "team", team: " Casa Fuego ", color: "#E5484D", title: "Meet at the bar", body: "", url: "/" });
+      await send({ id: "a2", kind: "team", title: "No house", body: "", url: "/" });
+      // A house name on another type is ignored.
+      await send({ id: "a3", kind: "urgent", team: "Casa Fuego", title: "Room 3 is closed", body: "", url: "/" });
+      expect(shown.map((s) => s.title)).toEqual(["Casa Fuego: Meet at the bar", "House: No house", "Urgent: Room 3 is closed"]);
+      expect(posted[0]).toEqual({ type: "PUSH_RECEIVED", id: "a1", kind: "team", team: "Casa Fuego", color: "#E5484D", title: "Meet at the bar", body: "", url: "/" });
+      expect(posted[1]).not.toHaveProperty("team");
+      expect(posted[2]).not.toHaveProperty("team");
+    });
+
     describe("pushsubscriptionchange (the browser replaced the subscription)", () => {
       const KEY = "B" + "A".repeat(86);
       function load(current: unknown, subscribe: (opts: { applicationServerKey: Uint8Array }) => Promise<unknown>, posted: unknown[], publicKey: string | undefined = KEY) {
@@ -175,9 +193,9 @@ describe("pwa-assets", () => {
     it("bakes the type prefixes in the site's default language", async () => {
       const pageData = { app_mode: true, title: "x", color_background: "#000", default_language: "de" };
       const sw = (await buildPwaFiles({ ...ctx, version: "v", pageData, notificationsReady: true })).files.find((f) => f.path === "public/sw.js")?.content ?? "";
-      expect(sw).toContain('"kinds":{"schedule":"Programmänderung","urgent":"Dringend"}');
+      expect(sw).toContain('"kinds":{"schedule":"Programmänderung","urgent":"Dringend","team":"Haus"}');
       const en = (await buildPwaFiles({ ...ctx, version: "v", pageData: { ...pageData, default_language: undefined }, notificationsReady: true })).files.find((f) => f.path === "public/sw.js")?.content ?? "";
-      expect(en).toContain('"kinds":{"schedule":"Schedule change","urgent":"Urgent"}');
+      expect(en).toContain('"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"}');
     });
 
     it("falls back to the app name, and to the app's home for an unusable link", async () => {

@@ -4,12 +4,14 @@
  * outcome bubble, the announcements inbox and the in-app banners — taken from the app's
  * own chrome (the glass menu pills and the compact footer's buttons): the page
  * background (solid, for contrast), the heading colour, a hairline border and the glass
- * menu's shadow, at a readable 16px. Plus the icon of each announcement type. Export-safe.
+ * menu's shadow, at a readable 16px. Plus the icon of each announcement type, and its
+ * mark: the type's name, or a house announcement's house name in the house's colour
+ * (schema 25). Export-safe.
  */
 import type { CSSProperties } from "react";
-import { CalendarClock, Megaphone, TriangleAlert } from "lucide-react";
-import type { AnnouncementKind } from "@shared/announcement-kinds";
-import type { UiStringKey } from "@/lib/public/ui-strings";
+import { CalendarClock, Megaphone, Shield, TriangleAlert } from "lucide-react";
+import { announcementTeamColor, type AnnouncementKind } from "@shared/announcement-kinds";
+import { t, type UiStringKey } from "@/lib/public/ui-strings";
 
 export const APP_SURFACE_STYLE: CSSProperties = {
   backgroundColor: "var(--background)",
@@ -28,11 +30,31 @@ export const KIND_LABEL_KEY: Record<AnnouncementKind, UiStringKey> = {
   info: "notifyKindInfo",
   schedule: "notifyKindSchedule",
   urgent: "notifyKindUrgent",
+  team: "notifyKindTeam",
 };
 
-/** The icon of an announcement type (decorative: the type is also written out where it matters). */
-export function AnnouncementKindIcon({ kind, className }: { kind: AnnouncementKind; className?: string }) {
+/** What the app needs to name an announcement: its type, and its house for a house announcement. */
+export interface AnnouncementLike {
+  kind: AnnouncementKind;
+  team?: string;
+  teamColor?: string;
+}
+
+/**
+ * How an announcement is named above its title: nothing for info, the type's name (urgent in
+ * red), or the house's name in the house's colour (the theme accent when it has none).
+ */
+export function announcementMark(a: AnnouncementLike, lang: string): { label: string; color?: string } | null {
+  if (a.kind === "info") return null;
+  if (a.kind === "urgent") return { label: t(KIND_LABEL_KEY.urgent, lang), color: URGENT_COLOR };
+  if (a.kind === "team") return { label: a.team || t(KIND_LABEL_KEY.team, lang), color: announcementTeamColor(a.teamColor) ?? "var(--accent)" };
+  return { label: t(KIND_LABEL_KEY[a.kind], lang) };
+}
+
+/** The icon of an announcement type (decorative: the type is also written out where it matters); a house's shield in its colour. */
+export function AnnouncementKindIcon({ kind, teamColor, className }: { kind: AnnouncementKind; teamColor?: string; className?: string }) {
   if (kind === "urgent") return <TriangleAlert aria-hidden className={className} style={{ color: URGENT_COLOR }} />;
   if (kind === "schedule") return <CalendarClock aria-hidden className={className} />;
+  if (kind === "team") return <Shield aria-hidden className={className} style={{ color: announcementTeamColor(teamColor) ?? "var(--accent)" }} />;
   return <Megaphone aria-hidden className={className} />;
 }
